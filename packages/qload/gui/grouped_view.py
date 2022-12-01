@@ -1,4 +1,3 @@
-# c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 """
 # # RuntimeWarning:
 #
@@ -40,7 +39,8 @@
 # 5! Slot   _on_group_expanded_toggled(bool)
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
-
+from __future__ import print_function, division
+from qshot.qsix import basestring, range2, reload
 import sys
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
@@ -79,7 +79,7 @@ class GroupedViewModel(QtGui.QStandardItemModel):
         for entry in contents:
             parent = self.invisibleRootItem()
             for shit in (entry['group'], entry):
-                for i in range(parent.rowCount()):
+                for i in range2(parent.rowCount()):
                     item = parent.child(i)
                     if item.text() == shit:
                         it = item
@@ -274,7 +274,7 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         leftMinusRight = leftOffset - rightOffset
         margin = self._margin
 
-        thumbWidth = r.width() - (margin*2) - (r.width() / 2)
+        thumbWidth = r.width() - (margin*2) - (r.width() // 2)
         thumbWidth = 140
         thumbRect = QtCore.QRect(leftOffset + r.x()+margin,
                                  r.y()+margin,

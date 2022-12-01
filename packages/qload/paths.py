@@ -1,4 +1,5 @@
-from __future__ import division, print_function as _print_function # has division
+from __future__ import division, print_function # has division
+from qshot.qsix import basestring, map2, reload
 
 import qshot
 from qshot import loggers
@@ -45,7 +46,7 @@ def get_projectfiles2(entities, filters):
 							m.Asset.id.label('asset_id'))
 	                .join((m.Asset, ProjFile.assets))
 	                .filter(ProjFile.assets.any(id=entities_by_id.keys())))
-	##m.sqh.print_query(query)
+
 	# filter hack @9e4901
 	if 'step' in filters:
 		if isinstance(filters['step'], basestring):
@@ -57,6 +58,51 @@ def get_projectfiles2(entities, filters):
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 		                 .replace(']))',')))')
 	all_files = requests.execute_query(querystr)
+
+	if 'dev' in __file__ and not qshot.sql.SQA_1_4:
+		file_ids = sorted([int(x['id']) for x in all_files])
+		if _ids == [9868]: # baker
+			if file_ids != [4696, 4697, 4698, 4804]:
+				qshot.RAISE_HELL('sql no fun')
+		if _ids == [9870]: # bastianMs
+			if file_ids != [4621, 4622]:
+				qshot.RAISE_HELL('yet another hack that came back and bit me in the ass')
+
+		# Very cheap hack that broke in SqlAlchemy 1.4
+		# Just testing that new version works the same
+		qshot._PY3_SQA_ERRORS.append('sqa14 ProjFile.query id=_ids')
+		ugly_query = (ProjFile.query(ProjFile,
+									 m.Asset.code.label('asset_path_root'),
+									 m.Asset.code.label('asset_path_base'),
+									 m.Asset.code.label('assetname'),
+									 m.Asset.id.label('asset_id'))
+							 .join((m.Asset, ProjFile.assets))
+							 .filter(ProjFile.assets.any(id=_ids))
+							 )
+
+		# filter hack @9e4901
+		if 'step' in filters:
+			if isinstance(filters['step'], basestring):
+				qshot.RAISE_HELL('step argument should be list')
+				ugly_query = ugly_query.filter(ProjFile.step==filters['step'])
+			else:
+				ugly_query = ugly_query.filter(ProjFile.step.in_(filters['step']))
+
+		ugly_querystr = api.format_query(query)
+		ugly_querystr = ugly_querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+							         .replace(']))',')))')
+		ugly_files = requests.execute_query(ugly_querystr)
+		assert all_files == ugly_files
+
+	# make sure results from both queries are the same
+	file_ids = sorted([int(x['id']) for x in all_files])
+	if _ids == [9868]: # baker
+		if file_ids != [4696, 4697, 4698, 4804]:
+			qshot.RAISE_HELL('sql no fun')
+	if _ids == [9870]: # bastianMs
+		if file_ids != [4621, 4622]:
+			qshot.RAISE_HELL('yet another hack that came back and bit me in the ass')
+
 
 	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:
@@ -74,7 +120,7 @@ def get_projectfiles2(entities, filters):
 
 		# HACK HACK HACK @faen3812
 		# This shit is done on default (none existing) paths as well
-	return map(qshot.sdict, all_files)
+	return map2(qshot.sdict, all_files)
 
 
 

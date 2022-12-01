@@ -4,6 +4,7 @@ from __future__ import division, print_function as _print_function
 
 import os,sys,time
 import datetime as dt
+from qshot.qsix import reload
 _TM = time.time()
 TIME_TOTAL = time.time()
 

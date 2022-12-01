@@ -3,7 +3,7 @@
 __version__ = '3.0'
 
 def launch():
-	from manage import launch
+	from .manage import launch
 	return launch()
 
 # A lot of crashing started happening when auto selecting first row in grid after load

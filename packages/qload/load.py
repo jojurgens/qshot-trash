@@ -1,3 +1,5 @@
+from qshot.qsix import basestring, map2
+
 import os, sys, time
 import datetime as dt
 import qshot
@@ -152,7 +154,7 @@ def load_custom_filelist(app, what):
 		if c.MAYA:
 			import pymel.core as pc
 			refs = [ref.path for ref in pc.listReferences()]
-			files = map(str, sorted(set(refs)))
+			files = map2(str, sorted(set(refs)))
 		else:
 			files = ['N:/kutoppen2/asset/char/gauteWinter/rig/gauteWinter_rig.mb',
 			         'N:/kutoppen2/asset/char/horseyHorseson/rig/horseyHorseson_rig.mb',

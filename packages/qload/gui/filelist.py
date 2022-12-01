@@ -1,3 +1,5 @@
+from  __future__ import absolute_import
+
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
@@ -39,7 +41,7 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.mainLayout.addWidget(self.splitter)
 		self.splitter.addWidget(w)
 
-		import publishevents_panel2
+		from . import publishevents_panel2
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 
 		if _RIGHTPANEL_TABS:
