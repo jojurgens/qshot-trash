@@ -1,17 +1,19 @@
 # This stuff is being moved from Qshot, but is not in use yet
 from __future__ import print_function, absolute_import
+from .qsix import unicode
 import os, sys
 
-from . import _IN_QSHOT
+from . import _USE_QSHOT4
 
-if 'maya' in sys.executable.lower() and not _IN_QSHOT:
-	import qshot35 as qshot
-	import qshot35.icons2 as qicons
-	from qshot35.qt import QtGui, QtCore, Qt
-	import qshot35.qt.qtwidgets as qtw
-	import qshot35.qt.qtwidgets2 as qtw2
-	import qshot35.qt.qthelpers as qth
-	import qshot35.loggers as loggers
+if _USE_QSHOT4:
+	import qshot4 as qshot
+	import qshot4.icons2 as qicons
+	from qshot4.qt import QtGui, QtCore, Qt
+	import qshot4.qt.qtwidgets as qtw
+	import qshot4.qt.qtwidgets2 as qtw2
+	import qshot4.qt.qthelpers as qth
+	import qshot4.qt.window as qtwindow
+	import qshot4.loggers as loggers
 else:
 	import qshot
 	import qshot.icons2 as qicons
@@ -19,6 +21,7 @@ else:
 	import qshot.qt.qtwidgets as qtw
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth
+	import qshot.qt.window2 as qtwindow
 	from qshot import loggers
 
 from . import error_handling
@@ -29,7 +32,10 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
-	from .refresh import refresh
+	if qshot._PY3:
+		refresh = None
+	else:
+		from .refresh import refresh
 
 	def raiseException(*x):
 		raise OverflowError('Oh my GODD!')
@@ -109,7 +115,12 @@ def build_debugbar(parent, app=None):
 				self.app18 = qshot.connect_app2018(self, app)
 
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
-				self.setLayout(self.buttonLayout)
+				##try:
+				##	self.setLayout(self.buttonLayout)
+				##except Exception as err:
+				##	# Seems this only results in a warning in PyQt4, while it
+				##   # raises an exception in PySide2
+				##	print(repr(err)+'#93w092h')
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 				                                            QtGui.QSizePolicy.Fixed))
 				build_reload_button(self, self.buttonLayout)

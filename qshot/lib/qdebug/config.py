@@ -57,7 +57,7 @@ def get_project():
 
 
 ERROR_LEVEL = None
-def set_error_levels(caller=''):
+def set_error_levels(force=False, caller=''):
 	# Work in progress...
 	global ERROR_LEVEL, RAISE_CAUGHT_EXCEPTIONS, DIE_ON_RAISE_HELL
 	if ERROR_LEVEL is None or force:

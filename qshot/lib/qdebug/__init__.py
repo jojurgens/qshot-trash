@@ -1,11 +1,17 @@
+from __future__ import print_function, absolute_import
+import os as _os
+import sys as _sys
+
 # Qdebug is released as a separate package, but is also available
 # as part of Qshot
 _IN_QSHOT = 'lib/qdebug' in __file__
+_USE_QSHOT4 = ('maya' in _sys.executable.lower()
+               and not _os.getenv('QSHOT_DEV')
+               and not _os.getenv('QSHOT_BETA'))
+
 if _IN_QSHOT:
 	from qshot import __version__
 else:
-	import os as _os
-	import sys as _sys
 	_opd = _os.path.dirname
 	_version = _opd(_opd(__file__)) + '/README.md'
 	try:
@@ -23,9 +29,10 @@ from . error_handling import *
 from . helpers import *
 from . format_traceback import format_traceback
 from . import testdata
+from .config import set_error_levels
 
-# Don't add widgets to qshot's version of qdebug
-# This lets us avoid importing PyQtSIde by default when importing qshot itself
+# Don't add widgets.py to main namespace, so that we can import qdebug
+# without dragging all of Qt along
 """
 try:
 	from . import widgets
