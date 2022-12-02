@@ -658,9 +658,15 @@ class ProjectCache2(object):
 			cls._fetch()
 
 		if isinstance(arg, (int, long)):
+			if arg not in cls._by_id:
+				# Refetch, in case project has just been created
+				# FixMe: Fetch only missing project. Improve cache update when creating actual projects
+				cls._fetch()
 			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
 			try:
+				if arg not in cls._by_id:
+					cls._fetch()
 				return cls._by_id[arg['id']]
 			except:
 				raise TypeError('Expected int or str, got %s' % type(arg))
