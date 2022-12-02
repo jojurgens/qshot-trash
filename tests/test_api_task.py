@@ -22,6 +22,7 @@ sys.path.pop(0)
 
 
 PROJECTNAME = 'PLOINK'
+_ADD_SESSION = api_task._AUTO_ADD_TO_SESSION
 
 class FakeLogger(object):
 	def debug(self, *args, **kwargs):
@@ -32,7 +33,7 @@ class FakeLogger(object):
 class TestApi_CreateTask(unittest.TestCase):
 
 	def create(self, entity, **kwargs):
-		return api._create_task(entity, add_to_session=False, commit=False, **kwargs)
+		return api._create_task(entity, commit=False, **kwargs)
 
 	def test_input(self):
 		# require entity if pipeline task
@@ -43,7 +44,7 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(qshot.exc.SchemaError, self.create, entity=user)
 
 		# no step
-		ass = m.Asset('billy')
+		ass = m.Asset('billy', add_to_session=_ADD_SESSION)
 		self.create(ass, code='xx', pipeline_task=False)
 
 		assert_raises(qshot.ArgumentError, self.create, ass, step=None,
@@ -56,7 +57,9 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(TypeError, self.create, ass, step='x', status = 123)
 
 	def test_auto_set_code(self):
-		ass = m.Asset('billy')
+		ass = m.Asset('billy',
+					  add_to_session=_ADD_SESSION)
+
 		task = self.create(ass, step='model')
 		assert task.code == 'billy_model'
 
@@ -72,8 +75,8 @@ class TestApi_CreateTask(unittest.TestCase):
 
 	def test_resolve(self):
 		prj = m.Project('prjx')
-		ass1 = m.Asset('billy', project=prj)
-		ass1.add_to_session()
+		ass1 = m.Asset('billy', project=prj,
+					   add_to_session=True)
 		ass1.commit()
 
 		# This will fail if not commited yet
@@ -91,7 +94,11 @@ class TestApi_CreateTask(unittest.TestCase):
 		assert_raises(TypeError, self.create, task, step=123)
 
 	def test_update_task(self):
-		task = self.create(m.Asset('billy'), project=m.Project('prj'), step='step')
+		task = self.create(m.Asset('billy',
+								   add_to_session=_ADD_SESSION),
+						   project=m.Project('prj',
+											 add_to_session=_ADD_SESSION),
+						   step='step')
 
 		for k,v in {'entity':'foo', 'project':'bar',
 				    'step':'foobar','pipeline_task': 'barfoo'}.items():
@@ -113,8 +120,6 @@ class _MakeLotsOfStuff(object):
 		self.shots['s2'].assets = [self.assets['ass2']]
 		self.shots['s3'].assets = [self.assets['ass1'], self.assets['ass2']]
 
-		for record in self.tasks.values():
-			record.add_to_session()
 		self.project.commit()
 		##print 'setup database', round(time.time()-tm, 3)
 		return self
@@ -219,9 +224,9 @@ class TestApi_task__old_test(unittest.TestCase):
 		anim.execute()
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
-		anim_frank = api._fnd('Task', expressions=[m.Task.step=='anim', 
+		anim_frank = api._fnd('Task', expressions=[m.Task.step=='anim',
 												   m.Task.usernames=='frank'])
-		anim_ollie = api._fnd('Task', expressions=[m.Task.step=='anim', 
+		anim_ollie = api._fnd('Task', expressions=[m.Task.step=='anim',
 												   m.Task.usernames=='ollie'])
 		assert len(anim_frank) == 2
 		assert len(anim_ollie) == 1

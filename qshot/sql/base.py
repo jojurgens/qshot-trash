@@ -68,7 +68,7 @@ class Base(object):
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
 
-	def __init__(self, **kwargs):
+	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
 		columns = self.columns()
 		self.DATA = self.__dict__
@@ -107,6 +107,8 @@ class Base(object):
 			and not self.created_by_str
 			and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
+		if add_to_session:
+			self.add_to_session()
 
 	def _set_joined_attr(self, key, value):
 		qshot.RAISE_HELL('okay this is used')
@@ -310,6 +312,7 @@ class Base(object):
 		self.session.add(self)
 		if commit:
 			self.commit()
+		return self
 
 	##@classmethod
 	##def _replace_sessions(cls, exception=None, print_=True,
@@ -673,10 +676,10 @@ class EntityBase(Base):
 									   name=name))
 
 	# TODO: EntityBase.__init__ not touched
-	def __init__(self, code='', project=None, **kwargs):
+	def __init__(self, code='', project=None, add_to_session=None, **kwargs):
 		if project:
 			kwargs['project'] = project
-		super(EntityBase, self).__init__(code=code, **kwargs)
+		super(EntityBase, self).__init__(code=code, add_to_session=add_to_session, **kwargs)
 
 ##		columns = self.__table__.columns._data
 

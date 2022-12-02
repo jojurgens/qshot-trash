@@ -299,7 +299,8 @@ def create_empty_slate(shot_ids, name=''):
 
 class Test_LightSetup(unittest.TestCase):
 	def _create_stuff(self):
-		project = m.Project('unittest-%i' % time.time())
+		project = m.Project('unittest-%i' % time.time(),
+							add_to_session=True)
 		seq = m.Sequence('q001.0', project=project)
 		shots = []
 		for i in range2(0, 5):
