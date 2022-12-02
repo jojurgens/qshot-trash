@@ -1,4 +1,4 @@
-from .projectpaths import ProjectPaths, Editorial, Output
+from .projectpaths import ProjectPaths
 from .fix_paths import join_projectdir
 from . import version_path
 

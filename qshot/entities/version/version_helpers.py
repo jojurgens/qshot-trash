@@ -150,7 +150,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 	                                                projectdir=projectdir)
 
 	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
-		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
+		msg = ("projectpaths._ppget('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
 		pth = projectpaths._ppget(('image_sequence_' + step),
@@ -159,7 +159,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		LOG.nag("path: %s" % pth)
 	else:
 		LOG.nag('Get generic projectpath')
-		msg = ("projectpaths.get('image_sequence', '{seqname}',"
+		msg = ("projectpaths._ppget('image_sequence', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
 		pth = Path(projectpaths._ppget('image_sequence',
