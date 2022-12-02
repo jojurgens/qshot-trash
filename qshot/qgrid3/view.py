@@ -296,7 +296,6 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
-		qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray')
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
@@ -2111,7 +2110,7 @@ ListView.clearSelection = lambda slf: _clearSelection(slf, ListView)
 def _paintEvent(self, class_, event):
 	"""Paint some debuig info in corner of view"""
 	super(class_, self).paintEvent(event)
-	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEV:
+	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEBUGMODE:
 		return
 
 	tm = time.time()

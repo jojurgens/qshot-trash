@@ -285,6 +285,20 @@ class GroupItem(RootItem):
 		return ("<GroupItem '%s' at %s>'"
 		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
 
+	def childRows(self):
+		"""Returns all rows (not child groups) under this group. """
+		rowList = []
+		def recurseChildren(group, rowList=None):
+			children = group.childItems
+			if isinstance(children[0], GroupItem):
+				for childGroup in children:
+					recurseChildren(childGroup, rowList)
+			else:
+				for treeItem in children:
+					rowList.append(treeItem)
+			return rowList
+		return recurseChildren(self, rowList)
+
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
 	_log = loggers.getLogger('qshot.qgrid.model')
@@ -659,7 +673,7 @@ class TreeModel(_TreeModelCore):
 		self._controller = controller
 		self._storeClass = storeClass
 
-		#self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
+		#self.setObjectName(objectName2018)
 
 		# We ought to be able to set grouping right here during init, but Qgrid
 		# just loads nothing then. Refactor next year (2023)
@@ -762,16 +776,10 @@ class TreeModel(_TreeModelCore):
 			return False
 		return True
 
-	_modelSort = lambda slf, *x, **xx: slf.sort(secret='GAGAGAG', *x, **xx)
+	_modelSort = lambda slf, *x, **xx: slf.sort(*x, **xx)
 	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
 		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
-
-		if secret!='GAGAGAG':
-			qshot.RAISE_HELL('secret')
-			return
-
-
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()

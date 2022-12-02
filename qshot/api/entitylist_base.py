@@ -854,9 +854,9 @@ class EntityList(_List_BaseClass, _basebase):
 	def _html(self, header='', footer='',
 	          columns=None, append_columns=None, insert_columns=None):
 		"""Pretty print html of EntityList children in Jupyter"""
-		import qshot._ipython
-		return qshot._ipython.entitylist_html(self, header, footer, columns,
-		                                      append_columns, insert_columns)
+		import qshot.lib.ipython_helpers as ipy
+		return ipy.entitylist_html(self, header, footer, columns,
+								   append_columns, insert_columns)
 
 	@property
 	def data(self):

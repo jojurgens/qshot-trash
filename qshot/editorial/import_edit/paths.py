@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 import qshot
 from qshot import sdict, Path
-import qshot._ipython
+import qshot.lib.ipython_helpers as ipy
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -40,7 +40,7 @@ class EditPaths(sdict):
 	  'wav': '',
 	  'xml': u'N:/knerten4/editorial/qshot_import/q000.0_movie/KNERTEN_09_20161027_TC_spor1.xml'}
 	"""
-	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+	_repr_html_ = ipy.import_animatic__ImportSequence
 
 	def __init__(self, projectname, seqname, projectdir, import_dir,
 		         edit_name = '',

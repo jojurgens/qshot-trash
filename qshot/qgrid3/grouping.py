@@ -13,9 +13,9 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
-import qshot.qt.window as qtwindow
 from qshot import loggers
 from qshot.lib.qdebug import widgets as qdebug_widgets
+import qshot.qt.window as qtwindow
 from . import menus as qgrid_menus
 from . config import CRASHY
 LOG = loggers.getLogger('qshot.qgrid.grouping')
@@ -266,7 +266,7 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.duplicate_window.getQIcon(),
 						            clicked = self._startNew)
 
-					if self.app18:
+					if self.app18 and self.app18.preferences2018:
 						qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 										icon = qicons.actions.save_grey,
 										clicked = self.app18.preferences2018.save_preferences)

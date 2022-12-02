@@ -34,10 +34,12 @@ def get_projectfiles2(entities, filters):
 
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
+	_ids = list(entities_by_id.keys())
 	ProjFile = m.ProjectFile
 
 	LOG.debug('get_projectfiles from db for %i entities (%i filters)'
 			  % (len(entities), len([x for x in filters.values() if x])))
+
 
 	query = (ProjFile.query(ProjFile,
 							m.Asset.code.label('asset_path_root'),
@@ -45,7 +47,7 @@ def get_projectfiles2(entities, filters):
 							m.Asset.code.label('assetname'),
 							m.Asset.id.label('asset_id'))
 	                .join((m.Asset, ProjFile.assets))
-	                .filter(ProjFile.assets.any(id=entities_by_id.keys())))
+	                .filter(ProjFile.assets.any(id=_ids)))
 
 	# filter hack @9e4901
 	if 'step' in filters:

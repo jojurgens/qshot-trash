@@ -95,6 +95,7 @@ class ExportAudio(object):
 			#data = data or self.result
 			data = [[row[k] for k in headers] for row in self.data]
 
-			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			import qshot.lib.ipython_helpers as ipy
+			html = jinja2.Environment().from_string(ipy.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html

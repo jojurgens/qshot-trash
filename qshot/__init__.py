@@ -43,6 +43,7 @@ del _startup
 
 _PY3 = _sys.version_info.major==3
 _PY3_ERRORS = []
+_PY3_SQA_ERRORS = []
 _QGRID = 2 #3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
@@ -58,8 +59,6 @@ _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
-
-
 
 _QPROJECT = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
 							 'henrik.linnes', 'randi.vedeld')
@@ -122,6 +121,8 @@ def qshot(*args, **kwargs):
 launch = qshot
 
 def qload(): # deprecate
+	from . import startup
+	startup.startup()
 	print('import qshot; qshot.qload()')
 	import qload.manage as mng
 	return mng.launch()

@@ -14,7 +14,7 @@ from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.loggers
+from qshot import loggers
 
 from delegates_base import BaseDelegate, GridDelegate
 from delegates_filmstrip import FilmStripDelegate
@@ -27,8 +27,8 @@ class HtmlDelegate(BaseDelegate):
 	_minimumWrapHeight = 30
 	_manualWordWrap = False
 
-	_timing = (qshot.loggers.MAIN_TIMING['HtmlDelegate'] \
-	           if qshot.loggers.MAIN_TIMING['HtmlDelegate_timing']\
+	_timing = (loggers.MAIN_TIMING['HtmlDelegate'] \
+	           if loggers.MAIN_TIMING['HtmlDelegate_timing']\
 	           else None)
 
 	def __init__(self, *args, **kwargs):

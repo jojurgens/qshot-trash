@@ -53,7 +53,7 @@ if __name__=='__main__':
 
 import qshot
 from qshot import Path
-import qshot._ipython
+import qshot.lib.ipython_helpers as ipy
 import qshot.sql.model as m
 import qshot.thumbnail
 import qshot.lib.edl.EDL as edl
@@ -106,7 +106,7 @@ class Importer(object):
 	# IMPORTANT: Some of the functionality in this class will be moved to the
 	# App. We currently call App's methods - eventually this class will just
 	# be fed the data it needs from the app.
-	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+	_repr_html_ = ipy.import_animatic__ImportSequence
 	_log = loggers.getLogger(_LOGNAME+'.Importer')
 
 	def __init__(self, app, project, sequence, edit_name, version_number, visitors,

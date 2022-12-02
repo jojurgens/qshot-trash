@@ -20,7 +20,7 @@ qscripts/qscripts-dev/qscripts/apps/maya/events.py
 				import qshot.projectpaths.assetpath2 as asp2
 				model_mb = asp2.assetpath_from_entity(self.entity_id, 'model', default_pubfile=True)
 				p.createReference(str(model_mb), defaultNamespace=True)
-ap2_assetdir_from_entity = ap2_assetdir_from_entity
+assetpath_from_entity = assetpath_from_entity
 -------------------------------------------------------------------------------
 
 195:                            import qshot.projectpaths.assetpath2 as asp2
@@ -103,8 +103,8 @@ def _resolve(entity):
 		asset = resolve('Asset', entity)
 	return asset
 
-def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
-                             default_pubfile=False, db=True):
+def assetpath_from_entity(asset, step='', default_devfile=False,
+                          default_pubfile=False, db=True):
 	# This is used by `qscripts/apps/maya/events.py`!!!
 	tm = time.time()
 	if db:
@@ -151,7 +151,6 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root2)
 
-assetpath_from_entity = ap2_assetdir_from_entity
 
 def _test_assetdir_from_entity():
 	# prj = m.Project.find_by(code='big_buck_bunny')
@@ -160,13 +159,13 @@ def _test_assetdir_from_entity():
 	asset = _TEST_DATA['asset']
 	project_root = _TEST_DATA['project_root']
 
-	assert ap2_assetdir_from_entity(asset, 'model') \
+	assert assetpath_from_entity(asset, 'model') \
 	       == project_root + '/asset/Char/rabbit/model'
 
 	basic_asset = {'entity_type': 'Asset',
 	               'id': 9854,
 	               'project': {'id': 1008}}
-	ap2_assetdir_from_entity(basic_asset, 'model') \
+	assetpath_from_entity(basic_asset, 'model') \
 		== 'N:/kardemommeby/feature/asset/char/jesper/model'
 
 	# assetpath_from_entity will fetch asset and project from db, UNLESS when
@@ -183,7 +182,7 @@ def _test_assetdir_from_entity():
 							   step = 'model')
 	assert p1 == 'N:/kardemommeby/feature/asset/char/jesper/model'
 
-	p2 = ap2_assetdir_from_entity({'id': 9854,
+	p2 = assetpath_from_entity({'id': 9854,
 								   'code': 'jesper',
 	                               'entity_type': 'Asset',
 	                               'type': 'Char',
@@ -299,7 +298,7 @@ def default_files_so_fucking_deprecated(asset, steps=None,
 		if step in ('design', 'texture', 'sculpt'):
 			files = sorted_dict(dev=[], publish={})
 		else:
-			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
+			# def assetpath_from_entity(asset, step='', default_devfile=False,
             #                default_pubfile=False, db=True):
 
 			dev, pub = (assetpath_from_entity(asset, step, default_devfile=True),
@@ -372,7 +371,7 @@ def ap2_default_files2(asset, steps): # , safe=True
 	else:
 		step = steps
 		del steps
-		parent_dir = ap2_assetdir_from_entity(asset, step)
+		parent_dir = assetpath_from_entity(asset, step)
 		##if safe:
 		##	assetname = h.str_safe(assetname)
 		if step not in ('design', 'texture', 'sculpt'):

@@ -123,7 +123,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
+		path = ap2.assetpath_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
