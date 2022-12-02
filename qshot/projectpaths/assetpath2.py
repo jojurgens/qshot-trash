@@ -121,7 +121,7 @@ def assetpath_from_entity(asset, step='', default_devfile=False,
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
-	        'type': asset['type'], # enabled in Maya branch
+	        'type': asset['type'].lower(), # enabled in Maya branch
 	        'code': asset['code'],
 	        'step': step,
 	        'sep': constants.STEP_SEPARATOR}
@@ -278,7 +278,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 	if step in ('model', 'fur', 'look'):
 		folders.append(Path(asset_root, 'output', step))
 
-	return sorted(folders)
+	return sorted(folders) # type: list[Path]
 
 def default_files_so_fucking_deprecated(asset, steps=None,
                                         flatten=False, serializable=False):

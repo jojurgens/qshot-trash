@@ -4,7 +4,7 @@
 
 import os
 from qshot import api, Path, RAISE_HELL, _entity_hash
-import qshot.projectpaths.assetpath2 as ap2
+import qshot.apps.qload.paths as qlpaths
 from . import bloody_mess
 
 
@@ -141,7 +141,7 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 	from qshot.qt import QtGui, Qt, QtCore
 	#paths = bloody_mess.get_asset_paths(entities, selected_task_step)
-	paths = [ap2.assetpath_from_entity(e, selected_task_step) for e in entities]
+	paths = [qlpaths.path_from_entity(e, selected_task_step) for e in entities]
 
 	if len(paths)>10 and widget is not None:
 		reply = Question(widget, 'That\'s a lot',

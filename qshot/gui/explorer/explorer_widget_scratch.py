@@ -14,8 +14,8 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
+import qshot.apps.qload.paths as qlpaths
 import qshot.projectpaths
-import qshot.projectpaths.assetpath2 as ap2
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
@@ -123,7 +123,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		path = ap2.assetpath_from_entity(data[0], step, db=False)
+		path = qlpaths.path_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 

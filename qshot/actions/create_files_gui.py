@@ -19,7 +19,7 @@ from qshot.qt.QtGui import QMessageBox
 from qshot.qt import qthelpers as qth
 from qshot import icons2 as qicons
 from qshot.sql.model import Asset
-from qshot.projectpaths import assetpath2
+import qshot.apps.qload.paths as qlpaths
 
 from qshot.actions import bloody_mess
 from qshot.actions import create_files
@@ -145,10 +145,10 @@ def taskMenu_assetFileFolderCommands(parent):
 	if entities[0]['entity_type']=='Task':
 		for task in entities:
 			asset = api.resolve('Asset', task['asset_id'])
-			stepdir = assetpath2.assetpath_from_entity(asset, step)
+			stepdir = assetpath2.ap2_assetdir_from_entity(asset, step)
 			assetpaths.append((asset['code'], stepdir))
 	else:
-		assetpaths = [(ass['code'], assetpath2.assetpath_from_entity(ass, step))
+		assetpaths = [(ass['code'], assetpath2.ap2_assetdir_from_entity(ass, step))
 					   for ass in entities]
 
 	for (assetname, stepdir) in  assetpaths:
@@ -227,7 +227,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
-	rootdir = assetpath2.assetpath_from_entity(entity) #, step, default_devfile=False)
+	rootdir = assetpath2.ap2_assetdir_from_entity(entity) #, step, default_devfile=False)
 	files_create, files_exist = bloody_mess.get_what_files_to_create(rootdir, step, entity['code'])
 
 	# We're trying to combine all this mess into as few functions as

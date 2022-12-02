@@ -1,23 +1,8 @@
-"""
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\create_files.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\create_files_gui.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\launch_files.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\nuke_filecommands.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\open_dir.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\actions\open_dir_2021.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\editorial\import_edit\paths.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\editorial\export_audio.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\entities\asset\asset_actions.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\packages\qload\integrator.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\packages\qload\actions.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\qshot\api\publish.py
-"""
-
 from __future__ import print_function
 import qshot
 from qshot import Path
 from qshot.context import Context
-import qshot.projectpaths.assetpath2 as asp2
+import qshot.apps.qload.paths as qlpaths
 
 __all__ = ['create_mayafile']
 
@@ -51,7 +36,8 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	If not, it will use the default Maya template file
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
+	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene.
+ 	"""
 	# FixMe: This calls
 	##_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 	if filepath and ('/' not in filepath and '\\' not in filepath):
@@ -61,7 +47,10 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	entity, project, step = _resolve_arguments(ctx_ent, step)
 
 	if entity['entity_type']=='Asset':
-		default_files, default_dirs = _get_maya_assetfile_paths(entity, filepath, step)
+		x = _get_maya_assetfile_paths(entity, filepath, step)
+		default_files = x[0] # type: list[Path]
+		default_dirs = x[1] # type: list[Path]
+
 		if not filepath:
 			filepath = default_files[0]
 	else:
@@ -104,28 +93,27 @@ def _create_mayafile_from_template(project, entity, step, filepath, template='',
 		filepath.selectfile()
 
 def _get_maya_assetfile_paths(entity, filepath, step):
+	filepath = Path(filepath)
 	if filepath:
-		filepath = Path(filepath)
 		if step:
 			# Even if user passed specific filepath, as long as step is defined
 			# we'll create the default step folders as well. (This is mostly
 			# because QLoad passes filepath even though this function can figure it
 			# out just fine)
 			# Fixme: Check if given filepath actually is inside default folders?
-			##asset_root_qtpl = qtemplates.assetpath_from_entity('assetdir', entity)
-			asset_root = asp2.assetpath_from_entity(entity, db=False)
-			default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
+			asset_root   = qlpaths.path_from_entity(entity, db=False)
+			default_dirs = qlpaths.default_assetdirs(asset_root, step, entity['code'])
 		else:
 			default_dirs = [filepath.parent]
 		default_files = [filepath]
 	else:
-		asset_root = asp2.assetpath_from_entity(entity, db=False)
-		default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
-		default_files = asp2.ap2_default_files(asset_root, step, entity['code'])
+		asset_root    = qlpaths.path_from_entity(entity, db=False)
+		default_dirs  = qlpaths.default_assetdirs(asset_root, step, entity['code'])
+		default_files = qlpaths.default_assetfiles(asset_root, step, entity['code'])
 		if len(default_files) > 1:
 			qshot.RAISE_HELL('More than one default file: %s' % default_files)
 		#filepath = default_files
-	return default_files, default_dirs
+	return default_files, default_dirs # type  xxsx : list[Path]; list[Path]
 
 def _get_maya_seqfile_paths(entity, step):
 	# Create previz, layout, anim or light scene

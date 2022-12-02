@@ -8,6 +8,7 @@ from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
+import qshot.apps.qload.paths as qlpaths
 import qshot.sql.schema
 
 
@@ -349,16 +350,6 @@ class Context(object):
 		#self._log.debug('')
 		if self.entity_type!='Asset':
 			raise NotImplementedError(self.entity_type)
-		##	import qshot35.projectpaths.assetpath2 as asspth
-		##	files = asspth.ap2_default_files2(self.entity, steps)
-		##	if what=='master':
-		##		paths = files['public']
-		##	else:
-		##		paths = files['dev']
-		##else:
-		######################################import qtemplates.asset as asp
-		######################################paths = asp.default_files(self.entity, steps=steps, flatten=True)
-
 		import qshot.projectpaths.assetpath2 as asp
 		reload(asp)
 		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
@@ -379,18 +370,18 @@ class AssetContextPaths(object):
 		self.entity = entity
 
 	def assetdir(self):
-		return ap2.ap2_assetdir_from_entity(self.entity)
+		return qlpaths.path_from_entity(self.entity)
 
 	def stepdir(self, step):
-		return ap2.ap2_assetdir_from_entity(self.entity, step)
+		return qlpaths.path_from_entity(self.entity, step)
 
 	def default_folders(self, step):
 		stepdir = self.stepdir(step)
-		return ap2.ap2_default_folders(stepdir, step, self.entity.code, safe=True)
+		return qlpaths.default_assetdirs(stepdir, step, self.entity.code, safe=True)
 
 	def default_files(self, step):
 		stepdir = self.stepdir(step)
-		return ap2.ap2_default_files2(self.entity, step)
+		return qlpaths.default_assetfiles2(self.entity, step)
 
 	def main_pubfile(self, step):
 		return self.default_files(step)['publish'][0]

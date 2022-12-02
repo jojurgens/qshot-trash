@@ -6,6 +6,7 @@ import qshot
 from qshot import Path, api
 import qshot.config as CONFIG
 import qshot.projectpaths.assetpath2 as assetpath2
+import qshot.apps.qload.paths as qlpaths
 import qshot.actions.create_files_gui as crfgui
 import qshot.projectpaths.commands.launch_files as launch_files
 
@@ -35,8 +36,8 @@ def _get_asset_paths(entities, selected_task_step, default_devfile=False):
 		if step=='sim':
 			step = 'rig'
 
-		path = assetpath2.ap2_assetdir_from_entity(asset, step,
-		                                           default_devfile=default_devfile)
+		path = qlpaths.path_from_entity(asset, step,
+									   default_devfile=default_devfile)
 		paths[asset['code']] = [asset, step, path]
 	return paths
 
@@ -82,8 +83,8 @@ def open_asset_folders(entities, widget=None, selected_task_step=None): # @open_
 
 
 ##def _get_what_to_create(assetdir, step, assetname, default_create=True):
-##	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
-##	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
+##	default_files   = qlpaths.default_assetfiles(  assetdir, step, assetname, default_create=True)
+##	default_folders = qlpaths.default_assetdirs(assetdir, step, assetname, default_create=True)
 ##
 ##	# cheap hack to simpifly list
 ##	if default_files and (len(default_folders) == 1

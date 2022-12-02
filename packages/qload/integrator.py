@@ -291,10 +291,10 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 
 	# Run folder creation no matter what, so that folders are created even if
 	# the file exists
-	import qshot.projectpaths.assetpath2 as asp
-	asset_root = asp.assetpath_from_entity(context.entity)
-	default_dirs = asp.ap2_default_folders(asset_root, context.step,
-	                                       context.entity.code)
+	import qshot.apps.qload.paths as qlpaths
+	asset_root = qlpaths.path_from_entity(context.entity)
+	default_dirs = qlpaths.default_assetdirs(asset_root, context.step,
+											   context.entity.code)
 	for d in default_dirs:
 		d.mkdir()
 

@@ -3,6 +3,7 @@ import qshot
 from qshot import Path, api
 import qshot.projectpaths.assetpath_old as assetpath_old
 import qshot.projectpaths.assetpath2 as asp
+import qshot.apps.qload.paths as qlpaths
 import qshot.sql.events
 import qshot.sql.model as m
 from qshot.qsix import basestring
@@ -17,9 +18,6 @@ def __cleanup_assetpaths(projectname, assetnames=None, overwrite=True, commit=Tr
 	elif isinstance(assetnames, (list, tuple)):
 		query = query.filter(m.Asset.in_(assetnames))
 	assets = query.all()
-
-	MISS = []
-	PATHS = []
 
 	for ass in assets:
 		assname = ass.code
@@ -103,9 +101,9 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 		if assname.endswith('_props'):
 			continue # knutsen hack, maybe used on some other movies as well
 ##
-		default_root = asp.assetpath_from_entity(ass)
+		default_root = qlpaths.path_from_entity(ass)
 		default_root_relative = reltv(projectdir, default_root)
-		default_files = asp.ap2_default_files2(ass, 'rig')
+		default_files = qlpaths.default_assetfiles2(ass, 'rig')
 
 		meta = ass.path_meta
 
@@ -157,9 +155,9 @@ def cleanup_assetpaths__overwrite(projectname, assets=None, assetnames=None, com
 		assname = ass.code
 		if assname.endswith('_props'):
 			continue
-		default_root = asp.assetpath_from_entity(ass)
+		default_root          = qlpaths.path_from_entity(ass)
 		default_root_relative = reltv(projectdir, default_root)
-		default_files = asp.ap2_default_files2(ass, 'rig')
+		default_files         = qlpaths.default_assetfiles2(ass, 'rig')
 		if ass.path_root and ass.path_root != default_root:
 			if ass.path_root and ass.path_root != default_root.replace(projectdir+'/', ''):
 				print('%s: got %s, want %s' % (ass.code, ass.path_root, default_root))
