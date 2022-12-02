@@ -163,7 +163,7 @@ def _test_assetdir_from_entity():
 	project_root = _TEST_DATA['project_root']
 
 	assert assetpath_from_entity(asset, 'model') \
-	       == project_root + '/asset/Char/rabbit/model'
+	       == project_root + '/asset/char/rabbit/model'
 
 	basic_asset = {'entity_type': 'Asset',
 	               'id': 9854,
@@ -409,8 +409,8 @@ def _test_default_files2():
 	asset = _TEST_DATA['asset']
 
 	assert ap2_default_files2(asset, 'model') == {
-	    'dev':     [BUNNY_ROOT+'/asset/Char/rabbit/model/dev/rabbit_model.ma'],
-	    'publish': [BUNNY_ROOT+'/asset/Char/rabbit/model/rabbit_model.mb']}
+	    'dev':     [BUNNY_ROOT+'/asset/char/rabbit/model/dev/rabbit_model.ma'],
+	    'publish': [BUNNY_ROOT+'/asset/char/rabbit/model/rabbit_model.mb']}
 
 	# TODO: Testing how to handle path overrides in db
 
@@ -435,6 +435,6 @@ def _demo():
 if __name__=='__main__':
 	_test_expand()
 	_test_relative_path()
-	_test_default_files()
 	_test_default_files2()
+	_test_default_files()
 	_test_assetdir_from_entity()
