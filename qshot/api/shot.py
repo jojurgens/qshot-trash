@@ -15,6 +15,7 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
+import qshot.config.naming as qname
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -548,9 +549,8 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	if len(childnames) != len(set(childnames)):
 		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
-	import qshot.config.naming as nam
 	for c in childnames:
-		if not nam.is_shotname(c):
+		if not qname.is_shotname(c):
 			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
 		if c.endswith('a'):
 			raise qshot.exc.ArgumentError("Subshot names can't end with 'a'")
@@ -618,8 +618,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 def is_subshot(shotname):
 	"""Cheap hack that just checks if shot is correctly named, and if last character is a-z"""
 	import string
-	import qshot.config.naming as nam
-	return nam.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
+	return qname.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
 
 def _subshot_ugly_xsheet_hack(paths):
 	from qshot import Path
@@ -792,8 +791,7 @@ def get_next_shotnumber(shots, insert_after=None):
 ##		else:
 
 ##	def get_insert_shotnums(num_shots, insert_after, insert_before):
-##		import qshot.config.naming as nm
-##		start = nm.shotnum(insert_after) + 1
+##		start = qname.shotnum(insert_after) + 1
 ##		end = nm.shotnum(insert_before) - 1
 ##		if not insert_after:
 ##			shotnum = nm.shotnum(shots[-1])
@@ -801,7 +799,6 @@ def get_next_shotnumber(shots, insert_after=None):
 ##			return
 	if not shots:
 		return 1
-	import qshot.config.naming as qname
 	shots = sorted(shots, key=lambda s: s['code'])
 	if not insert_after:
 		shotnum = qname.shotnum(shots[-1])
