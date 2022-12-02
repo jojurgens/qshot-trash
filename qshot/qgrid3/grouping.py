@@ -16,6 +16,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers
 from qshot.lib.qdebug import widgets as qdebug_widgets
+import qshot.qt.window as qtwindow
 from . import menus as qgrid_menus
 from . config import CRASHY
 LOG = loggers.getLogger('qshot.qgrid.grouping')
@@ -322,8 +323,7 @@ class GroupingControl(QtGui.QWidget):
 		print(command)
 		subprocess.Popen(command)
 
-import qshot.qt.window
-class GroupingDialog(qshot.qt.window.FunkyDialog):
+class GroupingDialog(qtwindow.FunkyDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
 		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)

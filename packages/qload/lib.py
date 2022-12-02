@@ -1,4 +1,5 @@
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
+from qshot.qsix import basestring, unicode, map2
 
 import sys
 import __main__

@@ -70,7 +70,7 @@ D = dissovle
 import os
 import datetime
 from qshot.qsix import UserList
-import qshot._ipython
+import qshot.lib.ipython_helpers as ipy
 from qshot.constants import FPS_DEFAULT as FPS
 from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
@@ -176,7 +176,7 @@ class EditList(UserList):
 	length = TimeCode(end) - TimeCode(start)
 
 	'''
-	_repr_html_ = qshot._ipython.edl__EditList
+	_repr_html_ = ipy.edl__EditList
 
 	def __init__(self, edl_file='', fps=24, edits=None, text='',
 	             lazy=False, parser=None, pretty=None, skip_black=SKIP_BLACK):
@@ -688,7 +688,7 @@ class Parser(object):
 
 class Cut(object):
 	'''Holds all data for a single edit.'''
-	_repr_html_ = qshot._ipython.edl__Cut
+	_repr_html_ = ipy.edl__Cut
 
 	def __init__(self, text = None, fps=FPS, subtract=True):
 		# prinxt text

@@ -23,7 +23,7 @@ import qshot.icons2 as qicons2
 import editors as qgrid_editors
 from config import DELEGATE_DRAW_GRID
 
-import qshot.loggers as loggers
+from qshot import loggers
 import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 

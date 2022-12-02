@@ -1,7 +1,6 @@
 from __future__ import print_function, absolute_import
 import six
-from qshot.qsix import reload
-from qshot.qsix import basestring
+from .qsix import reload, basestring
 
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
@@ -11,12 +10,7 @@ from . import config
 from . import helpers
 
 _PRINT_ERRORS = True
-try:
-	import _qshot_bootstrap
-	_IS_NUKE = _qshot_bootstrap._IS_NUKE
-except:
-	_IS_NUKE = 'nuke' in sys.executable.lower()
-
+_IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
 
 class Reporter(object):
 	"""
@@ -185,7 +179,7 @@ def report_message(message, level='info', project='', extra_data=None,
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
 	if _IS_NUKE:
-		_no_rollbar_fallback(exc_info)
+		_no_rollbar_fallback(message)
 	else:
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_message(**args)
@@ -251,6 +245,8 @@ class FakeRollbar(object):
 		pass
 
 	def fake_function(self, *args, **kwargs):
+		if 'houdini' in sys.executable:
+			print('Rollbar disabled in Houdini')
 		pass
 
 	def __getattr__(self, key):

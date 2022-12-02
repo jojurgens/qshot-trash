@@ -1,3 +1,5 @@
+from  __future__ import absolute_import
+
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw

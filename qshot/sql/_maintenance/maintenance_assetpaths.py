@@ -103,7 +103,7 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 		if assname.endswith('_props'):
 			continue # knutsen hack, maybe used on some other movies as well
 ##
-		default_root = asp.ap2_assetdir_from_entity(ass)
+		default_root = asp.assetpath_from_entity(ass)
 		default_root_relative = reltv(projectdir, default_root)
 		default_files = asp.ap2_default_files2(ass, 'rig')
 
@@ -157,7 +157,7 @@ def cleanup_assetpaths__overwrite(projectname, assets=None, assetnames=None, com
 		assname = ass.code
 		if assname.endswith('_props'):
 			continue
-		default_root = asp.ap2_assetdir_from_entity(ass)
+		default_root = asp.assetpath_from_entity(ass)
 		default_root_relative = reltv(projectdir, default_root)
 		default_files = asp.ap2_default_files2(ass, 'rig')
 		if ass.path_root and ass.path_root != default_root:

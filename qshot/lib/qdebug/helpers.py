@@ -1,7 +1,14 @@
 from __future__ import print_function, absolute_import
 import os, sys
 from fnmatch import fnmatch
-from qshot.qsix import basestring
+from .qsix import basestring
+
+__all__ = [
+	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
+	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'wing'
+]
+
 
 def swallow_stdout():
 	"""
@@ -373,9 +380,13 @@ def stupid_unicode_printer(text):
 			x2 = '#'
 		text2.append(x2)
 	return ''.join(text2)
-"""
-list_callable() can be quite useful for populating ``__all``, so that we
-don't have to make sure that we remember to include all new none-private functions.
-See how much time we save here? Make sure you use that time for something valuable!
-"""
-__all__ = sorted([x[0] for x in list_callable(__file__)])
+
+#"""
+#list_callable() can be quite useful for populating ``__all``, so that we
+#don't have to make sure that we remember to include all new none-private functions.
+#See how much time we save here? Make sure you use that time for something valuable!
+#"""
+#try:
+#	__all__ = sorted([x[0] for x in list_callable(__file__)])
+#except exception as err:
+#	print('Swallowed error: ' + err) # fails in houdini

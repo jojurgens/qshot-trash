@@ -20,7 +20,7 @@ LOG = loggers.getLogger(__name__)
 
 def create_cutlist(name, project, sequence, shots, versions,
                    revision_number = 1,
-                   paths = None,
+                   paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                    add_to_session = True,
                    commit = True):
 	args = locals().copy()
@@ -28,7 +28,7 @@ def create_cutlist(name, project, sequence, shots, versions,
 
 def create_playlist(name, project, sequence, shots, versions,
                     revision_number = 1,
-                    paths = None,
+                    paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                     add_to_session = True,
                     commit = True):
 	args = locals().copy()
@@ -36,7 +36,7 @@ def create_playlist(name, project, sequence, shots, versions,
 
 def _create_list(list_type, name, project, sequence, shots, versions,
                  revision_number = 1,
-                 paths = None,
+                 paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                  add_to_session = True,
                  commit = True):
 	LOG.info("create_list {list_type} '{name}'")

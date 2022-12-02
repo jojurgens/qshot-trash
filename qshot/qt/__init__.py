@@ -321,7 +321,6 @@ def getMainWindow():
 			window = shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
 	return window
 
-
 mayaWindow = getMainWindow
 getWindowParent = getMainWindow
 

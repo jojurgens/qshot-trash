@@ -549,7 +549,7 @@ class PathStr(_base):
 	# splitting paths
 	def ___splitting_paths(self): pass
 
-	def splitall(self, stripFirstSlash=(os.name=='nt')): # AbstractPath
+	def splitall(self, stripFirstSlash=(os.name=='nt'), windows=True): # AbstractPath
 		r""" Return a list of the path components in this path.
 
 		The first item in the list will be a path. Its value will be either

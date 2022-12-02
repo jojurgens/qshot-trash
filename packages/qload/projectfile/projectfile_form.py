@@ -1,9 +1,8 @@
 from __future__ import print_function
+from qshot.qsix import basestring, long
 
 import os, sys, time, datetime
 from qshot.qt import QtGui,Qt
-from qshot.qsix import basestring
-from qshot.qsix import long
 if not any(['spyderlib' in f for f in sys.path]):
 	sys.path.append(r'E:\PYTHON\spyder')
 os.environ['QT_API'] = 'pyqt'

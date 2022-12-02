@@ -46,7 +46,7 @@ _PY3 = _sys.version_info.major == 3
 _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []
 
-_QGRID = 3 if 'dev' in __file__ else 2
+_QGRID = 2 # if 'dev' in __file__ else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
@@ -61,8 +61,6 @@ _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
-
-
 
 _QPROJECT = USERNAME in (
 	'raymond.kreppene', 'daniel.skovli', 'jo.jurgens', 'henrik.linnes')

@@ -156,9 +156,13 @@ else:
     import compiler
     from types import UnboundMethodType, FunctionType, ClassType
     def cache_from_source(pyfile):
-        if not pyfile.endswith('c'):
+        """Given the path to a .py file, return the path to its .pyc file. 
+        The .py file does not need to exist; this simply returns the path to the
+        .pyc file calculated as if the .py file were imported."""
+        if pyfile.endswith('.pyc'):
+            return pyfile
+        else:
             return pyfile + 'c'
-        return pyfile
 
 import linecache
 import fnmatch

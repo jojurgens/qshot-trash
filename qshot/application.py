@@ -9,7 +9,6 @@ try:
 	from qshot.qt import QtGui, QtCore, Qt
 except ImportError:
 	print('Could not import Qt')
-import qshot.commands as _qshot_commands
 from qshot import Path
 from qshot import loggers
 

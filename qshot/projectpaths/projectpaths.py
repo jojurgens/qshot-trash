@@ -159,7 +159,9 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		return self.__class__(**self.initial_args)
 
 	def get(self, what, seqname='', shotname='', assetname='', step='',
-	        version='', size='', local=None, quiet=False, **kwargs):
+	        version='', size='', local=None, quiet=False, secret='', **kwargs):
+		if not secret:
+			qshot.RAISE_HELL('Dont call ProjectPaths.get() directly')
 		self.seqname = seqname or self.seqname
 		self.shotname = shotname or self.shotname
 		self.step = step or self.step
@@ -197,7 +199,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			except:
 				return ''
 		return self._get(**kwargs)
-	GET = get
+	_ppget = lambda slf, *x, **xx: slf.get(secret='sldlskd', *x, **xx)
 
 	def get_dailies(self, today=False, day=None):
 		from datetime import datetime
@@ -607,7 +609,7 @@ def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
 ##if __name__=='__main__':
 ##	ppaths = ProjectPaths('odd', 'q001.0', 'q001.0_s001.0', step='layout')
 ##	print ppaths.shotdir
-##	print ppaths.get('shotdir')
+##	print ppaths._ppget('shotdir')
 ##
 ##	editorial = ppaths.editorial
 ##	print editorial
@@ -635,7 +637,7 @@ if __name__=='__main__':
 ##	print 'init2', round(time.time()-tm, 3)
 ##
 ##	print ppaths.shotdir
-##	print ppaths.get('shotdir')
+##	print ppaths._ppget('shotdir')
 ##
 ##	editorial = ppaths.editorial
 ##	print editorial

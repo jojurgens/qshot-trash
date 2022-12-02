@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from .qsix import basestring, unicode
+
 import os, sys, time
 import warnings
 import traceback

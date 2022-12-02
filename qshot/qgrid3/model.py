@@ -740,7 +740,7 @@ class TreeModel(_TreeModelCore):
 		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
 		column = self.COLUMNS.get(numcol)
-		if self.modelGroupBy2 and any([x['column']=='Batch' for x in self.modelGroupBy2]):
+		if secret!='GAGAGAG':
 			if order != self.modelSortConfig['direction'] \
 			   or column['name'] != self.modelSortConfig['name']:
 				# Groups are simply sorted alphabetically and that's it. We might
@@ -757,8 +757,7 @@ class TreeModel(_TreeModelCore):
 				})
 				#self._controller._onDisplayDataBuilt(self.DATA)
 				self.rebuildModel.emit()
-				return
-
+			return
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()

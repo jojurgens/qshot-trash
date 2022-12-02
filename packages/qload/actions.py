@@ -1,4 +1,5 @@
 from __future__ import division, print_function as _print_function
+from qshot.qsix import basestring, reload
 import six
 
 import os, sys, time

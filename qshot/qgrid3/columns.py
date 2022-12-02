@@ -34,6 +34,7 @@ from . import config as qgconf
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
+_HEADER_DEBUG_TOOLTIPS = False #qshot.DEBUGMODE
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of

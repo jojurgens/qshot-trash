@@ -123,7 +123,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
+		path = ap2.assetpath_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
@@ -444,11 +444,11 @@ class GetShotPath(object):
 
 		if VATT=='animdir' and project['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
-			path = prpaths.get('shotdir')+'/anim'
-			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():
-				path = prpaths.get('seqdir')+'/anim'
+			path = prpaths._ppget('shotdir')+'/anim'
+			if not path.exists() and (prpaths._ppget('seqdir')+'/anim').exists():
+				path = prpaths._ppget('seqdir')+'/anim'
 		else:
-			path = prpaths.get(VATT)
+			path = prpaths._ppget(VATT)
 
 		if 'solan2' in self.projectname:
 			path = Path(drives.feature+'solan2_animatic2/footage/%s/anim'%shotname)
@@ -457,13 +457,13 @@ class GetShotPath(object):
 
 		# more and more hacking shit
 		if step=='plate_root':
-			path = prpaths.get('shot')+'/plate'
+			path = prpaths._ppget('shot')+'/plate'
 		elif step=='sim':
-			path = prpaths.get('animdir')+'/cache'
+			path = prpaths._ppget('animdir')+'/cache'
 		elif step=='edit':
-			path = prpaths.get('editorial')
+			path = prpaths._ppget('editorial')
 		elif step=='vfx':
-			path = prpaths.get('shotdir')+'/vfx'
+			path = prpaths._ppget('shotdir')+'/vfx'
 
 		self.whawhawhat = VATT
 		self.projectpaths = prpaths

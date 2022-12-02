@@ -1,4 +1,5 @@
-from __future__ import division, print_function as _print_function # has division
+from __future__ import division, print_function # has division
+from qshot.qsix import basestring, map2, reload
 
 import qshot
 from qshot import loggers
@@ -11,9 +12,6 @@ import qshot.sql.model as m
 import qload
 from qload import publish_scratch
 from qload import requests
-from qshot.qsix import basestring
-from qshot.qsix import map2
-from qshot.qsix import reload
 
 LOG = loggers.getLogger(__name__)
 
@@ -36,6 +34,7 @@ def get_projectfiles2(entities, filters):
 
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
+	_ids = list(entities_by_id.keys())
 	ProjFile = m.ProjectFile
 
 	LOG.debug('get_projectfiles from db for %i entities (%i filters)'
@@ -62,6 +61,7 @@ def get_projectfiles2(entities, filters):
 
 	querystr = m.sqh.format_query(query)
 	all_files = requests.execute_query(querystr)
+
 
 	if 'dev' in __file__ and not qshot.sql.SQA_1_4:
 		file_ids = sorted([int(x['id']) for x in all_files])

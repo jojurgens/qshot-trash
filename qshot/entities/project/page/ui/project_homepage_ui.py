@@ -29,10 +29,6 @@ class Ui_Form(object):
 
 		self.webView = QtWebKit.QWebView(Form)
 		self.webView.setMaximumSize(QtCore.QSize(16777215, 222))
-		try:
-			self.webView.setUrl(QtCore.QUrl(_fromUtf8("file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/ui/jQuery-Ez-Background-Resize/index.html")))
-		except:
-			pass
 		self.webView.setObjectName(_fromUtf8("webView"))
 		self.verticalLayout_3.addWidget(self.webView)
 

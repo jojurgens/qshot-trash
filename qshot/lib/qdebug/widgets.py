@@ -1,17 +1,28 @@
 # This stuff is being moved from Qshot, but is not in use yet
 from __future__ import print_function, absolute_import
+from .qsix import unicode
 import os, sys
 
-from . import _IN_QSHOT
-from qshot.qsix import unicode
+from . import _USE_QSHOT4
 
-import qshot
-import qshot.icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qtwidgets as qtw
-import qshot.qt.qtwidgets2 as qtw2
-import qshot.qt.qthelpers as qth
-from qshot import loggers
+if _USE_QSHOT4:
+	import qshot4 as qshot
+	import qshot4.icons2 as qicons
+	from qshot4.qt import QtGui, QtCore, Qt
+	import qshot4.qt.qtwidgets as qtw
+	import qshot4.qt.qtwidgets2 as qtw2
+	import qshot4.qt.qthelpers as qth
+	import qshot4.qt.window as qtwindow
+	import qshot4.loggers as loggers
+else:
+	import qshot
+	import qshot.icons2 as qicons
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qtwidgets as qtw
+	import qshot.qt.qtwidgets2 as qtw2
+	import qshot.qt.qthelpers as qth
+	import qshot.qt.window2 as qtwindow
+	from qshot import loggers
 
 from . import error_handling
 from . import format_traceback
@@ -21,7 +32,10 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
-	from .refresh import refresh
+	if qshot._PY3:
+		refresh = None
+	else:
+		from .refresh import refresh
 
 	def raiseException(*x):
 		raise OverflowError('Oh my GODD!')

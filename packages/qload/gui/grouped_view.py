@@ -1,4 +1,3 @@
-# c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 """
 # # RuntimeWarning:
 #
@@ -40,8 +39,8 @@
 # 5! Slot   _on_group_expanded_toggled(bool)
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
+from qshot.qsix import basestring, range2, reload
 import sys
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
@@ -50,9 +49,6 @@ import qshot.thumbnail
 import qload.projectfile.projectfile_scratch as projectfile_scratch
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
-from qshot.qsix import basestring
-from qshot.qsix import range2
-from qshot.qsix import reload
 
 class GroupedViewModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None, entities=None):
