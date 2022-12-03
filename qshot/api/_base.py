@@ -354,21 +354,28 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			if instance_state(pattern).session:
 				resolved.append(pattern)
 			else:
-				# sqa record unbound from session, so need to fetch it over again
-				# the record has been emptied, except for the ID attr that is
-				# added by qshot.sql.base.init_on_load
-				try:
-					record_id = pattern.ID['id']
-				except:
-					from sqlalchemy.orm.exc import DetachedInstanceError
-					raise DetachedInstanceError("Record instance <%s %s> is not bound"
-					                            " to a Session. Failed to re-fetch the data."
-					                            % (pattern, hex(id(pattern))))
-				ent = table.find_one(table.id==record_id, precommit=C.precommit)
-				qshot.report_message('Re-fetched dead sqa record',
-				                     level = 'debug',
-				                     payload_data=pattern.ID)
-				resolved.append(ent)
+				if pattern.__dict__.get('id') is None:
+					# We're going to assume that this is a newly created record
+					# that hasn't been added to session yet. This can sometimes
+					# happen when batch creating and linking multiple records
+					resolved.append(pattern)
+				else:
+					# sqa record unbound from session, so need to fetch it over
+					# again. We can tell this by the fact that the record has
+					# been emptied, except for the ID attr that is added by
+					# qshot.sql.base.init_on_load
+					try:
+						record_id = pattern.ID['id']
+					except:
+						from sqlalchemy.orm.exc import DetachedInstanceError
+						raise DetachedInstanceError("Record instance <%s %s> is not bound"
+							                        " to a Session. Failed to re-fetch the data."
+							                        % (pattern, hex(id(pattern))))
+					ent = table.find_one(table.id==record_id, precommit=C.precommit)
+					qshot.report_message('Re-fetched dead sqa record',
+						                 level = 'debug',
+						                 payload_data=pattern.ID)
+					resolved.append(ent)
 
 		elif isinstance(pattern, (int, long))\
 		     or isinstance(pattern, (entitylist.Entity, cache.CachedEntity)):
