@@ -475,6 +475,11 @@ def _any_or_none(field, comparison, value):
 	# This is waaay too much magic!
 	# FixMe: Should we skip columns tyhat have default value ''?
 	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
 	schema = SCHEMA[table][attrname]
 	if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
 	                          'DateTime', 'Date'):
