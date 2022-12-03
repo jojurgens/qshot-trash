@@ -472,13 +472,27 @@ def like(field, operator, value): # contains, startswith, endswith
 		return field.notlike(value)
 
 def _any_or_none(field, comparison, value):
+	# This is waaay too much magic!
+	# FixMe: Should we skip columns that have default value ''?
+	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
+	schema = SCHEMA[table][attrname]
+	if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
+	                          'DateTime', 'Date'):
+		#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
+		return
+
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
 	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
 		#raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 		value = c.FILTER_NONE
+
 	if isinstance(value, tuple):
-		#raise TypeError('tuple') # why the fuck. We do allow lists
 		value = list(value)
 
 	if isinstance(value, list) and len(value)==1:
