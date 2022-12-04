@@ -194,7 +194,7 @@ class NukeActions(QtCore.QObject):
 
 def create_nuke_files(what, data, paths, **args):
 	from qshot import Path, LoggedInUser
-	signature = LoggedInUser.signature or ''
+	signature = ''
 	shotname = data.get('shotname', data['code'])
 	template = ''
 	if what == 'comp':

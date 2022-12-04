@@ -19,13 +19,13 @@ LOG = loggers.getLogger(__name__)
 qshot.constants.actions.openDir
 
 
-def handle_warning(text, title, callback=None):
+def _handle_warning(text, title, callback=None):
 	if callback:
 		callback(text, title)
 	else:
 		warnings.warn(text)
 
-def handle_error(text, title, exception_class=None, callback=None):
+def _handle_error(text, title, exception_class=None, callback=None):
 	if callback:
 		callback(text, title)
 	else:
@@ -35,7 +35,7 @@ def handle_error(text, title, exception_class=None, callback=None):
 def open_dir_2021(entities, movie=False):
 	# This is the nice new one. Everything else is using ugly old open_dir.py stuff
 	if not entities:
-		handle_warning('No entities specified')
+		_handle_warning('No entities specified')
 		return
 
 	paths = [_get_versionpath(e, movie=movie) for e in entities]
@@ -184,70 +184,3 @@ class open_slatefolder(qshot.Command):
 	def get_paths(self, slate):
 		import qshot.sm.slatepaths
 		return qshot.sm.slatepaths.get_paths(slate)
-
-"""
-class open_takefolder(qshot.Command): # deprecated on kardemomme
-	LOG.info('')
-	_extra_report_data = ['entity_info', 'takefolder']
-
-	def main(self):
-		self.paths = self.get_paths()
-		if self.paths is False:
-			return
-		if self.paths is None:
-			raise Exception('No paths')
-
-		ERRLOG = self.entity_info = self.parent._debug_info()
-		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
-
-		if not path.exists():
-			self.warning('Cannot find %s' % path)
-		else:
-			path.startfile()
-
-	def get_paths(self):
-		if 'shots' in self.args:
-			entity = self.args['shots'][0]
-		else:
-			entity = self.parent.first.sourcedata
-
-		if entity['entity_type'] == 'Cut': # CutPage hack 38292
-			entity = entity['shot']
-
-		if entity['entity_type'] == 'Shot':
-			filters = [['shots>Shot.id', 'is', [entity['id']]],
-			           ['status', 'is_not', 'planned']]
-			takequery = api._fnd('Take', fancyfilters=filters)
-			#take = api._fnd('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
-			if not takequery.records:
-				self.warning('This shot has no takes')
-				return False
-
-			take = takequery.data[0]
-		else:
-			take = entity
-
-		import qshot.sm.takepaths as dragpaths
-		paths = dragpaths.get_paths(**take)
-		paths = dragpaths.local_machine_hack(paths)
-		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
-		return paths
-
-class launch_dragonframe(open_takefolder):
-	LOG.info('')
-##	# equivalent action in take_menu
-##	def get_paths():
-##		take = menu.first.sourcedata
-##		import qshot.sm.takepaths as dragpaths
-##		return dragpaths.get_paths(**menu.first.sourcedata)
-
-	def main(self):
-		path = self.get_paths()['scene_dir'].replace('//','/')
-		if not path.exists():
-			QtGui.QMessageBox.warning(menu, 'Error',
-				                      'Cannot find %s'%path,
-				                      QtGui.QMessageBox.Ok)
-		else:
-			import subprocess
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
-"""

@@ -1,3 +1,6 @@
+import qshot
+qshot.RAISE_HELL('external/sqlalchemy')
+
 # sqlalchemy/__init__.py
 # Copyright (C) 2005-2014 the SQLAlchemy authors and contributors
 # <see AUTHORS file>

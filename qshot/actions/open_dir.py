@@ -40,7 +40,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 				missing.append(path)
 
 		for e in entities: # Version page only?
-			open_dir_command(entity_type, e,
+			_open_dir_command(entity_type, e,
 			                 callback = lambda *x: callback(missing, *x))
 		if missing:
 			if len(missing)==1:
@@ -102,16 +102,16 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 		app.show_error('Could not find\n.%s' % '\n'.join(missing))
 
 
-def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widget=None):
+def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, widget=None):
 	# called by open_dir - God what a mess
 	filepath, dirpath = '', ''
 	if entity_type == 'Shot':
-		#RAISE_HELL('open_dir_command > Shot')
+		#RAISE_HELL('_open_dir_command > Shot')
 		from qshot.commands import get_shotdir
 		dirpath = get_shotdir(entity, projectpaths)
 
 	if entity_type == 'Version':
-		#RAISE_HELL('open_dir_command>Version')
+		#RAISE_HELL('_open_dir_command>Version')
 		# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshot\entities\shot\page\shot_actions.py
 		import qshot.projectpaths.version_path as vpath
 		filepath = vpath.get_path(entity)

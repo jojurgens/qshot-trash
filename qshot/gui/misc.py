@@ -101,12 +101,7 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction2(schedule, 'Export Seqs to OmniPlan (%s)' % prj,
 							partial(omniExport, 'Sequence', prj),
 							icon=qicons.filetypes.excel)
-			schedule.addSeparator()
 
-		schedule.addSeparator()
-		qth.makeAction2(schedule, 'Export Kardemomme Asset/Shots',
-						acrun.kardemomme_asset_shots,
-						icon=qicons.filetypes.excel)
 		schedule.addSeparator()
 		qth.makeAction2(schedule, 'Batch create tasks...',
 						acrun.bulk_create_tasks,

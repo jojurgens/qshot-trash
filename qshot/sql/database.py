@@ -136,7 +136,8 @@ class DatabaseConfig(object):
 		if '_inited' not in self.__dict__:
 			self._inited = False
 			self.settings = get_settings()
-			self.sqlite      = sqlite      if sqlite is not None      else self.settings['sqlite']
+			self.sqlite_events = False
+			self.sqlite = sqlite      if sqlite is not None      else self.settings['sqlite']
 			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
 			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
 

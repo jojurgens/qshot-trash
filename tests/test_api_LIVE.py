@@ -55,7 +55,7 @@ class Test_live_fetch_many_to_many(unittest.TestCase):
 
 
 class Test_live_filters(unittest.TestCase):
-	def test_datefilters(self):
+	def __test_datefilters(self):
 		"""This test does NOT work with SqLite, as it doesn't have a datetime datatype"""
 		#if not api.find_one('Version', [['code', 'is', 'a']])
 		precommit = qshot.constants.precommit
@@ -110,7 +110,7 @@ class Test_live_filters(unittest.TestCase):
 		                              ['usernames', 'is', [u'Rasmus']]]})
 		assert query._queryset.query.one().code=='09_tree_trunk_003_comp'
 
-	def test_bbb_conditions_3(self):
+	def __test_bbb_conditions_3(self):
 		"""
 		SELECT `Task`.* FROM `Task`
 		WHERE `Task`.retired = false
@@ -133,7 +133,7 @@ class Test_live_filters(unittest.TestCase):
 		assert [t.code for t in query._queryset.query.all()] \
 			   == [u'09_tree_trunk_009_comp', u'fx']
 
-	def test_bbb_conditions_4(self):
+	def __test_bbb_conditions_4(self):
 		"""
 		SELECT `Task`.* FROM `Task`
 		WHERE `Task`.retired = false

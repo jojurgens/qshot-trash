@@ -146,7 +146,7 @@ class FileSequence(object):
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
-			return self.files[i]
+			return self.files[key]
 		raise AttributeError("AttributeError: '%s' object has no attribute '%s'"\
 		                     % (self.__class__.__name__, key))
 
@@ -164,7 +164,7 @@ class FileSequence(object):
 		from copy import deepcopy
 		dupe = self.__class__(None)
 		dupe.__dict__ = deepcopy(self.__dict__)
-		return this
+		return dupe
 
 	def copy(self):
 		cop = self.__class__(None)

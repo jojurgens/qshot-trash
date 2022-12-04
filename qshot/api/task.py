@@ -23,6 +23,8 @@ from .update import _set_record_value
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+_AUTO_ADD_TO_SESSION = False
+
 
 def create(entity,
 		   step       = NULL,
@@ -33,7 +35,7 @@ def create(entity,
 		   due_date   = NULL,
 		   project    = NULL, # redundant
 		   pipeline_task = True,
-		   add_to_session = True,
+		   add_to_session = _AUTO_ADD_TO_SESSION,
 		   commit =  True,
 		   **kw):
 	"""
@@ -95,14 +97,16 @@ def create(entity,
 		raise qshot.exc.ArgumentError("Must specify entity when 'pipeline_task ' is True")
 
 	# Resolve entities
-	entity = base.resolve_one(entity['entity_type'], entity)
+	entity = base.resolve_one(entity['entity_type'], entity,
+							  precommit=C.precommit_false)
 
 	if entity['entity_type'] not in ('Asset', 'Shot', 'Sequence'):
 		raise qshot.exc.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 	if not pipeline_task:
 		if kw.get('project'):
-			kw['project'] = base.resolve_one('Project', kw['project'])
+			kw['project'] = base.resolve_one('Project', kw['project'],
+											 precommit=C.precommit_false)
 	else:
 		kw['project'] = entity.project
 		if step in (-1,'',None, NULL, qshot._NO_VALUE):
@@ -120,12 +124,12 @@ def create(entity,
 		else:
 			raise qshot.exc.ArgumentError('code missing')
 
-	#---------------------------------------------------------------------------
-
+	#--------------------------------------------------------------------------
 	# Create the task
 	task = Task(code = code,
 	            project = kw.pop('project', None),
-	            step = kw.pop('step', ''))
+	            step = kw.pop('step', ''),
+	            add_to_session = add_to_session)
 
 	# Hook up to entity
 	if pipeline_task:
@@ -179,11 +183,11 @@ def update(tasks,
 	tm = time.time()
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
-	tasks = base.resolve_entities('Task', tasks)
+	tasks = base.resolve_entities('Task', tasks,
+								  precommit=C.precommit_false)
 
 	updated = []
 	for task in tasks:
-		# resolve and set user
 		if artist is not NULL:
 			user = _set_task_user(artist, task)
 			if user is not None:
@@ -237,7 +241,8 @@ def _set_task_user(artist, task):
 		qshot.RAISE_HELL('artist is NULL')
 		artist = []
 	if artist:
-		artist_record = base.resolve('User', artist)
+		artist_record = base.resolve('User', artist,
+									 precommit=C.precommit_false)
 		if task.users != [artist_record]:
 			task.users = [artist_record] # fires off a lot of queries!
 			task.usernames = artist_record.shortname
@@ -371,7 +376,8 @@ def find_or_create(entity, step, **kwargs):
 	"""
 	# 	Refactor of _deprecated_create_update(). Less lame
 	debug = kwargs.pop('debug', {})
-	entity = base.resolve(entity['entity_type'], entity)
+	entity = base.resolve(entity['entity_type'], entity,
+						  precommit=C.precommit_true)
 	existing_tasks = [t for t in entity.tasks if t.step==step]
 
 	if existing_tasks:

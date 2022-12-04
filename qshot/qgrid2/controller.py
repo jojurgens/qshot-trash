@@ -1,6 +1,6 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-from qshot.qsix import range2
+from qshot.qsix import long, unicode, basestring, range2
+
 __all__ = ['Controller']
 
 import sys, time
@@ -149,8 +149,10 @@ class Controller(QtCore.QObject):
 			self.__log.warn('You must define a unique name for this group of views')
 
 		self._subtabNameHack = subtabNameHack
-		self.gridView = None
-		self.boxView = None
+		self.gridView = None # type: _qgrid_view.TreeView
+		self.boxView = None # type: _qgrid_view.TreeView
+		#self.MODEL = None # type: _qgrid_model.TreeModel
+
 
 		self._widgets = {'viewButtons': None,
 		                 'toolBar': None,
@@ -265,7 +267,7 @@ class Controller(QtCore.QObject):
 		                      darkScheme = True, # fix!
 		                      caller = '',
 		                      secret = 'o2wi020e2i0ei',
-		                      storeClass = self._classes.get(c.QGRID_STORE))
+		                      storeClass = self._classes.get(c.QGRID_STORE))  #type: _qgrid_model.TreeModel
 
 		model.rebuildModel.connect(lambda: self._onDisplayDataBuilt(self.DATA))
 		model.modelDataEdited.connect(lambda x: self.signal_modelDataEdited.emit(x))
@@ -452,8 +454,8 @@ class Controller(QtCore.QObject):
 		previousModel = self.MODEL
 		previousData = self.DATA
 
-		self.DATA = data
-		self.MODEL = self._setupModel()
+		self.DATA = data # type: _qgrid_data.Data
+		self.MODEL = self._setupModel() # type: _qgrid_model.TreeModel
 		##if CRASHY.fixClearMethod:
 		##	self.clear(previousModel, previousData, destroy=True)
 		##else:

@@ -1,3 +1,5 @@
+import qshot
+qshot.RAISE_HELL('external/yaml')
 
 from error import *
 

@@ -529,9 +529,9 @@ def setup_logging(level=0,
 
 def setup_test_environment(default_username='unittest-user'):
 	from qshot.sql.database import DatabaseConfig
-	os.environ['QSHOT_SQLITE'] = 'True'
+	#os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
-	DatabaseConfig().init(sqlite=True)
+	DatabaseConfig(sqlite=True).init()
 	import qshot.startup
 	user = qshot.startup.create_default_user(name=default_username)
 

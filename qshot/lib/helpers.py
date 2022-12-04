@@ -1,13 +1,12 @@
 # -*- coding: utf-8-*-
 
 '''Bunch of general purpose tools.'''
-from __future__ import print_function
-from __future__ import division
-from __future__ import absolute_import
+from __future__ import print_function, division, absolute_import
 from six.moves import reduce
 from qshot.qsix import basestring, long, unicode
 
-import os, sys, time
+import sys
+import datetime as dt
 from fnmatch import fnmatch
 from . timedate import sec2str, seconds_to_string, days_in_month
 from qshot.qsix import range2

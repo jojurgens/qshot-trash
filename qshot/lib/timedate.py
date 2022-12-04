@@ -54,7 +54,7 @@ PRINT = False
 def datetime_to_epoch(datetime_):
 	# TODO: we loose microseconds when doing this
 	# http://stackoverflow.com/questions/6999726/python-getting-millis-since-epoch-from-datetime
-	return time.mktime(self.datetime.timetuple())
+	return time.mktime(datetime_.timetuple())
 
 
 def epoch_to_datetime(epoch):
