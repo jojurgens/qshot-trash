@@ -128,7 +128,7 @@ class BasicDict(object):
 
 	def update(self, other):
 		if isinstance(other, sdict):
-			self.__dict__.update(data)
+			self.__dict__.update(other)
 		elif isinstance(other, sdict):
 			data = other.__dict__.copy()
 			del(data['_keys'])

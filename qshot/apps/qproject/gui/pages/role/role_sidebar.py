@@ -148,7 +148,7 @@ class SideBar(sidebar.SideBar):
 		self.populateBoxes()
 
 	def populateBoxes(self, forceRefresh=False):
-		# Experiment
+		# Experiment - same mothod exists in multiple places
 		getterArgs = {}
 		#if self.boxes.stuff.funnyOnly.isChecked():
 		#	getterArgs['skattefunny'] = True

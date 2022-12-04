@@ -371,14 +371,14 @@ class test_PathStr(unittest.TestCase):
 
 	def test_equal(self):
 		first, second = 'C:/a/b/c', 'C:/a/b//c'
-		assert Path(first).equal(second)
+		assert Path(first)._path_equal(second)
 		assert Path(first) != second
-		assert not Path(first).equal(second, ignore_slash=False)
+		assert not Path(first)._path_equal(second, ignore_slash=False)
 
 		first, second = 'C:/foo/bar', 'C:/FOO/BAR'
-		assert Path(first).equal(second, ignore_case=True)
+		assert Path(first)._path_equal(second, ignore_case=True)
 		assert Path(first) != second
-		assert not Path(first).equal(second, ignore_case=False)
+		assert not Path(first)._path_equal(second, ignore_case=False)
 
 	def test_append_date(self):
 		#Path.append_date
@@ -396,7 +396,6 @@ class test_PathStr(unittest.TestCase):
 		assert dateString2, Path('hello.txt').append_date(now=True, format=formatting)
 
 	def test_abspath(self):
-		return
 		assert Path().abspath() == Path(__file__).parent
 		up = Path(__file__).up(3)
 		up.chdir()

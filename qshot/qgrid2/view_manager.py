@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import long, unicode
 
 __all__ = ['ViewManager']
 
@@ -12,6 +13,9 @@ from . import view as _qgrid_view
 from . import methods as _qgrid_methods
 from . config import CRASHY
 from . import config as _qgrid_config
+if 0:
+	from .controller import Controller
+	from .model import TreeModel
 
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
@@ -22,9 +26,9 @@ class ViewManager(object):
 
 	def __init__(self, parent,
 	             globalGridOptions2018 = None,
-	             classes=None,
-	             controller = None,
-	             model = None,
+	             classes = None, # type: dict|None
+	             controller = None, # type: Controller|None
+	             model = None, # type: TreeModel|None
 	             sortBy = '',
 	             groupBy = '',
 	             gridConfig = None,
@@ -37,11 +41,12 @@ class ViewManager(object):
 		self._parent = parent
 		self._globalGridOptions2018 = globalGridOptions2018
 		self.classes = classes
-		self.controller = controller
+		self.controller = controller # type: Controller
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
 		self.GROUPINGCOCK = None
-		self.currentView = None
+		self.currentView = None # type: _qgrid_view.TreeView|_qgrid_view.ListView
+		
 		self._parentName2018 = parentName2018
 
 		self.setupTreeViews()
@@ -62,13 +67,17 @@ class ViewManager(object):
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 		    }
-		klass = self.classes['View']
-		self.gridView = klass(objectName2018=self._parentName2018+'/TrView', **args)
+		klass = self.classes['View'] # type: _qgrid_view.ListView|_qgrid_view.TreeView
+		self.gridView = klass(
+			objectName2018=self._parentName2018+'/TrView', 
+			**args) # type: _qgrid_view.TreeView
 
 		self.controller.MODEL.initialLoad = False
 		self.gridView._updateThumbnailSize()
 
-		self.boxView = _qgrid_view.ListView(objectName2018=self._parentName2018+'/LstView', **args)
+		self.boxView = _qgrid_view.ListView(
+			objectName2018=self._parentName2018+'/LstView',
+			**args) # type: _qgrid_view.ListView
 		self.boxView.setModel(self.controller.MODEL)
 
 	def parent(self):

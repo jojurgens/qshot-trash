@@ -551,8 +551,6 @@ class SeqListWidget(_ListBase):
 			# 2023 - project not set yet
 			return
 		self._log.debug('loadListWidget 1')
-		import qshot.qt.style.config.gui as guiconfig3 # circular import
-		c = guiconfig3.colors.task_status
 
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy

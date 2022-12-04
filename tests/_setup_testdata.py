@@ -57,7 +57,7 @@ def two_projects_with_assets(commit=True):
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	project_args = project_args or {}
-	for k, v in [('projectdir','c:/project')]:
+	for k, v in [('path_root','c:/project')]:
 		if k not in project_args:
 			project_args[k] = v
 	project = m.Project(project_args.pop('code', 'project'),

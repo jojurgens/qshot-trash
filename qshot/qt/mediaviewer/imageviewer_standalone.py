@@ -766,6 +766,6 @@ if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
 
 	gui = ImageViewer(parent = None,
-	                  pixmap = r"N:\sabeltann\asset\char\oldSailor\design\Pirate_Jo_turnaround_05_SN.jpg")
+	                  pixmap = r"N:\2019_sabeltann\asset\char\oldSailor\design\Pirate_Jo_turnaround_05_SN.jpg")
 	gui.show()
 	qapp.exec_()

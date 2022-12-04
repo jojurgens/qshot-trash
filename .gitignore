@@ -53,3 +53,15 @@ credentials.py
 /qshot/apps/export_data
 /qshot/entities/skattefunn/scripts
 /qshot/qt/style/stylesheet/qss
+/.vscode
+/external
+/resources
+/resources/icons
+/resources/splashscreens
+/splashscreens
+/qshot/work
+*.rar
+/docs
+/qshot/qgrid
+/qshot/qgrid3
+/qshot/lib/qpath/_py3path.py

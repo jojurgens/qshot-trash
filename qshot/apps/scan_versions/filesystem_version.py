@@ -2,13 +2,9 @@ from __future__ import division
 import os
 import re
 import datetime as dt
-import qshot.config.naming as qname
 import qshot.lib.helpers as h
-from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
-from qshot.entities.version.version_helpers \
-	 import (extract_version_number, is_versionname,
-			 get_latest_version, latest_version, get_path_template)
+from qshot.entities.version.version_helpers import extract_version_number
 
 
 from qshot import loggers

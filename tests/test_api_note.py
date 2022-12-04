@@ -55,11 +55,17 @@ class test_Api_Note(unittest.TestCase):
 			print('Skip TestVariousStuff.test_api_cache2() in Python 3')
 			return
 		project = m.Project('prj')
-		ass = m.Asset('ass', project=project, _thumbnail=THUMBNAIL)
+		ass = m.Asset('ass',
+					  project = project,
+					  _thumbnail = THUMBNAIL,
+					  add_to_session = True)
 		#task = api_task.create(ass, 'anim')
 		#task._thumbnail = 'taskthumb'
 
-		note1 = api_note.create(subject='unittest', author='unittest', assets=ass, commit=False)
+		note1 = api_note.create(subject = 'unittest',
+								author = 'unittest',
+								assets = ass,
+								commit = False)
 		assert note1.project is project
 		assert note1.assets == [ass]
 		assert not note1.tasks
@@ -126,14 +132,17 @@ class test_Api_Note(unittest.TestCase):
 		assert_raises('SchemaError', api_note.create, subject='unittest', author='unittest',
 	              error_message='Notes must be linked to an entity')
 
-		assets = m.Asset('ass'), m.Asset('ass2')
+		assets = (
+			m.Asset('ass'),#, add_to_session=True),
+			m.Asset('ass2')#, add_to_session=True)
+		)
 		assert_raises('SchemaError', api_note.create,
 		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can be only be linked to a single asset')
+		              error_message='Notes can only be linked to a single asset')
 
 		assert_raises('SchemaError', api_note.create,
 		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can be only be linked to a single asset')
+		              error_message='Notes can only be linked to a single asset')
 
 		assert_raises('NothingFoundError', api_note.create,
 		              subject='unittest', author='unittest', assets=999,
