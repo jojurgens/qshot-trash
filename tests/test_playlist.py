@@ -74,8 +74,10 @@ class _Test_base(unittest.TestCase):
 		Playlist = m.Playlist(code       = 'friday_review',
 		                      name       = 'Friday Review',
 		                      project    = self.project,
-		                      shots      = sorted(set([x.shot for x in items2])),
-		                      sequences  = sorted(set([x.sequence for x in items2])),
+		                      shots      = sorted(set([x.shot for x in items2]),
+												  key=lambda x: x.code),
+		                      sequences  = sorted(set([x.sequence for x in items2]),
+												  key=lambda x: x.code),
 		                      play_items = items2,
 		                      _thumbnail = items2[0]._thumbnail)
 		Playlist.add_to_session(True)

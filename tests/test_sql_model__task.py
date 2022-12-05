@@ -64,7 +64,7 @@ class test_Model_Task(unittest.TestCase):
 		assert TASK.usernames == ''
 		assert TASK.status == ''
 
-	def test_1validator_user(self):
+	def test_validator_user(self):
 		#if os.getenv('QSHOT_SQLITE'):
 		#	warnings.warn('test_validator_user cannot run when using sqlite')
 		users = _setup_testdata.create_users({}, commit=False)
@@ -101,17 +101,19 @@ class test_Model_Task(unittest.TestCase):
 
 		assert TASK3.users == users
 
-		if qshot.sql.SQA_1_4:
-			assert TASK3.usernames == 'frank,ollie'
-		else:
-			assert TASK3.usernames is None # huh - 1.3 only?
+		#if qshot.sql.SQA_1_4:
+		#	gudd = TASK3.usernames
+		#	assert TASK3.usernames == 'frank,ollie'
+		#else:
+		#	assert TASK3.usernames is None # huh - 1.3 only?
+		assert TASK3.usernames is None
 		TASK3.commit()
 		assert TASK3.usernames == 'frank,ollie'
 
-		if qshot.sql.SQA_1_4:
-			assert TASK3._usernames_debug == 'before_update 3'
-		else:
-			assert TASK3._usernames_debug == 'before_insert 3'
+		#if qshot.sql.SQA_1_4:
+		#	assert TASK3._usernames_debug == 'before_update 3'
+		#else:
+		assert TASK3._usernames_debug == 'before_insert 3'
 
 
 def run():

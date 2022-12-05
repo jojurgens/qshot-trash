@@ -844,7 +844,7 @@ class PathStr(_base):
 		if key=='basename':
 			return self.name
 
-		raise TypeError("Path has no attribute or method named '%s'" % key)
+		raise AttributeError("Path has no attribute or method named '%s'" % key)
 
 	@classmethod
 	def cwd(cls):

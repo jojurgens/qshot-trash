@@ -8,6 +8,7 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.sql.model as m
 from . import db
+from . import cache
 
 def create_project(code,
                    name         = '',

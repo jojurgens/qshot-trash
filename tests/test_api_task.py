@@ -360,8 +360,13 @@ class TaskBoxFilters(unittest.TestCase):
 		args2 = self._make_args({c.t_workStatusesOnly: True})
 		query2 = sbload.BuildBoxQuery__FIND('status', args2, logger)
 		querystr2 = query2.format_query(pretty=False).replace('\n',' ')
-		assert ("`Task`.status NOT IN ('wtg', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
-		        " AND `Task`.status IS NOT NULL") in querystr2
+		assert ("`Task`.status NOT IN"
+				" ('wtg', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
+		        ) in querystr2
+
+		# Hm, we need to remove auto NULL hack since it causes a lot of problems...
+		# Doesnt matter anyway in this case, since Task.status has default ''
+		assert " AND `Task`.status IS NOT NULL" in querystr2
 
 
 

@@ -29,10 +29,12 @@ class LoggedInUser(object):
 	_USER = None
 
 	def _get_user(cls):
+		import qshot.constants, qshot.startup
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
 			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
 				from qshot.sql.model import User
-				user = User.find_one(User.code=='qshot', precommit=False) # this causes some problems with events.py, it seems
+				user = User.find_one(User.code=='qshot',
+				                     precommit=False) # this causes some problems with events.py, it seems
 				return cls._set_user_properties(user)
 			return cls._USER
 
@@ -40,7 +42,8 @@ class LoggedInUser(object):
 			from qshot.sql.model import User
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!
-			users = User.find(User.login==cls._USERNAME, precommit=False)
+			users = User.find(User.login==cls._USERNAME,
+			                  precommit=False)
 			if not users:
 				# Once more, with feeling
 				users = User.find(User.email==cls._USERNAME+'@qvisten.no',
@@ -54,7 +57,6 @@ class LoggedInUser(object):
 				if users:
 					return cls._set_user_properties(users[0])
 				elif os.getenv('QSHOT_SQLITE'):
-					import qshot.startup
 					demo_user = qshot.startup.create_default_user('Demo User')
 					return cls._set_user_properties(demo_user)
 				else:
@@ -146,7 +148,7 @@ class LoggedInUser(object):
 		return cls._get_user()
 
 	@classmethod
-	def clear(cls):
+	def clear(cls, refetch=True):
 		# Used by replace_sessions, since user instance on this will belong to
 		# an expired session. Though seriously, why would we need cls._USER to
 		# be an SqlAlchemy instance?
@@ -154,12 +156,13 @@ class LoggedInUser(object):
 		if hasattr(cls, '_userdata'):
 			del cls._userdata, cls._userhash
 
-		# Get user again immediately. Up until now, we've done this lazily when
-		# it's needed, but there are some edge cases where a new Sqlalchemy record
-		# gets created and THEN the user is fetched during record creation in
-		# order to set the created_by property. This may lead to problems with
-		# the new sqa instance not being committed yet
-		cls._get_user()
+		if refetch:
+			# Get user again immediately. Up until now, we've done this lazily when
+			# it's needed, but there are some edge cases where a new Sqlalchemy
+			# record gets created and THEN the user is fetched during record
+			# creation in order to set the created_by property. This may lead to
+			# problems with the new sqa instance not being committed yet
+			cls._get_user()
 
 	@classmethod
 	def _refetch_from_db(cls):

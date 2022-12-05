@@ -401,7 +401,7 @@ class test_PathStr(unittest.TestCase):
 	def test_abspath(self):
 		assert Path().abspath() == Path(__file__).parent
 		up = Path(__file__).up(3)
-		up.chdir()
+		up._path_chdir()
 		assert Path().abspath() == up
 
 	def test_fnmatch(self):

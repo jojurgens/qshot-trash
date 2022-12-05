@@ -290,9 +290,11 @@ class _basebase(object):
 	def _get_project(self, only_if_single=True):
 		if self.entity_type == 'Project':
 			return self
-		projects = [x.project for x in self] \
-		    if isinstance(self, EntityList) else [self.project]
-		if only_if_single and len(set(projects)) > 1:
+		if isinstance(self, EntityList):
+			projects = [x.project for x in self]
+		else:
+			projects = [self.project]
+		if only_if_single and len(set([p.id for p in projects])) > 1:
 			return None
 		return projects[0]
 
@@ -419,6 +421,9 @@ class Entity(_basebase):
 		else:
 			return '<%s %s (%s)>' \
 			       % (classname, self.code, self.id)
+
+##	def __hash__(self):
+##		return hash(self.id)
 
 	def __contains__(self, key):
 		return key in self.__dict__

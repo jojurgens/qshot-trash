@@ -82,18 +82,6 @@ class Base(object):
 		else:
 			raise qshot.RAISE_HELL('Code not set')
 
-		for k, v in kwargs.items():
-			if k not in columns:
-				qshot.RAISE_HELL("'%s' is not a column on %s table"
-								 % (k, self.__tablename__))
-			# sq.Column config for each entry passed as named argument
-			# Note that sq.backref attrs are not included
-			column = columns.get(k)
-			if column is not None and column.info.get('join'):
-				self._set_joined_attr(k, v)
-			else:
-				setattr(self, k, v)
-
 		# auto set auditing columns
 		# maybe move this to insert event?
 		if 'created_at' in columns and not self.created_at:
@@ -107,6 +95,18 @@ class Base(object):
 			and not self.created_by_str
 			and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
+
+		for k, v in kwargs.items():
+			if k not in columns:
+				qshot.RAISE_HELL("'%s' is not a column on %s table"
+								 % (k, self.__tablename__))
+			# sq.Column config for each entry passed as named argument
+			# Note that sq.backref attrs are not included
+			column = columns.get(k)
+			if column is not None and column.info.get('join'):
+				self._set_joined_attr(k, v)
+			else:
+				setattr(self, k, v)
 		if add_to_session:
 			self.add_to_session()
 
