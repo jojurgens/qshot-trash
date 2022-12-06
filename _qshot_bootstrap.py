@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.2-beta2'
+__version__ = '3.8.2b'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -66,9 +66,9 @@ def global_argparse(groups='all', name='', experimental=False):
 	      -style {dark,light}   Gui only. What Qt style to use.
 	      -qt {pyqt4,pyqt5,pyside,pyside2}
 	    						Gui only, Choose which Qt wrapper to use. Qshot will
-	    						select PySide2 automaticaly when running in Maya,
+	    						select PySide2 automatically when running in Maya,
 	    						Nuke, Rv, etc. If PyQt4 can't be found, it will fall
-	    						back to PyQt5, then PySide2
+	    						back to PySide2, then PyQt5
 
 	    Database:
 	      -database DATABASE    Specify database url - eg
