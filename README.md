@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+3.8.2
+------------------
+*December 2022*
+
+* QClock: 
+  - Added subscribe/props functionality to app; replace most contextChanged 
+    with propsChanged on widgets
+  - Recent Tasks/My Tasks dialogs in main gui
+  - Cache FM user & project
+  - Added app._running_gui - separate gui functionality as much as possible
+
+* Show new alphabetized usermenu in task context menu
+* Refacforing messageBox doialogs: 
+  - All messageBoxes are built by a single factory function. 
+  - Cleanup app.show_message(), show_warning() etc
+
 
 
 3.8.1

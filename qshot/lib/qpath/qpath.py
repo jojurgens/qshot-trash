@@ -706,7 +706,7 @@ class PathStr(_base):
 		'''
 		# We may want to change how a couple of these methods work,
 		# so just some extra debug stuff to help us locate all usages
-		_stupid_deprecation_checker('equal')
+		_stupid_deprecation_checker('equal', secret)
 		first = unicode(self)
 		second = unicode(other)
 
