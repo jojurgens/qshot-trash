@@ -324,7 +324,7 @@ class CreateThumbnailFilmstrip(object):
 		DragonFrame take hack - hq frames are a lot smaller, so quicker conversion"""
 		ent = self.entity
 		assert isinstance(self.path, Path)
-		if any([x in ent.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+		if any([x in ent.path_base for x in ['_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']]):
 			name = '_'.join(self.path.parent.name.split('_')[:-1])
 			hq_path = Path(self.path.up(2), name+'_feed/hq/', self.path.name)
 			if hq_path.parent.exists():
@@ -563,7 +563,8 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 			##			# source is 1998x1080 + + 1158
 			##			frames[i] = f+'[1998x1178+0+0]'
 			##			#frames[i] = f+'[1998x1080+0+1]'
-			if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+			if any([x in frames[0] for x in ['_X1','_X2','_X3','_X4',
+											 '_X5','_X6','_X7','_X8']]):
 				if 'hq' not in frames[0]:
 					for i,f in enumerate(frames):
 						# Solan shoot - original resolution is 2103x1401

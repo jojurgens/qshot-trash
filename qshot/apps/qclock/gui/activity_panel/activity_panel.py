@@ -223,7 +223,6 @@ class ActivityApp(App):
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
-		debug = []
 
 		if refresh_projects:
 			self._log.debug('Context: Refresh projects')
@@ -303,11 +302,19 @@ class ActivityApp(App):
 									 refresh_activities=True)
 			elif args['what'] == 'activities':
 				activity = args['value']
+				#if isinstance(activity, list):
+				#	# hack
+				#	self.refresh_context(activities = [],
+				#						 clear_tasks = True)
+				#	return
+				if isinstance(activity, dict):
+					refresh_tasks = activity['_is_qshot']
+				else:
+					refresh_tasks = False
+
 				self.refresh_context(active_activity = activity,
-									 refresh_tasks = (activity['_is_qshot']
-													  if activity else False),
-									 clear_tasks = (not activity['_is_qshot']
-													if activity else False))
+									 refresh_tasks = refresh_tasks,
+									 clear_tasks = not refresh_tasks)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])
 			else:

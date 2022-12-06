@@ -100,7 +100,7 @@ def update_thumbnails(projectname, overwrite=True):
 
 def set_default_thumbnail(projectname):
 	seqs = api._fnd('Sequence', project=projectname)
-	seqs.fetch_shots()
+	seqs.shots # prefetch all shots
 
 	for q in seqs:
 		if not q._thumbnail and q.shots:

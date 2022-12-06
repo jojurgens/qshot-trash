@@ -318,7 +318,7 @@ class QClock(object):
 
 	def message_from_child(self, action, *args, **kwargs):
 		"""
-		Lazy ass alternative to passing signals up from an widget all the
+		Lazy ass alternative to passing signals from a widget all the
 		way up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.

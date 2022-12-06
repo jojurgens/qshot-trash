@@ -339,7 +339,7 @@ class DebugText(QtGui.QTextEdit):
 						' <b>id:</b> {id}, <b>name:</b> {name}, <b>state:</b> {state}'
 						'\n\n'
 						.format(**context.active_project))
-		if context.active_activity:
+		if isinstance(context.active_activity, dict):
 			text.append(u'ACTIVITY:\nid: {id}, label: {label}, ended_task: {ended_task}'
 						.format(**context.active_activity))
 			html.append(u'<br>ACTIVITY:<br>\n'

@@ -280,37 +280,39 @@ class EntityPage(object):
 	def objectName(self):
 		return self.objectName2018
 
-	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
-		from . import entity_page_gui
-		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
-		            or entity_page_gui.EntityPage_Gui)
-
-		self.GUI = guiClass(self, APPX=self.app18,
-		                    parentName2018=self.objectName2018)
-		self.gui = self.GUI
-		isinstance(self.gui, entity_page_gui.EntityPage_Gui)
-		self.GUI.buildGui()
-
-		self.pageGrid = self.GUI.guiGrid
-		assert isinstance(self.pageGrid, entity_grid.PageGrid)
-
-		self.toolBar = self.GUI.toolBar
-		self.sub_tabs = self.GUI.sub_tabs
-		self.sidebar = self.GUI.sidebar
-		#self.details = self.GUI.details # BROKEN!
-
-		# rename stuff to this
-		self.rightPane = self.GUI.rightPane
-		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
-		self.detailsTab = self.GUI.details
-
-		self.PANELS = entity_page_gui.PanelManager(self)
-
-		self._init_slots_after_build()
-		self._internal['built'] = True
-		self.restoreSettings()
-		self._afterBuild()
+		try:
+			from . import entity_page_gui
+			guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
+				        or entity_page_gui.EntityPage_Gui)
+	
+			self.GUI = guiClass(self, APPX=self.app18,
+				                parentName2018=self.objectName2018)
+			self.gui = self.GUI
+			isinstance(self.gui, entity_page_gui.EntityPage_Gui)
+			self.GUI.buildGui()
+	
+			self.pageGrid = self.GUI.guiGrid
+			assert isinstance(self.pageGrid, entity_grid.PageGrid)
+	
+			self.toolBar = self.GUI.toolBar
+			self.sub_tabs = self.GUI.sub_tabs
+			self.sidebar = self.GUI.sidebar
+			#self.details = self.GUI.details # BROKEN!
+	
+			# rename stuff to this
+			self.rightPane = self.GUI.rightPane
+			self.bottomPane = self.GUI.sub_tabs # oh, what a mess
+			self.detailsTab = self.GUI.details
+	
+			self.PANELS = entity_page_gui.PanelManager(self)
+	
+			self._init_slots_after_build()
+			self._internal['built'] = True
+			self.restoreSettings()
+			self._afterBuild()
+		except:
+			qshot.report_exception()
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier

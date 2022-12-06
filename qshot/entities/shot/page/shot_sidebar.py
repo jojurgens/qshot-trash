@@ -49,19 +49,24 @@ class SideBar(sidebar.SideBar):
 
 		bx18['seqlist'] = {
 		    'boxClass': sidebar_seqlist.Box_SeqList,
-		    'boxTitle': 'Sequence'}
-
+		    'boxTitle': 'Sequence'
+		}
 		bx18['sm_misc'] = {
 			'boxClass': Box_ShotData,
-			'boxTitle': 'Shot Data'}
-
-		if dconf.show_qube_page.getbool(self.config_page['project']['id']):
-			from  qshot.gui.pages import get_page_module
-			module = get_page_module('qube', '', 'shot_sidebar_qube')
-			import render_page.page.shot_sidebar_qube as module
-			bx18['qube']= {
-			    'boxClass': module.Box_Qube,
-			    'boxTitle': 'Qube'}
+			'boxTitle': 'Shot Data'
+		}
+		try:
+			if dconf.show_qube_page.getbool(self.config_page['project']['id']):
+				from  qshot.gui.pages import get_page_module
+				module = get_page_module('qube', '', 'shot_sidebar_qube')
+				import render_page.page.shot_sidebar_qube as module
+				bx18['qube']= {
+					'boxClass': module.Box_Qube,
+					'boxTitle': 'Qube'
+				}
+		except:
+			# Not terribly important, so just keep on truckin'
+			qshot.report_exception() 
 
 		bx18['version_date']= {
 		    'boxClass': sidebar_datebox.ShotVersionDateBox,

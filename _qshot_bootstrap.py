@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0-beta1-py3'
+__version__ = '3.9.0-beta1b-py3'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -62,9 +62,9 @@ def global_argparse(groups='all', name='', experimental=False):
 	      -style {dark, light}   Gui only. What Qt style to use.
 	      -qt {pyqt4, pyqt5, pyside, pyside2}
 	    						Gui only, Choose which Qt wrapper to use. Qshot will
-	    						select PySide2 automaticaly when running in Maya,
-	    						Nuke, Rv, etc. If PyQt4 can't be found, it will fall
-	    						back to PyQt5, then PySide2
+	                            select PySide2 automatically when running in Maya,
+	                            Nuke, Rv, etc. If PyQt4 can't be found, it will fall
+	                            back to PySide2, then PyQt5
 
 	    Database:
 	      -database DATABASE    Specify database url - eg
