@@ -22,7 +22,7 @@ FROM `qa_hours` AS hr
 WHERE hr.`sheet_year`=%i
 AND hr.`sheet_month`=%i
 GROUP BY hr.sheet_employee_id, ac.id
-HAVING COUNT(*)>1""" % (NOW.year, 10)
+HAVING COUNT(*)>1""" % (NOW.year, 11)
 
 rows = execute_fm_query(QUERY)
 if not rows:

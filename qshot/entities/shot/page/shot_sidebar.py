@@ -66,7 +66,7 @@ class SideBar(sidebar.SideBar):
 				}
 		except:
 			# Not terribly important, so just keep on truckin'
-			qshot.report_exception() 
+			qshot.report_exception()
 
 		bx18['version_date']= {
 		    'boxClass': sidebar_datebox.ShotVersionDateBox,

@@ -32,6 +32,7 @@ if ARGS.create_demo_project:
 	import qshot.startup
 	qshot.startup.create_demo_project()
 
+SINGLE_INSTANCE = not qshot.DEV2022 # allow mutiple instances while debugging in Maya and Nuke
 QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
 		   projectname='', page='',
@@ -47,8 +48,8 @@ def launch(parent=None, splashscreen=None, show=True,
 	if not page:
 		page = ARGS.page
 
-	if QSHOT_APP_WINDOW:
-		# We only allow one instance of the gui
+	if SINGLE_INSTANCE and QSHOT_APP_WINDOW:
+		# We normally only allow one instance of the gui
 		QSHOT_APP_WINDOW[1].show()
 		return QSHOT_APP_WINDOW
 
@@ -92,13 +93,10 @@ def launch(parent=None, splashscreen=None, show=True,
 		splashscreen.deleteLater()
 
 	QSHOT_APP_WINDOW = [app, gui]
-	if _qshot_bootstrap._IS_NUKE:
-		return gui
-	else:
-		if show:
-			gui.show()
-		qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
-		return app, gui
+	if show:
+		gui.show()
+	qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
+	return app, gui
 
 def _run_with_coverage():
 	import coverage

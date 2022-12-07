@@ -69,8 +69,6 @@ def run():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock import config
-
 	from qshot.apps.qclock import app, app_old
 	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
 				  else app.QClock)

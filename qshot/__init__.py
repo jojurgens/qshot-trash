@@ -120,6 +120,7 @@ def launch(*args, **kwargs):
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
+qshot = launch
 
 def qload(): # deprecate
 	from . import startup

@@ -5,9 +5,7 @@ from .qsix import reload, basestring
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
-import warnings
 from . import config
-from . import helpers
 
 _PRINT_ERRORS = True
 _IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
@@ -142,7 +140,7 @@ class Reporter(object):
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
-			_no_rollbar_fallback(exc_info)
+			_no_rollbar_fallback(message)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
@@ -193,7 +191,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
 	if _IS_NUKE:
-		_no_rollbar_fallback(exc_info)
+		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_exception(**args)

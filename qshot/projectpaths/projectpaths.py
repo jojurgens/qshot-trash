@@ -235,7 +235,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		if LOGGING:
 			msg = ('%s, %s, %s, %s, %s, %s' \
 			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
-			self.__debug2(msg)
+			self._log.debug(msg)
 
 		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
 			if args[k] in ('',None):
@@ -393,7 +393,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	              custom1='',
 	              format='',
 	              **discard):
-		self.__debug2('')
+		self._log.debug('')
 		args = locals().copy()
 		del(args['self'], args['discard'])
 
@@ -414,7 +414,6 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 			return True
 		else:
 			return key in self.paths
-		return paths
 
 	@property
 	def editorial(self):
