@@ -2,11 +2,10 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 import qshot
-import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 from . import db
-from ._base import _auto_session, m, UniqueNameError
+from ._base import _auto_session, m
 from . import cache
 
 @_auto_session
@@ -149,6 +148,10 @@ def guess_project_icon(
 	project,
 	fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True
 ):
+	import qshot.icons2 as qicons
+	if not project:
+		return qicons.shotgun.Project
+
 	projectname = project if isinstance(project, basestring) else project['code']
 	if 'kardemomme' in projectname.lower():
 		icon = get_project_icon({'code': 'kardemommeby'})
@@ -156,7 +159,7 @@ def guess_project_icon(
 		icon = get_project_icon({'code': 'kutoppen'})
 	elif 'aukrust' in projectname.lower():
 		icon = get_project_icon({'code': 'aukrust'})
-	elif 'vukkene' in projectname.lower():
+	elif 'bukkene' in projectname.lower():
 		icon = get_project_icon({'code': 'bukkene'})
 	else:
 		if isinstance(project, basestring):
@@ -164,7 +167,6 @@ def guess_project_icon(
 		icon = get_project_icon(project)
 	if not icon and \
 	   fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource:
-		import qshot.icons2 as qicons
 		return qicons.shotgun.Project
 	return icon
 
