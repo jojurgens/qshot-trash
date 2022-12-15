@@ -30,7 +30,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	                              ('workfile',workfile)) if y in ('',None)]
 	if missing_args:
 		raise qshot.exc.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
-	if not isinstance(entity, (list,set,tuple, EntityList)):
+	if not isinstance(entity, (list, set, tuple, entitylist.EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
 		entity = [entity]
@@ -53,7 +53,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# Remove drive and project folder from path. This assumes that the path
 		# is C:/big_commercial, N:/MyMovie or similar
 		path = Path(workfile)
-		path_base = resolve_path2._r2_split_project(workfile)[1]
+		path_base = resolve_path2.split_project(workfile)[1]
 
 		if  kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are

@@ -365,10 +365,10 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\qshot\vendor',
 		]
 	poopers.extend([
-		r'C:\qVisten_pipeline\qshot\qshot-3.5-alpha',
-		r'C:\qVisten_pipeline\qshot\qshot-3.5-alpha\external',
-		r'C:\qVisten_pipeline\qshot\qshot-4',
-		r'C:\qVisten_pipeline\qshot\qshot-4\external'
+		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
+		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
+		r'C:\qVisten_pipeline\qshot\qshoT-4',
+		r'C:\qVisten_pipeline\qshot\qshoT-4\external'
 	])
 	sys.path = poopers + syspath
 

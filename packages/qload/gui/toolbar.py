@@ -65,14 +65,14 @@ class QLoadToolBar(QtGui.QToolBar):
 			                   tooltip = _tooltip(HOOKS.save_snapshot,
 			                                      'Save a snapshot of currently open file'))
 
-		if self._options['show_publish_action']:
-			actions[HOOKS.publish] = \
-				qth.makeAction(self, 'Publish...',
-				               lambda: emit(HOOKS.publish),
-				               qicons.qshot.qpublish16,
-				               shortcut = 'Ctrl+U',
-				               tooltip = _tooltip(HOOKS.publish,
-				                                  'Publish currently open file'))
+		#if self._options['show_publish_action']:
+		#	actions[HOOKS.publish] = \
+		#		qth.makeAction(self, 'Publish...',
+		#		               lambda: emit(HOOKS.publish),
+		#		               qicons.qshot.qpublish16,
+		#		               shortcut = 'Ctrl+U',
+		#		               tooltip = _tooltip(HOOKS.publish,
+		#		                                  'Publish currently open file'))
 
 		##from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
 		##self._busySpinnner = Busy_Indicator_Widget(self)

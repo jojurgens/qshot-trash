@@ -73,7 +73,7 @@ def run(filepath=MASTER_CACHE_FILE):
 	# make sure this is importable
 	test = eval(datastr)
 
-	from qshot import PACKAGE_ROOT, Path
+	from qshot import Path
 	text = u'\n'.join([
 		'# -*- coding: utf-8-*-',
 		'# Qshot %s' % qshot.__version__,

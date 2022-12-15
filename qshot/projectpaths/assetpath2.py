@@ -3,7 +3,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 """
 
 from __future__ import print_function, division
-from qshot.qsix import basestring
+from qshot.qsix import basestring, long
 
 
 # IMPORTANT! This is used elsewere:

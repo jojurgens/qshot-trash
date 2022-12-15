@@ -178,6 +178,8 @@ def register_new_workfile(filepath, context, operation, message='',
 	else:
 		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
 
+	from qshot.sql.helpers import replace_sessions
+	replace_sessions()
 	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
 	                                            project = context.project,
 	                                            entity = context.entity,

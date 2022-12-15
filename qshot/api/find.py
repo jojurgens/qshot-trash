@@ -58,7 +58,7 @@ def _fnd(entity_type,
          text_search = '',
          qq_linked = None,
          expressions = None,
-		 include_ids_2021 = None,
+         include_ids_2021 = None,
 
          columns    = None,
          qq_group_by   = None,
@@ -72,7 +72,7 @@ def _fnd(entity_type,
          secret         = '',
          map_entity     = None,
          include_retired= False,
-		 add_custom_columns = False,
+         add_custom_columns = False,
          **kwargs
          ):
 	_log.debug('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
