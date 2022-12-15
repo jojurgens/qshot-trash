@@ -15,44 +15,46 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 ##		self._log.debug('')
 
 		columns = [
-			# code                name           type         editable  hidden   html   config
-			('hack',              '  .',          'str',      False,  {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',         '',             'thumbnail',False,  {'width':30}),
-			('id',                'Database id',  'id',       False,  {'hidden': True}),
-			('fm',                'Filemaker id', 'int',      True,   {'hidden': True}),
+			# code                name           type          Editable  config
+			('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
+			('thumbnail',         '',             'thumbnail', False,    {'width':30}),
+			('id',                'Database id',  'id',        False,    {'hidden': True}),
+			('fm',                'Filemaker id', 'int',       True,     {'hidden': True}),
 
-			ProjectTypeColumn(gridConfig=self.gridConfig), # project_type
-			('brand',            'Brand',          'str',      True,   True),
-			('campaign',          '',              'str',      True,   True),
-			('client',            '',              'str',      True,   None),
-			('agency',            '',              'str',      True,   True),
-			('name',              'Name',          'str',      True,   None),
-			('code',              'Code',          'str',      True,   {'hidden': True}),
-			ProjectTechniqueColumn(gridConfig=self.gridConfig), # technique
-			ProjectStatusColumn(gridConfig=self.gridConfig),    # status
-			('year',              '',              'int',      True,   None),
+			ProjectTypeColumn(gridConfig=self.gridConfig),
+			('brand',            'Brand',          'str',      True,     True),
+			('campaign',          '',              'str',      True,     True),
+			('client',            '',              'str',      True,     None),
+			('agency',            '',              'str',      True,     True),
+			('name',              'Name',          'str',      True,     None),
+			('code',              'Code',          'str',      True,     {'hidden': True}),
+			ProjectTechniqueColumn(gridConfig=self.gridConfig),
+			ProjectStatusColumn(gridConfig=self.gridConfig),
+			('year',              '',              'int',      True,     None),
 
-			('pitch',             '',              'bool',     True, {'hidden': True}),
-			('qshot',             '',              'bool',     True, {'hidden': True}),
+			('pitch',             '',              'bool',     True,     {'hidden': True}),
+			('qshot',             '',              'bool',     True,     {'hidden': True}),
 
-			('resolution',        '',              'str',      True,  {'hidden': False}),
-			('fps',               '',              'int',      True,  {'hidden': False}),
+			('resolution',        '',              'str',      True,     {'hidden': False}),
+			('fps',               '',              'int',      True,     {'hidden': False}),
 
 
-		    ('properties',        '',              'str',      True,  {'wordwrap':True}),
-			('description',       '',              'str',      True,  {'wordwrap':True,
-		                                                             'lineBreaks': False}),
+		   ('properties',        '',              'str',      True,     {'wordwrap':True}),
+			('description',       '',              'str',      True,     {'wordwrap':True,
+		                                                                'lineBreaks': False}),
 		    tagEditor.TagColumn1(code='tag_str'),
-			('start_date',        '',              'date',     False, {'hidden': True}),
-			('due_date',          '',              'date',     False, {'hidden': True}),
+			('start_date',        '',              'date',     False,    {'hidden': True}),
+			('due_date',          '',              'date',     False,    {'hidden': True}),
+			('path_template',     '',              'str',      True,     {'hidden': True, 'columnGroup': 'Paths'}),
+
 			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
 			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
 			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),
 			PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
 			PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
 
-			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
-			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
+			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
 
 		]
 		return columns

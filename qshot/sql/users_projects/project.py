@@ -15,8 +15,10 @@ from ..schema import SCHEMA
 class Project(_b.EntityBase, _b.DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
-	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
-					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version')
+	_cache_columns = (
+		'code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
+		'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'path_template'
+	)
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
@@ -47,13 +49,12 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	resolution   = sq.Column(sq.String(32))
 	fps          = sq.Column(sq.Integer,         nullable=True)
 
-	# credits - deprecating most of these
-	credits           = _DEFERRED(sq.Column(sq.Unicode(2345)))
-	crew_director     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
-	crew_art_director = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
-	crew_producer     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
-	crew_supervisor   = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))
-	crew_production_manager = sq.Column(sq.Unicode(64))
+	#credits           = _DEFERRED(sq.Column(sq.Unicode(2345)))                 # deprecate 2022
+	#crew_director     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
+	#crew_art_director = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
+	#crew_producer     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
+	#crew_supervisor   = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
+	#crew_production_manager = sq.Column(sq.Unicode(64))                        # deprecate 2022
 
 	# paths
 	path_root           = sq.Column(sq.Unicode(256), default=u'',
@@ -61,14 +62,15 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_unc            = sq.Column(sq.Unicode(256), default=u'',
 									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
+	path_template       = sq.Column(sq.Unicode(64), default=u'2020') #uc - nonull
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_root_exists    = _DEFERRED(sq.Column(sq.Boolean, default=False))
 	path_movie_exists   = _DEFERRED(sq.Column(sq.Boolean, default=False))
 
-	maya_version         = sq.Column(sq.String(16), default='',
-									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
+	#maya_version         = sq.Column(sq.String(16), default='',                # deprecate 2022
+	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	if _qshot._QPROJECT:
 		# funky business

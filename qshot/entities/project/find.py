@@ -58,8 +58,7 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 		if filters.get('text_search'):# and len(filters['search_text'])>2:
 			clauses, text = [], filters['text_search'].replace('*', '%')
 			searchcolumns = ('name', 'client', 'agency',  'description', 'tag_str',
-		              'crew_director', 'crew_art_director',
-		              'path_root', 'path_online', 'path_movie')
+								  'path_root', 'path_online', 'path_movie')
 			if len(text)<3:
 				clauses.append(m.Project.name.like('{0}%'.format(text)))
 			else:
