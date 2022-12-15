@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.8.0.jpg'
+_SPLASHSCREEN_PATH = 'qshot_xmas1.jpg'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -117,14 +117,14 @@ class _SplashScreenDummy(object):
 
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = False
-_MAX_DIMENSIONS = (600, 500) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (650, 650) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
 	if 'python' not in sys.executable.lower():
 		return _SplashScreenDummy()
 	tm = time.time()
-	VERSION_COLOR = (44,44,44)
+
 	# Do the very first initial import of Qt modules.
 	# We DO NOT use qshot.qt, in order to reduce the time spent before the
 	# splashscreen shows (premature optimization is our specialty!)
@@ -224,10 +224,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	#screen = QtGui.QDesktopWidget().screenGeometry()
-	#if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-	#	splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-    #                                   Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	screen = QtGui.QDesktopWidget().screenGeometry()
+	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
+												 Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

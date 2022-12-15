@@ -91,12 +91,14 @@ def _test_expand():
 def _resolve(entity):
 	import time
 	from qshot.api._base import resolve
-	tm =  time.time()
-	import qshot.api.db as db
-	if (isinstance(entity, dict)
+
+	if isinstance(entity, (int, long)):
+		return resolve('Asset', entity)
+	elif (isinstance(entity, dict)
 	    and entity.get('project',{}).get('path_root')
 	    and entity.get('path_root')):
 		return entity
+
 	if entity['entity_type']=='Task':
 		asset = resolve('Asset', entity['asset_id'])
 	else:
