@@ -1,0 +1,104 @@
+from . import paths as qlpaths
+import qtemplates as qtpl
+import qshot
+from qshot import Path
+from qshot import api
+from qshot.actions import bloody_mess
+
+
+def taskMenu_getFilesToCreate(entities, step):
+	files_missing, files_exists = [], []
+
+	# OLD STYLE
+	assetpaths = []
+	if entities[0]['entity_type']=='Task':
+		for task in entities:
+			asset = api.resolve('Asset', task['asset_id'])
+			stepdir = qlpaths.path_from_entity(asset, step)
+			assetpaths.append((asset['code'], stepdir))
+	else:
+		assetpaths = [(ass['code'], qlpaths.path_from_entity(ass, step))
+						  for ass in entities]
+
+	for (assetname, stepdir) in  assetpaths:
+		create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
+															  default_create=True)
+		files_missing.extend(create)
+		files_exists.extend(exists)
+
+	#...........................................................................
+	# NEWER STYLE
+
+	files_missing2, files_exists2 = _REFACTOR_get_all_assetfiles_to_create(entities, step)
+	if files_missing != files_missing2:
+		qshot.RAISE_HELL('files_missing mismatch')
+	if files_exists != files_exists2:
+		qshot.RAISE_HELL('files_exists mismatch')
+
+	return stepdir, files_exists, files_missing
+
+
+def _REFACTOR_get_all_assetfiles_to_create(entities, step, default_create=True):
+	assetpaths = []
+	if entities[0]['entity_type']=='Task':
+		for task in entities:
+			asset = api.resolve('Asset', task['asset_id'])
+			stepdir = qlpaths.path_from_entity(asset, step)
+			assetpaths.append((asset['code'], stepdir))
+	else:
+		assetpaths = [(ass['code'], qlpaths.path_from_entity(ass, step))
+						  for ass in entities]
+
+	files_missing, files_exists = [], []
+
+	for (assetname, stepdir) in  assetpaths:
+
+		#create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
+		#													  default_create=True)
+		#files_missing.extend(create)
+		#files_exists.extend(exists)
+
+		#assetdir = path_from_entity(asset)
+		default_files   = qlpaths.default_assetfiles(stepdir, step,assetname, default_create=True)
+		default_folders = qlpaths.default_assetdirs( stepdir, step,assetname, default_create=True)
+
+		# cheap hack to simpifly list
+		if (default_files and step!='design'
+			 and (len(default_folders) == 1
+					and all([x.startswith(default_folders[0]) for x in default_files]))):
+			filesfolders = default_files
+		else:
+			filesfolders = sorted(default_folders + default_files)
+		#filesfolders = map(Path, filesfolders)
+
+		for f in map(Path, filesfolders):
+			if f.exists():
+				files_exists.append(f)
+			else:
+				files_missing.append(f)
+		return files_missing, files_exists
+
+"""
+def _OLD_get_what_files_to_create(assetdir, step, assetname, default_create=True):
+	default_files   = qlpaths.default_assetfiles(  assetdir, step, assetname, default_create=True)
+	default_folders = qlpaths.default_assetdirs(assetdir, step, assetname, default_create=True)
+	return _OLD_get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders)
+
+def _OLD_get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders):
+	# cheap hack to simpifly list
+	if (default_files and step!='design'
+	    and (len(default_folders) == 1
+	         and all([x.startswith(default_folders[0]) for x in default_files]))):
+		filesfolders = default_files
+	else:
+		filesfolders = sorted(default_folders + default_files)
+	filesfolders = map2(Path, filesfolders)
+
+	create, exists = [], []
+	for f in filesfolders:
+		if f.exists():
+			exists.append(f)
+		else:
+			create.append(f)
+	return create, exists
+"""

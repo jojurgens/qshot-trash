@@ -1,5 +1,16 @@
+try:
+	import qtemplates as qtpl
+except:
+	import os, sys
+	if os.path.exists(r'C:\qvisten_pipeline\qtemplates'):
+		# one of them joju debug hakcs
+		sys.path.append(r'C:\qvisten_pipeline\qtemplates')
+	else:
+		sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
+	import qtemplates as qtpl
+
+
 from qshot import Path
-import qtemplates as qtpl
 import qshot.projectpaths.assetpath2 as assetpath
 
 USE_QTEMPLATES = 'dev' in __file__.lower()
@@ -81,5 +92,3 @@ def default_assetdirs(assetdir, step, assetname, default_create=True):
 	if UPPERCASE:
 		paths = [p.upper() for p in paths]
 	return paths # type: list[Path]
-
-

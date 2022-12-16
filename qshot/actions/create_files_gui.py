@@ -46,7 +46,6 @@ def taskMenu_seqFileFolderCommands(parent):
 			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
 			return
 
-		##cellData = underMouse['cellData']
 		step = underMouse['columnConfig'].step
 
 	if step=='assetsim':
@@ -119,7 +118,7 @@ def taskMenu_assetFileFolderCommands(parent):
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
 	"""
 	entities = parent.selectedEntities()
-	entity = entities[0]
+
 	if entities[0]['entity_type']=='Task':
 		task = entities[0]
 		step = task['step']
@@ -134,11 +133,14 @@ def taskMenu_assetFileFolderCommands(parent):
 			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
 			return
 
-		cellData = underMouse['cellData']
 		step = underMouse['columnConfig'].step
 
 	# Set file/folders command to enabled depending on whether things exist or not.
 	# We'll have to see if this gets painfully slow
+	"""
+	# OLD POOP
+	# ..........................................................................
+
 	files_missing, files_exists = [], []
 	assetpaths = []
 	if entities[0]['entity_type']=='Task':
@@ -155,13 +157,18 @@ def taskMenu_assetFileFolderCommands(parent):
 															  default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
+	"""
+
+	from qshot.apps.qload.refactor_create_assetfiles import taskMenu_getFilesToCreate
+	stepdir, files_exists, files_missing = \
+		taskMenu_getFilesToCreate(entities, step)
 
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: parent.signal_command.emit('open_dir_2018',
 	                                                     {'selected_task_step': step}),
 	               icon = qicons.filetypes.folder,
-				   tooltip = stepdir,
+						tooltip = stepdir,
 	               enabled = len(files_exists)>0) # Will be wrongness if texture exists and not model, when right clicking model
 
 	qth.makeAction(parent,
@@ -221,7 +228,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 	if widget is None:
 		widget = [x for x in QtGui.QApplication.topLevelWidgets()
 				  if isinstance(x, QtGui.QMainWindow)]
-		widget = widget[0] # Maybe be smarter about this, but hey
+		widget = widget[0] # type: QtGui.QWidget
 
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
