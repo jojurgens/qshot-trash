@@ -4,8 +4,7 @@
 
 import os
 from qshot.qsix import map2
-from qshot import Path, api
-import qshot.api.db as db
+from qshot import Path
 import qshot.apps.qload.paths as qlpaths
 
 
@@ -58,8 +57,8 @@ def validate_create_stepfiles(asset, step): # migrate to asset_commands
 
 
 def get_what_files_to_create(assetdir, step, assetname, default_create=True):
-	default_files   = qlpaths.default_assetfiles(  assetdir, step, assetname, default_create=True)
-	default_folders = qlpaths.default_assetdirs(assetdir, step, assetname, default_create=True)
+	default_files   = qlpaths.default_assetfiles(assetdir, step, assetname, default_create=True)
+	default_folders = qlpaths.default_assetdirs( assetdir, step, assetname, default_create=True)
 	return get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders)
 
 def get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders):

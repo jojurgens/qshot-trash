@@ -803,7 +803,6 @@ class LaunchFile(Command):
 		return True
 
 
-import qload.paths as paths
 def enabled_actions(projectfile, context):
 	if not projectfile:
 		return []

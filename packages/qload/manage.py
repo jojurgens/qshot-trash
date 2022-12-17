@@ -9,7 +9,6 @@ except ImportError:
 
 def _setup_logging():
 	from qshot import loggers
-	rootlogger = loggers.getLogger('')
 
 	qloadLogger = loggers.getLogger('qload')
 	qloadLogger.setLevel(loggers.DEBUG)
@@ -34,7 +33,6 @@ import qshot.gui.misc
 
 from qload.gui import window
 from qload import application
-from qload import actions
 from qload import overrides
 
 LOG = loggers.getLogger(__name__)

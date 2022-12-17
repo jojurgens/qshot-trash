@@ -69,10 +69,10 @@ def path_from_entity(entity,
 		raise NotImplementedError(entity['entity_type'])
 	return result.upper() # type: Path
 
-def default_assetfiles(assetdir, step, assetname, default_create=True):
+def default_assetfiles(assetdir, step, assetname, safe=True, default_create=True):
 	if PRINT:
 		print('pp: default_assetfiles')
-	paths = assetpath.ap2_default_files(  assetdir, step, assetname, default_create=True)
+	paths = assetpath.ap2_default_files(assetdir, step, assetname, safe, default_create)
 	if UPPERCASE:
 		paths = [p.upper() for p in paths]
 	return paths # type: list[Path]

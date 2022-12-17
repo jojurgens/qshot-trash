@@ -219,6 +219,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	@property
 	def path(self):
 		if not self._path:
+			qshot.RAISE_HELL('Deprecated path function')
 			import qshot.projectpaths.assetpath_old as asp
 			project = self.project
 			self._path = asp.AssetPath(projectname = project['code'],

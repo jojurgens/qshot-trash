@@ -160,7 +160,7 @@ def create_galleryitem(
 		    project_id    = project_id,
 		    projectname   = projectname,
 		    link_type     = entity['entity_type'],
-		    link_name     = entity['code'],
+		    link_code     = entity['code'],
 		    frame         = framenumber,
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,

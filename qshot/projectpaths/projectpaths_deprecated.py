@@ -93,7 +93,8 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 
 
 	def _get_image_sequence_template(self, **kwargs):
-		pth = self._get(**kwargs)
+		qshot.RAISE_HELL('Deprecated ProjectPaths method')
+		pth = self._ppget(**kwargs)
 
 		if 'format' in kwargs: # is this in use?
 			if kwargs['format'].startswith('.'):
@@ -217,6 +218,10 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 		qshot.RAISE_HELL('Deprecated ProjectPaths method')
 		return Editorial(self.projectname, self.projectdir, self.seqname,
 		                 self.shotname, self.step)
+	@property
+	def _deprecated_editorial(self):
+		return Editorial(self.projectname, self.projectdir, self.seqname,
+		                 self.shotname, self.step)
 
 	@property
 	def output(self):
@@ -233,12 +238,13 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 
 
 class Editorial(PATH):
+	# Still used by various movie path functions
 	_cache = {}
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		return unicode.__new__(class_, unicode(projectdir + '/editorial'))
 
 	def __init__(self, projectname, projectdir, seqname, shotname='', step=''):
-		qshot.RAISE_HELL('Deprecated ProjectPaths class: Editorial')
+		#qshot.RAISE_HELL('Deprecated ProjectPaths class: Editorial')
 		self.root = projectdir + '/editorial'
 		self.projectname = projectname
 		self.projectdir = projectdir

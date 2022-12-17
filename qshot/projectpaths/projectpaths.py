@@ -112,7 +112,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 		del(kwargs['self'], kwargs['kwargs'])
 
 		if what == 'movie_shot':
-			return self.editorial.movie_shot
+			return self._deprecated_editorial.movie_shot
 
 		if what=='audio_shot':
 			raise Exception('Use self.get_audio_shot(**kwargs)')

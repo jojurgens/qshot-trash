@@ -344,7 +344,7 @@ def ap2_default_files(parent_dir, step, assetname,
 	Takes the asset type folder as argument. Does not hit the database
 	"""
 	parent_dir = Path(parent_dir).normpath().fslash
-	if not parent_dir.endswith('/'+step):
+	if not parent_dir.lower().endswith('/'+step.lower()):
 		parent_dir = parent_dir / step
 	if safe:
 		assetname = h.str_safe(assetname)

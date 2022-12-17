@@ -33,5 +33,5 @@ elif _qshot.EXECUTABLE == 'rv':
 	RV = True
 else:
 	PYTHON = True
-MOCK_MAYA = PYTHON and 'dev' in __file__
+MOCK_MAYA = PYTHON and 'dev' in __file__.lower()
 MAYAPY = _qshot.EXECUTABLE=='mayapy'
