@@ -7,7 +7,15 @@ from qshot.actions import bloody_mess
 import qshot.projectpaths.assetpath2 as assetpath
 
 
-def taskMenu_getFilesToCreate(entities, step):
+def taskMenu_getAssetFilesToCreate(entities, step):
+	"""
+	Called by
+
+	 taskMenu_assetFileFolderCommands() in order to get list of existing and
+	 missing files, which decides the enable state on the actions
+
+	create_asset_step_files() - gets what to create and displays dialog and stuff.
+	"""
 	files_missing, files_exists = [], []
 
 	# OLD STYLE
@@ -86,29 +94,3 @@ def default_assetfiles_so_fucking_deprecated(asset, steps=None,
 	#	print('pp: default_assetfiles_so_fucking_deprecated')
 	paths = assetpath.default_files_so_fucking_deprecated(asset, steps, flatten, serializable)
 	return paths # type: dict
-
-
-"""
-def _OLD_get_what_files_to_create(assetdir, step, assetname, default_create=True):
-	default_files   = qlpaths.default_assetfiles(  assetdir, step, assetname, default_create=True)
-	default_folders = qlpaths.default_assetdirs(assetdir, step, assetname, default_create=True)
-	return _OLD_get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders)
-
-def _OLD_get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders):
-	# cheap hack to simpifly list
-	if (default_files and step!='design'
-	    and (len(default_folders) == 1
-	         and all([x.startswith(default_folders[0]) for x in default_files]))):
-		filesfolders = default_files
-	else:
-		filesfolders = sorted(default_folders + default_files)
-	filesfolders = map2(Path, filesfolders)
-
-	create, exists = [], []
-	for f in filesfolders:
-		if f.exists():
-			exists.append(f)
-		else:
-			create.append(f)
-	return create, exists
-"""
