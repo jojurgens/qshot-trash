@@ -440,7 +440,7 @@ class _SnapShot_Register_base(Command):
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
 
-		elif c.MAYA and Path(_sceneName()).equal(filepath) and show_thumbnail_dialog:
+		elif c.MAYA and Path(_sceneName())._path_equal(filepath) and show_thumbnail_dialog:
 			self._log.debug('Show save prompt')
 			import qshot.programs.maya.scene.scene as scene
 			scene.savePrompt(ignoreEmptyScene=True) # FixMe: Do we really wanna save?

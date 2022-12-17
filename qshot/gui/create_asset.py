@@ -82,7 +82,7 @@ you drop one, and will always use the Qsvisten asset path
 defaults. So make sure the path is correct, or Qshot and
 other systems won't find it.
 """.strip())
-		self.gui.label_7.setStyleSheet('color: orange')
+		self.gui.label_7.setStyleSheet('color: grey')
 
 		if HIDE_PATHS:
 			self.gui.f_path_root.hide()
@@ -91,9 +91,6 @@ other systems won't find it.
 			self.gui.label_16.hide()
 
 	def _fillTypeMenu(self):
-		# Fill type combo
-
-		getdata = api.requests._asset_sidebar__get_stuff
 		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
 		types = [x['value'].capitalize() for x in types]
 
@@ -148,7 +145,6 @@ other systems won't find it.
 		if HIDE_PATHS:
 			qshot.RAISE_HELL('CreateAsset.updatePaths()')
 			return
-		import qshot.projectpaths.assetpath_old as asspath
 		values = self.getValues()
 		if ',' in values['code']:
 			self.gui.f_path_root.setText('')
@@ -182,6 +178,8 @@ other systems won't find it.
 
 
 		if 1:
+			qshot.RAISE_HELL('Deprecated path function')
+			import qshot.projectpaths.assetpath_old as asspath
 			resolved_path = asspath.AssetPath(projectdir = self.project.path_root,
 			                                  code = code,
 			                                  projectname = self.project['code'],

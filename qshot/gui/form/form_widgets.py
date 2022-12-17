@@ -452,11 +452,12 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.setIconSize(QtCore.QSize(290, 163))
 
 	def setThumbnail(self, thumbnail):
-		if '%i' in thumbnail['thumbnail_path']:
-			path = thumbnail['thumbnail_path'] % 320
-		else:
-			path = thumbnail['thumbnail_path']
-		self.setImage(path)
+		if thumbnail:
+			if '%i' in thumbnail['thumbnail_path']:
+				path = thumbnail['thumbnail_path'] % 320
+			else:
+				path = thumbnail['thumbnail_path']
+			self.setImage(path)
 
 	def setImage(self, path):
 		self._log.debug('')

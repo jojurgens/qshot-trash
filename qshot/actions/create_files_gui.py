@@ -135,7 +135,6 @@ def taskMenu_assetFileFolderCommands(parent):
 			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
 			return
 
-		cellData = underMouse['cellData']
 		step = underMouse['columnConfig'].step
 
 	# Set file/folders command to enabled depending on whether things exist or not.

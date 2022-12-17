@@ -160,7 +160,8 @@ def get_column_name(link_type, projectname, code):
 		code = '%s/%s/%s' % (projectname.lower(), link_type, code.lower())
 	return code
 
-_set_custom_column_value = lambda *x, **xx: set_value(*x, **xx) # internal use only, to make locating usages easier
+_set_custom_column_value = lambda *x, **xx: set_value(*x, **xx)
+# internal use only, to make locating usages easier
 
 def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolved=False):
 	"""
@@ -257,45 +258,53 @@ def fetch(entitylist, inject=True, all_entities=False):
 		print('Fetched {} custom columns entries in {:.2f} sec'
 		      .format(len(coldata), tm))
 
-	# Make list of dicts keyed by parent entity
-	cols_per_shot = dict((s['id'],{}) for s in entitylist)
-	cols_per_shot, errors = {}, []
+	def goober():
+		# Make list of dicts keyed by parent entity
+		custcols_per_entity = dict((s['id'],{}) for s in entitylist)
+		custcols_per_entity, errors = {}, []
 
-	for col in coldata:
-		# Each coldata entry is a dict containing id of entity it belongs to, key and value
-		# eg ``{'code': u'knerten5/Shot/camera', 'value': u'ARRI ALEXA Mini', 'shot_id': 41846}
-        #
-		# We turn this into a list of dicts keyed by parent entity's id and colname:
-		# {41874 {'knerten5/Shot/camera': {'code': 'knerten5/Shot/camera',
-        #                                   'entity_type': 'CustomColumn',
-        #                                   'id': 12965L,
-        #                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
-        #                                   'shot_id': 41874L,
-        #                                   'value': 'ARRI ALEXA Mini'},
-        #   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
-        #                                   ...
-        #                                   'value': '25'}
-		parent_id = col[pk]
-		colname = col['code']
-		cols_per_shot.setdefault(parent_id, {})
-		cols_per_shot[parent_id][colname] = col
+		for col in coldata:
+			# Each coldata entry is a dict containing id of entity it belongs to, key and value
+			# eg ``{'code': u'knerten5/Shot/camera', 'value': u'ARRI ALEXA Mini', 'shot_id': 41846}
+			#
+			# We turn this into a list of dicts keyed by parent entity's id and colname:
+			# {41874 {'knerten5/Shot/camera': {'code': 'knerten5/Shot/camera',
+			#                                   'entity_type': 'CustomColumn',
+			#                                   'id': 12965L,
+			#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
+			#                                   'shot_id': 41874L,
+			#                                   'value': 'ARRI ALEXA Mini'},
+			#   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
+			#                                   ...
+			#                                   'value': '25'}
+			parent_id = col[pk]
+			colname = col['code']
+			custcols_per_entity.setdefault(parent_id, {})
+			custcols_per_entity[parent_id][colname] = col
 
-		# Add the corresponding CustomColumn schema to each column entry
-		# FixMe: This may fail if column entries belong to a deprecated schema of type AssetList (kardemommeby/shoe_size)
-		if isinstance(col, dict):
-			col['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
-		else:
-			col.__dict__['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
-		if not col['schema']:
-			errors.append(colname)
+			# Add the corresponding CustomColumn schema to each column entry
+			# FixMe: This may fail if column entries belong to a deprecated schema of type AssetList (kardemommeby/shoe_size)
+			if isinstance(col, dict):
+				col['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
+			else:
+				col.__dict__['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
+			if not col['schema']:
+				errors.append(colname)
 
-	if errors:
-		errors = sorted(set(errors))
-		msg = ('No ColumnSchema exists for propert%s %s'
-		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
-		# Most likely error is schema has been deleted. Need to clean that up,
-		# but just live with it for now
-		qshot.report_message(msg, 'debug')
+		if errors and not qshot.database_config().test_db:
+			errors = sorted(set(errors))
+			msg = ('No ColumnSchema exists for propert%s %s'
+				    % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
+			# Most likely error is schema has been deleted. Need to clean that up,
+			# but just live with it for now
+			try:
+				qshot.report_message(msg, 'debug')
+			except:
+				# fails in qapi.fix later
+				pass
+		return custcols_per_entity
+
+	custcols_per_entity = goober()
 
 	asset_ids = []
 	for s in entitylist:
@@ -322,13 +331,13 @@ def fetch(entitylist, inject=True, all_entities=False):
 		#     ...
 
 		s['_custom_columns'] = {}
-		for col_schema in schemas:
+		for col_schema in schemas: # [col_schema['code'] for col_schema in schemas]
 			code = col_schema['code'] # CustomColumns are named {projctname}/{entity_type}/{colname}
 			colname = code.split('/')[-1]
 
-			if code in cols_per_shot.get(s['id'], {}):
+			if code in custcols_per_entity.get(s['id'], {}):
 				# CustomColumn record exists for current column on current entity
-				col = cols_per_shot[s['id']][code]
+				col = custcols_per_entity[s['id']][code]
 				s['_custom_columns'][colname] = col
 
 				_convert_datatype(col['schema']['datatype'], col)['value']
@@ -344,6 +353,11 @@ def fetch(entitylist, inject=True, all_entities=False):
 				# Use default value, as defined in ColumnSchema
 				s[colname] = col_schema['default_value']
 
+			try:
+				s._KoLuMnS[colname] = col_schema # Different in QShot 4!
+			except:
+				# gotta deal with this 2023
+				pass
 			if s[colname] and col_schema['datatype']=='assetlist':
 				asset_ids.extend(s[colname])
 

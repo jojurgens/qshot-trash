@@ -60,8 +60,8 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_QPROJECT = USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens',
-							 'henrik.linnes', 'randi.vedeld')
+_QPROJECT = False
+##USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens', 'henrik.linnes')
 _PROJECT_DETAILS = False
 _PROJECT_FORM = _QPROJECT
 

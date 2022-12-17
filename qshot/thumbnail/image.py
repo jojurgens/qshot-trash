@@ -1,8 +1,9 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import, division
+from qshot.qsix import map2
 
-import os, time, subprocess, math
+import time, subprocess, math
 import qshot.config.environment as env
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
@@ -255,6 +256,9 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 			                       stderr=subprocess.STDOUT,
 			                       creationflags=0x08000000)
 		stdout, stderr = process.communicate()
+		stdout = str(stdout) if stdout else ''
+		stderr = str(stderr) if stdout else ''
+
 		if stdout:
 			LOG.debug(stdout)
 		if stderr:

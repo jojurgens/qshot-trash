@@ -50,7 +50,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		buttColor = 'grey'
 		b = qtw.PushButton(self, '  Recent ',
 						   tip=("Add Qshot tasks you've logged hours on recently"),
-						   styleSheet = BUTTON_CSS[buttColor],
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
 						   #clicked = self.showRecentTasksDialog,
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
@@ -59,7 +59,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 		b = qtw.PushButton(self, '  My Tasks ',
 						   tip=('Add tasks that have been assigned to you'),
-						   styleSheet = BUTTON_CSS[buttColor],
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
 						   #clicked = self.showUserTasksDialog,
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
@@ -67,14 +67,14 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 		#qtw.PushButton(self, 'Copy Previous',
 		#			   clicked = self.copyPrevious,
-		#			   styleSheet = BUTTON_CSS[buttColor],
+		#			   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
 		#			   parentLayout=self.mainLayout)
 		#qtw2.Widget(width=10, parentLayout=self.mainLayout)
 		#b.clicked.connect(lambda: self.copyPrevious(b))
 
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
-					   styleSheet = BUTTON_CSS['blue'],
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
 
 	def hideEmptyChanged(self, state):

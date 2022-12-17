@@ -29,7 +29,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	                              ('workfile',workfile)) if y in ('',None)]
 	if missing_args:
 		raise qshot.exc.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
-	if not isinstance(entity, (list,set,tuple, EntityList)):
+	if not isinstance(entity, (list,set,tuple, entitylist.EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
 		entity = [entity]

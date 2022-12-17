@@ -214,9 +214,6 @@ class SceneOperation(object):
 		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
 			namespace = context.entity['code']
 
-		# Make sure namespace is unique.
-		namespace = getAvailableNamespace(Path(namespace))
-
 		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
 
@@ -229,6 +226,7 @@ class SceneOperation(object):
 		if c.MAYA or c.MOCK_MAYA:
 			return True
 		return False
+	
 	def integrator_save_file(self, filepath, context):
 		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
@@ -260,7 +258,7 @@ class SceneOperation(object):
 			if c.NUKE or c.RV:
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
-			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			self._log.debug("# integrator_create_file > create_asset_step_files")
 
 			# I can't remember where the filepath value originates from, but
 			# create_asset_step_files ALSO figures out the filepath for us. Which
@@ -268,7 +266,7 @@ class SceneOperation(object):
 			# move QLoad to 3.0
 			from qshot.actions.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
-			                                 assetdata = context.entity,
+			                                 entity = context.entity,
 			                                 step = context.step,
 			                                 task = context.task,
 			                                 create_rootdir = True,

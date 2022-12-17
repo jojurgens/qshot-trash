@@ -3,6 +3,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 """
 
 from __future__ import print_function
+from qshot.qsix import basestring, long
 
 
 # IMPORTANT! This is used elsewere:
@@ -343,7 +344,7 @@ def ap2_default_files(parent_dir, step, assetname,
 	Takes the asset type folder as argument. Does not hit the database
 	"""
 	parent_dir = Path(parent_dir).normpath().fslash
-	if not parent_dir.endswith('/'+step):
+	if not parent_dir.lower().endswith('/'+step.lower()):
 		parent_dir = parent_dir / step
 	if safe:
 		assetname = h.str_safe(assetname)

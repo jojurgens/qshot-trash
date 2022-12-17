@@ -170,7 +170,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
 			                                  if k!='_metadata')
 
-			del(x, VALUES, changelist_entry, seqtask)
+			del VALUES, changelist_entry, seqtask
 		del(seqname, seqtasks_all)
 
 		# Auto set status on the seqs themself
