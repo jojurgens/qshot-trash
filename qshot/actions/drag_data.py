@@ -4,6 +4,8 @@ import pprint
 import qshot
 from qshot import api, Path
 import qshot.projectpaths.assetpath2 as ap2
+import qshot.apps.qload.paths as qlpaths
+import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 from qshot.config.tasks.step import get_steps_all
 
 from qshot import loggers
@@ -76,7 +78,7 @@ def getMayaDragData(entities):
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,
 									   extra_columns = ['type', 'subtype'])
-			entry['files'] = ap2.default_files_so_fucking_deprecated(e, serializable=1)
+			entry['files'] = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(e, serializable=1)
 		entity_data.append(entry)
 
 	steps =  get_steps_all()

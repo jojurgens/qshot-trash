@@ -4,6 +4,7 @@ import qshot
 from qshot import Path
 from qshot import api
 from qshot.actions import bloody_mess
+import qshot.projectpaths.assetpath2 as assetpath
 
 
 def taskMenu_getFilesToCreate(entities, step):
@@ -77,6 +78,15 @@ def _REFACTOR_get_all_assetfiles_to_create(entities, step, default_create=True):
 			else:
 				files_missing.append(f)
 		return files_missing, files_exists
+
+
+def default_assetfiles_so_fucking_deprecated(asset, steps=None,
+															flatten=False, serializable=False):
+	#if PRINT:
+	#	print('pp: default_assetfiles_so_fucking_deprecated')
+	paths = assetpath.default_files_so_fucking_deprecated(asset, steps, flatten, serializable)
+	return paths # type: dict
+
 
 """
 def _OLD_get_what_files_to_create(assetdir, step, assetname, default_create=True):

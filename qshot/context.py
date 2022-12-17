@@ -9,6 +9,7 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 import qshot.apps.qload.paths as qlpaths
+import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 import qshot.sql.schema
 
 
@@ -305,6 +306,7 @@ class Context(object):
 		if self._projectpaths:
 			return self._projectpaths
 		if self.entity_type=='Asset':
+			qshot.RAISE_HELL('Deprecated path function')
 			import qshot.projectpaths.assetpath_old as asspath
 			self._projectpaths = asspath.assetdir(self.project, self.entity,
 			                               self.step, db=True)
@@ -347,12 +349,13 @@ class Context(object):
 		return text
 
 	def default_files(self, what='', steps=None):
+		qshot.RAISE_HELL('wsdw02jd')
 		#self._log.debug('')
 		if self.entity_type!='Asset':
 			raise NotImplementedError(self.entity_type)
-		import qshot.projectpaths.assetpath2 as asp
-		reload(asp)
-		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
+		paths = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(self.entity,
+																								steps=steps,
+																								flatten=True)
 
 		if what in ('master', 'work', 'dev'):
 			return [f for f in paths if f.is_master]

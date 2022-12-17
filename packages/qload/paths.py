@@ -8,6 +8,8 @@ from qshot import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
+import qshot.apps.qload.paths as qlpaths
+import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 
 import qload
 from qload import publish_scratch
@@ -134,14 +136,7 @@ def get_default_paths(entities, steps=None):
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
-##			# FUCK this incompetent shit code!
-##			#import qshot.projectpaths.assetpath_old as asspth
-##			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
-##			#                              flatten=True, qshot_gui_hack=True)
-##			# Just use new qtemplate and hope for the best!
-			import qshot.projectpaths.assetpath2 as asp
-			reload(asp)
-			entity_paths = asp.default_files_so_fucking_deprecated(entity, flatten=True)
+			entity_paths = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(entity, flatten=True)
 
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
 			for f in entity_paths:

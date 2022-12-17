@@ -3,6 +3,8 @@ from qshot.qt import QtGui
 from qload import application
 from qload import overrides
 from qload.constants import HOOKS
+import qshot.apps.qload.paths as qlpaths
+import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 
 class StandaloneAppTest(application.QloadApp):
 	def __init__(self, projectname):
@@ -109,7 +111,7 @@ def batch_register_projectfiles(projects):
 				print('')
 			print((i+1))
 			#print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
-			files = assp.asp.default_files_so_fucking_deprecated(ass, flatten=True)
+			files = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(ass, flatten=True)
 			for f in files:
 				if f.is_master:
 					#print('    %s' % f)
