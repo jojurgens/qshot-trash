@@ -121,7 +121,7 @@ class FormLineEdit(QtGui.QLineEdit):
 				self.setText(self._defaultValue)
 				return
 
-		print("Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
+		print(u"Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
 		if text != self._defaultValue:
 			print('Emkt value changed')
 			self.formValueChanged.emit(self, text)

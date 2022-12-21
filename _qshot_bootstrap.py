@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.2d'
+__version__ = '3.8.2e'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -29,8 +29,6 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-##if 'dev' in __file__:
-##	USERNAME = 'daniel.skovli'
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids

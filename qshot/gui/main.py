@@ -447,7 +447,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		def dragnDropOptions(self, *x):
 			self._log.debug('')
-			import qshot.actions.drag_drop.gui as dnd
+			import qshot.gui.pages.qgrid_dragdrop as dnd
 			dlg = dnd.DragDropOptionsDialog(self.window, self.app, '', '')
 			dlg.show()
 

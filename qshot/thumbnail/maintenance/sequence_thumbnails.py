@@ -35,6 +35,8 @@ def update_thumbnails(projectname, overwrite=True):
 		seq_thumbnail = seq.thumbnail
 		previous_sources = seq_thumbnail.get('source_versions')
 
+		if not seq.thumbnail or not seq.thumbnail.get('thumbnail_path'):
+			continue
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13] # @SHOTNAME_FAIL
 		if not seq.shots:
 			continue

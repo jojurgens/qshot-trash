@@ -1,6 +1,6 @@
 from __future__ import division
 
-import sys, time
+import sys, time, warnings
 
 try:
 	import colorama
@@ -27,7 +27,10 @@ import qshot.sql.model as m
 from qshot import api
 from qshot.api import db
 
-LAYOUT_SEC_PER_DAY = 30
+LAYOUT_SEC_PER_DAY = {
+	'default': 30,
+	'bukkene': 40
+}
 ANIM_SEC_PER_DAY = 4.5 # heltsuper
 ROUND = 2
 
@@ -56,7 +59,7 @@ def update_bid_days(project, sequences=None, commit=True):
 
 	changes = []
 	for i, seq in enumerate(seqs):
-		ttm = time.time()
+		##ttm = time.time()
 
 		# All shots on sequence, excluding omitted ones and those that have no length
 		seqshots = [s for s in seq.shots
@@ -116,13 +119,16 @@ def update_bid_days(project, sequences=None, commit=True):
 			task = api._create_task(seq, 'layout', commit=False)
 
 		fps = task.project.fps or qshot.constants.FPS_DEFAULT
-		bid_days = seq.cut_duration / fps / LAYOUT_SEC_PER_DAY
+		layout_sec_per_day = LAYOUT_SEC_PER_DAY.get(task.project.code, LAYOUT_SEC_PER_DAY['default'])
+		bid_days = seq.cut_duration / fps / layout_sec_per_day
 
 		if (not task.bid_days \
 			or round(task.bid_days, 4) != round(bid_days, 4))\
 			and not (task.bid_days==0 and bid_days==0):
-			changes.append('Auto change bid_days on sequence/%s from %0.2fs to %0.2fs - %s/%s/%s (length/fps/sec_per_day)'
-						   % (task.code, (task.bid_days or 0), bid_days, seq.cut_duration, 24, LAYOUT_SEC_PER_DAY))
+			changes.append('Auto change bid_days on sequence/%s from %0.2fs to %0.2fs'
+								' - %s/%s/%s (length/fps/sec_per_day)'
+						   % (task.code, (task.bid_days or 0), bid_days,
+								seq.cut_duration, 24, layout_sec_per_day))
 			LOG.info(changes[-1]); print(changes[-1])
 			_set_value(task, 'bid_days', bid_days)
 
@@ -140,30 +146,28 @@ def update_bid_days(project, sequences=None, commit=True):
 		print('\nFound no changes on sequence tasks, but checking shots in any case')
 
 	# Finally, copy the bid days from seqs to shots
+	projectname = project.code
 	copy_seq_to_shot(project.code, commit=commit)
 
-	LOG.debug('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), project.code))
-	print('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), project.code))
+	LOG.debug('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
+	print('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
 
 def _set_value(entity, column, value):
 	entity[column] = value
 
 def copy_seq_to_shot(projectname, commit=True):
-	tm_total = time.time()
 	LOG.nag('copy_seq_to_shot() - Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
-	tm = tm_queries = time.time()
-	seqs = api._fnd('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname, precommit=False)
 
 	if not seqs:
 		LOG.warn('API: Found no sequences')
 		return
 
 	shots = seqs.shots
-
-	seq_tasks = seqs.tasks
+	seq_tasks = seqs.tasks # prefetch
 	shot_tasks = shots.tasks
 
 	def compare_float(a, b, rounding=ROUND):
@@ -171,7 +175,7 @@ def copy_seq_to_shot(projectname, commit=True):
 			return True
 	UPDATES = []
 	for shottask in shot_tasks: # shottask = shot_task[0]
-		tm = time.time() # find task on parent seq with same step as current shot task
+		# find task on parent seq with same step as current shot task
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
 
