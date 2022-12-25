@@ -245,7 +245,9 @@ def create_asset_step_files(widget, entity, step, task=None,
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	rootdir = qlpaths.path_from_entity(entity) #, step, default_devfile=False)
-	files_create, files_exist = bloody_mess.get_what_files_to_create(rootdir, step, entity['code'])
+	files_create, files_exist \
+		= bloody_mess.get_what_files_to_create(rootdir, step, entity['code'],
+															entity['type'])
 
 	rootdir2, files_exist2, files_create2 = \
 		qlpaths_assfiles.taskMenu_getAssetFilesToCreate([entity], step)
@@ -300,12 +302,15 @@ def create_asset_step_files(widget, entity, step, task=None,
 		            'Please double check that you\'ve selected the '
 		            'right asset and step.</font>')
 
-	space = 6
-	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
-	            '<br><br>'
-	            '<font color="white">'+(' '*space)) % entity['code']
+	space = ' ' * 6
+	message += (
+		'<h3>{entity[code]} - {step}:</h3>'
+		'The following files and/or folders will be created:'
+		'<br><br>'
+		'<font color="white">{space}'
+		).format(**locals())
 	filenames = [x.replace('\\','/') for x in files_create]
-	message += ('<br>'+' '*space).join(sorted(filenames))
+	message += ('<br>' + space).join(sorted(filenames))
 
 	if widget:
 		reply = QMessageBox.question(widget, 'Create Files & Folders',  message,

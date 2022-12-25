@@ -228,7 +228,7 @@ class SceneOperation(object):
 		if c.MAYA or c.MOCK_MAYA:
 			return True
 		return False
-	
+
 	def integrator_save_file(self, filepath, context):
 		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
@@ -293,8 +293,10 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	# the file exists
 	import qshot.apps.qload.paths as qlpaths
 	asset_root = qlpaths.path_from_entity(context.entity)
-	default_dirs = qlpaths.default_assetdirs(asset_root, context.step,
-											   context.entity.code)
+	default_dirs = qlpaths.default_assetdirs(asset_root,
+														  context.step,
+														  context.entity.code,
+														  context.entity.type)
 	for d in default_dirs:
 		d.mkdir()
 

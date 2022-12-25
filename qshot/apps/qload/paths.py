@@ -15,7 +15,7 @@ import qshot.projectpaths.assetpath2 as assetpath
 
 USE_QTEMPLATES = 'dev' in __file__.lower()
 PRINT = 'dev' in __file__
-UPPERCASE = 'dev' in __file__
+UPPERCASE = False #'dev' in __file__
 
 class PathsRefactorError(Exception):
 	pass
@@ -67,14 +67,18 @@ def path_from_entity(entity,
 
 	else:
 		raise NotImplementedError(entity['entity_type'])
-	return result.upper() # type: Path
+	if UPPERCASE:
+		return result.upper() # type: Path
+	else:
+		return result # type: Path
 
-def default_assetfiles(assetdir, step, assetname, safe=True, default_create=True):
+def default_assetfiles(assetdir, step, assetname, assettype, safe=True, default_create=True):
 	if PRINT:
 		print('pp: default_assetfiles')
 	paths = assetpath.ap2_default_files(assetdir, step, assetname, safe, default_create)
 	if UPPERCASE:
 		paths = [p.upper() for p in paths]
+	paths2 = qtpl._get_value('default_assetdirs', asset=assetname, step=step, type=assettype)
 	return paths # type: list[Path]
 
 def default_assetfiles2(asset, steps):
@@ -85,7 +89,7 @@ def default_assetfiles2(asset, steps):
 		paths = [p.upper() for p in paths]
 	return paths # type: dict
 
-def default_assetdirs(assetdir, step, assetname, default_create=True):
+def default_assetdirs(assetdir, step, assetname, assettype, default_create=True):
 	if PRINT:
 		print('pp: default_assetdirs')
 	paths = assetpath.ap2_default_folders(assetdir, step, assetname, default_create=True) # type: list[Path]

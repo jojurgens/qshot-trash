@@ -56,9 +56,9 @@ def validate_create_stepfiles(asset, step): # migrate to asset_commands
 	return True, '', ''
 
 
-def get_what_files_to_create(assetdir, step, assetname, default_create=True):
-	default_files   = qlpaths.default_assetfiles(assetdir, step, assetname, default_create=True)
-	default_folders = qlpaths.default_assetdirs( assetdir, step, assetname, default_create=True)
+def get_what_files_to_create(assetdir, step, assetname, assettype='', default_create=True):
+	default_files   = qlpaths.default_assetfiles(assetdir, step, assetname, assettype, default_create=True)
+	default_folders = qlpaths.default_assetdirs( assetdir, step, assetname, assettype, default_create=True)
 	return get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders)
 
 def get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders):

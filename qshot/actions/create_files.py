@@ -102,14 +102,15 @@ def _get_maya_assetfile_paths(entity, filepath, step):
 			# out just fine)
 			# Fixme: Check if given filepath actually is inside default folders?
 			asset_root   = qlpaths.path_from_entity(entity, db=False)
-			default_dirs = qlpaths.default_assetdirs(asset_root, step, entity['code'])
+			default_dirs = qlpaths.default_assetdirs(asset_root, step,
+																  entity['code'], entity['type'])
 		else:
 			default_dirs = [filepath.parent]
 		default_files = [filepath]
 	else:
 		asset_root    = qlpaths.path_from_entity(entity, db=False)
-		default_dirs  = qlpaths.default_assetdirs(asset_root, step, entity['code'])
-		default_files = qlpaths.default_assetfiles(asset_root, step, entity['code'])
+		default_dirs  = qlpaths.default_assetdirs(asset_root, step, entity['code'], entity['type'])
+		default_files = qlpaths.default_assetfiles(asset_root, step, entity['code'], entity['type'])
 		if len(default_files) > 1:
 			qshot.RAISE_HELL('More than one default file: %s' % default_files)
 		#filepath = default_files

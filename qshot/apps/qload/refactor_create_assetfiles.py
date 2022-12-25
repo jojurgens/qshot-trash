@@ -24,14 +24,14 @@ def taskMenu_getAssetFilesToCreate(entities, step):
 		for task in entities:
 			asset = api.resolve('Asset', task['asset_id'])
 			stepdir = qlpaths.path_from_entity(asset, step)
-			assetpaths.append((asset['code'], stepdir))
+			assetpaths.append((asset['code'], asset['type'], stepdir))
 	else:
-		assetpaths = [(ass['code'], qlpaths.path_from_entity(ass, step))
+		assetpaths = [(ass['code'], ass['type'], qlpaths.path_from_entity(ass, step))
 						  for ass in entities]
 
-	for (assetname, stepdir) in  assetpaths:
+	for (assetname, assettype, stepdir) in  assetpaths:
 		create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
-															  default_create=True)
+																				assettype, default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
@@ -53,14 +53,14 @@ def _REFACTOR_get_all_assetfiles_to_create(entities, step, default_create=True):
 		for task in entities:
 			asset = api.resolve('Asset', task['asset_id'])
 			stepdir = qlpaths.path_from_entity(asset, step)
-			assetpaths.append((asset['code'], stepdir))
+			assetpaths.append((asset['code'], asset['type'], stepdir))
 	else:
-		assetpaths = [(ass['code'], qlpaths.path_from_entity(ass, step))
+		assetpaths = [(ass['code'], ass['type'], qlpaths.path_from_entity(ass, step))
 						  for ass in entities]
 
 	files_missing, files_exists = [], []
 
-	for (assetname, stepdir) in  assetpaths:
+	for (assetname, assettype, stepdir) in  assetpaths:
 
 		#create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
 		#													  default_create=True)
@@ -68,8 +68,8 @@ def _REFACTOR_get_all_assetfiles_to_create(entities, step, default_create=True):
 		#files_exists.extend(exists)
 
 		#assetdir = path_from_entity(asset)
-		default_files   = qlpaths.default_assetfiles(stepdir, step,assetname, default_create=True)
-		default_folders = qlpaths.default_assetdirs( stepdir, step,assetname, default_create=True)
+		default_files   = qlpaths.default_assetfiles(stepdir, step, assetname, assettype, default_create=True)
+		default_folders = qlpaths.default_assetdirs( stepdir, step, assetname, assettype, default_create=True)
 
 		# cheap hack to simpifly list
 		if (default_files and step!='design'
