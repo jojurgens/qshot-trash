@@ -139,6 +139,8 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 	return dirpath
 
 def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
+	import qshot
+	qshot.RAISE_HELL('open_asset_folders')
 	from qshot.qt import QtGui, Qt, QtCore
 	#paths = bloody_mess.get_asset_paths(entities, selected_task_step)
 	paths = [qlpaths.path_from_entity(e, selected_task_step) for e in entities]
@@ -178,3 +180,18 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 			for f in missing:
 				f.mkdir()
 				f.startfile()
+
+
+def open_folders_2023(paths, app=None,
+							 check_exists=True,
+							 check_is_folder=True):
+	if len(paths) > 10 and app:
+		reply = app.gui.show_question(
+			'Are you sure you want to open %i folders?' % len(paths),
+			'That\'s a lot')
+		if not reply:
+			return
+	for pth in sorted(set(paths)):
+		if (not check_exists or pth.exists()) \
+			and (not check_is_folder or pth.isdir()):
+			pth.startfile()

@@ -6,7 +6,8 @@ from qshot import api
 from qshot.actions import bloody_mess
 import qshot.projectpaths.assetpath2 as assetpath
 
-
+# 2022-12-kill
+'''
 def taskMenu_getAssetFilesToCreate(entities, step):
 	"""
 	Called by
@@ -86,7 +87,7 @@ def _REFACTOR_get_all_assetfiles_to_create(entities, step, default_create=True):
 			else:
 				files_missing.append(f)
 		return files_missing, files_exists
-
+'''
 
 def default_assetfiles_so_fucking_deprecated(asset, steps=None,
 															flatten=False, serializable=False):

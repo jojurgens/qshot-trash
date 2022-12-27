@@ -39,38 +39,69 @@ def path_from_entity(entity,
 		}
 		prp_path = assetpath.assetpath_from_entity(**prp_args)
 
-		if USE_QTEMPLATES:
-			qtpl_args = {
-			    'asset': entity['code'],
-			    'type': entity['type'].lower(),
-			    'step': step,
-			    'projectdir': entity['project']['path_root']
-			}
-			what = 'assetdir'
-			if step:
-				if default_devfile:
-					what = 'asset_devfile'
-				elif default_pubfile:
-					what = 'asset_pubfile'
-				else:
-					what = 'asset_stepdir'
+		qtpl_args = {
+			 'asset': entity['code'],
+			 'type': entity['type'].lower(),
+			 'step': step,
+			 'projectdir': entity['project']['path_root']
+		}
+		what = 'assetdir'
+		if step:
+			if default_devfile:
+				what = 'asset_devfile'
+			elif default_pubfile:
+				what = 'asset_pubfile'
+			else:
+				what = 'asset_stepdir'
 
-			# The new funky
-			qtp_path = qtpl._get_value(what, **qtpl_args)
-			if qtp_path != prp_path:
-				print('Mismatch: %s - old: %s' % (what, prp_path))
-				print('Mismatch: %s - new: %s' % (what, qtp_path))
-				raise PathsRefactorError(what)
-			result = qtp_path
-		else:
-			result = prp_path
+		# The new funky
+		qtp_path = qtpl._get_value(what, **qtpl_args)
+		if qtp_path != prp_path:
+			print('Mismatch: %s - old: %s' % (what, prp_path))
+			print('Mismatch: %s - new: %s' % (what, qtp_path))
+			raise PathsRefactorError(what)
+		result = qtp_path
 
-	else:
-		raise NotImplementedError(entity['entity_type'])
 	if UPPERCASE:
 		return result.upper() # type: Path
 	else:
 		return result # type: Path
+
+def get_what_files_to_create(entities, step, existing_only=False, missing_only=False, **kwargs):
+	paths = []
+	if entities[0]['entity_type']=='Task':
+		asset_ids = [e['asset_id'] for e in entities]
+		from qshot import api
+		entities = api.find('Asset', id=asset_ids, map_entity=False)
+	for entity in entities:
+		if entity['entity_type'] != 'Asset':
+			raise NotImplementedError(entity['entity_type'])
+		kwargs.update({
+			'asset': entity['code'],
+			'type': entity['type'],
+			'step': step,
+			'projectdir': entity['project']['path_root'],
+			'ext': 'ma'
+		})
+		default_dirs  = qtpl._get_value('default_assetdirs', **kwargs)
+		default_files = qtpl._get_value('default_assetfiles', **kwargs)
+		paths.extend(default_dirs + default_files)
+
+	if existing_only or missing_only:
+		existing, missing = [], []
+		for p in sorted(paths):
+			if p.exists():
+				existing.append(p)
+			else:
+				missing.append(p)
+		if existing_only:
+			result = existing
+		else:
+			result = missing
+	else:
+		result = paths
+	return sorted(result) # type: list[Path]
+
 
 def default_assetfiles(assetdir, step, assetname, assettype, safe=True, default_create=True):
 	if PRINT:

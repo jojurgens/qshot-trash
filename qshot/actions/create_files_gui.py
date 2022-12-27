@@ -21,10 +21,10 @@ from qshot import icons2 as qicons
 import qshot.apps.qload.paths as qlpaths
 import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 
-
 from qshot.actions import bloody_mess
 from qshot.actions import create_files
 from qshot.actions import launch_files
+from qshot.actions import open_dir
 
 
 def taskMenu_seqFileFolderCommands(parent):
@@ -122,8 +122,13 @@ def taskMenu_assetFileFolderCommands(parent):
 	entities = parent.selectedEntities()
 
 	if entities[0]['entity_type']=='Task':
-		task = entities[0]
-		step = task['step']
+		step = entities[0]['step']
+		#entities = [{
+		#	'entity_type': 'Asset',
+		#	'type': e['asset_type'],
+		#	'project': e['project'],
+		#	'id': e['asset_id']
+		#	} for e in entities]
 	else:
 		view = parent.parent()
 		underMouse = view.cellUnderMouse()
@@ -164,29 +169,53 @@ def taskMenu_assetFileFolderCommands(parent):
 	# This calls taskMenu_getAssetFilesToCreate in order to get list of
 	# existing and missing files, which decides the enable state on the
 	# actions
+	"""
 	stepdir, files_exists, files_missing = \
 		qlpaths_assfiles.taskMenu_getAssetFilesToCreate(entities, step)
+	stepdir = qlpaths.path_from_entity(entities[0], step)
+	"""
+	if entities[0]['entity_type']=='Asset':
+		assets = entities
+	else:
+		asset_ids = [e['asset_id'] for e in entities]
+		from qshot import api
+		assets = api.find('Asset', id=asset_ids, map_entity=False)
+
+	asset_stepdirs = [qlpaths.path_from_entity(e, step) for e in assets]
+	asset_stepdirs_exist = [p for p in asset_stepdirs if p.exists()]
+
+	default_paths = qlpaths.get_what_files_to_create(assets, step)
+	files_exists, files_missing = [], []
+	for p in default_paths:
+		if p.exists():
+			files_exists.append(p)
+		else:
+			files_missing.append(p)
+
+	print('\n' + step)
+	print('\n'.join(files_missing))
 
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
-	               lambda *x: parent.signal_command.emit('open_dir_2018',
-	                                                     {'selected_task_step': step}),
+	               lambda *x: open_dir.open_folders_2023(asset_stepdirs_exist,
+																		  qshot.get_app(parent),
+																		  check_exists=False,
+																		  check_is_folder=False),
 	               icon = qicons.filetypes.folder,
-						tooltip = stepdir,
-	               enabled = len(files_exists)>0) # Will be wrongness if texture exists and not model, when right clicking model
+						tooltip = sorted(asset_stepdirs)[0],
+	               enabled = len(asset_stepdirs_exist) > 0) # Will be wrongness if texture exists and not model, when right clicking model
 
 	# FixMe: parent is actually TaskSummaryMenu, which may be destroyed while
 	# the create action is showing dialogs to user, so we need to parent dialogs
 	# somewhere else
-	app = qshot.get_app(parent)
-	window = app.window
+	window = qshot.get_app(parent).window
 
 	qth.makeAction(parent,
 	               'Create Files && Folders',
 	               lambda *x: batch_create_asset_step_files(window, parent.selected),
 	               icon = qicons.filetypes.folder,
-				   tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
-	               enabled = len(files_missing)>0)
+						tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
+	               enabled = len(files_missing) > 0)
 
 def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	"""
@@ -244,6 +273,8 @@ def create_asset_step_files(widget, entity, step, task=None,
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
+	# 2022-12-kill
+	"""
 	rootdir = qlpaths.path_from_entity(entity) #, step, default_devfile=False)
 	files_create, files_exist \
 		= bloody_mess.get_what_files_to_create(rootdir, step, entity['code'],
@@ -271,12 +302,17 @@ def create_asset_step_files(widget, entity, step, task=None,
 		qshot.report_exception()
 		if 'dev' in __file__:
 			six.reraise(*sys.exc_info())
+	"""
+
+	files_create = qlpaths.get_what_files_to_create([entity], step, missing_only=True)
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
-	if not files_create and not files_exist:
-		QMessageBox.critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
-		                           'Please complain to Jo', QMessageBox.Ok))
+	if not files_create:
+		if not qlpaths.get_what_files_to_create([entity], step, existing_only=True):
+			QMessageBox.critical(widget, 'Error',
+										('Couldn\'t figure out what needs to be created. '
+										 'Please complain to Jo', QMessageBox.Ok))
 		return False
 
 	# All files exist, return
@@ -321,7 +357,11 @@ def create_asset_step_files(widget, entity, step, task=None,
 		try:
 			for pth in files_create:
 				if pth.endswith('.ma'):
-					create_files.create_mayafile(entity, step, pth)
+					#create_files.create_mayafile(entity, step, pth)
+					create_files._create_mayafile_from_template(entity['project'],
+																			  entity,
+																			  step,
+																			  filepath=pth)
 				else:
 					# cheap temp solution - we will need to know if this is a file or folder
 					pth.mkdir()
@@ -339,5 +379,9 @@ def create_asset_step_files(widget, entity, step, task=None,
 	if ma_files:
 		ma_files[0].selectfile()
 	else:
-		Path(rootdir).startfile()
+		rootdir = sorted(files_create)[0] # type: Path
+		if rootdir.isdir():
+			rootdir.startfile()
+		else:
+			rootdir.selectfile()
 	return files_create

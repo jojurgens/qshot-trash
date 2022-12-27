@@ -69,7 +69,7 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	return filepath
 
 def _create_mayafile_from_template(project, entity, step, filepath, template='',
-								   ignore_file_exists_error=True, show_file=False):
+											  ignore_file_exists_error=True, show_file=False):
 	if filepath.exists():
 		if ignore_file_exists_error:
 			return False
@@ -84,8 +84,7 @@ def _create_mayafile_from_template(project, entity, step, filepath, template='',
 			template = tpl.sequence(step)
 
 	if filepath.ext == '.ma':
-		text = inject_metadata(template, step, entity, write=False)
-		filepath.write(text)
+		write_maya_file(template, filepath, entity, step)
 	else:
 		raise NotImplemented('Can only create ma files')
 
@@ -253,44 +252,50 @@ class MayaFileTemplates(object):
 			setAttr -av -k on ".h" 100;"""
 		pass
 
-def inject_metadata(mayafile, step, entity, write=True):
-	# Read file and split content at first 'createNode statement, so we can
-	# insert some metadata
-	with open(mayafile, 'r') as f:
-		header, content = f.read().split('\ncreateNode',1)
+def write_maya_file(sourcefile, outpath, entity=None, step=None, inject_metadata=True):
+	if inject_metadata:
+		if not entity and not step:
+			raise qshot.exc.ArgumentError('entity and/or step must be specified in order to add metadata')
 
-	# Add fileInfo
-	if entity:
-		data = entity if isinstance(entity, dict) else entity.__dict__
-		header += (
-		    '\n// qshot metadata'
-		    '\nfileInfo "metadata_version" "1";'
-		    '\nfileInfo "executed_first_load" "0";'
-		    '\nfileInfo "created_with" "qshot {qshot_version}";'
-		    '\nfileInfo "step" "{step}";'
-		    '\nfileInfo "projectname" "{project[code]}";'
-		    '\nfileInfo "project_id" "{project[id]}";'
-		    '\nfileInfo "entity_type" "{entity_type}";'
-		    '\nfileInfo "entity_code" "{code}";'
-		    '\nfileInfo "entity_id" "{id}";'
-		    '\n\n// end of qshot metadata\n'
-		    ).format(qshot_version = qshot.__version__,
-		             step = step, **data)
+		with open(sourcefile, 'r') as f:
+			header, content = f.read().split('\ncreateNode', 1)
+
+			if entity:
+				data = entity if isinstance(entity, dict) else entity.__dict__
+				header += (
+					 '\n// qshot metadata'
+					 '\nfileInfo "metadata_version" "1.0";'
+					 '\nfileInfo "executed_first_load" "0";'
+					 '\nfileInfo "created_with" "qshot {qshot_version}";'
+					 '\nfileInfo "step" "{step}";'
+					 '\nfileInfo "projectname" "{project[code]}";'
+					 '\nfileInfo "project_id" "{project[id]}";'
+					 '\nfileInfo "entity_type" "{entity_type}";'
+					 '\nfileInfo "entity_code" "{code}";'
+					 '\nfileInfo "entity_id" "{id}";'
+					 '\n\n// end of qshot metadata\n'
+					 ).format(qshot_version = qshot.__version__,
+								 step = step, **data)
+			else:
+				header += (
+					 '\n// qshot metadata'
+					 '\n// qshot metadata'
+					 '\nfileInfo "metadata_version" "1.0";'
+					 '\nfileInfo "executed_first_load" "0";'
+					 '\nfileInfo "created_with" "qshot {qshot_version}";'
+					 '\nfileInfo "entity_type" "Asset";'
+					 '\nfileInfo "step" "{step}";\n'
+					 '\n// end of qshot metadata\n'
+					 ).format(qshot_version = qshot.__version__,
+								 step = step)
+
+			text = ('%s\n createNode %s' % (header, content))
 	else:
-		header += (
-		    '\n// qshot metadata'
-		    '\nfileInfo "qshot_version" "{qshot_version}";'
-		    '\nfileInfo "entity_type" "Asset";'
-		    '\nfileInfo "step" "{step}";\n'
-		    '\n// end of qshot metadata\n'
-		    ).format(qshot_version = qshot.__version__,
-		             step = step)
+		with open(sourcefile, 'r') as f:
+			text = f.read()
 
-	content = ('%s\n createNode %s' % (header, content))
-
-	if write:
-		Path(filepath).write(content)
-	return content
+	outpath.write(text)
+	return outpath
 
 
 ##if __name__=='__main__':
