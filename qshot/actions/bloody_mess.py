@@ -54,8 +54,9 @@ def validate_create_stepfiles(asset, step): # migrate to asset_commands
 			           "Please correct the Root Folder path, then try again.")
 			return False, message, 'path_root'
 	return True, '', ''
-
-
+	
+# 2022-12-kill
+"""
 def get_what_files_to_create(assetdir, step, assetname, assettype='', default_create=True):
 	default_files   = qlpaths.default_assetfiles(assetdir, step, assetname, assettype, default_create=True)
 	default_folders = qlpaths.default_assetdirs( assetdir, step, assetname, assettype, default_create=True)
@@ -78,3 +79,4 @@ def get_what_files_to_create_deprecating_this_crap(step, default_files, default_
 		else:
 			create.append(f)
 	return create, exists
+"""

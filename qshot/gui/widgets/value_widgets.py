@@ -87,6 +87,7 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 				# assuming it's dict or list
 				callback = lambda x, v=value[self._saveKey]: self.emitSave(v)
 				qth.makeAction(self, value[self._displayKey], callback, value.get('icon'))
+
 		if self._showAddAction:
 			self.addSeparator()
 			qth.makeAction(self, 'Add New Value', self.addValue, ima.icon2('plus'))
@@ -142,6 +143,8 @@ class CustomListMenu(QtGui.QMenu):
 			else:
 				qth.makeAction(self, value,
 							   callback=lambda x, v=value: self.emitSave(v))
+		self.addSeparator()
+		qth.makeAction(self, 'Clear', lambda x, v=value: self.emitSave(''))# ima.icon2('skill'))
 
 	def emitSave(self, value):
 		args = {

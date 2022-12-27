@@ -31,7 +31,6 @@ from . import entity_grid_save_refactor
 
 from qshot import loggers
 import qshot._timing as _timing
-_time_load = _timing._time_load
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
@@ -285,34 +284,37 @@ class EntityPage(object):
 			from . import entity_page_gui
 			guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 				        or entity_page_gui.EntityPage_Gui)
-	
+
 			self.GUI = guiClass(self, APPX=self.app18,
 				                parentName2018=self.objectName2018)
 			self.gui = self.GUI
 			isinstance(self.gui, entity_page_gui.EntityPage_Gui)
 			self.GUI.buildGui()
-	
+
 			self.pageGrid = self.GUI.guiGrid
 			assert isinstance(self.pageGrid, entity_grid.PageGrid)
-	
+
 			self.toolBar = self.GUI.toolBar
 			self.sub_tabs = self.GUI.sub_tabs
 			self.sidebar = self.GUI.sidebar
 			#self.details = self.GUI.details # BROKEN!
-	
+
 			# rename stuff to this
 			self.rightPane = self.GUI.rightPane
 			self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 			self.detailsTab = self.GUI.details
-	
+
 			self.PANELS = entity_page_gui.PanelManager(self)
-	
+
 			self._init_slots_after_build()
 			self._internal['built'] = True
 			self.restoreSettings()
 			self._afterBuild()
 		except:
 			qshot.report_exception()
+			if qshot.DEV2022:
+				import six
+				six.reraise(*sys.exc_info())
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
@@ -1230,7 +1232,7 @@ class EntityPage(object):
 	def notePanel(self, lazy=False):
 		if lazy:
 			warnings.warn('notePanel lazy not implemented')
-		if self.rightPane:
+		if getattr(self, 'rightPane', None):
 			panel = self.rightPane.tabs.get('NotePanelXYZ')
 			if panel:
 				if 'LazyWidget' not in str(panel):
