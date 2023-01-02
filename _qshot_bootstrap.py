@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.2e'
+__version__ = '3.8.2f'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -107,6 +107,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
 		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
+		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style',
@@ -236,7 +237,6 @@ GUI_STYLE = 'dark'
 
 KARDEMOMME_FIXES = False
 CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
-RELEASE_NOTES = 'https://qvisten.atlassian.net/wiki/spaces/QP/blog/2022/01/18/1680539649/Qshot+2022-01'
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

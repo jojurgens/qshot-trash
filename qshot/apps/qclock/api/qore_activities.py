@@ -137,7 +137,7 @@ def add_fm_activity_hours_row(project, activity, user, year, month):
 	""" for example...
 	INSERT INTO qa_hours
 	(`sheet_year`, `sheet_month`, `sheet_activity_id`, `sheet_employee_id`, `activity_name`, `activity_label`, `project_name`, `activity_type`, `billable`, `project_id`)
-	VALUES (2022, 5, 200748, 375, 'FX', 'ASSET SIM', 'KuToppen3', 1, 1, 326)
+	VALUES (1938, 5, 200748, 375, 'FX', 'ASSET SIM', 'KuToppen3', 1, 1, 326)
 	"""
 	statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 				 % (', '.join(columns),  ', '.join(values)))

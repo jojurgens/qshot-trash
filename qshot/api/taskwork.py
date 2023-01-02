@@ -157,16 +157,19 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 
 
 def copy_previous_week(user):
+	from qshot.apps.qclock.config import constants
 	from qshot.lib.helpers import days_in_week
-	today = date.today()
-	current_week = today.isocalendar()[1]
-	dates = days_in_week(offset=-1)
-	work_entries = find('TaskWork', [['date', 'larger_or_equal', dates[0].strftime('%Y-%m-%d')],
-									['date', 'smaller_or_equal', dates[-1].strftime('%Y-%m-%d')]],
-						 user_id=user['id'])
+	constants.COPY_PREVIOUS_WEEK # navigation helper
 
+	today = date.today()
+	dates = days_in_week(offset=-1)
+
+	work_entries = find(
+		'TaskWork', [['date', 'larger_or_equal', dates[0].strftime('%Y-%m-%d')],
+						 ['date', 'smaller_or_equal', dates[-1].strftime('%Y-%m-%d')]],
+		user_id=user['id']
+	)
 	messages = {'created': [], 'exists': [], 'ended': []}
-	#return
 
 	# Fetch ended activities from Qore, so we can be sure we don't copy
 	# any activities that have ended
@@ -193,7 +196,7 @@ def copy_previous_week(user):
 	for row in work_entries:
 		if not row['task_id']:
 			continue
-		# FixMe: Copying asset tasks where som asset types have ended
+		# FixMe: Copying asset tasks where some asset types have ended
 		# Since we have different activities for asset char, set and model one
 		# activity may have ended, while others are open. For example, if we're
 		# trying to copy a prop-model task, and the char-model activity has
