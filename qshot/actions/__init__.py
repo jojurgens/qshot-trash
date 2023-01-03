@@ -8,7 +8,6 @@ commands are just straight Python functions that know nothing about the gui.
 
 from qshot.qsix import reload
 from qshot import api
-from .create_files import create_mayafile
 
 def show_shot_editor(parent, project=None, sequence=None, page=None, **kwargs):
     if not sequence and kwargs['entities']:

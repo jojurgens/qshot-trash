@@ -115,10 +115,10 @@ def taskMenu_seqFileFolderCommands(parent):
 	# The code for creating assets is pretty elaborate, but Im getting bored
 	# of all this, so just a quick'n dirty solution for seqs/shots. Unlike
 	# assets, we only support creating one file at a time
-	func = create_files._create_mayafile_from_template
+	func = create_files.create_mayafile_from_template
 	qth.makeAction(parent,
 	               'Create Files && Folders',
-	               lambda *x: EXECUTE(create_files._create_mayafile_from_template,
+	               lambda *x: EXECUTE(create_files.create_mayafile_from_template,
 									  entity['project'], entity, step, animfile,
 									  show_file=True),
 	               icon = qicons.filetypes.folder,
@@ -329,7 +329,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 	# possible, and to start replacing qshot.projectpaths with qtemplates.
 	# For now (2021-04), we'll use oth old and new ways of getting paths, to ensure
 	# that results are always the same
-	refactor_party = create_files._get_maya_assetfile_paths(entity, '', step)
+	refactor_party = create_files._get_may a_assetfile_paths(entity, '', step)
 	files_create2, files_exist2 = bloody_mess.get_what_files_to_create_deprecating_this_crap(step, *refactor_party)
 
 	try:
@@ -395,8 +395,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 			for pth in files_create:
 				if pth.endswith('.ma'):
 					LOG.debug('Creating Maya file...')
-					#create_files.create_mayafile(entity, step, pth)
-					create_files._create_mayafile_from_template(entity['project'],
+					create_files.create_mayafile_from_template(entity['project'],
 																entity,
 																step,
 																filepath=pth)

@@ -4,7 +4,6 @@ from qshot import Path
 from qshot.context import Context
 import qshot.apps.qload.paths as qlpaths
 
-__all__ = ['create_mayafile']
 
 def _resolve_arguments(ctx_ent, step):
 	if step and ('/' in step or '\\' in step):
@@ -26,50 +25,8 @@ def _resolve_arguments(ctx_ent, step):
 	step = step or context.step
 	return entity, project, step
 
-def create_mayafile(ctx_ent, step='', filepath='',
-                    template='', ignore_file_exists_error=True,
-                    widget=None):
-	"""
-	Creates a default Maya scene file for an asset.
-
-	If a template file exists in "", that file will be used.
-	If not, it will use the default Maya template file
-	(qshot/projectpaths/resources/asset_startfile.ma|mb).
-
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene.
- 	"""
-	# FixMe: This calls
-	##_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
-	if filepath and ('/' not in filepath and '\\' not in filepath):
-		raise qshot.ArgumentError('filepath')
-	filepath = Path(filepath)
-
-	entity, project, step = _resolve_arguments(ctx_ent, step)
-
-	if entity['entity_type']=='Asset':
-		x = _get_maya_assetfile_paths(entity, filepath, step)
-		default_files = x[0] # type: list[Path]
-		default_dirs = x[1] # type: list[Path]
-
-		if not filepath:
-			filepath = default_files[0]
-	else:
-		if not filepath:
-			filepath = _get_maya_seqfile_paths(entity, step)
-		default_dirs = []
-
-	# Run folder creation no matter what, so that any additional folders
-	# are created even if the file itself exists
-	for d in default_dirs:
-		d.mkdir()
-
-	_create_mayafile_from_template(project, entity, step, filepath,
-								   template='', ignore_file_exists_error=False,
-								   show_file=False)
-	return filepath
-
-def _create_mayafile_from_template(project, entity, step, filepath, template='',
-											  ignore_file_exists_error=True, show_file=False):
+def create_mayafile_from_template(project, entity, step, filepath, template='',
+								  ignore_file_exists_error=True, show_file=False):
 	if filepath.exists():
 		if ignore_file_exists_error:
 			return False
@@ -90,30 +47,6 @@ def _create_mayafile_from_template(project, entity, step, filepath, template='',
 
 	if show_file:
 		filepath.selectfile()
-
-def _get_maya_assetfile_paths(entity, filepath, step):
-	filepath = Path(filepath)
-	if filepath:
-		if step:
-			# Even if user passed specific filepath, as long as step is defined
-			# we'll create the default step folders as well. (This is mostly
-			# because QLoad passes filepath even though this function can figure it
-			# out just fine)
-			# Fixme: Check if given filepath actually is inside default folders?
-			asset_root   = qlpaths.path_from_entity(entity, db=False)
-			default_dirs = qlpaths.default_assetdirs(asset_root, step,
-																  entity['code'], entity['type'])
-		else:
-			default_dirs = [filepath.parent]
-		default_files = [filepath]
-	else:
-		asset_root    = qlpaths.path_from_entity(entity, db=False)
-		default_dirs  = qlpaths.default_assetdirs(asset_root, step, entity['code'], entity['type'])
-		default_files = qlpaths.default_assetfiles(asset_root, step, entity['code'], entity['type'])
-		if len(default_files) > 1:
-			qshot.RAISE_HELL('More than one default file: %s' % default_files)
-		#filepath = default_files
-	return default_files, default_dirs # type  xxsx : list[Path]; list[Path]
 
 def _get_maya_seqfile_paths(entity, step):
 	# Create previz, layout, anim or light scene
@@ -296,24 +229,3 @@ def write_maya_file(sourcefile, outpath, entity=None, step=None, inject_metadata
 
 	outpath.write(text)
 	return outpath
-
-
-##if __name__=='__main__':
-##	import time
-##	ASSETDATA = {
-##	    'code': u'thing-%i' % time.time(),
-##	    'id': 123,
-##	    'entity_type': 'Asset',
-##	    'path_meta': {'ref_exists': None, 'root_exists': False},
-##	    'path_ref': u'thing2.mb',
-##	    'path_root': u'S:/pipeline/test_projects/qshot_test_project/asset/animal/thing2',
-##	    'project': {'code': u'qshot_test_project',
-##	                'id': 943,
-##	                'name': u"The Girl who Ate Hitler's Brain",
-##	                'path_root': u'S:/pipeline/test_projects/qshot_test_project',
-##	                'technique': u'3d',},
-##	    'projectname': u'qshot_test_project',
-##	    'type': u'Prop'
-##	}
-##
-##	create_mayafile(ASSETDATA, step='model')
