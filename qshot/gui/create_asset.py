@@ -138,7 +138,7 @@ other systems won't find it.
 		self.gui.f_subtype.addItem('')
 		for typ in subtypes:
 			self.gui.f_subtype.addItem(typ)
-
+	"""
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.updatePaths)
@@ -196,7 +196,7 @@ other systems won't find it.
 
 			if self.something_dropped != 'file':
 				self.gui.f_path_ref.setText('rig/%s_rig.mb' % name)
-
+	"""
 	def saveEntities(self):
 		kwargs = self._beforeSave()
 		if not kwargs['type']:

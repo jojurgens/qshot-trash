@@ -5,7 +5,6 @@
 import os
 from qshot import api, Path, RAISE_HELL, _entity_hash
 import qshot.apps.qload.paths as qlpaths
-from . import bloody_mess
 from qshot import loggers
 
 LOG = loggers.getLogger(__name__)

@@ -150,7 +150,6 @@ class Context(object):
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None
-		self.paths2 = AssetContextPaths(self.entity)
 
 		if step:
 			if self.task and self.task['step'] != step:
@@ -306,9 +305,9 @@ class Context(object):
 			return self._projectpaths
 		if self.entity_type=='Asset':
 			qshot.RAISE_HELL('Deprecated path function')
-			import qshot.projectpaths.assetpath_old as asspath
-			self._projectpaths = asspath.assetdir(self.project, self.entity,
-			                               self.step, db=True)
+			#import qshot.projectpaths.asset-path_old as asspath
+			#self._projectpaths = asspath.assetdir(self.project, self.entity,
+			#                               self.step, db=True)
 
 	def refresh_paths(self):
 		self._projectpaths = None
@@ -347,50 +346,8 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	def default_files(self, what='', steps=None):
-		qshot.RAISE_HELL('wsdw02jd')
-		#self._log.debug('')
-		if self.entity_type!='Asset':
-			raise NotImplementedError(self.entity_type)
-		from qshot.apps.qload.refactor_create_assetfiles import default_assetfiles_so_fucking_deprecated
-		paths = default_assetfiles_so_fucking_deprecated(self.entity,
-														 steps=steps,
-														 flatten=True)
-
-		if what in ('master', 'work', 'dev'):
-			return [f for f in paths if f.is_master]
-		elif what in ('pub', 'public', 'publish'):
-			return [f for f in paths if f.is_public]
-		return paths
-	_context_default_files = default_files
-
 	def _debug_info(self):
 		return {'ERRLOG:context': self._ID}
-
-
-class AssetContextPaths(object):
-	def __init__(self, entity):
-		self.entity = entity
-
-	def assetdir(self):
-		return qlpaths.path_from_entity(self.entity)
-
-	def stepdir(self, step):
-		return qlpaths.path_from_entity(self.entity, step)
-
-	def default_folders(self, step):
-		stepdir = self.stepdir(step)
-		return qlpaths.default_assetdirs(stepdir, step, self.entity.code, safe=True)
-
-	def default_files(self, step):
-		stepdir = self.stepdir(step)
-		return qlpaths.default_assetfiles2(self.entity, step)
-
-	def main_pubfile(self, step):
-		return self.default_files(step)['publish'][0]
-
-	def main_workfile(self, step):
-		return self.default_files(step)['dev'][0]
 
 
 def _handle_error(message, error_level='strict'):

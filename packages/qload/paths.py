@@ -9,7 +9,6 @@ import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.apps.qload.paths as qlpaths
-import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 
 import qload
 from qload import publish_scratch
@@ -178,41 +177,8 @@ def get_default_paths(entities, steps=None):
 			entry['entity'] = entity
 			entry = DefaultFile(entry)
 			paths.append(entry)
-			#paths2 = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(entity, flatten=True)
 
 	return paths # type: list[DefaultFile]
-
-
-# Check file exists/date in thread
-"""
-from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
-class _ScanFilesThread(NoCrashThread):
-	scannedFiles = QtCore.Signal(list)
-
-	def __init__(self, parent, files):
-		super(_ScanFilesThread, self).__init__(parent)
-		self._files = files
-
-	def run(self):
-		result = []
-		for f in self._files:
-			result.append((f, Path(f['full_path']).exists()))
-		self.scannedFiles.emit(result)
-		del(self._files)
-
-
-
-def scan_files(widget, context, filepaths):
-	def found_files_callback(files):
-		changes = []
-		for f, exists in files:
-			if f['file_exists'] != exists:
-				widget
-
-	scanner = _ScanFilesThread(widget, filepaths)
-	scanner.scannedFiles.connect(found_files_callback)
-	scanner.start(secretArgument=939202)
-	"""
 
 
 def size_pretty(path, size=None):

@@ -153,7 +153,7 @@ class MayaFileTemplates(object):
 			# Use default
 			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/sequence_startfile.ma")
 		return pth
-
+	'''
 	def _inject_sequence_data(self):
 
 		# fps
@@ -184,6 +184,7 @@ class MayaFileTemplates(object):
 			setAttr -av -k on ".w" 100;
 			setAttr -av -k on ".h" 100;"""
 		pass
+	'''
 
 def write_maya_file(sourcefile, outpath, entity=None, step=None, inject_metadata=True):
 	if inject_metadata:

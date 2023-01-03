@@ -124,10 +124,6 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self._saveCheckBoxState()
 		#self.__class__._qcacheVersion = self.ui.w_qcache_version.currentText()
 
-		# build_command doesnt work with refresh, so moving to a different file while devving
-		import qshot.actions.bloody_mess as bloody
-		reload(bloody)
-
 		commands = self._buildCommandCallable(
 			self._projectname, self._mayaScenes,
 			options, self._env,

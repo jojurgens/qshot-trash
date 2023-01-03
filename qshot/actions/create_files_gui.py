@@ -18,9 +18,7 @@ from qshot.qt.QtGui import QMessageBox
 from qshot.qt import qthelpers as qth
 from qshot import icons2 as qicons
 import qshot.apps.qload.paths as qlpaths
-import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 
-from qshot.actions import bloody_mess
 from qshot.actions import create_files
 from qshot.actions import launch_files
 from qshot.actions import open_dir
@@ -135,12 +133,6 @@ def taskMenu_assetFileFolderCommands(parent):
 
 	if entities[0]['entity_type']=='Task':
 		step = entities[0]['step']
-		#entities = [{
-		#	'entity_type': 'Asset',
-		#	'type': e['asset_type'],
-		#	'project': e['project'],
-		#	'id': e['asset_id']
-		#	} for e in entities]
 	else:
 		view = parent.parent()
 		underMouse = view.cellUnderMouse()
@@ -154,38 +146,6 @@ def taskMenu_assetFileFolderCommands(parent):
 
 		step = underMouse['columnConfig'].step
 
-	# Set file/folders command to enabled depending on whether things exist or not.
-	# We'll have to see if this gets painfully slow
-	"""
-	# OLD POOP
-	# ..........................................................................
-
-	files_missing, files_exists = [], []
-	assetpaths = []
-	if entities[0]['entity_type']=='Task':
-		for task in entities:
-			asset = api.resolve('Asset', task['asset_id'])
-			stepdir = qlpaths.path_from_entity(asset, step)
-			assetpaths.append((asset['code'], stepdir))
-	else:
-		assetpaths = [(ass['code'], qlpaths.path_from_entity(ass, step))
-						  for ass in entities]
-
-	for (assetname, stepdir) in  assetpaths:
-		create, exists = qlpaths.get_assetfiles_to_create(stepdir, step,
-																		  assetname,
-																		  default_create=True)
-		files_missing.extend(create)
-		files_exists.extend(exists)
-	"""
-	# This calls taskMenu_getAssetFilesToCreate in order to get list of
-	# existing and missing files, which decides the enable state on the
-	# actions
-	"""
-	stepdir, files_exists, files_missing = \
-		qlpaths_assfiles.taskMenu_getAssetFilesToCreate(entities, step)
-	stepdir = qlpaths.path_from_entity(entities[0], step)
-	"""
 	if entities[0]['entity_type']=='Asset':
 		assets = entities
 	else:
@@ -211,6 +171,9 @@ def taskMenu_assetFileFolderCommands(parent):
 		func(*args, **kwargs)
 		LOG.debug(str(func).split(' ')[1])
 
+
+	# Set file/folders command to enabled depending on whether things exist or not.
+	# We'll have to see if this gets painfully slow
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: EXECUTE(open_dir.open_folders_2023,
@@ -309,37 +272,6 @@ def create_asset_step_files(widget, entity, step, task=None,
 
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
-
-	# 2022-12-kill
-	"""
-	rootdir = qlpaths.path_from_entity(entity) #, step, default_devfile=False)
-	files_create, files_exist \
-		= bloody_mess.get_what_files_to_create(rootdir, step, entity['code'],
-															entity['type'])
-
-	rootdir2, files_exist2, files_create2 = \
-		qlpaths_assfiles.taskMenu_getAssetFilesToCreate([entity], step)
-
-	if [x.lower() for x in files_create] != [x.lower() for x in files_create2]:
-		qshot.RAISE_HELL('fuck this shit')
-	if [x.lower() for x in files_exist] != [x.lower() for x in files_exist2]:
-		qshot.RAISE_HELL('fuck this shit')
-
-	# We're trying to combine all this mess into as few functions as
-	# possible, and to start replacing qshot.projectpaths with qtemplates.
-	# For now (2021-04), we'll use oth old and new ways of getting paths, to ensure
-	# that results are always the same
-	refactor_party = create_files._get_may a_assetfile_paths(entity, '', step)
-	files_create2, files_exist2 = bloody_mess.get_what_files_to_create_deprecating_this_crap(step, *refactor_party)
-
-	try:
-		assert(files_create) == files_create2, 'create_asset_step_files fail'
-		assert files_exist == files_exist2, 'create_asset_step_files fail'
-	except:
-		qshot.report_exception()
-		if 'dev' in __file__:
-			six.reraise(*sys.exc_info())
-	"""
 
 	files_create = qlpaths.get_what_files_to_create([entity], step, missing_only=True)
 
