@@ -361,7 +361,7 @@ class ActivityApp(App):
 				##	refresh_activities = True)
 
 		elif what in (const.ADD_RECENT_TASK,
-					  const.ADD_USER_TASK):
+						  const.ADD_USER_TASK):
 			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what, tasks=args['tasks'])
 

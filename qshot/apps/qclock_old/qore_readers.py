@@ -8,6 +8,7 @@ from qshot import api, loggers
 from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
+from qshot.apps.qclock import config
 from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 LOG = loggers.getLogger(__name__)
 
@@ -158,7 +159,7 @@ def normalize_hours(filters=None, qshot_activities=False,
 		row_entries = []
 		for d in days:
 			from calendar import monthrange
-			num_days = monthrange(2022, row['sheet_month'])[1]
+			num_days = monthrange(config.YEAR, row['sheet_month'])[1]
 			if d > num_days:
 				continue
 			date = dt.date(row['sheet_year'], row['sheet_month'], d)

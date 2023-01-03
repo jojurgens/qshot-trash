@@ -10,6 +10,7 @@ from . import qshot_hours as qs_read
 from . import qore_hours as fm_read
 from . import qore_activities
 from . import _debug as qdbg
+from .. import config
 LOG = logging.getLogger(__name__)
 
 def _merge_qshot_qore_hours(user, dates=None):
@@ -69,8 +70,8 @@ def _get_fm_hours(user, dates=None):
 	months = sorted(set([d.month for d in dates]))#type: ignore
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
-					   ['sheet_year', 'is', 2022],
-					   ['sheet_month', 'is', months]],
+							['sheet_year', 'is', config.YEAR],
+							['sheet_month', 'is', months]],
 		'operator': 'all'}
 	# The original Qore/Filemaker row, with individual columns per day
 	fm_horizontal = fm_read.get_fm_hours(filters,
@@ -116,7 +117,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	Take the result from _merge_qshot_qore_hours() and rotate it horizontally
 	for gui display
 	"""
-	week_start = h.days_in_week(2022, week)[0]
+	week_start = h.days_in_week(config.YEAR, week)[0]
 	week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 	del week_start
 

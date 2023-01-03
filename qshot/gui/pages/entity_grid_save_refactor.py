@@ -338,10 +338,10 @@ def showNoteDialog(self, args, currentSelection):
 			# todo: Reload parent when this is called from subtab
 			crnote._reloadNotePanelUglyHack(self)
 
-	if args['step'] == 'anim' and all([e.get('status') == 'apr' for e in args['entities']]):
-		self._command_delegator(
-			action = c.SUBMIT_CACHE,
-			args = {
-				'show_question': True,
-				'message': 'Do you want to submit a final cache of approved shots?'
-			})
+	if args['step'] == 'anim' \
+		and all([e.get('status') in ('apr', 'fin')
+					for e in args['entities']]):
+		self._command_delegator(c.SUBMIT_CACHE,
+										{'show_question': True,
+										 'message': ('Do you want to submit a final cache'
+														 ' of approved shots?')})

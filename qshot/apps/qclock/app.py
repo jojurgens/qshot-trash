@@ -425,7 +425,7 @@ class QClock(object):
 			year = date.year,
 			month = date.month
 		)
-
+		self._log.info(u'Added %s' % activity)
 
 	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
@@ -470,7 +470,9 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def copy_previous_week(self):
+		assert const.COPY_PREVIOUS_WEEK # navigation helper
 		import qshot.api.taskwork as tw
+
 		new_entries, messages = tw.copy_previous_week(self.context.user)
 
 		if new_entries:
@@ -776,7 +778,7 @@ class Context(object):
 		self.recent_tasks = recent_tasks
 		self.week = week
 		self.__class__._count += 1
-		week_start = h.days_in_week(2022, week)[0]
+		week_start = h.days_in_week(config.YEAR, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 
 	def __str__(self):

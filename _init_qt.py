@@ -148,7 +148,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 	if 'python' not in sys.executable.lower():
 		return _SplashScreenDummy()
 	tm = time.time()
-	VERSION_COLOR = (44,44,44)
+
 	# Do the very first initial import of Qt modules.
 	# We DO NOT use qshot.qt, in order to reduce the time spent before the
 	# splashscreen shows (premature optimization is our specialty!)

@@ -18,15 +18,13 @@ __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-22'
+__copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
 
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
-##if 'dev' in __file__:
-##	USERNAME = 'daniel.skovli'
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
@@ -105,6 +103,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
 		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
+		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style',
@@ -239,7 +238,6 @@ GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
 KARDEMOMME_FIXES = False
 CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
-RELEASE_NOTES = 'https://qvisten.atlassian.net/wiki/spaces/QP/blog/2022/01/18/1680539649/Qshot+2022-01'
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
