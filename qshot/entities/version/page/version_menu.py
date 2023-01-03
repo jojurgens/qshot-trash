@@ -5,7 +5,7 @@ import qshot.icons2 as qicons2
 from qshot import loggers
 import qshot.gui.menus
 import qshot.entities.version.page.version_actions as vact
-import qshot.actions.open_dir_2021 as opdir
+import qshot.filesys.open_dir_2021 as opdir
 
 
 

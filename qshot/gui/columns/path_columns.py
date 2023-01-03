@@ -122,7 +122,7 @@ class AssetPathColumn(PathColumn):
 		return entry
 
 import os
-from qshot.apps.qload.paths import path_from_entity
+from qshot.filesys.paths import path_from_entity
 class AssetPathColumn2(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		fullPath = path_from_entity(rowDataX)

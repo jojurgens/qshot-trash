@@ -61,8 +61,8 @@ class Page(entity_page.EntityPage):
 			self.content.sub_tabs.parent().hide()
 
 	def openProjectDir(self, *x):
-		import qshot.commands
-		qshot.commands.open_projectdir(self.project, self.widget)
+		from qshot.filesys.stuff import open_projectdir
+		open_projectdir(self.project, self.widget)
 
 	def loadBanner(self, cache=True):
 		banner_path = qshot.storage('project_banners')

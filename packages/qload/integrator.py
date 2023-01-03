@@ -6,7 +6,7 @@ import fnmatch
 import qshot
 import qshot.context
 from qshot import Path
-import qshot.apps.qload.paths as qlpaths
+from qshot import filesys
 
 from qload.constants import HOOKS
 from qload import constants as c
@@ -199,7 +199,7 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			filepath = qlpaths.path_from_entity(context.entity, context.step,
+			filepath = filesys.path_from_entity(context.entity, context.step,
 												default_pubfile=True)
 			operation = HOOKS.reference_pubfile
 
@@ -265,7 +265,7 @@ class SceneOperation(object):
 			# create_asset_step_files ALSO figures out the filepath for us. Which
 			# is better. I dont know. Just hacking this now, will clean up once we
 			# move QLoad to 3.0
-			from qshot.actions.create_files_gui import create_asset_step_files
+			from qshot.filesys.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
 			                                 entity = context.entity,
 			                                 step = context.step,

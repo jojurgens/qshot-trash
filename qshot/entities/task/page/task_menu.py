@@ -13,7 +13,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.gui.widgets import loginWidget
-from qshot.actions import create_files_gui
+from qshot.filesys import create_files_gui
 
 
 

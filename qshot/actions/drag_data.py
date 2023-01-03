@@ -4,7 +4,7 @@ import pprint
 import qshot
 from qshot import api, Path
 import qshot.projectpaths.assetpath2 as ap2
-import qshot.apps.qload.paths as qlpaths
+from qshot import filesys
 import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 from qshot.config.tasks.step import get_steps_all
 

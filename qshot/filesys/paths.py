@@ -3,7 +3,7 @@ try:
 except:
 	import os, sys
 	if os.path.exists(r'C:\qvisten_pipeline\qtemplates'):
-		# one of them joju debug hakcs
+		# one of them joju debug hacks
 		sys.path.append(r'C:\qvisten_pipeline\qtemplates')
 	else:
 		sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
@@ -13,9 +13,8 @@ except:
 from qshot import Path
 import qshot.projectpaths.assetpath2 as assetpath
 
-USE_QTEMPLATES = 'dev' in __file__.lower()
-PRINT = 'dev' in __file__
-UPPERCASE = False #'dev' in __file__
+PRINT = False
+UPPERCASE = False
 
 class PathsRefactorError(Exception):
 	pass
@@ -67,7 +66,7 @@ def path_from_entity(entity,
 	else:
 		return result # type: Path
 
-def get_what_files_to_create(entities, step, existing_only=False, missing_only=False, **kwargs):
+def default_assetfiles(entities, step, existing_only=False, missing_only=False, **kwargs):
 	paths = []
 	if entities[0]['entity_type']=='Task':
 		asset_ids = [e['asset_id'] for e in entities]

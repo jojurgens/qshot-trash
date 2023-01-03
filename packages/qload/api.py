@@ -28,7 +28,7 @@ class AssetContextPaths(object): # context.paths2
 
 	def default_files(self, step):
 		stepdir = self.stepdir(step)
-		return qlpaths.default_assetfiles2(self.entity, step)
+		return filesys.default_assetfiles2(self.entity, step)
 
 	def main_pubfile(self, step):
 		return self.default_files(step)['publish'][0]

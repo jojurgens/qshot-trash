@@ -121,10 +121,10 @@ class QshotApp(qshot.core.Application):
 			self.gui.show_warning('Nothing selected.')
 			return
 		if entities[0]['entity_type']=='Version':
-			import qshot.actions.open_dir_2021 as ac
+			import qshot.filesys.open_dir_2021 as ac
 			ac.open_dir_2021(entities)
 		else:
-			import qshot.actions.open_dir as ac
+			import qshot.filesys.open_dir as ac
 			ac.open_dir(app = self,
 						window = self.window,
 						page = self.window.currentPage(),

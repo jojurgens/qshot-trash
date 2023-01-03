@@ -8,7 +8,7 @@ from qshot import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
-import qshot.apps.qload.paths as qlpaths
+from qshot import filesys
 
 import qload
 from qload import publish_scratch
@@ -144,8 +144,8 @@ def get_default_paths(entities, steps=None):
 
 	for entity in entities:
 		for step in steps:
-			pub = qlpaths.path_from_entity(entity, step, default_pubfile=True)
-			dev = qlpaths.path_from_entity(entity, step, default_devfile=True)
+			pub = filesys.path_from_entity(entity, step, default_pubfile=True)
+			dev = filesys.path_from_entity(entity, step, default_devfile=True)
 			for f in (dev, pub):
 				f.step = str(step)
 				f._is_file = True

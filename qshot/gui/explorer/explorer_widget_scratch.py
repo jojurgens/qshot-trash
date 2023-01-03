@@ -14,7 +14,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
-import qshot.apps.qload.paths as qlpaths
+from qshot import filesys
 import qshot.projectpaths
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
@@ -123,7 +123,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		path = qlpaths.path_from_entity(data[0], step, db=False)
+		path = filesys.path_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
@@ -172,7 +172,7 @@ if 1:
 		if not movie and not any([x['path_base'] for x in data]):
 			movie = True
 
-		import qshot.actions.open_dir_2021 as opdir
+		import qshot.filesys.open_dir_2021 as opdir
 		paths = []
 		all_paths = sorted(set([vp.extract_path(x, movie=movie)
 								for x in data]))

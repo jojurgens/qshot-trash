@@ -3,7 +3,7 @@ from qshot.qt import qthelpers as qth
 from qshot import icons2 as qicons
 from qshot.gui import menus
 from qshot.actions import playback
-from qshot.actions import launch_files
+from qshot.filesys import launch_files
 
 
 class ViewContextMenu(menus.ViewContextMenu):

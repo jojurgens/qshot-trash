@@ -1,12 +1,12 @@
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
 import os
 import qshot
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.sm.takepaths as take_paths
 import qshot.icons2 as qicons
-from qshot import Path
+import qshot.sql.model as m
+import qshot.projectpaths.projectpaths as prp
+from qshot.filesys import nuke as fsnuke
 
 
 # TODO: Merge SM and 3d nuke menus
@@ -28,20 +28,20 @@ class NukeActions(QtCore.QObject):
 		self.first_shot = None
 		self.shots = None
 		self.comp_files = None
-		self.cleanup_files = None
 		self.parent_menu_entity_type = parent_menu_entity_type
+		self.paths = {}
 		self.DICT = self.__dict__
 
 	def refresh(self, entities):
+		self._doRefresh(entities)
 		try:
 			self._doRefresh(entities)
 		except Exception as err:
-			qth.makeAction(self, repr(err))
+			qth.makeAction(self.menu, repr(err))
 			qshot.report_exception()
 
 	def _doRefresh(self, entities):
 		entity = entities[0]
-		project = entity['project']
 		if entity['entity_type']=='Cut': # CutPage hack 38292
 			entity = entity['shot']
 		if entity['entity_type'] == 'Shot':
@@ -51,7 +51,6 @@ class NukeActions(QtCore.QObject):
 			for s in entities:
 				self.shots.append(dict((str(k),v) for k,v in s.items()))
 		else:
-			import qshot.sql.model as m
 			table = m.TABLES[entity['entity_type']]
 			if entity['entity_type'] in ('Note', 'Take'):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shots'])
@@ -60,21 +59,21 @@ class NukeActions(QtCore.QObject):
 				entity = table.find_one(table.id==entity['id'], joinedload=['shot'])
 				self.first_shot = entity.shot.extract()
 
-		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
+		self.comp_files, self.geotrack_files = [], []
 
-		import qshot.projectpaths.projectpaths as prp
 		paths = prp.ProjectPaths(project=self.first_shot['project'],
 	                             seqname=self.first_shot['seqname'],
 	                             shotname=self.first_shot['code'])
 		self.paths = {
-			'comp_dir': paths['compdir'],
+			'comp_dir': paths._ppget('compdir'),
 			'output_comp_root': paths._ppget('output_comp')}
 
-		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
-		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
-			self.comp_files     = self.paths['comp_dir'].files('*_comp*.nk')
+		if self.comp_dir_exists:
+			self.comp_files = self.paths['comp_dir'].files('*_comp*.nk')
+		else:
+			self.comp_files = []
 
 	def build(self):
 		self._createOrLaunchCompActions()
@@ -113,13 +112,13 @@ class NukeActions(QtCore.QObject):
 	def _folderActions(self):
 		if not self.paths:
 			return
-		menu = self.menu
-		qth.makeAction(menu, "Open Comp Folder",
-	                   lambda *x: _open_commands('open_compdir', self.paths),
+
+		qth.makeAction(self.menu, "Open Comp Folder",
+	                   lambda *x: fsnuke._open_commands('open_compdir', self.paths),
 	                   icon = qicons.folders.folder_nuke,
 	                   enabled = self.comp_dir_exists)
-		qth.makeAction(menu, "Open Comp Output",
-	                   lambda *x: _open_commands('open_comp_outdir', self.paths),
+		qth.makeAction(self.menu, "Open Comp Output",
+	                   lambda *x: fsnuke._open_commands('open_comp_outdir', self.paths),
 	                   icon = qicons.folders.folder_imseq,
 	                   enabled = self.paths['output_comp_root'].exists())
 
@@ -127,8 +126,8 @@ class NukeActions(QtCore.QObject):
 			scene_dir_exists = True
 			if 'smunit' not in self.paths['scene_dir']:
 				scene_dir_exists = self.paths['scene_dir'].exists()
-			qth.makeAction(menu, "Open Take Folder",
-		                   lambda *x: _open_commands('open_takedir', self.paths),
+			qth.makeAction(self.menu, "Open Take Folder",
+		                   lambda *x: fsnuke._open_commands('open_takedir', self.paths),
 		                   icon = qicons.apps.dragon_framefolder_16,
 		                   enabled = scene_dir_exists)
 
@@ -166,7 +165,7 @@ class NukeActions(QtCore.QObject):
 				else:
 					args['files'] = files[-1]
 					qth.makeAction(parentMenu, label,
-								   lambda x, args=args: _open_commands('startfile', **args),
+								   lambda x, args=args: fsnuke._open_commands('startfile', **args),
 								   icon = icon)
 
 	def _createAndLaunch(self, parentMenu, step, **args):
@@ -177,8 +176,8 @@ class NukeActions(QtCore.QObject):
 ##	                            QtGui.QMessageBox.No)
 ##		if reply==QtGui.QMessageBox.No:
 ##			return
-		nukefile = create_nuke_files(step, self.first_shot, **args)
-		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
+		nukefile = fsnuke.create_nuke_files(step, self.first_shot, **args)
+		fsnuke.launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
 
 	def copyFolderPath(self, files):
@@ -189,87 +188,6 @@ class NukeActions(QtCore.QObject):
 		import qshot.actions.run_script as acrun
 		acrun.submit_slapcomp(self.first_shot['projectname'],
 							  [s['code'] for s in self.shots])
-
-
-
-def create_nuke_files(what, data, paths, **args):
-	from qshot import Path, LoggedInUser
-	signature = ''
-	shotname = data.get('shotname', data['code'])
-	template = ''
-	if what == 'comp':
-		template = paths['nuke_comp_template']
-		target = paths['comp_dir'] / shotname+'_comp_v001_%s.nk' % signature
-	elif what=='cleanup':
-		template = paths['nuke_cleanup_template']
-		target = paths['comp_dir'] / shotname+'_cleanup_v001_%s.nk' % signature
-	elif what=='geotrack':
-		compdir = Path(paths['comp_dir'])
-		if compdir.exists():
-			cleanup = compdir.files(shotname+'_cleanup_v*.nk')
-			if cleanup:
-				template = cleanup[-1]
-		if not template:
-			template = paths['nuke_geotrack_template']
-		target = paths['comp_dir'] / shotname+'_geotrack_v001_%s.nk' % signature
-	template.copy(target)
-	target.touch()
-	return target
-
-
-def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, beta=False,
-				   projectname='', **swallow):
-	if what in ('startfile'):
-		launch_nukefile(filepath, nuke_version, nukeX, assist, beta=beta, projectname=projectname)
-	elif what=='open_compdir':
-		open_dir(filepath['comp_dir'])
-	elif what=='open_comp_outdir':
-		open_dir(filepath['output_comp_root'])
-	elif what=='open_platedir':
-		open_dir(filepath['plate_dir'].parent.parent)
-	elif what=='open_takedir':
-		open_dir(filepath['scene_dir'])
-	else:
-		raise ArithmeticError(what)
-
-
-def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=False,
-					projectname='no_project', **swallow):
-	try:
-		# this no workie
-		mainWindow = [x for x in QtGui.QApplication.topLevelWidgets()
-		              if isinstance(x, QtGui.QMainWindow)]
-		if mainWindow:
-			mainWindow[0].setCursor(Qt.BusyCursor)
-			QtCore.QTimer.singleShot(3000,
-			                         lambda: mainWindow[0].setCursor(Qt.ArrowCursor))
-	except AttributeError:
-		pass # probably not running in gui in the first place
-
-	import subprocess
-	what = 'nuke'
-	if nukeX:
-		what = 'nukex'
-	elif assist:
-		what = 'nukeassist'
-
-	cmd = 'qstart {what} {projectname} -file "{filepath}" --NUKE_VERSION {nuke_version}'.format(**locals())
-	print(cmd)
-	subprocess.Popen(cmd, shell=True)
-
-
-def open_dir(path):
-	if not path.exists():
-		reply = QtGui.QMessageBox.question(
-			parent(),
-			'Folder Missing',
-			'The folder %s could does not exist. Do you want to create it?'%path,
-			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No, QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.Yes:
-			path.mkdir()
-		else:
-			return
-	path.startfile()
 
 
 def buildNukeMenu(parentMenu, shots, subMenu=False):

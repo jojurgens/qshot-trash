@@ -307,11 +307,11 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task':
 			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
-				from qshot.actions.create_files_gui \
+				from qshot.filesys.create_files_gui \
 			         import taskMenu_assetFileFolderCommands as crfileMenu
 
 			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
-				from qshot.actions.create_files_gui \
+				from qshot.filesys.create_files_gui \
 			         import taskMenu_seqFileFolderCommands as crfileMenu
 
 			else:
@@ -1011,7 +1011,7 @@ class CopyMenu(QtGui.QMenu):
 					paths.append(path.replace('/','\\'))
 		elif what=='Asset':
 			for ass in self.getData():
-				from qshot.apps.qload.paths import path_from_entity
+				from qshot.filesys.paths import path_from_entity
 				path = path_from_entity(ass)
 				paths.append(path)
 		elif what=='Version':

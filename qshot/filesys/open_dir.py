@@ -4,8 +4,8 @@
 
 import os
 from qshot import api, Path, RAISE_HELL, _entity_hash
-import qshot.apps.qload.paths as qlpaths
 from qshot import loggers
+from . import paths as fspaths
 
 LOG = loggers.getLogger(__name__)
 
@@ -142,7 +142,7 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 	return dirpath
 
 def open_asset_folders(entities, step='', app=None): # @open_dir_2018
-	paths = [qlpaths.path_from_entity(e, step) for e in entities]
+	paths = [fspaths.path_from_entity(e, step) for e in entities]
 
 	missing = []
 	exists = []

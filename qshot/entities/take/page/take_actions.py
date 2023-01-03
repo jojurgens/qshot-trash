@@ -186,7 +186,7 @@ def open_shot_folder(parent, takes):
 	# Deprecated on Kardemommeby
 	# This is only ever used by Take page contextmenu, and uses take specific
 	# functionality to get path, so we keep it here instead of moving to
-	# actions.open_dir
+	# qshot.filesys.open_dir
 	from qshot import Path
 	from qshot.qt import QtGui
 	take = qshot.core.compatibility.entity_dict(takes[0])

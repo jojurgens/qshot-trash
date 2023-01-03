@@ -19,7 +19,7 @@ import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
-import qshot.actions.open_dir_2021 as opdir
+import qshot.filesys.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
@@ -99,14 +99,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if not stopMotion:
-			import qshot.actions.nuke_filecommands as nuke_filecommands
-			# Maya menu is too much hassle at this point. Need to improve tracking
-			# of shots/scenes first, probably in Qshot 3
-			# Oh... hang on. This IS QShot 3!
-			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
-			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
-
-			nukeMenu = nuke_filecommands.buildNukeMenu(
+			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
+			nukeMenu = buildNukeMenu(
 				self, [x.sourcedata for x in self.selected], subMenu=True)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 

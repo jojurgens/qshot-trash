@@ -219,7 +219,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	@property
 	def path(self):
 		if not self._path:
-			from qshot.apps.qload.paths import path_from_entity
+			from qshot.filesys.paths import path_from_entity
 			self._path = path_from_entity(self)
 		return self._path
 

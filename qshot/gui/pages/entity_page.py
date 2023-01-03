@@ -910,7 +910,7 @@ class EntityPage(object):
 
 	def _signal_from_subtab_2019(self, what, args):
 		if what=='explorerOpen':
-			from  qshot.actions.launch_files import launch_files
+			from qshot.filesys.launch_files import launch_files
 			launch_files(projectname = self.project['code'],
 			             parent = self.widget, **args)
 		else:
@@ -1174,7 +1174,7 @@ class EntityPage(object):
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
 		c.actions.openDir
-		import qshot.actions.open_dir_2021 as ac
+		import qshot.filesys.open_dir_2021 as ac
 
 		entities = entities or self.selectedEntities()
 		ac.open_dir_2021(entities = entities,

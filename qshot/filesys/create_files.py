@@ -1,11 +1,10 @@
 from __future__ import print_function
 import qshot
 from qshot import Path
-from qshot.context import Context
-import qshot.apps.qload.paths as qlpaths
 
 
 def _resolve_arguments(ctx_ent, step):
+	from qshot.context import Context
 	if step and ('/' in step or '\\' in step):
 		raise qshot.ArgumentError('step')
 	if isinstance(ctx_ent, Context):
@@ -34,7 +33,7 @@ def create_mayafile_from_template(project, entity, step, filepath, template='',
 			raise OSError('A file named %s already exists' % filepath)
 
 	if not template:
-		tpl = MayaFileTemplates(project)
+		tpl = _MayaFileTemplates(project)
 		if entity['entity_type']=='Asset':
 			template = tpl.asset(step)
 		else:
@@ -119,7 +118,7 @@ def _get_maya_seqfile_paths(entity, step):
 							step = step))
 	return [animfile], [animfile.parent]
 
-class MayaFileTemplates(object):
+class _MayaFileTemplates(object):
 	def __init__(self, project):
 		self.project = project
 

@@ -17,7 +17,7 @@ import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
-import qshot.commands as qscommands
+import qshot.filesys.stuff as fsstuff
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
@@ -199,7 +199,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 	def openProjectDir(self):
 		LOG.debug('')
-		qscommands.open_projectdir(self._parent.project, self.widget)
+		fsstuff.open_projectdir(self._parent.project, self.widget)
 
 	"""
 	def __set_note_count(self, all_notes=None, new_notes=None):

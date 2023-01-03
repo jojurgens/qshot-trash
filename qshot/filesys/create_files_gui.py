@@ -12,17 +12,18 @@ import six
 import os, sys, time
 import qshot
 from qshot import Path, api
+from qshot import loggers
 from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QMessageBox
 from qshot.qt import qthelpers as qth
 from qshot import icons2 as qicons
-import qshot.apps.qload.paths as qlpaths
 
-from qshot.actions import create_files
-from qshot.actions import launch_files
-from qshot.actions import open_dir
-from qshot import loggers
+from . import paths
+from . import create_files
+from . import launch_files
+from . import open_dir
+
 LOG = loggers.getLogger(__name__)
 
 def taskMenu_seqFileFolderCommands(parent):
@@ -153,10 +154,10 @@ def taskMenu_assetFileFolderCommands(parent):
 		from qshot import api
 		assets = api.find('Asset', id=asset_ids, map_entity=False)
 
-	asset_stepdirs = [qlpaths.path_from_entity(e, step) for e in assets]
+	asset_stepdirs = [paths.path_from_entity(e, step) for e in assets]
 	asset_stepdirs_exist = [p for p in asset_stepdirs if p.exists()]
 
-	default_paths = qlpaths.get_what_files_to_create(assets, step)
+	default_paths = paths.default_assetfiles(assets, step)
 	files_exists, files_missing = [], []
 	for p in default_paths:
 		if p.exists():
@@ -273,12 +274,12 @@ def create_asset_step_files(widget, entity, step, task=None,
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
-	files_create = qlpaths.get_what_files_to_create([entity], step, missing_only=True)
+	files_create = paths.default_assetfiles([entity], step, missing_only=True)
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
 	if not files_create:
-		if not qlpaths.get_what_files_to_create([entity], step, existing_only=True):
+		if not paths.default_assetfiles([entity], step, existing_only=True):
 			QMessageBox.critical(widget, 'Error',
 										('Couldn\'t figure out what needs to be created. '
 										 'Please complain to Jo', QMessageBox.Ok))

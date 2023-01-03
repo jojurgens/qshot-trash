@@ -1,3 +1,5 @@
+import qshot
+
 class ProjectPaths_Deprecated(object):
 
 	@property

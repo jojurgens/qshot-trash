@@ -7,8 +7,8 @@ import qshot
 from qshot import Path, C
 from qshot import api
 from qshot.qt import QtGui, QtCore
-import qshot.actions.open_dir as opendir_actions
-import qshot.actions.open_dir_2021 as opendir_actions_2021
+import qshot.filesys.open_dir as opendir_actions
+import qshot.filesys.open_dir_2021 as opendir_actions_2021
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
@@ -206,7 +206,7 @@ def apply_audio(menu):
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	import qshot.actions.open_dir_2021 as opdir
+	import qshot.filesys.open_dir_2021 as opdir
 
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 	if menu.first.sourcedata['entity_type']=='Slate':

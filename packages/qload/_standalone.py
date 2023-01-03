@@ -17,7 +17,7 @@ from qshot.qt import QtGui
 from qload import application
 from qload import overrides
 from qload.constants import HOOKS
-import qshot.apps.qload.paths as qlpaths
+from qshot import filesys
 
 class StandaloneAppTest(application.QloadApp):
 	def __init__(self, projectname):
