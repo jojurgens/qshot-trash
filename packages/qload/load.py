@@ -26,6 +26,14 @@ def load_filelist(entities, filters, order_by='code'):
 	LOG.info('load_filelist - %i entities (%i filters)'
 	         % (len(entities), len([x for x in filters.values() if x])))
 
+	# First get all default paths. We'll merge this with registered
+	# ProjectFiles below, but simce a lot of files aren't registered a lot of
+	# the time, we\ll end up using a combination of default paths and
+	# registered ones
+	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
+	# cheap hack that returns all expected files on an asset
+	default_paths = paths.get_default_paths(entities)
+
 	# Get all database records for projectfiles linked to given assets.
 	files1_db = paths.get_projectfiles2(entities, filters)
 
@@ -42,16 +50,8 @@ def load_filelist(entities, filters, order_by='code'):
 			path_base = path_base[len('feature/'):]
 		db_files_by_entity[f['asset_id']][path_base] = f
 
-	dict((f['path_base'],f) for f in files1_db)
-
-	# Can't use context.get_default_paths(), since we may have multiple
-	# entities selected
-
-	# This is such shit...
-
-	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
-	# cheap hack that returns all expected files on an asset
-	default_paths = paths.get_default_paths(entities)
+	# Can't use context.get_default_paths(), since we may have
+	# multiple entities selected
 	files2 = files1_db[:] # put each version of the file list into new vars, for debugging
 
 	for f in default_paths:

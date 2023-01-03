@@ -34,6 +34,7 @@ import qshot.gui.misc
 from qload.gui import window
 from qload import application
 from qload import overrides
+from qshot.lib.qdebug.widgets import make_debug_hotkeys
 
 LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
@@ -60,6 +61,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	gui = window.PublishedWindow(parent)
 	# Connect app and gui
 	gui.bootstrap(app)
+	make_debug_hotkeys(gui)
 
 	# actions.CommandManager needs window (crap)
 	app._install_commands()

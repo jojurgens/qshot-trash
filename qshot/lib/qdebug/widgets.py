@@ -247,7 +247,7 @@ def make_debug_hotkeys(parent):
 	from . import refresh, wing
 	from qshot.qt import QtGui
 	for hotkey, callback in [('Alt+R', refresh),
-							 ('Alt+W', wing)]:
+	                         ('Alt+W', wing)]:
 		action = QtGui.QAction(parent)
 		action.setShortcut(hotkey)
 		action.triggered.connect(callback)

@@ -48,7 +48,7 @@ def path_from_entity(entity,
 		what = 'assetdir'
 		if step:
 			if default_devfile:
-				what = 'asset_devfile'
+				what = 'asset_workfile'
 			elif default_pubfile:
 				what = 'asset_pubfile'
 			else:
@@ -56,7 +56,7 @@ def path_from_entity(entity,
 
 		# The new funky
 		qtp_path = qtpl._get_value(what, **qtpl_args)
-		if qtp_path != prp_path:
+		if qtp_path != prp_path and step not in ('look', 'groom'):
 			print('Mismatch: %s - old: %s' % (what, prp_path))
 			print('Mismatch: %s - new: %s' % (what, qtp_path))
 			raise PathsRefactorError(what)

@@ -9,7 +9,6 @@ from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
 import qshot.apps.qload.paths as qlpaths
-import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 import qshot.sql.schema
 
 
@@ -353,9 +352,10 @@ class Context(object):
 		#self._log.debug('')
 		if self.entity_type!='Asset':
 			raise NotImplementedError(self.entity_type)
-		paths = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(self.entity,
-																								steps=steps,
-																								flatten=True)
+		from qshot.apps.qload.refactor_create_assetfiles import default_assetfiles_so_fucking_deprecated
+		paths = default_assetfiles_so_fucking_deprecated(self.entity,
+														 steps=steps,
+														 flatten=True)
 
 		if what in ('master', 'work', 'dev'):
 			return [f for f in paths if f.is_master]

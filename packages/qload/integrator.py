@@ -260,7 +260,7 @@ class SceneOperation(object):
 			if c.NUKE or c.RV:
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
-			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			self._log.debug("# integrator_create_file > create_asset_step_files")
 
 			# I can't remember where the filepath value originates from, but
 			# create_asset_step_files ALSO figures out the filepath for us. Which
@@ -276,42 +276,6 @@ class SceneOperation(object):
 			return result not in (None, False)
 
 		raise NotImplementedError('create')
-
-
-# Removed in Maya branch?
-def create_maya_scene(filepath, context, ignore_file_exists_error=True):
-	"""Creates a default Maya scene file for an asset.
-
-	If a template file exists in "", that file will be used.
-	If not, it will use the default Maya template file
-	(qshot/projectpaths/resources/asset_startfile.ma|mb).
-
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
-	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
-
-	# Run folder creation no matter what, so that folders are created even if
-	# the file exists
-	import qshot.apps.qload.paths as qlpaths
-	asset_root = qlpaths.path_from_entity(context.entity)
-	default_dirs = qlpaths.default_assetdirs(asset_root,
-														  context.step,
-														  context.entity.code,
-														  context.entity.type)
-	for d in default_dirs:
-		d.mkdir()
-
-	if filepath.exists():
-		if ignore_file_exists_error:
-			return False
-		else:
-			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
-
-	if filepath.ext == '.ma':
-		import qshot.actions.create_files as cr
-		cr.create_mayafile(context, None, filepath)
-	else:
-		raise NotImplemented('Can only create ma files')
-	return True
 
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))

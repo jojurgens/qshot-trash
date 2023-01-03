@@ -1,4 +1,18 @@
 from __future__ import print_function
+
+
+if __name__=='__main__':
+	#app = StandaloneAppTest('kutoppen2')
+	#filepath = r"N:\kutoppen2\asset\char\klaraBackpack\model\dev\klaraBackpack_model.ma"
+	#app.register_file(filepath, set_context=True)
+	import qload._standalone as ql
+	import sys
+	projects = sys.argv[1:] or PROJECTS
+	ql.batch_register_projectfiles(PROJECTS)
+	ql.batch_assign_projectfile_thumbnails(PROJECTS)
+	sys.exit(0)
+
+
 from qshot.qt import QtGui
 from qload import application
 from qload import overrides
@@ -122,14 +136,4 @@ def batch_register_projectfiles(projects):
 						continue
 					db_projectfile
 		print('\n' + ('-' *100))
-
-if __name__=='__main__':
-	#app = StandaloneAppTest('kutoppen2')
-	#filepath = r"N:\kutoppen2\asset\char\klaraBackpack\model\dev\klaraBackpack_model.ma"
-	#app.register_file(filepath, set_context=True)
-	import sys
-	projects = sys.argv[1:] or PROJECTS
-	batch_register_projectfiles(PROJECTS)
-	batch_assign_projectfile_thumbnails(PROJECTS)
-
 
