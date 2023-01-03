@@ -78,7 +78,8 @@ def getMayaDragData(entities):
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,
 									   extra_columns = ['type', 'subtype'])
-			entry['files'] = qlpaths_assfiles.default_assetfiles_so_fucking_deprecated(e, serializable=1)
+			import qload.paths as paths
+			entry['files'] = paths.get_default_paths([e], serializable=1)
 		entity_data.append(entry)
 
 	steps =  get_steps_all()

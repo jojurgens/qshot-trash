@@ -6,6 +6,7 @@ import fnmatch
 import qshot
 import qshot.context
 from qshot import Path
+import qshot.apps.qload.paths as qlpaths
 
 from qload.constants import HOOKS
 from qload import constants as c
@@ -198,10 +199,8 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			files = context._context_default_files('public', context.step)
-			assert len(files)==1
-			assert isinstance(files[0], basestring)
-			filepath = files[0]
+			filepath = qlpaths.path_from_entity(context.entity, context.step,
+												default_pubfile=True)
 			operation = HOOKS.reference_pubfile
 
 		filepath = Path(filepath)

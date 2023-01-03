@@ -122,10 +122,10 @@ class AssetPathColumn(PathColumn):
 		return entry
 
 import os
-from qshot.actions.bloody_mess import resolve_asset_db_path
+from qshot.apps.qload.paths import path_from_entity
 class AssetPathColumn2(PathColumn):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		fullPath =  resolve_asset_db_path(rowDataX)
+		fullPath = path_from_entity(rowDataX)
 		if not fullPath:
 			return {'value': '', 'sort': 'zzzZZZzzz', 'display': '', 'hello': 'de2121'}
 
@@ -148,11 +148,10 @@ class AssetPathColumn2(PathColumn):
 class AssetPathMenu(PathContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
-		#self._log.debug('')
 		data = self.first.sourcedata
 
 
 class AssetPathMenu2(PathContextMenu):
 	def expandPath(self, entity):
-		path = resolve_asset_db_path(entity)
+		path = path_from_entity(entity)
 		return Path(path)
