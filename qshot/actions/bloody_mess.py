@@ -36,25 +36,7 @@ def resolve_asset_db_path(asset, assetdir_only=False):
 		path = os.path.normpath(path)
 	return path
 
-def validate_create_stepfiles(asset, step): # migrate to asset_commands
-	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
-	if not asset['type'] and not asset['path_root']:
-		message = ("Asset type has not been set. "
-		           "Can't figure out path to asset folder.")
-		return False, message, 'type'
 
-	if asset['path_root']:
-		illegal = ([x for x in asset['path_root'] if x in list('<>"|?*')]
-		           or ':' in asset['path_root'][2:])
-
-		if illegal :
-			message = ("The Root Folder that has been defined in Qshot for\n"
-			           "this asset contains one of the following illegal characters:\n"
-			           "< > : \" | ? : *\n\n"
-			           "Please correct the Root Folder path, then try again.")
-			return False, message, 'path_root'
-	return True, '', ''
-	
 # 2022-12-kill
 """
 def get_what_files_to_create(assetdir, step, assetname, assettype='', default_create=True):

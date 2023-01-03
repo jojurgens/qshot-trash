@@ -10,7 +10,6 @@ from __future__ import print_function, absolute_import
 import six
 
 import os, sys, time
-import subprocess
 import qshot
 from qshot import Path, api
 from qshot.lib.qdebug import widgets as qdebug_widgets
@@ -25,13 +24,18 @@ from qshot.actions import bloody_mess
 from qshot.actions import create_files
 from qshot.actions import launch_files
 from qshot.actions import open_dir
-
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def taskMenu_seqFileFolderCommands(parent):
 	"""
 	Seq/shot related commands shown in top of Task summary menu.
 	Called by Shot contextmenu when right clicking tasks, and by Task context menu.
 	"""
+	def EXECUTE(func, *args, **kwargs):
+		func(*args, **kwargs)
+		LOG.debug(str(func).split(' ')[1])
+
 	entities = parent.selectedEntities()
 	entity = entities[0]
 
@@ -53,31 +57,37 @@ def taskMenu_seqFileFolderCommands(parent):
 	if step=='assetsim':
 		qth.makeAction(parent,
 					   "Open in Houdini Core",
-					   lambda *x: launch_files.assetsim_houdini('houdinicore', entity, parent),
+					   lambda *x: EXECUTE(launch_files.assetsim_houdini,
+										  'houdinicore', entity, parent),
 					   icon = qicons.logos.houdini)
 		qth.makeAction(parent,
 					   "Open in Houdini Fx",
-					   lambda *x: launch_files.assetsim_houdini('houdinifx', entity, parent),
+					   lambda *x: EXECUTE(launch_files.assetsim_houdini,
+										  'houdinifx', entity, parent),
 					   icon = qicons.logos.houdini)
 		parent.addSeparator()
 
 	if step=='cache_anim':
 		qth.makeAction(parent,
 					   "UsdView: Anim Cache",
-					   lambda *x: launch_files.cache_usd('anim', entity, parent),
+					   lambda *x: EXECUTE(launch_files.cache_usd,
+										  'anim', entity, parent),
 					   icon = qicons.logos.usd)
 		qth.makeAction(parent,
 					   "UsdView: Render Preview",
-					   lambda *x: launch_files.cache_usd('render_preview', entity, parent),
+					   lambda *x: EXECUTE(launch_files.cache_usd,
+										  'render_preview', entity, parent),
 					   icon = qicons.logos.usd)
 		parent.addSeparator()
 
 	if step in ('anim2d', 'vfx', 'render', 'comp'):
 		from qshot.projectpaths import projectpaths
 		pth = projectpaths.get_stupid_outputdir_hack_2022(entity, step)
+
+		dingdangdong = lambda pth: Path(pth).mkdir().startfile()
 		qth.makeAction(parent,
 					   'Create/Open Output Folder',
-					   lambda *x: Path(pth).mkdir().startfile(),
+					   lambda *x: EXECUTE(dingdangdong, pth),
 					   icon = qicons.filetypes.folder)
 		return
 
@@ -96,7 +106,7 @@ def taskMenu_seqFileFolderCommands(parent):
 
 	qth.makeAction(parent,
 	               'Open Anim Folder',
-	               lambda *x: animfile.parent.startfile(),
+	               lambda *x: EXECUTE(animfile.parent.startfile),
 	               icon = qicons.filetypes.folder,
 				   tooltip = animfile.parent,
 	               enabled = folder_exist) # Will be wrongness if texture exists and not model, when right clicking model
@@ -108,7 +118,9 @@ def taskMenu_seqFileFolderCommands(parent):
 	func = create_files._create_mayafile_from_template
 	qth.makeAction(parent,
 	               'Create Files && Folders',
-	               lambda *x: func(entity['project'], entity, step, animfile, show_file=True),
+	               lambda *x: EXECUTE(create_files._create_mayafile_from_template,
+									  entity['project'], entity, step, animfile,
+									  show_file=True),
 	               icon = qicons.filetypes.folder,
 				   tooltip = animfile,
 	               enabled = not file_exists)
@@ -195,14 +207,19 @@ def taskMenu_assetFileFolderCommands(parent):
 	print('\n' + step)
 	print('\n'.join(files_missing))
 
+	def EXECUTE(func, *args, **kwargs):
+		func(*args, **kwargs)
+		LOG.debug(str(func).split(' ')[1])
+
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
-	               lambda *x: open_dir.open_folders_2023(asset_stepdirs_exist,
-																		  qshot.get_app(parent),
-																		  check_exists=False,
-																		  check_is_folder=False),
+	               lambda *x: EXECUTE(open_dir.open_folders_2023,
+									  asset_stepdirs_exist,
+									  qshot.get_app(parent),
+									  check_exists=False,
+									  check_is_folder=False),
 	               icon = qicons.filetypes.folder,
-						tooltip = sorted(asset_stepdirs)[0],
+				   tooltip = sorted(asset_stepdirs)[0],
 	               enabled = len(asset_stepdirs_exist) > 0) # Will be wrongness if texture exists and not model, when right clicking model
 
 	# FixMe: parent is actually TaskSummaryMenu, which may be destroyed while
@@ -212,9 +229,10 @@ def taskMenu_assetFileFolderCommands(parent):
 
 	qth.makeAction(parent,
 	               'Create Files && Folders',
-	               lambda *x: batch_create_asset_step_files(window, parent.selected),
+	               lambda *x: EXECUTE(batch_create_asset_step_files,
+									  window, parent.selected),
 	               icon = qicons.filetypes.folder,
-						tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
+				   tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
 	               enabled = len(files_missing) > 0)
 
 def batch_create_asset_step_files(parent, rows, create_rootdir=False):
@@ -240,7 +258,7 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 			task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
-	valid, message, column = bloody_mess.validate_create_stepfiles(assetdata, step)
+	valid, message, column = _validate_create_stepfiles(assetdata, step)
 	if not valid:
 		try:
 			item = rows[0].treeItemx
@@ -253,6 +271,25 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	result = create_asset_step_files(parent, assetdata, step, task, create_rootdir=False)
 	parent.setCursor(Qt.ArrowCursor)
 	return result
+
+def _validate_create_stepfiles(asset, step): # migrate to asset_commands
+	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
+	if not asset['type'] and not asset['path_root']:
+		message = ("Asset type has not been set. "
+		           "Can't figure out path to asset folder.")
+		return False, message, 'type'
+
+	if asset['path_root']:
+		illegal = ([x for x in asset['path_root'] if x in list('<>"|?*')]
+		           or ':' in asset['path_root'][2:])
+
+		if illegal :
+			message = ("The Root Folder that has been defined in Qshot for\n"
+			           "this asset contains one of the following illegal characters:\n"
+			           "< > : \" | ? : *\n\n"
+			           "Please correct the Root Folder path, then try again.")
+			return False, message, 'path_root'
+	return True, '', ''
 
 
 def create_asset_step_files(widget, entity, step, task=None,
@@ -357,13 +394,15 @@ def create_asset_step_files(widget, entity, step, task=None,
 		try:
 			for pth in files_create:
 				if pth.endswith('.ma'):
+					LOG.debug('Creating Maya file...')
 					#create_files.create_mayafile(entity, step, pth)
 					create_files._create_mayafile_from_template(entity['project'],
-																			  entity,
-																			  step,
-																			  filepath=pth)
+																entity,
+																step,
+																filepath=pth)
 				else:
 					# cheap temp solution - we will need to know if this is a file or folder
+					LOG.debug('Create folder '+pth)
 					pth.mkdir()
 		except Exception as err:
 			if widget:
@@ -375,6 +414,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 	elif reply==QMessageBox.Cancel:
 		return None
 
+	LOG.debug('Open folder')
 	ma_files = [f for f in files_create if f.endswith('.ma')]
 	if ma_files:
 		ma_files[0].selectfile()

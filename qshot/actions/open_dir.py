@@ -6,9 +6,13 @@ import os
 from qshot import api, Path, RAISE_HELL, _entity_hash
 import qshot.apps.qload.paths as qlpaths
 from . import bloody_mess
+from qshot import loggers
+
+LOG = loggers.getLogger(__name__)
 
 
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
+	LOG.debug('Open folders for %i %s' % (len(entities), entities[0]['entity_type'].lower()))
 	import qshot
 
 	entity_type = api.get_entity_type(entities)
@@ -76,7 +80,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 	elif (entity_type == 'Asset'
           or entity_type=='Task' and entities[0]['link_type']=='Asset'):
-		open_asset_folders(app, entities, selected_task_step)
+		open_asset_folders(entities, selected_task_step, app)
 		return
 
 	#elif entity_type=='Task' and entities[0]['link_type']=='Asset':
@@ -138,19 +142,8 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 		return callback(entity_type, entity, projectpaths, dirpath, True)
 	return dirpath
 
-def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
-	import qshot
-	qshot.RAISE_HELL('open_asset_folders')
-	from qshot.qt import QtGui, Qt, QtCore
-	#paths = bloody_mess.get_asset_paths(entities, selected_task_step)
-	paths = [qlpaths.path_from_entity(e, selected_task_step) for e in entities]
-
-	if len(paths)>10 and widget is not None:
-		reply = Question(widget, 'That\'s a lot',
-		                 'Are you sure you want to open %i folders?' % len(paths),
-		                 Yes | No, Yes)
-		if reply == No:
-			return
+def open_asset_folders(entities, step='', app=None): # @open_dir_2018
+	paths = [qlpaths.path_from_entity(e, step) for e in entities]
 
 	missing = []
 	exists = []
@@ -161,10 +154,9 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 		else:
 			exists.append(pth)
 
-	for pth in sorted(set(exists)):
-		pth.startfile()
+	open_folders_2023(exists, app, check_exists=False, check_is_folder=True)
 
-	if missing:
+	if missing and app:
 		message = {
 		    'missing_str': '\n'.join(missing),
 		    'message':     ('Some folders missing'
@@ -179,18 +171,21 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 		if reply:
 			for f in missing:
 				f.mkdir()
-				f.startfile()
+			open_folders_2023(missing, app,
+							  check_exists=False, check_is_folder=False)
 
 
 def open_folders_2023(paths, app=None,
-							 check_exists=True,
-							 check_is_folder=True):
-	if len(paths) > 10 and app:
+					  check_exists=True,
+					  check_is_folder=True,
+					  max_count=10):
+	if len(paths) > max_count and app:
 		reply = app.gui.show_question(
 			'Are you sure you want to open %i folders?' % len(paths),
 			'That\'s a lot')
 		if not reply:
 			return
+
 	for pth in sorted(set(paths)):
 		if (not check_exists or pth.exists()) \
 			and (not check_is_folder or pth.isdir()):
