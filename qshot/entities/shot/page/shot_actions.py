@@ -29,30 +29,6 @@ class __export_html_shotlist(qshot.Command):
 		os.startfile(pth)
 
 
-def launch_xsheet(menu, kill=False, texteditor=False):
-	LOG.info('')
-	if kill:
-		kill_dragonframe(None)
-	def get_paths():
-		take = menu.first.sourcedata
-		import qshot.sm.takepaths as dragpaths
-		return dragpaths.get_paths(**menu.first.sourcedata)
-
-	paths = get_paths()
-	if not paths['xsheet'].exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%paths['xsheet'],
-		                          QtGui.QMessageBox.Ok)
-	else:
-		if texteditor:
-			import os
-			os.startfile(paths['xsheet'])
-		else:
-			import subprocess
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
-			                 % paths['xsheet_dir'].replace('//','/'))
-
-
 def split_shot(parent, shot):
 	LOG.info('')
 	import qshot.editorial.modify_shots as modify_shots
@@ -245,36 +221,6 @@ def _create_take_action(menu):
 
 		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
-
-		# Older SM stuff
-		"""
-		if menu.first.sourcedata['projectname']!=qshot.KARDEMOMMEBY:
-			dragonMenu = QtGui.QMenu(menu)
-			dragonMenu.setTitle("Dragonframe")
-			dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
-			qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
-				           lambda *x: launch_dragonframe(menu),
-				           qicons.apps.dragon_head16)
-			qth.makeAction(dragonMenu, u'Force Open Shot in DragonFrame',
-				           lambda *x: kill_dragonframe(menu),
-				           qicons.actions.kill)
-
-			qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
-				           lambda *x: launch_xsheet(menu),
-				           qicons.qshot.xsheet)
-
-			qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
-				           lambda *x: launch_xsheet(menu, True),
-				           qicons.actions.kill)
-
-			qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
-				           lambda *x: launch_xsheet(menu, None, True),
-				           qicons.qshot.xsheet)
-			menu.addMenu(dragonMenu)
-
-			import qshot.sm.nuke.nuke_sm_actions as nukeactions
-			nukeactions.buildMenu(menu, menu.first.sourcedata)
-		"""
 	menu.addSeparator()
 
 def errorMessage(parent, error):
