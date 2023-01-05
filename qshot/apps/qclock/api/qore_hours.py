@@ -92,7 +92,7 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
            LEFT JOIN `qa_projects`       AS pr   ON  pr.id   = hr.project_id
            LEFT JOIN `qa_activities`     AS ac   ON  ac.id   = hr.sheet_activity_id
          WHERE hr.sheet_employee_id = 375
-       	AND hr.sheet_year = 2022
+       	AND hr.sheet_year = 1938
        	AND hr.sheet_month IN (4, 5)
            AND (qs_entity_type IS NULL OR qs_entity_type ='')
            AND (qs_step IS NULL OR qs_step='')

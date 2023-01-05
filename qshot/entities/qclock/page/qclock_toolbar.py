@@ -49,27 +49,34 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		qtw2.Widget(self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum], parentLayout=self.mainLayout)
 		#qth.createSpacer(self.mainLayout, 1, 1, True)	
 
-		buttColor = 'blue'
-		b = qtw.PushButton(self, '  Recent Tasks ',
-					   tip=("Add Qshot tasks you've logged hours on recently"),
-					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-					   #clicked = self.showRecentTasksDialog,
-					   parentLayout=self.mainLayout)
+		buttColor = 'grey'
+		b = qtw.PushButton(self, '  Recent ',
+						   tip=("Add Qshot tasks you've logged hours on recently"),
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+						   #clicked = self.showRecentTasksDialog,
+						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
 
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
 		b = qtw.PushButton(self, '  My Tasks ',
-					   tip=('Add tasks that have been assigned to you'),
-					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-					   #clicked = self.showUserTasksDialog,
-					   parentLayout=self.mainLayout)
+						   tip=('Add tasks that have been assigned to you'),
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+						   #clicked = self.showUserTasksDialog,
+						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
+		#qtw.PushButton(self, 'Copy Previous',
+		#			   clicked = self.copyPrevious,
+		#			   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+		#			   parentLayout=self.mainLayout)
+		#qtw2.Widget(width=10, parentLayout=self.mainLayout)
+		#b.clicked.connect(lambda: self.copyPrevious(b))
+
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
-					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
 
 	def add_spacer(self, *x, **xx):
@@ -77,13 +84,13 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app.message_from_child(clockconfig.constants.HIDE_EMPTY_CHANGED,
-							   hide_empty=state)
+									  hide_empty=state)
 
 	def addActivities(self):
 		self._log.debug('Show Add Activities dialog')
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app.message_from_child(clockconfig.constants.SHOW_ADD_ACTIVITIES_DIALOG, {})
 
 	def showRecentTasksDialog(self, parent):
@@ -101,6 +108,11 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 			self._dialogs['userTasks'] = UserTasksDialog(parent)
 		#self._dialogs['userTasks'].moveToMouse()
 		self._dialogs['userTasks'].show()
+
+	def copyPrevious(self, parent):
+		self._log.debug('Copy previous week')
+		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
+		app.message_from_child(clockconfig.constants.COPY_PREVIOUS_WEEK)
 
 class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):
@@ -147,18 +159,19 @@ class WeekCombo(qtw2.Combo):
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
 		for i in range2(1, 53):
-			dates = h.days_in_week(today.year, i) # jaaa jeg veeeeet
+			dates = h.days_in_week(clockconfig.YEAR, i)
 			text = '%i (%s - %s)' % (i,
 								   dates[0].strftime('%b %d'),
 								   dates[1].strftime('%b %d'))
 			item = QtGui.QStandardItem(text)
 			self.model().appendRow(item)
-			if i==currentWeek:
+			if i==currentWeek and clockconfig.YEAR==2023:
 				font = item.font()
 				font.setBold(True)
 				item.setFont(font)
 				item.setForeground(QtGui.QColor('yellow'))
 				if not qshot.DEBUGMODE:
+					# Break after current wek so we don't show weeks in the future
 					break
 		self.view().setMinimumWidth(150)
 
@@ -178,6 +191,6 @@ class WeekCombo(qtw2.Combo):
 
 	def weekChanged(self, index):
 		LOG.nag('week_changed')
-		qshot.get_app(self) # type: QClock\
+		qshot.get_app(self) # type: qshot.apps.qclock.app.QClock # type: QClock\
 			.message_from_child(clockconfig.constants.WEEK_CHANGED, week=index+1)
 	"""

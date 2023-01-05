@@ -85,7 +85,7 @@ you drop one, and will always use the Qsvisten asset path
 defaults. So make sure the path is correct, or Qshot and
 other systems won't find it.
 """.strip())
-		self.gui.label_7.setStyleSheet('color: orange')
+		self.gui.label_7.setStyleSheet('color: grey')
 
 		if HIDE_PATHS:
 			self.gui.f_path_root.hide()
@@ -94,9 +94,6 @@ other systems won't find it.
 			self.gui.label_16.hide()
 
 	def _fillTypeMenu(self):
-		# Fill type combo
-
-		getdata = api.requests._asset_sidebar__get_stuff
 		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
 		types = [x['value'].capitalize() for x in types]
 

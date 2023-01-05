@@ -127,7 +127,7 @@ class FormLineEdit(QtGui.QLineEdit):
 				self.setText(self._defaultValue)
 				return
 
-		print("Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
+		print(u"Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
 		if text != self._defaultValue:
 			print('Emkt value changed')
 			self.formValueChanged.emit(self, text)
@@ -453,11 +453,12 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.setIconSize(QtCore.QSize(290, 163))
 
 	def setThumbnail(self, thumbnail):
-		if '%i' in thumbnail['thumbnail_path']:
-			path = thumbnail['thumbnail_path'] % 320
-		else:
-			path = thumbnail['thumbnail_path']
-		self.setImage(path)
+		if thumbnail:
+			if '%i' in thumbnail['thumbnail_path']:
+				path = thumbnail['thumbnail_path'] % 320
+			else:
+				path = thumbnail['thumbnail_path']
+			self.setImage(path)
 
 	def setImage(self, path):
 		self._log.debug('')

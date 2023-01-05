@@ -136,7 +136,10 @@ def split_project(path, projectdir=''):
 	# What? This is such shit. What if we dont know the projectdir. This should
 	# be refactored to work with the project method, and that one should be
 	# better at guessing
-	if path.startswith('S:/pipeline/test_projects/'):
+	if path.startswith('S:/pipeline/test_projects/pipepath'):
+		# ugly temp hack
+		return 'S:/pipeline/test_projects/pipepath', path.split('pipepath/')[1]
+	elif path.startswith('S:/pipeline/test_projects/'):
 		# ugly temp hack
 		return 'S:/pipeline/test_projects/qshot_test_project', path.split('qshot_test_project/')[1]
 	path, projectdir = _normpath(path), _normpath(projectdir)

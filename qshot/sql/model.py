@@ -2457,12 +2457,15 @@ for k, v in locals().copy().items():
 
 _PROJECTABLE = [t for t in TABLES.values()
 				if issubclass(t, _b.ProjectLink_mixin)]
-for table in (Role, Config):
-# -----------------------------------------------------------------------------
-	_PROJECTABLE.append(table)
+
+if qshot._QPROJECT:
+	for table in (Role, Config, Department, BaseRole):
+		_PROJECTABLE.append(table)
+	del table
+
 _dbconf = qshot.database_config()
 if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session
 	_events._install_table_events(TABLES)
-del cap, k, v, table
+del cap, k, v

@@ -300,9 +300,9 @@ class FunkyCore(qtw.Base):
 		x = msg.exec_()
 		return x
 
-	def _showMessagebox(self, level, message, title=''):
+	def _showMessagebox(self, level, text, title=''):
 		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self, level, title=title, message=message)
+		dialogs.showMessageBox2022(self, level, title=title, text=text)
 
 	def showInfo(self, message, title=''):
 		self._showMessagebox('info', message, title)
@@ -332,9 +332,9 @@ class FunkyCore(qtw.Base):
 				if message and title and len(title)>len(message):
 					# damnit - stupid backw compatibility
 					message = title
-				self.app.report_message(message, level='warn')
+				self._showMessagebox('warn', message)
 
-	def showTraceback(selfself, exception, raise_exception=False):
+	def showTraceback(self, exception, raise_exception=False):
 		"""
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.

@@ -260,7 +260,7 @@ class SceneOperation(object):
 			if c.NUKE or c.RV:
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
-			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			self._log.debug("# integrator_create_file > create_asset_step_files")
 
 			# I can't remember where the filepath value originates from, but
 			# create_asset_step_files ALSO figures out the filepath for us. Which
