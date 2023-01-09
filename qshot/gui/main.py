@@ -10,10 +10,12 @@ QClock
   Reload icon missing
 
 """
-# BUGS Oct 2022
+# BUGS 2023
 """
-Version.novie_path
+Not attachment rightclick menu
+Bulk create tasks - shots/1509
 """
+
 
 # BUGS March 2020
 """

@@ -224,8 +224,31 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
 		self.gui.f_content.setStyleSheet(note_init.CSS['textWidgets'])
-
 		replybox.gui.label.hide()
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
+
+	def loadReply(self, reply):
+		box = self
+		gui = self.gui
+		gui.f_author.setText(reply['author']+'   ')
+		gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
+		gui.f_note_id.setText(str(reply['note_id']))
+		gui.f_id.setText(str(reply['id']))
+		gui.f_content.setText(reply['content'])
+
+		self.show()
+		size = gui.f_content.sizeHint()
+		self.setMinimumHeight(size.height() + 50)
+		#print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
+
+
+"""
+-------------------------------------------------------------------------------
+|  {label}                                                       |   blablabla |
+--------------------------------------------------------------------------------
+|      |  text                                                                 |
+--------------------------------------------------------------------------------
+
+"""

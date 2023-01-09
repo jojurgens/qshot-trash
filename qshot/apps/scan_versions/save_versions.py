@@ -130,7 +130,10 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 			version_args['_filetypes'] = fv.filetypes
 
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
-			version_args['_filetypes'].append('mov')
+			if version_args['_filetypes']:
+				version_args['_filetypes'] += ',mov'
+			else:
+				version_args['_filetypes'] = 'mov'
 
 		UPDATES = []
 		if not sequence and shot:

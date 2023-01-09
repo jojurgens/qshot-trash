@@ -1,14 +1,13 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, long, unicode, map2
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
-import time
+import os, time
 import json
 import qshot
 import qshot.sql.model as m
-Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
 from qshot import loggers

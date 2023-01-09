@@ -4,8 +4,9 @@ This code is ugly as sin, but it works (mostly). We'll be replacing all of this 
 from __future__ import print_function
 import os, ntpath
 from qshot import Path as _Path
-from qshot.config import default_projects
-__all__ = ['get_path']
+
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def extract_path(version, fullres=False, movie=None,
 			 splitroot = False,
@@ -104,7 +105,7 @@ def extract_path(version, fullres=False, movie=None,
 				pass # where do we report the error reporter having an error?
 		else:
 			filetypes = version['_filetypes'].split(',')
-		
+
 		if not compatibility and len(filetypes)==1:
 			# if only jpg/png exists, that is what will be returned for fullres
 			result = path[:-2] + filetypes[0]
@@ -294,6 +295,40 @@ def _ugly_mayamov_hack__output_path(shot, version):
 						  seqname=shot['seqname'],
 						  shotname = shot['code'])
 	return Path(filepath)
+
+
+
+
+
+def get_path_template(projectname, seqname, shotname, step, version='VERSION',
+                      projectpaths=None, projectdir=''):
+	"""Get the image sequence for a specific pipeline step;
+	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
+	LOG.debug('get_path_template(**%s)' % str(locals()))
+	import qshot.projectpaths as prp
+	projectpaths = projectpaths or prp.ProjectPaths(projectname,
+	                                                projectdir=projectdir)
+
+	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
+		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
+		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		LOG.nag(msg)
+		pth = projectpaths._ppget(('image_sequence_' + step),
+				               seqname=seqname, shotname=shotname, step=step,
+				               version=version)
+		LOG.nag("path: %s" % pth)
+	else:
+		LOG.nag('Get generic projectpath')
+		msg = ("projectpaths.get('image_sequence', '{seqname}',"
+		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		LOG.nag(msg)
+		pth = Path(projectpaths._ppget('image_sequence',
+		                            seqname=seqname, shotname=shotname, step=step,
+		                            version=version))
+		LOG.nag("path ('image_sequence') = '%s'" % pth)
+		pth = pth.format(step=step)
+	return pth
+
 
 if __name__=='__main__':
 	knerten_version = {

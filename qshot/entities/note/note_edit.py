@@ -462,17 +462,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.debug('Load %i replies' % len(replies))
 
 		# -------------------------------------------------------------
-		def _add_replybox(self):
-			##self._log.debug('')
-			replybox = new_note.ReplyWidget(self)
-
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,
 		# and we'll ionly add more boxes when we get a not ethat has ane ven larger
 		# number of replies.
-		if len(replies)>len(self.reply_boxes):
+		if len(replies) > len(self.reply_boxes):
 			for i in range(len(replies)-len(self.reply_boxes)):
-				#_add_replybox(self)
 				box = new_note.ReplyWidget(self)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
@@ -485,13 +480,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# then show those that we need and fill
 		for i, reply in enumerate(replies):
-			self.reply_boxes[i].show()
-			gui = self.reply_boxes[i].gui
-			gui.f_author.setText(reply['author']+'   ')
-			gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
-			gui.f_note_id.setText(str(reply['note_id']))
-			gui.f_id.setText(str(reply['id']))
-			gui.f_content.setText(reply['content'])
+			self.reply_boxes[i].loadReply(reply)
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')

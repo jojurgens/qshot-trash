@@ -30,7 +30,10 @@ def _get_stuff(entity_type, project_id, entity_ids=None):
 		                              ['status', 'is_not', 'omt']])
 	#tasks = entities.fetch_tasks()
 	tasks = entities.tasks
-	steps = get_steps(entity_type, tasks[0].projectname)
+	if tasks:
+		steps = get_steps(entity_type, tasks[0].projectname)
+	else:
+		steps = []
 	return entities, tasks, steps
 
 def _check_entity(ent, tasks_by_step, steps, tasks_create, count):
@@ -50,7 +53,6 @@ def get_missing_tasks(entity_type, project_id, entity_ids=None, steps=None):
 	else:
 		steps = all_steps
 
-	# Should probably do this with Pandas:
 	tasks_by_entity = {}
 	for t in tasks:
 		tasks_by_entity.setdefault(t.entity.id, {})
@@ -96,12 +98,9 @@ def do_it(tasks):
 	return result
 
 if __name__=='__main__':
-	#from qshot import LoggedInUser
-	#LoggedInUser.set_user('qshot')
+	#run('Shot', 1509)
 
 	if len(sys.argv) > 1 and len(sys.argv)!=3 and sys.argv[1]!='-database':
-		#from qshot import LoggedInUser
-		#LoggedInUser.set_user('qshot')
 		tasks = _fnd('Task', link_type='Shot', step='anim', project_id=1008)
 		for t in tasks:
 			t.setattr('bid_days', 3.5)

@@ -12,8 +12,7 @@ from . import _base as base
 SLATE_NAMING = 1
 
 def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
-				 optitrack=False, moco=False, shotgroup=None, name='', code='',
-				 auto_set_name=True, add_to_session=True, commit=True,
+				 moco=False, name='', code='', auto_set_name=True, add_to_session=True, commit=True,
 				 naming=SLATE_NAMING, **kwargs):
 	if commit and not add_to_session:
 		raise qshot.ArgumentError('Cannot commit without adding to session')

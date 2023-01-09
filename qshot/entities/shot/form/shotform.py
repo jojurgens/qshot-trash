@@ -125,8 +125,7 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		        parentPage    = self.mainPage,
 		        subTab        = True,
 		        gridConfig    = {
-		            'columnOverrides': {'widthOverride': {'thumbnail': 30},
-		                                'privateOverride': []},
+		            'columnOverrides': {'widthOverride': {'thumbnail': 30}},
 		            },
 		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
 	            )

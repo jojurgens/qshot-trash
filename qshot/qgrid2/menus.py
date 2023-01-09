@@ -15,6 +15,8 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qgrid.constants import PRIVATE_COLUMN
+
 
 from qshot import loggers, constants as c
 
@@ -282,7 +284,7 @@ class ColumnsMenu(_BaseMenu):
 			self._buildAllMenu(columns)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if (col.get(PRIVATE_COLUMN) and not qshot.DEBUGMODE) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}
@@ -404,7 +406,7 @@ class ColumnsMenu(_BaseMenu):
 	                        lambda x: emit('show', fnumbers))
 		ac = qth.makeAction(menu, 'Hide Frame Numbers',
 	                        lambda x: emit('hide', fnumbers))
-		if not self.columns.get('cut_in_tc', {}).get('private'):
+		if not self.columns.get('cut_in_tc', {}).get(PRIVATE_COLUMN):
 			menu.addSeparator()
 			ac = qth.makeAction(menu, 'Show TimeCodes',
 		                        lambda x: emit('show', tcodes))
@@ -454,7 +456,7 @@ class SortingMenu(ColumnsMenu):
 		#self.showHideAllMenu(self)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if col.get(PRIVATE_COLUMN) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}
@@ -527,7 +529,7 @@ class GroupingMenu(_BaseMenu):
 		taskColumns = []
 
 		for col in columns:
-			if col.get('private') or col['code'] == ' '\
+			if col.get(PRIVATE_COLUMN) or col['code'] == ' '\
 			   or col['code'] in ('id thumbnail '
 				                  'version_latest movie_date').split(' '):
 				continue

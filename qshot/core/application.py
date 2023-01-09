@@ -92,8 +92,8 @@ class Application(object):
 			self.preferences2018 = None
 		else:
 			defaults = getattr(self, '_preference_defaults', {})
-			self.preferences2018 = self._cls_preferences(self, defaults, save_prefs_to_db)
-			#isinstance(self.preferences2018, prefs.Preferences)
+			self.preferences2018 = self._cls_preferences(
+			    self, defaults, save_prefs_to_db) # type: prefs.Preferences
 
 		if save_settings_on_close:
 			self.gui.save_on_close(True)

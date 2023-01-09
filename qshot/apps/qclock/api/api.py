@@ -31,6 +31,15 @@ class Api(object):
 		return qshot.api._gui_find_one(*args, **kwargs)
 
 	def set_column_value(self, entity_type, ids, column, value, return_type):
+		"""
+	    Sets the value of a column in the database for the specified objects.
+	    ``entity_type``: The type of objects to update.
+		``ids``: A list of the IDs of the objects to update.
+		``column``: The name of the column to update.
+		``value``: The new value to set for the column.
+		``return_type``: The type of data to return.
+		Returns: The result of the update operation.
+		"""# ai docs
 		self._log.info('set_column_value %s %s %s %s' % (entity_type, ids, column, value))
 		sqh.replace_sessions()
 		args = locals().copy(); del args['self'], args['return_type']
@@ -46,6 +55,14 @@ class Api(object):
 
 	def sync_tasks(self, user_id=None, date=None,
 				   callback=None, ignore_errors=False):
+		"""
+		Syncs tasks to Qore.
+	    ``user_id``: The ID of the user whose tasks should be synced.
+	    ``date``: The date to sync tasks for.
+	    ``callback``: A function to call after the tasks have been synced.
+	    ``ignore_errors``: Whether to ignore errors that occur during the sync.
+	    Returns: The syncer object
+		""" # ai docs
 		sqh.replace_sessions()
 		self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
 		from qshot.apps.qclock_old import sync_hours
@@ -76,12 +93,11 @@ class Api(object):
 	def get_weekview_entries(self, user, week, hide_empty=False):
 		self._log.debug('%s %i' % (user['shortname'], week))
 		"""
-		Fetch data formatted the way it will be in Qclock 2. This is currently
-		used for the week view.
-		"""
+		Fetch data formatted the way it will be displayed in Qclock's gui. This is currently
+		used for the week view. Skips entries with zero hours if ``hide_empty`` is True
+		""" # ai docs
 		sqh.replace_sessions()
 		from . import merge_hours
-##		reload(merge_hours)
 		data = merge_hours.get_weekview_hours(user=user, week=week,
 											  hide_empty=hide_empty)
 		return data

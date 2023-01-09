@@ -1,6 +1,6 @@
 import os as _os
 
-ENABLED = False #_os.path.exists(_os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
+ENABLED = _os.path.exists(_os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
 
 import cPickle as _cpickle
 class QSettingsHack(object):
@@ -8,16 +8,18 @@ class QSettingsHack(object):
 		self.group = group
 		self.name = name
 		from qshot import Path
-		self.picklefile = Path('%%userprofile%%/_qshot/qshot_settings/%s/%s-qsettings.pickle'
+		self.pickleFile = Path('%%userprofile%%/_qshot/qshot_settings/%s/%s-qsettings.pickle'
+							   % (group, name)).expandvars()
+		self.jsonFile = Path('%%userprofile%%/_qshot/qshot_settings/%s/%s-qsettings.json'
 							 % (group, name)).expandvars()
-		if self.picklefile.exists():
-			with open(self.picklefile, 'r') as f:
+		if self.pickleFile.exists():
+			with open(self.pickleFile, 'r') as f:
 				try:
 					self.settings = _cpickle.load(f)
 				except:
 					self.settings = {}
 		else:
-			self.picklefile.parent.mkdir()
+			self.pickleFile.parent.mkdir()
 			self.clear()
 			self.settings = {}
 		self.currentGroup = self.settings
@@ -27,6 +29,11 @@ class QSettingsHack(object):
 		text = '%s (%s/%s) %s' % (splat[0], self.group, self.name, ' '.join(splat[1:]))
 		return text
 
+	# c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\packages\logview\logview\window.py
+	# beginReadArray - https://doc.qt.io/qt-5/qsettings.html#beginReadArray
+	# Adds prefix to the current group and starts reading from an array. Returns the size of the array.
+	# beginWriteArray
+	# endArray
 
 	def beginGroup(self, key):
 		self.currentGroup.setdefault(key, {})
@@ -38,7 +45,7 @@ class QSettingsHack(object):
 
 	def clear(self):
 		# todo: Does clearing affect all of settings or the current group?
-		self.picklefile.remove()
+		self.pickleFile.remove()
 		self.settings = {}
 
 	def remove(self, key):
@@ -61,11 +68,28 @@ class QSettingsHack(object):
 		self.save()
 
 	def save(self):
-		with open(self.picklefile, 'w') as f:
+		import json
+		from bson import json_util
+
+		##with open(self.jsonFile, 'w') as f:
+		##	jsonData = json.dumps(self.settings,
+		##						  indent = 4,
+		##						  default = json_util.default)
+		##	f.write(jsonData)
+
+		with open(self.pickleFile, 'w') as f:
 			_cpickle.dump(self.settings, f)
 
-# c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\packages\logview\logview\window.py
-# beginReadArray - https://doc.qt.io/qt-5/qsettings.html#beginReadArray
-# Adds prefix to the current group and starts reading from an array. Returns the size of the array.
-# beginWriteArray
-# endArray
+
+def qsettings_encode(o):
+	from qshot.qt.QtCore import QByteArray #, QString
+	#if 'QByteArray' in str(type(o)):
+	#	#hexed = o.toHex()
+	#	#byteArray2 = QByteArray.fromHex(hexed)
+	#	#assert o == byteArray2
+	#	#return hexed
+	#	'<<<%s>>>' % o
+	try:
+		return u'BALLZZ! <<<%s>>>' % o
+	except:
+		return 'BALLZZ!'

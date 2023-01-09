@@ -138,41 +138,6 @@ def latest_version(versions):#, completion=75, strict_naming=True, auto_skip_tes
 
 
 
-
-
-def get_path_template(projectname, seqname, shotname, step, version='VERSION',
-                      projectpaths=None, projectdir=''):
-	"""Get the image sequence for a specific pipeline step;
-	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
-	LOG.debug('get_path_template(**%s)' % str(locals()))
-	import qshot.projectpaths as prp
-	projectpaths = projectpaths or prp.ProjectPaths(projectname,
-	                                                projectdir=projectdir)
-
-	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
-		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
-		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
-		LOG.nag(msg)
-		pth = projectpaths._ppget(('image_sequence_' + step),
-				               seqname=seqname, shotname=shotname, step=step,
-				               version=version)
-		LOG.nag("path: %s" % pth)
-	else:
-		LOG.nag('Get generic projectpath')
-		msg = ("projectpaths.get('image_sequence', '{seqname}',"
-		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
-		LOG.nag(msg)
-		pth = Path(projectpaths._ppget('image_sequence',
-		                            seqname=seqname, shotname=shotname, step=step,
-		                            version=version))
-		LOG.nag("path ('image_sequence') = '%s'" % pth)
-		pth = pth.format(step=step)
-	return pth
-
-
-
-
-
 if __name__=='__main__':
 	Path.path = Path.str
 	files = [Path('a/x.%02d.exr' % i).write('') for i in range(20)]

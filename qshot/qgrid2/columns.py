@@ -31,6 +31,8 @@ from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 from . import config as qgrid_config
+from qshot.qgrid.constants import PRIVATE_COLUMN
+
 
 from qshot import loggers
 _CRAZY_LOGGING = False
@@ -86,7 +88,7 @@ class ColumnConfig(object):
 				entry = self._create_column_entry(code, name, datatype, default_widths,
 				                                  editable, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
+				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry[PRIVATE_COLUMN]:
 					entry['width'] = 50
 			else:
 				if isinstance(entry, dict):
@@ -112,7 +114,7 @@ class ColumnConfig(object):
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
-			if col.get('private'):
+			if col.get(PRIVATE_COLUMN):
 				col['hidden'] = True
 
 		check_dupes = dict((col['code'],[]) for col in self.columns)
@@ -205,7 +207,7 @@ class ColumnConfig(object):
 			col['hidden'] = True
 
 		col.update(kwargs)
-		h.dict_update(col, {'private': False, 'hidden': False})
+		h.dict_update(col, {PRIVATE_COLUMN: False, 'hidden': False})
 		return col
 
 	def applyOverrides(self, entry):
@@ -221,15 +223,14 @@ class ColumnConfig(object):
 		overrides = overrides.copy()
 		overrides.update(self.gridConfig.get('columnOverrideAlways', {}))
 
-		code = entry['code']
-		if 'hiddenOverride' in overrides and code in overrides['hiddenOverride']:
-			entry['hidden'] = True
-		if 'privateOverride' in overrides and code in overrides['privateOverride']:
-			entry['hidden'] = True
-			entry['private'] = True
+		##code = entry['code']
+		##if 'hiddenOverride' in overrides and code in overrides['hiddenOverride']:
+		##	entry['hidden'] = True
+		##if 'privateOverride' in overrides and code in overrides['privateOverride']:
+		##	entry['hidden'] = True
+		##	entry[PRIVATE_COLUMN] = True
 
 	def get_nicename(self, name, code=''): # not touched
-		##return ' '.join([x.capitalize() for x in name.split('_')])
 		if not name:
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
@@ -389,7 +390,7 @@ class ColumnConfig3(ColumnConfig2):
 				entry = self._createEntry(code, name, datatype, editable, hidden,
 				                          default_widths, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
+				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry[PRIVATE_COLUMN]:
 					entry['width'] = 50
 			else:
 				if isinstance(entry, dict):
@@ -415,7 +416,7 @@ class ColumnConfig3(ColumnConfig2):
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
-			if col.get('private'):
+			if col.get(PRIVATE_COLUMN):
 				col['hidden'] = True
 
 		check_dupes = dict((c['code'],[]) for c in self.columns)
@@ -446,7 +447,7 @@ class ColumnConfig3(ColumnConfig2):
 		    'hidden':   hidden
 		}
 		col.update(kwargs)
-		h.dict_update(col, {'private': False, 'hidden': False})
+		h.dict_update(col, {PRIVATE_COLUMN: False, 'hidden': False})
 		return col
 
 
@@ -492,7 +493,7 @@ class Column(DictMixin):
 	    'columnGroup': None,       #                       Put in submenu in column/grouping menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'alwaysVisible': False,    # bool       False      Always show column.
-	    'private': False,          # bool       False      Column is invisible.
+	    PRIVATE_COLUMN: False,     # bool       False      Column is invisible.
 	    'width': 50,               # int        50         Width of column.
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
@@ -712,7 +713,7 @@ class ColumnList(DictMixin):
 			for name in columnsVisible:
 				col = getattr(self, name, None)
 				if col:
-					if col['private']:
+					if col[PRIVATE_COLUMN]:
 						col['hidden'] = True
 					else:
 						getattr(self, name)['hidden'] = False
