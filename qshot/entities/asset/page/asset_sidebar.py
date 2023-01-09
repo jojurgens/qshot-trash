@@ -148,7 +148,7 @@ class SideBar(sidebar.SideBar):
 	def reloadSubtypes(self):
 		selected_types = self.boxes[c.sb_asset_type].listWidget.selectedItems()
 		selected_types = [x.text() for x in selected_types]
-		self.boxes['asset_subtype'].load(selected_types)
+		self.boxes[c.sb_asset_subtype].load(selected_types)
 
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)

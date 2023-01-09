@@ -157,3 +157,4 @@ class slateColumns(ColorList):
 		countMultiple  = ColorName('orange')
 		codeSingle     = ColorName('lightblue')
 		codeMultiple   = ColorName('yellow')
+		codeZero       = ColorName('darkGrey')

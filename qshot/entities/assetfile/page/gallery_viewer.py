@@ -349,7 +349,7 @@ class GalleryWindow(QtGui.QDialog):
 		try:
 			# Assetfile hack
 			if self._viewer.currentEntity.get('link_code'):
-				name = u'%s: %s' % (self.currentEntity['link_code'], name)
+				name = u'%s: %s' % (self._viewer.currentEntity['link_code'], name)
 		except TypeError:
 			pass
 		super(GalleryWindow, self).setWindowTitle(name)

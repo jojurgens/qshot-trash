@@ -10,6 +10,7 @@ GLOBAL_GRID_OPTIONS = {
 }
 from . import columns
 from . import config
+from . import constants
 from . import controller
 from . import data
 from . import delegates

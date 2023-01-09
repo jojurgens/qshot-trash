@@ -17,8 +17,10 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
+
 from . import config as qgrid_config
 from . import config as qgconf
+from .constants import PRIVATE_COLUMN
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -289,7 +291,7 @@ class ColumnsMenu(_BaseMenu):
 			self._buildAllMenu(columns)
 
 		for col in columns:
-			if self._neverShow(col):
+			if (col.get(PRIVATE_COLUMN) and not qshot.DEBUGMODE) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}
@@ -409,7 +411,7 @@ class ColumnsMenu(_BaseMenu):
 	                        lambda x: emit('show', fnumbers))
 		ac = qth.makeAction(menu, 'Hide Frame Numbers',
 	                        lambda x: emit('hide', fnumbers))
-		if not self.columns.get('cut_in_tc', {}).get('private'):
+		if not self.columns.get('cut_in_tc', {}).get(PRIVATE_COLUMN):
 			menu.addSeparator()
 			ac = qth.makeAction(menu, 'Show TimeCodes',
 		                        lambda x: emit('show', tcodes))
@@ -458,7 +460,7 @@ class SortingMenu(ColumnsMenu):
 		#self.showHideAllMenu(self)
 
 		for col in columns:
-			if self._neverShow(col):
+			if (col.get(PRIVATE_COLUMN) and not qshot.DEBUGMODE) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}

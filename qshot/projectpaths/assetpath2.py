@@ -153,7 +153,7 @@ def assetpath_from_entity(asset, step='', default_devfile=False,
 		if default_pubfile or default_devfile:
 			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root2)
-
+ap2_assetdir_from_entity = assetpath_from_entity
 
 def _test_assetdir_from_entity():
 	# prj = m.Project.find_by(code='big_buck_bunny')

@@ -45,6 +45,35 @@ def create(entity_type, code,
 		   return_type = 'record',
 		   debug = None,
            **kwargs):
+	"""
+    Create and return a new record of the specified entity type.
+
+    Parameters:
+    entity_type (str):
+	    The type of entity to create.
+    code (str):
+	     The code for the new entity. Must be unique within the project if the
+		 entity type requires it.
+    project (str or Project):
+	    The project to which the new entity belongs. Required for entity types
+		that are linked to the Project table.
+    assert_unique (bool):
+	    If True, ensure that the code for the new entity is unique within the
+		project. Defaults to True for entity types that require unique codes,
+		and False for those that don't.
+    add_to_session (bool):
+	    If True, add the new entity to the database session. Defaults to True.
+    commit (bool):
+	    If True, commit the new entity to the database. Defaults to True.
+    return_type (str):
+	     The format in which to return the new entity. Must be 'record', 'dict',
+		 or 'json'. Defaults to 'record'.
+    debug (dict): Debugging information.
+
+    Returns:
+    The newly created entity, in the format specified by `return_type`.
+    """ # ai doc
+
 	debug = debug or {}
 	entity_type = entity_type.capitalize()
 
@@ -68,7 +97,7 @@ def create(entity_type, code,
 		raise RequiredValueMissing('project')
 
 	if entity_type in ENFORCE_SAFE_CODE:
-		# Most types have strict naminvg rules. Need to add to this list
+		# Most types have strict naming rules. Need to add to this list
 		code2 = h.str_safe(code, allow='_.-')
 		if code != code2:
 			raise Exception('code contains illegal characters - only AZaz_-.09 allowed')
@@ -103,7 +132,6 @@ def create(entity_type, code,
 
 	if add_to_session or commit:
 		record.add_to_session(commit)
-
 
 	# hack - relations are flushed after commit, so fetch them again
 	relation_columns = m.TABLES[entity_type].columns(relationships=True, columns=False)

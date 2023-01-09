@@ -137,6 +137,16 @@ class QClock(object):
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
+		"""
+		Sets the context for the QClock object, including the current date,
+		user, week, tasks, and activities. The ``force`` parameter specifies
+		whether the context should be updated even if the current date and user
+		are the same as before. The ``tasks``, ``activities``, ``qclock_entries``,
+		``recent_tasks``, and ``user_tasks`` parameters specify the data for these
+		fields and will be used instead of fetching the data from other sources
+		if they are provided.
+		""" # ai doc
+
 		tm = time.time()
 
 		if config.SUBSCRIBE:
@@ -361,9 +371,6 @@ class QClock(object):
 
 		elif action==const.COPY_PREVIOUS_WEEK:
 			return self.copy_previous_week()
-
-		#elif action in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
-		#	self.weekview_edited(**kwargs)
 
 		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			_assert_running_gui(self)
