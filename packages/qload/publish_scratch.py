@@ -118,22 +118,15 @@ def screenGrab(appi, entities):
 		                      "Please right click the project file and do that.")
 		return
 
-	if c.MAYA:
-		import qshot.programs.maya.gui as mayagui
-
 	def onGrabbedImage(dlg, filepath):
 		dlg.raise_()
 		dlg.show()
 
 	def onStartGrab():
-		if c.MAYA:
-			mayagui.toggleWindows(True, True)
 		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
 	def saveImage(entities, images):
-		if c.MAYA:
-			mayagui.toggleWindows(False, True)
 		appi.window.show()
 		dlg.hide()
 		QtGui.QApplication.processEvents()

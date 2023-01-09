@@ -167,7 +167,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 	def set_maya_info(self, path):
 		self._log.debug(path)
-		import qshot.programs.maya.scene as scene
+		import qshot.programs.maya_scene as scene
 		mscene = scene.MayaScene(path)
 		tm = time.time()
 		cameras = mscene.getCameras()

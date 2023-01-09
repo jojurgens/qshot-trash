@@ -554,7 +554,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._gui.setupUi(self)
 
 		# Moved the signal connecting from screenGrabButton to here, in order to
-		# get aspect ratio to work correctly. This took AGES to figure out!
+		# get aspect ratio to work correctly.
 		self._gui.screenGrabButton.clicked.connect(self.capture)
 
 		for w, r in ((self._gui.aspect_16_9, '16:9'),
@@ -565,9 +565,9 @@ class ScreenGrabDialog(QtGui.QDialog):
 			w.clicked.connect(partial(AspectRatio.setRatio, r))
 
 		self._gui.aspect_help.hide()
-		if not hasattr(self._gui, '_pyside_hack'):
-			raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
-						     'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
+		##if not hasattr(self._gui, '_pyside_hack'):
+		##	raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
+		##				     'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
 
 		if not showAspectRatioOptions:
 			for k, widget in self._gui.__dict__.items():

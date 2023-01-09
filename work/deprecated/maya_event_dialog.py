@@ -22,7 +22,6 @@ class EventLogWindow(QtGui.QMainWindow):
 	_default_app_id = ('qscripts', 'LogWindow')
 
 	def __init__(self, parent):
-		assert parent is not None
 		super(EventLogWindow, self).__init__(parent)
 		self.setupUi(self)
 
@@ -187,6 +186,6 @@ class EventManager(object):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	win = EventLogWindow()
+	win = EventLogWindow(None)
 	win.show()
 	app.exec_()
