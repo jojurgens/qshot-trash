@@ -13,7 +13,6 @@ import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.gui.columns.path_columns as path_columns
-
 EDIT = True
 _MAYA = False #'maya' in sys.executable
 
@@ -32,10 +31,10 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 	page = view.CONTROLLER.appGrid.page()
 	if what=='type':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['assetType2'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_type].loadListFilterBox(types)
 	elif what=='subtype':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_subtype].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
@@ -52,6 +51,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		SM = projectname in ('hakkebakke','solan3','kardemommeby')
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
+		if PROPTS:
+			qshot.RAISE_HELL('ShotAssetPropertyPanel')
 
 		statusColumn = stepstatus_columns.StatusColumn(gridConfig=gridConfig)
 		columns = [
@@ -89,7 +90,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		       }
 		    },
 			('description',   '',           'str',      True,  {'hidden': not SM}),
-			#('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
 		    tagEditor.TagColumn1(),
 
@@ -98,56 +98,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 																	  'toolTipSetter2019': self._toolTipSetter2019}),
 			('screen_time',    'Shot Length',       'float',  True,  {'hidden': True,  'dataSetter': self.dataSetter_screenTime}),
 			('shot_count',     'Shot Count',        'int',    True,  {'hidden': True}),
+			('path_root',      '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+			('path_ref',       '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+			('_path_meta',     '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+
 			('tooltip_data',   '',                  'int',    True,  {'hidden': True, 'private': True, 'columnGroup': 'Debug'}),
-		]
-
-		if PROPTS:
-			index = columns.index(statusColumn)
-			columns.insert(index, ('SHOT_NAMES',   'Shots',     'str',  False, {}))
-			columns.insert(index+1, (c.CUSTCOL_CLOTHSIM, 'ClothSim off', 'bool', True,  {}))
-			columns.insert(index+1, (c.CUSTCOL_SWORD, 'Sword off', 'bool', True,  {}))
-			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
-
-		pathColumns = {'hidden': True, 'private': not qshot.DEBUGMODE, 'columnGroup': 'Files'}
-
-		columns.extend([
-		    path_columns.AssetPathColumn(code = 'path_root',
-		                                 nicename = 'Root Folder',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-										 editable=True,
-		                                 **pathColumns),
-		    path_columns.AssetPathColumn(code = 'path_ref',
-		                                 nicename = 'Master File',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-										 editable=True,
-		                                 **pathColumns),
-			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		                                                           'html': True,
-		                                                           'hidden': True,
-		                                                           'private': True,
-		                                                           'includeInExport': False,
-		                                                           'columnGroup': 'Files'
-		                                                           }),
-
-		    path_columns.AssetPathColumn2(code = 'path',
-		                                  html = True,
-		                                  cellContextMenu = path_columns.AssetPathMenu2,
-		                                  editable = False,
-		                                  copyText = True,
-		                                  width = 200,
-		                                 **pathColumns),
-
-			('root_exists',   'AssetDir Exists',       'int',  True,  pathColumns),
-			('root_default',  'AssetDir Default',      'int',  True,  pathColumns),
-			('rig_exists',    'Rig Exists',            'int',  True,  pathColumns),
-			('rig_default',   'Rig Default',           'int',  True,  pathColumns),
-
 			#('url',           'Url',    'str',        True,  {'wordwrap': True,
 		    #                                                  'html':True,
 		    #                                                  'hidden': True}),
-		])
+		]
+
 		return columns
 
 	def getSettingsData(self):
@@ -157,8 +117,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			                        'description': 196,
 			                        'hack': 0,
 			                        'id': 30,
-			                        'path_ref': 184,
-			                        'path_root': 165,
 			                        'scenes': 70,
 			                        'scenes': 50,
 			                        'sequences': 56,
@@ -187,7 +145,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
-				continue
+				continue # dbconfig
 			i += 1
 			width = 25 if step in ('xsheet','convert','editorial') else 66
 
