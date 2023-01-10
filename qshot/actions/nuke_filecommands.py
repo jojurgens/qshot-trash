@@ -6,6 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.sm.takepaths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
+import qshot.projectpaths.projectpaths as prp
 
 
 # TODO: Merge SM and 3d nuke menus
@@ -61,10 +62,9 @@ class NukeActions(QtCore.QObject):
 
 		self.comp_files, self.cleanup_files, self.geotrack_files = [], [], []
 
-		import qshot.projectpaths.projectpaths as prp
 		paths = prp.ProjectPaths(project=self.first_shot['project'],
-	                             seqname=self.first_shot['seqname'],
-	                             shotname=self.first_shot['code'])
+										 seqname=self.first_shot['seqname'],
+										 shotname=self.first_shot['code'])
 		self.paths = {
 			'comp_dir': paths['compdir'],
 			'output_comp_root': paths.get('output_comp')}
@@ -122,6 +122,13 @@ class NukeActions(QtCore.QObject):
 	                   icon = qicons.folders.folder_imseq,
 	                   enabled = self.paths['output_comp_root'].exists())
 
+		#enableMkdir = True
+		#if self.comp_dir_exists and len(self.sele)
+		qth.makeAction(menu, 'Create Comp Folders',
+							self.createNukeFolders,
+							icon = qicons.folders.folder_open_add)
+
+
 		if self.parent_menu_entity_type=='Task':
 			scene_dir_exists = True
 			if 'smunit' not in self.paths['scene_dir']:
@@ -161,7 +168,7 @@ class NukeActions(QtCore.QObject):
 				label = 'Open in ' + label
 				if not files:
 					qth.makeAction(parentMenu, label,
-								   icon=icon, enabled=False)
+										icon=icon, enabled=False)
 				else:
 					args['files'] = files[-1]
 					qth.makeAction(parentMenu, label,
@@ -179,6 +186,36 @@ class NukeActions(QtCore.QObject):
 		nukefile = create_nuke_files(step, self.first_shot, **args)
 		launch_nukefile(nukefile, nuke_version=args['nuke_version'],
 		                nukeX=args['nukeX'], assist=args['assist'])
+
+	def createNukeFolders(self):
+		created, existing = [], []
+		for s in self.shots:
+			prpaths = prp.ProjectPaths(project=s['project'],
+												seqname=s['seqname'],
+												shotname=s['code'])
+			compdir = prpaths['compdir']
+			if compdir.exists():
+				existing.append(compdir)
+			else:
+				compdir.mkdir()
+				created.append(compdir)
+
+		if created and existing:
+			msg = 'Created {count_created} folder{s1} - {count_existing} already exist{s2}'
+		elif created:
+			msg = 'Created {count_created} folder{s1}'
+		else:
+			msg = 'All folders already exist'
+
+		count_created = len(created)
+		count_existing = len(existing)
+		s1 = '' if created==1 else 's'
+		s2 = '' if existing==1 else 's'
+		if created:
+			created[0].startfile()
+
+		app = qshot.get_app(self)
+ 		app.show_info(msg.format(**locals()))
 
 	def copyFolderPath(self, files):
 		clipboard = QtGui.QApplication.clipboard()
