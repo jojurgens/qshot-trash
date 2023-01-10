@@ -1,6 +1,5 @@
 from __future__ import print_function
 import time
-from qshot.qsix import raw_input
 tm = time.time()
 
 import init
@@ -9,6 +8,7 @@ init.add_to_syspath()
 import _qshot_bootstrap
 import qshot
 from qshot import Path
+from qshot.qsix import raw_input
 
 def main():
 	tm = time.time()

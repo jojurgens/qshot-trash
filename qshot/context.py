@@ -412,9 +412,10 @@ def _handle_error(message, error_level='strict'):
 def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
 	import qshot.projectpaths.resolve_path2 as resolve
+	import qshot.projectpaths.resolve as resolve2022
 	from qshot.api import _fnd, find_one
 
-	project = resolve._r2_project(path)
+	project = resolve2022.resolve_project(path)
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'
@@ -433,10 +434,10 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 			return None, None if step else None
 
 	try:
-		entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+		entity = find_one(entity_type, project_id=project.id, code=entity, map_entity=True)
 	except qshot.exc.FindOneError:
 		raise qshot.exc.FindOneError("Found no %s named '%s' in project %s"
-		                             % (entity_type.lower(), entity, project))
+		                             % (entity_type.lower(), entity, project.code))
 
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)

@@ -1,5 +1,4 @@
 from __future__ import print_function, division
-from qshot.qsix import basestring
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']

@@ -7,7 +7,7 @@ import os
 import warnings
 import qshot
 from qshot import Path
-from qshot.projectpaths import resolve
+from qshot.projectpaths import resolve as resolve2022
 
 class ResolveError(Exception):
 	pass
@@ -39,7 +39,8 @@ def resolve_path(what, path=''):
 
 	what = what.lower()
 	if what == 'project':
-		return _r2_project(path)
+		qshot.RAISE_HELL('resolve_project')
+		return resolve2022.resolve_project(path)
 	elif what in ('assettype', 'asset_type'):
 		return asset_type(path)
 	elif what == 'asset':
@@ -136,6 +137,7 @@ def split_project(path, projectdir=''):
 	# What? This is such shit. What if we dont know the projectdir. This should
 	# be refactored to work with the project method, and that one should be
 	# better at guessing
+	qshot.RAISE_HELL('split_project')
 	if path.startswith('S:/pipeline/test_projects/pipepath'):
 		# ugly temp hack
 		return 'S:/pipeline/test_projects/pipepath', path.split('pipepath/')[1]
@@ -175,7 +177,8 @@ def split_asset_root(path):
 	  'char/fisk'
 	  ['N:/knutsen/asset', 'char/fisk']
 	  """
-	pathx = split_project(path)
+
+	pathx = resolve2022.split_projectdir(path)
 	if pathx[1].lower().startswith('asset/'):
 		return [Path(pathx[0], 'asset'), pathx[1][6:]]
 	elif pathx[1].lower().startswith('assets/'):
@@ -235,13 +238,13 @@ def _handle_error(level, message):
 
 def is_asset(path):
 	try:
-		asset(path)
+		_res2_asset(path)
 		return True
 	except ResolveError:
 		return False
 
 def __seq_shot(): pass
-
+'''
 def __split_footage(path):
 	"""Returns the remainder of the path after the footage OR output root folder.::
 
@@ -260,7 +263,7 @@ def __split_footage(path):
 	else:
 		raise ResolveError("Failed to split on footage/output folder in path '%s'" % path)
 	return [root_path, remainder]
-
+'''
 def split_sequence_root(path):
 	"""Returns the remainder of the path after the footage or output folder.::
 
@@ -294,7 +297,7 @@ def split_sequence_root(path):
 	if tokens:
 		return [Path(tokens[0]).fslash, tokens[1]]
 	return [None, None]
-
+'''
 def __split_sequence(path):
 	# project/footage/seq
 	pathx = split_footage(path)
@@ -311,7 +314,7 @@ def __split_sequence(path):
 	if not root_dir.split('/')[-1].startswith('q'):
 		raise ResolveError('Unable to split on seqdir: %s' % path)
 	return [root_dir, remainder]
-
+'''
 def split_sequence(path):
 	# project/footage/seq
 	root, remain = split_sequence_root(path)
