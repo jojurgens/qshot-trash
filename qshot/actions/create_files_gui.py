@@ -295,10 +295,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 				else:
 					# cheap temp solution - we will need to know if this is a file or folder
 					pth.mkdir()
-		except Exception as err:
-			if widget:
-				qdebug_widgets.showTracebackDialog(widget, raise_exception=False)
-
+		except:
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
 			six.reraise(*sys.exc_info())

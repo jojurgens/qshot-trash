@@ -62,10 +62,9 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_QPROJECT = False
-##USERNAME in ('raymond.kreppene', 'daniel.skovli', 'jo.jurgens', 'henrik.linnes')
+_QPROJECT = True # Must ve True - too many bugs otherwise. But hiding stuff i gui
 _PROJECT_DETAILS = False
-_PROJECT_FORM = _QPROJECT
+_PROJECT_FORM = False
 
 _SHOTS_USE_VERSION_AUDIO = False
 

@@ -14,6 +14,7 @@ import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.gui.widgets import loginWidget
 from qshot.actions import create_files_gui
+from qshot.projectpaths.assetpath2 import ResolvePathError
 
 
 
@@ -78,7 +79,10 @@ class _TaskSummaryMenu_base(object):
 		if (entityType == 'Asset'
 			or (entityType== 'Task'
 				and data['link_type'] == 'Asset')):
-			create_files_gui.taskMenu_assetFileFolderCommands(self)
+			try:
+				create_files_gui.taskMenu_assetFileFolderCommands(self)
+			except ResolvePathError:
+				qshot.report_exception()
 			self.addSeparator()
 
 		elif (entityType in ('Sequence', 'Shot')

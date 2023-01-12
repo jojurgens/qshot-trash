@@ -213,7 +213,7 @@ def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
-	from qshot.sql.session import SESSION, EVENTLOG_SESSION
+	from qshot.sql.session import SESSION
 	import sqlalchemy
 	import datetime as dt
 
