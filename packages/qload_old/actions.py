@@ -794,7 +794,6 @@ class LaunchFile(Command):
 		return True
 
 
-import qload_old.paths as paths
 def enabled_actions(projectfile, context):
 	if not projectfile:
 		return []

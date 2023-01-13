@@ -8,6 +8,7 @@ from qshot import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
+from qshot import filesys
 
 import qload_old
 from qload_old import publish_scratch
@@ -23,6 +24,7 @@ class DefaultFile(qshot.sdict):
 		self.is_master = None
 		self.is_file = True
 		self.is_dir = False
+
 
 def get_projectfiles2(entities, filters):
 	""" Get all database records for projectfiles linked to given assets.
@@ -132,94 +134,51 @@ def get_default_paths(entities, steps=None):
 	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
 	LOG.debug('get_default_paths')
 	paths = []
+	from qshot.config.tasks import get_steps
+
+	paths2 = []
+	if isinstance(steps, basestring):
+		steps = [steps]
+	elif not steps:
+		steps = get_steps('Asset', entities[0]['project']['code'])
+
 	for entity in entities:
-		if entity['entity_type']=='Asset':
-##			# FUCK this incompetent shit code!
-##			#import qshot.projectpaths.assetpath_old as asspth
-##			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
-##			#                              flatten=True, qshot_gui_hack=True)
-##			# Just use new qtemplate and hope for the best!
-			import qshot.projectpaths.assetpath2 as asp
-			reload(asp)
-			entity_paths = asp.default_files_so_fucking_deprecated(entity, flatten=True)
+		for step in steps:
+			pub = filesys.path_from_entity(entity, step, default_pubfile=True)
+			dev = filesys.path_from_entity(entity, step, default_devfile=True)
+			for f in (dev, pub):
+				f.step = str(step)
+				f._is_file = True
+				f._isdir = False
+			dev.is_master = True
+			dev.is_public = False
+			pub.is_master = False
+			pub.is_public = True
 
-			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
-			for f in entity_paths:
-				# Construct dicts containing same data as ProjectFile entries
-				##f_exists = f.exists()
-				##if f_exists:
-				##	f_date = f.modified().str
-				##else:
-				##	f_date = ''
-				if not getattr(f, 'step', None):
-					#print 'STEP MISSING', f.__class__.__name__, f
-					continue
-
-				# Ugly backwards compat hacking while switching to qtemplates
-				is_file = getattr(f, '_is_file', getattr(f, 'is_file', True))
-				is_dir  = getattr(f, '_is_dir', getattr(f, 'isdir', True))
-				entry = {
+			entry = {
 				    'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
 				    'entity_type': 'ProjectFile',
-				    'code':        f.str,
-				    'name':        f.stem,
+				    'code':        dev.str,
+				    'name':        dev.stem,
 				    'id':          None,
-				    c.qload.pf_step: getattr(f, 'step', '<step>'),
-				    'master':      '.ma' in f, # hacketi
-				    'public':      '.mb' in f, # hop
-				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
-				    'type':        'File'   if is_file else ('Folder' if is_dir else ''),
-				    'path':         f,
-				    'hello':        'sodio9wsdo9',
-					'_DEFAULT_PLACEHOLDER': True,
-				    'obj':          f}
+				    c.qload.pf_step: getattr(dev, 'step', '<step>'),
+				    #'master':      '.ma' in dev, # hacketi
+				    #'public':      '.mb' in dev, # hop
+				    #'category':    'Master' if dev.is_master else ('Public' if dev.is_public else ''),
+				    #'type':        'File' ,#if is_file else ('Folder' if is_dir else ''),
+				    #'path':         dev,
+				    #'hello':        'sodio9wsdo9',
+					 #'_DEFAULT_PLACEHOLDER': True,
+				    #'obj':          dev,
+					 'dev':          api.publish.get_fucking_filedata(dev, check_file=qload_old.CHECK_FILE),
+					 'pub':          api.publish.get_fucking_filedata(pub, check_file=qload_old.CHECK_FILE)
+			}
+			#if entry['master'] or True:
+			entry['entity'] = entity
+			entry = DefaultFile(entry)
+			paths.append(entry)
 
-				##if 1:# f.isfile - it ALWAYS is now
-				# fuck me, what a hack - faen3812
-				# set file_exists, file_created, etc for dev file
-				#data[-1]['file_type'] = f.ext[1:]
-				entry['dev'] = api.publish.get_fucking_filedata(f, check_file=qload_old.CHECK_FILE)
-
-				# same for published file
-				f = f.replace('/dev/','/').replace('.ma','.mb')
-				entry['pub'] = api.publish.get_fucking_filedata(f, check_file=qload_old.CHECK_FILE)
-
-				if entry['master']:
-					entry['entity'] = entity
-					entry = DefaultFile(entry)
-					paths.append(entry)
-	return paths
-
-# Check file exists/date in thread
-"""
-from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
-class _ScanFilesThread(NoCrashThread):
-	scannedFiles = QtCore.Signal(list)
-
-	def __init__(self, parent, files):
-		super(_ScanFilesThread, self).__init__(parent)
-		self._files = files
-
-	def run(self):
-		result = []
-		for f in self._files:
-			result.append((f, Path(f['full_path']).exists()))
-		self.scannedFiles.emit(result)
-		del(self._files)
-
-
-
-def scan_files(widget, context, filepaths):
-	def found_files_callback(files):
-		changes = []
-		for f, exists in files:
-			if f['file_exists'] != exists:
-				widget
-
-	scanner = _ScanFilesThread(widget, filepaths)
-	scanner.scannedFiles.connect(found_files_callback)
-	scanner.start(secretArgument=939202)
-	"""
+	return paths # type: list[DefaultFile]
 
 
 def size_pretty(path, size=None):

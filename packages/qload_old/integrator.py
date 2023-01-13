@@ -6,6 +6,7 @@ import fnmatch
 import qshot
 import qshot.context
 from qshot import Path
+from qshot import filesys
 
 from qload_old.constants import HOOKS
 from qload_old import constants as c
@@ -15,7 +16,7 @@ from qshot.qsix import unicode
 
 if c.MAYA:
 	import maya.cmds as mc
-	from qscripts.apps.maya import qload_old_commands as qcm
+	from qscripts.apps.maya import qload_commands as qcm
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 
@@ -198,10 +199,8 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			files = context._context_default_files('public', context.step)
-			assert len(files)==1
-			assert isinstance(files[0], basestring)
-			filepath = files[0]
+			filepath = filesys.path_from_entity(context.entity, context.step,
+												default_pubfile=True)
 			operation = HOOKS.reference_pubfile
 
 		filepath = Path(filepath)
@@ -266,7 +265,7 @@ class SceneOperation(object):
 			# create_asset_step_files ALSO figures out the filepath for us. Which
 			# is better. I dont know. Just hacking this now, will clean up once we
 			# move QLoad to 3.0
-			from qshot.actions.create_files_gui import create_asset_step_files
+			from qshot.filesys.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
 			                                 entity = context.entity,
 			                                 step = context.step,
@@ -276,40 +275,6 @@ class SceneOperation(object):
 			return result not in (None, False)
 
 		raise NotImplementedError('create')
-
-
-# Removed in Maya branch?
-def create_maya_scene(filepath, context, ignore_file_exists_error=True):
-	"""Creates a default Maya scene file for an asset.
-
-	If a template file exists in "", that file will be used.
-	If not, it will use the default Maya template file
-	(qshot/projectpaths/resources/asset_startfile.ma|mb).
-
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
-	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
-
-	# Run folder creation no matter what, so that folders are created even if
-	# the file exists
-	import qshot.projectpaths.assetpath2 as asp
-	asset_root = asp.assetpath_from_entity(context.entity)
-	default_dirs = asp.ap2_default_folders(asset_root, context.step,
-	                                       context.entity.code)
-	for d in default_dirs:
-		d.mkdir()
-
-	if filepath.exists():
-		if ignore_file_exists_error:
-			return False
-		else:
-			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
-
-	if filepath.ext == '.ma':
-		import qshot.actions.create_files as cr
-		cr.create_mayafile(context, None, filepath)
-	else:
-		raise NotImplemented('Can only create ma files')
-	return True
 
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))

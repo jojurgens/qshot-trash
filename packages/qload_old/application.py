@@ -381,7 +381,7 @@ def screenGrab(APPX, entities):
 def _launch_parented_single_instance(parent):
 	"""Used to show QLoad inside Maya (I think)"""
 	import time, sys, weakref
-	print('import qshot; qshot.qload()')
+	print('import qshot; qshot.qload_old()')
 	import qshot
 	if not parent and 'maya' in sys.executable:
 		import qshot.qt

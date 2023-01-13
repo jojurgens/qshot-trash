@@ -8,18 +8,35 @@ from qload_old import application
 from qload_old import requests
 from qload_old.constants import HOOKS, BUGFIX
 
-def asset_main_files(projectname, assetname, step):
-	ent = api.find_one('Asset', code=assetname,
-		               projectname=projectname)
 
-	APP = application.QloadApp(projectname=projectname)
+"""
+context.paths2 = AssetContextPaths(self.entity)
 
-	context = APP.set_context(ent, step=step)
-	return [
-	    context.paths2.main_workfile(step),
-	    context.paths2.main_pubfile(step)]
+class AssetContextPaths(object): # context.paths2
+	def __init__(self, entity):
+		self.entity = entity
 
+	def assetdir(self):
+		return qlpaths.path_from_entity(self.entity)
 
+	def stepdir(self, step):
+		return qlpaths.path_from_entity(self.entity, step)
+
+	def default_folders(self, step):
+		stepdir = self.stepdir(step)
+		return qlpaths.default_assetdirs(stepdir, step, self.entity.code, safe=True)
+
+	def default_files(self, step):
+		stepdir = self.stepdir(step)
+		return filesys.default_assetfiles2(self.entity, step)
+
+	def main_pubfile(self, step):
+		return self.default_files(step)['publish'][0]
+
+	def main_workfile(self, step):
+		return self.default_files(step)['dev'][0]
+
+"""
 def _execute_integrator(operation, projectname, assetname, step='rig'):
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

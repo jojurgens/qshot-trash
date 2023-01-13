@@ -17,6 +17,7 @@ from qshot.qt import QtGui
 from qload_old import application
 from qload_old import overrides
 from qload_old.constants import HOOKS
+from qshot import filesys
 
 class StandaloneAppTest(application.QloadApp):
 	def __init__(self, projectname):
@@ -123,7 +124,10 @@ def batch_register_projectfiles(projects):
 				print('')
 			print((i+1))
 			#print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
-			files = assp.asp.default_files_so_fucking_deprecated(ass, flatten=True)
+
+			import qload_old.paths as paths
+			default_paths = paths.get_default_paths([ass])
+
 			for f in files:
 				if f.is_master:
 					#print('    %s' % f)
