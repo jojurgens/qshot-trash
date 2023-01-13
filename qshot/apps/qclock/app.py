@@ -12,15 +12,12 @@
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring, unicode
+from qshot.qsix import basestring, unicode, range2, reload
 import six
 
 import os, sys, time
 import datetime as dt
 import imp
-from qshot.qsix import unicode
-from qshot.qsix import range2
-from qshot.qsix import reload
 
 
 if __name__ == '__main__':
@@ -140,6 +137,16 @@ class QClock(object):
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
+		"""
+		Sets the context for the QClock object, including the current date,
+		user, week, tasks, and activities. The ``force`` parameter specifies
+		whether the context should be updated even if the current date and user
+		are the same as before. The ``tasks``, ``activities``, ``qclock_entries``,
+		``recent_tasks``, and ``user_tasks`` parameters specify the data for these
+		fields and will be used instead of fetching the data from other sources
+		if they are provided.
+		""" # ai doc
+
 		tm = time.time()
 
 		if config.SUBSCRIBE:
@@ -365,9 +372,6 @@ class QClock(object):
 		elif action==const.COPY_PREVIOUS_WEEK:
 			return self.copy_previous_week()
 
-		#elif action in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
-		#	self.weekview_edited(**kwargs)
-
 		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			_assert_running_gui(self)
 			self.window.showAddActivitiesDialog()
@@ -428,7 +432,7 @@ class QClock(object):
 			year = date.year,
 			month = date.month
 		)
-
+		self._log.info(u'Added %s' % activity)
 
 	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
@@ -473,7 +477,9 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def copy_previous_week(self):
+		assert const.COPY_PREVIOUS_WEEK # navigation helper
 		import qshot.api.taskwork as tw
+
 		new_entries, messages = tw.copy_previous_week(self.context.user)
 
 		if new_entries:
@@ -779,7 +785,7 @@ class Context(object):
 		self.recent_tasks = recent_tasks
 		self.week = week
 		self.__class__._count += 1
-		week_start = h.days_in_week(2022, week)[0]
+		week_start = h.days_in_week(config.YEAR, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):

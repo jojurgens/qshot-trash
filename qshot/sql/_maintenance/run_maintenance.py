@@ -39,9 +39,7 @@ import qshot.sql._maintenance.maintenance as maint
 import qshot.sql.helpers as sqh
 
 def main():
-	#qshot.wing()
 	print(sys.argv)
-	tm = None
 	TM = time.time()
 	what = sys.argv[1:] or ['all']
 	# cleanup_projectname,version_set_shotseqname,set_shot_thumbnail,set_sm_dop_animator
@@ -138,9 +136,6 @@ def main():
 	#if 'taskwork_metadata' in what or what==['all']:
 	#	PRINT('taskwork_metadata')
 	#	APP.taskwork_metadata()
-
-
-
 ##
 ##	#if 'cleanup_files' in what or what==['all']:
 ##	#	PRINT('cleanup_files')

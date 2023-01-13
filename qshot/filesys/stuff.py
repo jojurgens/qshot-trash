@@ -27,7 +27,7 @@ def open_projectdir(project, widget):
 	                          ("The registered project root"
 		                       " folder could not be found:\n%s"
 		                       "\nIt may have been archived and the project path hasn't"
-		                       " been updated in Qshot") % root
+		                       " been updated in Qshot") % root)
 
 def get_shotdir(*args, **swallow):
 	"""

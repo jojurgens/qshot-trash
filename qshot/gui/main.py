@@ -10,10 +10,12 @@ QClock
   Reload icon missing
 
 """
-# BUGS Oct 2022
+# BUGS 2023
 """
-Version.novie_path
+Not attachment rightclick menu
+Bulk create tasks - shots/1509
 """
+
 
 # 2022 py3
 """
@@ -447,7 +449,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		def dragnDropOptions(self, *x):
 			self._log.debug('')
-			import qshot.actions.drag_drop.gui as dnd
+			import qshot.gui.pages.qgrid_dragdrop as dnd
 			dlg = dnd.DragDropOptionsDialog(self.window, self.app, '', '')
 			dlg.show()
 

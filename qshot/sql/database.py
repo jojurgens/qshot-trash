@@ -58,10 +58,10 @@ def get_settings():
 
 	# Database settings can be passed as commandline arguments or environment variables.
 	# Commandline arguments takes  precedence over variables.
-	_SQLITE           = SIMPLE_ARGS.get('sqlite') or os.getenv('QSHOT_SQLITE') in ('True','1')
-	_SQLITE_FILE      = SIMPLE_ARGS.get('sqlite_file')
-	_DATABASE_URL     = SIMPLE_ARGS.get('database') or os.getenv('QSHOT_MYSQL_URL')
-	_TEST_DB          = SIMPLE_ARGS.get('testdb') or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
+	_SQLITE           = SIMPLE_ARGS.get('sqlite')      or os.getenv('QSHOT_SQLITE') in ('True','1')
+	_SQLITE_FILE      = SIMPLE_ARGS.get('sqlite_file') or os.getenv('QSHOT_SQLITE_FILE')
+	_DATABASE_URL     = SIMPLE_ARGS.get('database')    or os.getenv('QSHOT_MYSQL_URL')
+	_TEST_DB          = SIMPLE_ARGS.get('testdb')      or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
 
 	if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
 		# Overrides may be added to a file named _test_database.py in the same
@@ -74,8 +74,10 @@ def get_settings():
 		_DATABASE_URL     = getattr(_test_database, '_DATABASE_URL', _DATABASE_URL)
 
 
-	if _SQLITE_FILE and not _SQLITE:
-		_SQLITE = True
+	if _SQLITE_FILE:
+		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')
+		if not _SQLITE:
+			_SQLITE = True
 
 	if _TEST_DB:
 		# Make absolutely sure that we're actually supposed to run with
@@ -170,7 +172,7 @@ class DatabaseConfig(object):
 			if self.sqlite_in_memory:
 				self.database_url = 'sqlite:///:memory:'
 			else:
-				self.database_url = 'sqlite://'+self.sqlite_path
+				self.database_url = 'sqlite:///'+self.sqlite_path
 
 			self.hostname, self.user, self.password, = '', '', ''
 			self.port =  -1

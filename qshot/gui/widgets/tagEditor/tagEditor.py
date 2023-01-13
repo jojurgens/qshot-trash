@@ -221,7 +221,7 @@ class AssetColumn(TagColumn1):
 		for x in tags:
 			text = x.get('shortname') or x['code']
 			asstype = x.get('type').lower()
-			if asstype == 'char':
+			if asstype in ('char', 'animal'):
 				text = '<font color=%s>%s</font>' % (colors.char, text)
 			elif asstype.startswith('prop'):
 				text = '<font color=%s>%s</font>' % (colors.prop2, text)

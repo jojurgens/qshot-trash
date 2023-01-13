@@ -486,9 +486,9 @@ class ListFilterBox(Box2):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def loadListFilterBox(self, values):
-		qshot.RAISE_HELL('Well, hello there')
+		#qshot.RAISE_HELL('Well, hello there')
 		self._log.debug('')
-		self.listWidget.load(values)
+		self.listWidget.loadListFilterWidget(values)
 
 	def load(self, values):
 		qshot.RAISE_HELL('Well, hello there')

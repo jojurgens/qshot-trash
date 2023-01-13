@@ -10,10 +10,21 @@ Examples: ::
 * Creates an empty project
 * Creates the default Qshot user
 
-Set the database config in qshot.sql.database, or pass a cuistom MySQL url ::
+Set the database config in qshot.sql.database, or pass a custom MySQL url ::
 
    python manage.py -database mysql://root:a@localhost:3306/qshit -createdb
 
+You can also create an SqLite database for testing
+
+   python manage.py -createdb -sqlite
+
+Whole shitbang, to get started with testing Qshot as quickly as possible: ::
+
+     python manage.py -createdb -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_default_user -create_demo_project -create_project "My First Movie!"
+
+Then run the gui. If you haven't created the database config yet, you must pass database args when running the gui: ::
+
+    python manage.py -run -sqlite_file C:\qvisten_pipeline\QSHOT.db
 """
 
 import os, sys
@@ -63,9 +74,13 @@ if __name__=='__main__':
 
 	gr.add_argument('-create_default_user',
 					action = 'store_true')
-	
+
 	gr.add_argument('-create_project', type=unicode, default='',
 					help='Create an empty project with given name')
+
+	gr.add_argument('-run',
+					action = 'store_true',
+					help='Launch Qt Gui')
 
 	args = parser.parse_args()
 
@@ -84,3 +99,7 @@ if __name__=='__main__':
 
 	if args.create_project:
 		qshot.startup.create_empty_project(args.create_project)
+
+	if args.run:
+		import qshot.gui.manage
+		qshot.gui.manage.launch()

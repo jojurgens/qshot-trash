@@ -444,7 +444,7 @@ class _SnapShot_Register_base(Command):
 
 		elif c.MAYA and Path(_sceneName())._path_equal(filepath) and show_thumbnail_dialog:
 			self._log.debug('Show save prompt')
-			import qshot.programs.maya.scene.scene as scene
+			import qshot.programs.maya_scene as scene
 			scene.savePrompt(ignoreEmptyScene=True) # FixMe: Do we really wanna save?
 
 			if not message and operation==HOOKS.register_existing_file:
@@ -527,21 +527,12 @@ class _SnapShot_Register_base(Command):
 		self.parent().setWindowOpacity(0)
 		QtGui.QApplication.processEvents()
 
-##		import qshot.programs.maya.playblast as blast
-##		blast.blastSetup(hud=False,
-##		                 loadReferences=False,
-##		                 quality='',
-##		                 imageFormat='jpeg')
-
 	def _on_end_grab(self, dialog):
 		self._log.debug('')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
-
-##		import qshot.programs.maya.playblast as blast
-##		blast.blastRestore()
 
 	def validate(self, operation, filepath, context, quiet=False):
 		self._log.debug('%s, %s, %s' % (operation, filepath, context))

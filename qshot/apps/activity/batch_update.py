@@ -740,7 +740,7 @@ class TaskStatus(object):
 				continue
 
 			e['action'] = 'changed' if e['old_value'] else 'set'
-			text = '{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
+			text = u'{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
 
 			name = 'Changed status on Task %s/%s' % (e['projectname'], e['task_code'])
 			activity = FEEDTABLE(name,

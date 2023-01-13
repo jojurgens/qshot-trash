@@ -30,10 +30,10 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 	page = view.CONTROLLER.appGrid.page()
 	if what=='type':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['assetType2'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_type].loadListFilterBox(types)
 	elif what=='subtype':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_subtype].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
@@ -88,7 +88,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			('description',     '',         'str',          True,     SHOW,   {'wordwrap': True}),
 		    tagEditor.TagColumn1(),
 
-		    path_columns.AssetPathColumn(code = 'path_base',
+		    path_columns.PathColumn(code = 'path_base',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,

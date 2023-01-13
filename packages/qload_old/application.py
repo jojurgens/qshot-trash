@@ -1,0 +1,415 @@
+# -*- coding: utf-8-*-
+from __future__ import division, print_function as _print_function
+
+import os, sys, time
+import datetime as dt
+import weakref
+import json
+_TM = time.time()
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+import qshot
+qshot._QGRID_ENTITY = False
+
+if __name__=='__main__':
+	# Show the splashscreen as early as possible, before importing all of Qshot
+	from _qshot_bootstrap import _show_splashscreen
+	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
+else:
+	_splashscreen = None
+
+import qshot.core.application
+import qshot.core.gui
+import qshot.core.preferences
+from qload_old import __version__
+from qshot import Path
+from qshot import loggers
+import qshot.lib.helpers as h
+
+from qload_old.constants import HOOKS, BUGFIX
+from qload_old import actions
+from qload_old import publish_scratch
+
+MAYA = 'maya' in sys.executable
+
+class QloadApp(qshot.core.application.Application):
+	id_2018 = ['QLoad', __version__]
+	_log = loggers.getLogger(__name__+'.APP')
+	__restarts__= 0
+	__name__ = 'QLoad'
+
+	_preference_defaults = qshot.core.Application._preference_defaults.copy()
+	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
+
+	_gui_settings = {
+	    'multi_select': True,
+	    'show_snapshot_action': False,
+	    'show_publish_action': True,
+	    'show_new_asset_action': False,
+	    'sidebar_show_debug_buttons': False,
+	    'sidebar_show_workspace_combo': False}
+
+
+	def __init__(self, *args, **kwargs):
+		super(QloadApp, self).__init__(*args, **kwargs)
+		if not self.project:
+			self.set_project()
+		isinstance(self.gui, qshot.core.gui.Gui)
+		isinstance(self.preferences2018, QloadPreferences)
+
+	def _install_commands(self, command_manager=None, qt_parent=None):
+		self._log.debug('')
+		# Delay adding commands until we have the gui, since CommandManager is a
+		# QObjet instance.This needs to be fixed so that it works when running without gui as well
+		if not self.window and not qt_parent:
+			return
+
+		if command_manager:
+			self._commands = command_manager
+		else:
+			self._commands = actions.CommandManager(self.window or qt_parent, self)
+		self._commands.something_happened.connect(
+		    lambda *x: self._something_happened(*x))
+
+	def set_project(self, project=None, force=False):
+		self._log.debug('')
+		if project and project is getattr(self, 'project', None) and not force:
+			# bug: projectButton.changed is emitted twice
+			return
+		super(QloadApp, self).set_project(project)
+		qshot.core.application.Application.set_project # ide helper
+
+		if self.window:
+			self.window.logEntry('set_project',
+				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
+			self._log.info(str(project))
+			self.window.setProject(project)
+			self.window.sidebar.assetList.load(project['code'])
+
+	def execute_command(self, operation, args=None):
+		self._log.info(operation)
+		if args is None:
+			args = {} # breakpoint 2018-09-14
+		if self.window:
+			self.window.logEntry('execute '+operation, args)
+
+		if operation == HOOKS.publish:
+			self.show_qpublish()
+
+		#elif operation=='register_custom_file':
+		#	self.register_custom_file(**args)
+
+		elif operation=='reloadAfterSettingCurrentFile':
+			self.window._reloadWindow()
+
+		elif operation=='add_favorite':
+			self.preferences2018.add_favorite(self.context)
+
+		elif operation=='remove_favorite':
+			self.preferences2018.remove_favorite(self.context)
+			from qshot.qt import QtCore
+			slected = self.window.sidebar.assetList.listWidget.selectedItems()[0].data(1, QtCore.Qt.EditRole)
+			if slected=='Favorites':
+				self.window._reloadWindow()
+
+		elif operation in self._commands \
+		   or operation.startswith('register'):
+			if not self.context:
+				self.show_warning('Nothing selected')
+				return
+
+			if args.get(BUGFIX.pass_context_to_integrator):
+				context = args['context']
+			else:
+				context = self.context
+
+			if args.get(BUGFIX.pass_filepath_to_integrator):
+				filepath = args['filepath']
+			else:
+				filepath = context.filepath
+
+			return super(QloadApp, self).execute_command(operation,
+			                                               {'filepath': filepath,
+			                                                'context': context})
+
+		elif operation in (HOOKS.open_file, HOOKS.import_file, HOOKS.launch_file,
+		                   HOOKS.reference_file, HOOKS.reference_workfile,
+		                   HOOKS.reference_pubfile, HOOKS.reference_default,
+		                   HOOKS.create_file, HOOKS.register_existing_file):
+			# This should have been picked up elsewhere, so if this signal;
+			# made it all the way here, something is wrong
+			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
+		else:
+			publish_scratch.APP_execute_command(self, operation, args,
+		                                    qshot.core.application.Application)
+
+	def show_qpublish(self):
+		import qpublish.qpublish as qp
+		widget = qp.QPublish()
+		widget.update_publish_plugin_list()
+		widget.show()
+		self.registry.things['qpublish'].append(weakref.proxy(widget))
+		return widget
+
+	def __slots(self): pass
+
+	def _something_happened(self, operation, data):
+		self._log.debug('_something_happened (%s)' % h.address(self))
+		window = self.window
+		if operation!='log':
+			self._log.debug(operation)
+
+		if operation=='integrator_save_snapshot-START':
+			window._toolBar._busySpinnner.show()
+			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
+			# damnit, cant get that stupid spinner widget to show
+			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
+
+		if operation==HOOKS.save_snapshot:
+			window._toolBar._busySpinnner.hide()
+			window._toolBar._busySpinnner.setVisible(False)
+			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(False)
+			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
+
+		# hackbang because of silly scratch module
+		if operation == 'log':
+			if self.window:
+				self.window.logEntry(data.pop('operation'), data)
+			return
+
+		if operation in (HOOKS.create_file,
+		                 HOOKS.open_file,
+		                 HOOKS.save_as,
+		                 'register_workfile',
+		                 HOOKS.register_existing_file,
+		                 HOOKS.save_snapshot,
+		                 HOOKS.create_thumbnail,
+		                 HOOKS.reference_file,
+		                 HOOKS.reference_workfile,
+		                 HOOKS.reference_default,
+		                 HOOKS.reference_pubfile,
+		                 HOOKS.unload_reference,
+		                 HOOKS.load_reference,
+		                 HOOKS.remove_reference,
+		                 'shithack_copy_thumbnail'):
+			# FIXME: may get two reloads on integrator_create_file/register_workfile
+			if self.window:
+				# I've worked very hard to make this as confusing as possible.
+				# Did I do a good job?
+				context = data.get('context', self.context) # huh?
+				##self.window.mainTab.loadShit([data['entity']], context)
+				self.window.mainTab.loadShit([context.entity], context)
+		else:
+			self._log.debug("operation='%s' - dont reload window" % operation)
+
+		if operation in (HOOKS.create_file,
+						 HOOKS.open_file,
+						 HOOKS.reference_file,
+						 HOOKS.reference_workfile,
+						 HOOKS.reference_default,
+						 HOOKS.reference_pubfile):
+			self.preferences2018.add_to_recent(data['context'])
+
+	def reload(self, **args):
+		if args['what'] == 'filelist':
+			self.window.fileList.reloadGridFromPage(highlight=1000)
+
+	def _reload_app(self):
+		from . import manage
+		manage.reload_app(self)
+
+	def __register_custom_file(self, **kwargs):
+		#self._log.info('')
+		files = kwargs['files']
+		filestr = "', '".join([Path(f).name for f in files])
+		filestr = "%s '%s'" % (['','s'][len(files)>1], filestr)
+		message = ("Are you sure you want to register the file%s."
+		           "\n\nThe pipeline step will be set to '%s' (select a"
+		           " different step in the main file list first to change this)"
+		           ) % (filestr.replace('\\','/'), self.app.context.step)
+		reply = self.app.gui.show_question(message, 'Register Custom File')
+		result = []
+		if reply:
+			for f in files:
+				args =  {'filepath': f,
+					     'context': self.app.context}
+				x = self.app._commandManager._execute_command(HOOKS.register_existing_file,
+															  f, self.app.context)
+				result.append(x)
+			return result
+
+
+class QloadPreferences(qshot.core.preferences.Preferences):
+	_FUNKY_PREFS_REFACTOR_2020 = True
+	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
+
+	def __init__(self, *args, **kwargs):
+		self.window_width = 1180
+		self.window_height = 650
+		self.publishevents_thumbnail_width = 75
+		self.toolbar_orientation = 1 # Qt.Orientation.Vertical
+		self._recent_files_max_saved_length = 1000
+		self._recent_files_max_length = 20
+		super(QloadPreferences, self).__init__(*args, **kwargs)
+
+	def _get_settings(self):
+		settings = qshot.core.preferences.QtSettings(self._app)
+		settings.settings()
+		for k in ('recent_files', 'favorites',
+				  'recent_files_max_length', '_recent_files_max_length'):
+			if k in settings._qsettings.allKeys():
+				settings._qsettings.remove(k)
+		return settings
+
+	def _prefsfile(self, what):
+		prefdir = Path(os.getenv('USERPROFILE'), '.qs'+'hot')
+		if not prefdir.exists():
+			prefdir.mkdir()
+		jsonfile = prefdir / ('qload_%s.json' % what)
+		return jsonfile
+
+	def recent_files(self, project_id=None): # favorites() and recent_files() are almost the same
+		jsonfile = self._prefsfile('recent_files')
+		if jsonfile.exists():
+			with open(jsonfile, 'r') as f:
+				data = json.load(f)
+			if data:
+				if project_id:
+					entries = data.get(str(project_id), [])
+					return entries[:self._recent_files_max_saved_length]
+			return data
+		return {}
+
+	def add_to_recent(self, context, operation='x'):
+		project = str(context.project.id)
+		filepath = str(context.filepath)
+
+		entry = [filepath, operation,
+				 dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')]
+
+		recent_files = self.recent_files()
+		recent_files.setdefault(project, [])
+		recent_files[project].insert(0, entry)
+		recent_files[project] = recent_files[project][:self._recent_files_max_length]
+
+		jsonfile = self._prefsfile('recent_files')
+		with open(jsonfile, 'w') as f:
+			json.dump(recent_files, f, indent=4)
+
+	def favorites(self, project_id=None): # favorites() and recent_files() are almost the same
+		jsonfile = self._prefsfile('favorites')
+		if jsonfile.exists():
+			with open(jsonfile, 'r') as f:
+				data = json.load(f)
+			if data:
+				if project_id:
+					return data.get(str(project_id), [])
+			return data
+		return {}
+
+	def add_favorite(self, context):
+		project = str(context.project.id)
+		filepath = str(context.filepath)
+		favorites = self.favorites()
+		favorites.setdefault(project, [])
+		if filepath in favorites[project]:
+			raise Exception('Favorite already added')
+		favorites[project].append(filepath)
+
+		jsonfile = self._prefsfile('favorites')
+		with open(jsonfile, 'w') as f:
+			json.dump(favorites, f, indent=4)
+
+	def remove_favorite(self, context):
+		project = str(context.project.id)
+		filepath = context.filepath
+		favorites = self.favorites()
+		if filepath not in favorites[project]:
+			raise Exception('Not a favorite')
+		idx = favorites[project].index(filepath)
+		favorites[project].pop(idx)
+		jsonfile = self._prefsfile('favorites')
+		with open(jsonfile, 'w') as f:
+			json.dump(favorites, f, indent=4)
+
+QloadApp._cls_preferences = QloadPreferences
+
+##class _Commands(object):
+##	# Not in use - just trying to figure this out...
+##
+##	def import_file             (self): pass
+##	def reference_pubfile       (self): pass
+##	def launch_file             (self): pass
+##	def create_file             (self): pass
+##	def save_as                 (self): pass
+##	def save_snapshot           (self): pass
+##	def remove_reference        (self): pass
+##	def load_reference          (self): pass
+##	def reference_default       (self): pass
+##	def unload_reference        (self): pass
+##	def reference_workfile      (self): pass
+##	def open_file               (self): pass
+##	def publish                 (self): pass
+##	def reference_file          (self): pass
+##	def register_existing_file  (self): pass
+##	def register_default_file   (self): pass
+##	def create_thumbnail        (self): pass
+##	copy_path
+##	open_parent
+##	reload_app
+##	delete_files
+##	delete_records
+##
+##
+##	def add_to_recent(self): pass
+##	def add_favorite(self): pass
+##	def remove_favorite(self): pass
+##
+##class _WindowCommands(object):
+
+
+
+def screenGrab(APPX, entities):
+	actions.screenGrab(APPX, entities)
+
+def _launch_parented_single_instance(parent):
+	"""Used to show QLoad inside Maya (I think)"""
+	import time, sys, weakref
+	print('import qshot; qshot.qload()')
+	import qshot
+	if not parent and 'maya' in sys.executable:
+		import qshot.qt
+		parent = qshot.qt.mayaWindow
+
+	if not hasattr(parent, '_qload2_app'):
+		tm = tm_total = time.time()
+
+		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
+			print(r"WARNING: Adding r'C:\qvisten_pipeline\python\py27-x64' to sys.path")
+			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+
+		from _qshot_bootstrap import _show_splashscreen
+		splashscreen = _show_splashscreen('qshot_loader.jpg')
+
+		import qload_old.application as pub_app
+		print('QLOAD imports {0:.3f} seconds'.format(time.time()-tm))
+		tm = time.time()
+
+		appx = pub_app.QloadApp()
+		appx.show()
+
+		splashscreen.hide()
+		splashscreen.deleteLater()
+		parent._qload2_app = weakref.proxy(appx)
+
+		print('QLOAD build {0:.3f} seconds'.format(time.time()-tm))
+		print('QLOAD total {0:.3f} seconds'.format(time.time()-tm))
+	else:
+		parent._qload2_app.show()
+	return parent._qload2_app

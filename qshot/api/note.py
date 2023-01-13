@@ -1,19 +1,13 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from __future__ import division
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, long, unicode, map2
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
-import time
+import os, time
 from sqlalchemy import or_
 import qshot
-import qshot.config as CONFIG
 import qshot.sql.model as m
-Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
 from qshot import loggers
@@ -300,9 +294,6 @@ def update(note,
 		   commit=True,
 		   caller=''):
 	_log.debug('')
-	import os
-	if not os.getenv('RUNNING_UNITTEST'):
-		qshot.RAISE_HELL('Deprecated in 3.5?')
 
 	d = dict(subject=subject, content=content, author=author, status=status,
 	         closed=closed, type=type, step=step)

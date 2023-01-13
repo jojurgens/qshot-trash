@@ -18,6 +18,7 @@ from qshot.qt.QtGui import QTextEdit, QSizePolicy
 from qshot.qt.QtGui     import QFontMetrics
 from qshot.qt.QtCore    import QSize, Signal, QEvent
 from qshot import loggers
+
 class AutoResizingTextEdit(QTextEdit):
 	looseFocus = Signal()
 	log = loggers.getLogger(__name__+'.AutoResizingTextEdit')

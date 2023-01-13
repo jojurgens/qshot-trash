@@ -364,10 +364,10 @@ def addWidgetToolTips(parentWidget):
 				daddies.append(entry)
 				i += 1
 
-		tooltip = ('{shortname}'
-		           '<b> {objectName}</b><br><br>'
-		           ).format(shortname  = widgetShortName(w),
-		                    objectName =  w.objectName() or '...')
+		tooltip = (
+			u'{shortname} <b> {objectName}</b><br><br>'
+			).format(shortname  = widgetShortName(w),
+					 objectName =  w.objectName() or '...')
 		tooltip += '<br><br>'.join(daddies)
 		w.setToolTip(tooltip)
 

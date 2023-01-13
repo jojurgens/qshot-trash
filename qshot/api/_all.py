@@ -28,9 +28,10 @@ if __prnt__:
 
 	tm = time.time()
 
-import qshot.sql._sqlalchemy_imports as sqa
+
+import qshot.sql._sqlalchemy_imports as _sqa
 ##if __prnt__: tm = _print_time('sqlalchemy all', tm)
-del sqa
+del _sqa
 
 if os.getenv('QSHOT_SQLITE'):
 	# When creating an SqLite session, the model must be imported BEFORE the

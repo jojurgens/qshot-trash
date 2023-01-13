@@ -16,7 +16,8 @@ from qshot import Path
 from qshot.lib.qpath import scandir
 import qshot.thumbnail
 import qshot.lib.qpath.file_sequence as file_sequence
-from . filesystem_version import FileSystemVersion, get_path_template
+from qshot.projectpaths.version_path import get_path_template
+from . filesystem_version import FileSystemVersion
 from .helpers import handle_error, _timing, EMPTY_DIRS
 
 from qshot import loggers

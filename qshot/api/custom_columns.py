@@ -268,17 +268,17 @@ def fetch(entitylist, inject=True, all_entities=False):
 		for col in coldata:
 			# Each coldata entry is a dict containing id of entity it belongs to, key and value
 			# eg ``{'code': u'knerten5/Shot/camera', 'value': u'ARRI ALEXA Mini', 'shot_id': 41846}
-			  #
+			#
 			# We turn this into a list of dicts keyed by parent entity's id and colname:
 			# {41874 {'knerten5/Shot/camera': {'code': 'knerten5/Shot/camera',
-			  #                                   'entity_type': 'CustomColumn',
-			  #                                   'id': 12965L,
-			  #                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
-			  #                                   'shot_id': 41874L,
-			  #                                   'value': 'ARRI ALEXA Mini'},
-			  #   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
-			  #                                   ...
-			  #                                   'value': '25'}
+			#                                   'entity_type': 'CustomColumn',
+			#                                   'id': 12965L,
+			#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
+			#                                   'shot_id': 41874L,
+			#                                   'value': 'ARRI ALEXA Mini'},
+			#   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
+			#                                   ...
+			#                                   'value': '25'}
 			parent_id = col[pk]
 			colname = col['code']
 			custcols_per_entity.setdefault(parent_id, {})
@@ -296,7 +296,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 		if errors and not qshot.database_config().test_db:
 			errors = sorted(set(errors))
 			msg = ('No ColumnSchema exists for propert%s %s'
-				    % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
+					% ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
 			# Most likely error is schema has been deleted. Need to clean that up,
 			# but just live with it for now
 			try:

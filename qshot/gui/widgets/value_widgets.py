@@ -32,7 +32,6 @@ class ValueWidgetBase(QtCore.QObject):
 		self.signal_command.emit('save_multiple', args)
 
 	def addValue(self):
-		ids = [x.sourcedata['id'] for x in self.parent().getSelected()]
 		dlg = AddValueDialog(self)
 		dlg.addedValue.connect(self.addedValue)
 		dlg.exec_()

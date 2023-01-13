@@ -105,9 +105,9 @@ def create_custcols(project, link_type, datatype, orig_colname,
 
 def find_projects_with_column(orig_colname, datatype):
 	querystr = ("SELECT projectname AS code, project_id AS id, COUNT(id) AS count"
-					" FROM Shot"
-					" WHERE %s AND retired=0 AND project_id NOT IN (896, 906, 934, 935, 1130, 1162, 1178)"
-					" GROUP BY project_id")
+				" FROM Shot"
+				" WHERE %s AND retired=0 AND project_id NOT IN (896, 906, 934, 935, 1130, 1162, 1178)"
+				" GROUP BY project_id")
 	shitquery = "SELECT projectname, id, code, {0} FROM Shot WHERE %s AND projectname='' AND retired=0".format(orig_colname)
 	if datatype == 'Unicode':
 		querystr  = querystr  % ("{0} IS NOT NULL AND {0}!=''".format(orig_colname))

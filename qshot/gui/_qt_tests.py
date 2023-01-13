@@ -1,9 +1,8 @@
-from __future__ import print_function
-from __future__ import absolute_import
-from __future__ import division
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from __future__ import print_function, absolute_import, division
 from qshot.qsix import range2
+import qshot
+import qshot.constants as c
+from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
 from . import main, main_config
@@ -127,7 +126,7 @@ def cycleAllPages(window):
 	def testAsset():
 		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
 		page = window.currentPage()
-		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
+		page.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
 		QtGui.QApplication.processEvents() # ok
@@ -181,11 +180,11 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	def doClick(item, num, count):
 		if widget.progress.wasCanceled():
 			return False
-		c = item.child(num)
-		if c is None: # KNUTSEN FUCKFAIL HERE!
+		ch = item.child(num)
+		if ch is None:
 			return True
 		widget.clearSelection()
-		c.setSelected(True)
+		ch.setSelected(True)
 		widget.progress.setValue(count)
 		widget.progress.setLabelText('%i of %i' % (count, length))
 		QtGui.QApplication.processEvents()
@@ -227,14 +226,15 @@ def runGalleryTest(window):
 	splitter = pageGui.page_layout.centerSplitter
 	hSplitSize = splitter.sizes()
 	if hSplitSize[1] < 40:
-		splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
+		splitter.setSizes([hSplitSize[0] // 2, 
+						   hSplitSize[0] // 2])
 		QtGui.QApplication.processEvents()
 
 	# selevt char
 	# Cycle throuugh shit
 	qshot.refresh()
 	# Seect char on asset page
-	assList = page.sidebar.boxes['assetType2'].listWidget
+	assList = page.sidebar.boxes[c.sb_asset_type].listWidget
 	assList.selectByValue(0, 'Char', clearSelection=True, emitSignals=True)
 
 	galleryGrid = pageGui.sub_tabs.tabs['gallery'].content.pageGrid

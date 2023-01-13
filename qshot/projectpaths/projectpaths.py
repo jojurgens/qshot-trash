@@ -102,6 +102,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 	def __deepcopy__(self, memo):
 		return self.__class__(**self.initial_args)
 
+	_ppget = lambda slf, *x, **xx: slf.get(*x, **xx)
 	def get(self, what, seqname='', shotname='', assetname='', step='',
 	        version='', size='', local=None, quiet=False, **kwargs):
 		self.seqname = seqname or self.seqname

@@ -663,7 +663,7 @@ class Message(QtGui.QDialog):
 class HelpPage(QtGui.QWidget):
 	urls = {
 		'Help': ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/'),
-		'ReleaseNotes': _qshot_bootstrap.RELEASE_NOTES
+		#'ReleaseNotes': _qshot_bootstrap.RELEASE_NOTES
 	}
 
 	def __init__(self, parent, what='Help'):
