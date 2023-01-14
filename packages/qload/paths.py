@@ -6,13 +6,12 @@ from qshot import loggers
 import qshot.constants as c
 from qshot import Path
 import qshot.api as api
-import qshot.api as api
 import qshot.sql.model as m
 from qshot import filesys
 
 import qload
-from qload import publish_scratch
-from qload import requests
+from . import publish_scratch
+from . import requests
 
 LOG = loggers.getLogger(__name__)
 

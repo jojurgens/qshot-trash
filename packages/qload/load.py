@@ -1,23 +1,17 @@
 from qshot.qsix import basestring, map2
 
-import os, sys, time
-import datetime as dt
-
 import qshot
-from qshot import loggers, api, Path
-from qshot import constants as qc, icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.config.tasks.step import STEPS3
 import qshot.sql.model as m
+from qshot import constants as qc, icons2 as qicons
+from qshot import loggers, Path
+from qshot.config.tasks.step import STEPS3
+from qshot.qt import QtGui, Qt
+from . import constants as c
+from . import lib
+from . import paths
+from . import requests
+from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
-
-import qload
-from qload import actions
-from qload import constants as c
-import qload.lib as lib
-import qload.paths as paths
-import qload.requests as requests
-from qload.publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):

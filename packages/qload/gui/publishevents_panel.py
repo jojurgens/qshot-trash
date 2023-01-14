@@ -1,6 +1,8 @@
 from __future__ import division, print_function as _print_function
-import os, sys
-import time
+
+import os
+import sys
+
 from qshot.qsix import long
 
 _SPLASHSCREEN = None
@@ -12,21 +14,17 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import qgrid
 from qshot import constants as c
 from qshot import Path
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.config import default_projects as _default_projects
-import qshot.qgrid.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
-import qload.application
-import qload.requests
-import qload.projectfile.projectfile_cell as fcell
-import qload.projectfile.projectfile_columns as fcolumns
+from ..projectfile import projectfile_cell as fcell
+from ..projectfile import projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
@@ -180,7 +178,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(*args, **kwargs)
 
 def _standalone(filepath, parent=None, config_global=None):
-	import datetime
 	import qload.load as load
 	files = load.loadSnapshotList(filepath, just_the_path=None,
 								  fuckingHackOhMyGod=True)
@@ -206,7 +203,7 @@ def _standalone(filepath, parent=None, config_global=None):
 
 
 def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=None):
-	import qshot, qshot.qt
+	import qshot.qt
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	page = _standalone(filepath, parent, config_global)
@@ -222,7 +219,7 @@ def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=
 
 
 def standalone_maya(filepath, config_global=None):
-	import qshot, qshot.qt
+	import qshot.qt
 	parent = qshot.qt.getWindowParent()
 
 	dialog = QtGui.QDialog(parent)

@@ -1,17 +1,17 @@
 from __future__ import division, print_function as _print_function
-import os, sys
-from copy import deepcopy
-from qshot import Path
-import qshot
-from qshot.qt import QtGui,QtCore,Qt
 
+import os
+from copy import deepcopy
+
+import qshot
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail as thumb
-from qload.constants import HOOKS
-from qload import constants as c
-
+from qshot import Path
 from qshot import loggers
+from qshot.qt import QtGui, QtCore, Qt
+from .constants import HOOKS
+
 LOG = loggers.getLogger(__name__)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',

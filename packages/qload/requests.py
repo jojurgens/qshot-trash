@@ -1,9 +1,9 @@
 from __future__ import division, print_function as _print_function
 
+import qshot.sql.model as m
 from qshot import api
 from qshot import loggers
-import qshot.sql.model as m
-import qload
+
 LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):

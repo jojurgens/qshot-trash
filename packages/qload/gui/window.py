@@ -1,10 +1,9 @@
 # -*- coding: utf-8-*-
 from __future__ import division, print_function as _print_function
 
+import sys
+import time
 
-import os,sys,time
-import datetime as dt
-from qshot.qsix import reload
 _TM = time.time()
 TIME_TOTAL = time.time()
 
@@ -12,27 +11,21 @@ import qshot
 import qshot.core
 import qshot.context
 import qshot.qt
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+from qshot.qt import QtCore, Qt
 
 import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
-from qshot import loggers
-from qshot.gui.pages import tabs
 
-# Old Qshot in Maya does a lot of stupid stuff, so we can't user relative imports here:
 import qload
-from qload import load
-from qload import paths
-from qload import actions
-from qload import requests
-from qload import constants
-from qload.gui import sidebar
-from qload.gui import toolbar
-from qload.gui import filelist
-from qload.constants import HOOKS
+from .. import paths
+from .. import actions
+from ..constants import HOOKS
+from . import sidebar
+from . import toolbar
+from . import filelist
 
 from qshot import loggers
 

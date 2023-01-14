@@ -1,18 +1,18 @@
-from __future__ import division, print_function as _print_function
-import sys
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.lib.qdebug import widgets as qdebug_widgets
-import qshot.qt.qtwidgets as qtw
-import qshot.qt.qtwidgets2 as qtw2
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
-import qshot.qt.spyder.icon_manager as ima
-import qshot.gui.misc
+from __future__ import division, print_function
 
-from qload.actions import _ACTIONS, _tooltip
-from qload.constants import HOOKS
-import qload.constants as c
+import qshot
+import qshot.gui.misc
+import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.spyder.icon_manager as ima
+from qshot.lib.qdebug import widgets as qdebug_widgets
+from qshot.qt import QtGui, QtCore, Qt
+
+from .. import constants as c
+from ..actions import _ACTIONS, _tooltip
+from ..constants import HOOKS
+
 
 
 class QLoadToolBar(QtGui.QToolBar):

@@ -85,7 +85,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	app.set_project(app.project, force=True)
 
 	qshot.qt.style.applyQshotStyle(gui)
-
+	app.WINDOW = gui
 	return app, gui
 
 

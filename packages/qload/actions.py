@@ -3,25 +3,23 @@ from qshot.qsix import basestring, reload
 import six
 
 import os, sys, time
-import fnmatch
-import weakref
 import datetime as dt
 import warnings
+import weakref
+
 
 import qshot
-from qshot import Path
 import qshot.core
-from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-
-from qload import integrator
-from qload import lib
-from qload import constants as c
+from qshot import Path
 from qshot import loggers
-from qload import publish_scratch
-from qload.constants import HOOKS
-from qshot.qsix import basestring
-from qshot.qsix import reload
+from qshot.qt import QtCore, QtGui
+
+from . import constants as c
+from . import integrator
+from . import lib
+from . import publish_scratch
+from constants import HOOKS
 
 if c.MAYA:
 	import maya.cmds as mc

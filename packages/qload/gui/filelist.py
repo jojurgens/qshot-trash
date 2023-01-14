@@ -5,13 +5,12 @@ from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot import loggers
-
-import qload
-from qload import load
-from qload.projectfile import projectfile_page as projectfile_page
-from qload.projectfile import projectfile_toolbar as prf_toolbar
-from qload.gui import grouped_view
 import qshot.sql.helpers as sqh
+
+from .. import load
+from ..projectfile import projectfile_page as projectfile_page
+from ..projectfile import projectfile_toolbar as prf_toolbar
+from . import grouped_view
 
 _RIGHTPANEL_TABS = True
 

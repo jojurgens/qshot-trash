@@ -1,16 +1,11 @@
 from __future__ import division, print_function
 from qshot.qsix import basestring, unicode, map2
 
-import sys
 import __main__
 
-import qshot
 from qshot import Path
 from qshot import loggers
-from qload import constants as c
-from qshot.qsix import basestring
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from . import constants as c
 
 if c.MAYA:
 	import maya.cmds as mc

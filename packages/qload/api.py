@@ -4,9 +4,9 @@ __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot
 from qshot import api
-from qload import application
-from qload import requests
-from qload.constants import HOOKS, BUGFIX
+from . import application
+from . import requests
+from .constants import HOOKS, BUGFIX
 
 
 """

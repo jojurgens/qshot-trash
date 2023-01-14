@@ -24,6 +24,7 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
+from qshot import api
 import qshot.core.application
 import qshot.core.gui
 import qshot.core.preferences
@@ -32,9 +33,15 @@ from qshot import Path
 from qshot import loggers
 import qshot.lib.helpers as h
 
-from qload.constants import HOOKS, BUGFIX
-from qload import actions
-from qload import publish_scratch
+from . constants import HOOKS, BUGFIX
+from . import actions
+from . import publish_scratch
+from .gui import sidebar
+from . import requests
+from . import constants
+from . import actions
+
+from qshot.gui.readers import task as readtasks
 
 MAYA = 'maya' in sys.executable
 

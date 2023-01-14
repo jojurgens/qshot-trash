@@ -1,18 +1,13 @@
 from __future__ import division, print_function
-from qshot.qsix import basestring, unicode
+from qshot.qsix import unicode
 
-import os
-import fnmatch
-import qshot
 import qshot.context
 from qshot import Path
 from qshot import filesys
-
-from qload.constants import HOOKS
-from qload import constants as c
-from qload import lib
-from qshot.qsix import basestring
-from qshot.qsix import unicode
+from qshot import loggers
+from . import constants as c
+from . import lib
+from .constants import HOOKS
 
 if c.MAYA:
 	import maya.cmds as mc
@@ -20,7 +15,6 @@ if c.MAYA:
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 
-from qshot import loggers
 _LOG = loggers.getLogger(__name__)
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
