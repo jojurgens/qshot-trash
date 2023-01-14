@@ -1,46 +1,42 @@
-from __future__ import division, print_function as _print_function
-import time
-import sys, os
-import warnings
-
-import qshot
-from qshot import Path
-from qshot.lib.qdebug import widgets as qdebug_widgets
-import qshot.qt
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
-import qshot.qt.projexui
-import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
-import qshot.config.tasks.status as cnf_status
-import qshot.gui.widgets.projectmenu as projectmenu
-from qshot.qt.widgets.lineEdit import ClearableLineEdit
-
 from qload import load
 
+import qshot
+import qshot.config.tasks
+import qshot.config.tasks.status as cnf_status
+import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.icons2 as qicons
+import qshot.qt
+import qshot.qt.projexui
+import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.qt.qthelpers as qth
+from qshot import Path
 from qshot import loggers
+from qshot.lib.qdebug import widgets as qdebug_widgets
+from qshot.qt import QtGui, QtCore, Qt
+
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
 
 
-class SideBar(QtGui.QWidget):
-
-	def __init__(self, parent, APPX):
-		super(SideBar, self).__init__(parent)
-		# FixMe: Make this not depend on having an app
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+class AssetSidebarTab(QtGui.QWidget):
+	selectionChanged = QtCore.Signal(list)
+	def __init__(self, parent, app):
+		super(AssetSidebarTab, self).__init__(parent)
 		self.buildSidebar()
+		self.assetList.entitySelectionChanged.connect(self.selectionChanged)
+		self.setContentsMargins(0,0,0,0)
 
 	def buildSidebar(self): # qload sidebar
-		project = self.appx.project
+		app = qshot.get_app(self)
+		project = app.project
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if project:
 			self.projectButton.setProject(project['code'])
 			self.projectButton.setText(project.get('name', project['code']))
-		self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
+		self.projectButton.changed.connect(lambda project: app.set_project(project))
 
-		self.assetList = SearchListWidget(self, self.appx)
+		self.assetList = SearchListWidget(self, app)
 
 		# Don't load assetlist here - we need to set project explicitely anyway
 		# after gui has been loaded #if project: #
@@ -54,7 +50,7 @@ class SideBar(QtGui.QWidget):
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if self.appx._gui_settings['sidebar_show_debug_buttons']:
+		if app._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
 				wingButton = qdebug_widgets.makeWingButton(self)
@@ -66,7 +62,7 @@ class SideBar(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-		if self.appx._gui_settings.get('sidebar_show_workspace_combo'):
+		if app._gui_settings.get('sidebar_show_workspace_combo'):
 			self._contextComboWidget = QtGui.QWidget(self)
 			if WITH(self._contextComboWidget):
 				lay = QtGui.QHBoxLayout(self._contextComboWidget)
@@ -84,6 +80,11 @@ class SideBar(QtGui.QWidget):
 		self.setContentsMargins(10,5,5,0)
 		self.setFixedWidth(250)
 
+	def setProject(self, project):
+		self.populate(project['code'])
+
+	def populate(self, projectname):
+		self.assetList.load(projectname)
 
 class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
@@ -119,13 +120,18 @@ class SearchListWidget(QtGui.QWidget):
 		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		widget.setFilteredColumns([1])
 		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
-		widget.entitySelectionChanged.connect(lambda x: self.entitySelectionChanged.emit(x))
+##		widget.entitySelectionChanged.connect(lambda x: self.onSelectionChanged))
 		widget.entitySelectionChanged.connect(lambda x: self.onSelectionChanged(x))
 		self.listWidget = widget
 
 		self.searchLine.textChanged.connect(self._onTextChanged)
 		lay.addWidget(self.searchLine)
 		lay.addWidget(self.listWidget)
+
+	def onSelectionChanged(self, entities):
+		app = qshot.get_app(self)
+		app.megaRefactorMethod('entitiesSelected',
+							   {'entities': entities})
 
 	def _onTextChanged(self, text):
 		self._log.nag(text)
@@ -142,9 +148,7 @@ class SearchListWidget(QtGui.QWidget):
 		self._log.nag('')
 		if qsettings is not None:
 			self.listWidget.saveSettings(qsettings)
-			
-	def onSelectionChanged(self, *args, **kwargs):
-		pass
+
 
 class AssetTocMenu(QtGui.QMenu):
 	requestReload = QtCore.Signal()

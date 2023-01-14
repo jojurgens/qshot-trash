@@ -167,15 +167,9 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
-		bar = sidebar.SideBar(self, self.appx)
-		bar.projectButton.changed.connect(lambda prj: self.appx.set_project(prj))
-
-		if self.appx._gui_settings['multi_select']:
-			bar.assetList.entitySelectionChanged.connect(
-	            lambda x: self._onAssetListSelectionChanged(x))
-		else:
-			bar.assetList.itemClicked.connect(
-	            lambda *x: self._onAssetListClicked(bar.assetList, *x))
+		bar = sidebar.SideBar(self, self.app)
+		#if sidebar.OLD_SIDEBAR:
+		#	bar.projectButton.changed.connect(lambda prj: self.app.set_project(prj))
 
 		return bar
 
