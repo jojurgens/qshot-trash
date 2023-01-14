@@ -185,50 +185,13 @@ class PublishedWindow(qtwindow.FunkyWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
-	def _onAssetListSelectionChanged(self, entities):
-		"""All context changing and filelist loading starts here"""
-		# TODO: Context is ONLY set when switching assets, not when selecting steps.
-		if entities and  entities[0] in ('Favorites', 'Recent', 'References'):
-			self._customSelection = entities
-			self.mainTab.loadShit(entities, None)
-			self.appx.clear_context()
-			if not filelist.DEPR_OLD:
-				self.fileList.clear()
-			actions._set_actions_enable(self, None, None)
-			return
-
-		self._customSelection = None
-		self._multiLoad_entitities_refactor = entities # what's this?
-		if entities and len(entities)==1:
-			self._log.debug('Selected %s' % entities[0]['code'])
-			self.currentEntity = requests.find_one(entities[0]['entity_type'],
-		                                           id=entities[0]['id'])
-			context_data = {'entity': {'code': self.currentEntity['code'],
-			                           'entity_type': 'Asset',
-			                           'id': self.currentEntity['id'],
-			                           'path_ref': None,
-			                           'path_root': None,
-			                           'project':self.currentEntity['project'],
-			                           'type': self.currentEntity['type']},
-			                'filepath': None,
-			                'project': self.currentEntity['project'],
-			                'step': {'code': None, 'name': None}}
-			self.ctx = self.appx.set_context(secret_argument=666, **context_data)
-			self.mainTab.loadShit([self.currentEntity], self.ctx)
-			actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
-		else:
-			self.currentEntity = None
-			self.appx.clear_context()
-			self.mainTab.clear()
-			actions._set_actions_enable(self, None, None)
-		self._afterSetContext()
-
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
 		# todo: Maybe just filter displayed stuff, not do full reload,
 		# but this is less work at this point
-		self.mainTab.loadShit(self._multiLoad_entitities_refactor, self.ctx)
+		qshot.RAISE_HELL('mainTab.loadShit')
+		##self.mainTab.loadShit(self._multiLoad_entitities_refactor, self.ctx)
 
 	def _onFileListDoubleClick(self, item):
 		"""Run the OpenFile command"""
@@ -397,5 +360,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		}
 
 	def reload(self):
-		self.mainTab.loadShit([self.currentEntity], self.ctx)
+		qshot.RAISE_HELL('mainTab.loadShit')
+		##self.mainTab.loadShit([self.currentEntity], self.ctx)
 	_reloadWindow = reload

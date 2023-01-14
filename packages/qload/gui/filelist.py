@@ -165,19 +165,22 @@ class MainWidget(_mainWidgetBase):
 		else:
 			return self.fileList.selectedEntities()
 
-	def loadShit(self, entities, context):
+	def loadShit(self, entities, context, STEPS2023=None):
 		self._log.debug('')
 		if not qshot.DEBUGMODE:
 			sqh.replace_sessions(caller=__name__+'MainWidget.loadShit') # Reconnect before loading files in qload
 
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')
-		if self.currentIndex()==0:
+		if 1:#self.currentIndex()==0:
 			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
 				or getattr(self.window(), '_customSelection', None)):
 				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
 			else:
-				filters = self.groupedViewWidget.toolBar.getFilters()
+				if STEPS2023:
+					filters = {'step': STEPS2023}
+				else:
+					filters = {}#self.groupedViewWidget.toolBar.getFilters()
 				self.fileList._loadArguments_hack = (entities, context) # probably redundant
 
 				# filter hack @9e4901
@@ -193,7 +196,11 @@ class MainWidget(_mainWidgetBase):
 
 				files = load.load_filelist(data, filters)
 
-			self.groupedView.pageLoadFiles(files)
+			self.loadShit_DoLoadHoHey(files)
+
+	def loadShit_DoLoadHoHey(self, files):
+		self.groupedView.pageLoadFiles(files)
+
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])

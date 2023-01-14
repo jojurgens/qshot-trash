@@ -69,6 +69,12 @@ class QloadApp(qshot.core.application.Application):
 			self.set_project()
 		isinstance(self.gui, qshot.core.gui.Gui)
 		isinstance(self.preferences2018, QloadPreferences)
+		self.megaRefactor = {
+			'entities': None,
+			'steps': None
+		}
+		self.api = QloadApi()
+		self.api.APP = self
 
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
@@ -84,6 +90,83 @@ class QloadApp(qshot.core.application.Application):
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 
+	def megaRefactorMethod(self, what, args):
+		if what=='reload20298':
+			files = self.api.get_files(self.megaRefactor['entities'],
+									   self.window.ctx,
+									   self.megaRefactor['steps'])
+			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
+			return
+
+		load = False
+		entities, steps = args.get('entities'), args.get('steps')
+
+		if what=='entitiesSelected':
+			if args['entities'][0] in ('Favorites', 'Recent', 'References'):
+				files = self.api.get_files(args['entities'], self.window.ctx,
+										   self.megaRefactor['steps'])
+				self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
+				return
+			else:
+				entities = args.get('entities')
+				if entities != self.megaRefactor['entities']:
+					if entities:
+						print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
+					else:
+						print('Entities changed: None')
+					self.megaRefactor['entities'] = entities
+					load = True
+					self.loadTasks(entities)
+				else:
+					print('Entities not changed')
+
+		if what=='tasksSelected':
+			steps = [x['step'] for x in args['tasks']]
+			if steps != self.megaRefactor['steps']:
+				print('Steps changed: ' + ', '.join(steps))
+				self.megaRefactor['steps'] = steps
+				load = True
+			else:
+				print('Steps not changed')
+
+		if load:
+			entities = self.megaRefactor['entities']
+			self.currentEntity = requests.find_one(entities[0]['entity_type'],
+		                                           id=entities[0]['id'])
+			entities = api
+			context_data = {
+				'entity': {
+					'code': self.currentEntity['code'],
+					'entity_type': 'Asset',
+					'id': self.currentEntity['id'],
+					'path_ref': None,
+					'path_root': None,
+					'project':self.currentEntity['project'],
+					'type': self.currentEntity['type']},
+				'filepath': None,
+				'project': self.currentEntity['project'],
+				'step': {'code': None, 'name': None}
+			}
+
+			self.window.ctx = self.set_context(secret_argument=666, **context_data)
+			files = self.api.get_files([self.currentEntity], self.window.ctx,
+									   self.megaRefactor['steps'])
+			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
+			#self.window.mainTab.loadShit([self.currentEntity], self.window.ctx,
+			#							 self.megaRefactor['steps'])
+			actions._set_actions_enable(self.WINDOW, None, [constants.HOOKS.open_file])
+			self.WINDOW._afterSetContext()
+
+	def loadTasks(self, entities):
+		taskGrid = self.window.sidebar.taskListWidget.grid
+		if not entities:
+			taskGrid.clear()
+
+		tasks = self.api.fetch_tasks(entities)
+		selectedSteps = taskGrid.selectedData()
+		selectedSteps = [x['id'] for x in selectedSteps]
+		taskGrid._loadGrid(tasks, slectRows=selectedSteps)
+
 	def set_project(self, project=None, force=False):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
@@ -97,7 +180,7 @@ class QloadApp(qshot.core.application.Application):
 				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
 			self._log.info(str(project))
 			self.window.setProject(project)
-			self.window.sidebar.assetList.load(project['code'])
+			self.window.sidebar.setProject(project)
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -211,7 +294,8 @@ class QloadApp(qshot.core.application.Application):
 				# Did I do a good job?
 				context = data.get('context', self.context) # huh?
 				##self.window.mainTab.loadShit([data['entity']], context)
-				self.window.mainTab.loadShit([context.entity], context)
+				#self.window.mainTab.loadShit([context.entity], context)
+				self.megaRefactorMethod('reload20298')
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
 
@@ -250,6 +334,71 @@ class QloadApp(qshot.core.application.Application):
 															  f, self.app.context)
 				result.append(x)
 			return result
+
+class QloadApi(object):
+	def fetch_tasks(self, parent_entities):
+		entity = parent_entities[0]
+		tasks = readtasks.fetch_linked_tasks('Asset', [entity])
+
+		tasksByStep = {t['step']: t for t in tasks['data']}
+		data = []
+		steps = qshot.config.tasks.get_steps(entity['entity_type'],
+											 entity['project']['code'])
+		steps = {st.code: st for st in steps}
+		for step in steps:#sorted(steps, key=lambda st: st.weight): # step = steps[1]
+			task = tasksByStep.get(step, {})
+			step = steps[step]
+			entry = {
+				'step':   step.code,
+				'usernames':task.get('usernames', ''),
+				'status': task.get('status', ''),
+				'bid':    task.get('bid_days', ''),
+				'worked': task.get('worked', ''),
+
+				'id':     step.weight,
+				'code':  '%05d' % step.weight,
+				'entity_type': entity['entity_type'],
+				'projectname': entity['project']['code']
+			}
+			data.append(entry)
+			#if task.get('status'):
+			#	entry['']
+		data = sorted(data, key=lambda x: x['id'])
+		return data
+
+	def get_files(self, entities, context, steps):
+		from qload import load
+
+		if not qshot.DEBUGMODE:
+			sqh.replace_sessions(caller=__name__+'MainWidget.loadShit') # Reconnect before loading files in qload
+
+		if not isinstance(entities, (list, tuple)):
+			raise TypeError('entities should be list')
+
+		if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
+			or getattr(self.APP.WINDOW, '_customSelection', None)):
+			files = load.load_custom_filelist(self.APP, entities[0])
+			self.APP.WINDOW._customSelection[0] # depr
+		else:
+			if steps:
+				filters = {'step': steps}
+			else:
+				filters = {} # self.groupedViewWidget.toolBar.getFilters()
+			self.APP.WINDOW.fileList._loadArguments_hack = (entities, context) # probably redundant
+
+			# filter hack @9e4901
+			# Simplify entity data so that it only contains what is needed.
+			# Not really necessary, but makes debugging easier
+			data = []
+			for ent in entities:
+				entry = {}
+				data.append(entry)
+				for k in ('id','code','type','type','entity_type',
+						  'project', 'path_root', 'path_ref'):
+					entry[k] = ent.get(k)
+
+			files = load.load_filelist(data, filters)
+		return files
 
 
 class QloadPreferences(qshot.core.preferences.Preferences):
