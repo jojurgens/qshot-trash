@@ -38,6 +38,7 @@ from . import actions
 from . import publish_scratch
 from .gui import sidebar
 from . import requests
+from .context import Context
 from . import constants
 from . import actions
 
@@ -76,6 +77,35 @@ class QloadApp(qshot.core.application.Application):
 		self.api = QloadApi()
 		self.api.APP = self
 
+	def set_context(self, *args, **kwargs):
+		self.context = self.get_context(*args, **kwargs)
+		return self.context
+
+	def get_context(self,
+					entities           = None,
+					current_entities   = None,
+					project            = None,
+					tasks              = None,
+					current_tasks      = None,
+					variations         = None,
+					current_variations = None,
+					versions           = None,
+					current_version    = None,
+					steps              = None,
+					paths              = None,
+					**swallow):
+		if entities and not current_entities:
+			current_entities = [entities[0]]
+		if current_entities and not project:
+			project = current_entities[0]['project']
+		args = {k: v for k, v in locals().items() if k not in ('self', 'swallow')}
+		args.update(**swallow)
+		context = Context(**args)
+		return context
+
+	def update_context(self, **kwargs):
+		self.context._context_update(**kwargs)
+
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
 		# Delay adding commands until we have the gui, since CommandManager is a
@@ -98,6 +128,9 @@ class QloadApp(qshot.core.application.Application):
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			return
 
+		#if what=='refresh_context':
+		#	return
+
 		load = False
 		entities, steps = args.get('entities'), args.get('steps')
 
@@ -105,6 +138,7 @@ class QloadApp(qshot.core.application.Application):
 			if args['entities'][0] in ('Favorites', 'Recent', 'References'):
 				files = self.api.get_files(args['entities'], self.window.ctx,
 										   self.megaRefactor['steps'])
+				#self.set_context(args['entities'], steps=self.megaRefactor['steps'])
 				self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 				return
 			else:
@@ -131,31 +165,18 @@ class QloadApp(qshot.core.application.Application):
 
 		if load:
 			entities = self.megaRefactor['entities']
-			self.currentEntity = requests.find_one(entities[0]['entity_type'],
-		                                           id=entities[0]['id'])
-			entities = api
-			context_data = {
-				'entity': {
-					'code': self.currentEntity['code'],
-					'entity_type': 'Asset',
-					'id': self.currentEntity['id'],
-					'path_ref': None,
-					'path_root': None,
-					'project':self.currentEntity['project'],
-					'type': self.currentEntity['type']},
-				'filepath': None,
-				'project': self.currentEntity['project'],
-				'step': {'code': None, 'name': None}
-			}
+			self.currentEntity = entities[0]
 
-			self.window.ctx = self.set_context(secret_argument=666, **context_data)
 			files = self.api.get_files([self.currentEntity], self.window.ctx,
 									   self.megaRefactor['steps'])
+			self.set_context(entities, steps=self.megaRefactor['steps'])
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			#self.window.mainTab.loadShit([self.currentEntity], self.window.ctx,
 			#							 self.megaRefactor['steps'])
 			actions._set_actions_enable(self.WINDOW, None, [constants.HOOKS.open_file])
-			self.WINDOW._afterSetContext()
+
+			# Set context debug text in gui
+			##self.WINDOW._afterSetContext()
 
 	def loadTasks(self, entities):
 		taskGrid = self.window.sidebar.taskListWidget.grid
@@ -215,14 +236,16 @@ class QloadApp(qshot.core.application.Application):
 				return
 
 			if args.get(BUGFIX.pass_context_to_integrator):
+				qshot.RAISE_HELL('pass_context_to_integrator')
 				context = args['context']
 			else:
 				context = self.context
 
 			if args.get(BUGFIX.pass_filepath_to_integrator):
+				qshot.RAISE_HELL('pass_filepath_to_integrator')
 				filepath = args['filepath']
 			else:
-				filepath = context.filepath
+				filepath = context.filepath()
 
 			return super(QloadApp, self).execute_command(operation,
 			                                               {'filepath': filepath,
@@ -334,6 +357,27 @@ class QloadApp(qshot.core.application.Application):
 															  f, self.app.context)
 				result.append(x)
 			return result
+
+
+	# Removing dependency on old qschot.core.application class
+
+	def register_widget(self, *args, **kwargs):
+##		qshot.RAISE_HELL('register_widget')
+		super(QloadApp, self).register_widget(*args, **kwargs)
+
+	def connect_signal(self, *args, **kwargs):
+##		qshot.RAISE_HELL('connect_signal')
+		super(QloadApp, self).connect_signal(*args, **kwargs)
+
+	def context_from_path(self, *args, **kwargs):
+		qshot.RAISE_HELL('context_from_path')
+		super(QloadApp, self).context_from_path(*args, **kwargs)
+
+	def entity_from_path(self, *args, **kwargs):
+		qshot.RAISE_HELL('entity_from_path')
+		super(QloadApp, self).entity_from_path(*args, **kwargs)
+
+
 
 class QloadApi(object):
 	def fetch_tasks(self, parent_entities):

@@ -774,7 +774,7 @@ class LaunchFile(Command):
 			import qshot.core.support
 			env = qshot.core.support.Environment()
 			if context.entity_type=='Project':
-				mayaenv = env.get('maya', context.entity['code'])
+				mayaenv = env.get('maya', context.first_entity['code'])
 			else:
 				mayaenv = env.get('maya', context.project['code'])
 			try:

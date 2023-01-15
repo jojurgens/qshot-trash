@@ -193,7 +193,7 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			filepath = filesys.path_from_entity(context.entity, context.step,
+			filepath = filesys.path_from_entity(context.first_entity, context.step,
 												default_pubfile=True)
 			operation = HOOKS.reference_pubfile
 
@@ -207,7 +207,7 @@ class SceneOperation(object):
 			filepath = self.ma_mb_hack(filepath)
 
 		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
-			namespace = context.entity['code']
+			namespace = context.first_entity['code']
 
 		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
@@ -261,9 +261,9 @@ class SceneOperation(object):
 			# move QLoad to 3.0
 			from qshot.filesys.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
-			                                 entity = context.entity,
-			                                 step = context.step,
-			                                 task = context.task,
+			                                 entity = context.current_entities[0],
+			                                 step = context.first_step,
+			                                 task = None,# context.task,
 			                                 create_rootdir = True,
 			                                 debug = {'expected_filepath': filepath})
 			return result not in (None, False)

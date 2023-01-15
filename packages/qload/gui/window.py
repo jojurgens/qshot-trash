@@ -223,11 +223,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def _afterSetContext(self):
 		self._log.debug('')
-		if qshot.DEBUGMODE and self.ctx and self.ctx.filepath:
-			tm = time.time()
-			context = qshot.context.context_from_path(self.ctx.filepath)
-			print('{:.3f}\n{}'.format(time.time()-tm, context))
-
 		if hasattr(self.mainTab.groupedViewWidget, 'contextLabel'):
 			label = self.mainTab.groupedViewWidget.contextLabel
 			if self.ctx:

@@ -111,13 +111,13 @@ def load_sequence_assets(projectname, seqname, preview=False):
 	if preview:
 		text = []
 		if result['create_reference']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['create_reference']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['create_reference']]
 			text.append('<b>Create Reference:</b><br>%s' % ', '.join(assetnames))
 		if result['missing']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['missing']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['missing']]
 			text.append('<b>Missing files:</b><br>%s' % ', '.join(assetnames))
 		if result['referenced']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['referenced']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['referenced']]
 			text.append('<b>Already Referenced:</b><br>%s' % ', '.join(assetnames))
 
 		import qshot.qt.widgets.dialogs as dialogs

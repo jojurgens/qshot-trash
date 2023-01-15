@@ -175,9 +175,9 @@ def register_new_workfile(filepath, context, operation, message='',
 	replace_sessions()
 	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
 	                                            project = context.project,
-	                                            entity = context.entity,
+	                                            entity = context.first_entity,
 	                                            category = 'workfile',
-	                                            step = context.step,
+	                                            step = context.current_step,
 	                                            workfile = filepath)
 
 	if screengrab_path:
