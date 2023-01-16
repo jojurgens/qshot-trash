@@ -136,7 +136,8 @@ class _BaseMenu(object):
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 			self.addSeparator()
-			qth.makeAction(self, str(app.context.dirpath_relative))
+			relPath = data.dev_path.parent.fslash.replace(data.project.path_root+'/','')
+			qth.makeAction(self, str(relPath))
 
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""

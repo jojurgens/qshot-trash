@@ -16,13 +16,20 @@ from . import requests
 LOG = loggers.getLogger(__name__)
 
 
-class DefaultFile(qshot.sdict):
+class AssetVariation(qshot.sdict):
 	def __init__(self, *args, **kwargs):
-		super(DefaultFile, self).__init__(*args, **kwargs)
+		super(AssetVariation, self).__init__(*args, **kwargs)
 		self.is_public = None
 		self.is_master = None
 		self.is_file = True
 		self.is_dir = False
+
+	def __repr__(self):
+		return '<AssetVariation %s %s>' % (self.entity['code'], self.step)
+
+
+class AssetMissingVariation(AssetVariation):
+	pass
 
 
 def get_projectfiles2(entities, filters):
@@ -174,10 +181,10 @@ def get_default_paths(entities, steps=None):
 			}
 			#if entry['master'] or True:
 			entry['entity'] = entity
-			entry = DefaultFile(entry)
+			entry = AssetVariation(**entry)
 			paths.append(entry)
 
-	return paths # type: list[DefaultFile]
+	return paths # type: list[AssetVariation]
 
 
 def size_pretty(path, size=None):

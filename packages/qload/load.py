@@ -130,8 +130,7 @@ def load_filelist(entities, filters, order_by='code'):
 		for k in ('type','path_root','path_ref'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
-
-	return files3
+	return [paths.AssetMissingVariation(**f) for f in files3]
 
 def load_custom_filelist(app, what):
 	LOG.info('load_custom_filelist %s' % what)

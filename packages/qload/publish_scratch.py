@@ -158,9 +158,9 @@ def screenGrab(appi, entities):
 		dlg.show()
 
 
-def register_new_workfile(filepath, context, operation, message='',
+def register_new_workfile(filepath, variation, operation, message='',
                           screengrab_path='', create_snapshot=True):
-	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, context))
+	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, variation))
 	message = message.strip()
 	if operation==HOOKS.register_default_file:
 		message = message or 'Default file created by Qshot Loader'
@@ -173,18 +173,18 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	from qshot.sql.helpers import replace_sessions
 	replace_sessions()
-	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
-	                                            project = context.project,
-	                                            entity = context.first_entity,
+	projectfile = api_publish.register_workfile(entity_type = 'Asset',
+	                                            project = variation.project,
+	                                            entity = variation.entity,
 	                                            category = 'workfile',
-	                                            step = context.current_step,
+	                                            step = variation.step,
 	                                            workfile = filepath)
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
 		from qsnap._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
-		                                            projectname = context.project.code,
+		                                            projectname = variation.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
@@ -201,18 +201,18 @@ def register_new_workfile(filepath, context, operation, message='',
 								 thumbnail_data = thumbnail,
 								 projectfile = projectfile,
 								 message = message,
-								 metadata = {'context': context})
+								 metadata = {'variation': variation})
 	else:
 		snap = None
 
 	return projectfile, snap
 
 
-def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
-	LOG.info("register_snapshot: '%s' '%s'" % (filepath, context))
+def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=None):
+	LOG.info("register_snapshot: '%s' '%s'" % (filepath, variation))
 
 	workfile = api_base.resolve_one('ProjectFile', filepath,
-		                            project=context.project)
+		                            project=variation.project)
 
 	pub_record = api_publish.register_publish(workfile,
 		                                      snapshot_file = snapshot_file,
@@ -225,7 +225,7 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 	if thumbnail:
 		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, workfile, context, thumbnail)
+		create_thumbnail(pub_record, workfile, variation, thumbnail)
 
 	return pub_record
 
