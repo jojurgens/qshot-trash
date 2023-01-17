@@ -359,7 +359,7 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
 			r'C:\qvisten_pipeline\qshot\qsHot-beta',
 			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages'
+			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
 			r'C:\qvisten_pipeline\qshot\vendor',
 		]
 	poopers.extend([
