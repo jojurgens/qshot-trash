@@ -572,7 +572,7 @@ class _SnapShot_Register_base(Command):
 		self._log.debug('%s, %s, %s' % (operation, filepath, variation))
 		# make sure the file actually exists
 		if not Path(filepath).exists():
-			self.appx.gui.show_error('File does not exist or is not accessible')
+			self.app.window.showError('File does not exist or is not accessible')
 			return False
 
 		# Find any matching WorkFile record first, just to make sure it
@@ -583,11 +583,11 @@ class _SnapShot_Register_base(Command):
 
 		if workfile and operation=='register':
 			if not quiet:
-				self.appx.gui.show_error('File has already been registered')
+				self.app.window.showError('File has already been registered')
 			return False
 		elif not workfile and operation=='save_snapshot':
 			if not quiet:
-				self.appx.gui.show_error('Found no matching database record for file.\n'
+				self.app.window.showError('Found no matching database record for file.\n'
 				                        'This may be because it hasn\'t been registered.')
 			return FILE_NOT_REGISTERED
 		return True
@@ -616,7 +616,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		# todo: Make snapshot of initial register?
 
 		self._log.debug('accept SaveSnapShotDialog')
-		self.appx.gui.setBusyCursor()
+		self.app.window.setBusyCursor()
 
 		from qshot.lib.qpath import FILETYPES_IMAGE
 		if not thumbnail_path and os.path.splitext(self.filepath)[1][1:] in FILETYPES_IMAGE:
@@ -633,7 +633,7 @@ class RegisterCommand(_SnapShot_Register_base):
 			'workfile_record': wf_record,
 			'publish_record': pub_record
 		}
-		self.appx.gui.setArrowCursor()
+		self.app.window.setArrowCursor()
 		self._manager.something_happened.emit(self.operation,
 		                                      {'variation': self.variation,
 		                                       'filepath': self.filepath})
@@ -651,9 +651,9 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._log.info('%s - %s' % (filepath, variation))
 		validate = self.validate('save_snapshot', filepath, variation, quiet=True)
 		if validate == FILE_NOT_REGISTERED:
-			reply = self.appx.gui.show_question2('File must be added to the database '
-			                                    ' before snapshots can be saved.'
-			                                    ' Do you want to do that now?')
+			reply = self.app.window.showQuestion2('File must be added to the database '
+			                                      ' before snapshots can be saved.'
+			                                      ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
 				reload(publish_scratch)
 				publish_scratch.register_new_workfile(filepath, variation,
@@ -672,7 +672,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 		# Do a save of the file, then copy it to snapshot folder
 		self.logEntry('accept SaveSnapShotDialog')
-		#self.appx.setBusyCursor() # QtCore.QTimer.singleShot(100, lambda: grab())
+		#self.app.setBusyCursor() # QtCore.QTimer.singleShot(100, lambda: grab())
 		self._manager.something_happened.emit('integrator_save_snapshot-START',
 	                                          {'variation': self.variation,
 		                                       'filepath': self.filepath})
@@ -755,7 +755,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.logEntry(msg, filepath=self.snapshot_file)
 
 		self.register(self._message, self._thumbnail_path)
-		self.appx.setArrowCursor()
+		self.app.window.setArrowCursor()
 
 		self._manager.something_happened.emit(HOOKS.save_snapshot,
 	                                          {'variation': self.variation,
@@ -782,7 +782,7 @@ class SaveAsCommand(Command):
 		else:
 			message += '\nNo file currently exists in this location.'
 
-		if self.appx.gui.show_question(message, "Save As"):
+		if self.app.window.showQuestion2(message, "Save As"):
 			self._integrator.execute(self._operation, filepath, variation)
 			return True
 		else:
@@ -805,7 +805,7 @@ class RemoveReferenceCommand(Command):
 		assert isinstance(variation, AssetVariation)
 
 		self._log.info('%s - %s' % (filepath, variation))
-		if self.appx.gui.show_question(
+		if self.app.window.showQuestion2(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
 			self.result = self._integrator.execute(self._operation,

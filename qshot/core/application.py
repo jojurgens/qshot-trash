@@ -266,11 +266,11 @@ class Application(object):
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = self.cache.projects.get(project)
+				self.project = qshot.api.cache.ProjectCache2.get(project)
 
-			self.set_context(self.project, secret_argument=666)
+			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
-				                                      self.project._HASH)
+				                                      qshot._entity_hash(self.project))
 			return self.project
 
 	def __commands(self): pass
@@ -368,6 +368,7 @@ class Application(object):
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):
+		qshot.HODET_OPP_I_ARSLET
 		args = args or {}
 		if not hasattr(self, 'qload'):
 			import qload.application as qload_app

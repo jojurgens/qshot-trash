@@ -55,7 +55,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	# First initialize the application
 	app = application.QloadApp(overrides=overrides.OVERRIDES, project=project)
-	application.QloadApp._reload_app = reload_app
+	#application.QloadApp._reload_app = reload_app
 
 	# Initialize the gui
 	gui = window.PublishedWindow(parent)

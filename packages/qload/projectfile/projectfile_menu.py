@@ -149,7 +149,7 @@ class _BaseMenu(object):
 		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
-		if self._menuApp.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
+		if self._menuApp.window.showQuestion2('Are you really sure you want to do this? This can not be undone!'):
 			from qshot.sql.model import ProjectFile
 			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
 			for pub in pfile.publish_events:

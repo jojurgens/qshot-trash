@@ -69,8 +69,8 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		# todo: support multi selection
 		path = Path(self.context.filepath).parent
 		if not path.exists():
-			if self.gui.show_question(('Folder does not exist: %s'
-			                           '\nDo you want to create it?') % path):
+			if self.window.showQuestion2(('Folder does not exist: %s'
+										  '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return
@@ -105,17 +105,18 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		func(**args)
 
 	else:
+		qshot.RAISE_HELL('boom boom badilla')
 		__superclass_hack.execute_command(self, operation, args)
 
 def screenGrab(appi, entities):
 	LOG.info('Create screengrab')
 	if not entities:
-		appi.gui.show_error('Nothing selected')
+		appi.window.showError('Nothing selected')
 		return
 	elif not entities[0]['id']:
-		appi.gui.show_warning("Cannot add thumbnail to a file that hasn't"
-		                      " been registered in the database.\n"
-		                      "Please right click the project file and do that.")
+		appi.window.showWarning("Cannot add thumbnail to a file that hasn't"
+								" been registered in the database.\n"
+								"Please right click the project file and do that.")
 		return
 
 	def onGrabbedImage(dlg, filepath):

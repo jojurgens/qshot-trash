@@ -35,22 +35,27 @@ import qshot.lib.helpers as h
 
 from . constants import HOOKS, BUGFIX
 from . import actions
+from . import integrator
 from . import publish_scratch
 from .gui import sidebar
 from . import requests
 from .context import Context
 from . import constants
 from . import actions
+if 0:
+	from . import paths
 
 from qshot.gui.readers import task as readtasks
 
 MAYA = 'maya' in sys.executable
 
 class QloadApp(qshot.core.application.Application):
-	id_2018 = ['QLoad', __version__]
-	_log = loggers.getLogger(__name__+'.APP')
-	__restarts__= 0
-	__name__ = 'QLoad'
+	__id__ = ['QLoad', __version__]
+	id_2018 = __id__ # compatibility hack
+
+	_log = loggers.getLogger(__name__+'.QloadApp')
+	#__restarts__= 0
+	#__name__ = 'QLoad'
 
 	_preference_defaults = qshot.core.Application._preference_defaults.copy()
 	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
@@ -64,11 +69,33 @@ class QloadApp(qshot.core.application.Application):
 	    'sidebar_show_workspace_combo': False}
 
 
-	def __init__(self, *args, **kwargs):
-		super(QloadApp, self).__init__(*args, **kwargs)
-		if not self.project:
-			self.set_project()
-		isinstance(self.gui, qshot.core.gui.Gui)
+	def __init__(self,
+	             project = '',
+	             overrides = None,
+	             save_prefs_to_db = False
+				 ):
+		defaults = getattr(self, '_preference_defaults', {})
+		self.preferences2018 = self._cls_preferences(
+			self, defaults, save_prefs_to_db) # type: prefs.Preferences
+
+		self.registry = qshot.core.application.AppRegistry(self)
+		isinstance(self.registry, qshot.core.application.AppRegistry)
+
+		self.window = None
+		self._commands = {}
+		self.context = None
+
+		from qshot.core.gui import Gui
+		self.gui = Gui(self)
+
+		self._install_commands()
+
+		if project:
+			self.set_project(project)
+		else:
+			self.project = None
+
+		#isinstance(self.gui, qshot.core.gui.Gui)
 		isinstance(self.preferences2018, QloadPreferences)
 		self.megaRefactor = {
 			'entities': None,
@@ -262,13 +289,30 @@ class QloadApp(qshot.core.application.Application):
 			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)
 
-	def show_qpublish(self):
-		import qpublish.qpublish as qp
-		widget = qp.QPublish()
-		widget.update_publish_plugin_list()
-		widget.show()
-		self.registry.things['qpublish'].append(weakref.proxy(widget))
-		return widget
+	def _execute_with_catch(self, func, *args, **kwargs):
+		if 'qshot-dev' in __file__: # ok
+			func(*args, **kwargs)
+		else:
+			try:
+				func(*args, **kwargs)
+			except UserWarning as err:
+				self.gui.show_warning(str(err))
+			except Exception as err:
+				err_name = err.__class__.__name__
+				if 'IntegratorFileMissingError' in err_name\
+				   or 'IntegratorFolderMissingError' in err_name:
+					self.gui.show_warning(str(err))
+				else:
+					self.gui.show_error(str(err), err_name)
+					self.raise_exception(err)
+
+	#def open_file(self, filepath='', variation=None):
+	#	actions.OpenCommand.execute # navigation helper
+	#	args = {
+	#		'variation': variation or self.context.current_variations[0], # type: paths.AssetVariation
+	#		'filepath': filepath or variation.dev_path
+	#	}
+	#	self._execute_with_catch(HOOKS.open_file, args)
 
 	def __slots(self): pass
 
@@ -347,7 +391,7 @@ class QloadApp(qshot.core.application.Application):
 		           "\n\nThe pipeline step will be set to '%s' (select a"
 		           " different step in the main file list first to change this)"
 		           ) % (filestr.replace('\\','/'), self.app.context.step)
-		reply = self.app.gui.show_question(message, 'Register Custom File')
+		reply = self.app.window.showQuestion2(message, 'Register Custom File')
 		result = []
 		if reply:
 			for f in files:
