@@ -44,8 +44,8 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		qshot.qt.set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__
-		self.page_type = 'Asset'
-		self.currentEntity = None
+##		self.page_type = 'Asset'
+##		self.currentEntity = None
 		self._customSelection = None
 
 		## auto completion helper
@@ -59,14 +59,15 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		import qshot.gui.main_config as main_config
 		self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
 
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+		self.app = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
 		APPX.window = self
-		isinstance(self.appx, qshot.core.Application)
+		isinstance(self.app, qshot.core.Application)
 
 	# some silly debug, to ensure no other classes try to set context here:
 	@property
 	def context(self):
-		return self.appx.context
+		#qshot.RAISE_HELL('piss')
+		return self.app.context
 
 	##def _set_context(self, context):
 	##	self.ctx = context
@@ -74,7 +75,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def setProject(self, project):
 		# Called by app.set_project
-		self.appx.clear_context()
+		self.app.clear_context()
 		self._customSelection = None
 		if not filelist.DEPR_OLD:
 			self.fileList.clear()
@@ -114,7 +115,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		# ===============================================================================
 		# FileList (main gui area)
-		self.mainTab = filelist.MainWidget(self, self.appx)
+		self.mainTab = filelist.MainWidget(self, self.app)
 		layout.addWidget(self.mainTab)
 
 		self.mainTab.itemDoubleClicked.connect(lambda *x: self._onFileListDoubleClick(*x))
@@ -139,12 +140,12 @@ class PublishedWindow(qtwindow.FunkyWindow):
 			if what=='pleaseReloadDearSir':
 				self._reloadWindow()
 			else:
-				self.appx.execute_command(what, {'entities': self.mainTab.slectedFiles(),
+				self.app.execute_command(what, {'entities': self.mainTab.slectedFiles(),
 					                             'caller': 'toolbar'})
-		self._toolBar = toolbar.QLoadToolBar(self, self.appx._gui_settings)
+		self._toolBar = toolbar.QLoadToolBar(self, self.app._gui_settings)
 
 		# set toolbar orientation to saved or default (top with icons+text, or on the left with icons only)
-		orientation = self.appx.preferences2018.toolbar_orientation
+		orientation = self.app.preferences2018.toolbar_orientation
 		if not orientation:
 			orientation = 2 # default vertical
 		if orientation==2: # Qt.Orientation.Vertical
@@ -160,7 +161,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		if qshot.DEV and not filelist.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
-				lambda *x: self.appx.execute_command(*x))
+				lambda *x: self.app.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 		actions._set_actions_enable(self, None)
@@ -196,24 +197,21 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def _onFileListDoubleClick(self, item):
 		"""Run the OpenFile command"""
 		self._log.debug('_onFileListDoubleClick')
-		self.ctx = self.appx.set_context(secret_argument=666, **item['context_data'])
-		self._afterSetContext()
 		filepath = item['code']
 
-		self.appx.execute_command(HOOKS.open_file, {})
+		self.app.execute_command(HOOKS.open_file, {})
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
 	def fileSelectionChanged(self, entities):
 		self._log.debug('')
 		if not entities:
-			self.appx.clear_context()
+			self.app.clear_context()
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return
 
-		self.ctx = self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
-		print(self.appx.context)
+		self.app.update_context(current_variations = entities)
 		actions._set_actions_enable(self, entities[0])
 
 		if self.panelVisible('explorer'):
@@ -267,7 +265,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 			self.hide()
 			event.ignore()
 		else:
-			self.appx.shutdown(_savePreferencesOnShitdonw2020=True)
+			self.app.shutdown(_savePreferencesOnShitdonw2020=True)
 			super(PublishedWindow, self).closeEvent(event)
 
 	def getTab(self, name):

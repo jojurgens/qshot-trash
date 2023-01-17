@@ -54,6 +54,7 @@ class SceneOperation(object):
 		:param context:         Context
 		                        The context the file operation is being
 		                        performed in.
+		                        THIS IS A FUCKING LIE. IT'S THE VARIATION!
 
 		:param parent_action:   This is the action that this scene operation is
 		                        being executed for.  This can be one of:
@@ -132,7 +133,8 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open_file')
 
-	def ma_mb_hack(self, filepath, errors='strict'):
+
+	def _ma_mb_hack(self, filepath, errors='strict'):
 		if filepath.ext2=='ma':
 			splat = filepath.splitpath()
 			filepath2 = filepath.parent.parent / filepath.stem+'.mb'
@@ -150,7 +152,7 @@ class SceneOperation(object):
 		print("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, filepath.stem))
 		if not options:
-			filepath = self.ma_mb_hack(filepath)
+			filepath = self._ma_mb_hack(filepath)
 		if c.MAYA:
 			qcm.importFile(str(filepath))
 			return True
@@ -193,8 +195,11 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			filepath = filesys.path_from_entity(context.first_entity, context.step,
-												default_pubfile=True)
+			expected_path = filesys.path_from_entity(variation.entity,
+													 variation.step,
+													 default_pubfile=True)
+			if variation.dev_path != expected_path:
+				qshot.RAISE_HELL('variation.dev_path != expected_path')
 			operation = HOOKS.reference_pubfile
 
 		filepath = Path(filepath)
@@ -261,9 +266,9 @@ class SceneOperation(object):
 			# move QLoad to 3.0
 			from qshot.filesys.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
-			                                 entity = context.current_entities[0],
-			                                 step = context.first_step,
-			                                 task = None,# context.task,
+			                                 entity = variation.entity,
+			                                 step = variation.step,
+			                                 #task = None,# context.task,
 			                                 create_rootdir = True,
 			                                 debug = {'expected_filepath': filepath})
 			return result not in (None, False)

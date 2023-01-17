@@ -35,6 +35,9 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 	LOG.info("APP_execute_command '%s', %s" % (operation, args))
+	if 'filepath' in args:
+		filepath = Path(args['filepath'])
+
 	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
 
@@ -45,7 +48,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		if args['entities'][0]['full_path'] != self.context.filepath:
+		if args['entities'][0]['full_path'] != filepath:
 			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
 	if operation==HOOKS.create_thumbnail:
@@ -57,9 +60,9 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		# todo: support multi selection
 
 		if args['what']=='parent':
-			path = Path(self.context.filepath).parent
+			path = filepath.parent
 		else:
-			path = Path(self.context.filepath)
+			path = filepath
 		path = path.bslash if os.name=='nt' else path.fslash
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(path)
@@ -67,7 +70,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	elif operation=='open_parent':
 		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
-		path = Path(self.context.filepath).parent
+		path = filepath.parent
 		if not path.exists():
 			if self.window.showQuestion2(('Folder does not exist: %s'
 										  '\nDo you want to create it?') % path):
@@ -80,7 +83,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		               HOOKS.reference_file, HOOKS.launch_file,
 		               HOOKS.create_file, HOOKS.register_existing_file):
 		qshot.RAISE_HELL('app should have done this')
-		self._commands._execute_command(operation, self.context.filepath, self.context)
+		self._commands._execute_command(operation, filepath, self.context)
 
 	elif operation=='reload_app':
 		self._reload_app()

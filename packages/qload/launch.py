@@ -88,7 +88,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	app.WINDOW = gui
 	return app, gui
 
-
+"""
 def reload_app(current):
 	from qshot.qt import QtCore
 	qshot.refresh()
@@ -146,9 +146,9 @@ def reload_app(current):
 	app.registry.things['screenGrabDialog'] = []
 
 	return app
-
+"""
 def _main():
-	app, gui = launch(project='kardemommeby')
+	app, gui = launch(project='pipepath')
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:
@@ -159,11 +159,10 @@ def _main():
 if __name__=='__main__':
 	args  = sys.argv[1:]
 
-	if 'profile' in args or 'snake' in sys.argv:
-		if 'profile' in args or 'snake' in args:
-			import cProfile
-			cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-			os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+	if 'profile' in args:
+		import cProfile
+		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
+		os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
 	elif 'coverage' in sys.argv:
 		from qshot.lib.qpath import Path
 		import coverage

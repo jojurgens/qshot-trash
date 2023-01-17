@@ -152,11 +152,11 @@ class CommandManager(QtCore.QObject):
 
 	def __init__(self, widget, APPX):
 		super(CommandManager, self).__init__(widget)
-		self.appx = APPX
+		self.app = APPX
 		self._integrator = integrator.SceneOperation()
 		args = {'widget': widget,
 		        'manager': self,
-		        'APPX': self.appx,
+		        'APPX': self.app,
 		        'integrator': self._integrator}
 
 		self._open_file          = OpenCommand(operation=HOOKS.open_file, **args)
@@ -270,7 +270,7 @@ class CommandManager(QtCore.QObject):
 
 	def integrator_create_file(self, filepath, variation):
 		# If trying to open a file that does not exist...
-		# OpenCommand.execute() > self._manager.integrator_create_file(path, variation)
+		# OpenCommand.execute() > self._manager.create_file(path, variation)
 		CreateCommand.execute # navigation helper
 		self._log.nag(filepath)
 		created_scene = self._execute_command(HOOKS.create_file,
@@ -350,8 +350,8 @@ class Command(QtCore.QObject):
 		super(Command, self).__init__(widget)
 
 		# Domt register to App - this is recreated on App restart
-		self.appx = APPX
-		isinstance(self.appx, qshot.core.Application)
+		self.app = APPX
+		isinstance(self.app, qshot.core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
@@ -434,7 +434,7 @@ class CreateCommand(Command):
 		self._log.info('%s - %s' % (filepath, variation))
 		filepath = Path(filepath)
 		if filepath.exists():
-			self.appx.gui.show_info('File already exists: %s' % filepath)
+			self.app.window.showInfo('File already exists: %s' % filepath)
 			return False
 
 		self.result = self._integrator.execute(self._operation, filepath, variation)
@@ -504,15 +504,15 @@ class _SnapShot_Register_base(Command):
 			REUSE_SCREENGRAB_DLG = False
 			# TODO: should only show thumbnail dialog if registering curently open file
 			if not REUSE_SCREENGRAB_DLG \
-			   and self.appx.registry.things['screenGrabDialog']:
+			   and self.app.registry.things['screenGrabDialog']:
 				# just delet each sucker for now
-				dlg = self.appx.registry.things['screenGrabDialog'][0]
-				self.appx.__dict__.setdefault('_deleted', [])
-				self.appx._deleted.append(dlg)
+				dlg = self.app.registry.things['screenGrabDialog'][0]
+				self.app.__dict__.setdefault('_deleted', [])
+				self.app._deleted.append(dlg)
 				dlg.deleteLater()
-				self.appx.registry.things['screenGrabDialog'] = []
+				self.app.registry.things['screenGrabDialog'] = []
 
-			if not self.appx.registry.things['screenGrabDialog']:
+			if not self.app.registry.things['screenGrabDialog']:
 				import qsnap.snapshot_widget as snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,

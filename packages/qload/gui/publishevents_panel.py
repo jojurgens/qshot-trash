@@ -197,7 +197,7 @@ def _standalone(filepath, parent=None, config_global=None):
 	page.buildPage()
 	page.pageGrid.LOADER.fillGrid(files)
 	app.window = page.widget
-	app.gui.apply_dark_scheme()
+	##app.gui.apply_dark_scheme()
 	app.window.resize(500, 700)
 	return page
 

@@ -82,7 +82,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			dropped = [x['path'] for x in entries]
 		#self.app18.cmd.register_custom_file(files=dropped)
 
-		self.app18.execute_command('register_custom_file', {'files':dropped})
+		self.app18.execute_command('register_custom_file', {'files': dropped})
 
 
 def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):

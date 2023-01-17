@@ -237,13 +237,10 @@ class QloadApp(qshot.core.application.Application):
 		if self.window:
 			self.window.logEntry('execute '+operation, args)
 
-		if operation == HOOKS.publish:
-			self.show_qpublish()
-
 		#elif operation=='register_custom_file':
 		#	self.register_custom_file(**args)
 
-		elif operation=='reloadAfterSettingCurrentFile':
+		if operation=='reloadAfterSettingCurrentFile':
 			self.window._reloadWindow()
 
 		elif operation=='add_favorite':
@@ -362,7 +359,7 @@ class QloadApp(qshot.core.application.Application):
 				context = data.get('context', self.context) # huh?
 				##self.window.mainTab.loadShit([data['entity']], context)
 				#self.window.mainTab.loadShit([context.entity], context)
-				self.megaRefactorMethod('reload20298')
+				self.megaRefactorMethod('reload20298', {})
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
 
@@ -372,7 +369,9 @@ class QloadApp(qshot.core.application.Application):
 						 HOOKS.reference_workfile,
 						 HOOKS.reference_default,
 						 HOOKS.reference_pubfile):
-			self.preferences2018.add_to_recent(data['context'])
+			self.preferences2018.add_to_recent(operation,
+											   data['filepath'],
+											   data['variation'])
 
 	def reload(self, **args):
 		if args['what'] == 'filelist':
@@ -530,9 +529,9 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 			return data
 		return {}
 
-	def add_to_recent(self, context, operation='x'):
-		project = str(context.project.id)
-		filepath = str(context.filepath)
+	def add_to_recent(self, operation, filepath, variaton):
+		project = str(variaton.project.id)
+		#filepath = str(variaton.filepath)
 
 		entry = [filepath, operation,
 				 dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')]
