@@ -62,7 +62,7 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_QPROJECT = True # Must ve True - too many bugs otherwise. But hiding stuff i gui
+_QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff i gui
 _PROJECT_DETAILS = False
 _PROJECT_FORM = False
 

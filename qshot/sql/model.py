@@ -1537,6 +1537,8 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
                               info={'no_events': True},
                               doc = ('Helper column - this uses actual entity names (at the time the'
                                      'connection is made). Should not be used in production'))
+	variation      = sq.Column(sq.String(64),    default='default')
+	version        = sq.Column(sq.Integer,       default=1)
 	publish        = sq.Column(sq.Boolean,       default=False)
 	master         = sq.Column(sq.Boolean,       default=False)
 	release        = sq.Column(sq.Boolean,       default=False)
@@ -1590,6 +1592,8 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
                                       'Usually just the file name, '
                                       'or parent folder/file name'))
 	name        = sq.Column(sq.Unicode(256))
+	variation   = sq.Column(sq.String(64),    default='default')
+	version     = sq.Column(sq.Integer,       default=1)
 
 	# code is absolute path to file; path_base is project relative
 	path_base     = sq.Column(sq.String(256))

@@ -61,7 +61,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_unc            = sq.Column(sq.Unicode(256), default=u'',
 									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
-	path_template       = sq.Column(sq.Unicode(64), default=u'2020') #uc - nonull
+	path_template       = sq.Column(sq.Float, default=2020) #uc - nonull
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
