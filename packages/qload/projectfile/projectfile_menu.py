@@ -5,11 +5,11 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-
-from qload import actions
-import qload.lib as lib
-from qload.constants import HOOKS
 from qshot import loggers
+
+from .. import actions
+from .. import lib
+from .. import constants as c
 
 MAYA = 'maya' in sys.executable or qshot.DEV
 
@@ -50,45 +50,45 @@ class _BaseMenu(object):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-                           lambda: emit(HOOKS.create_thumbnail, entity_arg),
+                           lambda: emit(c.CREATE_THUMBNAIL, entity_arg),
                            qicons.film.camera_negative,
-                           enabled = self.single and HOOKS.create_thumbnail in enabled_actions)
+                           enabled = self.single and c.CREATE_THUMBNAIL in enabled_actions)
 			if qshot.DEBUGMODE:
 				self._addThumbnailMenu()
 			self.addSeparator()
 
 		if not data['dev']['exists']:
-			self.createAction(HOOKS.create_file, self.single)
+			self.createAction(c.CREATE_FILE, self.single)
 
 		if 1:#data['id'] is None:
-			self.createAction(HOOKS.register_existing_file, self.single)
+			self.createAction(c.REGISTER_EXISTING_FILE, self.single)
 			self.addSeparator()
 
 		if data['dev']['exists']:
-			self.createAction(HOOKS.launch_file)
+			self.createAction(c.LAUNCH_FILE)
 
 		open_reference_import = [
-            [HOOKS.open_file,          None, ''],
-            ##[HOOKS.import_file,        None, ''],
+            [c.OPEN_FILE,          None, ''],
+            ##[c.IMPORT_FILE,        None, ''],
             ['','',''],
-            ##[HOOKS.reference_file,    not is_current_file],
-            ##[HOOKS.reference_default,  None,  'Reference rig.mb'],
-            [HOOKS.reference_workfile, None, ''],
-            [HOOKS.reference_pubfile,  None, 'Reference Published File (mb)'],
+            ##[c.REFERENCE_FILE,    not is_current_file],
+            ##[c.REFERENCE_DEFAULT,  None,  'Reference rig.mb'],
+            [c.REFERENCE_WORKFILE, None, ''],
+            [c.REFERENCE_PUBFILE,  None, 'Reference Published File (mb)'],
             ['','',''],
-            [HOOKS.save_as,  None, 'Save As...'],
+            [c.SAVE_AS,  None, 'Save As...'],
             ['','','']]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 
 		if lib.is_referenced_in_hostapp(data, caller='gui_display'):
 			if lib.reference_is_loaded(data, caller='gui_display'):
-				open_reference_import.append([HOOKS.unload_reference,
+				open_reference_import.append([c.UNLOAD_REFERENCE,
                                               True, 'Unload Reference'])
 			else:
-				open_reference_import.append([HOOKS.load_reference,
+				open_reference_import.append([c.LOAD_REFERENCE,
                                               True, 'Load Reference'])
-			open_reference_import.append([HOOKS.remove_reference,
+			open_reference_import.append([c.REMOVE_REFERENCE,
                                           True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
@@ -108,7 +108,7 @@ class _BaseMenu(object):
 
 		app = qshot.get_app(self)
 		if app._gui_settings['show_snapshot_action']:
-			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
+			self.createAction(c.SAVE_SNAPSHOT, self.single and file_exists)
 			self.addSeparator()
 
 		self.addSeparator()

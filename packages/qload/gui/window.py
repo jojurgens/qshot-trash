@@ -22,7 +22,7 @@ import qshot.ui.icons.qrc
 import qload
 from .. import paths
 from .. import actions
-from ..constants import HOOKS
+from .. import constants as c
 from . import sidebar
 from . import toolbar
 from . import filelist
@@ -199,7 +199,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self._log.debug('_onFileListDoubleClick')
 		filepath = item['code']
 
-		self.app.execute_command(HOOKS.open_file, {})
+		self.app.execute_command(c.OPEN_FILE, {})
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 

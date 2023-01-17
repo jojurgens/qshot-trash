@@ -16,7 +16,7 @@ if __name__=='__main__':
 from qshot.qt import QtGui
 from qload import application
 from qload import overrides
-from qload.constants import HOOKS
+from qload import constants as c
 from qshot import filesys
 
 class StandaloneAppTest(application.QloadApp):
@@ -36,7 +36,7 @@ class StandaloneAppTest(application.QloadApp):
 			ctx = self.context_from_path(filepath, set_context=True)
 		if ctx:
 			return self._commands.register_file(filepath, self.context,
-												HOOKS.register_existing_file,
+												c.REGISTER_EXISTING_FILE,
 											create_snapshot=0)
 		else:
 			print('    Failed to set context from path: %s' % filepath)

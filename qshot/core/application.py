@@ -4,9 +4,8 @@ The one you're looking for is in qshot.core.app
 """
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, long
 import six
-from qshot.qsix import basestring
-from qshot.qsix import long
 
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
            'connect_app2018', 'connect_to_app2', 'connect_app',
@@ -18,6 +17,7 @@ import warnings
 import imp
 
 import _qshot_bootstrap
+import qshot
 from qshot.lib import qdebug
 from qshot import loggers
 from . import exceptions as exc

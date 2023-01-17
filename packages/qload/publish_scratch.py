@@ -10,7 +10,7 @@ import qshot.thumbnail as thumb
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
-from .constants import HOOKS
+from . import constants as c
 
 LOG = loggers.getLogger(__name__)
 
@@ -38,10 +38,10 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	if 'filepath' in args:
 		filepath = Path(args['filepath'])
 
-	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
+	if operation not in (c.CREATE_THUMBNAIL, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
 
-	if operation in (HOOKS.launch_file,):
+	if operation in (c.LAUNCH_FILE,):
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
 		self.window.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
@@ -51,7 +51,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		if args['entities'][0]['full_path'] != filepath:
 			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
-	if operation==HOOKS.create_thumbnail:
+	if operation==c.CREATE_THUMBNAIL:
 		self._log.debug("'%s', %s" % (operation, args))
 		screenGrab(self, args['entities'])
 
@@ -79,9 +79,9 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 				return
 		path.startfile()
 
-	elif operation in (HOOKS.open_file, HOOKS.import_file,
-		               HOOKS.reference_file, HOOKS.launch_file,
-		               HOOKS.create_file, HOOKS.register_existing_file):
+	elif operation in (c.OPEN_FILE, c.IMPORT_FILE,
+		               c.REFERENCE_FILE, c.LAUNCH_FILE,
+		               c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
 		qshot.RAISE_HELL('app should have done this')
 		self._commands._execute_command(operation, filepath, self.context)
 
@@ -136,7 +136,7 @@ def screenGrab(appi, entities):
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		appi._something_happened(HOOKS.create_thumbnail,
+		appi._something_happened(c.CREATE_THUMBNAIL,
 				                 {'filepath':images[-1],
 				                  'context':None,
 				                  'entity': entities[0]})
@@ -166,9 +166,9 @@ def register_new_workfile(filepath, variation, operation, message='',
                           screengrab_path='', create_snapshot=True):
 	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, variation))
 	message = message.strip()
-	if operation==HOOKS.register_default_file:
+	if operation==c.REGISTER_DEFAULT_FILE:
 		message = message or 'Default file created by Qshot Loader'
-	elif operation==HOOKS.register_existing_file:
+	elif operation==c.REGISTER_EXISTING_FILE:
 		message = message or 'Registered existing file'
 	elif operation=='SaveShitBang':
 		pass

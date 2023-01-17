@@ -33,15 +33,14 @@ from qshot import Path
 from qshot import loggers
 import qshot.lib.helpers as h
 
-from . constants import HOOKS, BUGFIX
+from . import constants as c
+from .context import Context
 from . import actions
 from . import integrator
 from . import publish_scratch
-from .gui import sidebar
 from . import requests
-from .context import Context
-from . import constants
 from . import actions
+from .gui import sidebar
 if 0:
 	from . import paths
 
@@ -200,7 +199,7 @@ class QloadApp(qshot.core.application.Application):
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			#self.window.mainTab.loadShit([self.currentEntity], self.window.ctx,
 			#							 self.megaRefactor['steps'])
-			actions._set_actions_enable(self.WINDOW, None, [constants.HOOKS.open_file])
+			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
 
 			# Set context debug text in gui
 			##self.WINDOW._afterSetContext()
@@ -259,30 +258,46 @@ class QloadApp(qshot.core.application.Application):
 				self.show_warning('Nothing selected')
 				return
 
-			if args.get(BUGFIX.pass_context_to_integrator):
+			if args.get(c.BUGFIX.pass_context_to_integrator):
 				qshot.RAISE_HELL('pass_context_to_integrator')
 				context = args['context']
 			else:
 				context = self.context
 
-			if args.get(BUGFIX.pass_filepath_to_integrator):
+			if args.get(c.BUGFIX.pass_filepath_to_integrator):
 				qshot.RAISE_HELL('pass_filepath_to_integrator')
 				filepath = args['filepath']
 			else:
 				filepath = context.filepath()
 
-			return super(QloadApp, self).execute_command(operation,
-			                                               {'filepath': filepath,
-			                                                'context': context})
+			args = {
+				'variation': context.current_variations[0],
+				'filepath': filepath,
+			}
+			#return super(QloadApp, self).execute_command(operation, args)
+			if self._commands and operation in self._commands._commands:
+				self._execute_with_catch(self._commands._execute_command, operation, **args)
+			else:
+				qshot.RAISE_HELL('2rfq2f2qfq2fw2fqwf')
 
-		elif operation in (HOOKS.open_file, HOOKS.import_file, HOOKS.launch_file,
-		                   HOOKS.reference_file, HOOKS.reference_workfile,
-		                   HOOKS.reference_pubfile, HOOKS.reference_default,
-		                   HOOKS.create_file, HOOKS.register_existing_file):
+		elif operation in (c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
+		                   c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
+		                   c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
+		                   c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
+
+		elif operation==c.CREATE_THUMBNAIL:
+			publish_scratch.APP_execute_command(self, operation,
+												{'entities': self.context.current_variations},
+												qshot.core.application.Application)
+
 		else:
+			args = {
+				'variation': self.context.current_variations[0],
+				'filepath': self.context.current_variations[0].dev_path,
+			}
 			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)
 
@@ -309,7 +324,7 @@ class QloadApp(qshot.core.application.Application):
 	#		'variation': variation or self.context.current_variations[0], # type: paths.AssetVariation
 	#		'filepath': filepath or variation.dev_path
 	#	}
-	#	self._execute_with_catch(HOOKS.open_file, args)
+	#	self._execute_with_catch(c.OPEN_FILE, args)
 
 	def __slots(self): pass
 
@@ -319,16 +334,16 @@ class QloadApp(qshot.core.application.Application):
 		if operation!='log':
 			self._log.debug(operation)
 
-		if operation=='integrator_save_snapshot-START':
+		if operation=='save_snapshot-START':
 			window._toolBar._busySpinnner.show()
-			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
+			window._toolBar._actions[c.SAVE_SNAPSHOT].setDisabled(True)
 			# damnit, cant get that stupid spinner widget to show
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
-		if operation==HOOKS.save_snapshot:
+		if operation==c.SAVE_SNAPSHOT:
 			window._toolBar._busySpinnner.hide()
 			window._toolBar._busySpinnner.setVisible(False)
-			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(False)
+			window._toolBar._actions[c.SAVE_SNAPSHOT].setDisabled(False)
 			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
 
 		# hackbang because of silly scratch module
@@ -337,22 +352,22 @@ class QloadApp(qshot.core.application.Application):
 				self.window.logEntry(data.pop('operation'), data)
 			return
 
-		if operation in (HOOKS.create_file,
-		                 HOOKS.open_file,
-		                 HOOKS.save_as,
+		if operation in (c.CREATE_FILE,
+		                 c.OPEN_FILE,
+		                 c.SAVE_AS,
 		                 'register_workfile',
-		                 HOOKS.register_existing_file,
-		                 HOOKS.save_snapshot,
-		                 HOOKS.create_thumbnail,
-		                 HOOKS.reference_file,
-		                 HOOKS.reference_workfile,
-		                 HOOKS.reference_default,
-		                 HOOKS.reference_pubfile,
-		                 HOOKS.unload_reference,
-		                 HOOKS.load_reference,
-		                 HOOKS.remove_reference,
+		                 c.REGISTER_EXISTING_FILE,
+		                 c.SAVE_SNAPSHOT,
+		                 c.CREATE_THUMBNAIL,
+		                 c.REFERENCE_FILE,
+		                 c.REFERENCE_WORKFILE,
+		                 c.REFERENCE_DEFAULT,
+		                 c.REFERENCE_PUBFILE,
+		                 c.UNLOAD_REFERENCE,
+		                 c.LOAD_REFERENCE,
+		                 c.REMOVE_REFERENCE,
 		                 'shithack_copy_thumbnail'):
-			# FIXME: may get two reloads on integrator_create_file/register_workfile
+			# FIXME: may get two reloads on create_file/register_workfile
 			if self.window:
 				# I've worked very hard to make this as confusing as possible.
 				# Did I do a good job?
@@ -363,12 +378,12 @@ class QloadApp(qshot.core.application.Application):
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
 
-		if operation in (HOOKS.create_file,
-						 HOOKS.open_file,
-						 HOOKS.reference_file,
-						 HOOKS.reference_workfile,
-						 HOOKS.reference_default,
-						 HOOKS.reference_pubfile):
+		if operation in (c.CREATE_FILE,
+						 c.OPEN_FILE,
+						 c.REFERENCE_FILE,
+						 c.REFERENCE_WORKFILE,
+						 c.REFERENCE_DEFAULT,
+						 c.REFERENCE_PUBFILE):
 			self.preferences2018.add_to_recent(operation,
 											   data['filepath'],
 											   data['variation'])
@@ -396,7 +411,7 @@ class QloadApp(qshot.core.application.Application):
 			for f in files:
 				args =  {'filepath': f,
 					     'context': self.app.context}
-				x = self.app._commandManager._execute_command(HOOKS.register_existing_file,
+				x = self.app._commandManager._execute_command(c.REGISTER_EXISTING_FILE,
 															  f, self.app.context)
 				result.append(x)
 			return result
@@ -419,6 +434,9 @@ class QloadApp(qshot.core.application.Application):
 	def entity_from_path(self, *args, **kwargs):
 		qshot.RAISE_HELL('entity_from_path')
 		super(QloadApp, self).entity_from_path(*args, **kwargs)
+
+
+
 
 
 
@@ -587,7 +605,7 @@ QloadApp._cls_preferences = QloadPreferences
 ##	# Not in use - just trying to figure this out...
 ##
 ##	def import_file             (self): pass
-##	def reference_pubfile       (self): pass
+##	def c.REFERENCE_PUBFILE       (self): pass
 ##	def launch_file             (self): pass
 ##	def create_file             (self): pass
 ##	def save_as                 (self): pass
