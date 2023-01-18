@@ -1,4 +1,4 @@
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
 from qshot.qsix import basestring, reload
 import six
 
@@ -15,6 +15,7 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
+import qtemplates
 
 from . import constants as c
 from . import integrator
@@ -41,18 +42,24 @@ def _tooltip(command, text):
 _ACTIONS = {
 
     c.LAUNCH_FILE:          {'label': 'Launch',
-                                 'icon': qicons.qshot.maya_launch_20,
-                                 'shortcut': 'Ctrl+L',
-                                 'tooltip': _tooltip(c.LAUNCH_FILE,
-                                                    "Open file in new Maya, using the"
-													" studio environment setting for"
-													" parent project")},
+                             'icon': qicons.qshot.maya_launch_20,
+                             'shortcut': 'Ctrl+L',
+                             'tooltip': _tooltip(c.LAUNCH_FILE,
+                                                "Open file in new Maya, using the"
+                                                " studio environment setting for"
+                                                " parent project")},
 
-    c.CREATE_FILE:          {'label': 'Create',
+    c.CREATE_FILE:          {'label': 'Create Files && Folders',
                              'icon': qicons.qshot.maya_create,
                              'shortcut': 'Ctrl+K',
                              'tooltip': _tooltip(c.CREATE_FILE,
                                                  'Create file and add to database')},
+
+    c.CREATE_VARIATION:     {'label': 'Create Variantasjon',
+                             'icon': qicons.qshot.maya_create,
+                             #'shortcut': 'Ctrl+K',
+                             'tooltip': _tooltip(c.CREATE_FILE,
+                                                 'Create a new variation for current asset')},
 
     c.OPEN_FILE:            {'label': 'Open',
                              'icon': qicons.qshot.maya3_open,
@@ -116,11 +123,6 @@ _ACTIONS = {
                                                 ('Save the currently open file as selected file.\n'
                                                  'If a file already exists in that location, it will be overwritten'))},
 
-    c.PUBLISH:              {'label': 'Publish',
-                             'icon': qicons.qshot.qpublish16,
-                             'shortcut': 'Ctrl+P',
-                             'tooltip': _tooltip(c.PUBLISH,
-                                                'Publish currently open file')},
 }
 
 
@@ -133,13 +135,18 @@ class CommandManager(QtCore.QObject):
 		super(CommandManager, self).__init__(widget)
 		self.app = APPX
 		self._integrator = integrator.SceneOperation()
-		args = {'widget': widget,
-		        'manager': self,
-		        'APPX': self.app,
-		        'integrator': self._integrator}
+		args = {
+		    'widget': widget,
+		    'manager': self,
+		    'APPX': self.app,
+		    'integrator': self._integrator
+		}
+		# local impots, to aboid infinite import loops
+		from .commands import create_variant
 
 		self._open_file          = OpenCommand(     operation=c.OPEN_FILE, **args)
 		self._create_file        = CreateCommand(   operation=c.CREATE_FILE, **args)
+		self._create_variation   = create_variant.CreateAssetVariant(**args)
 		self._save_snapshot      = SnapShotCommand( operation=c.CREATE_FILE, **args)
 		self._save_as            = SaveAsCommand(   operation=c.SAVE_AS, **args)
 		self._register_file      = RegisterCommand( operation='', **args)
@@ -157,6 +164,7 @@ class CommandManager(QtCore.QObject):
 			c.OPEN_FILE:          self._open_file,
 			c.LAUNCH_FILE:        self._launch_file,
 			c.CREATE_FILE:        self._create_file,
+			c.CREATE_VARIATION:   self._create_variation,
 			c.SAVE_AS:            self._save_as,
 			c.SAVE_SNAPSHOT:      self._save_snapshot,
 		    c.IMPORT_FILE:        self._import_file,
@@ -322,7 +330,7 @@ class Command(QtCore.QObject):
 		self._integrator = integrator
 		self._manager = manager
 		self._options = kwargs
-		self._operation = operation
+		self._operation = operation or getattr(self, '_operation', None)
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
@@ -385,7 +393,6 @@ class OpenCommand(Command):
 		self._log.debug('%s %s %s' % (filepath, variation, command))
 		super(OpenCommand, self).on_shit_created(filepath, variation, command)
 		self.execute(filepath, variation, 'strict')
-
 
 
 class CreateCommand(Command):
@@ -808,11 +815,11 @@ def enabled_actions(projectfile, context):
 
 	if projectfile['dev']['exists']:
 		enabled.extend([c.LAUNCH_FILE,
+		                c.CREATE_VARIATION,
 		                c.CREATE_THUMBNAIL])
 		if current_selected:
 			# Current file is selected in gui
-			enabled.extend([c.PUBLISH,
-			                c.OPEN_FILE,
+			enabled.extend([c.OPEN_FILE,
 			                c.SAVE_SNAPSHOT,])
 		else:
 			if c.MAYA or c.MOCK_MAYA:

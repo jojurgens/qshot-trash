@@ -163,8 +163,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			qshot.RAISE_HELL('app passed to ViewContextMenu')
 
 		guiWidget = parent.CONTROLLER.parent()
-		self.parentPage = guiWidget.page
-		assert hasattr(self.parentPage, 'pageGrid')
+		self.parentPage = getattr(guiWidget, 'page', None)
+		#assert hasattr(self.parentPage, 'pageGrid')
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		super(ViewContextMenu, self).__init__(parent)

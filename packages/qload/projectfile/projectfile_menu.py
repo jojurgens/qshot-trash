@@ -59,6 +59,9 @@ class _BaseMenu(object):
 
 		if not data['dev']['exists']:
 			self.createAction(c.CREATE_FILE, self.single)
+		else:
+			self.createAction(c.CREATE_VARIATION, self.single)
+
 
 		if 1:#data['id'] is None:
 			self.createAction(c.REGISTER_EXISTING_FILE, self.single)

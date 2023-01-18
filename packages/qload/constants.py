@@ -11,11 +11,11 @@ REFERENCE_DEFAULT       = 'reference_default'
 UNLOAD_REFERENCE        = 'unload_reference'
 REFERENCE_WORKFILE      = 'reference_workfile'
 OPEN_FILE               = 'open_file'
-PUBLISH                 = 'integrator_publish'
 REFERENCE_FILE          = 'reference_file'
 REGISTER_EXISTING_FILE  = 'register_existing_file'
 REGISTER_DEFAULT_FILE   = 'register_default_file'
-CREATE_THUMBNAIL        = 'integrator_create_thumbnail'
+CREATE_THUMBNAIL        = 'create_thumbnail'
+CREATE_VARIATION        = 'create_variation'
 
 
 class BUGFIX:
@@ -36,3 +36,22 @@ else:
 	PYTHON = True
 MOCK_MAYA = PYTHON and 'dev' in __file__.lower()
 MAYAPY = _qshot.EXECUTABLE=='mayapy'
+
+class QTEMPLATES_KEYS:
+	_asset_defaults           = '_asset_defaults'
+	_seq_defaults             = '_seq_defaults'
+	_shot_defaults            = '_shot_defaults'
+	_version_defaults         = '_version_defaults'
+	asset_root_name           = 'asset_root_name'
+	assetdir                  = 'assetdir'
+	asset_configdir           = 'asset_configdir'
+	asset_stepdir             = 'asset_stepdir'
+	asset_pubdir              = 'asset_pubdir'
+	asset_pubdir_src          = 'asset_pubdir_src'
+	asset_pubfile             = 'asset_pubfile'
+	asset_workdir             = 'asset_workdir'
+	asset_workdir_snapshots   = 'asset_workdir_snapshots'
+	asset_workfile            = 'asset_workfile'
+	asset_output              = 'asset_output'
+	default_assetdirs         = 'default_assetdirs'
+	default_assetfiles        = 'default_assetfiles'

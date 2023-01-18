@@ -276,6 +276,7 @@ def create_asset_step_files(widget, entity, step, task=None,
 
 	files_create = paths.default_assetfiles([entity], step, missing_only=True)
 
+
 	# --------------------------------------------------------------------------
 	# Error warning, return
 	if not files_create:
