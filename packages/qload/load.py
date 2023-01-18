@@ -171,55 +171,73 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
-		steps = get_steps('Asset', entities[0]['project']['code'])
+		steps = [st for st in get_steps('Asset', entities[0]['project']['code'])
+				 if st!='design']
+
 
 	for entity in entities:
 		for step in steps:
-			args = {
-				'template': 2023,
+			tpl_args = {
+				'template': entity['project']['path_template'],
 				'asset': entity['code'],
 				'type': entity['type'].lower(),
 				'step': step,
-				'variation': 'VAR',
-				'version': 666,
+				#'variation': '*',
+				#'version': '*',
 				'projectdir': entity['project']['path_root']
 			   }
+			# First get ALL available variants
+			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+			if stepdir.exists():
+				variants = []
+				for subdir in stepdir.dirs():
+					variant_name = subdir.name
+					# Resolve full path to variant workfile, and add it to list of variants if it exists
+					variant_workfile = qtemplates._get_value('asset_workfile',
+															 variation = variant_name,
+															 **tpl_args)
+					if variant_workfile.exists():
+						variants.append(variant_name)
+			else:
+				variants = ['default']
 
+			for variant in variants:
+				tpl_args['variation'] = variant
 
-			pub = qtemplates._get_value('asset_pubfile', **args)
-			dev = qtemplates._get_value('asset_workfile', **args)
+				pub = qtemplates._get_value('asset_pubfile', **tpl_args)
+				dev = qtemplates._get_value('asset_workfile', **tpl_args)
 
-			for f in (dev, pub):
-				f.step = str(step)
-				f._is_file = True
-				f._isdir = False
-			dev.is_master = True
-			dev.is_public = False
-			pub.is_master = False
-			pub.is_public = True
+				for f in (dev, pub):
+					f.step = str(step)
+					f._is_file = True
+					f._isdir = False
+				dev.is_master = True
+				dev.is_public = False
+				pub.is_master = False
+				pub.is_public = True
 
-			entry = {
-				'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
-				'entity_type': 'ProjectFile',
-				'code':        dev.str,
-				'name':        dev.stem,
-				'id':          None,
-				qc.qload.pf_step: getattr(dev, 'step', '<step>'),
-				#'master':      '.ma' in dev, # hacketi
-				#'public':      '.mb' in dev, # hop
-				#'category':    'Master' if dev.is_master else ('Public' if dev.is_public else ''),
-				#'type':        'File' ,#if is_file else ('Folder' if is_dir else ''),
-				#'path':         dev,
-				#'hello':        'sodio9wsdo9',
-				 #'_DEFAULT_PLACEHOLDER': True,
-				#'obj':          dev,
-				 'dev':          api.publish.get_fucking_filedata(dev, check_file=CHECK_FILE),
-				 'pub':          api.publish.get_fucking_filedata(pub, check_file=CHECK_FILE)
-			}
-			#if entry['master'] or True:
-			entry['entity'] = entity
-			entry = AssetVariation(**entry)
-			paths.append(entry)
+				entry = {
+					'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
+					'entity_type': 'ProjectFile',
+					'code':        dev.str,
+					'name':        dev.stem,
+					'id':          None,
+					qc.qload.pf_step: getattr(dev, 'step', '<step>'),
+					#'master':      '.ma' in dev, # hacketi
+					#'public':      '.mb' in dev, # hop
+					#'category':    'Master' if dev.is_master else ('Public' if dev.is_public else ''),
+					#'type':        'File' ,#if is_file else ('Folder' if is_dir else ''),
+					#'path':         dev,
+					#'hello':        'sodio9wsdo9',
+					 #'_DEFAULT_PLACEHOLDER': True,
+					#'obj':          dev,
+					 'dev':          api.publish.get_fucking_filedata(dev, check_file=CHECK_FILE),
+					 'pub':          api.publish.get_fucking_filedata(pub, check_file=CHECK_FILE)
+				}
+				#if entry['master'] or True:
+				entry['entity'] = entity
+				entry = AssetVariation(**entry)
+				paths.append(entry)
 
 	return paths # type: list[AssetVariation]
 
