@@ -355,7 +355,7 @@ class OpenCommand(Command):
 			return True
 		else:
 			if self.parent():
-				reply = self._offer_to_create_file(filepath, variation)
+				reply = self._offer_to_create_file(filepath)
 				if reply:
 					# just make Manager create the file, ho hey
 					self._manager.create_file(filepath, variation)
@@ -399,7 +399,7 @@ class CreateCommand(Command):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.create_file(filepath, variation)
 		self._log.info('%s - %s' % (filepath, variation))
-		filepath = Path(filepath)
+
 		if filepath.exists():
 			self.app.window.showInfo('File already exists: %s' % filepath)
 			return False

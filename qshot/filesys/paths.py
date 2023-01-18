@@ -21,6 +21,8 @@ class PathsRefactorError(Exception):
 
 def path_from_entity(entity,
                      step = '',
+					 variation = '',
+					 version = None,
                      default_devfile = False,
                      default_pubfile = False,
 					 db = True):
@@ -28,6 +30,7 @@ def path_from_entity(entity,
 		print('pp: path_from_entity')
 	result = ''
 	if entity['entity_type'] == 'Asset':
+		"""
 		# Legacy old school
 		prp_args = {
 		    'asset': entity,
@@ -37,7 +40,7 @@ def path_from_entity(entity,
 		    'db': db
 		}
 		prp_path = assetpath.assetpath_from_entity(**prp_args)
-
+		"""
 		qtpl_args = {
 			 'asset': entity['code'],
 			 'type': entity['type'].lower(),
@@ -55,10 +58,10 @@ def path_from_entity(entity,
 
 		# The new funky
 		qtp_path = qtpl._get_value(what, **qtpl_args)
-		if qtp_path != prp_path and step not in ('look', 'groom'):
-			print('Mismatch: %s - old: %s' % (what, prp_path))
-			print('Mismatch: %s - new: %s' % (what, qtp_path))
-			raise PathsRefactorError(what)
+		#if qtp_path != prp_path and step not in ('look', 'groom'):
+		#	print('Mismatch: %s - old: %s' % (what, prp_path))
+		#	print('Mismatch: %s - new: %s' % (what, qtp_path))
+		#	raise PathsRefactorError(what)
 		result = qtp_path
 
 	if UPPERCASE:
@@ -80,7 +83,9 @@ def default_assetfiles(entities, step, existing_only=False, missing_only=False, 
 			'type': entity['type'],
 			'step': step,
 			'projectdir': entity['project']['path_root'],
-			'ext': 'ma'
+			'projectdir': entity['project']['path_root'],
+			'ext': 'ma',
+			'template': entity['project']['path_template']
 		})
 		default_dirs  = qtpl._get_value('default_assetdirs', **kwargs)
 		default_files = qtpl._get_value('default_assetfiles', **kwargs)

@@ -196,7 +196,7 @@ class SceneOperation(object):
 			expected_path = filesys.path_from_entity(variation.entity,
 													 variation.step,
 													 default_pubfile=True)
-			if variation.dev_path != expected_path:
+			if variation.pub_path != expected_path:
 				qshot.RAISE_HELL('variation.dev_path != expected_path')
 			operation = c.REFERENCE_PUBFILE
 

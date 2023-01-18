@@ -138,7 +138,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			if what=='pleaseReloadDearSir':
-				self._reloadWindow()
+				self.app.execute_command('reload20298', {})
 			else:
 				self.app.execute_command(what, {'entities': self.mainTab.slectedFiles(),
 					                             'caller': 'toolbar'})
@@ -192,7 +192,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# todo: Maybe just filter displayed stuff, not do full reload,
 		# but this is less work at this point
 		qshot.RAISE_HELL('mainTab.loadShit')
-		##self.mainTab.loadShit(self._multiLoad_entitities_refactor, self.ctx)
 
 	def _onFileListDoubleClick(self, item):
 		"""Run the OpenFile command"""
@@ -351,8 +350,3 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		    'window_height': self.height(),
 		    'toolbar_orientation': int(self._toolBar.orientation())
 		}
-
-	def reload(self):
-		qshot.RAISE_HELL('mainTab.loadShit')
-		##self.mainTab.loadShit([self.currentEntity], self.ctx)
-	_reloadWindow = reload

@@ -20,16 +20,25 @@ def _html(data, filedata, card):
 		data['warnings'] = '<br>' + data['warnings'].replace(' - Dev','Dev')\
 		                                            .replace(' - Pub','Pub')
 	if filedata['exists']:
-		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{disaster}{warnings}'
-		        u' {version}{icon_ip}{file_loaded}'
-		        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} {card}({faen3812[age]})<br>'
-		        u'<!--{file_icon}--> <font color=#B4B4B4>{full_path}</font><br>').format(**data)
+		text = (
+		    u'{step_icon}',
+		    u'<font color={name_color}><b>{name}</b></font>{disaster}{warnings}',
+		    u' {version}{icon_ip}{file_loaded}',
+		    u'<br><b>{artist}</b>',
+		    u'   {file_size_pretty}',
+		    u' - {faen3812[modified_str]} {card}({faen3812[age]})<br>',
+		    u'<!--{file_icon}-->',
+		    '<font color=#B4B4B4>{full_path}</font><br>'
+		)
 	else:
-		text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
-		        u' {version} - {icon_ip}'
-		        u'<font color=grey><br>No file exists<br>'
-		        u'<!--{file_icon}--> {code}</font><br>').format(**data)
-	return text
+		text = (
+		    u'{step_icon}',
+		    u' <font color=grey><b>{name}</b></font>',
+		    u' {version} - {icon_ip}',
+		    u'<font color=grey><br>No file exists<br>',
+		    u'<!--{file_icon}--> {full_path}</font><br>'
+		)
+	return '\n'.join(text).format(**data)
 
 
 def _get_display_data(data, siblingsHACK=None):

@@ -32,6 +32,7 @@ from qload import __version__
 from qshot import Path
 from qshot import loggers
 import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
 
 from . import constants as c
 from .context import Context
@@ -40,6 +41,9 @@ from . import integrator
 from . import publish_scratch
 from . import requests
 from . import actions
+from . import load_2020
+from . import load as load_2023
+
 from .gui import sidebar
 if 0:
 	from . import paths
@@ -161,12 +165,11 @@ class QloadApp(qshot.core.application.Application):
 		entities, steps = args.get('entities'), args.get('steps')
 
 		if what=='entitiesSelected':
-			if args['entities'][0] in ('Favorites', 'Recent', 'References'):
+			entities = args.get('entities')
+			if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
 				files = self.api.get_files(args['entities'], self.window.ctx,
 										   self.megaRefactor['steps'])
-				#self.set_context(args['entities'], steps=self.megaRefactor['steps'])
-				self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
-				return
+				self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
 			else:
 				entities = args.get('entities')
 				if entities != self.megaRefactor['entities']:
@@ -175,8 +178,8 @@ class QloadApp(qshot.core.application.Application):
 					else:
 						print('Entities changed: None')
 					self.megaRefactor['entities'] = entities
-					load = True
 					self.loadTasks(entities)
+					load = True
 				else:
 					print('Entities not changed')
 
@@ -193,12 +196,10 @@ class QloadApp(qshot.core.application.Application):
 			entities = self.megaRefactor['entities']
 			self.currentEntity = entities[0]
 
-			files = self.api.get_files([self.currentEntity], self.window.ctx,
+			files = self.api.get_files(entities, self.window.ctx,
 									   self.megaRefactor['steps'])
 			self.set_context(entities, steps=self.megaRefactor['steps'])
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
-			#self.window.mainTab.loadShit([self.currentEntity], self.window.ctx,
-			#							 self.megaRefactor['steps'])
 			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
 
 			# Set context debug text in gui
@@ -240,7 +241,7 @@ class QloadApp(qshot.core.application.Application):
 		#	self.register_custom_file(**args)
 
 		if operation=='reloadAfterSettingCurrentFile':
-			self.window._reloadWindow()
+			self.execute_command('reload20298', {})
 
 		elif operation=='add_favorite':
 			self.preferences2018.add_favorite(self.context)
@@ -250,7 +251,7 @@ class QloadApp(qshot.core.application.Application):
 			from qshot.qt import QtCore
 			slected = self.window.sidebar.assetList.listWidget.selectedItems()[0].data(1, QtCore.Qt.EditRole)
 			if slected=='Favorites':
-				self.window._reloadWindow()
+				self.execute_command('reload20298', {})
 
 		elif operation in self._commands \
 		   or operation.startswith('register'):
@@ -302,7 +303,7 @@ class QloadApp(qshot.core.application.Application):
 		                                    qshot.core.application.Application)
 
 	def _execute_with_catch(self, func, *args, **kwargs):
-		if 'qshot-dev' in __file__: # ok
+		if os.getenv('USERNAME')=='jo.jurgens': # ok
 			func(*args, **kwargs)
 		else:
 			try:
@@ -372,8 +373,6 @@ class QloadApp(qshot.core.application.Application):
 				# I've worked very hard to make this as confusing as possible.
 				# Did I do a good job?
 				context = data.get('context', self.context) # huh?
-				##self.window.mainTab.loadShit([data['entity']], context)
-				#self.window.mainTab.loadShit([context.entity], context)
 				self.megaRefactorMethod('reload20298', {})
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
@@ -435,9 +434,24 @@ class QloadApp(qshot.core.application.Application):
 		qshot.RAISE_HELL('entity_from_path')
 		super(QloadApp, self).entity_from_path(*args, **kwargs)
 
-
-
-
+	def shutdown(self, _savePreferencesOnShitdonw2020=False):
+		if _savePreferencesOnShitdonw2020 and self.preferences2018:
+			self.preferences2018.save_preferences()
+		# Reset self.__dict__ to remove any references to Qt objects,
+		# in order to avoid crashes when Python exits.
+		# Todo? Close threads?
+		# Not sure if any of this is needed
+		self.gui.__dict__ = {}
+		self.registry.__dict__ = {}
+		self.__dict__  = {}
+		try:
+			import qshot.sql.session as session
+			session.SESSION.close()
+			if session.EVENTLOG_SESSION:
+				session.EVENTLOG_SESSION.close()
+		except Exception as err:
+			if 'Lost connection to MySQL server during query' not in str(err):
+				six.reraise(*sys.exc_info())
 
 
 class QloadApi(object):
@@ -472,10 +486,7 @@ class QloadApi(object):
 		return data
 
 	def get_files(self, entities, context, steps):
-		from qload import load
-
-		if not qshot.DEBUGMODE:
-			sqh.replace_sessions(caller=__name__+'MainWidget.loadShit') # Reconnect before loading files in qload
+		sqh.replace_sessions(caller=__name__+'MainWidget.get_files') # Reconnect before loading files in qload
 
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')

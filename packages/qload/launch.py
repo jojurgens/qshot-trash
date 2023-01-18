@@ -31,6 +31,7 @@ import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
 
+import qload
 from qload.gui import window
 from qload import application
 from qload import overrides

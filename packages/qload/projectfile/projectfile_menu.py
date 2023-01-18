@@ -130,6 +130,7 @@ class _BaseMenu(object):
                        ima.icon2('paste'))
 
 
+		qth.makeAction(self, 'Show All Data', self._show_spyder_form)
 		if qshot.DEBUGMODE:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
