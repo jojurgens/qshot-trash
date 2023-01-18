@@ -482,7 +482,7 @@ class QloadApi(object):
 
 		if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
 			or getattr(self.APP.WINDOW, '_customSelection', None)):
-			files = load.load_custom_filelist(self.APP, entities[0])
+			files = load_2020.load_custom_filelist(self.APP, entities[0])
 			self.APP.WINDOW._customSelection[0] # depr
 		else:
 			if steps:
@@ -502,7 +502,11 @@ class QloadApi(object):
 						  'project', 'path_root', 'path_ref'):
 					entry[k] = ent.get(k)
 
-			files = load.load_filelist(data, filters)
+			if entities[0]['project'].path_template == 2023:
+				files = load_2023.load_filelist_2023(data, filters)
+			else:
+				files = load_2020.load_filelist_2020(data, filters)
+
 		return files
 
 

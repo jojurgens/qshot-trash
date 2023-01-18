@@ -1,20 +1,43 @@
 from qshot.qsix import basestring, map2
-
+import qtemplates
+from qtemplates import resolve as tpl_resolve
 import qshot
+from qshot import api
 import qshot.sql.model as m
-from qshot import constants as qc, icons2 as qicons
+from qshot import constants as qc
+from qshot import icons2 as qicons
 from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
+
+from . import CHECK_FILE
 from . import constants as c
 from . import lib
 from . import paths
+from . import publish_scratch
 from . import requests
+from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 LOG = loggers.getLogger(__name__)
 
-def load_filelist(entities, filters, order_by='code'):
+class AssetVariation(qshot.sdict):
+	def __init__(self, *args, **kwargs):
+		super(AssetVariation, self).__init__(*args, **kwargs)
+		self.is_public = None
+		self.is_master = None
+		self.is_file = True
+		self.is_dir = False
+
+	def __repr__(self):
+		return '<AssetVariation %s %s>' % (self.entity['code'], self.step)
+
+
+class AssetMissingVariation(AssetVariation):
+	pass
+
+
+def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	"""Goddamn hack"""
 	filters = filters or {}
 	LOG.info('load_filelist - %i entities (%i filters)'
@@ -26,34 +49,38 @@ def load_filelist(entities, filters, order_by='code'):
 	# registered ones
 	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
 	# cheap hack that returns all expected files on an asset
-	default_paths = paths.get_default_paths(entities)
+	default_paths = get_default_paths_2023(entities, template=2023)
 
+	"""
 	# Get all database records for projectfiles linked to given assets.
-	files1_db = paths.get_projectfiles2(entities, filters)
+	files1_db = [] #paths.get_projectfiles2(entities, filters)
 
 	db_files_by_entity, path_root, path_base = {}, '', ''
 	for f in files1_db:
 		# Arrange into dict, keyed by entity id and path to asset file
 		db_files_by_entity.setdefault(f['asset_id'], {})
 		path_root = f['entity']['project'].path_root
-		path_base = lib.clean_path(f['path_base'], path_root)
+		path_base = lib.clean_path(f['path_base'], path_root) # 		tpl_resolve.split_project
 
 		if path_root.endswith('/feature') and path_base.startswith('feature/'):
 			# Ugly hack to deal with new style folder structure - like on Kardemomme
 			# This should be handled by qtemplates, but no time to fix that at the moment
 			path_base = path_base[len('feature/'):]
-		db_files_by_entity[f['asset_id']][path_base] = f
+		db_files_by_entity[f['asset_id']][path_base.lower()] = f
 
 	# Can't use context.get_default_paths(), since we may have
 	# multiple entities selected
 	files2 = files1_db[:] # put each version of the file list into new vars, for debugging
-
+	"""
+	db_files_by_entity = {}
+	files2 = []
 	for f in default_paths:
 		if 'step' in filters and f['step'] not in filters['step']:
 			continue
+		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root
-		path_base = lib.clean_path(f['code'], path_root) # Add entries for any expected default file that is not included list of database ProjectFile records
-		if path_base not in db_files_by_entity.get(f['entity']['id'], {}):
+		path_base = lib.clean_path(f['code'], path_root)
+		if path_base.lower() not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
 			f['link_type'] = 'Asset'
@@ -131,6 +158,72 @@ def load_filelist(entities, filters, order_by='code'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
 	return [paths.AssetMissingVariation(**f) for f in files3]
+
+
+
+def get_default_paths_2023(entities, steps=None, template=2020):
+	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
+	LOG.debug('get_default_paths')
+	paths = []
+	from qshot.config.tasks import get_steps
+
+	paths2 = []
+	if isinstance(steps, basestring):
+		steps = [steps]
+	elif not steps:
+		steps = get_steps('Asset', entities[0]['project']['code'])
+
+	for entity in entities:
+		for step in steps:
+			args = {
+				'template': 2023,
+				'asset': entity['code'],
+				'type': entity['type'].lower(),
+				'step': step,
+				'variation': 'VAR',
+				'version': 666,
+				'projectdir': entity['project']['path_root']
+			   }
+
+
+			pub = qtemplates._get_value('asset_pubfile', **args)
+			dev = qtemplates._get_value('asset_workfile', **args)
+
+			for f in (dev, pub):
+				f.step = str(step)
+				f._is_file = True
+				f._isdir = False
+			dev.is_master = True
+			dev.is_public = False
+			pub.is_master = False
+			pub.is_public = True
+
+			entry = {
+				'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
+				'entity_type': 'ProjectFile',
+				'code':        dev.str,
+				'name':        dev.stem,
+				'id':          None,
+				qc.qload.pf_step: getattr(dev, 'step', '<step>'),
+				#'master':      '.ma' in dev, # hacketi
+				#'public':      '.mb' in dev, # hop
+				#'category':    'Master' if dev.is_master else ('Public' if dev.is_public else ''),
+				#'type':        'File' ,#if is_file else ('Folder' if is_dir else ''),
+				#'path':         dev,
+				#'hello':        'sodio9wsdo9',
+				 #'_DEFAULT_PLACEHOLDER': True,
+				#'obj':          dev,
+				 'dev':          api.publish.get_fucking_filedata(dev, check_file=CHECK_FILE),
+				 'pub':          api.publish.get_fucking_filedata(pub, check_file=CHECK_FILE)
+			}
+			#if entry['master'] or True:
+			entry['entity'] = entity
+			entry = AssetVariation(**entry)
+			paths.append(entry)
+
+	return paths # type: list[AssetVariation]
+
+# S:/pipeline/test_projects/pipepath/feature/asset/animal/angryOctopus/look/VAR/dev/angryOctopus-look-VAR.ma
 
 def load_custom_filelist(app, what):
 	LOG.info('load_custom_filelist %s' % what)

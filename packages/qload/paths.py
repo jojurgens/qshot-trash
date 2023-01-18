@@ -38,7 +38,7 @@ def get_projectfiles2(entities, filters):
 	`filters`: Dict with options for *exists*, *published* *step*
 	"""
 	# called by:
-	import qload.load; qload.load.load_filelist
+	# import qload.load; qload.load_2020.load_filelist_2020
 
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
@@ -185,6 +185,7 @@ def get_default_paths(entities, steps=None):
 			paths.append(entry)
 
 	return paths # type: list[AssetVariation]
+
 
 
 def size_pretty(path, size=None):
