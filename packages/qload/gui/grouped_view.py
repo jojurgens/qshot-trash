@@ -46,7 +46,7 @@ from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 
 import qshot.thumbnail
-import qload.projectfile.projectfile_scratch as projectfile_scratch
+import qload.projectfile.projectfile_formatting as formatting
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
@@ -318,11 +318,11 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         # Dirt hack - move this upstairs: Caching display data
         if fileEntry['full_path'] not in self.parent()._cache:
             displayData, filedata = \
-                projectfile_scratch._get_display_data(fileEntry, siblingsHACK=None)
+                formatting._get_display_data(fileEntry, siblingsHACK=None)
             self.parent()._cache[fileEntry['full_path']] = displayData, filedata
         displayData, filedata = self.parent()._cache[fileEntry['full_path']]
 
-        html = projectfile_scratch._html(displayData, filedata, False)
+        html = formatting._html(displayData, filedata, False)
 
         # Draw thumbnail
         if data.get('thumbnail'):

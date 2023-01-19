@@ -1,7 +1,7 @@
 import qshot
 from qshot import loggers
 from qshot import qgrid
-from qload.projectfile import projectfile_scratch
+from qload.projectfile import projectfile_formatting as formatting
 from . import projectfile_cell
 
 from qshot import loggers
@@ -11,8 +11,8 @@ class PublishFileSummaryColumn(qgrid.columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		data = rowDataX.copy()
 		siblings = itemX.DATA.gridRows18
-		data, filedata = projectfile_scratch._get_display_data(data, siblings)
-		display = projectfile_scratch._html(data, filedata, False)
+		data, filedata = formatting._get_display_data(data, siblings)
+		display = formatting._html(data, filedata, False)
 
 		entry = {
 			    'value':   data,

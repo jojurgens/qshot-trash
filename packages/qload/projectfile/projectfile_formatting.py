@@ -22,7 +22,7 @@ def _html(data, filedata, card):
 	if filedata['exists']:
 		text = (
 		    u'{step_icon}',
-		    u'<font color={name_color}><b>{name}</b></font>{disaster}{warnings}',
+		    u'{name_display}{disaster}{warnings}',
 		    u' {version}{icon_ip}{file_loaded}',
 		    u'<br><b>{artist}</b>',
 		    u'   {file_size_pretty}',
@@ -33,7 +33,7 @@ def _html(data, filedata, card):
 	else:
 		text = (
 		    u'{step_icon}',
-		    u' <font color=grey><b>{name}</b></font>',
+		    u' <font color=grey><b>{name_display}</b></font>',
 		    u' {version} - {icon_ip}',
 		    u'<font color=grey><br>No file exists<br>',
 		    u'<!--{file_icon}--> {full_path}</font><br>'
@@ -42,6 +42,16 @@ def _html(data, filedata, card):
 
 
 def _get_display_data(data, siblingsHACK=None):
+	data = data.copy()
+	data.update({
+		'nameColor': 'yellow',
+		'stepColor': 'lightblue',
+		'varColor': 'lightgreen',
+		'referenceLoadedColor': '#42e349',
+		'referenceUnloadedColor': '#50a254',
+		'fileLoadedColor': 'yellow',
+		})
+
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')
@@ -58,19 +68,32 @@ def _get_display_data(data, siblingsHACK=None):
 
 	data['file_icon'] = _getFileIcon(data)
 
+
+	if data['project']['path_template'] > 2020:
+		data['name'], data['step'], data['var'] \
+			= data['dev_path'].stem.split('-')
+	else:
+		data['name'] = '_'.join(data['dev_path'].stem.split('_')[:-1])
+		data['var'] = ''
+
+
+	data['file_loaded'] = ''
 	if lib.is_loaded_in_hostapp(data, caller='gui_display'):
-		data['name_color'] = 'yellow'
+		data['nameColor'] = data['fileLoadedColor']
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 	elif lib.is_referenced_in_hostapp(data):
 		if lib.reference_is_loaded(data):
-			data['name_color'] = '#42e349'
+			data['nameColor'] = data['referenceLoadedColor']
 			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
 		else:
-			data['name_color'] = '#50a254'
+			data['nameColor'] = data['referenceUnloadedColor']
 			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
-	else:
-		data['name_color'] = 'lightblue'
-		data['file_loaded'] = ''
+
+	data['name_display'] = (
+		'<b><font color={nameColor}>{name}</font></b>'
+		' <font color={stepColor}>{step}</font>'
+		' <font color={varColor}>{var}</font>'
+	).format(**data)
 
 	if data.get('version'):
 		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
@@ -82,37 +105,12 @@ def _get_display_data(data, siblingsHACK=None):
 	data['warnings'] = data['file_size_pretty'] = ''
 	if filedata['exists']:
 		if not data['dev']['exists']:
-			#UGLY_THUMBNAIL_HACK = True
-			#if UGLY_THUMBNAIL_HACK:
-			#	if siblingsHACK:
-			#		if 1:
-			#			siblings = [x for x in siblingsHACK
-			#				        if x['entity']['id']==data['entity']['id']
-			#				        and x['step'] != data['step']]
-			#			[x['step'] for x in siblingsHACK]
-			#			[x['step'] for x in siblings]
-            #
-			#			thumbnails = []
-			#			for x in siblings:
-			#				if x.get('thumbnail'):
-			#					thumbnails.append(x['thumbnail'])
-			#				else:
-			#					x['thumbnail'] = eval(x['_thumbnail'])
-			#					thumbnails.append(x['thumbnail'])
-			#			#	[x.get('_thumbnail') for x in siblings]
-			#			#[x['thumbnail_path'] for x in thumbnails if x]
-			#			god_what_a_hack = [x for x in thumbnails
-			#				                if x and 'maya_default' not in x['thumbnail_path']]
-			#			if len(god_what_a_hack)>1:
-			#				god_what_a_hack
-			#			if god_what_a_hack:
-			#				data['thumbnail'] = god_what_a_hack[0]
-            #
+			# Removed hack that would use thumb from neighbour steps
 			data['warnings'] += '<font color=grey> - No ma file</font>'
 		if not data['pub']['exists']:
 			data['warnings'] += '<font color=grey> - No mb file</font>'
-		if not data['id']:
-			data['warnings'] += '<font color=grey> - Not registered</font>'
+		##if not data['id']:
+		##	data['warnings'] += '<font color=grey> - Not registered</font>'
 
 		if data['faen3812']['size_bytes']:
 			data['file_size_pretty'] = paths.size_pretty('', data['faen3812']['size_bytes'])
@@ -122,7 +120,6 @@ def _get_display_data(data, siblingsHACK=None):
 	if data['pub']['modified'] and data['dev']['modified'] \
 	   and (data['pub']['modified'] > data['dev']['modified']) \
 	   and (data['pub']['modified'] - data['dev']['modified']).seconds > 600:
-		# print data['pub']['modified'],'\n',data['dev']['modified']
 		time_diff = h.time_pretty(data['pub']['modified'] - data['dev']['modified']).split(',')[0]
 
 		data['disaster'] = (' <img src=":/status/rej">'
@@ -133,9 +130,8 @@ def _get_display_data(data, siblingsHACK=None):
 		                        data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S')))
 	else:
 		data['disaster'] = ''
-
-
 	return data, filedata
+
 
 def _get_card_html(data):
 	data, filedata = _get_display_data(data)

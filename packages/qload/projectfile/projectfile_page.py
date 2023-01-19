@@ -13,8 +13,7 @@ from . import projectfile_columns
 from . import projectfile_entity_tabs
 from . import projectfile_menu
 from . import projectfile_toolbar
-from . import projectfile_scratch
-from . import projectfile_scratch as scratch
+from . import projectfile_formatting as formatting
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
