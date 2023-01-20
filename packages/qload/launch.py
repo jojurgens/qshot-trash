@@ -26,7 +26,6 @@ if __name__=='__main__':
 
 import qshot
 from qshot import loggers
-import qshot.core.application
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
@@ -41,7 +40,7 @@ LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
 	_setup_logging()
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'heltsuper')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'bukkene')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):

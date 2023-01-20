@@ -25,7 +25,6 @@ else:
 	_splashscreen = None
 
 from qshot import api
-import qshot.core.application
 import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
@@ -37,9 +36,7 @@ import qshot.sql.helpers as sqh
 from . import constants as c
 from .context import Context
 from . import actions
-from . import integrator
 from . import publish_scratch
-from . import requests
 from . import actions
 from . import load_2020
 from . import load as load_2023
@@ -52,7 +49,7 @@ from qshot.gui.readers import task as readtasks
 
 MAYA = 'maya' in sys.executable
 
-class QloadApp(qshot.core.application.Application):
+class QloadApp(object):
 	__id__ = ['QLoad', __version__]
 	id_2018 = __id__ # compatibility hack
 
@@ -69,7 +66,9 @@ class QloadApp(qshot.core.application.Application):
 	    'show_publish_action': True,
 	    'show_new_asset_action': False,
 	    'sidebar_show_debug_buttons': False,
-	    'sidebar_show_workspace_combo': False}
+	    'sidebar_show_workspace_combo': False,
+		'show_quicklinks': False
+	}
 
 
 	def __init__(self,
@@ -81,12 +80,10 @@ class QloadApp(qshot.core.application.Application):
 		self.preferences2018 = self._cls_preferences(
 			self, defaults, save_prefs_to_db) # type: prefs.Preferences
 
-		self.registry = qshot.core.application.AppRegistry(self)
-		isinstance(self.registry, qshot.core.application.AppRegistry)
-
 		self.window = None
 		self._commands = {}
 		self.context = None
+		self._children = []
 
 		from qshot.core.gui import Gui
 		self.gui = Gui(self)
@@ -107,8 +104,32 @@ class QloadApp(qshot.core.application.Application):
 		self.api = QloadApi()
 		self.api.APP = self
 
+
+	def set_project(self, project=None, force=False):
+		self._log.debug('')
+		if project and project is getattr(self, 'project', None) and not force:
+			# bug: projectButton.changed is emitted twice
+			return
+		from qshot.api import Entity, cache
+		if isinstance(project, (api.Entity, api.cache.CachedEntity)):
+			self.project = project
+		elif isinstance(project, (dict, basestring, int, long)):
+			self.project = qshot.api.cache.ProjectCache2.get(project)
+		else:
+			self.project = project
+
+		if self.window:
+			self.window.logEntry('set_project',
+				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
+			self._log.info(str(project))
+			self.window.setProject(project)
+			self.window.sidebar.setProject(project)
+
 	def set_context(self, *args, **kwargs):
-		self.context = self.get_context(*args, **kwargs)
+		if args==(None,) and not kwargs:
+			self.context = None
+		else:
+			self.context = self.get_context(*args, **kwargs)
 		return self.context
 
 	def get_context(self,
@@ -135,6 +156,20 @@ class QloadApp(qshot.core.application.Application):
 
 	def update_context(self, **kwargs):
 		self.context._context_update(**kwargs)
+
+	def connect(self, child):
+		"""
+		Children may connect themselves to the app, in order to recieve the
+		context each time it is changed.
+		"""
+		if child not in self._children:
+			self._log.debug('Connected child %s to app' % child)
+			self._children.append(child)
+		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
+
+	def register_widget(self, objectName, widget, *x, **xx):
+		self.connect(widget)
 
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
@@ -183,7 +218,7 @@ class QloadApp(qshot.core.application.Application):
 				else:
 					print('Entities not changed')
 
-		if what=='tasksSelected':
+		elif what=='tasksSelected':
 			steps = [x['step'] for x in args['tasks']]
 			if steps != self.megaRefactor['steps']:
 				print('Steps changed: ' + ', '.join(steps))
@@ -212,23 +247,11 @@ class QloadApp(qshot.core.application.Application):
 
 		tasks = self.api.fetch_tasks(entities)
 		selectedSteps = taskGrid.selectedData()
-		selectedSteps = [x['id'] for x in selectedSteps]
+		selectedSteps = [x['id'] for x in selectedSteps
+						 if x['step']!='design']
+		taskGrid.VIEW.blockSignals(True)
 		taskGrid._loadGrid(tasks, slectRows=selectedSteps)
-
-	def set_project(self, project=None, force=False):
-		self._log.debug('')
-		if project and project is getattr(self, 'project', None) and not force:
-			# bug: projectButton.changed is emitted twice
-			return
-		super(QloadApp, self).set_project(project)
-		qshot.core.application.Application.set_project # ide helper
-
-		if self.window:
-			self.window.logEntry('set_project',
-				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
-			self._log.info(str(project))
-			self.window.setProject(project)
-			self.window.sidebar.setProject(project)
+		taskGrid.VIEW.blockSignals(False)
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -415,25 +438,6 @@ class QloadApp(qshot.core.application.Application):
 				result.append(x)
 			return result
 
-
-	# Removing dependency on old qschot.core.application class
-
-	def register_widget(self, *args, **kwargs):
-##		qshot.RAISE_HELL('register_widget')
-		super(QloadApp, self).register_widget(*args, **kwargs)
-
-	def connect_signal(self, *args, **kwargs):
-##		qshot.RAISE_HELL('connect_signal')
-		super(QloadApp, self).connect_signal(*args, **kwargs)
-
-	def context_from_path(self, *args, **kwargs):
-		qshot.RAISE_HELL('context_from_path')
-		super(QloadApp, self).context_from_path(*args, **kwargs)
-
-	def entity_from_path(self, *args, **kwargs):
-		qshot.RAISE_HELL('entity_from_path')
-		super(QloadApp, self).entity_from_path(*args, **kwargs)
-
 	def shutdown(self, _savePreferencesOnShitdonw2020=False):
 		if _savePreferencesOnShitdonw2020 and self.preferences2018:
 			self.preferences2018.save_preferences()
@@ -519,7 +523,6 @@ class QloadApi(object):
 				files = load_2020.load_filelist_2020(data, filters)
 
 		return files
-
 
 class QloadPreferences(qshot.core.preferences.Preferences):
 	_FUNKY_PREFS_REFACTOR_2020 = True

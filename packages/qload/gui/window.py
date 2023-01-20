@@ -59,7 +59,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		import qshot.gui.main_config as main_config
 		self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
 
-		self.app = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+		self.app = qshot.core.connect_app(self, APPX, 'PublishedWindow')
 		APPX.window = self
 		isinstance(self.app, qshot.core.Application)
 
@@ -75,7 +75,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def setProject(self, project):
 		# Called by app.set_project
-		self.app.clear_context()
+		self.app.set_context(None)
 		self._customSelection = None
 		if not filelist.DEPR_OLD:
 			self.fileList.clear()
@@ -205,7 +205,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def fileSelectionChanged(self, entities):
 		self._log.debug('')
 		if not entities:
-			self.app.clear_context()
+			self.app.set_context(None)
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return

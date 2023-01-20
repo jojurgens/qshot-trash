@@ -107,7 +107,7 @@ class MainWidget(_mainWidgetBase):
 																'acceptDropXXX': 123,})
 			self.fileList.buildPage()
 			app.register_widget('fileList', self.fileList)
-			app.connect_signal(self.fileList.widget.signal_command)
+			self.fileList.widget.signal_command.connect(app.execute_command)
 			self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
 			self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
 				lambda slection: self.onSelectionChanged(slection))
@@ -118,7 +118,8 @@ class MainWidget(_mainWidgetBase):
 		self.groupedView = self.groupedViewWidget.groupedView
 
 		self.app.register_widget('groupedView', self.groupedView)
-		self.app.connect_signal(self.groupedView.SIGNAL_COMMAND)
+		self.groupedView.SIGNAL_COMMAND.connect(app.execute_command)
+
 
 		# -------------------------------------------------------------------------
 		crashyWidget = QtGui.QWidget(self)
@@ -154,9 +155,9 @@ class MainWidget(_mainWidgetBase):
 		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
 	def setProject(self, project):
-		self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
-		if not DEPR_OLD:
-			self.fileList.toolBar.stepCombo.populate('Asset', project)
+		#self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
+		#if not DEPR_OLD:
+		#	self.fileList.toolBar.stepCombo.populate('Asset', project)
 		self.clear()
 
 	def slectedFiles(self):

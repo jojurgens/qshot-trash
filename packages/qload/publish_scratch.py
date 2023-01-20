@@ -33,7 +33,7 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
      'path': qshot.STORAGE + '/animando/misc/placeholders/x.png',
      'sizes': [64, 128, 240, 320, 512, 720]})
 
-def APP_execute_command(self, operation, args, __superclass_hack):
+def APP_execute_command(self, operation, args):
 	LOG.info("APP_execute_command '%s', %s" % (operation, args))
 	if 'filepath' in args:
 		filepath = Path(args['filepath'])

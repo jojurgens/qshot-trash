@@ -26,7 +26,6 @@ if __name__=='__main__':
 
 import qshot
 from qshot import loggers
-import qshot.core.application
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
