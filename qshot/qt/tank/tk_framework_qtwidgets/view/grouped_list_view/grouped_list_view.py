@@ -148,7 +148,7 @@ class GroupedListView(QtGui.QAbstractItemView):
 
         # initial values for the properties
         self._border = QtCore.QSize(6, 6)
-        self._group_spacing = 30
+        self._group_spacing = 10
         self._item_spacing = QtCore.QSize(4, 4)
 
         # default item delegate:

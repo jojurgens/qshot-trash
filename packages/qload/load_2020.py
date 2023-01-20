@@ -49,7 +49,8 @@ def load_filelist_2020(entities, filters, order_by='code'):
 	files2 = files1_db[:] # put each version of the file list into new vars, for debugging
 
 	for f in default_paths:
-		if 'step' in filters and f['step'] not in filters['step']:
+		if f['step']=='design' \
+		   or ('step' in filters and f['step'] not in filters['step']):
 			continue
 		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root

@@ -22,7 +22,7 @@ if __name__=='__main__':
 	sys.path.pop(0)
 	sys.path.insert(1, __file__.split('packages')[0]) # sys.path.insert allowed
 	import _init_qt
-	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
+	_qapp, _splashscreen = _init_qt._show_splashscreen('qconfig.jpg')
 
 import qshot
 from qshot import loggers

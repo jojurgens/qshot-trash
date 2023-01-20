@@ -59,7 +59,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 
-		if args['what']=='parent':
+		if operation=='parent':
 			path = filepath.parent
 		else:
 			path = filepath

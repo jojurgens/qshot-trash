@@ -9,6 +9,7 @@ class ToolBarBase(object):
 	_debug = loggers.getLogger(__name__+'.ToolBar').debug
 
 	def _addToolBarItems(self):
+		return
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 ##		if qshot.DEV:

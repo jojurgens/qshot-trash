@@ -49,7 +49,7 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	# registered ones
 	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
 	# cheap hack that returns all expected files on an asset
-	default_paths = get_default_paths_2023(entities, template=2023)
+	default_paths = get_default_paths_2023(entities, filters, template=2023)
 
 	"""
 	# Get all database records for projectfiles linked to given assets.
@@ -75,7 +75,8 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	db_files_by_entity = {}
 	files2 = []
 	for f in default_paths:
-		if 'step' in filters and f['step'] not in filters['step']:
+		if f['step']=='design' \
+		   or ('step' in filters and f['step'] not in filters['step']):
 			continue
 		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root
@@ -161,7 +162,7 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 
 
-def get_default_paths_2023(entities, steps=None, template=2020):
+def get_default_paths_2023(entities, steps=None, filters=None,  template=2020):
 	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
 	LOG.debug('get_default_paths')
 	paths = []
@@ -188,18 +189,17 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 			   }
 			# First get ALL available variants
 			stepdir = qtemplates._get_value('asset_stepdir', **tpl_args)
+			variants =  ['default']
 			if stepdir.exists():
-				variants = []
 				for subdir in stepdir.dirs():
 					variant_name = subdir.name
-					# Resolve full path to variant workfile, and add it to list of variants if it exists
-					variant_workfile = qtemplates._get_value('asset_workfile',
-															 variation = variant_name,
-															 **tpl_args)
-					if variant_workfile.exists():
-						variants.append(variant_name)
-			else:
-				variants = ['default']
+					if variant_name != 'default':
+						# Resolve full path to variant workfile, and add it to list of variants if it exists
+						variant_workfile = qtemplates._get_value('asset_workfile',
+																 variation = variant_name,
+																 **tpl_args)
+						if variant_workfile.exists():
+							variants.append(variant_name)
 
 			for variant in variants:
 				tpl_args['variation'] = variant

@@ -41,16 +41,23 @@ def _html(data, filedata, card):
 	return '\n'.join(text).format(**data)
 
 
+CELL_COLORS = {
+	'nameColor': '#E0D268',
+	'stepColor': 'lightblue',
+	'varColor': 'lightgreen',
+	'nameColorMissing': 'grey',
+	'stepColorMissing': '#91B3CC',
+	'varColorMissing': 'grey',
+	'referenceLoadedColor': '#42e349',
+	'referenceUnloadedColor': '#50a254',
+	'fileLoadedColor': 'yellow',
+	'b': '<b>',
+	'/b': '</b>',
+}
+
 def _get_display_data(data, siblingsHACK=None):
 	data = data.copy()
-	data.update({
-		'nameColor': 'yellow',
-		'stepColor': 'lightblue',
-		'varColor': 'lightgreen',
-		'referenceLoadedColor': '#42e349',
-		'referenceUnloadedColor': '#50a254',
-		'fileLoadedColor': 'yellow',
-		})
+	data.update(CELL_COLORS)
 
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
@@ -89,11 +96,18 @@ def _get_display_data(data, siblingsHACK=None):
 			data['nameColor'] = data['referenceUnloadedColor']
 			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
 
-	data['name_display'] = (
-		'<b><font color={nameColor}>{name}</font></b>'
-		' <font color={stepColor}>{step}</font>'
-		' <font color={varColor}>{var}</font>'
-	).format(**data)
+	if data['dev_exists'] or data['pub_exists']:
+		data['name_display'] = (
+			'{b}<font color={nameColor}>{name}</font>{/b}'
+			' <font color={stepColor}>{step}</font>'
+			' <font color={varColor}>{var}</font>'
+		).format(**data)
+	else:
+		data['name_display'] = (
+			'{b}<font color={nameColorMissing}>{name}</font>{/b}'
+			' <font color={stepColorMissing}>{step}</font>'
+			' <font color={varColorMissing}>{var}</font>'
+		).format(**data)
 
 	if data.get('version'):
 		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
@@ -125,7 +139,7 @@ def _get_display_data(data, siblingsHACK=None):
 		data['disaster'] = (' <img src=":/status/rej">'
 		                    ' <font color=yellow> Published file is %s newer'
 		                   ' than dev file </font>') % time_diff
-		data['disaster'] += ('<br><b>dev:</b> %s<br><b>pub:</b> %s' \
+		data['disaster'] += ('<br>{b}dev:{/b} %s<br>{b}pub:{/b} %s' \
 		                     % (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'),
 		                        data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S')))
 	else:

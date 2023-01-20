@@ -19,7 +19,8 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_xmas1.jpg'
+_SPLASHSCREEN_PATH = r'S:\pipeline\qscripts\qshot\qsdwesdwdw2w212.png'
+
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -232,16 +233,19 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	if filename.lower()[-3:] not in ('jpg', 'png'):
-		filename += '.jpg'
-	if qshot_deploy:
-		splashdir = qshot_deploy.SPLASHSCREENS + '/'
+	if ':' in  filename:
+		splash_pix = QtGui.QPixmap(filename)
 	else:
-		splashdir = os.path.dirname(__file__) + '/splashscreens/'
-	if os.path.exists(splashdir + filename):
-		splash_pix = QtGui.QPixmap(splashdir + filename)
-	else:
-		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
+		if filename.lower()[-3:] not in ('jpg', 'png'):
+			filename += '.jpg'
+		if qshot_deploy:
+			splashdir = qshot_deploy.SPLASHSCREENS + '/'
+		else:
+			splashdir = os.path.dirname(__file__) + '/splashscreens/'
+		if os.path.exists(splashdir + filename):
+			splash_pix = QtGui.QPixmap(splashdir + filename)
+		else:
+			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
@@ -298,11 +302,14 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 
 def splashScreenPixmap():
 	from  qshot.qt import QtGui
-	splashdir = ROOTDIR + '/splashscreens/'
-	if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
-		pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
+	if ':' in _SPLASHSCREEN_PATH:
+		pix = QtGui.QPixmap(_SPLASHSCREEN_PATH)
 	else:
-		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
+		splashdir = ROOTDIR + '/splashscreens/'
+		if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
+			pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
+		else:
+			pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
 	return pix
 
 def _showSplashScreenMessage(msg, really_show=False):

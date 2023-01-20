@@ -23,9 +23,10 @@ class SideBar(qtw.Widget):
 			self.mainLayout.addWidget(self.entityListWidget)
 
 			self.taskListWidget = TaskList(self, app)
-			self.taskListWidget.selectionChanged.connect(self.onFiltersChanged)#lambda t: app.set_task(t))
+			self.taskListWidget.selectionChanged.connect(
+				self.onFiltersChanged)#lambda t: app.set_task(t))
 			#self.taskListWidget.setMaximumWidth(230)
-			self.taskListWidget.setMaximumHeight(300)
+			self.taskListWidget.setMaximumHeight(200)
 			self.mainLayout.addWidget(self.taskListWidget)
 
 		self.setContentsMargins(10,5,5,0)
@@ -37,7 +38,6 @@ class SideBar(qtw.Widget):
 
 	def onAssetSelectionChanged(self, entities):
 		self.entitySelected.emit(entities)
-
 
 	def onFiltersChanged(self, entities):
 		self.taskListWidget.setEntity(entities)

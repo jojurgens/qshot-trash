@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot import qgrid
 from qshot import Path, loggers

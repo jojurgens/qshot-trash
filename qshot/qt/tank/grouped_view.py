@@ -44,6 +44,8 @@ class TankModel(QtGui.QStandardItemModel):
             {'group': 'Benny', 'step': 'groom' , 'tags': 'fillifjonka-9'},
             {'group': 'Benny', 'step': 'drape' , 'tags': 'FlatFish'},
         ]
+        # [e['group'] for e in contents]
+        # [e['thingamaboob'] for e in contents]
 
         for entry in contents:
             parent = self.invisibleRootItem()
@@ -61,32 +63,6 @@ class TankModel(QtGui.QStandardItemModel):
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
-
-##        contents = [
-##            '|A|Bobby|model',
-##            '|A|Bobby|shapes',
-##            '|A|Bobby|look',
-##            '|A|Bobby|groom',
-##            '|B|Bobby|drape',
-##            '|B|Benny|model',
-##            '|B|Benny|shapes',
-##            '|B|Benny|look',
-##            '|C|Benny|groom',
-##            '|C|Benny|drape',
-##        ]
-##
-##        for content in contents:
-##            parent = self.invisibleRootItem()
-##            for word in content.split("|")[1:]:
-##                for i in range(parent.rowCount()):
-##                    item = parent.child(i)
-##                    if item.text() == word:
-##                        it = item
-##                        break
-##                else:
-##                    it = QtGui.QStandardItem(word)
-##                    parent.setChild(parent.rowCount(), it)
-##                parent = it
 
 
 class TankView(GroupedListView):
@@ -112,7 +88,9 @@ class TankGroupWidget(GroupWidgetBase):
         # create the checkbox that indicates the toggled/expanded state for
         # the group:
         self._cb = QtGui.QCheckBox(self)
-        self._cb.hide()
+        self._cb.setStyleSheet('color:white')
+        self._cb.setMinimumWidth(333)
+        #self._cb.hide()
         # and add it to a basic layout:
         layout = QtGui.QHBoxLayout(self)
         layout.addWidget(self._cb)
@@ -197,7 +175,6 @@ class TankDelegate(GroupedListViewItemDelegate):
 				         textRect.height() - 4, # not -10, because the row might not be high enough for this
 				         Qt.AlignLeft | Qt.AlignTop,
 				         str(textAreaWidth) + ' '+data['step']+'\n'+data['tags'])
-
 
         color = QtGui.QColor('green')
         painter.setPen(color.toRgb())
