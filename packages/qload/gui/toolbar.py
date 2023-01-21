@@ -16,6 +16,7 @@ from ..actions import _ACTIONS, _tooltip
 
 class QLoadToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
+
 	def __init__(self, parent, options):
 		assert parent is not None
 		super(QLoadToolBar, self).__init__(parent)

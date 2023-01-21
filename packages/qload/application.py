@@ -99,7 +99,9 @@ class QloadApp(object):
 		isinstance(self.preferences2018, QloadPreferences)
 		self.megaRefactor = {
 			'entities': None,
-			'steps': None
+			'steps': None,
+			'hide_missing': False,
+			'published_only': False
 		}
 		self.api = QloadApi()
 		self.api.APP = self
@@ -187,9 +189,7 @@ class QloadApp(object):
 
 	def megaRefactorMethod(self, what, args):
 		if what=='reload20298':
-			files = self.api.get_files(self.megaRefactor['entities'],
-									   self.window.ctx,
-									   self.megaRefactor['steps'])
+			files = self.api.get_files(**self.megaRefactor)
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			return
 
@@ -197,13 +197,16 @@ class QloadApp(object):
 		#	return
 
 		load = False
-		entities, steps = args.get('entities'), args.get('steps')
+		#entities, steps = args.get('entities'), args.get('steps')
 
-		if what=='entitiesSelected':
+		if what=='set_gui_option':
+			self.megaRefactor.update(args)
+			load = True
+		elif what=='entitiesSelected':
 			entities = args.get('entities')
 			if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
-				files = self.api.get_files(args['entities'], self.window.ctx,
-										   self.megaRefactor['steps'])
+				self.megaRefactor['entities'] = entities
+				files = self.api.get_files(**self.megaRefactor)
 				self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
 			else:
 				entities = args.get('entities')
@@ -231,8 +234,7 @@ class QloadApp(object):
 			entities = self.megaRefactor['entities']
 			self.currentEntity = entities[0]
 
-			files = self.api.get_files(entities, self.window.ctx,
-									   self.megaRefactor['steps'])
+			files = self.api.get_files(**self.megaRefactor)
 			self.set_context(entities, steps=self.megaRefactor['steps'])
 			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
@@ -313,17 +315,16 @@ class QloadApp(object):
 			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
 
 		elif operation==c.CREATE_THUMBNAIL:
-			publish_scratch.APP_execute_command(self, operation,
-												{'entities': self.context.current_variations},
-												qshot.core.application.Application)
+			publish_scratch.APP_execute_command(
+				self, operation,
+				{'entities': self.context.current_variations})
 
 		else:
 			args = {
 				'variation': self.context.current_variations[0],
 				'filepath': self.context.current_variations[0].dev_path,
 			}
-			publish_scratch.APP_execute_command(self, operation, args,
-		                                    qshot.core.application.Application)
+			publish_scratch.APP_execute_command(self, operation, args)
 
 	def _execute_with_catch(self, func, *args, **kwargs):
 		if os.getenv('USERNAME')=='jo.jurgens': # ok
@@ -489,7 +490,11 @@ class QloadApi(object):
 		data = sorted(data, key=lambda x: x['id'])
 		return data
 
-	def get_files(self, entities, context, steps):
+	def get_files(self,
+				  entities, # type: list
+				  steps, # type: list
+				  hide_missing=False,
+				  published_only=False):
 		sqh.replace_sessions(caller=__name__+'MainWidget.get_files') # Reconnect before loading files in qload
 
 		if not isinstance(entities, (list, tuple)):
@@ -500,11 +505,11 @@ class QloadApi(object):
 			files = load_2020.load_custom_filelist(self.APP, entities[0])
 			self.APP.WINDOW._customSelection[0] # depr
 		else:
-			if steps:
-				filters = {'step': steps}
-			else:
-				filters = {} # self.groupedViewWidget.toolBar.getFilters()
-			self.APP.WINDOW.fileList._loadArguments_hack = (entities, context) # probably redundant
+			filters = {
+				'steps': steps,
+				'hide_missing': hide_missing,
+				'published_only': published_only
+			}
 
 			# filter hack @9e4901
 			# Simplify entity data so that it only contains what is needed.

@@ -34,7 +34,7 @@ class GroupedViewWidget(QtGui.QWidget):
 		model = grouped_view.GroupedViewModel(w)
 		w.setModel(model)
 
-		self.toolBar = prf_toolbar.GroupedViewToolBar(self)
+		self.toolBar = prf_toolbar.ToolBar(self)
 
 		self.mainLayout.addWidget(self.toolBar)
 		self.mainLayout.addWidget(self.splitter)
@@ -111,7 +111,7 @@ class MainWidget(_mainWidgetBase):
 			self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
 			self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
 				lambda slection: self.onSelectionChanged(slection))
-			self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
+##			self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 
 		# -------------------------------------------------------------------------
 		self.groupedViewWidget = GroupedViewWidget(self, self.app)
@@ -119,7 +119,6 @@ class MainWidget(_mainWidgetBase):
 
 		self.app.register_widget('groupedView', self.groupedView)
 		self.groupedView.SIGNAL_COMMAND.connect(app.execute_command)
-
 
 		# -------------------------------------------------------------------------
 		crashyWidget = QtGui.QWidget(self)
@@ -152,7 +151,7 @@ class MainWidget(_mainWidgetBase):
 		self.groupedView.ITEMS_SELECTED.connect(ITEMS_SELECTED)
 		self.groupedView.ITEM_DOUBLECLICK.connect(ITEM_DOUBLECLICK)
 		self.groupedView.SIGNAL_COMMAND.connect(SIGNAL_COMMAND)
-		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
+##		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
 	def setProject(self, project):
 		#self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
