@@ -334,7 +334,7 @@ class Command(QtCore.QObject):
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
-		self._log.nag(self._name)
+		#self._log.nag(self._name)
 
 	def raise_exception(self, err):
 		self._log.error(repr(err))

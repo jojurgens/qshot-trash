@@ -165,7 +165,6 @@ class ToolBar(QtGui.QToolBar):
 		                                qicons.view.bar_chart_grey.QIcon, flat=False,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
-		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
 	# what's this?
 	def _add_edit_button(self, force=False):

@@ -86,6 +86,20 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	qshot.qt.style.applyQshotStyle(gui)
 	app.WINDOW = gui
+
+	if 1:#qshot.HOSTNAME != 'stasjon109':
+		exe = qshot.EXECUTABLE
+		if exe=='maya':
+			try:
+				import pymel.all as p
+				exe = 'maya %s' % p.mel.getApplicationVersionAsFloat()
+			except:
+				pass
+
+		qshot.report_message('Started QLoad %s' % qshot.__version__,
+							 'info',
+							 extra_data={'user': qshot.USERNAME, 'exe': exe})
+		
 	return app, gui
 
 """

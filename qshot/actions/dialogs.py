@@ -59,7 +59,7 @@ class showScheduleWindow(qshot.Command):
 		else:
 			args = {'sequences': [shot.seqname],
 			        'shot_ids': [shot.id]}
-			self.parent._command_delegator('jump_to', args)
+			self.parent._command_delegator('setSelectedSequences', args)
 
 	def shotUpdated(self, args):
 		shotPage = self.shotPage()

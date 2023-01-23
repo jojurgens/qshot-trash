@@ -157,8 +157,8 @@ class SideBarGui(_SideBarGui_base):
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
-	def clearGuiFilters(self, blockSignals=False): # overridden by task_sidebar - only used by jump_to
-		self._log.debug('')
+	def clearGuiFilters(self, blockSignals=False):
+		# overridden by task_sidebar - only used by setSelectedSequences
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			self.refreshClearButtons()

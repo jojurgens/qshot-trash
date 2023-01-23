@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-__version__ = '4.0-alpha3'
+__version__ = '4.0-alpha4'
 
 def launch():
 	from .manage import launch
@@ -18,8 +18,10 @@ CHECK_FILE = True
 SHOW_SUBTABS = True
 QGRID = 'whenVisible' # crash galore in Maya
 # Just to be on the safe side...
-
-import studio
-studio.add_qsnap()
-studio.add_qtemplates()
-studio.add_qcam()
+try:
+	import studio
+	studio.add_qsnap()
+	studio.add_qtemplates()
+	studio.add_qcam()
+except:
+	pass

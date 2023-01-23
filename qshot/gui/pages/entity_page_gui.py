@@ -614,24 +614,25 @@ class EntityPage_Gui(object):
 			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
 			                                  blockSignals=True)
 
-		toolbar.signal_reload_grid.connect(lambda: \
-	                    self.page.reloadGridFromPage(caller='jklhlkjhklj',
+		if hasattr(toolbar, 'signal_reload_grid'):
+			toolbar.signal_reload_grid.connect(
+			    lambda: self.page.reloadGridFromPage(caller='jklhlkjhklj',
 													 emit_selection_changed=True,
 	                                                 busyCursor=True))
 
-		# Replacing signal_reload_grid with reloadFromToolbarSignal. the latter can pass args as well
-		toolbar.reloadFromToolbarSignal.connect(lambda args: \
-	                    self.page.reloadGridFromPage(caller='3o32ndid',
-													 emit_selection_changed=True,
-	                                                 busyCursor=True,
-													 **args))
+			# Replacing signal_reload_grid with reloadFromToolbarSignal. the latter can pass args as well
+			toolbar.reloadFromToolbarSignal.connect(
+			    lambda args: self.page.reloadGridFromPage(caller='3o32ndid',
+				                                         emit_selection_changed=True,
+				                                         busyCursor=True,
+				                                         **args))
 
-		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
-		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
-		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
-		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
-		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
-		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
+			toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
+			toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
+			toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
+			toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
+			toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
+			toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 

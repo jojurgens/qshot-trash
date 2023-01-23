@@ -61,7 +61,6 @@ def get_page_module(page_type, projectname, what, default=None):
 		##	module = imp.load_module(page_type, *found_module)
 		##	return module
 
-	# @import_error_wtf
 	# Module name must use '/' instead of '.' - otherwise we get some strange
 	# errors when importing the same modules with standard Python `import`
 	module_name = package_dir.split('qshot')[-1]

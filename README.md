@@ -3,6 +3,193 @@ qshot
 
 Now with new and better bugs
 
+3.9.0
+------------------
+*February 2022*
+
+
+ADDED PYTHON 3 SUPPORT
+
+QLOAD
+  QLoad: Filter missing files, publsihed only
+  QLoad: Remove dependency on old Qshot app
+  QLoad: FileList pretty colors
+  QLoad: Show varants/variations in filelist
+  QLoad: Create variant/variation
+  Separate loading for 2020 and 2023 template projects
+  SQL: Made Project.path_template a float; added ProjectFile/PublishEvent variation/version
+  QLoad: Renamed action methods/constants
+  QLoad fixes
+  QLoad: Removing dependency on old Qshot app
+  QLoad: Pass variation, not context, to commands
+  QLoad context refactor
+  QLoad: refactoring loading - move load functionality to App/Api
+  QLoad: Mega refactor sidebar, add tasks/step box
+  Synced qload_old with current qload; uses QTemplates for 2020 paths
+  Split qload and qload_old
+  
+  Qshot @ home fixes (sqlite etc)
+  Deprecated nuke sm stuff
+  
+-------------------------------------------------------------------------------
+  
+PATHS/QTEMPLATES
+  paths: Deprecating some old resolve functions
+  Deleted qshot/programs/maya - moved `programs/maya/scene` to `programs/maya_scene.py`
+  Deprecated path columns on Asset page
+  paths: Rearranging the furniture - added filesys folder and moved lots'a stuff there
+  paths: Takin' out the trash
+  paths: Replace calls to deprecated functions
+  paths: Takin' out the trash - Deleted old QLoad functions for creating Maya files - qload.integrator.create_maya_scene(), create_files.create_mayafile(), create_files._get_maya_assetfile_paths()
+  paths: Cleanup open dir commands
+  paths: Completely replace tasks > create files/folders commands with new version that uses qtemplates
+  Trying to refactor asset path getting to work with both old and new systems
+  paths: Merge most create assetfiles functions
+  paths: Move default assetfiles getter
+  paths: Refactor creating asset files from task menu
+  Rerouting calls to old assetpath functions (path_from_entity, default_assetfiles, default_assetdirs)
+  Paths: Rerouting calls to old assetpath functions (path_from_entity, default_assetfiles, default_assetdirs)
+  START PATHS REFACTOR - deprecating a lot of old ProjectPaths
+  Merge all extra QPath classes back into one class
+  
+-------------------------------------------------------------------------------
+  
+API  
+  SQL: Removed Slate -> ShotGroup relation
+  API: Avoid tablename error on aliased tables
+  API: Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
+  API: add_to_session arg when creating SqlAclhemy records
+  API ProjectCache: Refetch project if not found in cache, in case it's brand new
+  SQL: Removed Slate -> ShotGroup relation
+  API: Avoid tablename error on aliased tables
+  API: Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
+  API: add_to_session arg when creating SqlAclhemy records
+  
+  SQL: Improve auto setting created_at, 'created_by_str', retired
+  api: Added better repr, repr_object (moved from list base class)
+  api: better EngtityList repr, repr_object()
+  api: Added reader methods: Asset get_shotinfo(), Task get_work()
+  Funky new csv exporter. This provides data in the same format as when exporting CSV from gui, and is compatible with Kenneth's Google Sheets setup
+  
+  SQL Department table; association proxy
+  Extract Project & User to separate package; working on Department and Roles
+  Extracting Project and User tables with Git history
+  Extracting Project and User tables with Git history
+  Extract Project & User to separate package; working on Department and Roles
+  Added api.create, api.rest.create
+  Added qshot.api.rest
+  Fixed passing columns to api find/query
+  
+-------------------------------------------------------------------------------
+
+  config.naming cleanup; moved get_versionname_from_path() to Version model
+  ProjectCache: Refetch project if not found in cache, in case it's brand new
+  Clean config.naming; moved get_versionname_from_path() to Version model
+  qt.window / qt.window2 cleanup
+  Simplify SqlAlchemy imports
+  Alias ProjectPaths.get() > _ppget()
+  Houdini fixes
+  Maya fixes; improve sys.path hacks
+  
+  Qt Style: 
+    Optionally pass widget to applyStyle() - uses QApplication otherwise
+    get_status_color() optionally return QColor
+    QShot header stylesheet fixes
+    QClock header cleanup
+  
+  QGrid: 
+    Optimize model.index() and a few other methods by reducing number of calls to item.childItems(). Added insane amount of ugly debug & timing code
+    QGrid cleaning
+    QHGrid3: Deleted most crashiness testing (old item deletion bug)
+    QGrid 3: Removed a lot of old model debug code that was used to deal with PySIde crashing
+    QGrid cleaning
+    QGrid: Fixed evil problem with first grouping column disappearing in Qt 5 (more or less, anyway)
+  
+  QClock ActivityPanel: Don't clear TaskList after creating TaskWorks
+  Create multiple TaskWorks at te same time - Multi-select tasks in ActivityPanel and pass list of tasks up to main QCLock app, loop through tasks and create those we need
+  QClock ActivityPanel: Improve DebugPanel
+  QClock ActivityPanel: Apply text filters on next load
+  
+  SqLite fixes
+  Cleanup database config
+  Py3 bugfix + clean saving feed entry when syncing activities
+  qtcolors cleanup
+  QProject: Mega Qore>Qshot sync system - BaseRole, Role, Department
+  Qgrid group sorting (Deadline batch) WORKS (py3 branch)
+  Added Department & BaseRole pages, moved Role page to QProject
+  Separate QProject header bar, with separate custom pages menu
+  Improved Qore sync projects
+  Import page modules from qproject folder
+  3.7.7-beta1
+  Hide new project form from most users
+  Resolve path - pass list of paths
+  PyQt5 fixes
+  Mega qt.window refactor
+  timecode py3 division
+  ui fixes
+  Update ui files
+  Qt ui builder: Use only main one; fix py3 unicode, thumbnail path in ui files
+  START QPROJECT: Sync Qore Positions > Qshot Roles. Mega refactor Role table. Added Department and base Role tables. Sync script
+  sql roles/departments - deleted work stuff, renamed things
+  sql roles/departments - moved stuff where they belong
+  move boogers
+  ProjectUserRole, Department association proxy (mega dev)
+  Delete TagEditor3
+  SqlAlchemy 1.4 fixes
+  Repaired Qt ColorScheme editor
+  Sync qdebug
+  SqlAlchemy 1.4 fix - query.fetch_all().keys() has been deprecated
+  py3 fixes
+  
+QCLOCK
+Extracting taskwork reading to separate function
+  Move taskwork reader functions to separate module
+  QGrid sorting - qgrid3 only on dev branch for now
+  meh
+  
+  RollBar - Removed support for Django, Werkzeig, Tornado etc
+  QDebug - updated refresh.py for Python 3; some cleaning
+  qdebug.widgets - Don't add widgets to Qshot's version of QDebug
+  
+  Make qshot.database_config a function and delay importing SqlAlchemy, pymysql etc. This makes it possible to import qshot without loading all the database stuff, which is slightly faster and a bit cleaner
+
+  Added env vars 'QSHOT_MYSQL_URL', 'QSHOT_TEST_DB' to override database
+  
+  Cleaning apps/export_data
+  
+  
+  
+  py3
+  qdebug fixes
+  qdebug: Moved assert_raises(), run_test() to qdebug/helpers.py
+  Deleted lib/debug.py; deprecated functions that have been moved to QDebug
+  Deleted lib/debug.py, app/core DebugHelpers
+  Deprecating qshot.lib.debug - replace with qdebug
+  qdebug.widgets: Move and replace calls to build_logwindow_button(), build_debugbar() etc;
+  qdebug: Replace calls to lib/debug.py and core/support.py with qdebug
+  qdebug: Move most lib/debug.py and core/support.py into qdebug - old methods commented out and will soon be deleted - lib/debug.py:     wing, typecheck, swallow_stdout, show_stacktrace, list_callable  build_debug_button, build_debugbar core/support.py:    refresh, catch_errors, RAISE_HELL    report_message, report_exception Replace deprecation_warning with RAISE_HELL() Replace swallow with catch_error
+  qdebug: Some qshot specific hacks for Qshot version of QDebug - use Qshot project in Rollbar; also clear page module cache when refreshing code
+  qdebug: Cleanup calls to wing() and refresh() - deduplicate code
+  qdebug: Cleanup showTracebackDialog()
+  Merge QDebug branch to 3.7
+  Removing self.app from context menus
+  
+  
+  Qt style fixes - PySide2 qrc; css typo; apply style cleanup
+  QTSTYLE - mega refactor of Qt stylesheets and color settings
+  QTSTYLE - mega refactor of Qt stylesheets and color settings
+
+# Conflicts:
+#	_init_qt.py
+#	_qshot_bootstrap.py
+#	qshot/entities/shot/page/nuke_menu.py
+#	qshot/sql/schema.py
+
+
+
+
+
+
 3.8.2
 ------------------
 *December 2022*

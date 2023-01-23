@@ -98,7 +98,10 @@ def launch(parent=None, splashscreen=None, show=True,
 	QSHOT_APP_WINDOW = [app, gui]
 	if show:
 		gui.show()
-	qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
+	if qshot.HOSTNAME != 'stasjon109':
+		qshot.report_message('Started Qshot %s!!' % qshot.__version__,
+							 'info',
+							 extra_data={'user': qshot.USERNAME})
 	return app, gui
 
 def _run_with_coverage():
