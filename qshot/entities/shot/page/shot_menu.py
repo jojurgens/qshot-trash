@@ -170,7 +170,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
-		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
+		self.signal_command.emit('setSelectedSequences', {'what': 'Shot', 'sequences': seqs})
+
 	def showScanVersionsDialog(self):
 		import qshot.apps.scan_versions.gui as gui
 		rows = self.selectedEntities()

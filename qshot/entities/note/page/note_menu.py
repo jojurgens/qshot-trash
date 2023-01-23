@@ -61,6 +61,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if shot_ids:
 			self.signal_command.emit('setSelectedSequences',
 				                     {'jumpToPage': 'Shot',
+				                      'project': self.selected[0].sourcedata['project'],
 				                      'shot_ids': shot_ids,
 				                      'sequences': seq_ids})
 

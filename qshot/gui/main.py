@@ -722,30 +722,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 									after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
 
-		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):
-			# When jumping from sequence to shot page,
-			# or selecting 'Show all shots in Sequence' in shot contextmenu,
-			# Then we'll just select the corresponding sequences in the seqlist.
-
-			# When jumping from Version, Note, Take pages to Shot page,
-			# on the other hand, we need to load specific shots
-			toPage = args.pop('jumpToPage', args.pop('what', None))
-			project = args.pop('project', self.project)
-			page = self.setPage(toPage, project,
-		                        setProject = True,
-		                        clear = True,
-		                        after_switch_args = {'cancel_initial_load': True})
-
-			if what in ('jump_to', 'setSelectedSequences'):
-				page.setSelectedSequences(**args)
-			else:
-				if 'textSearch' in args:
-					page.setTextSearch(args['textSearch'])
-				else:
-					ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
-					page.setCustomSearch(ids)
-
-			QtGui.QApplication.processEvents() # ok
+		elif what in ('jump_to2', 'setSelectedSequences'):
+			if 'project' not in args:
+				args['project'] = self.project
+			self.pageLoader.jumpTo(what, args)
 
 		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -1042,6 +1022,34 @@ class PageLoader(object):
 			self._setProject(default)
 		else:
 			self._setProject(alternate)
+
+	def jumpTo(self, what, args):
+		# When jumping from sequence to shot page,
+		# or selecting 'Show all shots in Sequence' in shot contextmenu,
+		# Then we'll just select the corresponding sequences in the seqlist.
+
+		# When jumping from Version, Note, Take pages to Shot page,
+		# on the other hand, we need to load specific shots
+		toPage = args.pop('jumpToPage', args.pop('page', self.w.page().page_type))
+		project = args.pop('project')
+		page = self._setPage(toPage, project,
+							 setProject = True,
+							 clear = True,
+							 after_switch_args = {
+								 'cancel_initial_load': True
+							 })
+
+		if what in ('setSelectedSequences',):
+			page.setSelectedSequences(**args)
+		else:
+			if 'textSearch' in args:
+				page.setTextSearch(args['textSearch'])
+			else:
+				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
+				page.setCustomSearch(ids)
+
+		QtGui.QApplication.processEvents() # ok
+
 
 def launch(**kwargs):
 	import qshot.gui.manage as manage
