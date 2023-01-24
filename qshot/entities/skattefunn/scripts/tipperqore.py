@@ -86,17 +86,23 @@ def get_qore(qs_users, qs_projects, cached=False):
 	else:
 		# Fetch Qore data and normalize so that we get one day per entry,
 		# instead of Sam and Aanerud's retarded schema
-		if qshot.__version__.startswith('3.6'):
-			import qshot.apps.fmsync.filemaker as fm
-		else:
-			import qshot.apps.qclock_old.qore_readers as fm
+		import qshot.apps.qclock_old.qore_readers as fm
 
-		hours = fm.normalize_hours({'conditions': [['sheet_year', 'is', YEAR]],
-									'operator': 'all'},
-								   qshot_activities=True)
+		hours = fm.normalize_hours(
+			{
+			'conditions': [
+				['sheet_year', 'is', YEAR],
+				['sheet_month', 'is', 9],
+				],
+			'operator': 'all'
+			},
+			qshot_activities=True
+		)
+
 		hrs = []
 		for row in hours:
-			if row['hours'] and row['date'].year == YEAR:
+			if row['hours'] and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):
+				print(row['date'])
 				row['ORIGINAL'] = row.copy()
 
 				row['code'] = (u'{date} - {fm_project_name} - '
@@ -175,8 +181,8 @@ if __name__=='__main__':
 SELECT COUNT(id), ac_label FROM Skattefunn WHERE retired=0 GROUP BY ac_label
 
 UPDATE Skattefunn SET ignore=1 WHERE ac_label LIKE 'SEQ:%' OR ac_label LIKE 'CHAR:%' OR ac_label LIKE 'SET:%' OR ac_label LIKE 'PROP:%'
-UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('PRODUSENT', 'PROSJEKTLEDER/LINE PRODUCER', 'REGISSØR', 'PRE-PROD: DESIGN')
-UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('ANIMATION SUPERVISOR', 'MØTER - DAILIES/WEEKLIES', 'PRE-PROD: STORYBOARD/ANIMATIC', 'Personalmøte',
+UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('PRODUSENT', 'PROSJEKTLEDER/LINE PRODUCER', 'REGISSï¿½R', 'PRE-PROD: DESIGN')
+UPDATE Skattefunn SET ignore=1 WHERE ac_label IN ('ANIMATION SUPERVISOR', 'Mï¿½TER - DAILIES/WEEKLIES', 'PRE-PROD: STORYBOARD/ANIMATIC', 'Personalmï¿½te',
     'PRE-PROD: PRODUKSJONSLEDER', 'PRE-PROD: PRODUSKJONSDESIGNER', 'PRE-PROD: PROSJEKTLEDER/LINE PRODUCER', 'UTVIKLING: DESIGN', 'PRODUKSJONSLEDER',
 'Service (med kommentar)', 'MANUSKRIPT', 'PRE-PROD: ANIMASJONREGI', 'Design')
 
