@@ -11,7 +11,7 @@ from qshot.config import drives
 from qshot.config.tasks.step import get_steps
 
 try:
-	from qshot.programs.maya_scene import MayaScene as _MayaScene
+	from qshot.programs.maya.scene import MayaScene as _MayaScene
 except Exception as err:
 	class _MayaScene(Path):
 		MAYASCENE_IMPORT_ERROR = err

@@ -7,7 +7,7 @@ import qshot.config.tasks as cnft
 from qshot.projectpaths.projectpaths import ProjectPaths
 from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import FEATURE, COMMERCIAL
-from qshot.programs.maya_scene import MayaScene
+from qshot.programs.maya.scene import MayaScene
 from qshot.qsix import map2
 
 PADDING = 5

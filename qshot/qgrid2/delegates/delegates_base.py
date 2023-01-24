@@ -627,9 +627,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				color = Color2(qtstylecolors.versionSummary.gridBackground)
 				COLORS.update({
 					'Shot>Version':                 True,
-					'cachedColors_rowLightRefactor': background,
-					'cachedColors_rowDarkRefactor':  background.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':         background.hsvChange(0, 15, -10)
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
 				})
 
 		elif columnConfig.datatype == 'task':

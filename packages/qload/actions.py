@@ -452,7 +452,7 @@ class _SnapShot_Register_base(Command):
 
 		elif c.MAYA and Path(_sceneName())._path_equal(filepath) and show_thumbnail_dialog:
 			self._log.debug('Show save prompt')
-			import qshot.programs.maya_scene as scene
+			import qshot.programs.maya.scene as scene
 			scene.savePrompt(ignoreEmptyScene=True) # FixMe: Do we really wanna save?
 
 			if not message and operation==c.REGISTER_EXISTING_FILE:

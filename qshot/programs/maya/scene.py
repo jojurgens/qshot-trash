@@ -9,7 +9,7 @@ __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo
 
 if __name__=='__main__':
 	import time
-	from qshot.programs.maya_scene import MayaScene
+	from qshot.programs.maya.scene import MayaScene
 	mf = MayaScene(r"N:\kardemommeby\feature\footage\q004.0\anim\q004.0_anim.ma")
 	requires = mf.getRequires()
 
@@ -36,6 +36,7 @@ if __name__=='__main__':
 import time, sys
 import logging
 from qshot import Path, sdict
+from qshot.programs.maya import read_ascii
 
 if 'maya' in sys.executable:
 	import pymel.all as p
