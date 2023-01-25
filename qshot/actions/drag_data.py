@@ -5,7 +5,6 @@ import qshot
 from qshot import api, Path
 import qshot.projectpaths.assetpath2 as ap2
 from qshot import filesys
-import qshot.apps.qload.refactor_create_assetfiles as qlpaths_assfiles
 from qshot.config.tasks.step import get_steps_all
 
 from qshot import loggers
@@ -74,17 +73,43 @@ def getMayaDragData(entities):
 	# be executed when the user releases the mouse button.
 	LOG.info('Create drop data for %s' % ', '.join([e['code'] for e in entities]))
 	entity_data = []
+	steps =  get_steps_all()
 	for e in entities:
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,
 									   extra_columns = ['type', 'subtype'])
 			import qload.paths as paths
-			entry['files'] = paths.get_default_paths([e], serializable=1)
+			from qshot.filesys import paths
+			entry['files'] = {}
+			for step in steps:
+				if step!='design':
+					entry['files'][str(step)] = {
+						'dev': paths.path_from_entity(e, step, default_devfile=True).str,
+						'pub': paths.path_from_entity(e, step, default_pubfile=True).str,
+					}
+					#paths.default_assetfiles([e], step)
+			#entry['files'] = paths.get_default_paths([e], serializable=1)
 		entity_data.append(entry)
 
-	steps =  get_steps_all()
 	steplist = []
-	for step in entity_data[0]['files'].keys():
+	for step in steps:#entity_data[0]['files'].keys():
+		"""{'assfx': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/assfx/dev/backpackBukkene_assfx.ma',
+           'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/assfx/backpackBukkene_assfx.mb'},
+		   'cloth': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/cloth/dev/backpackBukkene_cloth.ma',
+					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/cloth/backpackBukkene_cloth.mb'},
+		   'design': {'dev': [], 'publish': {}},
+		   'groom': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/groom/dev/backpackBukkene_groom.ma',
+					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/groom/backpackBukkene_groom.mb'},
+		   'look': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/look/dev/backpackBukkene_look.ma',
+					'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/look/backpackBukkene_look.mb'},
+		   'model': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/model/dev/backpackBukkene_model.ma',
+					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/model/backpackBukkene_model.mb'},
+		   'rig': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/rig/dev/backpackBukkene_rig.ma',
+				   'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/rig/backpackBukkene_rig.mb'},
+		   'setdress': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/setdress/dev/backpackBukkene_setdress.ma',
+						'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/setdress/backpackBukkene_setdress.mb'},
+		   'shapes': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/shapes/dev/backpackBukkene_shapes.ma',
+					  'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/shapes/backpackBukkene_shapes.mb'}}"""
 		entry = steps.get(step)
 		if entry:
 			steplist.append((entry.weight, step, entry.name, str(entry.icon)))
