@@ -29,7 +29,7 @@ STYLE = {
     'box2': ('<DIV style="margin-bottom:10px; padding:5px;'+
             'border:1px solid rgb(80,80,80);" id="box2">')
 }
-TEMPLATE_VERSION_W_THUMBNAIL = """
+TEMPLATE_VERSION_W_THUMBNAIL = u"""
 	%(box)s
     %(nowrap)s {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
     %(greyspan)s({ago})</span><BR>
@@ -47,7 +47,7 @@ TEMPLATE_VERSION_W_THUMBNAIL = """
 	    </TR>
 	</table></div>""" % STYLE
 
-TEMPLATE_1 = """
+TEMPLATE_1 = u"""
 	%(box)s
 	%(nowrap)s
       {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
@@ -57,7 +57,7 @@ TEMPLATE_1 = """
 	    <SPAN STYLE="%(light)s; font-size:11px"> {text} </SPAN>
 	</div></div>""" % STYLE
 
-PUBLISHED_ASSET = """
+PUBLISHED_ASSET = u"""
 	%(box)s
 	%(nowrap)s
       {typethumb} <SPAN STYLE="%(headline)s">{name}</SPAN>
@@ -83,7 +83,7 @@ PUBLISHED_ASSET = """
 ##			</TD>
 ##		</TR>
 ##	</table> <--!></div>
-TEMPLATE_TASK = """
+TEMPLATE_TASK = u"""
 	%(box)s
 	<!--<IMG SRC="{task_icon}">-->
 	%(nowrap)s

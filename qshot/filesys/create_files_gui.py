@@ -207,7 +207,10 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:
-			create_asset_step_files(parent, [row], create_rootdir=create_rootdir)
+			create_asset_step_files(widget = parent,
+									entity = row.sourcedata,
+									step = row.sourcedata['step'],
+									create_rootdir=create_rootdir)
 		return
 
 	if rows[0].sourcedata['entity_type']=='Task':
