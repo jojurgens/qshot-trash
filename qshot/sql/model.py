@@ -40,7 +40,7 @@ from qshot.entities.version.model import Version
 from . import config
 from .users_projects import Project, User
 if qshot._QPROJECT:
-	from .users_projects import Department, Role, BaseRole
+	from .users_projects import Department, Role, Position
 
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
@@ -2463,7 +2463,7 @@ _PROJECTABLE = [t for t in TABLES.values()
 				if issubclass(t, _b.ProjectLink_mixin)]
 
 if qshot._QPROJECT:
-	for table in (Role, Config, Department, BaseRole):
+	for table in (Department, Role, Position):
 		_PROJECTABLE.append(table)
 	del table
 

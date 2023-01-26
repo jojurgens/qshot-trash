@@ -4,7 +4,7 @@ from .project import Project
 from .user import User
 if qshot._QPROJECT:
     from .department import Department
-    from .role import Role, BaseRole
+    from .position import Role, Position
 
 """
 **AssociationProxy**

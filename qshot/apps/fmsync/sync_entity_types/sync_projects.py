@@ -42,7 +42,7 @@ MANUAL_MAP = {
 MAPPING = {
 	#('name', 'name'),
 	('state', 'status'),
-	#('brand', 'brand'),
+	('brand', 'brand'),
 	('campaign', 'campaign'),
 	#('fps', 'fps'),
 	#('year', 'year'),
@@ -119,9 +119,10 @@ def match_projects(connection=None):
 		for (code, fm), columns in changes:
 			qs_entity = qs_synced_projects[fm]
 			for (fmcol, fmval), (qscol, qsval) in columns:
-				print(code, fmval)
-				qs_entity.setattr(qscol, fmval)
-				qs_entity.commit()
+				if (fmcol=='state' and fmval=='Done') or fmcol!='state':
+					print(code, fmval)
+					qs_entity.setattr(qscol, fmval)
+					qs_entity.commit()
 	return changes, fm_orphans
 
 
@@ -206,6 +207,10 @@ def create_projects(fm_projects):
 			data[qscol] = fmprj[fmcol]
 		data['qshot'] = False
 		data['tag_str'] = 'fmsync'
+		data['project_type'] = 'qore'
+		import pprint
+		pprint.pprint(data)
+		print('-'*80)
 		prj = api.create_project(**data)
 		new_projects.append(prj)
 	return new_projects

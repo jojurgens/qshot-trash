@@ -51,20 +51,20 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	#settings      = sq.Column(sq.PickleType)
 
 	if qshot._QPROJECT:
-		# funky business
-		roles = relationship(
-				'Role',
+		# User.positions <> Positon.user
+		positions = relationship(
+				'Position',
 				back_populates = 'user',
 				cascade = 'all, delete-orphan',
-				primaryjoin ='User.id==Role.user_id'
+				primaryjoin ='User.id==Position.user_id'
 			)
 		department_assignments = association_proxy(
-				'roles',
+				'positions',
 				'department',
 				creator=lambda d: not_implemented(d)
 			)
 		project_assignments = association_proxy(
-				'roles',
+				'positions',
 				'project',
 				creator=lambda d: not_implemented(d)
 			)

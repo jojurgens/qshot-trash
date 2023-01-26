@@ -73,19 +73,19 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	if _qshot._QPROJECT:
 		# funky business
-		roles = relationship(
-				'Role',
+		positions = relationship(
+				'Position',
 				back_populates = 'project',
 				cascade = 'all, delete-orphan',
-				primaryjoin = 'Project.id==Role.project_id'
+				primaryjoin = 'Project.id==Position.project_id'
 			)
 		department_assignments = association_proxy(
-				target_collection = 'roles',
+				target_collection = 'positions',
 				attr = 'department',
 				creator=lambda d: not_implemented(d)
 			)
 		user_assignments = association_proxy(
-				target_collection = 'roles',
+				target_collection = 'positions',
 				attr = 'user',
 				creator=lambda d: not_implemented(d)
 			)
@@ -179,19 +179,19 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 ##from sqlalchemy.orm import relationship#, backref
 ##from sqlalchemy.ext.associationproxy import association_proxy
 ##
-##Project.roles = relationship(
-##        'Role',
+##Project.positions = relationship(
+##        'Position',
 ##        back_populates='project',
 ##        cascade='all, delete-orphan',
-##        primaryjoin='Project.id==Role.project_id'
+##        primaryjoin='Project.id==Position.project_id'
 ##    )
 ##Project.departments = association_proxy(
-##        'roles',
+##        'positions',
 ##        'department',
 ##        creator=lambda d: _creator(d)
 ##    )
 ##Project.users = association_proxy(
-##        'roles',
+##        'positions',
 ##        'user',
 ##        #creator=lambda d: _creator(d)
 ##    )
