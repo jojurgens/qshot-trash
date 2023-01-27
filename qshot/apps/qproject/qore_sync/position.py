@@ -20,7 +20,8 @@ class SyncPositions(MegaSyncer):
 	    ('comment',          'note'),
 	    ('workload',         'workload'),
 	    ('primary_position', 'primaryposition'),
-	    ('order',            'order',  0)
+	    ('location_override', 'location_label'),
+	    ('responsibility_override', 'responsibility',  0)
 	}
 
 	mapping = [(x[1], x[0]) for x in mapping] # goddamnit
@@ -74,15 +75,15 @@ class SyncPositions(MegaSyncer):
 				WHERE pos.name != stud.name
 
 				"""
-				qs_record._rolename = fmrow['name']
+				qs_record.rolename = fmrow['name']
 				if qs_record.role and qs_record.role.code:
 					if fmrow['name'] != qs_record.role.code:
-						#qs_record._rolename = fmrow['name']
+						#qs_record.rolename = fmrow['name']
 						qs_record.name_override = True
 				else:
 					qs_record.name_override = True
 
-				qs_record.code = '{_projectname}/{_rolename}/{_username}'.format(**qs_record.__dict__)
+				qs_record.code = u'{projectname}/{rolename}/{username}'.format(**qs_record.__dict__)
 			self.qs_table.commit()
 
 	def _skip(self, fmrow):
@@ -127,34 +128,34 @@ class SyncPositions(MegaSyncer):
 			records               = self.projects
 			record                = records.get(fmrow['project_id'])
 			qs_entity_column      = 'project'
-			qs_cachename_column   = '_projectname'
-			qs_placeholder_column = '_project_placeholder'
+			qs_cachename_column   = 'projectname'
+			qs_placeholder_column = 'project_placeholder'
 			sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
-			placeholder_name      = '{project_label} ({project_id})'.format(**fmrow)
+			placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
 		elif entity_type=='User':
 			records               = self.users
 			record                = records.get(fmrow['employees_id'])
 			qs_entity_column      = 'user'
-			qs_cachename_column   = '_username'
-			qs_placeholder_column = '_user_placeholder'
+			qs_cachename_column   = 'username'
+			qs_placeholder_column = 'user_placeholder'
 			sync_error_message    = u"No employee '{qa_shortname}' with id {employees_id}".format(**fmrow)
-			placeholder_name      = '{qa_shortname} ({employees_id})'.format(**fmrow)
+			placeholder_name      = u'{qa_shortname} ({employees_id})'.format(**fmrow)
 		elif entity_type=='Role':
 			records               = self.roles
 			record                = records.get(fmrow['positionsStudio_id'])
 			qs_entity_column      = 'role'
-			qs_cachename_column   = '_rolename'
-			qs_placeholder_column = '_role_placeholder'
+			qs_cachename_column   = 'rolename'
+			qs_placeholder_column = 'role_placeholder'
 			sync_error_message    = u"No role with FileMaker id {positionsStudio_id}".format(**fmrow)
-			placeholder_name      = '{positionsStudio_id}'.format(**fmrow)
+			placeholder_name      = u'{positionsStudio_id}'.format(**fmrow)
 		elif entity_type=='Role':
 			records               = self.roles
 			record                = records.get(fmrow['positionsStudio_id'])
 			qs_entity_column      = 'role'
-			qs_cachename_column   = '_rolename'
-			qs_placeholder_column = '_role_placeholder'
+			qs_cachename_column   = 'rolename'
+			qs_placeholder_column = 'role_placeholder'
 			sync_error_message    = u"No role with FileMaker id {positionsStudio_id}".format(**fmrow)
-			placeholder_name      = '{positionsStudio_id}'.format(**fmrow)
+			placeholder_name      = u'{positionsStudio_id}'.format(**fmrow)
 		elif entity_type=='Department':
 			if not fmrow['department']:
 				return
@@ -163,10 +164,10 @@ class SyncPositions(MegaSyncer):
 			if not record:
 				record
 			qs_entity_column      = 'department'
-			qs_cachename_column   = '_departmentname'
-			qs_placeholder_column = '_department_placeholder'
-			sync_error_message    = u"No role with FileMaker id {positionsStudio_id}".format(**fmrow)
-			placeholder_name      = '{positionsStudio_id}'.format(**fmrow)
+			qs_cachename_column   = 'departmentname'
+			qs_placeholder_column = 'department_placeholder'
+			sync_error_message    = u"No department named {department}".format(**fmrow)
+			placeholder_name      = '{department}'.format(**fmrow)
 
 		return self._do_set_relation(qs_record, records, record,
 		                             qs_entity_column, qs_cachename_column,

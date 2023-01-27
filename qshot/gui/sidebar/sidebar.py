@@ -251,7 +251,7 @@ class SideBar(object):
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
 		#super(SideBar, self).__init__(parent, objectName2018, config_page)
 
-		self._projectname = config_page['projectname']
+		self.projectname = config_page['projectname']
 		self.config_page = config_page
 		self.parentWidget = parent
 		self.accordions = {}

@@ -85,7 +85,7 @@ default_page = 'Help'
 
 fps = 24
 
-_username = os.environ.get('USERNAME', os.environ.get('USER'))
+username = os.environ.get('USERNAME', os.environ.get('USER'))
 
 # ------------------------------------------------------------------------------
 

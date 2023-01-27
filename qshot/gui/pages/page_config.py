@@ -23,7 +23,7 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 
 auto_load = ['Asset', 'Candidate', 'Computer', 'Config', 'Note', 'Project',
              'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours', 'Render',
-             'Sequence', 'Task', 'TaskWork', 'User', 'Work', 'Department', 'BaseRole']
+             'Sequence', 'Task', 'TaskWork', 'User', 'Work', 'Department', 'Role']
 show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']

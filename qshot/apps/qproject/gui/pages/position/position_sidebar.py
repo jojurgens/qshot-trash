@@ -24,14 +24,14 @@ from qshot.qsix import range2
 def funky_sqla_select(columns, **filters):
 	if not isinstance(columns, (list, tuple)):
 		columns = [columns]
-	select_columns = [getattr(m.Role, col) for col in columns]
+	select_columns = [getattr(m.Position, col) for col in columns]
 
 	query = (sqa.select(select_columns)
 			           .group_by(select_columns[0])
 			           .order_by(select_columns[0]))
 
 	for filter_column, value in filters.items():
-		filter_column = getattr(m.Role, filter_column)
+		filter_column = getattr(m.Position, filter_column)
 		query = query.where(filter_column==value)
 
 	resultproxy = m.Skattefunn.session.execute(query)
@@ -83,18 +83,18 @@ class SideBar(sidebar.SideBar):
 			'height': 200
 		}
 
-		bx18['name'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'Roles',
-			'dataGetter': lambda **xx: funky_sqla_select(['name'], **xx),
-		    'boxSuper': 'ListFilterBox',
-			'height': 200
-		}
+		#bx18['name'] = {
+		#    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		#    'boxTitle': 'Roles',
+		#	'dataGetter': lambda **xx: funky_sqla_select(['name'], **xx),
+		#    'boxSuper': 'ListFilterBox',
+		#	'height': 200
+		#}
 
-		bx18['baserolename'] = {
+		bx18['rolename'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'BaseRole',
-			'dataGetter': lambda **xx: funky_sqla_select(['baserolename'], **xx),
+			'dataGetter': lambda **xx: funky_sqla_select(['rolename'], **xx),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200,
 			'boxCollapse': True
@@ -121,7 +121,7 @@ class SideBar(sidebar.SideBar):
 		# too many whack dates in original Qore data, so hard coding years for now
 
 		def years():
-			start_end = m.Role.query(m.Role.start_date, m.Role.end_date)
+			start_end = m.Position.query(m.Position.start_date, m.Position.end_date)
 			dates = []
 			for row in start_end:
 				dates.extend([x for x in row if x])

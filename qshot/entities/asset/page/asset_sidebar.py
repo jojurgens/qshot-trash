@@ -18,30 +18,30 @@ class SideBar(sidebar.SideBar):
 		self = self
 		bx18 = qshot.odict()
 
-		if self._projectname=='qvisten_assets':
+		if self.projectname=='qvisten_assets':
 			return self._qvistenAssetBoxConfigTest()
 
 		# ASSET TYPE
-		assetTypes = get_stuff('type', self._projectname)
+		assetTypes = get_stuff('type', self.projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
 		bx18[c.sb_asset_type] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'type',
 		    'entity_type': self.page_type,
-		    'projectname': self._projectname,
+		    'projectname': self.projectname,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset Type',
 		    'values': assetTypes
 		}
 		# ---------------------------------------------------------------------
 		# ASSET SUBTYPE
-		subtypes = get_stuff('subtype', self._projectname)
+		subtypes = get_stuff('subtype', self.projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		bx18[c.sb_asset_subtype] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'what': 'subtype',
 		    'entity_type': self.page_type,
-		    'projectname': self._projectname,
+		    'projectname': self.projectname,
 		    'maximumHeight': 150,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Asset SubType',
@@ -49,7 +49,7 @@ class SideBar(sidebar.SideBar):
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
-		tags = get_stuff('tags', self._projectname)
+		tags = get_stuff('tags', self.projectname)
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': tags,
@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': self.page_type,
-		    'projectname': self._projectname,
+		    'projectname': self.projectname,
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Tasks'
 		}
@@ -93,7 +93,7 @@ class SideBar(sidebar.SideBar):
 		# ---------------------------------------------------------------------
 		# ASSET TYPE
 		def getAssetTypes(**xx):
-			assetTypes = get_stuff('type', self._projectname)
+			assetTypes = get_stuff('type', self.projectname)
 			assetTypes = [a['value'] for a in assetTypes if a['value']]
 			return assetTypes
 		bx18[c.ASSET_TYPE] = {
@@ -106,7 +106,7 @@ class SideBar(sidebar.SideBar):
 		# ---------------------------------------------------------------------
 		# ASSET SUBTYPE
 		def getAssetSubTypes(**xx):
-			subtypes = get_stuff('subtype', self._projectname)
+			subtypes = get_stuff('subtype', self.projectname)
 			subtypes = [a['value'] for a in subtypes if a['value']]
 			return subtypes
 		bx18['subtype'] = {
@@ -121,7 +121,7 @@ class SideBar(sidebar.SideBar):
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Tags',
-			'dataGetter': lambda **xx: get_stuff('tags', self._projectname),
+			'dataGetter': lambda **xx: get_stuff('tags', self.projectname),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -154,7 +154,7 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
 
-		if self._projectname=='qvisten_assets' and filters:
+		if self.projectname=='qvisten_assets' and filters:
 			if filters2.get('conditions'):
 				ign = qshot.config.projects.ASSETLIB_IGNORE
 				filters2['conditions']['conditions']\

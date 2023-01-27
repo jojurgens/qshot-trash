@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qthelpers as qth
 from qshot.qt.widgets import lineEdit
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
-from qshot.apps.qproject.gui.pages.role import role_columns
+from qshot.apps.qproject.gui.pages.position import position_columns
 
 _LOG = loggers.getLogger(__name__)
 
@@ -59,7 +59,7 @@ class JobListWidget(xtreewidget.XTreeWidget):
 		self._contextMenu = JobContextMenu(self)
 		self._contextMenu.copySelection.connect(self.copySelection)
 
-		self.gridColumns = role_columns.ColumnConfig(None, None)
+		self.gridColumns = position_columns.ColumnConfig(None, None)
 
 
 	def load(self, data):

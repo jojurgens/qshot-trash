@@ -3,10 +3,10 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.version.page.version_cell as version_cell
 from qshot.gui.form import entity_form as entity_form
-from . import role_form_ui as ui
+from . import position_form_ui as ui
 
 class Form(entity_form.Form):
-	entity_type = 'Role'
+	entity_type = 'Position'
 	valueChanged = QtCore.Signal(dict)
 	uiClass = ui.Ui_Form
 

@@ -42,7 +42,7 @@ class ChangeList(object):
 	def __save_pickle(self, f=''): # not in use
 		if not f:
 			f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s\%s_{0}.pcl'
-					 % (self.importer._projectname, self.importer._seqname))\
+					 % (self.importer.projectname, self.importer._seqname))\
 				.append_date(now=True)
 		else:
 			f = Path(f)

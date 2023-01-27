@@ -78,7 +78,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -305,7 +305,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Project.setFont(font)
 		self.pageLink_Project.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Project.setStatusTip(_fromUtf8(""))
-		self.pageLink_Project.setAutoFillBackground(True)
+		self.pageLink_Project.setAutoFillBackground(False)
 		self.pageLink_Project.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
@@ -527,7 +527,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_User.setFont(font)
 		self.pageLink_User.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_User.setAutoFillBackground(True)
+		self.pageLink_User.setAutoFillBackground(False)
 		self.pageLink_User.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
@@ -746,7 +746,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_MyTasks.setFont(font)
 		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_MyTasks.setAutoFillBackground(True)
+		self.pageLink_MyTasks.setAutoFillBackground(False)
 		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
@@ -968,7 +968,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Note.setFont(font)
 		self.pageLink_Note.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Note.setAutoFillBackground(True)
+		self.pageLink_Note.setAutoFillBackground(False)
 		self.pageLink_Note.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
@@ -1208,7 +1208,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Pages.setFont(font)
 		self.pageLink_Pages.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Pages.setAutoFillBackground(True)
+		self.pageLink_Pages.setAutoFillBackground(False)
 		self.pageLink_Pages.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:rgb(74,74,74);\n"
 "	background-color: transparent;\n"
@@ -1333,7 +1333,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -2002,24 +2002,23 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Overview_4.setObjectName(_fromUtf8("pageLinkSep_Overview_4"))
 		self.horizontalLayout_14.addWidget(self.pageLinkSep_Overview_4)
 
-		self.pageLink_Client = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
-		self.pageLink_Client.setEnabled(False)
-		self.pageLink_Client.setMinimumSize(QtCore.QSize(50, 0))
-		self.pageLink_Client.setMaximumSize(QtCore.QSize(50, 24))
+		self.pageLink_Role = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
+		self.pageLink_Role.setMinimumSize(QtCore.QSize(50, 0))
+		self.pageLink_Role.setMaximumSize(QtCore.QSize(50, 24))
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(False)
 		font.setWeight(50)
 		font.setKerning(True)
-		self.pageLink_Client.setFont(font)
-		self.pageLink_Client.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Client.setStatusTip(_fromUtf8(""))
-		self.pageLink_Client.setCheckable(True)
-		self.pageLink_Client.setChecked(False)
-		self.pageLink_Client.setFlat(True)
-		self.pageLink_Client.setObjectName(_fromUtf8("pageLink_Client"))
-		self.horizontalLayout_14.addWidget(self.pageLink_Client)
+		self.pageLink_Role.setFont(font)
+		self.pageLink_Role.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Role.setStatusTip(_fromUtf8(""))
+		self.pageLink_Role.setCheckable(True)
+		self.pageLink_Role.setChecked(False)
+		self.pageLink_Role.setFlat(True)
+		self.pageLink_Role.setObjectName(_fromUtf8("pageLink_Role"))
+		self.horizontalLayout_14.addWidget(self.pageLink_Role)
 
 		self.pageLinkSep_Asset_2 = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
 		self.pageLinkSep_Asset_2.setMaximumSize(QtCore.QSize(10, 16777215))
@@ -2035,22 +2034,22 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Asset_2.setObjectName(_fromUtf8("pageLinkSep_Asset_2"))
 		self.horizontalLayout_14.addWidget(self.pageLinkSep_Asset_2)
 
-		self.pageLink_Role = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
-		self.pageLink_Role.setMinimumSize(QtCore.QSize(63, 0))
-		self.pageLink_Role.setMaximumSize(QtCore.QSize(57, 24))
+		self.pageLink_Position = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
+		self.pageLink_Position.setMinimumSize(QtCore.QSize(63, 0))
+		self.pageLink_Position.setMaximumSize(QtCore.QSize(57, 24))
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(False)
 		font.setWeight(50)
 		font.setKerning(True)
-		self.pageLink_Role.setFont(font)
-		self.pageLink_Role.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Role.setCheckable(True)
-		self.pageLink_Role.setChecked(False)
-		self.pageLink_Role.setFlat(True)
-		self.pageLink_Role.setObjectName(_fromUtf8("pageLink_Role"))
-		self.horizontalLayout_14.addWidget(self.pageLink_Role)
+		self.pageLink_Position.setFont(font)
+		self.pageLink_Position.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Position.setCheckable(True)
+		self.pageLink_Position.setChecked(False)
+		self.pageLink_Position.setFlat(True)
+		self.pageLink_Position.setObjectName(_fromUtf8("pageLink_Position"))
+		self.horizontalLayout_14.addWidget(self.pageLink_Position)
 
 		self.pageLinkSep_Element_3 = QtGui.QPushButton(self.subTopBar_QProject_widgetContents_3)
 		self.pageLinkSep_Element_3.setMaximumSize(QtCore.QSize(10, 16777215))
@@ -2372,9 +2371,9 @@ class Ui_MainWindow(object):
 		self.projectButton.setText(_translate("MainWindow", "Knutsen og Ludvigsen", None))
 		self.pageLink_ProjectsMain.setText(_translate("MainWindow", "Projects", None))
 		self.pageLinkSep_Overview_4.setText(_translate("MainWindow", "|", None))
-		self.pageLink_Client.setText(_translate("MainWindow", "Clients", None))
-		self.pageLinkSep_Asset_2.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Role.setText(_translate("MainWindow", "Roles", None))
+		self.pageLinkSep_Asset_2.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Position.setText(_translate("MainWindow", "Positions", None))
 		self.pageLinkSep_Element_3.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Qa_activities.setText(_translate("MainWindow", "Activities", None))
 		self.pageLinkSep_Sequence_4.setText(_translate("MainWindow", "|", None))

@@ -59,7 +59,7 @@ class SideBar(shot_sidebar.SideBar):
 			'boxTitle': "Angel's Box"
 		}
 
-		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self._projectname)
+		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self.projectname)
 		bx18['tagstr'] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'objectName': self.objectName()+'/box/tags',

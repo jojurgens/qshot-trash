@@ -22,7 +22,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		self.args = {
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
-		    'defaultColumnWidths': {},
+		    'defaultColumnWidths': {' ': 35,
+									'bonus': 286,
+									'code': 160,
+									'cost_day': 63,
+									'description': 72,
+									'label_en': 129,
+									'label_no': 119,
+									'location': 114,
+									'requirements': 49,
+									'responsibility': 137},
 		    'columns_hide': [],
 		    'tooltips': {}
 		}

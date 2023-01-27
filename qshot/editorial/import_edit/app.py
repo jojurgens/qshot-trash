@@ -131,7 +131,7 @@ class Importer(object):
 		isinstance(app, ImportEdl)
 		isinstance(visitors, Visitors)
 
-		self._projectname = project
+		self.projectname = project
 		self._seqname = sequence
 		self._paths = paths
 		self.cuts = cuts
@@ -244,8 +244,8 @@ class Importer(object):
 
 	def _get_database_records(self, auto_create_sequence=False, print_=True, preview=False):
 		# FixMe: Importer shouldn't really do this. Perhaps create placeholder shot entries
-		if not self.project: #self.app.api.find_one('m.Project', code=self._projectname)
-			self.project = m.Project.find_one(m.Project.code==self._projectname,
+		if not self.project: #self.app.api.find_one('m.Project', code=self.projectname)
+			self.project = m.Project.find_one(m.Project.code==self.projectname,
 			                                  precommit=qshot._NOCOMMIT)
 			self._log.debug('Found project %s' % self.project)
 

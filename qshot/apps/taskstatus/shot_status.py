@@ -88,7 +88,7 @@ class ShotStatus(object):
 		self.total_days_adjust = 0
 		self.total_worked = 0
 		self.error_messages = []
-		self._projectname = projectname
+		self.projectname = projectname
 		self._printed_unknown_steps = []
 
 		# Fetch all shots and tasks from db
@@ -321,7 +321,7 @@ class ShotStatus(object):
 ##		# Get total frame number by summing up shots
 ##		total_frames = sum([x['cut_duration']
 ##		                    for x in self._query.entities if x['cut_duration']])
-##		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
+##		total_frames = tsconfig.TOTAL_FRAMES[self.projectname]
 ##
 ##		# Compare the result when summing task entries, just to be on the safe side
 ##		# assert self.total_frames == total_frames, "total_frames"
@@ -703,7 +703,7 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following
 	keys: ``(total_days_adjust, total_bid_days, _summary_statuses, total_entity_count,
-	error_messages, _steps, total_worked, tasks_by_step, _projectname, total_frames)``.
+	error_messages, _steps, total_worked, tasks_by_step, projectname, total_frames)``.
 
 	... and a dict of task summary entries, keyed by step and status: ::
 

@@ -49,7 +49,7 @@ class SideBar(sidebar.SideBar):
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': self.page_type,
-		                    'projectname': self._projectname,
+		                    'projectname': self.projectname,
 		                    'objectName': self._WIDGETNAMEX+'/TaskBox',
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Shot Tasks'}

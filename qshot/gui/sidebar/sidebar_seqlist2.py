@@ -265,7 +265,7 @@ class ContextMenu(SelectionMenu):
 	def __init__(self, parent, projectname, sequences, show_omit):
 		super(ContextMenu, self).__init__(parent)
 		self._sequences = sequences
-		self._projectname = projectname
+		self.projectname = projectname
 		self._show_omit = show_omit
 
 	def showEvent(self, event):
@@ -280,7 +280,7 @@ class ContextMenu(SelectionMenu):
 		super(ContextMenu, self).showEvent(event)
 		self.addSeparator()
 
-		stepMenu = StepMenu(self, self._projectname)
+		stepMenu = StepMenu(self, self.projectname)
 		stepMenu.setTitle('Show Step Statuses')
 		stepMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 		stepMenu.setIcon(qicons2.qshot.sg_task.QIcon)

@@ -9,7 +9,7 @@ from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 class DeadBox(sidebar_box2.Box2):
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/DeadBox'
-		self._projectname = parent.config_page['projectname']
+		self.projectname = parent.config_page['projectname']
 		self._previousFilters =  []
 		self._renderTypes = None
 		super(DeadBox, self).__init__(parent, *args, **kwargs)

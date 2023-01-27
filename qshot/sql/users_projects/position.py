@@ -123,8 +123,8 @@ class Position(base.EntityBase, base.DeclarativeBase):
 						primaryjoin='Position.role_id==Role.id')
 	role_id = Column('role_id', Integer,
 					 ForeignKey('Role.id'))#, nullable=False)
-	_rolename = Column(String(256), default='')
-	_role_placeholder = Column(Boolean, default=False)
+	rolename = Column(String(256), default='')
+	role_placeholder = Column(Boolean, default=False)
 
 	user = relationship('User',
 						lazy = False,
@@ -132,12 +132,12 @@ class Position(base.EntityBase, base.DeclarativeBase):
 	                    primaryjoin='Position.user_id==User.id')
 	user_id = Column('user_id', Integer,
 					 ForeignKey('User.id'))
-	_username = Column(String(256),
+	username = Column(String(256),
 					  default='',
 					  doc='Debug column for user shortname/code. Do not use this in production')
 	#user_fm = Column(Integer,
 	#				 doc="Qore project id (qa_positions.employees_id)")
-	_user_placeholder = Column(Boolean, default=False)
+	user_placeholder = Column(Boolean, default=False)
 
 	department = relationship('Department',
 							  lazy = False,
@@ -145,8 +145,8 @@ class Position(base.EntityBase, base.DeclarativeBase):
 	                          primaryjoin='Position.department_id==Department.id')
 	department_id = Column('department_id', Integer,
 						   ForeignKey('Department.id'))
-	_departmentname = Column(String(256), default='')
-	_department_placeholder = Column(Boolean, default=False)
+	departmentname = Column(String(256), default='')
+	department_placeholder = Column(Boolean, default=False)
 
 	project = relationship('Project',
 	                       back_populates='positions',
@@ -154,8 +154,8 @@ class Position(base.EntityBase, base.DeclarativeBase):
 	                       primaryjoin='Position.project_id==Project.id')
 	project_id = Column('project_id', Integer,
 	                    ForeignKey('Project.id'))
-	_projectname = Column(String(256), default='', doc='Jo is a lazy bastard')
-	_project_placeholder = Column(Boolean, default=False)
+	projectname = Column(String(256), default='', doc='Jo is a lazy bastard')
+	project_placeholder = Column(Boolean, default=False)
 
 	tagstr           = Column(String(2048), default='', doc='qshot only')
 	#supervisor      = Column(Boolean, default=False)
@@ -171,7 +171,7 @@ class Position(base.EntityBase, base.DeclarativeBase):
 	order            = Column(Integer, default=0, doc='Some Qore column')
 
 	#department_label_override  = Column(String(256), default='', doc='Position specific override of department.code')
-	#location_override       = Column(String(256), default='', doc='Position specific override of role.location')
+	location_override       = Column(String(256), default='', doc='Position specific override of role.location')
 	#category_override       = Column(String(256), default='', doc='Position specific override of role.category')
 	responsibility_override = Column(Text, default='', doc='Position specific override of role.responsibility')
 

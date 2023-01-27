@@ -6,7 +6,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.apps.qproject.gui.pages.role.role_sidebar as role_sidebar
+import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
 
 
 class SideBar(sidebar.SideBar):

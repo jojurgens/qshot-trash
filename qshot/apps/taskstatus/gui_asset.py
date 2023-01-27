@@ -257,7 +257,7 @@ class StatusGrid(Controller):
 
 	def __init__(self, parent, app, data, entity_type, projectname):
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._sourcedata = self.get_data(data)
 		self._assume_length = None
 
@@ -378,7 +378,7 @@ class StatusGrid(Controller):
 				    'entities': len(entry['entities']),
 				    'Percent': int(entry['percent']),
 				    'Shot Ids': [e['id'] for e in entry['entities']],
-				    'projectname': self._projectname,
+				    'projectname': self.projectname,
 				    'entity_type': 'Task', # need this for getting task icons
 				    'link_type': self._entity_type,
 				    'hello': 'fa17-33'
@@ -416,7 +416,7 @@ class StatusWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._built = False
 
 		self.DICT = self.__dict__
@@ -425,9 +425,9 @@ class StatusWidget(QtGui.QWidget):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.parent().setCursor(Qt.BusyCursor)
-			ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-			self.data = shotcount(self._entity_type, self._projectname, ignore=ignore)
-			#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+			ignore = DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
+			self.data = shotcount(self._entity_type, self.projectname, ignore=ignore)
+			#self.setWindowTitle('Task Status - %s %ss' % (self.projectname.capitalize(), self._entity_type))
 			self.setupUi()
 			self._built = True
 			self.parent().setCursor(Qt.ArrowCursor)
@@ -465,7 +465,7 @@ class StatusWidget(QtGui.QWidget):
 		#self._data = self.get_data()
 
 		self.grid = StatusGrid(self, self.app19, self.data,
-		                       self._entity_type, self._projectname)
+		                       self._entity_type, self.projectname)
 
 		if GROUPING:
 			self.grid.setGroupingNEW('step')
@@ -542,20 +542,20 @@ class StatusWidget(QtGui.QWidget):
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
 			                      'AND retired=0 '
-			                      'ORDER BY code') % self._projectname)
+			                      'ORDER BY code') % self.projectname)
 			itemData = checkBoxCombo.makeComboEntries(seqs, icon=qicons2.shotgun.Shot,
 			                                          checkable=False, heyBobby='d2qdd')
 		else:
 			if ignore_asset_types:
 				assets = execute_query(('SELECT type FROM Asset where projectname="%s" '
-				                        'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
+				                        'AND retired=0 GROUP BY type ORDER BY type') % self.projectname)
 				key = 'type'
 				for ass in assets:
 					ass['code'] = ass['type']
 					ass['name'] = ass['type'].capitalize()
 			else:
 				assets = execute_query(('SELECT code FROM Asset where projectname="%s" '
-				                        'AND retired=0 ORDER BY code') % self._projectname)
+				                        'AND retired=0 ORDER BY code') % self.projectname)
 				key = 'code'
 
 			itemData = checkBoxCombo.makeComboEntries(assets, icon=qicons2.shotgun.Asser,
@@ -563,7 +563,7 @@ class StatusWidget(QtGui.QWidget):
 
 		combo = combo.IconCheckBoxCombo(self, itemData)
 
-		ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 		if ignore:
 			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
@@ -590,11 +590,11 @@ class StatusWidget(QtGui.QWidget):
 			if assume_length is None and self._entity_type=='Shot':
 				if self.assume_length_checkBox.isChecked():
 					assume_length = self.assume_length_spinBox.value()*24*60
-			self.data = shotcount(self._entity_type, self._projectname,
+			self.data = shotcount(self._entity_type, self.projectname,
 			                      assume_length, ignore)
 		else:
 			ignore_types = [item.code for item in self.ignore_types_combo.getCheckedData()]
-			self.data = shotcount(self._entity_type, self._projectname,
+			self.data = shotcount(self._entity_type, self.projectname,
 			                      ignore=ignore, ignore_types=ignore_types)
 		tm = time.time()
 
@@ -625,7 +625,7 @@ class StatusWidget(QtGui.QWidget):
 	if SHOW_TEXT:
 		def show_text(self):
 			from qshot.qt.widgets.dialogs import SomeOtherOldDialog
-			text = shotcount(self._entity_type, self._projectname)['text']
+			text = shotcount(self._entity_type, self.projectname)['text']
 
 			win = SomeOtherOldDialog(self, title='Updates', text='\n'.join(text),
 			             buttons=False,
@@ -671,7 +671,7 @@ class StatusWidget(QtGui.QWidget):
 			steps_statuses.setdefault(d['step'], [])
 			steps_statuses[d['step']].append(d['status'])
 		self.afterStatusGridSelectionChanged.emit(
-		    self._entity_type, self._projectname, steps_statuses)
+		    self._entity_type, self.projectname, steps_statuses)
 
 _TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */

@@ -119,7 +119,7 @@ class TypeMenu(QtGui.QMenu):
 	def __init__(self, parent, projectname):
 		super(TypeMenu, self).__init__(parent)
 		self._cache = None
-		self._projectname = projectname
+		self.projectname = projectname
 		self.FUCK = 0
 		self.items = []
 
@@ -134,7 +134,7 @@ class TypeMenu(QtGui.QMenu):
 		#items = self._cache.get_items()
 		self.clear()
 
-		for typ in self._cache.get_items(self._projectname):
+		for typ in self._cache.get_items(self.projectname):
 			if typ:
 				qth.makeAction(self, typ,
 					    lambda x, t=typ: self.signal_typemenu_set_type.emit(t))
@@ -150,7 +150,7 @@ class TypeMenu(QtGui.QMenu):
 		                                                'Enter text:')
 		if ok:
 			self.signal_typemenu_set_type.emit(text)
-			self._cache.add_item(self._projectname, text)
+			self._cache.add_item(self.projectname, text)
 
 
 class VersionCombo(widgets.EntityCombo2):

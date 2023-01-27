@@ -115,7 +115,7 @@ class ToolBar(QtGui.QWidget):
 	def __init__(self, parent, entity_type, projectname):
 		super(ToolBar, self).__init__(parent)
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 
 		self.toolBarLayout = QtGui.QHBoxLayout()
 		self.setLayout(self.toolBarLayout)
@@ -174,7 +174,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY.get(self._projectname, []))
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY.get(self.projectname, []))
 		if weeks:
 			weeks.reverse()
 			for week, date, label, cachefile in weeks:
@@ -216,7 +216,7 @@ class ToolBar(QtGui.QWidget):
 				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
 		fc_layout.addWidget(label)
 
-		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
+		entities = shot_status._combo__get_entities(self._entity_type, self.projectname,
 		                                            ignore_asset_types)
 
 		if self._entity_type == 'Asset' and ignore_asset_types:
@@ -228,7 +228,7 @@ class ToolBar(QtGui.QWidget):
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 
-		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 		if ignore:
 			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
@@ -264,7 +264,7 @@ class StatusWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._built = False
 		self._cachedData = None
 		self.app19 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
@@ -286,9 +286,9 @@ class StatusWidget(QtGui.QWidget):
 		if hasattr(self, '_toolBar'):
 			ignore = self._toolBar.ignore_combo.getCheckedData()
 		else:
-			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+			ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 
-		data = self.app19.get_data(self._entity_type, self._projectname,
+		data = self.app19.get_data(self._entity_type, self.projectname,
 		                         snapshot, forceRefresh=forceRefresh,
 		                         ignore=ignore, conform_length=True)
 		self._sourceData, self._displayData = data[0], data[2]
@@ -300,12 +300,12 @@ class StatusWidget(QtGui.QWidget):
 
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
-		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
-		self._toolBar = ToolBar(self, self._entity_type, self._projectname)
+		self._toolBar = ToolBar(self, self._entity_type, self.projectname)
 		self._toolBar.requestReload.connect(lambda: self.refresh(forceRefresh=True))
 
 		self.gridParent = QtGui.QVBoxLayout()
@@ -358,16 +358,16 @@ class StatusWidget(QtGui.QWidget):
 	def _buildGrids(self):
 		self.getData()
 		self.grid = grids.StatusGrid(self, self.app19, self._displayData,
-		                       self._entity_type, self._projectname,
+		                       self._entity_type, self.projectname,
 		                       objectName2018=('StatusGrid-%s/%s'
-		                                       % (self._entity_type, self._projectname)))
+		                                       % (self._entity_type, self.projectname)))
 		self.load(self._displayData)
 		self.detailsPanel = None
 		# History Panel, go to Hell
-		##if self._projectname=='sabeltann':
+		##if self.projectname=='sabeltann':
 		##	self.detailsPanel = None
 		##else:
-		##	self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
+		##	self.detailsPanel = DetailsPanel(self, self._entity_type, self.projectname)
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -399,8 +399,8 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				data['duration'] = '(unknown)'
 		else:
-			data['total_frames'] = tsconfig.TOTAL_FRAMES.get(self._projectname, 0)
-			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES.get(self._projectname, 0))
+			data['total_frames'] = tsconfig.TOTAL_FRAMES.get(self.projectname, 0)
+			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES.get(self.projectname, 0))
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(
@@ -442,14 +442,14 @@ class StatusWidget(QtGui.QWidget):
 			rows = gridSelectionData['selectedRowsData']
 			if rows:
 				steps = list(set([row[COL.step] for row in rows]))
-				weekdata = self.app19.weekdata(self._projectname, steps)
+				weekdata = self.app19.weekdata(self.projectname, steps)
 				self.detailsPanel.load(weekdata)
 			else:
 				items = self.grid.selectedItems()
 				if items and items[0].isGroupingRow:
 					step = items[0].itemData[0]['value'].lower()
 					step = step.split('>')[1].split('<')[0]
-					weekdata = self.app19.weekdata(self._projectname, step)
+					weekdata = self.app19.weekdata(self.projectname, step)
 					self.detailsPanel.load(weekdata)
 				else:
 					self.detailsPanel.grid._clearGrid()
@@ -467,7 +467,7 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				steps_statuses[STEP].append(STATUS)
 
-		self.afterStatusGridSelectionChanged.emit(self._entity_type, self._projectname,
+		self.afterStatusGridSelectionChanged.emit(self._entity_type, self.projectname,
 		                                          steps_statuses)
 
 
