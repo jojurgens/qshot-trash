@@ -136,7 +136,7 @@ def _fnd(entity_type,
 	for x in ('precommit', 'asset', 'shot', 'sequences',
 	          'custom_filters', 'joinedload', 'retired'):
 		if x in kwargs:
-			qshot.RAISE_HELL(x)
+			qshot.RAISE_HELL('Deprecated argument to api.find(): %s' % x)
 	del x
 	# lazy bastard - remove these args once we know it's safe
 	custom_filters = kwargs.get('custom_filters')

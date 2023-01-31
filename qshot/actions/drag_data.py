@@ -87,29 +87,10 @@ def getMayaDragData(entities):
 						'dev': paths.path_from_entity(e, step, default_devfile=True).str,
 						'pub': paths.path_from_entity(e, step, default_pubfile=True).str,
 					}
-					#paths.default_assetfiles([e], step)
-			#entry['files'] = paths.get_default_paths([e], serializable=1)
 		entity_data.append(entry)
 
 	steplist = []
-	for step in steps:#entity_data[0]['files'].keys():
-		"""{'assfx': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/assfx/dev/backpackBukkene_assfx.ma',
-           'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/assfx/backpackBukkene_assfx.mb'},
-		   'cloth': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/cloth/dev/backpackBukkene_cloth.ma',
-					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/cloth/backpackBukkene_cloth.mb'},
-		   'design': {'dev': [], 'publish': {}},
-		   'groom': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/groom/dev/backpackBukkene_groom.ma',
-					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/groom/backpackBukkene_groom.mb'},
-		   'look': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/look/dev/backpackBukkene_look.ma',
-					'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/look/backpackBukkene_look.mb'},
-		   'model': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/model/dev/backpackBukkene_model.ma',
-					 'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/model/backpackBukkene_model.mb'},
-		   'rig': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/rig/dev/backpackBukkene_rig.ma',
-				   'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/rig/backpackBukkene_rig.mb'},
-		   'setdress': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/setdress/dev/backpackBukkene_setdress.ma',
-						'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/setdress/backpackBukkene_setdress.mb'},
-		   'shapes': {'dev': 'N:/bukkene/feature/asset/Prop/backpackBukkene/shapes/dev/backpackBukkene_shapes.ma',
-					  'pub': 'N:/bukkene/feature/asset/Prop/backpackBukkene/shapes/backpackBukkene_shapes.mb'}}"""
+	for step in steps:
 		entry = steps.get(step)
 		if entry:
 			steplist.append((entry.weight, step, entry.name, str(entry.icon)))
@@ -128,7 +109,6 @@ def getMayaDragData(entities):
 		'steps': steps,
 		'ids': (', '.join([str(x['id']) for x in entities]))
 		}
-	#text = json.dumps(data, indent=4, sort_keys=True)
 	dragnDropFile = Path().tempfile(prefix='qshotDragDrop-', suffix='.py')
 	text = PYFILE_TEMPLATE.format(pprint.pformat(data))
 	dragnDropFile.write(text)

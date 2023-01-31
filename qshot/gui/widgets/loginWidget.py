@@ -98,24 +98,18 @@ class UserListMenu(QtGui.QMenu):
 
 	def populate(self):
 		entries = self.__class__._users = get_active_users_by_location()
-		try:
-			mainUsers = entries.pop(qshot._LOCATION, entries.pop('oslo'))[1]
-			alphabetized = {
-				'A-J':  [usr for usr in mainUsers if usr['name'][0].lower() in list('abcdefghij')],
-				'K-N':  [usr for usr in mainUsers if usr['name'][0].lower() in list('klmn')],
-				u'O-Å': [usr for usr in mainUsers if usr['name'][0].lower() not in list('abcdefghijklmn')]
-				}
-			for letters in ('A-J', 'K-N', u'O-Å'):
-				submenu = QtGui.QMenu(self)
-				submenu.setObjectName('UserListMenu/%s' % letters)
-				submenu.setTitle(letters)
-				self.addAction(submenu.menuAction())
-				self._makeMenu(submenu, alphabetized[letters], self._selectUser)
-		except:
-			# just to be on the safe side since this hasnt been tested much.
-			# fall back to old menu
-			mainUsers = entries.pop(qshot._LOCATION, entries.pop('oslo'))
-			self._makeMenu(self, top_menu[1], self._selectUser)
+		mainUsers = entries.pop(qshot._LOCATION, entries.pop('default'))[1]
+		alphabetized = {
+			'A-J':  [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() in list('abcdefghij')],
+			'K-N':  [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() in list('klmn')],
+			u'O-Å': [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() not in list('abcdefghijklmn')]
+			}
+		for letters in ('A-J', 'K-N', u'O-Å'):
+			submenu = QtGui.QMenu(self)
+			submenu.setObjectName('UserListMenu/%s' % letters)
+			submenu.setTitle(letters)
+			self.addAction(submenu.menuAction())
+			self._makeMenu(submenu, alphabetized[letters], self._selectUser)
 		self.addSeparator()
 
 		for x in ('external', 'imaginary', 'inactive'): # dbconfig

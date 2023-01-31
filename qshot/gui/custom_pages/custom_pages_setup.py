@@ -38,8 +38,8 @@ class CustomPagesMenu(QtGui.QMenu):
 	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
 
-		qth.makeAction(self, 'KMB Light Setup/HDRI',
-	                   lambda: self._setPageHack('SmLightSetup', None))
+		#qth.makeAction(self, 'KMB Light Setup/HDRI',
+	    #               lambda: self._setPageHack('SmLightSetup', None))
 
 		if qshot._QPROJECT:
 			qth.makeAction(self, 'Roles (beta)',

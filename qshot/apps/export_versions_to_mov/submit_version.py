@@ -293,7 +293,26 @@ def _get_active_jobs():
 	jobs = con.Jobs.GetJobsInState(state='Active')
 	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
 	return rvio_jobs
+"""
 
+def _get_active_jobs():
+	from Deadline.DeadlineConnect import DeadlineCon
+	con = DeadlineCon('deadline.qvisten.no', 8082)
+	#jobs1 = con.Jobs.GetJobsInState(state='Suspended')
+	#jobs2 = con.Jobs.GetJobsInState(state='Active')
+	#jobs = jobs1 + jobs2
+	jobs = con.Jobs.GetJobs()
+	i =  0
+	rvio_jobs = []
+	for x in jobs:
+		if 'version_mov' in x['Props']['Name']:
+			i += 1
+			rvio_jobs.append(x)
+			con.Jobs.DeleteJob(x['_id'])
+			print('kill %i, %s - %s' % (i, x['_id'], x['Props']['Name']))
+
+	return rvio_jobs
+"""
 def _get_audio(v):
 	if qshot._SHOTS_USE_VERSION_AUDIO and v.audio:
 		audio = v.audio
