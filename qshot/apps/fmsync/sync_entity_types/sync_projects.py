@@ -103,8 +103,6 @@ def match_projects(connection=None):
 				#if VERBOSITY>1:
 				print('set resolution on %s - fm/qs: %s/%s' % (qprj.code, res, qprj.fps))
 				#project_entry['resolution'] = res
-
-
 		if prjchanges:
 			changes.append([(qprj['code'], fprj['id']), prjchanges])
 

@@ -5,6 +5,11 @@ from .user import User
 if qshot._QPROJECT:
     from .department import Department
     from .position import Role, Position
+    from .client import Client
+    from .computer import Computer
+    from .projectcost import ProjectCost
+    from .software import Software
+    from .services import Service, UserService, ProjectService
 
 """
 **AssociationProxy**
@@ -67,6 +72,12 @@ and/or subclassed directly.
 
 :param info: optional, will be assigned to
  :attr:`.AssociationProxy.info` if present.
+
+"""
+
+
+"""
+ALTER TABLE `project` ADD COLUMN `client_id` INT(11) NULL AFTER `path_template`;
 
 """
 

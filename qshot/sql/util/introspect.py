@@ -395,7 +395,7 @@ def cleanup(data):
 				raise DeprecationWarning(k)
 
 		if entry['relationship']:
-			for k,v in entry['relationship'].items():
+			for k, v in entry['relationship'].copy().items():
 				____RELATION_ATTRS.append(k)
 				if v is None:
 					del(entry['relationship'][k])
@@ -408,14 +408,14 @@ def cleanup(data):
 			del(entry['column_info'])
 
 
-		for k,v in entry.items():
+		for k, v in entry.copy().items():
 			if v is None:
 				del(entry[k])
 	return data
 
 
 
-# We dont save default data to sche,a.py, in order to save some space
+# We dont save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
 def restore_attrs(schema):
 	for typ, columns in schema.items():

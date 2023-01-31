@@ -49,12 +49,12 @@ class MegaSyncer(object):
 			else:
 				qs_record = self.qsrecords[fmrow['id']]
 		else:
-			qs_record = self.qs_table(code=self.get_code())
+			qs_record = self.qs_table(code=self.get_code(fmrow))
 			qs_record.add_to_session()
 			self.qsrecords[fmrow['id']] = qs_record
 		return qs_record
 
-	def get_code(self):
+	def get_code(self, fmrow):
 		return None
 
 	def _fetch_fmrows(self):
@@ -122,6 +122,85 @@ class MegaSyncer(object):
 			fmrow = [x for x in self.fmrows if x['id']==qs_record.fm]
 			qs_record.created_at = fmrow[0]['created'] or fmrow[0]['modified']
 			qs_record.updated_at = fmrow[0]['modified']
+
+
+	def set_project(self, fmrow, qs_record, set_value=False):
+		records               = self.projects
+		record                = records.get(fmrow['project_id'])
+		qs_entity_column      = 'project'
+		qs_cachename_column   = 'projectname'
+		qs_placeholder_column = 'project_placeholder'
+		try:
+			sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
+			placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
+		except:
+			sync_error_message    = u"No project with id ({project_id})".format(**fmrow)
+			placeholder_name      = u'{project_id}'.format(**fmrow)
+
+
+		return self._do_set_relation(qs_record, records, record,
+		                             qs_entity_column, qs_cachename_column,
+		                             qs_placeholder_column, sync_error_message,
+		                             placeholder_name, set_value)
+	def _do_set_relation(self,
+	                     qs_record,
+	                     records,
+	                     record,
+	                     qs_entity_column,
+	                     qs_cachename_column,
+	                     qs_placeholder_column,
+	                     sync_error_message,
+	                     placeholder_name,
+						 set_value):
+		if record:
+			fuck = {
+                qs_entity_column: record,
+			    qs_cachename_column: record.code,
+            }
+		else:
+			print(sync_error_message)
+			fuck = {
+                qs_entity_column: self._get_placeholder(records),
+                qs_cachename_column: placeholder_name,
+			    qs_placeholder_column: True,
+                'sync_status': sync_error_message
+            }
+
+
+		changes = []
+		for column, value in fuck.items():
+			if not hasattr(qs_record, column):
+				continue
+			old_value = qs_record[column]
+			if value != old_value:
+				changes.append({
+					'column': column,
+					'new_value': value,
+					'old_value': old_value,
+					'record': qs_record
+				})
+				if set_value:
+					qs_record[column] = value
+
+		if changes:
+			self.changes.extend(changes)
+		return changes
+
+	def _get_placeholder(self, records):
+		# We don't have matching records in QShot for everything - for example,
+		# some `Position` rows in Qore (equivalent to `Role` in Qshot) are pointing
+		# to `Department` or `BaseRole` rows that don't actually exist. Most likely,
+		# this is because the orginal row has been deleted in FileMaker, but
+		# the deletion hasn't cascaded to rows in other tables that have PK
+		# relations to the deleted row
+		if -666 in records.keys():
+			return records[-666]
+		else:
+			table = list(records.values())[0].__class__
+			record = table(code='placeholder', id=-666, fm=-666)
+			record.add_to_session()
+			records[-666] = record
+			return record
 
 def _unused_columns(rows, pop=True):
 	# Helper function that returns columns where value is None, '' or 0 in all rows.

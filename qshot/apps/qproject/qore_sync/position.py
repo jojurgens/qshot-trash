@@ -84,7 +84,8 @@ class SyncPositions(MegaSyncer):
 					qs_record.name_override = True
 
 				qs_record.code = u'{projectname}/{rolename}/{username}'.format(**qs_record.__dict__)
-			self.qs_table.commit()
+			if commit:
+				self.qs_table.commit()
 
 	def _skip(self, fmrow):
 		if fmrow['project_label'] == 'Reven Og Nissen':
@@ -93,27 +94,24 @@ class SyncPositions(MegaSyncer):
 	def get_code(self):
 		return 'absj'
 
-	def rest_of_the_thing(self, role, fmrow, ARGS):
-		# Job descriptions are already set on Role, but there are a lot of
-		# cases where the value is different on Position.
-		if role['responsibility'] != fmrow['responsibility']:
-			ARGS['responsibility_override'] = fmrow['responsibility']
-		fmrow.pop('responsibility')
-
-		# Most positions have the same name as role, but there are some diferences
-		# eg Rigger/Rig TD, FX Artist/FX TD, Groom Artist/Groom TD, Rigger/Rig TD
-		name_override = self.get_name(role, fmrow)
-		if name_override:
-			ARGS['name'] = name_override
-		fmrow.pop('name')
-
-		# category
-		if role.category != fmrow['role_label']:
-			ARGS['category_override'] = fmrow['role_label']
-		fmrow.pop('role_label')
-		#ARGS.update({
-        #    'end_date':         fmrow['enddate'] if fmrow['enddate'] != dt.date(1,1,1) else None,
-		#return ARGS
+##	def rest_of_the_thing(self, role, fmrow, ARGS):
+##		# Job descriptions are already set on Role, but there are a lot of
+##		# cases where the value is different on Position.
+##		if role['responsibility'] != fmrow['responsibility']:
+##			ARGS['responsibility_override'] = fmrow['responsibility']
+##		fmrow.pop('responsibility')
+##
+##		# Most positions have the same name as role, but there are some diferences
+##		# eg Rigger/Rig TD, FX Artist/FX TD, Groom Artist/Groom TD, Rigger/Rig TD
+##		name_override = self.get_name(role, fmrow)
+##		if name_override:
+##			ARGS['name'] = name_override
+##		fmrow.pop('name')
+##
+##		# category
+##		if role.category != fmrow['role_label']:
+##			ARGS['category_override'] = fmrow['role_label']
+##		fmrow.pop('role_label')
 
 	def get_name(self, role, fmrow):
 		name = role.code
@@ -125,14 +123,17 @@ class SyncPositions(MegaSyncer):
 
 	def set_relation(self, entity_type, fmrow, qs_record):
 		if entity_type=='Project':
-			records               = self.projects
-			record                = records.get(fmrow['project_id'])
-			qs_entity_column      = 'project'
-			qs_cachename_column   = 'projectname'
-			qs_placeholder_column = 'project_placeholder'
-			sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
-			placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
-		elif entity_type=='User':
+			self.set_project(fmrow, qs_record)
+			return
+			#records               = self.projects
+			#record                = records.get(fmrow['project_id'])
+			#qs_entity_column      = 'project'
+			#qs_cachename_column   = 'projectname'
+			#qs_placeholder_column = 'project_placeholder'
+			#sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
+			#placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
+
+		if entity_type=='User':
 			records               = self.users
 			record                = records.get(fmrow['employees_id'])
 			qs_entity_column      = 'user'
@@ -172,62 +173,7 @@ class SyncPositions(MegaSyncer):
 		return self._do_set_relation(qs_record, records, record,
 		                             qs_entity_column, qs_cachename_column,
 		                             qs_placeholder_column, sync_error_message,
-		                             placeholder_name)
-
-	def _do_set_relation(self,
-	                     qs_record,
-	                     records,
-	                     record,
-	                     qs_entity_column,
-	                     qs_cachename_column,
-	                     qs_placeholder_column,
-	                     sync_error_message,
-	                     placeholder_name):
-		if record:
-			fuck = {
-                qs_entity_column: record,
-			    qs_cachename_column: record.code,
-            }
-		else:
-			print(sync_error_message)
-			fuck = {
-                qs_entity_column: self._get_placeholder(records),
-                qs_cachename_column: placeholder_name,
-			    qs_placeholder_column: True,
-                'sync_status': sync_error_message
-            }
-
-
-		changes = []
-		for column, value in fuck.items():
-			old_value = qs_record[column]
-			if value != old_value:
-				changes.append({
-					'column': column,
-					'new_value': value,
-					'old_value': old_value,
-					'record': qs_record
-				})
-
-		if changes:
-			self.changes.extend(changes)
-		return changes
-
-	def _get_placeholder(self, records):
-		# We don't have matching records in QShot for everything - for example,
-		# some `Position` rows in Qore (equivalent to `Role` in Qshot) are pointing
-		# to `Department` or `BaseRole` rows that don't actually exist. Most likely,
-		# this is because the orginal row has been deleted in FileMaker, but
-		# the deletion hasn't cascaded to rows in other tables that have PK
-		# relations to the deleted row
-		if -666 in records.keys():
-			return records[-666]
-		else:
-			table = list(records.values())[0].__class__
-			record = table(code='placeholder', id=-666, fm=-666)
-			record.add_to_session()
-			records[-666] = record
-			return record
+		                             placeholder_name, set_value=False)
 
 if __name__=='__main__':
 	syncer = SyncPositions()

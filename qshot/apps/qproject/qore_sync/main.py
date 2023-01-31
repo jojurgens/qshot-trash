@@ -1,4 +1,7 @@
-from qshot.sql.model import Project, User, Department, Role, Position
+from qshot.sql.model import (
+	Project, User, Department, Role, Position, Client, Computer,
+	ProjectCost, Software, Service
+)
 from qshot.apps.qproject.qore_sync.core import MegaSyncer
 from qshot.apps.qproject.qore_sync.position import SyncPositions
 
@@ -6,12 +9,12 @@ class SyncDepartments(MegaSyncer):
 	qs_table = Department
 	fm_query = 'SELECT * FROM qa_departments'
 	mapping = [
-        # fm,        qs
-        ('name',     'code'),
-        ('id',       'id'),
-        ('id',       'fm'),
-        ('order',    'order' , -1)
-    ]
+		# fm,        qs
+		('name',     'code'),
+		('id',       'id'),
+		('id',       'fm'),
+		('order',    'order' , -1)
+	]
 
 class SyncRoles(MegaSyncer):
 	"""
@@ -51,6 +54,84 @@ class SyncRoles(MegaSyncer):
 		('department_id', 'department_id')
 	]
 
+class SyncClients(MegaSyncer):
+	qs_table = Client
+	fm_query = 'SELECT * FROM qa_clients'
+
+	mapping = [
+		('id', 'id'),
+		('id', 'fm'),
+		('name', 'code'),
+		('address', 'address'),
+		('contact', 'contact'),
+		('mail', 'mail'),
+		('phone', 'phone'),
+		('web', 'web'),
+		('about', 'about'),
+	]
+
+
+class SyncSoftware(MegaSyncer):
+	qs_table = Software
+	fm_query = 'SELECT * FROM qa_software_pricing'
+
+	mapping = [
+		('id', 'id'),
+		('id', 'fm'),
+		('name', 'code'),
+		('type', 'type'),
+		('costNOK', 'cost_nok'),
+		('description', 'description'),
+		('supportmail', 'url'),
+	]
+
+
+class SyncProjectCosts(MegaSyncer):
+	qs_table = ProjectCost
+	fm_query = 'SELECT * FROM qa_projectcost'
+
+
+	mapping = [
+		('id', 'id'),
+		('id', 'fm'),
+		#('name', 'code'),
+		('details', 'details'),
+		('totalcost', 'total_cost'),
+		('storageTB', 'storage_tb'),
+		('costperTB', 'cost_per_tb')
+	]
+
+	def main(self, update_existing=True, commit=True):
+		super(SyncProjectCosts, self).main(update_existing, commit=False)
+
+		self.projects    = {x['fm']: x for x in Project.find(precommit=False)}
+
+		for fmrow in self.fmrows:
+			qs_record = self._get_or_create_qs_record(fmrow, update_existing=True)
+			self.set_project(fmrow, qs_record, set_value=True)
+			qs_record.code = u'{projectname}/{details}'.format(**qs_record.__dict__)
+		ProjectCost.commit()
+
+	def get_code(self, fmrow):
+		return 'temp_code'
+
+
+class SyncServices(MegaSyncer):
+	qs_table = Service
+	fm_query = 'SELECT * FROM qa_services'
+
+	mapping = [
+		('id', 'id'),
+		('id', 'fm'),
+		('name', 'code'),
+		('type', 'type'),
+		('order', 'order'),
+		('description', 'description'),
+		('supportmail', 'mail_support'),
+		('mailsubject', 'mail_subject'),
+		('ccmail', 'mail_cc'),
+	]
+
 
 if __name__=='__main__':
 	dept = SyncDepartments()
@@ -62,4 +143,14 @@ if __name__=='__main__':
 	pos = SyncPositions()
 	pos.main()
 
+	dept = SyncClients()
+	dept.main()
 
+	soft = SyncSoftware()
+	soft.main()
+
+	cost = SyncProjectCosts()
+	cost.main()
+
+	serv = SyncServices()
+	serv.main()

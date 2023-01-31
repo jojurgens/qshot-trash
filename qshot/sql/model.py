@@ -40,7 +40,8 @@ from qshot.entities.version.model import Version
 from . import config
 from .users_projects import Project, User
 if qshot._QPROJECT:
-	from .users_projects import Department, Role, Position
+	from .users_projects import Department, Role, Position, \
+		 Client, Computer, ProjectCost, Software, Service, UserService, ProjectService
 
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
@@ -359,51 +360,52 @@ if CONFIG2:
 
 # =============================================================================
 
-class Computer(_b.EntityBase, DeclarativeBase):
-	__tablename__ =  'Computer'
-	name                = sq.Column(sq.String(256),   default='')
-	category            = sq.Column(sq.String(32),    default='New Entry')
-	device_type         = sq.Column(sq.String(72),    default='')
-	primary_owner_name  = sq.Column(sq.String(128),   default='')
-	last_login          = sq.Column(sq.String(128),   default='')
-	comments            = sq.Column(sq.Unicode(2048), default=u'')
-	site                = sq.Column(sq.VARCHAR(128),  default='')
-	location            = sq.Column(sq.VARCHAR(128),  default='')
-	manufacturer        = sq.Column(sq.String(128),   default='')
-	raw_model           = sq.Column(sq.String(128),   default='')
-	processor_type      = sq.Column(sq.String(128),   default='')
-	human_readable_memory = sq.Column(sq.String(128), default='')
-	ip_address          = sq.Column(sq.String(128),   default='')
-	last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
-	number_of_processors= sq.Column(sq.Integer,       default=0)
-	spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
-	spiceworks_sync     = sq.Column(sq.DateTime)
-	qshot               = sq.Column(sq.String(24),    default='')
-	qshot_branch        = sq.Column(sq.String(24),    default='master')
-	qshot_master             = sq.Column(sq.String(24),    default='')
-	qshot_35            = sq.Column(sq.String(24),    default='')
-	python              = sq.Column(sq.String(128),   default='')
-	python_benchmark    = sq.Column(sq.Float,         default=0.0)
-	python_deploy       = sq.Column(sq.String(128),   default='')
-	#comprank_group      = sq.Column(sq.Integer,       default=0)
-	tagstr              = sq.Column(sq.Unicode(2048), default=u'')
-	qube_groups         = sq.Column(sq.String(128),   default='')
-	qube_description    = sq.Column(sq.String(128),   default='')
-	env_paths           = sq.Column(sq.Unicode(2222), default=u'')
-	env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
-	pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
-	maya2018            = sq.Column(sq.String(3),     default='')
-	maya2019            = sq.Column(sq.String(3),     default='')
-	maya2020            = sq.Column(sq.String(3),     default='')
-	maya2022            = sq.Column(sq.String(3),     default='')
-	rv                  = sq.Column(sq.String(3),     default='')
-	linux               = sq.Column(sq.Boolean,       default=0)
-	comprank            = sq.Column(sq.Integer,       default=0)
-	fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
-	fm_note             = sq.Column(sq.String(255),   default='')
-	os                  = sq.Column(sq.String(100),   default='')
-	gpu                 = sq.Column(sq.String(200),   default='')
-	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
+if not qshot._QPROJECT:
+	class Computer(_b.EntityBase, DeclarativeBase):
+		__tablename__ =  'Computer'
+		name                = sq.Column(sq.String(256),   default='')
+		category            = sq.Column(sq.String(32),    default='New Entry')
+		device_type         = sq.Column(sq.String(72),    default='')
+		primary_owner_name  = sq.Column(sq.String(128),   default='')
+		last_login          = sq.Column(sq.String(128),   default='')
+		comments            = sq.Column(sq.Unicode(2048), default=u'')
+		site                = sq.Column(sq.VARCHAR(128),  default='')
+		location            = sq.Column(sq.VARCHAR(128),  default='')
+		manufacturer        = sq.Column(sq.String(128),   default='')
+		raw_model           = sq.Column(sq.String(128),   default='')
+		processor_type      = sq.Column(sq.String(128),   default='')
+		human_readable_memory = sq.Column(sq.String(128), default='')
+		ip_address          = sq.Column(sq.String(128),   default='')
+		last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
+		number_of_processors= sq.Column(sq.Integer,       default=0)
+		spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
+		spiceworks_sync     = sq.Column(sq.DateTime)
+		qshot               = sq.Column(sq.String(24),    default='')
+		qshot_branch        = sq.Column(sq.String(24),    default='master')
+		qshot_master             = sq.Column(sq.String(24),    default='')
+		qshot_35            = sq.Column(sq.String(24),    default='')
+		python              = sq.Column(sq.String(128),   default='')
+		python_benchmark    = sq.Column(sq.Float,         default=0.0)
+		python_deploy       = sq.Column(sq.String(128),   default='')
+		#comprank_group      = sq.Column(sq.Integer,       default=0)
+		tagstr              = sq.Column(sq.Unicode(2048), default=u'')
+		qube_groups         = sq.Column(sq.String(128),   default='')
+		qube_description    = sq.Column(sq.String(128),   default='')
+		env_paths           = sq.Column(sq.Unicode(2222), default=u'')
+		env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
+		pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
+		maya2018            = sq.Column(sq.String(3),     default='')
+		maya2019            = sq.Column(sq.String(3),     default='')
+		maya2020            = sq.Column(sq.String(3),     default='')
+		maya2022            = sq.Column(sq.String(3),     default='')
+		rv                  = sq.Column(sq.String(3),     default='')
+		linux               = sq.Column(sq.Boolean,       default=0)
+		comprank            = sq.Column(sq.Integer,       default=0)
+		fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+		fm_note             = sq.Column(sq.String(255),   default='')
+		os                  = sq.Column(sq.String(100),   default='')
+		gpu                 = sq.Column(sq.String(200),   default='')
+		# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
 
@@ -2275,7 +2277,7 @@ x_Version_Playlist   = sqh.setup_many_to_many(Version,  Playlist, lazy='select')
 x_Sequence_Cutlist   = sqh.setup_many_to_many(Sequence, Cutlist,  lazy='select')
 x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Cutlist,  lazy='select')
 x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
-x_User_Computer      = sqh.setup_many_to_many(User,     Computer,  lazy='select')
+##x_User_Computer      = sqh.setup_many_to_many(User,     Computer,  lazy='select')
 
 # Slates
 x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
@@ -2463,7 +2465,7 @@ _PROJECTABLE = [t for t in TABLES.values()
 				if issubclass(t, _b.ProjectLink_mixin)]
 
 if qshot._QPROJECT:
-	for table in (Department, Role, Position):
+	for table in (Department, Role, Position, Client, ProjectCost, Software):
 		_PROJECTABLE.append(table)
 	del table
 

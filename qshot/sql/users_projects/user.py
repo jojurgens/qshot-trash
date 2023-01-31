@@ -69,6 +69,10 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 				creator=lambda d: not_implemented(d)
 			)
 
+		computers = relationship('Computer',
+								back_populates='user',
+								primaryjoin='Computer.user_id==User.id')
+
 		@property
 		def departments(self):
 			return sorted(set(self.department_assignments), key=lambda x: x.id)

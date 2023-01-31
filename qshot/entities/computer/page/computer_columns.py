@@ -23,6 +23,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('name',                  '',                  'str',    EDIT,     {}),
 		    tagEditor.TagColumn4(),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
+			('username',              'User',              'str',    False,    {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
