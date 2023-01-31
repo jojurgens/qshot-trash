@@ -33,11 +33,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),#, 'headerIconPath': qicons.logos.rv}),
-			#('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.maya}),
-			#('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			('maya2022',               'Maya\n2022',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
-			#('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 
@@ -47,17 +44,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',             '',                 'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
-			('last_boot_up_time',      'Last Boot',   'datetime',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('manufacturer',           '',                 'str',    False,    {'columnGroup': 'Hardware'}),
-			#('number_of_processors',   'CPUs',             'int',    False,    {'columnGroup': 'Hardware'}),
 			('processor_type',         'CPU type',         'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('gpu',                    'GPU',              'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('raw_model',              '',                 'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('human_readable_memory',  'RAM',              'int',    False,    {'columnGroup': 'Hardware'}),
-
-			#('env_paths',              'PATH\nEnv Var',    'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			#('env_paths_main',         'PATH\nMain',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			#('pythonpath',             'PYTHONPATH',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
 		]
 		return columns
 
@@ -92,7 +83,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 									'qshot_3': 63,
 									'raw_model': 122,
 									'rv': 50,
-									'spiceworks_id': 57,
 									'tagstr': 200,
 									'updated_at': 84,
 									'updated_by_str': 51}}

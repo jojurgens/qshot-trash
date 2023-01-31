@@ -367,7 +367,7 @@ if not qshot._QPROJECT:
 		category            = sq.Column(sq.String(32),    default='New Entry')
 		device_type         = sq.Column(sq.String(72),    default='')
 		primary_owner_name  = sq.Column(sq.String(128),   default='')
-		last_login          = sq.Column(sq.String(128),   default='')
+		#last_login          = sq.Column(sq.String(128),   default='')
 		comments            = sq.Column(sq.Unicode(2048), default=u'')
 		site                = sq.Column(sq.VARCHAR(128),  default='')
 		location            = sq.Column(sq.VARCHAR(128),  default='')
@@ -376,10 +376,10 @@ if not qshot._QPROJECT:
 		processor_type      = sq.Column(sq.String(128),   default='')
 		human_readable_memory = sq.Column(sq.String(128), default='')
 		ip_address          = sq.Column(sq.String(128),   default='')
-		last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
-		number_of_processors= sq.Column(sq.Integer,       default=0)
-		spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
-		spiceworks_sync     = sq.Column(sq.DateTime)
+		#last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
+		#number_of_processors= sq.Column(sq.Integer,       default=0)
+		#spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
+		#spiceworks_sync     = sq.Column(sq.DateTime)
 		qshot               = sq.Column(sq.String(24),    default='')
 		qshot_branch        = sq.Column(sq.String(24),    default='master')
 		qshot_master             = sq.Column(sq.String(24),    default='')
@@ -389,23 +389,22 @@ if not qshot._QPROJECT:
 		python_deploy       = sq.Column(sq.String(128),   default='')
 		#comprank_group      = sq.Column(sq.Integer,       default=0)
 		tagstr              = sq.Column(sq.Unicode(2048), default=u'')
-		qube_groups         = sq.Column(sq.String(128),   default='')
-		qube_description    = sq.Column(sq.String(128),   default='')
-		env_paths           = sq.Column(sq.Unicode(2222), default=u'')
-		env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
-		pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
-		maya2018            = sq.Column(sq.String(3),     default='')
-		maya2019            = sq.Column(sq.String(3),     default='')
+		#qube_groups         = sq.Column(sq.String(128),   default='')
+		#qube_description    = sq.Column(sq.String(128),   default='')
+		#env_paths           = sq.Column(sq.Unicode(2222), default=u'')
+		#env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
+		#pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
+		#maya2018            = sq.Column(sq.String(3),     default='')
+		#maya2019            = sq.Column(sq.String(3),     default='')
 		maya2020            = sq.Column(sq.String(3),     default='')
 		maya2022            = sq.Column(sq.String(3),     default='')
 		rv                  = sq.Column(sq.String(3),     default='')
 		linux               = sq.Column(sq.Boolean,       default=0)
-		comprank            = sq.Column(sq.Integer,       default=0)
+		#comprank            = sq.Column(sq.Integer,       default=0)
 		fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 		fm_note             = sq.Column(sq.String(255),   default='')
 		os                  = sq.Column(sq.String(100),   default='')
 		gpu                 = sq.Column(sq.String(200),   default='')
-		# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
 
@@ -526,14 +525,14 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	dialogue_english   = sq.Column(sq.Unicode(1000), default=u'')
 
 	# solan 3 only
-	if 'dev' not in __file__.lower():
-		parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
-							  doc = ('Id of shot that this one is a child of.'))
-		_cache_parent_child = sq.Column(sq.String(1024), default='',
-							  doc = ('Cached shot/parent info. Doing joined queries on'
-									 ' shot to shot relationships is exteremely slow,'
-									 ' so we cache the data for display in gui.'))
-		parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+	#if 'dev' not in __file__.lower():
+	#	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
+	#						  doc = ('Id of shot that this one is a child of.'))
+	#	_cache_parent_child = sq.Column(sq.String(1024), default='',
+	#						  doc = ('Cached shot/parent info. Doing joined queries on'
+	#								 ' shot to shot relationships is exteremely slow,'
+	#								 ' so we cache the data for display in gui.'))
+	#	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
@@ -552,10 +551,10 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	# sm_moco: used a little bit on Hakkebakke, and for storing lenses on Knerten 4.
 	# Used for storing camera info from previz on Hakkebakke
-	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Cam Move'})
-	sm_framing         = sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Cam Framing'})
-	sm_focuspull       = sq.Column(sq.Boolean,      default=False, info={'name': 'Focus Pull'})
-	sm_focallength     = sq.Column(sq.Float,        default=0, info={'name': 'Focal Length'})
+	sm_moco            = _DEFERRED(sq.Column(sq.Unicode(200), default=u'', info={'name': 'Cam Move'}))
+	sm_framing         = _DEFERRED(sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Cam Framing'}))
+	sm_focuspull       = _DEFERRED(sq.Column(sq.Boolean,      default=False, info={'name': 'Focus Pull'}))
+	sm_focallength     = _DEFERRED(sq.Column(sq.Float,        default=0, info={'name': 'Focal Length'}))
 	sm_cameradata      = _DEFERRED(sq.Column(sq.Text, doc='Maya camera data as json')) # Kardemommeby only
 
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
@@ -568,12 +567,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
 ##
-	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
-	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
-	vfx_setextension   = sq.Column(sq.Boolean, default=False)
-	vfx_rigremoval     = sq.Column(sq.Boolean, default=False)
-	vfx_tracking       = sq.Column(sq.Boolean, default=False)
-	vfx_roto           = sq.Column(sq.Boolean, default=False)
+	vfx_chromakey      = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	vfx_mattepainting  = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	vfx_setextension   = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	vfx_rigremoval     = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	vfx_tracking       = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	vfx_roto           = _DEFERRED(sq.Column(sq.Boolean, default=False))
 ##		vfx_backdrop       = sq.Column(sq.Boolean, default=False)
 ##		vfx_cg             = sq.Column(sq.Boolean, default=False)
 ##		vfx_prep           = sq.Column(sq.Boolean, default=False)
@@ -1110,16 +1109,16 @@ class Take(_b.EntityBase, DeclarativeBase,
 	lens          = sq.Column(sq.String(32), default='')
 	#iso           = sq.Column(sq.String(32), default='') deprecate 2019-04-24
 	aperture      = sq.Column(sq.String(32), default='')
-	shutter       = sq.Column(sq.String(32), default='')
+	#shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
 	rotate        = sq.Column(sq.Integer, default=0)
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = sq.Column(sq.Boolean, default=False)
-	local_purged  = sq.Column(sq.Boolean, default=False)
-	moved         = sq.Column(sq.Boolean, default=False)
-	machine       = sq.Column(sq.VARCHAR(32), default='')
+	#local_shoot   = sq.Column(sq.Boolean, default=False)
+	#local_purged  = sq.Column(sq.Boolean, default=False)
+	#moved         = sq.Column(sq.Boolean, default=False)
+	#machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	#_overrides    = sq.Column(sq.String(256), info={'join': ','}) deprecate 2019-04-24
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')

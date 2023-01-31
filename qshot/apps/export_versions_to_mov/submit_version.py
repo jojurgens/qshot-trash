@@ -59,7 +59,7 @@ SKIP_STEPS = ['animatic', 'shoot']
 MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 LOOP_SLEEP = 60
-MAIN_PROJECTS = ['kardemommeby', 'heltsuper', 'kutoppen3']
+MAIN_PROJECTS = ['spermageddon', 'pusling', 'bukkene']
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	"""Find all versions for project - optionally matching shots, sequences or steps"""
