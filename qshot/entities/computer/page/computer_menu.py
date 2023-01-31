@@ -43,15 +43,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Open in Explorer',
 		                lambda x: actions.explorer([c['code'] for c in self._menuSelectedEntities()], self),
 						qshot.icons2.folder_open)
-##
-##		self.makeAction("Execute listdir",
-##		                lambda x: __executeListdir(self),
-##		                icon = qicons.icons.command_prompt_16)
-
-	def openWebPage(self):
-		url = 'http://helpdesk:9675/inventory/groups/devices/%s' \
-		    % self.first.sourcedata['spiceworks_id']
-		self.load_url(url)
 
 	def retire(self):
 		from qshot.api import find, resolve_entities

@@ -34,7 +34,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('qshot_user',    '',             'bool',  True,    {}),
 		    ('location',      '',             'str',   True,    {}),
-		    ('employee_id',   '',             'int',   True,    {'hidden':True}),
 			('login',         'Computer Login',   'str', True, {'hidden':False}),
 			#('name_os',       'Computer Username','str', True, {'hidden':True}),
 		    ('info',          '',                 'str', True, {'wordwrap':True})

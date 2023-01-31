@@ -710,8 +710,8 @@ class XMultiTagEdit(XListWidget):
         :param      event | <QKeyEvent>
         """
 
-        print('XMultiTagEdit.keyPressEvent', event.key(),
-              event.key() in (Qt.Key_Tab, Qt.Key_Backtab))
+        _dbgprnt('XMultiTagEdit.keyPressEvent %s %s'
+                 % (event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)))
         if ( event.key() == Qt.Key_C and \
              event.modifiers() == Qt.ControlModifier ):
             self._log.debug('keyPressEvent Control+C')

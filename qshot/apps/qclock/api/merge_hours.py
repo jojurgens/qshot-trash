@@ -104,7 +104,7 @@ def _get_fm_hours(user, dates=None):
 	if duplicates:
 		try:
 			print(u'\n'.join(text))
-			raise RuntimeError('Duplicate Qore rows on %s, %s'
+			raise RuntimeError(u'Duplicate Qore rows on %s, %s'
 								  % (user['code'],
 									 dt.datetime.now().strftime('%Y-%m-%d')))
 		except:
