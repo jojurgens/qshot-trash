@@ -5,7 +5,7 @@ if sys.version_info.major==3 or os.name == 'posix':
 	import pymysql
 	pymysql.install_as_MySQLdb()
 
-__version__ = '3.8.2jb'
+__version__ = '3.8.2k'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -391,7 +391,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = 'rollbar'
+ERRORLOGGER = ''
 
 del _executable
 
@@ -418,7 +418,7 @@ def background_import():
            time.sleep(1)
        qapp.exec_()
 	"""
-	from qshot.qt import QtGui,Qt,QtCore
+	from qshot.qt import QtGui, Qt, QtCore
 	class BackgroundImportThread(QtCore.QThread):
 		def run(self):
 			self.tm_total = time.time()
