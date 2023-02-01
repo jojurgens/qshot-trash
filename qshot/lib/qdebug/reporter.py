@@ -91,6 +91,7 @@ class Reporter(object):
             except:
                 rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
 		"""
+		return
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
@@ -137,6 +138,7 @@ class Reporter(object):
 		    logger = Reporter('Test')
 		    logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
+		return
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
@@ -176,6 +178,7 @@ def report_message(message, level='info', project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
+	return
 	if _IS_NUKE:
 		_no_rollbar_fallback(message)
 	else:
@@ -190,6 +193,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
+	return
 	if _IS_NUKE:
 		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:

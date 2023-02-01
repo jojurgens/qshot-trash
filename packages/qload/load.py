@@ -14,9 +14,9 @@ from qshot.qt import QtGui, Qt
 from . import CHECK_FILE
 from . import constants as c
 from . import lib
-from . import paths
 from . import publish_scratch
 from . import requests
+from .paths import AssetVariation, AssetMissingVariation
 from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
@@ -118,17 +118,16 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		for k in ('type','path_root','path_ref'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
-	return [paths.AssetMissingVariation(**f) for f in files3]
+	return [AssetMissingVariation(**f) for f in files3]
 
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
 	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
 	LOG.debug('get_default_paths')
-	paths = []
 	from qshot.config.tasks import get_steps
 
-	paths2 = []
+	paths = []
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
@@ -196,7 +195,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
-				entry = paths.AssetVariation(**entry)
+				entry = AssetVariation(**entry)
 				paths.append(entry)
 
 	return paths # type: list[AssetVariation]

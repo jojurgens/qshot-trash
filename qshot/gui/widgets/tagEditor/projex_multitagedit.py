@@ -63,8 +63,7 @@ class XMultiTagItem(QListWidgetItem):
         return id(self) == id(other)
 
     def __init__( self, text, parent ):
-        _dbgprnt('XMultiTagDelegate.__init__ parent: %s/%s'
-              % (parent.objectName(), parent.objectName()))
+        _dbgprnt('XMultiTagDelegate.__init__ parent: %s/%s' % (parent.objectName(), parent.objectName()))
         super(XMultiTagItem, self).__init__(text)
         self._parent = parent
         try:
@@ -142,8 +141,7 @@ class XMultiTagDelegate(QItemDelegate):
         """
         multi_tag = self.parent()
         #projexui.ancestor(self, XMultiTagEdit)
-        _dbgprnt('XMultiTagDelegate.createEditor 1 - QLineEdit, parent: %s/%s'
-              % (parent.objectName(), parent.objectName()))
+        _dbgprnt('XMultiTagDelegate.createEditor 1 - QLineEdit, parent: %s/%s' % (parent.objectName(), parent.objectName()))
         # parent passed here is qt_scrollarea_viewport
         # multi_tag/self.parent() is TagEditor4 listWIdget
         # changing parenting didnt solve crashing
@@ -429,12 +427,12 @@ class XMultiTagEdit(XListWidget):
         if not self.isEditable():
             return None
 
-        _dbgprnt('XMultiTagEdit.createItem 2', str(self._createItem).split(' ')[-1])
+        _dbgprnt('XMultiTagEdit.createItem 2 %s' % str(self._createItem).split(' ')[-1])
         if self._createItem is None:
             self.blockSignals(True)
 
             self._createItem = XMultiTagCreateItem(self)
-            _dbgprnt('XMultiTagEdit.createItem 3:',str(self._createItem).split(' ')[-1])
+            _dbgprnt('XMultiTagEdit.createItem 3: %s' % str(self._createItem).split(' ')[-1])
 
             self.addItem(self._createItem)
             _dbgprnt('XMultiTagEdit.createItem 4')
@@ -535,8 +533,7 @@ class XMultiTagEdit(XListWidget):
         :return     <bool> | consumed
         """
         if event.type() == event.KeyPress:
-            _dbgprnt('XMultiTagEdit.eventFilter.keyPress 1',
-                  event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab))
+            _dbgprnt('XMultiTagEdit.eventFilter.keyPress 1 %s %s' % (event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)))
             if event.key() == Qt.Key_Backspace:
                 self._log.debug('Qt.Key_Backspace')
                 is_line_edit = isinstance(object, QLineEdit)

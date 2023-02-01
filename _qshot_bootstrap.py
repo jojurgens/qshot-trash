@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0-beta12'
+__version__ = '3.9.0-beta12c'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -424,7 +424,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = 'rollbar'
+ERRORLOGGER = ''
 
 del _executable
 
@@ -451,7 +451,7 @@ def background_import():
            time.sleep(1)
        qapp.exec_()
 	"""
-	from qshot.qt import QtGui,Qt,QtCore
+	from qshot.qt import QtGui, Qt, QtCore
 	class BackgroundImportThread(QtCore.QThread):
 		def run(self):
 			self.tm_total = time.time()
