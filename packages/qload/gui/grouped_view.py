@@ -77,11 +77,13 @@ class GroupedViewModel(QtGui.QStandardItemModel):
                 #        step = ent['step'],
                 #        nameColor = formatting.CELL_COLORS['nameColor'],
                 #        stepColor = formatting.CELL_COLORS['stepColor']),
-                'group': ('{name} - {step}'
-                          ).format(
-                              name = ent['entity']['code'],
-                              step = ent['step']
-                              ),
+##                'group': ('{name} - {step}'
+##                          ).format(
+##                              name = ent['entity']['code'],
+##                              step = ent['step']
+##                              ),
+
+                'group': '',
                 'step': ent['step'],
                 'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,
