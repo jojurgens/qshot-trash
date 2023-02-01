@@ -1,4 +1,5 @@
 from qshot.qsix import basestring, map2
+from random import randint
 import qtemplates
 from qtemplates import resolve as tpl_resolve
 import qshot
@@ -20,21 +21,6 @@ from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 LOG = loggers.getLogger(__name__)
-
-class AssetVariation(qshot.sdict):
-	def __init__(self, *args, **kwargs):
-		super(AssetVariation, self).__init__(*args, **kwargs)
-		self.is_public = None
-		self.is_master = None
-		self.is_file = True
-		self.is_dir = False
-
-	def __repr__(self):
-		return '<AssetVariation %s %s>' % (self.entity['code'], self.step)
-
-
-class AssetMissingVariation(AssetVariation):
-	pass
 
 
 def load_filelist_2023(entities, filters, template=2023, order_by='code'):
@@ -210,7 +196,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
-				entry = AssetVariation(**entry)
+				entry = paths.AssetVariation(**entry)
 				paths.append(entry)
 
 	return paths # type: list[AssetVariation]

@@ -1,5 +1,6 @@
 from __future__ import division, print_function # has division
 from qshot.qsix import basestring, map2, reload
+from random import randint
 
 import qshot
 from qshot import loggers
@@ -23,9 +24,11 @@ class AssetVariation(qshot.sdict):
 		self.is_master = None
 		self.is_file = True
 		self.is_dir = False
+		if self.id is None:
+			self.id = randint(1,9999999)
 
 	def __repr__(self):
-		return '<AssetVariation %s %s>' % (self.entity['code'], self.step)
+		return '<%s %s %s>' % (self.__class__.__name__, self.entity['code'], self.step)
 
 
 class AssetMissingVariation(AssetVariation):
