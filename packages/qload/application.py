@@ -295,7 +295,10 @@ class QloadApp(object):
 				qshot.RAISE_HELL('pass_filepath_to_integrator')
 				filepath = args['filepath']
 			else:
-				filepath = context.filepath()
+				use_ma = operation not in (c.REFERENCE_PUBFILE,
+										   c.REFERENCE_DEFAULT,
+										   c.IMPORT_FILE)
+				filepath = context.filepath(dev=use_ma)
 
 			args = {
 				'variation': context.current_variations[0],
