@@ -316,6 +316,10 @@ class Application(object):
 			func = getattr(self, operation)
 
 		if func is not None:
+			# args is always passed as a single dict here, but it varies
+			# a lot whether the function we'll be calling takes a single
+			# args dict OR keyword arguments. So figure out how to call
+			# the function
 			if args:
 				if args=='NONE #893838':
 					# notebranch

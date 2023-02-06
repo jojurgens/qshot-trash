@@ -4,6 +4,8 @@
 from qshot.qsix import unicode
 import datetime as dt
 import qshot
+from qshot.qt import Qt
+from qshot import qgrid
 from qshot import application
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
@@ -285,6 +287,12 @@ class Grid(gr.PageGrid):
 				self.VIEW.bubblePopup.hide()
 				super(Grid, self).load(*args, **kwargs)
 				self.VIEW.QMODELINDEX_BURN_IN_HELL = False
+	else:
+		def __init__(self, *args, **kwargs):
+			super(Grid, self).__init__(*args, **kwargs)
+			app = qshot.get_app(self)
+			app.subscribe(self, ['_dates'])
+			self.setObjectName('qclock-grid')
 
 	def load(self, *args, **kwargs):
 		assert not kwargs.pop('slectRows', None)
@@ -299,29 +307,23 @@ class Grid(gr.PageGrid):
 		spaghetti"""
 		self.SHITBALL_PARTY.emit(data)
 
-	if config.SUBSCRIBE:
-		def propsChanged(self, props):
-			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
-			headers = {col.code: col for col in self.COLUMNS._columns_}
-			if 'mon' in headers:
-				for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
-										 'fri', 'sat', 'sun']):
-					date = props['_dates'][i]
-					if dt.date.today() in self.context._dates:
-						headers[day].nicename = date.strftime('%a\n')
-					else:
-						headers[day].nicename = date.strftime('%a\n%b %d')
-	else:
-		def contextChanged(self, context):
-			headers = {col.code: col for col in self.COLUMNS._columns_}
-			if 'mon' in headers:
-				for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
-										 'fri', 'sat', 'sun']):
-					date = context._dates[i]
-					if dt.date.today() in context._dates:
-						headers[day].nicename = date.strftime('%a\n')
-					else:
-						headers[day].nicename = date.strftime('%a\n%b %d')
+	def propsChanged(self, props):
+		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		today = dt.date.today()
+		columnConfigs = {col.code: col for col in self.COLUMNS._columns_}
+		if 'mon' in columnConfigs:
+			for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
+									 'fri', 'sat', 'sun']):
+				date = props['_dates'][i]
+				if date==today:
+					columnConfigs[day].nicename = date.strftime('* %a\n%b %d')
+				else:
+					columnConfigs[day].nicename = date.strftime('%a\n%b %d')
+
+##class Model(qgrid.TreeModel):
+##	pass
+##	def headerData(self, section, orientation, role = Qt.DisplayRole):
+##		if role==Qt.BackgroundColorRole:
 
 
 class SummaryWidget(qtw.Widget):
