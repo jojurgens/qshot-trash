@@ -36,6 +36,7 @@ class QshotApp(qshot.core.Application):
 
 
 	def thumbnail_command(self, operation, entities, callback=None):
+		qshot.RAISE_HELL('old app thumbnail_command()')
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
@@ -62,9 +63,11 @@ class QshotApp(qshot.core.Application):
 
 	@property
 	def projectname(self):
+		qshot.RAISE_HELL('old app projectname()')
 		return self.page().projectname
 
 	def get_entity_type(self, entities):
+		qshot.RAISE_HELL('old app get_entity_type()')
 		if not entities:
 			raise qshot.exc.ArgumentError('No entities specified')
 		typ = [e['entity_type'] for e in entities]
@@ -73,12 +76,13 @@ class QshotApp(qshot.core.Application):
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
-		qshot.RAISE_HELL('set_task_value')
+		qshot.RAISE_HELL('old app set_task_value()')
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
 
 	def load(self, *args, **kwargs):
+		qshot.RAISE_HELL('old app load()')
 		return self.reader.load(*args, **kwargs)
 
 	#---------------------------------------------------------------------------
@@ -87,15 +91,18 @@ class QshotApp(qshot.core.Application):
 	def __gui_interaction(): pass
 
 	def page(self):
+		#qshot.RAISE_HELL('old app page()')
 		if self.window:
 			return self.window.currentPage()
 
 	def selectedEntities(self, page=None):
+		qshot.RAISE_HELL('old app selectedEntities()')
 		if not page:
 			page = self.window.currentPage()
 		return page._pageSelectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
+		qshot.RAISE_HELL('old app restart()')
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()
@@ -117,6 +124,7 @@ class QshotApp(qshot.core.Application):
 	# Not completely sure if we want this directly on app - we'll see
 
 	def open_dir(self, entities, selected_task_step=''):
+		qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return
@@ -136,6 +144,7 @@ class Gui(qshot.core.gui.Gui):
 
 	@property
 	def notes(self): # note branch
+		qshot.RAISE_HELL('old app.gui notes()')
 		if not hasattr(self, '_notes'):
 			import qshot.entities.note.note_application as nt
 			self._notes = nt.NoteApplication(self)
@@ -164,6 +173,7 @@ class Gui(qshot.core.gui.Gui):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
 	"""
 	def show_qload(self, parent, showSplashScreen=True, exec_=True):
+		qshot.RAISE_HELL('old app.gui show_qload()')
 		if showSplashScreen:
 			from qshot.core.application import _show_splashscreen
 			splashcreen  = _show_splashscreen('qshot_loader.jpg')
@@ -187,6 +197,7 @@ class Gui(qshot.core.gui.Gui):
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		qshot.RAISE_HELL('old app.gui scan_movies()')
 		entities = entities or self.app.selectedEntities()
 		project = project or entities[0]['project']
 

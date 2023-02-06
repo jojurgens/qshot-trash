@@ -226,7 +226,10 @@ class Preferences(object):
 		# Auto save state for widgets that have a getWidgetState method.
 		# These are saved to the `widgets` dict, keyed by objectName
 		widgets = {}
-		for item in self._app.registry.connected_list:
+		connected = (self._app.registry.connected_list
+					 if hasattr(self._app, 'registry')
+					 else self._app._children)
+		for item in connected:
 			# Loop through all widgets that are known to app and call the relevant
 			# getWidgetState on those that have that method.
 
@@ -244,7 +247,7 @@ class Preferences(object):
 				elif prefs:
 					self.widgets[name] = state
 
-		for item in self._app.registry.connected_list:
+		for item in connected:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
 				#if any([k in self.__dict__.keys() for k in prefs.keys()]):

@@ -24,7 +24,7 @@ DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.name', 'Project.project_type',
                            'Project.technique', 'Project.fps',
                            'Project.properties', 'Project.fm',
-                           'Project._thumbnail')
+                           'Project._thumbnail', 'Project.resolution')
 
 class Keywords:
 	is_              = 'is'

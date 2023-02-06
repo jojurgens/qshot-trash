@@ -551,7 +551,7 @@ class SummaryWidget(QtGui.QWidget):
 
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):
-	from qshot.core.application import Application
+	from qshot.core import Application
 	if standalone:
 		app = Application(errorlogger='',  # rollbar
 						  id_2018=('qclock', '1.0'))

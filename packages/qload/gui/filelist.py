@@ -52,7 +52,7 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.addWidget(self.rightTabPanel)
 			self.splitManager = stateful2.SplitterManager(self, self.splitter,
 														  self.rightTabPanel,
-														  collapsed=True)
+														  collapsed=False)
 
 		else:
 			self.splitter.addWidget(self.publishEvents)

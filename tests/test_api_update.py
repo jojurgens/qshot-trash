@@ -21,14 +21,8 @@ class test_Api_Update(unittest.TestCase):
 
 	def test_batch_update(self):
 		proj =  m.Project('big_buck_bunny', brand='dISNEY')
-		#pr2 =  m.Project('some_movie')
 		ass = m.Asset('rabbit', description='foobar', type='whatever', project=proj)
-		assert result['unchanged'][0]['columns'] == {'brand': 'dISNEY'}
-		#rabbit2 = m.Asset('rabbit', project=pr2)
-		#pr1.add_to_session()
-		#pr2.add_to_session()
-		project =  m.Project('test_dicts-project', brand='dISNEY')
-		proj.add_to_session(True)
+		proj.add_to_session(commit=True)
 
 		update = [{
 		    'entity_type': 'Project',
