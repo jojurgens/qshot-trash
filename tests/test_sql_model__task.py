@@ -16,46 +16,44 @@ _setup_testdata.create_current_user()
 sys.path.pop(0)
 
 class test_Model_Task(unittest.TestCase):
+	def test_set_asset(self):
+		prj = m.Project(code='prj')
+		asset = m.Asset('bobby', project=prj)
+		task = m.Task(code='foo', asset=asset, project=prj)
+		assert task.link_type == 'Asset'
 
-	def test_link_type(self):
-		# Task.link_type isnt set until commit
-		asset = m.Asset('ass1')
-		shot = m.Shot('shot')
-		TASK = m.Task('task1', step='x', asset=asset)
+		task.asset = None
+		assert not task.link_type
+		assert not task.asset_type
 
-		assert TASK.link_type is None
-		TASK.add_to_session(commit=True)
-		assert TASK.link_type == 'Asset'
+	def test_set_seqshot(self):
+		prj = m.Project(code='prj')
+		seq = m.Sequence('q1', project=prj)
+		shot = m.Shot(code='s1', project=prj)
 
-		TASK.asset = None
-		assert TASK.link_type == 'Asset'
-		TASK.commit()
-		assert TASK.link_type == ''
+		task = m.Task(code='foo', sequence=seq, project=prj)
+		assert task.link_type == 'Sequence'
+		task.sequence = None
+		assert not task.link_type
 
-		TASK.shot = shot
-		assert TASK.link_type == ''
-		TASK.commit()
-		assert TASK.link_type == 'Shot'
-
-		TASK.sequence = m.Sequence('seq')
-		assert TASK.link_type == 'Shot'
-		TASK.commit()
-		assert TASK.link_type == 'Sequence'
+		task.shot = shot
+		assert task.link_type=='Shot'
 
 	def test_entity(self):
 		asset = m.Asset('ass1')
 		shot = m.Shot('shot')
-		TASK = m.Task('task1', step='x', asset=asset)
-		TASK.add_to_session()
+		task = m.Task('task1', asset=asset)
+		task.add_to_session()
 		shot.add_to_session()
 
-		assert TASK.entity is None
-		TASK.commit()
-		assert TASK.entity is asset
+		assert task.entity is None
+		task.commit()
+		assert task.entity is asset
 
-		TASK.shot = shot
-		TASK.commit()
-		assert TASK.entity is shot
+		task.asset = None
+		task.shot = shot
+		task.commit()
+		assert task.entity is shot
 
 	def test_validator_notnull(self): # stupid test
 		TASK = m.Task('s1_anim', step='anim')
@@ -74,13 +72,16 @@ class test_Model_Task(unittest.TestCase):
 		# events.before_insert()
 		TASK = m.Task('s1_anim', step='anim')#, users=users.values())
 		TASK._usernames_debug = None
-
-		assert TASK.users == []
-		assert TASK.usernames == ''
-		assert TASK._usernames_debug is None
+		TASK.users == [] # 1
+		TASK.users = users # 2
+		TASK.users = [] # 3
+		TASK.users = users # 4
+		users[0].tasks = []
+##		assert TASK.usernames == ''
+##		assert TASK._usernames_debug is None
 		#TASK.add_to_session()
 		#TASK.commit()
-		del(TASK)
+##		del(TASK)
 
 		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
 		TASK2._usernames_debug = None

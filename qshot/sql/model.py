@@ -1212,16 +1212,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 		except:
 			return {}
 
-	@sq.orm.validates('asset_id', 'shot_id', 'sequence_id')
-	def _set_linktype(self, key, value):
-		entity_type = key.split('_')[0].capitalize()
-		if not value and self.link_type==entity_type:
-			self.link_type = ''
-		elif value:
-			self.link_type = entity_type
-		self._log.nag("Set Task(%s).link_type = '%s'" % (self, self.link_type))
-		return value
-
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
 	def _set_days(self, key, value):
 		value = self._validate_float(value) # print '%s+%s-%s' % (bid_days, days_adjust, worked)
@@ -1247,6 +1237,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 		return value
 
 	def _set_usernames(self, caller):# test 938328 - not in use
+
 		# Validators on list-like attributes are called once per item in list,
 		# so can't use that for auto-setting username
 		# Called by events.before_insert(), before_update()
@@ -1268,6 +1259,11 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 		if hasattr(self, '_usernames_debug'):
 			self._usernames_debug = _usernames_debug
+
+	@sq.orm.validates('users')
+	def _validate_users(self, key, value):
+		print('sett users:', value)
+		return value
 
 	@property
 	def name(self):
@@ -1297,10 +1293,31 @@ class Task(_b.EntityBase, DeclarativeBase,
 					self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
-	@sq.orm.validates('asset')
-	def validate_asset(self, key, value):
-		self.asset_type = value.type if value else ''
+	@sq.orm.validates('asset', 'asset_id')
+	def _validate_asset(self, key, value):
+		if value:
+			if key=='asset':
+				self.asset_type = value.type
+		else:
+			self.asset_type = ''
+		self.link_type = 'Asset' if value else ''
 		return value
+
+	@sq.orm.validates('sequence', 'sequence_id', 'shot', 'shot_id')
+	def _validate_seqshot(self, key, value):
+		if key.startswith('shot') and (self.asset or self.sequence):
+			from qshot.core.exceptions import SchemaError
+			raise SchemaError('This task is already connected to an asset or a sequence')
+		elif key.startswith('sequence') and (self.asset or self.shot):
+			from qshot.core.exceptions import SchemaError
+			raise SchemaError('This task is already connected to an asset or a shot')
+		self.asset_type = ''
+		if value:
+			self.link_type = 'Shot' if key.startswith('shot') else 'Sequence'
+		else:
+			self.link_type = ''
+		return value
+
 
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
@@ -2093,6 +2110,7 @@ class Skattefunn(Base, DeclarativeBase):
 	project_id    = sq.Column(sq.Integer)
 	project_id    = sq.Column(sq.Integer)
 	project_fm    = sq.Column(sq.Integer)
+	fm_project_id = sq.Column(sq.Integer) # do we need this?
 	sourcedata    = sq.Column(sq.Text)
 
 

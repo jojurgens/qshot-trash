@@ -34,11 +34,13 @@ class test_Naming_Validators(unittest.TestCase):
 		assert asset.projectname  == 'big_buck'
 
 
-def run():
-	run_test(test_Naming_Validators)
+# looks okay:
+"""
+SELECT id,CODE,projectname,asset_id,link_type FROM task WHERE asset_id IS NOT NULL AND (link_type IS NULL OR link_type!='Asset')
+SELECT id,CODE,projectname,shot_id,link_type FROM task WHERE shot_id IS NOT NULL AND (link_type IS NULL OR link_type!='shot')
+SELECT id,CODE,projectname,sequence_id,link_type FROM task WHERE sequence_id IS NOT NULL AND (link_type IS NULL OR link_type!='sequence')"""
+
+
 
 if __name__=='__main__':
-	project = m.Project('bobby')
-	project.commit()
-	assert project.name=='bobby'
-	run()
+	unittest.main()
