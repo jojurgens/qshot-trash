@@ -20,12 +20,14 @@ from qshot.qsix import long
 class test_Api_Update(unittest.TestCase):
 
 	def test_batch_update(self):
-		proj =  m.Project('big_buck_bunny', client='dISNEY')
+		proj =  m.Project('big_buck_bunny', brand='dISNEY')
 		#pr2 =  m.Project('some_movie')
 		ass = m.Asset('rabbit', description='foobar', type='whatever', project=proj)
+		assert result['unchanged'][0]['columns'] == {'brand': 'dISNEY'}
 		#rabbit2 = m.Asset('rabbit', project=pr2)
 		#pr1.add_to_session()
 		#pr2.add_to_session()
+		project =  m.Project('test_dicts-project', brand='dISNEY')
 		proj.add_to_session(True)
 
 		update = [{
@@ -36,7 +38,7 @@ class test_Api_Update(unittest.TestCase):
 		    'entity_type': 'Project',
 		    'id': proj.id,
 		    'technique': 'SM',
-		    'client': 'dISNEY'
+		    'brand': 'dISNEY'
 		},{
 		    'entity_type': 'Asset',
 		    'id': ass.id,
@@ -52,7 +54,7 @@ class test_Api_Update(unittest.TestCase):
 		assert result['changed'][1]['columns'] \
 		       == {'type': {'new_value': 'whatever', 'old_value': u'Whatever'}}
 
-		assert result['unchanged'][0]['columns'] == {'client': 'dISNEY'}
+		assert result['unchanged'][0]['columns'] == {'brand': 'dISNEY'}
 		assert result['unchanged'][1]['columns'] == {'description': 'foobar'}
 
 		assert proj.description=='foobar'

@@ -41,6 +41,6 @@ class Client(base.EntityBase, base.DeclarativeBase):#, mixin.QprojectMixin):
                               lazy = False,
                               back_populates='client',
                               primaryjoin='Client.id==Project.client_id')
-##    project_id = Column('project_id',
-##                        Integer,
-##                        ForeignKey('Project.id'))
+    project_id = Column('project_id',
+                        Integer,
+                        ForeignKey('Project.id'))

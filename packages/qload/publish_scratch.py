@@ -37,6 +37,8 @@ def APP_execute_command(self, operation, args):
 	LOG.info("APP_execute_command '%s', %s" % (operation, args))
 	if 'filepath' in args:
 		filepath = Path(args['filepath'])
+	else:
+		filepath = ''
 
 	if operation not in (c.CREATE_THUMBNAIL, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
@@ -48,7 +50,7 @@ def APP_execute_command(self, operation, args):
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		if args['entities'][0]['full_path'] != filepath:
+		if filepath and args['entities'][0]['full_path'] != filepath:
 			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
 	if operation==c.CREATE_THUMBNAIL:

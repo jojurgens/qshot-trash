@@ -20,7 +20,7 @@ from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
 from qshot.lib.qdebug import typecheck
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
-                           'Project.path_root', 'Project.path_unc',
+                           'Project.path_root', 'Project.path_unc', 'Project.path_template',
                            'Project.name', 'Project.project_type',
                            'Project.technique', 'Project.fps',
                            'Project.properties', 'Project.fm',

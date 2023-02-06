@@ -171,7 +171,6 @@ class Page(entity_page.EntityPage):
 
 		self.gui.label.setText(u'''
 <table>
-    <tr><td><b>Client/Product:</b></td><td>{client}</td></tr>
     <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
     <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
     <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>

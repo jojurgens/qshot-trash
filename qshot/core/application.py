@@ -175,7 +175,7 @@ class Application(object):
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
 
-	def set_context(self, entity, project=None, task=None, version=None,
+	def set_context(self, entity=None, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
 		from qshot.context import Context

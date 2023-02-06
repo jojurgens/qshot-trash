@@ -27,7 +27,7 @@
 """
 
 from __future__ import print_function, division
-from qshot.qsix import long
+# no qsix imports here, wait til path has been set!
 import six
 
 import os, sys, time
@@ -45,6 +45,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import long
 from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp

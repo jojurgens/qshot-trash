@@ -3,8 +3,8 @@ Standalone class that emulates QtCore.QSettings. Settings are saved as
 json files rather than being written to registry. If ``ENABLED`` is true,
 Qshot will replace the original class with this one.
 """
-import os
-import sys
+import os as _os
+import sys as _sys
 import datetime as _dt
 import pprint
 import imp

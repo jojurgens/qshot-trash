@@ -109,7 +109,7 @@ class QLoadToolBar(QtGui.QToolBar):
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
-		if qshot.DEBUGMODE:
+		if qshot.USERNAME=='jo.jurgens':
 			def labl():
 				l = QtGui.QLabel(' ')
 				l.setMaximumHeight(10)
@@ -125,12 +125,6 @@ class QLoadToolBar(QtGui.QToolBar):
 			self.logButton = qdebug_widgets.makeLogWindowButton(self)
 			self.addWidget(self.logButton)
 			labl()
-
-			##self.restartButton = qtw.PushButton(self, '',
-			##	                                qicons.actions.undo_grey_16.QIcon,
-			##	                                flat=True, fixedSize=(20,20),
-			##	                                parentLayout=self,
-			##	                                clicked=lambda: self.signal_command.emit('reload_app'))
 
 		self.reloadButton =  qtw2.PushButton(self, ' Reload',
 		                                     clicked=lambda *x: emit('pleaseReloadDearSir'),

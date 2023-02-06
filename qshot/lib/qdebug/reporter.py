@@ -10,6 +10,15 @@ from . import config
 _PRINT_ERRORS = True
 _IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
 
+
+# Store the last part of traceback in REPORTED, so that we can avoid
+# hammering RollBar with the same error thoudands of times within the
+# same session
+REPORTED = {}
+
+# Stop reporting when this number has been reached for an error
+MAX_REPORTS = 10
+
 class Reporter(object):
 	"""
 	**Rollbar** is an online error tracking tool that can be used to log errors
@@ -91,7 +100,6 @@ class Reporter(object):
             except:
                 rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
 		"""
-		return
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
@@ -99,9 +107,29 @@ class Reporter(object):
 			return
 		if ignore_if_attached and self._original_sys_stderr is not None:
 			return
+		if exc_info is None:
+			exc_info = sys.exc_info()
+
 		if print_:
 			from .error_handling import print_error
 			print_error('Reporter.report_rollbar_exception', exc_info)
+
+		# Store the last part of traceback in _REPORTED, so that we can avoid
+		# hammering RollBar with the same error thoudands of times within the
+		# same session
+		import traceback
+		tb = [x for x in traceback.extract_stack()
+			  if 'wing' not in x[0].lower()
+			  and x[2] not in ('report_message', 'catch_errors_wrapper')]
+		key = '{file} - {line}: {error}'.format(file=tb[-1][0], line=tb[-1][1],
+												error=repr(exc_info[1]))
+		REPORTED.setdefault(key, 0)
+		if REPORTED[key] > MAX_REPORTS:
+			from .error_handling import RAISE_HELL
+			print('Too many occurrences (%i) of this error in current session.'
+				  ' It will not be reported to the rrorlogging system' % REPORTED[key])
+			return
+		REPORTED[key] += 1
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 
@@ -193,7 +221,6 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
-	return
 	if _IS_NUKE:
 		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:

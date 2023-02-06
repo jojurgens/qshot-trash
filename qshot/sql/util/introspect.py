@@ -125,7 +125,7 @@ def get_column_metadata(class_, colname, detailed=True):
 			try:
 				nullable = prop.local_side[0].nullable
 			except:
-				# not sure we're getting the right one here, or if we even need it
+				# Not sure we're getting the right one here, or if we even need it.
 				nullable = list(prop.local_columns)[0].nullable
 
 			uselist = prop.uselist

@@ -283,7 +283,8 @@ class Controller(QtCore.QObject):
 	def afterSort(self, numcol, order, initialSort):
 		self.viewManager.selectRowsById(self._rowSelectionBeforeSort)
 
-	def __SELECTION_______________________________(x): pass
+	if 0:
+		def _SELECTION_______________________________(x): pass
 
 	def _selectNextPrevRow(self, which):
 		selectedRowNumbers = [idx.row() for idx in self.selectedIndexes()]
@@ -326,7 +327,8 @@ class Controller(QtCore.QObject):
 		        for x in self.viewManager.currentView.getSelectedItems()
 		        if not x.isGroupingRow]
 
-	def __VIEWS___________________________________(x): pass
+	if 0:
+		def __VIEWS___________________________________(x): pass
 
 	def _setupViews(self, parent):
 		self.__log.debug('%s - Setup views' % self._logName)
@@ -395,7 +397,8 @@ class Controller(QtCore.QObject):
 		qshot.RAISE_HELL('Controller.views')
 		return self.viewManager
 
-	def __LOAD____________________________________(x): pass
+	if 0:
+		def _LOAD____________________________________(x): pass
 
 	def load(self, data=None, emit_layout_changed=True,
 	         inject=False, highlight=None, slectRows=False, scrollTo=True,
@@ -641,7 +644,8 @@ class Controller(QtCore.QObject):
 			self.viewManager.boxView.clearSelection()
 	_qg_clearSelection = lambda slf, *x, **xx: slf.clearSelection(secret='d1dd', *x, **xx)
 
-	def __LAYOUT__________________________________(x): pass
+	if 0:
+		def _LAYOUT__________________________________(x): pass
 
 	def setViewLayout(self, x):
 		self.__log.debug(x)
@@ -665,7 +669,8 @@ class Controller(QtCore.QObject):
 			    [(ix.row(),ix.column()) for ix in view.visibleIndexes()]
 		viewButtonsController.signal_viewSliderPressed.connect(_storeVisibleRows)
 
-	def __GROUPING_SORTING________________________(x): pass
+	if 0:
+		def _GROUPING_SORTING________________________(x): pass
 
 	def getSort(self):
 		self.__log.nag('%s - Get sort' % self._logName)
@@ -776,7 +781,8 @@ class Controller(QtCore.QObject):
 				self.grouping2018.clearGrouping()
 				self.gridView.setGroupingOff()
 
-	def __SETTINGS________________________________(x): pass
+	if 0:
+		def _SETTINGS________________________________(x): pass
 
 	def getPreferences_grid(self):
 		self.__log.nag2('%s - Get preferences' % self._logName)
@@ -833,7 +839,8 @@ class Controller(QtCore.QObject):
 		if self.gridConfig['defaultGrouping']:
 			self.setGroupingNEW(self.gridConfig['defaultGrouping'], 'restorePreferences')
 
-	def __STUFF___________________________________(x): pass
+	if 0:
+		def _STUFF___________________________________(x): pass
 
 
 	@property

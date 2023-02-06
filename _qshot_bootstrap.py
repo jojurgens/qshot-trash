@@ -424,7 +424,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = ''
+ERRORLOGGER = 'rollbar'
 
 del _executable
 

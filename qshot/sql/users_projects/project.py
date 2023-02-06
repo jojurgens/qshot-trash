@@ -21,10 +21,13 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	client       = sq.Column(sq.Unicode(256),   nullable=True,
-							 doc='Deprecated - will be replaced with Brand')
+
+	if not _qshot._QPROJECT:
+		client       = sq.Column(sq.Unicode(256), nullable=True,
+								 doc='Deprecated - will be replaced with Brand')
 	brand        = sq.Column(sq.Unicode(256),   default='')
 	campaign     = sq.Column(sq.Unicode(256),   default='')
+
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')
@@ -173,33 +176,12 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 		for col in sorted(SCHEMA['Project'].keys()):
 			data = SCHEMA['Project'][col]
-			if col in ('created_by','updated_by'):
+			if col in ('created_by', 'updated_by'):
 				continue
-			if data['type']=='RelationshipProperty':
+			if data['type']=='RelationshipProperty' and data['relationship_type']!='m2o':
 				entities = [x for x in getattr(self, col) if x.projectname==old_value]
 				if entities and hasattr(entities[0], 'projectname'):
 					[setattr(x, 'projectname', value) for x in entities]
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
 		return value
-
-
-##from sqlalchemy.orm import relationship#, backref
-##from sqlalchemy.ext.associationproxy import association_proxy
-##
-##Project.positions = relationship(
-##        'Position',
-##        back_populates='project',
-##        cascade='all, delete-orphan',
-##        primaryjoin='Project.id==Position.project_id'
-##    )
-##Project.departments = association_proxy(
-##        'positions',
-##        'department',
-##        creator=lambda d: _creator(d)
-##    )
-##Project.users = association_proxy(
-##        'positions',
-##        'user',
-##        #creator=lambda d: _creator(d)
-##    )

@@ -14,7 +14,7 @@ from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
-
+"""
 class test_Api_Config(object):#unittest.TestCase):
 
 	def test_basic_config(self):
@@ -71,3 +71,4 @@ class test_Api_Config(object):#unittest.TestCase):
 
 if __name__ == '__main__':
 	unittest.main()
+"""

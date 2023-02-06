@@ -125,15 +125,16 @@ def load_filelist_2020(entities, filters, order_by='code'):
 		files3 = sorted(files3,key=lambda x: x[order_by])
 
 	for f in files3:
-		for k,v in f['dev'].items():
+		for k, v in f['dev'].items():
 			f['dev_'+k] = v
 		for k,v in f['pub'].items():
 			f['pub_'+k] = v
 		for k in ('type','path_root','path_ref'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
-	for i, p in enumerate(files3):
-		if not isinstance(p, paths.AssetVariation):
+
+	for i, f in enumerate(files3):
+		if not isinstance(f, paths.AssetVariation):
 			files3[i] = paths.AssetVariation(**f)
 	return files3
 

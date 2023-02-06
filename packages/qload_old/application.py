@@ -82,7 +82,7 @@ class QloadApp(qshot.core.application.Application):
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
 			return
-		super(QloadApp, self).set_project(project)
+		super(QloadApp, self).set_project(project=project)
 		qshot.core.application.Application.set_project # ide helper
 
 		if self.window:

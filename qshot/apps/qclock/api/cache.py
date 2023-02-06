@@ -42,8 +42,6 @@ class Cache(object):
 				       (ac['qs_asset_type'] or '').lower(),
 				       ac['project_id'])
 				if ac['qs_entity_type']:
-					if key in activity_dict:
-						print('sdjkslkdj', ac['label'])
 					activity_dict[key] = ac
 		return activity_dict
 

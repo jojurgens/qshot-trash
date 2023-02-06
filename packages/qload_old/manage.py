@@ -40,7 +40,7 @@ LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
 	_setup_logging()
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'heltsuper')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'bukkene')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
@@ -148,7 +148,7 @@ def reload_app(current):
 	return app
 
 def _main():
-	app, gui = launch(project='kardemommeby')
+	app, gui = launch(project=_PROJECTNAME)
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:
