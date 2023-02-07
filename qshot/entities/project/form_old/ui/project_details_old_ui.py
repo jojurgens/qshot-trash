@@ -564,9 +564,9 @@ class Ui_Form(object):
 		self.rootFolderLabel_3.setObjectName(_fromUtf8("rootFolderLabel_3"))
 		self.horizontalLayout_11.addWidget(self.rootFolderLabel_3)
 
-		self.f_path_root_3 = QtGui.QLineEdit(self.groupBox_2)
-		self.f_path_root_3.setObjectName(_fromUtf8("f_path_root_3"))
-		self.horizontalLayout_11.addWidget(self.f_path_root_3)
+		self.f_path_root = QtGui.QLineEdit(self.groupBox_2)
+		self.f_path_root.setObjectName(_fromUtf8("f_path_root"))
+		self.horizontalLayout_11.addWidget(self.f_path_root)
 
 		self.b_open_root_2 = QtGui.QPushButton(self.groupBox_2)
 		self.b_open_root_2.setMaximumSize(QtCore.QSize(16, 16))
@@ -1161,7 +1161,7 @@ class Ui_Form(object):
 		self.f_technique.setItemText(6, _translate("Form", "Stop Motion", None))
 		self.rootFolderLabel_3.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.rootFolderLabel_3.setText(_translate("Form", "ProjectDir", None))
-		self.f_path_root_3.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.f_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.b_open_root_2.setToolTip(_translate("Form", "Open Folder", None))
 		self.b_open_root_2.setStatusTip(_translate("Form", "Open Folder", None))
 		self.b_select_root_2.setToolTip(_translate("Form", "Select Folder", None))

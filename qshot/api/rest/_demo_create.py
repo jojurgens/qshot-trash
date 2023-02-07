@@ -12,7 +12,9 @@ if __name__=='__main__': # Python 3 can go to Hell
 
 	PROJECT_ARGS = {
 		"entity_type": "Project",
-		"code": "MyMegaMovie",
+		"code": "movuie",
+		"name": "MyMegaMovie",
+		"gagaga": 123,
 		"technique": "Snot Pixillation",
         "debug": {"randomize_name": True}
 	}

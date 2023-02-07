@@ -13,6 +13,29 @@ from qshot.qsix import unicode
 
 class User(_b.EntityBase, _b.DeclarativeBase,
            _b.Thumbnail_mixin):
+	"""
+	::
+
+	   ===================  ============   ===========================================
+	   name                 type           Description
+	   ===================  ============   ===========================================
+	   **active**           *Boolean*      User is currently working
+	   **assign_tasks**     *Boolean*      Show user name in task menus
+	   **code**             *String*       Internal
+	   **email**            *String*       User's work email
+	   **email_private**    *String*       User's private email. This may be deprecated because of GDPR
+	   **firstname**        *String*
+	   **fm**               *Integer*      Qvisten only. The user's id in FileMaker
+	   **info**             *String*       Usually the user's job title
+	   **lastname**         *Unicode*
+	   **location**         *String*       Oslo, external, Kristiansand, etc
+	   **login**            *String*       Computer user name. This is what is used to automatically log in the user in Qshot gui
+	   **long_gone**        *Boolean*      User hasn't worked for Qvisten in a long while. Will be hidden in gui by default
+	   **name**             *Unicode*
+	   **phone**            *String*
+	   **shortname**        *Unicode*
+	   ===================  ============   ===========================================
+	"""
 	__tablename__ =  'User'
 
 	fm            = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
@@ -22,15 +45,6 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	shortname     = sq.Column(sq.Unicode(64), default=u'')
 	fm_shortname  = sq.Column(sq.Unicode(96), default=u'')
 	fm_nickname   = sq.Column(sq.Unicode(96), default=u'')
-	#ms_project_name=sq.Column(sq.Unicode(64))
-	aliases       = sq.Column(sq.Unicode(256),
-	                          default=u'', nullable=False,
-	                          doc=('Alternative ways name may be written - '
-	                               'to help us resolve users from text entries. '
-	                               'Watch out for duplicates!'))
-	name_os       = sq.Column(sq.Unicode(256),
-	                          default=u'',
-	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))
 	login         = sq.Column(sq.String(256),
 	                          default='',
 	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
@@ -47,8 +61,6 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
 	_read_notes   = sq.Column(sq.String(6666)) # eval
-	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
-	#settings      = sq.Column(sq.PickleType)
 
 	if qshot._QPROJECT:
 		# User.positions <> Positon.user
