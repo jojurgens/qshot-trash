@@ -146,6 +146,11 @@ def create(entity_type,
 		# Most types must have unique names on a per-project basis
 		code = validators.assert_unique_entity_code(entity_type, code, project, debug)
 
+	# project specific hacky overrides - gonna refactor this
+	if entity_type=='Project':
+		if not kwargs.get('name'):
+			kwargs['name'] = code
+
 	validators.validate_columns(entity_type, kwargs,
 								check_exists=validate_columns_exist,
 								raise_exception=True)
@@ -212,5 +217,5 @@ def _do_create_entity(entity_type, project, code, **kwargs):
 											linked_entities,
 											precommit=c.precommit_false)
 			record[col] = linked_entities
-    
+
 	return record # type: m.EntityBase
