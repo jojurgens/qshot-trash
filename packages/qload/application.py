@@ -451,7 +451,7 @@ class QloadApp(object):
 		# Todo? Close threads?
 		# Not sure if any of this is needed
 		self.gui.__dict__ = {}
-		self.registry.__dict__ = {}
+		#self.registry.__dict__ = {}
 		self.__dict__  = {}
 		try:
 			import qshot.sql.session as session

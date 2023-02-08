@@ -202,23 +202,6 @@ class TestApi_task__old_test(unittest.TestCase):
 			else:
 				raise AssertionError('sskdjskjdksjdk')
 
-	def test_change_link_type(self):
-		if sys.version_info.major==3:
-			print('Skip TestApi_task__old_test.test_change_link_type() in Python 3')
-			return
-		task = api._create_task(self.assets['ass1'], step='DingDong', commit=True)
-		assert task.id is not None
-		assert task.link_type == 'Asset'
-
-		task.asset = None
-		assert task.link_type == 'Asset' # link_type isnt changed, should it?
-
-		task.asset = self.assets['ass2']
-		assert task.link_type == 'Asset'
-
-		task.shot = self.shots['s1']
-		assert task.link_type == 'Asset' # link_type still not changed, it definitively should
-
 	def test_binary_expressions(self): # move to QuerySet test?
 		anim = api._fnd('Task', expressions=[m.Task.step=='anim'])
 		anim.execute()

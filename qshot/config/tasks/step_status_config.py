@@ -49,6 +49,7 @@ from qshot.config.tasks.projects import olsenbanden_2016 as conf_olsen
 from qshot.config.tasks.projects import kajsakavat as conf_kajsakavat
 from qshot.config.tasks.projects import bukkene as conf_bukkene
 from qshot.config.tasks.projects import pusling as conf_pusling
+from qshot.config.tasks.projects import spermageddon as conf_spermageddon
 from qshot.config.tasks.projects import test_project as conf_test_project
 from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
 from qshot.config.tasks.projects import old_stuff as old_stuff
@@ -192,6 +193,7 @@ STEP_STATUS_CONFIG = _(
         qshot_test_project = conf_test_project.PIPELINE_STEPS,
         kajsakavat = conf_kajsakavat.PIPELINE_STEPS,
         pusling = conf_pusling.PIPELINE_STEPS,
+        spermageddon = conf_spermageddon.PIPELINE_STEPS,
         bukkene = conf_bukkene.PIPELINE_STEPS,
     ) # end tasks
 )
@@ -338,6 +340,8 @@ def get_step_icon(step):
 	    'hairsim': qicons2.qshot.fur,
 	    'clothsim':qicons2.qshot.cloth,
 	    'colkey':  qicons2.qshot.texture,
+	    'crowd':   qicons2.qshot.action_pose,
+	    'crowdsim':qicons2.qshot.action_pose,
 
 	    # asset
 	    'design':   qicons2.qshot.design,
@@ -360,6 +364,7 @@ def get_step_icon(step):
 	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
 	    'drape':    qicons2.qshot.cloth,
+	    'setdress': qicons2.shotgun.Home,
 	    'setdress': qicons2.shotgun.Home,
 
 	    # solan2

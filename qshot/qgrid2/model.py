@@ -455,6 +455,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if role==Qt.TextAlignmentRole:
 			return Qt.AlignLeft
 
+##		if role==Qt.ForegroundRole:
+##			return QtGui.QColor('yellow')
+##
+##		if role==Qt.BackgroundColorRole:
+##			return QtGui.QColor('pink')
+
 		if role==Qt.DecorationRole:
 			if columnConfig.get('headerIconPath'):
 				return columnConfig['headerIconPath']

@@ -3,7 +3,6 @@ import qshot.constants as c
 import qshot.sql.model as m
 import qshot.lib.helpers as h
 
-from . import db, _base
 from .project  import create_project  as _create_project # will be deprecated
 from .asset    import create_asset    as _create_asset # will be deprecated
 from .shot     import create_shot     as _create_shot # not used
@@ -15,35 +14,54 @@ from .version  import create_version  as _create_version
 from .gallery  import create_galleryitem as _create_galleryitem # not implemented
 from .sm_setup import create_light_setup as _create_light_setup
 
+from . import db, _base
+from . import validators
+
 ENFORCE_SAFE_CODE = ('Project', 'Asset', 'Sequence', 'Shot')
 ALLOW_DUPLICATE_NAMES = ('Slate',) #'Project', 'Asset', 'Sequence', 'Shot')
 
 CUSTOM_CREATE_FUNCTIONS = {
-	'Project': _create_project,
+	#'Project': _create_project,
 	'Slate':   _create_slate,
 	'Take':    _create_take,
 	'Task':    _create_task,
 	'User':    _create_user,
 	'Version': _create_version,
 	'SmLightSetup': _create_light_setup,
-
 }
 
 class RequiredValueMissing(Exception):
 	pass
 
+class CreateEntityError(Exception):
+	pass
+
 REQUIRED_COLUMNS = {
+	'Project': ['name'],
 	'Shot': ['sequence'],
 	'Version': ['shot']
 }
 
-def create(entity_type, code,
+def _handle_error(exception_class, message, callback):
+	if callback:
+		callback(message)
+	else:
+		raise exception_class(message)
+
+
+_create_entity = lambda *x, **xx: create(*x, **xx)
+
+def create(entity_type,
+		   code = '',
            project = None,
            assert_unique = None,
+		   validate_columns_exist = True,
+		   validate_code = True,
            add_to_session = True,
            commit = True,
 		   return_type = 'record',
 		   debug = None,
+		   error_callback = None,
            **kwargs):
 	"""
     Create and return a new record of the specified entity type.
@@ -61,6 +79,9 @@ def create(entity_type, code,
 	    If True, ensure that the code for the new entity is unique within the
 		project. Defaults to True for entity types that require unique codes,
 		and False for those that don't.
+    validate_columns_exist (bool):
+	    Ensure that passed values correspond to columns that actually exist
+		in the entity's schema.
     add_to_session (bool):
 	    If True, add the new entity to the database session. Defaults to True.
     commit (bool):
@@ -70,44 +91,69 @@ def create(entity_type, code,
 		 or 'json'. Defaults to 'record'.
     debug (dict): Debugging information.
 
+	validators.validate_code (bool): make a wild guess
+
     Returns:
     The newly created entity, in the format specified by `return_type`.
     """ # ai doc
-
 	debug = debug or {}
 	entity_type = entity_type.capitalize()
 
+	if entity_type in CUSTOM_CREATE_FUNCTIONS:
+		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
+		record = func(debug=debug, **kwargs)
+		result = _base._return_entitity(record, return_type)
+		return result
+
+	if 'project' in kwargs and entity_type=='Project':
+		# Pretty common error. Just pop it and pretend like nothing happened
+		kwargs.pop('project')
+
 	# .........................................................................
 	# Do some quick validation of arguments
-	if not code:
-		if entity_type=='Slate':
-			# code will be generated automatically later on for slates
-			pass
-		else:
-			raise qshot.exc.ArgumentError('Missing code')
+	if not code and entity_type!='Slate':
+		return _handle_error(qshot.exc.ArgumentError, 'Missing code', error_callback)
 
 	if entity_type in ('Assetfile', 'Movie'):
-		raise NotImplementedError(entity_type)
+		_handle_error(CreateEntityError,
+					  'Entity type %s not supported' % entity_type,
+					  error_callback)
+		return
 
 	if entity_type not in m.TABLES:
-		raise qshot.exc.SchemaError("No entity type named %s" % entity_type)
+		_handle_error(qshot.exc.SchemaError,
+					  "No known entity type named '%s'" % entity_type,
+					  error_callback)
+		return
 
 	if entity_type in m._PROJECTABLE and not project:
 		# _PROJECTABLE is list of all db tables that are linked to Project table
-		raise RequiredValueMissing('project')
+		_handle_error(RequiredValueMissing,
+					  'Missing project',
+					  error_callback)
+		return
 
-	if entity_type in ENFORCE_SAFE_CODE:
-		# Most types have strict naming rules. Need to add to this list
-		code2 = h.str_safe(code, allow='_.-')
-		if code != code2:
-			raise Exception('code contains illegal characters - only AZaz_-.09 allowed')
+	if entity_type in ENFORCE_SAFE_CODE and validate_code:
+		code_validated, code_message = validators.validate_code(entity_type, code)
+		if not code_validated:
+			_handle_error(CreateEntityError,
+						  "Code '%s' %s" % (code, code_message),
+						  error_callback)
+			return
 
 	if assert_unique or (entity_type not in ALLOW_DUPLICATE_NAMES
 						 and assert_unique is not False):
 		# Most types must have unique names on a per-project basis
-		code = assert_unique_entity_code(entity_type, code, project, debug)
+		code = validators.assert_unique_entity_code(entity_type, code, project, debug)
 
-	validate_columns(entity_type, kwargs, raise_exception=True)
+	# project specific hacky overrides - gonna refactor this
+	if entity_type=='Project':
+		if not kwargs.get('name'):
+			kwargs['name'] = code
+
+	validators.validate_columns(entity_type, kwargs,
+								check_exists=validate_columns_exist,
+								raise_exception=True)
 	# .........................................................................
 
 	if project:
@@ -120,13 +166,13 @@ def create(entity_type, code,
         'commit': False
     }
 	args.update(kwargs)
+
 	if entity_type in m._PROJECTABLE:
 		args['project'] = project
 
-	elif entity_type in CUSTOM_CREATE_FUNCTIONS:
+	if entity_type in CUSTOM_CREATE_FUNCTIONS:
 		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
-		record = func(**args)
-
+		record = func(**args) # type: m.EntityBase
 	else:
 		record = _do_create_entity(entity_type, project, code, **kwargs)
 
@@ -139,48 +185,11 @@ def create(entity_type, code,
 	for col in relation_columns2:
 		record[col]
 	if project:
-		record.project
+		record.project # type: ignore
 
 	result = _base._return_entitity(record, return_type)
 	return result
 
-_create_entity = create
-
-def assert_unique_entity_code(entity_type, code, project=None, debug=None):
-	querystr = "SELECT id FROM %s WHERE code='%s'" % (entity_type, code)
-	if entity_type in m._PROJECTABLE:
-		querystr += ' AND project_id=%i' % project['id']
-	existing = db.execute_query(querystr)
-
-	if existing:
-		if debug and debug.get('randomize_name'):
-			import uuid
-			code2 = code + '__%s' % uuid.uuid1()
-			return code2
-		else:
-			a_an = 'An' if entity_type.lower()[0] in ('e','i','o','a') else 'A'
-			msg = ("%s %s named '%s' with id %i already exists"
-			   % (a_an, entity_type.lower(), code, existing[0]['id']))
-			if entity_type in m._PROJECTABLE:
-				msg += " on project'%s'" % project['name'] or project['code']
-			raise qshot.exc.UniqueNameError(msg)
-	return code
-
-def validate_columns(entity_type, columns, raise_exception=True):
-	if isinstance(columns, dict):
-		columns = list(columns.keys())
-	table_columns = m.TABLES[entity_type].columns()
-	unknown_colums = [k for k in columns if k not in table_columns]
-	if unknown_colums and raise_exception:
-		raise qshot.exc.SchemaError('Table %s has no column(s) named %s'
-									% (entity_type, ', '.join(unknown_colums)))
-
-	required_columns = REQUIRED_COLUMNS.get(entity_type)
-	if required_columns:
-		missing_columns = [c for c in required_columns if c not in columns]
-		if missing_columns:
-			raise RequiredValueMissing(', '.join(missing_columns))
-	return not unknown_colums
 
 
 def _do_create_entity(entity_type, project, code, **kwargs):
@@ -208,4 +217,5 @@ def _do_create_entity(entity_type, project, code, **kwargs):
 											linked_entities,
 											precommit=c.precommit_false)
 			record[col] = linked_entities
-	return record
+
+	return record # type: m.EntityBase

@@ -1,71 +1,76 @@
 import datetime as dt
 import qshot
+import qshot.thumbnail
 from qshot.qsix import map2
 
 def extract_thumbnail(data, in_place=True):
-	if '_thumbnail' not in data:
-		return
-	if '_thumbnail' in data:
-		try:
-			thumbnail = qshot.thumbnail.extract_thumbnail(data, inject=False)
-		except Exception as err:
-			return str(err)
+    if '_thumbnail' not in data:
+        return
 
-		thumb2 = {
-			'thumbnail': thumbnail.get('thumbnail_path', ''),
-			'filmstrip': thumbnail.get('filmstrip_path', ''),
-			'thumbnail_sizes': thumbnail.get('thumbnail_sizes', []),
-		}
-		if thumb2['filmstrip']:
-			if '%' in thumb2['filmstrip']:
-				thumb2['filmstrip'] = thumb2['filmstrip'] % 320
-		else:
-			thumb2.pop('filmstrip')
+    try:
+        thumbnail = qshot.thumbnail.extract_thumbnail(data, inject=False) # type: dict 
+    except Exception as err:
+        return str(err)
 
-		if thumb2['thumbnail_sizes']:
-			if thumb2['thumbnail_sizes']==[(320, 320)]:
-				if '%' in thumb2['thumbnail']:
-					thumb2['thumbnail'] = thumb2['thumbnail'] % 320
-				thumb2.pop('thumbnail_sizes')
-			else:
-				thumb2['thumbnail_sizes'] = map2(int, thumb2['thumbnail_sizes'].split(','))
-		else:
-			thumb2.pop('thumbnail_sizes')
+    thumb2 = {
+        'thumbnail': thumbnail.get('thumbnail_path', ''),
+        'filmstrip': thumbnail.get('filmstrip_path', ''),
+        'thumbnail_sizes': thumbnail.get('thumbnail_sizes', []),
+    }
+    if thumb2['filmstrip']:
+        if '%' in thumb2['filmstrip']:
+            thumb2['filmstrip'] = thumb2['filmstrip'] % 320
+    else:
+        thumb2.pop('filmstrip')
 
-	if in_place:
-		data['thumbnail'] = thumb2
-		data.pop('_thumbnail', None)
-		data.pop('_thumbnail2', None)
-	return thumbnail
+    if thumb2['thumbnail_sizes']:
+        if thumb2['thumbnail_sizes']==[(320, 320)]:
+            if '%' in thumb2['thumbnail']:
+                thumb2['thumbnail'] = thumb2['thumbnail'] % 320
+            thumb2.pop('thumbnail_sizes')
+        else:
+            thumb2['thumbnail_sizes'] = map2(int, thumb2['thumbnail_sizes'].split(','))
+    else:
+        thumb2.pop('thumbnail_sizes')
+
+    if in_place:
+        data['thumbnail'] = thumb2
+        data.pop('_thumbnail', None)
+        data.pop('_thumbnail2', None)
+    return thumbnail
 
 def _remove_debug_data(data):
-	if isinstance(data, dict):
-		for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH'):
-			data.pop(k, None)
+    if isinstance(data, dict):
+        for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH'):
+            data.pop(k, None)
 
-		for k, v in data.items():
-			if isinstance(v, (list, tuple, dict)):
-				_remove_debug_data(v)
+        for k, v in data.items():
+            if isinstance(v, (list, tuple, dict)):
+                _remove_debug_data(v)
 
-	elif isinstance(data, (list, tuple)):
-		for x in data:
-			_remove_debug_data(x)
+    elif isinstance(data, (list, tuple)):
+        for x in data:
+            _remove_debug_data(x)
 
-def prepare_results(data, fetched=None, debug=False, extra_debug_data=None):
-	from qshot import database_config
+def prepare_results(data, 
+                    fetched = None,  # type: dt.datetime
+                    debug = False, # type: bool
+                    extra_data=None # type: dict | None
+                    ):
+    from qshot import database_config
 
-	fetched = fetched or dt.datetime.now()
-	_remove_debug_data(data)
-	result = {
-		'data': data,
-		'fetched': fetched
-		}
-	if database_config().test_db:
-		result['test_db'] = True
-	if debug:
-		if extra_debug_data:
-			result.update(extra_debug_data)
-		result.update({
-			'qshot_version': qshot.__version__
-		})
-	return result
+    fetched = fetched or dt.datetime.now()
+    _remove_debug_data(data)
+
+    result = {
+        'data': data,
+        'fetched': fetched,
+        'qshot_version': qshot.__version__
+        }
+
+    if database_config().test_db:
+        result['test_db'] = True
+
+    if extra_data:
+        result.update(extra_data)
+    return result

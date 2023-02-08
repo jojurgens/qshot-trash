@@ -268,7 +268,6 @@ class ProjectDetails(QtGui.QWidget):
 	def save(self, values=None):
 		self._log.debug('')
 		values = values or self.get_values()
-		if RELOAD: reload(scratch)
 		changes = scratch.save(self, values)
 		if changes:
 			# hack
