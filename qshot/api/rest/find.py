@@ -19,7 +19,7 @@ def find_user(name):
         data.pop(k, None)
     return util.prepare_results(data)
 
-def find(args: dict):
+def find(args):# dict):
     tm = time.time()
     entity_type = args.get('entity_type', args.get('type', ''))
 
@@ -43,13 +43,7 @@ def find(args: dict):
     entities.execute()
     fetched = dt.datetime.now()
 
-    entity_data = []
-    for ent in entities:
-        util.extract_thumbnail(ent)
-        data = {k: v for k, v in ent.items() if not k.startswith('_')}
-        if 'project' in data:
-            data['project'] = qshot._entity_hash(ent)
-        entity_data.append(data)
+    entity_data = util.cleanup_entities(entities)
 
     debug_data = {}
     if args.get('debug'):
@@ -63,7 +57,7 @@ def find(args: dict):
     return result
 
 
-def baked_query(args: dict):
+def baked_query(args):
     name = args.pop('name')
     debug = args.pop('debug', False)
     from .. import requests

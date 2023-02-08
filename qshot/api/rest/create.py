@@ -10,8 +10,8 @@ from .. import create as api_create
 from .. import validators
 from . import util
 
-def create(args: dict):
-    entity_type = args.pop('entity_type', args.get('type', '')).capitalize() 
+def create(args):
+    entity_type = args.pop('entity_type', args.get('type', '')).capitalize()
     debug = args.pop('debug', {})
     data = args.get('data', args)
 

@@ -3,12 +3,23 @@ import qshot
 import qshot.thumbnail
 from qshot.qsix import map2
 
+def cleanup_entities(entities):
+    entity_data = []
+    for ent in entities:
+        _remove_debug_data(ent)
+        extract_thumbnail(ent)
+        data = {k: v for k, v in ent.items() if not k.startswith('_')}
+        if 'project' in data:
+            data['project'] = qshot._entity_hash(ent)
+        entity_data.append(data)
+    return entity_data
+
 def extract_thumbnail(data, in_place=True):
     if '_thumbnail' not in data:
         return
 
     try:
-        thumbnail = qshot.thumbnail.extract_thumbnail(data, inject=False) # type: dict 
+        thumbnail = qshot.thumbnail.extract_thumbnail(data, inject=False) # type: dict
     except Exception as err:
         return str(err)
 
@@ -41,7 +52,7 @@ def extract_thumbnail(data, in_place=True):
 
 def _remove_debug_data(data):
     if isinstance(data, dict):
-        for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH'):
+        for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH', 'ID'):
             data.pop(k, None)
 
         for k, v in data.items():
@@ -52,7 +63,7 @@ def _remove_debug_data(data):
         for x in data:
             _remove_debug_data(x)
 
-def prepare_results(data, 
+def prepare_results(data,
                     fetched = None,  # type: dt.datetime
                     debug = False, # type: bool
                     extra_data=None # type: dict | None
