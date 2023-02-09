@@ -567,3 +567,7 @@ def locate_imagemagick():
 		return local_dir
 	else:
 		return server_dir
+
+
+if __name__ == '__main__':
+	print('QShot version is {}'.format(__version__))
