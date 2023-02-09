@@ -656,7 +656,8 @@ class ProjectCache2(object):
 		"""Get a single project using its id or code as argument"""
 		if not cls._all:
 			cls._fetch()
-
+		if isinstance(arg, dict):
+			args = arg['id']
 		if isinstance(arg, (int, long)):
 			if arg not in cls._by_id:
 				# Refetch, in case project has just been created

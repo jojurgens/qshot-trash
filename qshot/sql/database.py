@@ -73,13 +73,13 @@ def get_settings():
 		# add _test_database.py to Git!
 		from . import _test_database
 		if hasattr(_test_database, 'TEST_DB'):
-			_TEST_DB  = _test_database.TEST_DB
+			_TEST_DB  = _test_database.TEST_DB # type: ignore | bool
 		elif hasattr(_test_database, 'DATABASE_URL'):
-			_DATABASE_URL = _test_database.DATABASE_URL
+			_DATABASE_URL = _test_database.DATABASE_URL # type: ignore | str
 		if hasattr(_test_database, 'SQLITE'):
-			_SQLITE = _test_database.SQLITE
+			_SQLITE = _test_database.SQLITE # type: ignore | str
 		if hasattr(_test_database, 'SQLITE_FILE'):
-			_SQLITE_FILE = _test_database.SQLITE_FILE
+			_SQLITE_FILE = _test_database.SQLITE_FILE # type: ignore | str
 
 	if _SQLITE_FILE:
 		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')

@@ -72,12 +72,15 @@ def prepare_results(data,
 
     fetched = fetched or dt.datetime.now()
     _remove_debug_data(data)
+    if 'data' in data:
+        result = data.copy()
+    else:
+        result = {'data': data}
 
-    result = {
-        'data': data,
+    result.update({
         'fetched': fetched,
         'qshot_version': qshot.__version__
-        }
+        })
 
     if database_config().test_db:
         result['test_db'] = True

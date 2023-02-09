@@ -2,23 +2,18 @@
 from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
-# 2022 py3
+
 """
+current testers:
+sylvia, martin, randi, karl, adrian
+maya: frode martin randi karl daniel mads
+
 QClock
   FunkyFloat broken
-  Row deselectd after form update
+  py3: Row deselectd after form update
   Reload icon missing
-
-"""
-# BUGS 2023
-"""
 Not attachment rightclick menu
 Bulk create tasks - shots/1509
-"""
-
-
-# 2022 py3
-"""
 QClock
   FunkyFloat broken
   Row deselectd after form update

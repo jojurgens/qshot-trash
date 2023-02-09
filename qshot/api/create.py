@@ -42,6 +42,7 @@ REQUIRED_COLUMNS = {
 	'Version': ['shot']
 }
 
+from qshot import wing
 def _handle_error(exception_class, message, callback):
 	if callback:
 		callback(message)
@@ -96,6 +97,7 @@ def create(entity_type,
     Returns:
     The newly created entity, in the format specified by `return_type`.
     """ # ai doc
+	wing()
 	debug = debug or {}
 	entity_type = entity_type.capitalize()
 

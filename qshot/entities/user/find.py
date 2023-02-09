@@ -22,7 +22,7 @@ class CachedQueries(object):
 			extra_columns = ''
 
 		querystr = ("SELECT id, fm, code, name, active, location, shortname, "
-					" email, aliases, assign_tasks, login %s"
+					" email, assign_tasks, login %s"
 					" FROM User WHERE retired=0 ORDER BY code") % extra_columns
 		users = api.execute_query(querystr,
 		                          query_name = 'q::user.find.CachedQueries')

@@ -14,6 +14,8 @@ def create(args):
     entity_type = args.pop('entity_type', args.get('type', '')).capitalize()
     debug = args.pop('debug', {})
     data = args.get('data', args)
+    if 'id' in data:
+        raise qshot.exc.ArgumentError('id')
 
     # We allow sendiong unknown columns from forms and similar. Normally,
     # this will make create() raise a SchemaError, so weed those out first
@@ -37,7 +39,8 @@ def create(args):
         result = {
             'data': data,
             'error': err.__class__.__name__,
-            'message': str(err)
+            'message': str(err),
+            'success': False
         }
         if unknown_columns:
             result['unknown_columns'] = unknown_columns
@@ -59,7 +62,9 @@ def create(args):
 
     util.extract_thumbnail(entity_data)
 
-    extra_data = {}
+    extra_data = {
+        'success': True
+    }
     if unknown_columns:
         extra_data['unknown_columns'] = unknown_columns
     return util.prepare_results(entity_data, extra_data=extra_data)

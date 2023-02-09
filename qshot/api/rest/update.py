@@ -24,6 +24,9 @@ def update(changes): # type: list
              {'entity_type': 'Shot', 'id': 221, 'cut_in': 22}]
     """
     by_type = {}
+    if isinstance(changes, dict):
+        changes = [changes]
+
     for change in changes:
         change = change.copy()
         if 'entity_type' not in change:
@@ -34,21 +37,22 @@ def update(changes): # type: list
 
     result = []
     for entity_type, entries in by_type.items():
-        
-        entities = qshot.api.resolve(entity_type, entries) # type: list[EntityBase] | EntityBase | None
+        records = qshot.api.resolve(entity_type, entries) # type: list[EntityBase] | EntityBase | None
         entries_by_id = {x['id']: x for x in entries}
 
-        for entity in entities: # type: ignore
-            entity_result = {'id': entity.id, 'entity_type': entity_type}
-            entity_new_data = entries_by_id[entity.id]
+        for record in records: # type: ignore
+            entity_result = {'id': record.id, 'entity_type': entity_type}
+            entity_new_data = entries_by_id[record.id]
             for column, new_value in entity_new_data.items():
-                old_value = entity[column]
-                if old_value != new_value:
-                    entity[column] = new_value
-                    entity_result[column] = entity[column]
+                if column in record.columns():
+                    old_value = record[column]
+                    if old_value != new_value:
+                        record[column] = new_value
+                        entity_result[column] = record[column]
             if len(entity_result)>2:
                 result.append(entity_result)
     if result:
         commit()
-    entity_data = util.cleanup_entities([e.extract() for e in entities])
-    return util.prepare_results(entity_data, extra_data={'changes': result})
+    entity_data = util.cleanup_entities([record.extract() for record in records])
+    return util.prepare_results(entity_data, 
+                                extra_data={'changes': result, 'success': True})
