@@ -63,41 +63,33 @@ def get_settings():
 	_DATABASE_URL     = SIMPLE_ARGS.get('database')    or os.getenv('QSHOT_MYSQL_URL')
 	_TEST_DB          = SIMPLE_ARGS.get('testdb')      or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
 
-	if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
+	if (qshot.USERNAME in ('jo.jurgens',)
+		and '-dev' in __file__.lower()
+		and qshot.HOSTNAME in ['stasjon70', 'stasjon109']
+		and os.path.exists(os.path.dirname(__file__)+'/_test_database.py')):
 		# Overrides may be added to a file named _test_database.py in the same
 		# folder as this file. Settings in that file override any other overrides
 		# passed as command line arguments or set as environment variables. Do NOT
 		# add _test_database.py to Git!
 		from . import _test_database
-		_SQLITE           = getattr(_test_database, '_SQLITE', _SQLITE)
-		_SQLITE_FILE      = getattr(_test_database, '_SQLITE_FILE', _SQLITE_FILE)
-		_DATABASE_URL     = getattr(_test_database, '_DATABASE_URL', _DATABASE_URL)
-
+		if hasattr(_test_database, 'TEST_DB'):
+			_TEST_DB  = _test_database.TEST_DB
+		elif hasattr(_test_database, 'DATABASE_URL'):
+			_DATABASE_URL = _test_database.DATABASE_URL
+		if hasattr(_test_database, 'SQLITE'):
+			_SQLITE = _test_database.SQLITE
+		if hasattr(_test_database, 'SQLITE_FILE'):
+			_SQLITE_FILE = _test_database.SQLITE_FILE
 
 	if _SQLITE_FILE:
 		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')
 		if not _SQLITE:
 			_SQLITE = True
 
-	if _TEST_DB:
-		# Make absolutely sure that we're actually supposed to run with
-		# test_db. Having the entire studio use the test db for two
-		# days is a bad idea (only happened once, though)
-		import qshot
-		if not (qshot.USERNAME in ('jo.jurgens',)
-				and '-dev' in __file__.lower()
-				and qshot.HOSTNAME in ['stasjon70', 'stasjon109']):
-			_TEST_DB = False
-
-	DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
-
-	if _TEST_DB:
-		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS
-
-	elif _DATABASE_URL:
+	if _DATABASE_URL:
 		import re
 		m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL) # fixme: fails on hostnames without . (localhost)
-		user, password, server, db = m.groups() # ARSE.database
+		user, password, server, db = m.groups()
 		if ':' in server:
 			server, port = server.split(':')
 		else:
@@ -110,13 +102,11 @@ def get_settings():
 			'port': int(port),
 			'db_name': db
 		}
-	elif os.path.exists(r"\\storage"):
-		try:
-			sys.path.insert(0, r"\\storage\pipeline\pipeline\qscripts\studio")
-			from database_settings import DATABASE_SETTINGS
-		except Exception as err:
-			print('database.py error; ' + repr(err))
-		sys.path.pop(0)
+	elif _TEST_DB:
+		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS.copy()
+
+	else:
+		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 	return {
 		'database_settings': DATABASE_SETTINGS,
@@ -125,6 +115,7 @@ def get_settings():
 		'database_url': _DATABASE_URL,
 		'test_db': _TEST_DB
 	}
+
 
 class DatabaseConfig(object):
 	__shared_state = {}
@@ -142,6 +133,7 @@ class DatabaseConfig(object):
 			self.sqlite = sqlite      if sqlite is not None      else self.settings['sqlite']
 			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
 			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
+			self.test_db = self.settings['test_db']
 
 	def __repr__(self):
 		if hasattr(self, 'user'):
@@ -156,7 +148,6 @@ class DatabaseConfig(object):
 	def init(self, caller='', refresh = False):
 		if self._inited and not refresh:
 			return self
-		self.test_db = False
 
 		if self.sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
@@ -184,15 +175,6 @@ class DatabaseConfig(object):
 			self.sqlite_in_memory = None
 
 			db_settings = self.settings['database_settings']
-			if self._use_local_db():
-				self.test_db = True
-				db_settings = LOCAL_DATABASE_SETTINGS
-
-			elif self.settings['test_db'] \
-				 or (self._use_test_db()
-					 and not self.settings['database_url']):
-				self.test_db = True
-				db_settings = TEST_DATABASE_SETTINGS
 
 			self.hostname = db_settings['hostname']
 			self.user     = db_settings['user']
@@ -200,9 +182,9 @@ class DatabaseConfig(object):
 			self.port     = db_settings['port']
 			self.db_name  = db_settings['db_name']
 
-			self.database_url = ('mysql://{user}:{password}'
-			                  '@{hostname}:{port}/{db_name}'
-			                  ).format(**self.__dict__)
+			self.database_url = (
+				'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
+				.format(**self.__dict__))
 
 			if self.test_db:
 				print(('Using test database -  mysql://{user}:<password>'
@@ -222,29 +204,6 @@ class DatabaseConfig(object):
 		return ('mysql://{user}:{pw}'
 				'{hostname}:{port}/{db_name}'
 				).format(pw=pw, **self.__dict__)
-
-	def _use_local_db(self):
-		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
-			from . import _test_database
-			return getattr(_test_database, 'USE_LOCAL_DB', False)
-
-	def _use_test_db(self):
-		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
-		TESTDB = False
-		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
-			from . import _test_database
-			TESTDB = getattr(_test_database, 'USE_TEST_DB', False)
-
-		if TESTDB:
-			# Make absolutely sure that we're actually supposed to run with
-			# test_db. Having the entire studio using the test db for two
-			# days is a bad idea (only happened once, though)
-			import qshot
-			if not (qshot.USERNAME in ('jo.jurgens',)
-					and '-dev' in __file__.lower()
-					 and qshot.HOSTNAME in ['stasjon70', 'stasjon109']):
-				TESTDB = False
-		return TESTDB
 
 	def get_config(self):
 		qshot.RAISE_HELL('Database.get_config')
