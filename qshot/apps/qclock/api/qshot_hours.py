@@ -22,15 +22,16 @@ def get_qs_hours(user_id, dates, fm_rows):
 	# And now get the Qshot TaskWork records
 	from sqlalchemy.orm import joinedload
 	from qshot.sql.helpers import print_query
-	taskworks = (m.TaskWork.query()
-                 .filter(m.TaskWork.user_id==user_id,
-                                   m.TaskWork.date.__ge__(str(dates[0])),
-                                  m.TaskWork.date.__le__(str(dates[-1])))
-                           .options(joinedload(m.TaskWork.project))
-                           .options(joinedload(m.TaskWork.task)
-                                    .options(joinedload(m.Task.asset))
-                                       .options(joinedload(m.Task.sequence)))
-                           )
+	taskworks = (
+		m.TaskWork.query()
+				  .filter(m.TaskWork.user_id==user_id,
+						  m.TaskWork.date.__ge__(str(dates[0])),
+						  m.TaskWork.date.__le__(str(dates[-1])))
+				  .options(joinedload(m.TaskWork.project))
+				  .options(joinedload(m.TaskWork.task) \
+							   .options(joinedload(m.Task.asset))
+							   .options(joinedload(m.Task.sequence)))
+	)
 	print_query(taskworks)
 	taskworks = taskworks.all()
 	fetched = dt.datetime.now()

@@ -57,12 +57,14 @@ class Api(object):
 				   callback=None, ignore_errors=False):
 		"""
 		Syncs tasks to Qore.
-	    ``user_id``: The ID of the user whose tasks should be synced.
-	    ``date``: The date to sync tasks for.
-	    ``callback``: A function to call after the tasks have been synced.
-	    ``ignore_errors``: Whether to ignore errors that occur during the sync.
-	    Returns: The syncer object
+		``user_id``: The ID of the user whose tasks should be synced.
+		``date``: The date to sync tasks for.
+		``callback``: A function to call after the tasks have been synced.
+		``ignore_errors``: Whether to ignore errors that occur during the sync.
+		Returns: The syncer object
 		""" # ai docs
+		if qshot._DEPRECATE_QORE:
+			return
 		sqh.replace_sessions()
 		self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
 		from qshot.apps.qclock_old import sync_hours
@@ -98,6 +100,7 @@ class Api(object):
 		""" # ai docs
 		sqh.replace_sessions()
 		from . import merge_hours
+		#if qshot._DEPRECATE_QORE:
 		data = merge_hours.get_weekview_hours(user=user, week=week,
 											  hide_empty=hide_empty)
 		return data
@@ -107,6 +110,9 @@ class Api(object):
 		result = {'message': '', 'work': None}
 		row = rows[0]
 		if row['source']=='qore':
+			if qshot._DEPRECATE_QORE:
+				qshot.RAISE_HELL('raisin')
+
 			day_entry = row['days'][day]
 			day_number = day_entry['date'].day
 

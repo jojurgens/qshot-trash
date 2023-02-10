@@ -11,6 +11,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def taskwork_steps(entity_type, project, asset_type, query_name=''):
+	qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('taskwork_steps %s %s %s'
 			  % (entity_type, project['code'], asset_type))
 	if qshot._RUNNING_QCLOCK and not query_name:
@@ -29,7 +30,7 @@ def taskwork_steps(entity_type, project, asset_type, query_name=''):
 			stepnames.append(ac['qs_step'])
 	return steps
 
-def recent_tasks(user_id, query_name=''):
+def recent_tasks(user_id, query_name=''): # still in use, 2023
 	LOG.debug('Get recent tasks for user %i (%s)'
 			  % (user_id, query_name))
 	if qshot._RUNNING_QCLOCK and not query_name:
@@ -58,6 +59,7 @@ def recent_tasks(user_id, query_name=''):
 	return active_recent
 
 def user_tasks(user_id, query_name=''):
+	qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('Get user tasks for user %i (%s)'
 			  % (user_id, query_name))
 	if qshot._RUNNING_QCLOCK and not query_name:
@@ -104,6 +106,7 @@ WHERE  usr.id = %i
 
 
 def get_fmhours_normalized(filters, query_name=''):
+	qshot.RAISE_HELL('old qclock poop')
 	if qshot._RUNNING_QCLOCK and not query_name:
 		qshot.RAISE_HELL('query name')
 

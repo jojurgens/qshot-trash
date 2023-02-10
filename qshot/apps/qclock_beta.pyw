@@ -3,13 +3,23 @@
 from __future__ import absolute_import
 import os, sys, time, datetime
 
-if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+def _showSplashScreen():
+	import _qshot_bootstrap
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock_beta',
+												   applyStyle=_qshot_bootstrap.GUI_STYLE)
+	return _qapp, _SPLASHSCREEN
 
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	_QAPP, _SPLASHSCREEN = _showSplashScreen()
+else:
+	_SPLASHSCREEN = None
+
+# qclock2depr
+"""
 _SPLASHSCREEN_PROCESS = None
 def show_splashscreen():
 	global _SPLASHSCREEN_PROCESS
@@ -20,6 +30,7 @@ def show_splashscreen():
                                              creationflags=0x08000000)
 if __name__ == '__main__':
 	show_splashscreen()
+"""
 
 import qshot
 
@@ -69,17 +80,15 @@ def run():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock import app, app_old
-	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
-				  else app.QClock)
+	from qshot.apps.qclock import app
 	qclock_app, window = app.window_factory(None,
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											report_exceptions = not DEV,
-											app_class = app_class)
-	if _SPLASHSCREEN_PROCESS:
-		_SPLASHSCREEN_PROCESS.kill()
+											report_exceptions = not DEV)
+	if _SPLASHSCREEN:
+		_SPLASHSCREEN.hide()
+		_SPLASHSCREEN.deleteLater()
 	window.show()
 
 	QtGui.QApplication.instance().exec_()

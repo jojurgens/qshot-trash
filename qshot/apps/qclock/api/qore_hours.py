@@ -105,6 +105,8 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	   # 1.0 | 2.5  | 1.0 | 7.5    2.3 | 5.5
 	   # 0   | 7.0  | 5.0 | 3.7    1.8 | 7.5
 	"""
+	if qshot._DEPRECATE_QORE:
+		qshot.RAISE_HELL('wdkjwkdj')
 	# Always recycle connection
 	filemaker.reconnect_fm()
 

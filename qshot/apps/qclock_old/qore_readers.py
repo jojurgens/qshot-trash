@@ -61,6 +61,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
 	"""
+	# mirror_qa_hours.py uses this!
 	LOG.debug('')
 	# Always recycle connection
 	fm.reconnect_fm()
@@ -135,6 +136,7 @@ def normalize_hours(filters=None, qshot_activities=False,
 	This code is an evil pile of poo, but we will stop using Qore, so I just
 	don't wanna spend more time on it than absolutely necessary
 	"""
+	qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('arntzen party')
 	args = locals().copy()
 	try:
@@ -332,6 +334,8 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 	However, we may have a single activity with no asset type specified for
 	some steps - for example design
 	"""
+	# QCLcok Recent Tasks needs this
+	#qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('')
 	from qshot.config.tasks import get_steps_all
 	from qshot import api
@@ -393,6 +397,7 @@ def get_activities(project_id=None, qshot_activities=None, entity_type='',
 
 def get_ended_activities(qshot_activities=True):
 	LOG.debug('')
+	qshot.RAISE_HELL('old qclock poop')
 	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities

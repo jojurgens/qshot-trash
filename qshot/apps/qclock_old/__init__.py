@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
 
-try:
-    from . import qclock_gui as gui
-    from .qclock_gui import QClockWindow, show
-except:
-    print('Probably failed to import Qt')
+##try:
+##    from . import qclock_gui as gui
+##    from .qclock_gui import QClockWindow, show
+##except:
+##    print('Probably failed to import Qt')
 
 
 _OTHER_TASKS = u"""Andre Kostnader
