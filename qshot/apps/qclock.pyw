@@ -20,8 +20,6 @@ if __name__ == '__main__':
 	show_splashscreen()
 
 import qshot
-qshot._QGRID = 3
-
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
@@ -29,7 +27,7 @@ loggers.addSocketHandler(qslog)
 
 
 DEV = 'dev' in __file__.lower()
-qshot._QGRID = 3 if DEV else 2
+qshot._QGRID = 2
 
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
 
@@ -69,7 +67,7 @@ def run():
 	qapp = QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock import app, app_old
+	from qshot.apps.qclock_qore import app, app_old
 	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
                   else app.QClock)
 	qclock_app, window = app.window_factory(None, splashscreen=None,

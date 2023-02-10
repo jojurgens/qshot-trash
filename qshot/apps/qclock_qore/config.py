@@ -1,0 +1,31 @@
+import os as _os
+ADD_WIDGET_TOOLTIPS = False
+SHOW_BETA_DESIGN = False
+SHOW_COMMENT_POPUP = False
+RELOAD_AFTER_SAVE = False
+RUNNING_GUI = False
+SUBSCRIBE = True
+ASSET_TYPES = ('char', 'prop', 'set')
+REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
+
+
+import _qshot_bootstrap
+YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2023))
+
+
+class constants:
+    ITEM_CLICKED          = 'item_clicked'
+    REFRESH_PROJECTLIST   = 'refresh_projectlist'
+    WEEK_CHANGED          = 'week_changed'
+    HIDE_EMPTY_CHANGED    = 'hide_empty_changed'
+    RETIRED_WORK          = 'retired_work'
+    EDIT_WEEKVIEW         = 'edit_weekview'
+    ADD_WEEKVIEW_ACTIVITY = 'add_weekview_activity'
+    POPUP_COMMENT_CHANGED = 'popup_comment_changed'
+    SHOW_ADD_ACTIVITIES_DIALOG = 'show_add_activities_dialog'
+    FORM_SAVED            = 'form_saved'
+
+    ADD_ACTIVITY          = 'add_activity'
+    ADD_RECENT_TASK       = 'add_recent_task'
+    ADD_USER_TASK         = 'add_user_task'
+    COPY_PREVIOUS_WEEK    = 'copy_previous_week'
