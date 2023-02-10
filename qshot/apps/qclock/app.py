@@ -63,7 +63,8 @@ else:
 	from . import api
 from .config import constants as const
 
-qshot._RUNNING_QCLOCK2 = True
+qshot._RUNNING_QCLOCK = True
+qshot._QCLOCK_VERSION = 3
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -130,7 +131,7 @@ class QClock(object):
 										 preferences2018 = None,
 										 savedQsettings = {'qgrid': {}})
 
-		self.report_message('Started QClock %s-%s' % (self._version, self._minor_version),
+		self.report_message('Started QClock %s-alpha%s' % (self._version, self._minor_version),
 							level = 'debug',
 							payload_data={'file': __file__})
 

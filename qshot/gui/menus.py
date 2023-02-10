@@ -505,7 +505,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				else:
 					retire.purge_shots(slected)
 
-				if qshot._RUNNING_QCLOCK2:
+				if qshot._RUNNING_QCLOCK:
 					# hackety hop
 					app = qshot.get_app(self)
 					app.message_from_child('retired_work',

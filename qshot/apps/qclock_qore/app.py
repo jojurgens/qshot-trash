@@ -63,7 +63,8 @@ else:
 	from . import api
 from .config import constants as const
 
-qshot._RUNNING_QCLOCK2 = True
+qshot._RUNNING_QCLOCK = True
+qshot._QCLOCK_VERSION = 2
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

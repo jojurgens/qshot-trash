@@ -579,10 +579,10 @@ class EntityPage(object):
 			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
 				from qshot.context import Context
 				self.context = Context(entities[0])
-				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:
+				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
 					self.app18.window.setWindowTitle(self.context.shortname())
 			else:
-				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK2:
+				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
 					self.app18.window.setWindowTitle('')
 				self.context = None
 

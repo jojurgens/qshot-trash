@@ -1,6 +1,6 @@
 from  __future__ import absolute_import
-__version__ = '2.1'
-__minor_version__ = '4'
+__version__ = '3.0'
+__minor_version__ = '1'
 
 class SyncError(Exception):
     pass

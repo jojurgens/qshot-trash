@@ -15,12 +15,15 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
 from qshot.apps.qclock_old import qshot_readers as clockread
 from qshot.apps.qclock import config as clockconfig
-if qshot._RUNNING_QCLOCK2:
-	from  qshot.apps.qclock import app
+
+if qshot._RUNNING_QCLOCK:
+	if qshot._QCLOCK_VERSION==2:
+		from qshot.apps.qclock_qore import app
+	else:
+		from qshot.apps.qclock import app
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-
 
 LABELS_ABOVE = True
 DEFAULT_PROJECT = {
@@ -268,7 +271,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		callback = lambda tit, msg: QtGui.QMessageBox.warning(self, tit, msg)
 		app.copy_previous_tasks(warn_callback=callback)
 
-	if qshot._RUNNING_QCLOCK2:
+	if qshot._RUNNING_QCLOCK:
 		def createTaskWorkEntry(self, entity, step):
 			def callback(work, new):
 				pass
@@ -298,7 +301,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		_log2('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'
 		      .format(**values), LOG)
 
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			self.createTaskWorkEntry(values['entity'], values['step'])
 			#def callback(**xx):
 			#	self
@@ -334,7 +337,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			})
 
 	def _taskSelected(self, task):
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			entity_data = {
 			    'entity_type': 'Task',
 			    'code': task['code'],
@@ -384,7 +387,7 @@ class AssetLoader(entitybar.EntityLoader):
 class StepCombo(qtw.Combo):
 	def setup(self, entity_type, project, asset_type=None):
 		app = qshot.get_app(self)
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			steps = app.api.get_task_steps(entity_type, project, asset_type)
 		else:
 			# old qclock needs this
@@ -437,7 +440,7 @@ class RecentTasksCombo(qtw.Combo):
 
 	def setup(self, user_id_or_data):
 		LOG.nag('')
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			entries = user_id_or_data
 		else:
 			if isinstance(user_id_or_data, list):
@@ -467,9 +470,9 @@ class RecentTasksCombo(qtw.Combo):
 		_log2(u'Emit taskSelectedSignal: %s' % data, LOG)
 		self.taskSelectedSignal.emit(data)
 
-	if not qshot._RUNNING_QCLOCK2:
+	if not qshot._RUNNING_QCLOCK:
 		def getTasks(self, user_id):
-			if qshot._RUNNING_QCLOCK2:
+			if qshot._RUNNING_QCLOCK:
 				app = qshot.get_app(self)
 				return app.api.get_recent_tasks(user_id)
 			else:
@@ -491,7 +494,7 @@ class UserTasksCombo(RecentTasksCombo):
 		return '{projectname}: {code}'.format(**data)
 
 	def getTasks(self, user_id):
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			app = qshot.get_app(self)
 			return app.api.get_user_tasks(user_id)
 		else:

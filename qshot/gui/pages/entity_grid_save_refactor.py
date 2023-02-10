@@ -109,7 +109,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 		# Temp solution for saving hours to FileMaker.
 		from qshot.apps.qclock_old import update_fm_activities, config
 		update_fm_activities.shitball(entities, column, value)
-		if not qshot._RUNNING_QCLOCK2:
+		if not qshot._RUNNING_QCLOCK:
 			pg = self.appGrid.page()
 			pg.reloadGridFromPage()
 		return

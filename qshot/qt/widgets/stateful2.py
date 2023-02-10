@@ -71,7 +71,7 @@ class StatefulWidget(object):
 		return self.savedStateSettings() is not None
 
 	def savedStateSettings(self):
-		if not qshot._RUNNING_QCLOCK2:
+		if not qshot._RUNNING_QCLOCK:
 			return self.app18.preferences2018.get(self.objectName(), None)
 
 	def restoreStateSettingsHoHey(self):
@@ -409,7 +409,7 @@ class StatefulTabWidget(_super[0], _super[1]):
 		#        No pont doing it yet, because tabs haven't been added
 
 	def restoreStateSettingsHoHey(self):
-		if qshot._RUNNING_QCLOCK2 or self._beingTornOff:
+		if qshot._RUNNING_QCLOCK or self._beingTornOff:
 			return
 		settings = self.savedStateSettings()
 		if settings:
@@ -650,7 +650,7 @@ class SplitterManager(QtCore.QObject):
 				tabw.tabBar()._previousClick = -666
 			else:
 				tabwCollapsedSize = tabw.tabBar().width() + 0
-				tabwExpandedSize = (getattr(tabw, '_expandedSize', None) 
+				tabwExpandedSize = (getattr(tabw, '_expandedSize', None)
 				                    or self._defaultTabSize)
 				if tabwExpandedSize > splitter.width() - 200:
 					tabwExpandedSize = splitter.width() - 200

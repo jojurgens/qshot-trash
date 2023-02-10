@@ -10,7 +10,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 	def add_items(self):
-		if qshot._RUNNING_QCLOCK2:
+		if qshot._RUNNING_QCLOCK:
 			app = qshot.get_app(self)
 			isinstance(app, qshot.apps.qclock.app.QClock)
 			self.makeAction("Zero All",
