@@ -67,7 +67,7 @@ def run():
 	qapp = QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock_qore import app, app_old
+	from qshot.apps.qclock_qore import app
 	qclock_app, window = app.window_factory(None, splashscreen=None,
                                             exec_=False, show=False,
                                             app_class = app.QClock)

@@ -4,10 +4,8 @@ SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
-SUBSCRIBE = True
 ASSET_TYPES = ('char', 'prop', 'set')
 REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
-
 
 import _qshot_bootstrap
 YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2023))

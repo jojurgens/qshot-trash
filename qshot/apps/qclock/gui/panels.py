@@ -34,10 +34,7 @@ class TaskWorkFrame(QtGui.QFrame):
 		isinstance(app, qclock_app.QClock)
 		self.setObjectName(self.__class__.__name__)
 
-		if config.SUBSCRIBE:
-			self.subscribe(app)
-		else:
-			app._app_connect(self)
+		self.subscribe(app)
 
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		with qtw.VBoxLayout(self) as self.mainLayout:
@@ -55,16 +52,12 @@ class TaskWorkFrame(QtGui.QFrame):
 		self.buildPage(app)
 		self._addPageToLayout()
 
-	if config.SUBSCRIBE:
-		def subscribe(self, app):
-			app.subscribe(self, self._subscribe_props)
+	def subscribe(self, app):
+		app.subscribe(self, self._subscribe_props)
 
-		def propsChanged(self, props):
-			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
-			self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props])
-	else:
-		def contextChanged(self, context):
-			self.page.pageGrid.LOADER.fillGrid(context[self._subscribe_props])
+	def propsChanged(self, props):
+		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props])
 
 	def buildPage(self, app):
 		"""Build a Qshot page for the panel's entity type"""
@@ -224,16 +217,11 @@ class ShinyNewGui(TaskWorkFrame):
 	#	self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
 	#									   selectRowsAfterLoad=False)
 
-
-	if config.SUBSCRIBE:
-		def propsChanged(self, props):
-			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
-			self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props],
-											   selectRowsAfterLoad=False)
-	else:
-		def contextChanged(self, context):
-			self.page.pageGrid.LOADER.fillGrid(context[self._subscribe_props],
+	def propsChanged(self, props):
+		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props],
 										   selectRowsAfterLoad=False)
+
 	def toggleToolbar(self, show=None, hide=None):
 		pass
 
@@ -263,9 +251,8 @@ class Grid(gr.PageGrid):
 			self.VIEW.editorPopup = None # type: ignore
 			self.VIEW.bubblePopup = None # type: ignore
 			self.createPopups()
-			if config.SUBSCRIBE:
-				app = qshot.get_app(self)
-				app.subscribe(self, ['_dates'])
+			app = qshot.get_app(self)
+			app.subscribe(self, ['_dates'])
 			self.setObjectName('qclock-grid')
 
 		def _bubbleCLicked(self):

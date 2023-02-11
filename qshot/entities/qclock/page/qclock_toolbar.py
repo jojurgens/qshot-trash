@@ -132,10 +132,7 @@ class WeekSelector(QtGui.QWidget):
 		self.setObjectName('WeekSelector')
 
 		self.app = qshot.connect_app(self) # type: QClock
-		if clockconfig.SUBSCRIBE:
-			self.app.subscribe(self, 'week')
-		else:
-			self.app.register_widget('WeekSelector', self)
+		self.app.subscribe(self, 'week')
 
 		with qtw2.HBoxLayout(self) as self.mainLayout:
 			self._setPrevious = qtw2.PushButton(self, text='<',
@@ -152,14 +149,9 @@ class WeekSelector(QtGui.QWidget):
 	def stepWeek(self, direction):
 		self._combo.stepWeek(direction)
 
-	if clockconfig.SUBSCRIBE:
-		def propsChanged(self, props):
-			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
-			self._combo.setCurrentIndex(props['week']-1)
-	else:
-		def contextChanged(self, context):
-			LOG.nag('contextChanged')
-			self._combo.setCurrentIndex(context.week-1)
+	def propsChanged(self, props):
+		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		self._combo.setCurrentIndex(props['week']-1)
 
 	def weekChanged(self, index):
 		LOG.debug('weekChanged')

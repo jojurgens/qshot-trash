@@ -90,9 +90,7 @@ class QClock(object):
 			self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self._children = []
-
-		if config.SUBSCRIBE:
-			self._subscribers = []
+		self._subscribers = []
 
 		if isinstance(date, basestring):
 			self.date = dt.datetime.strptime(date, '%Y-%m-%d') # type: ignore
@@ -145,10 +143,9 @@ class QClock(object):
 
 		tm = time.time()
 
-		if config.SUBSCRIBE:
-			# Store the current context before changing it. We use this for detecting
-			# changes that should be pushed to subscribers
-			self._previous_context = self.context
+		# Store the current context before changing it. We use this for detecting
+		# changes that should be pushed to subscribers
+		self._previous_context = self.context
 
 		if week:
 			if date:
@@ -252,34 +249,32 @@ class QClock(object):
 				if blocked is not None:
 					# Restore signals where applicable
 					child.blockSignals(blocked)
-		if config.SUBSCRIBE:
-			self._push_to_subscribers()
+		self._push_to_subscribers()
 
-	if config.SUBSCRIBE:
-		def _push_to_subscribers(self):
-			for child, properties in self._subscribers:
-				if not properties:
-					continue
-				if isinstance(properties, basestring):
-					properties = [properties]
-				data = {}
-				for prop in properties:
-					if (not self._previous_context
-						or self.context[prop] != self._previous_context[prop]):
-						data[prop] = self.context[prop]
-				if data:
-					if hasattr(child, 'blockSignals'):
-						blocked = child.signalsBlocked()
-						child.blockSignals(True)
-					else:
-						blocked = None
+	def _push_to_subscribers(self):
+		for child, properties in self._subscribers:
+			if not properties:
+				continue
+			if isinstance(properties, basestring):
+				properties = [properties]
+			data = {}
+			for prop in properties:
+				if (not self._previous_context
+					or self.context[prop] != self._previous_context[prop]):
+					data[prop] = self.context[prop]
+			if data:
+				if hasattr(child, 'blockSignals'):
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+				else:
+					blocked = None
 
-					data['_pushed'] = dt.datetime.now()
+				data['_pushed'] = dt.datetime.now()
 
-					child.propsChanged(data)
+				child.propsChanged(data)
 
-					if blocked is not None:
-						child.blockSignals(blocked)
+				if blocked is not None:
+					child.blockSignals(blocked)
 
 	def connect(self, child):
 		if child not in self._children:
@@ -294,11 +289,10 @@ class QClock(object):
 		widgets that also need to work with the Qshot version of this class"""
 		self._app_connect(widget)
 
-	if config.SUBSCRIBE:
-		def subscribe(self, widget, keys):
-			if isinstance(keys, basestring):
-				keys = [keys]
-			self._subscribers.append((widget, keys))
+	def subscribe(self, widget, keys):
+		if isinstance(keys, basestring):
+			keys = [keys]
+		self._subscribers.append((widget, keys))
 
 	def message_from_child(self, action, *args, **kwargs):
 		"""
@@ -398,7 +392,8 @@ class QClock(object):
 		Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt
 		just add at activities at beginning of week, which is usless for weeks
 		where the month changes in the middle of the week"""
-		qshot.RAISE_HELL('qore hate')
+		if qshot._DEPRECATE_QORE:
+			qshot.RAISE_HELL('qore hate')
 		if self._check_activity_ended(row['activity']):
 			return
 

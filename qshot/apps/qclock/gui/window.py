@@ -84,13 +84,6 @@ class QClockWindow2(window.FunkyWindow):
 
 	def contextChanged(self, context):
 		self.context = context
-		if not config.SUBSCRIBE:
-			if hasattr(self, 'summaryWidget'): # old gui only
-				self.summaryWidget.refresh(tasks = context.tasks,
-										   tasksSelected = None, #self.taskFrame.page.selectedEntities(),
-										   activities = context.activities,
-										   activitiesSelected = None, #self.workFrame.page.selectedEntities(),
-										   date = context.date)
 
 	def showPopupMessage(self, text, timeout=1500):
 		if self._popup:
