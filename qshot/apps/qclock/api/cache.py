@@ -45,23 +45,6 @@ class Cache(object):
 					activity_dict[key] = ac
 		return activity_dict
 
-	@classmethod
-	def fm_projects(cls):
-		if not cls._fm_projects:
-			querystr = ('SELECT id, code, name, campaign, status, type, state'
-			            ' FROM qa_projects ORDER BY name')
-			cls._fm_projects = execute_fm_query(querystr)
-		return cls._fm_projects
-
-	@classmethod
-	def fm_employees(cls):
-		if not cls._fm_users:
-			querystr = ('SELECT shortname, firstname, middlename, lastname,'
-			            ' shortname, nickname, id'
-			            ' FROM qa_employees_safe ORDER BY firstname')
-			cls._fm_users = execute_fm_query(querystr)
-		return cls._fm_users
-
 CACHE = Cache()
 
 

@@ -10,7 +10,7 @@ import qshot
 from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
-from qshot.apps.qclock_old import qshot_readers
+from qshot.apps.qclock.api.old import qshot_readers
 from qshot.qsix import basestring
 
 def qshot_schema(entity_type):
@@ -344,26 +344,26 @@ class ActivityApp(App):
             self._log.debug(msg + ' - pass up to parent')
             # kick message upstairs to parent app
             args = {
-                            'activity': self.context.active_activity,
-                                'task': self.context.active_tasks}
-
+                'activity': self.context.active_activity,
+                'task': self.context.active_tasks
+            }
             activity = self.context.active_activity or {}
             if not self.context.active_project:
                 self.show_warning('Nothing selected',
-                                                  'Please select a project and an activity')
+                                  'Please select a project and an activity')
             elif activity.get('_is_qshot') and not self.context.active_tasks:
                 self.show_warning('Nothing selected',
-                                                  'Please select a Qshot task')
+                                  'Please select a Qshot task')
             elif not activity:
                 self.show_warning('Nothing selected',
-                                                  'Please select an activity')
+                                  'Please select an activity')
             else:
                 if self._parent_app:
                     self._parent_app.message_from_child(
-                                            const.ADD_WEEKVIEW_ACTIVITY,
-                                                             {'activity': activity,
-                                                              'fm_project': self.context.active_project,
-                                                              'tasks': self.context.active_tasks})
+                        const.ADD_WEEKVIEW_ACTIVITY,
+                        {'activity': activity,
+                         'fm_project': self.context.active_project,
+                         'tasks': self.context.active_tasks})
                 else:
                     raise NotImplementedError('add_activity')
 

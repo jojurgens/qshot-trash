@@ -21,7 +21,6 @@ import imp
 
 
 if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
 	_here = os.path.dirname(__file__)
 	if _here == '':
 		_here = os.getcwd()
@@ -42,20 +41,14 @@ _total_time = time.time()
 import qshot
 qshot._RUNNING_QCLOCK = True
 qshot._QCLOCK_VERSION = 3
-qshot._DEPRECATE_QORE = False
+qshot._DEPRECATE_QORE = True
 
 import qshot.api
 import qshot.lib.helpers as h
-try:
-	from qshot.qt import QtGui # type: ignore
-	from qshot.qt import QtCore # type: ignore
-	from qshot.qt import Qt # type: ignore
-	import qshot.lib.helpers as h
-except ImportError:
-	try:
-		from PySide2 import QtWidgets as QtGui
-	except:
-		QtGui = None
+from qshot.qt import QtGui # type: ignore
+from qshot.qt import QtCore # type: ignore
+from qshot.qt import Qt # type: ignore
+import qshot.lib.helpers as h
 from . import config
 from . import __version__, __minor_version__
 
@@ -65,8 +58,8 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
-#from typing import TYPE_CHECKING
-if 0:
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
 
 
@@ -133,13 +126,13 @@ class QClock(object):
 							payload_data={'file': __file__})
 
 	def set_context(self, date=None, user=None, week=None, force=False,
-					tasks=None, activities=None, qclock_entries=None,
+					tasks=None,  qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
 		"""
 		Sets the context for the QClock object, including the current date,
-		user, week, tasks, and activities. The ``force`` parameter specifies
+		user, week and tasks. The ``force`` parameter specifies
 		whether the context should be updated even if the current date and user
-		are the same as before. The ``tasks``, ``activities``, ``qclock_entries``,
+		are the same as before. The ``tasks``, ``qclock_entries``,
 		``recent_tasks``, and ``user_tasks`` parameters specify the data for these
 		fields and will be used instead of fetching the data from other sources
 		if they are provided.
@@ -171,7 +164,6 @@ class QClock(object):
 		    'user': self.user,
 		    'week': self.week,
 			'qclock_entries': qclock_entries,
-		    'activities': activities,
 		    'tasks': tasks
 		}
 
@@ -185,8 +177,7 @@ class QClock(object):
 		if force or qclock_entries is None:
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
-		data.update({'activities': [], 'tasks': [],
-					 'recent_tasks': [], 'user_tasks': []})
+		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
@@ -196,7 +187,6 @@ class QClock(object):
 							   date           = data['date'],
 							   user           = data['user'],
 							   qclock_entries = data['qclock_entries'], # type: ignore
-							   activities     = data['activities'],
 							   tasks          = data['tasks'],
 							   user_tasks     = data['user_tasks'],
 							   recent_tasks   = data['recent_tasks'])
@@ -206,17 +196,16 @@ class QClock(object):
 		self._log.info(msg)
 		self.push_context()
 
-	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
+	def refresh_context(self, tasks=False, qclock_entries=False,
 						user_tasks=False, recent_tasks=False):
-		LOG.debug('refresh_context actv: {activities}, tasks: {tasks}, qclock: {qclock_entries},'
+		LOG.debug('refresh_context tasks: {tasks}, qclock: {qclock_entries},'
 				  ' usrtasks: {user_tasks}, recent:{recent_tasks}'
 				  .format(**locals()))
 		tm = time.time()
-		if activities or tasks:
+		if tasks:
 			qclock_entries = True
 		data = {
 			'qclock_entries' : None if qclock_entries else self.context.qclock_entries,
-			'activities'     : None if activities     else self.context.activities,
 			'tasks'          : None if tasks          else self.context.tasks
 		}
 		self.set_context(**data)
@@ -248,6 +237,10 @@ class QClock(object):
 					func(self.context)
 				except Exception as err:
 					if 'dev' in __file__:
+						# Set a breakpoint here if you wanna try again on fails.
+						# It will still fail, but at least you can try to figure
+						# stuff out, if you're the breakpoint kind'a guy
+						qshot._BREAKPOINT
 						func(self.context)
 					print('CONTEXT FAIL: ' + repr(err))
 
@@ -321,19 +314,6 @@ class QClock(object):
 
 			daystr = args[0]['column']
 			value = args[0]['value']
-
-			if not qshot._DEPRECATE_QORE:
-				# Auto create new activity for new month when user has edited one of the days in that new month in gui
-				if not value:
-					return
-				else:
-					self.add_weekview_activity_PLEASE_KILL_ME_NOW(daystr, row)
-					self.refresh_context(activities=True)
-					row = [x for x in self.context.qclock_entries if row['id']==x['id']][0]
-
-			#if qshot._DEPRECATE_QORE:
-			#	self.refresh_context(tasks=True)
-			#else:
 			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
 										 daystr = daystr,
 										 value = args[0]['value'],
@@ -385,38 +365,6 @@ class QClock(object):
 			return True
 		return False
 
-	def add_weekview_activity_PLEASE_KILL_ME_NOW(self, daystr, row):
-		"""
-		Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt
-		just add at activities at beginning of week, which is usless for weeks
-		where the month changes in the middle of the week"""
-		if qshot._DEPRECATE_QORE:
-			qshot.RAISE_HELL('qore hate')
-		if self._check_activity_ended(row['activity']):
-			return
-
-		if daystr:
-			date = row['days'][daystr]['date']
-		elif self.context.week==dt.date.today().isocalendar()[1]:
-			# Context is current week, so just create a TaskWork entry for today
-			date = dt.date.today()
-		else:
-			# Get the first day of active week
-			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
-			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
-
-		from .api import qore_activities
-		self._log.debug('Adding new activity')
-
-		activity = qore_activities.add_fm_activity_hours_row(
-			project = row['fm_project'],
-			activity = row['activity'],
-			user = self.context.user,
-			year = date.year,
-			month = date.month
-		)
-		self._log.info(u'Added %s' % activity)
-
 	def add_weekview_activity(self, fm_project, activity, tasks):
 		"""Create row for given activity in qa_hours table on current user/month
 
@@ -437,26 +385,15 @@ class QClock(object):
 			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 
-		if tasks:
-			count = len(tasks)
-			self._log.debug('Start creating %i TaskWork entr%s'
-					  % (count, 'y' if count==1 else 'ies'))
-			assert isinstance(tasks, (list, tuple))
-			for task in tasks:
-				qshot.api.taskwork.find_or_create(user = self.context.user,
-												  task = task, date = date)
-			self._log.debug('Finished creating %i TaskWork entr%s'
-							% (count, 'y' if count==1 else 'ies'))
-		else:
-			#raise NotImplementedError('add_weekview_activity')
-			from .api import qore_activities
-			self._log.debug('Adding new activity')
-
-			qore_activities.add_fm_activity_hours_row(project = fm_project,
-													  activity = activity,
-													  user = self.context.user,
-													  year = date.year,
-													  month = date.month)
+		count = len(tasks)
+		self._log.debug('Start creating %i TaskWork entr%s'
+				  % (count, 'y' if count==1 else 'ies'))
+		assert isinstance(tasks, (list, tuple))
+		for task in tasks:
+			qshot.api.taskwork.find_or_create(user = self.context.user,
+											  task = task, date = date)
+		self._log.debug('Finished creating %i TaskWork entr%s'
+						% (count, 'y' if count==1 else 'ies'))
 		self.refresh_context(qclock_entries=True)
 
 	def copy_previous_week(self):
@@ -512,19 +449,15 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self, rows):
-		if qshot._DEPRECATE_QORE:
-			#def save_weekview_entries(self, what, user, day, value, rows, callback=None):
-			raise NotImplemented('od0wi0odwiodi')
-		else:
-			_assert_running_gui(self)
-			for row in rows:
-				for daystr, daydata in row['days'].items():
-					if not daydata.get('placeholder'):
-						self.syncer._weekview_edited(what = 'hours',
-													 daystr = daystr,
-													 value = 0,
-													 rows = [row])
-						self.window.newGui.grid.VIEW.repaint()
+		_assert_running_gui(self)
+		for row in rows:
+			for daystr, daydata in row['days'].items():
+				if not daydata.get('placeholder'):
+					self.syncer._weekview_edited(what = 'hours',
+												 daystr = daystr,
+												 value = 0,
+												 rows = [row])
+					self.window.newGui.grid.VIEW.repaint()
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
@@ -556,13 +489,13 @@ class QClock(object):
 
 	def show_error(self, text, dialog_title=''):
 		if self._running_gui:
-			self.window.showMessageBox2022('error', dialog_title, text)
+			self.window._showMessagebox('error', dialog_title, text)
 		else:
 			raise Exception(text)
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window.showMessageBox2022('warn', dialog_title, text)
+			self.window._showMessagebox('warn', dialog_title, text)
 			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
@@ -570,7 +503,6 @@ class QClock(object):
 			else:
 				self._log.warn(text)
 				print('WARNING: ' + text)
-
 
 
 class CallbackHell(object):
@@ -586,8 +518,6 @@ class CallbackHell(object):
 		self.context = self.app.context # hack
 		user = self.context.user
 		row = rows[0]
-		if row['source']=='qore' and qshot._DEPRECATE_QORE:
-			qshot.RAISE_HELL('qore')
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
 		current_activity = row['days'][daystr]
@@ -607,26 +537,13 @@ class CallbackHell(object):
 					day = daystr,
 					value = value,
 					rows = rows)
-		result = self.api.save_weekview_entries(#callback=callback,
-												#sync_tasks = False,
-												**args)
+		result = self.api.save_weekview_entries(**args)
 
 		self.window.showPopup(result['message'], timeout=3000,
 							  parent=self.window.header)
 		if row['source']=='qshot':
-			if qshot._DEPRECATE_QORE:
-				# Just refresh
-				self._refresh_grid_after_save(what, daystr,
-											  value, rows)
-			else:
-				# Sync to Qore
-				refresh_callback = \
-					lambda: self._refresh_grid_after_save(what, daystr,
-														  value, rows)
-				self.sync_tasks(user_id = current_activity['user']['id'],
-								date = current_activity['date'],
-								current_activity = current_activity,
-								refresh_callback = refresh_callback)
+			self._refresh_grid_after_save(what, daystr,
+										  value, rows)
 		else:
 			self._refresh_grid_after_save(what, daystr, value, rows)
 
@@ -634,8 +551,7 @@ class CallbackHell(object):
 		self.context = self.app.context # hack
 		if config.RELOAD_AFTER_SAVE:
 			datatype_changed = rows[0]['source']
-			self.refresh_context(activities = datatype_changed=='qore',
-									 tasks = datatype_changed=='qshot')
+			self.refresh_context(tasks=True)
 		else:
 			# We used to do a full refresh (see above) but it's much too slow,
 			# so we need to inject changed values directly into the context data
@@ -651,105 +567,6 @@ class CallbackHell(object):
 						return
 					self.context.qclock_entries[i]['days'][daystr][what] = value
 			self.push_context()
-
-	if not qshot._DEPRECATE_QORE:
-		def sync_tasks(self, user_id=None, date=None,
-					   current_activity=None,
-					   refresh_callback=None,
-					   force_error = None,
-					   **xx
-					   ):
-			"""
-			Calls ``self.api.sync_tasks`` with currenht context, which then calls
-			``sync_hours.ShitShakerSync``. Shows dialogs on errors or warnings.
-			This needs some improving
-			"""
-##			if qshot._DEPRECATE_QORE:
-##				if refresh_callback:
-##					refresh_callback()
-##				return
-			self._log.info('Syncing tasks')
-			self.context = self.app.context # hack
-			tm = time.time()
-			args = {
-				'user_id': user_id or self.context.user['id'],
-				'date': date or self.context.date,
-				'ignore_errors': True
-				}
-
-			if self.app._running_gui:
-				try:
-					syncer = self.api.sync_tasks(**args)
-					print(syncer.report(detailed=True))
-				except Exception as err:
-					QtGui.QMessageBox.critical(self.window, err.__class__.__name__, repr(err))
-					self.refresh_context(qclock_entries=True)
-					six.reraise(*sys.exc_info())
-			else:
-				# Just let any exception be raised right away when running outside gui
-				syncer = self.api.sync_tasks(**args)
-				print(syncer.report(detailed=True))
-
-			self._sync_tasks_handle_errors(syncer, current_activity,
-										   refresh_callback, force_error)#W, error_callback)
-			if refresh_callback:
-				refresh_callback()
-
-		def _sync_tasks_handle_errors(self, syncer, current_activity,
-									  refresh_callback, force_error=''):#, error_callback):
-			errors, silent_errors = [], []
-			for i, syncrow in enumerate(syncer.syncers):
-				if current_activity:
-					# If user was editing a particular activity/day, only show error
-					# if it applies to that specific activity
-					if (current_activity['activity']
-						and (syncrow['fm']['activity'] or {}).get('id') == current_activity['activity']['id']):
-						errors.extend(syncrow.errors)
-				else:
-					silent_errors.extend(syncrow.errors)
-
-			def extract_debug_data():
-				_SYNCER = syncer.__dict__.copy()
-				_SYNCERS = []
-				for x in syncer.syncers:
-					_SYNCERS.append(x.__dict__)
-					_SYNCERS[-1]['fm'] = x.fm.__dict__
-				return _SYNCER, _SYNCERS
-
-			if errors or silent_errors or force_error:
-				# extract some data so that we have access to it in RollBar
-				if errors or force_error:
-					errrr = (errors or [])
-					if force_error:
-						errrr.append(force_error)
-					self._log.warn('%i errors occurred when syncing tasks' % len(errrr))
-					errrr = 'Some tasks could not be synced to Qore:\n\n' + '\n'.join(errrr)
-					if self.app._running_gui:
-						from qshot.qt.widgets.dialogs import TextDialog
-						dlg = TextDialog(self.window, 'Sync to Qore',
-										 headerText=errrr,
-										 text=u'<pre>%s</pre>' % unicode(syncer.report()),
-										 html=True,
-										 cancelButton=False)
-						dlg.resize(900, 400)
-						dlg.exec_()
-
-					_SYNCER, _SYNCERS = extract_debug_data()
-					if refresh_callback:# and not force_error:
-						refresh_callback()
-					from . import SyncError
-					if force_error:
-						raise SyncError(force_error)
-					else:
-						raise SyncError(' - '.join(errors))
-
-				if silent_errors:
-					_SYNCER, _SYNCERS = extract_debug_data()
-					self._log.warn('Sync task silent errors: ' + ' - '.join(silent_errors))
-					self.report_message('Sync error', level='error',
-										 payload_data={'errors': silent_errors,
-													   'syncer': _SYNCER,
-													   'syncers': _SYNCERS})
 
 	def push_context(self, *args, **kwargs):
 		self.app.push_context(*args, **kwargs)
@@ -768,7 +585,6 @@ class Context(object):
 				 date, # type: dt.datetime
 				 user, # type: dict
 				 qclock_entries, # type: list
-				 activities, # type: list
 				 tasks, # type: list
 				 user_tasks, # type: list
 				 recent_tasks # type: list
@@ -777,7 +593,6 @@ class Context(object):
 		self.date = date
 		self.user = user
 		self.qclock_entries = qclock_entries
-		self.activities = activities
 		self.tasks = tasks
 		self.user_tasks = user_tasks
 		self.recent_tasks = recent_tasks
@@ -787,10 +602,9 @@ class Context(object):
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):
-		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],
-													   self.date.strftime('%A, %b %d'),
-													   len(self.tasks),
-													   len(self.activities))
+		text = u'%s - %s - %i tasks' % (self.user['shortname'],
+										self.date.strftime('%A, %b %d'),
+										len(self.tasks))
 		return text
 
 	def __repr__(self):

@@ -34,7 +34,6 @@ if __name__ == '__main__':
 	import qshot
 	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	qshot._SHOW_OLD_QCLOCK_PAGE = False
-	qshot._SHOW_NEW_QCLOCK_PAGE = True
 	qshot.apps.qclock_beta.show_splashscreen()
 	qshot.apps.qclock_beta.run()
 	sys.exit(1)
@@ -185,7 +184,7 @@ class QClock(object):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
-		if qshot._SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
+		if (force or qclock_entries is None):
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
 
@@ -210,10 +209,7 @@ class QClock(object):
 
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
-			if wrongness==['qclock_entries'] and not qshot._SHOW_NEW_QCLOCK_PAGE:
-				pass
-			else:
-				raise Exception('Missing data for %s' % ', '.join(wrongness))
+			raise Exception('Missing data for %s' % ', '.join(wrongness))
 		self.context = Context(week           = data['week'],
 							   date           = data['date'],
 							   user           = data['user'],
@@ -863,9 +859,6 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	from qshot.qt import style
 	from .gui import window as win
 
-	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
-		raise Exception('qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None')
-
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
@@ -886,12 +879,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
 	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
-
-	if qshot._SHOW_NEW_QCLOCK_PAGE and qshot._SHOW_OLD_QCLOCK_PAGE:
-		window.resize(1250, 800)
-		window.centerOnScreen()
-	elif qshot._SHOW_NEW_QCLOCK_PAGE:
-		window.resize(780, 600)
+	window.resize(780, 600)
 
 	if filters:
 		window.load(filters)

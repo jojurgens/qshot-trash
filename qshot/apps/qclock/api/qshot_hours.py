@@ -11,7 +11,10 @@ from .cache import Cache
 from . import _debug as qdbg
 from .. import config
 
-def get_qs_hours(user_id, dates, fm_rows):
+def get_qs_hours(
+	user_id, # type int | long
+	dates, # type: list[dt.datetime]
+):
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
@@ -22,16 +25,15 @@ def get_qs_hours(user_id, dates, fm_rows):
 	# And now get the Qshot TaskWork records
 	from sqlalchemy.orm import joinedload
 	from qshot.sql.helpers import print_query
-	taskworks = (
-		m.TaskWork.query()
-				  .filter(m.TaskWork.user_id==user_id,
-						  m.TaskWork.date.__ge__(str(dates[0])),
-						  m.TaskWork.date.__le__(str(dates[-1])))
-				  .options(joinedload(m.TaskWork.project))
-				  .options(joinedload(m.TaskWork.task) \
-							   .options(joinedload(m.Task.asset))
-							   .options(joinedload(m.Task.sequence)))
-	)
+	taskworks = m.TaskWork.query() \
+                          .filter(m.TaskWork.user_id==user_id,
+                                  m.TaskWork.date.__ge__(str(dates[0])),
+                                  m.TaskWork.date.__le__(str(dates[-1]))) \
+                          .options(joinedload(m.TaskWork.project)) \
+                          .options(joinedload(m.TaskWork.task) \
+                                         .options(joinedload(m.Task.asset))
+                                         .options(joinedload(m.Task.sequence)))
+
 	print_query(taskworks)
 	taskworks = taskworks.all()
 	fetched = dt.datetime.now()
@@ -71,17 +73,6 @@ def get_qs_hours(user_id, dates, fm_rows):
 			entry['task'] = taskdata
 
 		entry['qshot_project']  = _hash(record.project)
-		entry['fm_project']     = Cache.get('fm_project', record.project.fm)
-		if not task.users:
-			entry['fm_employee'] = None
-		elif not task.users[0].fm:
-			msg = 'fm not set on user %s' % task.users[0].shortname
-			print('FM USER FAIL: '+msg)
-			qshot.report_message(msg)
-			entry['fm_employee'] = None
-		else:
-			entry['fm_employee'] = Cache.get('fm_employee', task.users[0].fm)
-
 		entry['activity_label'] = task['code']
 
 		# Figure out which Qore activity this task belongs to
@@ -104,17 +95,6 @@ def get_qs_hours(user_id, dates, fm_rows):
 			entry['activity'] = None
 			entry['activity_name'] = 'Error %s' % str(key)
 		rows.append(entry)
-
-		# debug temp
-		if fm_rows:
-			not_in_fm = []
-			for k in sorted(entry):
-				if k not in fm_rows[0]:
-					print('not in fm: '+k)
-					not_in_fm.append(k)
-			for k in sorted(fm_rows[0].keys()):
-				if k not in entry and k != 'hello':
-					print('not in qs: '+k)
 
 	if qdbg.MAP_STUFF:
 		rows = map(qdbg.QsTaskworkRow, rows)
