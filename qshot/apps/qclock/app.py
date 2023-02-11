@@ -42,7 +42,7 @@ _total_time = time.time()
 import qshot
 qshot._RUNNING_QCLOCK = True
 qshot._QCLOCK_VERSION = 3
-qshot._DEPRECATE_QORE = True
+qshot._DEPRECATE_QORE = False
 
 import qshot.api
 import qshot.lib.helpers as h
@@ -163,6 +163,7 @@ class QClock(object):
 			self.week = self.date.isocalendar()[1]
 
 		self.user = user or self.user
+		#if not qshot._DEPRECATE_QORE:
 		self.syncer = CallbackHell(self, self.api, self.window)
 
 		data = {
@@ -312,11 +313,6 @@ class QClock(object):
 			assert not kwargs
 			kwargs = args[0]
 
-		if action=='killQore':
-			qshot._DEPRECATE_QORE = kwargs['kill']
-			self.refresh_context(tasks=True, activities=True)
-			return
-
 		if action in (const.POPUP_COMMENT_CHANGED,
 					  const.EDIT_WEEKVIEW,
 					  const.FORM_SAVED):
@@ -326,9 +322,7 @@ class QClock(object):
 			daystr = args[0]['column']
 			value = args[0]['value']
 
-			if row['source']=='qore' and row['days'][daystr].get('placeholder'):
-				if qshot._DEPRECATE_QORE:
-					qshot.RAISE_HELL('bitch')
+			if not qshot._DEPRECATE_QORE:
 				# Auto create new activity for new month when user has edited one of the days in that new month in gui
 				if not value:
 					return
@@ -337,10 +331,10 @@ class QClock(object):
 					self.refresh_context(activities=True)
 					row = [x for x in self.context.qclock_entries if row['id']==x['id']][0]
 
-			if row['source']=='qore' and qshot._DEPRECATE_QORE:
-				self.refresh_context(activities=True)
-			else:
-				self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
+			#if qshot._DEPRECATE_QORE:
+			#	self.refresh_context(tasks=True)
+			#else:
+			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
 										 daystr = daystr,
 										 value = args[0]['value'],
 										 rows = [row])
@@ -518,15 +512,19 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self, rows):
-		_assert_running_gui(self)
-		for row in rows:
-			for daystr, daydata in row['days'].items():
-				if not daydata.get('placeholder'):
-					self.syncer._weekview_edited(what = 'hours',
-												 daystr = daystr,
-												 value = 0,
-												 rows = [row])
-					self.window.newGui.grid.VIEW.repaint()
+		if qshot._DEPRECATE_QORE:
+			#def save_weekview_entries(self, what, user, day, value, rows, callback=None):
+			raise NotImplemented('od0wi0odwiodi')
+		else:
+			_assert_running_gui(self)
+			for row in rows:
+				for daystr, daydata in row['days'].items():
+					if not daydata.get('placeholder'):
+						self.syncer._weekview_edited(what = 'hours',
+													 daystr = daystr,
+													 value = 0,
+													 rows = [row])
+						self.window.newGui.grid.VIEW.repaint()
 
 	def report_message(self, msg, extra_data=None, payload_data=None,
 					   level='info', prefix=''):
@@ -654,7 +652,7 @@ class CallbackHell(object):
 					self.context.qclock_entries[i]['days'][daystr][what] = value
 			self.push_context()
 
-	if 1 or not qshot._DEPRECATE_QORE:
+	if not qshot._DEPRECATE_QORE:
 		def sync_tasks(self, user_id=None, date=None,
 					   current_activity=None,
 					   refresh_callback=None,
@@ -666,10 +664,10 @@ class CallbackHell(object):
 			``sync_hours.ShitShakerSync``. Shows dialogs on errors or warnings.
 			This needs some improving
 			"""
-			if qshot._DEPRECATE_QORE:
-				if refresh_callback:
-					refresh_callback()
-				return
+##			if qshot._DEPRECATE_QORE:
+##				if refresh_callback:
+##					refresh_callback()
+##				return
 			self._log.info('Syncing tasks')
 			self.context = self.app.context # hack
 			tm = time.time()

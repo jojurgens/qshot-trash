@@ -39,13 +39,6 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 						  parentLayout=self.mainLayout)
 		cb.clicked.connect(self.hideEmptyChanged)
 
-		self.mainLayout.addWidget(qtw.Label('  '))
-		cb = qtw.CheckBox(self, 'Hide Qore',
-						  #checked = True,
-						  parentLayout=self.mainLayout)
-		cb.setChecked(qshot._DEPRECATE_QORE)
-		cb.clicked.connect(self.killQore)
-
 		if qshot.DEBUGMODE:
 			from qshot.lib.qdebug.widgets import build_debugbar
 			bar = build_debugbar(self)
@@ -94,11 +87,6 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app.message_from_child(clockconfig.constants.HIDE_EMPTY_CHANGED,
 							   hide_empty=state)
-
-	def killQore(self, state):
-		LOG.nag('hide_empty_changed')
-		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
-		app.message_from_child('killQore', kill=state)
 
 	def addActivities(self):
 		self._log.debug('Show Add Activities dialog')

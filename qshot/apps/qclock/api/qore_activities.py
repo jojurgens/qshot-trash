@@ -10,6 +10,7 @@ Note that this is primarily for gui display, so the results returnbe from
 here is formatted so that it plays nicely with Qshot/QGrid
 """
 from __future__ import absolute_import
+from qshot.qsix import basestring
 import datetime as dt
 
 import qshot
@@ -17,7 +18,6 @@ from qshot import loggers
 import qshot.lib.helpers as h
 from qshot import api
 from . import filemaker
-from qshot.qsix import basestring
 
 _PRINT = False
 LOG = loggers.getLogger(__name__)

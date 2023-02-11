@@ -23,6 +23,8 @@ from . import filemaker
 from . import _debug as qdbg
 _PRINT = False
 
+if qshot._DEPRECATE_QORE:
+	raise ArithmeticError('Fuck You')
 
 FM_HOURS_QUERY = """
 SELECT hr.*,

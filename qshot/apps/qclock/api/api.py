@@ -8,8 +8,9 @@ from qshot.api import taskwork
 from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
-from qshot.apps.qclock_old import qshot_readers
-from . import filemaker
+if not qshot._DEPRECATE_QORE:
+	from qshot.apps.qclock_old import qshot_readers
+	from . import filemaker
 
 LOG = loggers.getLogger(__name__)
 
@@ -53,43 +54,42 @@ class Api(object):
 					 'result': result})
 		return result
 
-	def sync_tasks(self, user_id=None, date=None,
-				   callback=None, ignore_errors=False):
-		"""
-		Syncs tasks to Qore.
-		``user_id``: The ID of the user whose tasks should be synced.
-		``date``: The date to sync tasks for.
-		``callback``: A function to call after the tasks have been synced.
-		``ignore_errors``: Whether to ignore errors that occur during the sync.
-		Returns: The syncer object
-		""" # ai docs
-		if qshot._DEPRECATE_QORE:
-			return
-		sqh.replace_sessions()
-		self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
-		from qshot.apps.qclock_old import sync_hours
-		tm = time.time()
-		syncer = sync_hours.ShitShakerSync(user_id, date) # Evil code warning!
-		syncer.sync()
-		self.report('sync_tasks', {
-			'time': time.time()-tm,
-			'data': syncer.report(return_data=True)
-		})
-		if not ignore_errors:
-			errors = []
-			for sync in syncer.syncers:
-				errors.extend(sync.errors)
-			if errors:
-				# extract some data so that we have access to it in RollBar
-				_SYNCER_DICT = syncer.__dict__
-				_SYNCERS = []
-				for x in syncer.syncers:
-					_SYNCERS.append(x.__dict__)
-					_SYNCERS[-1]['fm'] = x.fm.__dict__
-				raise RuntimeError(' - '.join(errors))
-		if callback:
-			callback(syncer)
-		return syncer
+	if not qshot._DEPRECATE_QORE:
+		def sync_tasks(self, user_id=None, date=None,
+					   callback=None, ignore_errors=False):
+			"""
+			Syncs tasks to Qore.
+			``user_id``: The ID of the user whose tasks should be synced.
+			``date``: The date to sync tasks for.
+			``callback``: A function to call after the tasks have been synced.
+			``ignore_errors``: Whether to ignore errors that occur during the sync.
+			Returns: The syncer object
+			""" # ai docs
+			sqh.replace_sessions()
+			self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
+			from qshot.apps.qclock_old import sync_hours
+			tm = time.time()
+			syncer = sync_hours.ShitShakerSync(user_id, date) # Evil code warning!
+			syncer.sync()
+			self.report('sync_tasks', {
+				'time': time.time()-tm,
+				'data': syncer.report(return_data=True)
+			})
+			if not ignore_errors:
+				errors = []
+				for sync in syncer.syncers:
+					errors.extend(sync.errors)
+				if errors:
+					# extract some data so that we have access to it in RollBar
+					_SYNCER_DICT = syncer.__dict__
+					_SYNCERS = []
+					for x in syncer.syncers:
+						_SYNCERS.append(x.__dict__)
+						_SYNCERS[-1]['fm'] = x.fm.__dict__
+					raise RuntimeError(' - '.join(errors))
+			if callback:
+				callback(syncer)
+			return syncer
 
 	# Qore Activities .........................................................
 	def get_weekview_entries(self, user, week, hide_empty=False):

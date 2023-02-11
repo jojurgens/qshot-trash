@@ -18,6 +18,7 @@ CONNECTION = None
 TEST_DATABASE = False
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
+import qshot
 
 class Credentials(object):
 	@classmethod

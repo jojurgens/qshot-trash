@@ -9,10 +9,13 @@ import datetime as dt
 import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
-from . import qore_hours as fm_read
 from . import qore_activities
 from . import _debug as qdbg
 from .. import config
+
+if not qshot._DEPRECATE_QORE:
+	from . import qore_hours as fm_read
+
 LOG = logging.getLogger(__name__)
 
 def _merge_qshot_qore_hours(user, dates=None):
