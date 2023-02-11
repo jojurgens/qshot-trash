@@ -432,7 +432,8 @@ class QloadApp(object):
 		           "\n\nThe pipeline step will be set to '%s' (select a"
 		           " different step in the main file list first to change this)"
 		           ) % (filestr.replace('\\','/'), self.app.context.step)
-		reply = self.app.window.showQuestion2(message, 'Register Custom File')
+		reply = self.app.window._showWindowQuestion(message, 'Register Custom File')
+
 		result = []
 		if reply:
 			for f in files:
@@ -441,7 +442,7 @@ class QloadApp(object):
 				x = self.app._commandManager._execute_command(c.REGISTER_EXISTING_FILE,
 															  f, self.app.context)
 				result.append(x)
-			return result
+		return result
 
 	def shutdown(self, _savePreferencesOnShitdonw2020=False):
 		if _savePreferencesOnShitdonw2020 and self.preferences2018:

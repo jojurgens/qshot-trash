@@ -40,7 +40,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		cb.clicked.connect(self.hideEmptyChanged)
 
 		self.mainLayout.addWidget(qtw.Label('  '))
-		cb = qtw.CheckBox(self, 'Kill Qore',
+		cb = qtw.CheckBox(self, 'Hide Qore',
 						  #checked = True,
 						  parentLayout=self.mainLayout)
 		cb.setChecked(qshot._DEPRECATE_QORE)

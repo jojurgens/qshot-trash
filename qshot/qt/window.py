@@ -4,6 +4,7 @@ import os, sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import set_windows_app_id, mayaWindow
+from qshot.qt.widgets import dialogs
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
@@ -260,45 +261,46 @@ class FunkyCore(qtw.Base):
 	if 0:
 		def _DIALOGS_______________________________________________(self): self
 
-	def showQuestion(self, question, title='Question', default_yes=True):
-		from qshot.qt.QtGui import QMessageBox
-		reply = QMessageBox.question(self, title, question,
-	                                    QMessageBox.Yes | QMessageBox.No,
-	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
-		return reply == QMessageBox.Yes
+	_showWindowQuestion = lambda slf, *x, **xx: slf.showQuestion(*x, **xx)
 
-	def showQuestion2(self, text, title='Question',
-					  informative_text = '',
-					  detailed_text = '',
-					  default_button = None,
-					  buttons = None,
-					  move_to_cursor = True,
-					  move_to_widget = False):
-		from qshot.qt import QtGui, QtCore
-		from qshot.qt.QtGui import QMessageBox
-		default_button = default_button or QMessageBox.Yes
-		buttons = buttons or QMessageBox.Yes | QMessageBox.No
+	def showQuestion(self,
+					text = '',
+					title = 'Confirm',
+					informativeText = '',
+					detailedText = '',
+					defaultButton = None, # type: ignore # (QtGui.QMessageBox button or string)
+					buttons = None, # type: ignore # (QtGui.QMessageBox button or string)
+					moveToCursor = True,
+					moveToWidget = None, # type QtGui.QWidget
+					returnBool = True,
+					exec_ = True
+					):
+		""" ::
+		Shows a question QMessageBox.
 
-		msg = QMessageBox(self)
-		if detailed_text:
-			msg.setDetailedText(detailed_text)
-		if informative_text:
-			msg.setInformativeText(informative_text)
-		if text:
-			msg.setText(text)
+		    --------------------------------------
+           | title                                |
+		   |--------------------------------------|
+		   |   text                               |
+		   |                                      |
+		   |   detailedText                       |
+		   |                                      |
+		   |   button detailedText-button button  |
+		   |                                      |
+		   |   -------------------------------    |
+		   |  |      detailedText box         |   |
+		   |  |                               |   |
+		   |   -------------------------------    |
+		   |                                      |
+		    --------------------------------------
 
-		msg.setStandardButtons(buttons)
-		msg.setDefaultButton(default_button)
-		msg.setIcon(QMessageBox.Question)
-		sizeHint = msg.sizeHint()
-		msg.resize(sizeHint)
-		if move_to_widget:
-			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
-		if move_to_cursor:
-			cpos = QtGui.QCursor.pos()
-			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
-		x = msg.exec_()
-		return x
+		* Returns QMessageBox if ``returnBool`` and ``exec_`` are False.
+		* Returns True or False if ``returnBool`` and ``exec_`` are True.
+		* Returns button role if ``returnBool`` is False and ``exec_`` is True.
+		* Type hinting be damned.
+		"""
+		args = {k: v for k, v in locals().items() if k!='self'}
+		return dialogs.showQuestion(parent=self, **args)
 
 	def _showMessagebox(self, level, text, title=''):
 		import qshot.qt.widgets.dialogs as dialogs

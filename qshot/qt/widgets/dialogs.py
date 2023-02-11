@@ -331,44 +331,79 @@ class SomeOtherOldDialog(QtGui.QMainWindow):
 			qsettings.endGroup()
 		super(Dialog, self).closeEvent(event)
 
-def showQuestion(parent, question, title='Question', default_yes=True):
-	reply = QMessageBox.question(parent, title, question,
-                                 QMessageBox.Yes | QMessageBox.No,
-                                 [QMessageBox.No, QMessageBox.Yes][default_yes])
-	return reply == QMessageBox.Yes
 
+def showQuestion(parent, # type QtGui.QWidget
+				 text = '',
+				 title = 'Confirm',
+				 informativeText = '',
+				 detailedText = '',
+				 defaultButton = None, # type: ignore # (QtGui.QMessageBox button or string)
+				 buttons = None, # type: ignore # (QtGui.QMessageBox button or string)
+				 moveToCursor = True,
+				 moveToWidget = None, # type QtGui.QWidget
+				 returnBool = True,
+				 exec_ = True
+				 ):
+	""" ::
+	Shows a question QMessageBox.
 
-def showQuestion2(parent, text, title='Question',
-                 informative_text = '',
-                 detailed_text = '',
-                 default_button = None,
-                 buttons = None,
-                 move_to_cursor = True,
-                 move_to_widget = False):
-	default_button = default_button or QtGui.QMessageBox.Yes
-	buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+		--------------------------------------
+	   | title                                |
+	   |--------------------------------------|
+	   |   text                               |
+	   |                                      |
+	   |   detailedText                       |
+	   |                                      |
+	   |   button detailedText-button button  |
+	   |                                      |
+	   |   -------------------------------    |
+	   |  |      detailedText box         |   |
+	   |  |                               |   |
+	   |   -------------------------------    |
+	   |                                      |
+		--------------------------------------
 
-	msg = QtGui.QMessageBox(parent)
-	msg.setWindowTitle(title)
-	if detailed_text:
-		msg.setDetailedText(detailed_text)
-	if informative_text:
-		msg.setInformativeText(informative_text)
+	* Returns QMessageBox if ``returnBool`` and ``exec_`` are False.
+	* Returns True or False if ``returnBool`` and ``exec_`` are True.
+	* Returns button role if ``returnBool`` is False and ``exec_`` is True.
+	* Type hinting be damned.
+	"""
+	# FixMe: showMessageBox2022 and showMessageBox2022 are very similar
+	QMessageBox = QtGui.QMessageBox
+
+	defaultButton = defaultButton or QMessageBox.Yes
+	buttons = buttons or QMessageBox.Yes | QMessageBox.No
+
+	msg = QMessageBox(parent)
 	if text:
 		msg.setText(text)
+	if informativeText:
+		msg.setInformativeText(informativeText)
+	if detailedText:
+		msg.setDetailedText(detailedText)
 
 	msg.setStandardButtons(buttons)
-	msg.setDefaultButton(default_button)
-	msg.setIcon(QtGui.QMessageBox.Question)
+	msg.setDefaultButton(defaultButton)
+	msg.setIcon(QMessageBox.Question)
 	sizeHint = msg.sizeHint()
 	msg.resize(sizeHint)
-	if move_to_widget:
-		msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
-	if move_to_cursor:
+
+	if moveToWidget:
+		msg.move(moveTo.mapToGlobal(moveToWidget.pos()))
+
+	if moveToCursor:
 		cpos = QtGui.QCursor.pos()
-		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()//2, cpos.y()))
-	x = msg.exec_()
-	return x
+		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+
+	if not exec_:
+		return x
+	else:
+		x = msg.exec_()
+		if returnBool:
+			return x in  (QMessageBox.Ok, QMessageBox.Yes,
+						  QMessageBox.YesAll, QMessageBox.YesToAll)
+		else:
+			return x
 
 
 def showMessageBox2022(
@@ -385,6 +420,8 @@ def showMessageBox2022(
 	exec_ = True
 ):
 	"""The box factory that makes nice boxes for all purposes"""
+	# FixMe: showMessageBox2022 and showMessageBox2022 are very similar
+
 	# text
 	if title and not text:
 		text = title

@@ -625,11 +625,10 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._log.info('%s - %s' % (filepath, variation))
 		validate = self.validate('save_snapshot', filepath, variation, quiet=True)
 		if validate == FILE_NOT_REGISTERED:
-			reply = self.app.window.showQuestion2('File must be added to the database '
-			                                      ' before snapshots can be saved.'
-			                                      ' Do you want to do that now?')
-			if reply == QtGui.QMessageBox.Yes:
-				reload(publish_scratch)
+			if self.app.window._showWindowQuestion(
+			    'File must be added to the database '
+			    ' before snapshots can be saved.'
+			    ' Do you want to do that now?'):
 				publish_scratch.register_new_workfile(filepath, variation,
 				                                      c.REGISTER_EXISTING_FILE,
 				                                      '', '')
@@ -756,7 +755,7 @@ class SaveAsCommand(Command):
 		else:
 			message += '\nNo file currently exists in this location.'
 
-		if self.app.window.showQuestion2(message, "Save As"):
+		if self.app.window._showWindowQuestion(message, "Save As"):
 			self._integrator.execute(self._operation, filepath, variation)
 			return True
 		else:
@@ -779,7 +778,7 @@ class RemoveReferenceCommand(Command):
 		assert isinstance(variation, AssetVariation)
 
 		self._log.info('%s - %s' % (filepath, variation))
-		if self.app.window.showQuestion2(
+		if self.app.window._showWindowQuestion(
 			('Are you sure you want to remove the reference to %s. '
 			 'This can not be undone') % Path(filepath).name):
 			self.result = self._integrator.execute(self._operation,

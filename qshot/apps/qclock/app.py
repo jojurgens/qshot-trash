@@ -65,6 +65,10 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
+#from typing import TYPE_CHECKING
+if 0:
+	import qshot.apps.qclock.gui.window
+
 
 class QClock(object):
 	"""The main app"""
@@ -112,7 +116,7 @@ class QClock(object):
 		#if 1:
 		#	self.context = Context()#1, dt.datetime.now(), 1, 1, 1, 1, 1, 1) # type: ignore # empty placeholder just so that PyLance will shut the fuck up
 
-		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2
+		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2 | None
 		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
 		self.api = api.Api(self.report_message)
@@ -503,12 +507,11 @@ class QClock(object):
 		if self._running_gui:
 			# Show question in gui. If not running gui, we'll just go anhead
 			# and delete the rows
-			reply = self.window.showMessageBox2022(
-				'question', 'Delete entries',
-				'Are you sure you want to delete selected rows?',
-				buttons=('Yes', 'Cancel'), defaultButton='Yes'
-			)
-			if reply=='Cancel':
+			if not self.window._showWindowQuestion(
+				text = 'Are you sure you want to delete selected rows?',
+				buttons = QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
+				defaultButton = QtGui.QMessageBox.Yes
+			):
 				return
 		if ids:
 			retire('TaskWork', ids)

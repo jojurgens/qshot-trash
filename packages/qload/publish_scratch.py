@@ -74,8 +74,10 @@ def APP_execute_command(self, operation, args):
 		# todo: support multi selection
 		path = filepath.parent
 		if not path.exists():
-			if self.window.showQuestion2(('Folder does not exist: %s'
-										  '\nDo you want to create it?') % path):
+			if self.window._showWindowQuestion(
+				'Folder does not exist: %s'
+				'\nDo you want to create it?' % path
+				):
 				path.mkdir()
 			else:
 				return

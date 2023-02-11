@@ -325,7 +325,7 @@ class Application2(object):
 		if operation=='show_question':
 			func = self.window.showQuestion
 		if operation=='show_question2':
-			func = self.window.showQuestion2
+			func = self.window._showWindowQuestion
 		if operation=='_show_messagebox':
 			func = self.window._showMessagebox
 		#if operation=='show_info':
