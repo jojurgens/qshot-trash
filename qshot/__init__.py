@@ -72,7 +72,6 @@ _RUNNING_QCLOCK = False
 _QCLOCK_VERSION = 2
 _DEPRECATE_QORE = False
 
-_SHOW_NEW_QCLOCK_PAGE = True
 _SHOW_OLD_QCLOCK_PAGE = False
 #_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',
 #				'kardemommeby', 'heltsuper',

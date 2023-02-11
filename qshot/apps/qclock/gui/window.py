@@ -47,10 +47,7 @@ class QClockWindow2(window.FunkyWindow):
 		self._popup = None
 		self._activitiesDialog = None
 
-		if qshot._SHOW_OLD_QCLOCK_PAGE:
-			self.buildOldGui()
-		else:
-			self.buildNewGui()
+		self._buildGui()
 
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' (Python 3)' if qshot._PY3 else ''
@@ -60,44 +57,7 @@ class QClockWindow2(window.FunkyWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
-	def buildOldGui(self):
-		with qtw.Widget(self,
-						styleSheet = "QToolTip {color: black}",
-						contentsMargins = (0,0,0,0)) as self.centralWidget:
-			self.setCentralWidget(self.centralWidget)
-
-			with qtw.HBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
-				with qtw.Widget(self,
-								contentsMargins = (0,0,0,0),
-								maximumWidth=550):
-					w = 15
-					with qtw.VBoxLayout(contentsMargins=(0,0,0,0)) as self.oldGuiLayout:
-						self.header = self._buildHeader()
-						self.oldGuiLayout.addWidget(self.header)
-
-						with qtw.VBoxLayout(contentsMargins = (w,w,w,w)):
-							self.taskFrame = self._setupQshotFrame(panels.TaskWorkFrame,
-																   self.oldGuiLayout)
-							self.workFrame = self._setupQshotFrame(panels.WorkFrame,
-																   self.oldGuiLayout)
-							self.workFrame.showPopupMessageSignal.connect(self.showPopupMessage)
-							self.workFrame.setMaximumHeight(200)
-
-						self.summaryWidget = widgets.SummaryWidget(self)
-						self.oldGuiLayout.addWidget(self.summaryWidget)
-
-						self.contextLabel = widgets.ContextLabel(self, self.app)
-						self.oldGuiLayout.addWidget(self.contextLabel)
-
-				if qshot._SHOW_NEW_QCLOCK_PAGE:
-					self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
-														self.mainLayout)
-
-		if config.ADD_WIDGET_TOOLTIPS:
-			from qshot.qt.qthelpers import addWidgetToolTips
-			addWidgetToolTips(self)
-
-	def buildNewGui(self):
+	def _buildGui(self):
 		with qtw.Widget(self,
 						styleSheet = "QToolTip {color: black}",
 						contentsMargins = (0,0,0,0)) as w:
@@ -114,14 +74,7 @@ class QClockWindow2(window.FunkyWindow):
 		header.userChanged.connect(self.userChangedSignal)
 		header.reloadClicked.connect(
 			lambda *x: self.app.set_context(force=True))
-
-		if qshot._SHOW_OLD_QCLOCK_PAGE:
-			header.dateChanged.connect(self.dateChangedSignal)
-			header.submitClicked.connect(self.submit)
-			header.ui.widget.setFixedHeight(80)
-		else:
-			header.ui.widget.setFixedHeight(70)
-
+		header.ui.widget.setFixedHeight(70)
 		return header
 
 	def _setupQshotFrame(self, cls, layout):
@@ -236,7 +189,7 @@ class QClockWindow2(window.FunkyWindow):
 		self.resize(self.width()+tabPanelWidth, self.height())
 
 
-
+"""
 def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
@@ -295,5 +248,4 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 					   acceptedCallback=dialog_callback)
 	reply.resize(666, 330)
 	reply.exec_()
-
-
+"""

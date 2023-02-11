@@ -46,7 +46,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		cb.setChecked(qshot._DEPRECATE_QORE)
 		cb.clicked.connect(self.killQore)
 
-		if qshot.DEBUGMODE and not qshot._SHOW_OLD_QCLOCK_PAGE:
+		if qshot.DEBUGMODE:
 			from qshot.lib.qdebug.widgets import build_debugbar
 			bar = build_debugbar(self)
 			self.mainLayout.addWidget(bar)

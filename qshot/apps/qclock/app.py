@@ -33,8 +33,6 @@ if __name__ == '__main__':
 
 	import qshot
 	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
-	qshot._SHOW_OLD_QCLOCK_PAGE = False
-	qshot._SHOW_NEW_QCLOCK_PAGE = True
 	_x = qshot.apps.qclock_beta._showSplashScreen()
 	qshot.apps.qclock_beta.run()
 	sys.exit(1)
@@ -61,10 +59,7 @@ except ImportError:
 from . import config
 from . import __version__, __minor_version__
 
-if qshot._SHOW_OLD_QCLOCK_PAGE:
-	from .api import api_old as api
-else:
-	from . import api
+from . import api
 from .config import constants as const
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -185,35 +180,16 @@ class QClock(object):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
-		if qshot._SHOW_NEW_QCLOCK_PAGE and (force or qclock_entries is None):
+		if force or qclock_entries is None:
 			data['qclock_entries'] = \
 				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
-
-		if qshot._SHOW_OLD_QCLOCK_PAGE:
-			if force or activities is None:
-				data['activities'] = self.api.get_activitity_hours(None, self.user,
-																   date=self.date)
-
-			if force or tasks is None:
-				data['tasks'] = self.api.get_task_hours(user=self.user,
-														date=self.date)
-
-			if not self.context or self.user != self.context.user: # or force?
-				data['recent_tasks'] = self.api.get_recent_tasks(self.user['id'])
-				data['user_tasks'] = self.api.get_user_tasks(self.user['id'])
-			else:
-				data['recent_tasks'] = self.context.recent_tasks
-				data['user_tasks'] = self.context.user_tasks
-		if 1:
-			data.update({'activities': [], 'tasks': [],
-						 'recent_tasks': [], 'user_tasks': []})
+		data.update({'activities': [], 'tasks': [],
+					 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
 		if wrongness:
-			if wrongness==['qclock_entries'] and not qshot._SHOW_NEW_QCLOCK_PAGE:
-				pass
-			else:
-				raise Exception('Missing data for %s' % ', '.join(wrongness))
+			raise Exception('Missing data for %s' % ', '.join(wrongness))
+
 		self.context = Context(week           = data['week'],
 							   date           = data['date'],
 							   user           = data['user'],
@@ -890,10 +866,6 @@ def window_factory(parent = None,
 	from qshot.qt import QtGui, QtCore, Qt
 	from qshot.qt import style
 	from .gui import window as win
-
-	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
-		raise Exception('qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None')
-
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
@@ -910,12 +882,7 @@ def window_factory(parent = None,
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
 	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
-
-	if qshot._SHOW_NEW_QCLOCK_PAGE and qshot._SHOW_OLD_QCLOCK_PAGE:
-		window.resize(1250, 800)
-		window.centerOnScreen()
-	elif qshot._SHOW_NEW_QCLOCK_PAGE:
-		window.resize(780, 600)
+	window.resize(780, 600)
 
 	if filters:
 		window.load(filters)
