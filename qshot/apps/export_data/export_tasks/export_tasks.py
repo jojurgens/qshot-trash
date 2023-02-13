@@ -19,6 +19,7 @@ from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
 import qshot.gui.readers.task as taskread
+import qshot.gui.readers.taskwork as taskwork
 from qshot.apps.export_data.export_tasks import config # from .
 from qshot.apps.export_data.export_tasks import writers # from .
 
@@ -190,10 +191,10 @@ class TaskExporter(object):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
 		if link_type=='Asset':
-			tasksworks, _ = taskread._get_taskworks('Asset', tasks)
+			tasksworks, _ = taskwork.get_taskworks('Asset', tasks)
 			for t in tasks:
 				tw_for_this_task = tasksworks.get(t.id)
-				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task,
+				merged = taskwork._merge_qore_triptex_hours(t, tw_for_this_task,
 															delete_none_asset_entries=True)
 				t.__dict__.update(merged)
 		else:
