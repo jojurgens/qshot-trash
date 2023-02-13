@@ -75,15 +75,16 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	if _qshot._QPROJECT:
-		client_id = sq.Column('client_id', # o2m
-							  sq.Integer,
-							  sq.ForeignKey('Client.id'))
-		client = relationship(
-				'Client',
-				back_populates = 'projects',
-				primaryjoin = 'Project.client_id==Client.id'
-			)
-
+		# this can wait: Perhaps client / project should be m2m
+		##client_id = sq.Column('client_id', # o2m
+		##					  sq.Integer,
+		##					  sq.ForeignKey('Client.id'))
+		##client = relationship(
+		##		'Client',
+		##		back_populates = 'projects',
+		##		primaryjoin = 'Project.client_id==Client.id'
+		##	)
+		##
 		positions = relationship(
 				'Position',
 				back_populates = 'project',

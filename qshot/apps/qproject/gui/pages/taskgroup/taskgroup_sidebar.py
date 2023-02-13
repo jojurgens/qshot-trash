@@ -1,0 +1,119 @@
+from qshot.qsix import basestring
+from qshot import odict, loggers, api
+import qshot.config.tasks as config_tasks
+import qshot.gui.sidebar.sidebar as sidebar
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
+
+
+class SideBar(sidebar.SideBar):
+	page_type = 'TaskGroup'
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskGroup)')
+
+	def _boxConfig2018(self):
+		pageConf = self.config_page
+
+		bx18 = odict()
+
+		bx18['projectname'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Projects',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['projectname'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 200
+		}
+
+		bx18['code'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Category Label',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['code'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 200
+		}
+
+		bx18['_qore_activity_name'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Qore Name',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['_qore_activity_name'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 200
+		}
+
+		bx18['entity_type'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Entity Type',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['entity_type'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 80
+		}
+		return bx18
+
+	def _afterSideBarBuild(self):
+		self.populateBoxes()
+
+	def populateBoxes(self, forceRefresh=False):
+		# Experiment - same method exists in multiple places
+		getterArgs = {}
+
+		if getattr(self, 'getterArgs', None) != getterArgs or forceRefresh:
+			for box in self.boxes.values():
+				if hasattr(box, '_populateXListFilterBox'):
+					isinstance(box, sidebar_box_projex.XTreeFilterBox)
+					box._populateXListFilterBox(**getterArgs)
+		self.getterArgs = getterArgs
+
+
+from qshot.qt import QtGui, QtCore
+import qshot.icons2 as qicons
+import qshot.apps.qclock.gui.activity_panel.listwidgets as qclock_listwidgets
+import qshot.sql.model as m
+import sqlalchemy as sqa
+
+# feeble refactor attempt. this will have to wait...
+
+def funky_sqla_select(table='TaskGroup', columns=None, **filters):
+	if isinstance(table, basestring):
+		table = m.TABLES[table]
+
+	columns = columns or ['id', 'projectname']
+	select_columns = [getattr(table, col) for col in columns]
+
+	query = (sqa.select(select_columns)
+			           .group_by(select_columns[0]))
+
+	for filter_column, value in filters.items():
+		filter_column = getattr(m.Role, filter_column)
+		query = query.where(filter_column==value)
+
+	resultproxy = table.session.execute(query)
+
+	result = []
+	for row in resultproxy:
+		value = row[0]
+		print(row)
+		if value is None:
+			continue
+		entry = {'code': value}
+		if columns==['projectname']:
+			projectname = value
+			icon = None
+
+			project = api.ProjectCache.get(projectname, None)
+			icon = api.project.get_project_icon(project)
+
+			if not icon:
+				if 'kardemomme' in projectname.lower():
+					icon = api.project.get_project_icon({'code': 'kardemommeby'})
+				elif 'kutoppen' in projectname.lower():
+					icon = api.project.get_project_icon({'code': 'kutoppen'})
+				elif 'aukrust' in projectname.lower():
+					icon = api.project.get_project_icon({'code': 'aukrust'})
+				else:
+					icon = qicons.shotgun.Project
+			if icon:
+				entry['icon'] = icon.QIcon
+		result.append(entry)
+	return result

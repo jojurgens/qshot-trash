@@ -4569,7 +4569,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLink_Qa_activities">
+               <widget class="QPushButton" name="pageLink_TaskGroup">
                 <property name="enabled">
                  <bool>true</bool>
                 </property>
@@ -4597,7 +4597,7 @@ background-color: transparent</string>
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="text">
-                 <string>Activities</string>
+                 <string>TaskGroups</string>
                 </property>
                 <property name="checkable">
                  <bool>true</bool>

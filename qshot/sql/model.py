@@ -1159,6 +1159,84 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
+
+
+class Qa_activities(Base, DeclarativeBase):
+	__tablename__ = 'Qa_activities'
+	id                  = sq.Column(sq.Integer, primary_key=True)
+	fm                  = sq.Column(sq.Integer)
+	created             = sq.Column(TIMESTAMP, nullable=False)
+	project_id          = sq.Column(sq.Integer)
+	code                = sq.Column(sq.String(1000))
+	Name                = sq.Column(sq.String(1000))
+	Number              = sq.Column(sq.Integer)
+	Billable            = sq.Column(sq.Integer)
+	ended_task          = sq.Column(sq.Integer)
+	Hours               = sq.Column(sq.Integer)
+	imported_hours      = sq.Column(DECIMAL(11, 2))
+	activitiesstudio_id = sq.Column(sq.Integer)
+	description         = sq.Column(sq.String(64))
+	category_label      = sq.Column(sq.String(24))
+	label               = sq.Column(sq.String(64))
+	fm_projectname      = sq.Column(sq.String(256))
+	qs_projectname      = sq.Column(sq.String(128))
+	qs_entity_type      = sq.Column(sq.String(32))
+	qs_asset_type       = sq.Column(sq.String(32))
+	qs_step             = sq.Column(sq.String(16))
+
+class TaskGroup(EntityBase,
+				DeclarativeBase,
+				_b.ProjectLink_mixin):
+	"""
+	Equivalent to Tidsbanken ProjektLinje
+	"""
+	__tablename__ = 'TaskGroup'
+
+	# Trying out something new: Define various column configs used by QGrid
+	# directly on the model class:
+	_column_gui_settings = {
+		'order': [
+			'projectname', 'code', '_qore_activity_name',
+			'id', 'fm', 'tb',
+			'start_date', 'end_date', 'ended',
+			'entity_type', 'asset_type', 'step', 'nfi',
+			'created_at', 'updated_at'
+		],
+		'labels': {
+			'_qore_activity_name': 'Qore Label',
+			'projectname': 'Project'
+		},
+		'widths': {
+			'_qore_activity_name': 99,
+			'asset_type': 53,
+			'code': 124,
+			'created_at': 86,
+			'end_date': 87,
+			'entity_type': 70,
+			'projectname': 95,
+			'start_date': 87,
+			'step': 60
+		}
+	}
+
+	fm                  = sq.Column(sq.Integer,     doc = 'Filemaker/Qore id')
+	tb                  = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+	code                = sq.Column(sq.String(128), doc = "Tidsbanken: 'AvsnittNavn'")
+	_qore_activity_name = sq.Column(sq.String(128), doc = "Copied from Qore for now. Not sure we need it'")
+	start_date          = sq.Column(sq.DateTime,    doc = "Tidsbanken: 'StartDato'")
+	end_date            = sq.Column(sq.DateTime,    doc = "Tidsbanken: 'FerdigDato'")
+	ended               = sq.Column(sq.Boolean,     doc = "Tidsbanken: 'Avsluttet'")
+	order               = sq.Column(sq.Integer,     doc = "Tidsbanken: 'Sortering'")
+	entity_type         = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
+	asset_type          = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot asset tasks')
+	step                = sq.Column(sq.String(16),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
+	nfi                 = sq.Column(sq.Integer,     doc = 'NFI nunber?')
+	created_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: OpprettetDato")
+	updated_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: Opprettetav (TidsBanken user id > qshot user id - not terribly important)")
+	created_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretDato")
+	updated_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretAv (TidsBanken user id > qshot user id - not terribly important)")
+
+
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
@@ -2010,31 +2088,6 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-
-
-class Qa_activities(Base, DeclarativeBase):
-	__tablename__ = 'Qa_activities'
-	id                  = sq.Column(sq.Integer, primary_key=True)
-	fm                  = sq.Column(sq.Integer)
-	created             = sq.Column(TIMESTAMP, nullable=False)
-	project_id          = sq.Column(sq.Integer)
-	code                = sq.Column(sq.String(1000))
-	Name                = sq.Column(sq.String(1000))
-	Number              = sq.Column(sq.Integer)
-	Billable            = sq.Column(sq.Integer)
-	ended_task          = sq.Column(sq.Integer)
-	Hours               = sq.Column(sq.Integer)
-	imported_hours      = sq.Column(DECIMAL(11, 2))
-	activitiesstudio_id = sq.Column(sq.Integer)
-	description         = sq.Column(sq.String(64))
-	category_label      = sq.Column(sq.String(24))
-	label               = sq.Column(sq.String(64))
-	fm_projectname      = sq.Column(sq.String(256))
-	qs_projectname      = sq.Column(sq.String(128))
-	qs_entity_type      = sq.Column(sq.String(32))
-	qs_asset_type       = sq.Column(sq.String(32))
-	qs_step             = sq.Column(sq.String(16))
-
 class Qa_hours(Base, DeclarativeBase):
 	__tablename__ = 'Qa_hours'
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
@@ -2472,23 +2525,43 @@ TABLE_IDS = {
    }
 
 # -----------------------------------------------------------------------------
+def _make_tables_dicts():
 
-TABLES = {}
-for k, v in locals().copy().items():
-	if hasattr(v, '__tablename__'):
-		TABLES[k] = v
+	TABLES = {}
+	for k, v in globals().copy().items():
+		if hasattr(v, '__tablename__'):
+			TABLES[k] = v
 
-_PROJECTABLE = [t for t in TABLES.values()
-				if issubclass(t, _b.ProjectLink_mixin)]
+	_PROJECTABLE = [t for t in TABLES.values()
+					if issubclass(t, _b.ProjectLink_mixin)]
 
-if qshot._QPROJECT:
-	for table in (Department, Role, Position, Client, ProjectCost, Software):
-		_PROJECTABLE.append(table)
-	del table
+	if qshot._QPROJECT:
+		for table in (Department, Role, Position, Client, ProjectCost, Software):
+			_PROJECTABLE.append(table)
+		del table
+	return TABLES, _PROJECTABLE
+TABLES, _PROJECTABLE= _make_tables_dicts()
+
+def _add_column_comments():
+	# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
+	# attributes on the Python side. This attribute does not render SQL comments;
+	# use the Column.comment parameter for this purpose."
+	# Just auto set the comment to be the same as the doc string
+	for _t in TABLES.values():
+		for col in _t.columns().values():
+			if col.doc:
+				if hasattr(col, '_orig_columns'):
+					if not col._orig_columns[0].comment:
+						###print("ALTER TABLE {table} CHANGE COLUMN `{column}` `{column}` COMMENT '{comment}';"
+						##	  .format(table=_t.__tablename__, column=col.key, comment=col.doc))
+						col._orig_columns[0].comment = col.doc
+_add_column_comments()
+
 
 _dbconf = qshot.database_config()
 if not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session
 	_events._install_table_events(TABLES)
-del cap, k, v
+
+del cap, _make_tables_dicts, _add_column_comments, _dbconf
