@@ -37,7 +37,7 @@ QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
 		   projectname='', page='',
 		   errorlogger='', panel=False):
-	if splashscreen is None:
+	if splashscreen is None and 'python' in qshot.EXECUTABLE:
 		x = _showSplashScreen() # must bind QApp or Qt croaks
 
 	global QSHOT_APP_WINDOW

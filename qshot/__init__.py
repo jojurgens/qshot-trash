@@ -120,8 +120,8 @@ def qload(): # deprecate
 	from . import startup
 	startup.startup()
 	print('import qshot; qshot.qload()')
-	import qload.manage as mng
-	return mng.launch()
+	import qload.launch 
+	return qload.launch.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	kwargstring = (', **%s'%kwargs) if kwargs else ''

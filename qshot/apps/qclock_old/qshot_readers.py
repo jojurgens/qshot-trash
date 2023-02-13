@@ -55,7 +55,7 @@ def recent_tasks(user_id, query_name=''):
 			active_recent.append(tw)
 		else:
 			closed.append(tw)
-	return active_recent
+	return sorted(active_recent, key = lambda t: t['code'])
 
 def user_tasks(user_id, query_name=''):
 	LOG.debug('Get user tasks for user %i (%s)'
@@ -100,8 +100,7 @@ WHERE  usr.id = %i
 		activity_key = (str(t['project_fm_id']), t['step'])
 		if activity_key in valid_activities:
 			active_recent.append(t)
-	return active_recent
-
+	return sorted(active_recent, key = lambda t: t['code'])
 
 def get_fmhours_normalized(filters, query_name=''):
 	if qshot._RUNNING_QCLOCK2 and not query_name:
