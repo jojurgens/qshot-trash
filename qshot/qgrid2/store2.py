@@ -159,7 +159,13 @@ class RowStore(object):
 		if _TIMING and len(sortDict)>1000:
 			print('SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm_total, 3)))
 
-		keys = sorted(sortDict.keys())
+		try:
+			keys = sorted(sortDict.keys())
+		except:
+			# Bug in Py3 because of silly zzzZZZzzz hack
+			# TYPEEROR (732, 1), ('zzzZZZzzz', 2)
+			qshot._PY3_ERRORS.append('sortDict.keys()')
+			keys = list(sortDict.keys())
 
 		if colConfig.datatype=='bool':
 			if direction == Qt.AscendingOrder:

@@ -1,16 +1,7 @@
-"""
-TODO:
-
-Up until now, Qshot has used `entity_type` everywhere, but we kind'a
-	want to support `type` like in Shotgun. But either way is too much hassle...
-
-	Asset, Assetfile, Config, Media, Note all have `type` columns
-	Retired, Activity/Feed, ProcessedEvent, Thumbnail, SchemaColumnDefault have `entity_type`
-"""
-
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
+
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -133,18 +124,18 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	_force_project = True
 
 	shortname   = sq.Column(sq.String(16))
-	type        = sq.Column(sq.Unicode(256), default=u'',
+	type        = sq.Column(sq.Unicode(64), default=u'',
 		                    doc=('Distinguish between diferent asset categories, '
 		                         'such as *char, prop, set, vehicle* and *setdress*'))
-	subtype     = sq.Column(sq.Unicode(2000),
+	subtype     = sq.Column(sq.Unicode(64),
 		                    doc=('This will probably be deprecated in favour of using tags.'))
-	tagstr      = sq.Column(sq.Unicode(2000), default=u'')
+	tagstr      = sq.Column(sq.Unicode(1000), default=u'')
 	projectname = sq.Column(sq.Unicode(64),
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32),
 		                    doc='3d, 3d rig, stop motion, etc')
 	status      = sq.Column(sq.String(16), default='')
-	description = sq.Column(sq.Unicode(9999))
+	description = sq.Column(sq.Unicode(1000))
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
@@ -528,7 +519,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	#if 'dev' not in __file__.lower():
 	#	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
 	#						  doc = ('Id of shot that this one is a child of.'))
-	#	_cache_parent_child = sq.Column(sq.String(1024), default='',
+	#	_cache_parent_child = sq.Column(sq.String(256), default='',
 	#						  doc = ('Cached shot/parent info. Doing joined queries on'
 	#								 ' shot to shot relationships is exteremely slow,'
 	#								 ' so we cache the data for display in gui.'))
@@ -557,12 +548,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_focallength     = _DEFERRED(sq.Column(sq.Float,        default=0, info={'name': 'Focal Length'}))
 	sm_cameradata      = _DEFERRED(sq.Column(sq.Text, doc='Maya camera data as json')) # Kardemommeby only
 
-	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
+	sm_vfx             = sq.Column(sq.Unicode(492),  default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
 	slatenames         = sq.Column(sq.Unicode(128),  default=u'', info={'no_events': True})
 	slate_count        = sq.Column(sq.Integer,       default=0)
-	var_groom          = sq.Column(sq.Unicode(2048), default=u'')
-	var_look          = sq.Column(sq.Unicode(2048), default=u'')
+	var_groom          = sq.Column(sq.Unicode(128), default=u'')
+	var_look          = sq.Column(sq.Unicode(128), default=u'')
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
@@ -1273,7 +1264,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 			self.usernames = ''
 			self._usernames_debug = 'before_insert 0'
 
-	code = sq.Column(sq.Unicode(2048))
+	code        = sq.Column(sq.Unicode(2048))
 	step        = sq.Column(sq.String(32), default='')
 	status      = sq.Column(sq.String(10), default='wtg') # need to count empty, so not null
 	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
@@ -1305,7 +1296,10 @@ class Task(_b.EntityBase, DeclarativeBase,
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
-	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
+	if _dbconf.db_name.startswith('qshot5'):
+		_metadata   = sq.Column(sq.Text, info={'no_events': True})
+	else:
+		_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
 	@property
 	def note_count(self):
@@ -1670,7 +1664,11 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
 	sourcefile_date= sq.Column(sq.DateTime)
 	step           = sq.Column(sq.String(256),   default='')
 	tagstr         = sq.Column(sq.String(2048),  default='')
-	message        = sq.Column(sq.Unicode(9999), default=u'')
+
+	if _dbconf.db_name.startswith('qshot5'):
+		message        = sq.Column(sq.Text)
+	else:
+		message        = sq.Column(sq.Unicode(9999), default=u'')
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
 	audit          = sq.Column(sq.String(256),   info={'no_events': True})
 	data           = sq.Column(sq.PickleType,    info={'no_events': True})
@@ -1737,7 +1735,12 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
 	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
 	file_ext        = sq.Column(sq.String(16))
-	comments        = sq.Column(sq.String(9999))
+
+
+	if _dbconf.db_name.startswith('qshot5'):
+		message        = sq.Column(sq.Text)
+	else:
+		message        = sq.Column(sq.Unicode(9999), default=u'')
 	data            = sq.Column(sq.PickleType, info={'no_events': True})
 	audit           = sq.Column(sq.String(256))
 
@@ -2238,7 +2241,11 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
-	value            = sq.Column(sq.Unicode(19999))
+
+	if _dbconf.db_name.startswith('qshot5'):
+		value            = sq.Column(sq.Text)
+	else:
+		value            = sq.Column(sq.Unicode(19999))
 	number_value     = sq.Column(sq.Float)
 	#int_value        = sq.Column(sq.Integer)
 	#float_value      = sq.Column(sq.Float)
