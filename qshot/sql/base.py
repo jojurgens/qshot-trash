@@ -635,7 +635,8 @@ class EntityBase(Base):
 	code = sq.Column(sq.String(256),
 					 doc=('String(256) - The entity\'s name. This is required on '
 	                      'all entity types,  and usually must be unique on a per '
-	                      'project basis. Lower case is reccomended.'))
+	                      'project basis. Lower case is reccomended.'),
+					 comment = 'piss')
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})

@@ -63,11 +63,7 @@ def wing(ignore_errors=True, quiet=True):
 		do_IT(os.getenv('WINGHOME'))
 		return
 
-	for pth in (
-		#r'C:\Program Files (x86)\Wing Pro 8',
-		r'C:\Program Files (x86)\Wing Pro 7.2',
-		r'C:\Program Files (x86)\Wing Pro 7.1',
-		r'C:\Program Files (x86)\Wing Pro 7.0'):
+	for pth in (r'C:\Program Files\Wing Pro 9',):
 		if os.path.exists(pth):
 			break
 	if pth:

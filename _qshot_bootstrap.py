@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0-beta16b'
+__version__ = '3.9.0-beta17'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -310,7 +310,6 @@ def set_sys_path():
 		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
 		return
 
-	print("STUPID OLD QSHOT SYS.PATH HACK")
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 

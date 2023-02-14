@@ -56,7 +56,7 @@ class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
 		self.columns = []
 		check_dupes = []
-		default_widths = self.args.get('defaultColumnWidths')
+		default_widths = self.args.get('defaultColumnWidths', {})
 		width_overrides = None
 
 		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
@@ -84,8 +84,10 @@ class ColumnConfig(object):
 				check_dupes.append(code)
 
 				config = config or {}
-				entry = self._create_column_entry(code, name, datatype, default_widths,
-				                                  editable, width_overrides, **config)
+				entry = self._create_column_entry(code, name, datatype,
+												  default_widths,
+				                                  editable=editable,
+												  **config)
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
@@ -166,8 +168,9 @@ class ColumnConfig(object):
 
 			insertIndex += 1
 
-	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
-	                          widthOverrides=None, private=False):#, insertAfter=None):
+	def _add_auditing_columns(self, DEPRECATE_datatype=None,
+	                          defaultWidths=None, widthOverrides=None,
+	                          private=False):#, insertAfter=None):
 		columns = []
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
@@ -176,21 +179,31 @@ class ColumnConfig(object):
 		    ('updated_by_str',    'Updated by',  'userlist'),
 		    ('updated_at',        'Updated on',  'date')]:
 			if code not in colummn_names:
-				entry = self._create_column_entry(code, name, datatype, defaultWidths,
-				                                  False, widthOverrides,
-				                                  hidden=True,
-				                                  auditing=True,
-				                                  private=private,
-				                                  columnGroup='Auditing')
-			columns.append(entry)
-			self.columns.append(entry)
+				entry = self._create_column_entry(code = code,
+												  name = name,
+												  datatype = datatype,
+												  defaultWidths = defaultWidths,
+												  editable = False,
+												  hidden = True,
+												  auditing = True,
+												  private = private,
+												  columnGroup = 'Auditing')
+				columns.append(entry)
+				self.columns.append(entry)
+
 		thumbData = self._thumbnailDataColumn()
 		columns.append(thumbData)
 		self.columns.append(thumbData)
 		return columns
 
-	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,
-	                         widthOverrides, **kwargs):
+	def _create_column_entry(self,
+							 code, # type: str
+							 name = '',
+							 datatype = 'str',
+							 defaultWidths = None,
+							 widthOverrides = False,
+							 editable = False,
+							 **kwargs):
 		if 'args' not in vars(self):
 			self.args = {'no_grouping': []}
 		defaultWidths = defaultWidths or {}
@@ -199,7 +212,7 @@ class ColumnConfig(object):
 		col = {
 		    'code':     code,
 		    'name':     code,
-		    'grouping': code not in self.args['no_grouping'],
+		    'grouping': code not in self.args.get('no_grouping', {}),
 		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
@@ -297,12 +310,15 @@ class ColumnConfig(object):
 					 'textColor': Color2('lightgrey'),
 					 'columnGroup': 'Auditing'})
 		else:
-			conf = self._create_column_entry('_thumbnail', 'Thumbnail Data', 'str',
-											 defaultWidths=None, editable=qshot.DEBUGMODE,
-											 widthOverrides=None, hidden=True,
-											 columnGroup='Auditing',
-											 dataSetter=_dataSetter_thumbnailData,
-											 html=True, auditing=True)
+			conf = self._create_column_entry(code = '_thumbnail',
+											 name = 'Thumbnail Data',
+											 datatype = 'str',
+											 defaultWidths = None,
+											 editable = qshot.DEBUGMODE,
+											 hidden = True,
+											 columnGroup = 'Auditing',
+											 dataSetter = _dataSetter_thumbnailData,
+											 html = True, auditing = True)
 		return conf
 
 
