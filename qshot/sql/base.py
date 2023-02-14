@@ -719,8 +719,7 @@ class EntityBase(Base):
 		else:
 			text += ')'
 		return text
-	__str__ = __repr__
-
+	__str__ = lambda slf: slf.__repr__()
 
 	@property
 	def thumbnail(self):

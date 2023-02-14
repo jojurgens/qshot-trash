@@ -21,10 +21,14 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-
-	if not _qshot._QPROJECT:
+	if _qshot.database_config().test_db:
+		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+		sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
+		sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
+	else:
 		client       = sq.Column(sq.Unicode(256), nullable=True,
 								 doc='Deprecated - will be replaced with Brand')
+
 	brand        = sq.Column(sq.Unicode(256),   default='')
 	campaign     = sq.Column(sq.Unicode(256),   default='')
 

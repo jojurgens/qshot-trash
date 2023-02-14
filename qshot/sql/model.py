@@ -1184,6 +1184,7 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32))
 	qs_step             = sq.Column(sq.String(16))
 
+
 class TaskGroup(EntityBase,
 				DeclarativeBase,
 				_b.ProjectLink_mixin):
@@ -1218,6 +1219,13 @@ class TaskGroup(EntityBase,
 			'step': 60
 		}
 	}
+	# from sqlalchemy import Enum
+	#class StatusEnum(Enum):
+	#	ignore  = 0
+	#	synced  = 1
+	#	new     = 2
+	#	updated = 3
+	#	error   = 4
 
 	fm                  = sq.Column(sq.Integer,     doc = 'Filemaker/Qore id')
 	tb                  = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
@@ -1227,15 +1235,31 @@ class TaskGroup(EntityBase,
 	end_date            = sq.Column(sq.DateTime,    doc = "Tidsbanken: 'FerdigDato'")
 	ended               = sq.Column(sq.Boolean,     doc = "Tidsbanken: 'Avsluttet'")
 	order               = sq.Column(sq.Integer,     doc = "Tidsbanken: 'Sortering'")
+	sync_status         = sq.Column(sq.String(128), doc = "Tidsbanken sync status: ignore, synced, new, updated, error")
+	sync_date           = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
 	entity_type         = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
 	asset_type          = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot asset tasks')
 	step                = sq.Column(sq.String(16),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
-	nfi                 = sq.Column(sq.Integer,     doc = 'NFI nunber?')
+	nfi                 = sq.Column(sq.Integer,     doc = 'NFI number?')
 	created_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: OpprettetDato")
 	updated_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: Opprettetav (TidsBanken user id > qshot user id - not terribly important)")
 	created_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretDato")
 	updated_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretAv (TidsBanken user id > qshot user id - not terribly important)")
 
+	def __repr__(self, columns=None):
+		return u"%s(code='%s', id=%s, tb=%i)"\
+			   % (self.__class__.__name__, self.code, self.id, self.tb)
+	__str__ = __repr__
+
+class TaskGroupDefaults(EntityBase,
+						DeclarativeBase,
+						_b.ProjectLink_mixin):
+	__tablename__ = 'TaskGroupDefaults'
+	_column_gui_settings = {}
+
+	code                = sq.Column(sq.String(128), doc = "")
+	category            = sq.Column(sq.String(128), doc = "")
+	number              = sq.Column(sq.Integer,     doc = "NFI number")
 
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
