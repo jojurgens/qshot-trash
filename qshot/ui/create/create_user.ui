@@ -92,7 +92,7 @@
        <widget class="QLineEdit" name="f_shortname"/>
       </item>
       <item row="3" column="0">
-       <widget class="QLabel" name="label_working">
+       <widget class="QLabel" name="label_active">
         <property name="minimumSize">
          <size>
           <width>70</width>
@@ -108,7 +108,7 @@
        </widget>
       </item>
       <item row="3" column="1">
-       <widget class="QCheckBox" name="field_working">
+       <widget class="QCheckBox" name="field_active">
         <property name="checked">
          <bool>true</bool>
         </property>

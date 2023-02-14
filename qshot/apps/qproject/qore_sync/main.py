@@ -1,3 +1,15 @@
+# -*- coding: utf-8-*-
+
+"""
+| Qore term              |  Qore db table         | Qshot              | Tidsbanken      |
+|------------------------|----------------------  |--------------------|-----------------|
+| NFI konto              | qa_activities_studio   | TaskGroupDefalt(?) |                 |
+| Activity               | qa_activities          | TaskGroup          | Prosjektlinje   |
+| Timeføring             | qa_hours               | TaskWork           | Activity        |
+"""
+
+
+
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os, sys, imp; x = os.path.dirname(__file__)
@@ -142,7 +154,7 @@ def sync_acivities_taskwork():
 
 	activities = get_activities()
 	taskgroups = {t.fm: t for t in TaskGroup.find()}
-	projects = {p.fm: p for p in Project.find(Project.fm!=None)}
+	projects   = {p.fm: p for p in Project.find(Project.fm!=None)}
 
 	MAPPING = {
 		('id',             'fm'),
@@ -154,28 +166,7 @@ def sync_acivities_taskwork():
 		('ending_date',    'end_date'),
 		('qs_entity_type', 'entity_type'),
 		('qs_step',        'step'),
-		('qs_asset_type',  'asset_type'),
-		##'Billable': 0,
-		##'Hours': None,
-		##'Name': 'DESIGN',
-		##'Number': 431220,
-		##'activitiesstudio_id': 1958,
-		##'category_label': 'animasjon',
-		##'created': datetime.datetime(2021, 5, 1, 0, 38, 31),
-		##'description': None,
-		##'hours_cost': None,
-		##'hours_price': None,
-		##'hours_total_fixed': None,
-		##'id': 101,
-		#'imported_hours': Decimal('19.00'),
-		#'label': 'DESIGN',
-		#'payment_type': 'Salary',
-		#'project_id': 208,
-		#'qs_asset_type': None,
-		#'qs_entity_type': 'asset',
-		#'qs_step': 'design',
-		#'starting_date': None,
-		#'step_obj': design
+		('qs_asset_type',  'asset_type')
 	}
 	for ac in activities:
 		if ac['id'] in taskgroups:
@@ -186,7 +177,8 @@ def sync_acivities_taskwork():
 						   add_to_session=None)
 		for fm, qs in MAPPING:
 			tg[qs] = ac[fm]
-		#tg.project = projects.get(ac['project_id'])
+		tg.created_at = ac['created']
+		#tg.updated_at = ac['modified']
 	TaskGroup.commit()
 
 if __name__=='__main__':

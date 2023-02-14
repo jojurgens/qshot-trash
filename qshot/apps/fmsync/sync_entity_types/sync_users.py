@@ -12,8 +12,9 @@ from qshot.qsix import reload
 from qshot.qsix import raw_input
 
 #from pprint import pprint
-reload(sys)
-sys.setdefaultencoding('UTF8')
+if sys.version_info.major==2:
+	reload(sys)
+	sys.setdefaultencoding('UTF8')
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
