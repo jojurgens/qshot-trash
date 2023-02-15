@@ -1,6 +1,5 @@
 
 from __future__ import print_function
-from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import os, sys, imp
@@ -9,6 +8,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+from qshot.qsix import basestring
 from qshot.sql.model import Sequence, Shot
 import qshot.sql.model as m
 import qshot.sql.events

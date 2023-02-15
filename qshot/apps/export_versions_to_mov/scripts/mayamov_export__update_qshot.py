@@ -2,8 +2,6 @@
 from __future__ import print_function
 
 import os, sys, imp
-from qshot.qsix import unicode
-from qshot.qsix import range2
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -15,6 +13,7 @@ if __name__=='__main__':
 # -----------------------------------------------------------------------------
 
 from qshot import api, Path
+from qshot.qsix import unicode, range2
 import qshot.projectpaths.fix_paths as fp
 import qshot.projectpaths.version_path as vp
 

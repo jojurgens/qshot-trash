@@ -19,6 +19,7 @@ REPORTED = {}
 # Stop reporting when this number has been reached for an error
 MAX_REPORTS = 10
 
+
 class Reporter(object):
 	"""
 	**Rollbar** is an online error tracking tool that can be used to log errors
@@ -166,7 +167,7 @@ class Reporter(object):
 		    logger = Reporter('Test')
 		    logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
-		return
+
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
@@ -206,7 +207,6 @@ def report_message(message, level='info', project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	return
 	if _IS_NUKE:
 		_no_rollbar_fallback(message)
 	else:

@@ -3,7 +3,6 @@ from __future__ import division, print_function
 
 import os
 import sys
-from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -16,6 +15,7 @@ if __name__=='__main__':
 import time
 import datetime
 import qshot
+from qshot.qsix import map2
 from qshot import Path
 import qshot.api as api
 import qshot.api.db as db

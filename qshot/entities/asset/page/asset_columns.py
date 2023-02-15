@@ -98,8 +98,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 																	  'toolTipSetter2019': self._toolTipSetter2019}),
 			('screen_time',    'Shot Length',       'float',  True,  {'hidden': True,  'dataSetter': self.dataSetter_screenTime}),
 			('shot_count',     'Shot Count',        'int',    True,  {'hidden': True}),
-			('path_root',      '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
-			('path_ref',       '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+			#('path_root',      '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+			#('path_ref',       '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
 			('_path_meta',     '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
 
 			('tooltip_data',   '',                  'int',    True,  {'hidden': True, 'private': True, 'columnGroup': 'Debug'}),

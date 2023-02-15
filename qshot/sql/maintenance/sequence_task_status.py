@@ -5,7 +5,6 @@ from __future__ import print_function
 from __future__ import division
 import time
 import datetime as dt
-from qshot.qsix import unicode
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import os,sys,imp
@@ -16,6 +15,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import unicode
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.shot as api_shot

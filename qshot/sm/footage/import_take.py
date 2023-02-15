@@ -10,7 +10,6 @@ their naming conventions on everyone in the first place!
 from __future__ import print_function
 import time
 from datetime import date, datetime
-from qshot.qsix import range2
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
 	# set sys.path
@@ -24,6 +23,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import range2
 from qshot import Path, api
 import qshot.sm.footage.scan_scene as scan
 import qshot.sm.takepaths as take_paths

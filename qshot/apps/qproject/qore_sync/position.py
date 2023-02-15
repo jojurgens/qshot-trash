@@ -91,9 +91,6 @@ class SyncPositions(MegaSyncer):
 		if fmrow['project_label'] == 'Reven Og Nissen':
 			return True
 
-	def get_code(self):
-		return 'absj'
-
 ##	def rest_of_the_thing(self, role, fmrow, ARGS):
 ##		# Job descriptions are already set on Role, but there are a lot of
 ##		# cases where the value is different on Position.

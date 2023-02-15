@@ -7,8 +7,6 @@ from __future__ import print_function
 import os, sys, imp, time
 import datetime as dt
 import warnings
-from qshot.qsix import basestring
-from qshot.qsix import long
 
 if __name__=='__main__': # Add Qshot to sys.path hack
 	_x = os.path.dirname(__file__)
@@ -22,6 +20,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 import stopwatch
+from qshot.qsix import basestring, long
 import qshot.core
 import qshot
 from qshot import constants as c

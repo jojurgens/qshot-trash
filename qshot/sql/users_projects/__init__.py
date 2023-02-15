@@ -12,6 +12,12 @@ if qshot._QPROJECT:
     from .services import Service, UserService, ProjectService
 
 """
+ALTER TABLE `qshot4_dev`.`role` DROP FOREIGN KEY `Role.created_by_id`, DROP FOREIGN KEY `Role.updated_by_id`, DROP FOREIGN KEY `role_ibfk_1`, DROP FOREIGN KEY `role_ibfk_2`, DROP FOREIGN KEY `role_ibfk_3`, DROP FOREIGN KEY `role_ibfk_4`;
+ALTER TABLE `qshot4_dev`.`position` DROP FOREIGN KEY `position_ibfk_1`;
+DROP TABLE `qshot4_dev`.`role`;
+"""
+#
+"""
 **AssociationProxy**
 
 A descriptor that presents a read/write view of an object attribute.

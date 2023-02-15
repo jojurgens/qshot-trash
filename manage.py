@@ -1,6 +1,11 @@
 # -*- coding: utf-8-*-
 
 """
+To get started with Qshot right away, without setting up any database - or even
+reading the rest of this explanation, run the following command:
+
+    python manage.py -createdb -sqlite -sqlite_file ./qshot.db -create_default_user -create_demo_project -run
+
 Examples: ::
 
    python manage.py -createdb
@@ -18,13 +23,13 @@ You can also create an SqLite database for testing
 
    python manage.py -createdb -sqlite
 
-Whole shitbang, to get started with testing Qshot as quickly as possible: ::
+If -sqlite_file is provided, he database will be persisted to disk.
+Otherwise, it only exists in memory, and all changes are lost the moment you
+close Qshot. ::
 
-     python manage.py -createdb -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_default_user -create_demo_project -create_project "My First Movie!"
-
-Then run the gui. If you haven't created the database config yet, you must pass database args when running the gui: ::
-
-    python manage.py -run -sqlite_file C:\qvisten_pipeline\QSHOT.db
+    python manage.py -run -sqlite_file /stuff/QSHOT.db
+    python manage.py -run -sqlite_file ./qshot.db
+    python manage.py -run -sqlite_file .
 """
 
 import os, sys
@@ -89,7 +94,6 @@ if __name__=='__main__':
 	if args.createdb:
 		from qshot.sql.util import create_db
 		create_db.init()
-		sys.exit(0)
 
 	if args.create_default_user:
 		qshot.startup.create_default_user(os.getenv('USERNAME', os.getenv('USER')))
@@ -101,5 +105,8 @@ if __name__=='__main__':
 		qshot.startup.create_empty_project(args.create_project)
 
 	if args.run:
+		from qshot.qt.QtGui import QApplication
+		qapp = QApplication([])
 		import qshot.gui.manage
-		qshot.gui.manage.launch()
+		app, gui = qshot.gui.manage.launch()
+		qapp.exec_()

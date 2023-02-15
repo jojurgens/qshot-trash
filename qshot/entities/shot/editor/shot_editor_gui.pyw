@@ -17,6 +17,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
+from qshot.qsix import reload
 from qshot import api
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
@@ -228,7 +229,7 @@ class ToolBar(QtGui.QWidget):
 			w.setEnabled(False)
 
 		from qshot import api
-		seqs = api.find('Sequence', project_id=project['id'])
+		seqs = api._gui_find('Sequence', project_id=project['id'])
 
 		self.seqCombo.model().blockSignals(True)
 		self.seqCombo.clear()

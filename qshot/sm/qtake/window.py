@@ -1,6 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import unicode
-from qshot.qsix import reload
 
 __version__ = '2.1'
 
@@ -19,6 +17,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import unicode, reload
 _OLD_DEMO_SHIT = False
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 

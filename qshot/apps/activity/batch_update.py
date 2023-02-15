@@ -1,5 +1,4 @@
 from __future__ import print_function
-from qshot.qsix import cPickle, map2
 
 import sys
 import time
@@ -19,6 +18,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import cPickle, map2
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
 	FEED = 'Feed'

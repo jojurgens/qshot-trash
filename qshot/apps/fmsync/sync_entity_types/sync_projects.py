@@ -6,13 +6,8 @@
 
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import unicode, reload
 
 import os, sys, imp
-from qshot import api
-from qshot.apps.fmsync.filemaker import execute_fm_query
-import qshot.apps.fmsync.filemaker as fmdb
-
 
 #from pprint import pprint
 reload(sys)
@@ -26,6 +21,10 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot import api
+from qshot.apps.fmsync.filemaker import execute_fm_query
+import qshot.apps.fmsync.filemaker as fmdb
+from qshot.qsix import unicode, reload
 from qshot import api
 import qshot.sql.model as qmodel
 

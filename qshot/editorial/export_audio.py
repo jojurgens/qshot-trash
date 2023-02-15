@@ -15,7 +15,6 @@ from __future__ import print_function
 # set sys.path
 from __future__ import division
 import os,sys,imp
-from qshot.qsix import long
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -27,6 +26,7 @@ del(imp, startup, x)
 
 import subprocess
 from qshot import Path
+from qshot.qsix import long
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 

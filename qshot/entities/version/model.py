@@ -14,6 +14,11 @@ import qshot.sql.base as _base
 from qshot import loggers
 from qshot.qsix import basestring
 
+from qshot.sql import database
+_dbconf = database.DatabaseConfig()
+if not _dbconf._inited:
+	_dbconf._init_database()
+
 
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
@@ -71,10 +76,15 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
-	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
-	_render_passes  = sq.Column(sq.VARCHAR(2048), info={'join':  ',', 'no_events': True})
-	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
+	#_id_passes      = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
+	if _dbconf.db_name.startswith('qshot5'):
+		_render_passes  = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
+		_errors         = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
+		_metadata       = sq.Column(sq.Text, info={'no_events': True, 'eval': 'dict'})
+	else:
+		_render_passes  = sq.Column(sq.VARCHAR(1000), info={'join':  ',', 'no_events': True})
+		_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
+		_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
 	blast_version   = sq.Column(sq.Integer, default=0)
 

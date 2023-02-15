@@ -39,7 +39,7 @@ def get_environment(project=ROLLBAR_PROJECT):
 	if project=='qscripts':
 		from qscripts import __version__ as version
 	elif project=='qshot':
-		from qshot import __version__ as version
+		from qshot import __major_version__ as version
 	elif project=='qtray':
 		from qtray import __version__ as version
 	elif project=='studio':

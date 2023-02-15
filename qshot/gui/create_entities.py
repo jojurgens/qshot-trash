@@ -1,11 +1,8 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 import six
 
 import os, sys, time
 import datetime as dt
-from qshot.qsix import unicode
-from qshot.qsix import range2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -15,6 +12,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import unicode, range2
 from qshot import loggers
 import qshot.config.naming as qname
 from qshot.config import default_projects

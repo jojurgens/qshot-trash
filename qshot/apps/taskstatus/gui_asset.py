@@ -1,5 +1,4 @@
 from __future__ import print_function, division
-from qshot.qsix import map2
 
 import os, sys, imp, time
 if __name__=='__main__':
@@ -12,6 +11,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import map2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 

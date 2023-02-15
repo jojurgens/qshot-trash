@@ -3,7 +3,6 @@ from __future__ import print_function
 # set sys.path
 import os,sys,imp
 import warnings
-from qshot.qsix import map2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -12,6 +11,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
+from qshot.qsix import map2
 from qshot import Path
 import datetime
 import qshot.api as api

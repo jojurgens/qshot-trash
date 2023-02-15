@@ -9,13 +9,14 @@ from qshot.qsix import reload
 if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
-from _qshot_bootstrap import (__version__, __doc_version__,
-                              __detailed_version__, __deploy__, deploy_config,
+from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
+                              __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+__detailed_version__ = __version__ # backwards compatibility hack
 
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
@@ -62,7 +63,7 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff i gui
+_QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
 _PROJECT_DETAILS = False
 _PROJECT_FORM = False
 
@@ -122,8 +123,8 @@ def qload(): # deprecate
 	from . import startup
 	startup.startup()
 	print('import qshot; qshot.qload()')
-	import qload.manage as mng
-	return mng.launch()
+	import qload.launch 
+	return qload.launch.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	kwargstring = (', **%s'%kwargs) if kwargs else ''

@@ -1,15 +1,4 @@
-try:
-	import qtemplates as qtpl
-except:
-	import os, sys
-	if os.path.exists(r'C:\qvisten_pipeline\qtemplates'):
-		# one of them joju debug hacks
-		sys.path.append(r'C:\qvisten_pipeline\qtemplates')
-	else:
-		sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-	import qtemplates as qtpl
-
-
+import qtemplates as qtpl
 from qshot import Path
 import qshot.projectpaths.assetpath2 as assetpath
 

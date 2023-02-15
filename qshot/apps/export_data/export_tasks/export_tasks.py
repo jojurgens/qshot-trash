@@ -3,8 +3,6 @@
 from __future__ import print_function
 import time
 import sys, os.path as opd
-from qshot.qsix import unicode
-from qshot.qsix import raw_input
 
 if __name__=='__main__':
 	import os, sys, imp; x = os.path.dirname(__file__)
@@ -15,12 +13,15 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import unicode, raw_input # AFTER setting sys.path!
 from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
 import qshot.gui.readers.task as taskread
-from qshot.apps.export_data.export_tasks import config # from .
-from qshot.apps.export_data.export_tasks import writers # from .
+import qshot.gui.readers.taskwork as taskwork
+from qshot.apps.export_data.export_tasks import config
+from qshot.apps.export_data.export_tasks import writers
+from qshot.sql.model import Task, TABLES
 
 # -----------------------------------------------------------------------------
 # Setup logging
@@ -32,6 +33,8 @@ LOG = loggers.getLogger(__name__)
 # Enable logging over TCP socket. To see the funky Qt logging gui, run logview
 ##loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 # -----------------------------------------------------------------------------
+
+_PRINT_QUERIES = 'dev' in __file__.lower()
 
 class TaskExporter(object):
 	"""
@@ -107,25 +110,31 @@ class TaskExporter(object):
 		self.project = api.ProjectCache.get(projectname)
 
 	def fetch(self, limit=None, offset=None, **filters):
-		# Construct the SqlAlchemy query. `Task.query` is a helper method that
-		# does the same as calling `Task.session.query(Task)`. It takes several
+
+		# Start a new database connection, just to be on the safe side. When this
+		# is run standalone, there is no point in doing so, but when TaskExporter is used
+		# by a long running process - like QApi or Qshot gui - this can be quite
+		# important. The HK database breaks connections after half an hour, so the
+		# current session may be stale. Also, replacing the sssions, we ensure that there is no outdated data in memory that has been changed by someone else after it was fetched by the cirrent session.
+		sqh.replace_sessions()
+
+		entities, tasks = [], []
+		link_type = self.link_type
+
+		# Construct the SqlAlchemy query. `Task.query` is a helper method that does
+		# the same as calling `Task.session.query(Task)`. It takes several
 		# arguments - order_by, limit, offset, joinedload, etc. For more advanced
-		# operations, use the methods available on the `sqlalchemy.orm.Query` object
-		# that is returned. (https://docs.sqlalchemy.org/en/latest/orm/query.html#the-query-object)
+		# operations, use the methods available on the `sqlalchemy.orm.Query`
+		# object that is returned.
+		# (https://docs.sqlalchemy.org/en/latest/orm/query.html#the-query-object)
 		#
 		# By default, retired records are excluded, but we may neeed them as well in
 		# case we want to get rid of entries in Google/Excel for tasks that have
 		# been retired in Qshot
 
-		#sqh.replace_sessions()
-		from qshot.sql.model import Task, TABLES
-
-		entities, tasks = [], []
-		link_type = self.link_type
-
 		table = TABLES[link_type]
 		joinload = ['tasks', 'sequence'] if link_type=='Shot' else ['tasks']
-		query = table.query(joinedload=joinload, precommit=True)\
+		query = table.query(joinedload=joinload)\
                      .filter(table.project_id==self.project.id)
 		if filters:
 			# Add filters to the query. Make sure you cast the query to a new
@@ -144,19 +153,16 @@ class TaskExporter(object):
 		##	query.filter(Task.step.notin_(config.IGNORE_STEPS))
 
 		##if self.entity_ids:
-		##	# Note the difference between `filter_by()` above, which takes normal
-		##	# keyword arguments, and `filter()` here, which takes SqlAlchemy
-		##	# expressions as positional arguments. We need to use the latter when
-		##	# we want to construct more complex causes, such as `foo IN [1, 2, 3]`
 		##	column = getattr(Task, self.link_type+'_id')
 		##	query = query.filter(table.id.in_(self.entity_ids))
 		if self.entity_ids:
 			raise NotImplementedError('entity_ids')
 
-		##import qshot.sql.helpers as sqh; sqh.print_query(query)
+		if _PRINT_QUERIES:
+			sqh.print_query(query)
 		tm = time.time()
 		entities = query.all()
-		##sqh.print_query(query)
+
 		if len(entities)>1000:
 			print('\nFetched %i %ss in %1f seconds\n'
 				  % (len(entities), link_type.lower(), time.time()-tm, ))
@@ -168,9 +174,12 @@ class TaskExporter(object):
                         .filter(Task.link_type==link_type,
                                 Task.project_id==self.project.id)
 
+		if _PRINT_QUERIES:
+			sqh.print_query(taskquery)
+
 		tm = time.time()
 		tasks = taskquery.all()
-		##sqh.print_query(taskquery)
+
 		if len(tasks)>1000:
 			print('\nFetched %i tasks in %1f seconds\n'
 				  % (len(tasks), time.time()-tm, ))
@@ -190,10 +199,11 @@ class TaskExporter(object):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
 		if link_type=='Asset':
-			tasksworks, _ = taskread._get_taskworks('Asset', tasks)
+			# Qclock ugliness
+			tasksworks, _ = taskwork.get_taskworks('Asset', tasks)
 			for t in tasks:
 				tw_for_this_task = tasksworks.get(t.id)
-				merged = taskread._merge_qore_triptex_hours(t, tw_for_this_task,
+				merged = taskwork._merge_qore_triptex_hours(t, tw_for_this_task,
 															delete_none_asset_entries=True)
 				t.__dict__.update(merged)
 		else:
@@ -204,7 +214,7 @@ class TaskExporter(object):
 		return (query, entities, tasks)
 
 
-	def _fetch_api(self, **kwargs):
+	def __fetch_api(self, **kwargs):
 		"""
 		Pretty much the same as ``fetch()``, but uses Qshot's api rather than
 		SqlAlchemy. ``limit`` and ``offset`` arguments not supported.
@@ -227,8 +237,8 @@ class TaskExporter(object):
 		tasks = find('Task', filters, include_retired=True)
 
 		# `joinedload` argument not implemented yet, but this achieves the same:
-		tasks.users
-		tasks.assets
+		tasks.users # type: ignore
+		tasks.assets # type: ignore
 		return tasks
 
 	def extract_data(self, tasks=None, **filters):
@@ -238,9 +248,7 @@ class TaskExporter(object):
 				self.fetch(**filters)
 			tasks = self.tasks
 
-		## self.fetch(**filters) huh, why twice?
 		rows = []
-		##column_names = [x['qshot'] for x in self._columns]
 		schema = SCHEMA['Task']
 
 		for t in sorted(tasks, key=lambda t: t.code.lower()):
@@ -263,23 +271,19 @@ class TaskExporter(object):
 
 	def table(self, refresh=False):
 		writer = self._get_writer('table', refresh)
-		isinstance(writer, writers.TableWriter)
 		return writer
 
 	def csv(self, refresh=False): #msproject=False):
 		rows = self.rows or self.extract_data().rows
-		writer = self._get_writer('csv', refresh)
-		isinstance(writer, writers.CsvWriter)
+		writer = self._get_writer('csv', refresh) # type: writers.CsvWriter
 		return writer
 
 	def omniplan(self, refresh=False):
-		writer = self._get_writer('omniplan', refresh)
-		isinstance(writer, writers.OmniPlanWriter)
+		writer = self._get_writer('omniplan', refresh) # type: writers.OmniPlanWriter
 		return writer
 
 	def excel(self, refresh=False):
-		writer = self._get_writer('excel', refresh)
-		isinstance(writer, writers.ExcelWriter)
+		writer = self._get_writer('excel', refresh) # type: writers.ExcelWriter
 		return writer
 
 

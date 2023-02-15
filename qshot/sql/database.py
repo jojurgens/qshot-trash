@@ -87,8 +87,10 @@ def get_settings():
 			_SQLITE = True
 
 	if _DATABASE_URL:
+		# Use specifgic url to database
+		# fixme: fails on hostnames without . in name ('localhost', will probably work with '127.0.0.1')
 		import re
-		m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL) # fixme: fails on hostnames without . (localhost)
+		m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL)
 		user, password, server, db = m.groups()
 		if ':' in server:
 			server, port = server.split(':')
@@ -102,11 +104,21 @@ def get_settings():
 			'port': int(port),
 			'db_name': db
 		}
+
 	elif _TEST_DB:
 		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS.copy()
 
 	else:
-		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+		if os.path.exists(r'//storage.qvisten.no/pipeline/pipeline/database_settings.py'):
+			try:
+				sys.path.insert(0, r'//storage.qvisten.no/pipeline/pipeline')
+				from database_settings import DATABASE_SETTINGS # type: ignore
+				sys.path.pop(0)
+				assert 'hostname' in DATABASE_SETTINGS.keys()
+			except:
+				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+		else:
+			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 	return {
 		'database_settings': DATABASE_SETTINGS,

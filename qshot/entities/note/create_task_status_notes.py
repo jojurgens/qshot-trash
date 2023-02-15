@@ -93,7 +93,7 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 										  project = entity.project,
 										  commit = True)
 
-	def _doCreateNote(widget, **kwargs):
+	def _doCreateNote(self, **kwargs):
 		try:
 			note = api_note.create(**kwargs)
 		except Exception as err:

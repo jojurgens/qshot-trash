@@ -21,12 +21,16 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-
-	if not _qshot._QPROJECT:
+	if _qshot.database_config().test_db:
+		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+		sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
+		sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
+	else:
 		client       = sq.Column(sq.Unicode(256), nullable=True,
 								 doc='Deprecated - will be replaced with Brand')
-	brand        = sq.Column(sq.Unicode(256),   default='')
-	campaign     = sq.Column(sq.Unicode(256),   default='')
+
+	brand        = sq.Column(sq.Unicode(256),   default=u'')
+	campaign     = sq.Column(sq.Unicode(256),   default=u'')
 
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
@@ -75,15 +79,16 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	if _qshot._QPROJECT:
-		client_id = sq.Column('client_id', # o2m
-							  sq.Integer,
-							  sq.ForeignKey('Client.id'))
-		client = relationship(
-				'Client',
-				back_populates = 'projects',
-				primaryjoin = 'Project.client_id==Client.id'
-			)
-
+		# this can wait: Perhaps client / project should be m2m
+		##client_id = sq.Column('client_id', # o2m
+		##					  sq.Integer,
+		##					  sq.ForeignKey('Client.id'))
+		##client = relationship(
+		##		'Client',
+		##		back_populates = 'projects',
+		##		primaryjoin = 'Project.client_id==Client.id'
+		##	)
+		##
 		positions = relationship(
 				'Position',
 				back_populates = 'project',

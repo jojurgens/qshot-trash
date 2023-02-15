@@ -33,6 +33,8 @@ class VeryNewForm(entity_form.Form):
 			tabWidget.addTab(self.rolePage.widget, icon, ' Roles ')
 
 	def loadForm(self, rows, **xx):
+		if not qshot._PROJECT_FORM:
+			return
 		super(VeryNewForm, self).loadForm(rows)
 		if qshot._QPROJECT:
 			if rows:

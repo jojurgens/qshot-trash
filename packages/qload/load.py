@@ -1,7 +1,15 @@
 from qshot.qsix import basestring, map2
 from random import randint
-import qtemplates
+
+try:
+	import qtemplates
+except:
+	# this fails in Nuke
+	import sys
+	sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-master')
+	import qtemplates
 from qtemplates import resolve as tpl_resolve
+
 import qshot
 from qshot import api
 import qshot.sql.model as m

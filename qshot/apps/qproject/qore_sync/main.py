@@ -1,6 +1,26 @@
+# -*- coding: utf-8-*-
+
+"""
+| Qore term              |  Qore db table         | Qshot              | Tidsbanken      |
+|------------------------|----------------------  |--------------------|-----------------|
+| NFI konto              | qa_activities_studio   | TaskGroupDefalt(?) |                 |
+| Activity               | qa_activities          | TaskGroup          | Prosjektlinje   |
+| Timeføring             | qa_hours               | TaskWork           | Activity        |
+"""
+
+
+
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys, imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 from qshot.sql.model import (
 	Project, User, Department, Role, Position, Client, Computer,
-	ProjectCost, Software, Service
+	ProjectCost, Software, Service, TaskGroup
 )
 from qshot.apps.qproject.qore_sync.core import MegaSyncer
 from qshot.apps.qproject.qore_sync.position import SyncPositions
@@ -112,9 +132,6 @@ class SyncProjectCosts(MegaSyncer):
 			qs_record.code = u'{projectname}/{details}'.format(**qs_record.__dict__)
 		ProjectCost.commit()
 
-	def get_code(self, fmrow):
-		return 'temp_code'
-
 
 class SyncServices(MegaSyncer):
 	qs_table = Service
@@ -132,6 +149,37 @@ class SyncServices(MegaSyncer):
 		('ccmail', 'mail_cc'),
 	]
 
+def sync_acivities_taskwork():
+	from qshot.apps.qclock_old.qore_readers import get_activities
+
+	activities = get_activities()
+	taskgroups = {t.fm: t for t in TaskGroup.find()}
+	projects   = {p.fm: p for p in Project.find(Project.fm!=None)}
+
+	MAPPING = {
+		('id',             'fm'),
+		('id',             'id'),
+		('Name',           '_qore_activity_name'),
+		('label',          'code'),
+		('Number',         'nfi'),
+		('ended_task',     'ended_task'),
+		('ending_date',    'end_date'),
+		('qs_entity_type', 'entity_type'),
+		('qs_step',        'step'),
+		('qs_asset_type',  'asset_type')
+	}
+	for ac in activities:
+		if ac['id'] in taskgroups:
+			tg = taskgroups[ac['id']]
+		else:
+			tg = TaskGroup(code = ac['Name'],
+						   project = projects.get(ac['project_id']),
+						   add_to_session=None)
+		for fm, qs in MAPPING:
+			tg[qs] = ac[fm]
+		tg.created_at = ac['created']
+		#tg.updated_at = ac['modified']
+	TaskGroup.commit()
 
 if __name__=='__main__':
 	dept = SyncDepartments()
@@ -154,3 +202,10 @@ if __name__=='__main__':
 
 	serv = SyncServices()
 	serv.main()
+
+	sync_acivities_taskwork()
+
+	if len(sys.argv)>1:
+		print('Done. This window will close pretty soon (press Control-C to close it now)')
+		import time
+		time.sleep(int(sys.argv[-1]))
