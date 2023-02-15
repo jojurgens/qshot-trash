@@ -2,9 +2,6 @@ from __future__ import print_function, division
 import os,sys
 import time
 import datetime as dt
-from qshot.qsix import basestring
-from qshot.qsix import unicode
-from qshot.qsix import map2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -13,6 +10,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import basestring, unicode, map2
 from qshot import Path, _entity_hash
 import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True

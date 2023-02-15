@@ -1,8 +1,6 @@
 from __future__ import print_function, absolute_import
 from __future__ import division
 import six
-from qshot.qsix import map2
-from qshot.qsix import range2
 
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
@@ -17,6 +15,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import map2, range2
 from qshot import Path
 from qshot.lib import qpath
 import qshot.config.environment as qenv

@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
 import os, sys
-from qshot.qsix import reload
 
 try:
 	import qshot
@@ -13,6 +12,7 @@ except ImportError:
 	import qshot
 
 from qshot import Path, helpers as h
+from qshot.qsix import reload
 
 try:
 	from . import submit_cache_gui as gui

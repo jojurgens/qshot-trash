@@ -3,9 +3,6 @@ from __future__ import print_function
 from __future__ import division
 import time
 from datetime import datetime
-from qshot.qsix import unicode
-from qshot.qsix import range2
-from qshot.qsix import map2
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -18,6 +15,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import unicode, range2, map2
 from qshot.config import drives
 from qshot import Path
 import qshot.api as api

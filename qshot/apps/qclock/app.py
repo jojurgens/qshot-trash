@@ -12,7 +12,6 @@
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring, unicode, range2, reload
 import six
 
 import os, sys, time
@@ -42,6 +41,7 @@ if __name__ == '__main__':
 _total_time = time.time()
 
 import qshot
+from qshot.qsix import basestring, unicode, range2, reload
 import qshot.api
 import qshot.lib.helpers as h
 try:

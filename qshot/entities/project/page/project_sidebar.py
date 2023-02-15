@@ -6,7 +6,6 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
-from qshot.qsix import range2
 
 
 x = os.path.dirname(__file__)
@@ -18,6 +17,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 
+from qshot.qsix import range2
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True

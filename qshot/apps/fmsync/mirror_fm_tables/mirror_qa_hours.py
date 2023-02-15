@@ -8,8 +8,6 @@ from __future__ import print_function, absolute_import
 import six
 
 import os, sys, imp
-from qshot.qsix import reload
-from qshot.qsix import raw_input
 reload(sys)
 sys.setdefaultencoding('UTF8')
 
@@ -21,6 +19,8 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot.qsix import reload
+from qshot.qsix import raw_input
 from qshot.api import find
 from qshot.sql.model import Qa_hours
 import qshot.apps.fmsync.filemaker as fm

@@ -2,8 +2,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os, sys, time, socket
-from qshot.qsix import map2
-from qshot.qsix import raw_input
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -16,6 +14,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import map2, raw_input
 from qshot import Path, __version__, USERNAME, constants as c
 from qshot.api._base import resolve
 import qshot.sql.model as m

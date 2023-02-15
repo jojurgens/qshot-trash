@@ -1,8 +1,6 @@
 from __future__ import print_function
 from __future__ import division
 import os, sys, imp, time
-from qshot.qsix import basestring
-from qshot.qsix import map2
 
 if __name__=='__main__': # Add Qshot to sys.path hack
 	_x = os.path.dirname(__file__)
@@ -12,6 +10,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 	del(_x, imp)
 
 import qshot
+from qshot.qsix import basestring, map2
 from qshot import Path, api, sdict, odict, constants as c
 from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig

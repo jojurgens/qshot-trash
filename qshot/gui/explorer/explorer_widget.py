@@ -3,8 +3,6 @@ from __future__ import absolute_import
 from __future__ import division
 import os, time, sys
 from functools import partial
-from qshot.qsix import unicode
-from qshot.qsix import range2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp
@@ -13,6 +11,8 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
+
+from qshot.qsix import unicode, range2
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons

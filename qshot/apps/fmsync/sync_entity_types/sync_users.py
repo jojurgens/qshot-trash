@@ -7,9 +7,6 @@
 
 from __future__ import print_function, absolute_import
 import os, sys, imp
-from qshot.qsix import unicode
-from qshot.qsix import reload
-from qshot.qsix import raw_input
 
 #from pprint import pprint
 if sys.version_info.major==2:
@@ -24,6 +21,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot.qsix import unicode, reload, raw_input
 from qshot import api
 import qshot.sql.model as qmodel
 from qshot.apps.fmsync.filemaker import execute_fm_query

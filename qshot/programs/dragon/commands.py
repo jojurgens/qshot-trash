@@ -4,9 +4,6 @@ import sys
 # ------------------------------------------------------------------------------
 # set sys.path
 import os, imp
-from qshot.qsix import basestring
-from qshot.qsix import map2
-from qshot.qsix import range2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -16,6 +13,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import basestring, map2, range2
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.sm.takepaths as take_paths
