@@ -1,13 +1,21 @@
-from  __future__ import absolute_import
+# pyright: reportGeneralTypeIssues=false
 
-from __future__ import division
+from  __future__ import absolute_import, division
 import os, sys
+if __name__=='__main__':
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
+	from activity_panel import _demo
+	sys.path.pop(0)
+	#print('\m'.join(sys.path))
+
 import qshot
 from qshot.qsix import reload
-
-if __name__=='__main__':
-	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
-	from activity_panel import demo
 from activity_panel import activity_panel, gui
 
 
@@ -58,5 +66,5 @@ def run():
 
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
-	from activity_panel import demo
-	demo.run()
+	from activity_panel import _demo
+	_demo.run()

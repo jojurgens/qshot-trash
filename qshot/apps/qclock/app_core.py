@@ -1,0 +1,228 @@
+import datetime as dt
+import qshot
+import qshot.startup
+
+class AppCORE(object):
+	"""The main app"""
+	_name = ''
+	_version = 0
+	_minor_version = 0
+	_log = None
+
+	def __init__(self,
+                 attach_errorlogger = True, #'dev' not in __file__.lower(),
+                 report_exceptions = 'dev' not in __file__.lower(),
+                 parent_app = None,
+                 running_gui = False,
+                 **swallow):
+		if swallow:
+			qshot.RAISE_HELL('I swallowed')
+		self._id = (self._name, self._version)
+		self._version_str = '%s %s-beta%s' % (self._name, self._version,
+                                              self._minor_version)
+		self._running_gui = running_gui
+
+
+		# One app may be connected to another app. In this case, the ActivityApp
+		# is usually connected to the QClock app - though it will work fine in
+		# standalone mode. Parent apps do not currently serve any purpose, but
+		# may be used for having the top level app managing preference saving on
+		# shutdown. Really haven't decidced
+		self._parent_app = parent_app # type: qshot.apps.qclock.app.QClock
+
+		if self._parent_app and attach_errorlogger:
+			self.reporter = self._parent_app.reporter
+		# Setup logging to RollBar
+		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
+		if attach_errorlogger:
+			from qshot.lib.qdebug import Reporter
+			self.reporter = Reporter(project = self._name.lower(),
+                                     environment = '%s-b%s' % (self._version,
+                                                               self._minor_version))
+		else:
+			self.reporter = None
+		if report_exceptions:
+			self.reporter.attach_rollbar(raise_exceptions=True)
+
+		self.logged_in_user = qshot.startup.LoggedInUser.user
+		#self.report_message('Started {} {}'.format(*self._id))
+
+		self.context = None # type: Context
+		self.window = None
+		self._children = []
+		self._subscribers = []
+		self._previous_context = self.context
+
+	def set_context(self, context):
+		self.context = context
+		self.push_context()
+
+
+	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
+                        user_tasks=False, recent_tasks=False):
+		raise Exception('Must be implemented on child class')
+
+	def push_context(self):
+		"""
+		Each time context changes, we iter through all child objects (usyally Qt widgets) that
+		have registered themselves with the app by calling ``app.connect()``.
+		Any object that has a method named either ``contextChanged`` or
+		``context_changed`` are called with the context. It is then up to each
+		individual child object to update itself with the relevant data.
+
+		We then look for child objects that have registered interest in specific
+		context data, and push it to them if the data in question has changed.
+
+		Note that whereas connected children receive all context changes, and
+		need to decide on their own what to do with it, objects that subscribe
+		to specific data, only receive it if the value has changed.
+		"""
+		self._log.debug('Push context `%s`' % self.context)
+		for child in self._children:
+			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
+			if func:
+				blocked = None
+				if hasattr(child, 'blockSignals'):
+					# For Qt widgets, we need to avoid infinite signal loops
+					# by blocking signals on it before calling ``contextChanged``.
+					# In cases where we do want the child's signals to be emitted,
+					# that needs to be handled in the child's method.
+					# Actually, having the app doing this rather than doing it
+					# on every single widget may be ugly, but life's too short...
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+
+				# Call the contextChanged/context_changed method
+				try:
+					func(self.context)
+				except Exception as err:
+					if 'dev' in __file__:
+						# Set a breakpoint here if you wanna try again on fails.
+						# It will still fail, but at least you can try to figure
+						# stuff out, if you're the breakpoint kind'a guy
+						qshot._BREAKPOINT
+						func(self.context)
+					# fixme: handle errors better here
+					print('CONTEXT FAIL: ' + repr(err))
+
+				if blocked is not None:
+					# Restore signals where applicable
+					child.blockSignals(blocked)
+		self._push_to_subscribers()
+
+	def _push_to_subscribers(self):
+		for child, properties in self._subscribers:
+			if not properties:
+				continue
+			if isinstance(properties, basestring):
+				properties = [properties]
+			data = {}
+			blocked = None
+			for prop in properties:
+				if (not self._previous_context
+					or self.context[prop] != self._previous_context[prop]):
+					data[prop] = self.context[prop]
+			if data:
+				if hasattr(child, 'blockSignals'):
+					blocked = child.signalsBlocked()
+					child.blockSignals(True)
+				else:
+					blocked = None
+
+				data['_pushed'] = dt.datetime.now()
+
+				child.propsChanged(data)
+
+				if blocked is not None:
+					child.blockSignals(blocked)
+
+	def connect(self, child):
+		"""
+		Children may connect themselves to the app, in order to recieve the
+		context each time it is changed.
+		"""
+		if child not in self._children:
+			self._log.debug('Connected child %s to app' % child)
+			self._children.append(child)
+		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
+
+	def subscribe(self, widget, keys):
+		if isinstance(keys, basestring):
+			keys = [keys]
+		self._subscribers.append((widget, keys))
+
+	def message_from_child(self, what_did, *args, **kwargs):
+		"""
+		Lazy ass alternative to passing signals from a widget all the
+		way up to the app, so that we don't have to chain a million QSignals.
+		Haven't decided yet how to do this properly - or if something like this
+		ought to be supported in the first place.
+		"""
+		raise Exception('Must be implemented on child class')
+
+	def report_message(self, msg, extra_data=None, payload_data=None,
+                       level='info', prefix=''):
+		"""Send data to RollBar - or any other service we may support in the future."""
+		payload_data = payload_data or {}
+		payload_data.update({
+            'qclock-version': self._version_str,
+			'user': qshot.startup.LoggedInUser.shortname
+        })
+		if prefix:
+			msg = prefix + msg
+
+		args = {
+            'message': msg, 'level': level,
+			'extra_data': extra_data,
+			'payload_data': payload_data
+        }
+		if self.reporter:
+			self.reporter.report_message(**args)
+		else:
+			qdebug.report_message(**args)
+
+	def show_message(self, text, timeout=2000):
+		"""
+		Shows given text in a popup box when running in gui (not a QmessageBox!),
+		or just prints the message text if running headless."""
+		if self._running_gui:
+			self.window.showPopup(text, timeout=timeout,
+								  parent=self.window.header)
+		else:
+			print(text)
+
+	def show_error(self, text, dialog_title=''):
+		if self._running_gui:
+			self.window._showMessagebox('error', dialog_title, text)
+		else:
+			raise Exception(text)
+
+	def show_warning(self, text='', dialog_title='', none_gui='warn'):
+		if self._running_gui:
+			self.window._showMessagebox('warn', dialog_title, text)
+			print('WARNING: ' + text)
+		else:
+			if none_gui=='raise':
+				raise RuntimeError(text)
+			else:
+				self._log.warn(text)
+				print('WARNING: ' + text)
+
+	def save_settings(self):
+		"""
+		Need to figure out the best way to do this...
+
+		Qshot uses QSettings, but that sucks in multiple ways. So should we use
+		json, yaml, .ini files, database?
+
+		Database is probably the best, since user settings won't be boind to the
+		machine it is saved on. But maybe we should have a fallback to some kind
+		of local storage for offline use.
+
+		Should each widget save it's own state or should the top gui do it?
+
+		How to identify each widget in the saved settings. Qshot uses objectName(),
+		but that requires making sure that every objectName is unique
+		"""
+		raise NotImplementedError('save_settings')
