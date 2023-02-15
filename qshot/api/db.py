@@ -20,6 +20,8 @@ from qshot import loggers
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
+	qshot.RAISE_HELL('db.select')
+
 	LOG.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
 	if _secret_arg != '3jkedjeie':
 		print('api.request.select called') # breakpoint 2016-03-12
@@ -162,33 +164,6 @@ def connect(dictcursor=True):
 
 	return connection
 
-"""
-
-import qshot.sql.helpers as sqh
-def execute_query(*args, **kwargs):
-	if qshot._KARDEMOMME_FIXES and not kwargs.get('scoped_session'):
-		kwargs.pop('query_name', '')
-		record_class = kwargs.pop('record_class', None)
-		inject = kwargs.pop('inject', None)
-
-		result = sqh._sq_exe(*args, **kwargs)
-
-		if inject:
-			if isinstance(inject, (list, tuple)):
-				inject = dict(*zip(inject))
-			for k, v in inject.items():
-				for res in result:
-					res[k] = v
-		if record_class:
-			result = map(record_class, result)
-		return result
-
-	else:
-		return _mysqldb_execute_query(*args, **kwargs)
-
-
-def _mysqldb_execute_query(statement,
-"""
 
 def execute_query(statement,
             query_name = '',
@@ -197,7 +172,6 @@ def execute_query(statement,
             caller = '',
             commit = None,
             _kdowbfpo2bfol = False,
-            #close = None,
             inject = None,
             record_class = None,
 

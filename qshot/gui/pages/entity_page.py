@@ -280,7 +280,7 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		if 1:
+		try:
 			from . import entity_page_gui
 			guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 				        or entity_page_gui.EntityPage_Gui)
@@ -310,11 +310,11 @@ class EntityPage(object):
 			self._internal['built'] = True
 			self.restoreSettings()
 			self._afterBuild()
-##		except:
-##			qshot.report_exception()
-##			if qshot.DEV2022:
-##				import six
-##				six.reraise(*sys.exc_info())
+		except:
+			qshot.report_exception()
+			if qshot.DEV2022:
+				import six
+				six.reraise(*sys.exc_info())
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier

@@ -113,8 +113,8 @@ def get_settings():
 			try:
 				sys.path.insert(0, r'//storage.qvisten.no/pipeline/pipeline')
 				from database_settings import DATABASE_SETTINGS # type: ignore
-				assert 'hostname' in DATABASE_SETTINGS.keys()
 				sys.path.pop(0)
+				assert 'hostname' in DATABASE_SETTINGS.keys()
 			except:
 				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 		else:

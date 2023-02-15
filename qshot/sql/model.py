@@ -1358,7 +1358,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('users')
 	def _validate_users(self, key, value):
-		print('sett users:', value)
 		return value
 
 	@property

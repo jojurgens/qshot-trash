@@ -25,8 +25,7 @@ def _is_seq_shot_name(prefix, name):
 ##		return True
 
 def is_seqname(name):
-	prefix = get('Sequence', 'prefix')
-	return _is_seq_shot_name(prefix, name)
+	return _is_seq_shot_name('q', name)
 
 def is_shot_shortname(name):
 	# Good programmers would have used regular expressions.
