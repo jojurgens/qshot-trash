@@ -52,18 +52,18 @@ def _gui_find_one(*args, **kwargs):
 
 
 def _fnd(entity_type,
-         magic = None,
-         fancyfilters = None,
-         conditions = None,
-         text_search = '',
-         qq_linked = None,
-         expressions = None,
+         magic         = None,
+         fancyfilters  = None,
+         conditions    = None,
+         text_search   = '',
+         qq_linked     = None,
+         expressions   = None,
          include_ids_2021 = None,
 
-         columns    = None,
-         qq_group_by   = None,
-         order_by   = None,
-         project    = NULL,
+         columns        = None,
+         qq_group_by    = None,
+         order_by       = None,
+         project        = NULL,
 
          load_id        = None,
          extract_thumbnails = None,

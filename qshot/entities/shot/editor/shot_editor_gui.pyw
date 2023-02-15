@@ -2,6 +2,7 @@
 Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
 """
 from __future__ import print_function
+from qshot.qsix import reload
 import os, sys, time
 import imp
 import datetime as dt
@@ -228,7 +229,7 @@ class ToolBar(QtGui.QWidget):
 			w.setEnabled(False)
 
 		from qshot import api
-		seqs = api.find('Sequence', project_id=project['id'])
+		seqs = api._gui_find('Sequence', project_id=project['id'])
 
 		self.seqCombo.model().blockSignals(True)
 		self.seqCombo.clear()

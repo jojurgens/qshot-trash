@@ -22,8 +22,17 @@ class ToolBar(ToolBar):
 	page_type = 'Computer'
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
-	def _addToolBarItemsFirst(self):
-		pass
+	def _addToolBarItems(self):
+		b = qtw.PushButton(self, '  Sync with Filemaker  ', clicked=self.sync)
+		self.mainLayout.addWidget(b)
+
+		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data")#. It is safe to edit stuff here")
+		self.mainLayout.addWidget(l)
+
+	def sync(self):
+		cmd = qshot._PYTHON + ' %s/apps/fmsync/sync_entity_types/sync_computers.py -sleep 5' % qshot.ROOT
+		print(cmd)
+		os.system('start '+cmd)
 
 	def _addToolBarItems(self):
 		if qshot.DEBUGMODE:

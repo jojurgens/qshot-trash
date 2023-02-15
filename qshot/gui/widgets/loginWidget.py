@@ -64,12 +64,16 @@ def get_active_users_by_location():
 	users = user_find.CachedQueries()
 
 	imaginary = [usr for usr in users.active
-				 if usr['shortname'] in ('Hes-2d', 'Hes-Editorial', 'Kajsaedit',  'Kt3_2d',
-									  'KT3-Editorial', 'Generic freelancer')]
+				 if usr['shortname'] in ('Hes-2d', 'Kajsaedit', 'Kt3_2d',
+										 'Generic freelancer', 'Animera_A',
+										 'Animera_B')
+				 or 'editorial' in usr['shortname'].lower()]
 	oslo     = [usr for usr in users.active
-				if str(usr['location']).lower() not in ('external',) and usr not in imaginary]
+				if str(usr['location']).lower() not in ('external','None')
+				and usr not in imaginary]
 	external = [usr for usr in users.active
-				if str(usr['location']).lower() in ('external','','None') and usr not in imaginary]
+				if str(usr['location']).lower() in ('external','None')
+				and usr not in imaginary]
 	locations = {
 	    'oslo':     ['Qvisten Oslo', oslo],
 	    'external': ['External', external],
@@ -99,36 +103,47 @@ class UserListMenu(QtGui.QMenu):
 	def populate(self):
 		entries = self.__class__._users = get_active_users_by_location()
 		mainUsers = entries.pop(qshot._LOCATION, entries.pop('default'))[1]
-		alphabetized = {
-			'A-J':  [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() in list('abcdefghij')],
-			'K-N':  [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() in list('klmn')],
-			u'O-Å': [usr for usr in mainUsers if (usr['name'] or usr['code'])[0].lower() not in list('abcdefghijklmn')]
-			}
-		for letters in ('A-J', 'K-N', u'O-Å'):
+		mainUsers = sorted(mainUsers + entries['external'][1],
+						   key=lambda usr: usr['shortname'].lower())
+		limiters = [
+			('A-C', list('abc')),
+			('D-F', list('def')),
+			('G-J', list('ghij')),
+			('K-L', list('kl')),
+			('M-N', list('mn')),
+			(u'O-S', list(u'opqrs')),
+			(u'T-Å', list(u'tuvwxyzæøå'))
+		]
+		alphabetized = {}
+		firstletter = lambda usr: (usr['name'] or usr['shortname'] or usr['code'])[0].lower()
+		for label, letters in limiters:
+			alphabetized[label] = [usr for usr in mainUsers if firstletter(usr) in letters]
+		for label in sorted(alphabetized):
 			submenu = QtGui.QMenu(self)
-			submenu.setObjectName('UserListMenu/%s' % letters)
-			submenu.setTitle(letters)
+			submenu.setObjectName('UserListMenu/%s' % label)
+			submenu.setTitle(label)
 			self.addAction(submenu.menuAction())
-			self._makeMenu(submenu, alphabetized[letters], self._selectUser)
+			self._makeMenu(submenu, alphabetized[label], self._selectUser)
 		self.addSeparator()
 
-		for x in ('external', 'imaginary', 'inactive'): # dbconfig
-			label, users = entries[x]
-			if users:
-				submenu = QtGui.QMenu(self)
-				submenu.setObjectName('UserListMenu/%s' % x)
-				submenu.setTitle(label)
-				self.addAction(submenu.menuAction())
-				self._makeMenu(submenu, users, self._selectUser)
+		entries['all'] = ['All', mainUsers + entries['external'][1]]
+		for x in ('all', '', 'external', 'imaginary'): # 'inactive'
+			if x:
+				label, users = entries[x]
+				users = sorted(users, key=lambda usr: usr['shortname'].lower())
+				if users:
+					submenu = QtGui.QMenu(self)
+					submenu.setObjectName('UserListMenu/%s' % x)
+					submenu.setTitle(label)
+					self.addAction(submenu.menuAction())
+					self._makeMenu(submenu, users, self._selectUser)
+			else:
+				self.addSeparator()
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
 
 	def _makeMenu(self, menu, users, selectUser):
-		# separate users so those that have `assign_tasks` come first
-		## users1 = [x for x in users if x['assign_tasks']]
-		## users2 = [x for x in users if not x['assign_tasks']]
-
 		for usr in users:
 			if usr is None:
 				menu.addSeparator()
@@ -157,7 +172,6 @@ class UserListMenu(QtGui.QMenu):
 						self.user = usr
 					elif usr['login'] and usr['login'].lower()==selectUser:
 						self.user = usr
-
 
 	def showEvent(self, e):
 		if not self._users:

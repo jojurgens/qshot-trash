@@ -652,7 +652,9 @@ class ProjectCache2(object):
 
 	_memo = object()
 	@classmethod
-	def get(cls, arg, default=_memo):
+	def get(cls,
+			arg, # type: int | str
+			default=_memo):
 		"""Get a single project using its id or code as argument"""
 		if not cls._all:
 			cls._fetch()

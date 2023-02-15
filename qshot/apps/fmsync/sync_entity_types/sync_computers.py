@@ -7,7 +7,7 @@ from qshot.apps.fmsync.sync_entity_types import fm_sync as sync
 from qshot.sql.model import User
 from sqlalchemy.orm import relation
 
-if __name__ == '__main__':
+def sync_computers():
 	syncer = sync.ComputersSyncSpec()
 	syncer.self_test() # oh man...
 
@@ -44,3 +44,20 @@ if __name__ == '__main__':
 					puter.user_id = qs_user.id
 					puter.username = qs_user.shortname
 	puter.commit()
+
+if __name__=='__main__':
+	try:
+		sync_computers()
+		if len(sys.argv)>1:
+			print('Done. This window will close pretty soon (press Control-C to close it now)')
+			import time
+			time.sleep(int(sys.argv[-1]))
+	except Exception as err:
+		import traceback
+		ex_type, ex, tb = sys.exc_info()
+		print(traceback.format_exc(tb))
+		if not os.getenv('WINGDB_ACTIVE'):
+			raw_input('')
+		# Raise the actual exception. This is so we can do further debug when
+		# running in Wing/PyCharm
+		six.reraise(*sys.exc_info())

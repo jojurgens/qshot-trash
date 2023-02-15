@@ -45,7 +45,6 @@ if __name__=='__main__':
 	DROP TABLE `qshot4_dev`.`department`;
 	"""
 	# -database mysql://root:a@localhost:3306/qshot4
-	# -database mysql://qshot_admin:Oksen-krysser-skia-910@10.1.0.42:3306/qshot4_dev
 	#import _qshot_bootstrap
 	#_qshot_bootstrap.global_argparse()
 	init()

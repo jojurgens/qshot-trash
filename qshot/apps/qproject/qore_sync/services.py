@@ -77,9 +77,6 @@ class SyncUserServices(MegaSyncer):
 	def _skip(self, fmrow):
 		return fmrow['services_id'] is None or fmrow['employees_id'] is None
 
-	def get_code(self, fmrow):
-		return 'BASJEKLYPE'
-
 	def set_relation(self, entity_type, fmrow, qs_record):
 		if entity_type=='User':
 			records               = self.users
@@ -170,9 +167,6 @@ class SyncProjectServices(MegaSyncer):
 
 	def _skip(self, fmrow):
 		return fmrow['services_id'] is None or fmrow['projects_id'] is None
-
-	def get_code(self, fmrow):
-		return 'BASJEKLYPE'
 
 	def set_relation(self, entity_type, fmrow, qs_record):
 		if entity_type=='Project':

@@ -61,6 +61,10 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
 	_read_notes   = sq.Column(sq.String(6666)) # eval
+	if qshot.database_config().test_db:
+		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+		sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
+		sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
 
 	if qshot._QPROJECT:
 		# User.positions <> Positon.user

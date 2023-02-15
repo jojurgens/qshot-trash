@@ -55,7 +55,7 @@ class MegaSyncer(object):
 		return qs_record
 
 	def get_code(self, fmrow):
-		return None
+		return fmrow.get('name') or 'tempcode'
 
 	def _fetch_fmrows(self):
 		self.fmrows = fm.execute_fm_query(self.fm_query, admin_user=True)

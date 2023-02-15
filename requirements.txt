@@ -1,3 +1,4 @@
+six
 pymysql
 rollbar
 sqlalchemy==1.4.*

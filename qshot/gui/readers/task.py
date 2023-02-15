@@ -29,9 +29,11 @@ def find_tasks(filters, limit=None, query_name=''):
 	if isinstance(filters, list):
 		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
 	else:
-		filters = {'conditions': filters['conditions'],
-			       'dates':       filters.get('dates'),
-			       'text_search': filters.get('text_search')}
+		filters = {
+			'conditions': filters['conditions'],
+			'dates':       filters.get('dates'),
+			'text_search': filters.get('text_search')
+		}
 
 	tasks = api._gui_find('Task',
 	                      caller='reader.find_tasks',

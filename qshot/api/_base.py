@@ -543,7 +543,7 @@ def _find_one(table, key, value, project_id=None,
 
 		elif len(result) > 1:
 			msg = 'Found more than one record matching clause `%s`' % print_clauses
-			if not project_id:
+			if not project_id and table.__tablename__ != 'Project':
 				msg += '. Try specifying the parent project as well'
 			raise FindOneError(msg)
 	return result[0]

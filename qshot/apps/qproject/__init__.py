@@ -6,5 +6,6 @@ ENTITY_TYPES = (
 	'Position',
 	'Computer',
 	'Qa_activities',
-	'Department'
+	'Department',
+	'TaskGroup'
 )

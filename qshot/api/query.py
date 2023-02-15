@@ -422,7 +422,7 @@ class QuerySet(object):
 	def print_query(self, pretty=True, separator=''): # pragma: no cover
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
-		formatted = self.format_query(self.query)
+		formatted = self.format_query()
 		if separator:
 			print(('-'*80) + '# 23452')
 		print(formatted)
@@ -453,7 +453,7 @@ class QuerySet(object):
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
                                    goddamn_linked_task_hack=False):
-	# TODO: Some kind'a subquery or something?
+	# TODO: This is INSANELY slow in some cases. Total refactor needed
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	from . import query_condition

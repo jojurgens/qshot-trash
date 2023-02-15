@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0-beta17'
+__version__ = '3.9.0-beta18'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -13,7 +13,11 @@ elif 'qshot-3.5-source' in __file__:
 	# alpha deploy system
 	__version__ += '-alpha'
 
-__detailed_version__ = __version__ # backwards compatibility hack
+try:
+	__major_version__ = __version__[:5]
+except:
+	__major_version__ = __major_version__
+
 __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
@@ -310,7 +314,6 @@ def set_sys_path():
 		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
 		return
 
-	print("STUPID OLD QSHOT SYS.PATH HACK")
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 

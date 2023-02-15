@@ -3,8 +3,6 @@
 from __future__ import print_function
 import time
 import sys, os.path as opd
-from qshot.qsix import unicode
-from qshot.qsix import raw_input
 
 if __name__=='__main__':
 	import os, sys, imp; x = os.path.dirname(__file__)
@@ -15,6 +13,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import unicode, raw_input # AFTER setting sys.path!
 from qshot import api, constants as c
 import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
