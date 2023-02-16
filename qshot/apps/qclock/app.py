@@ -48,9 +48,10 @@ from qshot.qt import QtGui # type: ignore
 from qshot.qt import QtCore # type: ignore
 from qshot.qt import Qt # type: ignore
 import qshot.lib.helpers as h
+
 from . import config
 from . import __version__, __minor_version__
-
+from .api._debug import QsActivityRow, QsDayEntry, QsTaskworkRow
 from . import api
 from . import app_core
 from .config import constants as const
@@ -63,7 +64,7 @@ if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
 
 
-class QClock(app_core.AppCORE):
+class QClock(app_core.App):
 	"""The main app"""
 	_name = 'QClock'
 	_version = __version__
@@ -71,9 +72,9 @@ class QClock(app_core.AppCORE):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self,
-				 user=None,
-				 date=None,
-				 week=None,
+				 user  = None, # type: qshot.api.UserEntity | dict | int | str
+				 date  = None, # type: dt.datetime | None
+				 week  = None, # type: int
 	             attach_errorlogger = True,
 				 report_exceptions = 'dev' not in __file__.lower(),
 	             parent_app = None,
@@ -101,7 +102,7 @@ class QClock(app_core.AppCORE):
 				user_record = qshot.LoggedInUser.data
 			except:
 				user_record = {}
-		self.user = qshot._entity_hash(user_record)
+		self.user = qshot._entity_hash(user_record) # type: dict
 
 ##		self.context = None # type: Context
 ##		#if 1:
@@ -123,9 +124,14 @@ class QClock(app_core.AppCORE):
 							level = 'debug',
 							payload_data={'file': __file__})
 
-	def set_context(self, date=None, user=None, week=None, force=False,
-					tasks=None,  qclock_entries=None,
-					recent_tasks=None, user_tasks=None):
+	def set_context(self,
+					week = None,           # type: int
+					date = None,           # type: dt.datetime
+					user = None,           # type: dict | qshot.api.UserEntity
+					qclock_entries = None, # type: list[QsActivityRow]
+					tasks = None,          # type: list
+					force = False
+					):
 		"""
 		Sets the context for the QClock object, including the current date,
 		user, week and tasks. The ``force`` parameter specifies
@@ -154,7 +160,6 @@ class QClock(app_core.AppCORE):
 			self.week = self.date.isocalendar()[1]
 
 		self.user = user or self.user
-		#if not qshot._DEPRECATE_QORE:
 		self.syncer = CallbackHell(self, self.api, self.window)
 
 		data = {
@@ -194,8 +199,11 @@ class QClock(app_core.AppCORE):
 		self._log.info(msg)
 		self.push_context()
 
-	def refresh_context(self, tasks=False, qclock_entries=False,
-						user_tasks=False, recent_tasks=False):
+	def refresh_context(self,
+						tasks = False,
+						qclock_entries = False,
+						user_tasks = False,
+						recent_tasks = False):
 		LOG.debug('refresh_context tasks: {tasks}, qclock: {qclock_entries},'
 				  ' usrtasks: {user_tasks}, recent:{recent_tasks}'
 				  .format(**locals()))
@@ -286,11 +294,11 @@ class QClock(app_core.AppCORE):
 	execute_command = message_from_child
 
 	def _check_activity_ended(self, activity):
-		if activity and activity['ended_task']:
-			self.window.showError("Activity '%s' has ended."
+		if activity and activity['ended']:
+			self.window.showError("TaskGroup (prosjektlinje) '%s' has ended."
 								  "\nPlease talk to the production department"
 								  " if you believe this is wrong."
-								  % activity['label'].capitalize())
+								  % activity['code'].capitalize())
 			return True
 		return False
 
@@ -349,7 +357,6 @@ class QClock(app_core.AppCORE):
 		return new_entries
 
 	def delete_qclock_rows(self, rows):
-		from qshot.qt import QtGui
 		from qshot.api.retire import retire
 		none_zero, ids = [], []
 
@@ -367,6 +374,7 @@ class QClock(app_core.AppCORE):
 		if self._running_gui:
 			# Show question in gui. If not running gui, we'll just go anhead
 			# and delete the rows
+			from qshot.qt import QtGui
 			if not self.window._showWindowQuestion(
 				text = 'Are you sure you want to delete selected rows?',
 				buttons = QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
@@ -492,18 +500,20 @@ class CallbackHell(object):
 class Context(object):
 	_count = 0
 	def __init__(self,
-				 week, # type: int
-				 date, # type: dt.datetime
-				 user, # type: dict
-				 qclock_entries, # type: list
-				 tasks, # type: list
-				 user_tasks, # type: list
-				 recent_tasks # type: list
+				 week,                  # type: int
+				 date,                  # type: dt.datetime
+				 user,                  # type: dict | qshot.api.UserEntity
+				 qclock_entries = None, # type: list[QsActivityRow]
+				 tasks = None,          # type: list
+				 user_tasks = None,     # type: list
+				 recent_tasks = None    # type: list
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date
 		self.user = user
 		self.qclock_entries = qclock_entries
+		if tasks or user_tasks or recent_tasks:
+			qshot.RAISE_HELL('yeah okay then')
 		self.tasks = tasks
 		self.user_tasks = user_tasks
 		self.recent_tasks = recent_tasks

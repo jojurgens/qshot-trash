@@ -407,8 +407,14 @@ class Api(object):
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
 
-	def __init__(self, projects, activities, tasks,
-                 active_project=None, active_activity=None, active_tasks=None):
+	def __init__(self,
+				 projects, # type: list[dict]
+				 activities,
+				 tasks,
+                 active_project=None,
+				 active_activity=None,
+				 active_tasks=None
+				 ):
 		#self._context_created = dt.datetime.now()
 		self.projects        = projects or []
 		self.activities      = activities or []

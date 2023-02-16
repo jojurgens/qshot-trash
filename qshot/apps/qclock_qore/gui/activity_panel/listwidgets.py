@@ -114,7 +114,7 @@ class ItemList(QtGui.QWidget):
 				box.clicked[bool].connect(
 					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
-	def _propsChanged(self, props):
+	def propsChanged(self, props):
 		"""
 		Nornally list of projects,
 		"""
