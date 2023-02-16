@@ -48,7 +48,7 @@ import qshot.lib.qdebug as qdebug
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
-class ActivityApp(app_core.AppCORE):
+class ActivityApp(app_core.App):
 	_name = 'ActivityApp'
 	_version = 0.1
 	_minor_version = 'a'
@@ -259,86 +259,77 @@ class ActivityApp(app_core.AppCORE):
 class Api(object):
 	_log = loggers.getLogger(_LOGNAME + '.Api')
 
-	def get_qshot_projects(self):
-		qshot_projects = execute_query('SELECT id, fm, code, name, project_type'
-                                       ' FROM Project'
-                                               ' WHERE fm IS NOT NULL '
-                                                                           '   AND retired = 0')
-		return qshot_projects
 
 	def get_projects(self, state='active'):
-		querystr = "SELECT * FROM qa_projects"
-		if state:
-			querystr += " WHERE state='%s'" % state
-		querystr += ' ORDER BY name'
-		fm_projects = execute_fm_query(querystr)
-		qs_projects = self.get_qshot_projects()
-		qs_projects = {x['fm']: x for x in qs_projects}
+		from qshot.api.cache import ProjectCache2
+		qs_projects = ProjectCache2.filter('status', 'active')
 
-		# Do some hacky updates
-		for fmpr in fm_projects:
-			qs_project = qs_projects.get(fmpr['id'])
-			if qs_project:
-				fmpr['_is_qshot'] = True
-				fmpr['_qshot_project'] = qs_project
-			else:
-				fmpr['_is_qshot'] = False
-				fmpr['_qshot_project'] = None
-			fmpr['_is_active'] = fmpr['state'] = 'Active'
-			fmpr['icon'] = self._get_project_icon(fmpr)
-		return fm_projects
+		# Separate QShot and none-Qshot projects. This isn't really supported in
+		# the database while we swicth from Qore to TiffBiffen
+		projects = []
+		for prj in qs_projects:
+			if prj.year is None or prj.year < 2022:
+				continue
+			data = prj.__dict__.copy()
+			data['_is_qshot'] = prj.submenu.lower() != 'Qore'
+			data['_is_active'] = prj.status == 'Active'
+			data['icon'] = self._get_project_icon(data)
+			projects.append(data)
+		return projects
 
 	def _get_project_icon(self, project):
-		if project['_qshot_project']:
-			return qshot.api.project.guess_project_icon(project['_qshot_project'])
+		if project['_is_qshot']:
+			return qshot.api.project.guess_project_icon(project)
 		else:
 			return qshot.api.project.guess_project_icon(project['name'])
 
 	def get_activities(self, project, active_only=False, week=None, user=None):
 		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
-		activities = execute_fm_query('SELECT * from qa_activities'
+		activities = execute_query('SELECT * from TaskGroup'
                                       ' WHERE project_id=%i'
-                                              ' ORDER BY name'
-                                                                          % project['id'])
-
+									  ' ORDER BY code'
+									  % project['id'])
+		"""
 		if user:
-			# Figuring out which week/month needs more work
-			# Bug: it's considering the whole month, not just current week
+			# Query TaskWork in order to know which activities have already been
+			# added for current user this month/week. Needs some work Bug: it's
+			# considering the whole month, not just current week
 			now = dt.datetime.now()
 			existing_activities_on_qa_hours = \
                 execute_fm_query('SELECT sheet_activity_id from qa_hours'
-                                             ' WHERE sheet_year={year} AND sheet_month={month}'
-                                         '   AND sheet_employee_id={user_fm}'
-                                                         .format(year = now.year,
-                                                                 month = now.month,
-                                                                 user_fm = user['fm']))
+								 ' WHERE sheet_year={year} AND sheet_month={month}'
+								 '   AND sheet_employee_id={user_fm}'
+								 .format(year = now.year,
+										 month = now.month,
+										 user_fm = user['fm']))
 			existing_activities_on_qa_hours = [x['sheet_activity_id']
                                                for x in existing_activities_on_qa_hours]
 		else:
 			existing_activities_on_qa_hours = []
+		"""
 
 		# Do some hacky updates - add icons and take care of sorting Qshot steps
 		from qshot.config.tasks.step import STEPS3
 		activity_dict = {}
-		##print('\n'.join([u'{qs_entity_type}/{qs_step}/{qs_asset_type} - {label}'.format(**ac) for ac in activities]))
+		##print('\n'.join([u'{entity_type}/{step}/{asset_type} - {label}'.format(**ac) for ac in activities]))
 		for ac in activities:
 			update = {}
-			update['_is_qshot']  = all([ac['qs_entity_type'], ac['qs_step']])
-			update['_is_active'] = not ac['ended_task'] # fixme: also use starting_date?
-			update['_is_added'] = ac['id'] in existing_activities_on_qa_hours
+			update['_is_qshot']  = all([ac['entity_type'], ac['step']])
+			update['_is_active'] = not ac['ended'] # fixme: also use starting_date?
+			update['_is_added'] = False # ac['id'] in existing_activities_on_qa_hours
 
 			if update['_is_qshot']:
-				if ac['qs_entity_type'].lower()=='sequence':
+				if ac['entity_type'].lower()=='sequence':
 					update['listwidget_group'] = 'sequence'
 				else:
 					update['listwidget_group'] = 'asset'
-				step = STEPS3._all.get(ac['qs_step'])
+				step = STEPS3._all.get(ac['step'])
 				if step:
-					key = (ac['qs_entity_type'],
-                           (ac['qs_asset_type'] or ''),
-                                               step.weight, step.code)
+					key = (ac['entity_type'],
+                           (ac['asset_type'] or ''),
+						   step.weight, step.code)
 				else:
-					key = ('zzz', ac['qs_step'])
+					key = ('zzz', ac['tep'])
 			else:
 				key = ('zzz', ac['label'])
 				update['listwidget_group'] = 'qore'
@@ -351,9 +342,9 @@ class Api(object):
 		return activities_sorted
 
 	def _get_activity_type_icon(self, ac):
-		qshot_entity_type = (ac['qs_entity_type'] or '').lower()
+		qshot_entity_type = (ac['entity_type'] or '').lower()
 		if qshot_entity_type.lower()=='asset':
-			asset_type = (ac['qs_asset_type'] or '').lower()
+			asset_type = (ac['asset_type'] or '').lower()
 			if asset_type == 'char':
 				return qicons.qshot.action_pose
 			elif asset_type=='set':
@@ -372,23 +363,23 @@ class Api(object):
 		#  Throw away SqlAlchemy objects, and only use the required data
 		tm  = time.time()
 		replace_sessions()
-		link_type = activity['qs_entity_type']
+		link_type = activity['entity_type']
 		query = Task.query(joined_load = [link_type.lower()])\
-            .filter(Task.project_id == project['_qshot_project']['id'],
-                            Task.link_type == link_type,
-                                                Task.status != 'omt',
-                                                        Task.step == activity['qs_step'])\
-                    .order_by(Task.code)
+                    .filter(Task.project_id == project['id'],
+			                Task.link_type == link_type,
+			                Task.status != 'omt',
+			                Task.step == activity['step'])\
+			        .order_by(Task.code)
 
 		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
-		if str(activity['qs_asset_type']).lower()=='prop':
+		if str(activity['asset_type']).lower()=='prop':
 			# Painful hack that has cost so much pain: All other asset types
 			# (vehicles, setdress, etc) count as props
 			query = query.join(Task.asset)\
                 .filter(Asset.type.notin_(('char', 'set')))
-		elif activity['qs_asset_type']:
+		elif activity['asset_type']:
 			query = query.join(Task.asset)\
-                .filter(Asset.type==activity['qs_asset_type'])
+                .filter(Asset.type==activity['asset_type'])
 
 		tasks = query.all()
 		data = [t.extract() for t in tasks]

@@ -2,8 +2,7 @@ import datetime as dt
 import qshot
 import qshot.startup
 
-class AppCORE(object):
-	"""The main app"""
+class App(object):
 	_name = ''
 	_version = 0
 	_minor_version = 0

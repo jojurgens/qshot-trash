@@ -21,11 +21,17 @@ LOG = loggers.getLogger(__name__)
 
 
 
-def find_or_create(user, task=None, entity=None, step='', date=None,
-				   return_type='gui', debug=None, add_to_session=True, commit=True):
+def find_or_create(user,
+				   task = None,  # type: dict | TaskWork
+				   entity = None,
+				   step = '',
+				   date = None,
+				   return_type = 'gui',
+				   debug = None,
+				   add_to_session = True,
+				   commit = True):
 	debug = debug or {}
 	task_is_new = True
-
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
 		task = _base.resolve('Task', task or entity)

@@ -82,19 +82,28 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
 		self.projectList = listwidgets.ProjectList(
-			self, 'projects', 'name',
-			guiState=settings.get('projectList'))
+			parent = self,
+			what = 'projects',
+			columnName = 'name',
+			guiState = settings.get('projectList')
+		)
 		self.projectList.build()
 
 		self.activityList = listwidgets.ActivityList(
-			self, 'activities', 'label',
-			guiState=settings.get('activityList'))
+			parent = self,
+			what = 'activities',
+			columnName = 'code',
+			guiState = settings.get('activityList')
+		)
 		self.activityList.setMaximumWidth(300)
 		self.activityList.build()
 
 		self.taskList = listwidgets.TaskList(
-			self, 'tasks', 'code',
-			guiState=settings.get('taskList'))
+			parent = self,
+			what = 'tasks',
+			columnName = 'code',
+			guiState = settings.get('taskList')
+		)
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
@@ -333,18 +342,19 @@ class DebugText(QtGui.QTextEdit):
 		text = [repr(context)]
 		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
 		if context.active_project:
-			text.append(u'PROJECT:\n id: {id}, name: {name}, state: {state}'
+			text.append(u'PROJECT:\n id: {id}, name: {name}, status: {status}'
 						.format(**context.active_project))
 			html.append(u'PROJECT:<br>\n'
-						' <b>id:</b> {id}, <b>name:</b> {name}, <b>state:</b> {state}'
+						' <b>id:</b> {id}, <b>name:</b> {name}, <b>status:</b> {status}'
 						'\n\n'
 						.format(**context.active_project))
 		if isinstance(context.active_activity, dict):
-			text.append(u'ACTIVITY:\nid: {id}, label: {label}, ended_task: {ended_task}'
+			text.append(u'ACTIVITY:\nid: {id}, label: {_qore_activity_name},'
+						' ended_task: {ended}'
 						.format(**context.active_activity))
 			html.append(u'<br>ACTIVITY:<br>\n'
-						' <b>id:</b> {id}, <b>label:</b> {label}, <b>ended_task:</b> {ended_task}'
-						'\n\n'
+						' <b>id:</b> {id}, <b>label:</b> {_qore_activity_name},'
+						' <b>ended_task:</b> {ended}\n\n'
 						.format(**context.active_activity))
 		if context.active_tasks:
 			text.append(u'TASKS:\n')
