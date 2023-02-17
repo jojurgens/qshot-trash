@@ -1751,9 +1751,9 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 
 
 	if _dbconf.db_name.startswith('qshot5'):
-		message        = sq.Column(sq.Text)
+		comments        = sq.Column(sq.Text)
 	else:
-		message        = sq.Column(sq.Unicode(9999), default=u'')
+		comments        = sq.Column(sq.Unicode(9999), default=u'')
 	data            = sq.Column(sq.PickleType, info={'no_events': True})
 	audit           = sq.Column(sq.String(256))
 

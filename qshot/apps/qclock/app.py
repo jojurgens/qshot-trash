@@ -518,12 +518,14 @@ class QClock(object):
 		if self._running_gui:
 			# Show question in gui. If not running gui, we'll just go anhead
 			# and delete the rows
-			reply = self.window.showMessageBox2022(
+			import qshot.qt.widgets.dialogs as dialogs
+			reply = dialogs.showMessageBox2022(
+				self.window,
 				'question', 'Delete entries',
 				'Are you sure you want to delete selected rows?',
 				buttons=('Yes', 'Cancel'), defaultButton='Yes'
 			)
-			if reply=='Cancel':
+			if not reply:
 				return
 		if ids:
 			retire('TaskWork', ids)

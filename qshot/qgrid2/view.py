@@ -1232,7 +1232,10 @@ class _ViewBase(_DragDropMixin):
 								 [x.sourcedata for x in selected],
 								 **kwargs)
 			else:
-				menu = menuClass(self, secret='bluaaargggh')
+				try:
+					menu = menuClass(self, secret='bluaaargggh')
+				except TypeError:
+					menu = menuClass(self)
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1870,8 +1873,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		cols.reverse()
 		for col in cols:
 			if not col['hidden']:
-				# set last visible column very short; column stretch will do the rest
-				self.setColumnWidth(col['num'], 10)
+				# Set last visible column very short; column stretch will do the rest
+				# `num` is (usually) set on the column to indicate their default order,
+				# but have seen at least one case where it\s been missing, so try/except
+				try:
+					self.setColumnWidth(col['num'], 10) # huh?
+				except:
+					pass
 				break
 
 		self._updateThumbnailSize()
