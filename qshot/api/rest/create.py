@@ -1,6 +1,5 @@
 __all__ = ['create']
 
-
 import qshot
 import qshot.api
 from qshot.core import exceptions as exc
@@ -12,6 +11,9 @@ from . import util
 
 def create(args):
     entity_type = args.pop('entity_type', args.get('type', '')).capitalize()
+    if entity_type.lower() not in ('project', 'user', 'taskgroup'):
+        raise NotImplementedError('Unsuppotd entity type: ' + entity_type)
+
     debug = args.pop('debug', {})
     data = args.get('data', args)
     if 'id' in data:
@@ -20,6 +22,10 @@ def create(args):
     # We allow sendiong unknown columns from forms and similar. Normally,
     # this will make create() raise a SchemaError, so weed those out first
     unknown_columns = validators.unknown_columns(entity_type, list(data.keys()))
+    from qshot.sql.model import _DANGER_ZONE
+    for k in data.keys():
+        if k in _DANGER_ZONE.get(entity_type, []):
+            raise NotImplementedError('Column not supported: %s' % k)
     data2 = {k: v for k, v in data.items() if k not in unknown_columns}
 
     try:
