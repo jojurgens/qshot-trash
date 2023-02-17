@@ -35,7 +35,7 @@ precommit = True
 precommit_true = True
 precommit_false = False
 
-mediaviewer_enableStuff = True
+mediaviewer_enableStuff = False
 mediaviewer_separate_window = 'separate_window'
 mediaviewer_reuse_window = 'reuse_window'
 

@@ -28,10 +28,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qth.makeAction(self, 'Show in New Window',
 		               lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
 		               icon = ima.icon2('fa.window-restore'))
-
-		self.makeAction("Floaters (beta)", self.showFloaters,
-		                icon = qicons.icons.gallery_grey,
-		                enabled = filetype=='image')
+		# Disabled. Never did this properly. Was a waste of time
+		##self.makeAction("Floaters (beta)", self.showFloaters,
+		##                icon = qicons.icons.gallery_grey,
+		##                enabled = filetype=='image')
 		super(ViewContextMenu, self).add_items_first()
 
 	def add_items(self):

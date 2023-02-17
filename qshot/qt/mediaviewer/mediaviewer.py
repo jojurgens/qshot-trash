@@ -312,6 +312,7 @@ class MediaViewer(QtGui.QWidget):
 			self._firstShow = True
 
 	def hideEvent(self, event):
+		# FixMe: Don't hide window when it is fullscreen - only restore
 		super(MediaViewer, self).hideEvent(event)
 
 	def _fullscreenWindow(self, *x):

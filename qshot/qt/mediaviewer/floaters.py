@@ -313,18 +313,6 @@ class NoChromeImageViewer(im.ImageViewer):
 			resizeHeight = True # = (y > height-WINDOW_DRAGBORDER)
 			self._previousSize = self.width(), self.height()
 
-##			if TOOLTIP:
-##				tooltiptext = ('global X: %04f, global Y: %04f\n'
-##			                   'start X: %i, start Y: %i\n'
-##			                   'initial X: %i, initial Y: %i\n'
-##			                   'current X: %i, current Y: %i\n'
-##			                   'width: %i, height: %i\n'
-##			                   'resizeWidth/Height: %s/%s\n'
-##			                   'previousSize: %s\n')\
-##			                   % (event.globalX(), event.globalY(),
-##			                      self._startResize[0], self._startResize[1],
-##			                      self._initialSize[0], self._initialSize[1],
-##			                      x,y,width,height, resizeWidth, resizeHeight, self._previousSize
 			newWidth = width
 			newHeight = height
 
@@ -346,9 +334,23 @@ class NoChromeImageViewer(im.ImageViewer):
 			self.resize(newWidth, newHeight)
 
 			if TOOLTIP:
-				tooltiptext += 'new width/height: %i/%i' % (newWidth, newHeight)
+				tooltiptext = ('global X: %04f, global Y: %04f\n'
+							   'start X: %i, start Y: %i\n'
+							   'initial X: %i, initial Y: %i\n'
+							   'current X: %i, current Y: %i\n'
+							   'width: %i, height: %i\n'
+							   'resizeWidth/Height: %s/%s\n'
+							   'previousSize: %s\n')\
+							   % (event.globalX(), event.globalY(),
+								  self._startResize[0], self._startResize[1],
+								  self._initialSize[0], self._initialSize[1],
+								  x, y, width, height, resizeWidth, resizeHeight,
+								  self._previousSize)
+
+				#tooltiptext += 'new width/height: %i/%i' % (newWidth, newHeight)
 				QtGui.QToolTip.hideText() #Hide the old tooltip, so that it can move
 				QtGui.QToolTip.showText(event.globalPos(), tooltiptext, self)
+
 		return super(NoChromeImageViewer, self).event(event)
 
 	def showHelp(self):
