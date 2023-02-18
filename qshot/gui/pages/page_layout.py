@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 import qshot
 from qshot import loggers as loggers
 import qshot.config as CONFIG
-from qshot.qt import Qt, QtGui, QtCore
+from qshot.qt import Qt, QtGui
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
@@ -33,7 +33,6 @@ if TYPE_CHECKING:
 
 _NEW_SPLITTER = True
 _DEBUG_LABEL = False
-_SPLITTER_LABELS = False
 _DEBUG_COLORS = False
 _DEMO = False
 _OLD_DEMO = False
@@ -348,6 +347,8 @@ class PageLayout(_Widget):
 		# There used to be a splitter here, but not quite sure what it was meant for
 		# No, wait, something goes wrong without it!
 		# or maybe not...
+
+		# ho hey
 		"""
 		if _NEW_SPLITTER:
 			rightSplitter = StatefulSplitter2(self, self.appx,

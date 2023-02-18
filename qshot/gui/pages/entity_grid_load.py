@@ -1,9 +1,7 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long
 
 import time
-import pprint
 from copy import deepcopy
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -41,6 +39,7 @@ SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
 BETA35 = qshot.__version__.startswith('3.9')
+
 
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.LOADING.load')
@@ -80,7 +79,11 @@ class GridLoader(object):
 	           **kwargs):
 		self._loadlog.info("%s.load() - page: %s, caller: %s"
 		                   % (self.__class__.__name__, self.pageType, caller))
+
 		self._TIMING = _TIMING() if _TIMING else None
+		if any([select_rows, limit, injectDataIntoRows]):
+			qshot.RAISE_HELL('okay, it IS used')
+
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loading data', True)
@@ -387,11 +390,7 @@ class GridLoader(object):
 												  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if not BETA35 and qshot._QGRID_ENTITY:
-					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
-				else:
-					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
-				##	e['_tasks'] = result['tasks_by_entity'].get(e['id'], [])
+				e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
 
 				_print_timing_8371(self, entity_list)
 
@@ -563,7 +562,6 @@ class GridLoader(object):
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
 		parent = self.daddyGrid
 		self._loadlog.debug('')
-		tm = time.time()
 
 		tm1 = time.time()
 		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
@@ -586,14 +584,12 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if BETA35:
-						qshot.RAISE_HELL('qshot._QGRID_ENTITY')
 					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
-						else:
-							for c in version.keys():
-								shots_by_id[shot_id]['Version>'+c] = version[c]
+					else:
+						for c in version.keys():
+							shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:
@@ -615,7 +611,7 @@ class GridLoader(object):
 			                                    'GridLoader._loadVersions>version')
 
 		if _PRINT_TIMING:
-			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
+			TITS.prnt('bgLoad versions', self.pageType,
 			          'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog.debug(TITS.message)
 
@@ -891,39 +887,16 @@ class GridLoader(object):
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
 
-		try:
-			entity_count = entities._listcount()
-		except:
-			entity_count = len(entities)
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
-					% (self.__class__.__name__, entity_count, caller))
+					% (self.__class__.__name__, len(entities), caller))
 		self._loadlog.debug(_msg); del _msg
 
-		if not entity_count:
+		if not len(entities):
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
 			if not hasattr(self.DADDY, 'page_type'):
 				qshot.RAISE_HELL('filthy monkey bug')
-
-			elif self.DADDY.page_type=='Take'\
-			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
-				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
-				# This must be implemented everywhere, but only Take subtab in 2.2.3
-				#
-				# We want to have the SAME entities everywhere. Lots of TODO
-				id_grid = id(self.entityList)
-				id_page = id(self.DADDY.ENTITY_LIST2)
-				id_cont = id(grid.DATA.gridRows18)
-
-				grid._clearGrid()
-
-				del(self.entityList[:])
-				id_grid2 = id(self.entityList)
-				id_page2 = id(self.DADDY.ENTITY_LIST2)
-				id_cont2 = id(grid.DATA.gridRows18)
-				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-					qshot.RAISE_HELL('data mismatch after clear')
 			else:
 				grid._clearGrid()
 			return
@@ -966,7 +939,7 @@ class GridLoader(object):
 			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
 									  highlight, highlightColor)
 			self.daddyGrid.finishedLoadingAllSignal.emit()
-		message = _printtime_2415(self, tm)
+		_printtime_2415(self, tm)
 
 		grid.view3().setCursor(Qt.ArrowCursor)
 
@@ -992,6 +965,7 @@ class GridLoader(object):
 
 		if not selectRows and emit_selection_changed is not False:
 			# Make Randi happy - auto select the first row
+			# FixMe: This isn't always the best way to go
 			m = grid.model()
 			root = m.rootItem
 			first = root.child(0)
@@ -1045,7 +1019,6 @@ def _stupid_load_debug(kwargs, filters):
 
 
 def _printtime_0292(self, tm):
-	return
 	if _TIMING:
 		tm, xx, message = \
 		    PRTIME('update entList', self.pageType,
@@ -1151,6 +1124,6 @@ class _LogTiming:
 				'[TIMING]: Slow Load - _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)])
 
 		for level, msg in messages:
-			record = self.log._log(level, msg, None)#, frame=-2)
+			self.log._log(level, msg, None)
 		return messages
 

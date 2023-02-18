@@ -53,10 +53,6 @@ class LoadManager(object):
 
 	def __init__(self, page):
 		self.page = page
-		# Navigation helpers
-		isinstance(self.page, EntityPage)
-		#isinstance(self.page.pageGrid, entity_grid_save_refactor.LOADER
-
 		self.PAGEDADDY = page
 
 		self.pageConfig = self.page.config_page     # type: qshot.gui.pages.page_config.PageConfig | None
@@ -306,7 +302,7 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		try:
+		if 1:
 			from . import entity_page_gui
 			guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
 				        or entity_page_gui.EntityPage_Gui)
@@ -336,11 +332,11 @@ class EntityPage(object):
 			self._internal['built'] = True
 			self.restoreSettings()
 			self._afterBuild()
-		except:
-			qshot.report_exception()
-			if qshot.DEV2022:
-				import six
-				six.reraise(*sys.exc_info())
+##		except:
+##			qshot.report_exception()
+##			if qshot.DEV2022:
+##				import six
+##				six.reraise(*sys.exc_info())
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier

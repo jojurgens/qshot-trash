@@ -1,20 +1,17 @@
 from __future__ import absolute_import
-import time
-import warnings
+from qshot.qsix import basestring
 
 from typing import TYPE_CHECKING
 
 import qshot
 import qshot.constants as c
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
+from qshot.qt import QtGui, QtCore
+import qshot.core.application
 from qshot import loggers
 from qshot import qgrid
 
 from . import get_page_module
 from . import entity_grid_load
-from qshot.qsix import basestring
 if TYPE_CHECKING:
 	import qshot.application
 	import qshot.api
@@ -22,7 +19,6 @@ if TYPE_CHECKING:
 	import qshot.gui.pages._stuff
 	from qshot.qgrid2.columns import ColumnConfig, ColumnConfig2, ColumnConfig3 # type: ignore
 
-C = qshot.constants
 
 class PageGrid(qgrid.Controller):
 	# Class inherits from qgrid.Controller, which serves NO purpose
@@ -45,13 +41,13 @@ class PageGrid(qgrid.Controller):
 	             objectName2018  = '',      #
 	             logName = '',              #
 	             **swallow):
-		import qshot.api
-		import qshot.core.application
-		from qshot.gui.pages import get_page_module
+		if any([columnConfig, subtabNameHack, ]):
+			qshot.RAISE_HELL('okay, its used')
+
 		assert isinstance(page_type, basestring)
 		assert isinstance(projectname, basestring)
 		assert isinstance(parent_widget, QtGui.QWidget)
-		#assert gridConfig is None or isinstance(gridConfig, dict)
+		assert gridConfig is None or isinstance(gridConfig, (dict, qshot.sdict))
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
@@ -90,7 +86,6 @@ class PageGrid(qgrid.Controller):
 								  parent = self._parent_widget,
 								  classes = classes,
 								  columnConfig = columnConfig.columns,
-								  columnConfigVersion = getattr(columnConfig, 'COLUMNCONFIG_VERSION', None),
 								  #subtabNameHack = self._subtabNameHack,
 								  objectName2018 = objectName2018,
 								  logName = logName,
@@ -141,7 +136,7 @@ class PageGrid(qgrid.Controller):
 		data['entities'] = data.pop('rows') # so much ugliness
 
 		import qshot.gui.pages.entity_grid_save_refactor as save
-		result = save.GRID_onDataChanged(self, **data)
+		save.GRID_onDataChanged(self, **data)
 		self._dataSavedSignalFromPageGrid.emit(self, data)
 
 	def _emit_layoutChanged(self):
@@ -202,7 +197,7 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 			raise Exception('Should be using inject_update_records()')
 
 		tasks = {ent_id: t for ent_id, t in tasks.items()}
-		orphans = {}
+
 		# Update tasks that already exist on entities
 		for entity_id, newtask in tasks.items():
 			row = self.daddyGrid.DATA.find('id', entity_id)[0]
@@ -211,13 +206,9 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 			if existing_task:
 				existing_task[0].update(newtask)
 			else:
-				#orphans[entity_id] = newtask
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
-	# reloadRefactor - deleted updateRows
-	## Deleted GridInject.updateRows_OLD_STYLE()
-	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
