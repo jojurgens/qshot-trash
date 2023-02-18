@@ -302,41 +302,48 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		if 1:
-			from . import entity_page_gui
-			guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
-				        or entity_page_gui.EntityPage_Gui)
+		if 'dev' in __file__ \
+		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
+			self._doBuildPage(subtabNameHack)
+		else:
+			try:
+				self._doBuildPage(subtabNameHack)
+			except:
+				qshot.report_exception()
+				if qshot.DEV2022:
+					import six
+					six.reraise(*sys.exc_info())
 
-			self.GUI = guiClass(self, APPX=self.app18,
-				                parentName2018=self.objectName2018)
-			self.gui = self.GUI
-			isinstance(self.gui, entity_page_gui.EntityPage_Gui)
-			self.GUI.buildGui()
+	def _doBuildPage(self, subtabNameHack=False):
+		from . import entity_page_gui
+		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
+		            or entity_page_gui.EntityPage_Gui)
 
-			self.pageGrid = self.GUI.guiGrid
-			assert isinstance(self.pageGrid, entity_grid.PageGrid)
+		self.GUI = guiClass(self, APPX=self.app18,
+		                    parentName2018=self.objectName2018)
+		self.gui = self.GUI
+		isinstance(self.gui, entity_page_gui.EntityPage_Gui)
+		self.GUI.buildGui()
 
-			self.toolBar = self.GUI.toolBar
-			self.sub_tabs = self.GUI.sub_tabs
-			self.sidebar = self.GUI.sidebar
-			#self.details = self.GUI.details # BROKEN!
+		self.pageGrid = self.GUI.guiGrid
+		assert isinstance(self.pageGrid, entity_grid.PageGrid)
 
-			# rename stuff to this
-			self.rightPane = self.GUI.rightPane
-			self.bottomPane = self.GUI.sub_tabs # oh, what a mess
-			self.detailsTab = self.GUI.details
+		self.toolBar = self.GUI.toolBar
+		self.sub_tabs = self.GUI.sub_tabs
+		self.sidebar = self.GUI.sidebar
+		#self.details = self.GUI.details # BROKEN!
 
-			self.PANELS = entity_page_gui.PanelManager(self)
+		# rename stuff to this
+		self.rightPane = self.GUI.rightPane
+		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
+		self.detailsTab = self.GUI.details
 
-			self._init_slots_after_build()
-			self._internal['built'] = True
-			self.restoreSettings()
-			self._afterBuild()
-##		except:
-##			qshot.report_exception()
-##			if qshot.DEV2022:
-##				import six
-##				six.reraise(*sys.exc_info())
+		self.PANELS = entity_page_gui.PanelManager(self)
+
+		self._init_slots_after_build()
+		self._internal['built'] = True
+		self.restoreSettings()
+		self._afterBuild()
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
