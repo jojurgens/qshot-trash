@@ -1306,7 +1306,7 @@ class EntityPage(object):
 				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
 				if mainTabIndex is not None:
 					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
-
+"""
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
 # here and see if we'll need it
@@ -1338,28 +1338,42 @@ def __onSwitchTabsRight(self, tabnum):
 			self.note_widget.headerWidget.titleLabel.setText('\n'+selected[0]['code'])
 		except:
 			pass
+"""
+if TYPE_CHECKING:
+	from qshot.entities.shot.page import shot_page # type: ignore
 
 # Move this!
-def exportMovie(self, what, codec, outputdir, filename, run_where, how):
+def exportMovie(self,      # type: shot_page.Page
+                what,      # type: str # all, selected
+                codec,     # type: str # h264, dnxhd
+                outputdir, # type: str | qshot.Path
+                filename,  # type: str
+                run_where, # type: str # local, deadline
+                how        # type: str # all, single
+                ):
 	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
-	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
 	if how=='individual':
 		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
 	else:
 		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
 
-def _exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how):
+def _exportIndividualMovs(self,        # type: shot_page.Page
+                          what,        # type: str
+                          codec,       # type: str
+                          outputdir,   # type: str | qshot.Path
+                          filename,    # type: str
+                          run_where,   # type: str
+                          how          # type: str
+                ):
 	# FixMe: Maybe gotta merge _exportIndividualMovs and _exportSingleMov
 	from qshot import Path
-	import qshot.qt.widgets.dialogs as dlgs
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub_rv
 	import qshot.gui.pages.playback as plb
 
 	# This whole function is just a quick hack that uses the current grid
 	# selection to build an Rv session that is then sent to Deadline.
 	# So when exporting individual movs, we need to select one row at a time
-	shotcount = len(self.ENTITY_LIST2) if what=='all' else len(self.selectedEntities())
 
 	jobs, local_jobs, commands = [], [], []
 	currentSelection = self.pageGrid.selectedItems()
@@ -1425,7 +1439,14 @@ def _exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how
 		               local_jobs, outputdir, codec)
 
 
-def _exportSingleMov(self, what, codec, outputdir, filename, run_where, how):
+def _exportSingleMov(self,        # type: shot_page.Page
+                     what,        # type: str
+                     codec,       # type: str
+                     outputdir,   # type: str | qshot.Path
+                     filename,    # type: str
+                     run_where,   # type: str
+                     how          # type: str
+                ):
 	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
 	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub

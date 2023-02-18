@@ -258,6 +258,62 @@ class PanelManager(object):
 		elif side=='right':
 			self.gui.page_layout.mainPageLayout.addWidget(widget)
 
+class HappyPanels(object):
+	"""
+	Previous PanelManager is quite a mess. Reimplementing it.
+	This will ONLY hold methods for getting panels and panes - any methods
+	that manipulate these belong on EntityPage_Gui
+	"""
+
+	def __init__(self,
+	             page, # type: entity_page.EntityPage
+	             gui   # type: EntityPage_Gui
+	             ):
+		self.page = page
+		self.gui = gui
+
+	def _paneContainer(self, where='',
+	                   sideBar=False,
+	                   details=False,
+	                   editPane=False,
+	                   subTabs=False,
+	                   **backwCompatibility):
+		if TYPE_CHECKING:
+			from qshot.gui.pages.page_layout import SidebarParentWidget, _MainSplitterRight # type: ignore
+			from qshot.gui.pages.page_layout import _Widget # type: ignore
+			from qshot.entities.shot.form.shotform import DetailsPanel # type: ignore
+		if where.lower() in ('west', 'left'):
+			sideBar = True
+		elif where.lower() in ('east', 'right'):
+			editPane = True
+		elif where.lower() in ('south', 'bottom'):
+			subTabs = True
+		elif where.lower()=='all':
+			qshot.RAISE_HELL('_paneContainer all')
+
+		lay = self.gui.page_layout
+		if sideBar or backwCompatibility.get('sideBarX'):
+			return self.gui.page_layout.sidebarParent # type: SidebarParentWidget
+
+		if details or backwCompatibility.get('detailsX'):
+			return self.gui.panels.get('entityMainForm') # type: DetailsPanel
+
+		if editPane or backwCompatibility.get('editPaneX'):
+			return lay.mainSplitter_contentRight # type: _MainSplitterRight
+
+		if subTabs or backwCompatibility.get('subTabsX'):
+			return lay.centerSplitter_bottomContentWidget # type: _Widget
+
+		return None # type: QtGui.QWidget
+
+	def _paneContainers(self):
+		return  {
+		    'sideBar': self._paneContainer(sideBar=True),
+		    'details': self._paneContainer(details=True),
+		    'editPane': self._paneContainer(editPane=True),
+		    'subTabs': self._paneContainer(subTabs=True),
+		}
+
 
 
 class LazyWidget(QtGui.QWidget):
@@ -314,7 +370,6 @@ class EntityPage_Gui(object):
 		self.parentName2018 = parentName2018
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, parentName2018 + '/PageGui-t60')
 		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
-
 		isinstance(self.app2018, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
@@ -326,7 +381,11 @@ class EntityPage_Gui(object):
 			setattr(self, k, None)
 
 		self.mainTabs = {'main': self}
+
+		self.happyPanels = HappyPanels(page, self)
+
 		self.panels = {'main': self,
+		               'fgucku0ourFace': 'yeah',
 		               'movieView': None,
 		               'noteWidget': None}
 		self.lazyWidgets = {}
@@ -757,84 +816,49 @@ class EntityPage_Gui(object):
 		else:
 			rightPane.setCurrentWidget(notePanel)
 
-	def _paneContainer(self, where='', sideBarX=False, detailsX=False, editPaneX=False,
-	                   subTabsX=False, all=False):
-		if TYPE_CHECKING:
-			from qshot.gui.pages.page_layout import SidebarParentWidget # type: ignore
-			from qshot.gui.pages.page_layout import _MainSplitterRight # type: ignore
-			from qshot.gui.pages.page_layout import _Widget # type: ignore
-			from qshot.entities.shot.form.shotform import DetailsPanel # type: ignore
-		if where.lower() in ('west', 'left'):
-			sideBarX = True
-		elif where.lower() in ('east', 'right'):
-			editPaneX = True
-		elif where.lower() in ('south', 'bottom'):
-			 subTabsX = True
-		elif where.lower()=='all':
-			 all = True
-
-		lay = self.page_layout
-		if sideBarX:
-			return lay.sidebarParent # type: SidebarParentWidget
-		if detailsX:
-			return self.panels.get('entityMainForm') # type: DetailsPanel
-		if editPaneX:
-			return lay.mainSplitter_contentRight # type: _MainSplitterRight
-		if subTabsX:
-			return lay.centerSplitter_bottomContentWidget # type: _Widget
-		return None # type: QtGui.QWidget
-
-		containers = {
-		    'sideBarX': lay.sidebarParent,
-		    'detailsX': self.panels.get('entityMainForm'),
-		    'editPaneX': lay.mainSplitter_contentRight,
-		    'subTabsX': lay.centerSplitter_bottomContentWidget
-		}
-		if all:
-			return containers
-		else:
-			if sideBarX:   return containers['sideBarX']
-			if detailsX:   return containers['detailsX']
-			if editPaneX:  return containers['editPaneX']
-			if subTabsX:   return containers['subTabsX']
-		raise qshot.ArgumentError('Nothing specified in call to _paneContainer()')
-
-	def hidePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
+	def hidePane(self, sideBar=False, editPane=False, subTabs=False):
 		args = locals().copy(); del(args['self'])
-		if sideBarX:
-			self._paneContainer(sideBarX=True).hide()
-		if editPaneX:
-			self._paneContainer(editPaneX=True).hide()
-		if subTabsX:
-			self._paneContainer(subTabsX=True).hide()
+		if sideBar:
+			self.happyPanels._paneContainer(sideBar=True).hide()
+		if editPane:
+			self.happyPanels._paneContainer(editPane=True).hide()
+		if subTabs:
+			self.happyPanels._paneContainer(subTabs=True).hide()
 
-	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+	def showPane(self, sideBar=False, details=False, editPane=False, subTabs=False):
 		"""Set pane visibility, without expanding"""
-		args = locals().copy(); del(args['self'], args['detailsX'])
-		if detailsX:
-			tabw = self._centerTabWidget()
+		args = locals().copy(); del(args['self'], args['details'])
+		if details:
+			tabw = self._centerTabWidget() # type: ignore
 			tabw.setCurrentIndex(1)
 		else:
-			self._paneContainer(**args).show()
+			self.happyPanels._paneContainer(**args).show()
 
-	def paneVisible(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+	def paneVisible(self, sideBar=False, details=False,
+	                editPane=False, subTabs=False):
+		if not any([sideBar, details, editPane, subTabs]):
+			raise qshot.ArgumentError('Too much falseness')
+
 		args = locals().copy(); del(args['self'])
 		if not self.hasPane(**args):
 			return False
-		return self._paneContainer(**args).isVisible()
+		pane = self.happyPanels._paneContainer(**args)
+		return pane.isVisible()
 
-	def hasPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
-		if sideBarX:
+	def hasPane(self, sideBar=False, details=False, editPane=False, subTabs=False):
+		if sideBar:
 			return self.sidebar is not None
-		if detailsX:
+		if details:
 			return self.tab_details is not None
-		if editPaneX:
+		if editPane:
 			return self.rightPane is not None
-		if subTabsX:
+		if subTabs:
 			return self.sub_tabs is not None
 
-	def togglePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
+	def togglePane(self, sideBar=False, editPane=False, subTabs=False):
 		"""Toggle pane visibility, without expanding"""
+		if not any([sideBar, editPane, subTabs]):
+			raise qshot.ArgumentError('Too much falseness')
 		args = locals().copy(); del(args['self'])
 		if self.hasPane(**args):
 			if self.paneVisible(**args):
@@ -842,20 +866,20 @@ class EntityPage_Gui(object):
 			else:
 				self.showPane(**args)
 
-	def toggleAllPanes(self, sideBarX=False):
+	def toggleAllPanes(self, sideBar=False):
 		"""Toggle visibility of all panes, without expanding"""
 		hide = False
-		if sideBarX and self.hasPane(sideBarX=True) and self.paneVisible(sideBarX=True):
+		if sideBar and self.hasPane(sideBar=True) and self.paneVisible(sideBar=True):
 			hide = True
-		elif self.hasPane(subTabsX=True) and self.paneVisible(subTabsX=True):
+		elif self.hasPane(subTabs=True) and self.paneVisible(subTabs=True):
 			hide = True
-		elif self.hasPane(editPaneX=True) and self.paneVisible(editPaneX=True):
+		elif self.hasPane(editPane=True) and self.paneVisible(editPane=True):
 			hide = True
 
-		for name, widget in self._paneContainer(all=True).items():
-			if name=='detailsX' or not widget:
+		for name, widget in self.happyPanels._paneContainers().items():
+			if name=='details' or not widget:
 				continue
-			if hide and (sideBarX and name=='sideBarX'):
+			if hide and (sideBar and name=='sideBar'):
 				widget.hide()
 			elif hide:
 				widget.hide()
@@ -1060,19 +1084,19 @@ class PageDebugMenu(QtGui.QMenu):
 
 		self.toggleSideBar = \
 			qth.makeAction(self, 'Toggle SideBar',
-		                   lambda: self.pageGui.togglePane(sideBarX=True),
+		                   lambda: self.pageGui.togglePane(sideBar=True),
 			               ic('animal cachorro dog dogs icon'),
 			               checkable=True)
 
 		self.toggleRightPane = \
 			qth.makeAction(self, 'Toggle Right Pane',
-			              lambda: self.pageGui.togglePane(editPaneX=True),
+			              lambda: self.pageGui.togglePane(editPane=True),
 			               ic('animal coelho icon rabbit rabbits'),
 			               checkable=True)
 
 		self.toggleBottomPane = \
 			qth.makeAction(self, 'Toggle Bottom Pane',
-		                   lambda: self.pageGui.togglePane(subTabsX=True),
+		                   lambda: self.pageGui.togglePane(subTabs=True),
 		                   ic('animal cow cows icon milk vaca'),
 			               checkable=True)
 
@@ -1092,11 +1116,11 @@ class PageDebugMenu(QtGui.QMenu):
 
 		##qth.makeAction(self, 'Reveal Right Pane',
 		##               lambda: self.pageGui.revealRightPane())
-		###              enabled=self.pageGui.hasPane(editPaneX=True))
+		###              enabled=self.pageGui.hasPane(editPane=True))
 
 		##qth.makeAction(self, 'Collapse Right Pane',
 		##               lambda: self.pageGui.collapseRightPane())
-		###              enabled=self.pageGui.hasPane(editPaneX=True))
+		###              enabled=self.pageGui.hasPane(editPane=True))
 
 		self.revealNotes = \
 			qth.makeAction(self, 'Reveal Notes',
@@ -1182,14 +1206,14 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def refreshEnabled(self):
 		self.pageName.setText(self.page.objectName()+':')
-		self.toggleSideBar.setEnabled(self.pageGui.hasPane(sideBarX=True))
-		self.toggleRightPane.setEnabled(self.pageGui.hasPane(editPaneX=True))
-		self.toggleBottomPane.setEnabled(self.pageGui.hasPane(subTabsX=True))
-		self.revealNotes.setEnabled(self.pageGui.hasPane(editPaneX=True))
+		self.toggleSideBar.setEnabled(self.pageGui.hasPane(sideBar=True))
+		self.toggleRightPane.setEnabled(self.pageGui.hasPane(editPane=True))
+		self.toggleBottomPane.setEnabled(self.pageGui.hasPane(subTabs=True))
+		self.revealNotes.setEnabled(self.pageGui.hasPane(editPane=True))
 
-		self.highlightSidebar.setEnabled(self.pageGui.hasPane(sideBarX=True))
-		self.highlightBottomPane.setEnabled(self.pageGui.hasPane(subTabsX=True))
-		self.highlightRightPane.setEnabled(self.pageGui.hasPane(editPaneX=True))
+		self.highlightSidebar.setEnabled(self.pageGui.hasPane(sideBar=True))
+		self.highlightBottomPane.setEnabled(self.pageGui.hasPane(subTabs=True))
+		self.highlightRightPane.setEnabled(self.pageGui.hasPane(editPane=True))
 
 		hasDetails = self.pageGui.hasMainTabs()
 		self.highlightCenterTabWidget.setEnabled(hasDetails)

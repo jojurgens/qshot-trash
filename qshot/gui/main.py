@@ -376,10 +376,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
-			self.page().GUI.togglePane(sideBarX=True)
+			self.page().GUI.togglePane(sideBar=True)
 		elif what=='panels':
 			hidden = getattr(self, 'parts_of_gui_hidden', False)
-			showhide = not hidden
 
 			for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
 				widget = page_layout[name]
