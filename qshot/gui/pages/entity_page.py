@@ -1,5 +1,6 @@
-from __future__ import print_function
-from __future__ import absolute_import
+# pyright: reportGeneralTypeIssues=1
+
+from __future__ import print_function, absolute_import
 from qshot.qsix import map2
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
@@ -7,11 +8,20 @@ __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 import sys, os, time
 import datetime as dt
 import warnings
+import types # type: ignore
+from typing import TYPE_CHECKING
 ttm = time.time
 
 import sys, time
 import warnings
 ttm = time.time
+
+if TYPE_CHECKING:
+	import qshot.qt
+	import qshot.gui.main_config
+	import qshot.gui.pages.page_config
+	import qshot.gui.pages.entity_page_gui
+
 
 from qshot.qgrid import constants as qgconst
 import qshot.qgrid.controller as qgrid_controller
@@ -48,8 +58,9 @@ class LoadManager(object):
 		#isinstance(self.page.pageGrid, entity_grid_save_refactor.LOADER
 
 		self.PAGEDADDY = page
-		self.pageConfig = self.page.config_page
-		self.globalConfig = self.page.config_global
+
+		self.pageConfig = self.page.config_page     # type: qshot.gui.pages.page_config.PageConfig | None
+		self.globalConfig = self.page.config_global # type: qshot.gui.main_config.GuiConfig
 		if hasattr(self, 'load'):
 			qshot.RAISE_HELL('class has load method')
 
@@ -73,7 +84,7 @@ class LoadManager(object):
 			self.page.pageGrid.LOADER.fillGrid(result, caller='note_page_scratch.load')
 		else:
 			if hasattr(self.page, 'step'):
-				self.page.pageGrid.STEPSTEPSTEP = self.page.step
+				self.page.pageGrid.STEPSTEPSTEP = getattr(self.page, 'step') # type: str
 
 			if not filters:
 				filters = self.page.getPageFilters('load')
@@ -174,14 +185,17 @@ class EntityPage(object):
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
 
-	def __init__(self, parent, APPX, project,
-	             app_id = None,
-	             config_page = None,
-	             gridConfig = None,
-	             subTab = None,
-	             initialView = None,
-	             parentPage = None,
-	             objectName2018 = '',
+	def __init__(self,
+	             parent,                     #
+	             APPX,                       #
+	             project,                    #
+	             app_id = None,              #
+	             config_page = None,         #
+	             gridConfig = None,          #
+	             subTab = None,              #
+	             initialView = None,         #
+	             parentPage = None,          #
+	             objectName2018 = '',        #
 
 	             # Additional arguments that may also be passed through config_page
 	             # The argument passed here takes precedence over values set in comfig_page
@@ -192,27 +206,28 @@ class EntityPage(object):
 
 	             # Various settings whose defaults will be set based on entity type
 	             # (for example, the Shot page has notes, while other pages may not)
-	             sidebar_width = None,
-	             auto_load = None,
-	             has_sidebar = None,
-	             has_details = None,
-	             has_subtabs = None,
-	             has_right_sidebar = None,
-	             has_movie = None,
-	             has_text_search = None,
-	             has_add_entity = None,
-	             has_edit_entity = None,
-	             has_open_dir =   None,
-	             has_tabs = None,
-	             hasDetailsForm = None,
-	             has_retire = None,
-	             has_editMenu = None,
-	             side_tabs = None,
+
+	             sidebar_width = None,       # type: int  | None
+	             auto_load = None,           # type: bool | None
+	             has_sidebar = None,         # type: bool | None
+	             has_details = None,         # type: bool | None
+	             has_subtabs = None,         # type: bool | None
+	             has_right_sidebar = None,   # type: bool | None
+	             has_movie = None,           # type: bool | None
+	             has_text_search = None,     # type: bool | None
+	             has_add_entity = None,      # type: bool | None
+	             has_edit_entity = None,     # type: bool | None
+	             has_open_dir =   None,      # type: bool | None
+	             has_tabs = None,            # type: bool | None
+	             hasDetailsForm = None,      # type: bool | None
+	             has_retire = None,          # type: bool | None
+	             has_editMenu = None,        # type: bool | None
+	             side_tabs = None,           # type: list | None
 
 	             # pageGrid ARGUMENTS.
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
 	             # in which case, this takes precedence
-	             thumbnailRatio = None,
+	             thumbnailRatio = None,      # type: float | None
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
@@ -250,9 +265,10 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
-		self.config_global = self.app18.global_config
-		self._setPageConfig(gridConfig, config_page, initialView, subTab, pageArguments)
-		self.loadManager  = self._loadManagerClass(self)
+		self.config_global = self.app18.global_config # type: qshot.gui.main_config.GuiConfig
+		self._setPageConfig(gridConfig, config_page, initialView,
+		                    subTab, pageArguments)
+		self.loadManager  = self._loadManagerClass(self) # type: LoadManager
 
 		# ----------------------------------------------------------------------
 
@@ -263,6 +279,16 @@ class EntityPage(object):
 
 		self._internal['built'] = False
 		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+
+
+		if TYPE_CHECKING:
+			self.projectname = ''
+			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
+			self.widget = None        # type: QtGui.QWidget | None
+			self.sidebar_right = None
+			self.page_type = ''
+			#self.PARENT_DETAILS_PAGE = None
+			self.project = None
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
 		self.config_page = page_config.PageConfig(owner = self,
@@ -342,7 +368,7 @@ class EntityPage(object):
 				if hasattr(view, 'showingTaskMenu'):
 					# removed in 2.7
 					view.showingTaskMenu.connect(
-						lambda *x: self._on_show_taskmenu(*x))
+						lambda *x: self._on_show_taskmenu(*x)) # type: ignore
 
 			grid.signal_dataLoaded.connect(
 				lambda *x: self.widget.signal_data_loaded.emit(*x))
@@ -383,7 +409,7 @@ class EntityPage(object):
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
-			self._mixin__init_slots_after_build()
+			self._mixin__init_slots_after_build() # type: ignore
 
 	def _grid____________________(self): pass
 
@@ -497,7 +523,7 @@ class EntityPage(object):
 		self.pageGrid._clearGrid()
 
 		if hasattr(self, 'clearSubtabs'):
-			self.clearSubtabs()
+			self.clearSubtabs() # type: ignore
 		if self.GUI.detailsTabActive() and self.GUI.detailsTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
@@ -524,7 +550,6 @@ class EntityPage(object):
 	_pageSelectedEntities = selectedEntities
 
 	def hideRows(self, ids=None, selected=False):
-		searchWidget = self.sidebar.customSearch
 		selected_ids =  [x['id'] for x in self._pageSelectedEntities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
@@ -608,7 +633,7 @@ class EntityPage(object):
 			# _mixin_onDoubleClick() adds functionality when double clicking
 			# certain cells. Pages that inherit gui.pages.playback.PlaybackMixin,
 			# for example, use this to launch playback when double clicking thumbnails
-			if self._mixin_onDoubleClick(view, index):
+			if self._mixin_onDoubleClick(view, index): # type: ignore
 				return
 
 	def _emptyFilters(self, filters):
@@ -686,9 +711,9 @@ class EntityPage(object):
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
-				lambda *x: self.set_task_value(*x))
+				lambda *x: self.set_task_value(*x)) # type: ignore
 			menu.signal_set_task_multiple_values.connect(
-				lambda x: self.set_task_multiple_values(**x))
+				lambda x: self.set_task_multiple_values(**x)) # type: ignore
 
 		if hasattr(menu, 'signal_reloadData'):
 			menu.signal_reloadData.connect(
@@ -705,7 +730,7 @@ class EntityPage(object):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
-			self._mixin__on_show_contextmenu(menu)
+			self._mixin__on_show_contextmenu(menu) # type: ignore
 
 	def _onSubTabSelectionChanged(self, subtab, subpage, view, entities):
 		self._loadFromSubtabsKaboohm = True
@@ -949,16 +974,16 @@ class EntityPage(object):
 			if hasattr(self, 'PARENT_DETAILS_PAGE'):
 				# hack, if this is called from SHotForm grid
 				self.PARENT_DETAILS_PAGE.DADDY.sub_tabs\
-					.tabs[args['tab']].reloadGridFromPage('reload_subtab')
+					.tabs[args['tab']].reloadGridFromPage('reload_subtab') # type: ignore
 			else:
 				self.GUI.sub_tabs.tabs[args['tab']].reloadGridFromPage('reload_subtab')
 
 		elif what == 'play':
-			self.play(**args)
+			self.play(**args) # type: ignore
 
 		elif what=='copyUrl':
 			import urllib
-			rv, session = self.getRvSession()
+			rv, session = self.getRvSession()  # type: ignore
 			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
@@ -1108,7 +1133,7 @@ class EntityPage(object):
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
 		if self.config_page.is_subtab:
-			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None]
+			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None] # type: ignore
 		else:
 			selected = self.pageGrid.view3().getSelected() or [None]
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
@@ -1134,7 +1159,7 @@ class EntityPage(object):
 			mimedata = QtGui.QApplication.clipboard().mimeData()
 			if mimedata.hasImage():
 				paths = Path(Path().tempdir(),
-				             'qshot_pasted_images/img.png').append_date(now=True)
+				             'qshot_pasted_images/img.png').append_date(now=True) # type: Path
 				paths.parent.mkdir()
 				image = QtGui.QApplication.clipboard().image()
 				image.save(paths)

@@ -61,6 +61,7 @@ edit_in_photoshop
 import os, sys, time
 import warnings
 import weakref
+from typing import TYPE_CHECKING
 import six
 TOTAL_TIME = time.time()
 
@@ -115,6 +116,9 @@ import qshot.gui.main_config as main_config
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
+
+if TYPE_CHECKING:
+	_SPLASHSCREEN = None # set by manage.py
 
 # ==============================================================================
 

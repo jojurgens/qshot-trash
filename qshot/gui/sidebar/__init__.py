@@ -21,7 +21,7 @@ class _SideBarGui_base(_stateful.StatefulScrollArea):
 		# Dirty hack: We're accessing some methods on the parent SideBar class.
 		# Should of course use signals, but that's boring
 		self.DADDY = daddy
-		self.sideBarGuiSavedPrefs = settings
+		self.sideBarGuiSavedPrefs = settings # type: dict
 
 		self.config_page = config_page
 		self._boxConfig = boxConfig

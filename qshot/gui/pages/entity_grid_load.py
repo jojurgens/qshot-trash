@@ -5,6 +5,11 @@ from qshot.qsix import basestring, unicode, long
 import time
 import pprint
 from copy import deepcopy
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+	from . import entity_grid
+	import qshot.gui.pages.entity_page_gui
+
 
 import qshot
 from qshot.lib import qdebug
@@ -16,6 +21,7 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.reader2 as read2
 import qshot.gui.readers as rd
+import qshot.reader2
 from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
@@ -41,10 +47,15 @@ class GridLoader(object):
 	_loadprog = loggers.getLogger('qshot.LOADING.loadprog')
 	_loadtime = loggers.getLogger('qshot.LOADING.time')
 
-	def __init__(self, grid, APPX, project, parent, pageType, DADDY):
+	def __init__(self,
+				 grid,     # type: entity_grid.PageGrid
+				 APPX,     # type: qshot.core.application.Application | qshot.application.QshotApp
+				 project,  # type: dict
+				 parent,   # type: entity_grid.PageGrid
+				 pageType, # type: str
+				 DADDY     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+				 ):
 		self.daddyGrid = grid
-		from . import entity_grid
-		isinstance(grid, entity_grid.PageGrid)
 
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
@@ -53,18 +64,17 @@ class GridLoader(object):
 		self.DADDY = DADDY
 		self._setCurrentFilters(qshot.NULL, caller='GridLoader.__init__')
 		self._logTiming = _LogTiming(self.pageType)
-		isinstance(self.app18, qshot.application.QshotApp)
 
 	def load17(self,
-	           filters = None,
+	           filters = None, # type: list | dict | None
 	           clear = False,
 	           force = False,
 	           maintain_selection = True,
 	           clear_subtabs = True,
 	           caller = '',
-	           select_rows = None,
+	           select_rows = None, # type: list | None
 	           emit_selection_changed = False,
-	           limit = None,
+	           limit = None, # type: int | None
 	           injectRows2018 = False,
 	           injectDataIntoRows = None,
 	           **kwargs):
@@ -862,11 +872,17 @@ class GridLoader(object):
 			self.DADDY.clearSubtabs()
 
 
-	def fillGrid(self, entities=None, inject=False,
-	             emit_selection_changed=None, caller='?',
-	             selectRows=None, injectDataIntoRows=None,
-				 selectRowsAfterLoad=True,
-	             highlight=0, highlightColor=None):
+	def fillGrid(self,
+				 entities = None,  # type: list[dict]
+				 inject = False,
+				 emit_selection_changed = None,  # type: bool | None
+				 caller = '?',
+				 selectRows = None,  # type: list | None
+				 injectDataIntoRows = None,  # type: dict | None
+				 selectRowsAfterLoad = True,
+				 highlight = 0,
+				 highlightColor = None
+				 ):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 		assert isinstance(inject, bool)

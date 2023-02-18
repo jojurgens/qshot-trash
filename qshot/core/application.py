@@ -665,7 +665,7 @@ def get_app_from_parent(widget, require_app=True):
 			if not require_app:
 				return None
 			raise RuntimeError('Could not get app from parent')
-get_app = get_app_from_parent
+get_app = get_app_from_parent # type: Application | None
 
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
@@ -721,7 +721,7 @@ def connect_app2018(thing, app=None, name='', signals=None,
 		##			warnings.warn("You ain't got mail") # disappeared in a refactor
 		##		return
 		raise NotImplementedError('app signals')
-	return app
+	return app # type: Application
 
 
 def connect_app(thing, app=None, name='', require_app=True):
@@ -739,7 +739,7 @@ def connect_app(thing, app=None, name='', require_app=True):
 		raise AttributeError('Could not determine name of widget')
 
 	app.register_widget(name, thing)
-	return app
+	return app # type: Application
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
@@ -758,7 +758,7 @@ def restart_app(current):
 			widget.note_signal.disconnect()
 			widget.note_signal.connect(lambda x: appi.execute_command(x))
 	current.__dict__ = {}
-	return appi
+	return appi # type: Application
 
 def _init_class(name, app, **kwargs):
 	# trying out a few things - factory and such

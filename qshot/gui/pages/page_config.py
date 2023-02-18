@@ -1,6 +1,7 @@
 import types
 import qshot
 from qshot import constants as c
+import qshot.sql.model
 import qshot.config
 
 _projects_with_takes = [
