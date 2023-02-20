@@ -263,6 +263,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'audio_volume': 50
 	    },
 	    'playPrefs': {
+	            'PLAYBACK_BETA_2023': False,
 	            'play_mov_2022':   False,
 	            'play_with':       'rv',
 	            'fullscreen':      False,
