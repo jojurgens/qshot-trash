@@ -110,7 +110,7 @@ def APP_execute_command(self, operation, args):
 		func(**args)
 
 	else:
-		qshot.RAISE_HELL('boom boom badilla')
+		#qshot.RAISE_HELL('boom boom badilla')
 		__superclass_hack.execute_command(self, operation, args)
 
 def screenGrab(appi, entities):

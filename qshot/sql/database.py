@@ -13,6 +13,12 @@ There are several ways of forcing which MySQL database Qshot should use
 Note that the database must be selected on startup - it can not be changed during a Qshot session.
 
 """
+#|Cmd arg   | Env var |  Info
+#|--|--|--|
+#| database | QSHOT_DATABASE|   booger
+#| testdb| QSHOT_TESTDB|   fuckface
+#| sqlite| QSHOT_SQLITE|   Make a wild guess
+#| sqlite_file| QSHOT_SQLITE_FILE|   Path to SQLite database
 
 from __future__ import print_function, absolute_import
 import os, sys

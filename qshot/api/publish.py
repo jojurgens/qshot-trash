@@ -81,8 +81,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project = _base.resolve('Project', project, precommit=qshot._NOCOMMIT)
-			entity  = _base.resolve(entity_type, entity, project, precommit=qshot._NOCOMMIT)
+			project_record = _base.resolve('Project', project, precommit=qshot._NOCOMMIT)
+			entity_record  = _base.resolve(entity_type, entity, project, precommit=qshot._NOCOMMIT)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
@@ -111,10 +111,10 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# TODO: Add to existing records
 			if entity_type=='Asset':
 				workfile.link_type = 'Asset'
-				workfile.link_code = entity[0].code
-				workfile.assets = entity
+				workfile.link_code = entity_record[0].code
+				workfile.assets = entity_record
 			elif entity_type == 'Shot':
-				workfile.shots = entity
+				workfile.shots = entity_record
 			print('\n%s\n%s' % (workfile.assets[0],
 								workfile.__repr__(['step', 'link_code'])))
 

@@ -81,7 +81,7 @@ class GridLoader(object):
 		                   % (self.__class__.__name__, self.pageType, caller))
 
 		self._TIMING = _TIMING() if _TIMING else None
-		if any([select_rows, limit, injectDataIntoRows]):
+		if any([select_rows, injectDataIntoRows]):
 			qshot.RAISE_HELL('okay, it IS used')
 
 		caller += 'PageGrid.load >' # deprecate
@@ -869,15 +869,15 @@ class GridLoader(object):
 
 
 	def fillGrid(self,
-				 entities = None,  # type: list[dict]
+				 entities = None,                # type: list[dict]
 				 inject = False,
 				 emit_selection_changed = None,  # type: bool | None
 				 caller = '?',
-				 selectRows = None,  # type: list | None
-				 injectDataIntoRows = None,  # type: dict | None
+				 selectRows = None,              # type: list | None
+				 injectDataIntoRows = None,      # type: dict | None
 				 selectRowsAfterLoad = True,
 				 highlight = 0,
-				 highlightColor = None
+				 highlightColor = None           # Qtgui.QColor | list(int) | str
 				 ):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
@@ -897,6 +897,25 @@ class GridLoader(object):
 
 			if not hasattr(self.DADDY, 'page_type'):
 				qshot.RAISE_HELL('filthy monkey bug')
+
+			elif self.DADDY.page_type=='Take'\
+			     and hasattr(self.DADDY, 'HACKSHIT_EntityTab'):
+				# Fix Knut's load Qtake bug - entity_lists not cleared in all places
+				# This must be implemented everywhere, but only Take subtab in 2.2.3
+				#
+				# We want to have the SAME entities everywhere. Lots of TODO
+				id_grid = id(self.entityList)
+				id_page = id(self.DADDY.ENTITY_LIST2)
+				id_cont = id(grid.DATA.gridRows18)
+
+				grid._clearGrid()
+
+				del(self.entityList[:])
+				id_grid2 = id(self.entityList)
+				id_page2 = id(self.DADDY.ENTITY_LIST2)
+				id_cont2 = id(grid.DATA.gridRows18)
+				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
+					qshot.RAISE_HELL('data mismatch after clear')
 			else:
 				grid._clearGrid()
 			return

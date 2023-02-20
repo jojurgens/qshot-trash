@@ -261,8 +261,8 @@ class PanelManager(object):
 class HappyPanels(object):
 	"""
 	Previous PanelManager is quite a mess. Reimplementing it.
-	This will ONLY hold methods for getting panels and panes - any methods
-	that manipulate these belong on EntityPage_Gui
+	This will ONLY hold methods for getting panels and panes.
+	Any methods that manipulate these belong on EntityPage_Gui
 	"""
 
 	def __init__(self,
@@ -1090,7 +1090,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 		self.toggleRightPane = \
 			qth.makeAction(self, 'Toggle Right Pane',
-			              lambda: self.pageGui.togglePane(editPane=True),
+			               lambda: self.pageGui.togglePane(editPane=True),
 			               ic('animal coelho icon rabbit rabbits'),
 			               checkable=True)
 

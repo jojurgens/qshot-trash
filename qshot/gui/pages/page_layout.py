@@ -118,11 +118,11 @@ class PageLayout(_Widget):
 	_log = loggers.getLogger(__name__+'.PageLayout')
 
 	def __init__(self,
-				 parent,	                         # type: qshot.gui.pages._stuff.EntityPage_mainWidget
-				 APPX,                               # type: qshot.core.application.Application | qshot.application.QshotApp
+	             parent,	                         # type: qshot.gui.pages._stuff.EntityPage_mainWidget
+	             APPX,                               # type: qshot.core.application.Application | qshot.application.QshotApp
 	             classes = None,                     # type: dict | None
 	             objectName2018 = '',
-	             projectname = 'ViggoVaskerTissen',
+	             projectname = '',
 	             page_type = '',
 	             has_text_search = False,
 	             sidebar_width = None,               # type: int | None

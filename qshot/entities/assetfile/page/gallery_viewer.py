@@ -141,7 +141,7 @@ class ToolBar(mediaviewer.ToolBar):
 			                   tooltip=tooltip,
 			                   checkable=True,
 			                   #shortcut = 'Alt+%s' % shortcut
-							   )
+			                   )
 		self._statusActions['rev'].setChecked(True)
 
 		self._actionGroup = QtGui.QActionGroup(self)

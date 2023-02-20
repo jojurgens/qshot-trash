@@ -10,23 +10,6 @@ DEFAULT_STYLE = 'Plastique'
 if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
 
-##if qshot._GUI_STYLE=='motif':
-##	DEFAULT_STYLE = 'motif'
-##if qshot._GUI_STYLE=='white':
-##	DEFAULT_STYLE = 'WindowsVista'
-
-##def qApplication(qapp=None):
-##	"""
-##	Return QApplication instance. Creates it if it doesn't already exist
-##	"""
-##	instance = QtGui.QApplication.instance()
-##	if instance and qapp and instance is not qapp:
-##		raise Exception('instance is not qapp')
-##	if not instance:
-##		return QtGui.QApplication(sys.argv)
-##	return instance
-
-
 
 def _showWidget(widget=None, parent=None):
 	if hasattr(widget, 'show'):
@@ -37,25 +20,6 @@ def _showWidget(widget=None, parent=None):
 		widget.widget.show()
 	else:
 		parent.show()
-
-
-##def mayaWindow():
-##	if 'maya' not in sys.executable.lower():
-##		return None
-##
-##	# PySide
-##	import qshot
-##	import maya.OpenMayaUI as apiUI
-##
-##	if qshot.qt.QT_VERSION=='PySide':
-##		import shiboken
-##		ptr = apiUI.MQtUtil.mainWindow()
-##		if ptr is not None:
-##			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-##	else:
-##		import sip
-##		mainWindow = apiUI.MQtUtil.mainWindow()
-##		return sip.wrapinstance(long(mainWindow), QtCore.QObject)
 
 
 def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True,
@@ -151,13 +115,10 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 
 
 if __name__=='__main__':
-	#from qtlib.demos import
-
-
-	class Demo2(QtGui.QMainWindow):
+	class _Demo(QtGui.QMainWindow):
 		def __init__(self, parent):
 			# must call parent MainWindow class first
-			super(Demo2, self).__init__(parent)
+			super(_Demo, self).__init__(parent)
 
 			# required. This will be the parent to rest of the gui
 			# Make sure you set this as the window's central widget
@@ -175,5 +136,5 @@ if __name__=='__main__':
 			# Execute the Qt ui file
 			#self.gui.setupUi(self.widget)
 
-	launch(Demo2, dark=True, sysexit=False)
-	launch(Demo2, sysexit=True)
+	launch(_Demo, dark=True, sysexit=False)
+	launch(_Demo, sysexit=True)
