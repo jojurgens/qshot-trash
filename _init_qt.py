@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = r'S:\pipeline\qscripts\qshot\qsdwesdwdw2w212.png'
+_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
 
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
@@ -138,7 +138,7 @@ class _SplashScreenDummy(object):
 
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = False
-_MAX_DIMENSIONS = (650, 650) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (650, 750) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
@@ -249,9 +249,9 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()
-	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-												 Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	##if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+	##	splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
+	##											 Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

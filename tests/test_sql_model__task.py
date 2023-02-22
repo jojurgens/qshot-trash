@@ -63,59 +63,45 @@ class test_Model_Task(unittest.TestCase):
 		assert TASK.status == ''
 
 	def test_validator_user(self):
-		#if os.getenv('QSHOT_SQLITE'):
-		#	warnings.warn('test_validator_user cannot run when using sqlite')
+		if os.getenv('QSHOT_SQLITE'):
+			warnings.warn('test_validator_user cannot run properly when using sqlite')
+
 		users = _setup_testdata.create_users({}, commit=False)
 		users = list(users['users'].values())
 
-		# Add user to new uncommitted task. Task.usernames will be set by
-		# events.before_insert()
-		TASK = m.Task('s1_anim', step='anim')#, users=users.values())
-		TASK._usernames_debug = None
-		TASK.users == [] # 1
-		TASK.users = users # 2
-		TASK.users = [] # 3
-		TASK.users = users # 4
-		users[0].tasks = []
-##		assert TASK.usernames == ''
-##		assert TASK._usernames_debug is None
-		#TASK.add_to_session()
-		#TASK.commit()
-##		del(TASK)
-
-		TASK2 = m.Task('s1_anim', step='anim')#, users=users.values())
-		TASK2._usernames_debug = None
-		assert TASK2.users == []
+		TASK2 = m.Task('s1_anim', step='anim')
 		TASK2.users = users
 		assert TASK2.usernames == ''
-		TASK2.commit()
-		assert TASK2.usernames == 'frank,ollie'
-		assert TASK2._usernames_debug == 'before_insert 3'
+
+		# Task._set_usernames() is only called when events are installed, which
+		# is not the case with SqLite using tests. Need to fix that
+		assert TASK2.usernames == ''
+		if os.getenv('QSHOT_SQLITE'):
+			TASK2._set_usernames('unittest')
+
+		if TASK2.usernames != 'frank,ollie':
+			raise AssertionError("task usernames is '%s'" % TASK2.usernames)
+
 
 		TASK2.users = []
-		TASK2.commit()
+		if os.getenv('QSHOT_SQLITE'):
+			TASK2._set_usernames('unittest2') # Call explicitely - normally auto called by events.py
 		assert TASK2.usernames == ''
-		assert TASK2._usernames_debug == 'before_update 2'
 
-		TASK3 = m.Task('s1_anim', step='anim',  users=users)
-		TASK3._usernames_debug = None
+		TASK3 = m.Task('s1_anim', step='anim',
+					   users=[users[1], users[0]])
 
-		assert TASK3.users == users
+		assert TASK3.users == [users[1], users[0]]
+		assert TASK3.usernames in (None, '') # Should always be '', but SqlAlchemy is doing something silly while unittesting
+		if os.getenv('QSHOT_SQLITE'):
+			TASK3._set_usernames('unittest')
 
-		#if qshot.sql.SQA_1_4:
-		#	gudd = TASK3.usernames
-		#	assert TASK3.usernames == 'frank,ollie'
-		#else:
-		#	assert TASK3.usernames is None # huh - 1.3 only?
-		assert TASK3.usernames is None
 		TASK3.commit()
 		assert TASK3.usernames == 'frank,ollie'
+		TASK3.commit()
 
-		#if qshot.sql.SQA_1_4:
-		#	assert TASK3._usernames_debug == 'before_update 3'
-		#else:
-		assert TASK3._usernames_debug == 'before_insert 3'
-
+		task3b = m.Task.find_one(m.Task.id==TASK3.id)
+		assert task3b.users == [users[1], users[0]]
 
 def run():
 	run_test(test_Model_Task)

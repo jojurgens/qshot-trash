@@ -23,7 +23,7 @@ You can also create an SqLite database for testing
 
    python manage.py -createdb -sqlite
 
-If -sqlite_file is provided, he database will be persisted to disk.
+If -sqlite_file is provided, the database will be persisted to disk.
 Otherwise, it only exists in memory, and all changes are lost the moment you
 close Qshot. ::
 
@@ -42,13 +42,15 @@ parser = argparse.ArgumentParser()
 if __name__=='__main__':
 	gr = parser.add_argument_group('Database')
 
-	gr.add_argument('-createdb',
-					action = 'store_true',
-					help = ("Create all database tables. An empty database must"
-							" be created manually first in MySQL. If this has"
-							" already been run and the database tables exist,"
-							" any NEW table will be added, whereas new columns"
-							" on existing tables must be added manually"))
+	gr.add_argument(
+		'-createdb',
+		action = 'store_true',
+		help = ("Create all database tables. An empty database must"
+				" be created manually first in MySQL. If this has"
+				" already been run and the database tables exist,"
+				" any NEW table will be added, whereas new columns"
+				" on existing tables must be added manually")
+	)
 
 	gr.add_argument('-add_default_data',
 					action = 'store_true')

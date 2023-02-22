@@ -86,23 +86,21 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 								  step = self.step,
 								  shots = (self.entity
 										   if self.entity_type == 'Shot' else None),
-								assets = (self.entity
+								  assets = (self.entity
 											if self.entity_type == 'Asset' else None),
-								#tasks = tasks,
-										  versions = versions,
-										  project = entity.project,
-										  commit = True)
+								  #tasks = tasks,
+								  versions = versions,
+								  project = entity.project,
+								  commit = True)
 
 	def _doCreateNote(self, **kwargs):
 		try:
 			note = api_note.create(**kwargs)
-		except Exception as err:
+		except:
 			import sys
-			if widget:
-				from qshot.qt import QtGui
-				QtGui.QMessageBox.critical(self, 'No such luck',
-										   'Saving note failed',
-										   QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(self, 'No such luck',
+									   'Saving note failed',
+									   QtGui.QMessageBox.Ok)
 			six.reraise(*sys.exc_info())
 		return note
 

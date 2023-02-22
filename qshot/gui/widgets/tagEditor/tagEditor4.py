@@ -247,15 +247,6 @@ class TagColumn4(qgrid.columns.Column):
 			}
 		return entry
 
-	# 2020-07-05 @tags-refactor/cleanup
-	##def _onDelegateSetModelData(self, view, editor, index, values):
-	##	# good god, this is ugly, but just want to get this to work.
-	##	# This needs to be refactored to using signals as soon as possible
-	##	view.APP_HACK.execute_command('tags_updated',
-	##	                              {'colname': self.code,
-	##	                               'rowdata': index.internalPointer().itemRowSourceData,
-	##	                               'values': values})
-
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)
 		return values['display']

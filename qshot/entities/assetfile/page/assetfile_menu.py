@@ -83,12 +83,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 		self.addSeparator()
 
-		self.makeAction('Create Photoshop Note (beta)',
-	                    callback=self.editInPhotoshop,
-	                    enabled=os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
-	                                           r"\com.qvisten.qshotphotoshop\js\main.js"),
-	                    icon=qicons.apps.photoshop.QIcon)
-		self.addSeparator()
+		##self.makeAction('Create Photoshop Note (beta)',
+	    ##                callback=self.editInPhotoshop,
+	    ##                enabled=os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
+	    ##                                       r"\com.qvisten.qshotphotoshop\js\main.js"),
+	    ##                icon=qicons.apps.photoshop.QIcon)
+		##self.addSeparator()
 
 		if not all([x['format'] =='movie' for x in entities]):
 			if not all([x['format'] in ('imseq','movie') for x in entities]):

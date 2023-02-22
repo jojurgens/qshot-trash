@@ -8,43 +8,59 @@ Now with new and better bugs
 *February 2022*
 
 * Python 3
-  - Most of Qshot works with Python 3. Almost works with PySide 2.
+  - Most of Qshot works with Python 3. Works with PySide 2 except for some evil bugs
 * Asset paths
   - Replace asset paths with Qtemplates
+  - Moved lots of create fiels functionality to `qshot.filesys`
   - New path system on Sabeltann
   - Start supporting variants on assets
-* QLoad upgrade
+* QLoad 4  
   - Works with Qtemplates - both 2020 and 2023 templates
+  - Variants support
+  - Improved SideBar with Task step filters
   - Gui improvements
 * Started work on QProject
   - Added a lot of tables that are synced with Qore - Role, Posituon, etc
   - Started integrating with ReTool
 * Api
-  Rest: Create projects and users
-  Improve and streamline code for dcreating entities
+  - Rest: Create projects and users, works with QApi
+  - Improve and streamline code for creating entities
+  - Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
+  - Fixed passing columns to api find/query
+  - Improved SqLite support, database config; manage.py
+* QProject
+    Added lots'a tables (services, client, software) and a lot of syncing
+    Started implementing ReTool support
+* Qt
+  - ProjexUi cleaning; improve XListWidget
+  - qshot.style: Mega stylesheet cleanup
+  - QGrid: Removed most evil debug code
+  - QGrid: Tried to fix problem with first grouping column disappearing in Qt 5, but failed miserably
+* Fixes
+  - Deprecated enormous amout of old poop
+  - QDebug: Mega cleanup; replace old debug functionality with QDebug.
+
+
 
 Latest fixes:
 
+  * API: Improve setting Task.link_type
   * SQL: Change some column lengths, and turn some very long varchar columns into text.
   * Qproject: Fixes, sync, added TaskWork table & page
   * Use qtemplates-master
-  * Fixed wrong imports of TaskWork getters; deleted old code
   * Fixes from cleanup & relations branches
   * api rest create/update works with ReTool
   * Simplified DatabaseConfig, testdb
   * requirements.py caps SQLAlchemy version dependency at 1.4, Dockerfile fixes, Docker build debug output
   * API: Quick'n dirty rest updatecreating projects & users
-  * API: Improve setting Task.link_type
   * QLoad: Fixed using publish filepath, not dev, when reffing pub
   * QLoad: Disabled funky grouping
-  * QProject: Added lots'a tables (services, client, software) and a lot of syncing
+  * QProject: 
   * QProject: Renamed Role/Position tables; mega update schema and sync
   * Repaired asset drag'n drop to work with new path system
   * 3.9.0-beta9b - Skattefun shitty fun (tm)
   * Restored qshot.programs.maya.read_ascii
-
-
-ADDED PYTHON 3 SUPPORT
+-------------------------------------------------------------------------------
 
 QLOAD
   * Filter missing files, publsihed only
@@ -97,24 +113,17 @@ API
   * SQL: Removed Slate -> ShotGroup relation
   * API: Avoid tablename error on aliased tables
   * API: Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
-  * API: add_to_session arg when creating SqlAclhemy records
-  
+  * API: add_to_session arg when creating SqlAclhemy records  
   * SQL: Improve auto setting created_at, 'created_by_str', retired
   * api: Added better repr, repr_object (moved from list base class)
   * api: better EngtityList repr, repr_object()
   * api: Added reader methods: Asset get_shotinfo(), Task get_work()
   * Funky new csv exporter. This provides data in the same format as when exporting CSV from gui, and is compatible with Kenneth's Google Sheets setup
-  
   * SQL Department table; association proxy
-  * Extract Project & User to separate package; working on Department and Roles
-  * Extracting Project and User tables with Git history
-  * Extracting Project and User tables with Git history
   * Extract Project & User to separate package; working on Department and Roles
   * Added api.create, api.rest.create
   * Added qshot.api.rest
   * Fixed passing columns to api find/query
-  
-
   * config.naming cleanup; moved get_versionname_from_path() to Version model
   * ProjectCache: Refetch project if not found in cache, in case it's brand new
   * Clean config.naming; moved get_versionname_from_path() to Version model
@@ -124,6 +133,8 @@ API
   * Houdini fixes
   * Maya fixes; improve sys.path hacks
   
+-------------------------------------------------------------------------------
+
 **Qt Style:**
   * Optionally pass widget to applyStyle() - uses QApplication otherwise
   * get_status_color() optionally return QColor
@@ -143,6 +154,8 @@ API
   * Create multiple TaskWorks at te same time - Multi-select tasks in ActivityPanel and pass list of tasks up to main QCLock app, loop through tasks and create those we need
   * QClock ActivityPanel: Improve DebugPanel
   * QClock ActivityPanel: Apply text filters on next load
+  
+-------------------------------------------------------------------------------
  
 Fixes 
   * SqLite fixes
@@ -182,6 +195,8 @@ Fixes
   * Added env vars 'QSHOT_MYSQL_URL', 'QSHOT_TEST_DB' to override database
   * Cleaning apps/export_data
   
+-------------------------------------------------------------------------------
+
 qdebug fixes
   * qdebug: Moved assert_raises(), run_test() to qdebug/helpers.py
   * Deleted lib/debug.py; deprecated functions that have been moved to QDebug
@@ -195,11 +210,6 @@ qdebug fixes
   * qdebug: Cleanup showTracebackDialog()
   * Merge QDebug branch to 3.7
   * Removing self.app from context menus
-  
-  
-Qt style
-  * PySide2 qrc; css typo; apply style cleanup
-  * QTSTYLE - mega refactor of Qt stylesheets and color settings
 
 
 3.8.2

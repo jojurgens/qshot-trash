@@ -149,29 +149,7 @@ class Gui(qshot.core.gui.Gui):
 			import qshot.entities.note.note_application as nt
 			self._notes = nt.NoteApplication(self)
 		return self._notes
-	"""
-	def _show_shabang_kaboohm(self, operation, args):
-		entities = args['entities']
-		import qshot.apps.scan_versions.gui as gui
 
-		project = {'id':entities[0]['project']['id'],
-		           'code':entities[0]['project']['code'],
-		           'path_root':entities[0]['project']['path_root']}
-		entities = [{'id':x['id'],
-		             'code':x['code']} for x in entities]
-
-		app = gui.BatchGuiApp(self.app, self.window, project, # APP OK 2018-10-27
-							  what = operation, shots = entities)
-		app.build_gui()
-		self.register_thing('BatchGuiApp', app)
-		app.window.show()
-
-	def scan_versions(self, args):
-		return self._show_shabang_kaboohm('export_versions_dialog', args)
-
-	def export_movies(self, args):
-		return self._show_shabang_kaboohm('export_movie_dialog', args)
-	"""
 	def show_qload(self, parent, showSplashScreen=True, exec_=True):
 		qshot.RAISE_HELL('old app.gui show_qload()')
 		if showSplashScreen:
@@ -195,7 +173,6 @@ class Gui(qshot.core.gui.Gui):
 			qapp = QtGui.QApplication.instance()
 			qapp.exec_()
 
-
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		qshot.RAISE_HELL('old app.gui scan_movies()')
 		entities = entities or self.app.selectedEntities()
@@ -210,18 +187,6 @@ class Gui(qshot.core.gui.Gui):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
-
-	#---------------------------------------------------------------------------
-	# GUI commands
-	#---------------------------------------------------------------------------
-	def __gui_commands(self): pass
-
-	# callbacks
-	## 2020-07-05 @tags-refactor/cleanup
-	##def tags_updated(self, colname, rowdata, values):
-	##	"""Called from TagColumn1 and TagEditor1 after saving tags"""
-	##	import qshot.gui.widgets.tagEditor as tageditor
-	##	tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
 	#---------------------------------------------------------------------------
 	# COMMANDS
