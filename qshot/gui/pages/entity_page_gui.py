@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=1
+# pyright: reportGeneralTypeIssues=true
 
 """
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
@@ -13,7 +13,7 @@ __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, time
 import types # type: ignore
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 ttm = time.time
 
 

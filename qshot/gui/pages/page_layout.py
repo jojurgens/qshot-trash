@@ -11,7 +11,7 @@ so we probably never will - unless we change the whole layout to using ui files
 __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 import sys
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 
 import qshot
 from qshot import loggers as loggers

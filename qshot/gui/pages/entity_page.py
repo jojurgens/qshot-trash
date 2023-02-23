@@ -1,15 +1,15 @@
-# pyright: reportGeneralTypeIssues=1
+# pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
 from qshot.qsix import map2
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 
-import sys, os, time
+import sys, time
 import datetime as dt
 import warnings
 import types # type: ignore
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 ttm = time.time
 
 import sys, time
@@ -24,14 +24,12 @@ if TYPE_CHECKING:
 
 
 from qshot.qgrid import constants as qgconst
-import qshot.qgrid.controller as qgrid_controller
 
 import qshot
 from qshot import Path, constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-from qshot.lib.dicts import sdict
 import qshot.gui.menus
 
 from . import _stuff
@@ -40,7 +38,6 @@ from . import entity_grid
 from . import entity_grid_save_refactor
 
 from qshot import loggers
-import qshot._timing as _timing
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
@@ -948,13 +945,13 @@ class EntityPage(object):
 		self._log.debug(what)
 		if 'tm' in args:
 			self._log.info('_command_delegator {0:.3f} sec: {1}, {2}'
-			               .format(time.time()-tm, what, args))
+			               .format(time.time()-args['tm'], what, args))
 
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
 
 		elif what=='reloadPage':
-			self.reloadGrid(**args)
+			self.reloadGridFromPage(**args)
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
@@ -987,7 +984,7 @@ class EntityPage(object):
 		elif what=='copyUrl':
 			import urllib
 			rv, session = self.getRvSession()  # type: ignore
-			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session)
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session) # py 3!
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
@@ -1096,9 +1093,8 @@ class EntityPage(object):
 			self.__dict__.setdefault('entityPageDialogs', {})
 			key = (args['entity_type'].lower(), self.project['code'])
 
-			if key not in self.entityPageDialogs:
+			if key not in self.entityPageDialogs: # type: ignore
 				import qshot.application
-				app = qshot.core.application.get_app_from_parent(self)
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
 				dlg = func(
 					parent=self.widget,

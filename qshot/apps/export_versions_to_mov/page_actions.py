@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 
 from qshot import Path
 from qshot.qt import QtGui

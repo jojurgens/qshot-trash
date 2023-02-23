@@ -61,7 +61,7 @@ edit_in_photoshop
 import os, sys, time
 import warnings
 import weakref
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 import six
 TOTAL_TIME = time.time()
 
@@ -84,7 +84,7 @@ import qshot
 qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
-from qshot.qsix import basestring
+from qshot.qsix import basestring, map2
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -397,7 +397,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
 		DEFAULT_SIZE = 11
-		cnf = self.config_global
 		if not getattr(QtGui, 'qApp', None):
 			return # pyside
 		font = QtGui.QApplication.font();
@@ -684,7 +683,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
-		currentPage =  page
 		if CONFIG.use_view_under_mouse: # False
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})

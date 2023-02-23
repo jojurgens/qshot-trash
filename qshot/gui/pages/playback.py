@@ -192,9 +192,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self.createAction(
 		    'Playback 2023 beta', 'PLAYBACK_BETA_2023',
-		    lambda x: self.setSettingsValue(
+		    lambda checkState: self.setSettingsValue(
 		        what = 'PLAYBACK_BETA_2023',
-		        value = settings['PLAYBACK_BETA_2023']
+		        value = checkState
 		        ),
 		    checked = settings['play_mov_2022'],
 		    parent = self

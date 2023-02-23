@@ -47,6 +47,12 @@ _PY3 = _sys.version_info.major == 3
 _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []
 
+if _sys.version_info.major==3:
+	from typing import TYPE_CHECKING # type: bool
+else:
+	# typing module is missing from at least some Maya and Nuke versions
+	TYPE_CHECKING = False
+
 _QGRID = 2 # if 'dev' in __file__ else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
@@ -121,7 +127,7 @@ def qload(): # deprecate
 	from . import startup
 	startup.startup()
 	print('import qshot; qshot.qload()')
-	import qload.launch 
+	import qload.launch
 	return qload.launch.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
@@ -241,7 +247,7 @@ class Command(object):
 
 	def show_traceback(self, exception):
 		from qshot.lib.qdebug.widgets import showTracebackDialog
-		dlg = showTracebackDialog(self.parent)
+		showTracebackDialog(self.parent)
 
 	def registerGuiToMainWindow(self, what, gui):
 		self.__log.debug('%s %s' % (what, gui))

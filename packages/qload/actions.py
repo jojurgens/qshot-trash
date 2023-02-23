@@ -6,7 +6,7 @@ import os, sys, time
 import datetime as dt
 import warnings
 import weakref
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 
 import qshot
 import qshot.core

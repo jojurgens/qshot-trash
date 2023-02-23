@@ -3,7 +3,7 @@ from qshot.qsix import basestring, unicode, long
 
 import time
 from copy import deepcopy
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
 	from . import entity_grid
 	import qshot.gui.pages.entity_page_gui

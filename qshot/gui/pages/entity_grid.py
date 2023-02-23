@@ -1,7 +1,7 @@
 from __future__ import absolute_import
 from qshot.qsix import basestring
 
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 
 import qshot
 import qshot.constants as c
