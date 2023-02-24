@@ -444,7 +444,10 @@ class TaskWorkTab(PagePanel):
 			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
 
 		if ids:
-			data = api._gui_find('TaskWork', [[match_column, 'is', ids]])
+			data = api._gui_find('TaskWork',
+			                     [[match_column, 'is', ids],
+			                      ['hours', 'larger', 0],
+			                      ['hours', 'is_not', None]])
 			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
 		else:
 			self.content._clearPage()

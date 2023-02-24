@@ -145,10 +145,7 @@ class NukeActions(QtCore.QObject):
 			if not v:
 				parentMenu.addSeparator()
 			else:
-				if v[0] >= 11:
-					icon = qicons.logos.nuke7.QIcon # yellow icon
-				else:
-					icon = qicons.logos.nuke8.QIcon # red icon
+				icon = qicons.logos.nuke8.QIcon # red icon
 				args = {'step': step,
 				        'widget': parentMenu,
 				        'nuke_version': v[0],
@@ -215,7 +212,7 @@ class NukeActions(QtCore.QObject):
 			created[0].startfile()
 
 		app = qshot.get_app(self)
- 		app.show_info(msg.format(**locals()))
+		app.show_info(msg.format(**locals()))
 
 	def copyFolderPath(self, files):
 		clipboard = QtGui.QApplication.clipboard()

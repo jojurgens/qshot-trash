@@ -17,6 +17,8 @@ if __name__ == '__main__':
 from qshot import api
 from qshot.sql.model import Asset, Task
 
+PROJECTNAME = 'bukkene'
+CSV = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\projects\bukkene\BUK_ Export to Qshot.csv'
 def read_csv():
 
 	with open(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\projects\heltsuper\heltsuper_assets_2021-05-12.csv', 'rt') as f:
@@ -51,8 +53,8 @@ def _get_missing_assets(rows):
 		print('\n'.join(['{} ({})'.format(*miss) for miss in sorted(missing)]))
 	return missing
 
-def create_missing_assets(project, rows):
-	missing = _get_missing_assets(rows)
+def create_missing_assets(project, rows, missing=None):
+	missing = missing or _get_missing_assets(rows)
 
 	new_assets = []
 	for code, asstype in missing:
@@ -96,11 +98,12 @@ def _get_missing_tasks(rows):
 		   commit =  True,
 		   **kw):
 		   """
-def create_missing_tasks(project, rows):
+def create_missing_tasks(project, rows, missing_tasks=None):
+	missing = missing or _get_missing_assets(rows)
 	assets = Asset.find(Asset.projectname=='heltsuper')
 	assets = dict((ass.code, ass) for ass in assets)
 
-	missing_tasks = _get_missing_tasks(rows)
+	missing_tasks = missing_tasks or _get_missing_tasks(rows)
 	if missing_tasks:
 		new_tasks = []
 		for taskdata in missing_tasks:
@@ -116,8 +119,11 @@ if __name__=='__main__':
 	project = api.resolve('Project', 'heltsuper')
 	rows = read_csv()
 
-	create_missing_assets(project, rows)
-	create_missing_tasks(project, rows)
+	missing_assets = _get_missing_assets(rows)
+	missing_tasks = _get_missing_tasks(rows)
+
+	create_missing_assets(project, rows, missing_assets)
+	create_missing_tasks(project, rows, missing_tasks)
 
 	tasks = api.find('Task', [['asset_id', 'is_not', None],
 							  ['projectname', 'is', 'heltsuper']])

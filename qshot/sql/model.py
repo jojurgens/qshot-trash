@@ -1250,15 +1250,13 @@ class TaskGroup(EntityBase,
 	updated_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: Opprettetav (TidsBanken user id > qshot user id - not terribly important)")
 	created_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretDato")
 	updated_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretAv (TidsBanken user id > qshot user id - not terribly important)")
-
+	fm_activitiesstudio_id = sq.Column(sq.Integer,  doc = 'Qore equivalent to TaskGroupDefault')
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', id=%s, tb=%i)"\
+		return u"%s(code='%s', id=%s, tb=%s)"\
 			   % (self.__class__.__name__, self.code, self.id, self.tb)
 	__str__ = __repr__
 
-class TaskGroupDefaults(EntityBase,
-						DeclarativeBase,
-						_b.ProjectLink_mixin):
+class TaskGroupDefaults(EntityBase, DeclarativeBase):
 	__tablename__ = 'TaskGroupDefaults'
 	_column_gui_settings = {}
 

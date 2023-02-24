@@ -11,10 +11,9 @@ from .cache import Cache
 from . import _debug as qdbg
 from .. import config
 
-def get_qs_hours(
-	user_id, # type int | long
-	dates, # type: list[dt.datetime]
-):
+def get_qs_hours(user_id, # type int | long
+				 dates, # type: list[dt.datetime]
+				 ):
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!

@@ -3,16 +3,10 @@
 
 from  __future__ import absolute_import
 import time
-import datetime as dt
 
 
 import qshot
-from qshot.qsix import basestring
 from qshot import loggers
-from qshot import icons2 as qicons
-from qshot.qt import qtawesome
-from qshot.apps.qclock.api.old import qshot_readers
-from qshot.qsix import basestring
 
 def qshot_schema(entity_type):
 	from qshot.sql.schema import SCHEMA
@@ -42,11 +36,10 @@ except ValueError:
 from qshot.api import execute_query
 from qshot.sql.model import Task, Asset
 from qshot.sql.helpers import replace_sessions
-from qshot.apps.qclock.api.filemaker import execute_fm_query
 from qshot.apps.qclock import app_core #imp.filemaker import execute_fm_query
-import qshot.lib.qdebug as qdebug
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
+from . import reader
 
 class ActivityApp(app_core.App):
 	_name = 'ActivityApp'
@@ -68,14 +61,14 @@ class ActivityApp(app_core.App):
             running_gui = running_gui
         )
 
-		self.api = Api()
+		self.reader = reader.Reader()
 
 	def set_context(self, context=None):
 		if context:
 			self.context = context
 		else:
 			tm = time.time()
-			projects = self.api.get_projects()
+			projects = self.reader.get_projects()
 			self.context = Context(projects, [], None)
 			msg = (u'Set Context `{}` in {:.1f} seconds'
 				   .format(self.context, time.time()-tm))
@@ -102,7 +95,7 @@ class ActivityApp(app_core.App):
 		if refresh_projects:
 			self._log.debug('Context: Refresh projects')
 			active_project = curr_ctx.active_project
-			projects = self.api.get_projects()
+			projects = self.reader.get_projects()
 
 		if active_project and active_project != curr_ctx.active_project:
 			# Project has changed, so clear the data that belonged to
@@ -126,9 +119,9 @@ class ActivityApp(app_core.App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.api.get_activities(project = active_project,
-                                                 week = self._parent_app.context.week,
-												 user = self._parent_app.context.user)
+			activities = self.reader.get_activities(project = active_project,
+													week = self._parent_app.context.week,
+													user = self._parent_app.context.user)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 
 		if refresh_tasks:
@@ -139,18 +132,18 @@ class ActivityApp(app_core.App):
 			# task is selected if available
 			self._log.debug('context: Refresh tasks')
 			curr_ctx.tasks = []
-			tasks = self.api.get_tasks(active_project  or curr_ctx.active_project,
-                                       active_activity or curr_ctx.active_activity)
+			tasks = self.reader.get_tasks(active_project  or curr_ctx.active_project,
+										  active_activity or curr_ctx.active_activity)
 			self._log.debug('context: Fetched %i tasks' % len(tasks))
 
 		args = {}
 		for key, passed, previous in (
             ('projects',        projects       , curr_ctx.projects),
-                    ('activities',      activities     , curr_ctx.activities),
-                        ('tasks',           tasks          , curr_ctx.tasks),
-                        ('active_project',  active_project , curr_ctx.active_project),
-                        ('active_activity', active_activity, curr_ctx.active_activity),
-                        ('active_tasks',     active_tasks    , curr_ctx.active_tasks)):
+			('activities',      activities     , curr_ctx.activities),
+			('tasks',           tasks          , curr_ctx.tasks),
+			('active_project',  active_project , curr_ctx.active_project),
+			('active_activity', active_activity, curr_ctx.active_activity),
+			('active_tasks',     active_tasks    , curr_ctx.active_tasks)):
 			if passed is None:
 				args[key] = previous
 			else:
@@ -248,152 +241,13 @@ class ActivityApp(app_core.App):
 		else:
 			raise RuntimeError('No idea what to do about this')
 
-	def show_warning(self, title, message):
-		if not self.window:
-			raise RuntimeError('%s - %s' % (title, message))
-		from qshot.qt import QtGui
-		QtGui.QMessageBox.warning(self.window, title, message,
-                                  QtGui.QMessageBox.Ok)
+##	def show_warning(self, title, message):
+##		if not self.window:
+##			raise RuntimeError('%s - %s' % (title, message))
+##		from qshot.qt import QtGui
+##		QtGui.QMessageBox.warning(self.window, title, message,
+##                                  QtGui.QMessageBox.Ok)
 
-
-class Api(object):
-	_log = loggers.getLogger(_LOGNAME + '.Api')
-
-
-	def get_projects(self, state='active'):
-		from qshot.api.cache import ProjectCache2
-		qs_projects = ProjectCache2.filter('status', 'active')
-
-		# Separate QShot and none-Qshot projects. This isn't really supported in
-		# the database while we swicth from Qore to TiffBiffen
-		projects = []
-		for prj in qs_projects:
-			if prj.year is None or prj.year < 2022:
-				continue
-			data = prj.__dict__.copy()
-			data['_is_qshot'] = prj.submenu.lower() != 'Qore'
-			data['_is_active'] = prj.status == 'Active'
-			data['icon'] = self._get_project_icon(data)
-			projects.append(data)
-		return projects
-
-	def _get_project_icon(self, project):
-		if project['_is_qshot']:
-			return qshot.api.project.guess_project_icon(project)
-		else:
-			return qshot.api.project.guess_project_icon(project['name'])
-
-	def get_activities(self, project, active_only=False, week=None, user=None):
-		self._log.debug('Fetch activities for project {code} ({id})'.format(**project))
-		activities = execute_query('SELECT * from TaskGroup'
-                                      ' WHERE project_id=%i'
-									  ' ORDER BY code'
-									  % project['id'])
-		"""
-		if user:
-			# Query TaskWork in order to know which activities have already been
-			# added for current user this month/week. Needs some work Bug: it's
-			# considering the whole month, not just current week
-			now = dt.datetime.now()
-			existing_activities_on_qa_hours = \
-                execute_fm_query('SELECT sheet_activity_id from qa_hours'
-								 ' WHERE sheet_year={year} AND sheet_month={month}'
-								 '   AND sheet_employee_id={user_fm}'
-								 .format(year = now.year,
-										 month = now.month,
-										 user_fm = user['fm']))
-			existing_activities_on_qa_hours = [x['sheet_activity_id']
-                                               for x in existing_activities_on_qa_hours]
-		else:
-			existing_activities_on_qa_hours = []
-		"""
-
-		# Do some hacky updates - add icons and take care of sorting Qshot steps
-		from qshot.config.tasks.step import STEPS3
-		activity_dict = {}
-		##print('\n'.join([u'{entity_type}/{step}/{asset_type} - {label}'.format(**ac) for ac in activities]))
-		for ac in activities:
-			update = {}
-			update['_is_qshot']  = all([ac['entity_type'], ac['step']])
-			update['_is_active'] = not ac['ended'] # fixme: also use starting_date?
-			update['_is_added'] = False # ac['id'] in existing_activities_on_qa_hours
-
-			if update['_is_qshot']:
-				if ac['entity_type'].lower()=='sequence':
-					update['listwidget_group'] = 'sequence'
-				else:
-					update['listwidget_group'] = 'asset'
-				step = STEPS3._all.get(ac['step'])
-				if step:
-					key = (ac['entity_type'],
-                           (ac['asset_type'] or ''),
-						   step.weight, step.code)
-				else:
-					key = ('zzz', ac['tep'])
-			else:
-				key = ('zzz', ac['label'])
-				update['listwidget_group'] = 'qore'
-
-			update['icon'] = self._get_activity_type_icon(ac)
-			ac.update(update)
-			activity_dict[key] = ac
-
-		activities_sorted = [activity_dict[key] for key in sorted(activity_dict)]
-		return activities_sorted
-
-	def _get_activity_type_icon(self, ac):
-		qshot_entity_type = (ac['entity_type'] or '').lower()
-		if qshot_entity_type.lower()=='asset':
-			asset_type = (ac['asset_type'] or '').lower()
-			if asset_type == 'char':
-				return qicons.qshot.action_pose
-			elif asset_type=='set':
-				return qtawesome.icon('ph.house', color='white', opacity=0.7)
-			return qicons.shotgun.Asset
-		elif qshot_entity_type.lower()=='sequence':
-			return qicons.shotgun.Shot
-		else:
-			return qicons.shotgun.Task
-
-	def get_tasks(self, project, activity):
-		# ToDo:
-		#  Optimize this query
-		#  Filter by assigned user, status etc
-		#  Maybe cache results.
-		#  Throw away SqlAlchemy objects, and only use the required data
-		tm  = time.time()
-		replace_sessions()
-		link_type = activity['entity_type']
-		query = Task.query(joined_load = [link_type.lower()])\
-                    .filter(Task.project_id == project['id'],
-			                Task.link_type == link_type,
-			                Task.status != 'omt',
-			                Task.step == activity['step'])\
-			        .order_by(Task.code)
-
-		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
-		if str(activity['asset_type']).lower()=='prop':
-			# Painful hack that has cost so much pain: All other asset types
-			# (vehicles, setdress, etc) count as props
-			query = query.join(Task.asset)\
-                .filter(Asset.type.notin_(('char', 'set')))
-		elif activity['asset_type']:
-			query = query.join(Task.asset)\
-                .filter(Asset.type==activity['asset_type'])
-
-		tasks = query.all()
-		data = [t.extract() for t in tasks]
-		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
-		return data
-
-	def get_recent_tasks(self, user_id):
-		#self._log.debug(str(user_id))
-		return qshot_readers.recent_tasks(user_id,
-                                          query_name='App.api.get_recent_tasks')
-
-	def get_user_tasks(self, user_id):
-		#self._log.debug(str(user_id))
-		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')

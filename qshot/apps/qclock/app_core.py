@@ -1,6 +1,8 @@
 import datetime as dt
 import qshot
 import qshot.startup
+from qshot.qsix import basestring
+
 
 class App(object):
 	_name = ''

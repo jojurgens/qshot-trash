@@ -1,7 +1,8 @@
 """
-Moving a bunch ofg ProjectPaths methods here, to make the rest of the code more manageable
+Moving a bunch of ProjectPaths methods here, to make the rest of the code more manageable
 """
 import qshot
+from qshot.qsix import unicode, basestring
 from qshot import odict
 from qshot import Path
 PATH = Path

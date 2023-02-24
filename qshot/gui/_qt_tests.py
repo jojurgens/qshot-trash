@@ -147,13 +147,11 @@ def cycleAllPages(window):
 	setPage('Version')
 	setPage(qshot.constants.GALLERY)
 	setPage('Playlist')
+	setPage('Render')
 
-	setPage('Skattefunn')
 	if qshot.USERNAME in qshot.config._GDPR:
 		setPage('TaskWork')
 		setPage('Work')
-		#setPage('Qa_hours')
-		#setPage('Qa_activities')
 	setPage('GitLog')
 	setPage('SmLightSetup')
 	setPage('ColumnSchema')
@@ -226,7 +224,7 @@ def runGalleryTest(window):
 	splitter = pageGui.page_layout.centerSplitter
 	hSplitSize = splitter.sizes()
 	if hSplitSize[1] < 40:
-		splitter.setSizes([hSplitSize[0] // 2, 
+		splitter.setSizes([hSplitSize[0] // 2,
 						   hSplitSize[0] // 2])
 		QtGui.QApplication.processEvents()
 

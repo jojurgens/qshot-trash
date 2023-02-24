@@ -252,7 +252,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 		else:
 			label = 'Tasks'
 
-		self.daddy.addLazyTab(panels.LinkedTasksTab, tabname=TABNAMES.task, trf_pageType='Task',
+		self.daddy.addLazyTab(panels.LinkedTasksTab,
+							  tabname = TABNAMES.task,
+							  trf_pageType = 'Task',
 		                      label = label,
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
@@ -261,8 +263,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_hello = '24rta')
 
 	def _addTaskWorkTab(self):
-		self.daddy.addLazyTab(panels.TaskWorkTab, tabname=TABNAMES.taskWork, trf_pageType='TaskWork',
-		                      label = 'Work',
+		self.daddy.addLazyTab(panels.TaskWorkTab,
+							  tabname = TABNAMES.taskWork,
+							  trf_pageType = 'TaskWork',
+		                      label = 'Time Logs',
 		                      icon = ima.icon2('clock-o'),
 		                      trf_initialView = 'initialView',
 		                      trf_defaultGrouping='',

@@ -41,7 +41,7 @@ import qshot
 qshot._RUNNING_QCLOCK = True
 qshot._QCLOCK_VERSION = 3
 qshot._DEPRECATE_QORE = True
-from qshot.qsix import basestring, unicode, range2, reload
+from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.lib.helpers as h
 from qshot.qt import QtGui # type: ignore
