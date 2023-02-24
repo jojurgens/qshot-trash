@@ -63,6 +63,18 @@ if CONFIG2:
 	__all__.append('Config2')
 
 
+
+_DANGER_ZONE = {
+	'Version':  ['_metadata'],
+	'Asset':    ['_path_meta'],
+	'Sequence': ['_note_count'],
+	'Shot':     ['_metadata'],
+	'Note':     ['attachment', 'attached_files'],
+	'Movie':    ['_info'],
+	'User':     ['_read_notes']
+}
+
+
 def commit(events=None):
 	_b.EntityBase.commit(events)
 
@@ -682,6 +694,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
 	def add_metadata(self, key, value):
+		qshot.RAISE_HELL('deprecatec column')
 		if not key and isinstance(value, dict):
 			# replace existing metadata
 			for k, v in value.items():
@@ -697,6 +710,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def  data(self):
+		qshot.RAISE_HELL('deprecated column')
 		if self._metadata:
 			return eval(self._metadata)
 		else:
@@ -1737,9 +1751,9 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 
 
 	if _dbconf.db_name.startswith('qshot5'):
-		message        = sq.Column(sq.Text)
+		comments        = sq.Column(sq.Text)
 	else:
-		message        = sq.Column(sq.Unicode(9999), default=u'')
+		comments        = sq.Column(sq.Unicode(9999), default=u'')
 	data            = sq.Column(sq.PickleType, info={'no_events': True})
 	audit           = sq.Column(sq.String(256))
 

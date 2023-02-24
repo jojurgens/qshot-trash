@@ -48,11 +48,11 @@ class TestLoggedInUser(unittest.TestCase):
 
 		st.LoggedInUser.clear(refetch=False)
 		st.LoggedInUser._USERNAME = self.username
-		print('driten', st.LoggedInUser._USERNAME)
 
 	def test_auto_setting_user(self):
 		# Create a random entity. The user will be fetched and set on
 		# LoggedInUser automatically
+		# THIS TEST ISNT DOING WHAT ITS SUPPOSED TO
 		assert st.LoggedInUser._USERNAME == self.username
 		prj = m.Project('hello').add_to_session(commit=True)
 		assert st.LoggedInUser._USER.login == self.username

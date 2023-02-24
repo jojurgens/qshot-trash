@@ -1,10 +1,13 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long
 
 import time
-import pprint
 from copy import deepcopy
+from qshot import TYPE_CHECKING
+if TYPE_CHECKING:
+	from . import entity_grid
+	import qshot.gui.pages.entity_page_gui
+
 
 import qshot
 from qshot.lib import qdebug
@@ -16,6 +19,7 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.reader2 as read2
 import qshot.gui.readers as rd
+import qshot.reader2
 from _init_qt import SPLASHSCREEN
 
 from qshot import loggers
@@ -36,15 +40,21 @@ SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
 BETA35 = qshot.__version__.startswith('3.9')
 
+
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.LOADING.load')
 	_loadprog = loggers.getLogger('qshot.LOADING.loadprog')
 	_loadtime = loggers.getLogger('qshot.LOADING.time')
 
-	def __init__(self, grid, APPX, project, parent, pageType, DADDY):
+	def __init__(self,
+				 grid,     # type: entity_grid.PageGrid
+				 APPX,     # type: qshot.core.application.Application | qshot.application.QshotApp
+				 project,  # type: dict
+				 parent,   # type: entity_grid.PageGrid
+				 pageType, # type: str
+				 DADDY     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
+				 ):
 		self.daddyGrid = grid
-		from . import entity_grid
-		isinstance(grid, entity_grid.PageGrid)
 
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'GridLoader', False) # make restartable?
 		self.project = project
@@ -53,24 +63,27 @@ class GridLoader(object):
 		self.DADDY = DADDY
 		self._setCurrentFilters(qshot.NULL, caller='GridLoader.__init__')
 		self._logTiming = _LogTiming(self.pageType)
-		isinstance(self.app18, qshot.application.QshotApp)
 
 	def load17(self,
-	           filters = None,
+	           filters = None, # type: list | dict | None
 	           clear = False,
 	           force = False,
 	           maintain_selection = True,
 	           clear_subtabs = True,
 	           caller = '',
-	           select_rows = None,
+	           select_rows = None, # type: list | None
 	           emit_selection_changed = False,
-	           limit = None,
+	           limit = None, # type: int | None
 	           injectRows2018 = False,
 	           injectDataIntoRows = None,
 	           **kwargs):
 		self._loadlog.info("%s.load() - page: %s, caller: %s"
 		                   % (self.__class__.__name__, self.pageType, caller))
+
 		self._TIMING = _TIMING() if _TIMING else None
+		if any([select_rows, injectDataIntoRows]):
+			qshot.RAISE_HELL('okay, it IS used')
+
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
 			SPLASHSCREEN.showMessage('Loading data', True)
@@ -377,11 +390,7 @@ class GridLoader(object):
 												  caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
-				if not BETA35 and qshot._QGRID_ENTITY:
-					e.set_relationship_attr('tasks', tasks.get(e['id']), [])
-				else:
-					e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
-				##	e['_tasks'] = result['tasks_by_entity'].get(e['id'], [])
+				e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
 
 				_print_timing_8371(self, entity_list)
 
@@ -553,7 +562,6 @@ class GridLoader(object):
 	def _loadVersionsOLD(self, instantLoad, entity_list, TITS):
 		parent = self.daddyGrid
 		self._loadlog.debug('')
-		tm = time.time()
 
 		tm1 = time.time()
 		columns = rd.VERSION_LOAD_COLUMNS['Version']['main']
@@ -576,14 +584,12 @@ class GridLoader(object):
 				shots_by_id[shot_id]['version_latest'] = version
 
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					if BETA35:
-						qshot.RAISE_HELL('qshot._QGRID_ENTITY')
 					if qshot._QGRID_ENTITY:
 						for c in version._KoLuMnS:
 							shots_by_id[shot_id]['Version>'+c] = version[c]
-						else:
-							for c in version.keys():
-								shots_by_id[shot_id]['Version>'+c] = version[c]
+					else:
+						for c in version.keys():
+							shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
 					if version['_thumbnail']:
@@ -605,7 +611,7 @@ class GridLoader(object):
 			                                    'GridLoader._loadVersions>version')
 
 		if _PRINT_TIMING:
-			TITS.prnt('bgLoad versions (inject = %s)' % inject, self.pageType,
+			TITS.prnt('bgLoad versions', self.pageType,
 			          'inject %i versions'  % len(versions), time_build=True)
 			self._loadlog.debug(TITS.message)
 
@@ -862,11 +868,17 @@ class GridLoader(object):
 			self.DADDY.clearSubtabs()
 
 
-	def fillGrid(self, entities=None, inject=False,
-	             emit_selection_changed=None, caller='?',
-	             selectRows=None, injectDataIntoRows=None,
-				 selectRowsAfterLoad=True,
-	             highlight=0, highlightColor=None):
+	def fillGrid(self,
+				 entities = None,                # type: list[dict]
+				 inject = False,
+				 emit_selection_changed = None,  # type: bool | None
+				 caller = '?',
+				 selectRows = None,              # type: list | None
+				 injectDataIntoRows = None,      # type: dict | None
+				 selectRowsAfterLoad = True,
+				 highlight = 0,
+				 highlightColor = None           # Qtgui.QColor | list(int) | str
+				 ):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
 		assert isinstance(inject, bool)
@@ -875,15 +887,11 @@ class GridLoader(object):
 		assert isinstance(selectRows, (type(None), list, tuple))
 		assert isinstance(highlight, int)
 
-		try:
-			entity_count = entities._listcount()
-		except:
-			entity_count = len(entities)
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
-					% (self.__class__.__name__, entity_count, caller))
+					% (self.__class__.__name__, len(entities), caller))
 		self._loadlog.debug(_msg); del _msg
 
-		if not entity_count:
+		if not len(entities):
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
@@ -950,7 +958,7 @@ class GridLoader(object):
 			self._selectRowsAfterLoad(selectRows, emit_selection_changed,
 									  highlight, highlightColor)
 			self.daddyGrid.finishedLoadingAllSignal.emit()
-		message = _printtime_2415(self, tm)
+		_printtime_2415(self, tm)
 
 		grid.view3().setCursor(Qt.ArrowCursor)
 
@@ -976,6 +984,7 @@ class GridLoader(object):
 
 		if not selectRows and emit_selection_changed is not False:
 			# Make Randi happy - auto select the first row
+			# FixMe: This isn't always the best way to go
 			m = grid.model()
 			root = m.rootItem
 			first = root.child(0)
@@ -1029,7 +1038,6 @@ def _stupid_load_debug(kwargs, filters):
 
 
 def _printtime_0292(self, tm):
-	return
 	if _TIMING:
 		tm, xx, message = \
 		    PRTIME('update entList', self.pageType,
@@ -1135,6 +1143,6 @@ class _LogTiming:
 				'[TIMING]: Slow Load - _loadProgressively db request: %s #393hr9' % round(time.time()-tm, 3)])
 
 		for level, msg in messages:
-			record = self.log._log(level, msg, None)#, frame=-2)
+			self.log._log(level, msg, None)
 		return messages
 

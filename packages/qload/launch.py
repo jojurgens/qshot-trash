@@ -1,11 +1,10 @@
 from __future__ import print_function
 import os, sys
-import warnings
 
 try:
-	import sqlalchemy
+	import sqlalchemy # type: ignore
 except ImportError:
-	from qshot.sql._sqlalchemy_imports import sqlalchemy
+	from qshot.sql._sqlalchemy_imports import sqlalchemy # type: ignore
 
 def _setup_logging():
 	from qshot import loggers
@@ -30,7 +29,6 @@ import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
 
-import qload
 from qload.gui import window
 from qload import application
 from qload import overrides
@@ -99,70 +97,11 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		qshot.report_message('Started QLoad %s' % qshot.__version__,
 							 'info',
 							 extra_data={'user': qshot.USERNAME, 'exe': exe})
-		
+
 	return app, gui
 
-"""
-def reload_app(current):
-	from qshot.qt import QtCore
-	qshot.refresh()
-	restarts = application.QloadApp.__restarts__
-
-	app = application.QloadApp(parent_app = current._parent_app,
-		                          parent_widget = current._parent_widget,
-		                          projectname = current._default_project,
-	                              registry=current.registry,
-	                              overrides=overrides.OVERRIDES)
-	application.QloadApp.__restarts__ = restarts + 1
-
-	for k in ('registry', 'window', 'project', 'context'):
-		setattr(app, k, getattr(current, k))
-
-	application
-	app._install_commands()
-
-	import qshot.gui.main_config as cnf
-	#cnf.__shared_state = {}
-	app.config_global = cnf.GuiConfig(app.window, app)
-
-	for name, things in app.registry.connected_dict.items():
-		for thing in things:
-			if hasattr(thing, 'appx'):
-				thing.appx = app
-			elif hasattr(thing, 'APP_HACK'):
-				thing.APP_HACK = app
-
-	for  k in ['engine',
-		       '_commands',
-		       '_dbconfig',
-		       'cache',
-		       '_default_project',
-		       'api',
-		       'gui']: # clearing global_config fails
-		thing = getattr(current, k, None)
-		if thing is not None and hasattr(thing, '__dict__'):
-			if qshot.qt.QT_VERSION=='PySide' and isinstance(thing, QtCore.QObject):
-				continue
-			try:
-				thing.__dict__ = {}
-			except Exception as err:
-				warnings.warn(repr(err))
-	current.__dict__ = {}
-
-	title = app.window.windowTitle().split(' [App restart: ')[0]
-	app.window.setWindowTitle('%s [App restart: %i]' % (title, restarts))
-
-	LOG.info('Reloaded %s' % app)
-	app.__dict__.setdefault('_deleted', [])
-	for dlg in app.registry.things['screenGrabDialog']:
-		app._deleted.append(dlg)
-		dlg.deleteLater()
-	app.registry.things['screenGrabDialog'] = []
-
-	return app
-"""
 def _main():
-	app, gui = launch(project='pipepath')
+	app, gui = launch(project='pipepath') # type: ignore
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:

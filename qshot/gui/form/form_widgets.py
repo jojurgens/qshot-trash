@@ -453,12 +453,15 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.setIconSize(QtCore.QSize(290, 163))
 
 	def setThumbnail(self, thumbnail):
-		if thumbnail:
+		if thumbnail and thumbnail.get('thumbnail_path'):
 			if '%i' in thumbnail['thumbnail_path']:
 				path = thumbnail['thumbnail_path'] % 320
 			else:
 				path = thumbnail['thumbnail_path']
 			self.setImage(path)
+		else:
+			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
+
 
 	def setImage(self, path):
 		self._log.debug('')

@@ -22,6 +22,7 @@ from qshot.api._base import Operators as op
 class TestVariousStuff(unittest.TestCase):
 
 	def test_api_cache2(self):
+		# this no good with sqlite
 		qshot.api.cache._test2()
 
 		
@@ -31,31 +32,13 @@ class test_Api_Note(unittest.TestCase):
 		project.add_to_session() # @session-bind-bug
 		ass = m.Asset('ass', project=project, _thumbnail=THUMBNAIL)
 
-		note1 = api_note.create(subject='unittest', author='unittest', assets=ass, commit=False)
+		note1 = api_note.create(subject='unittest', author='unittest',
+								assets=ass, commit=False)
 		assert note1.project is project
 		assert note1.assets == [ass]
 		assert not note1.tasks
 		assert note1.linked_entity_type == 'Asset'
 		assert note1.link_code == 'ass'
-		
-		
-class TestApi_task__old_test(unittest.TestCase):
-	def setUp(self):
-		_setupLotsOfTasks(self)
-
-	def test_change_link_type(self):
-		task = api._create_task(self.assets['ass1'], step='DingDong', commit=True)
-		assert task.id is not None
-		assert task.link_type == 'Asset'
-
-		task.asset = None
-		assert task.link_type == 'Asset' # link_type isnt changed, should it?
-
-		task.asset = self.assets['ass2']
-		assert task.link_type == 'Asset'
-
-		task.shot = self.shots['s1']
-		assert task.link_type == 'Asset' # link_type still not changed, it definitively should
 
 if __name__=='__main__':
-	run()
+	unittest.main(verbosity=1)

@@ -250,7 +250,7 @@ def get_paths(projectname = '',
 	# --------------------------------------------------------------------------
 	# dragon scenefolder dgn_parent
 	if local_shoot and machine:
-		args['dgn_parent'] = LOCAL_ROOT_UNC % (machine, projectname)
+		args['dgn_parent'] = LOCAL_ROOT_UNC.format(project=projectname)
 	elif local_shoot:
 		args['dgn_parent'] = LOCALDIR.format(project=projectname)
 	elif TAKES_IN_SHOTDIR:

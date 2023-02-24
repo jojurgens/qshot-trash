@@ -3,19 +3,23 @@
    Project code or database id
 
 * **steps**:
-   List of steps to submit, separated by spaces. For example ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']`` - or ``$python submit_version.py -project MyMovie -steps anim render comp``. If empty, all steps are submitted - unless ``exclude_steps`` is passed.
+   List of steps to submit, separated by spaces. For example
+   ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']``
+   - or ``$python submit_version.py -project MyMovie -steps anim render comp``.
+   If empty, all steps are submitted - unless ``exclude_steps`` is passed.
 
 * **steps**:
-   List of steps to skip when ``steps`` is empty and we're submitting *all* steps. Note that *animatic* and *shoot* are always skipped.
+   List of steps to skip when ``steps`` is empty and we're submitting *all* steps.
+   Note that *animatic* and *shoot* are always skipped.
 
 * **seqs**:
    List of sequence codes or ids. When passing codes, project must be passed as well.
 
 * **shots**:
-   List of shot codes or ids. When passing codes,, project must be passed as well.
+   List of shot codes or ids. When passing codes, project must be passed as well.
 
 * **version**:
-   List of shot codes or ids. When passing codes,, project must be passed as well.
+   List of shot codes or ids. When passing codes, project must be passed as well.
 
 * **minimum_length:** Don't convert image sequences shorter than this.
 
@@ -31,7 +35,6 @@ from __future__ import print_function, division
 import six
 
 import os, sys, time
-import socket
 from datetime import datetime
 
 
@@ -49,7 +52,6 @@ from qshot.qsix import long
 from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
-from qshot.lib.qdead.api import query as qdead_query
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
 import qshot.apps.export_versions_to_mov.util as util # from .
 

@@ -49,7 +49,7 @@ class SideBarGui(_SideBarGui_base):
 
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
-		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
+		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page) # type: ignore
 		acc.setObjectName(acc.WIDGETNAME)
 
 		acc.setFrameShape(QtGui.QFrame.NoFrame)
@@ -84,6 +84,7 @@ class SideBarGui(_SideBarGui_base):
 		# on all pages. Or is it already?
 		# Or, wait - _boxConfig2018 is already doing this. We don't really
 		# need this method at all
+		boxOrder = []
 		if not self.sideBarGuiSavedPrefs.get('prefsOverride-2022-10-03-sidebar_boxOrder'):
 			boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
 			if boxOrder and len(boxOrder)>1 and 'dates' in boxOrder and boxOrder[1] != 'dates':
@@ -471,7 +472,7 @@ class SideBar(object):
 		self.app18.preferences2018.save_preferences()
 		# set self.sideBarPrefs again. Not sure we need this
 		self.sideBarPrefs \
-		    = self.app18.preferences2018.get(self.objectName(), {})
+		    = self.app18.preferences2018.get(self.objectName(), {}) # type: dict
 	saveSettings = _appPrefs_save
 
 	def __signals(self): pass

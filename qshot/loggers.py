@@ -233,7 +233,7 @@ def _getDefaultLevel():
 	return logLevel
 
 
-def getLogger(name, level=0):
+def getLogger(name, level=0, BOLLE=False):
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
 	current_class = Logger.manager.loggerClass
@@ -246,8 +246,10 @@ def getLogger(name, level=0):
 
 	if level:
 		logger.setLevel(level)
-##	_LOGGERS[name] = logger
-	return logger
+	return logger # type: QshotLogger
+
+def getQshotLogger(name, level=0):
+    return getLogger(name, level) # type: QshotLogger
 
 if 'dev' in __file__:
 	log1 = logging.getLogger('PythonLoggingSucks')

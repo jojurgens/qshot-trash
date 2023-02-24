@@ -31,13 +31,14 @@ def find(args):# dict):
         if get_thumbnail:
             columns.append('_thumbnail')
 
-    if isinstance(args['filters'], dict):
+    if isinstance(args.get('filters'), dict):
         entities = api_find(entity_type.capitalize(),
                             columns = columns,
                             map_entity=False,
                             **args['filters'])
     else:
-        entities = api_find(entity_type.capitalize(), args['filters'],
+        entities = api_find(entity_type.capitalize(),
+                            args.get('filters'),
                             columns = columns,
                             map_entity=False)
     entities.execute()

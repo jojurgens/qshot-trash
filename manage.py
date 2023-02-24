@@ -23,7 +23,7 @@ You can also create an SqLite database for testing
 
    python manage.py -createdb -sqlite
 
-If -sqlite_file is provided, he database will be persisted to disk.
+If -sqlite_file is provided, the database will be persisted to disk.
 Otherwise, it only exists in memory, and all changes are lost the moment you
 close Qshot. ::
 
@@ -42,19 +42,19 @@ parser = argparse.ArgumentParser()
 if __name__=='__main__':
 	gr = parser.add_argument_group('Database')
 
-	gr.add_argument('-createdb',
-					action = 'store_true',
-					help = ("Create all database tables. An empty database must"
-							" be created manually first in MySQL. If this has"
-							" already been run and the database tables exist,"
-							" any NEW table will be added, whereas new columns"
-							" on existing tables must be added manually"))
-	"""
-	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('project_statuses', 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test', 'list', '0');
-	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('project_types', 'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App', 'list', '0');
-	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('asset_types', 'Char,Prop,Set', 'list', '0');
-	INSERT INTO `qshot4`.`config` (`code`, `value`, `datatype`, `retired`) VALUES ('project_techniques', '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion', 'list', '0');
-	"""
+	gr.add_argument(
+		'-createdb',
+		action = 'store_true',
+		help = ("Create all database tables. An empty database must"
+				" be created manually first in MySQL. If this has"
+				" already been run and the database tables exist,"
+				" any NEW table will be added, whereas new columns"
+				" on existing tables must be added manually")
+	)
+
+	gr.add_argument('-add_default_data',
+					action = 'store_true')
+
 	gr.add_argument('-database',
 					default = '',
 					help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
@@ -94,6 +94,17 @@ if __name__=='__main__':
 	if args.createdb:
 		from qshot.sql.util import create_db
 		create_db.init()
+
+	if args.add_default_data: # not tested!
+		from qshot.api import execute_query
+		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+					  " VALUES ('project_statuses', 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test', 'list', '0')")
+		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+					  " VALUES ('project_types', 'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App', 'list', '0')")
+		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+					  " VALUES ('asset_types', 'Char,Prop,Set', 'list', '0')")
+		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+					  " VALUES ('project_techniques', '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion', 'list', '0')")
 
 	if args.create_default_user:
 		qshot.startup.create_default_user(os.getenv('USERNAME', os.getenv('USER')))

@@ -61,6 +61,7 @@ edit_in_photoshop
 import os, sys, time
 import warnings
 import weakref
+from qshot import TYPE_CHECKING
 import six
 TOTAL_TIME = time.time()
 
@@ -83,7 +84,7 @@ import qshot
 qshot._QGRID_ENTITY = False
 
 import _qshot_bootstrap
-from qshot.qsix import basestring
+from qshot.qsix import basestring, map2
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -115,6 +116,9 @@ import qshot.gui.main_config as main_config
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
+
+if TYPE_CHECKING:
+	_SPLASHSCREEN = None # set by manage.py
 
 # ==============================================================================
 
@@ -372,10 +376,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
-			self.page().GUI.togglePane(sideBarX=True)
+			self.page().GUI.togglePane(sideBar=True)
 		elif what=='panels':
 			hidden = getattr(self, 'parts_of_gui_hidden', False)
-			showhide = not hidden
 
 			for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
 				widget = page_layout[name]
@@ -394,7 +397,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
 		DEFAULT_SIZE = 11
-		cnf = self.config_global
 		if not getattr(QtGui, 'qApp', None):
 			return # pyside
 		font = QtGui.QApplication.font();
@@ -681,7 +683,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
-		currentPage =  page
 		if CONFIG.use_view_under_mouse: # False
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})

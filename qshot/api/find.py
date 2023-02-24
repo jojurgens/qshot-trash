@@ -427,12 +427,24 @@ def _sanitize_find_arguments(args):
 			else:
 				raise qshot.exc.FilterError('fix_un_nested_filters')
 
+		filtered_filters = []
 		for entry in args['fancyfilters']:
 			if not isinstance(entry, (list, tuple)): # FixMe 2018
 				raise qshot.exc.FilterError("All members of 'filters' must be lists")
-			if not len(entry)==3:
-				raise qshot.exc.FilterError("'filters' entry has wrong length")
+
 			query_condition._check_comparision_argument(entry[1])
+
+			if len (entry) == 4:
+				if  entry[3].get('enable', True):
+					# Added ability to pass a dict with config settings - currently just `enable`
+					# as an optional fourth element in filter list entry.
+					# We need this in Retool, and it might be quite useful in any case
+					filtered_filters.append(entry[:3])
+			elif not len(entry)==3:
+				raise qshot.exc.FilterError("'filters' entry has wrong length")
+			else:
+				filtered_filters.append(entry)		
+			args['fancyfilters'] = filtered_filters
 	return args
 
 

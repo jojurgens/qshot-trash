@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = r'S:\pipeline\qscripts\qshot\qsdwesdwdw2w212.png'
+_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
 
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
@@ -135,10 +135,10 @@ class _SplashScreenDummy(object):
 	def hide(self, *x, **xx): pass
 	def deleteLater(self): pass
 
-
 SPLASHSCREEN = _SplashScreenDummy()
-_TEXT_TOP = False
-_MAX_DIMENSIONS = (650, 650) # should be opposite if splash has portrait orientation
+_TEXT_TOP = True
+_TEXT_COLOR = 'black'
+_MAX_DIMENSIONS = (500, 700) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
@@ -176,9 +176,12 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(222,222,222))
+			if isinstance(_TEXT_COLOR, str):
+				pen = QtGui.QPen(QtGui.QColor(_TEXT_COLOR))
+			else:
+				pen = QtGui.QPen(QtGui.QColor(*_TEXT_COLOR))
 			painter.setPen(pen)
-			font = QtGui.QFont()#'Arial')
+			font = QtGui.QFont()
 			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)
 
@@ -196,21 +199,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
                                  Qt.AlignRight | Qt.AlignBottom,
                                  qshot_version)
 				y -= 30
-
-			try:
-				if DatabaseConfig()._TEST_DB:
-					if _TEXT_TOP:
-						painter.drawText(x + w - 80, y,  75, 15,
-                                         Qt.AlignRight | Qt.AlignTop,
-                                         'test db')
-						y += 17
-					else:
-						painter.drawText(x + w - 80, y+h,  75, 15,
-                                         Qt.AlignRight | Qt.AlignBottom,
-                                         'test db')
-						y -= 17
-			except:
-				pass
 
 			path = __file__.replace('\\','/')
 			if qshot_deploy and qshot_deploy.QSHOT3_MASTER not in path:
@@ -248,10 +236,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	screen = QtGui.QDesktopWidget().screenGeometry()
-	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+	screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+	if screenGeometry.width() < 2000:
 		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-												 Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

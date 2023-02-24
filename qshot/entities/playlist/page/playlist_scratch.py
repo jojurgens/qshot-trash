@@ -44,7 +44,7 @@ def pageReceivedDrop(self, view, rowData, dropped):
 						source_out = version.source_out,
 						audio      = shot.audio,
 						audio_offset = shot.audio_offset,
-						cut_duration = shot.cut_duration,
+						duration = shot.cut_duration,
 						)
 		item.add_to_session()
 		items.append(item)

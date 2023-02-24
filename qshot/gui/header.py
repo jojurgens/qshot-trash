@@ -523,7 +523,7 @@ class ProjectNavBar(object):
 
 	def __init__(self, header):
 		self._header = header
-		self._mainWindow = header._parent
+		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
 		self._buttons = {}
 
 		for k, widget in self._header.__dict__.items():

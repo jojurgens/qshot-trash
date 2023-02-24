@@ -7,7 +7,10 @@ def cleanup_entities(entities):
     entity_data = []
     for ent in entities:
         _remove_debug_data(ent)
-        extract_thumbnail(ent)
+        try:
+            extract_thumbnail(ent)
+        except Exception as err:
+            ent['thumbnail'] = 'error'
         data = {k: v for k, v in ent.items() if not k.startswith('_')}
         if 'project' in data:
             data['project'] = qshot._entity_hash(ent)

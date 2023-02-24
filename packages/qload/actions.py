@@ -6,7 +6,7 @@ import os, sys, time
 import datetime as dt
 import warnings
 import weakref
-
+from qshot import TYPE_CHECKING
 
 import qshot
 import qshot.core
@@ -15,14 +15,14 @@ import qshot.icons2 as qicons
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui
-import qtemplates
 
 from . import constants as c
 from . import integrator
 from . import lib
 from . import publish_scratch
 from .paths import AssetVariation
-if 0:
+
+if TYPE_CHECKING:
     import qload
 
 if c.MAYA:
