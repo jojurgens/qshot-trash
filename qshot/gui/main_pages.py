@@ -31,7 +31,7 @@ class PageManager(QtGui.QWidget):
 	    'standalone_pages': ['Help', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                         'User', 'Note', 'Ticket', 'Candidate',
 	                         'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_hours', 'Skattefunn',
+	                         'Qa_hours', 'Skattefunn', 'TaskGroupDefault'
 	                         ],
 
 	    'Note': {},

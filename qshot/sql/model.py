@@ -1190,6 +1190,23 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_step             = sq.Column(sq.String(16))
 
 
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	__tablename__ = 'TaskGroupDefault'
+
+	code                = sq.Column(sq.String(128), doc = "")
+	category            = sq.Column(sq.String(128), doc = "")
+	number              = sq.Column(sq.Integer,     doc = "NFI number")
+	fm                  = sq.Column(sq.Integer,     doc = "")
+	category            = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+	description         = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+	version             = sq.Column(sq.Integer) # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+
+	_fm_acstudio_name   = sq.Column(sq.String(128), doc = "")
+	_fm_acstudio_label  = sq.Column(sq.String(128), doc = "")
+	_fm_acstudio_category= sq.Column(sq.String(128), doc = "")
+
+	taskgroups = [] # list[TaskGroup]
+
 class TaskGroup(EntityBase,
 				DeclarativeBase,
 				_b.ProjectLink_mixin):
@@ -1197,40 +1214,6 @@ class TaskGroup(EntityBase,
 	Equivalent to Tidsbanken ProjektLinje
 	"""
 	__tablename__ = 'TaskGroup'
-
-	# Trying out something new: Define various column configs used by QGrid
-	# directly on the model class:
-	_column_gui_settings = {
-		'order': [
-			'projectname', 'code', '_qore_activity_name',
-			'id', 'fm', 'tb',
-			'start_date', 'end_date', 'ended',
-			'entity_type', 'asset_type', 'step', 'nfi',
-			'created_at', 'updated_at'
-		],
-		'labels': {
-			'_qore_activity_name': 'Qore Label',
-			'projectname': 'Project'
-		},
-		'widths': {
-			'_qore_activity_name': 99,
-			'asset_type': 53,
-			'code': 124,
-			'created_at': 86,
-			'end_date': 87,
-			'entity_type': 70,
-			'projectname': 95,
-			'start_date': 87,
-			'step': 60
-		}
-	}
-	# from sqlalchemy import Enum
-	#class StatusEnum(Enum):
-	#	ignore  = 0
-	#	synced  = 1
-	#	new     = 2
-	#	updated = 3
-	#	error   = 4
 
 	fm                  = sq.Column(sq.Integer,     doc = 'Filemaker/Qore id')
 	tb                  = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
@@ -1242,29 +1225,29 @@ class TaskGroup(EntityBase,
 	order               = sq.Column(sq.Integer,     doc = "Tidsbanken: 'Sortering'")
 	sync_status         = sq.Column(sq.String(128), doc = "Tidsbanken sync status: ignore, synced, new, updated, error")
 	sync_date           = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
-	entity_type         = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
+	qshot_type          = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
 	asset_type          = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot asset tasks')
 	step                = sq.Column(sq.String(16),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
-	nfi                 = sq.Column(sq.Integer,     doc = 'NFI number?')
+	number              = sq.Column(sq.Integer,     doc = 'NFI number')
 	created_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: OpprettetDato")
 	updated_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: Opprettetav (TidsBanken user id > qshot user id - not terribly important)")
 	created_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretDato")
 	updated_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretAv (TidsBanken user id > qshot user id - not terribly important)")
+
+	# auto completion hacks - these will be set after class has been declared:
+	taskwork               = []   # type: list[TaskWork]
+	taskgroupdefault      = None # type: TaskGroupDefault | None
+	taskgroupdefault_id   = 0
+	taskgroupdefault_name = sq.Column(sq.String(128), doc = "Debug, baby")
+	taskgroupdefault_description = sq.Column(sq.String(256), doc = "Debug, baby")
 
 	def __repr__(self, columns=None):
 		return u"%s(code='%s', id=%s, tb=%i)"\
 			   % (self.__class__.__name__, self.code, self.id, self.tb)
 	__str__ = __repr__
 
-class TaskGroupDefaults(EntityBase,
-						DeclarativeBase,
-						_b.ProjectLink_mixin):
-	__tablename__ = 'TaskGroupDefaults'
-	_column_gui_settings = {}
+sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
-	code                = sq.Column(sq.String(128), doc = "")
-	category            = sq.Column(sq.String(128), doc = "")
-	number              = sq.Column(sq.Integer,     doc = "NFI number")
 
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1445,8 +1428,18 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	status  = sq.Column(sq.String(32))
 	groupname=sq.Column(sq.String(128), info={'no_events': True})
 	_metadata=sq.Column(sq.Text)
-sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
-sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
+
+	# auto completion hacks - these will be created by setup_one_to_many()
+	# after this class has been declared:
+	taskgroup    = None # type: TaskGroup | None
+	task         = None # type: Task | None
+	user         = None # type: User | None
+	taskgroup_id = task_id = user_id = 0
+
+# do it for real...
+sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork', print_=True) # sets taskgroup, taskgroup_id
+sqh.setup_one_to_many(Task, TaskWork, backref='taskwork', print_=True) # sets task, task_id
+sqh.setup_one_to_many(User, TaskWork, backref='taskwork', print_=True) # sets user, user_id
 
 
 class Work(_b.EntityBase, DeclarativeBase):

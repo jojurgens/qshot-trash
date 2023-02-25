@@ -42,10 +42,10 @@ class SideBar(sidebar.SideBar):
 		    'maximumHeight': 200
 		}
 
-		bx18['entity_type'] = {
+		bx18['qshot_type'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Entity Type',
-			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['entity_type'], **xx),
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['qshot_type'], **xx),
 		    'boxSuper': 'ListFilterBox',
 		    'maximumHeight': 80
 		}
@@ -93,7 +93,9 @@ def funky_sqla_select(table='TaskGroup', columns=None, **filters):
 	result = []
 	for row in resultproxy:
 		value = row[0]
-		print(row)
+		if not value:
+
+			continue
 		if value is None:
 			continue
 		entry = {'code': value}
