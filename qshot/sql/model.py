@@ -19,6 +19,7 @@ import sqlalchemy
 from sqlalchemy import DECIMAL, Date, TIMESTAMP
 from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
+from ._sqlalchemy_imports import String, Integer
 
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
@@ -1189,7 +1190,7 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32))
 	qs_step             = sq.Column(sq.String(16))
 
-
+"""
 class TaskGroupDefault(EntityBase, DeclarativeBase):
 	__tablename__ = 'TaskGroupDefault'
 
@@ -1206,6 +1207,171 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	_fm_acstudio_category= sq.Column(sq.String(128), doc = "")
 
 	taskgroups = [] # list[TaskGroup]
+"""
+
+# This failed miserably:
+'''
+from sqlalchemy.sql.schema import ColumnDefault, DefaultClause
+
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	"""NFI accounts"""
+	__tablename__ = 'TaskGroupDefault'
+
+	category       = sq.Column(sq.String(128),
+	                           nullable=False,
+	                           default='negerbolle',
+	                           server_default='pissefitte'
+	                           )# type: str
+	category_label = sq.Column(sq.String(128))  # type: int
+	code           = sq.Column(sq.String(128),
+	                           nullable=False) # type: str
+	label          = sq.Column(sq.String(128)) # type: str
+	number         = sq.Column(sq.Integer,
+	                           unique=True, index=True) # type: int
+	fm             = sq.Column(sq.Integer,
+	                           default=0, server_default='0') # type: int
+	description    = sq.Column(sq.String(128)) # type: str
+	version        = sq.Column(sq.Integer) # type: int
+
+	#_fm_acstudio_name   = sq.Column(sq.String(128), doc='')                  # type: str
+	#_fm_acstudio_label  = sq.Column(sq.String(128), doc='')                  # type: str
+	#_fm_acstudio_category= sq.Column(sq.String(128), doc='')                 # type: str
+
+	# type hint/ auto completion helpers:
+	taskgroups = [] # list[TaskGroup]
+
+	def __init__(self,
+	             code        = '',
+	             category    = '',
+	             label       = '',
+	             number      = None,  # type: int | None
+	             fm          = None,  # type: int | None
+	             version     = None,  # type: int | None
+	             description = '',
+	             created_at  = None,  # type: dt.datetime | None
+	             updated_at  = None,  # type: dt.datetime | None
+	             created_by  = None,  # type: User| None
+	             updated_by  = None,  # type: User| None
+	             created_by_str = '',
+	             updated_by_str = '',
+	             ):
+		args = {k: v for k, v in locals().items() if k != 'self'}
+		super(TaskGroupDefault, self).__init__(**args)
+
+_make_happy_columns(
+    TaskGroupDefault,
+    docstrings = {
+	   'category': 'NFI category',
+	   'category_label': 'Readable category',
+	   'code': 'NFI code',
+	   'category_label': 'Readable NFI code',
+	   'number': 'NFI number',
+       'fm': 'Qore database id',
+       'version': 'NFI accounts version'
+	},
+    default_str = ['category_label', 'label', 'description']
+
+def _make_happy_columns(table, docstrings=None, default_str=None):
+	return
+	if not sqlalchemy.__version__.startswith("1"):
+		return
+	# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
+	# attributes on the Python side. This attribute does not render SQL comments;
+	# use the Column.comment parameter for this purpose."
+	# Just auto set the comment to be the same as the doc string
+	docstrings = docstrings or {}
+	default_str = default_str or []
+
+	for col in table.columns().values():
+		if isinstance(col, sqlalchemy.orm.relationships.RelationshipProperty):
+			continue
+
+		orig_col = col._orig_columns[0]
+		if len(col._orig_columns) > 1:
+			qshot.RAISE_HELL('kolla kolla')
+
+
+		if col.key in docstrings:
+			# `doc` is used by orm, `comment` is added to table in the database
+			if not col.doc:
+				col.doc = docstrings[col.key]
+			if hasattr(col, '_orig_columns'):
+				if not col._orig_columns[0].comment:
+					col._orig_columns[0].comment = docstrings[col.key]
+
+		# This produces some weird errors
+		#if col.key in default_str:
+		#	orig_col.default = ColumnDefault("BOLLE")
+		#	orig_col.server_default = DefaultClause("PISSEFITTE")
+)
+'''
+def _make_column(key, type, conf, **kwargs):
+	"""
+	Experiment with creating columns using various default configs.
+	Makes the actual column declarations cleaner, and is more efficient to maintain
+	"""
+	if key in conf.get('docstrings'):
+		# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
+		# attributes on the Python side. This attribute does not render SQL comments;
+		# use the Column.comment parameter for this purpose."
+		# Just auto set the comment to be the same as the doc string
+		kwargs['doc'] = conf['docstrings'][key]
+		kwargs['comment'] = conf['docstrings'][key]
+
+	if key in conf.get('default_str'):
+		kwargs['default'] = ''
+		kwargs['server_default'] = ''
+
+	col = sq.Column(key, type, **kwargs)
+	col._creation_args = kwargs
+	return col
+
+
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	__tablename__ = 'TaskGroupDefault'
+	_column_config = {
+		'docstrings': {
+		   'category': 'NFI category',
+		   'category_label': 'Readable category',
+		   'code': 'NFI code',
+		   'category_label': 'Readable NFI code',
+		   'number': 'NFI number',
+		   'fm': 'Qore database id',
+		   'version': 'NFI accounts version',
+		   'basjebolle': 'MEGA BOOBS'
+		},
+		'default_str': ['category_label', 'label', 'description', 'basjebolle']
+	}
+	_column = lambda key, type, cnf=_column_config, **kwargs: \
+		_make_column(key, type, cnf, **kwargs)
+
+	#code                = sq.Column(sq.String(128), doc = "NFI code") # type: str
+	#category            = sq.Column(sq.String(128), doc = "NFI category") # type: str
+	#category_label      = sq.Column(sq.String(128), doc = "Readable category")# type: str
+	#number              = sq.Column(sq.Integer,  unique=True, index=True, doc = "NFI number") # type: int
+	#version             = sq.Column(sq.Integer,     doc = "NFI accounts version") # type: int
+	#fm                  = sq.Column(sq.Integer,     doc = "Qore database id") # type: int
+	#category            = sq.Column(sq.String(128), doc = "") # type: str
+	#description         = sq.Column(sq.String(128), doc = "") # type: str
+
+
+	code                = _column('code',           String(128)) # type: str
+	category            = _column('category',       String(128)) # type: str
+	category_label      = _column('category_label', String(128)) # type: str
+	number              = _column('number',         Integer, unique=True, index=True) # type: int
+	version             = _column('version',        Integer)     # type: int
+	fm                  = _column('fm',             Integer)     # type: int
+	category            = _column('category',       String(128)) # type: str
+	description         = _column('description',    String(128)) # type: str
+
+	basjebolle          = _column('basjebolle',     String(128)) # type: str
+
+
+	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
+
+
+del TaskGroupDefault._column_config
+del TaskGroupDefault._column
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
