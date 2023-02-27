@@ -5,7 +5,7 @@ if __name__=='__main__':
         x = os.path.dirname(x)
     imp.load_module('startup', *imp.find_module('startup', [x])).startup()
     del(x,imp)
-
+import datetime as dt
 from qshot.sql.model import TaskGroupDefault, TaskGroup, TaskWork, Project
 import qshot.apps.qclock.api.filemaker as fm
 import qshot.api.db as db
@@ -14,7 +14,7 @@ events.NO_EVENTS2 = True
 
 def sync_studioactivities_taskgroupdefaults():
     activities = fm.execute_fm_query('SELECT * FROM qa_activitiesstudio',
-                                    admin_user=True) # type: list[dict]
+                                    admin_user=True) # type: ignore # type: list[dict]
     acdict = {}
     for ac in activities:
         nfi = ac['number']
@@ -23,86 +23,37 @@ def sync_studioactivities_taskgroupdefaults():
         acdict[nfi][ac['name']] = ac
 
     tgdefs = db.execute_query('SELECT * FROM taskgroupdefault')# type: list[dict]
-    match_name = {}
-    match_numb = {}
-    miss = {}
-
-    for tgdef in tgdefs:
-        code = tgdef['code']
-        acs = acdict.get(tgdef['number'])
-        if acs:
-            if acs.get(code):
-                ac = acs[code]
-                match_name.setdefault(code, [])
-                match_name[code].append(ac)
-                match_numb.setdefault(tgdef['number'], [])
-                match_numb[tgdef['number']].append(ac)
-            else:
-                miss[(tgdef['number'], tgdef['code'])] = tgdef
-        else:
-            miss[(tgdef['number'], tgdef['code'])] = tgdef
-
-    # second round - add qore only activities
-    moreboogers = []
     tgdefs = {tg['number']: tg for tg in tgdefs}
+
+    moreboogers = []
     for number, activities in acdict.items():
-        if number not in tgdefs:
-            for ac in activities.values():
-                args = {
-                    '_fm_acstudio_label': ac['label'],
-                    '_fm_acstudio_name':  ac['name'],
-                    'category':           ac['category_label'],
-                    'code':         ac['name'],
-                    'description': 'Qore Only',
-                    'number':       number,
-                    'retired':      0,
-                    'created_at': ac['created'],
-                    'created_by_str': 'qore'
-                }
-                tgdef = TaskGroupDefault(**args)
-                tgdef.add_to_session()
-                moreboogers.append(tgdef)
+        #if number not in tgdefs:
+        for ac in activities.values():
+            tgdef = TaskGroupDefault(
+                code           = ac['name'],
+                label          = ac['label'] if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
+                category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                #category_label = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                number         = number,
+                created_at     = ac['created'],
+                version        = 1,
+                fm             = ac['id'],
+                created_by_str = 'Qore',
+                description    = ac['description'],
+                qshot_type     = ac['qs_entity_type'],
+                asset_type     = ac['qs_asset_type'],
+                step           = ac['qs_step']
+            )
+            tgdef.add_to_session()
+            moreboogers.append(tgdef)
     TaskGroupDefault.commit()
 
-    taskdef_records = TaskGroupDefault.find() # type: list[TaskGroup]
-    for tdr in taskdef_records:
-        if match_numb.get(tdr.number):
-            for ac in match_numb.get(tdr.number):
-                #if len(match_numb[tdr.number])==1:
-                #ac = match_numb.get(tdr.number)[0]
-                if match_numb[tdr.number][0]['name']==tdr.code:
-                    tdr.fm = ac['id']
-                    tdr._fm_acstudio_label = ac['label']
-                    tdr._fm_acstudio_name = ac['name']
-                    tdr.description = ac['description']
-                    tdr.created_at = ac['created']
-                    tdr.created_by_str = 'Qore'
-                    #print(ac['name'])
-            else:
-                print(tdr.number)
-    TaskGroupDefault.commit()
-##"""
-##class Shot(object):
-##    def __init__(self):
-##        self.data = {
-##            'code': 'foo'
-##        }
-##    @property
-##    def code(self):
-##        """Shot.code - > str"""
-##        return self.__getattribute__('playlist_id') # type: int
-##
-##    @code.setter
-##    def code(self,
-##             value # type: str
-##            ):
-##        self.__setattr__('playlist_id', value)
-##
-##k = Shot()
-##
-##
-##k.code   = 1
-##"""
+def prettify(what, value):
+    if value is None:
+        return ''
+    if what=='category':
+        value = ' '.join(value.split(' ')[1:])
+    return value.replace(' / ', '/').capitalize()
 
 
 def sync_activities_taskgroup():
@@ -110,20 +61,31 @@ def sync_activities_taskgroup():
     activities = fm.execute_fm_query(fm_query, query_name='sync_acivities_taskwork')
 
     taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
-    taskgroupsdefaults = {tgd['number']: tgd for tgd in db.execute_query('SELECT * FROM TaskGroupDefault')}
+    taskgroupsdefaults = TaskGroupDefault.find()
+##    for tgd in taskgroupsdefaults:
+##        if tgd.category=='56 BILDE ETTERARBEID / LABORATORIUM':
+##            tgd.category_label = 'Bilde etterarbeid/lab'
+##        else:
+##            tgd.category_label = prettify('category', tgd.category)
+##        tgd.label = prettify('code', tgd.code)#.replace(' / ', '/').capitalize()
+##    TaskGroupDefault.commit()
+    taskgroupsdefaults = {tgd['fm']: tgd for tgd in taskgroupsdefaults}
+
     projects = {p.fm: p for p in Project.find(Project.fm!=None)}
 
     MAPPING = {
         ('id',             'fm'),
 ##		('id',             'id'),
-        ('Name',           '_qore_activity_name'),
-        ('label',          'code'),
-        ('Number',         'nfi'),
-        ('ended_task',     'ended_task'),
+##        ('Name',           'code'),
+        ('label',          'label'),
+        #('category_label', 'category'),
+        ('Number',         'number'),
+        ('ended_task',     'ended'),
         ('ending_date',    'end_date'),
-        ('qs_entity_type', 'qshot_type'),
-        ('qs_step',        'step'),
-        ('qs_asset_type',  'asset_type'),
+        #('category_label', 'category'),
+        ('Billable',  'billable'),
+        #('order',  'order'),
+        #('order',          'order')
         #('description', 'taskgroupdefault_description'),
         ##'Billable': 0,
         ##'Hours': None,
@@ -154,22 +116,106 @@ def sync_activities_taskgroup():
                            project = projects.get(ac['project_id']),
                            add_to_session=True)
         for fm_column, qs_column in MAPPING:
-            tg[qs_column] = ac[fm_column]
-        tg.project = projects.get(ac['project_id'])
-
-        number = ac['Number']
-        if number:
-            if number in (431017, 431017, 432311, 432319, 434212):
-                number
-
-            if number in taskgroupsdefaults:
-                tg.taskgroupdefault_id = taskgroupsdefaults[number]['id']
-                tg.taskgroupdefault_name = taskgroupsdefaults[number]['code']
-                tg.taskgroupdefault_description = taskgroupsdefaults[number]['description']
+            fm_value, qs_value = tg[qs_column], ac[fm_column]
+            if fm_value != qs_value:
+                #print(u'{tg}  {qs_column} > {fm_column}: {fm_value} > {qs_value}'.format(**locals()))
+                tg[qs_column] = ac[fm_column]
+        do_dang_dang(projects, ac, tg, taskgroupsdefaults)
     TaskGroup.commit()
 
+def do_dang_dang(projects, ac, tg, taskgroupsdefaults):
+    tg.project = projects.get(ac['project_id'])
+    if not ac['activitiesstudio_id']:
+        #if ac['Number'] != tgd.number:
+        tg.errors = 'Missing activitiesstudio_id on qa_activities'#: %s/%s' % (ac['Number'], tgd.number)
+        return
+
+    errors = []
+    tgd = tg.taskgroupdefault = taskgroupsdefaults.get(ac['activitiesstudio_id'])
+    if tgd:
+##        if ac['Name'] == 'PIPELINEUTVIKLER':
+##            print(u'{Number} {Name} {label}'.format(**ac))
+##            ac
+        if ac['Number'] != tgd.number:
+            tg.errors = 'Mismatch on activitiesstudio/activities number %i/%i' (ac['Number'], tgd.number)
+            return
+
+        # CATEGORY
+        tg_category = prettify('', ac['category_label'])
+        if tg_category==tgd.category_label:
+            tg.category = ''
+        else:
+            tg.category = tg_category
+
+        # CODE
+        if ac['Name']==tgd.code:
+            tg.code = '-'
+            tg.label = ''
+        else:
+            tg.code = ac['Name']
+            tg.label = prettify('', tg.code)
+
+        #tg.default_category = tgd.category_label
+        #tg.default_name = tgd.label
+
+        assert ac['Number']==tgd.number
+        #tg.cached_number = tgd.number
+
+        for ac_col, tgd_col in [
+            ('qs_entity_type', 'qshot_type'),
+            ('qs_step',        'step'),
+            ('qs_asset_type',  'asset_type')]:
+            if not ac[ac_col]:
+                ac[ac_col] = ''
+            if tgd[tgd_col].lower() != ac[ac_col].lower():
+                errors.append('%s: %s/%s' % (tgd_col, tgd[tgd_col], ac[ac_col]))
+            tg[tgd_col] = ac[ac_col]
+        if errors:
+            tg.errors = ', '.join(errors)
+
+
+##        if not tg.category:
+##            tg.category = ''
+##        elif tg.category.lower() == tgd.category_label.lower().split(' ')[-1]:
+##            tg.category = ''
+##        if not tg.label:
+##            tg.label = ''
+##        elif tg.label.lower() == tg.code.lower():
+##            tg.label = ''
+##        if tg.code.lower()==tgd.code.lower():
+##            tg.code = '-'
+            #else:
+            #    if ac['label'] == tgd.label:
+            #        ac['label'] = ''
+            #    #else:
+            #    #    tg.label = tgd.label
+            #if ac['name'] == tg.code:
+            #    tg.code = ''
+##            tg.custom_label
+            #    '%s - %s / %s' % (tg.taskgroupdefault.version,
+            #                      tg.taskgroupdefault.category_label or tg.taskgroupdefault.category,
+            #                      tg.taskgroupdefault.label or tg.taskgroupdefault.code)
+"""
+SELECT
+	tg.id, tg.tb,
+	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) as "category",
+	IF(LENGTH(tg.code)>0, tg.code, tgdef.code) as "code",
+	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) as "label",
+	tg.nfi_number as "number",
+	tg.errors
+FROM
+	taskgroup AS tg
+	INNER JOIN
+	taskgroupdefault AS tgdef
+	ON tg.taskgroupdefault_id = tgdef.id
+ORDER BY tgdef.category, tgdef.label
+"""
+
+##def set_taskgroupdefault_labels():
+##    tgs = TaskGroupDefault.find()
+
 if __name__=='__main__':
-    sync_studioactivities_taskgroupdefaults()
+    #sync_studioactivities_taskgroupdefaults()
     sync_activities_taskgroup()
 ##	try:
 ##		sync_activities_taskgroup()
