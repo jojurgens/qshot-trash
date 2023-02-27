@@ -387,15 +387,12 @@ ____ATTRS = []
 def cleanup(data):
 	for col,entry in data.items():
 		____ATTRS.extend(entry.keys())
-		if any([x in entry['doc'] for x in ('Describes an object attribute',
-											'Describes an object property'
-											)]):
-			print(entry['doc'])
-			del(entry['doc'])
-		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
-		#del(entry['doc'])
-		#if entry['info'] == {}:
-		#	del(entry['info'])
+		if not entry['doc'] \
+		   or any([x in entry['doc']
+				   for x in ("String(256) - The entity's name",
+							 'If 1, record should be considered deleted')]):
+			del entry['doc']
+
 		if entry['nullable'] is True:
 			del(entry['nullable'])
 
