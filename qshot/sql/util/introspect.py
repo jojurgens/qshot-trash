@@ -174,6 +174,10 @@ def get_column_metadata(class_, colname, detailed=True):
 
 	            #'collection':  collection
 		        }
+		try:
+			info['doc'] = prop.columns[0].doc
+		except:
+			info['doc'] = ''
 
 		if coltype != 'RelationshipProperty':
 			info['column_info'] = prop.columns[0].info
@@ -383,8 +387,13 @@ ____ATTRS = []
 def cleanup(data):
 	for col,entry in data.items():
 		____ATTRS.extend(entry.keys())
+		if any([x in entry['doc'] for x in ('Describes an object attribute',
+											'Describes an object property'
+											)]):
+			print(entry['doc'])
+			del(entry['doc'])
 		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
-		del(entry['doc'])
+		#del(entry['doc'])
 		#if entry['info'] == {}:
 		#	del(entry['info'])
 		if entry['nullable'] is True:
