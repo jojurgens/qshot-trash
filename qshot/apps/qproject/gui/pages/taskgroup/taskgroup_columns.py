@@ -9,20 +9,20 @@ class CodeDelegate(qgrid.delegates.BaseDelegate):
 	errorColor = QtGui.QColor('yellow')
 	warnColor = QtGui.QColor('orange')
 
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-
-		args = {k: v for k, v in locals().items() if k!='self'}
-		fontColor, bgColor = super(CodeDelegate, self).getColors2019(**args)
-
-		if not rowDataX['taskgroupdefault_name']:
-			return self.warnColor, bgColor
-
-		elif rowDataX['_qore_activity_name'] != rowDataX['code'] \
-		   or rowDataX['taskgroupdefault_name'] != rowDataX['code']:
-			return self.errorColor, bgColor
-		else:
-			return fontColor, bgColor
+##	def getColors2019(self, painter, option, index, columnConfig,
+##                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+##
+##		args = {k: v for k, v in locals().items() if k!='self'}
+##		fontColor, bgColor = super(CodeDelegate, self).getColors2019(**args)
+##
+##		if not rowDataX['taskgroupdefault_name']:
+##			return self.warnColor, bgColor
+##
+####		elif rowDataX['_qore_activity_name'] != rowDataX['code'] \
+####		   or rowDataX['taskgroupdefault_name'] != rowDataX['code']:
+####			return self.errorColor, bgColor
+####		else:
+##		return fontColor, bgColor
 
 class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
 	table = TaskGroup
@@ -32,8 +32,8 @@ class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
 			'projectname', 'code', '_qore_activity_name',
 			'id', 'fm', 'tb',
 			'start_date', 'end_date', 'ended',
-			'qshot_type', 'asset_type', 'step', 'nfi',
-			'created_at', 'updated_at'
+			'qshot_type', 'asset_type', 'step',
+			'nfi_number', 'nfi_category', 'nfi_name',
 		],
 		'labels': {
 			'_qore_activity_name': 'Qore Label',
@@ -52,5 +52,12 @@ class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
 		},
 		'delegates': {
 			'code': CodeDelegate
-		}
+		},
+		'audit': (
+			'project_id',
+			'id', 'fm', 'tb',
+			'sync_date',
+			'sync_status',
+			'taskgroupdefault_id'
+		)
 	}

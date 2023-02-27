@@ -43,29 +43,6 @@ UPDATE VERSION SET version_number=39 WHERE version_number = 0 AND CODE LIKE '%v0
 update  Project set STATUS='Active' WHERE id IN (1552, 1533, 1535, 1536, 1528, 1538, 1537, 1539, 1541, 1540, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1534, 1549, 1550, 1524, 1551, 1527) ORDER BY code
 
 
-ALTER TABLE `foo` ADD COLUMN `barf` INT(11) NULL DEFAULT NULL COMMENT 'HoHey' AFTER `id`,
-	ADD COLUMN `sync_date` DATETIME NULL DEFAULT NULL COMMENT 'sadadfsadf' AFTER `sync_status`,
-	CHANGE COLUMN `sync_status` `sync_status` VARCHAR(32) NULL DEFAULT '' COMMENT 'ignore, new, updated, synced, error' AFTER `fm`,
-	ADD COLUMN `taskgroup_id` int(11) NULL COMMENT 'Relationship to TaskGroup' AFTER `_metadata`,
-	ADD COLUMN `taskgroup_name` varchar(255) NULL COMMENT 'Cached TaskGroup name. Read only' AFTER `taskgroup_id`,
-	ADD CONSTRAINT `TaskWork_TaskGroup` FOREIGN KEY (`taskgroup_id`) REFERENCES `qshot4_dev`.`taskgroup` (`id`)
-	#, ADD COLUMN `sync_status` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Status of sync with Tidsbanken: ignore, synced, new, updated, error' AFTER `tb`
-	#, ADD COLUMN `sync_date` DATETIME NULL DEFAULT NULL COMMENT 'Date of last sync with Tidsbanken' AFTER `sync_status`
-	;
-
-ALTER TABLE qshot4_dev.project
-	CHANGE COLUMN `fm` `fm` INT(11) NULL DEFAULT NULL AFTER `retired`,
-	ADD COLUMN `tb` INT(11) NULL DEFAULT NULL AFTER `fm`,
-	#ADD COLUMN `sync_status` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Status of sync withTidsbanken: ignore, synced, new, updated, error' AFTER `tb`,
-	#ADD COLUMN `sync_date` DATETIME NULL DEFAULT NULL COMMENT 'Date of last sync with Tidsbanken' AFTER `sync_status`
-	;
-
-ALTER TABLE qshot4_dev.user
-	CHANGE COLUMN `fm` `fm` INT(11) NULL DEFAULT NULL COMMENT 'filemaker' AFTER `created_at`,
-	ADD COLUMN `tb` INT(11) NULL DEFAULT NULL AFTER `fm`,
-	#ADD COLUMN `sync_status` VARCHAR(32) NULL DEFAULT NULL COMMENT 'Status of sync with Tidsbanken: ignore, synced, new, updated, error' AFTER `tb`,
-	#ADD COLUMN `sync_date` DATETIME NULL DEFAULT NULL COMMENT 'Date of last sync with Tidsbanken' AFTER `sync_status`
-	;
 
 ALTER TABLE qshot4_dev.user
 	DROP COLUMN `shotgun_status`,
@@ -91,9 +68,6 @@ ALTER TABLE qshot4_dev.project
 	DROP COLUMN `projectunc`,
 	CHANGE `year` `year` INT(11) DEFAULT 2023 NULL,
 	DROP INDEX `sg`;
-
-
-
 
 ALTER TABLE qshot4_dev.taskwork
     DROP COLUMN `xlink_type`,

@@ -102,7 +102,7 @@ class QshotApp(qshot.core.Application):
 		return page._pageSelectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
-		qshot.RAISE_HELL('old app restart()')
+		#qshot.RAISE_HELL('old app restart()')
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()

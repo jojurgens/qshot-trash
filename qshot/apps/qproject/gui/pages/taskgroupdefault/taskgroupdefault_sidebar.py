@@ -22,7 +22,7 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Category',
 			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['category'], **xx),
 		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 400
+		    'maximumHeight': 300
 		}
 
 		bx18['code'] = {
@@ -32,14 +32,22 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox',
 		    'maximumHeight': 300
 		}
-##
-##		bx18['number'] = {
-##		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-##		    'boxTitle': 'number',
-##			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['number'], **xx),
-##		    'boxSuper': 'ListFilterBox',
-##		    'maximumHeight': 200
-##		}
+
+		bx18['qshot_type'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'number',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['qshot_type'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 100
+		}
+
+		bx18['step'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'number',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['step'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 100
+		}
 		return bx18
 
 	def _afterSideBarBuild(self):

@@ -6,8 +6,7 @@ There are several ways of forcing which MySQL database Qshot should use
 * Call Qshot with ``-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
   This will make Qshot switch to using the standard test database (currently
   qshot4_dev)  on the same server as the main database.
-* Set the database url in an env var ``QSHOT_MYSQL_URL=1``: ``QSHOT_MYSQL_URL``.
-* Add a file named _test_database.py containing the text ``USE_TEST_DB = True``.
+* Add a file `qshot/sql/_test_database.py` containing the text ``USE_TEST_DB = True``.
   This is for dev only, so do NOT add this file to Git
 
 Note that the database must be selected on startup - it can not be changed during a Qshot session.
