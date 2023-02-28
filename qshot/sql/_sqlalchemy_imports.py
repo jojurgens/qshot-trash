@@ -1,6 +1,11 @@
 import sys
 import qshot
 
+##if 'dev' in __file__.lower():
+##	import sys
+##	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchemy')
+##	import sqlalchemy
+
 if qshot._PY3:
 	try:
 		import pymysql
