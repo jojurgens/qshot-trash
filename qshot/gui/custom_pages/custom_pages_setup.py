@@ -106,8 +106,8 @@ class QProjectPagesMenu(CustomPagesMenu):
 		qth.makeAction(self, 'Departments',
 	                   lambda: self._setPageHack('Department', None))
 
-		qth.makeAction(self, 'BaseRole',
-	                   lambda: self._setPageHack('BaseRole', None))
+		qth.makeAction(self, 'TaskGroup Defaults',
+	                   lambda: self._setPageHack('TaskGroupDefault', None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 

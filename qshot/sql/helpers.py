@@ -469,6 +469,8 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	getattr(Many, x['one_lower']+'_id').__doc__ = doc + ' (foreign key)'
 	getattr(Many, x['one_lower']).__doc__ = doc + ' (relationship)'
 
+	#return getattr(Many, x['one_lower']), getattr(Many, x['one_lower']+'_id')
+
 
 def format_query(statement, bind=None, pretty=True):
 	"""

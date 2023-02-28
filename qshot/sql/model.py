@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+# pyright: reportGeneralTypeIssues=false
+
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
@@ -41,6 +43,10 @@ from . import base as _b
 from . import events as _events
 from . import helpers as sqh
 from .config import LAZYLOAD as _LAZYLOAD
+
+if qshot.TYPE_CHECKING:
+    import sqlalchemy.orm
+    import sqlalchemy.exc
 
 _noevents = {'no_events': True}
 
@@ -689,7 +695,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map2(Unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
+			tags = map2(unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
@@ -703,7 +709,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 				if v is not None \
 				   and not isinstance(v, types):
 					value[k] = unicode(v)
-			self._metadata = Unicode(value)
+			self._metadata = unicode(value)
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
 			metadata[key] = key
@@ -1025,7 +1031,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
 			return ent1.thumbnail.get('thumbnail_created_at') \
-			       == enprojt2.get('thumbnail_created_at')
+			       == ent2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -1189,6 +1195,195 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32))
 	qs_step             = sq.Column(sq.String(16))
 
+"""
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	__tablename__ = 'TaskGroupDefault'
+
+	code                = sq.Column(sq.String(128), doc = "")
+	category            = sq.Column(sq.String(128), doc = "")
+	number              = sq.Column(sq.Integer,     doc = "NFI number")
+	fm                  = sq.Column(sq.Integer,     doc = "")
+	category            = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+	description         = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+	version             = sq.Column(sq.Integer) # type: sqlalchemy.orm.attributes.InstrumentedAttribute
+
+	_fm_acstudio_name   = sq.Column(sq.String(128), doc = "")
+	_fm_acstudio_label  = sq.Column(sq.String(128), doc = "")
+	_fm_acstudio_category= sq.Column(sq.String(128), doc = "")
+
+	taskgroups = [] # list[TaskGroup]
+"""
+
+# This failed miserably:
+'''
+from sqlalchemy.sql.schema import ColumnDefault, DefaultClause
+
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	"""NFI accounts"""
+	__tablename__ = 'TaskGroupDefault'
+
+	category       = sq.Column(sq.String(128),
+	                           nullable=False,
+	                           default='negerbolle',
+	                           server_default='pissefitte'
+	                           )# type: str
+	category_label = sq.Column(sq.String(128))  # type: int
+	code           = sq.Column(sq.String(128),
+	                           nullable=False) # type: str
+	label          = sq.Column(sq.String(128)) # type: str
+	number         = sq.Column(sq.Integer,
+	                           unique=True, index=True) # type: int
+	fm             = sq.Column(sq.Integer,
+	                           default=0, server_default='0') # type: int
+	description    = sq.Column(sq.String(128)) # type: str
+	version        = sq.Column(sq.Integer) # type: int
+
+	#_fm_acstudio_name   = sq.Column(sq.String(128), doc='')                  # type: str
+	#_fm_acstudio_label  = sq.Column(sq.String(128), doc='')                  # type: str
+	#_fm_acstudio_category= sq.Column(sq.String(128), doc='')                 # type: str
+
+	# type hint/ auto completion helpers:
+	taskgroups = [] # list[TaskGroup]
+
+	def __init__(self,
+	             code        = '',
+	             category    = '',
+	             label       = '',
+	             number      = None,  # type: int | None
+	             fm          = None,  # type: int | None
+	             version     = None,  # type: int | None
+	             description = '',
+	             created_at  = None,  # type: dt.datetime | None
+	             updated_at  = None,  # type: dt.datetime | None
+	             created_by  = None,  # type: User| None
+	             updated_by  = None,  # type: User| None
+	             created_by_str = '',
+	             updated_by_str = '',
+	             ):
+		args = {k: v for k, v in locals().items() if k != 'self'}
+		super(TaskGroupDefault, self).__init__(**args)
+
+_make_happy_columns(
+    TaskGroupDefault,
+    docstrings = {
+	   'category': 'NFI category',
+	   'category_label': 'Readable category',
+	   'code': 'NFI code',
+	   'category_label': 'Readable NFI code',
+	   'number': 'NFI number',
+       'fm': 'Qore database id',
+       'version': 'NFI accounts version'
+	},
+    default_str = ['category_label', 'label', 'description']
+
+def _make_happy_columns(table, docstrings=None, default_str=None):
+	return
+	if not sqlalchemy.__version__.startswith("1"):
+		return
+	# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
+	# attributes on the Python side. This attribute does not render SQL comments;
+	# use the Column.comment parameter for this purpose."
+	# Just auto set the comment to be the same as the doc string
+	docstrings = docstrings or {}
+	default_str = default_str or []
+
+	for col in table.columns().values():
+		if isinstance(col, sqlalchemy.orm.relationships.RelationshipProperty):
+			continue
+
+		orig_col = col._orig_columns[0]
+		if len(col._orig_columns) > 1:
+			qshot.RAISE_HELL('kolla kolla')
+
+
+		if col.key in docstrings:
+			# `doc` is used by orm, `comment` is added to table in the database
+			if not col.doc:
+				col.doc = docstrings[col.key]
+			if hasattr(col, '_orig_columns'):
+				if not col._orig_columns[0].comment:
+					col._orig_columns[0].comment = docstrings[col.key]
+
+		# This produces some weird errors
+		#if col.key in default_str:
+		#	orig_col.default = ColumnDefault("BOLLE")
+		#	orig_col.server_default = DefaultClause("PISSEFITTE")
+)
+'''
+def _make_column(key, type, conf, **kwargs):
+	"""
+	Experiment with creating columns using various default configs.
+	Makes the actual column declarations cleaner, and is more efficient to maintain
+	"""
+	conf.setdefault('created', [])
+	if key in conf['created']:
+		from qshot.core.exceptions import UniqueNameError
+		raise UniqueNameError("A column named '%s' has already been declared" % key)
+	else:
+		conf['created'].append(key)
+
+	if key in conf.get('docstrings'):
+		# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
+		# attributes on the Python side. This attribute does not render SQL comments;
+		# use the Column.comment parameter for this purpose."
+		# Just auto set the comment to be the same as the doc string
+		kwargs['doc'] = conf['docstrings'][key]
+		kwargs['comment'] = conf['docstrings'][key]
+
+	if key in conf.get('default_str'):
+		kwargs['default'] = ''
+		kwargs['server_default'] = ''
+
+	col = sq.Column(key, type, **kwargs)
+	col._creation_args = kwargs
+	return col
+
+
+class TaskGroupDefault(EntityBase, DeclarativeBase):
+	__tablename__ = 'TaskGroupDefault'
+	_column_config = {
+		'docstrings': {
+		   'category':       'NFI category',
+		   'category_label': 'Readable NFI category',
+		   'code':           'NFI code',
+		   'label':          'Readable NFI code',
+		   'number':         'NFI number',
+		   'fm':             'Qore database id',
+		   'version':        'NFI accounts version',
+		},
+		'default_str': ['category_label', 'label', 'description'],
+
+	}
+	_column = lambda key, type, cnf=_column_config, **kwargs: \
+		_make_column(key, type, cnf, **kwargs)
+
+	code                = _column('code',           sq.String(128)) # type: str
+	label               = _column('label',          sq.String(128)) # type: str
+	category            = _column('category',       sq.String(128)) # type: str
+	category_label      = _column('category_label', sq.String(128)) # type: str
+	number              = _column('number',         sq.Integer)     # type: int
+	version             = _column('version',        sq.Integer)     # type: int
+	fm                  = _column('fm',             sq.Integer)     # type: int
+	description         = _column('description',    sq.String(128)) # type: str
+	qshot_type          = sq.Column(sq.String(32),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
+	asset_type          = sq.Column(sq.String(64),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks')# type: str
+	step                = sq.Column(sq.String(16),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
+
+	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
+
+
+del TaskGroupDefault._column_config
+del TaskGroupDefault._column
+
+
+class _HappyColumn(sq.Column):
+	def __init__(self, coltype, **kwargs):
+		# Trying a different way than on TaskGroupDefault
+		kwargs['comment'] = kwargs.get('doc')
+		if isinstance(coltype, sq.String):
+			kwargs['default'] = ''
+			kwargs['server_default'] = ''
+		super(_HappyColumn, self).__init__(coltype, **kwargs)
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
@@ -1198,71 +1393,71 @@ class TaskGroup(EntityBase,
 	"""
 	__tablename__ = 'TaskGroup'
 
-	# Trying out something new: Define various column configs used by QGrid
-	# directly on the model class:
-	_column_gui_settings = {
-		'order': [
-			'projectname', 'code', '_qore_activity_name',
-			'id', 'fm', 'tb',
-			'start_date', 'end_date', 'ended',
-			'entity_type', 'asset_type', 'step', 'nfi',
-			'created_at', 'updated_at'
-		],
-		'labels': {
-			'_qore_activity_name': 'Qore Label',
-			'projectname': 'Project'
-		},
-		'widths': {
-			'_qore_activity_name': 99,
-			'asset_type': 53,
-			'code': 124,
-			'created_at': 86,
-			'end_date': 87,
-			'entity_type': 70,
-			'projectname': 95,
-			'start_date': 87,
-			'step': 60
-		}
-	}
-	# from sqlalchemy import Enum
-	#class StatusEnum(Enum):
-	#	ignore  = 0
-	#	synced  = 1
-	#	new     = 2
-	#	updated = 3
-	#	error   = 4
+	fm             = _HappyColumn(sq.Integer,
+	                              doc='Filemaker/Qore id') # type: int
 
-	fm                  = sq.Column(sq.Integer,     doc = 'Filemaker/Qore id')
-	tb                  = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
-	code                = sq.Column(sq.String(128), doc = "Tidsbanken: 'AvsnittNavn'")
-	_qore_activity_name = sq.Column(sq.String(128), doc = "Copied from Qore for now. Not sure we need it'")
-	start_date          = sq.Column(sq.DateTime,    doc = "Tidsbanken: 'StartDato'")
-	end_date            = sq.Column(sq.DateTime,    doc = "Tidsbanken: 'FerdigDato'")
-	ended               = sq.Column(sq.Boolean,     doc = "Tidsbanken: 'Avsluttet'")
-	order               = sq.Column(sq.Integer,     doc = "Tidsbanken: 'Sortering'")
-	sync_status         = sq.Column(sq.String(128), doc = "Tidsbanken sync status: ignore, synced, new, updated, error")
-	sync_date           = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
-	entity_type         = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
-	asset_type          = sq.Column(sq.String(32),  doc = 'Required on TaskGroups where timelogs are connected to Qshot asset tasks')
-	step                = sq.Column(sq.String(16),  doc = 'Required on TaskGroups where timelogs are connected to Qshot tasks')
-	nfi                 = sq.Column(sq.Integer,     doc = 'NFI number?')
-	created_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: OpprettetDato")
-	updated_by_str      = sq.Column(sq.String(64),  doc = "Tidsbanken: Opprettetav (TidsBanken user id > qshot user id - not terribly important)")
-	created_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretDato")
-	updated_at          = sq.Column(sq.DateTime,    doc = "Tidsbanken: SistEndretAv (TidsBanken user id > qshot user id - not terribly important)")
-	fm_activitiesstudio_id = sq.Column(sq.Integer,  doc = 'Qore equivalent to TaskGroupDefault')
+	tb             = _HappyColumn(sq.Integer,
+	                              doc='Tidsbanken id')
+
+	category       = _HappyColumn(sq.String(128),
+	                              doc="Overrides of TaskGroupDefault.category")
+	code           = _HappyColumn(sq.String(128),
+	                              doc="Overrides of TaskGroupDefault.code.")
+	label          = _HappyColumn(sq.String(128),
+	                              doc="Overrides of TaskGroupDefault.label. Sync to Tidsbanken: 'AvsnittNavn'")
+
+	start_date     = _HappyColumn(sq.DateTime,
+	                              doc="Tidsbanken: 'StartDato'")
+	end_date       = _HappyColumn(sq.DateTime,
+	                              doc="Tidsbanken: 'FerdigDato'")
+	ended          = _HappyColumn(sq.Boolean,
+	                              default=False, server_default='0',
+	                              doc="Tidsbanken: 'Avsluttet'")
+
+	sync_status    = _HappyColumn(sq.String(128),
+	                              doc="Tidsbanken sync status: ignore, synced, new, updated, error")
+	sync_date      = _HappyColumn(sq.DateTime,
+	                              doc="Date of last sync with Tidsbanken")
+
+	qshot_type     = _HappyColumn(sq.String(32),
+	                              doc='Entity type. Required on TaskGroups where related'
+	                              ' TaskWorks are connected to Qshot tasks')
+	asset_type     = _HappyColumn(sq.String(64),
+	                              doc='Required on TaskGroups where related TaskWorks'
+	                              ' are connected to Qshot asset tasks')
+	step           = _HappyColumn(sq.String(16),
+	                              doc='Required on TaskGroups where related TaskWorks'
+	                              ' are connected to Qshot tasks')
+
+	created_by_str = _HappyColumn(sq.String(64),
+	                              doc="Cached username")
+	updated_by_str = _HappyColumn(sq.String(64),
+	                              doc="Cached username")
+	created_at     = _HappyColumn(sq.DateTime,
+	                              doc="Tidsbanken: OpprettetDato")
+	updated_at     = _HappyColumn(sq.DateTime,
+	                                   doc="Tidsbanken: SistEndretDato")
+
+	order       = _HappyColumn(sq.Integer,
+	                           default=0, server_default='0',
+	                           doc="Tidsbanken: 'Sortering'?")
+	billable     = _HappyColumn(sq.Integer,
+	                            default=0, server_default='0',
+	                            doc="Some Qore thing. Not sure...")
+	errors       = _HappyColumn(sq.String(2222),
+	                            doc="Various Qore sync errors")
+
+	# auto completion hacks - these will be set after class has been declared:
+	taskwork               = []   # type: list[TaskWork]
+	taskgroupdefault      = None # type: TaskGroupDefault | None
+
 	def __repr__(self, columns=None):
 		return u"%s(code='%s', id=%s, tb=%s)"\
 			   % (self.__class__.__name__, self.code, self.id, self.tb)
 	__str__ = __repr__
 
-class TaskGroupDefaults(EntityBase, DeclarativeBase):
-	__tablename__ = 'TaskGroupDefaults'
-	_column_gui_settings = {}
+sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
-	code                = sq.Column(sq.String(128), doc = "")
-	category            = sq.Column(sq.String(128), doc = "")
-	number              = sq.Column(sq.Integer,     doc = "NFI number")
 
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1443,8 +1638,18 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	status  = sq.Column(sq.String(32))
 	groupname=sq.Column(sq.String(128), info={'no_events': True})
 	_metadata=sq.Column(sq.Text)
-sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
-sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
+
+	# auto completion hacks - these will be created by setup_one_to_many()
+	# after this class has been declared:
+	taskgroup    = None # type: TaskGroup | None
+	task         = None # type: Task | None
+	user         = None # type: User | None
+	taskgroup_id = task_id = user_id = 0
+
+# do it for real...
+sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
+sqh.setup_one_to_many(Task, TaskWork, backref='taskwork') # sets task, task_id
+sqh.setup_one_to_many(User, TaskWork, backref='taskwork') # sets user, user_id
 
 
 class Work(_b.EntityBase, DeclarativeBase):
@@ -2571,7 +2776,7 @@ def _make_tables_dicts():
 
 	TABLES = {}
 	for k, v in globals().copy().items():
-		if hasattr(v, '__tablename__'):
+		if getattr(v, '__tablename__', ''):
 			TABLES[k] = v
 
 	_PROJECTABLE = [t for t in TABLES.values()
@@ -2600,9 +2805,11 @@ if sq.SQA_1_4:
 
 
 _dbconf = qshot.database_config()
-if not config.FLASK_SQA_HACK\
+if not getattr(qshot, '_CREATING_TABLES', None)\
+   and not config.FLASK_SQA_HACK\
    and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False):
 	from . import session
 	_events._install_table_events(TABLES)
 
 del cap, _make_tables_dicts, _add_column_comments, _dbconf
+

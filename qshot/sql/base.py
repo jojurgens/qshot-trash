@@ -67,6 +67,7 @@ class Base(object):
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
+	__tablename__ = ''
 
 	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
@@ -634,7 +635,7 @@ class EntityBase(Base):
 
 	code = sq.Column(sq.String(256),
 					 doc=('String(256) - The entity\'s name. This is required on '
-	                      'all entity types,  and usually must be unique on a per '
+	                      'all entity types, and usually must be unique on a per '
 	                      'project basis. Lower case is reccomended.'))
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
@@ -642,9 +643,7 @@ class EntityBase(Base):
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 
-	retired	= sq.Column(sq.Boolean, default=0,
-	                    doc = ('If 1, record should be considered deleted. '
-	                           'If 2, record should be omitted from most queries.'))
+	retired	= sq.Column(sq.Boolean, default=False, server_default='0')
 
 
 	@sq.declared_attr

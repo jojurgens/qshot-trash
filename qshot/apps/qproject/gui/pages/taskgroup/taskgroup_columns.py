@@ -1,43 +1,63 @@
-import qshot
 from qshot import qgrid
 from qshot.sql.schema import SCHEMA
 from qshot.sql.model import TaskGroup
+import qshot.apps.qproject.gui.pages.taskgroupdefault.taskgroupdefault_columns as taskgroupdefault_columns
 
-class ColumnConfig(qgrid.columns.ColumnConfig):
-	def __init__(self, project, gridConfig):
-		self._columns_config = []
-		self.schema = SCHEMA['TaskGroup']
 
-		docstrings = {}
-		for colname, col in TaskGroup.columns().items():
-			docstrings[colname] = col.doc
+from qshot.qt import QtGui
+class CodeDelegate(qgrid.delegates.BaseDelegate):
+	errorColor = QtGui.QColor('yellow')
+	warnColor = QtGui.QColor('orange')
 
-		column_gui_settings = TaskGroup._column_gui_settings
-		labels   = column_gui_settings.get('labels', {})
-		editable = column_gui_settings.get('editable', {})
-		order    = column_gui_settings.get('order', {})
-		widths   = column_gui_settings.get('widths', {})
-		if not order:
-			order = sorted(self.schema.keys())
+##	def getColors2019(self, painter, option, index, columnConfig,
+##                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+##
+##		args = {k: v for k, v in locals().items() if k!='self'}
+##		fontColor, bgColor = super(CodeDelegate, self).getColors2019(**args)
+##
+##		if not rowDataX['taskgroupdefault_name']:
+##			return self.warnColor, bgColor
+##
+####		elif rowDataX['_qore_activity_name'] != rowDataX['code'] \
+####		   or rowDataX['taskgroupdefault_name'] != rowDataX['code']:
+####			return self.errorColor, bgColor
+####		else:
+##		return fontColor, bgColor
 
-		datatypes = {
-	        'Boolean': 'bool',
-	        'DateTime': 'datetime',
-	        'Integer': 'int',
-	        'String': 'str',
-	        'Unicode': 'str'
-	    }
-		for colname in order:
-			colschema = self.schema[colname]
-			label = labels.get('labels', {}).get(colname)
-			if not label:
-				label = self.get_nicename(colname)
-			entry = self._create_column_entry(code = colname,
-			                                  name = label,
-											  width = widths.get(colname, 60),
-			                                  datatype = datatypes[colschema['type']],
-			                                  editable = editable.get(colname),
-											  headerToolTip = docstrings[colname])
-			self._columns_config.append(entry)
-		self.args = {}
-		self.do_that_thing()
+class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
+	table = TaskGroup
+
+	_default_columns_settings = {
+		'order': [
+			'projectname', 'code', '_qore_activity_name',
+			'id', 'fm', 'tb',
+			'start_date', 'end_date', 'ended',
+			'qshot_type', 'asset_type', 'step',
+			'nfi_number', 'nfi_category', 'nfi_name',
+		],
+		'labels': {
+			'_qore_activity_name': 'Qore Label',
+			'projectname': 'Project'
+		},
+		'widths': {
+			'_qore_activity_name': 99,
+			'asset_type': 53,
+			'code': 124,
+			'created_at': 86,
+			'end_date': 87,
+			'entity_type': 70,
+			'projectname': 95,
+			'start_date': 87,
+			'step': 60
+		},
+		'delegates': {
+			'code': CodeDelegate
+		},
+		'audit': (
+			'project_id',
+			'id', 'fm', 'tb',
+			'sync_date',
+			'sync_status',
+			'taskgroupdefault_id'
+		)
+	}

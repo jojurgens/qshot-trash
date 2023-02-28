@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 
-import os, sys, imp
+import os, imp
 os.environ['CREATING_DB'] = '1'
 
 if __name__=='__main__':
@@ -9,6 +9,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
+qshot._CREATING_TABLES = True # quickfix for some onscure new bug - don't init events while creating tables
 import sqlalchemy
 import qshot.sql.base as base
 import qshot.sql.model
