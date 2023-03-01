@@ -136,7 +136,7 @@ def normalize_hours(filters=None, qshot_activities=False,
 	This code is an evil pile of poo, but we will stop using Qore, so I just
 	don't wanna spend more time on it than absolutely necessary
 	"""
-	qshot.RAISE_HELL('old qclock poop')
+	#qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('arntzen party')
 	args = locals().copy()
 	try:
@@ -153,6 +153,7 @@ def normalize_hours(filters=None, qshot_activities=False,
 
 	flattened = []
 	for row in fm_hours:
+		# row2 = {k: v for k, v in row.items() if not k.startswith('sheet_day_')}
 		if filter_days:
 			# The original qa_hours table contains all days as columns, whereas here,
 			# we want to normalize the data so that we get one entry per day. Each row
@@ -220,7 +221,9 @@ def normalize_hours(filters=None, qshot_activities=False,
 
 				    'qs_asset_type':     row['activity']['qs_asset_type'],
 				    'qs_entity_type':    row['activity']['qs_entity_type'],
-				    'qs_step':           row['activity']['qs_entity_type']
+				    'qs_step':           row['activity']['qs_entity_type'],
+
+					'created': row['created']
 				}
 				if add_sourcedata:
 					data['_sourcedata'] = row

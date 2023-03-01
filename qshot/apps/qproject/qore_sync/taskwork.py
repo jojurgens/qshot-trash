@@ -1,3 +1,7 @@
+"""
+AUTO GENERATED CODE, DO NOT EDIT!
+Created by `bucketload_of_piss_parser` 1.31 alpha balpha, August 31, 1937, Git SHA1 b2-f0u-9ck-518-4473-qo-99o90482re
+"""
 if __name__=='__main__':
     # Add this version of Qshot to top of sys.path when running this file directly
     import os, sys, imp; x = os.path.dirname(__file__)
