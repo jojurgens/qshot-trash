@@ -8,7 +8,7 @@ from qshot import api
 from qshot.sql import model as m
 
 from .cache import Cache
-from . import _debug as qdbg
+from .. import datatypes as qdbg
 from .. import config
 
 def get_qs_hours(user_id, # type int | long

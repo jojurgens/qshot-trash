@@ -16,10 +16,7 @@ class Form(entity_form.Form):
 			return
 		initialValues = self.widget._initialValues
 
-		changed_values =	[]
-		#for k, new in values.items():
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			date = values[d+'Date']
 			for what in ('Comment', 'Hours'):
 				old = initialValues[d+what]
 				new = values[d+what]
@@ -71,7 +68,6 @@ class FormWidget(entity_form.FormWidget):
 
 	def values(self, *args, **kwargs):
 		values = {}
-		changedValues = {}
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			for what in ('Comment', 'Hours', 'Date'):
 				values[d+what] = qth.getValue(getattr(self.gui, d+what))

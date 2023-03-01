@@ -12,6 +12,9 @@ from qshot.api.project import guess_project_icon, get_project_icon
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
+if qshot.TYPE_CHECKING:
+	from ...datatypes import ProjectData, TaskData, TaskGroupData
+
 SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
@@ -169,8 +172,8 @@ class ItemList(QtGui.QWidget):
 	def _displayValue(self, data):
 		return data[self._columnName]
 
-	def _getIcon(self, data):
-		icon = data['icon']
+	def _getIcon(self, data, column='icon'):
+		icon = data[column]
 		if isinstance(icon, QtGui.QIcon):
 			return icon
 		elif isinstance(icon, qicons.Icon):
@@ -219,11 +222,22 @@ class ProjectList(ItemList):
 			rows2.append(row)
 		return rows2
 
+	def _displayValue(self,
+					  data # type: ProjectData
+					  ):
+		return data.pp_code
+
+	def _getIcon(self,
+				 data # type: ProjectData
+				):
+		return super(ProjectList, self)._getIcon(data, 'pp_icon')
+
 
 class ActivityList(ProjectList):
 	_checkBoxConfigs = [
 		('activeOnly', 'Hide Finished'),
-		('qshotOnly', 'Qshot Activities Only'),
+		('qshotOnly', 'Qshot Tasks Only'),
+		('qshotNada', 'Hide Qshot Tasks'),
 	]
 	_defaultValues = {
 		'activeOnly': True
@@ -233,24 +247,31 @@ class ActivityList(ProjectList):
 		super(ActivityList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
-	def _applyFilters(self, rows):
-		rows = super(ActivityList, self)._applyFilters(rows)
+	def _applyFilters(self,
+					  rows # type: list[TaskGroupData]
+					  ):
+		#rows = super(ActivityList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.guiState['activeOnly'] and not row['_is_active']:
+			if self.guiState['qshotOnly'] and not row.tg_is_qshot:
+				continue
+			if self.guiState['qshotNada'] and row.tg_is_qshot:
+				continue
+			if self.guiState['activeOnly'] and row.tg_ended:
 				continue
 			rows2.append(row)
 		return rows2
 
-	def addItem(self, entry):
-		parent = self._getRootItem(entry['listwidget_group'])
+	def addItem(self,
+				entry # type: TaskGroupData
+				):
+		parent = self._getRootItem(entry.tg_listwidget_group)
 
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		#if entry['_is_added'] or
-		if not entry['_is_active']:
+		if not entry.tg_is_active:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)
 			item.setFlags(Qt.NoItemFlags)
@@ -278,6 +299,19 @@ class ActivityList(ProjectList):
 			item.setExpanded(True)
 		return self._rootItems[what]
 
+	# debugga
+
+	def _displayValue(self,
+					  data # type: TaskGroupData
+					  ):
+		return data.tg_code
+
+	def _getIcon(self,
+				 data # type: TaskGroupData
+				):
+		return ItemList._getIcon(self, data, 'tg_icon')
+
+
 class TaskList(ItemList):
 	_checkBoxConfigs = [
 		('activeTasksOnly', 'Active tasks only'),
@@ -303,29 +337,35 @@ class TaskList(ItemList):
 		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
 		self.refreshGui()
 
-	def _displayValue(self, task):
-		if task['link_type']=='Asset':
-			return task['asset']['code']
+	def _displayValue(self,
+					  task # type: TaskData
+					  ):
+		if task.tt_link_type=='Asset':
+			return task.tt_asset.ent_code
 		else:
-			return task['sequence']['code']
+			return task.tt_sequence.ent_code
 
-	def _getIcon(self, data):
-		return self._iconCache.get(data['status'])\
+	def _getIcon(self,
+				 task # type: TaskGroupData
+				 ):
+		return self._iconCache.get(task.tt_status)\
 			   or self._iconCache['default']
 
-	def _applyFilters(self, rows):
+	def _applyFilters(self,
+					  rows # type: list[TaskData]
+					  ):
 		rows = super(TaskList, self)._applyFilters(rows)
 		if self.guiState.get('hideFinal'):
 			rows2 = []
 			for row in rows:
-				if row['status'] not in ('apr', 'wish', 'fin'):
+				if row.tt_status not in ('apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
 
 		if self.guiState.get('activeTasksOnly'):
 			rows2 = []
 			for row in rows:
-				if row['status'] not in ('wtg', 'apr', 'wish', 'fin'):
+				if row.tt_status not in ('wtg', 'apr', 'wish', 'fin'):
 					rows2.append(row)
 			rows = rows2
 		self.refreshGui()

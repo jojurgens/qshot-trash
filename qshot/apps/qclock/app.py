@@ -29,6 +29,11 @@ if __name__ == '__main__':
 	module = imp.find_module('startup', [_x])
 	imp.load_module('startup', *module).startup()
 
+	if len(sys.argv)==1:
+		sys.api_version = [sys.argv[0],
+						   '-log_broadcast',
+						   '-loglevel', 'DEBUG',
+						   '-logwindow']
 	import qshot
 	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	_x = qshot.apps.qclock_beta._showSplashScreen()
@@ -51,7 +56,7 @@ import qshot.lib.helpers as h
 
 from . import config
 from . import __version__, __minor_version__
-from .api._debug import QsActivityRow, QsDayEntry, QsTaskworkRow
+from .datatypes import QsActivityRow#, QsDayEntry, QsTaskworkRow
 from . import api
 from . import app_core
 from .config import constants as const
@@ -62,6 +67,7 @@ LOG = loggers.getLogger(__name__)
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
+	from .datatypes import TaskData, TaskGroupData
 
 
 class QClock(app_core.App):
@@ -293,16 +299,22 @@ class QClock(app_core.App):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def _check_activity_ended(self, activity):
-		if activity and activity['ended']:
+	def _check_activity_ended(self,
+							  activity # type: TaskGroupData
+							  ):
+		if activity and activity.tg_ended:
 			self.window.showError("TaskGroup (prosjektlinje) '%s' has ended."
 								  "\nPlease talk to the production department"
 								  " if you believe this is wrong."
-								  % activity['code'].capitalize())
+								  % activity.tg_code.capitalize())
 			return True
 		return False
 
-	def add_weekview_activity(self, fm_project, activity, tasks):
+	def add_weekview_activity(self,
+							  fm_project,
+							  activity, # type: list[TaskGroupData]
+							  tasks # type: list[TaskData]
+							  ):
 		"""Create row for given activity in qa_hours table on current user/month
 
 		TODO:
@@ -504,9 +516,9 @@ class Context(object):
 				 date,                  # type: dt.datetime
 				 user,                  # type: dict | qshot.api.UserEntity
 				 qclock_entries = None, # type: list[QsActivityRow]
-				 tasks = None,          # type: list
-				 user_tasks = None,     # type: list
-				 recent_tasks = None    # type: list
+				 tasks = None,          # type: list[TaskData]
+				 user_tasks = None,     # type: list[dict]
+				 recent_tasks = None    # type: list[dict]
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date

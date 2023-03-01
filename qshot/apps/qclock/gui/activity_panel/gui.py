@@ -84,7 +84,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.projectList = listwidgets.ProjectList(
 			parent = self,
 			what = 'projects',
-			columnName = 'name',
+			columnName = 'pp_name',
 			guiState = settings.get('projectList')
 		)
 		self.projectList.build()
@@ -92,7 +92,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.activityList = listwidgets.ActivityList(
 			parent = self,
 			what = 'activities',
-			columnName = 'code',
+			columnName = 'tg_code',
 			guiState = settings.get('activityList')
 		)
 		self.activityList.setMaximumWidth(300)
@@ -101,7 +101,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.taskList = listwidgets.TaskList(
 			parent = self,
 			what = 'tasks',
-			columnName = 'code',
+			columnName = 'tt_code',
 			guiState = settings.get('taskList')
 		)
 		self.taskList.setMaximumWidth(200)
@@ -342,10 +342,10 @@ class DebugText(QtGui.QTextEdit):
 		text = [repr(context)]
 		html = ['<h4>%s</h4>' % repr(context).replace('<', '&lt;').replace('>', '&gt;')]
 		if context.active_project:
-			text.append(u'PROJECT:\n id: {id}, name: {name}, status: {status}'
+			text.append(u'PROJECT:\n id: {pp_id}, name: {pp_name}, status: {pp_status}'
 						.format(**context.active_project))
 			html.append(u'PROJECT:<br>\n'
-						' <b>id:</b> {id}, <b>name:</b> {name}, <b>status:</b> {status}'
+						' <b>id:</b> {pp_id}, <b>name:</b> {pp_name}, <b>status:</b> {pp_status}'
 						'\n\n'
 						.format(**context.active_project))
 		if isinstance(context.active_activity, dict):
@@ -360,10 +360,10 @@ class DebugText(QtGui.QTextEdit):
 			text.append(u'TASKS:\n')
 			html.append(u'<br>TASKS:\n')
 			for task in context.active_tasks:
-				text.append(u'\nid: {id}, code: {code}, status: {status}'
-							.format(**task))
-				html.append(u'<b>id:</b> {id}, <b>code:</b> {code}, <b>status:</b> {status}'
-							.format(**task))
+				text.append(u'\nid: {tt_id}, code: {tt_code}, status: {tt_status}'
+							.format(**task.__dict__))
+				html.append(u'<b>id:</b> {tt_id}, <b>code:</b> {tt_code}, <b>status:</b> {tt_status}'
+							.format(**task.__dict__))
 		html.append('<pre>%s</pre>' % pprint.pformat(self.parent().guiState()))
 		self.setHtml('\n<br>'.join(html))
 

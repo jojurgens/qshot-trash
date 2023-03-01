@@ -7,6 +7,7 @@ import time
 
 import qshot
 from qshot import loggers
+from ...datatypes import TaskData, TaskGroupData, ProjectData
 
 def qshot_schema(entity_type):
 	from qshot.sql.schema import SCHEMA
@@ -79,18 +80,21 @@ class ActivityApp(app_core.App):
 						refresh_projects = False,
 						refresh_activities = False,
                         refresh_tasks = False,
-						projects = None,
-						activities = None,
+						projects = None,  # type: list[ProjectData]
+						activities = None, # type: list[TaskGroupData]
 						tasks = None,
-						active_project = None,
-						active_activity = None,
-						active_tasks = None,
+						active_project = None, # type: ProjectData
+						active_activity = None, # type: TaskGroupData
+						active_tasks = None, # type: list[TaskGroupData]
 						clear_tasks = False
 						):
 		"""Update or refetch data for an existing context. """
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
+
+		if activities:
+			qshot.RAISE_HELL('aciviyeis')
 
 		if refresh_projects:
 			self._log.debug('Context: Refresh projects')
@@ -119,7 +123,7 @@ class ActivityApp(app_core.App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.reader.get_activities(project = active_project,
+			activities = self.reader.get_taskgroups(project = active_project,
 													week = self._parent_app.context.week,
 													user = self._parent_app.context.user)
 			self._log.debug('context: Fetched %i activities' % len(activities))
@@ -169,20 +173,15 @@ class ActivityApp(app_core.App):
 				self.refresh_context(active_project=args['value'],
                                      refresh_activities=True)
 			elif args['what'] == 'activities':
-				activity = args['value']
-				#if isinstance(activity, list):
-				#	# hack
-				#	self.refresh_context(activities = [],
-				#						 clear_tasks = True)
-				#	return
-				if isinstance(activity, dict):
-					refresh_tasks = activity['_is_qshot']
-				else:
-					refresh_tasks = False
+				activity = args['value'] # type: TaskGroupData
+				##if isinstance(activity, (dict, TaskGroupData)):
+				##	refresh_tasks = activity.tg_is_qshot
+				##else:
+				##	refresh_tasks = False
 
 				self.refresh_context(active_activity = activity,
-                                     refresh_tasks = refresh_tasks,
-                                                     clear_tasks = not refresh_tasks)
+                                     refresh_tasks = activity.tg_is_qshot,
+									 clear_tasks = not activity.tg_is_qshot)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])
 			else:
@@ -262,10 +261,10 @@ class Context(qshot.sdict):
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.projects        = projects or []
-		self.activities      = activities or []
+		self.activities      = activities or [] # type: list[TaskGroupData]
 		self.tasks           = tasks or []
 		self.active_project  = active_project
-		self.active_activity = active_activity
+		self.active_activity = active_activity # type: TaskGroupData
 		self.active_tasks    = active_tasks or []
 		assert isinstance(self.active_tasks, list)
 		self._log.debug(str(self))

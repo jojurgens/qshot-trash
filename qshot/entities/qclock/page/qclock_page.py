@@ -1,4 +1,3 @@
-import os, sys, datetime
 from qshot import constants as c
 from qshot import loggers
 import qshot.gui.menus

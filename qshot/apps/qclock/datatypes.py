@@ -1,0 +1,155 @@
+from qshot import sdict
+from qshot.config.tasks.step import STEPS3
+from qshot import icons2 as qicons
+from qshot.qt import qtawesome
+
+class EntityData(sdict):
+	def __init__(self, data):
+		self.ent_id = data['id'] # type: int
+		self.ent_code = data['code'] # type: str
+		self.ent_entity_type = data['entity_type'] # type: str
+
+class ProjectData(sdict):
+	"""Dict-like class that holds data for project entitity fetched from
+	database. All keys are prefixed with `pp_` for debug purposes. This will
+	eventually be removed`"""
+	def __init__(self, data):
+		self.pisseskunk = data
+		self.pp_id = data['id'] # type: int
+		self.pp_code = data['code'] # type: str
+		self.pp_name = data['name'] # type: str
+		self.pp_status = data['status'] # type: str
+		self.pp_icon = data['icon'] # type: qicons.Icon
+
+	def __getattr__(self, key):
+		#if not key.startswith('prj_'):
+		#	print(key)
+		#	key = 'prj_' + key
+		if key=='pisseskunk':
+			return self.pisseskunk
+		elif key.startswith('pp_'):
+			return self.__dict__[key]
+		return self.pisseskunk[key]
+
+	__getitem__ = __getattr__
+
+class TaskGroupData(sdict):
+	"""Dict-like class that holds data for taskgroup entitity fetched from
+	database. All keys are prefixed with `tg_` for debug purposes. This will
+	eventually be removed`"""
+	def __init__(self, data):
+
+		self.tg_version     = data['version'] # type: str
+		self.tg_category    = data['category'] # type hinting gets confused if this is set to str!
+		self.tg_code        = (data['tdef_code']
+							   if data['tg_code'] in (None, '', '-') else data['tg_code'])  # type: str # tenp hack
+		self.tg_label       = data['label'] # type hinting gets confused if this is set to str!
+		self.tg_number      = data['number']
+		self.tg_entity_type = data['entity_type'] # type: str
+		self.tg_asset_type  = data['asset_type'] # type: str
+		self.tg_step        = data['step'] # type: str
+		self.tg_ended       = data['ended'] # type: bool
+
+		ac = self
+		update = {}
+		self.tg_is_qshot  = all([self.tg_entity_type, self.tg_step])
+		self.tg_is_active = not self.tg_ended # fixme: also use starting_date?
+		self.tg_is_added  = False # ac['id'] in existing_activities_on_qa_hours
+
+		if self.tg_is_qshot:
+			if self.tg_entity_type.lower()=='sequence':
+				self.tg_listwidget_group = 'sequence'
+			else:
+				self.tg_listwidget_group = 'asset'
+			step = STEPS3._all.get(self.tg_step)
+			if step:
+				self._sortkey = (self.tg_entity_type,
+								(self.tg_asset_type or ''),
+								step.weight, step.code)
+			else:
+				self._sortkey = ('zzz', self.tg_step)
+		else:
+			self._sortkey = ('zzz', self.tg_label)
+			self.tg_listwidget_group = 'qore'
+
+		self.tg_icon = _get_activity_type_icon(data) # type: qicons.Icon
+		ac.update(update)
+
+	def __getattr__(self, key):
+		if not key.startswith('tg_'):
+			print(key)
+			key = 'tg_' + key
+		return self.__dict__[key]
+
+	__getitem__ = __getattr__
+
+
+class TaskData(sdict):
+	"""Dict-like class that holds data for task entitity fetched from
+	database. All keys are prefixed with `tt_` for debug purposes. This will
+	eventually be removed`"""
+	def __init__(self, data):
+		seq, asset = data.get('sequence'), data.get('asset')
+		self.tt_link_type = data['link_type'] # type: str
+		self.tt_asset     = EntityData(asset) if asset else None # type: EntityData | None
+		self.tt_sequence  = EntityData(seq) if asset else None # type: EntityData | None
+		self.tt_status    = data['status'] # type: str
+		self.tt_id        = data['id'] # type: int
+		self.tt_code      = data['code'] # type: str
+
+
+def _get_activity_type_icon(ac):
+	qshot_entity_type = (ac['entity_type'] or '').lower()
+	if qshot_entity_type.lower()=='asset':
+		asset_type = (ac['asset_type'] or '').lower()
+		if asset_type == 'char':
+			return qicons.qshot.action_pose
+		elif asset_type=='set':
+			return qtawesome.icon('ph.house', color='white', opacity=0.7)
+		return qicons.shotgun.Asset
+	elif qshot_entity_type.lower()=='sequence':
+		return qicons.shotgun.Shot
+	else:
+		return qicons.shotgun.Task
+
+
+_CAST_QA_ROWS_TO_CLASSES = True
+MAP_STUFF = True
+
+
+class QsActivityRow(sdict):
+	def __init__(self, data):
+		data = {k: v for k, v in data.items()
+				if k not in ('day', 'date', 'qore_crap', 'day_name',
+							 'created', 'qore_id', 'comment')}
+		super(QsActivityRow, self).__init__(data)
+		self.tgrow_name = data['name'] # type: str
+
+	def __repr__(self):
+		return "<QsActivityRow '%s'>" % self.tgrow_name.encode(errors='xmlcharrefreplace')
+
+class QsDayEntry(sdict):
+	def __init__(self, data):
+		data = {k: data[k] for k in ('activity', 'activity_label', 'date',
+									 'code', 'hours', 'comment', )}
+		data['daystr'] = data['date'].strftime('%a').lower()
+		self.dd_activity_label = data['activity_label'] # type: str
+		self.dd_code = data['code'] # type: str
+		super(QsDayEntry, self).__init__(data)
+
+	def __repr__(self):
+		safestr = self.dd_activity_label.encode(errors='xmlcharrefreplace')
+		return (u"<QsDayEntry '{activity_label_safe} {username} {daystr} {hours}'>"
+				.format(activity_label_safe=safestr, **self))
+
+class QsTaskworkRow(sdict):
+	def __init__(self, data):
+		super(QsTaskworkRow, self).__init__(data)
+		self.twrow_code = data['code'] # type: str
+		self.twrow_id = data['id'] # type: str
+
+	def __repr__(self):
+		safestr = self.twrow_code.encode(errors='xmlcharrefreplace')
+		return (u"<QsTaskworkRow '{code} ({id})'>"
+				.format(code = self.twrow_code.encode(errors='xmlcharrefreplace'),
+						id = self.twrow_id))

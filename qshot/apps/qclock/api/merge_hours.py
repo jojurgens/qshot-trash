@@ -9,8 +9,7 @@ import datetime as dt
 import qshot
 from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
-from . import qore_activities
-from . import _debug as qdbg
+from .. import datatypes as qdbg
 from .. import config
 
 LOG = logging.getLogger(__name__)
