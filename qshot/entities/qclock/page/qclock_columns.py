@@ -86,21 +86,41 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'display': _formatFloat(total, '0')
 		}
 
-	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
-		prname = (rowDataX['qshot_project'].get('name')
-		          or rowDataX['fm_project'].get('name'))
+	def titleDataSetter(self, x, xx,
+						colConfigX,
+						rowDataX
+						):
+##		prname = (rowDataX.qq_project_name['qshot_project'].get('name')
+##		          or rowDataX['fm_project'].get('name'))
+		if qshot._QCLOCK_VERSION==2:
+			html = (u'<b><font color={headingColor}>{taskgroup_label}</font></b><br>'
+					u'<font color={textColor}>{prname}</font><br>'
+					.format(prname          = rowDataX['qq_project_name'],
+							taskgroup_label = rowDataX['qq_label'],
+							headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+							textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+							**rowDataX))
+			return {
+				'value': rowDataX['qq_label'],
+				'display': html,
+				'group': rowDataX['qq_project_name']
+			}
+		else:
+			prname = (rowDataX['qshot_project'].get('name')
+					  or rowDataX['fm_project'].get('name'))
 
-		html = (u'<b><font color={headingColor}>{activity_label}</font></b><br>'
-				u'<font color={textColor}>{prname}</font><br>'
-				.format(prname=prname,
-						headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
-						textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-						**rowDataX))
-		return {
-		    'value': rowDataX['activity_label'],
-		    'display': html,
-		    'group': prname
-		}
+			html = (u'<b><font color={headingColor}>{activity_label}</font></b><br>'
+					u'<font color={textColor}>{prname}</font><br>'
+					.format(prname=prname,
+							headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+							textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+							**rowDataX))
+			return {
+				'value': rowDataX['activity_label'],
+				'display': html,
+				'group': prname
+			}
+
 
 	def _activityDataSetter(self, x, xx, colConfigX, rowDataX):
 		import pprint

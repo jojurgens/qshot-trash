@@ -130,12 +130,13 @@ class QsActivityRow(sdict):
 
 class QsDayEntry(sdict):
 	def __init__(self, data):
-		data = {k: data[k] for k in ('activity', 'activity_label', 'date',
+		data2 = {k: data[k] for k in ('activity', 'date',
 									 'code', 'hours', 'comment', )}
-		data['daystr'] = data['date'].strftime('%a').lower()
-		self.dd_activity_label = data['activity_label'] # type: str
-		self.dd_code = data['code'] # type: str
-		super(QsDayEntry, self).__init__(data)
+		data2['daystr'] = data2['date'].strftime('%a').lower()
+		data2['activity_label'] = data2['activity']
+		self.dd_activity_label = data2['activity_label'] # type: str
+		self.dd_code = data['code'] # type:
+		super(QsDayEntry, self).__init__(data2)
 
 	def __repr__(self):
 		safestr = self.dd_activity_label.encode(errors='xmlcharrefreplace')

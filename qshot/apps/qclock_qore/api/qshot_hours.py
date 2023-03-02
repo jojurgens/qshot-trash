@@ -40,7 +40,7 @@ def get_qs_hours(user_id, dates, fm_rows):
 	# don't fetch so much redundant data that we're just throwing away here0
 	rows = []
 	for record in taskworks: # record = taskworks[0]
-		if record.task.retired:
+		if not record.task or record.task.retired:
 			continue
 		entry = record.extract()
 		pop_poop = ('ID', '_HASH', '_metadata', '_thumbnail', '_thumbnail2',

@@ -306,8 +306,10 @@ class TaskList(ItemList):
 	def _displayValue(self, task):
 		if task['link_type']=='Asset':
 			return task['asset']['code']
-		else:
+		elif task and task['sequence']:
 			return task['sequence']['code']
+		else:
+			return 'NO TASK'
 
 	def _getIcon(self, data):
 		return self._iconCache.get(data['status'])\

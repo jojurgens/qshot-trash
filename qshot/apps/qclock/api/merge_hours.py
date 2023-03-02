@@ -11,6 +11,7 @@ from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from .. import datatypes as qdbg
 from .. import config
+from ..api.mega_shitball_query import MegaQueryRow
 
 LOG = logging.getLogger(__name__)
 
@@ -32,13 +33,16 @@ def get_weekview_hours(user, week, hide_empty=False):
 
 	merged_rows = {}
 
-	def merge_qs_rows(qs_row, merged_rows, default_days_dict):
+	def merge_qs_rows(qs_row, # type: MegaQueryRow
+					  merged_rows,
+					  default_days_dict):
 		for i, qs_row in enumerate(qs_rows):
 			qs_taskwork_id = qs_row['id']
 			task_id = qs_row['task']['id']
 			if task_id not in merged_rows:
 				entry = qdbg.QsActivityRow(qs_row) \
 					if qdbg.MAP_STUFF else qs_row.copy()
+
 				merged_rows[task_id] = entry
 				entry['id'] = task_id
 

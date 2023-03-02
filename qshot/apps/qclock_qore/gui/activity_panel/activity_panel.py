@@ -146,7 +146,7 @@ class App(object):
                     child.blockSignals(True)
 
                 data['_pushed'] = dt.datetime.now()
-                child._propsChanged(data)
+                child.propsChanged(data)
 
                 if blocked is not None:
                     child.blockSignals(blocked)
