@@ -8,6 +8,7 @@ from qshot.api import taskwork
 from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
+from .. import config
 
 LOG = loggers.getLogger(__name__)
 
@@ -56,13 +57,19 @@ class Api(object):
 	def get_weekview_entries(self, user, week, hide_empty=False):
 		self._log.debug('%s %i' % (user['shortname'], week))
 		"""
-		Fetch data formatted the way it will be displayed in Qclock 2. This is currently
+		Fetch data formatted the way it will be displayed in the grid. This is currently
 		used for the week view. Skips empty entries if ``hide_empty`` is True
 		""" # ai docs
-		sqh.replace_sessions()
-		from . import merge_hours
-		data = merge_hours.get_weekview_hours(user=user, week=week,
-											  hide_empty=hide_empty)
+		if config.MEGA_SHITBALL_QUERY:
+			from . import reader
+			data = reader.get_weekview_hours(user=user,
+											 week=week,
+											 hide_empty=hide_empty)
+		else:
+			sqh.replace_sessions()
+			from . import merge_hours
+			data = merge_hours.get_weekview_hours(user=user, week=week,
+												  hide_empty=hide_empty)
 		return data
 
 	def save_weekview_entries(self, what, user, day, value, rows, callback=None):
@@ -70,12 +77,20 @@ class Api(object):
 		result = {'message': '', 'work': None}
 		row = rows[0]
 		sqh.replace_sessions()
-		work = taskwork.find_or_create(user = user,
-									   task = row['task'],
-									   date = row['days'][day]['date'],
-									   add_to_session = True,
-									   return_type = 'declarative',
-									   commit = False) # type: qshot.sql.model.TaskWork
+		if config.MEGA_SHITBALL_QUERY:
+			work = taskwork.find_or_create(user = user,
+										   task = row['qqq_task'],
+										   date = row['days'][day]['qq_date'],
+										   add_to_session = True,
+										   return_type = 'declarative',
+										   commit = False) # type: qshot.sql.model.TaskWork
+		else:
+			work = taskwork.find_or_create(user = user,
+										   task = row['task'],
+										   date = row['days'][day]['date'],
+										   add_to_session = True,
+										   return_type = 'declarative',
+										   commit = False) # type: qshot.sql.model.TaskWork
 		if what=='hours':
 			self._log.info('Set hours=%s on %s' % (value, work))
 			# Callback is usually app._weekview_edited_callback

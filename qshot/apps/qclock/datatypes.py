@@ -1,7 +1,11 @@
-from qshot import sdict
+from qshot import sdict, TYPE_CHECKING
 from qshot.config.tasks.step import STEPS3
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
+from .config import MEGA_SHITBALL_QUERY
+
+if TYPE_CHECKING:
+	from .api.mega_shitball_query import MegaQueryRow
 
 class EntityData(sdict):
 	def __init__(self, data):
@@ -118,24 +122,32 @@ MAP_STUFF = True
 
 
 class QsActivityRow(sdict):
-	def __init__(self, data):
+	def __init__(self,
+				 data # type: MegaQueryRow | dict
+				 ):
 		data = {k: v for k, v in data.items()
 				if k not in ('day', 'date', 'qore_crap', 'day_name',
 							 'created', 'qore_id', 'comment')}
 		super(QsActivityRow, self).__init__(data)
-		self.tgrow_name = data['name'] # type: str
+		if MEGA_SHITBALL_QUERY:
+			self.tgrow_name = data['qq_name'] # type: str
+		else:
+			self.tgrow_name = data['name'] # type: str
 
 	def __repr__(self):
 		return "<QsActivityRow '%s'>" % self.tgrow_name.encode(errors='xmlcharrefreplace')
 
 class QsDayEntry(sdict):
 	def __init__(self, data):
-		data2 = {k: data[k] for k in ('activity', 'date',
-									 'code', 'hours', 'comment', )}
-		data2['daystr'] = data2['date'].strftime('%a').lower()
-		data2['activity_label'] = data2['activity']
-		self.dd_activity_label = data2['activity_label'] # type: str
-		self.dd_code = data['code'] # type:
+		if MEGA_SHITBALL_QUERY:
+			asdasdasdasd
+		else:
+			data2 = {k: data[k] for k in ('activity', 'date',
+										 'code', 'hours', 'comment', )}
+			data2['daystr'] = data2['date'].strftime('%a').lower()
+			data2['activity_label'] = data2['activity']
+			self.dd_activity_label = data2['activity_label'] # type: str
+			self.dd_code = data['code'] # type:
 		super(QsDayEntry, self).__init__(data2)
 
 	def __repr__(self):

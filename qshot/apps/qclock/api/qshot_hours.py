@@ -12,6 +12,7 @@ from .. import datatypes as qdbg
 from .. import config
 
 MEGA_FUNKY_NEW_QUERY_HO_HEY = False
+
 def get_qs_hours(user_id, # type int | long
 				 dates, # type: list[dt.datetime]
 				 ):

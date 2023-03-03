@@ -341,9 +341,11 @@ class TaskList(ItemList):
 					  task # type: TaskData
 					  ):
 		if task.tt_link_type=='Asset':
-			return task.tt_asset.ent_code
+			return task.tt_asset.ent_code # type: str
+		elif task:
+			return task.tt_sequence.ent_code # type: str
 		else:
-			return task.tt_sequence.ent_code
+			return 'NO TASK'
 
 	def _getIcon(self,
 				 task # type: TaskGroupData

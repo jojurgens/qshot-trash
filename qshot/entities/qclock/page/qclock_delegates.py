@@ -2,7 +2,7 @@ from __future__ import print_function
 
 from __future__ import division
 import datetime as dt
-from qshot import qgrid
+from qshot import qgrid, TYPE_CHECKING
 from qshot.qt import QtGui, QtCore, Qt, _PYSIDE2
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
@@ -10,6 +10,11 @@ from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+
+if TYPE_CHECKING:
+	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow, DayPlaceHolder
+from qshot.apps.qclock.config import MEGA_SHITBALL_QUERY
+
 
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -82,13 +87,22 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 class DayDelegate(HoursDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(self, painter, option, index, columnConfig,
-	                                                                    itemX, colConfigX, rowDataX, cellDataX)
+
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
+			self, painter, option, index, columnConfig,
+			itemX, colConfigX, rowDataX, cellDataX)
+
 		if columnConfig.code in rowDataX['days']:
-			day = rowDataX['days'][columnConfig.code]
-			if day['date'] == dt.date.today():
-				# highlight current day
-				fontColor = self._colors['yellow']
+				day = rowDataX['days'][columnConfig.code] # type: MegaQueryRow | DayPlaceHolder | dict
+				try:
+					if day.qq_date == dt.date.today():
+						# highlight current day
+						fontColor = self._colors['yellow']
+				except:
+					if day['date'] == dt.date.today():
+						# highlight current day
+						fontColor = self._colors['yellow']
+
 		return fontColor, bgColor
 
 	def createEditor(self, parent, option, index):

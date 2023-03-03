@@ -5,6 +5,11 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.apps.qclock.config as qclock_config
 from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
+from qshot.apps.qclock.config import MEGA_SHITBALL_QUERY
+
+if qshot.TYPE_CHECKING:
+	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow
+	from qshot.apps.qclock.api.reader import DayPlaceHolder
 
 class Form(entity_form.Form):
 	entity_type = 'QClock'
@@ -106,23 +111,33 @@ class FormWidget(entity_form.FormWidget):
 		if qshot.DEBUGMODE:
 			self.gui.titleLabel.setText('%s (%s)' % (values['activity_label'],
 			                                         self._loadCounter))
+		elif MEGA_SHITBALL_QUERY:
+			self.gui.titleLabel.setText(values['qq_taskgroup_label'])
 		else:
 			self.gui.titleLabel.setText(values['activity_label'])
 
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			day = values['days'][d]
-			qth.setValue2(self.widgets[d+'Label2'],
-						  day['date'].strftime('%B %d').replace(' 0', ' '))
-			qth.setValue2(self.widgets[d+'Hours'],
-						  day.get('hours') or 0)
-			qth.setValue2(self.widgets[d+'Comment'],
-						  day.get('comment') or '')
-			qth.setValue2(self.widgets[d+'Date'], day['date'])
-			#self.widgets[d+'Hours'].setStyleSheet('color: grey'
-			#									  if not day.get('hours') else '')
+			day = values['days'][d] # type: MegaQueryRow | DayPlaceHolder
+			try:
+				MEGA_SHITBALL_QUERY
+				date    = day.qq_date
+				hours   = day.qq_hours
+				comment = day.qq_comment
+			except:
+				date  = day['date']
+				hours = day.get('hours')
+				comment = day.get('comment')
 
-			self._initialValues[d+'Hours'] = day.get('hours')
-			self._initialValues[d+'Comment'] = day.get('comment')
+			qth.setValue2(self.widgets[d+'Label2'],
+			              date.strftime('%B %d').replace(' 0', ' '))
+
+			qth.setValue2(self.widgets[d+'Hours'], hours or 0)
+
+			qth.setValue2(self.widgets[d+'Comment'], comment or '')
+			qth.setValue2(self.widgets[d+'Date'], date)
+
+			self._initialValues[d+'Hours']   = hours
+			self._initialValues[d+'Comment'] = comment
 
 
 	def contextChanged(self, context):
