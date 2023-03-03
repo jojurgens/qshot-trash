@@ -410,7 +410,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 			                                 refresh = True,
 			                                 rotate = rotate)
 
-		TAKE._thumbnail = db_versions[0]._thumbnail
+		TAKE.set_thumbnail(db_versions[0]._thumbnail)
 		TAKE.commit()
 		print('Thumbnail done')
 

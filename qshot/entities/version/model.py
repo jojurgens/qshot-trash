@@ -9,6 +9,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.sql.helpers import _capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
+import qshot.sql.helpers as sqh
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 from qshot import loggers
@@ -73,7 +74,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(2048), info={'join':  ',', 'no_events': True})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
+	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True}) # version._metadata
 	missing_frameranges = sq.Column(sq.String(1000))
 	blast_version   = sq.Column(sq.Integer, default=0)
 
@@ -135,6 +136,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		''' # todo: is this used?
 		import qshot.config.naming as qname
 		return qname.get_versionname_from_path(path)
+
+	@sq.orm.validates('_metadata') # version._metadata
+	def _validate_metadata(self, key, value):
+		if isinstance(value, dict):
+
+			r
+
+		self._set_duration(source_in=value)
+		return value
+
+	def metadata_set(self, data):
+		self._metadata = data
+
+	def metadata_get(self):
+		if self._metadata: # version._metadata
+			return sqh.json_decode(self._metadata)
+		return {}
 
 	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):

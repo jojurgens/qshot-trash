@@ -99,11 +99,11 @@ def _set_thumbnail(entity, step, movie):
 	##		                 if v.step in ('denoise','cleanup','comp') and v.master]
 	##		if step_versions:
 	##			step_versions = sorted(step_versions, key=lambda v: v.newest)
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie.set_thumbnail(step_versions[-1]._thumbnail)
 	##	elif step in ('shoot', 'animatic'):
 	##		step_versions = [v for v in entity.versions if v.step == step and v.master]
 	##		if step_versions:
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie.set_thumbnail(step_versions[-1]._thumbnail)
 	if 1:
 		if step=='render':
 			step_versions = [v for v in entity.versions if v.code == movie.code]
@@ -120,7 +120,7 @@ def _set_thumbnail(entity, step, movie):
 				if not step_versions and step=='block':
 					step_versions = [v for v in entity.versions if v.step == 'anim']
 		if step_versions:
-			movie._thumbnail = step_versions[-1]._thumbnail
+			movie.set_thumbnail(step_versions[-1]._thumbnail)
 
 
 def scan_movies(projectname, steps, master_only=None, print_=None):

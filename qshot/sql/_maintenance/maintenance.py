@@ -551,7 +551,7 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 		master = get_latest_version('comp', step_versions_data)
 
 		if master and v._thumbnail:
-			s._thumbnail = master['_thumbnail']
+			s._thumbnail.set_thumbnail(master['_thumbnail'])
 	if not projectnames:
 		projects = api.execute_query("SELECT projectname FROM `Version` GROUP BY projectname")
 		projects = [pr['projectname'] for pr in projects]

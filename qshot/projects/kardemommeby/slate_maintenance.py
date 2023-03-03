@@ -148,7 +148,7 @@ def fix_take_thumbnails(project_id):
 			print(u'Not 1 version on %s' % t)
 		else:
 			if t.versions[0]._thumbnail and not DRY_RUN:
-				t._thumbnail = t.versions[0]._thumbnail
+				t.set_thumbnail(t.versions[0]._thumbnail)
 				changed.append(t)
 	if changed:
 		print(u'Updated thumbnail on %i takes' % len(changed))
@@ -206,7 +206,7 @@ def sync_slate_takes(project_id):
 					#	pass
 					print(u'Set thumbnail on %s' % sl.code)
 					if not DRY_RUN:
-						sl._thumbnail = take._thumbnail
+						sl.set_thumbnail(take._thumbnail)
 
 			dummies = [t for t in takes if 'dummy' in t.code.lower() and t._thumbnail]
 			if dummies:

@@ -177,7 +177,7 @@ def _cropThumbnailCallback(entity, guiCallback, path, coords):
 	entity = resolve(entity['entity_type'], entity['id'])
 	thumbnail['thumbnail_crop'] = coords
 	thumbnail['thumbnail_sizes'] = [(w,h)]
-	entity._thumbnail = unicode(thumbnail)
+	entity.set_thumbnail(thumbnail)
 	entity.commit()
 	guiCallback(entity.id, thumbnail)
 

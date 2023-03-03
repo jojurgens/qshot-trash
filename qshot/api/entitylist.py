@@ -12,6 +12,7 @@ __all__.append('ENTITY_TYPES')
 
 import time
 import qshot
+import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 import qshot.entities.version.model as vmodel
 from .entitylist_base import EntityList, Entity
@@ -473,6 +474,17 @@ class VersionEntity(Entity):
 			from qshot import Path
 			return eval(self._metadata)
 		return {}
+
+	@property
+	def thumbnail(self):
+		return qshot.thumbnail.extract_thumbnail(self, sql=True)
+
+	def set_thumbnail(self, data):
+		from qshot.sql.helpers import json_encode
+		data = json_encode(data)
+		self.setattr('_thumbnail', data)
+		return self.thumbnail
+
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv

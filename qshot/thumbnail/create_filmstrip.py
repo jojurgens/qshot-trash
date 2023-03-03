@@ -34,6 +34,9 @@ from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+if 0:
+	import qshot.sql.base
+
 
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
@@ -268,18 +271,22 @@ class CreateThumbnailFilmstrip(object):
 
 		self._update_db_record(self.entity)
 
-	def _update_db_record(self, ent):# 2.6.6 gfs
+	def _update_db_record(self,
+						  entity # type: qshot.sql.base.EntityBase # qshot.sql.base.Thumbnail_mixin |
+						  ):
 		entry = self.entry.copy()
 		entry.pop('thumbnail', None)
 		entry.pop('filmstrip', None)
-		ent._thumbnail = str(entry)
+		if 0:
+			qshot.sql.base.Thumbnail_mixin # navigation helper
+		entity.set_thumbnail(entry)
 		if self.entity_type=='Version':
-			if ent.master:
+			if entity.master:
 				# dbconfig - Should e always set thumbnail on shot/take
-				if ent.shot_id:
-					ent.shot._thumbnail = str(entry)
+				if entity.shot_id:
+					entity.shot.set_thumbnail(entry)
 				else:
-					ent.take._thumbnail = str(entry)
+					entity.take.set_thumbnail(entry)
 
 		if self.commit:
 			self.entity.commit()

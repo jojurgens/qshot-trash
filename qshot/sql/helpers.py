@@ -673,3 +673,41 @@ def _lowercase(x):
 	Make life easier when switching to PostGres. We will probably prefer to
 	switch to lower case table names at that point"""
 	return x
+
+
+import json
+def json_encode(data):
+	if not data:
+		return None
+	if isinstance(data, basestring):
+		if 'JSON' in data:
+			data = json.loads(data)
+		else:
+			import datetime # type: ignore
+			from qshot import Path # type: ignore
+			data = eval(data)
+	data['JSON'] = True
+
+	text = json.dumps(data,
+					  default=json_serialize,
+					  sort_keys=True)
+	json.loads(text)
+	return text
+
+
+def json_decode(data):
+	if isinstance(data, basestring):
+		if 'JSON' in data:
+			data = json.loads(data)
+		else:
+			import datetime # type: ignore
+			from qshot import Path # type: ignore
+			data = eval(data)
+	return data or {}
+
+def json_serialize(obj):
+	if isinstance(obj, dt.datetime):
+		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+	elif isinstance(obj, qshot.Path):
+		return unicode(obj).replace('\\', '/')
+	return obj
