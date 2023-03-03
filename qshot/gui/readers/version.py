@@ -16,14 +16,13 @@ import time
 import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
-import qshot.config as CONFIG
 from qshot.qsix import range2
 from qshot.qsix import map2
 
 LOAD_COLUMNS = {
     'Version': {
         'thumbnails_only':  ['id', 'shot_id', 'step', 'newest',
-                             '_thumbnail', 'length', 'master'],
+                             c.THUMBNAIL, 'length', 'master'],
         'main': ['Version.id',
                  'Version.shot_id',
                  'Version.code',
@@ -32,7 +31,7 @@ LOAD_COLUMNS = {
                  'Version.status',
                  'Version.newest',
                  'Version.oldest',
-                 'Version._thumbnail',
+                 'Version.'  + c.THUMBNAIL,
                  #'Version.missing_frameranges',
                  'Version.size',
                  'Version.length',

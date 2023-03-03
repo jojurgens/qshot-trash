@@ -173,19 +173,20 @@ for i in range(10):
 	d['id']  = i
 	d['image']  = qicons.ICONS + 'BigBuckBunny_640.png'
 	d['icon'] = qicons.balls.green
-	d['_thumbnail'] = str({'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
-	                                 'framenums': [],
-	                                 'frames': 16,
-	                                 'gapsize': 25L,
-	                                 'imageHeight': 180,
-	                                 'imageWidth': 5120,
-	                                 'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_filmstrip_%i.jpg'),
-	                                 'sizes': '320'},
-	                   'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
-	                                 'imageHeight': 72,
-	                                 'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_thumbnail_%i.jpg'),
-	                                 'sizes': [64, 128, 240, 320, 512, 720],
-	                                 'sourceframe': 1199},
+	d[qshot.constants.THUMBNAIL] = \
+		str({'filmstrip': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+						   'framenums': [],
+						   'frames': 16,
+						   'gapsize': 25L,
+						   'imageHeight': 180,
+						   'imageWidth': 5120,
+						   'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_filmstrip_%i.jpg'),
+						   'sizes': '320'},
+			 'thumbnail': {'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
+						   'imageHeight': 72,
+						   'path': Path(qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/q001.0_s001.0_thumbnail_%i.jpg'),
+						   'sizes': [64, 128, 240, 320, 512, 720],
+						   'sourceframe': 1199},
 	                   })
 	d['mouseMove'] = ''
 	DATA.append(d)

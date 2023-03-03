@@ -85,7 +85,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 	def getSettingsData(self):
 		settings = {
 		    'defaultColumnWidths': {
-				'Version.step': 20, 'comment': 304, 'code': 37, 'updated_at': 85, '_thumbnail': 10, 'Version.path_movie': 276,
+				'Version.step': 20, 'comment': 304, 'code': 37, 'updated_at': 85, qshot.constants.THUMBNAIL: 10, 'Version.path_movie': 276,
 				'Version.path_fullres': 206, 'Version.source_out': 84, 'Version.path_proxy': 195, 'updated_by_str': 66, 'version': 201,
 				'Version.path_root': 84, 'Version.length': 46, 'project_id': 52, 'thumbnail': 144, 'link_type': 51, 'Version.tagstr': 80,
 				'Version.status': 49, 'Version.path_base': 164, 'created_by_str': 45, 'shotname': 102, 'created_at': 93, 'Version.source_in': 66,

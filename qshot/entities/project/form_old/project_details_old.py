@@ -390,7 +390,7 @@ class ProjectDetails(QtGui.QWidget):
 	def _set_thumbnail(self, rows):
 		if not rows or len(rows) > 1:
 			self.thumbnail.setImage(None)
-		elif rows[0]['_thumbnail']:
+		elif rows[0][qshot.constants.THUMBNAIL]:
 			thumbnail = qshot.thumbnail.extract_thumbnail(rows[0])
 			if '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \

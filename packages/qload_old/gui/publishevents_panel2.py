@@ -4,6 +4,7 @@
 from __future__ import print_function, division
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
+from qshot import constants as c
 import qshot.qt.projexui
 import qshot.thumbnail
 import qshot.qgrid.formatters
@@ -141,7 +142,7 @@ class ThumbnailDelegate(QtGui.QItemDelegate):
 		# Draw thumbnail
 		if data.get('thumbnail', None):
 			pth = data['thumbnail']['thumbnail_path']
-		elif '_thumbnail' in data and data['_thumbnail']:
+		elif c.THUMBNAIL in data and data[c.THUMBNAIL]:
 			qshot.thumbnail.extract_thumbnail(data, inject=True)
 			pth = data['thumbnail']['thumbnail_path']
 		else:

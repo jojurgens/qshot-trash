@@ -1,7 +1,6 @@
 from __future__ import print_function
 import time
 from qshot import Path
-import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.api as api
@@ -80,7 +79,7 @@ def set_shot_thumbnail(projectname, **kwargs):
 		if not same:
 			print('\ns:', s.code, s_thumb.get('thumbnail_path'),\
 						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path'))
-			s.setattr('_thumbnail', str(v_thumb))
+			s.setattr(qshot.constants.THUMBNAIL, str(v_thumb))
 	s.commit(events=False)
 
 def set_movie_outdated(versions=None, check_exists=True):

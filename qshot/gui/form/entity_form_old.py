@@ -83,7 +83,7 @@ class Form(object):
 			if k not in self.current_entity:
 				qshot.PRINT('BADABOOM - %s: %s' % (k, v))
 				continue
-			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'code'):
+			if k in ('id', 'ID', c.THUMBNAIL, 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
                and not (self.current_entity[k] in ('', None) and v in ('', None)):

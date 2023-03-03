@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot import Path
+from qshot import Path, constants as c
 from qshot.sql.model import Asset, Shot, Assetfile, Task
 import qshot.sql.events as ev
 ev.NO_EVENTS2 = True
@@ -131,11 +131,11 @@ if __name__=='__main__':
 ##
 ##	print '\n%s\n%s' % (af.path_origin, af.path)
 ##
-##	if af._thumbnail:
-##		thumb_entry = extract_thumbnail(af._thumbnail)
+##	if af[c.THUMBNAIL]:
+##		thumb_entry = extract_thumbnail(af[c.THUMBNAIL])
 ##		thumb_entry['thumbnail_origin'] = af.path_origin
 ##		thumb_entry['thumbnail_source'] = af.path
-##		af._thumbnail = str(thumb_entry)
+##		af._thum bnail = str(thumb_entry)
 
 ##Assetfile.commit()
 

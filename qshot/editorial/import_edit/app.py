@@ -819,7 +819,7 @@ ImportEdl(project='{project}',
 		from qshot.thumbnail import create_filmstrip2
 		for i, s in enumerate(shots): # new shots, changed shots?
 			for v in s.versions:
-				if not v._thumbnail:# or overwrite:
+				if not v[qshot.constants.THUMBNAIL]:# or overwrite:
 					tm = time.time()
 					if not self.dry_run:
 						# DO IT!

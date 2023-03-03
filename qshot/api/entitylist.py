@@ -838,9 +838,9 @@ class TaskEntity(Entity):
 	"""Not sure where thumbnails are decoded - clean up later"""
 ##	@property
 ##	def thumbnail(self):
-##		if self._thumbnail_ and isinstance('_thumbnail_', dict):
-##			self._thumbnail_ = eva l(self._ thumbnail_)
-##		return self._thumbnail_
+##		if self[c.THUMBNAIL]_ and isinstance('_thumbnail_', dict):
+##			self[c.THUMBNAIL]_ = eva l(self._ thumbnail_)
+##		return self[c.THUMBNAIL]
 
 
 class TaskList(EntityList):

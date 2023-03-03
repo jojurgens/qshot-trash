@@ -129,7 +129,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 				self._slateValues[k] = v
 
 		thumbnail = slate.get('thumbnail')
-		if not thumbnail and '_thumbnail' in slate:
+		if not thumbnail and qshot.constants.THUMBNAIL in slate:
 			import qshot.thumbnail
 			thumbnail = qshot.thumbnail.extract_thumbnail(slate, sql=True)
 		if thumbnail and thumbnail!='not_extracted':

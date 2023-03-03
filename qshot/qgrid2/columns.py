@@ -24,7 +24,7 @@ __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 
 import warnings
 import qshot
-from qshot import constants as const
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
@@ -59,8 +59,8 @@ class ColumnConfig(object):
 		default_widths = self.args.get('defaultColumnWidths', {})
 		width_overrides = None
 
-		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
-			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
+		if getattr(self, 'gridConfig', {}).get(c.CUSTOM_COLUMNS_GRIDCONFIG):
+			self._addCustomColumns(self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG])
 
 		for entry in self._columns_config:
 			# Column config can be a tuple or a full ColumnConfig instance.
@@ -137,7 +137,7 @@ class ColumnConfig(object):
 		self.setHeaderToolTips()
 
 	def _addCustomColumns(self, columns, insertIndex=None):
-		assert const.CUSTOM_COLUMNS # ide helper
+		assert c.CUSTOM_COLUMNS # ide helper
 		if not insertIndex:
 			if getattr(self, '_insertCustomColumnsAfter', ''):
 				for i, x in enumerate(self._columns_config):
@@ -172,7 +172,7 @@ class ColumnConfig(object):
 	                          defaultWidths=None, widthOverrides=None,
 	                          private=False):#, insertAfter=None):
 		columns = []
-		colummn_names = [c['code'] for c in self.columns]
+		colummn_names = [col['code'] for col in self.columns]
 		for code, name, datatype in [
 		    ('created_by_str',    'Created by',  'userlist'),
 		    ('created_at',        'Created on',  'date'),
@@ -283,7 +283,7 @@ class ColumnConfig(object):
 
 		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
 			thumb = rowData.get('thumbnail', {})
-			if thumb and thumb!='not_extracted':
+			if thumb and thumb not in ('not_extracted', 'deferred'):
 				thumb = thumb.copy()
 				lines = []
 				for key, label, default in (('source', 'source', ''),
@@ -303,14 +303,14 @@ class ColumnConfig(object):
 				return EMPTY_CELL
 
 		if returnConfig:
-			conf = ('_thumbnail', 'Thumbnail Data','str',  qshot.DEBUGMODE,
+			conf = (c.THUMBNAIL, 'Thumbnail Data','str',  qshot.DEBUGMODE,
 					{'dataSetter': _dataSetter_thumbnailData,
 					 'hidden': True,
 					 'html': True,
 					 'textColor': Color2('lightgrey'),
 					 'columnGroup': 'Auditing'})
 		else:
-			conf = self._create_column_entry(code = '_thumbnail',
+			conf = self._create_column_entry(code = c.THUMBNAIL,
 											 name = 'Thumbnail Data',
 											 datatype = 'str',
 											 defaultWidths = None,
@@ -366,8 +366,8 @@ class ColumnConfig2(ColumnConfig):
 		else:
 			index, x = self.findColumn(after)
 			index += 1
-		for c in columns:
-			self._columns_config.insert(index, c)
+		for col in columns:
+			self._columns_config.insert(index, col)
 			index += 1
 
 
@@ -434,21 +434,20 @@ class ColumnConfig3(ColumnConfig2):
 			self.applyOverrides(entry)
 			self.columns.append(entry)
 
-		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
+		if auditing and 'created_by_str' not in [col['code'] for col in self.columns]:
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
 			if col.get(PRIVATE_COLUMN):
 				col['hidden'] = True
 
-		check_dupes = dict((c['code'],[]) for c in self.columns)
-		for c in self.columns:
-			check_dupes[c['code']].append(c)
-		for c in check_dupes.values():
-			if len(c)>1:
-				print(c)
-				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
-		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
+		check_dupes = dict((col['code'], []) for col in self.columns)
+		for col in self.columns:
+			check_dupes[col['code']].append(col)
+		for col in check_dupes.values():
+			if len(col)>1:
+				raise ArithmeticError('Duplicate entries for column %s' % col[0]['code'])
+		self.columns_by_name = dict([(col['name'], col) for col in self.columns])
 
 
 	def _createEntry(self, code, name, datatype, editable, hidden,
@@ -679,39 +678,39 @@ class ColumnList(DictMixin):
 			self.DATA = data or []
 
 		self._columns_ = []
-		for i, c in enumerate(columns):
-			if isinstance(c, dict):
-				c = Column(gridConfig=gridConfig, **c)
-			c.num = i
-			self._columns_.append(c)
+		for i, col in enumerate(columns):
+			if isinstance(col, dict):
+				col = Column(gridConfig=gridConfig, **col)
+			col.num = i
+			self._columns_.append(col)
 
-			headerToolTip = c['headerToolTip'] or c.get('tooltip')
+			headerToolTip = col['headerToolTip'] or col.get('tooltip')
 			if headerToolTip:
 				if '<br>' not in headerToolTip and '<p>' not in headerToolTip:
 					headerToolTip = headerToolTip.replace('\n','<br>')
-				if not headerToolTip.strip().startswith('<b>%s' % c['nicename']):
-					c['headerToolTip'] = '<b>%s</b><br>%s' % (c['nicename'], headerToolTip)
+				if not headerToolTip.strip().startswith('<b>%s' % col['nicename']):
+					col['headerToolTip'] = '<b>%s</b><br>%s' % (col['nicename'], headerToolTip)
 			else:
-				c['headerToolTip'] = '<b>%s</b>' % c['nicename']
+				col['headerToolTip'] = '<b>%s</b>' % col['nicename']
 
 			# add debug info to the header tooltip
 			if qgconf.HEADER_DEBUG_TOOLTIPS:
-				c['headerToolTip'] += self._addDebugTooltip(c)
+				col['headerToolTip'] += self._addDebugTooltip(col)
 
-			if c['datatype'] in ('int','float'):
+			if col['datatype'] in ('int','float'):
 				# todo: datatype percent - float/int editor with percent - maybe percent delegate?
-				c['align'] = 'right'
+				col['align'] = 'right'
 
 		# re-order columns if needed
 		if columnOrder:
 			self.setColumnOrder(columnOrder)
 
 		# set colnumber after reordering
-		for i, c in enumerate(self._columns_):
-			c['num'] = i
+		for i, col in enumerate(self._columns_):
+			col['num'] = i
 
 		self.__dict__.update(
-		    dict([(c['name'], c) for c in self._columns_]))
+		    dict([(col['name'], col) for col in self._columns_]))
 
 	def __getattr__(self, key):
 		#self._log.debug('')
@@ -753,7 +752,7 @@ class ColumnList(DictMixin):
 
 	def setColumnOrder(self, columnOrder):
 		self._log.debug('')
-		by_name = dict([(c['name'], c) for c in self._columns_])
+		by_name = dict([(col['name'], col) for col in self._columns_])
 		ordered = []
 		found = []
 		for name in columnOrder:
@@ -769,9 +768,9 @@ class ColumnList(DictMixin):
 				found.append(name)
 
 		# add newly created columns that don't exist in the saved list
-		for c in self._columns_:
-			if c['name'] not in columnOrder:
-				ordered.insert(c['num'], c)
+		for col in self._columns_:
+			if col['name'] not in columnOrder:
+				ordered.insert(col['num'], col)
 		self._columns_ = ordered
 
 	def isHidden(self, name):
@@ -798,11 +797,11 @@ class ColumnList(DictMixin):
 
 	def getVisible(self):
 		self._log.nag2('')
-		return [c for c in self._columns_ if not c['hidden']]
+		return [col for col in self._columns_ if not col['hidden']]
 
 	def getHidden(self):
 		self._log.nag2('')
-		return [c for c in self._columns_ if c['hidden']]
+		return [col for col in self._columns_ if col['hidden']]
 
 	def getAll(self):
 		self._log.debug('')
@@ -812,26 +811,26 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		colNames = self.getColumnNames(hidden=hidden)
 		columns = []
-		for c in colNames:
-			if not hasattr(self, c):
-				qshot.RAISE_HELL('Missing column config: %s' % c)
+		for col in colNames:
+			if not hasattr(self, col):
+				qshot.RAISE_HELL('Missing column config: %s' % col)
 			else:
-				columns.append(self.__dict__[c])
+				columns.append(self.__dict__[col])
 		return columns
 
 	def getColumnNames(self, hidden=True):
 		if _CRAZY_LOGGING: self._log.nag2('')
 
 		if hidden:
-			names = [c['name'] for c in self]
+			names = [col['name'] for col in self]
 		else:
-			names = [c['name'] for c in self._columns_ if not c['hidden']]
+			names = [col['name'] for col in self._columns_ if not col['hidden']]
 		return names
 
 	def getColumnWidths(self):
 		'''Returns list of tuples containing (column number, name, width)'''
 		self._log.nag('')
-		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
+		return [(i, col['name'], col.get('width')) for i, col in enumerate(self._columns_)]
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
 		#if _CRAZY_LOGGING: self._log.nag2(x)
@@ -860,10 +859,10 @@ class ColumnList(DictMixin):
 
 	def find(self, key, value):
 		self._log.debug('')
-		return [c for c in self if c[key]==value]
+		return [col for col in self if col[key]==value]
 
 	def findOne(self, key, value):
-		cols = [c for c in self if c.get(key)==value]
+		cols = [col for col in self if col.get(key)==value]
 		if len(cols)>1:
 			raise Exception("More than one column matches filter criteria: '%s'=='%s'")
 		if cols:
@@ -887,15 +886,15 @@ class ColumnList(DictMixin):
 		else:
 			raise qshot.exc.ArgumentError("No column named %s found" % colName)
 
-	def _addDebugTooltip(self, c):
+	def _addDebugTooltip(self, col):
 		def _tr(label, value):
 			colon = ['',':'][label!='']
 			return (u'<tr><td align=right valign=top><b>{label}{colon}</b></td>'
 				    u'<td> </td><td>{value}</td></tr>').format(**locals())
 
 		table = []
-		classname = str(c.__class__).split("'")[1]
-		for k, v in c.__dict__.items():
+		classname = str(col.__class__).split("'")[1]
+		for k, v in col.__dict__.items():
 			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
 			    and (Column._global_defaults.get(k) != unicode(v)
 			         and k not in ('datatype','editable'))):
@@ -907,7 +906,7 @@ class ColumnList(DictMixin):
 				elif '<function ' in strvalue:
 					v = 'function '+strvalue.split('<function ')[1].split(' ')[0]
 				table.append(_tr(k, v))
-		if hasattr(c, 'dataSetter'):
+		if hasattr(col, 'dataSetter'):
 			table.append(_tr('dataSetter', classname+'.dataSetter'))
 
 		tip = ((u'<br>-------------------------------------------'

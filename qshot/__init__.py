@@ -91,7 +91,6 @@ _SHOW_OLD_QCLOCK_PAGE = False
 # columns named 'entity_type' with this constant
 _LINKTYPE = 'entity_type'
 
-
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 
 from .lib import helpers as helpers

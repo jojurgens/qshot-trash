@@ -373,7 +373,7 @@ class Entity(_basebase):
 		##   and key not in meta['extra_shitbang'] \
 		##   and not key.startswith('Version>')\
 		##   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		##                   'thumbnail', '_thumbnail', 'source_path', 'set',
+		##                   'thumbnail', c.THUMBNAIL, 'source_path', 'set',
 		##                   '_thumbnail_decoded', 'version_latest','shot_count')\
 		##   and key not in ['So','SoSu','Lu','LuSu','Re',
 		##                   'Vi','ViSu','Wid','Plo','Em']:
@@ -658,12 +658,13 @@ class Entity(_basebase):
 	@property
 	def thumbnail(self):
 		if not hasattr(self, '_thumbnail_decoded'):
-			if not hasattr(self,'_thumbnail'):
+			if not hasattr(self, c.THUMBNAIL):
 				return {}
-			if self._thumbnail:
+
+			if self[c.THUMBNAIL]:
 				import qshot.thumbnail
 				self._thumbnail_decoded = \
-				    qshot.thumbnail.extract_thumbnail(self._thumbnail) # thumb-json-2021
+				    qshot.thumbnail.extract_thumbnail(self[c.THUMBNAIL]) # thumb-json-2021
 			else:
 				self._thumbnail_decoded = {}
 		return self._thumbnail_decoded

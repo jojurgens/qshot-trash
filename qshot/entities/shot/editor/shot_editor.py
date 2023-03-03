@@ -1,5 +1,6 @@
 from UserList import UserList
 from qshot import api
+from qshot import constants as c
 from qshot.qsix import map2, range2, UserList
 EDITABLE_COLUMNS = ('code', 'cut_in', 'cut_out', 'cut_duration')
 
@@ -37,7 +38,7 @@ class ShotList(UserList):
 			else:
 				id -= 1
 			row = ShotRow({'id': id, 'code': new, 'status': 'New', 'created': False,
-						   'cut_in': 0, 'cut_out': 0, 'cut_duration': 0, '_thumbnail': ''})
+						   'cut_in': 0, 'cut_out': 0, 'cut_duration': 0, c.THUMBNAIL: ''})
 			self.append(row)
 
 	def remove_shots(self, shots):

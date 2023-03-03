@@ -147,8 +147,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 							 " been registered in the database. Please right"
 							 " click the project file and do that.")
 		else:
-			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
-						 % (publishevent['_thumbnail'],projectfile['id']))
+			statement = ('UPDATE ProjectFile SET %s="%s" WHERE id=%i'
+						 % (c.THUMBNAIL,
+							publishevent[c.THUMBNAIL],
+							projectfile['id']))
 			qload.requests.execute_query(statement)
 			app._something_happened('shithack_copy_thumbnail', {})
 

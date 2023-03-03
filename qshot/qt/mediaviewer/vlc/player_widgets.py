@@ -4,7 +4,6 @@ import sys
 import qshot
 from qshot.gui import main_config as main_config
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.thumbnail
 import qshot.thumbnail.widgets
 
@@ -221,7 +220,7 @@ class FilmStripWidget(QtGui.QFrame):
 			# Bugfix #3422
 			self.filmStrip.setSource(None, None, None)
 			return
-		if not entity.get('thumbnail') and entity.get('_thumbnail'):
+		if not entity.get('thumbnail') and entity.get(qshot.constants.THUMBNAIL):
 			entity['thumbnail'] = qshot.thumbnail.extract_thumbnail(entity, sql=True)
 
 		if entity.get('thumbnail'):

@@ -16,7 +16,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
-					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version',
+					  'fps', 'resolution', _qshot.constants.THUMBNAIL, 'properties', 'path_unc', 'maya_version',
 					  'path_template')
 
 	# main data

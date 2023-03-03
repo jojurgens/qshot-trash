@@ -12,10 +12,10 @@ __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 import os, time
 import datetime as dt
 import qshot
+import qshot.constants as c
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.model as m
-from qshot.sql.schema import SCHEMA
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
@@ -70,9 +70,9 @@ class EntityCache(object):
 		for x in data:
 			x['entity_type'] = cls.entity_type
 			x['fetched'] = now
-			if '_thumbnail' in x:
-				x['thumbnail'] = qshot.thumbnail.extract_thumbnail(x, inject=True)
-				x.pop('_thumbnail')
+			if c.THUMBNAIL in x:
+				x[c.THUMBNAIL] = qshot.thumbnail.extract_thumbnail(x, inject=True)
+				x.pop(c.THUMBNAIL)
 
 			cls.entities[x['id']] = x
 			pid = project_id if project_id else x.get('project_id')
@@ -774,11 +774,11 @@ class GigaCache(object):
 				project_clause = ' AND project_id=%i' % project_id
 			else:
 				project_clause = ''
-			querystr = ("SELECT {c} FROM {table} WHERE retired!=1 AND {c}!=''"
-			            " AND {c} IS NOT NULL"
+			querystr = ("SELECT {col} FROM {table} WHERE retired!=1 AND {col}!=''"
+			            " AND {col} IS NOT NULL"
 			            "{project_clause}"
-			            " GROUP BY {c} ORDER BY {c} "
-			            ).format(c=column, table=entity_type, project_clause=project_clause)
+			            " GROUP BY {col} ORDER BY {col} "
+			            ).format(col=column, table=entity_type, project_clause=project_clause)
 
 			result = sqh._sq_exe(querystr)
 

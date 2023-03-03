@@ -11,12 +11,11 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot.qsix import basestring, unicode, map2
-from qshot import Path, _entity_hash
+from qshot import Path, constants as c
 import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
 import qshot.api as api
 import qshot.thumbnail.modify_thumbnail as modify_thumbnail
-from qshot.sql.model import Version
 from qshot import Path
 LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
     .append_date(now=True, format='%Y-%m-%d')
@@ -96,7 +95,7 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 		thumb = v.thumbnail
 
 		if not thumb:
-			if not v['_thumbnail']:
+			if not v[c.THUMBNAIL]:
 				print('Empty: ' + _hash(v))
 				missing['both'].append(v)
 
@@ -214,7 +213,7 @@ def update_thumbdata(projectname):
 		thumb = v.thumbnail
 		if isinstance(thumb.get('thumbnail_sizes'), list):
 			thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
-			v.setattr('_thumbnail', unicode(thumb))
+			v.setattr(c.THUMBNAIL, unicode(thumb))
 
 		stuff_missing = False
 		if not thumb:
@@ -241,12 +240,12 @@ def update_thumbdata(projectname):
 
 			if stuff_missing:
 				if not thumb:
-					v.setattr('_thumbnail', None)
+					v.setattr(c.THUMBNAIL, None)
 				else:
 					if isinstance(thumb['thumbnail_sizes'], list):
 						thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
-					v.setattr('_thumbnail', unicode(thumb))
-					v._thumbnail = unicode(thumb)
+					v.setattr(c.THUMBNAIL, unicode(thumb))
+					v[c.THUMBNAIL] = unicode(thumb)
 
 	v.commit()
 	return missing

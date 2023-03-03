@@ -144,7 +144,7 @@ def batch_update(entity_type,
 ##		else:
 ##			ids = list(set([x['id'] for x in changes]))
 ##			result['records'] = api.find(entity_type, id=ids).records
-##			print [r._thumbnail for r in result['records']]
+##			print [r[c.THUMBNAIL] for r in result['records']]
 
 
 

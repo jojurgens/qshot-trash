@@ -4,7 +4,7 @@ import time, os
 import subprocess
 import warnings
 import qshot
-from qshot import Path
+from qshot import Path, constants as c
 from qshot.thumbnail import extract_thumbnail
 import qshot.config as CONFIG
 import qshot.api as api
@@ -49,15 +49,15 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			#refresh_thumbnails2('Version', versions)
 			#dummryref = [v for v in versions if v.layer.lower()=='dummyref'] # Ugly hack to set thumbnail on slates. Fix this when Kardemomme is done
 			#if dummryref:
-			#	sl._thumbnail = dummryref[0]._thumbnail
+			#	sl[c.THUMBNAIL] = dummryref[0][c.THUMBNAIL]
 			#else:
 			#	beauties = [v for v in versions if v.layer.lower()=='dummyref']
 			#	if beauties:
-			#		sl._thumbnail = beauties[0]._thumbnail
+			#		sl[c.THUMBNAIL] = beauties[0][c.THUMBNAIL]
 			#	else:
-			#		any_versions = [v for v in versions if v._thumbnail]
+			#		any_versions = [v for v in versions if v[c.THUMBNAIL]]
 			#		if any_versions:
-			#			sl._thumbnail = any_versions[0]._thumbnail
+			#			sl[c.THUMBNAIL] = any_versions[0][c.THUMBNAIL]
 		#if slates:
 		#	slates[0].commit()
 		#return
@@ -217,7 +217,7 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 				[f.remove() for f in thumbfiles if 'filmstrip' in f]
 
 		if thumbnail and filmstrip:
-			rec._thumbnail = None
+			rec[c.THUMBNAIL] = None
 		else:
 			what = (['thumbnail', 'filmstrip']
 					if (filmstrip and thumbnail)\
@@ -226,5 +226,5 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 				for thing in what:
 					if k.startswith(thing):
 						del(thumbnail[k])
-			rec._thumbnail = str(thumbnail)
+			rec[c.THUMBNAIL] = str(thumbnail)
 	table.commit()

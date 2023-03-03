@@ -30,6 +30,6 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 		for e in entitylist:
 			e['projectname'] = 'Candidate'
 			e['entity_type'] = 'Candidate'
-			if not e['_thumbnail']:
+			if not e[qshot.constants.THUMBNAIL]:
 				e['thumbnail'] = str(_anonymous)
 		super(Grid, self)._afterLoad(entitylist, *args, **kwargs)

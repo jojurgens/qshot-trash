@@ -11,10 +11,9 @@ from sqlalchemy.sql.expression import _BinaryExpression
 
 import qshot
 from qshot import loggers
-import qshot.config as CONFIG
+import qshot.constants as c
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qshot.config.tasks as config_tasks
 import qshot.config.naming as qname
 
 if qshot._FEED:
@@ -169,7 +168,7 @@ def _merge_shots(shots, code, version):
 	                  edit_in   = first.edit_in,
 	                  edit_out  = last.edit_out,
 	                  cut_order = first.cut_order,
-	                  _thumbnail = version._thumbnail)
+	                  _thumbnail = version[c.THUMBNAIL])
 	assets = []
 	for s in shots:
 		assets.extend(s.assets)
@@ -183,8 +182,8 @@ def _merge_shots(shots, code, version):
 	                        sequence = new_shot.sequence,
 	                        source_in = new_shot.cut_in,
 	                        source_out = new_shot.cut_out,
-	                        _thumbnail = version._thumbnail)
-	version_exclude = ['_thumbnail', 'code','created_at', 'created_by_id',
+	                        _thumbnail = version[c.THUMBNAIL])
+	version_exclude = [c.THUMBNAIL, 'code','created_at', 'created_by_id',
 	                   'created_by_str', 'project_id', 'projectname', 'retired',
 	                   'sequence_id', 'shot_id', 'shotname', 'source_in', 'source_out',
 	                   'seqname', 'take_id', 'updated_at', 'updated_by_id', 'updated_by_str']
@@ -212,7 +211,7 @@ def copy_shotdata(source_shot, target_shot,
 	source_shot = base.resolve('Shot', source_shot)
 	target_shot = base.resolve('Shot', target_shot)
 
-	skip_columns = ['_thumbnail','code','created_at','created_by_id','created_by_str',
+	skip_columns = [c.THUMBNAIL,'code','created_at','created_by_id','created_by_str',
 	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
 	                'id','project_id','projectname','retired','shortname','seqname',
 	                'sequence_id','sm_prop_anim',
@@ -295,7 +294,7 @@ def copy_shotdata(source_shot, target_shot,
 	if source_shot.notes:
 		for note in source_shot.notes:
 			new_note = m.Note()
-			for col in ['_thumbnail',
+			for col in [c.THUMBNAIL,
 			            'attachment',
 			            'author',
 			            'closed',
@@ -518,11 +517,11 @@ def link_shots(parent, children, commit=True):
 	for s in [parent] + children:
 		activity= FEEDTABLE('link_shots_%s_%s' % (parent.id, '_'.join(map2(str, [x.id for x in children]))),
 							 group = 'link_shots',
-							 #_thumbnail = versions.get(shot['id'], ''),
+							 #c.THUMBNAIL = versions.get(shot['id'], ''),
 							 name = 'Link Shots',
 							 text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
 							 data = {'parent': parent.ID,
-									 'children': [c.ID for c in children]},
+									 'children': [child.ID for child in children]},
 							 entity_type = 'Shot',
 							 entity_code = s['code'],
 							 entity_id   = s['id'],
@@ -543,16 +542,16 @@ def link_shots(parent, children, commit=True):
 def create_subshots(parent, childnames, copy_animatic=True):
 	"""Create shots that are parented to main shots"""
 	# TODO: Copy tasks
-	childnames = [c.strip() for c in childnames if c]
+	childnames = [cn.strip() for cn in childnames if cn]
 	if not childnames:
 		raise qshot.exc.ArgumentError("No subshots specified")
 	if len(childnames) != len(set(childnames)):
 		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
-	for c in childnames:
-		if not qname.is_shotname(c):
-			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
-		if c.endswith('a'):
+	for cn in childnames:
+		if not qname.is_shotname(cn):
+			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % cn)
+		if cn.endswith('a'):
 			raise qshot.exc.ArgumentError("Subshot names can't end with 'a'")
 
 
@@ -579,12 +578,12 @@ def create_subshots(parent, childnames, copy_animatic=True):
 				status = 'omt' if step in ('animatic','editorial','xsheet') else 'wtg'
 				api_task._create_task(child.duplicate, step=step, status=status, commit=False)
 
-	child_ids =  '_'.join(map2(str, [c.duplicate.id for c in children]))
-	child_names = ', '.join([c.duplicate.code for c in children])
+	child_ids =  '_'.join(map2(str, [ch.duplicate.id for ch in children]))
+	child_names = ', '.join([ch.duplicate.code for ch in children])
 
 	# Investigate - seems model.Entity.init_on_load() isnt called when creating new records
-	[c.duplicate._set_id() for c in children] # This
-	child_hashes = [c.duplicate.ID for c in children]
+	[ch.duplicate._set_id() for ch in children] # This
+	child_hashes = [ch.duplicate.ID for ch in children]
 
 	activity = FEEDTABLE('duplicate_shot_%s_%s' % (parent.id, child_ids),
 						  group = 'duplicate_shot',

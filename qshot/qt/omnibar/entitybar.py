@@ -48,7 +48,7 @@ HTML_TEMPLATES = {
     }
 
 DEFAULT_COLUMNS = {
-	    'default': ('id', 'code', '_thumbnail'),
+	    'default': ('id', 'code', qshot.constants.THUMBNAIL),
 	    'Asset': ('type',),
 	    'Project': ('name', 'project_type', 'technique', 'year'),
 	    'User': ('name_os', 'name', 'shortname', 'active', 'long_gone')

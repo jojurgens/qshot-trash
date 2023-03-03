@@ -269,7 +269,7 @@ def create_galleryitem(
 				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
 
 				# Set thumbnail on database record
-				record._thumbnail = str(thumb)
+				record[qshot.constants.THUMBNAIL] = str(thumb)
 			else:
 				copy_source(f, record, None, thumbnail_source, filetype, start_time, verbosity)
 

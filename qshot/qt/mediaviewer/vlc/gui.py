@@ -465,7 +465,7 @@ if __name__ == "__main__":
 	                 'source_in': 1501L, 'thumbnail_sourceframe': 1525, 'source': (u'N:/kutoppen/footage/q032.0/shots/q032.0_s003.0/output_comp/v001/q032.0_s003.0_comp_v001.%04d.jpg'),
 	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
 
-	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})
+	player.gui.filmStripWidget.setThumbnail({qshot.constants.THUMBNAIL: _thumbnail})
 
 	import qshot.qt.qthelpers as qth
 	qth.addWidgetToolTips(player)

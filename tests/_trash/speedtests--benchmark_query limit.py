@@ -1,4 +1,5 @@
 from __future__ import print_function
+import qshot.constants as c
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
 from qshot.qsix import range2
@@ -6,7 +7,7 @@ S = Shot
 import time
 TM = time.time()
 tits = []
-TASK_COLUMNS = (Task.id,Task.code, Task._thumbnail, Task.retired,
+TASK_COLUMNS = (Task.id,Task.code, getattr(Task, c.THUMBNAIL), Task.retired,
                 Task.created_by_str, Task.updated_by_str, Task.created_at, Task.updated_at,
                 Task.step, Task.status, Task.usernames, Task.start_date,
                 Task.due_date, Task.duration, Task.bid_days, Task.duration_str,

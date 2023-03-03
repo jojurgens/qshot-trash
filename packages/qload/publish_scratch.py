@@ -4,13 +4,13 @@ import os
 from copy import deepcopy
 
 import qshot
+from qshot import constants as c
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail as thumb
 from qshot import Path
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
-from . import constants as c
 
 LOG = loggers.getLogger(__name__)
 
@@ -195,8 +195,8 @@ def register_new_workfile(filepath, variation, operation, message='',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
 		                                            TIMER = GlobalTimer('thumbnail'))
-	elif not projectfile._thumbnail:
-		projectfile._thumbnail = str(_DEFAULT_THUMBNAIL)
+	elif not projectfile[c.THUMBNAIL]:
+		projectfile[c.THUMBNAIL] = str(_DEFAULT_THUMBNAIL)
 		projectfile.commit()
 
 	# Create an initial default snapshot of the workfile, using the funky new system

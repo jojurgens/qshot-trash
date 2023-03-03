@@ -17,19 +17,17 @@ if __name__=='__main__':
 import qshot
 from qshot.qsix import map2, range2
 from qshot import Path
+from qshot import constants as c
 from qshot.lib import qpath
-import qshot.config.environment as qenv
 
 from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 from qshot.projectpaths import version_path as vpaths
 
 import qshot.thumbnail
 from qshot.thumbnail import convert
 from qshot.thumbnail import paths as tpaths
-from qshot.thumbnail import paths
 from qshot.thumbnail import config_thumbnail as tconfig
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 
@@ -274,14 +272,14 @@ class CreateThumbnailFilmstrip(object):
 		entry = self.entry.copy()
 		entry.pop('thumbnail', None)
 		entry.pop('filmstrip', None)
-		ent._thumbnail = str(entry)
+		ent[c.THUMBNAIL] = str(entry)
 		if self.entity_type=='Version':
 			if ent.master:
 				# dbconfig - Should e always set thumbnail on shot/take
 				if ent.shot_id:
-					ent.shot._thumbnail = str(entry)
+					ent.shot[c.THUMBNAIL] = str(entry)
 				else:
-					ent.take._thumbnail = str(entry)
+					ent.take[c.THUMBNAIL] = str(entry)
 
 		if self.commit:
 			self.entity.commit()

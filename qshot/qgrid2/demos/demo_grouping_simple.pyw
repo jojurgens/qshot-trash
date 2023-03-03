@@ -2,24 +2,25 @@ import _bootstrap
 from _bootstrap import Controller, qgrid_toolbar
 
 import qshot
+import qshot.constants as c
 import _qshot_bootstrap
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 
-DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
-        {'value1': 'a', 'value2': '2', '_thumbnail': None},
-        {'value1': 'a', 'value2': '3', '_thumbnail': None},
-        {'value1': 'a', 'value2': '4', '_thumbnail': None},
-        {'value1': 'b', 'value2': '1', '_thumbnail': None},
-        {'value1': 'b', 'value2': '2', '_thumbnail': None},
-        {'value1': 'b', 'value2': '3', '_thumbnail': None},
-        {'value1': 'b', 'value2': '4', '_thumbnail': None},
-        {'value1': 'c', 'value2': '1', '_thumbnail': None},
-        {'value1': 'c', 'value2': '2', '_thumbnail': None},
-        {'value1': 'c', 'value2': '3', '_thumbnail': None},
-        {'value1': 'c', 'value2': '4', '_thumbnail': None},
+DATA = [{'value1': 'a', 'value2': '1', c.THUMBNAIL: None},
+        {'value1': 'a', 'value2': '2', c.THUMBNAIL: None},
+        {'value1': 'a', 'value2': '3', c.THUMBNAIL: None},
+        {'value1': 'a', 'value2': '4', c.THUMBNAIL: None},
+        {'value1': 'b', 'value2': '1', c.THUMBNAIL: None},
+        {'value1': 'b', 'value2': '2', c.THUMBNAIL: None},
+        {'value1': 'b', 'value2': '3', c.THUMBNAIL: None},
+        {'value1': 'b', 'value2': '4', c.THUMBNAIL: None},
+        {'value1': 'c', 'value2': '1', c.THUMBNAIL: None},
+        {'value1': 'c', 'value2': '2', c.THUMBNAIL: None},
+        {'value1': 'c', 'value2': '3', c.THUMBNAIL: None},
+        {'value1': 'c', 'value2': '4', c.THUMBNAIL: None},
         ]
 
 for i, row in enumerate(DATA):

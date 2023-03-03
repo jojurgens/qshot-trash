@@ -3,6 +3,7 @@ __all__ = ['create_slate', 'merge_slates']
 
 import string
 import qshot
+import qshot.constants as c
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.naming as qname
@@ -44,15 +45,7 @@ def create_slate(project,
 	[args.pop(k, None) for k in ('add_to_session', 'commit', 'kwargs',
 								 'auto_set_name', 'x', 'shots')]
 
-	if not code:
-		# If using naming
-		#scheme 2, code may be changed dynamically as we add shots to slate
-		# For now, just use default naming scheme
-		if naming==1:
-			code = _get_code_old(project)
-		else:
-			code = 'Empty Slate'
-
+	code = 'Empty Slate'
 	args['code'] = code
 	args['name'] = name or code
 	args['naming'] = naming
@@ -66,25 +59,6 @@ def create_slate(project,
 	if add_to_session:
 		slate.add_to_session(commit)
 	return slate
-
-def _get_code_old(project):
-	# Code is generated automatically when Slate is created, and can't be changed later
-	# Get all existing slates on project to know what the next number will be
-	# This is disabled wile we fix default sorting in Qshot
-	codes = m.Slate.query(m.Slate.code, include_retired=True,
-						  precommit=False)\
-				   .filter(m.Slate.project_id==project.id)\
-				   .order_by(m.Slate.code)
-	codes = codes.all()
-	if not codes:
-		code = 'slate_0001'
-	else:
-		codes = [c[0] for c in codes
-				 if c[0].startswith('slate_')
-				 and all([x.isdigit() for x in c[0][-4:]])]
-		last_num = int(codes[-1][-4:])
-		code = 'slate_%04d' % (last_num + 1)
-	return code
 
 def _get_code(slate, shots):
 	shotnames = [x['code'] for x in sorted(shots, key=lambda x: x['code'])]
@@ -316,9 +290,9 @@ def set_shots(slate, shots, commit=False):
 	else:
 		slate.focal_length = None
 	if shots:
-		slate._thumbnail = shots[0]._thumbnail
+		slate[c.THUMBNAIL] = shots[0][c.THUMBNAIL]
 	else:
-		slate._thumbnail = ''
+		slate[c.THUMBNAIL] = ''
 
 	if commit:
 		slate.commit()

@@ -196,7 +196,7 @@ class QuerySet(object):
 		if custom_filters: # this shoulda be done with conditions
 			log.rai
 			if custom_filters.get('with_thumbnail'):
-				self.query = self.query.filter(CLS._thumbnail != None)
+				self.query = self.query.filter(CLS[c.THUMBNAIL] != None)
 			if custom_filters.get('with_path'): # Assetlib hack
 				self.query = self.query.filter(CLS.path_root != None)
 		"""
@@ -545,7 +545,7 @@ COLUMNS = {
     'Version.shot_id':     m.Version.shot_id,
     'Version.take_id':     m.Version.take_id,
     'Version.rotate':      m.Version.rotate,
-    'Version._thumbnail':  m.Version._thumbnail,
+    'Version.'+c.THUMBNAIL:  getattr(m.Version, c.THUMBNAIL),
     'Version.path_root':   m.Version.path_root,
     'Version.path_base':   m.Version.path_base,
 

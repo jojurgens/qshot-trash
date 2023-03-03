@@ -1,24 +1,26 @@
 import _bootstrap
 from _bootstrap import Controller, gridCombo, GroupingControl, GroupingDialog, qgrid_toolbar
+import qshot
 import qshot.core
+from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 
 
 DATA = [
-	{'code': 'a', 'value': '1', '_thumbnail': None},
-	{'code': 'b', 'value': '2', '_thumbnail': None},
-	{'code': 'c', 'value': '3', '_thumbnail': None},
-	{'code': 'd', 'value': '4', '_thumbnail': None},
-	{'code': 'e', 'value': '1', '_thumbnail': None},
-	{'code': 'f', 'value': '2', '_thumbnail': None},
-	{'code': 'g', 'value': '3', '_thumbnail': None},
-	{'code': 'h', 'value': '4', '_thumbnail': None},
-	{'code': 'i', 'value': '1', '_thumbnail': None},
-	{'code': 'j', 'value': '2', '_thumbnail': None},
-	{'code': 'k', 'value': '3', '_thumbnail': None},
-	{'code': 'l', 'value': '4', '_thumbnail': None},
+	{'code': 'a', 'value': '1', c.THUMBNAIL: None},
+	{'code': 'b', 'value': '2', c.THUMBNAIL: None},
+	{'code': 'c', 'value': '3', c.THUMBNAIL: None},
+	{'code': 'd', 'value': '4', c.THUMBNAIL: None},
+	{'code': 'e', 'value': '1', c.THUMBNAIL: None},
+	{'code': 'f', 'value': '2', c.THUMBNAIL: None},
+	{'code': 'g', 'value': '3', c.THUMBNAIL: None},
+	{'code': 'h', 'value': '4', c.THUMBNAIL: None},
+	{'code': 'i', 'value': '1', c.THUMBNAIL: None},
+	{'code': 'j', 'value': '2', c.THUMBNAIL: None},
+	{'code': 'k', 'value': '3', c.THUMBNAIL: None},
+	{'code': 'l', 'value': '4', c.THUMBNAIL: None},
 ]
 
 for i, row in enumerate(DATA):

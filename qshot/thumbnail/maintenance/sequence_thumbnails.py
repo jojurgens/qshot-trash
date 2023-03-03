@@ -11,6 +11,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
+import qshot.constants as c
 from qshot.qsix import map2
 from qshot import Path
 import datetime
@@ -30,7 +31,7 @@ def update_thumbnails(projectname, overwrite=True):
 	for seq in seqs:
 		if not seq.shots:
 			continue
-		if not seq._thumbnail:
+		if not seq[c.THUMBNAIL]:
 			print('Warning: No thumbnail has been set on %s' % seq)
 			continue
 		seq_thumbnail = seq.thumbnail
@@ -54,12 +55,12 @@ def update_thumbnails(projectname, overwrite=True):
 
 		for s in seq.shots:
 			if s.version_latest:
-				if s.version_latest['_thumbnail']:
+				if s.version_latest[c.THUMBNAIL]:
 					shot_thumbnails.append(qshot.thumbnail.extract_thumbnail(s.version_latest))
 					source_versions.append(s.version_latest['id'])
 			if (s.code == seqthumb_sourceshot
 				and s.version_latest
-				and s.version_latest['_thumbnail']):
+				and s.version_latest[c.THUMBNAIL]):
 				# This is the shot that is used for the thumbnail (not filmstrip).
 				# Update it with the latest version's thumbnail
 				seq_thumbnail = qshot.thumbnail.extract_thumbnail(s.version_latest)
@@ -69,7 +70,7 @@ def update_thumbnails(projectname, overwrite=True):
 			print('No changes on %s' % seq.code)
 			continue
 		elif len(shot_thumbnails)==1:
-			seq.setattr('_thumbnail', str(shot_thumbnails[0]))
+			seq.setattr(c.THUMBNAIL, str(shot_thumbnails[0]))
 		else:
 			print('Updating %s' % seq.code)
 			thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
@@ -91,7 +92,7 @@ def update_thumbnails(projectname, overwrite=True):
 			seq_thumbnail.pop('filmstrip', None)
 			seq_thumbnail.pop('thumbnail', None)
 
-			seq.setattr('_thumbnail', str(seq_thumbnail))
+			seq.setattr(c.THUMBNAIL, str(seq_thumbnail))
 			seq.commit()
 	if seqs:
 		seqs[0].commit()
@@ -105,13 +106,13 @@ def set_default_thumbnail(projectname):
 	seqs.shots # prefetch all shots
 
 	for q in seqs:
-		if not q._thumbnail and q.shots:
+		if not q[c.THUMBNAIL] and q.shots:
 			versions = rd.add_latest_version_to_shots(q.shots,
 													  map_entity=False,
 													  caller='set_default_thumbnail')
 			for v in sorted(versions.values(), key=lambda x: x['code']):
-				if v['_thumbnail']:
-					q.setattr('_thumbnail', v['_thumbnail'])
+				if v[c.THUMBNAIL]:
+					q.setattr(c.THUMBNAIL, v[c.THUMBNAIL])
 					break
 
 	if seqs:

@@ -5,14 +5,14 @@ if __name__=='__main__':
 	#app = StandaloneAppTest('kutoppen2')
 	#filepath = r"N:\kutoppen2\asset\char\klaraBackpack\model\dev\klaraBackpack_model.ma"
 	#app.register_file(filepath, set_context=True)
-	import qload_old._standalone as ql
+	import qload._standalone as ql
 	import sys
 	projects = sys.argv[1:] or PROJECTS
 	ql.batch_register_projectfiles(PROJECTS)
 	ql.batch_assign_projectfile_thumbnails(PROJECTS)
 	sys.exit(0)
 
-
+from qshot.constants import THUMBNAIL
 from qshot.qt import QtGui
 from qload_old import application
 from qload_old import overrides
@@ -80,26 +80,25 @@ def batch_assign_projectfile_thumbnails(projects):
 
 	for projectname in projects:
 		print(projectname)
-		querystr = """SELECT id,projectname,code,_thumbnail FROM projectfile
-WHERE (_thumbnail IS NULL OR _thumbnail='' OR _thumbnail LIKE "%misc/placeholders/maya_default_thumbnail%")
-AND projectname='{}'""".format(projectname)
+		querystr = """SELECT id,projectname,code,{0} FROM projectfile
+WHERE ({0} IS NULL OR {0}='' OR {0} LIKE "%misc/placeholders/maya_default_thumbnail%")
+AND projectname='{1}'""".format(THUMBNAIL, projectname)
 		projectfiles = api.execute_query(querystr)
 		for pf in projectfiles:
 			#print(pf['code'])
 			pubs = load.loadSnapshotList(pf['code'])
-			pubs = [x for x in pubs if x['_thumbnail'] and 'maya_default_thumbnail' not in x['_thumbnail']]
+			pubs = [x for x in pubs if x[THUMBNAIL] and 'maya_default_thumbnail' not in x[THUMBNAIL]]
 			if pubs:
 				pubs = sorted(pubs, key=lambda x: x['created_at'])
 				pubs.reverse()
 				print(projectname, pf['code'], pubs[0]['code'])
-				statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
-							 % (pubs[0]['_thumbnail'], pf['id']))
+				statement = ('UPDATE ProjectFile SET %s="%s" WHERE id=%i'
+							 % (THUMBNAIL, pubs[0][THUMBNAIL], pf['id']))
 				api.execute_query(statement)
 
 def batch_register_projectfiles(projects):
 	from qshot.api import find
 	import qshot.projectpaths.resolve_path2 as resolve_path2
-	import qshot.projectpaths.assetpath2 as asp
 
 	class FakeGui(object):
 		# HackFix: Some stuff epects there to be a Qt gui around

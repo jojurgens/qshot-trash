@@ -141,7 +141,7 @@ class Form(object):
 			if k not in self.schema:
 				qshot.PRINT('Column %s not in schema (value: %s)' % (k, v))
 				continue
-			if k in ('id', 'ID', '_thumbnail', 'thumbnail'):
+			if k in ('id', 'ID', c.THUMBNAIL):
 				continue
 			if self.current_entity[k] != v\
 			   and not (self.current_entity[k] in ('', None) and v in ('', None)):

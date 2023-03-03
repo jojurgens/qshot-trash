@@ -18,6 +18,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.constants as c
 from qshot.qsix import cPickle, map2
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -163,7 +164,7 @@ def shot_created(project):
 		                             code=shot['code'], id=shot['id'])
 		activity = FEEDTABLE(code,
 		                    group = group,
-		                    #_thumbnail = versions.get(shot['id'], ''),
+		                    #_thumb nail = versions.get(shot['id'], ''),
 		                    name = action['name'],
 		                    created_by_str = shot['created_by_str'],
 		                    created_by_id = shot['created_by_id'])
@@ -313,8 +314,8 @@ def version_created(project):
 	print("version_created('%s')" % project.code)
 
 	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
-	                            'newest','created_by_str','created_at','created_by_id',
-	                            'step', '_thumbnail', 'length'])
+	                            'newest','created_by_str', 'created_at', 'created_by_id',
+	                            'step', c.THUMBNAIL, 'length'])
 	versions = api.execute_query(('SELECT %s FROM version WHERE retired=0 %s'
 	                              % (version_columns, project_clause)))
 
@@ -338,7 +339,7 @@ def version_created(project):
 			activity = FEEDTABLE(action['code'].format(projectname=project.code, **version),
 			                        group       = group,
 			                        name        = ACTIONS[group]['name'].format(**version),
-			                        _thumbnail  = version['_thumbnail'],
+			                        _thumbnail  = version[c.THUMBNAIL], # ok
 			                        entity_type = 'Version',
 			                        entity_code = version['code'],
 			                        entity_id   = version['id'],
@@ -386,7 +387,7 @@ def version_updated(project):
 
 	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 	                            'newest','created_by_str','created_at','created_by_id',
-	                            'step', '_thumbnail', 'length'])
+	                            'step', c.THUMBNAIL, 'length'])
 
 	versions = api.execute_query(("SELECT %s FROM VERSION WHERE newest > created_at %s")
 	                             % (version_columns, project_clause))
@@ -468,7 +469,7 @@ def take_shoot(projectname):
 			ac = FEEDTABLE('take_shoot %s' % take.code,
 			              group = 'take_shoot',
 			              name        = '',
-			              _thumbnail  = take['_thumbnail'],
+			              _thumbnail  = take[c.THUMBNAIL],
 			              entity_type = 'Take',
 			              entity_code = take['code'],
 			              entity_id   = take['id'],
@@ -601,7 +602,7 @@ def _add_shot_data(activity, shot):
 	activity.shot_id     = shot['id']
 	data = {}
 	for k, v in shot.items():
-		if k in ('_thumbnail audio audio_offset created_at created_by_id'
+		if k in (c.THUMBNAIL + ' audio audio_offset created_at created_by_id'
 		         ' created_by_str cut_duration cut_in cut_order cut_out'
 		         ' edit_in edit_out id projectname seconds seqname').split(' '):
 			data[k] = v
@@ -819,7 +820,7 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			             #text        = 'Published %s' % qshot.Path(pub['path_full']).name,
 			             group       = group,
 			             data        = pubdata,
-			             _thumbnail  = pub['_thumbnail'],
+			             c.THUMBNAIL= pub[c.THUMBNAIL],
 			             entity_type = 'PublishEvent',
 			             entity_code = pub['code'],
 			             entity_id   = pub['id'],

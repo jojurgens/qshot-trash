@@ -7,6 +7,7 @@ import unittest
 import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
 import qshot
+from qshot import constants as c
 from qshot.sql.helpers import print_query
 import qshot.sql.model as m
 
@@ -55,7 +56,7 @@ class _Test_base(unittest.TestCase):
 				              sequence   = shot.sequence,
 				              version    = version,
 				              link_type  = 'Version',
-				              _thumbnail = version._thumbnail,
+				              _thumbnail = version[c.THUMBNAIL],
 				              order      = (i+1)*100,
 				              cut_in     = shot.cut_in,
 				              cut_out    = shot.cut_out,
@@ -79,7 +80,7 @@ class _Test_base(unittest.TestCase):
 		                      sequences  = sorted(set([x.sequence for x in items2]),
 												  key=lambda x: x.code),
 		                      play_items = items2,
-		                      _thumbnail = items2[0]._thumbnail)
+		                      _thumbnail = items2[0][c.THUMBNAIL])
 		Playlist.add_to_session(True)
 
 if __name__=='__main__':

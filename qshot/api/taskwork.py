@@ -4,14 +4,11 @@ from __future__ import absolute_import
 __all__ = ['find_or_create']
 
 
-import time
 from datetime import datetime, date, timedelta
-import warnings
-
 import qshot
+from qshot import constants as c
 from qshot.sql.model import TaskWork
-
-from . find import find, find_one
+from . find import find
 from . import _base
 from . import task as api_task
 from .find import _gui_find_one
@@ -77,7 +74,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 			'code': task.code.replace('_'+task.step, ''),
 			'name': '%s / %s - %s (%s) %s' % (task.projectname, task.code,
 											 user['shortname'], date, task_is_new),
-			'_thumbnail': task._thumbnail,
+			c.THUMBNAIL: task[c.THUMBNAIL],
 			'task': task,
 			'user': user,
 			'username': user['shortname'], # lazy ass helper column - not to be used in production

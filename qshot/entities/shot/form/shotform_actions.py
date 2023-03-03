@@ -2,13 +2,9 @@ from __future__ import print_function, absolute_import
 
 import datetime as dt
 import qshot
-from qshot.qt import QtGui
-
+from qshot import constants as c
 from qshot import api
 import qshot.sql.model as m
-
-from . import shotform_assetboxes as assetboxes
-
 from qshot import loggers
 from qshot.qsix import basestring
 from qshot.qsix import long
@@ -346,7 +342,7 @@ class CopyPasteShotData(ShotFormCommand):
 	def __copy_notes(self):
 		for note in source_shot.notes:
 			new_note = m.Note()
-			for col in ['_thumbnail',
+			for col in [c.THUMBNAIL,
 						'attachment',
 						'author',
 						'closed',

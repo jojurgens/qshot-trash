@@ -12,14 +12,12 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import qgrid
 from qshot import constants as c
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.config import default_projects as _default_projects
-import qshot.qgrid.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
@@ -149,8 +147,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 							 " been registered in the database. Please right"
 							 " click the project file and do that.")
 		else:
-			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
-						 % (publishevent['_thumbnail'],projectfile['id']))
+			statement = ('UPDATE ProjectFile SET %s="%s" WHERE id=%i'
+						 % (c.THUMBNAIL, publishevent[c.THUMBNAIL], projectfile['id']))
 			qload_old.requests.execute_query(statement)
 			app._something_happened('shithack_copy_thumbnail', {})
 

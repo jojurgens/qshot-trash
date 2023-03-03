@@ -18,7 +18,7 @@ def cleanup_entities(entities):
     return entity_data
 
 def extract_thumbnail(data, in_place=True):
-    if '_thumbnail' not in data:
+    if qshot.constants.THUMBNAIL not in data:
         return
 
     try:
@@ -49,8 +49,8 @@ def extract_thumbnail(data, in_place=True):
 
     if in_place:
         data['thumbnail'] = thumb2
-        data.pop('_thumbnail', None)
-        data.pop('_thumbnail2', None)
+        data.pop('_thumbnail', None)  # ok
+        data.pop('_thumbnail2', None) # ok
     return thumbnail
 
 def _remove_debug_data(data):

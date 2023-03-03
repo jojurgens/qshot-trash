@@ -18,6 +18,7 @@ if __name__=='__main__':
 from qshot.qsix import unicode, range2, map2
 from qshot.config import drives
 from qshot import Path
+import qshot.constants as c
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.sm.takepaths as take_paths
@@ -239,9 +240,9 @@ def _set_filedates(take, paths, files_fullres):
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
 						   db_versions, thumbnail_subprocess):
-	if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
+	if not db_versions[0][c.THUMBNAIL] and refresh_thumbnail is not False:
 		refresh_thumbnail = True
-	elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
+	elif refresh_thumbnail=='maybe' and db_versions[0][c.THUMBNAIL]:
 		len_thumb, len_version = (db_versions[0].thumbnail['source_out'],
 		                          db_versions[0].length)
 
@@ -404,7 +405,7 @@ def very_cheap_exposure_hack(db_versions):
 
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       thumbnail_subprocess = True, rotate=False):
-	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
+	has_thumbnails= any([v[c.THUMBNAIL] not in ('',None) for v in  db_versions])
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		##LOG.debug(('Create thumbnail')
 		for version in db_versions:
@@ -412,7 +413,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 			                                 refresh = True,
 			                                 rotate = rotate)
 
-		TAKE._thumbnail = db_versions[0]._thumbnail
+		TAKE[c.THUMBNAIL] = db_versions[0][c.THUMBNAIL]
 		TAKE.commit()
 		print('Thumbnail done')
 

@@ -195,14 +195,6 @@ class Test_Slate(unittest.TestCase):
 
 class Test_SlateCode(Test_Slate):
 
-	def test_1_get_code_old(self):
-		project, shots, takes = self._create_stuff()
-		code1 = sl._get_code_old(project)
-		slate1 = sl.create_slate(project=project, naming=1,
-		                         shots=[shots[1], shots[0]])
-		assert code1 == slate1.code == 'slate_0001'
-		assert sl._get_code_old(project) == 'slate_0002'
-
 	def test_1_get_code_v2(self):
 		project, shots = self._create_stuff(create_takes=False)
 		#code1 = sl._get_code_v2(project, shots)

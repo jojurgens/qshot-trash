@@ -504,7 +504,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
 	         "attribute_name, old_value, new_value FROM eventlog "
 	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
-	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
+	         "\nAND attribute_name NOT IN ('_thumbnail','_thumbnail2', '_metadata') " # ok
 	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
 	data = api.execute_query(query)
 

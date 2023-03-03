@@ -50,8 +50,8 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 		self.repaint()
 
 	def setSource(self, thumbail, filmstrip, movie=None, reallyDoShowHaha=True):
-		self._thumbnail = thumbail
-		self._filmstrip = filmstrip
+		self._thumbnail = thumbail  # ok
+		self._filmstrip = filmstrip # ok
 		self._movie = movie
 		self._showQuicktimeIcon = movie is not None
 		if reallyDoShowHaha and (thumbail or filmstrip):
@@ -59,7 +59,7 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 			self.repaint()
 
 	def paintEvent(self, event, text=None):
-		if not self._thumbnail:
+		if not self._thumbnail: # ok
 			return super(self.__class__, self).paintEvent(event)
 		painter = QtGui.QPainter()
 		self._option.rect.rect = self.rect()
@@ -68,8 +68,8 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 		self._paintFilmStrip(painter, self._option,
 		                    index = None, itemX = None, colConfigX = None,
 		                    rowDataX = {}, cellDataX = None,
-		                    thumbnail = self._thumbnail,
-		                    filmstrip = self._filmstrip,
+		                    thumbnail = self._thumbnail, # ok
+		                    filmstrip = self._filmstrip, # ok
 		                    parentIsWidget = True,
 		                    showQuicktimeIcon = self._showQuicktimeIcon)
 		if text:
@@ -131,7 +131,7 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 		self._isUnderCursor = False
 
 	def mouseMoveEvent(self, event):
-		if not self._thumbnail:
+		if not self._thumbnail: # ok
 			return
 		#frames =
 		pos = QtCore.QPoint(event.pos()).x()
@@ -150,8 +150,8 @@ class FilmStripLabel(QtGui.QLabel, FilmStripMixin):
 
 	def __init__(self, parent):
 		self._option = self._Option()
-		self._thumbnail = None
-		self._filmstrip = None
+		self._thumbnail = None # ok
+		self._filmstrip = None # ok
 		self._movie = None
 		self._isUnderCursor = False
 		self._lastWidth = None
@@ -169,8 +169,8 @@ class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 
 	def __init__(self, parent):
 		self._option = self._Option()
-		self._thumbnail = None
-		self._filmstrip = None
+		self._thumbnail = None # ok
+		self._filmstrip = None # ok
 		self._isUnderCursor = False
 		self._lastWidth = None
 		self._lastHeight = None

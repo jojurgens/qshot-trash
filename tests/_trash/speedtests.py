@@ -1,4 +1,6 @@
 from __future__ import print_function
+
+import qshot
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
 from qshot.qsix import range2
@@ -7,7 +9,7 @@ import time
 TM = time.time()
 tits = []
 # 48471 deprecate Task.duration/duration_str
-TASK_COLUMNS = (Task.id,Task.code, Task._thumbnail, Task.retired,
+TASK_COLUMNS = (Task.id,Task.code, getattr(Task, qshot.constants.THUMBNAIL), Task.retired,
                 Task.created_by_str, Task.updated_by_str, Task.created_at, Task.updated_at,
                 Task.step, Task.status, Task.usernames, Task.start_date,
                 Task.due_date, Task.duration, Task.bid_days, Task.duration_str,
@@ -22,7 +24,7 @@ SHOT_COLUMNS = (
     S.shoot_finished, S.shoot_started, S.shoot_week, S.shortname, S.sm_anim,
     S.sm_camera, S.sm_mattepaint,
     S.sm_moco, S.sm_notes, S.sm_passes, S.sm_prop_anim,
-    S.sm_puppet_count, S.sm_rig, S.sm_set, S.sm_vfx, S.tagstr, S._thumbnail,
+    S.sm_puppet_count, S.sm_rig, S.sm_set, S.sm_vfx, S.tagstr, getattr(S, qshot.constants.THUMBNAIL),
     S.time_of_day, S.title, S.updated_at, S.updated_by_str, S.vfx_cg,
     S.vfx_chromakey, S.vfx_comp, S.vfx_mattepainting, S.vfx_prep,
     S.vfx_rigremoval, S.vfx_roto, S.vfx_setextension, S.vfx_tracking)

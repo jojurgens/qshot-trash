@@ -1,11 +1,11 @@
 from __future__ import print_function
 import re
 import os
-from fnmatch import fnmatch
+
 import qshot
+from qshot import constants as c
 from qshot import Path
-from qshot.qsix import basestring
-from qshot.qsix import unicode
+from qshot.qsix import basestring, unicode
 
 ##import re
 ##>>> insensitive_hippo = re.compile(re.escape('hippo'), re.IGNORECASE)
@@ -135,7 +135,7 @@ class _SetProjectRoot(object):
 
 		thumb = self._update_thumbnail(prj.thumbnail)
 		if thumb:
-			self._register_change(prj, '_thumbnail', unicode(thumb))
+			self._register_change(prj, c.THUMBNAIL, unicode(thumb))
 
 		for key, col in prj.columns().items():
 			if key.startswith('path_') and key != 'path_root':
@@ -172,10 +172,10 @@ class _SetProjectRoot(object):
 ##				self.changes[f]['path_origin'] = assf_path.replace(old_root,'')
 ##				print f, 'path_origin',self.changes[f]['path_origin']
 
-			if hasattr(child, '_thumbnail') and update_thumbnail:
+			if hasattr(child, c.THUMBNAIL) and update_thumbnail:
 				thumb = self._update_thumbnail(child.thumbnail)
 				if thumb:
-					self._register_change(child, '_thumbnail', unicode(thumb))
+					self._register_change(child, c.THUMBNAIL, unicode(thumb))
 
 
 	def _register_change(self, entity, colname, new_value, _print=True):
@@ -183,7 +183,7 @@ class _SetProjectRoot(object):
 		if old_value != new_value:
 			self.changes.setdefault(entity, {})
 			self.changes[entity][colname] = new_value
-			if colname!='_thumbnail' and _print:
+			if colname != c.THUMBNAIL and _print:
 				print("<%s '%s'>.%s = '%s'" % (entity.__tablename__, entity.code, colname, new_value))
 
 

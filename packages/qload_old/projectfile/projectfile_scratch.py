@@ -88,9 +88,9 @@ def _get_display_data(data, siblingsHACK=None):
 			#				if x.get('thumbnail'):
 			#					thumbnails.append(x['thumbnail'])
 			#				else:
-			#					x['thumbnail'] = eval(x['_thumbnail'])
+			#					x['thumbnail'] = eval(x[c.THUMBNAIL])
 			#					thumbnails.append(x['thumbnail'])
-			#			#	[x.get('_thumbnail') for x in siblings]
+			#			#	[x.get(c.THUMBNAIL) for x in siblings]
 			#			#[x['thumbnail_path'] for x in thumbnails if x]
 			#			god_what_a_hack = [x for x in thumbnails
 			#				                if x and 'maya_default' not in x['thumbnail_path']]

@@ -5,7 +5,6 @@ import datetime as dt
 import qshot
 from qshot import constants
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.color import Color2
 
 import qshot.icons2 as qicons
 from qshot.qt.projexui.widgets.xtreewidget import XTreeWidget, XTreeWidgetItem
@@ -227,7 +226,7 @@ def excludeColumn(c, exclude=None):
 	code = c.code
 	return any([c.includeInExport is False,
 	           c.datatype in ('thumbnail', 'filmstrip'),
-	            code in (' ', 'code', 'name', 'id', '_thumbnail'
+	            code in (' ', 'code', 'name', 'id', qshot.constants.THUMBNAIL,
 	                     'Summary', 'Project/Entity', 'Auth/Date',
 	                     'edit_summary'),
 	            code.startswith('Version>', ),

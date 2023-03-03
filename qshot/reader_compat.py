@@ -1,10 +1,9 @@
 import time
+import qshot
 from qshot import api
-import qshot.config as QCONFIG
+from qshot import constants as c
 
 def load_takes(self, projectname, filters, step, load_id):
-	tm = time.time()
-	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
@@ -18,7 +17,7 @@ def load_takes(self, projectname, filters, step, load_id):
 
 	for take in result_takes.data:
 		if projectname != 'knerten4': # dbconfig
-			take['_thumbnail'] = 'deferred'
+			take[c.THUMBNAIL] = 'deferred'
 		if take.get('shots', None):
 			shoot_task = [t for t in take['shots'][0]['tasks'] \
 						  if t['step'] == 'shoot']
@@ -42,7 +41,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	from qshot.sql.model import Version
 	columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
 		       'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
-		       'Version.oldest', 'Version.path_root', 'Version.path_base', 'Version._thumbnail',
+		       'Version.oldest', 'Version.path_root', 'Version.path_base', 'Version.'+c.THUMBNAIL,
 		       'Version.missing_frameranges', 'Version.size', 'Version.length', 'Version._filetypes']
 
 	if projectname != 'knerten4': # Can't remember why we have this exception 2019-04-25
@@ -69,8 +68,8 @@ def load_takes(self, projectname, filters, step, load_id):
 		__tm_inject = time.time()
 		thumbnails = {}
 		for take_id, v in versions.items():
-			if v and v['_thumbnail']:
-				thumbnails[take_id] = v['_thumbnail']
-		self.parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+			if v and v[c.THUMBNAIL]:
+				thumbnails[take_id] = v[c.THUMBNAIL]
+		self.parent.gridUpdater.injectColumn2017(c.THUMBNAIL, thumbnails,
 		                                         'reader.load_takes')
 		__tm_inject = time.time()-__tm_inject

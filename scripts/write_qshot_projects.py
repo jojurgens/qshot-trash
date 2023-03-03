@@ -13,6 +13,7 @@ tm = time.time()
 sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.sql.model import Project
 from qshot.api import _fnd
@@ -59,21 +60,20 @@ def run(filepath=MASTER_CACHE_FILE):
 				v = int(v)
 			entry[k] = v
 
-		if entry['_thumbnail']:
-			thumb = entry['_thumbnail'].replace('Path', '')
+		if entry[c.THUMBNAIL]:
+			thumb = entry[c.THUMBNAIL].replace('Path', '')
 			thumb = qshot.thumbnail.extract_thumbnail(entry)
-			entry.pop('_thumbnail')
+			entry.pop(c.THUMBNAIL)
 			entry['thumbnail'] = thumb['thumbnail_path']
 		else:
 			entry['thumbnail'] = ''
-			entry.pop('_thumbnail')
+			entry.pop(c.THUMBNAIL)
 
 	datastr = pprint.pformat(PROJECTS)
 	datastr = datastr.replace('"$', '').replace('$"', '')
 	# make sure this is importable
 	test = eval(datastr)
 
-	from qshot import Path
 	text = u'\n'.join([
 		'# -*- coding: utf-8-*-',
 		'# Qshot %s' % qshot.__version__,

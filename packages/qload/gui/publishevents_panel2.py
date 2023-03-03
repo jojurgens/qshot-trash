@@ -3,6 +3,7 @@
 
 from __future__ import print_function, division
 from qshot.qt import QtGui, QtCore, Qt
+from qshot import constants as c
 from qshot import loggers
 import qshot.qt.projexui
 import qshot.thumbnail
@@ -62,8 +63,8 @@ class PublishEventList(xtree.XTreeWidget):
 	def load(self, rows):
 		self._rows = dict((x['id'], x) for x in rows)
 		columns = {}
-		for i, c in enumerate(self._columns):
-			columns[c['code']] = i
+		for i, col in enumerate(self._columns):
+			columns[col['code']] = i
 		self.clear()
 		rows = sorted(rows, key=lambda x: x['created_at'])
 		rows.reverse()
@@ -141,7 +142,7 @@ class ThumbnailDelegate(QtGui.QItemDelegate):
 		# Draw thumbnail
 		if data.get('thumbnail', None):
 			pth = data['thumbnail']['thumbnail_path']
-		elif '_thumbnail' in data and data['_thumbnail']:
+		elif c.THUMBNAIL in data and data[c.THUMBNAIL]:
 			qshot.thumbnail.extract_thumbnail(data, inject=True)
 			pth = data['thumbnail']['thumbnail_path']
 		else:

@@ -4,11 +4,11 @@ from qshot.qsix import basestring
 
 import datetime as dt
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot import loggers
 import qshot.sql.model as m
-from qshot.sql.model import PublishEvent, ProjectFile, Project
-import qshot.projectpaths.resolve_path2 as resolve_path2
+from qshot.sql.model import PublishEvent, ProjectFile
 import qshot.projectpaths.resolve as resolve2022
 from . import entitylist
 from . import _base
@@ -101,7 +101,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			               'step':       step,
 			               'category':   category,
 			               'project':    project_record,
-			               '_thumbnail': thumbnail})
+			               c.THUMBNAIL:  thumbnail})
 
 			workfile = ProjectFile(**kwargs)
 

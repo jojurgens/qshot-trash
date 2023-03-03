@@ -23,6 +23,7 @@ from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 
 import qshot
+import qshot.constants as c
 from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
@@ -906,7 +907,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		if take.versions:
 			# Todo: Should maybe use corresponding version step, like shoot version if this is a shoot note
 			versions_by_date = sorted([v for v in take.versions], key=lambda x: x.newest)
-			self._thumbnail = versions_by_date[-1]._thumbnail
+			self[c.THUMBNAIL] = versions_by_date[-1][c.THUMBNAIL]
 		return take
 
 	"""
@@ -1041,22 +1042,22 @@ class Note(_b.EntityBase, DeclarativeBase,
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = unicode(attached)
+					n[c.THUMBNAIL] = unicode(attached)
 					return
 			except:
 				pass
-		elif n.tasks and n.tasks[0]._thumbnail:
-			n._thumbnail = n.tasks[0]._thumbnail
+		elif n.tasks and n.tasks[0][c.THUMBNAIL]:
+			n[c.THUMBNAIL] = n.tasks[0][c.THUMBNAIL]
 		elif n.shots:
 			if n.versions:
 				# This is completely stupid: Setting thumbnail to same as the FIRST
 				# version. We usually won't make it this far in any case, as long as
 				# auto_create task in enabled while creating note. Or at least I think
 				# so... Fix later
-				n._thumbnail = n.versions[0]._thumbnail
+				n[c.THUMBNAIL] = n.versions[0][c.THUMBNAIL]
 		elif n.assets:
-			if n._thumbnail != n.assets[0]._thumbnail:
-				n._thumbnail = n.assets[0]._thumbnail
+			if n[c.THUMBNAIL] != n.assets[0][c.THUMBNAIL]:
+				n[c.THUMBNAIL] = n.assets[0][c.THUMBNAIL]
 
 # =============================================================================
 

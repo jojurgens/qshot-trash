@@ -9,6 +9,7 @@ from sqlalchemy import or_
 import qshot
 import qshot.sql.model as m
 from qshot import Path
+from qshot import constants as c
 import qshot.lib.helpers as h
 from qshot import loggers
 _log = loggers.getLogger(__name__)
@@ -559,14 +560,14 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True):
 			from qshot import Path
 			import datetime
 			attached = eval(attachment)[0][0]
-			if n['_thumbnail'] != str(attached):
-				setattr(note, '_thumbnail', str(attached))
+			if n[c.THUMBNAIL] != str(attached):
+				setattr(note, c.THUMBNAIL, str(attached))
 				changed = True
 		except:
 			pass
 
-	elif note.tasks and n['tasks'][0].DATA['_thumbnail']:
-		setattr(note, '_thumbnail', n['tasks'][0].DATA['_thumbnail'])
+	elif note.tasks and n['tasks'][0].DATA[c.THUMBNAIL]:
+		setattr(note, c.THUMBNAIL, n['tasks'][0].DATA[c.THUMBNAIL])
 		changed = True
 
 	elif note.shots:
@@ -577,12 +578,12 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True):
 												  inject = True)
 		print('add_latest_version_to_shots')
 		if versions:
-			setattr(note, '_thumbnail', list(versions.values())[0].DATA['_thumbnail'])
+			setattr(note, c.THUMBNAIL, list(versions.values())[0].DATA[c.THUMBNAIL])
 			changed = True
 
 	elif note.assets:
-		if n['_thumbnail'] != n['assets'][0].DATA['_thumbnail']:
-			setattr(note, '_thumbnail', n['assets'][0].DATA['_thumbnail'])
+		if n[c.THUMBNAIL] != n['assets'][0].DATA[c.THUMBNAIL]:
+			setattr(note, c.THUMBNAIL, n['assets'][0].DATA[c.THUMBNAIL])
 			changed = True
 
 	if commit and changed:

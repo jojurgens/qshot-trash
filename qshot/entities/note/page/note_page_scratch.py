@@ -33,7 +33,7 @@ WHERE Note.retired = 0
 GROUP BY Note.id
 """
 
-COLUMNS = '''COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note._thumbnail AS Note__thumbnail, Note.code AS Note_code,
+COLUMNS = '''COUNT(Reply_1.id) AS reply_count, Note.id AS Note_id, Note c._THUMB  AS Note__thumbnail, Note.code AS Note_code,
 Note.created_by_str AS Note_created_by_str, Note.updated_by_str AS Note_updated_by_str, Note.created_at AS Note_created_at,
 Note.updated_at AS Note_updated_at, Note.retired AS Note_retired, Note.projectname AS Note_projectname,
 Note.author AS Note_author, Note.status AS Note_status, Note.closed AS Note_closed, Note.type AS Note_type,

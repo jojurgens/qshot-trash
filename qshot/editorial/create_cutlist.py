@@ -78,7 +78,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 		    shot       = shot,
 		    sequence   = sequence,
 		    version    = version,
-		    _thumbnail = versiondata.get('_thumbnail', ''),
+		    c.THUMBNAIL = versiondata.get(c.THUMBNAIL, ''),
 		    order      = (i+1)*100,
 		    cut_in     = shot.cut_in,
 		    cut_out    = shot.cut_out,
@@ -118,7 +118,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 	    status = 'rdy',
 	    sequences = [sequence],
 	    versions = list(versions.values()),
-	    _thumbnail = items[0]._thumbnail,
+	    c.THUMBNAIL = items[0][c.THUMBNAIL],
 	    duration = sum([x.duration for x in items])
 	)
 	if list_type=='Playlist':

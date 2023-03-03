@@ -179,7 +179,7 @@ class Base(object):
 					data[k] = self.__dict__[k]
 		del(keys, k)
 
-		if '_thumbnail' in data and extract_thumbnails:
+		if qshot.constants.THUMBNAIL in data and extract_thumbnails:
 			data['thumbnail'] = qshot.thumbnail.extract_thumbnail(data, sql=True)
 
 		if '_note_count' in data:
@@ -895,7 +895,7 @@ class Thumbnail_mixin(object):
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	_thumbnail2    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
-	@sq.orm.validates('_thumbnail')
+	@sq.orm.validates('_thumbnail') # ok
 	def _validate_thumbnail(self, key, value):
 		self._log.nag('')
 		if value in ('',{},'None', None):

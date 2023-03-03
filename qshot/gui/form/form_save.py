@@ -346,7 +346,7 @@ class CopyPasteShotData(FormSaver):
 	def __copy_notes(self):
 		for note in source_shot.notes:
 			new_note = m.Note()
-			for col in ['_thumbnail',
+			for col in [qshot.constants.THUMBNAIL,
 						'attachment',
 						'author',
 						'closed',

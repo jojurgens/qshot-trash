@@ -12,11 +12,10 @@ if TYPE_CHECKING:
 import qshot
 from qshot.lib import qdebug
 from qshot import constants as c
+from qshot.constants import THUMBNAIL
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.lib.helpers as h
 import qshot.reader2 as read2
 import qshot.gui.readers as rd
 import qshot.reader2
@@ -280,7 +279,7 @@ class GridLoader(object):
 			# Actually, this should be a project config, OR we could preserve the
 			# thumbnail data and reinstate it if shot turns out to have no versions
 			for e in entity_list:
-				e['_thumbnail'] = ''
+				e[THUMBNAIL] = ''
 
 		self._loadprog.debug("Fill grid")
 		self.fillGrid(entity_list, caller='PageGrid._loadProgressively',
@@ -504,11 +503,11 @@ class GridLoader(object):
 			self.__last_version_fetch = versions_all
 			thumbnails = {}
 			for shot_id, v in versions_all.items():
-				if v and v['_thumbnail']:
-					thumbnails[shot_id] = v['_thumbnail']
+				if v and v[THUMBNAIL]:
+					thumbnails[shot_id] = v[THUMBNAIL]
 
 			self._loadprog.info('Inject thumbnails (%i versions)' % len(versions_all))
-			self.daddyGrid.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+			self.daddyGrid.gridUpdater.injectColumn2017(c.THUMBNAIL, thumbnails,
 			                                    'GridLoader._loadVersions>thumbnail')
 			del thumbnails
 
@@ -544,9 +543,9 @@ class GridLoader(object):
 					if CONFIG.VERSIONS_IN_SHOTLIST:
 						for col in v.keys():
 							shot['Version>'+col] = v[col]
-					shot['_thumbnail'] = v['_thumbnail']
+					shot[THUMBNAIL] = v[THUMBNAIL]
 				else:
-					shot['_thumbnail'] = ''
+					shot[THUMBNAIL] = ''
 
 		for s in entity_list:
 			if s.get('version_latest') in (None, 'deferred_load'):
@@ -592,19 +591,19 @@ class GridLoader(object):
 							shots_by_id[shot_id]['Version>'+c] = version[c]
 
 				if version:
-					if version['_thumbnail']:
-						shots_by_id[shot_id]['_thumbnail'] = version['_thumbnail']
+					if version[THUMBNAIL]:
+						shots_by_id[shot_id][THUMBNAIL] = version[THUMBNAIL]
 					else:
-						shots_by_id[shot_id]['_thumbnail'] = 'no thumbnail on version'
+						shots_by_id[shot_id][THUMBNAIL] = 'no thumbnail on version'
 				else:
-					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
+					shots_by_id[shot_id][THUMBNAIL] = 'no damn version'
 		else:
 			thumbnails = {}
 			for shot_id, v in versions.items():
-				if v and v['_thumbnail']:
-					thumbnails[shot_id] = v['_thumbnail']
+				if v and v[THUMBNAIL]:
+					thumbnails[shot_id] = v[THUMBNAIL]
 
-			parent.gridUpdater.injectColumn2017('_thumbnail', thumbnails,
+			parent.gridUpdater.injectColumn2017(c.THUMBNAIL, thumbnails,
 			                                    'GridLoader._loadVersions>thumbnail')
 
 			parent.gridUpdater.injectColumn2017('version_latest', versions,

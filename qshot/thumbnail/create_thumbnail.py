@@ -3,13 +3,12 @@ from __future__ import print_function, absolute_import
 from __future__ import division
 __all__ = ['create']
 
-import os,sys,time
+import time
 
 import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
 import qshot.api as api
-import qshot.config.environment as env
 
 from qshot.thumbnail import config_thumbnail as thumb_config
 from qshot.thumbnail import image
@@ -233,7 +232,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 		_LOG.debug('Copied source to cache folder (%s > %s)' % (source, source_copy))
 
-		entity._thumbnail = str(thumbnail_data)
+		entity[qshot.constants.THUMBNAIL] = str(thumbnail_data)
 
 		TIMER.log('Start save to db')
 		entity.session.commit()
@@ -266,7 +265,7 @@ def apply_file_icon(entity_type, entity, entity_id, ext):
 		entity = api.resolve_entity(entity_type, entity)
 	else:
 		entity = api.resolve_entity(entity_type, entity_id)
-	entity._thumbnail = str(thumb_config.FILEICONS_HACK[ext])
+	entity[qshot.constants.THUMBNAIL] = str(thumb_config.FILEICONS_HACK[ext])
 	entity.session.commit()
 	return thumb_config.FILEICONS_HACK[ext]
 

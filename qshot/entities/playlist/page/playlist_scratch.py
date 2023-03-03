@@ -34,7 +34,7 @@ def pageReceivedDrop(self, view, rowData, dropped):
 						version_id = version['id'],
 						version    = version,
 						link_type  = 'Version',
-						_thumbnail = version._thumbnail,
+						_thumbnail = version[qshot.constants.THUMBNAIL],
 						#cut_order  = (i+1)*100,
 						cut_in     = shot.cut_in,
 						cut_out    = shot.cut_out,
@@ -69,7 +69,7 @@ class DragDropWidget(QtGui.QDialog):
 		self.listWidget = QtGui.QListWidget()
 		self.listWidget.setIconSize(QtCore.QSize(96, 40))
 		for ent in entities:
-			thumb = qshot.thumbnail.extract_thumbnail(ent['_thumbnail'])
+			thumb = qshot.thumbnail.extract_thumbnail(ent[qshot.constants.THUMBNAIL])
 			thumb = thumb['thumbnail_path'] % 128
 
 			item = QtGui.QListWidgetItem(ent['Version.code'])

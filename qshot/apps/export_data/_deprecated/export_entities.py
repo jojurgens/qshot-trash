@@ -9,7 +9,7 @@ from qshot.qsix import map2
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 
 import qshot
-from qshot import Path, api
+from qshot import Path, api, constants as c
 from qshot.sql.model import Asset, Shot, Task, TABLES
 ASSERTS = qshot.DEV
 
@@ -117,7 +117,7 @@ class Writer(object):
 		raise RuntimeError('build method must be implemented in subclass')
 
 	def cleanup(self, hide_zero=True):
-		column_codes = [c['code'] for c in self.columns]
+		column_codes = [col['code'] for col in self.columns]
 		cleaned = []
 
 		for row in self.rows:
@@ -169,18 +169,18 @@ class TableWriter(Writer):
 			rows = self.rows
 
 		from qshot.lib.prettytable import PrettyTable
-		column_names = [c['name'] for c in self.columns]
+		column_names = [col['name'] for col in self.columns]
 		t = PrettyTable(field_names=column_names)
 		t.sortby = self.options['order_by']
 		t.float_format = "1.1f"
-		for c in self.columns:
-			if c['datatype'] in ('float','int'):
-				t.align[c['code']]='r'
+		for col in self.columns:
+			if col['datatype'] in ('float','int'):
+				t.align[col['code']]='r'
 			else:
-				t.align[c['code']]='l'
+				t.align[col['code']]='l'
 
 		for row in rows:
-			table_row = [row[c['code']] for c in self.columns]
+			table_row = [row[col['code']] for col in self.columns]
 			t.add_row(table_row)
 		self.data = t
 		return self.data
@@ -201,12 +201,12 @@ class CsvWriter(Writer):
 			rows = self.rows
 
 		separator = separator or self.separator
-		column_codes = [c['code'] for c in self.columns]
-		column_names = [c['name'] for c in self.columns]
+		column_codes = [col['code'] for col in self.columns]
+		column_names = [col['name'] for col in self.columns]
 
 		self.raw_data = [column_names]
 		for row in self.rows:
-			csvrow = [row[c] for c in column_codes]
+			csvrow = [row[col] for col in column_codes]
 			self.raw_data.append(csvrow)
 		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([separator.join(line) for line in lines])
@@ -246,7 +246,7 @@ class ExcelWriter(Writer):
 
 		excel_rows = [column_names]
 		for entry in rows:
-			excel_rows.append([entry[c] for c in column_codes])
+			excel_rows.append([entry[col] for col in column_codes])
 
 		# Trying to hide columns
 		for i, col in enumerate(self.columns):

@@ -5,7 +5,7 @@ import time
 import datetime as dt
 
 import qshot
-from qshot import api
+from qshot import api, constants as c
 import qshot.icons2 as qicons
 import qshot.thumbnail
 from qshot.config.tasks import STATUSES, get_steps_all
@@ -133,7 +133,7 @@ class ActivityHtml(object):
 	def task_activitity_query(self):
 		entity = self.entities[0]
 		if entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
-			query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+			query = (('SELECT id, {thumbnail}, name, `group`, entity_code, text, '
 					  '\n       created_by_str, created_at, data'
 					  '\n  FROM {table}'
 					  '\n  WHERE shot_id = {shot_id}'
@@ -142,27 +142,27 @@ class ActivityHtml(object):
 					  '\n    AND `text` NOT LIKE "% to View"'
 					  '\n    AND `text` NOT LIKE "% to Pending"'
 					  '\n    AND hide=0')
-					 .format(table=FEED, **entity))
+					 .format(table=FEED, thumbnail=c.THUMBNAIL, **entity))
 		else:
 			link_id = entity[entity['link_type'].lower()+'_id']
-			query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+			query = (('SELECT id, {thumbnail}, name, `group`, entity_code, text, '
 					  '\n       created_by_str, created_at, data'
 					  '\n  FROM {table}'
 					  '\n  WHERE {link_type}_id = {link_id}'
 					  '\n    AND `group`="task_status"'
 					  '\n    AND hide=0')
-					 .format(table=FEED, link_id=link_id, **entity))
+					 .format(table=FEED, thumbnail=c.THUMBNAIL, link_id=link_id, **entity))
 		return query
 
 	def taskwork_activitity_query(self):
 		entity = self.entities[0]
-		query = ("SELECT id, _thumbnail, name, `group`, entity_code, text, "
+		query = ("SELECT id, {thumbnail}, name, `group`, entity_code, text, "
 		          "\n       created_by_str, created_at, data"
 		          '\n  FROM {table}'
 		          "\n  WHERE entity_type = 'TaskWork'"
 		          "\n    AND code LIKE '%|{link_id}|%'"
 		          "\n    AND hide=0"
-		         .format(table=FEED, link_id=self.entities[0]['id']))
+		         .format(table=FEED, thumbnail=c.THUMBNAIL, link_id=self.entities[0]['id']))
 		return query
 
 	def versions_activitity_query(self, entity_type):
@@ -170,22 +170,22 @@ class ActivityHtml(object):
 		version = (self.entities[0] if entity_type in ('Version', qshot.constants.DEADLINE_ENTITY_TYPE)
 				   else self.entities[0]['version'])
 		querystr = (
-			'SELECT id, _thumbnail, name, `group`, entity_code, text, '
+			'SELECT id, {thumbnail}, name, `group`, entity_code, text, '
 			'\n       created_by_str, created_at, data'
 		          '\n  FROM {table}'
 			'\n  WHERE shot_id = {shot_id}'
 			"\n    AND (version_id is not NULL OR `group`='version_purge')"
-			'\n    AND hide=0').format(table=FEED, **version)
+			'\n    AND hide=0').format(table=FEED, thumbnail=c.THUMBNAIL, **version)
 		return querystr
 
 	def slate_activitity_query(self):
-		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		query = (('SELECT id, {thumbnail}, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
 		          '\n  FROM {table}'
 		          '\n  WHERE (entity_type="Slate" AND entity_id={id})'
 		          '\n    OR  (entity_type="Take" AND entity_code LIKE "{code}_%")'
 		          '\n    AND hide=0')
-		         .format(table=FEED, **self.entities[0]))
+		         .format(table=FEED, thumbnail=c.THUMBNAIL, **self.entities[0]))
 		return query
 
 	def entity_activity_query(self):
@@ -210,18 +210,18 @@ class ActivityHtml(object):
 							.format(slate_id=shot.slates[0].id,
 									slate_code=shot.slates[0].code))
 
-		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		query = ('SELECT id, {thumbnail}, name, `group`, entity_code, text, created_by_str,'
 		         '\n created_at, data, shotname'
 		         '\n FROM {table} WHERE {id_column} = {id} '
 				 '{more_clauses}'
 		         '\n ORDER BY created_at DESC'
-			     .format(table=FEED,
+			     .format(table=FEED, thumbnail=c.THUMBNAIL,
 						 id_column=id_column,
 						 id=ids[0],
 						 more_clauses=more_clauses))
 		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
 		# test only showing publishes
-		##query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
+		##query = ('SELECT id, {thumbnail}, name, `group`, entity_code, text, created_by_str,'
 		##         ' created_at, data, shotname'
 		##         ' FROM FEED WHERE `group`="asset_published" ORDER BY created_at DESC LIMIT 20')
 		return query
@@ -322,7 +322,7 @@ class ActivityEntry(object):
 		if x['name'] == 'Created Version (shoot)':
 			##if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
 			##	thumbnail = ''
-			##	if x['_thumbnail']:
+			##	if x[c.THUMBNAIL,]:
 			##		thumbnail = qshot.thumbnail.extract_thumbnail(x)
 			##		x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 			##	else:
@@ -387,7 +387,7 @@ class StandardEntry(qshot.sdict):
 
 		if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
 			#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
-			if x['_thumbnail']:
+			if x[c.THUMBNAIL]:
 				thumbnail = qshot.thumbnail.extract_thumbnail(x)
 				if 'thumbnail_path' in thumbnail:
 					x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
@@ -425,7 +425,7 @@ class AssetPublished(object):
 		x['name'] = ('Published %s') % x['data']['step'].capitalize()
 		x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
 
-		if x['_thumbnail']:
+		if x[c.THUMBNAIL,]:
 			thumbnail = qshot.thumbnail.extract_thumbnail(x)
 			x['thumbnail'] = '<IMG SRC="file:///%s" width=250 height=141>' % (thumbnail['thumbnail_path'])
 			x['thumbnail'] = '<IMG SRC="file:///%s" width=200 height=113>' % (thumbnail['thumbnail_path'])

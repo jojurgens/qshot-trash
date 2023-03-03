@@ -98,7 +98,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		           'version': 85}
 
 		self.columns = []
-		columnconfig = []
 		visibleColumns = ['thumbnail','summary','link','path_origin']
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
@@ -108,7 +107,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 				col = {
 					'code':     code,
 					'name':     code,
-					'grouping': code not in ('hack','thumbnail','id','frame','_thumbnail','summary','render'),
+					'grouping': code not in ('hack', 'thumbnail', 'id', 'frame',
+											 qshot.constants.THUMBNAIL, 'summary', 'render'),
 				    'width':    _widths.get(code, 50),
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,

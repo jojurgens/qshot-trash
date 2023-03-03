@@ -182,15 +182,14 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		from qsnap._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
 		                                            TIMER = GlobalTimer('thumbnail'))
-	elif not projectfile._thumbnail:
-		projectfile._thumbnail = str(_DEFAULT_THUMBNAIL)
+	elif not projectfile[qshot.constants.THUMBNAIL]:
+		projectfile[qshot.constants.THUMBNAIL] = str(_DEFAULT_THUMBNAIL)
 		projectfile.commit()
 
 	# Create an initial default snapshot of the workfile, using the funky new system

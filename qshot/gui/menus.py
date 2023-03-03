@@ -716,7 +716,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if 'thumbnail' in data:
 			thumbnail = data['thumbnail']
-		elif '_thumbnail' in data:
+		elif c.THUMBNAIL in data:
 			thumbnail = qshot.thumbnail.extract_thumbnail(data) # thumb-json-2021
 		elif 'context_data' in data: # QLoad
 			thumbnail = data['context_data']['entity'].thumbnail
@@ -730,8 +730,8 @@ class ThumbnailMenu(QtGui.QMenu):
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
-			if self.entity_type=='Shot' and not hasattr(data,'_thumbnail'):
-				warnings.warn('Shots do not have _thumbnail')
+			if self.entity_type=='Shot' and not hasattr(data, c.THUMBNAIL):
+				warnings.warn('Shots do not have a %s column' % c.THUMBNAIL) # huh?
 				return
 			else:
 				warnings.warn('thumbnail still deferred')
@@ -767,7 +767,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		import qshot.gui.readers as rd
 		latest_version = rd.add_latest_version_to_shots([shot], map_entity=False,
 		                                                caller='use_as_seqthumb')
-		seq._thumbnail = list(latest_version.values())[0]['_thumbnail']
+		seq[c.THUMBNAIL] = list(latest_version.values())[0][c.THUMBNAIL]
 		seq.session.commit()
 
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
@@ -958,7 +958,7 @@ class CopyMenu(QtGui.QMenu):
 			row = row.copy()
 			for k in ('_HASH', '_custom_columns',
 			          '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
-			          '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
+			          '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', c.THUMBNAIL,
 			          '_html_summary_data', '_html_summary_dates', '_html_summary_frames',
 			          '_thumbnail2', '_note_count'):
 				row.pop(k, None)
@@ -970,7 +970,7 @@ class CopyMenu(QtGui.QMenu):
 					elif k.startswith('Version>'):
 						row.pop(k)
 					elif k=='thumbnail':
-						row.pop('_thumbnail', '')
+						row.pop(c.THUMBNAIL, '')
 						row['thumbnail'] = row['thumbnail'].copy()
 						for k in ('f-rev', 'filmstrip', 't-rev', 'thumbnail', 'ext',
 						          'source_in', 'source_out', 'time_convert', 'step',
@@ -1038,7 +1038,7 @@ class CopyMenu(QtGui.QMenu):
 		for entity in self.getData():
 			etype = entity['entity_type']
 			if etype=='Shot':
-				thumb = entity.get('version_latest',{}).get('_thumbnail')
+				thumb = entity.get('version_latest',{}).get(c.THUMBNAIL)
 			else:
 				thumb = entity.get('thumbnail')
 

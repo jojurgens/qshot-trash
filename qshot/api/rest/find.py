@@ -29,7 +29,7 @@ def find(args):# dict):
         get_thumbnail = 'thumbnail' in columns
         columns = [x for x in args.get('columns', []) if x!='thumbnail']
         if get_thumbnail:
-            columns.append('_thumbnail')
+            columns.append(qshot.constants.THUMBNAIL)
 
     if isinstance(args.get('filters'), dict):
         entities = api_find(entity_type.capitalize(),

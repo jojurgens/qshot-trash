@@ -212,10 +212,10 @@ class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
-			row['_thumbnail'] = thumbnail
+			row[c.THUMBNAIL] = thumbnail
 			row['thumbnail'] = qshot.thumbnail.extract_thumbnail(thumbnail) # thumb-json-2021
 		else:
-			row['_thumbnail'] = str(thumbnail)
+			row[c.THUMBNAIL] = str(thumbnail)
 			row['thumbnail'] = thumbnail
 
 		self.daddyGrid._gridUpdateRows([row], secret='20i2092')

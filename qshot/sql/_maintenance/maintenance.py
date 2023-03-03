@@ -15,6 +15,7 @@ if __name__=='__main__':
 import time
 import datetime
 import qshot
+import qshot.constants as c
 from qshot.qsix import map2
 from qshot import Path
 import qshot.api as api
@@ -284,7 +285,7 @@ def task_set_thumbnail_asset(project, commit=True, events=False):
 			if not assthumb:
 				continue
 			if assthumb != taskthumb:
-				setattr(t, '_thumbnail', ass._thumbnail)
+				t[c.THUMBNAIL] = ass[c.THUMBNAIL]
 				updates.append(t)
 				try:
 					PRINT('%s - %s' % (t.code, ass.thumbnail['thumbnail_path']))
@@ -328,7 +329,7 @@ def task_set_thumbnail_shot(projectname = '',
 		#            joined_load=['tasks', 'versions'])
 		#print('SQL query: %02f' % (time.time() - tm))
 		"""
-SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.audio, `Shot`.audio_offset, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.sec_per_day, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_framing, `Shot`.sm_focuspull, `Shot`.sm_focallength, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.slatenames, `Shot`.slate_count, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id, `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.projectname, `Version_1`._thumbnail, `Version_1`._thumbnail2, `Version_1`.name, `Version_1`.shotname, `Version_1`.seqname, `Version_1`.step, `Version_1`.version_number, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.head, `Version_1`.tail, `Version_1`.length, `Version_1`.rotate, `Version_1`.path_root, `Version_1`.path_base, `Version_1`.path_movie, `Version_1`.movie_path, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.size, `Version_1`.comment, `Version_1`.tagstr, `Version_1`._filetypes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`._metadata, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id, `Task_1`.id, `Task_1`.created_by_str, `Task_1`.updated_by_str, `Task_1`.created_at, `Task_1`.updated_at, `Task_1`.retired, `Task_1`.projectname, `Task_1`._thumbnail, `Task_1`._thumbnail2, `Task_1`.code, `Task_1`.step, `Task_1`.status, `Task_1`.status_changed, `Task_1`.status_changed_by, `Task_1`.usernames, `Task_1`.start_date, `Task_1`.due_date, `Task_1`.bid_days, `Task_1`.days_adjust, `Task_1`.worked, `Task_1`.remaining, `Task_1`.priority, `Task_1`.link_type, `Task_1`.asset_type, `Task_1`.custom_task, `Task_1`.master_task, `Task_1`._note_count, `Task_1`._metadata, `Task_1`.updated_by_id, `Task_1`.created_by_id, `Task_1`.project_id, `Task_1`.sequence_id, `Task_1`.scene_id, `Task_1`.shot_id, `Task_1`.asset_id, `Task_1`.slate_id
+SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._ thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.audio, `Shot`.audio_offset, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.sec_per_day, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_framing, `Shot`.sm_focuspull, `Shot`.sm_focallength, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.slatenames, `Shot`.slate_count, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id, `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.projectname, `Version_1`._ thumbnail, `Version_1`._thumbnail2, `Version_1`.name, `Version_1`.shotname, `Version_1`.seqname, `Version_1`.step, `Version_1`.version_number, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.head, `Version_1`.tail, `Version_1`.length, `Version_1`.rotate, `Version_1`.path_root, `Version_1`.path_base, `Version_1`.path_movie, `Version_1`.movie_path, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.size, `Version_1`.comment, `Version_1`.tagstr, `Version_1`._filetypes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`._metadata, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id, `Task_1`.id, `Task_1`.created_by_str, `Task_1`.updated_by_str, `Task_1`.created_at, `Task_1`.updated_at, `Task_1`.retired, `Task_1`.projectname, `Task_1`._ thumbnail, `Task_1`._thumbnail2, `Task_1`.code, `Task_1`.step, `Task_1`.status, `Task_1`.status_changed, `Task_1`.status_changed_by, `Task_1`.usernames, `Task_1`.start_date, `Task_1`.due_date, `Task_1`.bid_days, `Task_1`.days_adjust, `Task_1`.worked, `Task_1`.remaining, `Task_1`.priority, `Task_1`.link_type, `Task_1`.asset_type, `Task_1`.custom_task, `Task_1`.master_task, `Task_1`._note_count, `Task_1`._metadata, `Task_1`.updated_by_id, `Task_1`.created_by_id, `Task_1`.project_id, `Task_1`.sequence_id, `Task_1`.scene_id, `Task_1`.shot_id, `Task_1`.asset_id, `Task_1`.slate_id
 FROM `Shot`
 	LEFT OUTER JOIN `Version` AS `Version_1` ON `Shot`.id = `Version_1`.shot_id
 	LEFT OUTER JOIN `Task` AS `Task_1` ON `Shot`.id = `Task_1`.shot_id
@@ -364,11 +365,11 @@ WHERE `Shot`.retired = FALSE
 			if step=='vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail']) # thumb-json-2021
+			task_thumb = qshot.thumbnail.extract_thumbnail(task[c.THUMBNAIL]) # thumb-json-2021
 
 			version_thumb = None
 			if step in version_by_step:
-				version_thumb = qshot.thumbnail.extract_thumbnail(version_by_step[step]['_thumbnail']) # thumb-json-2021
+				version_thumb = qshot.thumbnail.extract_thumbnail(version_by_step[step][c.THUMBNAIL]) # thumb-json-2021
 			else:# no version for current task step exist, so use an older one
 				if shot['projectname'] == 'solan3':
 					previous_versions = version_by_step.get('cleanup',
@@ -383,7 +384,8 @@ WHERE `Shot`.retired = FALSE
 					                                    version_by_step.get('layout',
 					                                        version_by_step.get('animatic')))))
 				if previous_versions:
-					version_thumb = qshot.thumbnail.extract_thumbnail(previous_versions['_thumbnail']) # thumb-json-2021
+					version_thumb = \
+						qshot.thumbnail.extract_thumbnail(previous_versions[c.THUMBNAIL]) # thumb-json-2021
 
 			if task_thumb in (None, '')  and version_thumb not in (None, ''):
 				task
@@ -392,7 +394,7 @@ WHERE `Shot`.retired = FALSE
 			thumb_date_task = task_thumb.get('thumbnail_created_at') if task_thumb else None
 			thumb_date_vers = version_thumb.get('thumbnail_created_at') if version_thumb else None
 			if thumb_date_task != thumb_date_vers:
-				task.setattr('_thumbnail', str(version_thumb))
+				task.setattr(c.THUMBNAIL, str(version_thumb))
 				CHANGES.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on', api.repr_(task))
@@ -551,8 +553,8 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 		step_versions_data = [v.extract() for v in step_versions]
 		master = get_latest_version('comp', step_versions_data)
 
-		if master and v._thumbnail:
-			s._thumbnail = master['_thumbnail']
+		if master and v[c.THUMBNAIL]:
+			s[c.THUMBNAIL] = master[c.THUMBNAIL]
 	if not projectnames:
 		projects = api.execute_query("SELECT projectname FROM `Version` GROUP BY projectname")
 		projects = [pr['projectname'] for pr in projects]
@@ -689,4 +691,4 @@ def _commit():
 if __name__=='__main__':
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
 	#find_dupe_tasks()
-	cleanup_task_users()
+	task_set_thumbnail_asset('pipepath')

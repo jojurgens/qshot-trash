@@ -14,8 +14,6 @@ from qshot.qsix import basestring, unicode, long, reload, map2
 
 import time
 import datetime as dt
-import warnings
-import weakref
 import qshot
 NULL = qshot.NULL
 import qshot.core
@@ -630,7 +628,7 @@ class NoteGuiApp(NoteApplication):
 
 		data = dict((x, self.context.current_note.get(x))
 		            for x in ('subject', 'content', 'type', 'step',
-		                      'attachment', 'author', 'status', '_thumbnail'))
+		                      'attachment', 'author', 'status', qshot.constants.THUMBNAIL))
 
 		clipboard = QtGui.QApplication.clipboard()
 		text = u'{subject}\n{content}'.format(**data)

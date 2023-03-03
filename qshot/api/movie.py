@@ -3,11 +3,12 @@ from __future__ import division
 from qshot.qsix import unicode
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 
-import os,sys,time
+import time
 import datetime as dt
 NOW = dt.datetime.now()
 
 import qshot
+from qshot import constants as c
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
 import qshot.projectpaths.resolve_path2 as res
@@ -101,11 +102,11 @@ def _set_thumbnail(entity, step, movie):
 	##		                 if v.step in ('denoise','cleanup','comp') and v.master]
 	##		if step_versions:
 	##			step_versions = sorted(step_versions, key=lambda v: v.newest)
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie[c.THUMBNAIL] = step_versions[-1][c.THUMBNAIL]
 	##	elif step in ('shoot', 'animatic'):
 	##		step_versions = [v for v in entity.versions if v.step == step and v.master]
 	##		if step_versions:
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie[c.THUMBNAIL] = step_versions[-1][c.THUMBNAIL]
 	if 1:
 		if step=='render':
 			step_versions = [v for v in entity.versions if v.code == movie.code]
@@ -122,7 +123,7 @@ def _set_thumbnail(entity, step, movie):
 				if not step_versions and step=='block':
 					step_versions = [v for v in entity.versions if v.step == 'anim']
 		if step_versions:
-			movie._thumbnail = step_versions[-1]._thumbnail
+			movie[c.THUMBNAIL] = step_versions[-1][c.THUMBNAIL]
 
 
 def scan_movies(projectname, steps, master_only=None, print_=None):

@@ -11,6 +11,7 @@ except:
 
 import qshot
 from qshot import Path
+from qshot import constants as c
 from qshot import loggers
 import qshot.lib.helpers as h
 import qshot.config as CONFIG
@@ -64,7 +65,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	if isinstance(entity, basestring):
 		thumbnail = entity
 	else:
-		thumbnail = entity.get('_thumbnail', {})
+		thumbnail = entity.get(c.THUMBNAIL, {})
 
 	if thumbnail in (None, {}, 'deferred', ''):
 		##if inject:

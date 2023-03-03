@@ -9,16 +9,17 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot
+import qshot.constants as c
 import qshot.sql
 import qshot.sql.config
-import qshot.sql.base as base
 import qshot.sql.events as events
 events.NO_EVENTS2 = True
 import qshot.sql.model as m
 import qshot.api as api
-import qshot.api.task as api_task
 import qshot.api.note as api_note
 from qshot.lib.qdebug.helpers import assert_raises, run_test
+
+
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -89,7 +90,7 @@ class test_Api_Note(unittest.TestCase):
 		print('test_1_create_take_note is disabled')
 		return
 		project, sequence, shot, take, version, shottask = self._create_shot_entities()
-		version._thumbnail = THUMBNAIL
+		version[c.THUMBNAIL] = THUMBNAIL
 		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet
 		take.add_to_session()
 		#take.commit()
@@ -98,7 +99,7 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.takes == [take]
 		assert note1.shots == [shot]
 		assert note1.versions == []
-		assert note1._thumbnail == THUMBNAIL
+		assert note1[c.THUMBNAIL] == THUMBNAIL
 
 	def test_set_default_author(self):
 		# By default, current Qshot user is set as author when none is passed
@@ -114,17 +115,17 @@ class test_Api_Note(unittest.TestCase):
 
 	def __test_setting_thumbnail(self):
 		project, ass, task = self._create_asset_entities()
-		ass._thumbnail = THUMBNAIL
-		task._thumbnail = THUMBNAIL
+		ass[c.THUMBNAIL] = THUMBNAIL
+		task[c.THUMBNAIL] = THUMBNAIL
 		#task.add_to_session() # mus commit, or note won't know about the thumbnail
 
 		note1 = api_note.create(subject='unittest', author='unittest',
 		                        assets=ass, tasks=task, commit=False)
-		assert note1._thumbnail==THUMBNAIL
+		assert note1[c.THUMBNAIL]==THUMBNAIL
 
 		note2 = api_note.create(subject='unittest', author='unittest',
 		                        assets=ass, commit=False)
-		if note2._thumbnail!=THUMBNAIL:
+		if note2[c.THUMBNAIL]!=THUMBNAIL:
 			warnings.warn('Assign thumbnail to note failed')
 		#project, sequence, shot, take, version, shottask
 
