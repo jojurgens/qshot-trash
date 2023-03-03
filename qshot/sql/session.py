@@ -5,9 +5,12 @@ import datetime as dt
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 
-from qshot import loggers
+from qshot import loggers, TYPE_CHECKING
 from . import base
 from . import config
+
+if TYPE_CHECKING:
+	import sqlalchemy.engine.base
 
 if config.FLASK_SQA_HACK:
 	SESSION = base.FLASK_SQA.session
@@ -40,16 +43,13 @@ _LOG = loggers.getLogger(__name__)
 _dbconfig = qshot.database_config()
 _dbconfig.init(caller='session')
 
-def init(database  = _dbconfig.database,
-         sqlite_in_memory = _dbconfig.sqlite_in_memory,
-         sqlite_path = _dbconfig.sqlite_path,
-         sqlite_overwrite = False,
-         echo      = False,
-         create    = False,
-         event_logging = True):
-
-	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
-		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
+def get_engine(database  = _dbconfig.database, # type: str
+			   sqlite_in_memory = _dbconfig.sqlite_in_memory, # type: bool
+			   sqlite_path = _dbconfig.sqlite_path, # type: str
+			   sqlite_overwrite = False,
+			   echo      = False,
+			   create    = False,
+			   ):
 
 	if database == 'sqlite':
 		if sqlite_path:
@@ -73,6 +73,24 @@ def init(database  = _dbconfig.database,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)
+	return engine # type: sqlalchemy.engine.base.Engine
+
+
+def init(database  = _dbconfig.database,
+         sqlite_in_memory = _dbconfig.sqlite_in_memory,
+         sqlite_path = _dbconfig.sqlite_path,
+         sqlite_overwrite = False,
+         echo      = False,
+         create    = False,
+         event_logging = True
+		 ):
+
+	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
+		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
+
+	engine = get_engine(database,
+						sqlite_in_memory, sqlite_path, sqlite_overwrite,
+						echo, create)
 
 	if create:
 		# todo: check if table exists
@@ -144,7 +162,7 @@ def setup_session():
 		               sqlite_path = _dbconfig.sqlite_path,
 		               sqlite_in_memory = _dbconfig.sqlite_in_memory,
 		               create = True,
-		               echo = False)	
+		               echo = False)
 	elif not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
