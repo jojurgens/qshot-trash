@@ -8,6 +8,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
            'TABLES', 'TASKABLE_ENTITIES', 'TABLE_IDS']
 
+
 # -----------------------------------------------------------------------------
 import os, time, sys
 import datetime as dt
@@ -234,7 +235,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	location      = sq.Column(sq.String(64),  default='')
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
-	_read_notes   = sq.Column(sq.String(6666)) # eval
+	_read_notes   = sq.Column(sq.Text) # eval
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
@@ -338,42 +339,12 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                             ' This column will be deprecated.')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
-	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
 
 	priority       = sq.Column(sq.Integer, default=50)
 	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
 	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
 	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
 	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
-
-	@property
-	def path_meta(self):
-		if self._path_meta:
-			return eval(self._path_meta)
-		return {'root_exists': None, 'ref_exists': None}
-
-	def set_path_meta(self, path_root=None, path_ref=None):
-		# This is stupid: Shouldnt have to look up files on disk when setting
-		# Asset path values. Will remove this, but check for side effects first.
-		path_root = path_root or self.path_root
-		path_ref = path_ref or self.path_ref
-
-		import os
-		meta = {'root_exists': None,
-				'ref_exists': None}
-		try:
-			meta['root_exists'] = os.path.exists(path_root)
-		except:
-			pass
-
-		try:
-			ref = (path_root + '/' + path_ref)
-			meta['ref_exists'] = os.path.exists(ref)
-		except:
-			pass
-
-		self._path_meta = unicode(meta)
-		return meta
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
@@ -385,29 +356,20 @@ class Asset(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('path_root')
 	def _validate_path_root(self, key, value):
-		if not value:
-			self.set_path_meta(None)
-			return None
-		if value.endswith('/'):
-			value = value[:-1]
-
-		if value.startswith('\\\\'): # unc
-			return value
-
-		# This is stupid: Shouldn't have to look up files on disk when setting
-		# Asset path values. Will remove this, but check for side effects first.
-		self.set_path_meta(value)
-
-		return value.replace('\\','/').replace('//','/')
+		if value:
+			value.replace('\\','/')
+			if value.endswith('/'):
+				value = value[:-1]
+		return value
 
 	@sq.orm.validates('path_ref')
 	def _validate_path_ref(self, key, value):
-		if not value:
-			self.set_path_meta(path_ref=None)
-			return None
-		value = value.replace('\\','/')
-		if self.path_root:
-			value = value.replace(self.path_root,'')
+		if value:
+			value.replace('\\','/')
+			if value.endswith('/'):
+				value = value[:-1]
+			if self.path_root:
+				value = value.replace(self.path_root,'')
 		return value
 
 # =============================================================================
@@ -1153,6 +1115,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 			set_note_tasks.oh_my_god_what_a_mess(self, step)
 		return step
+	if 0:
 		"""
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
 			return step
@@ -1199,18 +1162,15 @@ class Note(_b.EntityBase, DeclarativeBase,
 		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
 		return step
-		"""
+	"""
 
 	def set_thumbnail(self, attachment=None):
-		def equal(ent1, ent2):
-			return ent1.thumbnail.get('thumbnail_created_at') \
-			       == enprojt2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
 			try:
-				from qshot import Path
-				import datetime
+				from qshot import Path # type: ignore
+				import datetime  # type: ignore
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
@@ -1230,6 +1190,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
+		return n._thumbnail
 
 # =============================================================================
 

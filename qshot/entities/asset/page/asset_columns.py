@@ -124,13 +124,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                                 cellContextMenu = path_columns.AssetPathMenu,
 										 editable=True,
 		                                 **pathColumns),
-			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		                                                           'html': True,
-		                                                           'hidden': True,
-		                                                           'private': True,
-		                                                           'includeInExport': False,
-		                                                           'columnGroup': 'Files'
-		                                                           }),
 
 		    path_columns.AssetPathColumn2(code = 'path',
 		                                  html = True,

@@ -222,12 +222,6 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 			                           assetdata = self)
 		return self._path
 
-	@property
-	def path_meta(self):
-		if self._path_meta:
-			return eval(self._path_meta)
-		return {}
-
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
