@@ -24,8 +24,8 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
 	client       = sq.Column(sq.Unicode(256),   nullable=True,
 							 doc='Deprecated - will be replaced with Brand')
-	brand        = sq.Column(sq.Unicode(256),   default='')
-	campaign     = sq.Column(sq.Unicode(256),   default='')
+	brand        = sq.Column(sq.Unicode(256),   default=u'')
+	campaign     = sq.Column(sq.Unicode(256),   default=u'')
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')

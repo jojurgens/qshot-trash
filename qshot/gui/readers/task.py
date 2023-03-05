@@ -162,7 +162,7 @@ def fetch_linked_tasks(link_type,
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
 		if '_note_count' in t:
-			note_count = sqh.json_decode(t['note_count'], force_json=True)
+			note_count = sqh.json_decode(t['_note_count'], force_json=True)
 		else:
 			note_count = None
 

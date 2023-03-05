@@ -1,12 +1,14 @@
 # -*- coding: utf-8-*-
 from __future__ import absolute_import # print_function,
-import six
 from qshot.qsix import basestring, reload
+
+import six
+import datetime as dt
+import time, sys, os
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
 
-import time, sys, os
 import qshot
 from . import SQA_1_4
 from . import config
@@ -717,19 +719,21 @@ def json_encode(data, force_json=False): # type: ignore
 
 
 def json_decode(data, force_json=False): # type: ignore
+	import datetime # type: ignore
+	from qshot import Path # type: ignore
 	try:
 		if isinstance(data, basestring):
 			if 'JSON' in data or force_json:
 				if force_json:
-					data = data.replace('True', 'true')\
-						       .replace('False', 'false')
+					data = data.replace(' True',  ' true')\
+						       .replace(' False', ' false')
 				try:
 					data = _json.loads(data)
 				except:
 					data = eval(data)
 			else:
-				import datetime # type: ignore
-				from qshot import Path # type: ignore
+				data = data.replace(' true', ' True')\
+						   .replace(' false', ' False')
 				data = eval(data)
 		return data or {}
 	except:

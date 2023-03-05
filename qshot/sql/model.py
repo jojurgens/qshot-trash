@@ -1341,7 +1341,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
-	#_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True}) # Task._metadata
+	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True}) # Task._metadata
 
 	@property
 	def note_count(self):
