@@ -12,8 +12,8 @@ def inject_asset_data():
                       joined_load=['asset'])
 
     for tw in works:
-        if tw._metadata:
-            metadata = json.loads(tw._metadata)
+        if tw._metadata: # TaskWork._metadata
+            metadata = json.loads(tw._metadata) # TaskWork._metadata
         else:
             metadata = {}
         metadata['task_status'] = tw.task.status
@@ -22,6 +22,6 @@ def inject_asset_data():
                 'asset_type': tw.task.asset.type,
                 'asset_id': tw.task.asset_id})
 
-        tw._metadata = json.dumps(metadata)
+        tw._metadata = json.dumps(metadata) # TaskWork._metadata
     TaskWork.commit()
     print('Updated %i TaskWork entries' % len(works))

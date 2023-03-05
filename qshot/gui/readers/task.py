@@ -379,11 +379,11 @@ def _extract_taskwork_metadata(row, inject=True):
 	import json
 	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
 	if row['_metadata']:
-		metadata = json.loads(row['_metadata'])
+		metadata = json.loads(row['_metadata']) # TaskWork._metadata
 		for k in data.keys():
-			data[k] = metadata.pop(k, None)
+			data[k] = metadata.pop(k, None) # TaskWork._metadata
 		if inject:
-			row['metadata'] = metadata
+			row['metadata'] = metadata # TaskWork._metadata
 			row.update(data)
 	return data
 

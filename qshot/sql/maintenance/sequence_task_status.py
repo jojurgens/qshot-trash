@@ -120,17 +120,20 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 
 			# this is where the main magic happens:
 			status_count, status_sorted, lowest_status = get_seqtask_data(seq_stepdata)
-			_debug_data.append({'lowest_shot_status': lowest_status,
-			                    'seqname': seq_stepdata['_seq'].code,
-			                    'step': step_code,
-			                    'shot_statuses': [x[0].code for x in seq_stepdata['status']]})
+			_debug_data.append({
+				'lowest_shot_status': lowest_status,
+				'seqname':            seq_stepdata['_seq'].code,
+				'step':               step_code,
+				'shot_statuses':     [x[0].code for x in seq_stepdata['status']]
+			})
 
 			start_date, due_date = start_due_shit(seq_stepdata, status_count)
 			VALUES.update({
 			    'start_date': start_date['first'],
 			    'due_date':   due_date['first'],
 			    'status':     lowest_status,
-			    '_metadata':  unicode(status_sorted)})
+			    '_metadata':  status_sorted # Task._metadata
+				})
 
 			del(lowest_status, status_sorted, status_count, start_date, due_date)
 
@@ -161,14 +164,21 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 					changelist_entry[k] = (old_value, new_value)
 				del(k,old_value,new_value)
 
-			if changelist_entry and changelist_entry.keys() != ['_metadata']:
-				CHANGES[(seqtask.code, int(seqtask.id))] = {'entity_type':'Task',
-				                                            'id': seqtask.id,
-				                                            '__code': seqtask.code}
+			if changelist_entry and changelist_entry.keys() != ['_metadata']: # Task._metadata
+				changekey = (seqtask.code, int(seqtask.id))
+				CHANGES[changekey] = {
+					'entity_type': 'Task',
+					'id': seqtask.id,
+					'__code': seqtask.code
+				}
 				for k, v in changelist_entry.items():
-					CHANGES[(seqtask.code, int(seqtask.id))][k] = v[1]
-			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
-			                                  if k!='_metadata')
+					CHANGES[changekey][k] = v[1]
+
+			_debug_data[-1]['changes'] = {
+				k: v
+				for k, v in changelist_entry.items()
+				if k != '_metadata' # Task._metadata
+				}
 
 			del(x, VALUES, changelist_entry, seqtask)
 		del(seqname, seqtasks_all)

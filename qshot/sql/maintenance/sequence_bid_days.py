@@ -193,7 +193,7 @@ def copy_seq_to_shot(projectname, commit=True):
 			if shotchange:
 				shotchange.update({'entity_type': 'Task',
 				                   'id':        shottask.id,
-				                   '_metadata':  seqtasks[0]._metadata})
+				                   '_metadata':  seqtasks[0]._metadata}) # Task._metadata
 				UPDATES.append(shotchange)
 
 	if not UPDATES:

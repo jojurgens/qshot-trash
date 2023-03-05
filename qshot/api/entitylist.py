@@ -815,6 +815,18 @@ class TaskEntity(Entity):
 	def users(self):
 		return getattr(self, '_users', self._fetch_many_to_many('User'))
 
+	def set_metadata(self, data):
+		self._setattr('_metadata', data) # task._metadata
+	_task_set_metadata = set_metadata
+
+	def get_metadata(self):
+		data = json_decode(self._metadata) # task._metadata
+		#data.pop('JSON', None)
+		if data=={'JSON': True}:
+			return {}
+		return data
+	_task_get_metadata = get_metadata
+
 ##	@property
 ##	def step_icon(self):
 ##		import qshot.con fig_tasks

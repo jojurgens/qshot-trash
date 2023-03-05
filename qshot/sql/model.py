@@ -845,15 +845,15 @@ class Shot(_b.EntityBase, DeclarativeBase,
 				if v is not None \
 				   and not isinstance(v, types):
 					value[k] = unicode(v)
-			self._metadata = Unicode(value)
+			self._metadata = Unicode(value) # shot._metadata
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
 			metadata[key] = key
 
 	@property
 	def  data(self):
-		if self._metadata:
-			return eval(self._metadata)
+		if self._metadata: # shot._metadata
+			return eval(self._metadata) # shot._metadata
 		else:
 			return {}
 	"""
@@ -1348,7 +1348,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
-	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
+	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True}) # Task._metadata
 
 	@property
 	def note_count(self):
@@ -1447,6 +1447,25 @@ class Task(_b.EntityBase, DeclarativeBase,
 		self.asset_type = value.type if value else ''
 		return value
 
+	@sq.orm.validates('_metadata') # task._metadata
+	def _validate_metadata(self, key, value):
+		text = sqh.json_encode(value, force_json=True)
+		return text
+
+	def set_metadata(self, data):
+		self._metadata = data # version._metadata
+	_task_set_metadata = set_metadata
+
+	def get_metadata(self):
+		if self._metadata: # version._metadata
+			data = sqh.json_decode(self._metadata, force_json=True) # version._metadata
+			#data.pop('JSON', None)
+			if data=={'JSON': True}:
+				return {}
+			return data
+		return {}
+	_task_get_metadata = get_metadata
+
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
@@ -1463,7 +1482,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	fm      = sq.Column(sq.Integer)
 	status  = sq.Column(sq.String(32))
 	groupname=sq.Column(sq.String(128), info={'no_events': True})
-	_metadata=sq.Column(sq.Text)
+	_metadata=sq.Column(sq.Text) # TaskWork._metadata
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
