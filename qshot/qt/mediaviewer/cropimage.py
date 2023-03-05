@@ -172,7 +172,6 @@ def _cropThumbnailCallback(entity, guiCallback, path, coords):
 	                               #target_width = w,
 	                               #target_height = h)
 	                               )
-	import qshot
 	from qshot.api._base import resolve
 	entity = resolve(entity['entity_type'], entity['id'])
 	thumbnail['thumbnail_crop'] = coords

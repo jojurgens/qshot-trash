@@ -1,6 +1,6 @@
-import os, sys, imp, time
-import json
+import os, sys, imp
 
+#-project kutoppen2 -steps render -shots q011.0_s003.0 -loglevel DEBUG
 # from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
 # -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
 

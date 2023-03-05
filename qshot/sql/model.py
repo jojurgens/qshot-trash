@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, division, absolute_import
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import basestring, unicode, long, map2
 
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
@@ -832,40 +832,9 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map(Unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
+			tags = map2(unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
-
-	def add_metadata(self, key, value):
-		if not key and isinstance(value, dict):
-			# replace existing metadata
-			for k, v in value.items():
-				types = [basestring, int, long, float, dt.date, dt.datetime]
-				#(basestring, int, float, long dt.date, dt.datetime)
-				if v is not None \
-				   and not isinstance(v, types):
-					value[k] = unicode(v)
-			self._metadata = Unicode(value) # shot._metadata
-		else:
-			metadata = eval(self._metadata) if self._metadata else {}
-			metadata[key] = key
-
-	@property
-	def  data(self):
-		if self._metadata: # shot._metadata
-			return eval(self._metadata) # shot._metadata
-		else:
-			return {}
-	"""
-	def resolve_audio(self):
-		# This doens;t belog here at all!
-		if self.audio:
-			if ':' in self.audio:
-				return self.audio
-			else:
-				return os.path.join(self.project.path_root, self.audio)
-		return None
-	"""
 
 	@property
 	def anim_days(self):
@@ -1348,7 +1317,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
-	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True}) # Task._metadata
+	#_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True}) # Task._metadata
 
 	@property
 	def note_count(self):
@@ -1472,17 +1441,17 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	__tablename__ = 'TaskWork'
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	code    = sq.Column(sq.String(256), info={'no_events': True})
-	name    = sq.Column(sq.String(256), info={'no_events': True})
-	date    = sq.Column(sq.Date, info={'no_events': True})
-	username= sq.Column(sq.String(256), info={'no_events': True})
-	step    = sq.Column(sq.String(32), info={'no_events': True})
-	hours   = sq.Column(sq.Float)
-	comment = sq.Column(sq.Unicode(1024))
-	fm      = sq.Column(sq.Integer)
-	status  = sq.Column(sq.String(32))
-	groupname=sq.Column(sq.String(128), info={'no_events': True})
-	_metadata=sq.Column(sq.Text) # TaskWork._metadata
+	code      = sq.Column(sq.String(256), info={'no_events': True})
+	name      = sq.Column(sq.String(256), info={'no_events': True})
+	date      = sq.Column(sq.Date, info={'no_events': True})
+	username  = sq.Column(sq.String(256), info={'no_events': True})
+	step      = sq.Column(sq.String(32), info={'no_events': True})
+	hours     = sq.Column(sq.Float)
+	comment   = sq.Column(sq.Unicode(1024))
+	fm        = sq.Column(sq.Integer)
+	status    = sq.Column(sq.String(32))
+	groupname = sq.Column(sq.String(128), info={'no_events': True})
+	_metadata = sq.Column(sq.Text) # TaskWork._metadata
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')
 
