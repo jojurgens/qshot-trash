@@ -327,11 +327,10 @@ def get_user_note_count(mark_as_read=False):
 		user_note_count = get_user_note_count()
 		return now_what_the_fuck
 
-	previous_read = user_record[0]['_read_notes']
+	previous_read = sqh.json_decode(user_record[0]['_read_notes'], force_json=True)
 
 	try:
 		if previous_read:
-			previous_read = eval(previous_read)
 			new_notes = [n for n in notes if n['id'] not in previous_read]
 		else:
 			new_notes = note_ids

@@ -7,10 +7,11 @@ __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
 import time
 import json
 import qshot
+
 import qshot.sql.model as m
-Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
 from qshot import loggers
 _log = loggers.getLogger(__name__)
 
@@ -512,9 +513,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 	attachment = attachment or n.get('attachment')
 	if attachment:
 		try:
-			from qshot import Path
-			import datetime
-			attached = eval(attachment)[0][0]
+			attached = extract_attachments(attachment)[0][0]
 			if n['_thumbnail'] != str(attached):
 				setattr(note, '_thumbnail', str(attached))
 				changed = True
@@ -712,12 +711,10 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 	note = base.resolve('Note', note)
 	import qshot.thumbnail as thumbnail_party # lazy import
 
-	attachment = note.attachment or []
-	if attachment: # if note has existing attachments, add this one to the list
-		if isinstance(attachment, basestring):
-			attachment = eval(attachment)
+	# Get existing attachmenta and add new one
+	attachments = note._get_attachment()
 
-	for i, attach in enumerate(attachment):
+	for i, attach in enumerate(attachments):
 		if Path(attach[0]['thumbnail_origin']).exists():
 			if Path(filepath).same(attach[0]['thumbnail_origin']):
 				msg = ('Image already added: %s' % filepath)
@@ -727,15 +724,16 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 				else:
 					raise RuntimeError(msg)
 
-	# So far, the actual attachment data is simply the thumbnail dict.
+	# So far, the actual attachments data is simply the thumbnail dict.
 	# This needs to be changed in order to support video files, Rv sessions
 	# and other file types
 	entry = thumbnail_party.create_note_thumbnail(note, filepath)
 	if metadata:
 		entry['data'] = metadata
 
-	attachment.append([entry])
-	note.attachment = unicode(attachment)
+	attachments.append([entry])
+	# sqa attachment validator is called AFTER EventLog creator, wtf?
+	note.attachment = sqh.json_encode(attachments)
 	note.commit()
 	return note, entry
 
@@ -744,11 +742,7 @@ def attach_file(note, filepath, error_callback=None, photoshop_annotated=False, 
 	note = base.resolve('Note', note)
 	isinstance(note, m.Note)
 
-	files = note.attached_files
-	if note.attached_files: # if note has existing attachments, add this one to the list
-		files = json.loads(files)
-	else:
-		files = []
+	files = sqh.json_decode(note.attached_files) or []
 
 	from datetime import datetime
 	files.append({
@@ -766,7 +760,7 @@ def attach_file(note, filepath, error_callback=None, photoshop_annotated=False, 
 										   filepath)
 	files[-1]['cache_path'] = unicode(cachefile)
 
-	note.attached_files = json.dumps(files)
+	note.attached_files = sqh.json_encode(files)
 	note.commit()
 	return note, files[-1]
 
@@ -778,14 +772,11 @@ def save_annotated_image(note, attachment, imagefile,
 	# filename. Each attachment is a list, starting with the original, followed
 	# by each annotated version. When we find the matching attachment, we
 	# append it to the end of the list
-	##self app.setBusyCursor()
-	##note_id = self app.context.current_note['id']
-	##note = self app.find_one(note_id)
 
 	note = base.resolve('Note', note)
-	all_attachments = eval(note.attachment)
+	all_attachments = extract_attachments(note.attachment)
 	specific_attachment_to_update = attachment
-	if isinstance(specific_attachment_to_update, dict):
+	if isinstance(specific_attachment_to_update, (dict, qshot.sdict)):
 		specific_attachment_to_update = [specific_attachment_to_update]
 	attachment = None
 
@@ -834,7 +825,7 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 
 	note = base.resolve('Note', note)
 
-	all_attachments = eval(note.attachment)
+	all_attachments = extract_attachments(note.attachment)
 	delete_filename = Path(attachment[0]['thumbnail_path']).name
 	to_keep = []
 	to_remove = []
@@ -855,6 +846,24 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 	if commit:
 		note.commit()
 	return note
+
+##class Attachment(qshot.sdict):
+##	def __repr__(self):
+##		return "<Attachment '%s' at %s>" % (self.thumbnail_origin, id(self))
+##
+##def extract_attachments(data):
+##	data2 = sqh.json_decode(data)
+##	data3 = []
+##	for entry in data2:
+##		attachment_versions = []
+##		data3.append(attachment_versions)
+##		for attach_version in entry:
+##			attachment_versions.append(Attachment(attach_version))
+##	return data3
+
+def extract_attachments(data):
+	return sqh.json_decode(data, force_json=True) # type: list[list[dict]]
+
 
 # Function shortcuts, to make finding usages more efficient
 _create_note = create

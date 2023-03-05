@@ -989,13 +989,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 	attachment     = sq.Column(sq.Text)
 	attached_files = sq.Column(sq.Text)
 
-	@sq.orm.validates('linked_entity_type', 'attachment')
+	@sq.orm.validates('linked_entity_type')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
 			if key=='attachment':
-				self.set_thumbnail(value)
+				self._set_note_thumbnail(value)
 			else:
-				self.set_thumbnail()
+				self._set_note_thumbnail()
 		return value
 
 	@sq.orm.validates('takes')
@@ -1060,7 +1060,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.step = tasks[0].step
 
 		if hasattr(self, 'DONT_SET_THUMBNAIL'):
-			self.set_thumbnail()
+			self._set_note_thumbnail()
 		return True
 
 	"""
@@ -1133,21 +1133,40 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 		del(self.DONT_SET_THUMBNAIL)
 		# Set thumbnail to same as on task or Asset/Shot
-		self.set_thumbnail()
+		self._set_note_thumbnail()
 		return step
 	"""
 
+	@sq.orm.validates('attachment')
+	def _validate_attachment(self, key, value):
+		self._set_note_thumbnail(value)
+		text = sqh.json_encode(value)
+		return text
+
+	def set_attachment(self, data):
+		self.attachment = data
+	_set_attachment = set_attachment
+
+	def get_attachment(self):
+		if self.attachment:
+			data = sqh.json_decode(self.attachment)
+			return data or []
+		return []
+	_get_attachment = get_attachment
+
 	def set_thumbnail(self, attachment=None):
 		n = self
-		attachment = attachment or n.attachment
+		if attachment != '':
+			assert not isinstance(attachment, basestring)
+		attachment = attachment or n._get_attachment()
 		if attachment:
 			try:
 				from qshot import Path # type: ignore
 				import datetime  # type: ignore
-				attached = eval(attachment)[0][0]
-				note_thumb=qshot.thumbnail.extract_thumbnail(n)
+				attached = sqh.json_decode(attachment)[0][0]
+				note_thumb = qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = unicode(attached)
+					n._thumbnail = attached
 					return
 			except:
 				pass
@@ -1164,6 +1183,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
 		return n._thumbnail
+	_set_note_thumbnail = set_thumbnail
 
 # =============================================================================
 

@@ -8,6 +8,7 @@ import datetime
 import time
 import sys
 import qshot
+import qshot.api.note as api_note
 from qshot import Path
 from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl
@@ -160,7 +161,7 @@ class NoteMail(Email):
 			data['attachments'] = []
 
 			if self.note.attachment:
-				note_attachments = eval(self.note.attachment)
+				note_attachments = api_note.extract_attachments(self.note.attachment)
 				for attach in note_attachments:
 					attach_source = Path(attach[-1]['thumbnail_source'])
 					if attach_source.exists() and attach_source.size_kb() < 10000:

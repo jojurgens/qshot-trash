@@ -11,6 +11,7 @@ import qshot.entities.note as note_init
 from qshot.lib import helpers as h
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
+import qshot.sql.helpers as sqh
 
 from qshot.qt.style.config.color import ColorConfig2
 _COLORS = ColorConfig2.accordion()
@@ -206,7 +207,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
 		self.THUMBNAIL = attachment
-		#self.THUMBNAILSSSS = thumbnails
 		self.PIXMAP = pixmap
 		self.ALL_ATTACHMENTS = all_attachments
 		self.resizeThumbnail()
@@ -799,8 +799,7 @@ class AttachedFilesWidget(QtGui.QWidget):
 	def setStuff(self, note):
 		self.setStyleSheet('')
 		if note.get('attached_files'):
-			import json
-			files = json.loads(note['attached_files'])
+			files = sqh.json_decode(note['attached_files'])
 		else:
 			files = []
 
@@ -824,16 +823,6 @@ class AttachedFilesWidget(QtGui.QWidget):
 			self.mainLayout.addWidget(label)
 		return self._labels[i]
 
-##class AttachedFileLabel(QtGui.QPushButton):
-##	clicked = QtCore.Signal(dict)
-##
-##	def __init__(self, parent):
-##		super(AttachedFileLabel, self).__init__(parent)
-##		self.setStyleSheet('color:lightblue; font-size:13px')
-##		self._fileData = None
-##		#self.setTextInteractionFlags(Qt.TextBrowserInteraction)
-##		#self.setOpenExternalLinks(True)
-##		self.setIcon(qicons.actions.attach.QIcon)
 
 class AttachedFileLabel(QtGui.QLabel):
 	clicked = QtCore.Signal(dict)

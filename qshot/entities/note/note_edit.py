@@ -15,6 +15,7 @@ import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
+import qshot.api.note as api_note
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note._base_classes as _base_classes
 import qshot.entities.note.widgets as note_widgets
@@ -43,7 +44,7 @@ class NoteFormController(object):
 
 		import qshot.entities.note.note_application as note_application
 		isinstance(self.NoteApp, note_application.NoteApplication)
-		isinstance(self.NoteApp.attachments, note_application.Attachments)
+		isinstance(self.NoteApp.attachments, note_application.AttachmentManager)
 
 		gui.f_subject_edit.textChanged.connect(
 			lambda text: self._onEditingStuff('edit_subject'))
@@ -739,8 +740,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._hideAttachmentPreviews()
 
 		if note and note['attachment']:
-			if isinstance(note['attachment'], basestring):
-				note['attachment'] = eval(note['attachment'])
+			note['attachment'] = \
+				api_note.extract_attachments(note['attachment']) # type: list[list[api_note.Attachment]]
 
 			for i, attached in enumerate(note['attachment']):
 				if i == len(self.picture_boxes):

@@ -937,17 +937,14 @@ class NoteEntity(Entity):
 	entity_type = 'Note'
 
 	def set_attachment(self, data):
-		self._metadata = data # version._metadata
+		self._setattr('attachment', data) # version._metadata
 	_set_attachment = set_attachment
 
 	def get_attachment(self):
-		if self._metadata: # version._metadata
+		if self.attachment: # version._metadata
 			data = json_decode(self._metadata, force_json=False)
-			#data.pop('JSON', None)
-			if data=={'JSON': True}:
-				return {}
-			return data
-		return {}
+			return data or []
+		return []
 	_get_attachment = get_attachment
 
 class NoteList(EntityList):

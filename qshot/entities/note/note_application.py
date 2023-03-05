@@ -457,7 +457,7 @@ class NoteGuiApp(NoteApplication):
 		super(NoteGuiApp, self).__init__(parent_app, parent_widget, projectname, id_2018)
 		self._threads = []
 		self.config_page = config_page
-		self.attachments = Attachments(self)
+		self.attachments = AttachmentManager(self)
 
 	def build(self, parent):
 		self._log.debug('')
@@ -719,8 +719,8 @@ class NoteGuiApp(NoteApplication):
 
 
 DROP_FILETYPES=('jpg jpeg png gif tga tif tiff exr dpx cr2').split(' ') # move to central config
-class Attachments(object):
-	_log = loggers.getLogger(_NOTES_LOGNAME+'.Attachments')
+class AttachmentManager(object):
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.AttachmentManager')
 
 	def __init__(self, app):
 		self.app = app # APP OK 2018-10-27
