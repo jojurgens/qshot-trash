@@ -168,7 +168,7 @@ class ShotVersions(object):
 					versions.append(newest_step_version)
 					newest_step_version[c.VERSION_HACK_this_is_the_step_we_want] = True
 				elif not self.options['show_selected_step_only']:
-					newest_version = versions_by_date.get(v['shot_id'])
+					newest_version = versions_by_date.get(shot_id)
 					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
 
@@ -312,7 +312,6 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 
-	
 	versions = api._gui_find('Version',
 	                         conditions = filters['conditions'],
 	                         project = filters['project'],

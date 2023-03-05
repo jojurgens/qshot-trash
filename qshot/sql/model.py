@@ -1292,7 +1292,8 @@ class TaskGroup(EntityBase,
 	code           = _HappyColumn(sq.String(128),
 	                              doc="Overrides of TaskGroupDefault.code.") # type: str
 	label          = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.label. Sync to Tidsbanken: 'AvsnittNavn'") # type: str
+	                              doc=("Overrides of TaskGroupDefault.label."
+	                                   " Sync to Tidsbanken: 'AvsnittNavn'")) # type: str
 
 	start_date     = _HappyColumn(sq.DateTime,
 	                              doc="Tidsbanken: 'StartDato'") # type: dt.datetime
