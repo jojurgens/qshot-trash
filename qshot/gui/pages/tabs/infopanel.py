@@ -377,7 +377,7 @@ class MovieInfoView(ActivityView):
 		if entity['entity_type'] in('Cut','Task'):
 			return []
 		if 'info' not in entity and entity['_info']:
-			entity['info'] = sqh.json_decode(entity['_info'], force_json=True)
+			entity['info'] = sqh.json_decode(entity['_info'], force_json=False)
 
 		info = ['<table style="font-size:11px; color:rgb(200,200,200)">']
 

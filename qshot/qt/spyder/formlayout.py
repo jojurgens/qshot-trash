@@ -383,7 +383,7 @@ class FormWidget(QWidget):
                 except AttributeError:
                     value = value.toPython()  # PySide
             else:
-                value = eval(str(field.text()))
+                raise RuntimeError('eval') #(str(field.text()))
             valuelist.append(value)
         return valuelist
 

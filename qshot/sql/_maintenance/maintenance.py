@@ -336,18 +336,6 @@ WHERE `Shot`.retired = FALSE
 	AND `Shot`.project_id = 1008		"""
 
 	# --------------------------------------------------------------------------
-
-	def eval_thumbstr(text):
-		if text not in (None,'','None'):
-			try:
-				thumb = eval(text)
-			except:
-				return {}
-			for k, v in thumb.items():
-				if isinstance(v, Path):
-					v = str(v.normpath())
-			return thumb
-
 	CHANGES = []
 
 	for shot in shots:

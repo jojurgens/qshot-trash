@@ -431,7 +431,6 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
 	# move/merge to api.query
 	# BUG f387: Match against empty list
-	_info = []
 	for k, value in ARGS.copy().items():
 		if k not in TABLE.columns():
 			continue

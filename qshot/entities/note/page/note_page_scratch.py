@@ -1,11 +1,8 @@
 from __future__ import print_function
-import time
 import warnings
 import qshot
 import qshot.api.shot as api_shot
 import qshot.sql.helpers as sqh
-import qshot.sql.session as session
-import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.config.debug2 import PRINT_CALLS
 from qshot import loggers as loggers
@@ -325,7 +322,7 @@ def get_user_note_count(mark_as_read=False):
 		updated_data = sqh._sq_exe(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
-		updated_data = eval(updated_data[0]['_read_notes'])
+		updated_data = sqh.json_decode(updated_data[0]['_read_notes'], force_json=True)
 
 		user_note_count = get_user_note_count()
 		return now_what_the_fuck

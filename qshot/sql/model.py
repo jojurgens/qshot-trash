@@ -1422,7 +1422,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('_metadata') # task._metadata
 	def _validate_metadata(self, key, value):
-		text = sqh.json_encode(value, force_json=True)
+		text = sqh.json_encode(value)
 		return text
 
 	def set_metadata(self, data):
@@ -1431,7 +1431,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	def get_metadata(self):
 		if self._metadata: # version._metadata
-			data = sqh.json_decode(self._metadata, force_json=True) # version._metadata
+			data = sqh.json_decode(self._metadata) # version._metadata
 			#data.pop('JSON', None)
 			if data=={'JSON': True}:
 				return {}

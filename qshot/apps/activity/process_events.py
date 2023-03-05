@@ -225,7 +225,7 @@ test()
 
 	#for row in rows:
 		#try:
-			#row['meta'] = eval(row['meta'])
+			#row['meta'] = ev al(row['meta'])
 		#except:
 			#row['meta'] = None
 		#print('\t'.join(row))

@@ -1,7 +1,6 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function, absolute_import, division
-import datetime # need this for eval
 import qshot
 from qshot import Path
 from qshot.sql.model import Version

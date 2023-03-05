@@ -908,7 +908,7 @@ def fix_retired_tasks(entities):
 		for t in x.tasks:
 			if t.retired:
 				if t._metadata:
-					metadata = eval(t._metadata)
+					metadata = ev al(t._metadata)
 				else:
 					metadata = {}
 				if isinstance(metadata, list):

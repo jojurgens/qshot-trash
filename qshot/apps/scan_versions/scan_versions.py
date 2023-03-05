@@ -4,7 +4,6 @@ from __future__ import print_function, absolute_import, division
 
 SAVED_NEW = []
 import os, sys, time
-import datetime # need this for eval
 
 import qshot
 from qshot import Path

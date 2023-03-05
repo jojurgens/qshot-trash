@@ -118,8 +118,8 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         self.addAction(self.execute_action)
 
         self.execute_action2 = QtGui.QAction("Execute", self)
-        self.execute_action2.setShortcut(QtGui.QKeySequence("Ctrl+Enter"))  
-        self.addAction(self.execute_action2)      
+        self.execute_action2.setShortcut(QtGui.QKeySequence("Ctrl+Enter"))
+        self.addAction(self.execute_action2)
 
         # these are used to redirect stdout/stderr to the signals
         self._stdout_redirect = StdoutRedirector()
@@ -203,7 +203,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
 
         try:
             # try to compile the python as an expression
-            python_code = compile(python_script, "<python input>", "eval")
+            python_code = compile(python_script, "<python input>", "eval") # ok
         except SyntaxError:
             # not an expression. must exec
             eval_code = False
@@ -233,7 +233,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
                         # do_something()
                         #
                         # The above would fail if we don't provide the same dictionary for both scopes.
-                        results = eval(python_code, self._locals, self._locals)
+                        results = eval(python_code, self._locals, self._locals) # ok
                     except Exception:
                         # oops, error encountered. write/redirect to the error signal
                         self._stderr_redirect.write(self._format_exc())

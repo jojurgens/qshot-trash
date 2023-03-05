@@ -88,14 +88,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if not step:
 			step = 'date'
 		if '{' in step:
-			qshot.RAISE_HELL('step')
-			# some range bug that suddenly appeared 2014-05-06
-			try:
-				qshot.RAISE_HELL('step')
-				step = eval(step)
-				step = step['code']
-			except:
-				step = 'date'
+			# some strange bug that suddenly appeared 2014-05-06
+			raise RuntimeError('eval step')
 
 		if not isinstance(step, basestring):
 			qshot.RAISE_HELL('Step isnt string: %s/%s' % (step, type(step)))
