@@ -668,7 +668,8 @@ def extract_sys_argv(args=None):
 			if value.startswith('"'):
 				value = value[1:-1]
 			if value[0] in ('{', '[', '('):
-				value = eval(value)
+				raise RuntimeError('eval')
+				#value = eval(value)
 			elif ',' in value:
 				value = [x.strip() for x in value.split(',') if x.strip()]
 			elif value == 'True':

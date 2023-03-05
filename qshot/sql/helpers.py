@@ -696,7 +696,7 @@ def _lowercase(x):
 	return x
 
 
-import json
+import json as _json
 def json_encode(data, force_json=False): # type: ignore
 	import datetime # type: ignore
 	from qshot import Path # type: ignore
@@ -709,18 +709,24 @@ def json_encode(data, force_json=False): # type: ignore
 	if isinstance(data, dict):
 		data['JSON'] = True
 
-	text = json.dumps(data,
+	text = _json.dumps(data,
 					  default=json_serialize,
 					  sort_keys=True)
-	json.loads(text) # make sure it can be re-encoded. Quick hack until change to json is done
+	_json.loads(text) # make sure it can be re-encoded. Quick hack until change to _json is done
 	return text
 
 
-def json_decode(data): # type: ignore
+def json_decode(data, force_json=False): # type: ignore
 	try:
 		if isinstance(data, basestring):
-			if 'JSON' in data:
-				data = json.loads(data)
+			if 'JSON' in data or force_json:
+				if force_json:
+					data = data.replace('True', 'true')\
+						       .replace('False', 'false')
+				try:
+					data = _json.loads(data)
+				except:
+					data = eval(data)
 			else:
 				import datetime # type: ignore
 				from qshot import Path # type: ignore

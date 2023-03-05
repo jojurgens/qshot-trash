@@ -177,10 +177,11 @@ class Base(object):
 
 		if '_note_count' in data:
 			if data['_note_count']:
-				data['note_count'] = eval(data['_note_count'])
+				data['note_count'] = sqh.json_decode(data['_note_count'],
+													 force_json=True)
 			else:
 				data['note_count'] = {}
-			del(data['_note_count'])
+			del data['_note_count']
 
 		if 'project' in data \
 		   and self.__tablename__ not in ('Candidate', 'Project', 'Renderjob', 'TaskWork', 'Skattefunn'):

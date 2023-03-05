@@ -385,8 +385,8 @@ class MovieEntity(Entity):
 
 	@property
 	def info(self):
-		if self._info:
-			return eval(self._info)
+		if self._info: # Movie._info
+			return json_decode(self._info, force_json=True) # Movie._info
 		return {}
 
 	@property

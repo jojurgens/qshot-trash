@@ -41,8 +41,7 @@ def find_tasks(filters, limit=None, query_name=''):
 		tasks_by_linktype = {}
 		for t in tasks:
 			if '_note_count' in t:
-				t['note_count'] = (eval(t['_note_count'])
-				                   if t['_note_count'] else None)
+				t['note_count'] = sqh.json_decode(t['note_count'], force_json=True)
 			else:
 				t['note_count'] = None
 
@@ -163,8 +162,7 @@ def fetch_linked_tasks(link_type,
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
 		if '_note_count' in t:
-			note_count = (eval(t['_note_count'])
-			              if t['_note_count'] else None)
+			note_count = sqh.json_decode(t['note_count'], force_json=True)
 		else:
 			note_count = None
 

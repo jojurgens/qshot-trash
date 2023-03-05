@@ -235,7 +235,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	location      = sq.Column(sq.String(64),  default='')
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
-	_read_notes   = sq.Column(sq.Text) # eval
+	_read_notes   = sq.Column(sq.Text)
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
@@ -601,10 +601,15 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 			self.seconds = value / self.project.fps or qshot.constants.FPS_DEFAULT
 		return value
 
+	@sq.orm.validates('_note_count')
+	def _validate_note_count(self, key, value):
+		text = sqh.json_encode(value, force_json=True)
+		return text
+
 	@property
 	def note_count(self):
 		try:
-			return eval(self._note_count)
+			return sqh.json_decode(self._note_count)
 		except:
 			return {}
 
@@ -802,12 +807,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if isinstance(value, (int, long)) and value < 0:
 			value = None
 		return value
-
-	@sq.orm.validates('_cache_parent_child')
-	def _validate_cache_parent_child(self, key, value):
-		## print '_cache_parent_child', self, "'%s'" % value
-		return value
-
 	# Removed validators for parent/subshots from here. They're broken in
 	# Qshot 3, and we don't need them at the moment. Was used a lot on Solan
 	# 3, but nothing else. You can find the latest version of the code in it
@@ -820,6 +819,11 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			import qshot.lib.helpers as h
 			return h.seconds_to_string(float(self.cut_duration) / fps)
 		return ''
+
+	@sq.orm.validates('_cache_parent_child')
+	def _validate_cache_parent_child(self, key, value):
+		## print '_cache_parent_child', self, "'%s'" % value
+		return value
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails)
@@ -1322,7 +1326,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@property
 	def note_count(self):
 		try:
-			return eval(self._note_count)
+			return sqh.json_decode(self._note_count)
 		except:
 			return {}
 
@@ -1434,6 +1438,18 @@ class Task(_b.EntityBase, DeclarativeBase,
 			return data
 		return {}
 	_task_get_metadata = get_metadata
+
+	@sq.orm.validates('_note_count')
+	def _validate_note_count(self, key, value):
+		text = sqh.json_encode(value, force_json=True)
+		return text
+
+	@property
+	def note_count(self):
+		try:
+			return sqh.json_decode(self._note_count)
+		except:
+			return {}
 
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,

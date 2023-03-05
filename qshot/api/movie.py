@@ -9,7 +9,7 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
 import qshot.projectpaths.resolve_path2 as res
-
+import qshot.sql.helpers as sqh
 from . import db
 from . import _base
 from . import find as api_find
@@ -270,7 +270,7 @@ def set_movie_info(movies, clear=False, commit=100):
 		elif movie.status=='rej':
 			movie.status = ''
 
-		movie._info = unicode(info._info)
+		movie._info = sqh.json_encode(info._info)
 		movie.info_date = NOW
 		if isinstance(commit, int):
 			if i>0 and i % commit == 0:
