@@ -397,9 +397,11 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 
 			tab._lastLoadArgs = self._lastLoadArgs
 			page_type = self.SUBTAB_ARGS['page_type']
-
-			self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+			try:
+				self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
 								.format(len(data), **data[0]))
+			except:
+				self._log.debug('loadVisibleTabs')
 
 
 			if TABNAMES.explore in tab.objectName() or TABNAMES.explore2 in tab.objectName() :

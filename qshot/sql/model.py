@@ -1195,121 +1195,7 @@ class Qa_activities(Base, DeclarativeBase):
 	qs_asset_type       = sq.Column(sq.String(32))
 	qs_step             = sq.Column(sq.String(16))
 
-"""
-class TaskGroupDefault(EntityBase, DeclarativeBase):
-	__tablename__ = 'TaskGroupDefault'
 
-	code                = sq.Column(sq.String(128), doc = "")
-	category            = sq.Column(sq.String(128), doc = "")
-	number              = sq.Column(sq.Integer,     doc = "NFI number")
-	fm                  = sq.Column(sq.Integer,     doc = "")
-	category            = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
-	description         = sq.Column(sq.String(128), doc = "") # type: sqlalchemy.orm.attributes.InstrumentedAttribute
-	version             = sq.Column(sq.Integer) # type: sqlalchemy.orm.attributes.InstrumentedAttribute
-
-	_fm_acstudio_name   = sq.Column(sq.String(128), doc = "")
-	_fm_acstudio_label  = sq.Column(sq.String(128), doc = "")
-	_fm_acstudio_category= sq.Column(sq.String(128), doc = "")
-
-	taskgroups = [] # list[TaskGroup]
-"""
-
-# This failed miserably:
-'''
-from sqlalchemy.sql.schema import ColumnDefault, DefaultClause
-
-class TaskGroupDefault(EntityBase, DeclarativeBase):
-	"""NFI accounts"""
-	__tablename__ = 'TaskGroupDefault'
-
-	category       = sq.Column(sq.String(128),
-	                           nullable=False,
-	                           default='negerbolle',
-	                           server_default='pissefitte'
-	                           )# type: str
-	category_label = sq.Column(sq.String(128))  # type: int
-	code           = sq.Column(sq.String(128),
-	                           nullable=False) # type: str
-	label          = sq.Column(sq.String(128)) # type: str
-	number         = sq.Column(sq.Integer,
-	                           unique=True, index=True) # type: int
-	fm             = sq.Column(sq.Integer,
-	                           default=0, server_default='0') # type: int
-	description    = sq.Column(sq.String(128)) # type: str
-	version        = sq.Column(sq.Integer) # type: int
-
-	#_fm_acstudio_name   = sq.Column(sq.String(128), doc='')                  # type: str
-	#_fm_acstudio_label  = sq.Column(sq.String(128), doc='')                  # type: str
-	#_fm_acstudio_category= sq.Column(sq.String(128), doc='')                 # type: str
-
-	# type hint/ auto completion helpers:
-	taskgroups = [] # list[TaskGroup]
-
-	def __init__(self,
-	             code        = '',
-	             category    = '',
-	             label       = '',
-	             number      = None,  # type: int | None
-	             fm          = None,  # type: int | None
-	             version     = None,  # type: int | None
-	             description = '',
-	             created_at  = None,  # type: dt.datetime | None
-	             updated_at  = None,  # type: dt.datetime | None
-	             created_by  = None,  # type: User| None
-	             updated_by  = None,  # type: User| None
-	             created_by_str = '',
-	             updated_by_str = '',
-	             ):
-		args = {k: v for k, v in locals().items() if k != 'self'}
-		super(TaskGroupDefault, self).__init__(**args)
-
-_make_happy_columns(
-    TaskGroupDefault,
-    docstrings = {
-	   'category': 'NFI category',
-	   'category_label': 'Readable category',
-	   'code': 'NFI code',
-	   'category_label': 'Readable NFI code',
-	   'number': 'NFI number',
-       'fm': 'Qore database id',
-       'version': 'NFI accounts version'
-	},
-    default_str = ['category_label', 'label', 'description']
-
-def _make_happy_columns(table, docstrings=None, default_str=None):
-	return
-	if not sqlalchemy.__version__.startswith("1"):
-		return
-	# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
-	# attributes on the Python side. This attribute does not render SQL comments;
-	# use the Column.comment parameter for this purpose."
-	# Just auto set the comment to be the same as the doc string
-	docstrings = docstrings or {}
-	default_str = default_str or []
-
-	for col in table.columns().values():
-		if isinstance(col, sqlalchemy.orm.relationships.RelationshipProperty):
-			continue
-
-		orig_col = col._orig_columns[0]
-		if len(col._orig_columns) > 1:
-			qshot.RAISE_HELL('kolla kolla')
-
-
-		if col.key in docstrings:
-			# `doc` is used by orm, `comment` is added to table in the database
-			if not col.doc:
-				col.doc = docstrings[col.key]
-			if hasattr(col, '_orig_columns'):
-				if not col._orig_columns[0].comment:
-					col._orig_columns[0].comment = docstrings[col.key]
-
-		# This produces some weird errors
-		#if col.key in default_str:
-		#	orig_col.default = ColumnDefault("BOLLE")
-		#	orig_col.server_default = DefaultClause("PISSEFITTE")
-)
-'''
 def _make_column(key, type, conf, **kwargs):
 	"""
 	Experiment with creating columns using various default configs.
@@ -1328,7 +1214,8 @@ def _make_column(key, type, conf, **kwargs):
 		# use the Column.comment parameter for this purpose."
 		# Just auto set the comment to be the same as the doc string
 		kwargs['doc'] = conf['docstrings'][key]
-		kwargs['comment'] = conf['docstrings'][key]
+		if not sqlalchemy.__version__.startswith('0'):
+			kwargs['comment'] = conf['docstrings'][key]
 
 	if key in conf.get('default_str'):
 		kwargs['default'] = ''
@@ -1365,9 +1252,9 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	version             = _column('version',        sq.Integer)     # type: int
 	fm                  = _column('fm',             sq.Integer)     # type: int
 	description         = _column('description',    sq.String(128)) # type: str
-	qshot_type          = sq.Column(sq.String(32),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
-	asset_type          = sq.Column(sq.String(64),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks')# type: str
-	step                = sq.Column(sq.String(16),  comment='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
+	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
+	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks')# type: str
+	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
@@ -1379,7 +1266,8 @@ del TaskGroupDefault._column
 class _HappyColumn(sq.Column):
 	def __init__(self, coltype, **kwargs):
 		# Trying a different way than on TaskGroupDefault
-		kwargs['comment'] = kwargs.get('doc')
+		if not sqlalchemy.__version__.startswith('0'):
+			kwargs['comment'] = kwargs.get('doc')
 		if isinstance(coltype, sq.String):
 			kwargs['default'] = ''
 			kwargs['server_default'] = ''
@@ -1397,55 +1285,56 @@ class TaskGroup(EntityBase,
 	                              doc='Filemaker/Qore id') # type: int
 
 	tb             = _HappyColumn(sq.Integer,
-	                              doc='Tidsbanken id')
+	                              doc='Tidsbanken id') # type: int
 
 	category       = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.category")
+	                              doc="Overrides of TaskGroupDefault.category") # type: str
 	code           = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.code.")
+	                              doc="Overrides of TaskGroupDefault.code.") # type: str
 	label          = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.label. Sync to Tidsbanken: 'AvsnittNavn'")
+	                              doc=("Overrides of TaskGroupDefault.label."
+	                                   " Sync to Tidsbanken: 'AvsnittNavn'")) # type: str
 
 	start_date     = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: 'StartDato'")
+	                              doc="Tidsbanken: 'StartDato'") # type: dt.datetime
 	end_date       = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: 'FerdigDato'")
+	                              doc="Tidsbanken: 'FerdigDato'") # type: dt.datetime
 	ended          = _HappyColumn(sq.Boolean,
 	                              default=False, server_default='0',
-	                              doc="Tidsbanken: 'Avsluttet'")
+	                              doc="Tidsbanken: 'Avsluttet'") # type: bool
 
 	sync_status    = _HappyColumn(sq.String(128),
-	                              doc="Tidsbanken sync status: ignore, synced, new, updated, error")
+	                              doc="Tidsbanken sync status: ignore, synced, new, updated, error") # type: str
 	sync_date      = _HappyColumn(sq.DateTime,
-	                              doc="Date of last sync with Tidsbanken")
+	                              doc="Date of last sync with Tidsbanken") # type: dt.datetime
 
 	qshot_type     = _HappyColumn(sq.String(32),
 	                              doc='Entity type. Required on TaskGroups where related'
-	                              ' TaskWorks are connected to Qshot tasks')
+	                              ' TaskWorks are connected to Qshot tasks') # type: str
 	asset_type     = _HappyColumn(sq.String(64),
 	                              doc='Required on TaskGroups where related TaskWorks'
-	                              ' are connected to Qshot asset tasks')
+	                              ' are connected to Qshot asset tasks') # type: str
 	step           = _HappyColumn(sq.String(16),
 	                              doc='Required on TaskGroups where related TaskWorks'
-	                              ' are connected to Qshot tasks')
+	                              ' are connected to Qshot tasks') # type: str
 
 	created_by_str = _HappyColumn(sq.String(64),
-	                              doc="Cached username")
+	                              doc="Cached username") # type: str
 	updated_by_str = _HappyColumn(sq.String(64),
-	                              doc="Cached username")
+	                              doc="Cached username") # type: str
 	created_at     = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: OpprettetDato")
+	                              doc="Tidsbanken: OpprettetDato") # type: dt.datetime
 	updated_at     = _HappyColumn(sq.DateTime,
-	                                   doc="Tidsbanken: SistEndretDato")
+	                              doc="Tidsbanken: SistEndretDato") # type: dt.datetime
 
 	order       = _HappyColumn(sq.Integer,
 	                           default=0, server_default='0',
-	                           doc="Tidsbanken: 'Sortering'?")
+	                           doc="Tidsbanken: 'Sortering'?") # type: int
 	billable     = _HappyColumn(sq.Integer,
 	                            default=0, server_default='0',
-	                            doc="Some Qore thing. Not sure...")
+	                            doc="Some Qore thing. Not sure...") # type: int
 	errors       = _HappyColumn(sq.String(2222),
-	                            doc="Various Qore sync errors")
+	                            doc="Various Qore sync errors") # type: str
 
 	# auto completion hacks - these will be set after class has been declared:
 	taskwork               = []   # type: list[TaskWork]
@@ -1630,6 +1519,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	code    = sq.Column(sq.String(256), info={'no_events': True})
 	name    = sq.Column(sq.String(256), info={'no_events': True})
 	date    = sq.Column(sq.Date, info={'no_events': True})
+	link_type = sq.Column(sq.String(16), info={'no_events': True})
+	asset_type = sq.Column(sq.String(64), info={'no_events': True})
 	username= sq.Column(sq.String(256), info={'no_events': True})
 	step    = sq.Column(sq.String(32), info={'no_events': True})
 	hours   = sq.Column(sq.Float)
@@ -2800,7 +2691,7 @@ def _add_column_comments():
 				if hasattr(col, '_orig_columns'):
 					if not col._orig_columns[0].comment:
 						col._orig_columns[0].comment = col.doc
-if sq.SQA_1_4:
+if not sqlalchemy.__version__.startswith('0'):
 	_add_column_comments()
 
 

@@ -26,12 +26,6 @@ import _qshot_bootstrap
 import qshot
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
-#_SQLITE = SIMPLE_ARGS.get('sqlite') or os.getenv('QSHOT_SQLITE') in ('True','1')
-#_SQLITE_FILE = SIMPLE_ARGS.get('sqlite_file')
-#_SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
-#_DATABASE_URL = SIMPLE_ARGS.get('database') or os.getenv('QSHOT_MYSQL_URL')
-#_TEST_DB = SIMPLE_ARGS.get('testdb') or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
-
 
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
@@ -114,9 +108,9 @@ def get_settings():
 		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS.copy()
 
 	else:
-		if os.path.exists(r'//storage.qvisten.no/pipeline/pipeline/database_settings.py'):
+		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			try:
-				sys.path.insert(0, r'//storage.qvisten.no/pipeline/pipeline')
+				sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 				from database_settings import DATABASE_SETTINGS # type: ignore
 				sys.path.pop(0)
 				assert 'hostname' in DATABASE_SETTINGS.keys()

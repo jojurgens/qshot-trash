@@ -61,7 +61,6 @@ edit_in_photoshop
 import os, sys, time
 import warnings
 import weakref
-from qshot import TYPE_CHECKING
 import six
 TOTAL_TIME = time.time()
 
@@ -83,6 +82,7 @@ del _parser, _
 import qshot
 qshot._QGRID_ENTITY = False
 
+from qshot import TYPE_CHECKING
 import _qshot_bootstrap
 from qshot.qsix import basestring, map2
 from qshot import constants as c

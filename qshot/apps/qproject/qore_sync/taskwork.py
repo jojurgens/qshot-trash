@@ -10,7 +10,8 @@ if __name__=='__main__':
     imp.load_module('startup', *imp.find_module('startup', [x])).startup()
     del(x,imp)
 import datetime as dt
-from qshot.sql.model import TaskGroupDefault, TaskGroup, TaskWork, Project
+from qshot.sql.model import TaskGroupDefault, TaskGroup, TaskWork, Task, Project
+from qshot.sql.helpers import print_query, format_query
 import qshot.apps.qclock.api.filemaker as fm
 import qshot.api.db as db
 from qshot.sql import events
@@ -83,7 +84,7 @@ def sync_activities_taskgroup():
 ##        ('Name',           'code'),
         ('label',          'label'),
         #('category_label', 'category'),
-        ('Number',         'number'),
+        #('Number',         'number'),
         ('ended_task',     'ended'),
         ('ending_date',    'end_date'),
         #('category_label', 'category'),
@@ -141,7 +142,7 @@ def do_dang_dang(projects, ac, tg, taskgroupsdefaults):
 ##            print(u'{Number} {Name} {label}'.format(**ac))
 ##            ac
         if ac['Number'] != tgd.number:
-            tg.errors = 'Mismatch on activitiesstudio/activities number %i/%i' (ac['Number'], tgd.number)
+            tg.errors = 'Mismatch on activitiesstudio/activities number %i/%i' % (ac['Number'], tgd.number)
             return
 
         # CATEGORY
@@ -215,12 +216,251 @@ FROM
 ORDER BY tgdef.category, tgdef.label
 """
 
-##def set_taskgroupdefault_labels():
-##    tgs = TaskGroupDefault.find()
+##def clean_this_shit_a_bit_more():
+##    groups = TaskGroupDefault.find() # type: list[TaskGroupDefault]
+##    megaCock = {}
+##    for tg in groups:
+##        megaCock.setdefault(tg.number, {})
+##        key = u'{category}/{category_label}/{code}/{label}'.format(**tg.DATA)
+##        megaCock[tg.number].setdefault(key, [])
+##        megaCock[tg.number][key].append(tg)
+##    wrongynesses = []
+##    for number, entries in megaCock.items():
+##        for key, taskgroups in entries.items():
+##            if len(taskgroups)==2:
+##                taskgroups = sorted(taskgroups, key=lambda tg: tg.version)
+##                assert taskgroups[0].version == -1
+##                assert taskgroups[1].version == 1
+####                if not (taskgroups[0].version == 1 and  taskgroups[1].version == 2):
+####                    print('SELECT * from TaskGroupDefault where id in (%i, %i)'
+####                      % (taskgroups[0].id, taskgroups[1].id))
+####                    wrongynesses.extend([taskgroups[0].id, taskgroups[1].id])
+####                else:
+##                taskgroups[1].version = -1
+##                taskgroups.retired = 1
+##            else:
+##                print([tg.version for tg in taskgroups])
+##    print('SELECT * from TaskGroupDefault where id in %s'\
+##          % str(tuple(wrongynesses)))
+##    TaskGroupDefault.commit()
+
+def set_taskwork_groups():
+    from sqlalchemy.orm import joinedload
+    taskgrpups = TaskGroup.find(TaskGroup.qshot_type!='')
+    groupdict = {}
+    for tg in taskgrpups:
+        key = '{projectname} {qshot_type} {asset_type} {step}'.format(**tg.DATA).replace('  ', ' ').lower()
+        if key in groupdict:
+            key
+        groupdict[key] = tg
+
+    #     .filter(TaskWork.projectname=='tinseltown')\
+    taskworks_query = TaskWork.query()\
+                              .filter(TaskWork.link_type=='')\
+                              .options(joinedload(TaskWork.task)\
+                              .joinedload(Task.asset))
+    print_query(taskworks_query)
+    taskworks = taskworks_query.all()
+    no_task = []
+    no_taskgroup = []
+
+    for i, tw in enumerate(taskworks):
+        task = tw.task
+        if not task:
+            #print('    MISSING TaskGroup: ' + key)
+            no_task.append(key)
+
+        if task:
+            ##step = tw.step
+            if task.asset_id:
+                enttype = 'Asset'
+                if not task.asset:
+                    continue
+                asstype = task.asset.type
+                if asstype.lower() not in ('char', 'prop', 'set'):
+                    asstype = 'prop'
+            elif task.sequence_id:
+                enttype = 'Sequence'
+                asstype = ''
+            else:
+                no_task.append(tw)
+                continue
+            key = ('{projectname} {qshot_type} {asset_type} {step}'\
+                   .format(projectname=tw.projectname,
+                           qshot_type=enttype,
+                           asset_type=asstype,
+                           step=tw.step)).replace('  ', ' ').lower()
+            taskgrop = groupdict.get(key)
+            if taskgrop:
+                tw.taskgroup = taskgrop
+                tw.link_type = taskgrop.qshot_type
+                tw.asset_type = asstype
+            else:
+                if key not in no_taskgroup:
+                    print('MISSING TaskGroup: ' + key)
+                    no_taskgroup.append(key)
+
+                taskgrop
+            if i>0 and i % 1000 == 0:
+                TaskWork.commit()
+    TaskWork.commit()
+           # print(taskgrop)
+##        print(tw, taskgrop)
+##    taskworks
+##    for tw in taskworks:
+##       key = '{projectname} {qshot_type} {asset_type} {step}'.format(**tg.DATA)
+
+"""
+SELECT
+IF
+	( LENGTH( taskgroup.category )> 0, taskgroup.category, taskgroupdefault.category_label ) AS "taskgroup_category",
+IF
+	( LENGTH( taskgroup.label )> 0, taskgroup.label, taskgroupdefault.label ) AS "taskgroup_label",
+	taskgroupdefault.number AS nfi_number,
+	project.`code` AS projectname,
+	project.tb AS project_tb,
+	`user`.shortname AS username,
+	`user`.tb AS user_tb,
+	taskwork.link_type,
+	taskwork.asset_type,
+	taskwork.step,
+	taskwork.hours,
+	taskwork.`comment`
+FROM
+	taskwork
+	LEFT JOIN task ON taskwork.task_id = task.id
+	LEFT JOIN taskgroup ON taskwork.taskgroup_id = taskgroup.id
+	LEFT JOIN taskgroupdefault ON taskgroup.taskgroupdefault_id = taskgroupdefault.id
+	LEFT JOIN `user` ON taskwork.user_id = `user`.id
+	LEFT JOIN project ON taskwork.project_id = project.id
+WHERE
+	taskwork.`name` NOT LIKE '% jo %'
+	AND taskwork.retired = 0
+	AND ( taskwork.hours IS NOT NULL AND taskwork.hours > 0 )
+ORDER BY
+	taskwork.`name`
+
+"""
+
+"""
+MISSING TaskGroup: solan_tran asset prop design
+MISSING TaskGroup: kutoppen3 asset set design
+MISSING TaskGroup: kutoppen3 asset prop design
+MISSING TaskGroup: bukkene asset prop shapes
+MISSING TaskGroup: nordlys_pilot asset char assfx
+MISSING TaskGroup: heltsuper asset set cloth
+MISSING TaskGroup: kutoppen2 sequence anim
+MISSING TaskGroup: heltsuper sequence block
+MISSING TaskGroup: rekorden sequence render
+MISSING TaskGroup: elkompis sequence anim
+MISSING TaskGroup: likefintsomfor sequence anim
+MISSING TaskGroup: kutoppen3 asset char design
+MISSING TaskGroup: kardemommeby asset prop shapes
+MISSING TaskGroup: bukkene asset char design
+MISSING TaskGroup: dragonride asset char model
+MISSING TaskGroup: krake asset char design
+MISSING TaskGroup: maskot asset char design
+MISSING TaskGroup: ving_cg_asset asset char shapes
+MISSING TaskGroup: bukkene asset prop design
+
+no_task
+[TaskWork(code='z_pipe_test_vfx', id=9734),
+ TaskWork(code='z_pipe_test_vfx', id=9175),
+ TaskWork(code='z_pipe_test_vfx', id=9191),
+ TaskWork(code='z_pipe_test_vfx', id=9192),
+ TaskWork(code='z_pipe_test_vfx', id=9725),
+ TaskWork(code='womanGenericB', id=390),
+ TaskWork(code='womanGenericB', id=419),
+ TaskWork(code='womanGenericB', id=463),
+ TaskWork(code='womanGenericB', id=465),
+ TaskWork(code='womanGenericA', id=356),
+ TaskWork(code='womanGenericA', id=2410),
+ TaskWork(code='womanGenericA', id=2411),
+ TaskWork(code='womanGenericA', id=2412),
+ TaskWork(code='womanGenericA', id=373),
+ TaskWork(code='womanGenericA', id=428),
+ TaskWork(code='womanGenericA', id=462),
+ TaskWork(code='womanGenericA', id=464),
+ TaskWork(code='webcamHedvig', id=4801),
+ TaskWork(code='webcamHedvig', id=4805),
+ TaskWork(code='signGoat', id=19190),
+ TaskWork(code='q109.0', id=6870),
+ TaskWork(code='q062.0', id=1591),
+ TaskWork(code='q062.0', id=1406),
+ TaskWork(code='q062.0', id=1407),
+ TaskWork(code='q062.0', id=1408),
+ TaskWork(code='q062.0', id=1410),
+ TaskWork(code='q061.0', id=1426),
+ TaskWork(code='q061.0', id=1434),
+ TaskWork(code='q061.0', id=1435),
+ TaskWork(code='q061.0', id=1436),
+ TaskWork(code='q061.0', id=1437),
+ 'kutoppen3 sequence anim',
+ TaskWork(code='polkagrisInCone_2', id=8081),
+ TaskWork(code='polkagrisInCone_2', id=10732),
+ TaskWork(code='pinetreeC', id=3726),
+ TaskWork(code='pinetreeC', id=3728),
+ TaskWork(code='pinetreeB', id=10855),
+ TaskWork(code='pinetreeB', id=13444),
+ TaskWork(code='phoneAgatha', id=10297),
+ TaskWork(code='outhouseExt', id=15344),
+ TaskWork(code='onion', id=8079),
+ TaskWork(code='onion', id=10730),
+ TaskWork(code='notepadSheetGrandma', id=6470),
+ TaskWork(code='nestRaven', id=2970),
+ 'heltsuper asset char rig',
+ TaskWork(code='floorCloth', id=7988),
+ TaskWork(code='floorCloth', id=10729),
+ TaskWork(code='ejaculationLaunchPadExt', id=18165),
+ TaskWork(code='ejaculationLaunchPadExt', id=18169),
+ TaskWork(code='craterStone', id=6553),
+ TaskWork(code='cityOverviewExt', id=1351),
+ TaskWork(code='carrot', id=10883),
+ TaskWork(code='carrot', id=8078),
+ TaskWork(code='carrot', id=2967),
+ TaskWork(code='candyPileMarket', id=8077),
+ TaskWork(code='candyPileMarket', id=10651),
+ TaskWork(code='binoculars', id=2969),
+ TaskWork(code='beachToys', id=20339)]
+
+"""
+"""
+SELECT
+IF
+	( LENGTH( taskgroup.category )> 0, taskgroup.category, taskgroupdefault.category_label ) AS "category",
+IF
+	( LENGTH( taskgroup.label )> 0, taskgroup.label, taskgroupdefault.label ) AS "label",
+	taskgroup.projectname,
+	taskwork.`name` AS tw_name,
+	task.`code` AS task_code,
+	taskwork.link_type,
+	taskwork.asset_type,
+	task.step,
+	taskwork.task_id,
+	taskwork.user_id,
+	`user`.shortname,
+	taskwork.hours,
+	taskwork.retired,
+	task.retired AS task_retired
+FROM
+	taskwork
+	LEFT JOIN task ON taskwork.task_id = task.id
+	LEFT JOIN taskgroup ON taskwork.taskgroup_id = taskgroup.id
+	LEFT JOIN taskgroupdefault ON taskgroup.taskgroupdefault_id = taskgroupdefault.id
+	LEFT JOIN `user` ON taskwork.user_id = `user`.id
+	WHERE
+	taskwork.`NAME` NOT LIKE '%- jo %'
+	AND taskwork.retired = 0 #taskwork.link_type = ''
+
+ORDER BY
+	taskwork.NAME
+
+"""
 
 if __name__=='__main__':
     #sync_studioactivities_taskgroupdefaults()
-    sync_activities_taskgroup()
+    #sync_activities_taskgroup()
+    set_taskwork_groups()
 ##	try:
 ##		sync_activities_taskgroup()
 ##		if len(sys.argv)>1:

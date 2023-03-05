@@ -7,7 +7,8 @@ def _showSplashScreen():
 	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen
 	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock_beta',
-												   applyStyle=_qshot_bootstrap.GUI_STYLE)
+												   applyStyle=_qshot_bootstrap.GUI_STYLE,
+												   max_dimensions = [500, 600])
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':

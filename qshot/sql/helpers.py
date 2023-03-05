@@ -16,14 +16,15 @@ from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
 def execute_query(query_str,
-            as_dict=True,
-            scoped_session=False,
-            print_query=False,  print_timing=False,
-            session=None,
-            caller='',
-            inject = None,
-			commit = True,
-            precommit = False):
+				  params = None,
+				  as_dict=True,
+				  scoped_session=False,
+				  print_query=False,  print_timing=False,
+				  session=None,
+				  caller='',
+				  inject = None,
+				  commit = True,
+				  precommit = False):
 	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')
@@ -75,7 +76,7 @@ def execute_query(query_str,
 				else:
 					session = replace_sessions('_sq_exe', exception=err)
 
-	result = session.execute(query_str)
+	result = session.execute(query_str, params)
 	if commit:
 		session.commit()
 ##	except Exception as err:
@@ -129,12 +130,6 @@ def execute_query(query_str,
 	return result
 _sq_exe = execute_query
 
-def execute(*args, **kwargs):
-	# The public function is `execute`, but internally we use `_sq_exe`.
-	# This is to make it easier to locate usages in the code, since `execute`
-	# is a farly standard word.
-	qshot.RAISE_HELL('sqh.execute')
-	return sqh._sq_exe(*args, **kwargs)
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
 	if os.getenv('QSHOT_SQLITE'):
@@ -591,10 +586,13 @@ def format_query(statement, bind=None, pretty=True):
 	return text
 
 
-def print_query(statement, bind=None):
+def print_query(statement, bind=None, skip_columns=False):
 	"""Prints the result of ``format_query()``"""
-	text = format_query(statement, bind=bind).split('WHERE ')[-1]
-	print('SELECT ... WHERE %s' % text)
+	text = format_query(statement, bind=bind)
+	if 'JOIN' not in text:
+		print('SELECT ... FROM %s' % text.split('FROM ')[-1])
+	else:
+		print(text)
 
 
 def equals_or_in(entity_type, key, value, joinedload, extract):
