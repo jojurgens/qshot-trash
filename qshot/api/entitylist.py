@@ -16,12 +16,14 @@ import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 import qshot.entities.version.model as vmodel
 from .entitylist_base import EntityList, Entity
+from qshot.sql.helpers import json_decode
 from . import find as _find
 from . import _base
 from . import db as _db
 RELX = qshot.RELX # backwards compatibility stupidity
 
-def __mixins(): pass
+def __mixins(): # type: ignore
+	pass
 
 class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
@@ -149,7 +151,8 @@ class _ShotParentMixin(object):
 
 
 
-def __entities(): pass
+def __entities(): # type: ignore
+	pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
@@ -462,12 +465,17 @@ class VersionEntity(Entity):
 	def render_passes(self):
 		return (self._render_passes or '').split(',')
 
-	@property
-	def metadata(self):
-		if self._metadata:
-			from qshot import Path
-			return eval(self._metadata)
-		return {}
+	def set_metadata(self, data):
+		self._setattr('_metadata', data) # version._metadata
+	_version_set_metadata = set_metadata
+
+	def get_metadata(self):
+		data = json_decode(self._metadata) # version._metadata
+		#data.pop('JSON', None)
+		if data=={'JSON': True}:
+			return {}
+		return data
+	_version_get_metadata = get_metadata
 
 	@property
 	def thumbnail(self):
@@ -486,12 +494,6 @@ class VersionEntity(Entity):
 ##		rv.play()
 
 
-if __name__=='__main__':
-	version = VersionEntity.find(39384)
-	version.path()
-
-
-#import qshot.entities.version.model as _vmodel
 import qshot.projectpaths.version_path as _vpath
 
 class VersionList(EntityList):
@@ -761,7 +763,8 @@ class TakeList(EntityList):
 		return self._fetch_one_to_many_2('Version')
 
 
-def __gallery_task_note_tag(): pass
+def __gallery_task_note_tag(): # type: ignore
+	pass
 
 
 class GalleryEntity(Entity):

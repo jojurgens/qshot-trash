@@ -14,7 +14,6 @@ import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 from qshot import loggers
 
-
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
               _base.Thumbnail_mixin):
@@ -139,20 +138,22 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	@sq.orm.validates('_metadata') # version._metadata
 	def _validate_metadata(self, key, value):
-		if isinstance(value, dict):
+		text = sqh.json_encode(value)
+		return text
 
-			r
+	def set_metadata(self, data):
+		self._metadata = data # version._metadata
+	_version_set_metadata = set_metadata
 
-		self._set_duration(source_in=value)
-		return value
-
-	def metadata_set(self, data):
-		self._metadata = data
-
-	def metadata_get(self):
+	def get_metadata(self):
 		if self._metadata: # version._metadata
-			return sqh.json_decode(self._metadata)
+			data = sqh.json_decode(self._metadata) # version._metadata
+			#data.pop('JSON', None)
+			if data=={'JSON': True}:
+				return {}
+			return data
 		return {}
+	_version_get_metadata = get_metadata
 
 	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):

@@ -3,7 +3,7 @@ import qshot
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 from qshot.projectpaths.fix_paths import join_projectdir
 import qshot.projectpaths.version_path as vpath
-
+from qshot.sql.helpers import json_decode
 
 if 0:
 	# These lines help us anchor the diff correctly in BC
@@ -24,7 +24,7 @@ def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
 	if not OPTIONS.get('fuck_mov_playback'):
 		return False
 	try:
-		metadata = eval(version['_metadata'])
+		metadata = json_decode(version['_metadata']) # Version._metadata
 	except:
 		return False
 	if 'converted_mov' not in metadata:

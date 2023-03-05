@@ -78,10 +78,7 @@ if __name__=='__main__':
 
 	if renumber_frames(version, files, target_date):
 		print('happy cock')
-		try:
-			metadata = eval(version._metadata)
-		except:
-			metadata = {}
+		metadata = version.metadata_get() # version._metadata
 		metadata2 = metadata.copy()
 		metadata2['original_mov_data'] = {
 			'blast': metadata2.pop('blast', {}),
@@ -95,7 +92,7 @@ if __name__=='__main__':
 			'original_audio': version.audio,
 			'original_audio_offset': version.audio_offset,
 		})
-		version.setattr('_metadata', unicode(metadata2))
+		version.metadata_set(metadata2)
 		version.setattr('blast_version', 66)
 		version.commit()
 	else:

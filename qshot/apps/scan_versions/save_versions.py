@@ -13,6 +13,9 @@ LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
+if 0:
+	from qshot.apps.scan_versions.filesystem_version import FileSystemVersion
+	from qshot.sql.model import Project, Sequence, Shot, Take
 
 @_timing
 def save_versions(projectdir,
@@ -221,12 +224,12 @@ def _add_scan_metadata(db_version, data):
 		# some new bug, boohoo
 		data['filenames'] = sorted(set(data['filenames']))
 		data.pop('path_base')
-	if db_version._metadata:
-		metadata = eval(db_version._metadata)
+	if db_version._metadata: # version._metadata
+		metadata = db_version._version_get_metadata()
 		metadata['scan'] = data
 	else:
 		metadata = {'scan': data}
-	db_version._metadata = unicode(metadata)
+	db_version._version_set_metadata(metadata)
 	return metadata
 
 def set_master(versions, step, take=None, commit=False):

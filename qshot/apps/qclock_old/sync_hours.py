@@ -755,7 +755,7 @@ def save_activity(syncrow, report_text):
 	data['qshot_activity'] = activity.id
 
 	tw_record = TaskWork.find_one(TaskWork.id==tw['id'])
-	tw_record._metadata = json.dumps(data)
+	tw_record._metadata = json.dumps(data) # TaskWork._metadata
 	tw_record.commit()
 
 	return activity

@@ -1,4 +1,3 @@
-from __future__ import print_function
 from qshot.qsix import basestring
 
 __all__ = ['create_version', 'duplicate_version']
@@ -9,6 +8,7 @@ import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
+from qshot.sql.helpers import json_encode
 from . import _base
 
 from qshot.config import default_projects
@@ -35,7 +35,6 @@ def create_version(project, shot, step, layer='main', filepath='',
 
 	# See if version already exists. Just do a match on project and name of
 	# version - for shot versions, all names should be unique. If not, too bad
-
 	versions = m.Version.find(m.Version.project_id==project.id,
 							  m.Version.code==code)
 	if len(versions)>1:
@@ -78,8 +77,8 @@ def create_version(project, shot, step, layer='main', filepath='',
 									  'step', 'layer', 'version_number'])
 	data['length'] = source_out - source_in + 1
 
-	if metadata:
-		data['_metadata'] = str(metadata)
+	data['_metadata'] = metadata # version._metadata
+
 	if movie:
 		filedate = filepath.modified().datetime
 		data['oldest'] = filedate
@@ -129,14 +128,12 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True,
 		changes['movie_outdated'] = version.newest > mov_date
 
 	if metadata:
-		if version._metadata and not overwrite_metadata:
-			version_metadata = eval(version._metadata)
+		if version._metadata and not overwrite_metadata: # version._metadata
+			version_metadata = version._version_get_metadata()
 			version_metadata.update(metadata)
-			#version._metadata = str(version_metadata)
-			changes['_metadata'] = str(version_metadata)
+			changes['_metadata'] = version_metadata # version._metadata
 		else:
-			#version._metadata = str(metadata)
-			changes['_metadata'] = str(metadata)
+			changes['_metadata'] = metadata # version._metadata
 	# serverversion for previous playblast system
 	"""
 	if metadata.get('mov_conversion', {}).get('movfix'):

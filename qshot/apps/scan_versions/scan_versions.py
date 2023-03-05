@@ -22,6 +22,24 @@ LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
+	"""Scans a sequence for new versions of the given step (anim, render, comp) etc
+
+    Args:
+        projectname (str):
+		    The name of the project to search for versions in.
+        step (str, optional):
+		    The step in the production pipeline to search for versions in. Defaults to ''.
+        seqname (str, optional):
+		    The name of the sequence to search for versions in. Defaults to ''.
+        shotnames (list[str], optional):
+		    A list of shot names to search for versions in. Defaults to None.
+        callback (callable, optional):
+		    A function to call after the sequence is scanned. Defaults to None.
+
+    Returns:
+        list: A list of updated and new versions found by the scan.
+    """ # ai doc
+
 	# find given project in db
 	project = api.resolve('Project', projectname)
 
@@ -80,7 +98,46 @@ def scan_shot(project,
               skip_thumbnails = False,
               thumbnails_only = False,
               ):
-	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
+	"""
+	ChatGpt: Search for new versions of a given step (anim, render, comp) on a single shot.
+
+	Args:
+		project (str):
+		    The name of the project to scan.
+		shot (str):
+		    The name of the shot to scan.
+		step (str):
+		    The name of the step to scan, e.g. "anim", "render", or "comp".
+		callback_before (function, optional):
+		    A function to call before the scan starts.
+		callback_after (function, optional):
+		    A function to call after the scan completes.
+		metadata (dict, optional):
+		    A dictionary of metadata to include with the versions.
+		dirname_match (str, optional):
+		    The pattern to match directory names against when searching for versions.
+		render_rootdir (str, optional):
+		    The root directory to search for versions in.
+		render_dirs (list[str], optional):
+		    A list of directories to search for versions in.
+		set_version_status (str, optional):
+		    The status to set for the versions in the database.
+		set_task_status (str, optional):
+		    The status to set for the tasks associated with the versions.
+		manifest (str, optional):
+		    The path to a manifest file to extract data from.
+		create_thumbnails (bool, optional):
+		    Whether to create thumbnails for the new versions.
+		refresh_thumbnail (bool, optional):
+		    Whether to refresh thumbnails for the existing versions.
+		skip_thumbnails (bool, optional):
+		    Whether to skip thumbnail creation and refreshing.
+		thumbnails_only (bool, optional):
+		    Whether to only create or refresh thumbnails.
+
+	Returns:
+		A list of the new and updated versions.
+	"""
 	msg = (u"scan_shot(project='{project}', shot='{shot}, step={step}),"
            u" render_rootdir='{render_rootdir}', render_dirs={render_dirs}").format(**locals())
 	LOG._important(msg)
@@ -187,8 +244,8 @@ def _extract_data_from_manifest(versions, manifest):
 	qshot_info['qshot'] = qshot.__version__
 
 	for v in versions:
-		if v._metadata:
-			metadata = eval(v._metadata)
+		if v._metadata: # version._metadata
+			metadata = v._version_get_metadata() # version._metadata
 			metadata.setdefault('rendersubmit', [])
 			if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
 			            for x in metadata['rendersubmit']]):
@@ -197,7 +254,7 @@ def _extract_data_from_manifest(versions, manifest):
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
-		v._metadata = unicode(metadata)
+		v._version_set_metadata(metadata) # version._metadata
 
 def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 	for v in versions:
