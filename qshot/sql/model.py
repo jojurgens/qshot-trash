@@ -11,6 +11,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
            'TABLES', 'TASKABLE_ENTITIES', 'TABLE_IDS']
 
+
 # -----------------------------------------------------------------------------
 import os, time, sys
 import datetime as dt
@@ -162,42 +163,12 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                             ' This column will be deprecated.')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
-	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
 
 	priority       = sq.Column(sq.Integer, default=50)
 	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
 	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
 	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
 	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
-
-	@property
-	def path_meta(self):
-		if self._path_meta:
-			return eval(self._path_meta)
-		return {'root_exists': None, 'ref_exists': None}
-
-	def set_path_meta(self, path_root=None, path_ref=None):
-		# This is stupid: Shouldnt have to look up files on disk when setting
-		# Asset path values. Will remove this, but check for side effects first.
-		path_root = path_root or self.path_root
-		path_ref = path_ref or self.path_ref
-
-		import os
-		meta = {'root_exists': None,
-				'ref_exists': None}
-		try:
-			meta['root_exists'] = os.path.exists(path_root)
-		except:
-			pass
-
-		try:
-			ref = (path_root + '/' + path_ref)
-			meta['ref_exists'] = os.path.exists(ref)
-		except:
-			pass
-
-		self._path_meta = unicode(meta)
-		return meta
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
@@ -209,29 +180,20 @@ class Asset(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('path_root')
 	def _validate_path_root(self, key, value):
-		if not value:
-			self.set_path_meta(None)
-			return None
-		if value.endswith('/'):
-			value = value[:-1]
-
-		if value.startswith('\\\\'): # unc
-			return value
-
-		# This is stupid: Shouldn't have to look up files on disk when setting
-		# Asset path values. Will remove this, but check for side effects first.
-		self.set_path_meta(value)
-
-		return value.replace('\\','/').replace('//','/')
+		if value:
+			value.replace('\\','/')
+			if value.endswith('/'):
+				value = value[:-1]
+		return value
 
 	@sq.orm.validates('path_ref')
 	def _validate_path_ref(self, key, value):
-		if not value:
-			self.set_path_meta(path_ref=None)
-			return None
-		value = value.replace('\\','/')
-		if self.path_root:
-			value = value.replace(self.path_root,'')
+		if value:
+			value.replace('\\','/')
+			if value.endswith('/'):
+				value = value[:-1]
+			if self.path_root:
+				value = value.replace(self.path_root,'')
 		return value
 
 # =============================================================================
@@ -464,10 +426,15 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 			self.seconds = value / self.project.fps or qshot.constants.FPS_DEFAULT
 		return value
 
+	@sq.orm.validates('_note_count')
+	def _validate_note_count(self, key, value):
+		text = sqh.json_encode(value, force_json=True)
+		return text
+
 	@property
 	def note_count(self):
 		try:
-			return eval(self._note_count)
+			return sqh.json_decode(self._note_count)
 		except:
 			return {}
 
@@ -665,12 +632,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if isinstance(value, (int, long)) and value < 0:
 			value = None
 		return value
-
-	@sq.orm.validates('_cache_parent_child')
-	def _validate_cache_parent_child(self, key, value):
-		## print '_cache_parent_child', self, "'%s'" % value
-		return value
-
 	# Removed validators for parent/subshots from here. They're broken in
 	# Qshot 3, and we don't need them at the moment. Was used a lot on Solan
 	# 3, but nothing else. You can find the latest version of the code in it
@@ -683,6 +644,10 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			import qshot.lib.helpers as h
 			return h.seconds_to_string(float(self.cut_duration) / fps)
 		return ''
+
+	@sq.orm.validates('_cache_parent_child')
+	def _validate_cache_parent_child(self, key, value):
+		return value
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Shot, self).extract(extract_thumbnails)
@@ -698,39 +663,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			tags = map2(unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
-
-	def add_metadata(self, key, value):
-		qshot.RAISE_HELL('deprecatec column')
-		if not key and isinstance(value, dict):
-			# replace existing metadata
-			for k, v in value.items():
-				types = [basestring, int, long, float, dt.date, dt.datetime]
-				#(basestring, int, float, long dt.date, dt.datetime)
-				if v is not None \
-				   and not isinstance(v, types):
-					value[k] = unicode(v)
-			self._metadata = unicode(value)
-		else:
-			metadata = eval(self._metadata) if self._metadata else {}
-			metadata[key] = key
-
-	@property
-	def  data(self):
-		qshot.RAISE_HELL('deprecated column')
-		if self._metadata:
-			return eval(self._metadata)
-		else:
-			return {}
-	"""
-	def resolve_audio(self):
-		# This doens;t belog here at all!
-		if self.audio:
-			if ':' in self.audio:
-				return self.audio
-			else:
-				return os.path.join(self.project.path_root, self.audio)
-		return None
-	"""
 
 	@property
 	def anim_days(self):
@@ -881,13 +813,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 	attachment     = sq.Column(sq.Text)
 	attached_files = sq.Column(sq.Text)
 
-	@sq.orm.validates('linked_entity_type', 'attachment')
+	@sq.orm.validates('linked_entity_type')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
 			if key=='attachment':
-				self.set_thumbnail(value)
+				self._set_note_thumbnail(value)
 			else:
-				self.set_thumbnail()
+				self._set_note_thumbnail()
 		return value
 
 	@sq.orm.validates('takes')
@@ -952,7 +884,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		self.step = tasks[0].step
 
 		if hasattr(self, 'DONT_SET_THUMBNAIL'):
-			self.set_thumbnail()
+			self._set_note_thumbnail()
 		return True
 
 	"""
@@ -980,6 +912,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 			set_note_tasks.oh_my_god_what_a_mess(self, step)
 		return step
+	if 0:
 		"""
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
 			return step
@@ -1024,24 +957,40 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 		del(self.DONT_SET_THUMBNAIL)
 		# Set thumbnail to same as on task or Asset/Shot
-		self.set_thumbnail()
+		self._set_note_thumbnail()
 		return step
-		"""
+	"""
+
+	@sq.orm.validates('attachment')
+	def _validate_attachment(self, key, value):
+		self._set_note_thumbnail(value)
+		text = sqh.json_encode(value)
+		return text
+
+	def set_attachment(self, data):
+		self.attachment = data
+	_set_attachment = set_attachment
+
+	def get_attachment(self):
+		if self.attachment:
+			data = sqh.json_decode(self.attachment)
+			return data or []
+		return []
+	_get_attachment = get_attachment
 
 	def set_thumbnail(self, attachment=None):
-		def equal(ent1, ent2):
-			return ent1.thumbnail.get('thumbnail_created_at') \
-			       == ent2.get('thumbnail_created_at')
 		n = self
-		attachment = attachment or n.attachment
+		if attachment != '':
+			assert not isinstance(attachment, basestring)
+		attachment = attachment or n._get_attachment()
 		if attachment:
 			try:
-				from qshot import Path
-				import datetime
-				attached = eval(attachment)[0][0]
-				note_thumb=qshot.thumbnail.extract_thumbnail(n)
+				from qshot import Path # type: ignore
+				import datetime  # type: ignore
+				attached = sqh.json_decode(attachment)[0][0]
+				note_thumb = qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = unicode(attached)
+					n._thumbnail = attached
 					return
 			except:
 				pass
@@ -1057,6 +1006,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail
+		return n._thumbnail
+	_set_note_thumbnail = set_thumbnail
 
 # =============================================================================
 
@@ -1400,7 +1351,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@property
 	def note_count(self):
 		try:
-			return eval(self._note_count)
+			return sqh.json_decode(self._note_count)
 		except:
 			return {}
 
@@ -1510,25 +1461,56 @@ class Task(_b.EntityBase, DeclarativeBase,
 		return value
 
 
+	@sq.orm.validates('_metadata') # task._metadata
+	def _validate_metadata(self, key, value):
+		text = sqh.json_encode(value)
+		return text
+
+	def set_metadata(self, data):
+		self._metadata = data # version._metadata
+	_task_set_metadata = set_metadata
+
+	def get_metadata(self):
+		if self._metadata: # version._metadata
+			data = sqh.json_decode(self._metadata) # version._metadata
+			#data.pop('JSON', None)
+			if data=={'JSON': True}:
+				return {}
+			return data
+		return {}
+	_task_get_metadata = get_metadata
+
+	@sq.orm.validates('_note_count')
+	def _validate_note_count(self, key, value):
+		text = sqh.json_encode(value, force_json=True)
+		return text
+
+	@property
+	def note_count(self):
+		try:
+			return sqh.json_decode(self._note_count)
+		except:
+			return {}
+
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
 	__tablename__ = 'TaskWork'
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	code    = sq.Column(sq.String(256), info={'no_events': True})
-	name    = sq.Column(sq.String(256), info={'no_events': True})
-	date    = sq.Column(sq.Date, info={'no_events': True})
+	code      = sq.Column(sq.String(256), info={'no_events': True})
+	name      = sq.Column(sq.String(256), info={'no_events': True})
+	date      = sq.Column(sq.Date, info={'no_events': True})
 	link_type = sq.Column(sq.String(16), info={'no_events': True})
 	asset_type = sq.Column(sq.String(64), info={'no_events': True})
-	username= sq.Column(sq.String(256), info={'no_events': True})
-	step    = sq.Column(sq.String(32), info={'no_events': True})
-	hours   = sq.Column(sq.Float)
-	comment = sq.Column(sq.Unicode(1024))
-	fm      = sq.Column(sq.Integer)
-	status  = sq.Column(sq.String(32))
-	groupname=sq.Column(sq.String(128), info={'no_events': True})
-	_metadata=sq.Column(sq.Text)
+	username  = sq.Column(sq.String(256), info={'no_events': True})
+	step      = sq.Column(sq.String(32), info={'no_events': True})
+	hours     = sq.Column(sq.Float)
+	comment   = sq.Column(sq.Unicode(1024))
+	fm        = sq.Column(sq.Integer)
+	status    = sq.Column(sq.String(32))
+	groupname = sq.Column(sq.String(128), info={'no_events': True})
+	_metadata = sq.Column(sq.Text) # TaskWork._metadata
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:

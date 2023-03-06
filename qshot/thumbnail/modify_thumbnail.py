@@ -49,15 +49,15 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			#refresh_thumbnails2('Version', versions)
 			#dummryref = [v for v in versions if v.layer.lower()=='dummyref'] # Ugly hack to set thumbnail on slates. Fix this when Kardemomme is done
 			#if dummryref:
-			#	sl._thumbnail = dummryref[0]._thumbnail
+			#	sl.set_thumbnail(dummryref[0]._thumbnail)
 			#else:
 			#	beauties = [v for v in versions if v.layer.lower()=='dummyref']
 			#	if beauties:
-			#		sl._thumbnail = beauties[0]._thumbnail
+			#		sl.set_thumbnail(beauties[0]._thumbnail)
 			#	else:
 			#		any_versions = [v for v in versions if v._thumbnail]
 			#		if any_versions:
-			#			sl._thumbnail = any_versions[0]._thumbnail
+			#			sl.set_thumbnail(any_versions[0]._thumbnail)
 		#if slates:
 		#	slates[0].commit()
 		#return
@@ -217,7 +217,7 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 				[f.remove() for f in thumbfiles if 'filmstrip' in f]
 
 		if thumbnail and filmstrip:
-			rec._thumbnail = None
+			rec.set_thumbnail(None)
 		else:
 			what = (['thumbnail', 'filmstrip']
 					if (filmstrip and thumbnail)\
@@ -226,5 +226,5 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 				for thing in what:
 					if k.startswith(thing):
 						del(thumbnail[k])
-			rec._thumbnail = str(thumbnail)
+			rec.set_thumbnail(thumbnail)
 	table.commit()

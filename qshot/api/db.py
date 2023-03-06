@@ -204,7 +204,7 @@ def execute_query(statement,
 		else:
 			# c:\qvisten_pipeline\python\py27-x64\MySQLdb\cursors.py
 			cursor = cursor or connection.cursor()
-			result = cursor.execute(x)
+			cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor
 

@@ -511,9 +511,11 @@ def _test():
 	                  ['Project', u'elias', 1001],
 	                  step='look',
 	                  path='N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')
-	context2 = eval(("Context(['Asset', 'storeblink', 6632], ['Project', 'elias', 1001],"
-	                 "[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"))
-	context3 = eval(str(context))
+	context2 = eval( # ok
+		"Context(['Asset', 'storeblink', 6632], ['Project', 'elias', 1001],"
+		"[], [], 'look', 'N:/elias/asset/char/storeblink/look/dev/big_blinky_look.ma')"
+		)
+	context3 = eval(str(context)) # ok
 	assert context.__repr__() == context2.__repr__()
 	context3
 

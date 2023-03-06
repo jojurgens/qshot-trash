@@ -1,10 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
+from __future__ import absolute_import, division
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.icons2 as qicons
 import qshot.qt.style as qtstyle
+import qshot.sql.helpers as sqh
 from . import icon_columns
 
 from colour import Color # path may need to be set by qshot.startup(), so import this last
@@ -249,7 +249,9 @@ class NoteCountColumn(qgrid.columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		if 'note_count' not in rowDataX:
 			if rowDataX['_note_count']:
-				noteCount = rowDataX['note_count'] = eval(rowDataX['_note_count'])
+				noteCount = rowDataX['note_count'] = \
+					sqh.json_decode(rowDataX['_note_count'],
+									force_json=True)
 			else:
 				noteCount = rowDataX['note_count'] = {}
 		else:

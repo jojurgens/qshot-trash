@@ -710,7 +710,6 @@ class ThumbnailMenu(QtGui.QMenu):
 
 	def open_thumbnail_parent(self, what):
 		self._log.debug(what)
-		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
 

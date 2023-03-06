@@ -15,6 +15,7 @@ from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any S
 from sqlalchemy.orm.collections import InstrumentedList
 
 import qshot
+from qshot import Path # type: ignore
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
@@ -184,10 +185,11 @@ class Base(object):
 
 		if '_note_count' in data:
 			if data['_note_count']:
-				data['note_count'] = eval(data['_note_count'])
+				data['note_count'] = sqh.json_decode(data['_note_count'],
+													 force_json=True)
 			else:
 				data['note_count'] = {}
-			del(data['_note_count'])
+			del data['_note_count']
 
 		if 'project' in data \
 		   and self.__tablename__ not in ('Candidate', 'Project', 'Renderjob', 'TaskWork', 'Skattefunn'):
@@ -719,11 +721,6 @@ class EntityBase(Base):
 		return text
 	__str__ = lambda slf: slf.__repr__()
 
-	@property
-	def thumbnail(self):
-		return qshot.thumbnail.extract_thumbnail(self, sql=True)
-
-
 def _set_id(entity_type, data):
 	ID = {'type': entity_type, 'id': data['id']}
 	if 'code' in data:
@@ -897,34 +894,41 @@ class Thumbnail_mixin(object):
 
 	@sq.orm.validates('_thumbnail')
 	def _validate_thumbnail(self, key, value):
-		self._log.nag('')
-		if value in ('',{},'None', None):
+		if hasattr(self, '_DONT_VALIDATE_THUMBNAIL1'):
+			return value
+		self._DONT_VALIDATE_THUMBNAIL1 = True
+
+		self._log.nag('') # type: ignore
+		if value in ('', {}, 'None', None):
 			self._thumbnail2 = None
 			return None
 
-		if (isinstance(value, basestring)
-		    and (not value.startswith('{') \
-		         or not value.endswith('}'))):
-			qshot.RAISE_HELL('Thumbnail error: %s, %s' % (self.__tablename__, self.id))
-			return None
-
-		if isinstance(value, dict):
-			data = value
-		else:
-			data = eval(value)
+		data = sqh.json_decode(value)
 		data.pop('thumbnail', None)
 		data.pop('filmstrip', None)
 
-		for k,v in data.items():
-			if isinstance(v, (datetime.date, datetime.datetime)):
-				data[k] = unicode(v)
-			if isinstance(v, Path):
-				data[k] = unicode(v)
+		text = sqh.json_encode(data)
 
-		# 2021-02 - Finally changing to json for thumbnail columns
-		#data['json'] = 1
-		#text = json.dumps(data)
-		#data2 = json.loads(text)
-		#self._thumbnail2 = text
+		if not hasattr(self, '_DONT_VALIDATE_THUMBNAIL2'):
+			self._thumbnail2 = text
 
-		return unicode(data)
+		del self._DONT_VALIDATE_THUMBNAIL1 # type: ignore
+		return text
+
+	@sq.orm.validates('_thumbnail2')
+	def _validate_thumbnail2(self, key, value):
+		if hasattr(self, '_DONT_VALIDATE_THUMBNAIL2'):
+			return value
+		self._DONT_VALIDATE_THUMBNAIL2 = True
+		if not hasattr(self, '_DONT_VALIDATE_THUMBNAIL1'):
+			self._thumbnail = value
+		del self._DONT_VALIDATE_THUMBNAIL2
+		return value
+
+	@property
+	def thumbnail(self):
+		return qshot.thumbnail.extract_thumbnail(self, sql=True)
+
+	def set_thumbnail(self, data):
+		self._thumbnail = data
+		return self._thumbnail

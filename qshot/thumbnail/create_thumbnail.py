@@ -233,7 +233,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 		_LOG.debug('Copied source to cache folder (%s > %s)' % (source, source_copy))
 
-		entity._thumbnail = str(thumbnail_data)
+		entity.set_thumbnail(thumbnail_data)
 
 		TIMER.log('Start save to db')
 		entity.session.commit()
@@ -266,7 +266,7 @@ def apply_file_icon(entity_type, entity, entity_id, ext):
 		entity = api.resolve_entity(entity_type, entity)
 	else:
 		entity = api.resolve_entity(entity_type, entity_id)
-	entity._thumbnail = str(thumb_config.FILEICONS_HACK[ext])
+	entity.set_thumbnail(thumb_config.FILEICONS_HACK[ext])
 	entity.session.commit()
 	return thumb_config.FILEICONS_HACK[ext]
 
