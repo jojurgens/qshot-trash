@@ -283,7 +283,7 @@ class ColumnConfig(object):
 
 		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
 			thumb = rowData.get('thumbnail', {})
-			if thumb and thumb!='not_extracted':
+			if thumb and thumb not in ('not_extracted', 'deferred'):
 				thumb = thumb.copy()
 				lines = []
 				for key, label, default in (('source', 'source', ''),
@@ -295,7 +295,7 @@ class ColumnConfig(object):
 					if thumb.get(key):
 						lines.append(_tableRow(label, thumb.get(key)))
 				return {
-					'value': thumb,
+					'value': rowData.get('_thumbnail'),
 					'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
 					'display': ''.join(lines)
 				}

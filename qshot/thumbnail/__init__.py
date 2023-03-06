@@ -1,22 +1,16 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, map2
-import sys
-import datetime
-try:
-	# ujson is a lot faster than standard json. msgpack is even faster when it
-	# comes to deserializing, but it's not completely reliable
-	import ujson as _json
-except:
-	import json as _json
 
+# ujson is a lot faster than standard json. msgpack is even faster when it
+# comes to deserializing, but it's not completely reliable
+##import ujson as _json
+import json as _json
+import datetime # type: ignore
 import qshot
 from qshot import Path
 from qshot import loggers
-import qshot.lib.helpers as h
-import qshot.config as CONFIG
-
 from .config_thumbnail import *
-from .paths import get_thumbnail_paths, get_entity_thumbnail_path
+from .paths import get_thumbnail_paths
 
 LOG = loggers.getLogger(__name__)
 
@@ -27,32 +21,6 @@ _ERRORS = {
     'ImageMagickError': []
 }
 ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
-THUMBNAIL_JSON = False
-THUMBNAIL_COMPARE = False
-from qshot import Path
-
-def _eval_old_thumbnail(text):
-	if text in ('None',''):
-		return {}
-	if text.startswith('{') and text.endswith('}'):
-		if sys.version_info.major==3:
-			# Stored text may contain long
-			text = text.replace('L,', ',').replace('L,', ',').replace('L}', '}')
-		try:
-			thumb = eval(text)
-			for k, v in thumb.items():
-				if isinstance(v, Path):
-					thumb[k] = str(v.normpath())
-			return thumb
-		except ValueError:
-			text2 = text.replace('\\', '/')
-			try:
-				return eval(text2)
-			except:
-				print(text)
-				print(repr(err))
-				return {}
-
 
 
 def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-json-2021
@@ -71,15 +39,19 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		##	  entity['thumbnail'] = 'deferred'
 		return {}
 
-	if 'JSON' in thumbnail:
-		thumbnail = _json.loads(thumbnail)
+	if ('JSON' in thumbnail
+		and ': True' not in thumbnail
+		and ': False' not in thumbnail)\
+	   or (': true' in thumbnail
+		   or ': false' in thumbnail):
+		try:
+			thumbnail = _json.loads(thumbnail)
+		except:
+			thumbnail = eval(thumbnail)
+			thumbnail['JSON'] = False
 	else:
-		# old school eval - deprecating this
-		thumbnail = _eval_old_thumbnail(thumbnail)
-
-	#if thumbnail.get('thumbnail_path'):
-	#	tpath = thumbnail['thumbnail_path'].replace('\\', '/').replace('S:/pipeline', '//qfile02/pipeline/pipeline')
-	#	thumbnail['thumbnail_path'] = tpath
+		thumbnail = eval(thumbnail)
+		thumbnail['JSON'] = False
 
 	if minimal:
 		qshot.RAISE_HELL('thumbnail minimal')
