@@ -5,7 +5,7 @@ from qshot.qsix import basestring, map2
 # comes to deserializing, but it's not completely reliable
 ##import ujson as _json
 import json as _json
-
+import datetime # type: ignore
 import qshot
 from qshot import Path
 from qshot import loggers
@@ -39,10 +39,19 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		##	  entity['thumbnail'] = 'deferred'
 		return {}
 
-	if 'JSON' in thumbnail:
-		thumbnail = _json.loads(thumbnail)
+	if ('JSON' in thumbnail
+		and ': True' not in thumbnail
+		and ': False' not in thumbnail)\
+	   or (': true' in thumbnail
+		   or ': false' in thumbnail):
+		try:
+			thumbnail = _json.loads(thumbnail)
+		except:
+			thumbnail = eval(thumbnail)
+			thumbnail['JSON'] = False
 	else:
-		return {}
+		thumbnail = eval(thumbnail)
+		thumbnail['JSON'] = False
 
 	if minimal:
 		qshot.RAISE_HELL('thumbnail minimal')

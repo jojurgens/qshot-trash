@@ -277,7 +277,7 @@ class ColumnConfig(object):
 					if thumb.get(key):
 						lines.append(_tableRow(label, thumb.get(key)))
 				return {
-					'value': thumb,
+					'value': rowData.get('_thumbnail'),
 					'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
 					'display': ''.join(lines)
 				}
