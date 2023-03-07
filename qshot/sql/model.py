@@ -1304,6 +1304,10 @@ class TaskGroup(EntityBase,
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
+"""
+ALTER TABLE `qshot4_dev`.`task` ADD COLUMN `taskgroup_id` INT(11) NULL AFTER `slate_id`;
+ALTER TABLE `qshot4_dev`.`task` ADD CONSTRAINT `Task_TaskGroup` FOREIGN KEY (`taskgroup_id`) REFERENCES `qshot4_dev`.`taskgroup`(`id`);
+"""
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
@@ -1491,6 +1495,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 		except:
 			return {}
 
+sqh.setup_one_to_many(TaskGroup, Task)
+
+
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
@@ -1520,8 +1527,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 # do it for real...
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
-sqh.setup_one_to_many(Task, TaskWork, backref='taskwork') # sets task, task_id
-sqh.setup_one_to_many(User, TaskWork, backref='taskwork') # sets user, user_id
+sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
+sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
 
 
 class Work(_b.EntityBase, DeclarativeBase):

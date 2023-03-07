@@ -1,7 +1,13 @@
 """
+QORE TO QSHOT CONVERTER BOOM BOOM
+
 AUTO GENERATED CODE, DO NOT EDIT!
-Created by `bucketload_of_piss_parser` 1.31 alpha balpha, August 31, 1937, Git SHA1 b2-f0u-9ck-518-4473-qo-99o90482re
+Created by `pissparser` 0.0.0.01.31z.z.666-å alpha beta gamma
+August 31, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 """
+
+# -*- coding: utf-8-*-
+
 if __name__=='__main__':
     # Add this version of Qshot to top of sys.path when running this file directly
     import os, sys, imp; x = os.path.dirname(__file__)
@@ -32,25 +38,41 @@ def sync_studioactivities_taskgroupdefaults():
 
     moreboogers = []
     for number, activities in acdict.items():
-        #if number not in tgdefs:
-        for ac in activities.values():
-            tgdef = TaskGroupDefault(
-                code           = ac['name'],
-                label          = ac['label'] if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
-                category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
-                #category_label = '%s %s' % (ac['category'], ac['category_label'].upper()),
-                number         = number,
-                created_at     = ac['created'],
-                version        = 1,
-                fm             = ac['id'],
-                created_by_str = 'Qore',
-                description    = ac['description'],
-                qshot_type     = ac['qs_entity_type'],
-                asset_type     = ac['qs_asset_type'],
-                step           = ac['qs_step']
-            )
-            tgdef.add_to_session()
-            moreboogers.append(tgdef)
+        if number not in tgdefs:
+            for ac in activities.values():
+                data = dict(
+                    code           = ac['name'],
+                    label          = ac['label'] if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
+                    category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                    #category_label = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                    number         = number,
+                    created_at     = ac['created'],
+                    version        = 1,
+                    fm             = ac['id'],
+                    created_by_str = 'Qore',
+                    description    = ac['description'],
+                    qshot_type     = ac['qs_entity_type'],
+                    asset_type     = ac['qs_asset_type'],
+                    step           = ac['qs_step']
+                )
+                print(data)
+                tgdef = TaskGroupDefault(
+                    code           = ac['name'],
+                    label          = ac['label'] if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
+                    category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                    #category_label = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                    number         = number,
+                    created_at     = ac['created'],
+                    version        = 1,
+                    fm             = ac['id'],
+                    created_by_str = 'Qore',
+                    description    = ac['description'],
+                    qshot_type     = ac['qs_entity_type'],
+                    asset_type     = ac['qs_asset_type'],
+                    step           = ac['qs_step']
+                )
+                tgdef.add_to_session()
+                moreboogers.append(tgdef)
     TaskGroupDefault.commit()
 
 def prettify(what, value):
@@ -114,6 +136,7 @@ def sync_activities_taskgroup():
         #'step_obj': design
     }
     for ac in activities:
+        print('ac')
         if ac['id'] in taskgroups:
             tg = taskgroups[ac['id']]
         else:
@@ -123,15 +146,15 @@ def sync_activities_taskgroup():
         for fm_column, qs_column in MAPPING:
             fm_value, qs_value = tg[qs_column], ac[fm_column]
             if fm_value != qs_value:
-                #print(u'{tg}  {qs_column} > {fm_column}: {fm_value} > {qs_value}'.format(**locals()))
+                #print(u"{tg}  {qs_column} > {fm_column}: '{fm_value}' > '{qs_value}'".format(**locals()))
                 tg[qs_column] = ac[fm_column]
         do_dang_dang(projects, ac, tg, taskgroupsdefaults)
     TaskGroup.commit()
 
 def do_dang_dang(projects, ac, tg, taskgroupsdefaults):
+    # Remove values from TaskGroup if they match the TaskGroupDefault value
     tg.project = projects.get(ac['project_id'])
-    if not ac['activitiesstudio_id']:
-        #if ac['Number'] != tgd.number:
+    if not ac['activitiesstudio_id']:#if ac['Number'] != tgd.number:
         tg.errors = 'Missing activitiesstudio_id on qa_activities'#: %s/%s' % (ac['Number'], tgd.number)
         return
 
@@ -157,7 +180,9 @@ def do_dang_dang(projects, ac, tg, taskgroupsdefaults):
             tg.code = '-'
             tg.label = ''
         else:
-            tg.code = ac['Name']
+            # Activity Name overridden in Qore - set TaskGroup code to same, rather than NFI name
+            #print('ac:  {ac[Name]}\ntgd: {tgd[code]}\ntg:  {tg[code]}'.format(**locals()))
+            tg.code = ac['Name'] #
             tg.label = prettify('', tg.code)
 
         #tg.default_category = tgd.category_label
@@ -172,7 +197,10 @@ def do_dang_dang(projects, ac, tg, taskgroupsdefaults):
             ('qs_asset_type',  'asset_type')]:
             if not ac[ac_col]:
                 ac[ac_col] = ''
-            if tgd[tgd_col].lower() != ac[ac_col].lower():
+            if (tgd[tgd_col] or '').lower() != ac[ac_col].lower():
+                #(tgd_col, tgd[tgd_col], ac[ac_col])
+                #errors.append("{tgd_col}: '{tgd_value}'/'{ac[ac_col]}'"
+                #              .format(tgd_value=tgd[tgd_col], **locals()))
                 errors.append('%s: %s/%s' % (tgd_col, tgd[tgd_col], ac[ac_col]))
             tg[tgd_col] = ac[ac_col]
         if errors:
@@ -292,6 +320,7 @@ def set_taskwork_groups():
                            step=tw.step)).replace('  ', ' ').lower()
             taskgrop = groupdict.get(key)
             if taskgrop:
+                tw.task.taskgroup = taskgrop
                 tw.taskgroup = taskgrop
                 tw.link_type = taskgrop.qshot_type
                 tw.asset_type = asstype

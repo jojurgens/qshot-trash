@@ -161,6 +161,7 @@ class Base(object):
 		This should be safe for pickling and deepcopy."""
 		# ERROR: Version.render_passes > str
 		#        slate > shot > slates
+		import qshot # type: ignore
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
