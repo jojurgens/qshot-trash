@@ -246,7 +246,7 @@ def update_thumbdata(projectname):
 					if isinstance(thumb['thumbnail_sizes'], list):
 						thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
 					v.setattr('_thumbnail', unicode(thumb))
-					v._thumbnail = unicode(thumb)
+					v.set_thumbnail(thumb)
 
 	v.commit()
 	return missing

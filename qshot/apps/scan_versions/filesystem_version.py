@@ -86,11 +86,9 @@ class FileSystemVersion(object):
 		else:
 			imq = self._proxy[0]
 
-		self.__dict__.update({ # DO THE PROJECTDIR THING HERE!
-		    'path_root': imq.path_root,
-		    'path_base': os.path.splitext(imq.path_base)[0]+'.%s',
-		    'path_full': imq.path_full
-		})
+		self.path_root = imq.path_root
+		self.path_base = os.path.splitext(imq.path_base)[0]+'.%s'
+		self.path_full = imq.path_full
 
 		main_imseq = self.imseq()
 		self.start = main_imseq.start

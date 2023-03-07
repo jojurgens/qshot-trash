@@ -10,6 +10,7 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.sql.helpers import _capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
+import qshot.sql.helpers as sqh
 import qshot.sql.base as _base
 from qshot import loggers
 from qshot.qsix import basestring
@@ -18,7 +19,6 @@ from qshot.sql import database
 _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
 	_dbconf._init_database()
-
 
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
@@ -80,11 +80,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	if _dbconf.db_name.startswith('qshot5'):
 		_render_passes  = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
 		_errors         = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
-		_metadata       = sq.Column(sq.Text, info={'no_events': True, 'eval': 'dict'})
+		_metadata       = sq.Column(sq.Text, info={'no_events': True})
 	else:
 		_render_passes  = sq.Column(sq.VARCHAR(1000), info={'join':  ',', 'no_events': True})
 		_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-		_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
+	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True})
 	missing_frameranges = sq.Column(sq.String(1000))
 	blast_version   = sq.Column(sq.Integer, default=0)
 
@@ -162,6 +162,25 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 
 		return '%s-%s' % (imseq_name, version_name)
+
+	@sq.orm.validates('_metadata') # version._metadata
+	def _validate_metadata(self, key, value):
+		text = sqh.json_encode(value)
+		return text
+
+	def set_metadata(self, data):
+		self._metadata = data # version._metadata
+	_version_set_metadata = set_metadata
+
+	def get_metadata(self):
+		if self._metadata: # version._metadata
+			data = sqh.json_decode(self._metadata) # version._metadata
+			#data.pop('JSON', None)
+			if data=={'JSON': True}:
+				return {}
+			return data
+		return {}
+	_version_get_metadata = get_metadata
 
 	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):

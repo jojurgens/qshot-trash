@@ -316,9 +316,9 @@ def set_shots(slate, shots, commit=False):
 	else:
 		slate.focal_length = None
 	if shots:
-		slate._thumbnail = shots[0]._thumbnail
+		slate.set_thumbnail(shots[0]._thumbnail)
 	else:
-		slate._thumbnail = ''
+		slate.set_thumbnail(None)
 
 	if commit:
 		slate.commit()

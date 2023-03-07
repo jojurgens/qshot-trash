@@ -4,6 +4,7 @@ import os, sys
 import qshot
 from qshot import qgrid
 from qshot import api, constants as c
+import qshot.sql.helpers as sqh
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -195,7 +196,7 @@ class TaskCodeColumn(TaskStepColumn):
 
 	def _getNoteCountIcon(self, rowDataX):
 		if rowDataX['_note_count']:
-			noteCount = eval(rowDataX['_note_count'])
+			noteCount = sqh.json_decode(rowDataX['note_count'], force_json=True)
 			if noteCount['open']:
 				if noteCount['open_todo']:
 					return qicons.qshot.note_yellow_10.getQPixmap()

@@ -135,7 +135,7 @@ if __name__=='__main__':
 ##		thumb_entry = extract_thumbnail(af._thumbnail)
 ##		thumb_entry['thumbnail_origin'] = af.path_origin
 ##		thumb_entry['thumbnail_source'] = af.path
-##		af._thumbnail = str(thumb_entry)
+##		af._thumbnail = thumb_entry
 
 ##Assetfile.commit()
 

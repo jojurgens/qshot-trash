@@ -1,13 +1,14 @@
 # -*- coding: utf-8-*-
 from __future__ import absolute_import
+from qshot.qsix import basestring, reload, long
+
 import six
-from qshot.qsix import basestring, reload
-from qshot.qsix import long
+import datetime as dt
+import time, sys, os
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
 
-import time, sys, os
 import qshot
 from . import SQA_1_4
 from . import config
@@ -132,31 +133,52 @@ _sq_exe = execute_query
 
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
+	"""
+	Replaces the current SQL session with a new one.
+
+	Parameters:
+	- caller (str):
+	    the name of the calling function (optional)
+	- print_ (bool):
+	    whether to print debug information (optional, default is False)
+	- exception (Exception):
+	    an exception to raise if the assertion fails (optional)
+	- _log_warning (bool):
+	    whether to log a warning message (optional, default is False)
+	"""
+
+	# Check if QSHOT_SQLITE environment variable is set, if so, do nothing
 	if os.getenv('QSHOT_SQLITE'):
 		return
+
+	from . import session
+	from . import events
+	from . import base
+	tm = time.time()
+
+	# Check if caller is one of the allowed functions, otherwise break for debugging
 	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
-					  'GET_FUCKSHIT' 'api._update_declara2tive'):
-		caller # breakpoint helper
+	                  'GET_FUCKSHIT', 'api._update_declara2tive'):
+		qshot._BREAKPOINT # breakpoint helper
+
+	# Log a message indicating that the session is being replaced
 	msg = ("Replace SQL session (caller='%s')" % caller
 	       if caller else "Replace SQL session")
 	_LOG.warn(msg) if _log_warning else _LOG.nag(msg)
-
 
 	assert exception is None or isinstance(exception, Exception), TypeError
 	assert caller is None or isinstance(caller, basestring), TypeError
 	assert print_ is None or isinstance(print_, bool), TypeError
 
-	tm = time.time()
-	from . import session
-	from . import events
-	from . import base
+
+	# Get the current session object as string, for logging later
 	old_session = str(session.SESSION).split(' at')[-1].split('>')[0].strip()
 
-	# Remove all object instances from session and close it.
-	# `expunge_all()` supposedly deletes all objects, but some batch scripts
-	# are still leaking memory like crazy
+	# Remove all object instances from the session and close it
+	## Note: `expunge_all()` supposedly deletes all objects, but some batch scripts
+	## are still leaking memory like crazy
 	for sess in [session.SESSION, session.EVENTLOG_SESSION]:
-		if not sess is None:
+		if sess is not None:
 			try:
 				sess.expunge_all()
 				sess.close_all()
@@ -168,16 +190,15 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	reload(session)
 	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
+	# Update the session objects for the base and event log classes
 	if base.Base._SESSION:
 		base.Base._SESSION[0] = session.SESSION
 	else:
 		base.Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 
+	# If SHOW_DIALOG_HACK is set, show a Qt dialog to indicate that the session was lost
 	if SHOW_DIALOG_HACK:
-		# Stupid hack used when testing this from the Qshot debug menu
-		# Might wanna show this dialog to everyone? Or do we show something less
-		# developer'y already?
 		SHOW_DIALOG_HACK(('Lost connection to the database, so had to reconnect.'
 		                  ' If you were in the middle of saving something, your'
 		                  ' data may have been lost.'
@@ -186,9 +207,11 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 		                    str(session.SESSION).replace('<','').replace('>',''),
 		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
 
+	# Log a message indicating that the session was replaced
+	new_session = str(session.SESSION).split(' at')[-1].split('>')[0]
 	msg = ('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
 		      % (caller, round(time.time()-tm, 3),
-		         str(session.SESSION).split(' at')[-1].split('>')[0],
+		         new_session,
 		         old_session))
 	if print_:
 		print(msg)
@@ -217,7 +240,6 @@ def setup_many_to_many(First, Second,
 			  Column('Asset_id', Integer(), ForeignKey('Asset.id'), table=<x_Shot_Asset>),
 			  schema=None)
 	"""
-
 	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
 	# todo 2021: Seriously, it needs to be fixed. Just wasted an hour on this
@@ -684,3 +706,53 @@ def _lowercase(x):
 	Make life easier when switching to PostGres. We will probably prefer to
 	switch to lower case table names at that point"""
 	return x
+
+
+import json as _json
+def json_encode(data, force_json=False): # type: ignore
+	import datetime # type: ignore
+	from qshot import Path # type: ignore
+	if not data:
+		return None
+
+	if isinstance(data, basestring):
+		data = json_decode(data, force_json)
+
+	if isinstance(data, dict):
+		data['JSON'] = True
+
+	text = _json.dumps(data,
+					  default=json_serialize,
+					  sort_keys=True)
+	_json.loads(text) # make sure it can be re-encoded. Quick hack until change to _json is done
+	return text
+
+
+def json_decode(data, force_json=False): # type: ignore
+	import datetime # type: ignore
+	from qshot import Path # type: ignore
+	try:
+		if isinstance(data, basestring):
+			if 'JSON' in data or force_json:
+				if force_json:
+					data = data.replace(' True',  ' true')\
+						       .replace(' False', ' false')
+				try:
+					data = _json.loads(data)
+				except:
+					data = eval(data)
+			else:
+				data = data.replace(' true', ' True')\
+						   .replace(' false', ' False')
+				data = eval(data)
+		return data or {}
+	except:
+		qshot.report_exception()
+		return {}
+
+def json_serialize(obj):
+	if isinstance(obj, dt.datetime):
+		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+	elif isinstance(obj, qshot.Path):
+		return unicode(obj).replace('\\', '/')
+	return obj

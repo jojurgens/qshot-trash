@@ -56,22 +56,22 @@ happyGridColors = _qshot.sdict(**{
 
     # trying out a lot of different grid selection highlight colors
     'gridColors_rowSelected': {0: '#394a68', # default
-                               1: (68,121,186),
-                               2: (76,128,191),
-                               3: '#39669d',  # rgb(57,102,157)
-                               4: '#394a68',  # (52,74,104) # steven's color
-                               5: '#395984',  # middle between 3 and 4
+                               1: (68, 121, 186),
+                               2: (76, 128, 191),
+                               3: '#39669d', # rgb(57, 102, 157)
+                               4: '#394a68', # (52, 74, 104) # steven's color
+                               5: '#395984', # middle between 3 and 4
                                6: '#376196'}[0], # middle between 3 and 4,
 
     'gridColors_groupRowBackground': 35,
     'gridColors_groupRowBorder': Colors.base[0],
     'gridColors_groupRowLine': (72, 100, 178), #(110,192,255),
 
-    #'note:rowLight': (255,251,209),
-    #'note:rowDark':  (218,234,254),
+    #'note:rowLight': (255, 251, 209),
+    #'note:rowDark':  (218, 234, 254),
 
-    'light:rowHover': (255,251,209),
-    'light:rowSelected': (218,234,254),
+    'light:rowHover': (255, 251, 209),
+    'light:rowSelected': (218, 234, 254),
 
     # `colors_updated_by_gui` will be set by the interactive color editor
     # gui when it's used, to force updating the delegates' cached colors
@@ -86,25 +86,25 @@ for k, v in happyGridColors.items():
 
 accordion = {
     'show_border':     _NOISY,
-    'border_color':    (11,11,11),
+    'border_color':    (11, 11, 11),
     'fill_header':     True,
-    'headerColor':     (33,33,33),
-    'highlightColor':  (110,192,255),
-    'borderColor':     (58,58,58),
-    'textColor':       (200,200,200),
+    'headerColor':     (33, 33, 33),
+    'highlightColor':  (110, 192, 255),
+    'borderColor':     (58, 58, 58),
+    'textColor':       (200, 200, 200),
     'textColor_disabled': (150, 150, 150),
 }
 
 class seqlist_task_status:
 	default = Colors.text
-	wtg  = (180,180,180)
-	#ip   = (194,235,197) #beta2
-	#ip   = (143,246,132) # strong
-	ip   = (180,237,174)
-	#hld  = (231,226,181) beta2
-	#hld  = (255,247,125)
-	hld  = (253,247,145)
-	fin  = (185,209,243)
+	wtg  = (180, 180, 180)
+	#ip   = (194, 235, 197) #beta2
+	#ip   = (143, 246, 132) # strong
+	ip   = (180, 237, 174)
+	#hld  = (231, 226, 181) beta2
+	#hld  = (255, 247, 125)
+	hld  = (253, 247, 145)
+	fin  = (185, 209, 243)
 	show_text_color = True
 	show_wtg  = True
 	show_ip   = True
@@ -143,10 +143,10 @@ class taskSummary:
 	darkGreen     =  'darkgreen'
 
 class versionSummary:
-	gridBackground = (154,62,67)
+	gridBackground = (54, 62, 67) #363E43
 
 class editSummary:
-	gridBackground = (72,63,77)
+	gridBackground = (72, 63, 77)
 
 class slateColumns(ColorList):
 	nameSeq = ColorName('lightgreen')

@@ -542,10 +542,10 @@ class Importer(object):
 			                oldest        = paths['movie_date'],
 			                newest        = paths['movie_date'],
 			                master        = True,
-			                _metadata = str({##'import_edit_version': IMPORT_ANIMATIC_VERSION,
-			                                 'user':                qshot.LoggedInUser.name,
-			                                 'qshot_version':       qshot.__version__})
-			                )
+			                _metadata = { # version._metadata
+		                        'user': qshot.LoggedInUser.name,
+		                        'qshot_version': qshot.__version__
+		                    })
 
 		changes['version_data'] = {}
 		changes['version'] = version
@@ -553,11 +553,13 @@ class Importer(object):
 			self.visitors.set_attr(None, version, k, v, changes['version_data'], dry_run)
 
 		version_data = sorted(changes['version_data'].items())
-		log_keys = ('_metadata','project','oldest','size','path_base','shot')
-		self._log.debug('Set version data 1: %s' % ', '.join([('%s=%s' % (k, v[1]))
-			                                            for k,v in version_data if k not in log_keys]))
-		self._log.debug('Set version data 2: %s' % ', '.join([('%s=%s' % (k, v[1]))
-			                                            for k,v in version_data if k in log_keys]))
+		log_keys = ('project', 'oldest', 'size', 'path_base','shot')
+		self._log.debug('Set version data 1: %s'
+						% ', '.join([('%s=%s' % (k, v[1]))
+									 for k,v in version_data if k not in log_keys]))
+		self._log.debug('Set version data 2: %s'
+						% ', '.join([('%s=%s' % (k, v[1]))
+									 for k,v in version_data if k in log_keys]))
 
 		if not dry_run and not version.id:
 			self._log.nag2('Add version to session: %s' % version)

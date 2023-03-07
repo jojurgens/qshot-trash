@@ -156,7 +156,6 @@ def get_summary_dates(v):
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
-	        #table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
@@ -166,8 +165,6 @@ def get_summary_dates(v):
 def get_tooltip(version):
 	if not version or version=='deferred_load':
 		return ''
-	##	 ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
-	##	        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 	if 'filetypes' not in version:
 		more_data = api.execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
 		                              'source_in, source_out '

@@ -17,6 +17,7 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.projectpaths.projectpaths as prp
+import qshot.sql.helpers as sqh
 LOG = loggers.getLogger(__name__)
 
 class InfoPanel(QtGui.QWidget):
@@ -375,7 +376,7 @@ class MovieInfoView(ActivityView):
 		if entity['entity_type'] in('Cut','Task'):
 			return []
 		if 'info' not in entity and entity['_info']:
-			entity['info'] = eval(entity['_info'])
+			entity['info'] = sqh.json_decode(entity['_info'], force_json=False)
 
 		info = ['<table style="font-size:11px; color:rgb(200,200,200)">']
 

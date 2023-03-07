@@ -133,7 +133,7 @@ def run(ids):
 		if i % 100 == 0:
 			print('%i of %i - %s' % (i+1, len(versions), v['code']))
 
-		if v._metadata and 'converted_mov' in v._metadata:
+		if v._metadata and 'converted_mov' in v._metadata: # version._metadata
 			continue
 		if 'output' in v['path_proxy']:
 			print('SKIP %s' % v['code'])

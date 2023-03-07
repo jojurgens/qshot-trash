@@ -88,7 +88,7 @@ def _get_display_data(data, siblingsHACK=None):
 			#				if x.get('thumbnail'):
 			#					thumbnails.append(x['thumbnail'])
 			#				else:
-			#					x['thumbnail'] = eval(x['_thumbnail'])
+			#					x['thumbnail'] = ev al(x['_thumbnail'])
 			#					thumbnails.append(x['thumbnail'])
 			#			#	[x.get('_thumbnail') for x in siblings]
 			#			#[x['thumbnail_path'] for x in thumbnails if x]

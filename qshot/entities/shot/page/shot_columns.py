@@ -62,7 +62,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, hidden=True),
-		    #tagColumnClass('tagstr'),
 			tagEditor.TagColumn1('tagstr'),
 		    tagEditor.AssetColumn(editable=qshot.DEBUGMODE),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:char', nicename='Chars'),
@@ -354,11 +353,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			if 'knerten' in projectname and step in ('editorial','shoot','layout'):
 				continue
 			i += 1
-			width = 66
-			if (projectname=='knutsen' and step=='block')\
-			   or (projectname.startswith('knerten') and step in ['animatic', 'editorial', 'shoot',])\
-			   or step in ('xsheet','convert','editorial'):
-				width = 25
 
 			task_column = task_summary.TaskSummaryColumn(step)
 
@@ -372,6 +366,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			self._columns_config.insert(i, task_column)
 
 			"""
+			width = 66
+			if (projectname=='knutsen' and step=='block')\
+			   or (projectname.startswith('knerten') and step in ['animatic', 'editorial', 'shoot',])\
+			   or step in ('xsheet','convert','editorial'):
+				width = 25
 			if step not in ('animatic','resize','denoise','offline','slap',):
 				i += 1
 				self._columns_config.insert(
@@ -447,6 +446,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 def setColumnColors(self):
 	named = self.columns_by_name
+	return
 
 	# Editorial colors
 	##for colData in self.columns:

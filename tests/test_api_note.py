@@ -61,8 +61,6 @@ class test_Api_Note(unittest.TestCase):
 					  project = project,
 					  _thumbnail = THUMBNAIL,
 					  add_to_session = True)
-		#task = api_task.create(ass, 'anim')
-		#task._thumbnail = 'taskthumb'
 
 		note1 = api_note.create(subject = 'unittest',
 								author = 'unittest',
@@ -89,7 +87,7 @@ class test_Api_Note(unittest.TestCase):
 		print('test_1_create_take_note is disabled')
 		return
 		project, sequence, shot, take, version, shottask = self._create_shot_entities()
-		version._thumbnail = THUMBNAIL
+		version.set_thumbnail(THUMBNAIL)
 		# setting Note.shots by copying Take.shots will FAIL if they havent been committed yet
 		take.add_to_session()
 		#take.commit()
@@ -114,8 +112,8 @@ class test_Api_Note(unittest.TestCase):
 
 	def __test_setting_thumbnail(self):
 		project, ass, task = self._create_asset_entities()
-		ass._thumbnail = THUMBNAIL
-		task._thumbnail = THUMBNAIL
+		ass.set_thumbnail(THUMBNAIL)
+		task.set_thumbnail(THUMBNAIL)
 		#task.add_to_session() # mus commit, or note won't know about the thumbnail
 
 		note1 = api_note.create(subject='unittest', author='unittest',

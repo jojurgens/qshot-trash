@@ -57,7 +57,7 @@ class ImageInfo(object):
 
 	def __repr__(self):
 		return '<%s %s %ix%i>' % (self.__class__.__name__,
-										 self.path, self.width. self.height)
+								  self.path, self.width, self.height)
 
 	@_timeit('oiiotool')
 	def oiiotool(self):
