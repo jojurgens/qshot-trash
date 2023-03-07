@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 
 from __future__ import print_function, division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
@@ -9,7 +9,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
            'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES', 'TABLE_IDS']
+           'TABLES', 'TASKABLE_ENTITIES']
 
 
 # -----------------------------------------------------------------------------
@@ -46,6 +46,7 @@ from . import helpers as sqh
 from .config import LAZYLOAD as _LAZYLOAD
 
 if qshot.TYPE_CHECKING:
+    import qshot.thumbnail
     import sqlalchemy.orm
     import sqlalchemy.exc
 
@@ -83,7 +84,7 @@ _DANGER_ZONE = {
 
 
 def commit(events=None):
-	_b.EntityBase.commit(events)
+	_b.EntityBase.commit(events) # type: ignore
 
 
 
@@ -413,13 +414,13 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		return value.replace('\\','/').replace('"','')
 
 	@sq.orm.validates('tagstr')
-	def _validate_audio(self, key, value):
+	def _validate_tagstr(self, key, value):
 		if unicode(value).lower()=='final':
 			self.status = 'fin'
 		return value
 
 	@sq.orm.validates('cut_duration')
-	def _validate_audio(self, key, value):
+	def _validate_cut_duration(self, key, value):
 		if not value:
 			self.seconds = 0
 		else:
@@ -481,16 +482,35 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0)) need this as a custom column on kutoppen
 	screenplay   = _DEFERRED(sq.Column(sq.Text, default=u''))
 
-	cut_duration = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_duration[0])
-	cut_in       = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_in[0])
-	cut_order    = sq.Column(sq.Integer, default=0, doc='Not in use')
-	cut_out      = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.cut_out[0])
+	cut_duration = sq.Column(sq.Integer, default=0,
+	                         doc=_HELP.Shot.cut_duration[0])                   # type: int # type: ignore
+	"""The length of the shot in frames, excluding handles.
+	This is set automatically whenever Cut In/Out is changed"""
+
+	cut_in       = sq.Column(sq.Integer, default=0,
+	                         doc=_HELP.Shot.cut_in[0])                         # type: int # type: ignore
+	"""The start frame of the shot - relative to the frame numbers in the
+	source footage. This number is used on all image sequences. On 3d
+	productions, this is the same as the frame numbers in the Maya timeline.
+	The first shot in each sequence will have usually have ``cut_in`` 1001
+	and ``edit_in`` 0"""
+
+	cut_out      = sq.Column(sq.Integer, default=0,
+	                         doc=_HELP.Shot.cut_out[0])                        # type: int # type: ignore
+	"""The end frame of the shot - relative to the frame numbers in the
+	source footage. On 3d productions, this is usually the same as the
+	frame numbers in the Maya timeline."""
+
+	cut_order    = sq.Column(sq.Integer, default=0,
+	                         doc='Not in use')                                 # type: int # type: ignore
 
 	##play_in       = sq.Column(sq.Integer, default=0)
 	##play_out      = sq.Column(sq.Integer, default=0)
 
-	edit_in      = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.edit_in[0])
-	edit_out     = sq.Column(sq.Integer, default=0, doc=_HELP.Shot.edit_out[0])
+	edit_in      = sq.Column(sq.Integer, default=0,
+	                         doc=_HELP.Shot.edit_in[0])
+	edit_out     = sq.Column(sq.Integer, default=0,
+	                         doc=_HELP.Shot.edit_out[0])
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
 	rotate       = _DEFERRED(sq.Column(sq.Integer, default=0))
@@ -572,16 +592,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
-	@sq.orm.validates('audio')
-	def _validate_audio(self, key, value):
-		if value in (-1,'-1',None):
-			value = ''
-		else:
-			value = value.replace('\\','/')\
-			              .replace('"','')\
-			              .replace('[Vo|VoMu]', 'VoMu')
-		return value
-
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
@@ -590,12 +600,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('scene')
 	def _validate_scene(self, key, value):
 		self.scenename = value and value.code or None
-		return value
-
-	@sq.orm.validates('audio')
-	def _validate_audio(self, key, value):
-		if value in (-1,'-1', None):
-			value = '' # stupid bug
 		return value
 
 	@sq.orm.validates('cut_in')
@@ -624,7 +628,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		else:
 			# Bad idea! None + 123 will fail. Should set to 0, but think about
 			# side effects first
-			self.cut_duration = None
+			self.cut_duration = None # type: ignore
 		# todo: Run api.set_seq_length here (might be slow if making a lot of changes)
 
 	@sq.orm.validates('sched_unit')
@@ -1173,7 +1177,7 @@ def _make_column(key, type, conf, **kwargs):
 		kwargs['server_default'] = ''
 
 	col = sq.Column(key, type, **kwargs)
-	col._creation_args = kwargs
+	col._creation_args = kwargs # type: ignore
 	return col
 
 
@@ -1195,17 +1199,17 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	_column = lambda key, type, cnf=_column_config, **kwargs: \
 		_make_column(key, type, cnf, **kwargs)
 
-	code                = _column('code',           sq.String(128)) # type: str
-	label               = _column('label',          sq.String(128)) # type: str
-	category            = _column('category',       sq.String(128)) # type: str
-	category_label      = _column('category_label', sq.String(128)) # type: str
-	number              = _column('number',         sq.Integer)     # type: int
-	version             = _column('version',        sq.Integer)     # type: int
-	fm                  = _column('fm',             sq.Integer)     # type: int
-	description         = _column('description',    sq.String(128)) # type: str
-	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
-	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks')# type: str
-	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')# type: str
+	code                = _column('code',           sq.String(128)) # type: str # type: ignore
+	label               = _column('label',          sq.String(128)) # type: str # type: ignore
+	category            = _column('category',       sq.String(128)) # type: str # type: ignore
+	category_label      = _column('category_label', sq.String(128)) # type: str # type: ignore
+	number              = _column('number',         sq.Integer)     # type: int # type: ignore
+	version             = _column('version',        sq.Integer)     # type: int # type: ignore
+	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
+	description         = _column('description',    sq.String(128)) # type: str # type: ignore
+	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
+	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
+	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
@@ -1214,15 +1218,15 @@ del TaskGroupDefault._column_config
 del TaskGroupDefault._column
 
 
-class _HappyColumn(sq.Column):
-	def __init__(self, coltype, **kwargs):
+class _Col(sq.Column):
+	def __init__(self, coltype, doc='', **kwargs):
 		# Trying a different way than on TaskGroupDefault
 		if not sqlalchemy.__version__.startswith('0'):
-			kwargs['comment'] = kwargs.get('doc')
+			kwargs['comment'] = doc
 		if isinstance(coltype, sq.String):
 			kwargs['default'] = ''
 			kwargs['server_default'] = ''
-		super(_HappyColumn, self).__init__(coltype, **kwargs)
+		super(_Col, self).__init__(coltype, doc=doc, **kwargs)
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
@@ -1232,64 +1236,66 @@ class TaskGroup(EntityBase,
 	"""
 	__tablename__ = 'TaskGroup'
 
-	fm             = _HappyColumn(sq.Integer,
-	                              doc='Filemaker/Qore id') # type: int
+	fm              = _Col(sq.Integer,
+	                       'Filemaker/Qore id')                                # type: int # type: ignore
+	tb              = _Col(sq.Integer,
+	                       'Tidsbanken id')                                    # type: int # type: ignore
 
-	tb             = _HappyColumn(sq.Integer,
-	                              doc='Tidsbanken id') # type: int
+	category        = _Col(sq.String(128),
+	                       "Overrides of TaskGroupDefault.category")           # type: str # type: ignore
+	code            = _Col(sq.String(128),
+	                       "Overrides of TaskGroupDefault.code.")              # type: str # type: ignore
+	label           = _Col(sq.String(128),
+	                       "Overrides of TaskGroupDefault.label."
+	                       " Sync to Tidsbanken: 'AvsnittNavn'")               # type: str # type: ignore
 
-	category       = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.category") # type: str
-	code           = _HappyColumn(sq.String(128),
-	                              doc="Overrides of TaskGroupDefault.code.") # type: str
-	label          = _HappyColumn(sq.String(128),
-	                              doc=("Overrides of TaskGroupDefault.label."
-	                                   " Sync to Tidsbanken: 'AvsnittNavn'")) # type: str
+	start_date      = _Col(sq.DateTime,
+	                       "Tidsbanken: 'StartDato'")                          # type: dt.datetime # type: ignore
+	end_date        = _Col(sq.DateTime,
+	                       "Tidsbanken: 'FerdigDato'")                         # type: dt.datetime # type: ignore
+	ended           = _Col(sq.Boolean,
+	                       "Tidsbanken: 'Avsluttet'",
+	                       default=False, server_default='0')                  # type: bool # type: ignore
 
-	start_date     = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: 'StartDato'") # type: dt.datetime
-	end_date       = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: 'FerdigDato'") # type: dt.datetime
-	ended          = _HappyColumn(sq.Boolean,
-	                              default=False, server_default='0',
-	                              doc="Tidsbanken: 'Avsluttet'") # type: bool
+	sync_status     = _Col(sq.String(128),
+	                       "Tidsbanken sync status: ignore, synced,"
+	                       " new, updated, error")                             # type: str # type: ignore
+	sync_date       = _Col(sq.DateTime,
+	                       "Date of last sync with Tidsbanken")                # type: dt.datetime # type: ignore
 
-	sync_status    = _HappyColumn(sq.String(128),
-	                              doc="Tidsbanken sync status: ignore, synced, new, updated, error") # type: str
-	sync_date      = _HappyColumn(sq.DateTime,
-	                              doc="Date of last sync with Tidsbanken") # type: dt.datetime
+	qshot_type      = _Col(sq.String(32),
+	                       'Entity type. Required on TaskGroups'
+	                       ' where related TaskWorks are connected'
+	                       ' to Qshot tasks')                                  # type: str # type: ignore
+	asset_type      = _Col(sq.String(64),
+	                       'Required on TaskGroups where related '
+	                       ' TaskWorks are connected to asset tasks')          # type: str # type: ignore
+	step            = _Col(sq.String(16),
+	                       'Required on TaskGroups where related'
+	                       ' TaskWorks are connected to Qshot tasks')          # type: str # type: ignore
 
-	qshot_type     = _HappyColumn(sq.String(32),
-	                              doc='Entity type. Required on TaskGroups where related'
-	                              ' TaskWorks are connected to Qshot tasks') # type: str
-	asset_type     = _HappyColumn(sq.String(64),
-	                              doc='Required on TaskGroups where related TaskWorks'
-	                              ' are connected to Qshot asset tasks') # type: str
-	step           = _HappyColumn(sq.String(16),
-	                              doc='Required on TaskGroups where related TaskWorks'
-	                              ' are connected to Qshot tasks') # type: str
+	created_by_str  = _Col(sq.String(64),
+	                       "Cached username")                                  # type: str # type: ignore
+	updated_by_str  = _Col(sq.String(64),
+	                      "Cached username")                                   # type: str # type: ignore
+	created_at      = _Col(sq.DateTime,
+	                       "Tidsbanken: OpprettetDato")                        # type: dt.datetime # type: ignore
+	updated_at      = _Col(sq.DateTime,
+	                       "Tidsbanken: SistEndretDato")                       # type: dt.datetime # type: ignore
 
-	created_by_str = _HappyColumn(sq.String(64),
-	                              doc="Cached username") # type: str
-	updated_by_str = _HappyColumn(sq.String(64),
-	                              doc="Cached username") # type: str
-	created_at     = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: OpprettetDato") # type: dt.datetime
-	updated_at     = _HappyColumn(sq.DateTime,
-	                              doc="Tidsbanken: SistEndretDato") # type: dt.datetime
+	order           = _Col(sq.Integer,
+	                       "Tidsbanken: 'Sortering'?",
+	                       default=0, server_default='0')                      # type: int # type: ignore
+	billable        = _Col(sq.Integer,
+	                       default=0, server_default='0',
+	                       doc="Some Qore thing. Not sure...")                 # type: int # type: ignore
+	errors          = _Col(sq.String(2222),
+	                       "Various Qore sync errors")                         # type: str # type: ignore
 
-	order       = _HappyColumn(sq.Integer,
-	                           default=0, server_default='0',
-	                           doc="Tidsbanken: 'Sortering'?") # type: int
-	billable     = _HappyColumn(sq.Integer,
-	                            default=0, server_default='0',
-	                            doc="Some Qore thing. Not sure...") # type: int
-	errors       = _HappyColumn(sq.String(2222),
-	                            doc="Various Qore sync errors") # type: str
-
-	# auto completion hacks - these will be set after class has been declared:
-	taskwork               = []   # type: list[TaskWork]
-	taskgroupdefault      = None # type: TaskGroupDefault | None
+	# auto completion hacks -
+	# these will be set after class has been declared:
+	taskwork               = []                                                # type: list[TaskWork]
+	taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
 		return u"%s(code='%s', id=%s, tb=%s)"\
@@ -1297,7 +1303,6 @@ class TaskGroup(EntityBase,
 	__str__ = __repr__
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
-
 
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1348,12 +1353,6 @@ class Task(_b.EntityBase, DeclarativeBase,
 	else:
 		_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
-	@property
-	def note_count(self):
-		try:
-			return sqh.json_decode(self._note_count)
-		except:
-			return {}
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
 	def _set_days(self, key, value):
@@ -1361,7 +1360,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
 		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
 		worked      = value if key=='worked'      else (self.worked or 0)
-		self.remaining = (bid_days + days_adjust) - worked
+		self.remaining = (bid_days + days_adjust) - worked # type: ignore
 		self._log.nag("Set Task(%s).remaining: %s + %s - %s = %s  (validating %s)"
 	              % (self, bid_days, days_adjust, worked, self.remaining, key))
 		return value
@@ -2318,7 +2317,7 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
 	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	entity_type = sq.Column(sq.String(32))
+	entity_type = sq.Column(sq.String(32)) # This column must be renamed!
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
@@ -2605,44 +2604,6 @@ del(Name, name, table)
 
 # -----------------------------------------------------------------------------
 
-TABLE_IDS = {
-    'Project':        1,
-    'User':           2,
-    'Asset':          3,
-    'Assetfile':      4,
-    'Config':         5,
-    'Computer':       6,
-    'Sequence':       7,
-    'Scene':          8,
-    'Shot':           9,
-    'Shotgroup':     10,
-    'Note':          11,
-	'Renderjob':     12,
-    'Reply':         13,
-	'Slate':         14,
-	'Thumbnail':     15,
-    'Take':          16,
-    'Task':          17,
-    'Audiofile':     18,
-    'Movie':         19,
-    'Media':         20,
-    'Version':       21,
-    'Retired':       23,
-    'Activity':      24,
-    'ProjectFile':   25,
-    'PublishEvent':  26,
-
-	'Candidate':     27,
-	'ColumnSchema':  28,
-	'CustomColumn':  29,
-	'CutItem':       30,
-	'Cutlist':       31,
-	'PlayItem':      32,
-	'Playlist':      33,
-	'ProcessedEvent':34,
-	'SchemaColumnDefault': 35,
-	'SmLightSetup':  36,
-   }
 
 # -----------------------------------------------------------------------------
 def _make_tables_dicts():
@@ -2685,4 +2646,16 @@ if not getattr(qshot, '_CREATING_TABLES', None)\
 	_events._install_table_events(TABLES)
 
 del cap, _make_tables_dicts, _add_column_comments, _dbconf
+
+"""
+Some cleaning...
+for t in sorted(TABLES.keys()):
+	if t not in TABLE_IDS:
+		print(t)
+
+s = Shot()
+s.cut_in = 'STRING VALUE'
+s.cut_out = 123
+
+"""
 

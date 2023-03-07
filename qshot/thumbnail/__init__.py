@@ -1,12 +1,14 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, map2
-import sys
+
 # ujson is a lot faster than standard json. msgpack is even faster when it
 # comes to deserializing, but it's not completely reliable
 ##import ujson as _json
 import json as _json
+import datetime # type: ignore
 
 import qshot
+import qshot.api
 from qshot import Path
 from qshot import loggers
 from .config_thumbnail import *
@@ -39,10 +41,19 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		##	  entity['thumbnail'] = 'deferred'
 		return {}
 
-	if 'JSON' in thumbnail:
-		thumbnail = _json.loads(thumbnail)
+	if ('JSON' in thumbnail
+		and ': True' not in thumbnail
+		and ': False' not in thumbnail)\
+	   or (': true' in thumbnail
+		   or ': false' in thumbnail):
+		try:
+			thumbnail = _json.loads(thumbnail)
+		except:
+			thumbnail = eval(thumbnail)
+			thumbnail['JSON'] = False
 	else:
-		return {}
+		thumbnail = eval(thumbnail)
+		thumbnail['JSON'] = False
 
 	if minimal:
 		qshot.RAISE_HELL('thumbnail minimal')
@@ -103,10 +114,6 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 	args = locals().copy()
 	from qshot.thumbnail import modify_thumbnail
 	return modify_thumbnail.clear_thumbnails(**args)
-
-def create_filmstrip2(*args, **kwargs):
-	from qshot.thumbnail import create_filmstrip
-	return create_filmstrip.create(*args, **kwargs)
 
 def create_filmstrip2(*args, **kwargs):
 	from qshot.thumbnail import create_filmstrip

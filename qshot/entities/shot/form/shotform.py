@@ -343,6 +343,9 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		elif what=='show_qtake':
 			self.mainPage.widget.signal_command.emit('show_qtake', kwargs)
 		else:
+			# this fails with commands from DetailTab grid - they will act on
+			# whatever is selected in the main grid
+			##self.mainPage.widget.signal_command.emit(what, kwargs)
 			qshot.RAISE_HELL('DEPRECATED: _receive_command_from_view')
 
 	def controller(self):

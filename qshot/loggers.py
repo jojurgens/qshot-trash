@@ -6,14 +6,15 @@ import os, sys, time
 import traceback
 import logging
 import logging.handlers
-from logging import *
+from logging import DEBUG, INFO, WARN, ERROR, CRITICAL
+#from logging import *
 import _qshot_bootstrap
-import qshot
-from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
+#import qshot
+from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
 from qshot.qsix import basestring
 
 if sys.version_info.major==3:
-	_levelNames = logging._nameToLevel
+	_levelNames = logging._nameToLevel # type: ignore
 else:
 	from logging import _levelNames
 
@@ -74,7 +75,6 @@ class QshotLogger(logging.getLoggerClass()):
 		# I can fix it for real
 		self.manager.emittedNoHandlerWarning
 
-		logging.Logger._log
 		# If `frame`, use tracback instead of original method, so that we can walk
 		# further up the stack. This is useful when the main function calls another
 		# function that does the actual logging, but we want the original message
@@ -236,20 +236,20 @@ def _getDefaultLevel():
 def getLogger(name, level=0, BOLLE=False):
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
-	current_class = Logger.manager.loggerClass
+	current_class = logging.Logger.manager.loggerClass
 
-	Logger.manager.loggerClass = QshotLogger
-	logger = Logger.manager.getLogger(name)
+	logging.Logger.manager.loggerClass = QshotLogger
+	logger = logging.Logger.manager.getLogger(name) # type: QshotLogger # type checking goes bananas otherwise
 
 	# restore
-	Logger.manager.loggerClass = current_class
+	logging.Logger.manager.loggerClass = current_class
 
 	if level:
 		logger.setLevel(level)
 	return logger # type: QshotLogger
 
 def getQshotLogger(name, level=0):
-    return getLogger(name, level) # type: QshotLogger
+	return getLogger(name, level) # type: QshotLogger
 
 if 'dev' in __file__:
 	log1 = logging.getLogger('PythonLoggingSucks')

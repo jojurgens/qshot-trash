@@ -190,8 +190,6 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None, map_entity=None):
-		publishevents1 = []
-		dirpath_relative = None
 		path_full = None
 
 		if isinstance(sourceData, basestring):
