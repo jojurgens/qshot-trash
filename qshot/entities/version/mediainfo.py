@@ -1,5 +1,4 @@
 from __future__ import print_function, absolute_import, division
-import time
 from qshot import api, Path
 from qshot.lib.qpath import FILETYPES_MOVIE
 import qshot.sql.events
@@ -39,18 +38,19 @@ def basj(projectname, versions=None, events=False, commit=True):
 	qshot.sql.events.NO_EVENTS2 = event_state
 	return result
 
-def set_version_info(v, path=''):
+def set_version_info(v, # type: Version
+					 path='' # type: Path
+					 ):
 	if path:
 		path = Path(path)
 	else:
+		# Call Version.path > version_path.get_path()
 		path = v._path2022(insert_framenumber=True)
 
 	if path.ext2 in FILETYPES_MOVIE:
 		print('Check mov: %s' % path)
-		if v._metadata:
-			meta = eval(v._metadata)
-		else:
-			meta = {}
+		meta = v._version_get_metadata() # version._metadata
+
 		info = vid.MediaInfo(path)
 		meta['media'] = {
 			'bit_rate': getattr(info, 'bit_rate', None),
@@ -66,7 +66,7 @@ def set_version_info(v, path=''):
 			_setattr(v, 'height', -1)
 			meta['media']['width'] = info.width
 			meta['media']['heght'] = info.width
-		_setattr(v, '_metadata', str(meta))
+		v._version_set_metadata(meta) # version._metadata
 	else:
 		try:
 			print('Check img: %s' % path)
@@ -91,9 +91,6 @@ def _setattr(v, col, value):
 		v[col] = value
 
 if __name__=='__main__':
-	print('\nheltsuper')
-	basj('heltsuper')
-	print('kardemommeby')
 	basj('kardemommeby')
 	print('Done')
 	# C:\Python27\lib\site-packages\PIL\Image.py:2731: DecompressionBombWarning: Image size (97653348 pixels) exceeds limit of 89478485 pixels, could be decompression bomb DOS attack.

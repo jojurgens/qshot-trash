@@ -62,9 +62,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return cellData
 
 	def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		if rowDataX['_metadata']:
-			meta = json.loads(rowDataX['_metadata'])
-			text = '<pre>%s</pre>' % pprint.pformat(meta)
+		if rowDataX['_metadata']: # TaskWork._metadata
+			meta = json.loads(rowDataX['_metadata'])  # TaskWork._metadata
+			text = '<pre>%s</pre>' % pprint.pformat(meta) # TaskWork._metadata
 			return {
 			     'value': text,
 			     'display': text

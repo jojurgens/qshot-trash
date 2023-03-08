@@ -11,7 +11,7 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
 import qshot.projectpaths.resolve_path2 as res
-
+import qshot.sql.helpers as sqh
 from . import db
 from . import _base
 from . import find as api_find
@@ -101,11 +101,11 @@ def _set_thumbnail(entity, step, movie):
 	##		                 if v.step in ('denoise','cleanup','comp') and v.master]
 	##		if step_versions:
 	##			step_versions = sorted(step_versions, key=lambda v: v.newest)
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie.set_thumbnail(step_versions[-1]._thumbnail)
 	##	elif step in ('shoot', 'animatic'):
 	##		step_versions = [v for v in entity.versions if v.step == step and v.master]
 	##		if step_versions:
-	##			movie._thumbnail = step_versions[-1]._thumbnail
+	##			movie.set_thumbnail(step_versions[-1]._thumbnail)
 	if 1:
 		if step=='render':
 			step_versions = [v for v in entity.versions if v.code == movie.code]
@@ -122,7 +122,7 @@ def _set_thumbnail(entity, step, movie):
 				if not step_versions and step=='block':
 					step_versions = [v for v in entity.versions if v.step == 'anim']
 		if step_versions:
-			movie._thumbnail = step_versions[-1]._thumbnail
+			movie.set_thumbnail(step_versions[-1]._thumbnail)
 
 
 def scan_movies(projectname, steps, master_only=None, print_=None):
@@ -272,7 +272,7 @@ def set_movie_info(movies, clear=False, commit=100):
 		elif movie.status=='rej':
 			movie.status = ''
 
-		movie._info = unicode(info._info)
+		movie._info = sqh.json_encode(info._info)
 		movie.info_date = NOW
 		if isinstance(commit, int):
 			if i>0 and i % commit == 0:

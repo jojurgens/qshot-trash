@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 import qshot
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qshot.sql.events
 from .maintenance import PRINT
 
@@ -96,7 +97,7 @@ def set_notecount(entity, notes, events=None):
 		if count == entity.note_count:
 			result = False
 		else:
-			entity._note_count = str(count) # FixMe: use json
+			entity._note_count = count
 			result = True
 
 		if events2:

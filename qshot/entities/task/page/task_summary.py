@@ -13,6 +13,7 @@ import qshot.reader2 as read
 import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
+from qshot.sql.helpers import json_decode
 from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers
@@ -213,20 +214,14 @@ class TaskHtmlTooltip(object):
 	def task_summary(self, task, webpage=False):
 		if not task:
 			return ''
-		if '_metadata' not in task:
+		if '_metadata' not in task: # Task._metadata
 			# Fetch more data from db. SInce tis only happems when user hovers a
 			# cell, it won't add much overhead
 			some_more_stuff = reader_tasks._fetch_more_taskdata(task['id'])
 			task.update(some_more_stuff)
 
 		if 'metadata' not in task:
-			if task['_metadata']:
-				try:
-					task['metadata'] = eval(task['_metadata']) # security risk, woohoo
-				except:
-					task['metadata'] = None
-			else:
-				task['metadata'] = None
+			task['metadata'] = json_decode(task['_metadata'])  # Task._metadata
 
 		# `data` will contain a copy of all task data, as well as other stuff that we'll use
 		# when formatting the html templates
@@ -271,12 +266,12 @@ class TaskHtmlTooltip(object):
 		if qshot.DEBUGMODE:
 			if task['metadata']:
 				if 'days' in task['metadata']:# and qshot.DEV:
-					html += '</table><br><br><b>Tripletex entries:</b><br>'
+					html += '</table><br><br><b>Tripletex entries:</b> (debug)<br>'
 					for d in task['metadata']['days']:
 						html += '{date}, {user}: {hours:.1f} hr<br>'.format(**d)
 
 			if task.get('timelogs'):
-				html += '<br><b>Qclock entries:</b><br>'
+				html += '<br><b>Qclock entries:</b> (debug)<br>'
 				for d in task['timelogs']:
 					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
 					d['hours'] = d['hours'] or 0.0
@@ -292,9 +287,9 @@ class TaskHtmlTooltip(object):
 		if not webpage:
 			# I *think* this gives us rows per status of finished shots and
 			# percentage - believe this is only for sequence page
-			if isinstance(data['_metadata'], list)\
-			   and len(data['_metadata'])>1:
-				for status, shot_count, frames, percent in data['_metadata']:
+			if isinstance(data['metadata'], list)\
+			   and len(data['metadata']) > 1: # Task._metadata
+				for status, shot_count, frames, percent in data['metadata']: # Task._metadata
 					status_name = config_tasks.STATUSES.get(status).name
 					status_icon = qicons.getStatusIcon(status, webpage)
 					shotsss = 'shot' + ('s' if shot_count>1 else '')

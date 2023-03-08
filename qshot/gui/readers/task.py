@@ -45,8 +45,7 @@ def find_tasks(filters, limit=None, query_name=''):
 		tasks_by_linktype = {}
 		for t in tasks:
 			if '_note_count' in t:
-				t['note_count'] = (eval(t['_note_count'])
-				                   if t['_note_count'] else None)
+				t['note_count'] = sqh.json_decode(t['_note_count'], force_json=True)
 			else:
 				t['note_count'] = None
 
@@ -171,8 +170,7 @@ def fetch_linked_tasks(link_type,
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
 		if '_note_count' in t:
-			note_count = (eval(t['_note_count'])
-			              if t['_note_count'] else None)
+			note_count = sqh.json_decode(t['_note_count'], force_json=True)
 		else:
 			note_count = None
 
@@ -251,6 +249,20 @@ def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 
+# 3.8
+"""
+def _extract_taskwork_metadata(row, inject=True):
+	import json
+	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
+	if row['_metadata']:
+		metadata = json.loads(row['_metadata']) # TaskWork._metadata
+		for k in data.keys():
+			data[k] = metadata.pop(k, None) # TaskWork._metadata
+		if inject:
+			row['metadata'] = metadata # TaskWork._metadata
+			row.update(data)
+	return data
+"""
 
 def __count_notes(task_ids): # not in use
 	api.execute_query('''

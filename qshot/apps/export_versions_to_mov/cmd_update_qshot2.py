@@ -77,12 +77,9 @@ def update_version(version, moviepath, force=True, metadata=None,
 			changes[date_column] = (old_date, None)
 
 	if metadata:
-		if version._metadata:
-			version_meta = eval(version._metadata)
-		else:
-			version_meta = {}
+		version_meta = version._version_get_metadata() # version._metadata
 		version_meta.update(metadata)
-		version._metadata = unicode(version_meta)
+		version._version_set_metadata(version_meta) # version._metadata
 
 	if commit:
 		version.commit()

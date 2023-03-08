@@ -45,7 +45,7 @@ Fix Show Selected
 
 # 2022
 """
-EntityWIndow closes when Esc pressed (Skattefunn)
+EntityWindow closes when Esc pressed (Skattefunn)
 delegate getColors2019 receives colConfig argument twice with different names!
 Tasks with days_adjust show correctly in Task Summary but not in Task grid (task_summary_delegate,line 297)
 

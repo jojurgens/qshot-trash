@@ -13,15 +13,18 @@ __all__.append('ENTITY_TYPES')
 
 import time
 import qshot
+import qshot.thumbnail
 import qshot.config.tasks as config_tasks
 import qshot.entities.version.model as vmodel
 from .entitylist_base import EntityList, Entity
+from qshot.sql.helpers import json_decode
 from . import find as _find
 from . import _base
 from . import db as _db
 RELX = qshot.RELX # backwards compatibility stupidity
 
-def __mixins(): pass
+def __mixins(): # type: ignore
+	pass
 
 class _TaskMixin(object):
 	"""Inherited by Entity and EntityList classes that need tasks - such as
@@ -149,7 +152,8 @@ class _ShotParentMixin(object):
 
 
 
-def __entities(): pass
+def __entities(): # type: ignore
+	pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
@@ -222,12 +226,6 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 			from qshot.filesys.paths import path_from_entity
 			self._path = path_from_entity(self)
 		return self._path
-
-	@property
-	def path_meta(self):
-		if self._path_meta:
-			return eval(self._path_meta)
-		return {}
 
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
@@ -399,8 +397,8 @@ class MovieEntity(Entity):
 
 	@property
 	def info(self):
-		if self._info:
-			return eval(self._info)
+		if self._info: # Movie._info
+			return json_decode(self._info, force_json=False) # Movie._info
 		return {}
 
 	@property
@@ -479,12 +477,28 @@ class VersionEntity(Entity):
 	def render_passes(self):
 		return (self._render_passes or '').split(',')
 
+	def set_metadata(self, data):
+		self._setattr('_metadata', data) # version._metadata
+	_version_set_metadata = set_metadata
+
+	def get_metadata(self):
+		data = json_decode(self._metadata) # version._metadata
+		#data.pop('JSON', None)
+		if data=={'JSON': True}:
+			return {}
+		return data
+	_version_get_metadata = get_metadata
+
 	@property
-	def metadata(self):
-		if self._metadata:
-			from qshot import Path
-			return eval(self._metadata)
-		return {}
+	def thumbnail(self):
+		return qshot.thumbnail.extract_thumbnail(self, sql=True)
+
+	def set_thumbnail(self, data):
+		from qshot.sql.helpers import json_encode
+		data = json_encode(data)
+		self.setattr('_thumbnail', data)
+		return self.thumbnail
+
 
 ##	def play(self):
 ##		import qshot.programs.rv.rv as qrv
@@ -492,12 +506,6 @@ class VersionEntity(Entity):
 ##		rv.play()
 
 
-if __name__=='__main__':
-	version = VersionEntity.find(39384)
-	version.path()
-
-
-#import qshot.entities.version.model as _vmodel
 import qshot.projectpaths.version_path as _vpath
 
 class VersionList(EntityList):
@@ -767,7 +775,8 @@ class TakeList(EntityList):
 		return self._fetch_one_to_many_2('Version')
 
 
-def __gallery_task_note_tag(): pass
+def __gallery_task_note_tag(): # type: ignore
+	pass
 
 
 class GalleryEntity(Entity):
@@ -817,6 +826,18 @@ class TaskEntity(Entity):
 	@property
 	def users(self):
 		return getattr(self, '_users', self._fetch_many_to_many('User'))
+
+	def set_metadata(self, data):
+		self._setattr('_metadata', data) # task._metadata
+	_task_set_metadata = set_metadata
+
+	def get_metadata(self):
+		data = json_decode(self._metadata) # task._metadata
+		#data.pop('JSON', None)
+		if data=={'JSON': True}:
+			return {}
+		return data
+	_task_get_metadata = get_metadata
 
 ##	@property
 ##	def step_icon(self):
@@ -933,6 +954,17 @@ class TaskList(EntityList):
 
 class NoteEntity(Entity):
 	entity_type = 'Note'
+
+	def set_attachment(self, data):
+		self._setattr('attachment', data) # version._metadata
+	_set_attachment = set_attachment
+
+	def get_attachment(self):
+		if self.attachment: # version._metadata
+			data = json_decode(self._metadata, force_json=False)
+			return data or []
+		return []
+	_get_attachment = get_attachment
 
 class NoteList(EntityList):
 	entity_type = 'Note'

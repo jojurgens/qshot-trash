@@ -143,7 +143,8 @@ class VersionColumn(qgrid.columns.Column):
 		return entry
 
 	def set_color(self):
-		## FileSystemVersion/FileSequence._placeholder = False # Not sure, but I think this is used by MovieDrop for gui display
+		## FileSystemVersion/FileSequence._placeholder = False
+		# Not sure, but I think this is used by MovieDrop for gui display
 		#qshot.RAISE_HELL('Version._placeholder')
 		if self.value and getattr(self.value, '_placeholder', None):
 			self.textColor = _COLORS['grey']

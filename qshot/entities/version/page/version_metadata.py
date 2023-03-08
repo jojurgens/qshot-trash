@@ -1,18 +1,10 @@
 from __future__ import division
-import time
-import pprint
-import json
-import datetime # need this or eval
 from qshot.qsix import basestring
-
-try:
-	import jinja
-except:
-	jinja = None
+import pprint
 
 import qshot
-from qshot import Path
 from qshot import qgrid
+from qshot.sql.helpers import json_decode
 
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
@@ -23,10 +15,10 @@ def _extract_metadata(entity):
 	if entity['entity_type']=='Shot' and 'Version>metadata' in entity:
 		return entity['Version>metadata']
 
-	metadata_str = entity.get('_metadata', entity.get('Version>_metadata'))
+	metadata_str = entity.get('_metadata', entity.get('Version>_metadata')) # version._metadata
 	if metadata_str:
 		try:
-			metadata = eval(metadata_str)
+			metadata = json_decode(metadata_str) # version._metadata
 		except:
 			return {}
 		if list(metadata.keys())==['mov_conversion']:

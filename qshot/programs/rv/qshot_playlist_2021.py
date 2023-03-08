@@ -3,7 +3,7 @@ import qshot
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 from qshot.projectpaths.fix_paths import join_projectdir
 import qshot.projectpaths.version_path as vpath
-
+from qshot.sql.helpers import json_decode
 
 def add_shot_2021(shot, version, options):
 	# I'm, relatively certain that add_shot_2021 is used when playling

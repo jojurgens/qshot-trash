@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals
-from qshot.qsix import basestring
+from qshot.qsix import basestring, map2, range2
 
 import os, sys
 import json
@@ -8,8 +8,6 @@ from pprint import pformat
 import datetime as dt
 import decimal
 import subprocess
-from qshot.qsix import map2
-from qshot.qsix import range2
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)

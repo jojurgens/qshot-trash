@@ -42,7 +42,7 @@ if 1:
 
 		##if dropped[0].startswith('qshot_drag'):
 		##	self._log.debug('Received Qshot dragndrop hack - %s' % dropped[0])
-		##	dropped[0] = eval(dropped[0].split('|')[-1])
+		##	dropped[0] = eval(dropped[0].split('|')[-1]) # ok
 		##	dropped[0] = dropped[0][0]['path']
 
 		# Appearently we had some code here for adding movies, but that was
