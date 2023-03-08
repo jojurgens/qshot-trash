@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0-beta22'
+__version__ = '3.9.0-beta23'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -24,8 +24,6 @@ __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
-
-
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline

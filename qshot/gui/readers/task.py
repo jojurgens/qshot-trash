@@ -44,7 +44,7 @@ def find_tasks(filters, limit=None, query_name=''):
 	if tasks:
 		tasks_by_linktype = {}
 		for t in tasks:
-			if '_note_count' in t:
+			if '_note_count' in t and 'note_count' not in t:
 				t['note_count'] = sqh.json_decode(t['_note_count'], force_json=True)
 			else:
 				t['note_count'] = None
