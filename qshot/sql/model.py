@@ -1213,6 +1213,12 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
+	def __repr__(self, columns=None):
+		return u"%s(code='%s', category=%s, id=%s, fm=%s)"\
+				   % (self.__class__.__name__,
+		              self.code, self.category, self.id, self.fm)
+
+	__str__ = __repr__
 
 del TaskGroupDefault._column_config
 del TaskGroupDefault._column
@@ -1242,19 +1248,24 @@ class TaskGroup(EntityBase,
 	                       'Tidsbanken id')                                    # type: int # type: ignore
 
 	category        = _Col(sq.String(128),
-	                       "Overrides of TaskGroupDefault.category")           # type: str # type: ignore
+	                       'Overrides of TaskGroupDefault.category')           # type: str # type: ignore
 	code            = _Col(sq.String(128),
-	                       "Overrides of TaskGroupDefault.code.")              # type: str # type: ignore
+	                       'Overrides of TaskGroupDefault.code.')              # type: str # type: ignore
 	label           = _Col(sq.String(128),
-	                       "Overrides of TaskGroupDefault.label."
-	                       " Sync to Tidsbanken: 'AvsnittNavn'")               # type: str # type: ignore
+	                       'Overrides of TaskGroupDefault.label')              # type: str # type: ignore
+	_nfi_number     = _Col(sq.Integer,
+	                       'Cached TaskGroupDefault/NFI value.'
+	                       'Do not use in production')                         # type: int # type: ignore
+	_nfi_category   = _Col(sq.String(128),
+	                       'Cached TaskGroupDefault/NFI value.'
+	                       'Do not use in production')                         # type: str # type: ignore
+	_nfi_name       = _Col(sq.String(128),
+	                       'Cached TaskGroupDefault/NFI value.'
+	                       'Do not use in production')                         # type: str # type: ignore
 
-	start_date      = _Col(sq.DateTime,
-	                       "Tidsbanken: 'StartDato'")                          # type: dt.datetime # type: ignore
-	end_date        = _Col(sq.DateTime,
-	                       "Tidsbanken: 'FerdigDato'")                         # type: dt.datetime # type: ignore
+	start_date      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
+	end_date        = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 	ended           = _Col(sq.Boolean,
-	                       "Tidsbanken: 'Avsluttet'",
 	                       default=False, server_default='0')                  # type: bool # type: ignore
 
 	sync_status     = _Col(sq.String(128),
@@ -1275,22 +1286,20 @@ class TaskGroup(EntityBase,
 	                       ' TaskWorks are connected to Qshot tasks')          # type: str # type: ignore
 
 	created_by_str  = _Col(sq.String(64),
-	                       "Cached username")                                  # type: str # type: ignore
+	                       'Cached username')                                  # type: str # type: ignore
 	updated_by_str  = _Col(sq.String(64),
-	                      "Cached username")                                   # type: str # type: ignore
-	created_at      = _Col(sq.DateTime,
-	                       "Tidsbanken: OpprettetDato")                        # type: dt.datetime # type: ignore
-	updated_at      = _Col(sq.DateTime,
-	                       "Tidsbanken: SistEndretDato")                       # type: dt.datetime # type: ignore
+	                      'Cached username')                                   # type: str # type: ignore
+	created_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
+	updated_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 
 	order           = _Col(sq.Integer,
-	                       "Tidsbanken: 'Sortering'?",
+	                       'Maybe use for ordering in gui?',
 	                       default=0, server_default='0')                      # type: int # type: ignore
 	billable        = _Col(sq.Integer,
 	                       default=0, server_default='0',
-	                       doc="Some Qore thing. Not sure...")                 # type: int # type: ignore
+	                       doc='Some Qore thing. Not sure...')                 # type: int # type: ignore
 	errors          = _Col(sq.String(2222),
-	                       "Various Qore sync errors")                         # type: str # type: ignore
+	                       'Various Qore sync errors')                         # type: str # type: ignore
 
 	# auto completion hacks -
 	# these will be set after class has been declared:
@@ -1305,8 +1314,10 @@ class TaskGroup(EntityBase,
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
 """
-ALTER TABLE `qshot4_dev`.`task` ADD COLUMN `taskgroup_id` INT(11) NULL AFTER `slate_id`;
-ALTER TABLE `qshot4_dev`.`task` ADD CONSTRAINT `Task_TaskGroup` FOREIGN KEY (`taskgroup_id`) REFERENCES `qshot4_dev`.`taskgroup`(`id`);
+ALTER TABLE `task` ADD COLUMN `taskgroup_id` INT(11) NULL AFTER `slate_id`;
+ALTER TABLE `task` ADD CONSTRAINT `Task_TaskGroup` FOREIGN KEY (`taskgroup_id`) REFERENCES `qshot4_dev`.`taskgroup`(`id`);
+ALTER TABLE `taskwork` CHANGE `hours` `hours` FLOAT DEFAULT 0 NULL, CHANGE `comment` `comment` VARCHAR(2048) CHARSET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT '' NULL;
+
 """
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1347,6 +1358,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
 	comment     = sq.Column(sq.Unicode(2048))
+	taskgroup_id= None
 	#int1        = sq.Column(sq.Integer) # Ms Unique Id
 
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
