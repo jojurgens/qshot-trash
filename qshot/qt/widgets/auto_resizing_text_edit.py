@@ -91,7 +91,7 @@ class AutoResizingTextEdit(QTextEdit):
 		if self.maximumHeight() and result > self.maximumHeight() :
 			result = self.maximumHeight()
 		#print('> AutoResizingTextEdit.heightForWidth(%s) # %s' % (width, result))
-		return result
+		return int(result)
 
 	def sizeHint(self):
 		original_hint = super(AutoResizingTextEdit, self).sizeHint()

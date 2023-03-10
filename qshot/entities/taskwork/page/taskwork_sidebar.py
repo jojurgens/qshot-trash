@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 		stepconfigs = config_tasks.get_steps_all()
 		all_steps = api.execute_query('SELECT step FROM TaskWork')
 		steps = []
-		for st in sorted(set([st['step'] for st in all_steps])):
+		for st in sorted(set([st['step'] for st in all_steps if st['step']])):
 			conf = stepconfigs.get(st)
 			if conf:
 				steps.append(conf)

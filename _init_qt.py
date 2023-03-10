@@ -40,12 +40,6 @@ else:
 	QT_VERSION = 'PyQt4'
 del _args, _qshot_bootstrap
 
-if QT_VERSION=='PyQt4':
-	try:
-		import PyQt4
-	except ImportError:
-		# Fallback to PySide2 if PyQt4 not available
-		QT_VERSION = 'PySide2'
 
 _PYQT4   = QT_VERSION=='PyQt4'
 _PYQT5   = QT_VERSION=='PyQt5'
@@ -72,6 +66,7 @@ def startup(applyStyle='dark', getQtModules=False):
 			import PyQt4
 		except ImportError:
 			QT_VERSION = 'PySide2'
+
 	if QT_VERSION=='PyQt4':
 		try:
 			import sip
@@ -83,21 +78,26 @@ def startup(applyStyle='dark', getQtModules=False):
 			pass
 		from PyQt4 import QtCore, QtGui
 
-	elif QT_VERSION=='PyQt5':
-		from PyQt5 import QtCore, QtGui, QtWidgets
-
 	elif QT_VERSION=='PySide2':
-		from PySide2 import QtCore, QtWidgets, QtGui
+		try:
+			import PySide2
+			from PySide2 import QtCore, QtGui, QtWidgets
+		except:
+			QT_VERSION = 'PyQt5'
+	elif QT_VERSION=='PyQt5':
+		try:
+			import PyQt5
+			from PyQt5 import QtCore, QtGui, QtWidgets
+		except:
+			QT_VERSION = 'PySide2'
+			import PySide2
+			from PySide2 import QtCore, QtGui, QtWidgets
 
 		#if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
 		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
         #
 		#if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
 		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
-
-	else:
-		from PySide import QtCore, QtGui
-		QtWidgets = QtGui
 
 	if QT_VERSION in ('PyQt5', 'PySide2'):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
@@ -122,6 +122,15 @@ def startup(applyStyle='dark', getQtModules=False):
 
 	if getQtModules:
 		return QtCore, QtGui, QtCore.Qt, qapp
+
+	global _PYQT4, PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5
+	_PYQT4   = QT_VERSION=='PyQt4'
+	_PYQT5   = QT_VERSION=='PyQt5'
+	_PYSIDE1 = QT_VERSION=='PySide'
+	_PYSIDE2 = QT_VERSION=='PySide2'
+	_PYSIDE  = _PYSIDE1 or _PYSIDE2
+	_QT5     = _PYQT5 or _PYSIDE2
+
 
 	return qapp
 

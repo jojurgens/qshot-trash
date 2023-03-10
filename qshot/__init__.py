@@ -1,6 +1,5 @@
 from __future__ import absolute_import
 
-
 import os as _os
 import sys as _sys
 
@@ -15,16 +14,17 @@ from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)           # type: ignore
 __detailed_version__ = __version__ # backwards compatibility hack
 
-from . import startup as _startup
-from .startup import LoggedInUser, get_environment
-from .core import get_app, connect_app #, get_app_from_parent
-from .core.support import (#wing, #refresh, report_message, report_exception,
-						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
-from .lib.qpath import Path, PathStr
-from .lib.qdebug import wing, refresh, report_message, report_exception, RAISE_HELL, catch_errors
+from . import startup as _startup                                              # type: ignore
+from .startup import LoggedInUser, get_environment                             # type: ignore
+from .core import get_app, connect_app                                         # type: ignore
+from .core.support import (STORAGE, storage, PRINT, _entity_hash,
+						   _NO_VALUE, NULL)                                    # type: ignore
+from .lib.qpath import Path, PathStr                                           # type: ignore
+from .lib.qdebug import (wing, refresh, report_message, report_exception,
+						 RAISE_HELL, catch_errors)                             # type: ignore
 
 _database_config = None
 def database_config():
@@ -34,7 +34,7 @@ def database_config():
 	``qshot.sql`` eventually."""
 	global _database_config
 	if not _database_config:
-		from .sql.database import DatabaseConfig
+		from .sql.database import DatabaseConfig                               # type: ignore
 		_database_config = DatabaseConfig()
 	return _database_config
 
@@ -48,7 +48,7 @@ _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []
 
 if _sys.version_info.major==3:
-	from typing import TYPE_CHECKING # type: bool
+	from typing import TYPE_CHECKING # type: bool # type: ignore
 else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
@@ -96,19 +96,15 @@ _LINKTYPE = 'entity_type'
 
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 
-from .lib import helpers as helpers
-from qshot.lib.dicts import sdict, odict
-
-from . import core
-from .config import debug2 as debug
-from .core import exceptions as exc
-from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018,
-				   #RAISE_HELL,
-				   #deprecation_warning,
-				   #catch_errors,
-				   #swallow
-				   )
+from .lib import helpers as helpers                                            # type: ignore
+from qshot.lib.dicts import sdict, odict                                       # type: ignore
+from . import core                                                             # type: ignore
+from .config import debug2 as debug                                            # type: ignore
+from .core import exceptions as exc                                            # type: ignore
+from .core.exceptions import ArgumentError                                     # type: ignore
+from .core import (connect_to_app2, connect_app2018)                           # type: ignore
+from . import constants                                                        # type: ignore
+from . import constants as C                                                   # type: ignore
 
 #-------------------------------------------------------------------------------
 
@@ -233,7 +229,6 @@ class Command(object):
 
 	def report(self, message='', level='info', **extra_data):
 		self.__log.debug('%s %s' % (level, message))
-		import pprint
 		message = message or self.__class__.__name__
 		if self._extra_report_data:
 			for k in self._extra_report_data:
@@ -256,5 +251,3 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
-from . import constants
-from . import constants as C

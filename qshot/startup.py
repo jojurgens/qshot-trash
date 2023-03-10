@@ -335,6 +335,7 @@ def get_environment(sys_path=True, minimal=False):
 	data['text'] = message
 	data['html'] = '\n'.join(html)
 
+	#env = {k: env.get(k) for k in env if k not in ('html', 'text', 'syspath')}
 	if minimal:
 		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
 		        'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds']

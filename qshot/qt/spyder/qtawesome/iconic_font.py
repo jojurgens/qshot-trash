@@ -356,7 +356,10 @@ class IconicFont(QObject):
     def font(self, prefix, size):
         """Return a QFont corresponding to the given prefix and size."""
         font = QFont(self.fontname[prefix])
-        font.setPixelSize(size)
+        try:
+            font.setPixelSize(size)
+        except:
+            font.setPixelSize(int(size))
         return font
 
     def set_custom_icon(self, name, painter):

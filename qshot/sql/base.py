@@ -709,18 +709,21 @@ class EntityBase(Base):
 		self.ID = _set_id(self.__tablename__, self.__dict__)
 
 	def __repr__(self, columns=None):
-		text = u"%s(code='%s', id=%s"\
-	           % (self.__class__.__name__, self.code, self.id)
-		if columns:
-			columns_str = []
-			for col in columns:
-				v = self[col]
-				if isinstance(v, basestring):
-					v = "'%s'" % v
-				columns_str.append('%s=%s' % (col, v))
-			text += ', %s)' % ', '.join(columns_str)
-		else:
-			text += ')'
+		try:
+			text = u"%s(code='%s', id=%s"\
+				   % (self.__class__.__name__, self.code, self.id)
+			if columns:
+				columns_str = []
+				for col in columns:
+					v = self[col]
+					if isinstance(v, basestring):
+						v = "'%s'" % v
+					columns_str.append('%s=%s' % (col, v))
+				text += ', %s)' % ', '.join(columns_str)
+			else:
+				text += ')'
+		except:
+			text = super(EntityBase, self).__repr__()
 		return text
 	__str__ = lambda slf: slf.__repr__()
 
