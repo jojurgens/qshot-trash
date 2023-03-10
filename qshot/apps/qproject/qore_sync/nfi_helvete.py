@@ -1,70 +1,93 @@
+if __name__=='__main__':
+    # Add this version of Qshot to top of sys.path when running this file directly
+    import os, sys, imp; x = os.path.dirname(__file__)
+    while os.path.basename(x) != 'qshot':
+        x = os.path.dirname(x)
+    imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+    del(x,imp)
 
+import datetime as dt
+from qshot.qsix import unicode
+from qshot.sql.model import TaskGroupDefault, TaskGroup, TaskWork, Task, Project
+from qshot.sql.helpers import print_query, format_query
+import qshot.apps.qclock.api.filemaker as fm
+import qshot.api.db as db
+from qshot.sql import events
+events.NO_EVENTS2 = True
 
 
 def sync_studioactivities_taskgroupdefaults():
-    return
-    activities = fm.execute_fm_query('SELECT * FROM qa_activitiesstudio',
-                                    admin_user=True) # type: ignore # type: list[dict]
+    studio_activities = fm.execute_fm_query('SELECT * FROM qa_activitiesstudio',
+                                     admin_user=True) # type: ignore # type: list[dict]
     acdict = {}
-    for ac in activities:
+    for ac in studio_activities:
         nfi = ac['number']
-        acdict.setdefault(nfi, {})
-        acdict[nfi][ac['label']] = ac
-        acdict[nfi][ac['name']] = ac
+        if nfi in acdict:
+            nfi
+        acdict[nfi] = ac
+
+##        acdict.setdefault(nfi, [])
+##        if len(acdict[nfi]):
+##            nfi
+##        acdict.append()
+##        acdict[nfi][ac['label']] = ac
+##        acdict[nfi][ac['name']] = ac
 
     tgdefs = db.execute_query('SELECT * FROM taskgroupdefault')# type: list[dict]
-    tgdefs = {tg['number']: tg for tg in tgdefs}
+    tgdefs = {}
+##    for acstudio in
+    {tg['number']: tg for tg in tgdefs}
 
     moreboogers = []
-    for number, activities in acdict.items():
+    for i, (number, ac) in enumerate(acdict.items()):
         if number not in tgdefs:
-            for ac in activities.values():
-                data = dict(
-                    code           = ac['name'],
-                    label          = ac['label'] if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
-                    category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
-                    #category_label = '%s %s' % (ac['category'], ac['category_label'].upper()),
-                    number         = number,
-                    created_at     = ac['created'],
-                    version        = 1,
-                    fm             = ac['id'],
-                    created_by_str = 'Qore',
-                    description    = ac['description'],
-                    qshot_type     = ac['qs_entity_type'],
-                    asset_type     = ac['qs_asset_type'],
-                    step           = ac['qs_step']
-                )
-                print(data)
-                tgdef = TaskGroupDefault(**data)
-                tgdef.add_to_session()
-                moreboogers.append(tgdef)
-    TaskGroupDefault.commit()
+            data = dict(
+                code           = ac['name'],
+                label          = ac['label'],# if unicode(ac['label']).lower()!=unicode(ac['name']).lower() else '',
+                category       = '%s %s' % (ac['category'], ac['category_label'].upper()),
+                category_label = ac['category_label'],
+                number         = number,
+                created_at     = ac['created'],
+                version        = 1,
+                id             = ac['id'],
+                fm             = ac['id'],
+                created_by_str = 'Qore',
+                description    = ac['description'],
+                qshot_type     = ac['qs_entity_type'],
+                asset_type     = ac['qs_asset_type'],
+                step           = ac['qs_step']
+            )
+            print(data)
+            tgdef = TaskGroupDefault(**data)
+            tgdef.add_to_session()
+            moreboogers.append(tgdef)
+            TaskGroupDefault.commit()
 
 
 
-def helvete():
-    pissfuckers = TaskGroupDefault.find(TaskGroupDefault.version>0)
-    pissdict = {}
-    for piss in pissfuckers:
-        pissdict.setdefault(piss.number, [])
-        pissdict[piss.number].append(piss)
-    for piss in list(pissdict.keys()):
-        if len(pissdict[piss])==1:
-            pissdict.pop(piss)
-    pissdict
-    for num, fuck in pissdict.items():
-        names = [x['code'] for x in fuck]
-        names = sorted(set(names))
-        if len(names)>1:
-            print(num)
-            errors = ['    v{version}: {code}'.format(**entry.DATA)
-##                      '        UPDATE TaskGroupDefault set version=-2 WHERE id={id}'.format(**entry.DATA)
-                      for entry in fuck]
-            print('\n'.join(sorted(errors)))
-    pissdict
+##def helvete():
+##    pissfuckers = TaskGroupDefault.find(TaskGroupDefault.version>0)
+##    pissdict = {}
+##    for piss in pissfuckers:
+##        pissdict.setdefault(piss.number, [])
+##        pissdict[piss.number].append(piss)
+##    for piss in list(pissdict.keys()):
+##        if len(pissdict[piss])==1:
+##            pissdict.pop(piss)
+##    pissdict
+##    for num, fuck in pissdict.items():
+##        names = [x['code'] for x in fuck]
+##        names = sorted(set(names))
+##        if len(names)>1:
+##            print(num)
+##            errors = ['    v{version}: {code}'.format(**entry.DATA)
+####                      '        UPDATE TaskGroupDefault set version=-2 WHERE id={id}'.format(**entry.DATA)
+##                      for entry in fuck]
+##            print('\n'.join(sorted(errors)))
+##    pissdict
 
 if __name__=='__main__':
-    helvete()
+    sync_studioactivities_taskgroupdefaults()
 ##	try:
 ##		sync_activities_taskgroup()
 ##		if len(sys.argv)>1:

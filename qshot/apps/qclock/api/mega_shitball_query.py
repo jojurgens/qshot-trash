@@ -2,6 +2,7 @@
 from qshot.sql import session
 from sqlalchemy.sql import text
 import sqlalchemy.engine.base
+import qshot.thumbnail
 
 
 QUERY = """
@@ -72,12 +73,19 @@ FROM `TaskWork`
 	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
+    /*taskwork.retired = FALSE
+	AND taskwork.`date` >= '2020-02-27'
+	AND taskwork.`date` <= '2023-03-05'
+	GROUP BY taskwork.id
+GROUP BY taskwork.id
+ORDER BY TaskWork.`code` DESC*/
 	TaskWork.retired = FALSE
 	AND TaskWork.`date` >= :start_date
 	AND TaskWork.`date` <= :end_date
 	AND `User`.id = :user_id
 GROUP BY taskwork.id
 ORDER BY TaskWork.`code` DESC
+
 """.strip()
 
 
@@ -113,7 +121,16 @@ def execute(
 		result = resultset.fetchall()
 	if close:
 		connection.close()
-	return list(map(MegaQueryRow, result)) # type: list[MegaQueryRow]
+
+	printable_query = \
+		QUERY.replace(':start_date', "'%s'" % params['start_date'])\
+		     .replace(':end_date', "'%s'" % params['end_date'])\
+		     .replace(':user_id', "'%s'" % params['user_id'])
+
+	response = list(map(MegaQueryRow, result)) # type: list[MegaQueryRow]
+	if response:
+		response[0]._QUERY = printable_query
+	return response
 
 from qshot import sdict
 
@@ -122,7 +139,8 @@ class MegaQueryRow(sdict):
 		self._db_row = data
 		data = dict(data)
 		if data['task.thumbnail']:
-			data['task.thumbnail'] = eval(data['task.thumbnail'])
+			data['task.thumbnail'] = \
+				qshot.thumbnail.extract_thumbnail(data['task.thumbnail'])
 
 		# Using butt ugly column names here, yo make it easier to locate usages
 		self.qqq_asset = {}
@@ -142,6 +160,15 @@ class MegaQueryRow(sdict):
 				#self[k] = v
 				self.qqq_taskwork[k] = v
 
+		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
+			if data['taskgroup.category'].lower() \
+			   in ('administrasjon', 'administrasjon', 'it'):
+				self.data_type = 'Studio Activities'
+			else:
+				self.data_type = 'Project Activities'
+		else:
+			self.data_type = '%s Tasks' %  data['task.link_type'].capitalize()
+
 		self.qq_taskgroup_category = data['taskgroup.category']
 		self.qq_taskgroup_label    = data['taskgroup.label']
 ##		self.qq_taskgroup_number   = data['taskgroup.number']
@@ -155,11 +182,13 @@ class MegaQueryRow(sdict):
 		self.qq_name               = data['name']
 		self.qq_date               = data['date']
 ##		self.qq_username           = data['username']
+		self.step                  = data['step']
 ##		self.qq_step               = data['step']
 		self.qq_hours              = data['hours']
 		self.qq_comment            = data['comment']
 ##		self.qq__metadata          = data['_metadata']
 ##		self.qq_project_id         = data['project.id']
+		self.projectname           = data['project.code']
 		self.qq_project_code       = data['project.code']
 		self.qq_project_name       = data['project.name']
 ##		self.qq_project_tb         = data['project.tb']
@@ -170,6 +199,8 @@ class MegaQueryRow(sdict):
 ##		self.qq_user_tb            = data['user.tb']
 ##		self.qq_user_shortname     = data['user.shortname']
 		self.qq_task_id            = data['task.id']
+		self.status                = data['task.status']
+##		self.qq_task_status        = data['task.status']
 ##		self.qq_task_thumbnail     = data['task.thumbnail']
 ##		self.qq_task_code          = data['task.code']
 ##		self.qq_task_step          = data['task.step']
@@ -185,9 +216,19 @@ class MegaQueryRow(sdict):
 ##		self.qq_asset_id           = data['asset.id']
 ##		self.qq_asset_code         = data['asset.code']
 ##		self.qq_asset_type         = data['asset.type']
+		self._name = (u'{qq_project_code} - {qq_taskgroup_category}'
+					  u' / {qq_taskgroup_label} / {qqq_task[code]}'
+					  u' ({qqq_user[shortname]}, {qq_date})'
+					  .format(**self.__dict__))
+
 
 	def copy(self):
 		return self.__class__(self._db_row)
+
+
+	def __repr__(self):
+		return ("<%s '%s' at %s>" % (self.__class__.__name__,
+								   self._name, hex(id(self))))
 
 
 if __name__=='__main__':

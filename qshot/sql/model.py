@@ -1206,6 +1206,8 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	number              = _column('number',         sq.Integer)     # type: int # type: ignore
 	version             = _column('version',        sq.Integer)     # type: int # type: ignore
 	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
+	qvisten_custom      = _column('qvisten_custom', sq.Integer,
+	                              doc='NOT an NFI Activity')        # type: int # type: ignore
 	description         = _column('description',    sq.String(128)) # type: str # type: ignore
 	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
@@ -1256,6 +1258,9 @@ class TaskGroup(EntityBase,
 	_nfi_number     = _Col(sq.Integer,
 	                       'Cached TaskGroupDefault/NFI value.'
 	                       'Do not use in production')                         # type: int # type: ignore
+	_fm_number     = _Col(sq.Integer,
+	                      'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
+
 	_nfi_category   = _Col(sq.String(128),
 	                       'Cached TaskGroupDefault/NFI value.'
 	                       'Do not use in production')                         # type: str # type: ignore

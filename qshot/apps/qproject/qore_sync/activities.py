@@ -1,12 +1,11 @@
 # coding: utf-8
 from __future__ import print_function
 
-import sys
-import csv
-from datetime import datetime
 import qshot
 from qshot.api.db import execute_query
 from qshot.sql.model import TaskGroup, TaskWork, Task, User
+from qshot.sql import events
+events.NO_EVENTS2 = True
 
 
 YEAR = 2022
@@ -74,7 +73,7 @@ def get_qs_stuff():
 	taskgroups = execute_query("""
 SELECT IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
        IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
-	   tg.id, tg.fm, tgdef.id AS taskgroupdefault_id
+	   tg.id, tg.fm, tg.project_id, tg._nfi_number, tgdef.id AS taskgroupdefault_id
 FROM taskgroup AS tg
        INNER JOIN taskgroupdefault AS tgdef ON tg.taskgroupdefault_id = tgdef.id
  WHERE tg.qshot_type NOT IN ('Sequence', 'Asset')
@@ -97,10 +96,41 @@ import qshot.apps.qclock_old.qore_readers as fm
 from sqlalchemy import insert
 ERRORS = []
 
-def activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=False):
+SKIP = [
+	'1 Egen sykdom (egenmelding) (hele dager)',
+	'10 Ikke godkjent fravær (trekk i lønn)',
+	'11 Off Work (freelancer)',
+	'2 Egen sykdom (sykemelding)',
+	'3 Sykt barn',
+	'4 Ferie (Permanent employees only)',
+	'5 Ferie (Freelancers)',
+	'6 Godkjent avspasering (hele dager)',
+	'7 Godkjent permisjon (uten lønn)',
+	'8 Godkjent permisjon m/lønn',
+	'9 Ammefri',
+	'Egenreklame (med kommentar)',
+	'Eva\r\rAdministrasjon',
+	'Fagsjef',
+	'Forhåndsgodkjent av studio man. (m kommentar)',
+	'Personalmøte',
+	'Produsentforeningen',
+	'Service (med kommentar)',
+	'Tillitsvalgt',
+	'plakat til bil'
+ ]
+
+
+def qore_activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=False):
 	users = {x['fm']: x for x in qs_users}
 	projects = {x['fm']: x for x in qs_projects}
-	taskgroups = {x['fm']: x for x in qs_taskgroups}
+	taskgroups_by_fm = {x['fm']: x for x in qs_taskgroups}
+
+	taskgroups_by_shit = {}
+	for tg in taskgroups_by_fm.values():
+		key = (tg['project_id'], tg['_nfi_number'])
+		taskgroups_by_shit.setdefault(key, [])
+		taskgroups_by_shit[key].append(tg)
+	multi = {k: v for k, v in taskgroups_by_shit.items() if len(v)>1}
 
 	conditions = {
 		'conditions': [
@@ -115,31 +145,45 @@ def activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=False):
 
 	entries = []
 	i = 0
-	missing_pipepe = []
+	orphaned_suckers = {}
+	missing_project = []
+	missing_user = []
 	for row in hours:
+		if row['fm_activity_label'] in SKIP:
+			continue
 		if row['qs_entity_type']:
 			row
 		if not row['hours']:# and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):
 			continue
 
-		project   = projects.get(row['fm_project_id'])
-		user      = users.get(row['fm_employee_id'])
-		taskgroup = taskgroups.get(row['fm_activity_id'])
+		project = projects.get(row['fm_project_id'])
+		if not project:
+			project = {
+				'id': None,
+				'code': row['fm_project_id']
+			}
+			missing_project.append(row['fm_project_id'])
 
-		if row['fm_activity_name'] == 'PIPELINEUTVIKLER':
-			if not taskgroup:
-				print('{code}, tdef:{fm_activitiesstudio_id},'
-					  ' tg:{fm_activity_id}, ac_studio: {fm_activitiesstudio_id}'.format(**row))
-				missing_pipepe.append(row['fm_activitiesstudio_id'])
-				continue
-			row
-		else:
+		user = users.get(row['fm_employee_id'])
+		if not user:
+			user = {
+				'id': None,
+				'shortname': row['fm_employee_id']
+			}
+			missing_user.append(row['fm_employee_id'])
+
+		taskgroup = taskgroups_by_fm.get(row['fm_activity_id'])
+		if not taskgroup:
+			key = row['fm_activity_label']
+			orphaned_suckers.setdefault(key, [])
+			orphaned_suckers[key].append(row)
 			continue
 
+		# DELETE FROM taskwork WHERE created_by_str='qore'
 		tw = TaskWork
 		params = {
-			tw.project_id.key:     project['id'],
-			tw.projectname.key:    project['code'],
+			tw.project_id.key:     project['id'] if project else None,
+			tw.projectname.key:    project['code'] if project else None,
 			tw.username.key:       user['shortname'],
 			tw.user_id.key:        user['id'],
 			tw.comment.key:        row['comment'],
@@ -209,6 +253,7 @@ WHERE TaskWork.retired = 0
 ORDER BY TaskWork.date"""
 
 
+
 	stuff = execute_query(DRITT_QUERY)
 	users = {usr.id: usr for usr in User.find()}
 
@@ -221,6 +266,8 @@ ORDER BY TaskWork.date"""
 					  ) # type: list[Task]
 	taskdict = {}
 	for t in tasks:
+		if not t.users:
+			continue
 		key = (t.taskgroup_id, t.project_id, t.users[0].id)
 		taskdict[key] = t
 
@@ -235,34 +282,42 @@ ORDER BY TaskWork.date"""
 		if key in taskdict:
 			task = taskdict[key]
 		else:
+			user = users.get(tw['usr.id'])
+			if user:
+				user = [user]
+			else:
+				user = []
 			data = {
 				'code': '%s - %s' % (tw['tg.category'], tw['tg.label']),
 				'taskgroup_id': tw['tg.id'],
-				'users':        [users.get(tw['usr.id'])],
+				'users':        user,
 				'project_id':   tw['prj.id'],
 				'projectname':  tw['prj.code'],
+				'link_type':    'Qore',
 				'status':       'fin' if tw['tg.ended'] else 'ip'
 				}
 			task = Task(**data)
 			task.add_to_session()
 			taskdict[key] = task
+			tw.task = task
 			new_tasks.append(task)
 	Task.commit()
 
-	taskworks = TaskWork.query()\
-	                    .join(TaskGroup)\
-	                    .filter(TaskGroup.qshot_type.notin_(['Sequence', 'Asset']))
-	for tw in taskworks:
-		key = (tw.taskgroup_id, tw.project_id, tw.user_id)
-		if key in taskdict:
-			#print(key, tw, taskdict[key])
-			tw.task = taskdict[key]
-			tw.task.link_type = 'Qore'
-	Task.commit()
+##	taskworks = TaskWork.query()\
+##	                    .join(TaskGroup)\
+##	                    .filter(TaskGroup.qshot_type.notin_(['Sequence', 'Asset']))
+##	for tw in taskworks:
+##		key = (tw.taskgroup_id, tw.project_id, tw.user_id)
+##		if key in taskdict:
+##			#print(key, tw, taskdict[key])
+##			tw.task = taskdict[key]
+##			#tw.task.link_type = 'Qore'
+##	Task.commit()
+
 
 if __name__=='__main__':
 	users, projects, taskgroups = get_qs_stuff()
-	activities_to_taskworks(users, projects, taskgroups)
+	qore_activities_to_taskworks(users, projects, taskgroups)
 
-	#users, projects, taskgroups = get_qs_stuff()
+	users, projects, taskgroups = get_qs_stuff()
 	create_qore_activity_tasks()
