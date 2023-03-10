@@ -196,7 +196,7 @@ class ShinyNewGui(TaskWorkFrame):
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self, app):
 		super(ShinyNewGui, self).buildPage(app)
-		self.grid.setGroupingNEW('source')
+		self.grid.setGroupingNEW('data_type')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):
@@ -308,11 +308,6 @@ class Grid(gr.PageGrid):
 				else:
 					columnConfigs[day].nicename = date.strftime('%a\n%b %d')
 
-##class Model(qgrid.TreeModel):
-##	pass
-##	def headerData(self, section, orientation, role = Qt.DisplayRole):
-##		if role==Qt.BackgroundColorRole:
-
 
 class SummaryWidget(qtw.Widget):
 	def __init__(self, parent):
@@ -372,4 +367,3 @@ class SummaryWidget(qtw.Widget):
 			self.dayLabels['total'].setStyleSheet('color:orange')
 		elif total:
 			self.dayLabels['total'].setStyleSheet('color:yellow')
-

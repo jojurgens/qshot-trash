@@ -118,7 +118,7 @@ class TaskStepColumn(qgrid.columns.Column):
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		col = colConfigX.code
-		step = rowDataX['step']
+		step = rowDataX[colConfigX.code]
 		if step not in self._steps:
 			# This is a bit of a pain when dealing with steps with the
 			# SAME name on different entity types

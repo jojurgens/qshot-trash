@@ -113,7 +113,7 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debu
 def get_taskworks(link_type, tasks):
 	if not tasks:
 		return {}, None
-	if link_type in ('Sequence', 'Asset'):
+	if link_type in ('Sequence', 'Asset', 'Qore'):
 		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
 		                  ' FROM TaskWork WHERE task_id IN (%s)'
 		                  % ', '.join([ str(t['id']) for t in tasks]))
@@ -123,14 +123,18 @@ def get_taskworks(link_type, tasks):
 			taskworks.setdefault(tw['task_id'], [])
 			taskworks[tw['task_id']].append(tw)
 		return taskworks, None
-	else:
+	elif link_type=='Shot':
 		shots_seqs, taskworks = get_seqshot_taskworks(tasks)
 		return (taskworks, shots_seqs)
+	else:
+		raise ValueError("Unknown task type: '%s'" % link_type)
 
 def get_seqshot_taskworks(tasks):
 	# taskworks are linked to seqs, so we need an extra query here, damnit
 	steps = list(set(t['step'] for t in tasks))
-	shot_ids = list(set(t['shot_id'] for t in tasks))
+	shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
+	if not shot_ids:
+		return {}, {}
 
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots
@@ -205,7 +209,10 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 		# Qore tracks hours, not days - whereas that idiot Jurgens decided to
 		# track work by days when he implemented tasks back on Knutsen 1
 		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
-		remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
+		if t['link_type']=='Qore':
+			remain2_hours = 0
+		else:
+			remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
 	else:
 		worked2_hours = remain2_hours = 0
 
@@ -220,7 +227,7 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	          if k.startswith('worked') or k.startswith('remain')}
 
 
-	if delete_none_asset_entries and t['link_type']!='Asset': # FUCK ME
+	if delete_none_asset_entries and t['link_type'] not in ('Asset', 'Qore'): # FUCK ME
 		for k in values:
 			values[k] = 0
 	##else:

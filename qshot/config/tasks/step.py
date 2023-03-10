@@ -10,7 +10,7 @@ import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot._timing as _timing
-from qshot import loggers
+import qshot.constants as c
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 
 class Step(str):
@@ -300,10 +300,11 @@ def sort_steps(steps):
 
 
 def get_steps(entity_type, projectname='', playable=False):
-	if entity_type in (qshot.constants.DEADLINE_ENTITY_TYPE,
-					   qshot.constants.DEADLINE_PAGETYPE):
+	if entity_type in (c.DEADLINE_ENTITY_TYPE,
+					   c.DEADLINE_PAGETYPE):
 		entity_type = 'Shot'
-	if entity_type=='stupid_tasknote_hack':
+	if entity_type in ('stupid_tasknote_hack',
+					   c.QCLOCK_ENTITY_TYPE):
 		steps = list(STEPS3._all.values())
 	else:
 		if projectname in ('Asset','Sequence','Shot'):

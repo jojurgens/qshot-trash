@@ -1,7 +1,5 @@
-from __future__ import print_function
 from __future__ import division
-from qshot.qsix	import basestring, long
-from qshot.qsix import map2
+from qshot.qsix	import basestring, long, map2
 
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
@@ -12,6 +10,7 @@ __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_sta
 # This module is used by qshot.api.rest, which needs to be able to run without Qt.
 # Some functions require `qshot.qt.style`, but do not import it up here.
 import qshot
+import qshot.constants as c
 import qshot.icons2 as _qicons
 import qshot._timing as _timing
 try:
@@ -249,8 +248,11 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 	if not STATUSES._inited:
 		STATUSES._init()
 
-	if entity_type in ('Task', qshot.constants.DEADLINE_ENTITY_TYPE):
-		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+	if entity_type in ('Task', c.DEADLINE_ENTITY_TYPE):
+		task_statuses = STEP_STATUS_CONFIG.tasks \
+		                                  .get(projectname, {})\
+			                              .get('status', {}) \
+		                                  .get('Task', {})
 		if not step:
 			# Get statuses for ALL steps - some steps may have different steps
 			# (Qube statuses on various render steps, for example)
@@ -288,14 +290,20 @@ def _get_cached_statuses(entity_type, projectname):
 
 	if not STATUSES._inited:
 		STATUSES._init()
+
+	if entity_type==c.QCLOCK_ENTITY_TYPE:
+		return STATUSES._status_by_weight
+
 	# first see if a specific list of statuses have been defined for entities of
 	# given type on given project
 	if not STATUSES._init:
 		STATUSES._init()
+
 	cached_statuses = STATUSES.__class__._projects
 	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
 	if status_list:
 		return status_list
+
 	if projectname=='ALL':
 		status_list = STATUSES._status_by_weight # 2.6.5
 	else:
@@ -400,21 +408,21 @@ def get_status_groups():
 
 def get_status_color(status, projectname='', qcolor=False):
 	import qshot.qt.style as qtstyle
-	c = qtstyle.colors.seqlist_task_status
+	clr = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 
-	if status in ('hld','paused'):
-		color = (c.ip,c.hld)[c.show_separate_ip_hld]
-	elif status in ('wish','fin'):
-		color = c.fin
+	if status in ('hld', 'paused'):
+		color = (clr.ip,clr.hld)[clr.show_separate_ip_hld]
+	elif status in ('wish', 'fin'):
+		color = clr.fin
 	elif status == ('apr'):
-		color = (c.ip, c.fin)[show_apr_as_fin]
+		color = (clr.ip, clr.fin)[show_apr_as_fin]
 	elif status in STATUS_WAITING or status in ('omt', 'ign'):
 		color = 180,180,180
 	elif status in STATUS_WORKING:
-		color = c.ip
+		color = clr.ip
 	else:
-		color = c.default
+		color = clr.default
 	if isinstance(color, (int, long)):
 		color = (color, color, color)
 

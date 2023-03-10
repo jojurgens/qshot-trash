@@ -178,5 +178,6 @@ class QClockWindow2(window.FunkyWindow):
 		pop.textEdit.setFocus()
 
 	def _formBuilt(self, tabLayout, tabWidget, **kwargs):
-		tabPanelWidth = tabWidget.widget.width() - 50
-		self.resize(self.width()+tabPanelWidth, self.height())
+		if hasattr(tabWidget, 'widget'):
+			tabPanelWidth = tabWidget.widget.width() - 50
+			self.resize(self.width()+tabPanelWidth, self.height())

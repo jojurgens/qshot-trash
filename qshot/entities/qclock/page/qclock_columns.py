@@ -3,9 +3,36 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
 from qshot.apps.qclock.config import MEGA_SHITBALL_QUERY
+from qshot.entities.task.page.task_columns import TaskStepColumn
+from qshot.gui.columns.status import StatusColumn
+
 
 if qshot.TYPE_CHECKING:
 	from qclock.api.mega_shitball_query import MegaQueryRow
+
+
+_QCLOCK_3_QSHOT_TASK_TITLE = u"""
+<b>
+    <font color={headingColor}>
+        {qqq_task[code]}
+    </font>
+</b><br>
+<font color={textColor}>
+    {prname}
+</font><br>
+"""
+
+
+_QCLOCK_3_QORE_TITLE = u"""
+<b>
+    <font color={headingColor}>
+        {taskgroup_label}
+    </font>
+</b><br>
+<font color={textColor}>
+    {prname}
+</font><br>
+"""
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
@@ -13,8 +40,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		if MEGA_SHITBALL_QUERY:
 			self._columns_config = [
 				IconColumn(),
+				TaskStepColumn(gridConfig=gridConfig),
 				('title', 'Project/Activity',  'str', True,
 				 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+				StatusColumn(gridConfig=gridConfig),
+
 
 				DayColumn('mon', columnGroup='Days'),
 				DayColumn('tue', columnGroup='Days'),
@@ -25,7 +55,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				DayColumn('sun', columnGroup='Days'),
 				('total',              'Total',                'funkyfloat', False,  {'dataSetter': self._sumRow,
 																					  'cellDelegateClass': DayDelegate}),
-				('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
+				#('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
 				('id',                 '',                     'id',    False,  {'hidden': True}),
 				('source',             ' ',                    'str',   False,  {'hidden': True}),
@@ -35,6 +65,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 				('qs_taskwork_ids',    '',                    'int',   False,  debug),
+				('data_type',          'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+
 			]
 			for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'taskwork', 'user'):
 				self._columns_config.append(('qqq_'+boogie,
@@ -125,14 +157,20 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 						):
 ##		prname = (rowDataX.qq_project_name['qshot_project'].get('name')
 ##		          or rowDataX['fm_project'].get('name'))
+		data = rowDataX
 		if qshot._QCLOCK_VERSION==3 and MEGA_SHITBALL_QUERY:
-			html = (u'<b><font color={headingColor}>{taskgroup_label}</font></b><br>'
-					u'<font color={textColor}>{prname}</font><br>'
-					.format(prname          = rowDataX['qq_project_name'],
-							taskgroup_label = rowDataX['qq_taskgroup_label'],
-							headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
-							textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-							**rowDataX))
+			if data['qqq_task']['link_type'] == 'Qore':
+				html_tpl = _QCLOCK_3_QORE_TITLE#\
+			else:
+				html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
+
+			html = html_tpl.format(
+				prname          = data['qq_project_name'],
+				taskgroup_label = data['qq_taskgroup_label'],
+				headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+				textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+				**data
+			)
 			return {
 				'value': rowDataX['qq_taskgroup_label'],
 				'display': html,
@@ -215,8 +253,9 @@ class DayColumn(qgrid.columns.Column):
 				daystr = '<font color=red><b>placeholder</font></b>'
 				commentstr = ''
 			else:
-				daystr = day['date'].strftime('%A, %B %d')
-				commentstr = '<br><i>%s</i><br>' % day['comment']  if rowDataX.get('comment') else ''
+				daystr = day['qq_date'].strftime('%A, %B %d')
+				commentstr = ('<br><i>%s</i><br>'
+							  % day['qq_comment']  if rowDataX.get('comment') else '')
 		if MEGA_SHITBALL_QUERY:
 			html = (u'<b>{qq_taskgroup_category} - {qq_taskgroup_label}</b><br>'
 					u'{qq_project_name}<br>'
@@ -234,9 +273,9 @@ class DayColumn(qgrid.columns.Column):
 							projectname    = (rowDataX['qshot_project'].get('code')
 											  or rowDataX['fm_project'].get('name'))
 							))
-		if 'dev' in __file__:
-			import pprint
-			html += '<pre>%s</pre>' % pprint.pformat(rowDataX['activity']).replace("u'", "'")
+		#if 'dev' in __file__:
+		#	import pprint
+		#	html += '<pre>%s</pre>' % pprint.pformat(rowDataX).replace("u'", "'")
 		return html
 
 
