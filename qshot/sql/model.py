@@ -1542,6 +1542,11 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	user         = None # type: User | None
 	taskgroup_id = task_id = user_id = 0
 
+	@sq.orm.validates('link_type') # task._metadata
+	def _validate_link_type(self, key, value):
+		return (value or '').capitalize()
+
+
 # do it for real...
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id

@@ -120,7 +120,7 @@ SKIP = [
  ]
 
 
-def qore_activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=False):
+def sync3_qore_activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=False):
 	users = {x['fm']: x for x in qs_users}
 	projects = {x['fm']: x for x in qs_projects}
 	taskgroups_by_fm = {x['fm']: x for x in qs_taskgroups}
@@ -220,7 +220,7 @@ def qore_activities_to_taskworks(qs_users, qs_projects, qs_taskgroups, cached=Fa
 			pung = conn.execute(insert(TaskWork), batch)
 			##conn.commit() # sqa 2
 
-def create_qore_activity_tasks():
+def sync4_create_qore_activity_tasks():
 	DRITT_QUERY = """
 
 SELECT
@@ -303,6 +303,24 @@ ORDER BY TaskWork.date"""
 			new_tasks.append(task)
 	Task.commit()
 
+
+
+	from qshot.sql.session import get_engine
+
+	i = 0
+	for batch in chunks(entries, 1000):
+		i += 1
+		print('\nChunk {chunknum}, {start}-{end} of {total} rows'
+			  .format(chunknum = i,
+					  start = 40 * (i-1),
+					  end = 40 * (i-1) + len(batch) - 1,
+					  total = len(entries)))
+		for basj in batch:
+			print('   ' + basj['name'])
+
+		with get_engine().connect() as conn:
+			pung = conn.execute(insert(TaskWork), batch)
+
 ##	taskworks = TaskWork.query()\
 ##	                    .join(TaskGroup)\
 ##	                    .filter(TaskGroup.qshot_type.notin_(['Sequence', 'Asset']))
@@ -317,7 +335,7 @@ ORDER BY TaskWork.date"""
 
 if __name__=='__main__':
 	users, projects, taskgroups = get_qs_stuff()
-	qore_activities_to_taskworks(users, projects, taskgroups)
+	sync3_qore_activities_to_taskworks(users, projects, taskgroups)
 
 	users, projects, taskgroups = get_qs_stuff()
-	create_qore_activity_tasks()
+	sync4_create_qore_activity_tasks()
