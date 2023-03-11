@@ -1,0 +1,159 @@
+# coding: utf-8
+from __future__ import print_function
+
+from sqlalchemy import insert
+from qshot.api.db import execute_query
+from qshot.sql.model import TaskWork
+from qshot.sql.session import get_engine
+import qshot.apps.qclock_old.qore_readers as fm
+from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
+
+
+
+ERRORS = []
+
+SKIP = [
+	'1 Egen sykdom (egenmelding) (hele dager)',
+	'10 Ikke godkjent fravær (trekk i lønn)',
+	'11 Off Work (freelancer)',
+	'2 Egen sykdom (sykemelding)',
+	'3 Sykt barn',
+	'4 Ferie (Permanent employees only)',
+	'5 Ferie (Freelancers)',
+	'6 Godkjent avspasering (hele dager)',
+	'7 Godkjent permisjon (uten lønn)',
+	'8 Godkjent permisjon m/lønn',
+	'9 Ammefri',
+	'Egenreklame (med kommentar)',
+	'Eva\r\rAdministrasjon',
+	'Fagsjef',
+	'Forhåndsgodkjent av studio man. (m kommentar)',
+	'Personalmøte',
+	'Produsentforeningen',
+	'Service (med kommentar)',
+	'Tillitsvalgt',
+	'plakat til bil'
+ ]
+
+def get_stuff():
+    qs_users = execute_query('SELECT * FROM User')
+    qs_projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
+
+    qs_taskgroups = execute_query("""
+    SELECT IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
+           IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
+           tg.id,
+           tg.fm,
+           tg.project_id,
+           tg._nfi_number,
+           tgdef.id AS taskgroupdefault_id
+    FROM taskgroup AS tg
+           INNER JOIN taskgroupdefault AS tgdef
+             ON tg.taskgroupdefault_id = tgdef.id""")
+    #WHERE tg.qshot_type NOT IN ('Sequence', 'Asset')
+    #  AND tG.retIred=0""")
+    # AND tg.id in (5549, 1010, 109131)
+
+    users = {x['fm']: x for x in qs_users}
+    projects = {x['fm']: x for x in qs_projects}
+    taskgroups_by_fm = {x['fm']: x for x in qs_taskgroups}
+
+    taskgroups_by_shit = {}
+    for tg in taskgroups_by_fm.values():
+        key = (tg['project_id'], tg['_nfi_number'])
+        taskgroups_by_shit.setdefault(key, [])
+        taskgroups_by_shit[key].append(tg)
+    multi = {k: v for k, v in taskgroups_by_shit.items() if len(v)>1}
+
+    conditions = {
+        'conditions': [
+            ['sheet_year', 'is', 2022],
+            ['sheet_month', 'is', 3],
+            ],
+        'operator': 'all'
+    }
+    conditions = {}
+
+    hours = fm.normalize_hours(conditions, qshot_activities=False)
+    return users, projects, taskgroups_by_fm, hours
+
+def sync3_qore_activities_to_taskworks():
+    users, projects, taskgroups_by_fm, hours = get_stuff()
+
+    entries = []
+    i = 0
+    orphaned_suckers = {}
+    missing_project = []
+    missing_user = []
+
+    for row in hours: # hrs = hours[-100:]
+        if row['qs_entity_type']:
+            row
+        if not row['hours']:# and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):
+            continue
+
+        project = projects.get(row['fm_project_id'])
+        if not project:
+            project = {
+                'id': None,
+                'code': 'qore project: %s' % row['fm_project_id']
+            }
+            missing_project.append(row['fm_project_id'])
+
+        user = users.get(row['fm_employee_id'])
+        if not user:
+            user = {
+                'id': None,
+                'shortname': 'qore user: %s' % row['fm_employee_id']
+            }
+            missing_user.append(row['fm_employee_id'])
+
+        taskgroup = taskgroups_by_fm.get(row['fm_activity_id'])
+        if not taskgroup:
+            key = row['fm_activity_label']
+            #if not any([key.startswith(x) for x in SKIP]):
+            orphaned_suckers.setdefault(key, [])
+            orphaned_suckers[key].append(row)
+            continue
+
+        # DELETE FROM taskwork WHERE created_by_str='qore'
+        params = {
+            'project_id':     project['id'],
+            'projectname':    project['code'],
+            'username':       user['shortname'],
+            'user_id':        user['id'],
+            'comment':        row['comment'],
+            'hours':          row['hours'],
+            'fm':             row['fm'],
+            'created_at':     row['created'],
+            'date':           row['date'],
+            'created_by_str': 'Qore',
+            #'code':          u'{taskgroup[id]}/{user[id]}/{row[date]}'.format(**locals()),
+            'code':           u'{taskgroup[category]} - {taskgroup[label]}'.format(**locals()),
+            'taskgroup_id':   taskgroup['id'],
+            'name':           (u'{project[code]}\\{taskgroup[category]}\\{taskgroup[label]}'
+                               u'\\{user[shortname]}\\{row[date]}').format(**locals()),
+
+        }
+        entries.append(params)
+        i += 1
+
+
+    i = 0
+    for batch in chunks(entries, 1000):
+        i += 1
+        print('\nChunk {chunknum}, {start}-{end} of {total} rows'
+              .format(chunknum = i,
+                      start = 40 * (i-1),
+                      end = 40 * (i-1) + len(batch) - 1,
+                      total = len(entries)))
+        for basj in batch:
+            print('   ' + basj['name'])
+
+        with get_engine().connect() as conn:
+            pung = conn.execute(insert(TaskWork), batch)
+            ##conn.commit() # sqa 2
+
+
+if __name__=='__main__':
+    sync3_qore_activities_to_taskworks()

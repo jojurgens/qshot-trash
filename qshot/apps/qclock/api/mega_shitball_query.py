@@ -73,12 +73,6 @@ FROM `TaskWork`
 	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
-    /*taskwork.retired = FALSE
-	AND taskwork.`date` >= '2020-02-27'
-	AND taskwork.`date` <= '2023-03-05'
-	GROUP BY taskwork.id
-GROUP BY taskwork.id
-ORDER BY TaskWork.`code` DESC*/
 	TaskWork.retired = FALSE
 	AND TaskWork.`date` >= :start_date
 	AND TaskWork.`date` <= :end_date
@@ -87,7 +81,6 @@ GROUP BY taskwork.id
 ORDER BY TaskWork.`code` DESC
 
 """.strip()
-
 
 
 def execute(
@@ -130,6 +123,11 @@ def execute(
 	response = list(map(MegaQueryRow, result)) # type: list[MegaQueryRow]
 	if response:
 		response[0]._QUERY = printable_query
+		print('-' * 100)
+		print('/* mega_shitball_query.execute() */')
+		print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
+		print('\n'.join(map(str, response)))
+		print('-' * 100)
 	return response
 
 from qshot import sdict
@@ -217,9 +215,10 @@ class MegaQueryRow(sdict):
 ##		self.qq_asset_code         = data['asset.code']
 ##		self.qq_asset_type         = data['asset.type']
 		self._name = (u'{qq_project_code} - {qq_taskgroup_category}'
-					  u' / {qq_taskgroup_label} / {qqq_task[code]}'
-					  u' ({qqq_user[shortname]}, {qq_date})'
-					  .format(**self.__dict__))
+					  u' / {qq_taskgroup_label} / {task}'
+					  u' ({qqq_user[shortname]}, {qq_date}, {qq_hours} hrs)'
+					  .format(task = self.qqq_task['code'] or 'NO TASK',
+							  **self.__dict__))
 
 
 	def copy(self):
