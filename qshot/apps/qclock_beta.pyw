@@ -12,9 +12,18 @@ def _showSplashScreen():
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	if len(sys.argv) == 1:
+		sys.argv.extend(['-testdb',
+						 '-log_broadcast',
+						 '-loglevel', 'DEBUG',
+						 '-logwindow'])
+
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup',
+					*imp.find_module('startup', [x])).startup()
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
 	_SPLASHSCREEN = None

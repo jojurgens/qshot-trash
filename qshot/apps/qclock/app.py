@@ -28,12 +28,6 @@ if __name__ == '__main__':
 		_x = os.path.dirname(_x)
 	module = imp.find_module('startup', [_x])
 	imp.load_module('startup', *module).startup()
-
-	if len(sys.argv)==1:
-		sys.api_version = [sys.argv[0],
-						   '-log_broadcast',
-						   '-loglevel', 'DEBUG',
-						   '-logwindow']
 	import qshot
 	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	_x = qshot.apps.qclock_beta._showSplashScreen()
@@ -338,9 +332,13 @@ class QClock(app_core.App):
 		self._log.debug('Start creating %i TaskWork entr%s'
 				  % (count, 'y' if count==1 else 'ies'))
 		assert isinstance(tasks, (list, tuple))
+
 		for task in tasks:
+			# Fetch or create TaskWork entries
 			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task, date = date)
+											  task = task.tt_id,
+											  date = date)
+
 		self._log.debug('Finished creating %i TaskWork entr%s'
 						% (count, 'y' if count==1 else 'ies'))
 		self.refresh_context(qclock_entries=True)
@@ -481,7 +479,7 @@ class CallbackHell(object):
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
 		if config.RELOAD_AFTER_SAVE:
-			datatype_changed = rows[0]['source']
+			##datatype_changed = rows[0]['source']
 			self.refresh_context(tasks=True)
 		else:
 			# We used to do a full refresh (see above) but it's much too slow,
@@ -496,7 +494,11 @@ class CallbackHell(object):
 						self._log.info('New entry - force context reload')
 						self.refresh_context(qclock_entries=True)
 						return
-					self.context.qclock_entries[i]['days'][daystr][what] = value
+					self._log.debug(
+						'Update context data - set %s on %s for %s'
+						% (what, daystr.capitalize(), self.context.qclock_entries[i])
+					)
+					self.context.qclock_entries[i]['days'][daystr]['qq_' + what] = value
 			self.push_context()
 
 	def push_context(self, *args, **kwargs):

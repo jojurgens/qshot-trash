@@ -55,6 +55,8 @@ def get_qs_hours(user_id, dates, fm_rows):
             'week': entry['date'].isocalendar()[1]
         })
 		task = record.task
+		if task.link_type==qshot.constants.QORE_TASK_LINKTYPE:
+			continue
 		if task.retired:
 			entry['task'] = None
 		else:
