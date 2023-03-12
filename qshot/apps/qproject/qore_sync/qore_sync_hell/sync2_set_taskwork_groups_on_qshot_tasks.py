@@ -16,7 +16,7 @@ from qshot.lib import prettytable
 from qshot.sql.model import Task, TaskWork
 from qshot.sql.session import get_engine
 from qshot.sql.model import Task
-from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
+from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import FUCK_THIS, chunks
 
 
 TASKWORK_TASK_QUERY = """
@@ -53,7 +53,7 @@ FROM TaskWork
 	# Perhaps use INNER JOIN on Task - this will exclude orphaned TaskWorks that
 	# aren't linked  to any Tasks but it's probably better to discover them as
 	# part of the query so that we can deal with them,
-	INNER JOIN Task             ON Taskwork.task_id              = Task.id
+	LEFT OUTER JOIN Task             ON Taskwork.task_id              = Task.id
 
 	LEFT OUTER JOIN Sequence         ON Task.sequence_id              = Sequence.id
 	LEFT OUTER JOIN Asset            ON Task.asset_id                 = Asset.id
@@ -61,12 +61,17 @@ FROM TaskWork
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-	AND TaskWork.step != 'design'
-    AND TaskWork.taskgroup_id is NULL
-	AND Task.retired = 0
+	#AND TaskWork.step != 'design'
+    #AND TaskWork.taskgroup_id is NULL
+	#AND Task.retired = 0
+	AND Task.link_type is null
 	AND (Task.sequence_id IS NOT NULL or Task.shot_id IS NOT NULL or task.asset_id IS NOT NULL)
-
-ORDER BY Project.id, Task.link_type, Asset.type"""
+    %s
+ORDER BY Project.id, Task.link_type, Asset.type
+"""  % (
+     #' AND TaskWork.id IN (22557, 22617, 22619, 22614, 22621, 22615)'
+     ''
+     )
 
 def _asset_type(asstype):
     asstype = (asstype or '').lower()
@@ -75,12 +80,14 @@ def _asset_type(asstype):
     return asstype
 
 def update_tasks__taskworks__set_taskgroup():
-    taskgroup_list = api.execute_query(
+    taskgroup_list_query = (
         "SELECT * FROM TaskGroup"
         " WHERE qshot_type IN ('sequence', 'asset') AND step<>''"
         " AND project_id IS NOT NULL"
         " AND step != 'design'"
     )
+    taskgroup_list = api.execute_query(taskgroup_list_query)
+
     #taskgroup_list = map(sdict, taskgroup_list)
     taskgroups = {}
     dupes = []

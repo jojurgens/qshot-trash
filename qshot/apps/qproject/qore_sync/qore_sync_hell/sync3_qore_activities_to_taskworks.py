@@ -137,7 +137,7 @@ def sync3_qore_activities_to_taskworks():
         }
         entries.append(params)
         i += 1
-
+        #print('{row[fm_activity_label]} / {taskgroup[label]}'.format(**locals()))
 
     i = 0
     batch_size = 1000

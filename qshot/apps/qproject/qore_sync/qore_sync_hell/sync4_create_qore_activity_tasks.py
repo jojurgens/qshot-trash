@@ -4,6 +4,7 @@ from sqlalchemy import update
 from sqlalchemy import bindparam
 from qshot.api.db import execute_query
 from qshot.sql.session import get_engine
+from qshot.sql.helpers import print_query
 from qshot.lib import prettytable
 from qshot.sql.model import Task, User, TaskWork, TaskGroup
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks # type: ignore
@@ -33,25 +34,33 @@ FROM TaskWork
     LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-    /*AND TaskWork.`date` >= '2023-02-20'
-    AND TaskWork.`date` <= '2023-02-26'
-    AND TaskWork.user_id = 828*/
+    AND Task.id IS NULL
+    /*
+	AND TaskWork.`date` >= '2023-01-09'
+	AND TaskWork.`date` <= '2023-01-15'
+    AND TaskWork.user_id = 828
+    */
 ORDER BY TaskWork.code
 """.strip()
 
 def sync4_create_qore_activity_tasks():
     mega_taskwork_query = execute_query(DRITT_QUERY)
-    #prettytable.from_dictlist(mega_taskwork_query)
+    # prettytable.from_dictlist(mega_taskwork_query)
 
     users = {usr.id: usr for usr in User.find()}
 
-    tasks = Task.find(Task.asset_id==None,
-                      Task.shot_id==None,
-                      Task.sequence_id==None,
-                      Task.project_id.notin_([213, 66, 1001]), # ignore bunch of very old tasks
-                      Task.custom_task==False,
-                      joined_load=['users']
-                      ) # type: list[Task]
+    tasks = Task.query(
+        joined_load=['users']
+        ).filter(
+            Task.asset_id==None,
+            Task.shot_id==None,
+            Task.sequence_id==None,
+            Task.project_id.notin_([213, 66, 1001]), # ignore bunch of very old tasks
+            #Task.custom_task==False
+        ) # type: list[Task]
+    print_query(tasks, skip_columns=False)
+    task = tasks.all()
+
     taskdict = {}
     for t in tasks:
         if not t.users:
@@ -87,7 +96,7 @@ def sync4_create_qore_activity_tasks():
         set_task_on_taskwork_params.append({
             '_ID_': tw['id'],
             '_NAME_': tw['name'],
-            'task_id': task.id
+            '_TASK_': task
         })
 
     Task.commit()
@@ -125,6 +134,8 @@ def sync4_create_qore_activity_tasks():
     batch_size = 1000
     for batch in chunks(set_task_on_taskwork_params, batch_size):
         i += 1
+        for entry in batch:
+            entry['task_id'] = entry['_TASK_']['id']
         print('\nChunk {chunknum}, {start}-{end} of {total} rows'
               .format(chunknum = i,
                       start = batch_size * (i-1),

@@ -138,7 +138,6 @@ def normalize_hours(filters=None, qshot_activities=False,
 	don't wanna spend more time on it than absolutely necessary
 	"""
 	#qshot.RAISE_HELL('old qclock poop')
-	LOG.debug('arntzen party')
 	args = locals().copy()
 	try:
 		args['cond'] = filters['conditions'][0]['conditions']

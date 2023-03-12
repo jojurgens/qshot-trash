@@ -14,13 +14,13 @@ def chunks(lst, n):
     for i in range(0, len(lst), n):
         yield lst[i:i + n]
 
-FUCK_THIS = 201999
+FUCK_THIS = None
 
 
 # Reset everything:
 """
-UPDATE taskwork SET taskgroup_id=NULL;
-UPDATE task SET taskgroup_id=NULL;
-DELETE FROM taskgroup;
-ALTER TABLE `qshot4_dev`.`taskgroup` AUTO_INCREMENT=1;
+UPDATE      qshot4_dev.taskwork SET taskgroup_id=NULL;
+UPDATE      qshot4_dev.task     SET taskgroup_id=NULL;
+DELETE FROM qshot4_dev.taskgroup;
+ALTER TABLE qshot4_dev.taskgroup AUTO_INCREMENT=1;
 """

@@ -22,10 +22,15 @@ from qshot.sql.model import TaskGroupDefault, TaskGroup, Project
 from qshot.sql.helpers import print_query, format_query
 import qshot.apps.qclock.api.filemaker as fm
 import qshot.api.db as db
-from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
+from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, FUCK_THIS
+
+
 
 
 class SyncParty(object):
+    """
+    Find all activities and create as taskgroups
+    """
     def __init__(self):
         (self.activities,
         self.taskgroups,
@@ -33,10 +38,17 @@ class SyncParty(object):
         self.projects) = self.get_stuff()
 
     def get_stuff(self):
-        fm_query = 'SELECT * FROM Qa_activities'# WHERE id = 201999'
-        activities = fm.execute_fm_query(fm_query, query_name='sync_acivities_taskwork') # type: list[dict] # type: ignore
+        fm_query = 'SELECT * FROM Qa_activities'
+        ##if FUCK_THIS:
+        ##    fm_query += ' WHERE id = %s' % FUCK_THIS
+        activities = fm.execute_fm_query(fm_query) # type: list[dict] # type: ignore
 
+        ##if FUCK_THIS:
+        ##    taskgroups = {tg.fm: tg
+        ##                  for tg in TaskGroup.find(TaskGroup.fm==FUCK_THIS)}
+        ##else:
         taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
+
         taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]
 
         #taskgroupsdefaults_fm  = {tgd['fm']: tgd for tgd in taskgroupsdefaults}
@@ -123,7 +135,7 @@ class SyncParty(object):
 
             # CODE
             if ac['Name']==tgd.code:
-                tg.code = '(%s)' % ac['Name']
+                tg.code = '%s*' % ac['Name']
             else:
                 SET_VALUE(tg, 'code', ac['Name'])
 
@@ -164,12 +176,7 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
-    if old_value != new_value:
-        #if column not in ('_fm_number', 'label', 'end_date',
-        #    #              '_nfi_name', '_nfi_category', '_nfi_number'
-        #    #              ):
-        print("%s - %s = '%s' > '%s'" % (taskgroup, column, old_value, new_value))
-        #
+    if old_value != new_value and column not in ('start_date', 'end_date'):
         taskgroup[column] = new_value
 
 
