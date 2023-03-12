@@ -4,6 +4,7 @@ from sqlalchemy import update
 from sqlalchemy import bindparam
 from qshot.api.db import execute_query
 from qshot.sql.session import get_engine
+from qshot.lib import prettytable
 from qshot.sql.model import Task, User, TaskWork, TaskGroup
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks # type: ignore
 
@@ -32,11 +33,16 @@ FROM TaskWork
     LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-ORDER BY TaskWork.date
+    /*AND TaskWork.`date` >= '2023-02-20'
+    AND TaskWork.`date` <= '2023-02-26'
+    AND TaskWork.user_id = 828*/
+ORDER BY TaskWork.code
 """.strip()
 
 def sync4_create_qore_activity_tasks():
-    stuff = execute_query(DRITT_QUERY)
+    mega_taskwork_query = execute_query(DRITT_QUERY)
+    #prettytable.from_dictlist(mega_taskwork_query)
+
     users = {usr.id: usr for usr in User.find()}
 
     tasks = Task.find(Task.asset_id==None,
@@ -54,7 +60,8 @@ def sync4_create_qore_activity_tasks():
         taskdict[key] = t
 
     new_tasks = []
-    for tw in stuff:
+    set_task_on_taskwork_params = []
+    for tw in mega_taskwork_query:
         key = (tw['tg.id'], tw['prj.id'], tw['usr.id'])
         if key in taskdict:
             task = taskdict[key]
@@ -77,42 +84,55 @@ def sync4_create_qore_activity_tasks():
         task.link_type    =  'Qore'
         task.status       =  'fin' if tw['tg.ended'] else 'ip'
 
-##        tw.task = task
+        set_task_on_taskwork_params.append({
+            '_ID_': tw['id'],
+            '_NAME_': tw['name'],
+            'task_id': task.id
+        })
 
     Task.commit()
-
-    #replace_sessions()
-    taskwork_query = (
-        'SELECT  id, `code`, project_id, user_id, taskgroup_id, task_id'
-        ' FROM `TaskWork`'
-        ' WHERE TaskWork.retired=0'
-        "   AND TaskWork.`date` >= '2023-02-20'"
-        "   AND TaskWork.`date` <= '2023-02-26'"
-        "   AND TaskWork.user_id = 828"
-    )
-    taskworks = execute_query(taskwork_query)
-    from qshot.lib import prettytable
-    prettytable.main(list(taskworks[0].keys()), taskworks)
-
-    suckers = []
-    params = []
-    for tw in taskworks:
-        key = (tw['taskgroup_id'], tw['project_id'], tw['user_id'])
-        if key in taskdict:
-            params.append({
-                '_ID_': tw['id'],
-                'task_id': tw['task_id']
-            })
-        else:
-            suckers.append(tw)
+##
+##    #replace_sessions()
+##    taskwork_query = (
+##        'SELECT  id, `code`, project_id, user_id, taskgroup_id, task_id'
+##        ' FROM `TaskWork`'
+##        ' WHERE TaskWork.retired=0'
+##        "   AND TaskWork.`date` >= '2023-02-20'"
+##        "   AND TaskWork.`date` <= '2023-02-26'"
+##        "   AND TaskWork.user_id = 828"
+##    )
+##    taskworks = execute_query(taskwork_query)
+##    prettytable.from_dictlist(taskworks)
+##
+##    suckers = []
+##    params = []
+##    for tw in taskworks:
+##        key = (tw['taskgroup_id'], tw['project_id'], tw['user_id'])
+##        if key in taskdict:
+##            params.append({
+##                '_ID_': tw['id'],
+##                'task_id': tw['task_id']
+##            })
+##        else:
+##            suckers.append(tw)
 
     statement = \
         update(TaskWork).where(TaskWork.id==bindparam('_ID_')) \
                         .values(
                             task_id = bindparam('task_id')
                         )
-    with get_engine().connect() as conn:
-        conn.execute(statement, params)
+    i = 0
+    batch_size = 1000
+    for batch in chunks(set_task_on_taskwork_params, batch_size):
+        i += 1
+        print('\nChunk {chunknum}, {start}-{end} of {total} rows'
+              .format(chunknum = i,
+                      start = batch_size * (i-1),
+                      end = batch_size * (i-1) + len(batch) - 1,
+                      total = len(set_task_on_taskwork_params)))
+
+        with get_engine().connect() as conn:
+            conn.execute(statement, batch)
 
 
 

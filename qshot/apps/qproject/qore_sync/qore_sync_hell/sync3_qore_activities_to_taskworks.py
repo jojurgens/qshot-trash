@@ -65,13 +65,13 @@ def get_stuff():
         taskgroups_by_shit[key].append(tg)
     multi = {k: v for k, v in taskgroups_by_shit.items() if len(v)>1}
 
-    conditions = {
-        'conditions': [
-            ['sheet_year', 'is', 2022],
-            ['sheet_month', 'is', 3],
-            ],
-        'operator': 'all'
-    }
+    #conditions = {
+    #    'conditions': [
+    #        ['sheet_year', 'is', 2022],
+    #        ['sheet_month', 'is', 3],
+    #        ],
+    #    'operator': 'all'
+    #}
     conditions = {}
 
     hours = fm.normalize_hours(conditions, qshot_activities=False)
@@ -140,19 +140,19 @@ def sync3_qore_activities_to_taskworks():
 
 
     i = 0
-    for batch in chunks(entries, 1000):
+    batch_size = 1000
+    for batch in chunks(entries, batch_size):
         i += 1
         print('\nChunk {chunknum}, {start}-{end} of {total} rows'
               .format(chunknum = i,
-                      start = 40 * (i-1),
-                      end = 40 * (i-1) + len(batch) - 1,
+                      start = batch_size * (i-1),
+                      end = batch_size * (i-1) + len(batch) - 1,
                       total = len(entries)))
-        for basj in batch:
-            print('   ' + basj['name'])
+        #for basj in batch:
+        #    print('   ' + basj['name'])
 
         with get_engine().connect() as conn:
-            pung = conn.execute(insert(TaskWork), batch)
-            ##conn.commit() # sqa 2
+            conn.execute(insert(TaskWork), batch)
 
 
 if __name__=='__main__':

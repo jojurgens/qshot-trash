@@ -25,63 +25,142 @@ import qshot.api.db as db
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
 
 
-def sync1_qore_activities_to_taskgroups():
-    fm_query = 'SELECT * FROM Qa_activities'
-    activities = fm.execute_fm_query(fm_query, query_name='sync_acivities_taskwork') # type: list[dict] # type: ignore
+class SyncParty(object):
+    def __init__(self):
+        (self.activities,
+        self.taskgroups,
+        self.taskgroupsdefaults_num,
+        self.projects) = self.get_stuff()
 
-    taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
-    taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]
+    def get_stuff(self):
+        fm_query = 'SELECT * FROM Qa_activities'# WHERE id = 201999'
+        activities = fm.execute_fm_query(fm_query, query_name='sync_acivities_taskwork') # type: list[dict] # type: ignore
 
-    taskgroupsdefaults_fm  = {tgd['fm']: tgd for tgd in taskgroupsdefaults}
-    taskgroupsdefaults_num = {tgd['number']: tgd for tgd in taskgroupsdefaults}
+        taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
+        taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]
 
-    projects = {p.fm: p for p in Project.find(Project.fm!=None)}
+        #taskgroupsdefaults_fm  = {tgd['fm']: tgd for tgd in taskgroupsdefaults}
+        taskgroupsdefaults_num = {tgd['number']: tgd for tgd in taskgroupsdefaults}
 
-    MAPPING = {
-        ('id',             'fm'),
-        #('label',          'label'),
-        ('Number',         '_fm_number'),
-        ('ended_task',     'ended'),
-        ('ending_date',    'end_date'),
-        ('Billable',  'billable'),
-    }
-    NEW = []
-    for ac in activities:
-        if ac['Number'] not in taskgroupsdefaults_num:
-            if not ac['Number']:
-                ac['Number'] = 'NULL'
-            if not  ac['activitiesstudio_id']:
-                ac['activitiesstudio_id'] = 'NULL'
-            print('INSERT INTO `qshot4`.`taskgroupdefault` '
-                  '(`category`, `category_label`,          `code`,                  `label`, `number`,    `version`, `qvisten_custom`, `fm`, `qshot_type`, `asset_type`, `step`, `created_by_str`) '
-                  "VALUES ('666 QVISTEN CUSTOM', '{Name}', 'qvisten_custom/{Name}', '{label}', {Number}, '1',        '1',            {activitiesstudio_id}, '', '', '', 'Qore');"
-                  .format(**ac))
-            continue
+        projects = {p.fm: p for p in Project.find(Project.fm!=None)}
 
-        if ac['id'] in taskgroups:
-            tg = taskgroups[ac['id']]
-        else:
-            tg = TaskGroup(code = ac['Name'],
-                           project = projects.get(ac['project_id']),
-                           created_by_str = 'Qore',
-                           add_to_session=True)
-            NEW.append(tg)
+        return (activities, taskgroups, taskgroupsdefaults_num, projects)
 
-        for fm_column, qs_column in MAPPING:
-            fm_value, qs_value = tg[qs_column], ac[fm_column]
-            if fm_value != qs_value:
-                #print(u"{tg}  {qs_column} > {fm_column}: '{fm_value}' > '{qs_value}'".format(**locals()))
-                SET_VALUE(tg, qs_column, ac[fm_column])
+    def main(self):
+        activities, taskgroups, taskgroupsdefaults_num, projects \
+            = (self.activities, self.taskgroups, self.taskgroupsdefaults_num, self.projects)
 
-        do_dang_dang(projects, ac, tg,
-                     taskgroupsdefaults_fm,
-                     taskgroupsdefaults_num)
-        tg.updated_by_str = 'Qshot'
+        MAPPING = {
+            ('id',             'fm'),
+            #('label',          'label'),
+            ('Number',         '_fm_number'),
+            ('ended_task',     'ended'),
+            ('ending_date',    'end_date'),
+            ('Billable',  'billable'),
+        }
+        NEW = []
+        for ac in activities:
+            if ac['Number'] not in taskgroupsdefaults_num:
+                if not ac['Number']:
+                    ac['Number'] = 'NULL'
+                if not  ac['activitiesstudio_id']:
+                    ac['activitiesstudio_id'] = 'NULL'
+                print('INSERT INTO `qshot4`.`taskgroupdefault` '
+                      '(`category`, `category_label`,          `code`,                  `label`, `number`,    `version`, `qvisten_custom`, `fm`, `qshot_type`, `asset_type`, `step`, `created_by_str`) '
+                      "VALUES ('666 QVISTEN CUSTOM', '{Name}', 'qvisten_custom/{Name}', '{label}', {Number}, '1',        '1',            {activitiesstudio_id}, '', '', '', 'Qore');"
+                      .format(**ac))
+                continue
 
-    for tg in NEW:
-        print('NEW: %s - %s' % (tg.code, tg.label))
+            if ac['id'] in taskgroups:
+                tg = taskgroups[ac['id']]
+            else:
+                tg = TaskGroup(code = ac['Name'],
+                               project = projects.get(ac['project_id']),
+                               created_by_str = 'Qore',
+                               add_to_session=True)
+                NEW.append(tg)
 
-    TaskGroup.commit()
+            for fm_column, qs_column in MAPPING:
+                fm_value, qs_value = tg[qs_column], ac[fm_column]
+                if fm_value != qs_value:
+                    #print(u"{tg}  {qs_column} > {fm_column}: '{fm_value}' > '{qs_value}'".format(**locals()))
+                    SET_VALUE(tg, qs_column, ac[fm_column])
+
+            self.do_dang_dang(projects, ac, tg,
+                              [],
+                              taskgroupsdefaults_num)
+            tg.updated_by_str = 'Qshot'
+
+        for tg in NEW:
+            print('NEW: %s - %s' % (tg.code, tg.label))
+
+        TaskGroup.commit()
+
+    def do_dang_dang(self,
+                     projects,
+                     ac,
+                     tg, # type: TaskGroup
+                     taskgroupsdefaults_fm, taskgroupsdefaults_num):
+        # Remove values from TaskGroup if they match the TaskGroupDefault value
+        SET_VALUE(tg, 'project', projects.get(ac['project_id']))
+
+        tgd = taskgroupsdefaults_num[ac['Number']]
+        SET_VALUE(tg, '_nfi_name', tgd.code)
+        SET_VALUE(tg, '_nfi_category', tgd.category)
+        SET_VALUE(tg, '_nfi_number', tgd.number)
+        SET_VALUE(tg, '_fm_number', ac['Number'])
+        tg.taskgroupdefault_id = tgd.id
+
+        errors = []
+        if tgd:
+
+            # CATEGORY
+            tg_category = prettify('', ac['category_label'])
+            if tg_category==tgd.category_label:
+                tg.category = ''
+            else:
+                tg.category = tg_category
+
+            # CODE
+            if ac['Name']==tgd.code:
+                tg.code = '(%s)' % ac['Name']
+            else:
+                SET_VALUE(tg, 'code', ac['Name'])
+
+            # LABEL
+            if prettify('', ac['label'])==tgd.label:
+                tg.label = ''
+            else:
+                SET_VALUE(tg, 'label', ac['label'])
+
+            # qshot_type step asset_type
+            for ac_col, tgd_col in [
+                ('qs_entity_type', 'qshot_type'),
+                ('qs_step',        'step'),
+                ('qs_asset_type',  'asset_type')]:
+                if not ac[ac_col]:
+                    ac[ac_col] = ''
+                if (tgd[tgd_col] or '').lower() != ac[ac_col].lower():
+                    #errors.append("{tgd_col}: '{tgd_value}'/'{ac[ac_col]}'"
+                    #              .format(tgd_value=tgd[tgd_col], **locals()))
+                    errors.append('%s not set on Qore activity (%s)'
+                                  % (ac_col, tgd[tgd_col]))
+                tg[tgd_col] = ac[ac_col]
+
+            if errors:
+                tg.errors = '; '.join(errors)
+
+            if tg.qshot_type:
+                if tg.qshot_type=='asset':
+                    tg.qshot_type = 'Asset'
+
+                if tg.qshot_type=='sequence':
+                    tg.qshot_type = 'Sequence'
+
+            elif tgd.category in ('61 ADMINISTRASJON', '61 ADMINISTRATION', '666 QVISTEN CUSTOM', '49 IT'):
+                tg.qshot_type = 'Studio'
+            else:
+                tg.qshot_type = 'Project'
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
@@ -93,71 +172,7 @@ def SET_VALUE(taskgroup, column, new_value):
         #
         taskgroup[column] = new_value
 
-def do_dang_dang(projects,
-                 ac,
-                 tg, # type: TaskGroup
-                 taskgroupsdefaults_fm, taskgroupsdefaults_num):
-    # Remove values from TaskGroup if they match the TaskGroupDefault value
-    SET_VALUE(tg, 'project', projects.get(ac['project_id']))
-
-    tgd = taskgroupsdefaults_num[ac['Number']]
-    SET_VALUE(tg, '_nfi_name', tgd.code)
-    SET_VALUE(tg, '_nfi_category', tgd.category)
-    SET_VALUE(tg, '_nfi_number', tgd.number)
-    SET_VALUE(tg, '_fm_number', ac['Number'])
-    tg.taskgroupdefault_id = tgd.id
-
-    errors = []
-    if tgd:
-
-        # CATEGORY
-        tg_category = prettify('', ac['category_label'])
-        if tg_category==tgd.category_label:
-            tg.category = ''
-        else:
-            tg.category = tg_category
-
-        # CODE
-        if ac['Name']==tgd.code:
-            tg.code = '(%s)' % ac['Name']
-        else:
-            SET_VALUE(tg, 'code', ac['Name'])
-
-        # LABEL
-        if prettify('', ac['label'])==tgd.label:
-            tg.label = ''
-        else:
-            SET_VALUE(tg, 'label', ac['label'])
-
-        # qshot_type step asset_type
-        for ac_col, tgd_col in [
-            ('qs_entity_type', 'qshot_type'),
-            ('qs_step',        'step'),
-            ('qs_asset_type',  'asset_type')]:
-            if not ac[ac_col]:
-                ac[ac_col] = ''
-            if (tgd[tgd_col] or '').lower() != ac[ac_col].lower():
-                #errors.append("{tgd_col}: '{tgd_value}'/'{ac[ac_col]}'"
-                #              .format(tgd_value=tgd[tgd_col], **locals()))
-                errors.append('%s not set on Qore activity (%s)'
-                              % (ac_col, tgd[tgd_col]))
-            tg[tgd_col] = ac[ac_col]
-
-        if errors:
-            tg.errors = '; '.join(errors)
-
-        if tg.qshot_type:
-            if tg.qshot_type=='asset':
-                tg.qshot_type = 'Asset'
-
-            if tg.qshot_type=='sequence':
-                tg.qshot_type = 'Sequence'
-
-        elif tgd.category in ('61 ADMINISTRASJON', '61 ADMINISTRATION', '666 QVISTEN CUSTOM', '49 IT'):
-            tg.qshot_type = 'Studio'
-        else:
-            tg.qshot_type = 'Project'
-
 
 if __name__=='__main__':
-    sync1_qore_activities_to_taskgroups()
+    buttfucker = SyncParty()
+    buttfucker.main()

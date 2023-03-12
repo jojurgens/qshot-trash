@@ -1,4 +1,4 @@
-
+from qshot.qsix import unicode
 from qshot.sql import session
 from sqlalchemy.sql import text
 import sqlalchemy.engine.base
@@ -122,11 +122,13 @@ def execute(
 
 	response = list(map(MegaQueryRow, result)) # type: list[MegaQueryRow]
 	if response:
-		response[0]._QUERY = printable_query
+		for row in response:
+			row._QUERY = printable_query
 		print('-' * 100)
 		print('/* mega_shitball_query.execute() */')
-		print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
-		print('\n'.join(map(str, response)))
+		#print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
+		print(printable_query)
+		print('\n'.join(map(unicode, response)))
 		print('-' * 100)
 	return response
 
@@ -167,8 +169,8 @@ class MegaQueryRow(sdict):
 		else:
 			self.data_type = '%s Tasks' %  data['task.link_type'].capitalize()
 
-		self.qq_taskgroup_category = data['taskgroup.category']
-		self.qq_taskgroup_label    = data['taskgroup.label']
+		self.qq_taskgroup_category = data['taskgroup.category'] or ''
+		self.qq_taskgroup_label    = data['taskgroup.label'] or ''
 ##		self.qq_taskgroup_number   = data['taskgroup.number']
 ##		self.qq_taskgroup_start_date=data['taskgroup.start_date']
 ##		self.qq_taskgroup_end_date = data['taskgroup.end_date']
@@ -177,13 +179,13 @@ class MegaQueryRow(sdict):
 ##		self.qq_taskgroup_id       = data['taskgroup_id']
 		self.qq_id                 = data['id']
 ##		self.qq_code               = data['code']
-		self.qq_name               = data['name']
+		self.qq_name               = data['name'] or ''
 		self.qq_date               = data['date']
 ##		self.qq_username           = data['username']
-		self.step                  = data['step']
+		self.step                  = data['step'] or ''
 ##		self.qq_step               = data['step']
-		self.qq_hours              = data['hours']
-		self.qq_comment            = data['comment']
+		self.qq_hours              = data['hours'] or 0
+		self.qq_comment            = data['comment'] or ''
 ##		self.qq__metadata          = data['_metadata']
 ##		self.qq_project_id         = data['project.id']
 		self.projectname           = data['project.code']

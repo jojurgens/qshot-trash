@@ -12,7 +12,8 @@ from sqlalchemy import update
 from sqlalchemy import bindparam
 
 from qshot import api, sdict
-from qshot.sql.model import Task
+from qshot.lib import prettytable
+from qshot.sql.model import Task, TaskWork
 from qshot.sql.session import get_engine
 from qshot.sql.model import Task
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
@@ -60,73 +61,89 @@ FROM TaskWork
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-	AND TaskWork.hours <> 0
-	AND TaskWork.retired = 0
+	AND TaskWork.step != 'design'
+    AND TaskWork.taskgroup_id is NULL
 	AND Task.retired = 0
 	AND (Task.sequence_id IS NOT NULL or Task.shot_id IS NOT NULL or task.asset_id IS NOT NULL)
 
-ORDER BY TaskWork.date"""
+ORDER BY Project.id, Task.link_type, Asset.type"""
 
-def sync2_set_taskwork_groups_on_qshot_tasks():
+def _asset_type(asstype):
+    asstype = (asstype or '').lower()
+    if asstype and asstype not in ('char', 'prop', 'set'):
+        return 'prop'
+    return asstype
+
+def update_tasks__taskworks__set_taskgroup():
     taskgroup_list = api.execute_query(
         "SELECT * FROM TaskGroup"
         " WHERE qshot_type IN ('sequence', 'asset') AND step<>''"
-        " AND project_id IS NOT NULL")
-    taskgroup_list = map(sdict, taskgroup_list)
+        " AND project_id IS NOT NULL"
+        " AND step != 'design'"
+    )
+    #taskgroup_list = map(sdict, taskgroup_list)
     taskgroups = {}
     dupes = []
     for tg in taskgroup_list:
         key = (
-            tg.project_id,
-            tg.qshot_type.lower(), # type: ignore
-            tg.asset_type.lower(), # type: ignore
-            tg.step.lower()        # type: ignore
-        )
+            tg['project_id'],
+            tg['qshot_type'].lower(), # type: ignore
+            _asset_type(tg['asset_type']).lower(), # type: ignore
+            tg['step'].lower() # type: ignore
+        ) # type: tuple(int, str, str, str)
+        tg['_KEY'] = key
         if key in taskgroups:
-            dupes.append(taskgroups[key].fm)
-            dupes.append(tg.fm)
+            dupes.append((key, taskgroups[key]['fm']))
+            dupes.append((key, tg['fm']))
         else:
             taskgroups[key] = tg
 
     giga = api.execute_query(TASKWORK_TASK_QUERY)
-    giga = map(sdict, giga)
+    #giga = map(sdict, giga)
 
     taskwork_params = []
     task_params = []
+    taskgroups_used = {}
 
-    for gig in giga:  # gig = giga[2222]
-        key = (gig.project_id,
-               gig.task_link_type.lower(),# type: ignore
-               (gig.asset_type or '').lower(),# type: ignore
-               gig.task_step.lower())# type: ignore
+    for gig in giga:  ## gig = giga[2222]
+        key = (gig['project_id'],
+               gig['task_link_type'].lower(), # type: ignore
+               _asset_type(gig['asset_type']), # type: ignore
+               gig['task_step'].lower()) # type: ignore
+
         if key in taskgroups:
-            print(key)
-            tg = taskgroups[key]
+            taskgroups_used[key] = taskgroups.pop(key)
+
+        if key in taskgroups_used:
+            tg = taskgroups_used[key]
             taskwork_params.append({
-                'asset_type':    gig.asset_type,
-                'step':          gig.task_step,
-                'link_type':     gig.task_link_type,
-                'taskgroup_id':  tg.id,
-                '_ID_':          gig.id
+                'asset_type':    gig['asset_type'],
+                'step':          gig['task_step'],
+                'link_type':     gig['task_link_type'],
+                'taskgroup_id':  tg['id'],
+                '_ID_':          gig['id'],
+                '_TASK_ID_':     gig['task_id']
             })
             task_params.append({
-                'taskgroup_id': tg.id,
-                '_ID_': gig.task_id
+                'taskgroup_id': tg['id'],
+                '_ID_': gig['task_id']
             })
+        else:
+            print('NOTFOUND:', gig['project_code'], key, gig)
 
 
-##    taskwork_statement = \
-##        update(TaskWork).where(TaskWork.id==bindparam('_ID_')) \
-##                        .values(
-##                            asset_type    = bindparam('asset_type'),
-##                            step          = bindparam('step'),
-##                            link_type     = bindparam('link_type'),
-##                            taskgroup_id  = bindparam('taskgroup_id')
-##                        )
-##
-##    for batch in chunks(taskwork_params, 1000):
-##        with get_engine().connect() as conn:
-##            conn.execute(taskwork_statement, batch)
+    taskwork_statement = \
+        update(TaskWork).where(TaskWork.id==bindparam('_ID_')) \
+                        .values(
+                            asset_type    = bindparam('asset_type'),
+                            step          = bindparam('step'),
+                            link_type     = bindparam('link_type'),
+                            taskgroup_id  = bindparam('taskgroup_id')
+                        )
+
+    for batch in chunks(taskwork_params, 5000):
+        with get_engine().connect() as conn:
+            conn.execute(taskwork_statement, batch)
 
 
     task_statement = \
@@ -135,11 +152,11 @@ def sync2_set_taskwork_groups_on_qshot_tasks():
                          taskgroup_id = bindparam('taskgroup_id')
                      )
 
-    for batch in chunks(task_params, 1000):
+    for batch in chunks(task_params, 5000):
         with get_engine().connect() as conn:
             conn.execute(task_statement, batch)
 
 
 if __name__=='__main__':
     #sync1_qore_activities_to_taskgroups()
-    sync2_set_taskwork_groups_on_qshot_tasks()
+    update_tasks__taskworks__set_taskgroup()
