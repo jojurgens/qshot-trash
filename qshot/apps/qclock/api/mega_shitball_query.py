@@ -15,8 +15,9 @@ SELECT
 	     TaskGroup.label,
 		 TaskGroupDefault.label )
 		 AS "taskgroup.label",
+
 	TaskGroupDefault.number AS "taskgroup.number",
-	TaskGroup.id            AS "taskgroup.taskgroup_id",
+	TaskGroup.id            AS "taskgroup.id",
 	TaskGroup.start_date    AS "taskgroup.start_date",
 	TaskGroup.end_date      AS "taskgroup.end_date",
 	TaskGroup.ended         AS "taskgroup.ended",
@@ -154,8 +155,8 @@ class MegaQueryRow(sdict):
 		for k, v in data.items():
 			if '.' in k:
 				k1, k2 = k.split('.')
-				self.__dict__.setdefault('qqq_' + k1, {})
 				self['qqq_' + k1][k2] = v
+				self['qqq_' + k1]['entity_type'] = k1.capitalize()
 			else:
 				#self[k] = v
 				self.qqq_taskwork[k] = v

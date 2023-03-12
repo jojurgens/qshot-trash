@@ -65,8 +65,10 @@ class App(object):
 
 	def push_context(self):
 		"""
-		Each time context changes, we iter through all child objects (usyally Qt widgets) that
-		have registered themselves with the app by calling ``app.connect()``.
+		Each time context changes, we iter through all child objects (usually
+		Qt widgets) that have registered themselves with the app by calling
+		``app.connect()``.
+
 		Any object that has a method named either ``contextChanged`` or
 		``context_changed`` are called with the context. It is then up to each
 		individual child object to update itself with the relevant data.
@@ -74,9 +76,11 @@ class App(object):
 		We then look for child objects that have registered interest in specific
 		context data, and push it to them if the data in question has changed.
 
-		Note that whereas connected children receive all context changes, and
-		need to decide on their own what to do with it, objects that subscribe
-		to specific data, only receive it if the value has changed.
+		Note that whereas connected children receive a complete context through
+		``contextChanged`` or ``context_changed``, must decide on their own what
+		to do with it the context data. They receive an updated context every
+		time it is changed, whereas objects that subscribe to specific data,
+		only receive it if the value has changed.
 		"""
 		self._log.debug('Push context `%s`' % self.context)
 		for child in self._children:
@@ -95,6 +99,10 @@ class App(object):
 
 				# Call the contextChanged/context_changed method
 				try:
+					self._log.debug('Call {}.{}()'.format(
+						str(func).split('of <')[-1].split(' ()')[0],
+						func.__name__
+					))
 					func(self.context)
 				except Exception as err:
 					if 'dev' in __file__:
@@ -130,8 +138,11 @@ class App(object):
 				else:
 					blocked = None
 
+				self._log.debug('Push data {} to {}'.format(
+					list(data.keys()),
+					str(child).split('qshot.apps.qclock')[-1].split(' object')[0]
+				))
 				data['_pushed'] = dt.datetime.now()
-
 				child.propsChanged(data)
 
 				if blocked is not None:

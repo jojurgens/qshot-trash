@@ -22,21 +22,43 @@ class DebigWidget(QtGui.QPlainTextEdit):
 
 	def loadPanel(self, parentPageData):
 		data = parentPageData[0].copy()
+		sql_query = data.pop('_QUERY')
 		[data.pop(k, None) for k in ('_db_row', 'entity_type', 'icon', 'hello', )]
 		days = {}#data.pop('days')
-		for d, daydata in data.pop('days').items():
-			dayentry = {}
-			for k in ('activity', 'qq_date', 'qq_id', 'qq_hours', 'qq_comment'):
-				if daydata.get(k):
-					dayentry[k] = daydata[k]
-			days[d] = dayentry
-		data['DAYS'] = days
-		data['qqq_task']['entity_type'] = 'Task'
-		data['qqq_task'] = qshot._entity_hash(data['qqq_task'])
-		data['TASKGROUP'] = data.pop('qqq_taskgroup')
-		data['TASKWORK'] = data.pop('qqq_taskwork')
+		if qshot._QCLOCK_VERSION==3:
+			for d, daydata in data.pop('days').items():
+				dayentry = {}
+				for k in ('activity', 'qq_date', 'qq_id', 'qq_hours', 'qq_comment'):
+					if daydata.get(k):
+						dayentry[k] = daydata[k]
+				days[d] = dayentry
+			data['DAYS'] = days
+			data['qqq_task']['entity_type'] = 'Task'
+			data['qqq_task'] = qshot._entity_hash(data['qqq_task'])
+			data['TASKGROUP'] = data.pop('qqq_taskgroup')
+			data['TASKWORK'] = data.pop('qqq_taskwork')
+		else:
+			for d, daydata in data.pop('days').items():
+				#dayentry = {k: daydata[k] for k in  ('date', 'id', 'hours', 'comment')}
+				#	if daydata.get(k):
+				#		dayentry[k] = daydata[k]
+				#	dayentry['activity'] = {k: dayentry['activity'][k]
+				#							for k in ('label', 'name', 'number')}
+				days[d] = {k: daydata[k] for k in  ('date', 'id', 'hours', 'comment')}
+			data['DAYS'] = days
+			data.pop('qore_crap')
+			data['fm_employee'] = {k: data['fm_employee'][k] for k in ('nickname', 'id')}
+			data['fm_project']  = {k: data['fm_project'][k]  for k in ('name', 'id', 'code')}
+
+
 		import pprint
-		self.setPlainText(pprint.pformat(data).replace("u'", "'"))
+		text = '%s\n%s\n%s' % (
+			pprint.pformat(data).replace("u'", "'"),
+			'*' * 50,
+			sql_query
+		)
+		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
+		self.setPlainText(text)
 
 
 class Page(entity_page.EntityPage):

@@ -1,8 +1,7 @@
-from qshot import sdict, TYPE_CHECKING
+from qshot import sdict, TYPE_CHECKING, _QCLOCK_VERSION
 from qshot.config.tasks.step import STEPS3
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
-from .config import MEGA_SHITBALL_QUERY
 
 if TYPE_CHECKING:
 	from .api.mega_shitball_query import MegaQueryRow
@@ -96,7 +95,7 @@ class TaskData(sdict):
 		seq, asset = data.get('sequence'), data.get('asset')
 		self.tt_link_type = data['link_type'] # type: str
 		self.tt_asset     = EntityData(asset) if asset else None # type: EntityData | None
-		self.tt_sequence  = EntityData(seq) if asset else None # type: EntityData | None
+		self.tt_sequence  = EntityData(seq) if seq else None # type: EntityData | None
 		self.tt_status    = data['status'] # type: str
 		self.tt_id        = data['id'] # type: int
 		self.tt_code      = data['code'] # type: str
@@ -129,17 +128,19 @@ class QsActivityRow(sdict):
 				if k not in ('day', 'date', 'qore_crap', 'day_name',
 							 'created', 'qore_id', 'comment')}
 		super(QsActivityRow, self).__init__(data)
-		if MEGA_SHITBALL_QUERY:
-			self.tgrow_name = data['qq_name'] # type: str
-		else:
-			self.tgrow_name = data['name'] # type: str
+		prefix = 'qq_' if _QCLOCK_VERSION else ''
+		self.tgrow_name = data[prefix+'name'] # type: str
 
 	def __repr__(self):
-		return "<QsActivityRow '%s'>" % self.tgrow_name.encode(errors='xmlcharrefreplace')
+		try:
+			name = str(self.tgrow_name)
+		except:
+			name = str(self.tgrow_name.encode(errors='xmlcharrefreplace'))
+		return "<QsActivityRow '%s'>" % name
 
 class QsDayEntry(sdict):
 	def __init__(self, data):
-		if MEGA_SHITBALL_QUERY:
+		if qshot._QCLOCK_VERSION==3:
 			asdasdasdasd
 		else:
 			data2 = {k: data[k] for k in ('activity', 'date',

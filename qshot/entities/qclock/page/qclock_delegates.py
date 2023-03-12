@@ -3,7 +3,7 @@ from __future__ import print_function
 from __future__ import division
 import datetime as dt
 from qshot import qgrid, TYPE_CHECKING
-from qshot.qt import QtGui, QtCore, Qt, _PYSIDE2
+from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
@@ -13,7 +13,6 @@ LOG = loggers.getLogger(__name__)
 
 if TYPE_CHECKING:
 	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow, DayPlaceHolder
-from qshot.apps.qclock.config import MEGA_SHITBALL_QUERY
 
 
 class HoursDelegate(qgrid.delegates.BaseDelegate):

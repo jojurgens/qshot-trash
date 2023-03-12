@@ -2,7 +2,10 @@ import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot.apps.qclock.config import constants
 import qshot.gui.tooltips as qhelp
-import qshot.apps.qclock.app
+if qshot._QCLOCK_VERSION==2:
+	import qshot.apps.qclock_qore.app as qclock_app
+else:
+	import qshot.apps.qclock.app as qclock_app
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -12,7 +15,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		if qshot._RUNNING_QCLOCK:
 			app = qshot.get_app(self)
-			isinstance(app, qshot.apps.qclock.app.QClock)
+			isinstance(app, qclock_app.QClock)
 			self.makeAction("Zero All",
 							lambda: app.zero_rows(self.selectedEntities()), # Call qclock app directly. Signals are boring
 							qicons.actions.kill,

@@ -4,10 +4,9 @@
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
-from qshot.apps.qclock_old.ui import header2_ui
 from qshot.qt import QtGui, QtCore, Qt, qthelpers as qth
-from .. import config
-from qshot.qsix import unicode
+
+from . import header_ui
 
 class Header(QtGui.QWidget):
 	submitClicked = QtCore.Signal()
@@ -18,11 +17,12 @@ class Header(QtGui.QWidget):
 	def __init__(self, parent, user, date):
 		super(Header, self).__init__(parent)
 		self.setFixedHeight(72)
-		self.ui = self.ui = header2_ui.Ui_Form()
+		self.ui = self.ui = header_ui.Ui_Form()
 
 		self.ui.setupUi(self)
 		if not qshot._PY3:
 			self.ui.py3warning.hide()
+		self.ui.label.setText(u'QCOCK 3 alpha')
 		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
 

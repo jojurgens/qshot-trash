@@ -60,7 +60,7 @@ class Api(object):
 		Fetch data formatted the way it will be displayed in the grid. This is currently
 		used for the week view. Skips empty entries if ``hide_empty`` is True
 		""" # ai docs
-		if config.MEGA_SHITBALL_QUERY:
+		if qshot._QCLOCK_VERSION==3:
 			from . import reader
 			data = reader.get_weekview_hours(user=user,
 											 week=week,
@@ -68,7 +68,8 @@ class Api(object):
 		else:
 			sqh.replace_sessions()
 			from . import merge_hours
-			data = merge_hours.get_weekview_hours(user=user, week=week,
+			data = merge_hours.get_weekview_hours(user=user,
+												  week=week,
 												  hide_empty=hide_empty)
 		return data
 
@@ -77,7 +78,7 @@ class Api(object):
 		result = {'message': '', 'work': None}
 		row = rows[0]
 		sqh.replace_sessions()
-		if config.MEGA_SHITBALL_QUERY:
+		if qshot._QCLOCK_VERSION==3:
 			work = taskwork.find_or_create(user = user,
 										   task = row['qqq_task'],
 										   date = row['days'][day]['qq_date'],

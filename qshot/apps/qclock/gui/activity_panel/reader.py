@@ -49,7 +49,7 @@ class Reader(object):
 		self._log.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
 						.format(**project)) # type: ignore
 		querystr = """
-SELECT
+SELECT /* hello: 23djk028 */
 	tgdef.version AS "version",
 	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
 	tgdef.code AS tdef_code,
@@ -67,9 +67,10 @@ FROM
 	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
 	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
 WHERE prj.id={project_id}
-ORDER BY tgdef.category, tgdef.label # 23djk028
+ORDER BY tgdef.category, tgdef.label
+
 """.strip().format(project_id=project.pp_id)
-		print(querystr + ' # 23djk028')
+		print(querystr)
 		taskgroups = execute_query(querystr)
 		taskgroups_dict = {}
 		for tg in taskgroups:

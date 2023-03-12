@@ -5,7 +5,6 @@ import qshot.entities.version.page.version_cell as version_cell
 import qshot.apps.qclock.config as qclock_config
 from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
-from qshot.apps.qclock.config import MEGA_SHITBALL_QUERY
 
 if qshot.TYPE_CHECKING:
 	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow
@@ -111,7 +110,7 @@ class FormWidget(entity_form.FormWidget):
 		if qshot.DEBUGMODE:
 			self.gui.titleLabel.setText('%s (%s)' % (values['activity_label'],
 			                                         self._loadCounter))
-		elif MEGA_SHITBALL_QUERY:
+		elif qshot._QCLOCK_VERSION==3:
 			self.gui.titleLabel.setText(values['qq_taskgroup_label'])
 		else:
 			self.gui.titleLabel.setText(values['activity_label'])
@@ -119,7 +118,6 @@ class FormWidget(entity_form.FormWidget):
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
 			day = values['days'][d] # type: MegaQueryRow | DayPlaceHolder
 			try:
-				MEGA_SHITBALL_QUERY
 				date    = day.qq_date
 				hours   = day.qq_hours
 				comment = day.qq_comment
