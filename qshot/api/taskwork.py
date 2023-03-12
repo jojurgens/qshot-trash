@@ -1,56 +1,93 @@
+# pyright: reportGeneralTypeIssues=false
+
 from __future__ import absolute_import
 
 
 __all__ = ['find_or_create']
 
 
-import time
 from datetime import datetime, date, timedelta
-import warnings
 
 import qshot
+import qshot.constants as c
 from qshot.sql.model import TaskWork
-
-from . find import find, find_one
+from . find import find
 from . import _base
 from . import task as api_task
 from .find import _gui_find_one
+if qshot.TYPE_CHECKING:
+	from qshot.sql.model import *
+
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
 
-def find_or_create(user,
-				   task = None,  # type: dict | TaskWork
-				   entity = None,
+def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
+				   task = None,  # type: dict | Task # type: ignore
+				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
 				   step = '',
-				   date = None,
+				   date = None, # type: str | date | datetime | None
 				   return_type = 'gui',
-				   debug = None,
+				   debug = None, # type: dict | None
 				   add_to_session = True,
 				   commit = True):
+	"""
+    Creates or finds an existing TaskWork entry for a given task, user, and date.
+
+    Args:
+        user: Resolvable user (email, shortname, id or data)
+        task: Resolvable task (dict or Task/TaskEntity).
+        entity: Resolveable Asset, Sequence or Task object. If none, this will
+		        be extracted from given task object
+        step: Step for task.
+        date: Date of taskwork entry.
+        return_type: Type of return, either 'gui' or 'declarative'.
+        debug: Debug parameters dict.
+        add_to_session (bool): Whether to add new TaskWork to session.
+        commit (bool): Whether to commit the session.
+
+    Returns:
+        Returns TaskWork entry for given task, user, and date.
+	"""
+
+	LOG.info('Find or create TaskWork entry on %s, with task=%s, entity=%s, user=%s'
+			 % (date,
+				task['code'] if task else 'NA',
+				entity['code'] if entity else 'NA',
+				user['shortname'] if user else 'NA'))
 	debug = debug or {}
 	task_is_new = True
+
+	# Resolve the given task or entity to their corresponding object types
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
-		task = _base.resolve('Task', task or entity)
-		entity = api_task.linked_entity(task)
+		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
+		if task.link_type==c.QORE_TASK_LINKTYPE:
+			assert entity is None
+		else:
+			entity = api_task.linked_entity(task) # type: Asset | Sequence  # type: ignore
+			LOG.debug(u'Resolved entity %s' % entity)
 		task_is_new = False
-	else:
+
+	elif task.link_type != c.QORE_TASK_LINKTYPE:
 		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity)
+		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
 		if task:
-			task  = _base.resolve('Task', task)
+			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
 			task_is_new = False
 
 	if not task:
-		# Transparently fetch existing task for this entity/step, or create it
+		# Fetch existing task for this entity/step, or create it
 		assert step
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
 			task, task_is_new = task
 			LOG.debug('Created new task %s' % task)
+	else:
+		LOG.debug('Use existing task %s' % task)
+
 
 	if not step:
 		step = task.step
@@ -71,26 +108,20 @@ def find_or_create(user,
 		LOG.debug('Found existing entry: %s' % work)
 	else:
 		# Nah, it didn't. Create it
-		if entity.entity_type=='Asset':
-			assettype = entity['type'].lower()
-			if assettype not in ('char', 'prop', 'set'):
-				assettype = 'prop'
-			groupname = '{user[shortname]}/{entity[projectname]}/{assettype}-{step}'.format(**locals())
-		else:
-			groupname = '{user[shortname]}/{entity[projectname]}/seq-{step}'.format(**locals())
+		groupname, name = _get_taskwork_name(task, entity, user, date)
 
 		data = {
-			'code': task.code.replace('_'+task.step, ''),
-			'name': '%s / %s - %s (%s) %s' % (task.projectname, task.code,
-											 user['shortname'], date, task_is_new),
-			'_thumbnail': task._thumbnail,
-			'task': task,
-			'user': user,
-			'username': user['shortname'], # lazy ass helper column - not to be used in production
-			'project': task.project,
-			'date': date,
-			'step': task.step,
-			'groupname': groupname
+			'code':         task.code.replace('_'+task.step, ''),
+			'name':         name,
+			'task':         task,
+			'user':         user,
+			'username':     user['shortname'], # lazy ass helper column - not to be used in production
+			'project':      task.project,
+			'date':         date,
+			'step':         task.step,
+			'groupname':    groupname,
+			'taskgroup_id': task.taskgroup_id,
+			'_thumbnail':   task._thumbnail,
 		}
 		work = TaskWork(**data)
 
@@ -107,6 +138,42 @@ def find_or_create(user,
 			return _gui_find_one('TaskWork', id=work.id), new
 		else:
 			return _gui_find_one('TaskWork', id=work.id)
+
+def _get_taskwork_name(task, entity, user, date):
+	if task.link_type == c.QORE_TASK_LINKTYPE:
+		groupname = (
+			'{user[shortname]}/{task[projectname]}'
+			'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
+		)
+		tw_name = (
+			u'{task[projectname]} / '
+			u'{category} / {task[taskgroup][label]}'
+			u' - {user[shortname]} ({date})'
+			).format(
+				category = (task.taskgroup.category
+							or task.taskgroup.taskgroupdefault.label),
+				**locals()
+			).replace('\r', ' ')
+	else:
+		tw_name = (
+			'{task[projectname]} / {task[code]}'
+			' - {user[shortname]} ({date})'
+		).format(**locals())
+
+		if entity.entity_type=='Asset':
+			assettype = entity['type'].lower()
+			if assettype not in ('char', 'prop', 'set'):
+				assettype = 'prop'
+			groupname = (
+				'{user[shortname]}/{entity[projectname]}'
+				'/{assettype}-{task[step]}'.format(**locals())
+			)
+		else:
+			groupname = (
+				'{user[shortname]}/{entity[projectname]}'
+				'/seq-{task[step]}'.format(**locals())
+			)
+	return groupname, tw_name
 
 
 def copy_previous_day(user, target_date=None, max_previous_days=30):
@@ -132,7 +199,9 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 			return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
 		prev_day = prev_day - timedelta(days=1)
 		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork', date=prev_day.strftime('%Y-%m-%d'), user_id=user['id'])
+		rows = find('TaskWork',
+					date=prev_day.strftime('%Y-%m-%d'),
+					user_id=user['id']) # type: list[TaskWork]
 		if rows:
 			break
 	assert prev_day != target_date
