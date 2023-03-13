@@ -51,7 +51,8 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
                         flat = True
                         clicked = mycallback)
 """
-from __future__ import print_function
+# pyright: reportGeneralTypeIssues=false, reportUndefinedVariable=false
+
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt

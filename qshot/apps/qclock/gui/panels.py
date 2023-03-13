@@ -346,9 +346,9 @@ class SummaryWidget(qtw.Widget):
 		entries = context.qclock_entries
 		days = {}
 		total = 0
-		for day in ['mon', 'tue', 'wed', 'thu',
-					'fri', 'sat', 'sun']:
-			hours = sum([(x['days'][day].get('hours', 0) or 0) for x in entries])
+		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
+			hours = sum([(x['days'][day].get('qq_hours') or 0)
+						 for x in entries])
 			days[day] = hours
 			total += hours
 			self.dayLabels[day].setText(str(hours))

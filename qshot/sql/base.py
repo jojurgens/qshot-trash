@@ -766,9 +766,10 @@ class ProjectLink_mixin(object):
 	# lazy though
 	@sq.declared_attr
 	def project_id(cls):
-		return sq.Column('project_id', sq.Integer,
-						 sq.ForeignKey(cap('Project.id'), use_alter=True,
-									   name='fk_'+cls.__tablename__+'_project_id'))
+		fk = sq.ForeignKey(cap('Project.id'), 
+                     	   use_alter=True,
+						   name='fk_' + cls.__tablename__ + '_project_id')
+		return sq.Column('project_id', sq.Integer, fk) # type: int | sqlalchemy.orm.attributes.InstrumentedAttribute
 
 	@sq.declared_attr
 	def project(cls):

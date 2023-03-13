@@ -1,7 +1,7 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import absolute_import
-import os, sys, time, datetime
+import os, sys, datetime
 
 def _showSplashScreen():
 	import _qshot_bootstrap
@@ -28,7 +28,6 @@ if __name__=='__main__':
 else:
 	_SPLASHSCREEN = None
 
-import qshot
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')

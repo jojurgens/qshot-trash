@@ -100,11 +100,11 @@ class QClockWindow2(window.FunkyWindow):
 
 		if total >= 9:
 			reply = QtGui.QMessageBox.question(self,
-		                                       'Working too hard?',
-		                                       ("You have logged %.1f hours today."
-		                                        "\nAre you sure this number is correct?" % total),
-		                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                       QtGui.QMessageBox.Yes)
+				'Working too hard?',
+				("You have logged %.1f hours today."
+				 "\nAre you sure this number is correct?" % total),
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.No:
 				return
 

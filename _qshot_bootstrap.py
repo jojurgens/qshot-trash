@@ -43,7 +43,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = False
+DEBUGMODE = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 
 # =============================================================================

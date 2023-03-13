@@ -105,7 +105,6 @@ WHERE  usr.id = %i
 	return sorted(active_recent, key = lambda t: t['code'])
 
 def get_fmhours_normalized(filters, query_name=''):
-	qshot.RAISE_HELL('old qclock poop')
 	if qshot._RUNNING_QCLOCK and not query_name:
 		qshot.RAISE_HELL('query name')
 

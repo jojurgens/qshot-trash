@@ -143,20 +143,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': '', 'display': ''}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([(day.get('hours') or 0)
+		qq = 'qq_' if qshot._QCLOCK_VERSION==3 else ''
+		total = sum([(day.get(qq+'hours') or 0)
 		             for day in rowDataX['days'].values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')
 		}
 
-	def titleDataSetter(self, x, xx,
-						colConfigX,
-						rowDataX # type: dict # (MegaQueryRow)
-						):
-##		prname = (rowDataX.qq_project_name['qshot_project'].get('name')
-##		          or rowDataX['fm_project'].get('name'))
-		data = rowDataX
+	def titleDataSetter(self, x, xx, xxx, data):
 		if qshot._QCLOCK_VERSION==3:
 			if data['qqq_task']['link_type'] == 'Qore':
 				html_tpl = _QCLOCK_3_QORE_TITLE#\
@@ -171,22 +166,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				**data
 			)
 			return {
-				'value': rowDataX['qq_taskgroup_label'],
+				'value': data['qq_taskgroup_label'],
 				'display': html,
-				'group': rowDataX['qq_project_name']
+				'group': data['qq_project_name']
 			}
 		else:
-			prname = (rowDataX['qshot_project'].get('name')
-					  or rowDataX['fm_project'].get('name'))
+			prname = (data['qshot_project'].get('name')
+					  or data['fm_project'].get('name'))
 
 			html = (u'<b><font color={headingColor}>{activity_label}</font></b><br>'
 					u'<font color={textColor}>{prname}</font><br>'
 					.format(prname=prname,
 							headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 							textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-							**rowDataX))
+							**data))
 			return {
-				'value': rowDataX['activity_label'],
+				'value': data['activity_label'],
 				'display': html,
 				'group': prname
 			}
@@ -282,7 +277,6 @@ class DayColumn(qgrid.columns.Column):
 											  or rowDataX['fm_project'].get('name'))
 							))
 		return html
-
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

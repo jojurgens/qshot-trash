@@ -1,4 +1,5 @@
-import os, sys
+# pyright: reportGeneralTypeIssues=false, reportMissingImports=false, reportUndefinedVariable=false
+
 import _init_qt
 
 # os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'...miniconda\Library\plugins\platforms'
@@ -6,16 +7,16 @@ import _init_qt
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
 if _init_qt._PYQT4:
-	from PyQt4.QtCore import *   # type: ignore
+	from PyQt4.QtCore import *
 
 if _init_qt._PYQT5:
-	from PyQt5.QtCore import *   # type: ignore
+	from PyQt5.QtCore import *
 
 if _init_qt._PYSIDE1:
-	from PySide.QtCore import *  # type: ignore
+	from PySide.QtCore import *
 
 if _init_qt._PYSIDE2:
-	from PySide2.QtCore import * # type: ignore
+	from PySide2.QtCore import *
 
 if _init_qt._PYQT4 or _init_qt._PYQT5:
 	Signal = pyqtSignal

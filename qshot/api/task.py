@@ -7,10 +7,10 @@ __all__ = ['create', 'update', 'find_or_create',
 
 import time
 from datetime import datetime
-import warnings
 
 import qshot
-from qshot import NULL, C
+from qshot import NULL
+from qshot import constants as c
 import qshot.sql.model as m
 Task = m.Task
 
@@ -97,7 +97,7 @@ def create(entity,
 
 	# Resolve entities
 	entity = base.resolve_one(entity['entity_type'], entity,
-							  precommit=C.precommit_false)
+							  precommit=c.precommit_false)
 
 	if entity['entity_type'] not in ('Asset', 'Shot', 'Sequence'):
 		raise qshot.exc.SchemaError('Tasks can only be linked to shots or assets (for now)')
@@ -105,7 +105,7 @@ def create(entity,
 	if not pipeline_task:
 		if kw.get('project'):
 			kw['project'] = base.resolve_one('Project', kw['project'],
-											 precommit=C.precommit_false)
+											 precommit=c.precommit_false)
 	else:
 		kw['project'] = entity.project
 		if step in (-1,'',None, NULL, qshot._NO_VALUE):
@@ -183,7 +183,7 @@ def update(tasks,
 	if not isinstance(tasks, (list, tuple)):
 		tasks = [tasks]
 	tasks = base.resolve_entities('Task', tasks,
-								  precommit=C.precommit_false)
+								  precommit=c.precommit_false)
 
 	updated = []
 	for task in tasks:
@@ -241,7 +241,7 @@ def _set_task_user(artist, task):
 		artist = []
 	if artist:
 		artist_record = base.resolve('User', artist,
-									 precommit=C.precommit_false)
+									 precommit=c.precommit_false)
 		if task.users != [artist_record]:
 			task.users = [artist_record] # fires off a lot of queries!
 			task.usernames = artist_record.shortname
@@ -316,7 +316,7 @@ def _deprecated_create_update(step, entities, return_entities=False, **kwargs):
 	if not any([isinstance(x, (list, tuple)) for x in entities]):
 		# Translate new style entities argument to old style, so we don't have
 		# to change the coce belo (I'm lazy)
-		entities = [(x[C.ENTITY_TYPE], x['id']) for x in entities]
+		entities = [(x[c.ENTITY_TYPE], x['id']) for x in entities]
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
@@ -376,7 +376,7 @@ def find_or_create(entity, step, **kwargs):
 	# 	Refactor of _deprecated_create_update(). Less lame
 	debug = kwargs.pop('debug', {})
 	entity = base.resolve(entity['entity_type'], entity,
-						  precommit=C.precommit_true)
+						  precommit=c.precommit_true)
 	existing_tasks = [t for t in entity.tasks if t.step==step]
 
 	if existing_tasks:
@@ -404,7 +404,7 @@ def push_priority_to_tasks(entities):
 def linked_entity(task): # uses SqlAlchemy - should be api!
 	task = _base.resolve('Task', task)
 
-	if task.link_type=='stupid_tasknote_hack':
+	if task.link_type in ('stupid_tasknote_hack', qshot.constants.QORE_TASK_LINKTYPE):
 		return None
 	if task.link_type=='Asset':
 		return task.asset

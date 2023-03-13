@@ -18,6 +18,8 @@ from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
 from qshot.lib.qdebug import typecheck
+if qshot.TYPE_CHECKING:
+    from qshot.sql.model import EntityBase
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.path_root', 'Project.path_unc', 'Project.path_template',
@@ -105,8 +107,9 @@ class Operators: # refactor of above KeyWords class
 	                   CONTAINS, NOT_CONTAINS)
 	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
 
-Operators._operators = [getattr(Operators, _x) for _x in dir(Operators)
-                        if not _x.startswith('_') or _x in ('ALL', 'ANY')]
+Operators._operators = [getattr(Operators, _x)
+                        for _x in dir(Operators)
+                        if not _x.startswith('_') or _x in ('ALL', 'ANY')] # type: ignore
 
 """
 The session itself will be created the moment we import session.py
@@ -241,7 +244,7 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 	if len(entities)>1:
 		raise FindOneError('Found more than one matching entity')
 
-	return entities[0]
+	return entities[0] # type: EntityBase
 
 
 def resolve_entities_by_id(entity_type, ids, joinedload):

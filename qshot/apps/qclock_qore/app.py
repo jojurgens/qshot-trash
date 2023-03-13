@@ -573,7 +573,7 @@ class QClock(object):
 
 	def show_warning(self, text='', dialog_title='', none_gui='warn'):
 		if self._running_gui:
-			self.window.showMessageBox2022('warn', dialog_title, text)
+			self.window._showMessagebox('warn', dialog_title, text)
 			print('WARNING: ' + text)
 		else:
 			if none_gui=='raise':
@@ -581,7 +581,6 @@ class QClock(object):
 			else:
 				self._log.warn(text)
 				print('WARNING: ' + text)
-
 
 
 class CallbackHell(object):

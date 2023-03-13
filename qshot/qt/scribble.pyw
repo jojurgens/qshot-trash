@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+# pyright: reportGeneralTypeIssues=false
 
 """
 http://stackoverflow.com/questions/6542141/painting-using-pyqt

@@ -10,6 +10,9 @@ this is switched automatically to PySide in Rv, and PySide2 inside Maya,
 Nuke, Houdini etc. To force a different Qt version with standalone Python,
 set QSHOT_QT_VERSION environment variable.
 """
+# pyright: reportGeneralTypeIssues=false
+# pyright: reportMissingImports=false
+
 from __future__ import print_function
 import os, sys, time
 
@@ -40,59 +43,59 @@ else:
 	QT_VERSION = 'PyQt4'
 del _args, _qshot_bootstrap
 
+tm = time.time()
 
-_PYQT4   = QT_VERSION=='PyQt4'
-_PYQT5   = QT_VERSION=='PyQt5'
-_PYSIDE1 = QT_VERSION=='PySide'
-_PYSIDE2 = QT_VERSION=='PySide2'
-_PYSIDE  = _PYSIDE1 or _PYSIDE2
-_QT5     = _PYQT5 or _PYSIDE2
-
-# ------------------------------------------------------------------------------
-
-def startup(applyStyle='dark', getQtModules=False):
-	"""
-	Quick and dirty way of importing the correct version of Qt. This is
-	currently only used by show_splashscreen(), so that we can show it as
-	quickly as possible after startup, without having to load all of qshot.qt.
-	Probably redundant
-	"""
-
-	tm = time.time()
-	global QT_VERSION
+try:
+	if QT_VERSION=='PyQt4':
+		try:
+			import sip                                                         # type: ignore
+			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
+				          'QTime', 'QUrl', 'QVariant'):
+				sip.setapi(thing, 2)
+		except:
+			# Let's just assume this has already been done -
+			# Qt will fail soon enough otherwise
+			pass
 
 	if QT_VERSION=='PyQt4':
 		try:
-			import PyQt4
+			import PyQt4                                                       # type: ignore
+			from PyQt4 import QtCore, QtGui                                    # type: ignore
 		except ImportError:
 			QT_VERSION = 'PySide2'
 
-	if QT_VERSION=='PyQt4':
+	if QT_VERSION=='PySide2':
 		try:
-			import sip
-			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
-		                  'QTime', 'QUrl', 'QVariant'):
-				sip.setapi(thing, 2)
-		except:
-			# Let's just assume this has already been done - Qt will fail soon enough otherwise
-			pass
-		from PyQt4 import QtCore, QtGui
-
-	elif QT_VERSION=='PySide2':
-		try:
-			import PySide2
-			from PySide2 import QtCore, QtGui, QtWidgets
+			import PySide2                                                     # type: ignore
+			from PySide2 import QtCore, QtGui, QtWidgets                       # type: ignore
 		except:
 			QT_VERSION = 'PyQt5'
-	elif QT_VERSION=='PyQt5':
+
+	if QT_VERSION=='PyQt5':
 		try:
-			import PyQt5
-			from PyQt5 import QtCore, QtGui, QtWidgets
+			import PyQt5                                                       # type: ignore
+			from PyQt5 import QtCore, QtGui, QtWidgets                         # type: ignore
 		except:
 			QT_VERSION = 'PySide2'
-			import PySide2
-			from PySide2 import QtCore, QtGui, QtWidgets
+			import PySide2                                                     # type: ignore
+			from PySide2 import QtCore, QtGui, QtWidgets                       # type: ignore
 
+except:
+	# All attempts at importing Qt have failed miserably. We won't raise any
+	# exception here, since we want to avoid errors when running scripts that
+	# don't necessarily require any gui, but still attempt to import this
+	# module for some reason. If the user is trying to run qa gui, they'll
+	# notice that Qt is missing soon enough
+	print('Miserably failed to import any Qt binding')
+
+_PYQT4   = QT_VERSION=='PyQt4'
+_PYQT5   = QT_VERSION=='PyQt5'
+_PYSIDE1 = False
+_PYSIDE2 = QT_VERSION=='PySide2'
+_PYSIDE  = _PYSIDE2
+_QT5     = _PYQT5 or _PYSIDE2
+
+def startup(applyStyle='dark', getQtModules=False):
 		#if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
 		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
         #
@@ -109,6 +112,8 @@ def startup(applyStyle='dark', getQtModules=False):
 	if QT_VERSION=='PySide2':
 		import qshot.ui.icons.qrc_pyside2
 		import qshot.ui.icons_gui.gui_qrc_pyside2
+	elif QT_VERSION=='PyQt5':
+		print('Missing qrc for PyQt5')
 	else:
 		import qshot.ui.icons.qrc
 		import qshot.ui.icons_gui.gui_qrc
@@ -122,14 +127,6 @@ def startup(applyStyle='dark', getQtModules=False):
 
 	if getQtModules:
 		return QtCore, QtGui, QtCore.Qt, qapp
-
-	global _PYQT4, PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5
-	_PYQT4   = QT_VERSION=='PyQt4'
-	_PYQT5   = QT_VERSION=='PyQt5'
-	_PYSIDE1 = QT_VERSION=='PySide'
-	_PYSIDE2 = QT_VERSION=='PySide2'
-	_PYSIDE  = _PYSIDE1 or _PYSIDE2
-	_QT5     = _PYQT5 or _PYSIDE2
 
 
 	return qapp

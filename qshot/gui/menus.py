@@ -1259,11 +1259,12 @@ class ExportMenuController(QtCore.QObject):
 				callback = lambda x, op=operation, st=step: \
 				    self.signal_command.emit(c.EXPORT_FREDSFUNKYFLYER,
 				                             {'operation': op, 'step': st})
-				self.actions['%s_%s_%s' % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
+				self.actions['%s_%s_%s'
+				             % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
 					'label':    label,
 					'callback': callback,
-					'icon':     qicons.filetypes.webpage,
-					'tooltip':  ('Arntzen wanted this')}
+					'icon':     qicons.filetypes.webpage
+				}
 
 	def exportExcel2019(self):
 		self._log.debug('')

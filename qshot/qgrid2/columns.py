@@ -303,7 +303,7 @@ class ColumnConfig(object):
 				return EMPTY_CELL
 
 		if returnConfig:
-			conf = ('_thumbnail', 'Thumbnail Data','str',  qshot.DEBUGMODE,
+			conf = ('_thumbnail', 'Thumbnail Data', 'str',  qshot.DEBUGMODE,
 					{'dataSetter': _dataSetter_thumbnailData,
 					 'hidden': True,
 					 'html': True,

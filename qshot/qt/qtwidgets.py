@@ -1,4 +1,5 @@
-from __future__ import print_function
+# pyright: reportGeneralTypeIssues=false
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring

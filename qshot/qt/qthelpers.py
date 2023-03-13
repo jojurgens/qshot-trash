@@ -1,4 +1,5 @@
-from __future__ import print_function
+# pyright: reportGeneralTypeIssues=false
+
 from qshot.qsix import basestring, unicode, long
 from qshot.qsix import range2
 

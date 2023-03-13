@@ -58,10 +58,9 @@ def doGroupColSummary(columnNames, ROWDATA):
 			result['hours'] = int(result['hours'])
 
 	elif sourcedata['entity_type']==qshot.constants.QCLOCK_DATA:
-		for day in ['mon', 'tue', 'wed', 'thu',
-					'fri', 'sat', 'sun']:
-			result[day] = sum([row['days'][day].get('hours') or 0
-							   for row in ROWDATA])
+		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
+			result[day] = sum([x['days'][day].get('qq_hours') or 0
+							   for x in ROWDATA])
 
 	elif sourcedata['entity_type']=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])

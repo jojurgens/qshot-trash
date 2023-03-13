@@ -1,3 +1,4 @@
+from qshot.qsix import unicode
 from qshot import sdict, TYPE_CHECKING, _QCLOCK_VERSION
 from qshot.config.tasks.step import STEPS3
 from qshot import icons2 as qicons
@@ -119,6 +120,16 @@ def _get_activity_type_icon(ac):
 _CAST_QA_ROWS_TO_CLASSES = True
 MAP_STUFF = True
 
+class SqlQueryString(unicode):
+	def __repr__(self):
+		brarrfggghjh = self.replace('\n', ' ')\
+			               .replace('\t', ' ')\
+						   .replace('  ', ' ')\
+						   .replace('TaskWork.', '')\
+						   .replace('`', '')\
+						   .split("WHERE ")[-1]\
+						   .split('GROUP BY')[0]
+		return '< ... %s>' % brarrfggghjh
 
 class QsActivityRow(sdict):
 	def __init__(self,
@@ -128,8 +139,8 @@ class QsActivityRow(sdict):
 				if k not in ('day', 'date', 'qore_crap', 'day_name',
 							 'created', 'qore_id', 'comment')}
 		super(QsActivityRow, self).__init__(data)
-		prefix = 'qq_' if _QCLOCK_VERSION else ''
-		self.tgrow_name = data[prefix+'name'] # type: str
+		self.tgrow_name = data['qq_name'] # type: str
+		self._QUERY = SqlQueryString(self._QUERY)
 
 	def __repr__(self):
 		try:
@@ -140,7 +151,7 @@ class QsActivityRow(sdict):
 
 class QsDayEntry(sdict):
 	def __init__(self, data):
-		if qshot._QCLOCK_VERSION==3:
+		if _QCLOCK_VERSION==3:
 			asdasdasdasd
 		else:
 			data2 = {k: data[k] for k in ('activity', 'date',

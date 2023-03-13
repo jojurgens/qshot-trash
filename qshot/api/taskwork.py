@@ -1,6 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 
-from __future__ import absolute_import
+from qshot.qsix import long
 
 
 __all__ = ['find_or_create']
@@ -51,12 +51,19 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
+	LOG.info(
+		'Find or create TaskWork entry on {date}, with task={task},'
+		' entity={entity}, user={user}'.format(
+		   date = date,
+		   task = (task if isinstance(task, (int, long))
+				   else (task['code'] if task else 'NA')),
+		   entity = entity['code'] if entity else 'NA',
+		   user = (user if isinstance(user, (int, long))
+				   else (user['shortname'] if user else 'NA'))
+		)
+	)
+	# ................................................................
 
-	LOG.info('Find or create TaskWork entry on %s, with task=%s, entity=%s, user=%s'
-			 % (date,
-				task['code'] if task else 'NA',
-				entity['code'] if entity else 'NA',
-				user['shortname'] if user else 'NA'))
 	debug = debug or {}
 	task_is_new = True
 

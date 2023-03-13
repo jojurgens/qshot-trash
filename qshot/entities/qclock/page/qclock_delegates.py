@@ -1,12 +1,17 @@
-from __future__ import print_function
-
 from __future__ import division
+
 import datetime as dt
+
+import qshot
 from qshot import qgrid, TYPE_CHECKING
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
-from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
+
+if qshot._QCLOCK_VERSION==2:
+	from qshot.apps.qclock_qore.config import SHOW_COMMENT_POPUP
+else:
+	from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

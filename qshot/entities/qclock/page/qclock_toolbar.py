@@ -11,7 +11,11 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers2 as loggers
 import qshot.entities.work.page.work_toolbar
-import qshot.apps.qclock.config as clockconfig
+
+if qshot._QCLOCK_VERSION==2:
+	import qshot.apps.qclock_qore.config as clockconfig
+else:
+	import qshot.apps.qclock.config as clockconfig
 
 if 0:
 	from qshot.apps.qclock.app import QClock # type hint helper

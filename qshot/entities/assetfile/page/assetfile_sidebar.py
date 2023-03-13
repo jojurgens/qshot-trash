@@ -12,7 +12,6 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
 import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
 from qshot.qsix import basestring
@@ -142,7 +141,7 @@ class MainSideBar(sidebar.SideBar):
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller, extraFilters)
 
-if qshot.DEBUGMODE:
+if qshot.DEV2022:
 	SideBar = SideBarTabWidget
 else:
 	SideBar = MainSideBar

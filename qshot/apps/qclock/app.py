@@ -246,15 +246,12 @@ class QClock(app_core.App):
 		if action in (const.POPUP_COMMENT_CHANGED,
 					  const.EDIT_WEEKVIEW,
 					  const.FORM_SAVED):
-
-			row = args[0]['rows'][0]
-
-			daystr = args[0]['column']
-			value = args[0]['value']
-			self.syncer._weekview_edited(what = args[0].get('what', 'hours'),
-										 daystr = daystr,
-										 value = args[0]['value'],
-										 rows = [row])
+			self.syncer._weekview_edited(
+				what = args[0].get('what', 'hours'),
+				value = args[0]['value'],
+				daystr = args[0]['column'],
+				rows = [args[0]['rows'][0]]
+			)
 
 		elif action==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
@@ -400,10 +397,12 @@ class QClock(app_core.App):
 		for row in rows:
 			for daystr, daydata in row['days'].items():
 				if not daydata.get('placeholder'):
-					self.syncer._weekview_edited(what = 'hours',
-												 daystr = daystr,
-												 value = 0,
-												 rows = [row])
+					self.syncer._weekview_edited(
+						what = 'hours',
+						daystr = daystr,
+						value = 0,
+						rows = [row]
+					)
 					self.window.newGui.grid.VIEW.repaint()
 
 	def show_message(self, text, timeout=2000):

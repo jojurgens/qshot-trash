@@ -21,7 +21,6 @@ MAPPING = [
 	['fm_activity_id'      , ''                 , 'ac_id'      ],
 	['fm_activity_number'  , 'aktivitet nummer' , 'ac_number'  ],
 
-	# Arntzen Party:
 	['fm_activity_label'   , 'aktivitet navn'   , 'ac_label'   ],
 	['hrs_activity_label'  , 'aktivitet navn'   , 'hrs_label'  ],
 	['fm_activity_name'    , 'aktivitet navn'   , 'ac_name'    ],

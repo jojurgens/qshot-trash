@@ -33,7 +33,7 @@ class Header(QtGui.QWidget):
 				app._app_connect(self)
 
 		self.ui.setupUi(self)
-		if not qshot._PY3:
+		if not qshot._PY3 and hasattr(self.ui, 'py3warning'):
 			self.ui.py3warning.hide()
 		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)

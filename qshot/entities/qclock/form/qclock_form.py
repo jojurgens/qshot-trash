@@ -1,8 +1,12 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.entities.version.page.version_cell as version_cell
-import qshot.apps.qclock.config as qclock_config
+
+if qshot._QCLOCK_VERSION==3:
+	import qshot.apps.qclock.config as qclock_config
+else:
+	import qshot.apps.qclock_qore.config as qclock_config
+
 from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
@@ -104,12 +108,12 @@ class FormWidget(entity_form.FormWidget):
 
 	def populate(self, values):
 		self._loadCounter += 1
-		#self.context = values
 		self._currentRow = values
-		self._initialValues = {}#'id': values['id']}
-		if qshot.DEBUGMODE:
-			self.gui.titleLabel.setText('%s (%s)' % (values['activity_label'],
-			                                         self._loadCounter))
+		self._initialValues = {}
+
+		if qshot.DEBUGMODE and qshot._QCLOCK_VERSION==2:
+			self.gui.titleLabel.setText('%s (%s)' % (
+			    values['activity_label'], self._loadCounter))
 		elif qshot._QCLOCK_VERSION==3:
 			self.gui.titleLabel.setText(values['qq_taskgroup_label'])
 		else:

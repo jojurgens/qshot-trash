@@ -1,11 +1,13 @@
-from __future__ import print_function
+# pyright: reportGeneralTypeIssues=false
+
+from __future__ import division
+import warnings
+
 from qshot.qsix import basestring
-import os, sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qt import set_windows_app_id, mayaWindow
+from qshot.qt import set_windows_app_id
 from qshot.qt.widgets import dialogs
-import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
 
@@ -89,7 +91,7 @@ class FunkyCore(qtw.Base):
 
 	def buildWindow(self):
 		b = QtGui.QPushButton('Hello')
-		self.setCentralWidget(b)
+		self.setCentralWidget(b) # type: ignore
 
 	@classmethod
 	def launch(self, *args, **kwargs):
@@ -409,7 +411,7 @@ class FunkyCore(qtw.Base):
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (popup.width()/2)
+			left_pos = (parent.width() // 2) - (popup.width() // 2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		self.things['popupThing'] = popup

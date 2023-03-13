@@ -72,6 +72,7 @@ class deadline:
 DEADLINE_PAGETYPE   = 'DeadJob'
 DEADLINE_ENTITY_TYPE= 'DeadJobType'
 QCLOCK_ENTITY_TYPE  = 'QClock'
+QORE_TASK_LINKTYPE  = 'Qore'
 
 # debugging app connections
 app_check_need = True

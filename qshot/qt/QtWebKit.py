@@ -1,4 +1,5 @@
-import os,sys
+# pyright: reportGeneralTypeIssues=false, reportMissingImports=false
+
 from _init_qt import _PYSIDE1, _PYSIDE2, _PYQT5
 _ENABLE_QTWEBKIT = True
 
