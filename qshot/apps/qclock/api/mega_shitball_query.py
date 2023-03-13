@@ -129,7 +129,10 @@ def execute(
 		print('/* mega_shitball_query.execute() */')
 		#print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
 		print(printable_query)
-		print('\n'.join(map(unicode, response)))
+		try:
+			print('\n'.join(map(unicode, response)))
+		except UnicodeEncodeError:
+			print('FOUND %i SHiTHEADS' % len(response))
 		print('-' * 100)
 	return response
 
