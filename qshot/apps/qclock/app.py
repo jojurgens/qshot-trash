@@ -864,6 +864,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	from qshot.qt import style
 	from .gui import window as win
 
+
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None')
 
@@ -907,6 +908,14 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	if splashscreen:
 		splashscreen.hide()
 		splashscreen.deleteLater()
+
+	if 'dev' not in __file__.lower():
+		qshot.report_message('Started QClock',
+							 'info',
+							 extra_data={'user': qshot.USERNAME,
+										 'qshot': qshot.__version__,
+										 'qclock': '%s.%s' % (__version__, __minor_version__),
+										 'python': sys.version.split(' ')[0]})
 
 	if not parent and exec_:
 		qapp.exec_() # type: ignore

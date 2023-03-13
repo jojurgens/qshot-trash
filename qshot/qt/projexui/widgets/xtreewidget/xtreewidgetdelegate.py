@@ -431,7 +431,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
             h = opt.decorationSize.height()
 
             x += 2
-            y += (rect_h - size.height()) // 2.0
+            y += (rect_h - size.height()) // 2
 
             decorationRect  = QtCore.QRect(x, y, w, h)
         else:

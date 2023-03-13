@@ -5,13 +5,15 @@ Now with new and better bugs
 
 3.9.0
 ------------------
-*February 2022*
+*February-March 2023*
 
+* Maya
+  - Qshot 3.9.0 is the new default Qshot version in Maya. Deprecating qshot-maya package
 * Python 3
   - Most of Qshot works with Python 3. Works with PySide 2 except for some evil bugs
 * Asset paths
   - Replace asset paths with Qtemplates
-  - Moved lots of create fiels functionality to `qshot.filesys`
+  - Moved lots of create files functionality to `qshot.filesys`
   - New path system on Sabeltann
   - Start supporting variants on assets
 * QLoad 4
@@ -20,7 +22,7 @@ Now with new and better bugs
   - Improved SideBar with Task step filters
   - Gui improvements
 * Started work on QProject
-  - Added a lot of tables that are synced with Qore - Role, Posituon, etc
+  - Added a lot of tables that are synced with Qore - Role, Position, etc
   - Started integrating with ReTool
 * Api
   - Rest: Create projects and users, works with QApi
@@ -39,7 +41,8 @@ Now with new and better bugs
 * Fixes
   - Deprecated enormous amout of old poop
   - QDebug: Mega cleanup; replace old debug functionality with QDebug.
-
+  - Folder navigator panel in Gallery page
+  - Thumbnail json fix
 
 
 Latest fixes:

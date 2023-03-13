@@ -142,7 +142,7 @@ class MainSideBar(sidebar.SideBar):
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller, extraFilters)
 
-if qshot.DEBUGMODE:
+if 1:
 	SideBar = SideBarTabWidget
 else:
 	SideBar = MainSideBar
