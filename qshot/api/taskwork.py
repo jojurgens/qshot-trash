@@ -132,7 +132,9 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		}
 		work = TaskWork(**data)
 
-		assert work.step == task.step==step
+		if task.link_type != 'Qore':
+			assert work.step == task.step==step
+
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True

@@ -3,6 +3,7 @@ from qshot import sdict, TYPE_CHECKING, _QCLOCK_VERSION
 from qshot.config.tasks.step import STEPS3
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
+from .config import TASK_TYPES
 
 if TYPE_CHECKING:
 	from .api.mega_shitball_query import MegaQueryRow
@@ -38,36 +39,37 @@ class ProjectData(sdict):
 	__getitem__ = __getattr__
 
 class TaskGroupData(sdict):
-	"""Dict-like class that holds data for taskgroup entitity fetched from
-	database. All keys are prefixed with `tg_` for debug purposes. This will
-	eventually be removed`"""
-	def __init__(self, data):
+	"""Dict-like class that holds data for taskgroup entitity fetched from database.
 
+	All keys are prefixed with `tg_` for debug purposes. This prefix will eventually be removed
+	"""
+	def __init__(self, data):
+		self._data = data
 		self.tg_version     = data['version'] # type: str
 		self.tg_category    = data['category'] # type hinting gets confused if this is set to str!
 		self.tg_code        = (data['tdef_code']
 							   if data['tg_code'] in (None, '', '-') else data['tg_code'])  # type: str # tenp hack
 		self.tg_label       = data['label'] # type hinting gets confused if this is set to str!
-		self.tg_number      = data['number']
-		self.tg_entity_type = data['entity_type'] # type: str
+		#self.tg_number      = data['number']
+		self.tg_id          = data['id']
+		self.tg_project_id = data['project_id']
+		self.tg_qshot_type  = data['qshot_type'] # type: str
 		self.tg_asset_type  = data['asset_type'] # type: str
 		self.tg_step        = data['step'] # type: str
 		self.tg_ended       = data['ended'] # type: bool
 
-		ac = self
-		update = {}
-		self.tg_is_qshot  = all([self.tg_entity_type, self.tg_step])
+		self.tg_is_qshot  = self.tg_qshot_type in TASK_TYPES['qshot']
 		self.tg_is_active = not self.tg_ended # fixme: also use starting_date?
 		self.tg_is_added  = False # ac['id'] in existing_activities_on_qa_hours
 
 		if self.tg_is_qshot:
-			if self.tg_entity_type.lower()=='sequence':
+			if self.tg_qshot_type.lower()=='sequence':
 				self.tg_listwidget_group = 'sequence'
 			else:
 				self.tg_listwidget_group = 'asset'
 			step = STEPS3._all.get(self.tg_step)
 			if step:
-				self._sortkey = (self.tg_entity_type,
+				self._sortkey = (self.tg_qshot_type,
 								(self.tg_asset_type or ''),
 								step.weight, step.code)
 			else:
@@ -77,7 +79,6 @@ class TaskGroupData(sdict):
 			self.tg_listwidget_group = 'qore'
 
 		self.tg_icon = _get_activity_type_icon(data) # type: qicons.Icon
-		ac.update(update)
 
 	def __getattr__(self, key):
 		if not key.startswith('tg_'):
@@ -86,6 +87,12 @@ class TaskGroupData(sdict):
 		return self.__dict__[key]
 
 	__getitem__ = __getattr__
+
+	def __repr__(self):
+		text = ('<TaskGroupData {projectname}: {_nfi_category} / {_nfi_name}'
+				' ({_nfi_number})'.format(**self._data))
+		return text
+
 
 
 class TaskData(sdict):
@@ -103,7 +110,7 @@ class TaskData(sdict):
 
 
 def _get_activity_type_icon(ac):
-	qshot_entity_type = (ac['entity_type'] or '').lower()
+	qshot_entity_type = (ac['qshot_type'] or '').lower()
 	if qshot_entity_type.lower()=='asset':
 		asset_type = (ac['asset_type'] or '').lower()
 		if asset_type == 'char':

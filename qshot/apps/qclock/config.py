@@ -26,3 +26,9 @@ class constants:
     ADD_RECENT_TASK       = 'add_recent_task'
     ADD_USER_TASK         = 'add_user_task'
     COPY_PREVIOUS_WEEK    = 'copy_previous_week'
+
+TASK_TYPES = {
+    'qshot': ('Sequence', 'Asset', 'Shot'),
+    'other': ('Project', 'Studio')
+}
+TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['other']]

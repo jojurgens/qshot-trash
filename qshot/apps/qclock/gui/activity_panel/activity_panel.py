@@ -1,5 +1,5 @@
 # Mostly duplicate of qclock.app, but trying out a few things here. Will merge when done
-# pyright: reportGeneralTypeIssues=false
+# pyright: reportGeneralTypeIssues=true
 
 from  __future__ import absolute_import
 import time
@@ -7,37 +7,33 @@ import time
 
 import qshot
 from qshot import loggers
-from ...datatypes import TaskData, TaskGroupData, ProjectData
+if qshot.TYPE_CHECKING:
+	from ...datatypes import TaskGroupData, ProjectData
 
-def qshot_schema(entity_type):
-	from qshot.sql.schema import SCHEMA
-	schema = SCHEMA[entity_type.capitalize()]
-	for col, entry in schema.copy().items():
-		if col=='_thumbnail2':
-			continue
-		if entry is None:
-			schema.pop(col)
-		if entry.get('relationship'):
-			entry['relationship'].pop('primaryjoin')
-			entry['relationship'].pop('_primaryjoin')
-			for k, v in entry['relationship'].copy().items():
-				if v is None:
-					entry['relationship'].pop(k)
-		return schema
-qshot_schema('Shot')
+##def qshot_schema(entity_type):
+##	from qshot.sql.schema import SCHEMA
+##	schema = SCHEMA[entity_type.capitalize()]
+##	for col, entry in schema.copy().items():
+##		if col=='_thumbnail2':
+##			continue
+##		if entry is None:
+##			schema.pop(col)
+##		if entry.get('relationship'):
+##			entry['relationship'].pop('primaryjoin')
+##			entry['relationship'].pop('_primaryjoin')
+##			for k, v in entry['relationship'].copy().items():
+##				if v is None:
+##					entry['relationship'].pop(k)
+##		return schema
+##qshot_schema('Shot')
 
 try:
 	from ...config import constants as const
-	from ... import config as qclock_config
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
-	import qshot.apps.qclock.config as qclock_config
 
-from qshot.api import execute_query
-from qshot.sql.model import Task, Asset
-from qshot.sql.helpers import replace_sessions
-from qshot.apps.qclock import app_core #imp.filemaker import execute_fm_query
+from qshot.apps.qclock import app_core
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 from . import reader
@@ -54,7 +50,7 @@ class ActivityApp(app_core.App):
                  parent_app = None,
                  running_gui = False,
                  **swallow):
-		#args = {k: v for l, v in locals().items()}
+##		#args = {k: v for l, v in locals().items()}
 		super(ActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
@@ -70,7 +66,7 @@ class ActivityApp(app_core.App):
 		else:
 			tm = time.time()
 			projects = self.reader.get_projects()
-			self.context = Context(projects, [], None)
+			self.context = Context(projects, [], None) # type: Context
 			msg = (u'Set Context `{}` in {:.1f} seconds'
 				   .format(self.context, time.time()-tm))
 			self._log.info(msg)
@@ -80,12 +76,12 @@ class ActivityApp(app_core.App):
 						refresh_projects = False,
 						refresh_activities = False,
                         refresh_tasks = False,
-						projects = None,  # type: list[ProjectData]
-						activities = None, # type: list[TaskGroupData]
+						projects = None,  # type: list[ProjectData] | None
+						activities = None, # type: list[TaskGroupData] | None
 						tasks = None,
-						active_project = None, # type: ProjectData
-						active_activity = None, # type: TaskGroupData
-						active_tasks = None, # type: list[TaskGroupData]
+						active_project = None, # type: ProjectData | None
+						active_activity = None, # type: TaskGroupData | None
+						active_tasks = None, # type: list[TaskGroupData] | None
 						clear_tasks = False
 						):
 		"""Update or refetch data for an existing context. """
@@ -136,8 +132,10 @@ class ActivityApp(app_core.App):
 			# task is selected if available
 			self._log.debug('context: Refresh tasks')
 			curr_ctx.tasks = []
-			tasks = self.reader.get_tasks(active_project  or curr_ctx.active_project,
-										  active_activity or curr_ctx.active_activity)
+			tasks = self.reader.get_tasks(
+       			active_project  or curr_ctx.active_project, # type: ignore
+				active_activity or curr_ctx.active_activity # type: ignore
+    		)
 			self._log.debug('context: Fetched %i tasks' % len(tasks))
 
 		args = {}
@@ -192,41 +190,7 @@ class ActivityApp(app_core.App):
 			self.refresh_context(refresh_projects=True)
 
 		elif what==const.ADD_ACTIVITY:
-			self._log.debug(msg + ' - pass up to parent')
-			# kick message upstairs to parent app
-			args = {
-                'activity': self.context.active_activity,
-                'task': self.context.active_tasks
-            }
-			activity = self.context.active_activity or {}
-			if not self.context.active_project:
-				self.show_warning('Nothing selected',
-                                  'Please select a project and an activity')
-			elif activity.get('_is_qshot') and not self.context.active_tasks:
-				self.show_warning('Nothing selected',
-                                  'Please select a Qshot task')
-			elif not activity:
-				self.show_warning('Nothing selected',
-                                  'Please select an activity')
-			else:
-				if self._parent_app:
-					self._parent_app.message_from_child(
-                        const.ADD_WEEKVIEW_ACTIVITY,
-                        {'activity': activity,
-                         'fm_project': self.context.active_project,
-                         'tasks': self.context.active_tasks})
-				else:
-					raise NotImplementedError('add_activity')
-
-				# FixMe: Not sure there's any point in refreshing activity list
-				# after activities have been added and parent QClock gui has
-				# updated list of TaskWork entries. Disabling it for now, since
-				# it would clear the tasklist.
-
-				# FixMe 2: Some kind of indication in tasklist that task has already been added
-				##self.refresh_context(
-				##	active_project = self.context.active_project,
-				##	refresh_activities = True)
+			self.add_activity()
 
 		elif what in (const.ADD_RECENT_TASK,
                       const.ADD_USER_TASK):
@@ -240,6 +204,47 @@ class ActivityApp(app_core.App):
 		else:
 			raise RuntimeError('No idea what to do about this')
 
+	def add_activity(self):
+		# kick message upstairs to parent app
+
+		activity = self.context.active_activity or {} # type: TaskGroupData # type: ignore
+
+		args = {
+			'activity': activity,
+			'fm_project': self.context.active_project,
+			'tasks': self.context.active_tasks,
+			'create_missing_tasks': not activity.get('_is_qshot')
+		}
+
+		if not self.context.active_project:
+			self.show_warning('Nothing selected',
+							  'Please select a project and an activity')
+		elif activity.get('_is_qshot') and not self.context.active_tasks:
+			self.show_warning('Nothing selected',
+							  'Please select a Qshot task')
+		elif not activity:
+			self.show_warning('Nothing selected',
+							  'Please select an activity')
+		else:
+			# FixMe: Maybe doing this through parent app is clunky
+			if self._parent_app:
+				if 0:
+					self._parent_app.add_weekview_activity # navigation helper
+				self._parent_app.message_from_child(
+					const.ADD_WEEKVIEW_ACTIVITY, args)
+			else:
+				raise NotImplementedError('add_activity')
+
+			# FixMe: Not sure there's any point in refreshing activity list
+			# after activities have been added and parent QClock gui has
+			# updated list of TaskWork entries. Disabling it for now, since
+			# it would clear the tasklist.
+
+			# FixMe 2: Some kind of indication in tasklist that task has already been added
+			##self.refresh_context(
+			##	active_project = self.context.active_project,
+			##	refresh_activities = True)
+
 ##	def show_warning(self, title, message):
 ##		if not self.window:
 ##			raise RuntimeError('%s - %s' % (title, message))
@@ -252,8 +257,8 @@ class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
 
 	def __init__(self,
-				 projects, # type: list[dict]
-				 activities,
+				 projects, # type: list[ProjectData]
+				 activities, # type: list[TaskGroupData]
 				 tasks,
                  active_project=None,
 				 active_activity=None,
@@ -264,7 +269,7 @@ class Context(qshot.sdict):
 		self.activities      = activities or [] # type: list[TaskGroupData]
 		self.tasks           = tasks or []
 		self.active_project  = active_project
-		self.active_activity = active_activity # type: TaskGroupData
+		self.active_activity = active_activity # type: TaskGroupData | None
 		self.active_tasks    = active_tasks or []
 		assert isinstance(self.active_tasks, list)
 		self._log.debug(str(self))
@@ -293,10 +298,10 @@ class Context(qshot.sdict):
 
 def get_app(widget, require_app=True):
 	i = 0
-	app = None # type: ActivityApp
+	app = None # type: ActivityApp # type: ignore
 	while 1:
 		i += 1
-		app = getattr(widget, 'app', None)
+		app = getattr(widget, 'app', None) # type: ignore
 		if app:
 			break
 		widget = widget.parent()
@@ -314,7 +319,7 @@ def make_dialog(parent, parent_app, dont_close=False):
 	app = ActivityApp(parent_app=parent_app)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
 	dialog.resize(650, 500)
-	app.window = dialog
+	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()
 	dialog._restoreListSelections()

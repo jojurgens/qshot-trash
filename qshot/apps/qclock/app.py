@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# pyright: reportGeneralTypeIssues=true
 
 ## This disables all FUCKING ANNOYING PyLance warnings about various
 ## perceived errors related to argument types. Why? Because getting
@@ -6,7 +7,6 @@
 ## from Python 2 to Python 3, and in 15 years of programming Python,
 ## I have NEVER found wrong argument types to be a big problem
 ## It also disables messages about Qt modules, thank you Lord
-# pyright: reportGeneralTypeIssues=false
 
 # TODO:
 # Retire TaskWork when retiring task
@@ -27,7 +27,7 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
 	module = imp.find_module('startup', [_x])
-	imp.load_module('startup', *module).startup()
+	imp.load_module('startup', *module).startup()  # type: ignore
 	import qshot
 	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	_x = qshot.apps.qclock_beta._showSplashScreen()
@@ -42,6 +42,7 @@ qshot._QCLOCK_VERSION = 3
 qshot._DEPRECATE_QORE = True
 from qshot.qsix import basestring, range2
 import qshot.api
+import qshot.api.taskwork
 import qshot.lib.helpers as h
 from qshot.qt import QtGui # type: ignore
 from qshot.qt import QtCore # type: ignore
@@ -72,9 +73,9 @@ class QClock(app_core.App):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self,
-				 user  = None, # type: qshot.api.UserEntity | dict | int | str
-				 date  = None, # type: dt.datetime | None
-				 week  = None, # type: int
+				 user  = None, # type: qshot.api.UserEntity | dict | int | str # type: ignore
+				 date  = None, # type: dt.datetime # type: ignore
+				 week  = None, # type: int # type: ignore
 	             attach_errorlogger = True,
 				 report_exceptions = 'dev' not in __file__.lower(),
 	             parent_app = None,
@@ -102,7 +103,7 @@ class QClock(app_core.App):
 				user_record = qshot.LoggedInUser.data
 			except:
 				user_record = {}
-		self.user = qshot._entity_hash(user_record) # type: dict
+		self.user = qshot._entity_hash(user_record) # type: dict # type: ignore
 
 ##		self.context = None # type: Context
 ##		#if 1:
@@ -125,11 +126,11 @@ class QClock(app_core.App):
 							payload_data={'file': __file__})
 
 	def set_context(self,
-					week = None,           # type: int
-					date = None,           # type: dt.datetime
-					user = None,           # type: dict | qshot.api.UserEntity
-					qclock_entries = None, # type: list[QsActivityRow]
-					tasks = None,          # type: list
+					week = None,           # type: int # type: ignore
+					date = None,           # type: dt.datetime # type: ignore
+					user = None,           # type: dict | qshot.api.UserEntity # type: ignore
+					qclock_entries = None, # type: list[QsActivityRow] # type: ignore
+					tasks = None,          # type: list # type: ignore
 					force = False
 					):
 		"""
@@ -304,7 +305,8 @@ class QClock(app_core.App):
 	def add_weekview_activity(self,
 							  fm_project,
 							  activity, # type: list[TaskGroupData]
-							  tasks # type: list[TaskData]
+							  tasks, # type: list[TaskData]
+							  create_missing_tasks = False
 							  ):
 		"""Create row for given activity in qa_hours table on current user/month
 
@@ -328,17 +330,64 @@ class QClock(app_core.App):
 		count = len(tasks)
 		self._log.debug('Start creating %i TaskWork entr%s'
 				  % (count, 'y' if count==1 else 'ies'))
-		assert isinstance(tasks, (list, tuple))
 
-		for task in tasks:
-			# Fetch or create TaskWork entries
+		if create_missing_tasks:
+			if tasks:
+				qshot.RAISE_HELL('da fock')
+			task = self._create_missing_tasks(activity)
 			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task.tt_id,
+											  task = task,
 											  date = date)
+		else:
+			for task in tasks:
+				# Fetch or create TaskWork entries
+				qshot.api.taskwork.find_or_create(user = self.context.user,
+												  task = task.tt_id,
+												  date = date)
 
 		self._log.debug('Finished creating %i TaskWork entr%s'
 						% (count, 'y' if count==1 else 'ies'))
 		self.refresh_context(qclock_entries=True)
+
+	def _create_missing_tasks(self,
+							  taskgroup # type: TaskGroupData
+							  ):
+
+		from qshot.sql.helpers import format_query, execute_query
+		from qshot.sql.model import Task, TaskGroup, User
+
+		task_query = (
+			Task.query(
+				Task.id
+				).join(
+					Task.users,
+					Task.taskgroup,
+					TaskGroup.taskgroupdefault
+					).filter(
+						User.id==self.context.user['id'],
+						TaskGroup.id==taskgroup.tg_id
+					)
+		)
+		ball = format_query(task_query)
+		sack = execute_query(ball)
+		if sack:
+			assert len(sack)==1
+			return sack[0]['id']
+		else:
+			users = User.find(User.id==self.context.user['id'])
+			task = Task(
+				code         = '%s - %s' % (taskgroup.tg_category,
+											taskgroup.tg_label),
+				taskgroup_id = taskgroup.tg_id,
+				users        = users,
+				usernames    = users[0].shortname,
+				project_id   = taskgroup.tg_project_id,
+				projectname  = taskgroup.tg_project_id,
+				link_type    = 'Qore',
+				status       = 'fin' if taskgroup.tg_ended else 'ip'
+			)
+			task.add_to_session()
+		return task
 
 	def copy_previous_week(self):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
@@ -626,7 +675,7 @@ def window_factory(parent = None,
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
 	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
-	window.resize(780, 600)
+	window.resize(850, 600)
 
 	if filters:
 		window.load(filters)
