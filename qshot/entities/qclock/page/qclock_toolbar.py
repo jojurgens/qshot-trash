@@ -43,11 +43,11 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 						  parentLayout=self.mainLayout)
 		cb.clicked.connect(self.hideEmptyChanged)
 
-		if qshot.DEBUGMODE:
-			from qshot.lib.qdebug.widgets import build_debugbar
-			bar = build_debugbar(self)
-			self.mainLayout.addWidget(bar)
-			self.mainLayout.addWidget(QtGui.QLabel('   '))
+		#if qshot.DEBUGMODE:
+		#	from qshot.lib.qdebug.widgets import build_debugbar
+		#	bar = build_debugbar(self)
+		#	self.mainLayout.addWidget(bar)
+		#	self.mainLayout.addWidget(QtGui.QLabel('   '))
 
 		# Stupid Qt not expanding enough with just one spacer
 		qtw2.Widget(self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum], parentLayout=self.mainLayout)

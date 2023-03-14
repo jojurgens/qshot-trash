@@ -442,6 +442,23 @@ def restore_attrs(schema):
 			#	data['default'] = None
 	return schema
 
+
+def qshot_schema(entity_type):
+	from qshot.sql.schema import SCHEMA
+	schema = SCHEMA[entity_type.capitalize()]
+	for col, entry in schema.copy().items():
+		if col=='_thumbnail2':
+			continue
+		if entry is None:
+			schema.pop(col)
+		if entry.get('relationship'):
+			entry['relationship'].pop('primaryjoin')
+			entry['relationship'].pop('_primaryjoin')
+			for k, v in entry['relationship'].copy().items():
+				if v is None:
+					entry['relationship'].pop(k)
+		return schema
+
 if __name__=='__main__':
 	import qshot.sql.model as m
 	tm = time.time()

@@ -141,8 +141,8 @@ class QClockWindow2(window.FunkyWindow):
 		           " Qore web page and delete any extra rows there.")
 			QtGui.QMessageBox.critical(self, 'Sync Error', msg)
 		else:
-			from qshot.lib.qdebug.widgets import showTracebackDialog2
-			showTracebackDialog2(self, exception, True)
+			from qshot.lib.qdebug.widgets import showTracebackDialog
+			showTracebackDialog(self, exception, True)
 
 	def showAddActivitiesDialog(self):
 		if not self._activitiesDialog or 'dev' in __file__.lower():

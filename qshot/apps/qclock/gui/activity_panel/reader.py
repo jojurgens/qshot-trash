@@ -11,6 +11,30 @@ from ... import config as qclock_config
 from ...datatypes import ProjectData, TaskData, TaskGroupData
 
 
+TASKGROUP_QUERY = """
+SELECT /* hello: 23djk028 */
+	tgdef.version AS "version",
+	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
+	tgdef.code AS tdef_code,
+	tg.code AS tg_code,
+	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
+	tgdef.number,
+	/*tg.qshot_type AS taskgroup_type,
+	tg.asset_type,
+	tg.step,
+	tg.ended,
+	tg.id,
+	tg.projectname AS _tg_projectname,*/
+	prj.code AS _prj_projectname,
+	tg.*
+FROM
+	taskgroup AS tg
+	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
+	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
+WHERE prj.id={project_id}
+ORDER BY tgdef.category, tgdef.label
+""".strip()
+
 class Reader(object):
 	_log = loggers.getLogger(__name__ + '.Reader')
 
@@ -48,30 +72,11 @@ class Reader(object):
 		"""Get list of taskgroups for display in Activity window"""
 		self._log.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
 						.format(**project)) # type: ignore
-		querystr = """
-SELECT /* hello: 23djk028 */
-	tgdef.version AS "version",
-	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
-	tgdef.code AS tdef_code,
-	tg.code AS tg_code,
-	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
-	tgdef.number,
-	tg.qshot_type AS entity_type,
-	tg.asset_type,
-	tg.step,
-	tg.ended,
-	tg.projectname AS _tg_projectname,
-	prj.code AS _prj_projectname
-FROM
-	taskgroup AS tg
-	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
-	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
-WHERE prj.id={project_id}
-ORDER BY tgdef.category, tgdef.label
 
-""".strip().format(project_id=project.pp_id)
+		querystr = TASKGROUP_QUERY.format(project_id=project.pp_id)
 		print(querystr)
 		taskgroups = execute_query(querystr)
+
 		taskgroups_dict = {}
 		for tg in taskgroups:
 			tg = TaskGroupData(tg)

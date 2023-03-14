@@ -1,14 +1,20 @@
 import datetime as dt
+
 import qshot
 import qshot.startup
 from qshot.qsix import basestring
-
+from qshot.lib import qdebug
+if qshot.TYPE_CHECKING:
+	from .app import Context
+	from .app import QClock
+	from qshot.qt.window import FunkyWindow
+	
 
 class App(object):
 	_name = ''
 	_version = 0
 	_minor_version = 0
-	_log = None
+	_log = None # type: qshot.loggers.QshotLogger # type: ignore
 
 	def __init__(self,
                  attach_errorlogger = True, #'dev' not in __file__.lower(),
@@ -29,7 +35,7 @@ class App(object):
 		# standalone mode. Parent apps do not currently serve any purpose, but
 		# may be used for having the top level app managing preference saving on
 		# shutdown. Really haven't decidced
-		self._parent_app = parent_app # type: qshot.apps.qclock.app.QClock
+		self._parent_app = parent_app # type: QClock # type: ignore
 
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter
@@ -48,8 +54,8 @@ class App(object):
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		#self.report_message('Started {} {}'.format(*self._id))
 
-		self.context = None # type: Context
-		self.window = None
+		self.context = None # type: Context # type: ignore
+		self.window = None # type: FunkyWindow
 		self._children = []
 		self._subscribers = []
 		self._previous_context = self.context

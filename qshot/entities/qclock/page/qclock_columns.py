@@ -223,7 +223,7 @@ class DayColumn(qgrid.columns.Column):
 			return {'value': 0, 'display': 'nd' if qshot.DEBUGMODE else ''+suffix}
 
 		if day.get('placeholder'):
-			display = '.' if qshot.DEBUGMODE else ''
+			display = ''#.' if qshot.DEBUGMODE else ''
 			return {
 			    'value': 0,
 			    'display': display+suffix

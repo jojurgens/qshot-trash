@@ -320,13 +320,13 @@ class SummaryWidget(qtw.Widget):
 			self.mainLayout.setContentsMargins(0,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			if qshot.DEBUGMODE:
-				from qshot.lib.qdebug.widgets import build_debugbar
-				self.debugBar = build_debugbar(self)
-				self.debugBar.setFixedWidth(145)
-				self.mainLayout.addWidget(self.debugBar)
-			else:
-				qtw.Label('', width=278)
+			#if qshot.DEBUGMODE:
+			#	from qshot.lib.qdebug.widgets import build_debugbar
+			#	self.debugBar = build_debugbar(self)
+			#	self.debugBar.setFixedWidth(145)
+			#	self.mainLayout.addWidget(self.debugBar)
+			#else:
+			qtw.Label('', width=380)
 
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',

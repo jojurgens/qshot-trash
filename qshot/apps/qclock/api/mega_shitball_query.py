@@ -75,6 +75,7 @@ FROM `TaskWork`
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
 	TaskWork.retired = FALSE
+	AND Task.retired = FALSE
 	AND TaskWork.`date` >= :start_date
 	AND TaskWork.`date` <= :end_date
 	AND `User`.id = :user_id
