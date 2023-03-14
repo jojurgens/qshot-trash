@@ -10,8 +10,20 @@ try:
 except ImportError:
 	sys.path.append(r'S:\pipeline\qscripts\vendor\python') # fuckit
 	import pymysql
-from qshot.apps.qclock_old.sync_hours_helpers\
-     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+##from qshot.apps.qclock_old.sync_hours_helpers\
+##     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+
+
+PRINT_SQL_MESSAGES = False
+def _log_sql_message(msg):
+	if PRINT_SQL_MESSAGES:
+		try:
+			print(msg)
+		except:
+			print('unicode error')
+
+
+
 
 PY3 = sys.version_info.major==3
 CURSOR = None
@@ -78,8 +90,8 @@ def connect_fm():
 
 	CURSOR = CONNECTION.cursor()
 	tm = time.time()-tm
-	if tm > 0.09:
-		_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
+	##if tm > 0.09:
+	##	_log_sql_message('FM: Connected in {:.2f} seconds'.format(time.time()-tm))
 	return CONNECTION
 
 def reconnect_fm():

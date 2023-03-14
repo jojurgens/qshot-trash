@@ -8,7 +8,7 @@ from qshot.api import taskwork
 from qshot.lib import qdebug
 from qshot import loggers
 import qshot.sql.helpers as sqh
-from qshot.apps.qclock_old import qshot_readers
+from . import qshot_readers
 from . import filemaker
 
 LOG = loggers.getLogger(__name__)

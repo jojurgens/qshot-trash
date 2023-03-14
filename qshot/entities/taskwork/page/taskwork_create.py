@@ -12,8 +12,6 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
-from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
-from qshot.apps.qclock_old import qshot_readers as clockread
 from qshot.apps.qclock import config as clockconfig
 
 if qshot._RUNNING_QCLOCK:
@@ -391,6 +389,7 @@ class StepCombo(qtw.Combo):
 			steps = app.api.get_task_steps(entity_type, project, asset_type)
 		else:
 			# old qclock needs this
+			from qclock_old import qshot_readers as clockread
 			steps = clockread.taskwork_steps(entity_type, project, asset_type)
 
 		self.clear()
@@ -413,7 +412,8 @@ class RecentTasksCombo(qtw.Combo):
 		self.currentIndexChanged.connect(self._selectionChanged)
 
 		app = qshot.get_app(self)
-		app.subscribe(self, self._subscribeProps)
+		if hasattr(app, 'subscribe'): # silly old qclock 1.0
+			app.subscribe(self, self._subscribeProps)
 
 	def propsChanged(self, props):
 		print("propsChanged: '%s' (%s)" % (self.objectName(), self))

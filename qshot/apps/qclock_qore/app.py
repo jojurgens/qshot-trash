@@ -17,28 +17,6 @@ import six
 
 import os, sys, time
 import datetime as dt
-import imp
-
-
-if __name__ == '__main__':
-	# Python 3 absolute imports go to hell
-	_here = os.path.dirname(__file__)
-	if _here == '':
-		_here = os.getcwd()
-	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot':
-		_x = os.path.dirname(_x)
-	module = imp.find_module('startup', [_x])
-	imp.load_module('startup', *module).startup()
-
-	import qshot
-	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
-	qshot._SHOW_OLD_QCLOCK_PAGE = False
-	qshot.apps.qclock_beta.show_splashscreen()
-	qshot.apps.qclock_beta.run()
-	sys.exit(1)
-
-_total_time = time.time()
 
 import qshot
 import qshot.api

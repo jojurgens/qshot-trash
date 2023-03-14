@@ -4,8 +4,8 @@
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
-from qshot.apps.qclock_old.ui import header_ui
-from qshot.apps.qclock_old.ui import header2_ui
+from .ui import header_ui
+from .ui import header2_ui
 from qshot.qt import QtGui, QtCore, Qt, qthelpers as qth
 from .. import config
 from qshot.qsix import unicode

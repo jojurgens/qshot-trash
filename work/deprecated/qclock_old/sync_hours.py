@@ -22,7 +22,7 @@ from qshot import api, loggers
 from qshot.lib import qdebug
 from qshot.sql.model import TaskWork
 from qshot.apps.fmsync.filemaker import execute_fm_query, connect_fm
-from qshot.apps.qclock_old.sync_hours_helpers\
+from qclock_old.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn
 
 if qshot._FEED:

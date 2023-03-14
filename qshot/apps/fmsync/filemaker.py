@@ -7,8 +7,8 @@ try:
 except ImportError:
 	sys.path.append(r'S:\pipeline\qscripts\vendor\python') # fuckit
 	import pymysql
-from qshot.apps.qclock_old.sync_hours_helpers\
-     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+##from qshot.apps.qclock_old.sync_hours_helpers\
+##     import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 
 PY3 = sys.version_info.major==3
 CURSOR = None

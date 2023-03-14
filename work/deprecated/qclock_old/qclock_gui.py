@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, division
 
-##if __name__ == '__main__':
-##	# Python 3 absolute imports go to hell
-##	from qshot.apps.qclock_old import qclock_gui
-##	qclock_gui.show()
-##	sys.exit(0)
 
 import os, sys, time
 from datetime import date, timedelta
+
+
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
+if __name__ == '__main__':
+	# Python 3 absolute imports go to hell
+	from qclock_old import qclock_gui
+	qclock_gui.show()
+	sys.exit(0)
+	
 from qshot.qsix import unicode
 from qshot.qsix import reload
 _total_time = time.time()
@@ -24,7 +29,7 @@ import qshot.qt.gpl.message as msg
 import qshot.qt.spyder.icon_manager as ima
 from qshot.lib.qdebug import widgets as qdebug_widgets
 
-from qshot.apps.qclock_old.ui import header_ui, summary_ui
+from qclock_old.ui import header_ui, summary_ui
 
 if False:
 	# the following imports aren't actually used here, but we include them to
@@ -36,11 +41,11 @@ if False:
 	import qshot.entities.work.page.work_toolbar
 	import qshot.entities.work.page.work_toolbar_qclock
 	import qshot.apps.fmsync.filemaker
-	import qshot.apps.qclock_old.sync_hours
-	import qshot.apps.qclock_old.sync_hours_maintenance
-	import qshot.apps.qclock_old.update_fm_activities
-	import qshot.apps.qclock_old.qshot_readers
-	import qshot.apps.qclock_old.qore_readers
+	import qclock_old.sync_hours
+	import qclock_old.sync_hours_maintenance
+	import qclock_old.update_fm_activities
+	import qclock_old.qshot_readers
+	import qclock_old.qore_readers
 
 SHOW_OTHER_TASKS = True
 SEPARATE_HEADER_CLASS = False
@@ -202,7 +207,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
 	from qshot.qt.widgets.dialogs import TextDialog
-	from qshot.apps.qclock_old import sync_hours
+	from qclock_old import sync_hours
 
 	if not taskwork_rows:
 		import qshot.reader2 as read2
@@ -574,6 +579,8 @@ def show(filters=None, parent=None, standalone=True, splashscreen=None):
 ##		qapp.setStyleSheet(appStyle)
 	else:
 		app = qshot.core.get_app_from_parent(parent)
+	app._subscribeProps = lambda *x, **xx: x
+	app.subscribe = lambda *x, **xx: x
 
 	#style.applyQshotStyle()
 	#qshot.wing()

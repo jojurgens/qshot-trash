@@ -5,17 +5,14 @@ Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hou
 from __future__ import division
 import qshot
 from qshot import api
-from qshot.apps.qclock_old import qore_readers
+from qclock_old import qore_readers
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def taskwork_steps(entity_type, project, asset_type, query_name=''):
-	qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('taskwork_steps %s %s %s'
 			  % (entity_type, project['code'], asset_type))
-	if qshot._RUNNING_QCLOCK and not query_name:
-		qshot.RAISE_HELL('query name')
 	activities = qore_readers.get_activities(project['fm'],
 											 entity_type=entity_type,
 											 asset_type=asset_type,
@@ -30,10 +27,10 @@ def taskwork_steps(entity_type, project, asset_type, query_name=''):
 			stepnames.append(ac['qs_step'])
 	return steps
 
-def recent_tasks(user_id, query_name=''): # still in use, 2023
+def recent_tasks(user_id, query_name=''):
 	LOG.debug('Get recent tasks for user %i (%s)'
 			  % (user_id, query_name))
-	if qshot._RUNNING_QCLOCK and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	from qshot.sql.model import TaskWork
 	recent = api._gui_find('TaskWork', user_id=user_id,
@@ -59,10 +56,9 @@ def recent_tasks(user_id, query_name=''): # still in use, 2023
 	return sorted(active_recent, key = lambda t: t['code'])
 
 def user_tasks(user_id, query_name=''):
-	qshot.RAISE_HELL('old qclock poop')
 	LOG.debug('Get user tasks for user %i (%s)'
 			  % (user_id, query_name))
-	if qshot._RUNNING_QCLOCK and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 	querystr = """
 SELECT tsk.code, tsk.id, tsk.usernames, tsk.projectname, prj.fm AS project_fm_id,
@@ -105,7 +101,7 @@ WHERE  usr.id = %i
 	return sorted(active_recent, key = lambda t: t['code'])
 
 def get_fmhours_normalized(filters, query_name=''):
-	if qshot._RUNNING_QCLOCK and not query_name:
+	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
 
 	LOG.debug('Filemaker loading hack')

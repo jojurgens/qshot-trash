@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
-import qshot.qt.style.colors as qtcolors
+import qshot.qt.style as qtstyle
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.config.tasks as config_tasks
@@ -39,7 +39,7 @@ class ToolBar(tb3.ToolBar,
 				(' Today ', 'today', 'grey'),):
 				qtw.PushButton(self, label,
 							   parentLayout = self.mainLayout,
-							   styleSheet = qtcolors.BUTTON_CSS[color],
+							   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[color],
 							   clicked=lambda dateRange: \
 							   self.runCommandSignal.emit('allVersionsToolbar',
 														  {'what': dateRange}))
