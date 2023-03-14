@@ -196,7 +196,7 @@ class ShinyNewGui(TaskWorkFrame):
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self, app):
 		super(ShinyNewGui, self).buildPage(app)
-		self.grid.setGroupingNEW('data_type')
+		self.grid.setGroupingNEW('qq_data_type')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):

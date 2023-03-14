@@ -64,7 +64,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 				('qs_taskwork_ids',    '',                    'int',   False,  debug),
-				('data_type',          'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+				('qq_data_type',          'Type',             'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
 
 			]
 			for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'taskwork', 'user'):
@@ -320,7 +320,8 @@ def _formatFloat(value, zero=''):
 			valuestr = str(value)
 	return valuestr
 
-class StatusColumn(qshot.gui.columns.status.StatusColumn):
+import qshot.gui.columns.status as status_columns
+class StatusColumn(status_columns.StatusColumn):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
 		self._statuses = {}
@@ -331,12 +332,34 @@ class StatusColumn(qshot.gui.columns.status.StatusColumn):
 		defaults['cellContextMenu'] = StatusContextMenu
 		return defaults
 
-from qshot.gui.menus import ViewContextMenu
-import qshot.config.tasks as config_tasks
+	def dataSetter(self, x, xx, col, row):
+		dataType = row['qq_data_type'].split(' ')[0]
+		if dataType in clockconfig.TASK_TYPES['qshot']:
+			return super(StatusColumn, self).dataSetter(x, xx, col, row)
+		else:
+			return self._empty
 
-class StatusContextMenu(ViewContextMenu):
+import qshot.config.tasks as config_tasks
+import qshot.apps.qclock.config as clockconfig
+
+class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
-		return config_tasks.get_statuses(
-			self.firstEntity['entity_type'],
-			self.firstEntity['projectname']
-		)
+		dataType = self.firstEntity['qq_data_type'].split(' ')[0]
+		if dataType in clockconfig.TASK_TYPES['qshot']:
+			return config_tasks.get_statuses(
+				'Task',
+				self.firstEntity['qq_project_name']
+			)
+		else:
+			#config_tasks.get_statuses('Qore', '')
+			return []
+
+	def _emit(self, status_code):
+		self._log.debug('Emit status: %s' % status_code)
+		args = {
+			'taskworks': self.selectedEntities(),
+			'status': status_code
+		}
+		app = qshot.get_app(self)
+		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
+

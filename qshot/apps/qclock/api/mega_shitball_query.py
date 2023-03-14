@@ -168,11 +168,11 @@ class MegaQueryRow(sdict):
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
 			if data['taskgroup.category'].lower() \
 			   in ('administrasjon', 'administrasjon', 'it'):
-				self.data_type = 'Studio Activities'
+				self.qq_data_type = 'Studio Activities'
 			else:
-				self.data_type = 'Project Activities'
+				self.qq_data_type = 'Project Activities'
 		else:
-			self.data_type = '%s Tasks' %  data['task.link_type'].capitalize()
+			self.qq_data_type = '%s Tasks' %  data['task.link_type'].capitalize()
 
 		self.qq_taskgroup_category = data['taskgroup.category'] or ''
 		self.qq_taskgroup_label    = data['taskgroup.label'] or ''

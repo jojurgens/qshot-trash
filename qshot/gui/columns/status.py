@@ -79,23 +79,27 @@ class StatusColumn(qgrid.columns.Column):
 		if not entry:
 			if status:
 				# unknown status
-				data = {'value':   status,
-					    'display': status.capitalize(),
-					    'group':   status,
-					    'sort':    '0',
-					    'pixmap':  None,
-				        'offsetText': False,
-					    'hello':   '2w30u30'}
+				data = {
+					'value':   status,
+					'display': status.capitalize(),
+					'group':   status,
+					'sort':    '0',
+					'pixmap':  None,
+					'offsetText': False,
+					'hello':   '2w30u30'
+				}
 			else:
 				data = self._empty._shared_state
 		else:
 			entry = entry[0]
-			data = {'value':   entry,
-			        'display': entry.name,
-			        'group':   entry.name,
-			        'sort':    entry.weight,
-			        'pixmap':  entry.icon.getQPixmap() if entry.icon else None,
-			        'hello':   'asd2qded2'}
+			data = {
+				'value':   entry,
+				'display': entry.name,
+				'group':   entry.name,
+				'sort':    entry.weight,
+				'pixmap':  entry.icon.getQPixmap() if entry.icon else None,
+				'hello':   'asd2qded2'
+			}
 		return data
 
 

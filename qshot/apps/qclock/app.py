@@ -285,6 +285,9 @@ class QClock(app_core.App):
 			_assert_running_gui(self)
 			self.window._formBuilt(**args[0])
 
+		elif action==const.SET_TASK_STATUS:
+			self.set_task_status(**kwargs)
+
 		else:
 			raise Exception('Unknown operation: %s' % action)
 
@@ -388,6 +391,15 @@ class QClock(app_core.App):
 			)
 			task.add_to_session()
 		return task
+
+	def set_task_status(self, taskworks, status):
+		# Quick'n dity hack
+		task_ids = [tw['qqq_task']['id'] for tw in taskworks]
+		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
+		for t in tasks:
+			t.setattr('status', status)
+		tasks[0].commit()
+		self.refresh_context(tasks=True)
 
 	def copy_previous_week(self):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
