@@ -1,3 +1,6 @@
+from __future__ import print_function
+from qshot.qsix import basestring
+
 import os, sys
 import socket
 from qshot import Path, __version__

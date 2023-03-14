@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys
 import qshot
 from qshot import qgrid
@@ -18,10 +19,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
 		qclock = gridConfig.get('showingInQClock', False)
-
+		sortColumn = 'defaultSortColumn' if qshot._QGRID_SORTING else 'SORT_FIELD'
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
-			('SORT_FIELD',   '',             'int',        False,   {'hidden':True, 'private':True}),
+			(sortColumn,     '',        'int',        False,   {'hidden':True, 'private':True}),
 			('thumbnail',    '',             'filmstrip',  False,   {}),
 			('id',           '',             'id',         False,   {'hidden': True}),
 			TaskProjectColumn(),
@@ -67,7 +68,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
 							'created_at', 'updated_by_str', 'updated_at', 'sg'],
 			'defaultColumnWidths':  {' ': 0,
-									 'SORT_FIELD': 0,
+									 'defaultSortColumn': 0,
 									 'bid_days': 31,
 									 'code': 163,
 									 'created_at': 65,
@@ -144,7 +145,7 @@ class TaskStepColumn(qgrid.columns.Column):
 			self._steps[step] = {
 				'value': cnf.code,
 				'display': cnf.name,
-				'sort': cnf.weight,
+				'sort': '%06d' % cnf.weight,
 				#'groupSort': '%06d' % cnf.weight,
 				'pixmap': cnf.icon.QPixmap,
 				'hello': 'k93ued'
@@ -156,6 +157,11 @@ class TaskCodeDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index) # PySide2 error?
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
+			# Only seen this with PySide2
+			print('PySide2: TaskCodeDelegate called with grouping row')
+			qshot._PY3_ERRORS.append('TaskCodeDelegate')
+			return
 		if cellDataX['note_icon']:
 			painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 							   option.rect.y()+3,  cellDataX['note_icon'])
@@ -231,7 +237,7 @@ class TaskProjectColumn(qgrid.columns.Column):
 		}
 		super(TaskProjectColumn, self).__init__(*args, **kwargs)
 
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+	def dataSetter(self, _, __, ___, rowDataX):
 		projectname = rowDataX['projectname']
 		if projectname not in self._projectIcons:
 			if projectname:
@@ -318,7 +324,7 @@ class TaskNoteCountDelegate(qgrid.delegates.BaseDelegate):
 				else:
 					noteIcon = self._icon_yellow
 
-				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				pos = (option.rect.x() + option.rect.width() // 2) - 6
 				painter.drawPixmap(pos, option.rect.y()+3,  noteIcon)
 		else:
 			self.paintBackground(painter, option, index, colConfigX)

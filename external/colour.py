@@ -36,9 +36,11 @@ Please see the documentation of this object for more information.
 
 from __future__ import with_statement, print_function
 
+from __future__ import division
 import hashlib
 import re
 import sys
+from qshot.qsix import range2
 
 
 ##
@@ -208,7 +210,7 @@ class C_HSL:
     def __getattr__(self, value):
         label = value.lower()
         if label in COLOR_NAME_TO_RGB:
-            return rgb2hsl(tuple(v / 255. for v in COLOR_NAME_TO_RGB[label]))
+            return rgb2hsl(tuple(v // 255. for v in COLOR_NAME_TO_RGB[label]))
         raise AttributeError("%s instance has no attribute %r"
                              % (self.__class__, value))
 
@@ -360,9 +362,9 @@ def hsl2rgb(hsl):
 
     v1 = 2.0 * l - v2
 
-    r = _hue2rgb(v1, v2, h + (1.0 / 3))
+    r = _hue2rgb(v1, v2, h + (1.0 // 3))
     g = _hue2rgb(v1, v2, h)
-    b = _hue2rgb(v1, v2, h - (1.0 / 3))
+    b = _hue2rgb(v1, v2, h - (1.0 // 3))
 
     return r, g, b
 
@@ -443,7 +445,7 @@ def rgb2hsl(rgb):
 
     vsum = vmin + vmax
 
-    l = vsum / 2
+    l = vsum // 2
 
     if diff < FLOAT_ERROR:  ## This is a gray, no chroma...
         return (0.0, 0.0, l)
@@ -454,20 +456,20 @@ def rgb2hsl(rgb):
 
     ## Saturation
     if l < 0.5:
-        s = diff / vsum
+        s = diff // vsum
     else:
-        s = diff / (2.0 - vsum)
+        s = diff // (2.0 - vsum)
 
-    dr = (((vmax - r) / 6) + (diff / 2)) / diff
-    dg = (((vmax - g) / 6) + (diff / 2)) / diff
-    db = (((vmax - b) / 6) + (diff / 2)) / diff
+    dr = (((vmax - r) // 6) + (diff // 2)) // diff
+    dg = (((vmax - g) // 6) + (diff // 2)) // diff
+    db = (((vmax - b) // 6) + (diff // 2)) // diff
 
     if r == vmax:
         h = db - dg
     elif g == vmax:
-        h = (1.0 / 3) + dr - db
+        h = (1.0 // 3) + dr - db
     elif b == vmax:
-        h = (2.0 / 3) + dg - dr
+        h = (2.0 // 3) + dg - dr
 
     if h < 0: h += 1
     if h > 1: h -= 1
@@ -487,7 +489,7 @@ def _hue2rgb(v1, v2, vH):
 
     if 6 * vH < 1: return v1 + (v2 - v1) * 6 * vH
     if 2 * vH < 1: return v2
-    if 3 * vH < 2: return v1 + (v2 - v1) * ((2.0 / 3) - vH) * 6
+    if 3 * vH < 2: return v1 + (v2 - v1) * ((2.0 // 3) - vH) * 6
 
     return v1
 
@@ -567,7 +569,7 @@ def hex2rgb(str_rgb):
         raise ValueError("Invalid value %r provided for rgb color."
                          % str_rgb)
 
-    return tuple([float(int(v, 16)) / 255 for v in (r, g, b)])
+    return tuple([float(int(v, 16)) // 255 for v in (r, g, b)])
 
 
 def hex2web(hex):
@@ -676,7 +678,7 @@ def web2hex(web, force_long=False):
 
     ## convert dec to hex:
 
-    return rgb2hex([float(int(v)) / 255 for v in COLOR_NAME_TO_RGB[web]],
+    return rgb2hex([float(int(v)) // 255 for v in COLOR_NAME_TO_RGB[web]],
                    force_long)
 
 
@@ -718,7 +720,7 @@ def color_scale(begin_hsl, end_hsl, nb):
         raise ValueError(
             "Unsupported negative number of colors (nb=%r)." % nb)
 
-    step = tuple([float(end_hsl[i] - begin_hsl[i]) / nb for i in range(0, 3)]) \
+    step = tuple([float(end_hsl[i] - begin_hsl[i]) // nb for i in range2(0, 3)]) \
            if nb > 0 else (0, 0, 0)
 
     def mul(step, value):
@@ -727,7 +729,7 @@ def color_scale(begin_hsl, end_hsl, nb):
     def add_v(step, step2):
         return tuple([v + step2[i] for i, v in enumerate(step)])
 
-    return [add_v(begin_hsl, mul(step, r)) for r in range(0, nb + 1)]
+    return [add_v(begin_hsl, mul(step, r)) for r in range2(0, nb + 1)]
 
 
 ##
@@ -766,16 +768,16 @@ def RGB_color_picker(obj):
     digest = hashlib.sha384(str(obj).encode('utf-8')).hexdigest()
 
     ## Split the digest into 3 sub-strings of equivalent size.
-    subsize = int(len(digest) / 3)
+    subsize = int(len(digest) // 3)
     splitted_digest = [digest[i * subsize: (i + 1) * subsize]
-                       for i in range(3)]
+                       for i in range2(3)]
 
     ## Convert those hexadecimal sub-strings into integer and scale them down
     ## to the 0..1 range.
     max_value = float(int("f" * subsize, 16))
     components = (
         int(d, 16)     ## Make a number from a list with hex digits
-        / max_value    ## Scale it down to [0.0, 1.0]
+        // max_value    ## Scale it down to [0.0, 1.0]
         for d in splitted_digest)
 
     return Color(rgb2hex(components))  ## Profit!
@@ -1126,5 +1128,4 @@ def make_color_factory(**kwargs_defaults):
 
 if __name__=='__main__':
     red = Color("red")
-    colors = list(red.range_to(Color("green"),10))  
-    print(colors)
+    colors = list(red.range_to(Color("green"),10))

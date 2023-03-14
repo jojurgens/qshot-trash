@@ -1,1 +1,0 @@
-This folder contains fake versions of the maya.cmds and pymel modules, to avoid import errors when running normal Python.

@@ -23,7 +23,7 @@ class EmailForm(QtGui.QWidget):
 		self.ui.button_cancel_mail.clicked.connect(self.cancelMail)
 		self.ui.spinnerWidget.hide()
 
-		from spinner_overlay import Overlay
+		from .spinner_overlay import Overlay
 		self.overlay = Overlay(self)
 		self.overlay.hide()
 		self._restoreTimer = None

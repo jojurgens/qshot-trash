@@ -1,0 +1,231 @@
+from __future__ import print_function
+import qshot
+from qshot import Path
+
+
+def _resolve_arguments(ctx_ent, step):
+	from qshot.context import Context
+	if step and ('/' in step or '\\' in step):
+		raise qshot.ArgumentError('step')
+	if isinstance(ctx_ent, Context):
+		context = ctx_ent
+		entity  = context.entity
+		project = context.project
+	else:
+		context = None
+		entity = ctx_ent
+		if 'project' in entity:
+			project = entity['project']
+		else:
+			# You piece of shit, Jurgens. Why don't Task page entities have project?
+			from qshot.api import ProjectCache
+			project = ProjectCache.get(entity['project_id'])
+			entity['project'] = project
+	step = step or context.step
+	return entity, project, step
+
+def create_mayafile_from_template(project, entity, step, filepath, template='',
+								  ignore_file_exists_error=True, show_file=False):
+	if filepath.exists():
+		if ignore_file_exists_error:
+			return False
+		else:
+			raise OSError('A file named %s already exists' % filepath)
+
+	if not template:
+		tpl = _MayaFileTemplates(project)
+		if entity['entity_type']=='Asset':
+			template = tpl.asset(step)
+		else:
+			template = tpl.sequence(step)
+
+	if filepath.ext == '.ma':
+		write_maya_file(template, filepath, entity, step)
+	else:
+		raise NotImplemented('Can only create ma files')
+
+	if show_file:
+		filepath.selectfile()
+
+def _get_maya_seqfile_paths(entity, step):
+	# Create previz, layout, anim or light scene
+	# Not sure how light scenes are actually created at this point.
+	#  By Qcache or something?
+	# Note that we use the 'anim' file for both block and anim, as the
+	# animators usually transition gradually from block to anim
+	# while working in the same file
+	from qshot import api
+
+	if entity['entity_type']=='Task':
+		if entity['shot_id']:
+			linked_entity = api._gui_find_one('Shot', id=entity['shot_id'])
+			seqname = linked_entity['seqname']
+		else:
+			linked_entity = api._gui_find_one('Shot', id=entity['sequence_id'])
+			seqname = linked_entity['code']
+	elif entity['entity_type']=='Sequence':
+		seqname = entity['code']
+	else:
+		seqname = entity['seqname']
+
+	#try:
+	#	animfile = qtemplates._get_tplvalue('anim_file',
+	#										project=entity['project'],
+	#										sequence=entity['seqname'])
+	#except:
+	# just use a hard coded hack here - qtemplates isn't quite ready
+	if step=='block':
+		step = 'anim'
+	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
+					.format(projectdir = entity['project']['path_root'],
+							seq = (entity['code'] if entity['entity_type']=='Sequence'
+								   else seqname),
+							parentdir = 'light' if step=='light' else 'anim',
+							step = step))
+	return [animfile], [animfile.parent]
+
+	# Create previz, layout, anim or light scene
+	# Not sure how light scenes are actually created at this point.
+	#  By Qcache or something?
+	# Note that we use the 'anim' file for both block and anim, as the
+	# animators usually transition gradually from block to anim
+	# while working in the same file
+
+	if entity['entity_type']=='Task':
+		if entity['shot_id']:
+			linked_entity = api._gui_find_one('Shot', id=entity['shot_id'])
+			seqname = linked_entity['seqname']
+		else:
+			linked_entity = api._gui_find_one('Shot', id=entity['sequence_id'])
+			seqname = linked_entity['code']
+	elif entity['entity_type']=='Sequence':
+		seqname = entity['code']
+	else:
+		seqname = entity['seqname']
+
+	#try:
+	#	animfile = qtemplates._get_tplvalue('anim_file',
+	#										project=entity['project'],
+	#										sequence=entity['seqname'])
+	#except:
+	# just use a hard coded hack here - qtemplates isn't quite ready
+	if step=='block':
+		step = 'anim'
+	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
+					.format(projectdir = entity['project']['path_root'],
+							seq = entity['seqname'],
+							parentdir = 'light' if step=='light' else 'anim',
+							step = step))
+	return [animfile], [animfile.parent]
+
+class _MayaFileTemplates(object):
+	def __init__(self, project):
+		self.project = project
+
+	def asset(self, step=''):
+		pth = ('%s/.config/default_files/asset_startfile'
+		       % self.project['path_root'])
+
+		step_file = Path('%s-%s.ma' % (pth, step))
+		if step_file.exists():
+			# Use step-specific startfile
+			return step_file
+		else:
+			pth = Path(pth + '.ma')
+
+		if pth.exists():
+			# Use project-specific startfile
+			return pth
+		else:
+			# Use default
+			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/asset_startfile.ma")
+		return pth
+
+	def sequence(self, step=''):
+		pth = Path('%s/.config/default_files/anim_startfile.ma'
+				   % self.project['path_root'])
+
+		if pth.exists():
+			# Use project-specific startfile
+			return pth
+		else:
+			# Use default
+			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/sequence_startfile.ma")
+		return pth
+	'''
+	def _inject_sequence_data(self):
+
+		# fps
+		# currentUnit -l centimeter -a degree -t 16fps;
+
+		# render framerange
+		"""
+		select -ne :defaultRenderGlobals;
+		setAttr ".fs" 666;
+		setAttr ".ef" 667;
+		"""
+
+		# playbackRange
+		"""
+		createNode script -n "sceneConfigurationScriptNode";
+			rename -uid "8C93E67B-45C4-434A-70A3-60820FFE3CD4";
+			setAttr ".b" -type "string" "playbackOptions -min 1459 -max 2525 -ast 394 -aet 21331 ";
+			setAttr ".st" 6;
+		"""
+
+		# resolution
+		"""
+		select -ne :defaultResolution;
+			setAttr -av -k on ".cch";
+			setAttr -k on ".ihi";
+			setAttr -av -k on ".nds";
+			setAttr -k on ".bnm";
+			setAttr -av -k on ".w" 100;
+			setAttr -av -k on ".h" 100;"""
+		pass
+	'''
+
+def write_maya_file(sourcefile, outpath, entity=None, step=None, inject_metadata=True):
+	if inject_metadata:
+		if not entity and not step:
+			raise qshot.exc.ArgumentError('entity and/or step must be specified in order to add metadata')
+
+		with open(sourcefile, 'r') as f:
+			header, content = f.read().split('\ncreateNode', 1)
+
+			if entity:
+				data = entity if isinstance(entity, dict) else entity.__dict__
+				header += (
+					 '\n// qshot metadata'
+					 '\nfileInfo "metadata_version" "1.0";'
+					 '\nfileInfo "executed_first_load" "0";'
+					 '\nfileInfo "created_with" "qshot {qshot_version}";'
+					 '\nfileInfo "step" "{step}";'
+					 '\nfileInfo "projectname" "{project[code]}";'
+					 '\nfileInfo "project_id" "{project[id]}";'
+					 '\nfileInfo "entity_type" "{entity_type}";'
+					 '\nfileInfo "entity_code" "{code}";'
+					 '\nfileInfo "entity_id" "{id}";'
+					 '\n\n// end of qshot metadata\n'
+					 ).format(qshot_version = qshot.__version__,
+								 step = step, **data)
+			else:
+				header += (
+					 '\n// qshot metadata'
+					 '\n// qshot metadata'
+					 '\nfileInfo "metadata_version" "1.0";'
+					 '\nfileInfo "executed_first_load" "0";'
+					 '\nfileInfo "created_with" "qshot {qshot_version}";'
+					 '\nfileInfo "entity_type" "Asset";'
+					 '\nfileInfo "step" "{step}";\n'
+					 '\n// end of qshot metadata\n'
+					 ).format(qshot_version = qshot.__version__,
+								 step = step)
+
+			text = ('%s\n createNode %s' % (header, content))
+	else:
+		with open(sourcefile, 'r') as f:
+			text = f.read()
+
+	outpath.write(text)
+	return outpath

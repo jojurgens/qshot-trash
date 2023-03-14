@@ -178,7 +178,7 @@
   <customwidget>
    <class>AutoSizeTextEdit</class>
    <extends>QTextEdit</extends>
-   <header>qshot.entities.note.note_widgets</header>
+   <header>qshot.entities.note.widgets.text</header>
   </customwidget>
  </customwidgets>
  <resources/>

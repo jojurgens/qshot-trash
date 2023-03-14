@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot import qgrid
 from qshot import Path, loggers
@@ -104,55 +105,13 @@ class PathColumn(qgrid.columns.Column):
 		path = _normpath(value).replace(projectdir+'/', '')
 		return True, path, ''
 
-
-class AssetPathColumn(PathColumn):
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		entry = super(AssetPathColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
-		if isinstance(entry, qgrid.columns._EmptyCellValues):
-			return entry
-
-		code = colConfigX.code
-		color = ''
-		if code=='path_root':
-			color = '' if rowDataX['root_exists']==1 else 'grey'
-		else:
-			color = '' if rowDataX['rig_exists']==1 else 'grey'
-		if color:
-			entry['display'] = '<font color=grey>%s</font>' % entry['display']
-		return entry
-
-import os
-from qshot.actions.bloody_mess import resolve_asset_db_path
-class AssetPathColumn2(PathColumn):
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		fullPath =  resolve_asset_db_path(rowDataX)
-		if not fullPath:
-			return {'value': '', 'sort': 'zzzZZZzzz', 'display': '', 'hello': 'de2121'}
-
-		entry = {
-		    'value':   fullPath,
-		    'sort':    fullPath.lower(),
-		    'edit':    fullPath,
-		    'hello':  '2d2qdf2f'
-		}
-		html = []
-		for ex, pth in (('root_exists', 'path_root'), ('rig_exists', 'path_ref')):
-			if rowDataX[ex]==1:
-				html.append(rowDataX[pth] or '')
-			else:
-				html.append('<font color=grey>%s</font>' % rowDataX[pth])
-
-		entry['display'] = '<br>'.join(html)
-		return entry
-
 class AssetPathMenu(PathContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
 		#self._log.debug('')
 		data = self.first.sourcedata
 
-
 class AssetPathMenu2(PathContextMenu):
 	def expandPath(self, entity):
-		path = resolve_asset_db_path(entity)
+		path = path_from_entity(entity)
 		return Path(path)

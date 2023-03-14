@@ -23,6 +23,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('name',                  '',                  'str',    EDIT,     {}),
 		    tagEditor.TagColumn4(),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
+			('username',              'User',              'str',    False,    {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
@@ -89,7 +90,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
-	                          widthOverrides=None, auditColumnsVisible=None):#, insertAfter=None):
+	                          auditColumnsVisible=None):#, insertAfter=None):
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
 	        ('created_by_str',    'Registered by',  'userlist'),
@@ -97,9 +98,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	        ('updated_by_str',    'Updated by',  'userlist'),
 	        ('updated_at',        'Updated on',  'date')]:
 			if code not in colummn_names:
-				entry = self._create_column_entry(code, name, datatype, defaultWidths,
-					                              False, widthOverrides,
-					                              hidden = code in ('created_by_str','updated_by_str'),
-					                              auditing = True,
-					                              columnGroup='Auditing')
+				entry = self._create_column_entry(code = code,
+												  name = name, datatype = datatype,
+												  defaultWidths = defaultWidths,
+					                              editable = False,
+					                              hidden  =  code in ('created_by_str','updated_by_str'),
+					                              auditing  =  True,
+					                              columnGroup = 'Auditing')
 			self.columns.append(entry)

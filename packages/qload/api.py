@@ -4,22 +4,39 @@ __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot
 from qshot import api
-from qload import application
-from qload import requests
-from qload.constants import HOOKS, BUGFIX
-
-def asset_main_files(projectname, assetname, step):
-	ent = api.find_one('Asset', code=assetname,
-		               projectname=projectname)
-
-	APP = application.QloadApp(projectname=projectname)
-
-	context = APP.set_context(ent, step=step)
-	return [
-	    context.paths2.main_workfile(step),
-	    context.paths2.main_pubfile(step)]
+from . import application
+from . import requests
+from .constants import HOOKS, BUGFIX
 
 
+"""
+context.paths2 = AssetContextPaths(self.entity)
+
+class AssetContextPaths(object): # context.paths2
+	def __init__(self, entity):
+		self.entity = entity
+
+	def assetdir(self):
+		return qlpaths.path_from_entity(self.entity)
+
+	def stepdir(self, step):
+		return qlpaths.path_from_entity(self.entity, step)
+
+	def default_folders(self, step):
+		stepdir = self.stepdir(step)
+		return qlpaths.default_assetdirs(stepdir, step, self.entity.code, safe=True)
+
+	def default_files(self, step):
+		stepdir = self.stepdir(step)
+		return filesys.default_assetfiles2(self.entity, step)
+
+	def main_pubfile(self, step):
+		return self.default_files(step)['publish'][0]
+
+	def main_workfile(self, step):
+		return self.default_files(step)['dev'][0]
+
+"""
 def _execute_integrator(operation, projectname, assetname, step='rig'):
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
@@ -94,13 +111,13 @@ def load_sequence_assets(projectname, seqname, preview=False):
 	if preview:
 		text = []
 		if result['create_reference']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['create_reference']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['create_reference']]
 			text.append('<b>Create Reference:</b><br>%s' % ', '.join(assetnames))
 		if result['missing']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['missing']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['missing']]
 			text.append('<b>Missing files:</b><br>%s' % ', '.join(assetnames))
 		if result['referenced']:
-			assetnames = [ctx.entity['code'] for ctx, fp in result['referenced']]
+			assetnames = [ctx.first_entity['code'] for ctx, fp in result['referenced']]
 			text.append('<b>Already Referenced:</b><br>%s' % ', '.join(assetnames))
 
 		import qshot.qt.widgets.dialogs as dialogs

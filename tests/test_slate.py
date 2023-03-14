@@ -1,4 +1,5 @@
 import os, sys, time
+from qshot.qsix import range2
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
@@ -7,7 +8,7 @@ import qshot
 from  qshot import api
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
+from qshot.lib.qdebug.helpers import run_test
 import qshot.api.slate as sl
 from qshot.api import sm_setup
 
@@ -29,14 +30,14 @@ class Test_Slate(unittest.TestCase):
 		seq = m.Sequence('q001.0', project=project)
 		shots = []
 		takes = {}
-		for i in range(0, 5):
+		for i in range2(0, 5):
 			shotname = 'q001.0_s%03d.0' % i
 			shot = m.Shot(shotname, project, sequence=seq)
 			shots.append(shot)
 			if create_takes:
 				takes[shotname] = [m.Take('%s_take_%i' % (shotname, y),
 										  shots=[shot], project=project)
-								   for y in range(3)]
+								   for y in range2(3)]
 
 		project.add_to_session(commit=True) # required for test to work
 		if create_takes:
@@ -63,7 +64,7 @@ class Test_Slate(unittest.TestCase):
 		project = m.Project('xx')
 		seq = m.Sequence('q001.0', project=project)
 		shots = [m.Shot('q001.0_s%03d.0'%i, project, sequence=seq)
-				 for i in range(0, 10)]
+				 for i in range2(0, 10)]
 		project.add_to_session(commit=True) # required for test to work
 
 		# group with shots 0 and 1
@@ -298,10 +299,11 @@ def create_empty_slate(shot_ids, name=''):
 
 class Test_LightSetup(unittest.TestCase):
 	def _create_stuff(self):
-		project = m.Project('unittest-%i' % time.time())
+		project = m.Project('unittest-%i' % time.time(),
+							add_to_session=True)
 		seq = m.Sequence('q001.0', project=project)
 		shots = []
-		for i in range(0, 5):
+		for i in range2(0, 5):
 			shotname = 'q001.0_s%03d.0' % i
 			shot = m.Shot(shotname, project, sequence=seq)
 			shots.append(shot)

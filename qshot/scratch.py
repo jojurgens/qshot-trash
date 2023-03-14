@@ -29,6 +29,7 @@
 """
 from __future__ import print_function
 
+from __future__ import division
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -74,8 +75,8 @@ def headerPaintEvent(self, painter, r, logicalIndex):
 
 			#---- centering ----
 
-			xpix = (rect.width() - qpixmap.size().width()) / 2. + rect.x()
-			ypix = (rect.height() - qpixmap.size().height()) / 2.
+			xpix = (rect.width() - qpixmap.size().width()) // 2.0 + rect.x()
+			ypix = (rect.height() - qpixmap.size().height()) // 2.0
 
 			#---- paint ----
 
@@ -197,9 +198,6 @@ def Assetfile_injectValue(self, columnName, entities):
 	#data = dict((x['id'], x[columnName]) for x in entities)
 	ids = [x['id'] for x in self.ENTITY_LIST2]
 	cond = {'conditions': {'conditions': [['id','is',ids]]}}
-	from  qshot.qgrid.config import CRASHY
-	CRASHY.deprecateInjectGrid
-	#result = self.pageGrid.LOADER.load17(cond, injectRows2018=not CRASHY.deprecateInjectGrid)
 	self.pageGrid.LOADER.reload17()
 	self.pageGrid.MODEL.layoutChanged.emit()
 
@@ -504,7 +502,7 @@ def StatusDelegate__paint(self, painter, option, index):
 
 	DRAW_CENTERED = True
 
-	painter.setPen(self.cachedColors('fontColor'))
+	painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 	if cell['pixmap']:
 		if w > 30:
@@ -517,7 +515,7 @@ def StatusDelegate__paint(self, painter, option, index):
 			                 cell.value_display)
 		elif DRAW_CENTERED:
 			# narrow column; draw icon centered
-			painter.drawPixmap((w - cell['pixmap'].rect().width()) / 2 + x,
+			painter.drawPixmap((w - cell['pixmap'].rect().width()) // 2 + x,
 			                   y + 3,
 			                   cell['pixmap'])
 		else:

@@ -15,6 +15,7 @@ from __future__ import print_function
 
 
 import os, sys, time
+from qshot.qsix import raw_input
 sys.path.append('C:\qvisten_pipeline\qshot')
 
 try:

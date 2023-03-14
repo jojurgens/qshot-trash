@@ -5,11 +5,12 @@ import time
 import datetime as dt
 import uuid
 import _bootstrap
+from _bootstrap import Controller, Column, constants as qgconst
+
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.core
-from qshot.qgrid3.controller import Controller
-from qshot.qgrid3.columns import Column
 import qshot.qt.qtwidgets2 as qtw
 
 def _now():
@@ -26,14 +27,14 @@ if __name__=='__main__':
 	app = qshot.core.Application(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
 	grid = Controller(None,
 	                  APPX = app,
-		              objectName2018 = 'qgrid_datasetters',
-	                  sort2016 = 'c',
-		              columnConfig = [{'code': 'id', 'datatype': 'int'},
-	                                  {'code': 'a', 'datatype': 'str', 'width': 230},
-	                                  {'code': 'b', 'datatype': 'str'}])
+	                  objectName2018 = 'qgrid_datasetters',
+	                  defaultSortColumn = 'id',
+	                  columnConfig = [{'code': 'id',   'datatype': 'int'},
+	                                  {'code': 'time', 'datatype': 'float', 'width': 100},
+	                                  {'code': 'date', 'datatype': 'int'}])
 	tm = time.time()
 	grid._loadGrid(DATA)
-	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
+	print('grid.load in {0:.2f} sec'.format(time.time()-tm))
 	tm = time.time()
 	mainWidget = QtGui.QWidget()
 
@@ -79,7 +80,7 @@ if __name__=='__main__':
 			removeRow = qtw.PushButton(mainWidget, 'Remove Row', clicked=removeRow)
 
 	def selectionChanged(selectionData):
-		rows = selectionData[c.qgrid.sl_selectedRowsData]
+		rows = selectionData[qgconst.SL_ROWDATA]
 		if rows:
 			updateRows1.setText('Update %i Rows' % len(rows))
 			removeRow.setText('Remove %i Rows' % len(rows))
@@ -89,15 +90,13 @@ if __name__=='__main__':
 
 	grid.signal_gridSelectionChanged.connect(selectionChanged)
 
-
-	import qshot.lib.debug
-	qshot.lib.debug.build_reload_button(mainWidget, parentLayout=layout )
+	qdebug_widgets.makeReloadButton(mainWidget, parentLayout=layout )
 
 	mainWidget.move(1000,100)
 	mainWidget.resize(600,600)
 	app.window = mainWidget
 	app.gui.apply_dark_scheme()
 	mainWidget.show()
-	print 'Show window in {0:.2f} sec'.format(time.time()-tm)
+	print('Show window in {0:.2f} sec'.format(time.time()-tm))
 
 	qapp.exec_()

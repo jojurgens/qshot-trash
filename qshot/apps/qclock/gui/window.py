@@ -2,7 +2,7 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import reload, unicode
+from qshot.qsix import unicode, reload
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
@@ -17,7 +17,7 @@ _total_time = time.time()
 
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, set_windows_app_id, window2
+from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib import qdebug
@@ -31,13 +31,15 @@ from . import panels, widgets
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-class QClockWindow2(window2.FunkyWindow):
+class QClockWindow2(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)
 
 	def __init__(self, parent, app):
-		super(QClockWindow2, self).__init__(parent)
+		super(QClockWindow2, self).__init__(parent, windowId='qclock',
+											autoSaveSettings = True,
+											autoRestoreSettings = True)
 		set_windows_app_id('QClock-beta')
 
 		isinstance(app, qclock_app.QClock)
@@ -50,12 +52,10 @@ class QClockWindow2(window2.FunkyWindow):
 		else:
 			self.buildNewGui()
 
-		if config.SHOW_BETA_DESIGN:
-			self.setWindowIcon(qicons.stupid.clown.QIcon)
-			self.setWindowTitle(u'Qkwåk %s-beta%s' % (app._version, app._minor_version))
-		else:
-			self.setWindowIcon(qicons.launcher.clock.QIcon)
-			self.setWindowTitle(u'QClock %s.%s' % (app._version, app._minor_version))
+		self.setWindowIcon(qicons.launcher.clock.QIcon)
+		py3 = ' (Python 3)' if qshot._PY3 else ''
+		self.setWindowTitle(u'QClock %s-beta%s%s'
+							% (app._version, app._minor_version, py3))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)

@@ -1,3 +1,5 @@
+# pyright: reportGeneralTypeIssues=true
+
 """
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
 layout, with sidebars and panels below and to the right. They are an
@@ -6,13 +8,24 @@ period of 8 years or more. Rewrititing it woud be a nightmare, so we
 probably never will. Sorry.
 """
 from __future__ import print_function
+from qshot.qsix import range2
 __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
-import sys, os, time
-import warnings
-from warnings import warn
+import sys, time
+import types # type: ignore
+from qshot import TYPE_CHECKING
 ttm = time.time
 
+
+if TYPE_CHECKING:
+	import qshot.gui.main
+	import qshot.qt
+	import qshot.gui.main_config
+	import qshot.gui.pages.page_config
+	import qshot.gui.pages.tabs.tabwidget
+	import qshot.gui.sidebar.sidebar
+	import qshot.gui.pages.entity_grid
+	import qshot.entities.shot.form, qshot.entities.project.form.project_details
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -20,7 +33,6 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot
 from qshot import constants as c
 import qshot.application
-import qshot.config._stupid_gui_config as GUI_CONFIG
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
@@ -77,11 +89,10 @@ class PanelManager(object):
 	tabs = _allPageTabs
 
 	def _mainWindow(self):
+		qshot.RAISE_HELL('_manWindow')
 		widget = self._mainPage().app18.window
-		import qshot.gui.main
-		isinstance(widget, qshot.gui.main.QshotWindow)
 		return widget
-	mainWindow = property(_mainWindow)
+	mainWindow = property(_mainWindow) # type: ignore | qshot.gui.main.QshotWindow
 
 	def _mainPage(self): # oh what the hell to call this - mainPage?
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
@@ -111,9 +122,7 @@ class PanelManager(object):
 	centerTabWidget = property(_centerTabWidget)
 
 	def _mainGrid(self): # oh what the hell to call all this
-		widget = self._mainPage().pageGrid
-
-		#isinstance(widget, entity_grid.PageGrid)
+		widget = self._mainPage().pageGrid # type: entity_grid.PageGrid
 		return widget
 	mainGrid = property(_mainGrid)
 
@@ -122,9 +131,9 @@ class PanelManager(object):
 		widget = page.GUI.panels.get('entityMainForm')
 		# Help Wing with syntax completion. Note that older movies use the old
 		# ShitForm, so this will give wrong results in som cases maybe but so be it
-		import qshot.entities.shot.form.shotform as mod
-		isinstance(widget, mod.DetailsPanel)
-		return widget
+		if TYPE_CHECKING:
+			import qshot.entities.shot.form.shotform as mod
+		return widget # type: mod.DetailsPanel
 	detailsTab = property(_detailsTab)
 
 	def _detailsPage(self):
@@ -249,6 +258,62 @@ class PanelManager(object):
 		elif side=='right':
 			self.gui.page_layout.mainPageLayout.addWidget(widget)
 
+class HappyPanels(object):
+	"""
+	Previous PanelManager is quite a mess. Reimplementing it.
+	This will ONLY hold methods for getting panels and panes.
+	Any methods that manipulate these belong on EntityPage_Gui
+	"""
+
+	def __init__(self,
+	             page, # type: entity_page.EntityPage
+	             gui   # type: EntityPage_Gui
+	             ):
+		self.page = page
+		self.gui = gui
+
+	def _paneContainer(self, where='',
+	                   sideBar=False,
+	                   details=False,
+	                   editPane=False,
+	                   subTabs=False,
+	                   **backwCompatibility):
+		if TYPE_CHECKING:
+			from qshot.gui.pages.page_layout import SidebarParentWidget, _MainSplitterRight # type: ignore
+			from qshot.gui.pages.page_layout import _Widget # type: ignore
+			from qshot.entities.shot.form.shotform import DetailsPanel # type: ignore
+		if where.lower() in ('west', 'left'):
+			sideBar = True
+		elif where.lower() in ('east', 'right'):
+			editPane = True
+		elif where.lower() in ('south', 'bottom'):
+			subTabs = True
+		elif where.lower()=='all':
+			qshot.RAISE_HELL('_paneContainer all')
+
+		lay = self.gui.page_layout
+		if sideBar or backwCompatibility.get('sideBarX'):
+			return self.gui.page_layout.sidebarParent # type: SidebarParentWidget
+
+		if details or backwCompatibility.get('detailsX'):
+			return self.gui.panels.get('entityMainForm') # type: DetailsPanel
+
+		if editPane or backwCompatibility.get('editPaneX'):
+			return lay.mainSplitter_contentRight # type: _MainSplitterRight
+
+		if subTabs or backwCompatibility.get('subTabsX'):
+			return lay.centerSplitter_bottomContentWidget # type: _Widget
+
+		return None # type: QtGui.QWidget
+
+	def _paneContainers(self):
+		return  {
+		    'sideBar': self._paneContainer(sideBar=True),
+		    'details': self._paneContainer(details=True),
+		    'editPane': self._paneContainer(editPane=True),
+		    'subTabs': self._paneContainer(subTabs=True),
+		}
+
 
 
 class LazyWidget(QtGui.QWidget):
@@ -283,13 +348,28 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')
 
-	def __init__(self, page, APPX, parentName2018):
+	def __init__(self,
+	             page,          # type: entity_page.EntityPage
+	             APPX,          # type: qshot.application.QshotApp
+	             parentName2018 # type: str
+	             ):
 		self._log.debug('Init EntityPage_Gui')
+
+		if TYPE_CHECKING:
+			self.projectname = ''
+			self.config_global = None # type: qshot.gui.main_config.GuiConfig | None
+			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
+			self.widget = None        # type: QtGui.QWidget | None
+			self.sidebar_right = None
+			self.page_type = ''
+			self.PARENT_DETAILS_PAGE = None # type: entity_page.EntityPage | None
+			self.project = None
+			#self.details = None # type: qshot.entities.shot.form.DetailsPanel | qshot.entities.project.form.project_details.DetailsPanel
+
 		self.page = page
 		self.parentName2018 = parentName2018
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, parentName2018 + '/PageGui-t60')
 		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
-
 		isinstance(self.app2018, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
@@ -301,7 +381,11 @@ class EntityPage_Gui(object):
 			setattr(self, k, None)
 
 		self.mainTabs = {'main': self}
+
+		self.happyPanels = HappyPanels(page, self)
+
 		self.panels = {'main': self,
+		               'fgucku0ourFace': 'yeah',
 		               'movieView': None,
 		               'noteWidget': None}
 		self.lazyWidgets = {}
@@ -398,7 +482,7 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self._log.notice('END Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self._log.notice('END Build %sPage done - %s sec' % (self.page_type, ttm()-tm)) # type: ignore
 		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
 		self._log.notice('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
@@ -413,7 +497,7 @@ class EntityPage_Gui(object):
 
 	def _buildRightPane(self):
 		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
-		cls = self._get_module(c.PAGE_SUBTABS).EntityTabWidget
+		cls = self._get_module(c.PAGE_SUBTABS).EntityTabWidget # type: ignore
 		panel = cls(self.widget, self.app2018,
 		            side = 'right',
 		            SUBTAB_ARGS = {'config_page':self.config_page,
@@ -422,7 +506,7 @@ class EntityPage_Gui(object):
 		                           'app_id': self.config_global['app_id'],
 		                           'config_global': self.config_global},
 		            parentSplitter = self.page_layout.mainSplitter,
-		            HACK_SHIT_daddy_Page = self.page)
+		            HACK_SHIT_daddy_Page = self.page) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		panel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.insertSidePanel(panel)
 
@@ -446,13 +530,15 @@ class EntityPage_Gui(object):
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
-
 			module = self._get_module(c.PAGE_SUBTABS)
-			subTabs = module.EntityTabWidget(self.widget, self.app2018, SUBTAB_ARGS,
-			                                  HACK_SHIT_daddy_Page = self.page,
-			                                  hideOnTearOff = parentWidget,
-			                                  parentSplitter = self.page_layout.centerSplitter,
-			                                  positionInLayout = 0)
+			cls = module.EntityTabWidget # type: ignore
+			subTabs = cls(self.widget,
+			              self.app2018, SUBTAB_ARGS,
+			              HACK_SHIT_daddy_Page = self.page,
+			              hideOnTearOff = parentWidget,
+			              parentSplitter = self.page_layout.centerSplitter,
+			              positionInLayout = 0
+			            ) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 			self.page_layout.insertSubTabs(subTabs)
 
 			subTabs.signal_subTabs_lazyWidgetBuilt.connect(
@@ -480,13 +566,15 @@ class EntityPage_Gui(object):
 		if not module:
 			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
-
-		sidebar = module.SideBar(self.widget,
-		                         config_page = self.config_page,
-		                         objectName2018 = self.page.objectName()+'/SideBar',
-		                         SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
-		                         secretArgument = 92232372309,
-		                         APPX=self.app2018)
+		cls = module.SideBar # type: ignore
+		sidebar = cls(
+		    self.widget,
+		    config_page = self.config_page,
+		    objectName2018 = self.page.objectName()+'/SideBar',
+		    SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
+		    secretArgument = 92232372309,
+		    APPX=self.app2018
+		) # type: qshot.gui.sidebar.sidebar.SideBar
 
 		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
@@ -614,24 +702,27 @@ class EntityPage_Gui(object):
 			toolbar.view_buttons.setViewState(self.guiGrid.viewManager.currentViewType,
 			                                  blockSignals=True)
 
-		toolbar.signal_reload_grid.connect(lambda: \
-	                    self.page.reloadGridFromPage(caller='jklhlkjhklj',
-													 emit_selection_changed=True,
-	                                                 busyCursor=True))
+		if hasattr(toolbar, 'signal_reload_grid'):
+			toolbar.signal_reload_grid.connect(
+			    lambda: self.page.reloadGridFromPage(
+			        caller='jklhlkjhklj',
+			        emit_selection_changed=True,
+			        busyCursor=True))
 
-		# Replacing signal_reload_grid with reloadFromToolbarSignal. the latter can pass args as well
-		toolbar.reloadFromToolbarSignal.connect(lambda args: \
-	                    self.page.reloadGridFromPage(caller='3o32ndid',
-													 emit_selection_changed=True,
-	                                                 busyCursor=True,
-													 **args))
+			# Replacing signal_reload_grid with reloadFromToolbarSignal. the latter can pass args as well
+			toolbar.reloadFromToolbarSignal.connect(
+			    lambda args: self.page.reloadGridFromPage(
+			        caller='3o32ndid',
+			        emit_selection_changed=True,
+			        busyCursor=True,
+			        **args))
 
-		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
-		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
-		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
-		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
-		toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
-		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
+			toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
+			toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
+			toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
+			toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
+			toolbar.runCommandSignal.connect(lambda *x: self.page.runCommand(*x))
+			toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 
@@ -658,8 +749,8 @@ class EntityPage_Gui(object):
 		            )
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
-		cls = module if callable(module) else module.PageGrid
-		self.guiGrid = cls(**args)
+		cls = module if callable(module) else module.PageGrid # type: ignore
+		self.guiGrid = cls(**args) # type: qshot.gui.pages.entity_grid.PageGrid
 		self.gridLoader = self.guiGrid.LOADER
 		self._log.debug('/END _pageGui_buildGrid (%s)' % (self.parentName2018))
 
@@ -725,69 +816,49 @@ class EntityPage_Gui(object):
 		else:
 			rightPane.setCurrentWidget(notePanel)
 
-	def _paneContainer(self, where='', sideBarX=False, detailsX=False, editPaneX=False,
-	                   subTabsX=False, all=False):
-		if where.lower() in ('west', 'left'):
-			sideBarX = True
-		elif where.lower() in ('east', 'right'):
-			editPaneX = True
-		elif where.lower() in ('south', 'bottom'):
-			 subTabsX = True
-		elif where.lower()=='all':
-			 all = True
-
-		lay = self.page_layout
-		containers = {
-		    'sideBarX': lay.sidebarParent,
-		    'detailsX': self.panels.get('entityMainForm'),
-		    'editPaneX': lay.mainSplitter_contentRight,
-		    'subTabsX': lay.centerSplitter_bottomContentWidget
-		}
-		if all:
-			return containers
-		else:
-			if sideBarX:   return containers['sideBarX']
-			if detailsX:   return containers['detailsX']
-			if editPaneX:  return containers['editPaneX']
-			if subTabsX:   return containers['subTabsX']
-		raise qshot.ArgumentError('Nothing specified in call to _paneContainer()')
-
-	def hidePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
+	def hidePane(self, sideBar=False, editPane=False, subTabs=False):
 		args = locals().copy(); del(args['self'])
-		if sideBarX:
-			self._paneContainer(sideBarX=True).hide()
-		if editPaneX:
-			self._paneContainer(editPaneX=True).hide()
-		if subTabsX:
-			self._paneContainer(subTabsX=True).hide()
+		if sideBar:
+			self.happyPanels._paneContainer(sideBar=True).hide()
+		if editPane:
+			self.happyPanels._paneContainer(editPane=True).hide()
+		if subTabs:
+			self.happyPanels._paneContainer(subTabs=True).hide()
 
-	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+	def showPane(self, sideBar=False, details=False, editPane=False, subTabs=False):
 		"""Set pane visibility, without expanding"""
-		args = locals().copy(); del(args['self'], args['detailsX'])
-		if detailsX:
-			tabw = self._centerTabWidget()
+		args = locals().copy(); del(args['self'], args['details'])
+		if details:
+			tabw = self._centerTabWidget() # type: ignore
 			tabw.setCurrentIndex(1)
 		else:
-			self._paneContainer(**args).show()
+			self.happyPanels._paneContainer(**args).show()
 
-	def paneVisible(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+	def paneVisible(self, sideBar=False, details=False,
+	                editPane=False, subTabs=False):
+		if not any([sideBar, details, editPane, subTabs]):
+			raise qshot.ArgumentError('Too much falseness')
+
 		args = locals().copy(); del(args['self'])
 		if not self.hasPane(**args):
 			return False
-		return self._paneContainer(**args).isVisible()
+		pane = self.happyPanels._paneContainer(**args)
+		return pane.isVisible()
 
-	def hasPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
-		if sideBarX:
+	def hasPane(self, sideBar=False, details=False, editPane=False, subTabs=False):
+		if sideBar:
 			return self.sidebar is not None
-		if detailsX:
+		if details:
 			return self.tab_details is not None
-		if editPaneX:
+		if editPane:
 			return self.rightPane is not None
-		if subTabsX:
+		if subTabs:
 			return self.sub_tabs is not None
 
-	def togglePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
+	def togglePane(self, sideBar=False, editPane=False, subTabs=False):
 		"""Toggle pane visibility, without expanding"""
+		if not any([sideBar, editPane, subTabs]):
+			raise qshot.ArgumentError('Too much falseness')
 		args = locals().copy(); del(args['self'])
 		if self.hasPane(**args):
 			if self.paneVisible(**args):
@@ -795,20 +866,20 @@ class EntityPage_Gui(object):
 			else:
 				self.showPane(**args)
 
-	def toggleAllPanes(self, sideBarX=False):
+	def toggleAllPanes(self, sideBar=False):
 		"""Toggle visibility of all panes, without expanding"""
 		hide = False
-		if sideBarX and self.hasPane(sideBarX=True) and self.paneVisible(sideBarX=True):
+		if sideBar and self.hasPane(sideBar=True) and self.paneVisible(sideBar=True):
 			hide = True
-		elif self.hasPane(subTabsX=True) and self.paneVisible(subTabsX=True):
+		elif self.hasPane(subTabs=True) and self.paneVisible(subTabs=True):
 			hide = True
-		elif self.hasPane(editPaneX=True) and self.paneVisible(editPaneX=True):
+		elif self.hasPane(editPane=True) and self.paneVisible(editPane=True):
 			hide = True
 
-		for name, widget in self._paneContainer(all=True).items():
-			if name=='detailsX' or not widget:
+		for name, widget in self.happyPanels._paneContainers().items():
+			if name=='details' or not widget:
 				continue
-			if hide and (sideBarX and name=='sideBarX'):
+			if hide and (sideBar and name=='sideBar'):
 				widget.hide()
 			elif hide:
 				widget.hide()
@@ -904,16 +975,16 @@ class EntityPage_Gui(object):
 			module = get_page_module(self.page_type, self.projectname, what, default)
 			if module is None:
 				from . import tabs as module
-			return module
+			return module # type: types.ModuleType
 
 		if what in self.config_page.classes:
-			return self.config_page.classes[what]
+			return self.config_page.classes[what] # type: types.ModuleType
 
 		elif what.capitalize() in self.config_page.classes:
 			self._log.warn('Capitalized class name')
-			return self.config_page.classes[what.capitalize()]
+			return self.config_page.classes[what.capitalize()] # type: types.ModuleType
 
-		return get_page_module(self.page_type, self.projectname, what, default)
+		return get_page_module(self.page_type, self.projectname, what, default) # type: types.ModuleType
 
 	def _debug_info(self, detailed=True):
 		return self.page._debug_info(detailed)
@@ -1013,19 +1084,19 @@ class PageDebugMenu(QtGui.QMenu):
 
 		self.toggleSideBar = \
 			qth.makeAction(self, 'Toggle SideBar',
-		                   lambda: self.pageGui.togglePane(sideBarX=True),
+		                   lambda: self.pageGui.togglePane(sideBar=True),
 			               ic('animal cachorro dog dogs icon'),
 			               checkable=True)
 
 		self.toggleRightPane = \
 			qth.makeAction(self, 'Toggle Right Pane',
-			              lambda: self.pageGui.togglePane(editPaneX=True),
+			               lambda: self.pageGui.togglePane(editPane=True),
 			               ic('animal coelho icon rabbit rabbits'),
 			               checkable=True)
 
 		self.toggleBottomPane = \
 			qth.makeAction(self, 'Toggle Bottom Pane',
-		                   lambda: self.pageGui.togglePane(subTabsX=True),
+		                   lambda: self.pageGui.togglePane(subTabs=True),
 		                   ic('animal cow cows icon milk vaca'),
 			               checkable=True)
 
@@ -1045,11 +1116,11 @@ class PageDebugMenu(QtGui.QMenu):
 
 		##qth.makeAction(self, 'Reveal Right Pane',
 		##               lambda: self.pageGui.revealRightPane())
-		###              enabled=self.pageGui.hasPane(editPaneX=True))
+		###              enabled=self.pageGui.hasPane(editPane=True))
 
 		##qth.makeAction(self, 'Collapse Right Pane',
 		##               lambda: self.pageGui.collapseRightPane())
-		###              enabled=self.pageGui.hasPane(editPaneX=True))
+		###              enabled=self.pageGui.hasPane(editPane=True))
 
 		self.revealNotes = \
 			qth.makeAction(self, 'Reveal Notes',
@@ -1135,14 +1206,14 @@ class PageDebugMenu(QtGui.QMenu):
 
 	def refreshEnabled(self):
 		self.pageName.setText(self.page.objectName()+':')
-		self.toggleSideBar.setEnabled(self.pageGui.hasPane(sideBarX=True))
-		self.toggleRightPane.setEnabled(self.pageGui.hasPane(editPaneX=True))
-		self.toggleBottomPane.setEnabled(self.pageGui.hasPane(subTabsX=True))
-		self.revealNotes.setEnabled(self.pageGui.hasPane(editPaneX=True))
+		self.toggleSideBar.setEnabled(self.pageGui.hasPane(sideBar=True))
+		self.toggleRightPane.setEnabled(self.pageGui.hasPane(editPane=True))
+		self.toggleBottomPane.setEnabled(self.pageGui.hasPane(subTabs=True))
+		self.revealNotes.setEnabled(self.pageGui.hasPane(editPane=True))
 
-		self.highlightSidebar.setEnabled(self.pageGui.hasPane(sideBarX=True))
-		self.highlightBottomPane.setEnabled(self.pageGui.hasPane(subTabsX=True))
-		self.highlightRightPane.setEnabled(self.pageGui.hasPane(editPaneX=True))
+		self.highlightSidebar.setEnabled(self.pageGui.hasPane(sideBar=True))
+		self.highlightBottomPane.setEnabled(self.pageGui.hasPane(subTabs=True))
+		self.highlightRightPane.setEnabled(self.pageGui.hasPane(editPane=True))
 
 		hasDetails = self.pageGui.hasMainTabs()
 		self.highlightCenterTabWidget.setEnabled(hasDetails)
@@ -1246,7 +1317,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 					# contentsmargins
 					qtw2.Label(dlg, 'ltrb', fixedWidth=20, styleSheet='color:grey')
-					for i in range(4):
+					for i in range2(4):
 						qtw2.SpinBox(dlg,
 					                 value=margins[i],
 					                 fixedWidth=35,

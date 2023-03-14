@@ -276,10 +276,6 @@ class Template(object):
 				entries[k] = self.paths[k]
 		return entries
 
-##def get_projectdir(projectname, default, unc=False):
-##	PROJECTPATHS = get_root(unc=unc)
-##	return PROJECTPATHS.get(projectname, 'PROJECTDIR_MISSING')
-
 if __name__=='__main__':
 	piss = ['class ProjectPaths_Properties_mixin(object):']
 	for k in [k for k in TEMPLATE.keys()

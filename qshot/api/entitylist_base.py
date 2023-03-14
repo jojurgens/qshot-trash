@@ -1,5 +1,8 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, UserList
+from qshot.qsix import long
+from qshot.qsix import unicode
+from qshot.qsix import map2
 __all__ = ['Entity','EntityList']
 
 import time, sys
@@ -26,7 +29,6 @@ except:
 
 _DEFAULT_EXPIRE = False
 _AUTO_EXECUTE = True
-_MAX_REPR_LIST_LENGTH = 20
 RELX = _qshot.RELX
 
 
@@ -229,7 +231,7 @@ class _basebase(object):
 	                         jointable = jointable,
 	                         jointable_this_col = jointable_this_col,
 	                         jointable_othr_col = jointable_othr_col,
-	                         this_side_ids = ','.join(map(str, this_ids)))
+	                         this_side_ids = ','.join(map2(str, this_ids)))
 		m2m_query = (
 	        '\nSELECT `{this}`.id AS this_id, `{other}`.id AS other_id'
 	        '\n       FROM `{other}`'
@@ -288,9 +290,11 @@ class _basebase(object):
 	def _get_project(self, only_if_single=True):
 		if self.entity_type == 'Project':
 			return self
-		projects = [x.project for x in self] \
-		    if isinstance(self, EntityList) else [self.project]
-		if only_if_single and len(set(projects)) > 1:
+		if isinstance(self, EntityList):
+			projects = [x.project for x in self]
+		else:
+			projects = [self.project]
+		if only_if_single and len(set([p.id for p in projects])) > 1:
 			return None
 		return projects[0]
 
@@ -418,6 +422,9 @@ class Entity(_basebase):
 			return '<%s %s (%s)>' \
 			       % (classname, self.code, self.id)
 
+##	def __hash__(self):
+##		return hash(self.id)
+
 	def __contains__(self, key):
 		return key in self.__dict__
 
@@ -437,6 +444,14 @@ class Entity(_basebase):
 			return False
 		return self.entity_type == other.entity_type\
 		       and self.id == other.id
+
+
+	def _update_data(self, data):
+		# Similar to dict.update(). Careful when using this - it does no validation or anything
+		if _qshot.__version__.startswith('4'):
+			self.DATA.update(data)
+		else:
+			self.__dict__.update(data)
 
 	def keys(self):
 		"""Dict-like method (Python 2 style). Returns list of keys"""
@@ -663,35 +678,6 @@ class Entity(_basebase):
 		return ''
 
 class _List_BaseClass(object):
-	def __repr__(self):
-		return self.repr(_MAX_REPR_LIST_LENGTH)
-##		if not self._raw:
-##			return '<%s at %s> (query not executed)'\
-##			       % (self.__class__.__name__,
-##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
-
-	def repr(self, max_length=None):
-		if not max_length:
-			max_length = 9999999
-		txt = []
-		for x in self.data[:max_length]:
-			try:
-				txt.append(repr(x))
-			except:
-				txt.append(str(type(x)) + ' unicode error')
-		if len(self.data)>max_length:
-			txt.append('... (trunctated)')
-		return repr(txt)
-
-	def repr_object(self, html=False):
-		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
-		        .format(RELX = '&lt;'if html else '<',
-		                suffix = '&gt;'if html else '>',
-		                name = self.__class__.__name__,
-		                address = hex(id(self)).upper().replace('X', 'x'),
-		                count = len(self)))
-		return text
-
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
 	def __eq__(self, other): return self.data == self.__cast(other)
@@ -816,6 +802,31 @@ class EntityList(_List_BaseClass, _basebase):
 			return res
 		return wrapper
 
+	def __repr__(self, max_length=400):
+		if self._raw is None:
+			return "<%s at %s>" % (self.__class__.__name__, hex(id(self)))
+		txt = []
+		for x in self.data:
+			try:
+				txt.append(x.code)
+			except:
+				txt.append(str(type(x)))
+			if len(', '.join(txt)) > max_length:
+				txt.append('... (trunctated)')
+				break
+
+		txt = ', '.join(txt).replace(', ...', ' ...')
+		return '%s:  %s>' % (self._repr_object()[:-1],  txt)
+
+	def _repr_object(self, html=False):
+		text = ('{RELX}{name} ({count} items) at {address}{suffix}'\
+		        .format(RELX = '&lt;'if html else '<',
+		                suffix = '&gt;'if html else '>',
+		                name = self.__class__.__name__,
+		                address = hex(id(self)).upper().replace('X', 'x'),
+		                count = len(self)))
+		return text
+
 	def __getitem__(self, key):
 		if isinstance(key, int):
 			raw = self._iter_or_len_or_fuck(True)
@@ -851,9 +862,9 @@ class EntityList(_List_BaseClass, _basebase):
 	def _html(self, header='', footer='',
 	          columns=None, append_columns=None, insert_columns=None):
 		"""Pretty print html of EntityList children in Jupyter"""
-		import qshot._ipython
-		return qshot._ipython.entitylist_html(self, header, footer, columns,
-		                                      append_columns, insert_columns)
+		import qshot.lib.ipython_helpers as ipy
+		return ipy.entitylist_html(self, header, footer, columns,
+								   append_columns, insert_columns)
 
 	@property
 	def data(self):
@@ -1096,7 +1107,7 @@ class EntityList(_List_BaseClass, _basebase):
 		result = []
 		for key, entry in data_sorted:
 			result.append(entry)
-			#_qshot.RAISE_HELL('SORT_FIELD/defaultSortColumn')
+			sortColumn = 'defaultSortColumn' if _qshot._QGRID_SORTING else 'SORT_FIELD'
 			entry['SORT_FIELD'] = key
 
 		if in_place:

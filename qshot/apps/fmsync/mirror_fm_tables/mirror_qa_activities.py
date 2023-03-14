@@ -15,6 +15,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot.qsix import reload, raw_input
 from qshot.api import find
 from qshot.sql.model import Qa_activities
 import qshot.apps.fmsync.filemaker as fm
@@ -23,10 +24,18 @@ DRY_RUN = False
 
 
 def sync_table():
+	# Get all activities with project name from qa_projects
+	QA_ACTIVITIES_QUERY = """
+	SELECT prj.name AS fm_projectname, ac.*
+	FROM `qa_activities` AS ac
+	LEFT JOIN `qa_projects` AS prj
+	ON ac.project_id = prj.id
+	""".strip()
+
 	# FIXME: Look for missing columns
 	qprojects = {x.fm: x for x in find('Project')}
 
-	fmactivities = fm.execute_fm_query(fm.QA_ACTIVITIES_QUERY +\
+	fmactivities = fm.execute_fm_query(QA_ACTIVITIES_QUERY +\
 									   ' ORDER BY category_label, label')
 	print('.'*100)
 

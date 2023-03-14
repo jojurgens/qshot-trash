@@ -3,6 +3,7 @@ import sys
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt.omnibar.entitybar as entitybar
+from qshot.qsix import range2
 
 END_OF_WORD = list("~!@#$%^&()_+{}|:\"<>?,/;'[]\\-=") # *.
 class TextEdit(QTextEdit):
@@ -95,8 +96,8 @@ if __name__=='__main__':
     from random import randint as ri
     qapp=QApplication(sys.argv)
     shots = []
-    for x in range(120): # seqs
-        for y in range(25): # shots
+    for x in range2(120): # seqs
+        for y in range2(25): # shots
             for z in [0,1,5]: # shot decimals
                 shots.append('q%03d.0_s%03d.%i' % (x,y,z))
     cmp = Completer(shots)

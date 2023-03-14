@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+from qshot.qsix import range2
 __all__ = ['Controller']
 
 import sys, time
@@ -13,6 +15,7 @@ import qshot.config as _qsconfig
 import qshot._timing
 from qshot import constants as c
 from . import config as _qgrid_config
+from . import config as _qgcnf
 from . import view as _qgrid_view
 from . import view_manager as _view_manager
 from . import model as _qgrid_model
@@ -69,7 +72,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
-				 acceptEntityDrop = None,
+				 acceptEntityDrop = None, # What kind of entity types can be dropped into various pages
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
@@ -325,8 +328,6 @@ class Controller(QtCore.QObject):
 
 	def _setupViews(self, parent):
 		self.__log.debug('%s - Setup views' % self._logName)
-		whichView = self.savedSettings.get('currentView', self.args['initialView'])
-
 		args = dict(
 			parent = parent,
 			classes = self._classes,
@@ -369,8 +370,11 @@ class Controller(QtCore.QObject):
 		for view in self.viewManager.views():
 			view.signal_command_view.connect(lambda *x: self.signal_command_view.emit(*x))
 
-		# always hide the grouphack column by default - view.SetGrouping will show it
-		vm.gridView.hideColumn(' ')
+		if _qgcnf.firstColAutoHide:
+			# always hide the grouphack column by default - view.SetGrouping will show it
+			vm.gridView.hideColumn(_qgcnf.firstColName)
+		else:
+			vm.gridView.setColumnWidth(0, 0)
 
 	def onSelectionChanged(self, which, indexes):
 		self.__log.debug('')
@@ -432,14 +436,9 @@ class Controller(QtCore.QObject):
 		if not secret:
 			qshot.RAISE_HELL('Controller.clear secret')
 		if self.DATA:
-			if CRASHY.fixClearMethod:
-				# Set new model with no data, then delete the old one Tis is stupid, but
-				# gonna crash otherwise
-				self._loadGrid(data=[], emit_layout_changed=False)
-			else:
-				# probably gonna crash
-				self.DATA.clear()
-				self.MODEL._modelClear()
+			# Set new model with no data, then delete the old one
+			# This is stupid, but gonna crash otherwise
+			self._loadGrid(data=[], emit_layout_changed=False)
 	_clearGrid = lambda slf, *x, **xx: slf.clear(secret='q2qr2', *x, **xx)
 
 	def _onDisplayDataBuilt(self, data):
@@ -450,10 +449,8 @@ class Controller(QtCore.QObject):
 
 		self.DATA = data
 		self.MODEL = self._setupModel()
-		##if CRASHY.fixClearMethod:
-		##	self.clear(previousModel, previousData, destroy=True)
-		##else:
-		if CRASHY.clearItems:
+		"""
+		if CRASHY.clearItems: # True
 			for item in previousModel.store.allItems:
 				item.__dict__ = {}
 				if CRASHY.trackItems:
@@ -464,34 +461,41 @@ class Controller(QtCore.QObject):
 			# del _ALL_FUCKING_ITEMS[:]
 			# len(previousModel.store.allItems)
 
-		if CRASHY.clearStore: # Empty previous TreeModel.store
+		if CRASHY.clearStore: # Empty previous TreeModel.store - True
 			previousModel.store.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
 			# sys.getrefcount(previousModel.store)
 			# gc.get_referrers(previousModel)
 
-		if CRASHY.clearModel: # Empty previous TreeModel
-			"""
-			Empty previous model and delete the objects when replacing the model
-			on views. By then aborting any call to model.index() and model parent() on
-			the previous model instance, we can probably avoid a problem that's been
-			causing crashes and errors for several years - where various model methods
-			continue being called on the previous model even though it has been deleted."""
+		if CRASHY.clearModel: # Empty previous TreeModel - True
 			previousModel.__dict__.clear()
 			previousModel.DESTROYED = self.objectName()
 
-		if CRASHY.clearData and previousData is not None:
+		if CRASHY.clearData and previousData is not None: # False
 			previousData.__dict__.clear() # Empty previous DisplayData - very bad idea
 			previousData.DESTROYED = self.objectName()
 
-		if CRASHY.buildModel_deleteLater:
+		if CRASHY.buildModel_deleteLater: # False
 			previousModel.deleteLater()
 
-		if CRASHY.buildData_deleteLater and previousData is not None: # no no no
+		if CRASHY.buildData_deleteLater and previousData is not None: # no no no - False
 			previousData.deleteLater()
 
-		if CRASHY.dataEmitLayoutChanged:
+		if CRASHY.dataEmitLayoutChanged: # false
 			self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
+		"""
+		# Ensure that we're getting rid of all previous model items, by
+		# emptying the previous model and model's store, and delete the objects
+		# when replacing the model on views. By then aborting any call to
+		# model.index() and model parent() on the previous model instance, we can
+		# probably avoid a problem that's been causing crashes and errors for
+		# several years - where various model methods continue being called on the
+		# previous model even though it has been deleted.
+		for item in previousModel.store.allItems:
+			item.__dict__ = {}
+		previousModel.store.__dict__.clear()
+		previousModel.__dict__.clear()
+		previousModel.DESTROYED = self.objectName()
 
 		self.__log.debug('%s - Call views.updateViews()' % self._logName)
 		self.viewManager.updateViews(self.MODEL)
@@ -506,9 +510,6 @@ class Controller(QtCore.QObject):
 					self.VIEW.collapseAll()
 
 		self.signal_dataLoaded.emit(self.sourceData())
-
-		if CRASHY.buildModel_emitLayoutChanged:
-			self.MODEL.layoutChanged.emit()
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
@@ -577,7 +578,7 @@ class Controller(QtCore.QObject):
 		#currentSelection = [x['id'] for x in self.selectedData()]
 		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
 ##		modelEmit = True
-		if newRows and CRASHY.refreshModelAfterUpdate:
+		if newRows:
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)
@@ -752,6 +753,7 @@ class Controller(QtCore.QObject):
 			return
 		if grouping2018 in (None, False, 'turnOffMotherFucker'):
 			self.grouping2018.clearGrouping() # emits signal_groupingChanged
+			self.gridView.setGroupingOff()
 		else:
 			if isinstance(grouping2018, basestring):
 				grouping2018 = [grouping2018]
@@ -767,6 +769,7 @@ class Controller(QtCore.QObject):
 				self.grouping2018.setGrouping2018(cleaned, caller)  # emits signal_groupingChanged
 			else:
 				self.grouping2018.clearGrouping()
+				self.gridView.setGroupingOff()
 
 	def __SETTINGS________________________________(x): pass
 
@@ -819,7 +822,7 @@ class Controller(QtCore.QObject):
 		# This is buggy, but running it several times seems to help. Deal with later
 		from qshot.qt import BlockAppSignals
 		with BlockAppSignals():
-			for i in range(5):
+			for i in range2(5):
 				doIt()
 
 		if self.gridConfig['defaultGrouping']:

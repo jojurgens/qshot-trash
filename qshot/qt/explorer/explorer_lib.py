@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os, sys
 import os.path as osp
 #from qtpy.compat import to_qvariant, from_qvariant
@@ -7,6 +9,9 @@ from qshot.qt.QtGui import QIcon, QKeyEvent, QKeySequence, QPixmap
 from qshot.qt.QtGui import (QAction, QApplication, QHBoxLayout, QLabel,
                             QLineEdit, QMenu, QStyle, QToolBar, QToolButton,
                             QVBoxLayout, QWidget, QFileDialog)
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import raw_input
 
 PY2 = sys.version[0] == '2'
 PY3 = sys.version[0] == '3'

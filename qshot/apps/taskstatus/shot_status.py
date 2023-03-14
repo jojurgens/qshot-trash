@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import os, sys, imp, time
 
 if __name__=='__main__': # Add Qshot to sys.path hack
@@ -9,6 +10,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 	del(_x, imp)
 
 import qshot
+from qshot.qsix import basestring, map2
 from qshot import Path, api, sdict, odict, constants as c
 from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
@@ -85,7 +87,7 @@ class ShotStatus(object):
 		self.total_days_adjust = 0
 		self.total_worked = 0
 		self.error_messages = []
-		self._projectname = projectname
+		self.projectname = projectname
 		self._printed_unknown_steps = []
 
 		# Fetch all shots and tasks from db
@@ -121,7 +123,7 @@ class ShotStatus(object):
 		# we will organize all tasks into these, depending on their status
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
 		for sumstatus, statuses in self._summary_statuses.items():
-			self._summary_statuses[sumstatus] = map(str, statuses)
+			self._summary_statuses[sumstatus] = map2(str, statuses)
 
 		# Organize the query result (separate lists for shots and tasks) into
 		# a temp dict keyed by entity id, with each entry containing one entity
@@ -306,7 +308,7 @@ class ShotStatus(object):
 
 		if TOTAL_FRAMES_DEBUG:
 			# Just checking to see if we get the correct framenumber
-			self.total_frames = self.total_frames / 11
+			self.total_frames = self.total_frames // 11
 			##assert self.total_frames == tsconfig.TOTAL_FRAMES
 
 		# The total_frames calculation broke when we ommited steps we dont want
@@ -318,7 +320,7 @@ class ShotStatus(object):
 ##		# Get total frame number by summing up shots
 ##		total_frames = sum([x['cut_duration']
 ##		                    for x in self._query.entities if x['cut_duration']])
-##		total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
+##		total_frames = tsconfig.TOTAL_FRAMES[self.projectname]
 ##
 ##		# Compare the result when summing task entries, just to be on the safe side
 ##		# assert self.total_frames == total_frames, "total_frames"
@@ -332,7 +334,7 @@ class ShotStatus(object):
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for STATUS in STEP['tasks_by_status'].values():
-				assert isinstance(STEP['tasks_by_status'].keys()[0], basestring)
+				assert isinstance(list(STEP['tasks_by_status'].keys())[0], basestring)
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.
@@ -346,7 +348,7 @@ class ShotStatus(object):
 
 				# Make list of shortened seqnames
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
-				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				STATUS['status_seqnames_short'] =  map2(tsconfig.shorten_seqname,
 				                                       sorted(STATUS['_status_seqnames']))
 				##print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
@@ -402,7 +404,7 @@ class ShotStatus(object):
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
 							sum_entry[k].extend(step_status_entry[k])
 
-				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
+				sum_entry['status_seqnames_short'] =  map2(tsconfig.shorten_seqname,
 				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
@@ -430,7 +432,7 @@ class ShotStatus(object):
 			for k in ['seq_bid_days', 'seq_days_adjust', 'seq_worked']:
 				if len(set(seqnumbers[k])) > 1:
 					seqnumbers_sorted = sorted(set(seqnumbers[k]))
-					seqnumbers_str = ', '.join(map(str, seqnumbers_sorted))
+					seqnumbers_str = ', '.join(map2(str, seqnumbers_sorted))
 
 					msg = ("Multiple '%s' values on %s/%s/%s: %s" \
 				           % (k, seqname, status_entry['_STEP'], status_entry['_STATUS'], seqnumbers_str))
@@ -631,7 +633,7 @@ class ShotQuery(object):
 		for column, ignore_ids in [('Shot.id', self.ignore_shots),
 		                           ('Shot.sequence_id', self.ignore_seqs)]:
 			if ignore_ids:
-				ignore_ids_str =  ", ".join(map(str, ignore_ids))
+				ignore_ids_str =  ", ".join(map2(str, ignore_ids))
 				ignorestring = "AND %s NOT IN (%s) " % (column, ignore_ids_str)
 
 				querystr_tasks += ignorestring
@@ -700,7 +702,7 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 	Get a `ShotStatus` instance for given project and save pickles. We will
 	pickle both `data``, which contains the ShotStatus dict, with the following
 	keys: ``(total_days_adjust, total_bid_days, _summary_statuses, total_entity_count,
-	error_messages, _steps, total_worked, tasks_by_step, _projectname, total_frames)``.
+	error_messages, _steps, total_worked, tasks_by_step, projectname, total_frames)``.
 
 	... and a dict of task summary entries, keyed by step and status: ::
 
@@ -745,11 +747,11 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 					tasks[(step, status)] = statusdata.pop('status_tasks')
 					#del(statusdata['_status_sequences'], statusdatap['_status_shots'])
 
-		##if database_config.db_name != 'qshot4':
+		##if database_config().db_name != 'qshot4':
 		##	# Looks like we're extracting data from a database snapshot, so save a
 		##	# separate cache for that.
-		##	cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config.db_name))
-		##	cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config.db_name))
+		##	cache_status = Path(r'%s\status_%s.pcl' % (snapshot_dir, database_config().db_name))
+		##	cache_tasks  = Path(r'%s\tasks_%s.pcl'  % (snapshot_dir, database_config().db_name))
 		##else:
 		# Save a snapshot for the status of everything at this moment.
 		cache_status = Path(snapshot_dir + r'\status_snapshot.pcl').append_date(now=True)

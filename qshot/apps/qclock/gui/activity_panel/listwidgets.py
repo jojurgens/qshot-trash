@@ -59,7 +59,7 @@ class ItemList(QtGui.QWidget):
 
 		if self._checkBoxConfigs:
 			for prop, label in self._checkBoxConfigs:
-				box = qtw.CheckBox(self, label, styleSheet='green')
+				box = qtw.CheckBox(self, label)
 				self.checkBoxes[prop] = box
 
 		if SHOW_DEBUG_LABEL:
@@ -111,10 +111,13 @@ class ItemList(QtGui.QWidget):
 
 		if self.checkBoxes:
 			for propt, box in self.checkBoxes.items():
-				box.clicked.connect(
+				box.clicked[bool].connect(
 					lambda checkState, prp=propt: self._filtersChanged(prp, checkState))
 
 	def _propsChanged(self, props):
+		"""
+		Nornally list of projects,
+		"""
 		self.props = props # type: dict
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
@@ -246,7 +249,7 @@ class ActivityList(ProjectList):
 		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		#if entry['_is_added'] or 
+		#if entry['_is_added'] or
 		if not entry['_is_active']:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)

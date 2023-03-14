@@ -1,11 +1,16 @@
 from __future__ import print_function
+from __future__ import division
+from qshot.qsix import unicode, basestring, map2, cPickle
 import datetime as dt
+
 import os
+import pprint
 
 
 import qshot
 from qshot import Path
 from qshot.qt.QtGui import QColor
+import qshot.qt.style.colors
 from qshot import icons2 as qicons
 import qshot.entities.note as note_init
 from qshot.lib import helpers as h
@@ -13,8 +18,7 @@ from qshot import loggers
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 import qshot.sql.helpers as sqh
 
-from qshot.qt.style.config.color import ColorConfig2
-_COLORS = ColorConfig2.accordion()
+_COLORS = qshot.qt.style.colors.accordion
 
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
@@ -80,15 +84,13 @@ class DroppableFrame(QtGui.QFrame):
 	def dropEvent(self, e):
 		mime = e.mimeData()
 		if mime.hasUrls():
-			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
+			urls = map2(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
 			for url in urls:
 				self.showDragHighlight(False)
 				QtGui.QApplication.processEvents()
 				self._log.debug('Received drop: %s' % url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
-			import cPickle
-			import pprint
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
 			#print(pprint.pformat(sourcedata))
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
@@ -236,7 +238,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.THUMBNAIL = None
 		self.setIcon(QtGui.QIcon())
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def setToolTip(self, attached):
 		self._nag('')
 		if isinstance(attached, basestring):
@@ -275,12 +277,12 @@ class ThumbnailButton(QtGui.QPushButton):
 		if (w,h) == (0,0):
 			print('Image has no size', self.THUMBNAIL[0]['thumbnail_path'])
 			return
-		aspect = w/h
+		aspect = w//h
 		frame_width = self.parent().width()
 		max_width = frame_width - 20
-		scale_factor = float(w) / float(max_width)
-		max_height = float(h) / scale_factor
-		max_width, max_height = map(int, (max_width, max_height))
+		scale_factor = w / max_width # float
+		max_height = h / scale_factor # float
+		max_width, max_height = map2(int, (max_width, max_height))
 
 		if max_width > 320:
 			max_width = 320
@@ -560,8 +562,8 @@ class LinkedImageButton(QtGui.QPushButton):
 		if self._hover:
 			self._paintToolIcons(painter, x, y, w, h)
 			thumbnailRect = self._thumbnailRect(pixmap, x, y, w, h)
-			x = (thumbnailRect.width() / 2) - 20 + self._offset
-			y = thumbnailRect.y() + (thumbnailRect.height()/2) - (self._playIcon.height() / 2)
+			x = (thumbnailRect.width() // 2) - 20 + self._offset
+			y = thumbnailRect.y() + (thumbnailRect.height()//2) - (self._playIcon.height() // 2)
 			painter.setRenderHint(QtGui.QPainter.Antialiasing)
 			if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 				painter.drawPixmap(x, y, self._playIcon)

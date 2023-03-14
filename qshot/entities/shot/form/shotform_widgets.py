@@ -1,16 +1,16 @@
 """This is still in use, but it's old shitcode that should be completely rewritten"""
-from __future__ import print_function, absolute_import
-
+from __future__ import absolute_import
+from qshot.qsix import unicode, basestring, range2
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 import qshot
+from qshot import loggers
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 from . import shotform_actions as ac
 
-from qshot import loggers
 
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
@@ -131,7 +131,7 @@ class ComboBox(QtGui.QComboBox):
 	def getItems(self):
 		self._log.nag('')
 		m = self.model()
-		return [m.data(m.index(i, 0), 0) for i in range(m.rowCount())]
+		return [m.data(m.index(i, 0), 0) for i in range2(m.rowCount())]
 
 	def addItem(self, *x):
 		self._log.nag(repr(x[0]))

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 from coverage import Coverage
 HERE = os
@@ -38,7 +39,7 @@ if __name__=='__main__':
 
 	main()
 
-	print 'Writing coverage report. Please wait...'
+	print('Writing coverage report. Please wait...')
 	cover.stop()
 	cover.html_report(directory=OUT_DIR,
                       omit=r'C:\qvisten_pipeline\qshot-dev\external*')

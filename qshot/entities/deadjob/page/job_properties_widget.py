@@ -129,7 +129,7 @@ def cleanup_ugly_deadline_dict(job):
 	    ('Name', 'Name'), ('Pool', 'Pool'), ('Priority', 'Pri'), ('User', 'User'),
 	    ('Group', 'Grp')]})
 
-	for k in job.keys():
+	for k in list(job.keys()): # py3 must be list
 		if k in ('Props', 'OutDir', 'OutFile', 'Aux', 'Bad', 'ComFra', 'DataSize', 'IsSub',
 				 'Main', 'TotRenT'):
 			job.pop(k)
@@ -143,7 +143,7 @@ def cleanup_ugly_deadline_dict(job):
 						   for k in ['SuspendedChunks','QueuedChunks',
 									  'RenderingChunks','FailedChunks',
 									  'CompletedChunks','PendingChunks']}
-	for k in props.keys():
+	for k in list(props.keys()): # py3 must be list
 		if any([k.startswith(x) for x in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')]):
 			   props.pop(k)
 		if k.startswith('TaskEx'):

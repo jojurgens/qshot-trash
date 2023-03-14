@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 # Column/grouping menus receive Controller and/or Controller.gridConfig.
 # GroupingMenu calls methods on Controller directly. This is because I'm a
@@ -10,13 +11,16 @@ __all__ = ['ViewMenu', 'ColumnsMenu', 'GroupingMenu', 'ViewContextMenu']
 
 import os, time
 import qshot
+from qshot import loggers, constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.spyder.icon_manager as ima
 
-from qshot import loggers, constants as c
+from . import config as qgrid_config
+from . import config as qgconf
+from .constants import PRIVATE_COLUMN
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
@@ -48,6 +52,12 @@ class _BaseMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 		self.DICT = self.__dict__
+
+	def _neverShow(self, col):
+		return col.get('private') \
+		       or (col['code'] == qgconf.firstColName
+		           and qgrid_config.hideFirstColInMenu)
+
 
 
 class ViewMenu(_BaseMenu):
@@ -273,7 +283,6 @@ class ColumnsMenu(_BaseMenu):
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 
-
 		members = []
 		self._MEMBERS = []
 		self.showHideAllMenu(self)
@@ -282,7 +291,7 @@ class ColumnsMenu(_BaseMenu):
 			self._buildAllMenu(columns)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if (col.get(PRIVATE_COLUMN) and not qshot.DEBUGMODE) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}
@@ -358,9 +367,7 @@ class ColumnsMenu(_BaseMenu):
 				if allMenuActions[category]:
 					for ac in allMenuActions[category]:
 						self._allMenu.addAction(ac)
-					#if i < len(allMenuActions)-1:
 					self._allMenu.addSeparator()
-					#self._allMenu.addAction('')
 		return self
 
 	def onShow(self):
@@ -404,7 +411,7 @@ class ColumnsMenu(_BaseMenu):
 	                        lambda x: emit('show', fnumbers))
 		ac = qth.makeAction(menu, 'Hide Frame Numbers',
 	                        lambda x: emit('hide', fnumbers))
-		if not self.columns.get('cut_in_tc', {}).get('private'):
+		if not self.columns.get('cut_in_tc', {}).get(PRIVATE_COLUMN):
 			menu.addSeparator()
 			ac = qth.makeAction(menu, 'Show TimeCodes',
 		                        lambda x: emit('show', tcodes))
@@ -427,7 +434,6 @@ class SortingMenu(ColumnsMenu):
 		self.bloodyButtonhack.setIcon(self.icons[0].QIcon)
 
 	def setDirection(self, direction):
-		buttonWidget = self.parent()
 		self.bloodyButtonhack.setIcon(self.icons[direction].QIcon)
 		if direction != self._direction:
 			self.sig_setSortOrder.emit(direction)
@@ -454,7 +460,7 @@ class SortingMenu(ColumnsMenu):
 		#self.showHideAllMenu(self)
 
 		for col in columns:
-			if col.get('private') or col['code']==' ':
+			if (col.get(PRIVATE_COLUMN) and not qshot.DEBUGMODE) or col['code']==' ':
 				continue
 
 			columnGroups = {'main': []}
@@ -527,11 +533,10 @@ class GroupingMenu(_BaseMenu):
 		taskColumns = []
 
 		for col in columns:
-			if col.get('private') or col['code'] == ' '\
+			if self._neverShow(col) \
+			   or not col['grouping'] \
 			   or col['code'] in ('id thumbnail '
 				                  'version_latest movie_date').split(' '):
-				continue
-			if not col['grouping']:
 				continue
 
 			if col['datatype'] in ('task','task2'):
@@ -630,12 +635,6 @@ class ViewContextMenu(QtGui.QMenu):
 		else:
 			self.data = {}
 		self.setup_menu()
-
-	def photoshop_jalla_balla(self):
-		import qshot.gui.thumbnail as thumbnail
-		entities = [x['sourcedata'] for x in self.selected]
-		thumbnail.photoshop_jalla_balla(entities)
-		self.signal_showDialog.emit()
 
 	def setup_menu(self):
 		self._log.debug('')

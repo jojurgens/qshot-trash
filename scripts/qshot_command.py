@@ -1,7 +1,8 @@
 from __future__ import print_function
 import os, sys, time
-from os.path import dirname, normpath, join as joinpath
+from os.path import dirname
 import datetime as dt
+
 ##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
 
 def _import_hacks():
@@ -17,6 +18,7 @@ def _import_hacks():
 
 _qshotpath = _import_hacks()
 import qshot_deploy as qs
+from qshot.qsix import unicode, basestring, raw_input
 
 def _hello(*x):
 	print('HELLO from '+ __file__)

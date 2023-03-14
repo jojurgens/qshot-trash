@@ -1,4 +1,5 @@
 from __future__ import division
+from qshot.qsix import basestring
 import pprint
 
 import qshot
@@ -20,7 +21,7 @@ def _extract_metadata(entity):
 			metadata = json_decode(metadata_str) # version._metadata
 		except:
 			return {}
-		if metadata.keys()==['mov_conversion']:
+		if list(metadata.keys())==['mov_conversion']:
 			metadata = metadata['mov_conversion']
 
 		camera = metadata.get('camera', {})

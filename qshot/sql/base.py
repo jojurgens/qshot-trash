@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+# pyright: reportGeneralTypeIssues=true
+
 from __future__ import print_function, absolute_import
 import six
 from qshot.qsix import basestring, unicode, long
@@ -10,7 +12,6 @@ import os, time, sys
 import warnings
 import datetime as dt
 
-
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 from sqlalchemy.orm.collections import InstrumentedList
 
@@ -20,7 +21,6 @@ from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
 from qshot import loggers
-import qshot.thumbnail
 
 from .helpers import _capitalize as cap
 from . import helpers as sqh
@@ -36,7 +36,7 @@ if config.FLASK_SQA_HACK:
 	##	FLASK_APP = flask.Flask('qshot')
 	##	print('DB FLASK', round(time.time()-tm, 3))
 
-	import _flask_sqlalchemy as flsqa
+	import _flask_sqlalchemy as flsqa # type: ignore
 	FLASK_APP = flsqa.App()
 	# http://flask-sqlalchemy.pocoo.org/2.3/config/
 	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshot4'
@@ -63,13 +63,16 @@ class Base(object):
 	Qshot model classes need to inherit Base or EntityBase first, then
 	DeclarativeBase. Base does not include standard Qshot columns - id, code,
 	created_by, retired, etc, so it will work with any table. Base is the
-	default for all standard Qshot tables."""
+	default for all standard Qshot tables.
+	"""
+	__tablename__ = ''
+
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
 
-	def __init__(self, **kwargs):
+	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
 		columns = self.columns()
 		self.DATA = self.__dict__
@@ -83,7 +86,24 @@ class Base(object):
 		else:
 			raise qshot.RAISE_HELL('Code not set')
 
+		# auto set auditing columns
+		# maybe move this to insert event?
+		if 'created_at' in columns and not self.created_at:
+			self.created_at = dt.datetime.now()
+
+		if 'retired' in columns and self.retired is None:
+			# Why? Are we missing default column value in some places maybe?
+			self.retired = 0
+
+		if ('created_by_str' in columns
+			and not self.created_by_str
+			and not os.getenv('DONT_SET_USER')):
+			self.created_by_str = qshot.LoggedInUser.name
+
 		for k, v in kwargs.items():
+			if k not in columns:
+				qshot.RAISE_HELL("'%s' is not a column on %s table"
+								 % (k, self.__tablename__))
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included
 			column = columns.get(k)
@@ -91,22 +111,12 @@ class Base(object):
 				self._set_joined_attr(k, v)
 			else:
 				setattr(self, k, v)
-
-		# auto set auditing columns
-		# maybe move this to insert event?
-		if 'created_at' not in kwargs:
-			self.created_at = dt.datetime.now()
-
-		if getattr(self, 'retired', 'nada') is None:
-			self.retired = 0
-
-		if ('created_by_str' in columns and 'created_by_str' not in kwargs
-		    and not os.getenv('DONT_SET_USER')):
-			self.created_by_str = qshot.LoggedInUser.name
+		if add_to_session:
+			self.add_to_session()
 
 	def _set_joined_attr(self, key, value):
 		qshot.RAISE_HELL('okay this is used')
-		column = self.columns().get(key)
+		columns = self.columns().get(key)
 		if isinstance(value, (list, tuple)):
 			if not value:
 				setattr(self, key, None)
@@ -147,10 +157,11 @@ class Base(object):
 
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		"""
-		Attempt to extract all data to a dict containg no SqlAlchemy classes.
+		Attempt to extract all data to a dict containing no SqlAlchemy classes.
 		This should be safe for pickling and deepcopy."""
 		# ERROR: Version.render_passes > str
 		#        slate > shot > slates
+		import qshot
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
@@ -173,6 +184,7 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
+			import qshot.thumbnail
 			data['thumbnail'] = qshot.thumbnail.extract_thumbnail(data, sql=True)
 
 		if '_note_count' in data:
@@ -288,7 +300,6 @@ class Base(object):
 				# Oh darn. Attempt to replace the session so that we can continue
 				# running.
 				print('session commit error: %s' % repr(err))
-				import qshot
 				if not quiet \
 				   and config.USE_SESSION_ERROR_CALLBACK \
 				   and config.EXCEPTION_CALLBACK:
@@ -307,6 +318,7 @@ class Base(object):
 		self.session.add(self)
 		if commit:
 			self.commit()
+		return self
 
 	##@classmethod
 	##def _replace_sessions(cls, exception=None, print_=True,
@@ -355,7 +367,7 @@ class Base(object):
 			include_retired = kwargs['retired']
 
 		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
-		##    and not qshot.database_config.sqlite
+		##    and not qshot.database_config().sqlite
 		##    and not kwargs.get('scoped')):
 		##	cls.test_connection()
 
@@ -379,7 +391,7 @@ class Base(object):
 
 		# convert string args to list
 		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
-			if k in kwargs:
+			if k in kwargs.copy():
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)
@@ -550,7 +562,6 @@ class Base(object):
 		   'type': 'RelationshipProperty',
 		   'uselist': True}
 		'''
-		qshot.RAISE_HELL('[hello there')
 		from .util import introspect
 		if column:
 			data = introspect.get_column_metadata(cls, column, detailed)
@@ -629,7 +640,7 @@ class EntityBase(Base):
 
 	code = sq.Column(sq.String(256),
 					 doc=('String(256) - The entity\'s name. This is required on '
-	                      'all entity types,  and usually must be unique on a per '
+	                      'all entity types, and usually must be unique on a per '
 	                      'project basis. Lower case is reccomended.'))
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
@@ -637,9 +648,7 @@ class EntityBase(Base):
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 
-	retired	= sq.Column(sq.Boolean, default=0,
-	                    doc = ('If 1, record should be considered deleted. '
-	                           'If 2, record should be omitted from most queries.'))
+	retired	= sq.Column(sq.Boolean, default=False, server_default='0')
 
 
 	@sq.declared_attr
@@ -671,10 +680,10 @@ class EntityBase(Base):
 									   name=name))
 
 	# TODO: EntityBase.__init__ not touched
-	def __init__(self, code='', project=None, **kwargs):
+	def __init__(self, code='', project=None, add_to_session=None, **kwargs):
 		if project:
 			kwargs['project'] = project
-		super(EntityBase, self).__init__(code=code, **kwargs)
+		super(EntityBase, self).__init__(code=code, add_to_session=add_to_session, **kwargs)
 
 ##		columns = self.__table__.columns._data
 
@@ -713,8 +722,7 @@ class EntityBase(Base):
 		else:
 			text += ')'
 		return text
-	__str__ = __repr__
-
+	__str__ = lambda slf: slf.__repr__()
 
 def _set_id(entity_type, data):
 	ID = {'type': entity_type, 'id': data['id']}
@@ -746,6 +754,7 @@ class ProjectLink_mixin(object):
 	to help with doing raw SQL queries without having to do joins. Note that if
 	the project itself is renamed, the ``projectname`` values must be updated manually.
 	'''
+	__tablename__ = '' # stupid PyLance, shut up
 	_force_project = True
 
 	projectname = sq.Column(sq.Unicode(64), default=u'')
@@ -803,6 +812,7 @@ class SequenceLink_mixin(object):
 	to help with doing raw SQL queries without having to do joins. Note that if
 	the sequence itself is renamed, the ``seqname`` values must be updated manually.
 	'''
+	__tablename__ = '' # stupid PyLance, shut up
 	_force_sequence = True
 
 	seqname = sq.Column(sq.Unicode(64), nullable=True)
@@ -840,6 +850,8 @@ class SequenceLink_mixin(object):
 
 class ShotLink_mixin(object):
 	"""Mixin for entitities that have a *single* shot parent, such as versions"""
+	__tablename__ = '' # stupid PyLance, shut up
+
 	shotname = sq.Column(sq.Unicode(64), nullable=True)
 
 	@sq.declared_attr
@@ -872,16 +884,6 @@ class ShotLink_mixin(object):
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
 
-
-try:
-	# ujson is a lot faster than standard json. msgpack is even faster when it
-	# comes to deserializing, but it's not completely reliable
-	import ujson as json
-except:
-	import json
-
-from qshot import Path
-import datetime
 class Thumbnail_mixin(object):
 	"""Mixin for entitities that have thumbnails, dealing with various Json issues"""
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
@@ -922,13 +924,9 @@ class Thumbnail_mixin(object):
 
 	@property
 	def thumbnail(self):
+		import qshot.thumbnail
 		return qshot.thumbnail.extract_thumbnail(self, sql=True)
 
 	def set_thumbnail(self, data):
 		self._thumbnail = data
 		return self._thumbnail
-
-if __name__=='__main__':
-	from qshot.lib.debug import list_callable, list_callable2
-	print(list_callable(__file__))
-	print(list_callable2(__file__))

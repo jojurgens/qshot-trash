@@ -1,5 +1,7 @@
+from __future__ import print_function
 from qshot.sql.helpers import execute
 from qshot.sql.model import Task, Shot
+from qshot.qsix import range2
 S = Shot
 import time
 TM = time.time()
@@ -33,40 +35,40 @@ SHOT_COLUMNS = (
 
 # fastest: 11.14%
 
-for i in range(5):
+for i in range2(5):
 	TM = time.time()
 	tats = Task.query(precommit=False).filter(Task.project_id==408).all()
-	print 'query   columns   execute'
-	print 'task query: %s seconds' % (round(time.time()-TM, 3))
+	print('query   columns   execute')
+	print('task query: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = Task.query(precommit=False, *TASK_COLUMNS).filter(Task.project_id==408).order_by(Task.id).all()
-	print 'task columns: %s seconds' % (round(time.time()-TM, 3))
+	print('task columns: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = execute('SELECT * FROM Task WHERE retired=0 AND project_id=408')
-	print 'task execute1: %s seconds' % (round(time.time()-TM, 3))
+	print('task execute1: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = execute('SELECT code, link_type, due_date, duration_str, id, projectname, '
 	               'start_date, status, step, _thumbnail, updated_at, updated_by_str, usernames '
 	               'FROM Task WHERE retired=0 AND project_id=408')
-	print 'task execute2: %s seconds' % (round(time.time()-TM, 3))
-	print '-------------------------------------------------------------'
+	print('task execute2: %s seconds' % (round(time.time()-TM, 3)))
+	print('-------------------------------------------------------------')
 
 
 	TM = time.time()
 	tats = Shot.query(precommit=False).filter(Shot.project_id==408).all()
-	print 'query   columns   execute'
-	print 'Shot query: %s seconds' % (round(time.time()-TM, 3))
+	print('query   columns   execute')
+	print('Shot query: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = Shot.query(precommit=False, *SHOT_COLUMNS).filter(Shot.project_id==408).order_by(Shot.id).all()
-	print 'Shot columns: %s seconds' % (round(time.time()-TM, 3))
+	print('Shot columns: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = execute('SELECT * FROM Shot WHERE retired=0 AND project_id=408')
-	print 'Shot execute1: %s seconds' % (round(time.time()-TM, 3))
+	print('Shot execute1: %s seconds' % (round(time.time()-TM, 3)))
 
 	TM = time.time()
 	tats = execute('''SELECT audio, audio_offset, code, comp_week, created_at, created_by_str,
@@ -75,7 +77,7 @@ for i in range(5):
     old_name, project_id, projectname, rotate, scenename, sched_anim,
     seqname, sequence_id, tagstr, _thumbnail,
     time_of_day, title, updated_at, updated_by_str FROM Shot WHERE retired=0 AND project_id=408''')
-	print 'Shot execute2: %s seconds' % (round(time.time()-TM, 3))
+	print('Shot execute2: %s seconds' % (round(time.time()-TM, 3)))
 
 
 	TM = time.time()
@@ -83,8 +85,8 @@ for i in range(5):
     cut_duration, cut_in, cut_out, description, edit_in, edit_out, id,
     project_id, projectname, rotate, seqname, sequence_id, tagstr, _thumbnail
 	FROM Shot WHERE retired=0 AND project_id=408''')
-	print 'Shot execute3: %s seconds' % (round(time.time()-TM, 3))
-	print '===================================================================='
+	print('Shot execute3: %s seconds' % (round(time.time()-TM, 3)))
+	print('====================================================================')
 
 ##TM = time.time()
 ##for i in range(1000):

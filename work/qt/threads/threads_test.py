@@ -1,3 +1,4 @@
+from __future__ import print_function
 # A bit buggy and completely InstaQuits in PySide2
 import os, time, sys
 import datetime as dt
@@ -7,6 +8,8 @@ import threads_ui
 import qshot.config as CONFIG
 import qshot.loggers
 from qshot.lib.qpath import Path
+from qshot.qsix import unicode
+from qshot.qsix import range2
 
 class ThreadManager(QtCore.QObject):
 	__logname = 'qshot.threads.ThreadManager'
@@ -189,7 +192,7 @@ class QueueThreadDemo(_ThreadBase):
 ##			else:
 			parent, id, func, args, kwargs, status = self.queue[0]
 			while self.queue[0][-1] == 'pause':
-				print 'paused',	parent, id, func, args, kwargs, status
+				print('paused',	parent, id, func, args, kwargs, status)
 				time.sleep(1)
 
 			q = self.queue[0]#self.current_query = self.queue[0]
@@ -279,7 +282,7 @@ class ThreadsDemoGui(QtGui.QWidget):
 
 	def add_threads(self, group, count):
 		thread_id = str(dt.datetime.now()).split(' ')[1]
-		for i in range(1, count+1):
+		for i in range2(1, count+1):
 			self.queue_thread.add_query(group, thread_id, time.sleep, self.gui.f_sleep.value())
 		if not self.queue_thread.running:
 			self.queue_thread.start()

@@ -2,13 +2,13 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 import qshot
+from qshot.core.exceptions import UniqueNameError
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
+import qshot.sql.model as m
 from . import db
-from ._base import _auto_session, m
 from . import cache
 
-@_auto_session
 def create_project(code,
                    name         = '',
                    client       = '',
@@ -24,9 +24,14 @@ def create_project(code,
                    pitch        = False,
                    resolution   = '',
                    fps          = 24,
-                   commit=True, **kwargs):
+                   add_to_session = True,
+                   commit       = True,
+				   **kwargs):
+	if 'project' in kwargs:
+		# Pretty common error. Just pop it and pretend like nothing happened
+		kwargs.pop('project')
 	kwargs.update(**locals())
-	del kwargs['code'], kwargs['name'], kwargs['commit']
+	[kwargs.pop(k) for k in ('code', 'name', 'add_to_session', 'commit', 'kwargs')]
 
 	if not name:
 		if not code:
@@ -37,7 +42,8 @@ def create_project(code,
 		code = h.str_safe(name.lower())
 
 	entity = m.Project(code=code, name=name, **kwargs)
-	entity.add_to_session(commit=commit)
+	if add_to_session or commit:
+		entity.add_to_session(commit=commit)
 	return entity
 
 
@@ -180,6 +186,7 @@ def get_project_icon(project):
 		try:
 			project['project_type']
 		except:
+			from . import cache
 			project = cache.ProjectCache.get(project['id'])
 		import qshot.icons2 as qicons
 		icon = qicons.getProjectIcon('project_type', project['project_type'])

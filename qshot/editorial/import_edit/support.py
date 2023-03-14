@@ -7,6 +7,7 @@ from qshot import api, _entity_hash
 import qshot.sql.model as m
 
 from qshot import loggers
+from qshot.qsix import long
 LOG = loggers.getLogger(__name__)
 
 PRINT_LOG = True

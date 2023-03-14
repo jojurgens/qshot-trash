@@ -1,7 +1,26 @@
 import time
 import re
+from sqlalchemy import or_
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
+from qshot.qsix import map2
+
+"""
+If we have shots a b c
+And assets x y
+In a many to many relationship
+And they're linked like this:
+
+Shot(a).assets = [x   ]
+Shot(b).assets = [x, y]
+Shot(c).assets = [y   ]
+
+Then how to do a join query that gives us ONLY the shot that contains BOTH x and y
+(shot 2), and NOT those containing only one (shot 1 and 3). INNER JOIN gives us all shots
+with match on either asset, so thats no good
+"""
+
+
 
 # wrong: 0010 B025R4OS 2* - % on both sides
 
@@ -12,7 +31,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		# this could be note/comment text, but nevermind
 		chunks = [x.strip() for x in text.split('\n')]
 		if all([x.isdigit() for x in ''.join(chunks)]):
-			self.query = self.query.filter(self.table.id.in_(map(int, chunks)))
+			self.query = self.query.filter(self.table.id.in_(map2(int, chunks)))
 		#elif entity_type.in_('Shot','Sequence')\
 		#     and all([x in ('0123456789,') for x in text]):
 		else:
@@ -56,8 +75,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 	q = self.query
 
 	if entity_type == 'Shot':
-		import qshot.api as api
-		wildcard_text = api.shot.shot_searchstring(text)
+		from . import shot as api_shot
+		wildcard_text = api_shot.shot_searchstring(text)
 		if wildcard_text:
 			wildcard_text = wildcard_text.replace('*','%')
 			text = text.replace('*','%')
@@ -73,22 +92,19 @@ def text_search(self, entity_type, text, hacky_args=None):
 			else:
 				tokens = [x.strip() for x in text.split(' ')]
 			if all([x.isdigit() for x in ''.join(tokens)]):
-				q = q.filter(m.Shot.id.in_(map(int,tokens)))
+				q = q.filter(m.Shot.id.in_(map2(int,tokens)))
 			else:
-				q = q.filter(m.or_(m.Shot.code.in_(tokens),
-				                   m.or_(m.Shot.title.like('%'+text+'%'),
-				                         m.Shot.description.like('%'+text+'%'))))
-		#print 'TEXT SEARCH:'
-		#sqh.print_query(q)
-		#print
+				q = q.filter(or_(m.Shot.code.in_(tokens),
+				                 or_(m.Shot.title.like('%'+text+'%'),
+				                     m.Shot.description.like('%'+text+'%'))))
 		return q
 
 
 	if entity_type in ('Task','Take','Version'):
 		# Attempt to use ``shot_searchstring`` with these enttypes
 		# If searh string contains compatible values, we'll use that for searching
-		import qshot.api as api
-		wildcard_text = api.shot.shot_searchstring(text)
+		from . import shot as api_shot
+		wildcard_text = api_shot.shot_searchstring(text)
 		if wildcard_text:
 			wildcard_text = wildcard_text.replace('*','%')
 			if not wildcard_text.endswith('%'):
@@ -108,11 +124,11 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.replace(',,',',')
 		if ',' in text:
 			codes = [x.strip() for x in text.split(',')]
-			q = q.filter(m.or_(self.table.code.in_(codes)))
+			q = q.filter(or_(self.table.code.in_(codes)))
 			return q
 		elif '\n' in text:
 			codes = [x.strip() for x in text.split('\n')]
-			q = q.filter(m.or_(self.table.code.in_(codes)))
+			q = q.filter(or_(self.table.code.in_(codes)))
 			return q
 
 	# todo: Handle space as comma when searching for multiple_ But can interfere with expand shiotname
@@ -132,7 +148,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 			if ' ' in text:
 				clauses.append(m.Asset.code.in_(text.replace('  ',' ').split(' ')))
-			q = q.filter(m.or_(*clauses))
+			q = q.filter(or_(*clauses))
 
 	elif entity_type=='Task':
 		text = text.replace('*','%')
@@ -173,11 +189,11 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 
-		q = q.filter(m.or_(m.Version.code.like(text),
-		                   m.Version.name.like(text),
-		                   m.Version._errors.like(text),
-		                   m.Version.comment.like(text),
-		                   m.Version.path_root.like(text)))
+		q = q.filter(or_(m.Version.code.like(text),
+		                 m.Version.name.like(text),
+		                 m.Version._errors.like(text),
+		                 m.Version.comment.like(text),
+		                 m.Version.path_root.like(text)))
 
 	sqh.print_query(q)
 	return q

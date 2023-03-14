@@ -178,20 +178,6 @@ def copy_previous_week(user):
 	for ac in qore_readers.get_ended_activities():
 		ended.append((ac['project_id'], ac['qs_step']))
 
-	## step backwards in database to find last day with entries
-	#prev_day = target_date
-	#i = 0
-	#while 1:
-	#	i += 1
-	#	if i > max_previous_days:
-	#		return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
-	#	prev_day = prev_day - timedelta(days=1)
-	#	# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-	#	rows = find('TaskWork', date=prev_day.strftime('%Y-%m-%d'), user_id=user['id'])
-	#	if rows:
-	#		break
-	#assert prev_day != target_date
-
 	new_entries = []
 	for row in work_entries:
 		if not row['task_id']:

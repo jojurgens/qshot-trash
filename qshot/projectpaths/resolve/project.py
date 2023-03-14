@@ -4,7 +4,6 @@ import os, sys
 import re
 import warnings
 import ntpath
-import posixpath
 import qshot
 from qshot import Path
 
@@ -53,7 +52,8 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	# function completely abstract, but there's simply too much variation in
 	# project root paths, so this is the one place where we HAVE to hit the
 	# database. It's pretty darn fast though (with direct db connection - how
-	# it works with QApi remains to be seen)
+	# it will work with QApi remains to be seen) and uses api.ProjectCache,
+	# which only hits the database the first time it is instanced
 	by_projectdir, by_uncpath = {}, {}
 
 	for pth, prj in ProjectCache2.by_projectdir().items():
@@ -107,16 +107,16 @@ def split_projectdir(path, return_data=False):
 
 	"""
 	# FIXME:
-	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed
-	# remainder of path is retured lowercase.
+	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed.
+	# The remainder of the path is returned lowercase.
 	path = normpath(path)
 	path_simplified = simplify_path(path)
 	if 'rendertemp' in path or 'temp-storage' in path:
 		# _ugly_assetsim_hack()
 		splat = Path(path).splitall()
 		if splat[2]=='output':
-			# Different behaviour on Python 3.10? We keep getting different 
-			# results with QApi 
+			# Different behaviour on Python 3.10? We keep getting different
+			# results with QApi
 			data = {
 				'root': Path(*splat[:2]),
 				'remain': '/'.join(splat[2:])
@@ -153,6 +153,9 @@ def split_projectdir(path, return_data=False):
 		return data
 	else:
 		return data['root'], data['remain']
+# ugly name for internal use, so that spesific usages of this function is easier to find:
+_r3_split_project = lambda *x, **xx: split_projectdir(secret='gagaga', *x, **xx)
+
 
 def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	# This is the tricky part: We use a lower case version of the path for matching,
@@ -167,13 +170,15 @@ def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 
 
 def _test_resolve_project():
-	assert _resolve_project('/storage.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s004.0/main/v001/cache') \
+	assert _resolve_project('/storage01.qvisten.no/feature/2021_heltsuper/feature/output'
+							'/cache_anim/q901.0/shots/q901.0_s004.0/main/v001/cache') \
 		   .code == 'heltsuper'
-	assert _resolve_project('/storage/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/preview') \
+	assert _resolve_project('/storage01/feature/2021_heltsuper/feature/output'
+							'/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/preview') \
 		   .code == 'heltsuper'
 	assert _resolve_project('N:/heltsuper/feature/asset')                   .code == 'heltsuper'
-	assert _resolve_project(r'\\storage.qvisten.no\heltsuper\feature')      .code == 'heltsuper'
-	assert _resolve_project(r'\\storage\heltsuper\feature')                 .code == 'heltsuper'
+	assert _resolve_project(r'\\storage01.qvisten.no\feature\2021_heltsuper\feature') .code == 'heltsuper'
+	assert _resolve_project(r'\\storage01\feature/2021_heltsuper\feature')            .code == 'heltsuper'
 	assert _resolve_project(r'N:\2020_knutsen2\asset')                      .code == 'knutsen2'
 	assert _resolve_project(r'Q:\hunderfossen\2021_dragonride')             .code == 'dragonride'
 	assert _resolve_project(r'K:\aukrust\2020_accellerator')                .code == 'accellerator'
@@ -203,10 +208,10 @@ def _test_split_projectdir():
 		== ('N:/kardemommeby/feature',
 			'output/cache_anim/q007.0/shots/q007.0_s003.0/v001/preview/q007.0_s003.0_cache_anim_v001.03021.png')
 
-	assert split_projectdir(r'\\storage\heltsuper\feature/foo') \
-		   == ('//storage.qvisten.no/heltsuper/feature', 'foo')
-	assert split_projectdir(r'\\storage.qvisten.no\heltsuper\feature/fOo') \
-		   == ('//storage.qvisten.no/heltsuper/feature', 'fOo')
+	assert split_projectdir(r'\\storage01\feature/2021_heltsuper\feature/foo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'foo')
+	assert split_projectdir(r'\\storage01.qvisten.no\feature/2021_heltsuper\feature/fOo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'fOo')
 
 	assert split_projectdir(r'N:\2020_knutsen2\\Assets/fooBar') \
 		   == ('N:/2020_knutsen2', 'Assets/fooBar')

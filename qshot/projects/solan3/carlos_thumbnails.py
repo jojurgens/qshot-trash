@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import division
 import datetime
 import datetime as dt
 from qshot import Path
@@ -6,8 +7,9 @@ from qshot.core import extract_thumbnail
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 #import qshot.carlos_paint as carlos_paint
-import carlos_paint
+from . import carlos_paint
 import time
+from qshot.qsix import range2
 
 _CACHE = Path(__file__).parent / 'shot_cache.pcl'
 _USE_CACHE = False
@@ -49,7 +51,7 @@ def _extract_shotdata(shotdata):
 			ss['sets'] =  [(x['shortname'] or x['code']) for x in s['assets'] if x['type'].lower()=='set']
 
 		if s['cut_duration'] and s['sec_per_day']:
-			ss['days_total'] = (s['cut_duration'] / 24) / s['sec_per_day']
+			ss['days_total'] = (s['cut_duration'] // 24) // s['sec_per_day']
 			# Deprecated columns - Carlos never used them
 			ss['days_total'] += s.get('sched_light_time', 0.3)
 			ss['days_total'] += s.get('sched_setup_time', 0.3)
@@ -195,7 +197,7 @@ def _showInQshot(parent, shots):
 	shots = _extract_shotdata([s.__dict__ for s in shots])
 	widget = CarlosDialog(parent, shots, saveImages=True)
 	widget.show()
-	for i in range(widget.slider.maximum()+1):
+	for i in range2(widget.slider.maximum()+1):
 		widget.slider.setValue(i)
 		widget.pixWidget.setShot(i)
 		QtGui.QApplication.processEvents()

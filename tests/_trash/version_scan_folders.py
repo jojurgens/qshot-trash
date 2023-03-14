@@ -4,6 +4,7 @@ import doctest
 
 import datetime as dt
 import qshot.entities.version.scan_folders as scan
+from qshot.qsix import range2
 
 # ------------------------------------------------------------------------------
 EPOCH = 1366972117.4811699 # 2013-04-26 12:28:37.000004
@@ -18,7 +19,7 @@ class Test_Scan_Solan(unittest.TestCase):
 	def files(self):
 		files = []
 		y = 0
-		for i in range (1,100):
+		for i in range2 (1,100):
 			files.append([renderdir+'q002.0_s001.0_comp_v001.%04d.dpx'%i,  EPOCH+y, size])
 			files.append([renderdir+'q002.0_s001.0_comp_v001.%04d.jpeg'%i, EPOCH+y, size])
 			y += 10

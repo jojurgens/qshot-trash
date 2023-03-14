@@ -1,10 +1,8 @@
 import _bootstrap
-import qshot.core
+from _bootstrap import Controller, GroupingControl, GroupingDialog
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
-from qshot.qgrid3 import Controller
-from qshot.qgrid3.grouping import GroupingControl, GroupingDialog
-
 
 DATA = [{'project': 'MyMovie', 'type': 'Char', 'code': 'Larry',     'status': 'Final'},
         {'project': 'MyMovie', 'type': 'Char', 'code': 'BooBoo',    'status': 'Final'},
@@ -51,7 +49,7 @@ DATA = [{'project': 'MyMovie', 'type': 'Char', 'code': 'Larry',     'status': 'F
         ]
 
 for i, row in enumerate(DATA):
-	row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
+	row['sort'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
 	row['id'] = str(i)
 
 if __name__=='__main__':
@@ -63,8 +61,7 @@ if __name__=='__main__':
 		              lazy = False,
 		              objectName2018 = 'QGridDemo-Grouping',
 	                  clearSettings = True,
-	                  #defaultSortColumn = 'c',
-	                  #defaultSortColumn='sort',
+			  defaultSortColumn='sort',
 	                  defaultGrouping = [{'column': u'project'},
 	                                     {'column': u'type'},
 	                                     {'column': u'status'}],
@@ -73,7 +70,7 @@ if __name__=='__main__':
 	                                  {'code': 'type',   'nicename':'Type'},
 	                                  {'code': 'code',   'nicename':'Name', 'width': 80},
 	                                  {'code': 'status', 'nicename':'Status'},
-	                                  {'code': 'hidden', 'hidden':True, 'width': 123},
+	                                  {'code': 'sort', 'hidden':True, 'width': 123},
 	                                  {'code': 'created_at', 'hidden':True, 'private': True}])
 
 	dialog = QtGui.QDialog()

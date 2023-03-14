@@ -1,8 +1,13 @@
+from __future__ import absolute_import
+from qshot.qsix import basestring, unicode, long, map2
+
 import warnings
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.splitterButton import SplitterButton
 from qshot.qt.widgets.misc import FlatHoverButt
+import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -11,9 +16,28 @@ from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
-import sidebar
-import sidebar_box2
 
+
+if __name__ == '__main__':
+	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
+	import qshot.gui.sidebar.sidebar as sidebar
+	from qshot import sdict
+
+	if qshot.database_config().sqlite:
+		projects = qshot.api.find('Project')
+		project = projects[0]
+	else:
+		project = {'code': 'kardemommeby', 'id': 1008, 'path_root': r'N:\kardemommeby\feature'}
+
+	conf = sdict(**{'projectname': project['code'],
+	                'project': project,
+	                'name': project['code'],
+	                'page_type':'Shot'})
+	sidebar._demo(shot_sidebar.SideBar, conf)
+
+
+from . import sidebar
+from . import sidebar_box2
 
 if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
@@ -257,7 +281,7 @@ class ContextMenu(SelectionMenu):
 	def __init__(self, parent, projectname, sequences, show_omit):
 		super(ContextMenu, self).__init__(parent)
 		self._sequences = sequences
-		self._projectname = projectname
+		self.projectname = projectname
 		self._show_omit = show_omit
 
 	def showEvent(self, event):
@@ -272,7 +296,7 @@ class ContextMenu(SelectionMenu):
 		super(ContextMenu, self).showEvent(event)
 		self.addSeparator()
 
-		stepMenu = StepMenu(self, self._projectname)
+		stepMenu = StepMenu(self, self.projectname)
 		stepMenu.setTitle('Show Step Statuses')
 		stepMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 		stepMenu.setIcon(qicons2.qshot.sg_task.QIcon)
@@ -512,9 +536,6 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def loadListWidget(self, sequences, seqlistStep, seqlistOrderBy):
 		self._log.debug('loadListWidget 1')
-		import qshot.qt.style.config.gui as guiconfig3 # circular import
-		c = guiconfig3.colors.task_status
-
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy
 
@@ -533,9 +554,12 @@ class SeqListWidget(QtGui.QListWidget):
 			status = seq.get('status')
 
 			color = config_tasks.get_status_color(status, self.config_page['projectname'])
-			item.setForeground(QtGui.QColor(*color))
+			if isinstance(color, str):
+				item.setForeground(QtGui.QColor(color))
+			else:
+				item.setForeground(QtGui.QColor(*color))
 
-			if c['show_status_icons'] and status:
+			if status:
 				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
@@ -574,7 +598,7 @@ class SeqListWidget(QtGui.QListWidget):
 				if seq_id in seqs_by_id:
 					codes.append(seqs_by_id[seq_id]['code'])
 			sequences = codes
-		sequences = map(unicode, sequences)
+		sequences = map2(unicode, sequences)
 
 		items = []
 		for item in self.items:
@@ -641,17 +665,3 @@ class SeqListWidget(QtGui.QListWidget):
 		import os
 		os.system(command)
 		self.reload()
-
-
-
-if __name__ == '__main__':
-	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-	import qshot.gui.sidebar.sidebar as sidebar
-	from qshot import sdict
-	conf = sdict(**{'projectname': 'kardemommeby',
-	                'project': {'code':'kardemommeby',
-	                            'id':1008,
-	                            'technique':'Stop Motion'},
-	                'name':'kardemommeby',
-	                'page_type':'Shot'})
-	sidebar._demo(shot_sidebar.SideBar, conf)

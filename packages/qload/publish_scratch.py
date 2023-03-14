@@ -1,17 +1,17 @@
 from __future__ import division, print_function as _print_function
-import os, sys
-from copy import deepcopy
-from qshot import Path
-import qshot
-from qshot.qt import QtGui,QtCore,Qt
 
+import os
+from copy import deepcopy
+
+import qshot
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail as thumb
-from qload.constants import HOOKS
-from qload import constants as c
-
+from qshot import Path
 from qshot import loggers
+from qshot.qt import QtGui, QtCore, Qt
+from . import constants as c
+
 LOG = loggers.getLogger(__name__)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
@@ -33,22 +33,27 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
      'path': qshot.STORAGE + '/animando/misc/placeholders/x.png',
      'sizes': [64, 128, 240, 320, 512, 720]})
 
-def APP_execute_command(self, operation, args, __superclass_hack):
+def APP_execute_command(self, operation, args):
 	LOG.info("APP_execute_command '%s', %s" % (operation, args))
-	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
+	if 'filepath' in args:
+		filepath = Path(args['filepath'])
+	else:
+		filepath = ''
+
+	if operation not in (c.CREATE_THUMBNAIL, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
 
-	if operation in (HOOKS.launch_file,):
+	if operation in (c.LAUNCH_FILE,):
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
 		self.window.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		if args['entities'][0]['full_path'] != self.context.filepath:
+		if filepath and args['entities'][0]['full_path'] != filepath:
 			self._log.warn('WRONG PATH OR EMPTY CONTEXT')
 
-	if operation==HOOKS.create_thumbnail:
+	if operation==c.CREATE_THUMBNAIL:
 		self._log.debug("'%s', %s" % (operation, args))
 		screenGrab(self, args['entities'])
 
@@ -56,10 +61,10 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
 
-		if args['what']=='parent':
-			path = Path(self.context.filepath).parent
+		if operation=='parent':
+			path = filepath.parent
 		else:
-			path = Path(self.context.filepath)
+			path = filepath
 		path = path.bslash if os.name=='nt' else path.fslash
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(path)
@@ -67,20 +72,20 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	elif operation=='open_parent':
 		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
-		path = Path(self.context.filepath).parent
+		path = filepath.parent
 		if not path.exists():
-			if self.gui.show_question(('Folder does not exist: %s'
-			                           '\nDo you want to create it?') % path):
+			if self.window.showQuestion2(('Folder does not exist: %s'
+										  '\nDo you want to create it?') % path):
 				path.mkdir()
 			else:
 				return
 		path.startfile()
 
-	elif operation in (HOOKS.open_file, HOOKS.import_file,
-		               HOOKS.reference_file, HOOKS.launch_file,
-		               HOOKS.create_file, HOOKS.register_existing_file):
+	elif operation in (c.OPEN_FILE, c.IMPORT_FILE,
+		               c.REFERENCE_FILE, c.LAUNCH_FILE,
+		               c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
 		qshot.RAISE_HELL('app should have done this')
-		self._commands._execute_command(operation, self.context.filepath, self.context)
+		self._commands._execute_command(operation, filepath, self.context)
 
 	elif operation=='reload_app':
 		self._reload_app()
@@ -105,41 +110,35 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		func(**args)
 
 	else:
+		#qshot.RAISE_HELL('boom boom badilla')
 		__superclass_hack.execute_command(self, operation, args)
 
 def screenGrab(appi, entities):
 	LOG.info('Create screengrab')
 	if not entities:
-		appi.gui.show_error('Nothing selected')
+		appi.window.showError('Nothing selected')
 		return
 	elif not entities[0]['id']:
-		appi.gui.show_warning("Cannot add thumbnail to a file that hasn't"
-		                      " been registered in the database.\n"
-		                      "Please right click the project file and do that.")
+		appi.window.showWarning("Cannot add thumbnail to a file that hasn't"
+								" been registered in the database.\n"
+								"Please right click the project file and do that.")
 		return
-
-	if c.MAYA:
-		import qshot.programs.maya.gui as mayagui
 
 	def onGrabbedImage(dlg, filepath):
 		dlg.raise_()
 		dlg.show()
 
 	def onStartGrab():
-		if c.MAYA:
-			mayagui.toggleWindows(True, True)
 		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
 	def saveImage(entities, images):
-		if c.MAYA:
-			mayagui.toggleWindows(False, True)
 		appi.window.show()
 		dlg.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		appi._something_happened(HOOKS.create_thumbnail,
+		appi._something_happened(c.CREATE_THUMBNAIL,
 				                 {'filepath':images[-1],
 				                  'context':None,
 				                  'entity': entities[0]})
@@ -165,31 +164,33 @@ def screenGrab(appi, entities):
 		dlg.show()
 
 
-def register_new_workfile(filepath, context, operation, message='',
+def register_new_workfile(filepath, variation, operation, message='',
                           screengrab_path='', create_snapshot=True):
-	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, context))
+	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, variation))
 	message = message.strip()
-	if operation==HOOKS.register_default_file:
+	if operation==c.REGISTER_DEFAULT_FILE:
 		message = message or 'Default file created by Qshot Loader'
-	elif operation==HOOKS.register_existing_file:
+	elif operation==c.REGISTER_EXISTING_FILE:
 		message = message or 'Registered existing file'
 	elif operation=='SaveShitBang':
 		pass
 	else:
 		raise qshot.exc.ArgumentError('Unknown operation: %s' % operation)
 
-	projectfile = api_publish.register_workfile(entity_type = context.entity_type,
-	                                            project = context.project,
-	                                            entity = context.entity,
+	from qshot.sql.helpers import replace_sessions
+	replace_sessions()
+	projectfile = api_publish.register_workfile(entity_type = 'Asset',
+	                                            project = variation.project,
+	                                            entity = variation.entity,
 	                                            category = 'workfile',
-	                                            step = context.step,
+	                                            step = variation.step,
 	                                            workfile = filepath)
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
 		from qsnap._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
-		                                            projectname = context.project.code,
+		                                            projectname = variation.project.code,
 		                                            entity_type = 'ProjectFile',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
@@ -206,18 +207,18 @@ def register_new_workfile(filepath, context, operation, message='',
 								 thumbnail_data = thumbnail,
 								 projectfile = projectfile,
 								 message = message,
-								 metadata = {'context': context})
+								 metadata = {'variation': variation})
 	else:
 		snap = None
 
 	return projectfile, snap
 
 
-def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
-	LOG.info("register_snapshot: '%s' '%s'" % (filepath, context))
+def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=None):
+	LOG.info("register_snapshot: '%s' '%s'" % (filepath, variation))
 
 	workfile = api_base.resolve_one('ProjectFile', filepath,
-		                            project=context.project)
+		                            project=variation.project)
 
 	pub_record = api_publish.register_publish(workfile,
 		                                      snapshot_file = snapshot_file,
@@ -230,7 +231,7 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 	if thumbnail:
 		# thumbnail will be done in QThread eventually
-		create_thumbnail(pub_record, workfile, context, thumbnail)
+		create_thumbnail(pub_record, workfile, variation, thumbnail)
 
 	return pub_record
 

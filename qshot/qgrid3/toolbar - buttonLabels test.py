@@ -1,8 +1,10 @@
+from __future__ import print_function
 # Some ugly hacking here to save a lot of hassle passing signals around.
 # QGrid controller is passed to this toolbar and then called directly when
 # various signals are emitted by the buttons menus.
 # Will clean this up in 2023 (maybe)
 
+from __future__ import absolute_import
 __all__ = ['ViewButtonsController']
 
 import qshot
@@ -11,7 +13,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.style.config.color as colorconf
-import menus as qgrid_menus
+from . import menus as qgrid_menus
 
 _WIDTH = 193
 _INDIVIDUAL_BUTTONS = True
@@ -337,7 +339,7 @@ class ViewMenuButton(QtGui.QPushButton):
 			self.show()
 
 	def onRowShow(self):
-		print 'onRowShow'
+		print('onRowShow')
 		if self._hasButtonRow:
 			self._hasButtonRow = False
 			self._viewButtonRow.firstLayout.addLayout(

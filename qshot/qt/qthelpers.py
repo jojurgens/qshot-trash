@@ -1,4 +1,7 @@
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
+from qshot.qsix import range2
+
 __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
            'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground']
@@ -289,7 +292,7 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 		widget.setCurrentIndex(value)
 	else:
 		sat_value = False
-		comboItems = [widget.itemText(i) for i in range(widget.count())]
+		comboItems = [widget.itemText(i) for i in range2(widget.count())]
 		for i, itemText in enumerate(comboItems):
 			if itemText==value:
 				widget.setCurrentIndex(i)
@@ -315,7 +318,7 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 def findTopParent(widget):
 	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''
 	papa = widget.parent()
-	for i in range(100):
+	for i in range2(100):
 		try:
 			granpa = papa.parent()
 		except:
@@ -361,10 +364,10 @@ def addWidgetToolTips(parentWidget):
 				daddies.append(entry)
 				i += 1
 
-		tooltip = ('{shortname}'
-		           '<b> {objectName}</b><br><br>'
-		           ).format(shortname  = widgetShortName(w),
-		                    objectName =  w.objectName() or '...')
+		tooltip = (
+			u'{shortname} <b> {objectName}</b><br><br>'
+			).format(shortname  = widgetShortName(w),
+					 objectName =  w.objectName() or '...')
 		tooltip += '<br><br>'.join(daddies)
 		w.setToolTip(tooltip)
 

@@ -1,6 +1,8 @@
 from __future__ import print_function
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import range2
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
 import main, main_config
@@ -83,7 +85,7 @@ def cycleAllPages(window):
 			splitter = page.GUI.page_layout.centerSplitter
 			hSplitSize = splitter.sizes()
 			if hSplitSize[1] < 40:
-				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+				splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# attempt to make RightTab visible by setting QSplitter sizes
@@ -91,7 +93,7 @@ def cycleAllPages(window):
 			vSplitSize = splitter.sizes()
 			QtGui.QApplication.processEvents()
 			if vSplitSize[1] < 40:
-				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+				splitter.setSizes([vSplitSize[0]//2,vSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# todo: Fix load when tab is first shown
@@ -192,9 +194,9 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 			count += 1
 	else:
 		count = 1
-		for i in range(widget.topLevelItemCount()):
+		for i in range2(widget.topLevelItemCount()):
 			item = widget.topLevelItem(i)
-			for num in range(item.childCount()):
+			for num in range2(item.childCount()):
 				if not doClick(item, num, count):
 					break
 				count += 1
@@ -219,7 +221,7 @@ def runGalleryTest(window):
 	splitter = pageGui.page_layout.centerSplitter
 	hSplitSize = splitter.sizes()
 	if hSplitSize[1] < 40:
-		splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+		splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 		QtGui.QApplication.processEvents()
 
 	# selevt char
@@ -258,11 +260,11 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
 
 	rows_y = [0]
-	for x in range(int(h/rowHeight)):
+	for x in range2(int(h//rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0
-	for i in range(clicks):
+	for i in range2(clicks):
 		if not hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
 			break
 		if doubleClick:

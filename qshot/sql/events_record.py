@@ -1,63 +1,12 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
 
 import time
 from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase
+from qshot.qsix import basestring
 DISABLE_META_COLUMN = True
-
-
-ATTRIBUTE_KEYS = {
-    'asset_id':           1,
-    'assets':             2,
-    'audio':              3,
-    'audio_offset':       4,
-    'author':             5,
-    'code':               6,
-    'content':            7,
-    'cut_duration':       8,
-    'cut_in':             9,
-    'cut_out':           10,
-    'days':              11,
-    'edit_in':           12,
-    'edit_out':          13,
-    'equal_length':      14,
-    'file_created':      15,
-    'file_date':         16,
-    'layer':             17,
-    'length':            18,
-    'length_xsheet':     19,
-    'link_type':         20,
-    'local_purged':      21,
-    'master':            22,
-    'moved':             23,
-    'name':              24,
-    'newest':            25,
-    'notes':             26,
-    'oldest':            27,
-    'path':              28,
-    'path_base':         29,
-    'path_root':         30,
-    'project_id':        31,
-    'retired':           32,
-    'rotate':            33,
-    'sched_date':        34,
-    'sched_unit':        35,
-    'seqname':           36,
-    'sequence':          37,
-    'sequence_id':       38,
-    'shot_id':           39,
-    'shotname':          30,
-    'shots':             40,
-    'size_bytes':        41,
-    'source_in':         42,
-    'source_out':        43,
-    'status':            44,
-    'step':              45,
-    'tagstr':            46,
-    'tasks':             47,
-    'type':              48,
-    'usernames':         49,
-    'users':             50}
+from .config import ATTRIBUTE_KEYS, TABLE_IDS
 
 RAW = False
 
@@ -155,8 +104,7 @@ class EventLog(DeclarativeBase):
 
 	@sq.orm.validates('entity_type')
 	def validate_entity_type(self, key, value):
-		from . import model as m
-		self.table_id = m.TABLE_IDS.get(value)
+  		self.table_id = TABLE_IDS.get(value)
 		return value
 
 	@sq.orm.validates('description')

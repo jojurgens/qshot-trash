@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 __all__ = ['FilmStripMixin', 'FilmStripButton', 'FilmStripLabel']
 
 import datetime
@@ -77,8 +78,8 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 		#return super(self.__class__, self).paintEvent(event)
 
 	def wheelEvent(self, event):
-		numDegrees = event.delta() / 8
-		numSteps = numDegrees / 15.0
+		numDegrees = event.delta() // 8
+		numSteps = numDegrees // 15.0
 		mouseDirection = ('down','up')[event.delta()>0]
 		if mouseDirection=='down' and self.offset>0:
 			newOffset = self.offset - 240 * 1
@@ -134,10 +135,10 @@ class FilmStripMixin(qgrid.delegates.FilmStripDelegateMixin):
 			return
 		#frames =
 		pos = QtCore.QPoint(event.pos()).x()
-		unitsPerFrame = imageWidth/frames
+		unitsPerFrame = imageWidth//frames
 		#print pos, unitsPerFrame, (pos/unitsPerFrame)
 
-		self.offset = 240 * (pos/unitsPerFrame)
+		self.offset = 240 * (pos//unitsPerFrame)
 		self.repaint()
 
 	def isUnderCursor(self, *x):
@@ -194,7 +195,7 @@ if __name__=='__main__':
 	        'created_at': datetime.datetime(2018, 1, 30, 14, 37, 0, 847000),
 	        'framenums': [],
 	        'frames': 16,
-	        'gapsize': 25L,
+	        'gapsize': 25,
 	        'imageHeight': 180,
 	        'imageWidth': 5120,
 	        'path': Path(qshot.STORAGE + '/thumbnails/kutoppen/Version/80573/q001.0_s001.0_filmstrip_%i.jpg'),

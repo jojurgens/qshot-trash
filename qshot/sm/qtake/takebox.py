@@ -5,6 +5,7 @@ import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from qshot import loggers
+from qshot.qsix import range2
 
 
 
@@ -189,7 +190,7 @@ class TakeList(ListWidget):
 			item.setTextAlignment(2, Qt.AlignRight)
 			item.setData(0, Qt.EditRole, t)
 			if not t['id']:
-				[item.setForeground(i, QtGui.QColor('grey')) for i in range(3)]
+				[item.setForeground(i, QtGui.QColor('grey')) for i in range2(3)]
 			item.setSelected(t['code'] in currentSelection)
 
 

@@ -1,6 +1,9 @@
 from __future__ import division, print_function as _print_function
-import os, sys
-import time
+
+import os
+import sys
+
+from qshot.qsix import long
 
 _SPLASHSCREEN = None
 if __name__=='__main__':
@@ -11,21 +14,17 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import qgrid
 from qshot import constants as c
 from qshot import Path
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui
 import qshot.icons2 as qicons
 from qshot import loggers
 from qshot.config import default_projects as _default_projects
-import qshot.qgrid.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
-import qload.application
-import qload.requests
-import qload.projectfile.projectfile_cell as fcell
-import qload.projectfile.projectfile_columns as fcolumns
+from ..projectfile import projectfile_cell as fcell
+from ..projectfile import projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
@@ -121,7 +120,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders = []
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
 			try:
-				snap_path = Path(self.APP_HACK.context.path).parent / ent['snapshot_dir']
+				snap_path = Path(self._menuApp.context.path).parent / ent['snapshot_dir']
 			except:
 				snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
 			folders.append(snap_path)
@@ -131,7 +130,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	##def _loadSnapshot(self):
 	##	msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
-	##	self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
+	##	self.APP_ HACK.gui.show_info(msg, title='Nope, sorry')
 	##	self._openDir()
 
 	def _assignThumbnail(self):
@@ -179,7 +178,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(*args, **kwargs)
 
 def _standalone(filepath, parent=None, config_global=None):
-	import datetime
 	import qload.load as load
 	files = load.loadSnapshotList(filepath, just_the_path=None,
 								  fuckingHackOhMyGod=True)
@@ -199,13 +197,13 @@ def _standalone(filepath, parent=None, config_global=None):
 	page.buildPage()
 	page.pageGrid.LOADER.fillGrid(files)
 	app.window = page.widget
-	app.gui.apply_dark_scheme()
+	##app.gui.apply_dark_scheme()
 	app.window.resize(500, 700)
 	return page
 
 
 def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=None):
-	import qshot, qshot.qt
+	import qshot.qt
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	page = _standalone(filepath, parent, config_global)
@@ -221,7 +219,7 @@ def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=
 
 
 def standalone_maya(filepath, config_global=None):
-	import qshot, qshot.qt
+	import qshot.qt
 	parent = qshot.qt.getWindowParent()
 
 	dialog = QtGui.QDialog(parent)

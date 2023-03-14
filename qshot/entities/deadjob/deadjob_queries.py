@@ -1,3 +1,4 @@
+from qshot.qsix import reload
 import datetime as dt
 import pprint
 
@@ -7,6 +8,7 @@ from qshot import api
 from qshot.lib.qdead.qshot_util.status import dead_statusnumbers
 from qshot.lib.qdead.api import query as qdead_qeury
 from qshot.lib.qdead.qshot_util import status as qdead_status
+from qshot.qsix import map2
 
 
 _OUTFILE = True
@@ -63,7 +65,7 @@ def fetch_tasks(jobs):
 	task_ids = list(set([x['task_id'] for x in jobs if x['task_id']]))
 	if task_ids:
 		querystr = ('SELECT id, project_id, status, usernames, comment, status FROM Task WHERE id in (%s)'
-		            % ','.join(map(str, task_ids)))
+		            % ','.join(map2(str, task_ids)))
 		tasks = api.execute_query(querystr)
 		tasks = {t['id']: t for t in tasks}
 	else:
@@ -132,8 +134,8 @@ def build_filters(projectname, text='',
 	filters.update(
 		build_deadline_filter('Props.Ex5', layer))
 
-	#if deadline_filters['enable_limit']:
-	#	filters['limit'] = limit
+	if kwargs['enable_limit']:
+		filters['limit'] = limit
 	pprint.pprint(filters)
 	return filters
 

@@ -1,8 +1,10 @@
 #!/usr/bin/python
 
 """ Defines a generic widget to handle popup controls. """
+from __future__ import print_function
 
 # define authorship information
+from __future__ import division
 __authors__         = ['Eric Hulser']
 __author__          = ','.join(__authors__)
 __credits__         = []
@@ -287,7 +289,7 @@ class XPopupWidget(QWidget):
             delta_y = height - curr_h
 
         elif anchor & (self.Anchor.LeftCenter | self.Anchor.RightCenter):
-            delta_y = (height - curr_h) / 2
+            delta_y = (height - curr_h) // 2
 
         else:
             delta_y = 0
@@ -297,7 +299,7 @@ class XPopupWidget(QWidget):
             delta_x = width - curr_w
 
         elif anchor & (self.Anchor.TopCenter | self.Anchor.BottomCenter):
-            delta_x = (width - curr_w) / 2
+            delta_x = (width - curr_w) // 2
 
         else:
             delta_x = 0
@@ -395,9 +397,9 @@ class XPopupWidget(QWidget):
         # create a path for a top-center based popup
         if anchor == XPopupWidget.Anchor.TopCenter:
             path.moveTo(x, y + pad)
-            path.lineTo(x + ((w/2) - pad), y + pad)
-            path.lineTo(x + (w/2), y)
-            path.lineTo(x + ((w/2) + pad), y + pad)
+            path.lineTo(x + ((w//2) - pad), y + pad)
+            path.lineTo(x + (w//2), y)
+            path.lineTo(x + ((w//2) + pad), y + pad)
             path.lineTo(x + w, y + pad)
             path.lineTo(x + w, y + h)
             path.lineTo(x, y + h)
@@ -438,9 +440,9 @@ class XPopupWidget(QWidget):
             path.moveTo(x, y)
             path.lineTo(x + w, y)
             path.lineTo(x + w, y + h - pad)
-            path.lineTo(x + ((w/2) + pad), y + h - pad)
-            path.lineTo(x + (w/2), y + h)
-            path.lineTo(x + ((w/2) - pad), y + h - pad)
+            path.lineTo(x + ((w//2) + pad), y + h - pad)
+            path.lineTo(x + (w//2), y + h)
+            path.lineTo(x + ((w//2) - pad), y + h - pad)
             path.lineTo(x, y + h - pad)
             path.lineTo(x, y)
 
@@ -468,9 +470,9 @@ class XPopupWidget(QWidget):
         elif anchor == XPopupWidget.Anchor.RightCenter:
             path.moveTo(x, y)
             path.lineTo(x + w - pad, y)
-            path.lineTo(x + w - pad, y + ((h/2) - pad))
-            path.lineTo(x + w, y + (h/2))
-            path.lineTo(x + w - pad, y + ((h/2) + pad))
+            path.lineTo(x + w - pad, y + ((h//2) - pad))
+            path.lineTo(x + w, y + (h//2))
+            path.lineTo(x + w - pad, y + ((h//2) + pad))
             path.lineTo(x + w - pad, y + h)
             path.lineTo(x, y + h)
             path.lineTo(x, y)
@@ -501,9 +503,9 @@ class XPopupWidget(QWidget):
             path.lineTo(x + w, y)
             path.lineTo(x + w, y + h)
             path.lineTo(x + pad, y + h)
-            path.lineTo(x + pad, y + ((h/2) + pad))
-            path.lineTo(x, y + (h/2))
-            path.lineTo(x + pad, y + ((h/2) - pad))
+            path.lineTo(x + pad, y + ((h//2) + pad))
+            path.lineTo(x, y + (h//2))
+            path.lineTo(x + pad, y + ((h//2) - pad))
             path.lineTo(x + pad, y)
 
         # create a path for a left-bottom based popup
@@ -687,8 +689,8 @@ class XPopupWidget(QWidget):
         w = widget.width()
         h = widget.height()
 
-        cw = self.width() / 2
-        ch = self.height() / 2
+        cw = self.width() // 2
+        ch = self.height() // 2
 
         # by default, try to do a center point, so make sure the center point
         # is at least 1/2 the width longer from each edge
@@ -749,7 +751,7 @@ class XPopupWidget(QWidget):
         # align x-center
         elif ( anchor & (XPopupWidget.Anchor.TopCenter |
                          XPopupWidget.Anchor.BottomCenter) ):
-            pos.setX(pos.x() - self.width() / 2)
+            pos.setX(pos.x() - self.width() // 2)
 
         # align x-right
         elif ( anchor & (XPopupWidget.Anchor.TopRight |
@@ -771,7 +773,7 @@ class XPopupWidget(QWidget):
         # align y-center
         elif ( anchor & (XPopupWidget.Anchor.LeftCenter |
                          XPopupWidget.Anchor.RightCenter) ):
-            pos.setY(pos.y() - self.height() / 2)
+            pos.setY(pos.y() - self.height() // 2)
 
         # align y-bottom
         elif ( anchor & (XPopupWidget.Anchor.LeftBottom |

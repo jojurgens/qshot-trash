@@ -1,8 +1,11 @@
+from __future__ import print_function
+
 import sys
 from qshot import api, Path
 import qshot.projectpaths.fix_paths as fp
 import qshot.projectpaths.version_path as vp
 import deadline_jobtypes as jobtypes
+from qshot.qsix import basestring
 
 try:
 	from Deadline.DeadlinesConnect import DeadlineCon

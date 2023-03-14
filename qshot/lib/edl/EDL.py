@@ -53,6 +53,7 @@ Reads an edl and converts to list of separate edits, with in/out data etc.
 See xxx for an extended explanation with several examples.
 '''
 from __future__ import print_function
+from qshot.qsix import raw_input
 
 '''DEBUG
 http://www.soundsinsync.com/forum_images/DUC_Bingo_SShot.png
@@ -69,8 +70,8 @@ D = dissovle
 import os
 import datetime
 from qshot.qsix import UserList
-import qshot._ipython
-from .frames_per_second import FPS
+import qshot.lib.ipython_helpers as ipy
+from qshot.constants import FPS_DEFAULT as FPS
 from .timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
 SKIP_BLACK = True
@@ -175,7 +176,7 @@ class EditList(UserList):
 	length = TimeCode(end) - TimeCode(start)
 
 	'''
-	_repr_html_ = qshot._ipython.edl__EditList
+	_repr_html_ = ipy.edl__EditList
 
 	def __init__(self, edl_file='', fps=24, edits=None, text='',
 	             lazy=False, parser=None, pretty=None, skip_black=SKIP_BLACK):
@@ -687,7 +688,7 @@ class Parser(object):
 
 class Cut(object):
 	'''Holds all data for a single edit.'''
-	_repr_html_ = qshot._ipython.edl__Cut
+	_repr_html_ = ipy.edl__Cut
 
 	def __init__(self, text = None, fps=FPS, subtract=True):
 		# prinxt text
@@ -788,7 +789,7 @@ class Cut(object):
 
 	def deepcopy(self):
 		new = self.copy()
-		for k, v in self.__dict__.iteritems():
+		for k, v in self.__dict__.items():
 			if isinstance(v, TimeCode):
 				self.__dict__[k] = v.copy()
 		return new
@@ -992,7 +993,7 @@ class Cut(object):
 	def __asName(self):
 		''''%d_%s_%s' % (self.number, self.reel, cut_type)'''
 		cut_type = 'nil'
-		for k,v in GLOBALS.TRANSITION_DICT.iteritems():
+		for k, v in GLOBALS.TRANSITION_DICT.items():
 			if v==self.transition_type:
 				cut_type = k
 				break

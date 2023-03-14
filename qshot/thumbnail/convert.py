@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
 import sys, time
@@ -53,7 +54,7 @@ def convert_thumbnail(source, target,
 		crop = ''
 		if fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
-				w, h = target_width, int(target_width/1.777777)
+				w, h = target_width, int(target_width // 1.777777)
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '

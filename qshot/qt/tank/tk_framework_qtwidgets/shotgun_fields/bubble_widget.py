@@ -8,6 +8,9 @@
 # agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
+from six import unichr
+from qshot.qsix import range2
+
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
 
@@ -226,7 +229,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
 
         # iterate over all characters in the editor. remove any that aren't the
         # special replacement character. iterate backwards so that indices don't change
-        for i in reversed(range(0, len(text))):
+        for i in reversed(range2(0, len(text))):
 
             if text[i] == self._OBJECT_REPLACEMENT_CHAR:
                 continue
@@ -305,7 +308,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
 
         # loop over each character until a replacement character with a known
         # char format that matches the supplied id is found.
-        for i in xrange(0, len(text)):
+        for i in range2(0, len(text)):
             if text[i] != self._OBJECT_REPLACEMENT_CHAR:
                 continue
 
@@ -335,7 +338,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
         bubbles = []
 
         # find char formats for bubbles in the text editor
-        for i in range(0, len(text)):
+        for i in range2(0, len(text)):
             if text[i] != self._OBJECT_REPLACEMENT_CHAR:
                 continue
 
@@ -381,7 +384,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
 
         # locate the bubble by iterating over each character in the editor.
         # when the match is found, remove it.
-        for i in range(0, len(text)):
+        for i in range2(0, len(text)):
             if text[i] != self._OBJECT_REPLACEMENT_CHAR:
                 continue
 

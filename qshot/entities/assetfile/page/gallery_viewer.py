@@ -10,6 +10,7 @@ import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 class GalleryViewer(mediaviewer.MediaViewer):
@@ -36,6 +37,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		return tb
 
 	def hideEvent(self, event):
+		# FixMe: Don't hide window when it is fullscreen - only restore
 		self.__log.debug('')
 		super(GalleryViewer, self).hideEvent(event)
 		if self._statusChanged:
@@ -138,7 +140,8 @@ class ToolBar(mediaviewer.ToolBar):
 			                   status.icon,
 			                   tooltip=tooltip,
 			                   checkable=True,
-			                   shortcut = 'Alt+%s' % shortcut)
+			                   #shortcut = 'Alt+%s' % shortcut
+			                   )
 		self._statusActions['rev'].setChecked(True)
 
 		self._actionGroup = QtGui.QActionGroup(self)
@@ -196,7 +199,7 @@ class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
 		self._selected = window.currentEntity
 		super(TaskStatusMenu, self).showEvent(event)
 
-
+"""
 def showFloaters(parent, mediaItems):
 	if not hasattr(parent, 'floaterWindow'):
 		viewer = mediaviewer.FloatersWindow(None, fuckLayout=False)
@@ -216,7 +219,7 @@ def showFloaters(parent, mediaItems):
 	parent.floaterWindow.show()
 	parent.floaterWindow.raise_()
 	return parent.floaterWindow
-
+"""
 ##def loadStandaloneFloaters(mediaItems):
 ##	images = [x['path'] for x in mediaItems]
 ##	command = '{python} "{pyw}" "{images}"'\
@@ -340,6 +343,7 @@ class GalleryWindow(QtGui.QDialog):
 			super(GalleryWindow, self).closeEvent(event)
 
 	def reject(self):
+		# FixMe: Don't hide window when it is fullscreen - only restore
 		self._viewer.destroyPlayer()
 		super(GalleryWindow, self).reject()
 
@@ -348,7 +352,7 @@ class GalleryWindow(QtGui.QDialog):
 		try:
 			# Assetfile hack
 			if self._viewer.currentEntity.get('link_code'):
-				name = u'%s: %s' % (self.currentEntity['link_code'], name)
+				name = u'%s: %s' % (self._viewer.currentEntity['link_code'], name)
 		except TypeError:
 			pass
 		super(GalleryWindow, self).setWindowTitle(name)
@@ -384,6 +388,7 @@ class ToolbarSettingsMenu(main_config.SettingsMenu):
 	_what = 'mediaviewer'
 
 	def build(self):
+		return
 		settings = self.settings()
 		self_actions = {}
 		self.createAction('Show in Separate Window',

@@ -1,9 +1,11 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import, division
+from qshot.qsix import range2
 import qshot
+import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
-import main, main_config
+from . import main, main_config
 
 ROWNUMBER = 0
 
@@ -68,6 +70,8 @@ def cycleAllPages(window):
 	isinstance(window, main.QshotWindow)
 
 	def setPage(typ):
+		if typ=='Help':
+			return
 		page = window.setPage(typ)
 		view = page.pageGrid.view3()
 		import qshot.qgrid as qg
@@ -83,7 +87,7 @@ def cycleAllPages(window):
 			splitter = page.GUI.page_layout.centerSplitter
 			hSplitSize = splitter.sizes()
 			if hSplitSize[1] < 40:
-				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+				splitter.setSizes([hSplitSize[0]//2,hSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# attempt to make RightTab visible by setting QSplitter sizes
@@ -91,7 +95,7 @@ def cycleAllPages(window):
 			vSplitSize = splitter.sizes()
 			QtGui.QApplication.processEvents()
 			if vSplitSize[1] < 40:
-				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+				splitter.setSizes([vSplitSize[0]//2,vSplitSize[0]//2])
 				QtGui.QApplication.processEvents()
 
 			# todo: Fix load when tab is first shown
@@ -122,15 +126,18 @@ def cycleAllPages(window):
 	def testAsset():
 		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
 		page = window.currentPage()
-		page.sidebar.boxes['assetType2'].listWidget.selectByValue(1, 'Char', emitSignals=True)
+		page.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		setPage('Asset')
 		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
 		QtGui.QApplication.processEvents() # ok
 		page._pageWindows['createEntity'][-1].close()
-	#for i, tab in enumerate(page.sub_tabs.tabs):
-	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.setProject(CONFIG.default_projects['kardemommeby'])
+	if qshot.database_config().sqlite:
+		project = qshot.api.find('Project')[0]
+	else:
+		project = CONFIG.default_projects['kardemommeby']
+	window.setProject(project)
+
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')
@@ -173,11 +180,11 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	def doClick(item, num, count):
 		if widget.progress.wasCanceled():
 			return False
-		c = item.child(num)
-		if c is None: # KNUTSEN FUCKFAIL HERE!
+		ch = item.child(num)
+		if ch is None:
 			return True
 		widget.clearSelection()
-		c.setSelected(True)
+		ch.setSelected(True)
 		widget.progress.setValue(count)
 		widget.progress.setLabelText('%i of %i' % (count, length))
 		QtGui.QApplication.processEvents()
@@ -192,9 +199,9 @@ def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 			count += 1
 	else:
 		count = 1
-		for i in range(widget.topLevelItemCount()):
+		for i in range2(widget.topLevelItemCount()):
 			item = widget.topLevelItem(i)
-			for num in range(item.childCount()):
+			for num in range2(item.childCount()):
 				if not doClick(item, num, count):
 					break
 				count += 1
@@ -219,14 +226,15 @@ def runGalleryTest(window):
 	splitter = pageGui.page_layout.centerSplitter
 	hSplitSize = splitter.sizes()
 	if hSplitSize[1] < 40:
-		splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+		splitter.setSizes([hSplitSize[0] // 2, 
+						   hSplitSize[0] // 2])
 		QtGui.QApplication.processEvents()
 
 	# selevt char
 	# Cycle throuugh shit
 	qshot.refresh()
 	# Seect char on asset page
-	assList = page.sidebar.boxes['assetType2'].listWidget
+	assList = page.sidebar.boxes[c.sb_asset_type].listWidget
 	assList.selectByValue(0, 'Char', clearSelection=True, emitSignals=True)
 
 	galleryGrid = pageGui.sub_tabs.tabs['gallery'].content.pageGrid
@@ -258,11 +266,11 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
 
 	rows_y = [0]
-	for x in range(int(h/rowHeight)):
+	for x in range2(int(h//rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0
-	for i in range(clicks):
+	for i in range2(clicks):
 		if not hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
 			break
 		if doubleClick:

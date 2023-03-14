@@ -4,6 +4,7 @@
 #       but this needs to be fixed!
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long
+from qshot.qsix import map2
 
 __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
@@ -52,7 +53,7 @@ class EntityCache(object):
 			if isinstance(ids, (long,int)):
 				querystr += ' WHERE id=%i' % ids
 			else:
-				querystr += ' WHERE id IN (%s)' % ', '.join(map(str, ids))
+				querystr += ' WHERE id IN (%s)' % ', '.join(map2(str, ids))
 		else:
 			if project_id and code:
 				querystr += " WHERE project_id=%i and code='%s'" % (project_id, code)
@@ -442,7 +443,7 @@ class ProjectCache(object):
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._do_things(result)
-				elif default is not self._memo:
+				elif default is not cls._memo:
 					return default
 				else:
 					raise qshot.exc.FindOneError('No project found')
@@ -464,7 +465,7 @@ class ProjectCache(object):
 				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._do_things(result)
-				elif default is not self._memo:
+				elif default is not cls._memo:
 					return default
 				else:
 					raise qshot.exc.FindOneError('No project found')
@@ -613,11 +614,25 @@ class ProjectCache2(object):
 	@classmethod
 	def _fetch(cls):
 		from .find import _fnd
+
 		from qshot.projectpaths.resolve import normpath
 		tm = time.time()
 		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
 		projects.execute()
 		projects.fetch_custom_columns(all_entities=True)
+		"""
+		cls._all = projects
+		cls._by_code       = {pr['code']:      pr for pr in projects}
+		cls._by_id         = {pr['id']:        pr for pr in projects}
+		cls._by_fm         = {pr['fm']:        pr for pr in projects if pr['fm']}
+		cls._by_projectdir = {normpath(pr['path_root']):
+							  pr for pr in projects if ['path_root']}
+		cls._by_pathunc    = {normpath(pr['path_unc']):
+							  pr for pr in projects if pr['path_unc']}
+		cls.active_projects = [pr for pr in projects if (pr['status'] or '').lower()=='active'
+							   and pr['code'] and 'delete' not in pr['code']
+							   and pr['qshot']]
+		"""
 
 		cls._all = projects
 		cls._by_code       = {pr.code:      pr for pr in projects}
@@ -632,20 +647,29 @@ class ProjectCache2(object):
 							   and pr.qshot]
 
 		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
-				  .format(len(cls._all), time.time()-tm))
+			  .format(len(cls._all), time.time()-tm))
 
 
 	_memo = object()
 	@classmethod
-	def get(cls, arg, default=_memo):
-		"""Get a single project using it\s id or code as argument"""
+	def get(cls,
+			arg, # type: int | str
+			default=_memo):
+		"""Get a single project using its id or code as argument"""
 		if not cls._all:
 			cls._fetch()
-
+		if isinstance(arg, dict):
+			args = arg['id']
 		if isinstance(arg, (int, long)):
+			if arg not in cls._by_id:
+				# Refetch, in case project has just been created
+				# FixMe: Fetch only missing project. Improve cache update when creating actual projects
+				cls._fetch()
 			return cls._by_id[arg]
 		elif not isinstance(arg, basestring):
 			try:
+				if arg not in cls._by_id:
+					cls._fetch()
 				return cls._by_id[arg['id']]
 			except:
 				raise TypeError('Expected int or str, got %s' % type(arg))
@@ -663,9 +687,11 @@ class ProjectCache2(object):
 		if not cls._all:
 			cls._fetch()
 		if isinstance(value, basestring):
-			return [pr for pr in cls._all if (pr[key] or '').lower()==value]
+			return [pr for pr in cls._all
+					if (pr.get(key, default='') or '').lower()==value]
 		else:
-			return [pr for pr in cls._all if pr[key]==value]
+			return [pr for pr in cls._all
+					if pr.get(key, default=None)==value]
 
 	@classmethod
 	def all(cls):

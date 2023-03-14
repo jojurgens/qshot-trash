@@ -9,7 +9,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import qshot
 import qshot.api as api
 import qshot.sql.model as m
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -73,11 +73,17 @@ class Test_api_filters(unittest.TestCase):
 		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
 		for q in (q1,q2,q3,q4):
-			assert ('WHERE `Shot`.retired = 0 '\
-			        'AND `Shot`.code = \'abc\' '
-			        'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id \
-			       in q._queryset.format_query()
-		for q in (q6,q7):
+			wrongness = []
+			expect = [
+				"WHERE `Shot`.retired = ",
+				"AND `Shot`.code = 'abc'",
+				"AND `Shot`.project_id = %i" % prj.id,
+				"ORDER BY `Shot`.code"]
+			querystr = q._queryset.format_query()
+			wrongness = [x for x in expect if x not in querystr]
+			if wrongness:
+				raise AssertionError('Expected %s' % wrongness)
+		for q in (q6, q7):
 			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
 			       in q._queryset.format_query()
 

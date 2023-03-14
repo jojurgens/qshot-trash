@@ -17,39 +17,6 @@ TEST_DATABASE = False
 if TEST_DATABASE:
 	print('FILEMAKER TEST_DATABASE')
 
-
-
-# Shows all qa_hours, with names merged in from qa_employees_safe and qa_activities
-FM_HOURS_QUERY = """
-SELECT empl.shortname  AS `employee.name`,
-       empl.firstname  AS `employee.firstname`,
-       empl.middlename AS `employee.middlename`,
-       empl.lastname   AS `employee.lastname`,
-       empl.shortname  AS `employee.shortname`,
-       empl.nickname   AS `employee.nickname`,
-       empl.id         AS `employee.id`,
-       ac.id    AS `activity.id`,
-       ac.Name  AS `activity.name`,
-       ac.label AS `activity.label`,
-       ac.number AS `activity.number`,
-       ac.ended_task AS `activity.ended_task`,
-       ac.category_label AS `activity.category_label`,
-       ac.qs_entity_type AS `activity.qs_entity_type`,
-       ac.qs_asset_type AS `activity.qs_asset_type`,
-       ac.qs_step AS `activity.qs_step`,
-       hr.*
-FROM `qa_hours` AS hr
-    LEFT JOIN `qa_employees_safe` AS empl ON  empl.id = hr.sheet_employee_id
-    LEFT JOIN `qa_activities`     AS ac   ON  ac.id = hr.sheet_activity_id
-""".strip().strip()
-
-# Get all activities with project name from qa_projects
-QA_ACTIVITIES_QUERY = """
-SELECT prj.name AS fm_projectname, ac.*
-FROM `qa_activities` AS ac
-LEFT JOIN `qa_projects` AS prj
-ON ac.project_id = prj.id
-""".strip()
 """
 class Credentials(object):
 	@classmethod

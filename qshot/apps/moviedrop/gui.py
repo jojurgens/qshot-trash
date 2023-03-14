@@ -4,6 +4,7 @@ Slightly older than gui2.py. In gui2, some functionality has been moved to movie
 """
 from __future__ import print_function, absolute_import
 
+from __future__ import division
 import os, time
 import subprocess, pprint
 from random import randint
@@ -36,6 +37,10 @@ import qshot.thumbnail.image as image
 from .ui import export_movie_ui as ui
 from . import output_paths
 from . import export
+from qshot.qsix import basestring
+from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map2
 
 RELOAD = False
 
@@ -788,7 +793,7 @@ class ExportMovieWindow(FunkyWindow):
 						shotdata.append(s.copy())
 					shotdata[-1]['name'] = s.pop('imseq_name')
 					try:# todo: fix in htmlbox delegate
-						shotdata[-1]['seconds'] = int(s['cut_duration']/24)
+						shotdata[-1]['seconds'] = int(s['cut_duration']//24)
 					except:
 						shotdata[-1]['seconds'] = ''
 
@@ -857,7 +862,7 @@ class ExportMovieWindow(FunkyWindow):
 
 		max_size = self.getValue('rv_max_size')
 		if max_size:
-			max_size = map(int, max_size.split('x'))
+			max_size = map2(int, max_size.split('x'))
 		else:
 			max_size = -1, -1
 
@@ -1007,7 +1012,7 @@ class ExportMovieWindow(FunkyWindow):
 		qsettings.setValue("window_geometry", self.saveGeometry())
 		qsettings.setValue("window_state", self.saveState(1))
 		self.CONTROLLER.settingsSave()
-		map(str, qsettings.allKeys()) # debug
+		map2(str, qsettings.allKeys()) # debug
 
 
 	def settings_restore(self):

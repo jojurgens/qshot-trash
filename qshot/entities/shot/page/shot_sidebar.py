@@ -49,11 +49,12 @@ class SideBar(sidebar.SideBar):
 
 		bx18['seqlist'] = {
 		    'boxClass': sidebar_seqlist.Box_SeqList,
-		    'boxTitle': 'Sequence'}
-
+		    'boxTitle': 'Sequence'
+		}
 		bx18['sm_misc'] = {
 			'boxClass': Box_ShotData,
-			'boxTitle': 'Shot Data'}
+			'boxTitle': 'Shot Data'
+		}
 		try:
 			if dconf.show_qube_page.getbool(self.config_page['project']['id']):
 				from  qshot.gui.pages import get_page_module
@@ -65,7 +66,7 @@ class SideBar(sidebar.SideBar):
 				}
 		except:
 			# Not terribly important, so just keep on truckin'
-			qshot.report_exception() 
+			qshot.report_exception()
 
 		bx18['version_date']= {
 		    'boxClass': sidebar_datebox.ShotVersionDateBox,
@@ -73,7 +74,7 @@ class SideBar(sidebar.SideBar):
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': self.page_type,
-		                    'projectname': self._projectname,
+		                    'projectname': self.projectname,
 		                    'objectName': self._WIDGETNAMEX+'/TaskBox',
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}

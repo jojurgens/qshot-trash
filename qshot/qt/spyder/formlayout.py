@@ -75,6 +75,7 @@ from qtpy.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox,
 ##from spyder.config.base import _, DEBUG, STDERR
 ##from spyderlib.py3compat import is_string, is_text_string, to_text_string
 import sys, six
+from qshot.qsix import range2
 _ = str
 STDERR = sys.stderr
 DEBUG = 0
@@ -212,7 +213,7 @@ class FontLayout(QGridLayout):
         # Font size
         self.size = QComboBox(parent)
         self.size.setEditable(True)
-        sizelist = list(range(6, 12)) + list(range(12, 30, 2)) + [36, 48, 72]
+        sizelist = list(range2(6, 12)) + list(range2(12, 30, 2)) + [36, 48, 72]
         size = font.pointSize()
         if size not in sizelist:
             sizelist.append(size)
@@ -383,7 +384,7 @@ class FormWidget(QWidget):
                 except AttributeError:
                     value = value.toPython()  # PySide
             else:
-                raise RuntimeError('eval') #(str(field.text()))
+                value = eval(str(field.text())) # ok?
             valuelist.append(value)
         return valuelist
 

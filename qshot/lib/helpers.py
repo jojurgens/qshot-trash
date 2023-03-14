@@ -1,15 +1,15 @@
 # -*- coding: utf-8-*-
 
 '''Bunch of general purpose tools.'''
-from __future__ import print_function
-from __future__ import division
-from __future__ import absolute_import
+from __future__ import print_function, division, absolute_import
 from six.moves import reduce
 from qshot.qsix import basestring, long, unicode
 
-import os, sys, time
+import sys
+import datetime as dt
 from fnmatch import fnmatch
 from . timedate import sec2str, seconds_to_string, days_in_month
+from qshot.qsix import range2
 
 def __lists():pass
 
@@ -49,7 +49,7 @@ def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 	if unique:
 		data=list_unique(data)
 	if remove_none:
-		data = [item for item in data if item is not None and item is not '']
+		data = [item for item in data if item not in (None, '')]
 	if sort:
 		data.sort()
 	return data
@@ -152,7 +152,7 @@ def __string():pass
 def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix=''):
 	import string, random
 	text = ''.join(random.choice(string.letters) \
-		           for i in xrange(random.randint(min_length,max_length)))
+		           for i in range2(random.randint(min_length,max_length)))
 	if lowercase:
 		text = text.lower()
 	if prefix:
@@ -236,12 +236,6 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	safe_text = ''.join(safe_text)
 	safe_text = safe_text.replace('__','_')
 	return safe_text
-
-##assert str_safe('abc') == 'abc'
-##assert str_safe('abc def') == 'abc_def'
-##assert str_safe('abc, def') == 'abc_def'
-##assert str_safe(u'Elkjøp') == 'Elkjop'
-##assert str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
 
 def unicode_hack(text, replace='#'):
 	try:
@@ -584,66 +578,10 @@ def run_test(module, verbosity=1):
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
-def assert_raises(exception, function, *args, **kw):
-	"""
-    Assert that calling ``function`` with given arguments results in the
-    expected Exception and (optionally) error message. ::
 
-        def do_something(arg1, args2=2):
-            raise RuntimeError('Total Fail')
-
-        def do_something2():
-            return
-
-        assert_raises(RuntimeError, do_something, 1, 3, error_message='Total Fail')
-        # result: True
-
-        assert_raises(TypeError, do_something, 1, 3, error_message='Bad Stuff')
-        # Result:
-        # AssertionError: Wrong error message: Got "Total Fail"; expected "Bad Stuff"
-
-
-        assert_raises(RuntimeError, do_something2)
-        # Result:
-        # AssertionError: Expected RuntimeError; got TypeError
-    """
-	error_message = kw.pop('error_message', '')
-	if 'error_message_match' in kw:
-		raise DeprecationWarning('error_message_match - use error_message with `*`')
-
-	def assert_message(err):
-		if not fnmatch(err.args[0], error_message):
-			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-		                         % (err.args[0], error_message))
-
-	if isinstance(exception, basestring):
-		# We may pass the name of the exception we want, as isinstance may not
-		# agree with us because of import paths etc
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if err.__class__.__name__ == exception:
-				if error_message:
-					# got the expected exception, now test that the error message is correct
-					assert_message(err)
-				return err
-			else:
-				raise AssertionError("Expected %s; caught %s" \
-								     % (exception, err.__class__.__name__))
-		raise AssertionError("Function didn't raise any exceptions")
-	else:
-		try:
-			function(*args, **kw)
-		except Exception as err:
-			if error_message:
-				# got the expected exception, now test that the error message is correct
-				assert_message(err)
-			return err
-		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, repr(err)))
-		raise AssertionError("Function didn't raise any exceptions")
-raises = assert_raises
+def assert_ids(first, second):
+	if not sorted([x['id'] for x in first]) == sorted([x['id'] for x in second]):
+		raise AssertionError('Unequal results')
 
 def __misc():pass
 
@@ -662,7 +600,8 @@ def extract_sys_argv(args=None):
 		for i in args:
 			if y>len(args)-1:
 				break
-			key, value = args[y], args[y+1].strip()
+			key = args[y]
+			value = args[y+1].strip() # type str
 			if key.startswith('-'):
 				key = key[1:]
 			if value.startswith('"'):

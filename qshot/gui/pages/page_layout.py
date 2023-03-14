@@ -11,11 +11,12 @@ so we probably never will - unless we change the whole layout to using ui files
 __all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 import sys
+from qshot import TYPE_CHECKING
+
 import qshot
 from qshot import loggers as loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as CONFIG2
-from qshot.qt import Qt, QtGui, QtCore
+from qshot.qt import Qt, QtGui
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
@@ -24,10 +25,14 @@ import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulSplitter as StatefulSplitter2
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
+from qshot.qsix import map2
+if TYPE_CHECKING:
+	import qshot.core.application
+	import qshot.application
+	import 	qshot.gui.pages.entity_page_gui
 
 _NEW_SPLITTER = True
 _DEBUG_LABEL = False
-_SPLITTER_LABELS = False
 _DEBUG_COLORS = False
 _DEMO = False
 _OLD_DEMO = False
@@ -49,7 +54,7 @@ if _DEBUG_COLORS:
 			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
-	                         % ','.join(map(str, color)))
+	                         % ','.join(map2(str, color)))
 		_COLORS['color_index'] += 1
 else:
 	_debugColor = lambda x: x
@@ -112,14 +117,16 @@ class PageLayout(_Widget):
 	"""
 	_log = loggers.getLogger(__name__+'.PageLayout')
 
-	def __init__(self, parent, APPX,
-	             classes = None,
+	def __init__(self,
+	             parent,	                         # type: qshot.gui.pages._stuff.EntityPage_mainWidget
+	             APPX,                               # type: qshot.core.application.Application | qshot.application.QshotApp
+	             classes = None,                     # type: dict | None
 	             objectName2018 = '',
-	             projectname = 'ViggoVaskerTissen',
+	             projectname = '',
 	             page_type = '',
 	             has_text_search = False,
-	             sidebar_width = None,
-	             hasMainTabs=False):
+	             sidebar_width = None,               # type: int | None
+	             hasMainTabs = False):
 		assert isinstance(hasMainTabs, bool), TypeError('hasMainTabs')
 		super(PageLayout, self).__init__(parent, 'PageLayout')
 		self._log.debug('Build PageLayout')
@@ -158,7 +165,7 @@ class PageLayout(_Widget):
 			# in order to hook up signals (how silly)
 			self.centerTabWidget = \
 			    StatefulTabWidget(self, self.appx,
-								  self.objectName()+'/centerTabWidget',
+								  self.objectName() + '/centerTabWidget',
 								  parentSplitter = None)
 			self.centerTabWidget.setDocumentMode(True)
 
@@ -169,7 +176,7 @@ class PageLayout(_Widget):
 			                                         self._config['projectname'],
 			                                         self._config['has_text_search'],
 			                                         self._config['sidebar_width'],
-			                                         self.objectName()+'/SidebarParentWidget')
+			                                         self.objectName() + '/SidebarParentWidget')
 			_debugColor(self.sidebarParent)
 
 			if _DEBUG_LABEL:
@@ -259,7 +266,7 @@ class PageLayout(_Widget):
 												  )
 						else:
 							self.centerSplitter = \
-								StatefulSplitter(self,self.objectName()+'/centerSplitter',
+								StatefulSplitter(self, self.objectName()+'/centerSplitter',
 												 initialSize = _GUI_DEFAULTS['centerSplitter'],
 												 stretchFactor = [(0,1),(1,0)])
 
@@ -340,6 +347,8 @@ class PageLayout(_Widget):
 		# There used to be a splitter here, but not quite sure what it was meant for
 		# No, wait, something goes wrong without it!
 		# or maybe not...
+
+		# ho hey
 		"""
 		if _NEW_SPLITTER:
 			rightSplitter = StatefulSplitter2(self, self.appx,

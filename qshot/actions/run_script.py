@@ -22,12 +22,6 @@ def omniplan_dump(entity_type, projectname):
 		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals()))
 	_run(command, start=True)
 
-def kardemomme_asset_shots():
-	command = os.path.normpath(
-		('{python} {qshot_root}/apps/export_data/sylvias_csv_dump.py'
-		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT)))
-	_run(command, start=True)
-
 def bulk_create_tasks():
 	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
 	if len(sys.argv)>1:

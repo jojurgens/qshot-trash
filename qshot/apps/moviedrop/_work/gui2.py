@@ -4,6 +4,7 @@ Slightly newer than gui.py. Som functionality has been moved to moviedrop.MovieD
 """
 from __future__ import print_function
 
+from __future__ import division
 import os, time
 import subprocess, pprint
 from copy import deepcopy
@@ -34,6 +35,10 @@ import qshot.lib.image as image
 import ui.export_movie_ui as ui
 import output_paths
 import moviedrop
+from qshot.qsix import basestring
+from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map2
 
 RELOAD = True
 
@@ -832,7 +837,7 @@ class ExportMovieWindow(MainWindow):
 						shotdata.append(s.copy())
 					shotdata[-1]['name'] = s.pop('imseq_name')
 					try:# todo: fix in htmlbox delegate
-						shotdata[-1]['seconds'] = int(s['cut_duration']/24)
+						shotdata[-1]['seconds'] = int(s['cut_duration']//24)
 					except:
 						shotdata[-1]['seconds'] = ''
 
@@ -1000,7 +1005,7 @@ class ExportMovieWindow(MainWindow):
 		qsettings.setValue("window_geometry", self.saveGeometry())
 		qsettings.setValue("window_state", self.saveState(1))
 		self.CONTROLLER.settingsSave()
-		map(str, qsettings.allKeys()) # debug
+		map2(str, qsettings.allKeys()) # debug
 
 
 	def settings_restore(self):

@@ -1,3 +1,8 @@
+from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import map2
+
 s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
@@ -13,6 +18,7 @@ from qshot.gui.main_config import SettingsMenu
 import qshot.config.tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
+import qshot.qt.style as qtstyle
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
@@ -67,7 +73,7 @@ class PlaybackMixin(object):
 
 	def set_playback_option(self, key, value):
 		self._log.debug('%s=%s' % (key, value))
-		key, value = map(str, (key, value))
+		key, value = map2(str, (key, value))
 		self._log.debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
@@ -182,8 +188,19 @@ class PlaybackSettingsMenu(SettingsMenu):
 		super(PlaybackSettingsMenu, self).__init__(parent)
 
 	def build(self):
-		app = qshot.get_app(self)
 		settings = self._menuSettings()
+
+		self.createAction(
+		    'Playback 2023 beta', 'PLAYBACK_BETA_2023',
+		    lambda checkState: self.setSettingsValue(
+		        what = 'PLAYBACK_BETA_2023',
+		        value = checkState
+		        ),
+		    checked = settings['play_mov_2022'],
+		    parent = self
+		)
+
+		self.addSeparator()
 		self._actions_rvpush()
 		self.addSeparator()
 
@@ -369,11 +386,20 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self.addSeparator()
 
 		#if self.project['code'] in qshot._RV_MOV_BETA:
-		self.createAction('Play Movie version (beta)', 'play_mov_2022',
-	                      lambda x: self.setSettingsValue('play_mov_2022',
-	                                                      not PLAYBACK['play_mov_2022']),
-	                      checked=PLAYBACK['play_mov_2022'],
-	                      parent=formatMenu)
+
+
+		self.createAction(
+		    'Play Movie version (beta)', 'play_mov_2022',
+		    lambda x: self.setSettingsValue(
+		        what = 'play_mov_2022',
+		        value = not PLAYBACK['play_mov_2022']
+		        ),
+		    checked = PLAYBACK['play_mov_2022'],
+		    parent = self
+		)
+
+		self.addSeparator()
+		"""
 		#elif self.project['code'] == 'kardemommeby':
 		#	# Evil old poop
 		#	self.createAction('Play Movie version', 'prioritize_mov',
@@ -381,7 +407,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#													  not PLAYBACK['prioritize_mov']),
 		#					  checked=PLAYBACK['prioritize_mov'],
 		#					  parent=formatMenu)
-
+		"""
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
@@ -538,7 +564,7 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.DICT = self.__dict__
 		self.page_type = page_type
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
+		self.setStyleSheet(qtstyle.STYLESHEET.noChromeCombo)
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(90)
@@ -628,21 +654,35 @@ class PlaybackStepCombo(QtGui.QComboBox):
 
 
 RV_PUSH_TAG = None
+import types
 
-def do_playlist(entity_type, entities, step, playback_settings, error_callback):
-	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, '' if len(entities)==1 else ''))
+def do_playlist(entity_type,        # type: str
+                entities,           # type: list[dict]
+                step,               # type: str
+                playback_settings,  # type: dict
+                error_callback      # type: types.FunctionType
+                ):
+	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, ''
+	                                        if len(entities)==1 else ''))
+	"""
 	import qshot.programs.rv as qsrv
 	if qsrv.playlist_version(entities[0]['projectname'],
 							 playback_settings)=='legacy':
 		import qshot.programs.rv.qshot_playlist_legacy as pl
 	else:
 		import qshot.programs.rv.qshot_playlist as pl
-	options, playlist = None, None
+	"""
+	if playback_settings['PLAYBACK_BETA_2023']:
+		import qshot.programs.rv.qshot_playlist_2023_MEGA_REFACTOR as pl
+	else:
+		import qshot.programs.rv.qshot_playlist as pl
+	options = {}
+	playlist = []
 
 	if entity_type=='Sequence':
 		seq_ids = list({e['id'] for e in entities})
 		entities = api._fnd('Shot', sequence_id=seq_ids, map_entity=False)
-		entities.fetch_master_versions(step or 'date')
+		entities.fetch_master_versions(step or 'date')  # type: ignore
 
 	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()

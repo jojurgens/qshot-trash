@@ -9,7 +9,7 @@ import qshot.sql.base as base
 import qshot.api._base as api_base
 import qshot.api.note as api_note
 import qshot.api.retire as retire
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 class test_Api_Retire(unittest.TestCase):
 	def setUp(self):

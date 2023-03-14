@@ -10,6 +10,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import basestring, unicode, map2
 from qshot import Path, _entity_hash
 import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
@@ -212,7 +213,7 @@ def update_thumbdata(projectname):
 	for v in versions:
 		thumb = v.thumbnail
 		if isinstance(thumb.get('thumbnail_sizes'), list):
-			thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+			thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
 			v.setattr('_thumbnail', unicode(thumb))
 
 		stuff_missing = False
@@ -243,7 +244,7 @@ def update_thumbdata(projectname):
 					v.setattr('_thumbnail', None)
 				else:
 					if isinstance(thumb['thumbnail_sizes'], list):
-						thumb['thumbnail_sizes'] = ','.join(map(str, thumb['thumbnail_sizes']))
+						thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
 					v.setattr('_thumbnail', unicode(thumb))
 					v.set_thumbnail(thumb)
 

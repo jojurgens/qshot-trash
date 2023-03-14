@@ -2,6 +2,9 @@ from __future__ import print_function
 import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
+from qshot.qsix import basestring
+from qshot.qsix import unicode
+from qshot.qsix import range2
 q = QtGui
 
 import qshot
@@ -12,10 +15,10 @@ import qshot.qgrid.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
-import qshot.lib.debug
 import qshot.gui.sidebar.sidebar_comborow as comborow
 import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
+import qshot.qt.style
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
@@ -483,9 +486,9 @@ class ListFilterBox(Box2):
 		self.mainLayout.setContentsMargins(5,15,5,5)
 
 	def loadListFilterBox(self, values):
-		qshot.RAISE_HELL('Well, hello there')
+		#qshot.RAISE_HELL('Well, hello there')
 		self._log.debug('')
-		self.listWidget.load(values)
+		self.listWidget.loadListFilterWidget(values)
 
 	def load(self, values):
 		qshot.RAISE_HELL('Well, hello there')
@@ -565,7 +568,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				name = entry
 				iconpath = None
 			elif isinstance(entry, dict):
-				name = entry.get('name', entry['code'])
+				name = entry.get('name', entry.get('code'))
 				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
@@ -639,7 +642,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 			self.clearSelection(blockSignals=True)
 		indexes = []
 		model = self.model()
-		for rownum in range(model.rowCount()):
+		for rownum in range2(model.rowCount()):
 			index = model.index(rownum, 0)
 			if index.data() in values:
 				indexes.append(index)
@@ -709,12 +712,7 @@ class TagFilterBox(ListFilterBox):
 	def buildBox(self):
 		self._log.debug('')
 		super(TagFilterBox, self).buildBox()
-		self.listWidget.setStyleSheet("QListWidget::item{"
-	                                  "     background-color: rgb(77,77,77); "
-		                              "     border: 1px solid rgb(55,55,55);}"
-		                              "QListWidget::item:selected{"
-	                                  "     background-color: rgb(57, 81, 114); "
-		                              "     border: 1px solid rgb(55,55,55);}")
+		self.listWidget.setStyleSheet(qshot.qt.style.STYLESHEET.tagListWidget)
 		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
 		self.listWidget.setSpacing(4)
 
@@ -777,7 +775,7 @@ def _demos():
 
 	import qshot.icons2 as qicons
 	import qshot.core
-	from qshot.lib.debug import ANIMALS
+	from qshot.lib.qdebug.testdata import ANIMALS
 	import qshot.qt.qtwidgets2 as qtw
 	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'demo'])
 	mainWidget = QtGui.QWidget()

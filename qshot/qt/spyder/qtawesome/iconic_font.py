@@ -25,6 +25,7 @@ from qshot.qt.QtCore import QObject, QPoint, QRect, Qt
 from qshot.qt.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
                         QPainter, QPixmap)
 from qshot.qt.QtGui import QApplication
+from qshot.qsix import range2
 try:
     from six import unichr
 except:
@@ -257,7 +258,7 @@ class IconicFont(QObject):
 
         if QApplication.instance() is not None:
             parsed_options = []
-            for i in range(len(options_list)):
+            for i in range2(len(options_list)):
                 specific_options = options_list[i]
                 parsed_options.append(self._parse_options(specific_options,
                                                           general_options,

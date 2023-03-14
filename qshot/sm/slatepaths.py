@@ -67,6 +67,9 @@ from socket import gethostname
 
 import qshot
 from qshot import odict, Path
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import range2
 
 SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 
@@ -246,7 +249,7 @@ def get_paths(arg = '',
 
 	if SHOT_BASED:
 		# xsheet and audio - not needed on Kardemommeby
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
 			args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
 			args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
@@ -362,7 +365,7 @@ def get_plates(project, slate, exr=False):
 	slate = api.resolve('Slate', slate, project=project, joinedload=['takes'])
 	plates = []
 	for t in slate.takes:
-		for exp in range(1, t.exposures+1):
+		for exp in range2(1, t.exposures+1):
 			paths = get_paths('kardemommeby', 'slate_0714',
 							 layer=t.layer, takenum=t.takenum)
 			if exr:

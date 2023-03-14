@@ -7,6 +7,7 @@ from qshot.qsix import basestring, map2
 import json as _json
 import datetime # type: ignore
 import qshot
+import qshot.api
 from qshot import Path
 from qshot import loggers
 from .config_thumbnail import *
@@ -112,10 +113,6 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 	args = locals().copy()
 	from qshot.thumbnail import modify_thumbnail
 	return modify_thumbnail.clear_thumbnails(**args)
-
-def create_filmstrip2(*args, **kwargs):
-	from qshot.thumbnail import create_filmstrip
-	return create_filmstrip.create(*args, **kwargs)
 
 def create_filmstrip2(*args, **kwargs):
 	from qshot.thumbnail import create_filmstrip

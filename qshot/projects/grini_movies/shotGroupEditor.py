@@ -11,6 +11,7 @@ from qshot import api
 from qshot import qgrid
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
 import qshot.icons2 as qicons
+from qshot.qsix import long
 
 if __name__=='__main__':
 	# Must construct a QApplication before a QPaintDevice

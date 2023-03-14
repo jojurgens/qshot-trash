@@ -32,7 +32,9 @@ import qshot.qt.widgets.lineEdit2
 import qshot.qt.omnibar.constants as constants
 import qshot.icons2 as qicons2
 from qshot import Path
-from qshot.lib.debug import ANIMALS
+from qshot.lib.qdebug.testdata import ANIMALS
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
@@ -279,7 +281,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 ##		if self._label:
 ##			self._movie.start()
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			#  SQLite objects created in a thread can only be used in that same thread
 			self._loader.run()
 		else:
@@ -299,11 +301,6 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		"""
 		self._sourceModel.clear()
 		self._loader.run() # Fetches data every time - stupid, don't care
-
-	# Eh... why are we supposed to clear the lineEdit? That's kinda annoying, no?
-	##def showEvent(self, event):
-	##	self.setText('')
-	##	return super(Omnibar, self).showEvent(event)
 
 	def completionSelected(self, index):
 		"""Handles executing the proper function based on item selection"""

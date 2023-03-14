@@ -149,7 +149,7 @@
     <file alias="abc">fileicons/abc.png</file>  
     <file alias="csv">fileicons/csv.png</file>  
     <file alias="document">fileicons/document.png</file>  
-    <file alias="document12">fileicons/document12.png</file>  
+    <file alias="document12">fileicons/document_12.png</file>  
     <file alias="excel">fileicons/excel.png</file>  
     <file alias="exr">fileicons/exr.png</file>  
     <file alias="jpg">fileicons/jpg.png</file>  

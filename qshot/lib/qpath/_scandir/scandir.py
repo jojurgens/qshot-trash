@@ -17,6 +17,8 @@ LICENSE.txt for the full license text.
 """
 from __future__ import division
 from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import range2
 
 WIN32 = True
 from errno import ENOENT
@@ -33,7 +35,7 @@ else:
     try:
         from ._py27_win64 import _scandir as _scandir
     except ImportError as err:
-        print('scandir dll error: %s' % repr(err))
+        #print('scandir dll error: %s' % repr(err))
         _scandir = None
 
 try:
@@ -691,14 +693,14 @@ if __name__=='__main__':
     Path(root).files()
 
     tm = time.time()
-    for i in range(3):
+    for i in range2(3):
         fitter = scandir(root)
         [x.stat() for x in fitter]
     new_style = time.time()-tm
     print('scandir %s' % round(new_style, 3))
 
     tm = time.time()
-    for i in range(1):
+    for i in range2(1):
         files = Path(root).files()
         for f in files:
             f.modified()

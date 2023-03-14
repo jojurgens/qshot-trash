@@ -11,6 +11,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 import qshot
+from qshot.qsix import map2
 from qshot import Path
 import datetime
 import qshot.api as api
@@ -86,7 +87,7 @@ def update_thumbnails(projectname, overwrite=True):
 			seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
 			seq_thumbnail['filmstrip_gapsize'] = None
 			seq_thumbnail['filmstrip_path'] = filmstrip_path
-			seq_thumbnail['source_versions'] = map(int, source_versions)
+			seq_thumbnail['source_versions'] = map2(int, source_versions)
 			seq_thumbnail.pop('filmstrip', None)
 			seq_thumbnail.pop('thumbnail', None)
 
@@ -101,7 +102,7 @@ def update_thumbnails(projectname, overwrite=True):
 
 def set_default_thumbnail(projectname):
 	seqs = api._fnd('Sequence', project=projectname)
-	seqs.fetch_shots()
+	seqs.shots # prefetch all shots
 
 	for q in seqs:
 		if not q._thumbnail and q.shots:

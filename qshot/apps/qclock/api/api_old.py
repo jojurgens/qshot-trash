@@ -9,6 +9,7 @@ from qshot import loggers
 from qshot.apps.qclock_old import qshot_readers
 from . import filemaker
 from . import api
+from qshot.qsix import map2
 
 
 class Api(api.Api):
@@ -100,7 +101,7 @@ class Api(api.Api):
 		from qshot.apps.qclock_old import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 
-		ids = map(str, [x['id'] for x in entities])
+		ids = map2(str, [x['id'] for x in entities])
 		self.report('update_fm_activities',
 					{'column': column, 'value': value,
 					 'ids': ','.join(ids)})

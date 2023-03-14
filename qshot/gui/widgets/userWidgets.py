@@ -5,10 +5,6 @@ from qshot.qt import Qt, QtGui, QtCore
 from qshot.gui.widgets.tagEditor import TagEditor4
 import qshot.entities.user.find as user_find
 
-
-##def SgTag_UserWidget(parent):
-##	import qshot.lib.debug
-
 class _Base(object):
 	_users = None
 	"""List if user data from database"""

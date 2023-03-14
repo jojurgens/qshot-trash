@@ -40,6 +40,8 @@ def create_asset(code, type='',
 	   ...
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
+	# FixMe: Allow creating assets without project assigned, when doing a dry_run
+	# FixMe: Seems this gets commited no matter what
 	LOG.notice('Create Asset')
 	args = dict((k,v) for k,v in locals().copy().items()
 	                  if k not in ('assert_unique', 'add_to_session', 'commit',

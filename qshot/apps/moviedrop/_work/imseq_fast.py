@@ -2,10 +2,15 @@
 apps.export_movie.moviedrop uses apps.export_movie.imseq
 Should at least use imseq_fast!
 """
+from __future__ import print_function
 
+from __future__ import division
 import os, time
 from UserList import UserList
 import qshot
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import map2
 qshot.RAISE_HELL('Imseq')
 
 from qshot.lib.qpath import Path
@@ -49,7 +54,7 @@ class ImSeq(sdict):
 		path_template = '%s%s%s' % (splitnum[0], framenum, splitnum[2])
 
 		self.__dict__.update({
-	        '_files': map(unicode, files),
+	        '_files': map2(unicode, files),
 
 	        'name': unicode(name),
 	        'id': unicode(name),
@@ -74,13 +79,13 @@ class ImSeq(sdict):
 
 	@property
 	def files(self):
-		return map(Path, self._files)
+		return map2(Path, self._files)
 
 
 
 def get_thumbnail(files):
 	try:
-		frame = files[int(len(files)/2)]
+		frame = files[int(len(files)//2)]
 	except:
 		frame = files[0]
 
@@ -114,7 +119,7 @@ class GetImSeqs(UserList):
 			folders = [folders]
 		elif isinstance(folders, tuple):
 			folders = list(folders,)
-		folders = map(Path, folders)
+		folders = map2(Path, folders)
 
 		self.folders = folders
 		self.imseq_class = imseq_class
@@ -173,7 +178,7 @@ class GetImSeqs(UserList):
 			name = os.path.basename(name)
 			seqs.setdefault(name, [])
 			seqs[name].append(f)
-		return seqs.values()
+		return list(seqs.values())
 
 
 	def scan(self, fast=False):
@@ -197,16 +202,16 @@ class GetImSeqs(UserList):
 					if self.use_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 					if proxy:
-						print 'a1:',rootfolder
+						print('a1:',rootfolder)
 						yield proxy
 					else:
-						print 'a2:',rootfolder
+						print('a2:',rootfolder)
 						yield imseq
 
 					if self.find_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 						if proxy:
-							print 'a3:',rootfolder
+							print('a3:',rootfolder)
 							yield proxy
 
 			# and again (filthy code)
@@ -252,16 +257,16 @@ class GetImSeqs(UserList):
 			if self.use_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 			if proxy:
-				print '1:',rootfolder
+				print('1:',rootfolder)
 				yield proxy
 			else:
-				print '2:',rootfolder
+				print('2:',rootfolder)
 				yield imseq
 
 			if self.find_proxy:
 				proxy = self._find_proxy(rootfolder, imseq)
 				if proxy:
-					print '3:',rootfolder
+					print('3:',rootfolder)
 					yield proxy
 
 
@@ -321,7 +326,7 @@ if __name__=='__main__':
 	result = []
 	for imq in walker.scan():
 		result.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
-	print round(time.time()-tm, 3), len(result)
+	print(round(time.time()-tm, 3), len(result))
 	Path('c:/qvisten_pipeline/scan_old.pcl').write(result, pickle=True)
 
 
@@ -331,7 +336,7 @@ if __name__=='__main__':
 	result2 = []
 	for imq in walker.scan(fast=True):
 		result2.append([imq.files[0], imq.cut_in, imq.cut_out, imq.thumbnail, imq.files])
-	print round(time.time()-tm, 3), len(result2)
+	print(round(time.time()-tm, 3), len(result2))
 	result2
 	Path('c:/qvisten_pipeline/scan_new.pcl').write(result2, pickle=True)
 

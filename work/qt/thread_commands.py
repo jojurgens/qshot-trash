@@ -1,3 +1,4 @@
+from qshot.qsix import unicode
 
 
 class CommandThread(NoCrashThread):
@@ -70,7 +71,7 @@ class CommandWrapper(qshot.Command):
 
 
 	# def raise_exception(self, err):
-		raise type(err), err, _sys.exc_info()[2]
+	#	raise type(err), err, _sys.exc_info()[2]
 
 
 	# def show_traceback(self, exception):

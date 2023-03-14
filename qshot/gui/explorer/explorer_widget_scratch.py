@@ -14,8 +14,8 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
+from qshot import filesys
 import qshot.projectpaths
-import qshot.projectpaths.assetpath2 as ap2
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
@@ -123,7 +123,7 @@ if 1:
 
 	def set_asset(self, what, dev, data, step=''):
 		_log.debug(what)
-		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
+		path = filesys.path_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
@@ -172,7 +172,7 @@ if 1:
 		if not movie and not any([x['path_base'] for x in data]):
 			movie = True
 
-		import qshot.actions.open_dir_2021 as opdir
+		import qshot.filesys.open_dir_2021 as opdir
 		paths = []
 		all_paths = sorted(set([vp.extract_path(x, movie=movie)
 								for x in data]))
@@ -251,7 +251,7 @@ if 1:
 			if change_shot:
 				self.toolbar.set_shot_enabled(shotname not in (None,''))
 				if self.toolbar.buttons:
-					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat])
 			if (projectname or self.projectname) in ('pelle','pelle2') \
 			   and (seqname or (self.seqname and not change_shot)):
 				self.toolbar.buttons['animdir'].setEnabled(True)
@@ -444,11 +444,11 @@ class GetShotPath(object):
 
 		if VATT=='animdir' and project['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
-			path = prpaths.get('shotdir')+'/anim'
-			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():
-				path = prpaths.get('seqdir')+'/anim'
+			path = prpaths._ppget('shotdir')+'/anim'
+			if not path.exists() and (prpaths._ppget('seqdir')+'/anim').exists():
+				path = prpaths._ppget('seqdir')+'/anim'
 		else:
-			path = prpaths.get(VATT)
+			path = prpaths._ppget(VATT)
 
 		if 'solan2' in self.projectname:
 			path = Path(drives.feature+'solan2_animatic2/footage/%s/anim'%shotname)
@@ -457,13 +457,13 @@ class GetShotPath(object):
 
 		# more and more hacking shit
 		if step=='plate_root':
-			path = prpaths.get('shot')+'/plate'
+			path = prpaths._ppget('shot')+'/plate'
 		elif step=='sim':
-			path = prpaths.get('animdir')+'/cache'
+			path = prpaths._ppget('animdir')+'/cache'
 		elif step=='edit':
-			path = prpaths.get('editorial')
+			path = prpaths._ppget('editorial')
 		elif step=='vfx':
-			path = prpaths.get('shotdir')+'/vfx'
+			path = prpaths._ppget('shotdir')+'/vfx'
 
 		self.whawhawhat = VATT
 		self.projectpaths = prpaths

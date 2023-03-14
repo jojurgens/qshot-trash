@@ -24,7 +24,7 @@
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
       <item>
-       <widget class="QPushButton" name="button_copy">
+       <widget class="QPushButton" name="copyButton">
         <property name="text">
          <string>Copy</string>
         </property>

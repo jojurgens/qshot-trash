@@ -1,5 +1,6 @@
 import os
 import qshot.sql.model as m
+from qshot.qsix import range2
 
 def create_current_user(username='unittest-user'):
 	"""
@@ -57,7 +58,7 @@ def two_projects_with_assets(commit=True):
 
 def project_seq_shots(commit=True, num_shots=5, project_args=None):
 	project_args = project_args or {}
-	for k, v in [('projectdir','c:/project')]:
+	for k, v in [('path_root','c:/project')]:
 		if k not in project_args:
 			project_args[k] = v
 	project = m.Project(project_args.pop('code', 'project'),
@@ -69,11 +70,11 @@ def project_seq_shots(commit=True, num_shots=5, project_args=None):
 
 	shots1 = [m.Shot('q001.0_s%03d.0' % (i+1),
 	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
-	                 project=project, sequence=seq1) for i in range(num_shots)]
+	                 project=project, sequence=seq1) for i in range2(num_shots)]
 
 	shots2 = [m.Shot('q002.0_s%03d.0' % (i+1),
 	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
-	                 project=project, sequence=seq2) for i in range(num_shots)]
+	                 project=project, sequence=seq2) for i in range2(num_shots)]
 	if commit:
 		project.commit()
 

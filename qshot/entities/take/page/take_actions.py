@@ -6,6 +6,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
+from qshot.qsix import map2
 
 
 def show_qtake2(parent, entity, caller=''):
@@ -105,7 +106,7 @@ def submit_denoise(takes, five_k=False, force=False, template=''):
 		for take in takes:
 			take_db = scan.scan_takedir(take)
 			jobs = denoise.submit(take, five_k=five_k, template=template)
-			result.extend(map(str, jobs))
+			result.extend(map2(str, jobs))
 	else:
 		for take in takes:
 			if take['status'] in ('ip','rdy','hld'):
@@ -134,7 +135,7 @@ def submit_denoise(takes, five_k=False, force=False, template=''):
 
 			take_db = scan.scan_takedir(take)
 			jobs = denoise.submit(take, five_k=five_k, template=template)
-			result.extend(map(str, jobs))
+			result.extend(map2(str, jobs))
 	if result:
 		result = ('Submitted %i Qube job(s) %s'\
 		          % (len(result), ', '.join(result)))
@@ -185,7 +186,7 @@ def open_shot_folder(parent, takes):
 	# Deprecated on Kardemommeby
 	# This is only ever used by Take page contextmenu, and uses take specific
 	# functionality to get path, so we keep it here instead of moving to
-	# actions.open_dir
+	# qshot.filesys.open_dir
 	from qshot import Path
 	from qshot.qt import QtGui
 	take = qshot.core.compatibility.entity_dict(takes[0])

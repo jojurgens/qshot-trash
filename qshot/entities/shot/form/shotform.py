@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from __future__ import division
+from qshot.qsix import basestring
 __all__ = ['DetailsPanel', 'Form', 'prent2']
 
 import warnings
@@ -11,14 +13,12 @@ import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.gui.misc
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
 from qshot.entities.shot.form.config import getPageConfig
 import qshot.gui.misc
-import qshot.config._stupid_gui_config
 
 from . import shotform_widgets as details_widgets
 from . import shotform_assetboxes
@@ -73,9 +73,9 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		# Note: DetailsPanel.gui and Form.gui are the same (hacky)
 
 		self._log.debug('DetailsPanel._setupUi')
-		from .ui import megaform_ui as shotform_ui
+		from .ui import megaform_ui
 
-		self.gui = shotform_ui.Ui_Form()
+		self.gui = megaform_ui.Ui_Form()
 		self.gui.setupUi(self)
 
 		# Compatibility hack to make older uis work
@@ -127,8 +127,7 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		        parentPage    = self.mainPage,
 		        subTab        = True,
 		        gridConfig    = {
-		            'columnOverrides': {'widthOverride': {'thumbnail': 30},
-		                                'privateOverride': []},
+		            'columnOverrides': {'widthOverride': {'thumbnail': 30}},
 		            },
 		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
 	            )
@@ -344,7 +343,10 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		elif what=='show_qtake':
 			self.mainPage.widget.signal_command.emit('show_qtake', kwargs)
 		else:
-			qshot.deprecation_warning('_receive_command_from_view')
+			# this fails with commands from DetailTab grid - they will act on
+			# whatever is selected in the main grid
+			##self.mainPage.widget.signal_command.emit(what, kwargs)
+			qshot.RAISE_HELL('DEPRECATED: _receive_command_from_view')
 
 	def controller(self):
 		return self.formGrid
@@ -454,6 +456,7 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 					if change:
 						w.setStyleSheet(styleSheet)
 
+Details = DetailsPanel
 
 class _FormBase(object):
 	_log = loggers.getLogger(__name__+'._FormBase')
@@ -528,10 +531,9 @@ class _FormBase(object):
 		self.gui.assetTab.setAssets(firstShotAssets)
 
 		if hasattr(self.gui, 'f_tagstr'):
-			tagColumn = 'tagstr' if SHOTS else 'tag_str'
-			if sourcedata[0][tagColumn]:
-				self.gui.f_tagstr.setValue(sourcedata[0][tagColumn])
-				self.gui.f_tagstr._defaultValue = sourcedata[0][tagColumn]
+			if sourcedata[0]['tagstr']:
+				self.gui.f_tagstr.setValue(sourcedata[0]['tagstr'])
+				self.gui.f_tagstr._defaultValue = sourcedata[0]['tagstr']
 			else:
 				self.gui.f_tagstr.clear()
 				self.gui.f_tagstr._defaultValue = ''
@@ -730,7 +732,7 @@ class _FormBase(object):
 		w = self.gui.widget
 		self._saved_popupmessage = PopupMessageWidget(w)
 		self._saved_popupmessage.showMessage('<br>'.join(lines) + '#9a2gre', timeout=timeout)
-		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
+		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()//2),0))
 
 	def show_help(self, force):
 		self._log.debug('')
@@ -946,7 +948,7 @@ class Form(_FormBase):
 
 			elif isinstance(widget, tagEditor.TagEditor4):
 				assert tagEditor.BETA1
- 				widget.valueChanged.connect(
+				widget.valueChanged.connect(
 				    lambda widget, value: self._widgetLostFocus(widget, value))
 
 			elif isinstance(widget, tagEditor.TagEditor1):

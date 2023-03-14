@@ -1,4 +1,4 @@
-from set_sails import showSetSailsWindow
+from .set_sails import showSetSailsWindow
 ##		length = sum([s.cut_duration for s in ass.shots]) / 24 / 60
 ##		asstime[(ass.type, ass.code)] = (len(ass.shots), length)
 ##print('-'*80)

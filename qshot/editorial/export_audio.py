@@ -13,6 +13,7 @@ from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 # set sys.path
+from __future__ import division
 import os,sys,imp
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -25,6 +26,7 @@ del(imp, startup, x)
 
 import subprocess
 from qshot import Path
+from qshot.qsix import long
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -222,7 +224,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 		                      data       = data,
 		                      file_created = data['file_created'],
 		                      audio_offset = data['audio_offset'],
-		                      offset_microseconds = int((data['audio_offset'] / data['fps']) * 1000000))
+		                      offset_microseconds = int((data['audio_offset'] // data['fps']) * 1000000))
 		audiofile.add_to_session()
 
 

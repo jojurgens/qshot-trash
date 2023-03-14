@@ -18,6 +18,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with Miville.  If not, see <http://www.gnu.org/licenses/>.
+from __future__ import print_function
 
 """
 https://svn.sat.qc.ca/trac/miville/browser/trunk/py/docs/generate_modules.py?rev=3474
@@ -33,7 +34,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 sys.path.insert(0, r'C:\qvisten_pipeline\qload')
 sys.path.insert(0, r'C:\qvisten_pipeline\qrender')
 import qshot
-print qshot
 import optparse
 
 # automodule options
@@ -102,7 +102,7 @@ def recurse_tree(startDir, excludes, opts, packages):
 
 def doPackage(root, package_name, py_files, startDir, subs, opts):
 	'''Go through files in package and create one package file, and separate module files'''
-	print 'doPackage', package_name, len(py_files)
+	print( 'doPackage', package_name, len(py_files))
 
 	toc = []
 	subroot = root[len(startDir):].lstrip(os.path.sep).replace(os.path.sep, '.')
@@ -154,7 +154,7 @@ def write_module_file(package, module, opts):
 	if not opts.force and os.path.isfile(fname):
 		pass#print "already exists: %s" % os.path.basename(fname)
 	else:
-		print 'Creating file %s (module).' % os.path.basename(fname)
+		print( 'Creating file %s (module).' % os.path.basename(fname))
 		#text = text_heading2('', module)
 		text = text_sub(module)
 		text += text_directive(package, module)
@@ -198,7 +198,7 @@ def write_packageFile(root, master_package, subroot, py_files, opts, subs=None):
 ##		print 'File already exists: %s' % os.path.basename(fname)
 ##		return
 
-	print 'Creating file %s (package).' % os.path.basename(fname)
+	print( 'Creating file %s (package).' % os.path.basename(fname))
 
 	text = text_heading2('', package, 'Package')
 
@@ -280,7 +280,7 @@ def write_modules_toc(modules, opts, name='modules'):
 		#print "already exists: %s" % os.path.basename(name)
 		return
 
-	print "Creating module's index modules.txt."
+	print( "Creating module's index modules.txt.")
 	text = text_heading2(opts.header, 'Modules')
 	text += title_line('Modules:', '-')
 	text += '.. toctree::\n'
@@ -460,12 +460,12 @@ Note: By default this script will not overwrite already created files.""")
 			if opts.destdir and os.path.isdir(opts.destdir):
 				# if there's some exclude arguments, build the list of excludes
 				excludes = args[1:]
-				print 'recurse_tree('+str(args[0])+', ',str(excludes)+',',str(opts)+')'
+				print( 'recurse_tree('+str(args[0])+', ',str(excludes)+',',str(opts)+')')
 				recurse_tree(args[0], excludes, opts)
 			else:
-				print '%s is not a valid output destination directory.' % opts.destdir
+				print( '%s is not a valid output destination directory.' % opts.destdir)
 		else:
-			print '%s is not a valid directory.' % args
+			print( '%s is not a valid directory.' % args)
 
 
 if __name__ == '__main__':

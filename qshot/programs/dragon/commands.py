@@ -13,6 +13,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import basestring, map2, range2
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.sm.takepaths as take_paths
@@ -136,17 +137,17 @@ class FinishShoot(object):
 				self.msg.hide()
 				self.msg.deleteLater()
 				self.show_message('done', shotname=self.shot.code,
-			                      job_ids=', '.join(map(str, jobs)))
+			                      job_ids=', '.join(map2(str, jobs)))
 				self.widget.setCursor(Qt.ArrowCursor)
 
 		except Exception as err:
 			if self.widget and self._SHOW_MESSAGES:
 				self.msg.hide()
 				self.msg.deleteLater()
-				import qshot.lib.debug
-				qshot.lib.debug.show_stacktrace(self.widget, err,
-				                                message = ('Finished shoot on %s, but failed to submit'
-				                                           ' move/denoise jobs.') % (self.shot.code))
+				from qshot.lib.qdebug.widgets import showTracebackDialog
+				showTracebackDialog(self.widget, err,
+									message = ('Finished shoot on %s, but failed to submit'
+											   ' move/denoise jobs.') % (self.shot.code))
 ##				QtGui.QMessageBox.information(self.widget, 'Done',
 ##			                                  ('Finished shoot on %s, but failed to submit'
 ##			                                  ' move/denoise jobs.\n\n%s') % (self.shot.code, repr(err)),
@@ -385,7 +386,7 @@ def create_mock_frame(paths, delete_existing=False):
 			first = text.split('<scen:edl>')[0]
 			second = text.split('</scen:edl>')[1]
 			frames = []
-			for y in range(i):
+			for y in range2(i):
 				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
 			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
 		paths['xml'].write(text)

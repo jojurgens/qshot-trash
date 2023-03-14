@@ -6,6 +6,7 @@ __all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'Debu
 import sys
 import traceback
 import logging
+import six
 from . import config
 from . import helpers
 from . import reporter
@@ -44,8 +45,7 @@ def catch_errors(func):
 					reporter.report_exception(print_=False)
 
 			if config.RAISE_CAUGHT_EXCEPTIONS:
-				import six
-				siz.reraise(*sys.exc_info())
+				six.reraise(*sys.exc_info())
 
 			if config.PRINT_CAUGHT_EXCEPTIONS:
 				print_error('qdebug.catch_errors',
@@ -66,11 +66,9 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	To make errors raise an eception, set ``qdebug.config.DIE_ON_RAISE_HELL=True``
 	or call with ``force=True``.
 	"""
-	if config.DIE_ON_RAISE_HELL or force:
+	if config.DIE_ON_RAISE_HELL or force: #  config.REPORT_RAISED_HELL?
 		if exception_class is None:
-			class HellRaiser(Exception):
-				pass
-			exception_class = HellRaiser
+			exception_class = DebugError
 		raise exception_class(message)
 	else:
 		if config.REPORT_RAISED_HELL:
@@ -78,6 +76,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 			if _raise_hell_reporter is None:
 				_raise_hell_reporter = reporter.Reporter()
 			_raise_hell_reporter.report_message('raised hell: %s' % message, level='warning')
+		# FixMe: RollBar reporting - use _REPORTED_MESSAGES
+		# Careful - we may get thousands of errors here - deal with this later
 
 		if echo:
 			_log.warn('Debug error: '+message)
@@ -94,7 +94,7 @@ def raise_exception(err):
             str('There is' + 1 + 'mistake here')
         except Exception ass err:
             # First handle the error
-            my_error_handling()
+            my_error_handler(err)
             # Then re-raise the original exception
             raise_exception(err)
 	"""

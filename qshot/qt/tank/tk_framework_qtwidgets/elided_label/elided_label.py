@@ -13,6 +13,7 @@ A QLabel that elides text and adds ellipses if the text doesn't fit
 correctly within the widget frame.  Handles rich-text.
 """
 
+from __future__ import division
 import sgtk
 from sgtk.platform.qt import QtCore, QtGui
 
@@ -190,7 +191,7 @@ class ElidedLabel(QtGui.QLabel):
                 # calculate the number of characters to remove - should always remove at least 1
                 # to be sure the text gets shorter!
                 line_width = doc.idealWidth()
-                p = target_width/line_width
+                p = target_width//line_width
                 # play it safe and remove a couple less than the calculated amount
                 chars_to_delete = max(1, char_count - int(float(char_count) * p)-2)
 

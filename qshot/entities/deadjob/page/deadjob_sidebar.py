@@ -35,7 +35,7 @@ class SideBar(shot_sidebar.SideBar):
 			bx18[c.sb_tasks] = {
 				'boxClass': sidebar_box2.TaskFilterBox,
 				'entity_type': 'DeadJob',
-				'projectname': self._projectname,
+				'projectname': self.projectname,
 				'objectName': self.objectName()+'/box/TaskFilters',
 				'boxSuper': 'sidebar.Box',
 				'boxTitle': 'Tasks'

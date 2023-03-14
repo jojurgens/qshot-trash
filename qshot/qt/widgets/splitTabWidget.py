@@ -39,10 +39,13 @@ from __future__ import print_function
 # So at this point, splitTabWidget is not used at all
 
 # Standard library imports.
+from __future__ import division
 import sys
 import qshot
 # Major library imports.
 from qshot.qt import QtCore, QtGui, isdeleted
+from qshot.qsix import unicode
+from qshot.qsix import range2
 
 Signal = QtCore.Signal
 from qshot import loggers
@@ -102,7 +105,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		""" Restore the widget to its pristine state. """
 		self._log.debug('')
 		w = None
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			w = self.widget(i)
 			w.hide()
 			if delete:
@@ -131,7 +134,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		sp_ch_states = []
 
 		# Save the children.
-		for i in range(qsplitter.count()):
+		for i in range2(qsplitter.count()):
 			ch = qsplitter.widget(i)
 
 			if isinstance(ch, _TabWidget):
@@ -139,7 +142,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				# the list of individual tab states.
 				tab_states = []
 
-				for t in range(ch.count()):
+				for t in range2(ch.count()):
 					# A tab state is a tuple of the widget's object name and
 					# the title.
 					name = unicode(ch.widget(t).objectName())
@@ -397,7 +400,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		"""
 
 		for tw in self.findChildren(_TabWidget, None):
-			for tidx in range(tw.count()):
+			for tidx in range2(tw.count()):
 				w = tw.widget(tidx)
 
 				if w is not None and w.isAncestorOf(target):
@@ -679,9 +682,9 @@ class SplitTabWidget(QtGui.QSplitter):
 	def setTabPosition(self, position):
 		self._log.debug(str(position))
 		if qshot._GUI_STYLE != 'light':
-			from qshot.qt.style.stylesheet.dark_stylesheet import DARK_TABS
-			style = DARK_TABS.replace('/*xxx*/ border-bottom:',
-			                          '/*xxx*/ border-left:')
+			import qshot.qt.style as qtstyle
+			style = qtstyle.STYLESHEET.DARK_TABS.replace('/*xxx*/ border-bottom:',
+			                                             '/*xxx*/ border-left:')
 
 		for tw in self.findChildren(_TabWidget, None):
 			tw.setTabPosition(position)
@@ -774,21 +777,21 @@ class SplitTabWidget(QtGui.QSplitter):
 
 				# The corners of the widget belong to the north and south
 				# sides.
-				if y < h / 4:
-					if PRINT: print('hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h / 4)))
-					return (tw, self._HS_NORTH, (gx, gy, w, h / 4))
+				if y < h // 4:
+					if PRINT: print('hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h // 4)))
+					return (tw, self._HS_NORTH, (gx, gy, w, h // 4))
 
-				if y >= (3 * h) / 4:
-					if PRINT: print('hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4)))
-					return (tw, self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4))
+				if y >= (3 * h) // 4:
+					if PRINT: print('hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) // 4, w, h // 4)))
+					return (tw, self._HS_SOUTH, (gx, gy + (3*h) // 4, w, h // 4))
 
-				if x < w / 4:
-					if PRINT: print('hotspot corner 3 west', (self._HS_WEST, (gx, gy, w / 4, h)))
-					return (tw, self._HS_WEST, (gx, gy, w / 4, h))
+				if x < w // 4:
+					if PRINT: print('hotspot corner 3 west', (self._HS_WEST, (gx, gy, w // 4, h)))
+					return (tw, self._HS_WEST, (gx, gy, w // 4, h))
 
-				if x >= (3 * w) / 4:
-					if PRINT: print('hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h)))
-					return (tw, self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h))
+				if x >= (3 * w) // 4:
+					if PRINT: print('hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) // 4, gy, w // 4, h)))
+					return (tw, self._HS_EAST, (gx + (3*w) // 4, gy, w // 4, h))
 
 				if PRINT: print('hotspot corner 3 miss', miss)
 				# jj mod
@@ -800,7 +803,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		tab_bar = tw.tabBar()
 		top_bottom = tw.tabPosition() in (QtGui.QTabWidget.North,
 				                          QtGui.QTabWidget.South)
-		for i in range(tw.count()):
+		for i in range2(tw.count()):
 			rect = tab_bar.tabRect(i)
 
 			if rect.contains(tpos):
@@ -815,15 +818,15 @@ class SplitTabWidget(QtGui.QSplitter):
 				if top_bottom:
 					off = pos.x() - rect.x()
 					ext = w
-					gx -= w / 2
+					gx -= w // 2
 				else:
 					off = pos.y() - rect.y()
 					ext = h
-					gy -= h / 2
+					gy -= h // 2
 
 				# See if it is in the left (or top) half or the right (or
 				# bottom) half.
-				if off < ext / 2:
+				if off < ext // 2:
 					print('tabArea 1',(i, (gx, gy, w, h)))
 					return (tw, i, (gx, gy, w, h))
 
@@ -848,12 +851,12 @@ class SplitTabWidget(QtGui.QSplitter):
 				h = rect.height()
 				if top_bottom:
 					tab_widths = sum(tab_bar.tabRect(i).width()
-									 for i in range(tab_bar.count()))
+									 for i in range2(tab_bar.count()))
 					w -= tab_widths
 					gx += tab_widths
 				else:
 					tab_heights = sum(tab_bar.tabRect(i).height()
-									  for i in range(tab_bar.count()))
+									  for i in range2(tab_bar.count()))
 					h -= tab_heights
 					gy -= tab_heights
 				if PRINT: print('tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h)))
@@ -932,7 +935,7 @@ class _TabWidget(QtGui.QTabWidget):
 			p.fillRect(0, 0, width, height, p.background())
 
 			# Create the colour gradient.
-			rg = QtGui.QRadialGradient(width / 2, height / 2, width)
+			rg = QtGui.QRadialGradient(width // 2, height // 2, width)
 			rg.setColorAt(0.0, start)
 			rg.setColorAt(1.0, stop)
 
@@ -1005,9 +1008,6 @@ class _DragableTabBar(QtGui.QTabBar):
              /*color:rgb(254,194,58)*/
              color:rgb(255,255,255)
         }""")
-		import qshot.config._stupid_gui_config as config_gui
-##        self.setStyleSheet(config_gui.scheme.css.TABWIDGET_STYLESHIT_single_tab)
-
 		self._root = root
 		self._drag_state = None
 
@@ -1092,7 +1092,7 @@ class _DragableTabBar(QtGui.QTabBar):
 		""" Return the index of the tab at the given point. """
 		self._log.debug('')
 
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			if self.tabRect(i).contains(pos):
 				return i
 
@@ -1272,9 +1272,9 @@ if __name__=='__main__':
 	# Show the widget
 	import qshot.qt.darkscheme as schm
 	schm.applyScheme(viggo)
-	from  qshot.qt.style.config.color import BUTTON_CSS
-	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
-	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
+	from qshot.qt.style import STYLESHEET
+	saveButton.setStyleSheet(STYLESHEET.BUTTON_CSS['greyButton2'])
+	restoreButton.setStyleSheet(STYLESHEET.BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)
 	viggo.move(1000, 300)
 	viggo.show()

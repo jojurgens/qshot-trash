@@ -1,10 +1,10 @@
-from  __future__ import print_function as _pr
+from  __future__ import print_function, absolute_import
+from  qshot.qsix import unicode, basestring
 
 # 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 
 # This thing is a bloody mess and needs a big refactor
-
 import time
 import warnings
 
@@ -16,7 +16,6 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-import qshot.config.tasks as config_tasks
 import qshot.projectpaths.projectpaths as prp
 import qshot.sql.helpers as sqh
 LOG = loggers.getLogger(__name__)

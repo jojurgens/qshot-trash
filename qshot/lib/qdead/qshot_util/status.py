@@ -1,4 +1,5 @@
 from __future__ import absolute_import
+from qshot.qsix import map2
 __all__ = ['set_status']
 
 import os
@@ -147,7 +148,7 @@ def _decide_current_statuses(event, job, shot_id):
 
 	batch_statuses = _batch_statuses(job)
 	all_shotjobs = _get_all_shotjobs(shot_id, job)
-	all_statuses = map(job_status, all_shotjobs)
+	all_statuses = map2(job_status, all_shotjobs)
 
 	if event=='OnJobFailed' \
 	   or dnames.FAILED in batch_statuses:

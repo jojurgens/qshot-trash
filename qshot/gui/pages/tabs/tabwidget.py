@@ -1,12 +1,13 @@
-from __future__ import print_function
-import os, time
+from __future__ import print_function, absolute_import
+import time
 import warnings
+
 from qshot import loggers
 import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui
 import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 
 from .circlejerk import *
 
@@ -73,7 +74,6 @@ class LazyWidget(QtGui.QWidget):
 			# Emit tabWidget tabName, tabLabel, lazyWidget, tab
 			# Picked up by Page.subTabBuilt2018()
 			tabWidget = self.parent().parent().parent()
-			#assert isinstance(tabWidget, EntityTabWidget) not in Maya
 			self.signal_lazyWidgetBuilt.emit(tabWidget,
 			                                 self._tabName_tabLabel[0],
 			                                 self._tabName_tabLabel[1],
@@ -104,7 +104,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 	             tabConfig=None, side='bottom', lazy=False, parentSplitter=None, **kwargs):
 		self._log.nag('Build EntityTabWidget')
 		from .. import entity_page as pg
-		typecheck(APPX, qshot.core.Application, True)
+		# typecheck(APPX, qshot.core.Application, True) qclock blablabla
 		typecheck(HACK_SHIT_daddy_Page, pg.EntityPage, True)
 		typecheck(tabConfig, dict, False)
 		typecheck(side, str, True)
@@ -113,13 +113,14 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._side = side
-		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		objectName = self.config_page['objectName2018'] + '/SubTabs-%s' % side
 		super(EntityTabWidget, self).__init__(parent, APPX, objectName, parentSplitter)
 
-		for k in ('projectname', 'config_global'):
-			assert k in SUBTAB_ARGS
+		self.tabBar().setObjectName('EntityTabs-tabBar')
+		self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
+
+		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.SUBTAB_ARGS = SUBTAB_ARGS
 		page_type = SUBTAB_ARGS['page_type']
 
@@ -132,7 +133,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		# auto load the correct content whenever user changes tab
 		self._lastLoadArgs = {}
 
-		tm = time.time()
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
@@ -163,7 +163,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
-			import tabconfig # avoid circular import
+			from . import tabconfig # avoid circular import
 			self._tabConfig = tabconfig.TabConfig(self)
 			if side=='bottom':
 				self._tabConfig.addBottomTabs()
@@ -207,7 +207,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		# ---------------------------------------------------------------------
 		def build_method():
 			self._log.debug('#837823 Lazy build subtab - %s/%s' % (class_.__name__, tabname))
-			import tabpanels
+			from . import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
 				##qshot.RAISE_HELL('old school tab')
@@ -363,7 +363,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			visibleTabs.append(tabPanel)
 
 		if not data:
-			self.setDisabled(True)
 			for tab in visibleTabs:
 				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
@@ -397,12 +396,12 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
-
-			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
-
-			self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+			try:
+				self._log.debug(u'loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
 								.format(len(data), **data[0]))
+			except:
+				self._log.debug('loadVisibleTabs')
 
 
 			if TABNAMES.explore in tab.objectName() or TABNAMES.explore2 in tab.objectName() :
@@ -431,6 +430,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 					DO_LOAD(tab.loadForm, rows=allData)
 				else:
 					if passPageWholeWay:
+						qshot.RAISE_HELL('passPageWholeWay')
 						DO_LOAD(tab.loadPanel, parentPageData=allData, passPageWholeWay=passPageWholeWay)
 					else:
 						DO_LOAD(tab.loadPanel, parentPageData=allData)

@@ -1,4 +1,5 @@
 import sys
+from qshot.qsix import range2
 sys.path.insert(0, '../../')
 from qpath import Path, scandir, scandir_walk
 from qpath.file_sequence import extract_sequences
@@ -8,10 +9,10 @@ def scandir_imseqs():
 	import random
 	def randstr():
 		return ''.join(random.choice(
-		    string.ascii_uppercase + string.digits) for x in range(random.randint(10,100)))
+		    string.ascii_uppercase + string.digits) for x in range2(random.randint(10,100)))
 
 	tempdir = Path().tempdir()
-	for i in range(1,21):
+	for i in range2(1,21):
 		tempdir.mkfile('x.%02d.exr' % i).write(randstr())
 		tempdir.mkfile('x.%02d.jpg' % i).write(randstr())
 		tempdir.mkfile('x.%02d.exr' % i).write(randstr())

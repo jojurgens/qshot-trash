@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from qshot.qsix import basestring
 import time
 import datetime as dt
 import qshot
@@ -44,18 +44,7 @@ class ProjectMenu(QtGui.QMenu):
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-##		insertFirst = []
-##
-##		if insertFirst:
-##			for prj in insertFirst:
-##				name = prj['name'] or prj['code']
-##				icon = self._getIcon(prj)
-##				callback = lambda x, p=prj, ic=icon: self._projectSelected(p, ic)
-##				ac = qth.makeAction(self, name, callback, icon)
-##				ac._DATA = prj
-
 		projectcache = api_cache.ProjectCache2()
-##		allProjects = {}
 		topMenu = []
 		topMenuFirst = []
 		withCustomSubmenu = {}
@@ -85,12 +74,11 @@ class ProjectMenu(QtGui.QMenu):
 			else:
 				remaining.append(p)
 
-
 		sortProjects = lambda projects: \
 			sorted(projects, key=lambda x: (x.name or x.code).lower())
 
-		TOPlEVELpROJECTS = sortProjects(topMenuFirst) + [''] + sortProjects(topMenu)
-		self._addProjectActions(self, TOPlEVELpROJECTS, showYear=False)
+		rootMenuProjects = sortProjects(topMenuFirst) + [''] + sortProjects(topMenu)
+		self._addProjectActions(self, rootMenuProjects, showYear=False)
 		self.addSeparator()
 
 		def makeMenu(label, projects, showYear=True):
@@ -109,9 +97,6 @@ class ProjectMenu(QtGui.QMenu):
 			makeMenu(label, projects, showYear=True)
 
 		self.addSeparator()
-		#makeMenu('Old Projects', oldProjects)
-		#makeMenu('Test', testProjects)
-		# makeMenu('Everything Else', remaining) haha, no way!
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
 		if isinstance(project, dict):

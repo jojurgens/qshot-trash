@@ -7,6 +7,7 @@ import qshot.qt.widgets.checkBoxCombo as newCombo
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
+from qshot.qsix import basestring
 LABEL_WIDTH = 65 # move to config
 
 from qshot import loggers

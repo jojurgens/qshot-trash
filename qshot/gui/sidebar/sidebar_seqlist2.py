@@ -1,3 +1,6 @@
+from __future__ import absolute_import
+from qshot.qsix import basestring, unicode, long, map2
+
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -11,8 +14,7 @@ from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
-import sidebar
-import sidebar_box2
+from . import sidebar, sidebar_box2
 
 
 if __name__ == '__main__':
@@ -263,7 +265,7 @@ class ContextMenu(SelectionMenu):
 	def __init__(self, parent, projectname, sequences, show_omit):
 		super(ContextMenu, self).__init__(parent)
 		self._sequences = sequences
-		self._projectname = projectname
+		self.projectname = projectname
 		self._show_omit = show_omit
 
 	def showEvent(self, event):
@@ -278,7 +280,7 @@ class ContextMenu(SelectionMenu):
 		super(ContextMenu, self).showEvent(event)
 		self.addSeparator()
 
-		stepMenu = StepMenu(self, self._projectname)
+		stepMenu = StepMenu(self, self.projectname)
 		stepMenu.setTitle('Show Step Statuses')
 		stepMenu.changeLoadPref.connect(lambda *x: self.changeLoadPref.emit(*x))
 		stepMenu.setIcon(qicons2.qshot.sg_task.QIcon)
@@ -529,8 +531,8 @@ class SeqListWidget(_ListBase):
 		self._log.debug('call reader.get_seqnames()')
 		if getattr(self, 'config_page', None):
 			# backwards compatibility with Qshot gui
-			if not self.config_page.get('projectname')\
-			   and not self.config_page.get('project'):
+			if not self._config_page.get('projectname')\
+			   and not self._config_page.get('project'):
 				self.sequences = []
 				return []
 		seqlistStep = seqlistStep.lower() or self.seqlistStep
@@ -551,8 +553,6 @@ class SeqListWidget(_ListBase):
 			# 2023 - project not set yet
 			return
 		self._log.debug('loadListWidget 1')
-		import qshot.qt.style.config.gui as guiconfig3 # circular import
-		c = guiconfig3.colors.task_status
 
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy
@@ -575,19 +575,18 @@ class SeqListWidget(_ListBase):
 			item.DATA = seq
 			status = seq.get('status')
 
-			color = config_tasks.get_status_color(status, self.project['code'])
-			if XTREE:
-				item.setForeground(0, QtGui.QColor(*color))
-			else:
-				item.setForeground(QtGui.QColor(*color))
+			color = config_tasks.get_status_color(status,
+			                                      self._config_page['projectname'],
+			                                      qcolor=True)
+			if qshot.qt._PYSIDE2:
+				color = QtGui.QBrush(color)
+			item.setForeground(color)
 
-			if c['show_status_icons'] and status:
+			if status:
 				if XTREE:
 					item.setIcon(0, config_tasks.STATUSES.get(status).icon.QIcon)
 				else:
 					item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
-
-
 			self.items.append(item)
 
 			text = self.displayText(seq)

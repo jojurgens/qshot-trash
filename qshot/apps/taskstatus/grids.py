@@ -29,7 +29,7 @@ class StatusGrid(Controller):
 
 	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
 		self._entity_type = entity_type
-		self._projectname = project_name
+		self.projectname = project_name
 		self._collapsedGroups = []
 		self._expandedGroups = []
 

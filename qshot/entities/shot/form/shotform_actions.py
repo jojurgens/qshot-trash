@@ -10,6 +10,9 @@ import qshot.sql.model as m
 from . import shotform_assetboxes as assetboxes
 
 from qshot import loggers
+from qshot.qsix import basestring
+from qshot.qsix import long
+from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 COPY_SHOTDATA  = 'copy_shotdata'
@@ -150,7 +153,7 @@ class ShotFormCommand(object):
 
 		wdg = self._widget#.gui.mainSplitter
 		from qshot.qt import QtCore
-		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()/2)-50, 0))
+		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()//2)-50, 0))
 		popup.show()
 
 	def _popup_link_clicked(self, link):
@@ -566,9 +569,9 @@ def _run_command(class_, operation, shots, widget=None, args=None):
 
 
 def clear_shotdata(operation, shots, widget, args):
-	LOG.info("clear_shotdata('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
+	LOG.info("clear_shotdata('%s', %s" % (operation, map2(str, [s['id'] for s in shots])))
 	_run_command(ClearShotData, operation, shots, widget, args)
 
 def copy_paste(operation, shots, widget, args):
-	LOG.info("copy_paste('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
+	LOG.info("copy_paste('%s', %s" % (operation, map2(str, [s['id'] for s in shots])))
 	_run_command(CopyPasteShotData, operation, shots, widget, args)

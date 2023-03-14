@@ -1,4 +1,3 @@
-# c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 """
 # # RuntimeWarning:
 #
@@ -40,13 +39,14 @@
 # 5! Slot   _on_group_expanded_toggled(bool)
 # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
-
+from __future__ import print_function, division
+from qshot.qsix import basestring, range2, reload
 import sys
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 
 import qshot.thumbnail
-import qload.projectfile.projectfile_scratch as projectfile_scratch
+import qload.projectfile.projectfile_formatting as formatting
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
@@ -69,29 +69,45 @@ class GroupedViewModel(QtGui.QStandardItemModel):
             else:
                 thumbnail = qshot.thumbnail.extract_thumbnail(ent, inject=False)
             contents.append({
-                'group': ent['entity_type'],
+                #'group': (
+                #    '<b><font color={nameColor}>{name}</font></b>'
+                #    '<font color={stepColor}>{step}</font></b>'
+                #    ).format(
+                #        name = ent['entity']['code'],
+                #        step = ent['step'],
+                #        nameColor = formatting.CELL_COLORS['nameColor'],
+                #        stepColor = formatting.CELL_COLORS['stepColor']),
+##                'group': ('{name} - {step}'
+##                          ).format(
+##                              name = ent['entity']['code'],
+##                              step = ent['step']
+##                              ),
+
+                'group': '',
                 'step': ent['step'],
                 'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,
                 'id': ent['id']
             })
-
+        # [e['group'] for e in contents]
+        # [e['thingamaboob'] for e in contents]
         for entry in contents:
             parent = self.invisibleRootItem()
-            for shit in (entry['group'], entry):
-                for i in range(parent.rowCount()):
+            for thing in (entry['group'], entry):
+                for i in range2(parent.rowCount()):
                     item = parent.child(i)
-                    if item.text() == shit:
+                    if item.text() == thing:
                         it = item
                         break
                 else:
-                    if isinstance(shit, basestring):
-                        it = QtGui.QStandardItem(shit)
+                    if isinstance(thing, basestring):
+                        it = QtGui.QStandardItem(thing)
                     else:
-                        it = QtGui.QStandardItem(shit['thingamaboob'])
+                        it = QtGui.QStandardItem(thing['thingamaboob'])
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
+
 
 
 class GroupedListView(tk_view.GroupedListView):
@@ -195,6 +211,8 @@ class GroupedListView(tk_view.GroupedListView):
             self.ITEM_DOUBLECLICK.emit(slection[0])
 
 
+
+_CHECKBOX_GROUPLABEL = False
 class GroupWidget(tk_view.GroupWidgetBase):
     """
     Default Group widget class
@@ -213,8 +231,14 @@ class GroupWidget(tk_view.GroupWidgetBase):
 
         # create the checkbox that indicates the toggled/expanded state for
         # the group:
-        self._cb = QtGui.QCheckBox(self)
-        self._cb.hide()
+        if _CHECKBOX_GROUPLABEL:
+            self._cb = QtGui.QCheckBox(self)
+            self._cb.setStyleSheet('color:rgb(222,222,222);')
+        else:
+            self._cb = QtGui.QLabel(self)
+            self._cb.setMinimumHeight(30)
+            self._cb.setStyleSheet('color:rgb(222,222,222); margin-bottom:5px')
+        #self._cb.hide()
         # and add it to a basic layout:
         layout = QtGui.QHBoxLayout(self)
         layout.addWidget(self._cb)
@@ -224,7 +248,8 @@ class GroupWidget(tk_view.GroupWidgetBase):
         self.setFixedHeight(self._height)
 
         # connect up to the checkbox state-change:
-        self._cb.stateChanged.connect(self._on_expand_checkbox_state_changed)
+        if _CHECKBOX_GROUPLABEL:
+            self._cb.stateChanged.connect(self._on_expand_checkbox_state_changed)
 
     def set_item(self, model_idx):
         """
@@ -244,7 +269,8 @@ class GroupWidget(tk_view.GroupWidgetBase):
         :param expand:  True if the widget should be expanded, False if it
                         should be collapsed.
         """
-        self._cb.setCheckState(QtCore.Qt.Checked if expand else QtCore.Qt.Unchecked)
+        if _CHECKBOX_GROUPLABEL:
+            self._cb.setCheckState(QtCore.Qt.Checked if expand else QtCore.Qt.Unchecked)
 
     def _on_expand_checkbox_state_changed(self, state):
         """
@@ -274,7 +300,7 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         leftMinusRight = leftOffset - rightOffset
         margin = self._margin
 
-        thumbWidth = r.width() - (margin*2) - (r.width() / 2)
+        thumbWidth = r.width() - (margin*2) - (r.width() // 2)
         thumbWidth = 140
         thumbRect = QtCore.QRect(leftOffset + r.x()+margin,
                                  r.y()+margin,
@@ -318,11 +344,11 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         # Dirt hack - move this upstairs: Caching display data
         if fileEntry['full_path'] not in self.parent()._cache:
             displayData, filedata = \
-                projectfile_scratch._get_display_data(fileEntry, siblingsHACK=None)
+                formatting._get_display_data(fileEntry, siblingsHACK=None)
             self.parent()._cache[fileEntry['full_path']] = displayData, filedata
         displayData, filedata = self.parent()._cache[fileEntry['full_path']]
 
-        html = projectfile_scratch._html(displayData, filedata, False)
+        html = formatting._html(displayData, filedata, False)
 
         # Draw thumbnail
         if data.get('thumbnail'):
@@ -364,7 +390,11 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
 
 if __name__ == '__main__':
     import sys
-    import qload.gui._grouped_view_testdata as testdata
+    sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-3.5-source\packages\qload\gui')
+    #import qload.gui._grouped_view_testdata as testdata
+    import _grouped_view_testdata as testdata
+    for x in testdata.TESTDATA:
+        x['group'] = 'ANAL'
 
     app = QtGui.QApplication(sys.argv)
 
@@ -384,7 +414,7 @@ if __name__ == '__main__':
 
     def itemsSelected(entities):
         print([e['name'] for e in entities])
-    w.itemsSelected.connect(itemsSelected)
+    #w.itemsSelected.connect(itemsSelected)
     import qshot.qt.style
     qshot.qt.style.applyQshotStyle(w)
     #w.expandAll()

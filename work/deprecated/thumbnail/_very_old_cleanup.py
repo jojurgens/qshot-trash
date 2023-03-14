@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot.sql.model as m
 import qshot.sql.events as events
 events.NO_EVENTS = True
@@ -110,7 +111,7 @@ def cleanup_empty_sourcefolder(table):
 					thumbnail['thumbnail_origin'] = source.str
 					ent._thumbnail = str(thumbnail)
 					changed = True
-					print copy_to
+					print(copy_to)
 	if changed:
 		table.commit()
 

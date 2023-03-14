@@ -5,6 +5,7 @@ from qshot import Path, Path as Qpath
 from qshot.lib import qpath
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qdead.api import query
+from qshot.qsix import map2
 
 _RVPUSH_TAG = str(uuid.uuid1()).replace('-', '')
 
@@ -16,7 +17,7 @@ def _cleanup_outdir(job):
 			if p[0] in ('/', '\\') and p[1] not in ('/', '\\'):
 				p = '/' + p
 		outdirs2.append(p)
-	return map(Qpath, outdirs2)
+	return map2(Qpath, outdirs2)
 
 def open_dir(what, jobs, widget=None):
 	if isinstance(jobs, dict):
@@ -104,7 +105,7 @@ def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):
 		separator = ' ' if what=='_id' else '\n'
 		values = [x[what] for x in jobs]
-		text = separator.join(map(str, values))
+		text = separator.join(map2(str, values))
 	else:
 		data = []
 		for job in jobs:

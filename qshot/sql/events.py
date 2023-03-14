@@ -52,8 +52,8 @@ from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase, RequiredFieldMissing
 from .events_record import EventLog, DISABLE_META_COLUMN
 
-if qshot.database_config.sqlite:
-	NO_EVENTS2 = not qshot.database_config.sqlite_events
+if qshot.database_config().sqlite:
+	NO_EVENTS2 = True #not qshot.database_config().sqlite_events
 else:
 	NO_EVENTS2 = False
 
@@ -61,7 +61,7 @@ _COUNT_NOTES = False
 _RAISE_HELL = True
 _FORCE_PROJECT = False
 _FUCKING_USERNAME_HACKSHIT = ''
-
+_INSTALLED_EVENTS = False
 EVENTLOG_LOGGING = False
 CRAZY_LOGGING = EVENTLOG_LOGGING or False
 
@@ -257,9 +257,9 @@ def before_insert(mapper, connection, target):
 	if not target.created_at:
 		# __init__ won't be called if class inherits DeclarativeBase
 		#  BEFORE Base/EntityBase.
-		qshot.RAISE_HELL(('__init__ has not been called on %s. '
-		                  'Please check class inheritance order')
-		                 % str(target.__class__).split("'")[1])
+		qshot.RAISE_HELL(('`created_at` not set. Most likely, `__init__` has'
+						  ' not been called on %s. Please check class inheritance order')
+						 % str(target.__class__).split("'")[1])
 
 	if not NO_EVENTS2:
 		event = eventlog_entry(target, None, 'create', None, None)
@@ -360,13 +360,13 @@ def set_(target, new_value, old_value, initiator):
 		log.warn('Old value is <symbol>', classname='events')
 		old_value = None
 
-	if isinstance(old_value, str): #
+	if isinstance(old_value, str) and not qshot._PY3:
 		# ahem - is this something we want?
-		##if _RAISE_HELL:
-		##	qshot.RAISE_HELL('isinstance(old_value, str)')
+		# This has been here for 8 years, but doesn't work with Python 3
 		old_value = unicode(old_value, 'latin1')
 
-	if isinstance(new_value, str):
+	if isinstance(new_value, str) and not qshot._PY3:
+		# I really have no clue...
 		new_value = unicode(new_value, 'latin1')
 
 	if old_value == new_value:
@@ -467,7 +467,7 @@ def after_commit(session):
 # Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
 	# Finally, run some script if we want to write cache
 	# This has only been implemented for projects
-	if not qshot.database_config.test_db:
+	if not qshot.database_config().test_db:
 		write_cache(pending_events['create'] + pending_events['update'])
 
 def write_cache(events):
@@ -506,7 +506,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		qshot.RAISE_HELL('meta')
 	meta = meta or {}
 	#old_value = getattr(entity, attribute_name)
-	if isinstance(old_value, str):
+	if isinstance(old_value, str) and not qshot._PY3:
 		old_value = unicode(old_value, 'latin1')
 
 	projectname = getattr(entity, 'projectname', None)
@@ -882,7 +882,7 @@ def _install_table_events(TABLES):
 		columns = cls.__table__._columns
 		if hasattr(columns, '_data'):
 			# SqlAlchemy 1.3x
-			column_names = columns._data.keys()
+			column_names = list(columns._data.keys())
 		else:
 			# SqlAlchemy 1.4x
 			column_names = [k for k, col in columns._collection]

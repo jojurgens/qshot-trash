@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import division
 import time
 from datetime import datetime
 
@@ -14,6 +15,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import unicode, range2, map2
 from qshot.config import drives
 from qshot import Path
 import qshot.api as api
@@ -292,7 +294,7 @@ def _read_xml_data(xmlfile):
 		# todo: Should we save audio_offset in microseconds or frames?
 		if xmldata.get('audio'):
 			DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
-			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
+			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 //  1000000.0, 0)
 			DATA['audio']         = xmldata['audio']['soundFile']
 
 		DATA['length_xsheet'] = len(xmldata.get('edl', []))
@@ -385,10 +387,10 @@ def very_cheap_exposure_hack(db_versions):
 			frame = frame.replace('%tif', 'tif')
 		frame = frame % v.source_in
 		exposures = []
-		for i in range(16):
+		for i in range2(16):
 			if Path(frame.replace('X1','X%i'%(i+1))).exists():
 				exposures.append(i+1)
-		renderpasses_string = 'X'+',X'.join(map(str, exposures))
+		renderpasses_string = 'X'+',X'.join(map2(str, exposures))
 		if v._render_passes != renderpasses_string:
 			if renderpasses_string is None:
 				# Solan2 render passes bug 38386

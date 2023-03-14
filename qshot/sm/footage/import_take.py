@@ -23,6 +23,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import range2
 from qshot import Path, api
 import qshot.sm.footage.scan_scene as scan
 import qshot.sm.takepaths as take_paths
@@ -162,7 +163,7 @@ def _copy_stuff(targetpaths, sourcedir, dry_run):
 		if targetfile.exists():
 			backup = Path(targetfile + '.backup%i' % 1)
 			i = 1
-			for i in range(2,100):
+			for i in range2(2,100):
 				if not backup.exists():
 					break
 				backup = Path(targetfile + '.backup%i' % i)

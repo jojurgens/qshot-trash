@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from __future__ import division
 import os
 #os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -8,13 +9,15 @@ import unittest
 from fnmatch import fnmatch
 import os, sys
 from random import randint
+from qshot.qsix import unicode
+from qshot.qsix import range2
 
 _PY3 = sys.version_info.major==3
 if _PY3:
 	basestring = str
 	unicode = str
 sys.path.append('../')
-from qshot.lib.helpers import assert_raises
+from qshot.lib.qdebug.helpers import assert_raises
 from qshot.lib.qpath import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
@@ -371,14 +374,14 @@ class test_PathStr(unittest.TestCase):
 
 	def test_equal(self):
 		first, second = 'C:/a/b/c', 'C:/a/b//c'
-		assert Path(first).equal(second)
+		assert Path(first)._path_equal(second)
 		assert Path(first) != second
-		assert not Path(first).equal(second, ignore_slash=False)
+		assert not Path(first)._path_equal(second, ignore_slash=False)
 
 		first, second = 'C:/foo/bar', 'C:/FOO/BAR'
-		assert Path(first).equal(second, ignore_case=True)
+		assert Path(first)._path_equal(second, ignore_case=True)
 		assert Path(first) != second
-		assert not Path(first).equal(second, ignore_case=False)
+		assert not Path(first)._path_equal(second, ignore_case=False)
 
 	def test_append_date(self):
 		#Path.append_date
@@ -396,10 +399,9 @@ class test_PathStr(unittest.TestCase):
 		assert dateString2, Path('hello.txt').append_date(now=True, format=formatting)
 
 	def test_abspath(self):
-		return
 		assert Path().abspath() == Path(__file__).parent
 		up = Path(__file__).up(3)
-		up.chdir()
+		up._path_chdir()
 		assert Path().abspath() == up
 
 	def test_fnmatch(self):
@@ -548,8 +550,8 @@ class test_CreateDelete_FilesFolders(unittest.TestCase):
 
 	def test_tempdelete2(self):
 		Path().tempdir(dir=Path().tempdir())
-		[Path().tempdir() for i in range(5)]
-		[Path().tempfile() for i in range(5)]
+		[Path().tempdir() for i in range2(5)]
+		[Path().tempfile() for i in range2(5)]
 		isinstance(Path, unicode)
 		Path().tempdelete()
 
@@ -592,7 +594,7 @@ class test_Path(unittest.TestCase):
 
 	def __test_zip_files(self):
 		#print 'test_zip_files disabled'
-		files = [Path().tempfile() for i in range(5)]
+		files = [Path().tempfile() for i in range2(5)]
 		zipf = Path(testfiles, files[0].stem + '.zip').zipfiles(files)
 		#test_tempdelete()
 		#import zipfile
@@ -674,7 +676,7 @@ class test_Path(unittest.TestCase):
 		#time2 = p2.modified().datetime
 		#print p1.modified().datetime, '\n', p2.modified().datetime
 		#print time1, '\n', time2
-		assert (p1.modified().datetime - p2.modified().datetime).seconds / 60 / 60 == 23
+		assert (p1.modified().datetime - p2.modified().datetime).seconds // 60 // 60 == 23
 		#assert (time1 - time2).seconds / 60 / 60 == 23
 
 		p1.set_time(now=True)
@@ -685,7 +687,7 @@ class test_Path(unittest.TestCase):
 		time1 = p1.modified().datetime
 		p2.set_time(1)
 		time2 = p2.modified().datetime
-		assert (time2 - time1).seconds / 60 == 23
+		assert (time2 - time1).seconds // 60 == 23
 
 	def test_read(self):
 		if not os.name == 'nt':
@@ -784,7 +786,7 @@ if not _PY3:
 			data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
 			path2str(data)
 			assert data == [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
-	
+
 			x = [Path(u'a'),
 				 's',
 				 {'tuples': (1, 2, Path('t1'), (Path('t2'), Path('t3')))},
@@ -818,7 +820,7 @@ def run_test(cls):
 def run(coverage=False):
 	if coverage:
 		import qshot
-		import coverage
+		from . import coverage
 		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage', Path(__file__).stem)
 		cov_dir.mkdir()
 		cov = coverage.coverage()

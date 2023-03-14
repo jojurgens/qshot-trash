@@ -1,14 +1,12 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 """
-TagEditor1 is the old version that\s been used almost everywhere up til now
+TagEditor1 is the old version that\s been used almost everywhere up til now.
 
-TagEditor3 is a newer refactor that is used by EntityForms
-NO, IT'S FUCKING DEPRECATED
-
-TagEditor4 is based on TagEditor3 and is the funky new one that merges
-both of the above's fucntionality
-We\re keeping all 3 for a while until we're certain the new one is stable
+We're using TagEditor4 for everythingbut Shot Details asset boxes, as we got
+some bad Qt crashes with those.
 
 Please see shotform_assetboxes.py for some leftover code
 """
@@ -17,9 +15,9 @@ import qshot
 from qshot import api
 from qshot import qgrid
 from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
+import qshot.qt.style as qtstyle
 import qshot.constants as c
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-from qshot.config._stupid_gui_config import COLORS
 
 from qshot import loggers
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
@@ -178,19 +176,13 @@ class TagColumn1(qgrid.columns.Column):
 			}
 		return entry
 
-	# 2020-07-05 @tags-refactor/cleanup
-	##def _onDelegateSetModelData(self, view, editor, index, values):
-	##	# good god, this is ugly, but just want to get this to work.
-	##	# This needs to be refactored to using signals as soon as possible
-	##	view.APP_HACK.execute_command('tags_updated',
-	##	                              {'colname': self.code,
-	##	                               'rowdata': index.internalPointer().itemRowSourceData,
-	##	                               'values': values})
-
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)
 		return values['display']
 
+# Fixme: Identical code for setting asset name colors:
+#        qshot.gui.columns.entity_columns.AssetCodeColumn
+#        qshot.gui.tagEditor2.AssetColumn
 class AssetColumn(TagColumn1):
 	_emptyPlaceholder = {
 			'value': '',
@@ -209,6 +201,7 @@ class AssetColumn(TagColumn1):
 		return x
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		colors = qtstyle.colors.asset_cell
 		tags = rowDataX.get(self.code)
 		if not tags:
 			return self._emptyPlaceholder
@@ -219,20 +212,20 @@ class AssetColumn(TagColumn1):
 		for x in tags:
 			text = x.get('shortname') or x['code']
 			asstype = x.get('type').lower()
-			if asstype == 'char':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+			if asstype in ('char', 'animal'):
+				text = '<font color=%s>%s</font>' % (colors.char, text)
 			elif asstype.startswith('prop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+				text = '<font color=%s>%s</font>' % (colors.prop2, text)
 			elif asstype == 'set':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+				text = '<font color=%s>%s</font>' % (colors.set2, text)
 			elif asstype == 'vfx':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.vfx, text)
+				text = '<font color=%s>%s</font>' % (colors.vfx, text)
 			elif asstype in ('setdress', 'setprop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.setdress, text)
+				text = '<font color=%s>%s</font>' % (colors.setdress, text)
 			elif asstype.startswith('vehicle'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.vehicle, text)
+				text = '<font color=%s>%s</font>' % (colors.vehicle, text)
 			else:
-				text = '<font color=lightgrey>%s</font>' % text
+				text = '<font color=%s>%s</font>' % (colors, text)
 			display.append(text)
 		entry = {
 	        'value':   tags,
@@ -347,7 +340,8 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 
 	elif etype=='Assetfile':
 		# @dkdl392 - Refresh combo after edit
-		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		from qshot.lib.qdebug.testdata import ASSET_CATEGORIES
+		listWidgets = ASSET_CATEGORIES['tagListWidget'][(etype, pid)]
 		tags = listWidgets[0].loadTags()
 		if len(listWidgets) > 1:
 			for w in listWidgets[1:]:

@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -31,8 +32,8 @@ class SplitterButton(QtGui.QPushButton):
 		if self._mouseOver:
 			highlightRect = QtCore.QRect(r.x(),r.y()+3, r.width(),6)
 			painter.fillRect(highlightRect, QtGui.QBrush(QtGui.QColor(166,166,166)))
-		painter.drawRect(r.x()+(r.width()/4), r.y()+5,
-	                     (r.width()/4)*2, 1)
+		painter.drawRect(r.x()+(r.width()//4), r.y()+5,
+	                     (r.width()//4)*2, 1)
 		painter.restore()
 
 	def setParentHeight(self, height):
@@ -71,7 +72,7 @@ class SplitterButton(QtGui.QPushButton):
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
 
-		parentHeight = settings.get('parentHeight')
+		parentHeight = settings.get('parentHeight') or 0
 		if parentHeight < 40:
 			# Some bug with prefs having been saved too early while gui was
 			# being built, so height is way to small

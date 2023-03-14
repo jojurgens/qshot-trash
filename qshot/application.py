@@ -3,12 +3,12 @@ import os, sys, time
 import warnings
 
 import qshot.core
+import qshot.core.gui
 import qshot as _qshot
 try:
 	from qshot.qt import QtGui, QtCore, Qt
 except ImportError:
 	print('Could not import Qt')
-import qshot.commands as _qshot_commands
 from qshot import Path
 from qshot import loggers
 
@@ -36,6 +36,7 @@ class QshotApp(qshot.core.Application):
 
 
 	def thumbnail_command(self, operation, entities, callback=None):
+		qshot.RAISE_HELL('old app thumbnail_command()')
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
@@ -62,9 +63,11 @@ class QshotApp(qshot.core.Application):
 
 	@property
 	def projectname(self):
+		qshot.RAISE_HELL('old app projectname()')
 		return self.page().projectname
 
 	def get_entity_type(self, entities):
+		qshot.RAISE_HELL('old app get_entity_type()')
 		if not entities:
 			raise qshot.exc.ArgumentError('No entities specified')
 		typ = [e['entity_type'] for e in entities]
@@ -73,11 +76,13 @@ class QshotApp(qshot.core.Application):
 		return typ[0]
 
 	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
+		qshot.RAISE_HELL('old app set_task_value()')
 		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
 		if callback:
 			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
 
 	def load(self, *args, **kwargs):
+		qshot.RAISE_HELL('old app load()')
 		return self.reader.load(*args, **kwargs)
 
 	#---------------------------------------------------------------------------
@@ -86,15 +91,18 @@ class QshotApp(qshot.core.Application):
 	def __gui_interaction(): pass
 
 	def page(self):
+		#qshot.RAISE_HELL('old app page()')
 		if self.window:
 			return self.window.currentPage()
 
 	def selectedEntities(self, page=None):
+		qshot.RAISE_HELL('old app selectedEntities()')
 		if not page:
 			page = self.window.currentPage()
 		return page._pageSelectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
+		#qshot.RAISE_HELL('old app restart()')
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()
@@ -116,14 +124,15 @@ class QshotApp(qshot.core.Application):
 	# Not completely sure if we want this directly on app - we'll see
 
 	def open_dir(self, entities, selected_task_step=''):
+		qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return
 		if entities[0]['entity_type']=='Version':
-			import qshot.actions.open_dir_2021 as ac
+			import qshot.filesys.open_dir_2021 as ac
 			ac.open_dir_2021(entities)
 		else:
-			import qshot.actions.open_dir as ac
+			import qshot.filesys.open_dir as ac
 			ac.open_dir(app = self,
 						window = self.window,
 						page = self.window.currentPage(),
@@ -131,38 +140,18 @@ class QshotApp(qshot.core.Application):
 						selected_task_step = selected_task_step)
 
 
-class Gui(qshot.core.Gui):
+class Gui(qshot.core.gui.Gui):
 
 	@property
 	def notes(self): # note branch
+		qshot.RAISE_HELL('old app.gui notes()')
 		if not hasattr(self, '_notes'):
 			import qshot.entities.note.note_application as nt
 			self._notes = nt.NoteApplication(self)
 		return self._notes
-	"""
-	def _show_shabang_kaboohm(self, operation, args):
-		entities = args['entities']
-		import qshot.apps.scan_versions.gui as gui
 
-		project = {'id':entities[0]['project']['id'],
-		           'code':entities[0]['project']['code'],
-		           'path_root':entities[0]['project']['path_root']}
-		entities = [{'id':x['id'],
-		             'code':x['code']} for x in entities]
-
-		app = gui.BatchGuiApp(self.app, self.window, project, # APP OK 2018-10-27
-							  what = operation, shots = entities)
-		app.build_gui()
-		self.register_thing('BatchGuiApp', app)
-		app.window.show()
-
-	def scan_versions(self, args):
-		return self._show_shabang_kaboohm('export_versions_dialog', args)
-
-	def export_movies(self, args):
-		return self._show_shabang_kaboohm('export_movie_dialog', args)
-	"""
 	def show_qload(self, parent, showSplashScreen=True, exec_=True):
+		qshot.RAISE_HELL('old app.gui show_qload()')
 		if showSplashScreen:
 			from qshot.core.application import _show_splashscreen
 			splashcreen  = _show_splashscreen('qshot_loader.jpg')
@@ -184,8 +173,8 @@ class Gui(qshot.core.Gui):
 			qapp = QtGui.QApplication.instance()
 			qapp.exec_()
 
-
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		qshot.RAISE_HELL('old app.gui scan_movies()')
 		entities = entities or self.app.selectedEntities()
 		project = project or entities[0]['project']
 
@@ -198,18 +187,6 @@ class Gui(qshot.core.Gui):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
-
-	#---------------------------------------------------------------------------
-	# GUI commands
-	#---------------------------------------------------------------------------
-	def __gui_commands(self): pass
-
-	# callbacks
-	## 2020-07-05 @tags-refactor/cleanup
-	##def tags_updated(self, colname, rowdata, values):
-	##	"""Called from TagColumn1 and TagEditor1 after saving tags"""
-	##	import qshot.gui.widgets.tagEditor as tageditor
-	##	tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
 	#---------------------------------------------------------------------------
 	# COMMANDS
@@ -251,6 +228,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'audio_volume': 50
 	    },
 	    'playPrefs': {
+	            'PLAYBACK_BETA_2023': False,
 	            'play_mov_2022':   False,
 	            'play_with':       'rv',
 	            'fullscreen':      False,
@@ -313,7 +291,7 @@ class EntityWindow(QtGui.QDialog):
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			projectname = 'demo_project'
 		project = self.app18.set_project(projectname)
 

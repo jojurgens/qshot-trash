@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 
+from __future__ import division
 import qshot
 from qshot.editorial import export_audio as export_audio
 from qshot.sql.model import Project, Sequence, Shot
@@ -45,7 +46,7 @@ class ExportAudio(object):
 			    'shot_end':      s.edit_out+1,
 			    #'length_audio':  s.cut_duration,
 			    'fps':           fps,
-			    'audio_offset':  (float(s.edit_in) / fps * -1) if s.edit_in else 0,
+			    'audio_offset':  (s.edit_in / fps * -1) if s.edit_in else 0,  # float
 			    'overwrite':     overwrite,
 			    'skip_existing': skip_existing,
 			    'dry_run':       dry_run
@@ -95,6 +96,7 @@ class ExportAudio(object):
 			#data = data or self.result
 			data = [[row[k] for k in headers] for row in self.data]
 
-			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			import qshot.lib.ipython_helpers as ipy
+			html = jinja2.Environment().from_string(ipy.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html

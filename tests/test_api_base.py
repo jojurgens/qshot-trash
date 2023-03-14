@@ -7,7 +7,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -40,13 +40,13 @@ class test_Api_Resolve(unittest.TestCase):
 	def test_resolve_user(self):
 		usr = m.User(firstname='Jo', lastname='Jurgens',
 		             name='Jo Jurgens', shortname='Jo',
-					 aliases = 'MrBonanza')
-		usr.add_to_session()
+		             email='jo@qvisten.no')
+		usr.add_to_session(commit=True)
 
 		# note: Stupid SqLite is case sensitive, unlike MySql
 		usr1 = base.resolve_one('User', 'Jo')
 		usr2 = base.resolve_one('User', 'Jo Jurgens')
-		usr3 = base.resolve_one('User', 'MrBonanza')
+		usr3 = base.resolve_one('User', 'jo@qvisten.no')
 		assert usr1 is usr2 is usr3
 
 

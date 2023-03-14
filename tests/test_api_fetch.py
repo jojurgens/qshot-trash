@@ -20,7 +20,7 @@ from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 class _fetchtst(unittest.TestCase):
 
@@ -408,7 +408,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 def run_with_coverage(func):
 	def wrapper(*args, **kw):
-		import coverage
+		from . import coverage
 		from qshot import Path
 		cov_dir = Path(__file__).parent / 'coverage'
 		cov_dir.mkdir()

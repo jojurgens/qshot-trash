@@ -1,19 +1,22 @@
 """
 Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
 """
+from __future__ import absolute_import
+
 from random import randint
 import _bootstrap
+from _bootstrap import Controller, Column
+
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
-from qshot.qgrid3 import Controller, Column
 
 DATA = []
 for i in range(30):
-	DATA.append({'id': i, 'value2': i, 'value3': i})
+	DATA.append({'id': i, 'column2': i, 'column3': i})
 i = 0
 for y in range(3):
 	for x in range(10):
-		DATA[i]['value1'] = x
+		DATA[i]['column1'] = x
 		i += 1
 
 
@@ -29,7 +32,7 @@ def dataSetter2(item, rowObject, colConfig, rowData):
 	value = rowData[colConfig.code]
 	return {'value':   value,
 	        'display': '#%03d' % value,
-	        'group':   'Value2: %03d' % value,
+	        'group':   'column2: %03d' % value,
 	        'sort':    randint(0,10)}
 
 
@@ -42,12 +45,13 @@ class MyColumn(Column):
 		        'sort':    randint(0,10)}
 
 def main():
-	columns = [{'code': 'value1',  'datatype': 'int',  'dataSetter': dataSetter1},
-			   {'code': 'value2',  'dataSetter': dataSetter2},
-			   MyColumn('value3')]
+	columns = [{'code': 'column1',  'datatype': 'int',  'dataSetter': dataSetter1},
+	          {'code': 'column2',  'dataSetter': dataSetter2},
+	           MyColumn('column3')]
 
 	qapp, dialog = _bootstrap.run_demo('Qgrid-DataSetters', columns, DATA,
-									   sort2016='c', size=(400,600), exec_=False)
+					  defaultSortColumn = 'column1', # sort2016
+					  size=(400,600), exec_=False)
 
 	dialog.grid.setGroupingNEW([{'column': u'value1'}])
 	qapp.exec_()

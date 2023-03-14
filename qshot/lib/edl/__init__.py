@@ -17,8 +17,8 @@ Functions and classes avaialable by executing ``import edl``:
  * f2t
 '''
 from __future__ import absolute_import
+from qshot.constants import FPS_DEFAULT as FPS
 from .timecode import TimeCode, t2f, f2t
-from .frames_per_second import FPS
 
 
 # avid:

@@ -2,8 +2,12 @@
 from __future__ import print_function
 import os
 import sys
+from qshot.qsix import long
+from qshot.qsix import unicode
+from qshot.qsix import reload
 reload(sys)
-sys.setdefaultencoding('UTF8')
+if sys.version_info.major==2:
+	sys.setdefaultencoding('UTF8')
 
 
 import qshot
@@ -322,7 +326,7 @@ class FMSyncBase:
 				print("{}.{} not  found".format(self.QModel.__class__.__name__, name))
 				error = True
 			if error:
-				raise NotImplemented, "Field(s) not found in qshot model"
+				raise NotImplemented("Field(s) not found in qshot model")
 		# Just test if select returns any values (and if keys are correct)
 		results = self.get_all()
 		# Test datawrapper

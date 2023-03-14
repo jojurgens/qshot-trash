@@ -1,4 +1,5 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -757,7 +758,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_char.setFont(font)
 		self.tagEditor_char.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_char.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_char.setObjectName(_fromUtf8("tagEditor_char"))
 		self.verticalLayout_2.addWidget(self.tagEditor_char)
 
@@ -828,7 +828,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_prop.setFont(font)
 		self.tagEditor_prop.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_prop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_prop.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.tagEditor_prop.setObjectName(_fromUtf8("tagEditor_prop"))
 		self.verticalLayout_6.addWidget(self.tagEditor_prop)
@@ -905,7 +904,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_set.setFont(font)
 		self.tagEditor_set.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_set.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_set.setObjectName(_fromUtf8("tagEditor_set"))
 		self.verticalLayout_3.addWidget(self.tagEditor_set)
 
@@ -977,7 +975,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_setprop.setFont(font)
 		self.tagEditor_setprop.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_setprop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_setprop.setObjectName(_fromUtf8("tagEditor_setprop"))
 		self.verticalLayout_8.addWidget(self.tagEditor_setprop)
 
@@ -1046,7 +1043,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_setdress.setFont(font)
 		self.tagEditor_setdress.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_setdress.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_setdress.setObjectName(_fromUtf8("tagEditor_setdress"))
 		self.verticalLayout_9.addWidget(self.tagEditor_setdress)
 		self.horizontalLayout_7.addWidget(self.assetSplitter2)
@@ -1122,7 +1118,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_vfx.setFont(font)
 		self.tagEditor_vfx.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_vfx.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_vfx.setObjectName(_fromUtf8("tagEditor_vfx"))
 		self.verticalLayout_10.addWidget(self.tagEditor_vfx)
 
@@ -1191,7 +1186,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_element.setFont(font)
 		self.tagEditor_element.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_element.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_element.setObjectName(_fromUtf8("tagEditor_element"))
 		self.verticalLayout_22.addWidget(self.tagEditor_element)
 		self.verticalLayout_10.addWidget(self.container_element)
@@ -1262,7 +1256,6 @@ class Ui_Form(object):
 		font.setPointSize(8)
 		self.tagEditor_vehicle.setFont(font)
 		self.tagEditor_vehicle.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.tagEditor_vehicle.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
 		self.tagEditor_vehicle.setObjectName(_fromUtf8("tagEditor_vehicle"))
 		self.verticalLayout_16.addWidget(self.tagEditor_vehicle)
 		self.horizontalLayout_7.addWidget(self.assetSplitter3)

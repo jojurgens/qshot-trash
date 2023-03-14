@@ -1,5 +1,8 @@
+from __future__ import print_function
+
 import os, sys, time
 from sphinx import main
+import six
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import qshot
 
@@ -40,7 +43,7 @@ def build(**kwargs):
 	os.chdir(docroot)
 	opts = ['']
 
-	for key, value in kwargs.iteritems():
+	for key, value in kwargs.items():
 		if not key.startswith('-'):
 			key = '-'+key
 		opts.append('-D')
@@ -48,7 +51,7 @@ def build(**kwargs):
 	opts.append(SOURCE)
 	opts.append(TARGET)
 	main(opts)
-	print 'Finished in %s seconds' % round(time.time()-tm, 3)
+	print('Finished in %s seconds' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
 	# Stop build from dying because of QPixmap being created in the

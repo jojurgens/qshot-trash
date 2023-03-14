@@ -7,6 +7,7 @@ from array import array
 
 import six
 from six.moves import urllib
+from qshot.qsix import map2
 
 iteritems = six.iteritems
 reprlib = six.moves.reprlib
@@ -48,7 +49,7 @@ if python_major_version() < 3:
 
         return repr(val)
 
-    _map = map
+    _map = map2
 
     def map(*args):
         return _map(*args)
@@ -60,7 +61,7 @@ else:
     def text(val):
         return str(val)
 
-    _map = map
+    _map = map2
 
     def map(*args):
         return list(_map(*args))
@@ -118,7 +119,7 @@ def key_match(key1, key2):
 
 def reverse_list_of_lists(l, apply_each_fn=None):
     apply_each_fn = apply_each_fn or (lambda x: x)
-    return map(lambda x: list(reversed(map(apply_each_fn, x))), l or [])
+    return map2(lambda x: list(reversed(map2(apply_each_fn, x))), l or [])
 
 
 def build_key_matcher(prefixes_or_suffixes, type='prefix', case_sensitive=False):
@@ -182,7 +183,7 @@ def dict_merge(a, b):
 
 
 def circular_reference_label(data, ref_key=None):
-    ref = '.'.join(map(text, ref_key))
+    ref = '.'.join(map2(text, ref_key))
     return '<CircularReference type:(%s) ref:(%s)>' % (type(data).__name__, ref)
 
 

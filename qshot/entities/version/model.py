@@ -6,13 +6,19 @@ import sqlalchemy
 from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 from sqlalchemy.orm import deferred as _DEFERRED
 import qshot
+from qshot import Path
 import qshot.config as CONFIG
 from qshot.sql.helpers import _capitalize as cap
 import qshot.sql._sqlalchemy_imports as sq
 import qshot.sql.helpers as sqh
-import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 from qshot import loggers
+from qshot.qsix import basestring
+
+from qshot.sql import database
+_dbconf = database.DatabaseConfig()
+if not _dbconf._inited:
+	_dbconf._init_database()
 
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
@@ -70,10 +76,15 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
 	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
-	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
-	_render_passes  = sq.Column(sq.VARCHAR(2048), info={'join':  ',', 'no_events': True})
-	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True}) # version._metadata
+	#_id_passes      = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
+	if _dbconf.db_name.startswith('qshot5'):
+		_render_passes  = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
+		_errors         = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
+		_metadata       = sq.Column(sq.Text, info={'no_events': True})
+	else:
+		_render_passes  = sq.Column(sq.VARCHAR(1000), info={'join':  ',', 'no_events': True})
+		_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
+	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True})
 	missing_frameranges = sq.Column(sq.String(1000))
 	blast_version   = sq.Column(sq.Integer, default=0)
 
@@ -86,7 +97,9 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_log = loggers.getLogger('qshot.entities.version.model.Version')
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
-		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
+		loc = locals().copy()
+		[loc.pop(k, '') for k in ('self', 'kwargs', '__class__')]
+		loc.update(kwargs)
 ##		try:
 ##			self._log.debug(unicode(loc)) # unicode!
 ##		except:
@@ -132,9 +145,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		'''Default when setting name is to use the main path of the filename,
 		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
 		becomes ``shot1-v001``.
-		''' # todo: is this used?
-		import qshot.config.naming as qname
-		return qname.get_versionname_from_path(path)
+		'''
+		path = Path(path)
+		version_name = path.parent.name
+		if '#' in path:
+			imseq_name = path.name.str.split('.#')[0].split('#')[0]
+		elif '%' in path:
+			imseq_name = path.name.str.split('.%')[0].split('%')[0]
+		else:
+			imseq_name = path.name.splitnum()[0][:-1]
+
+		if '_'+version_name in imseq_name:
+			imseq_name = imseq_name.replace('_'+version_name,'')
+		if '-'+version_name in imseq_name:
+			imseq_name = imseq_name.replace('-'+version_name,'')
+
+
+		return '%s-%s' % (imseq_name, version_name)
 
 	@sq.orm.validates('_metadata') # version._metadata
 	def _validate_metadata(self, key, value):
@@ -262,7 +289,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		# Probably deprecated, but not taking any chanses with qnuke/qread
 		path = self.path()
 		if path:
-			return _qpath.Path(path).parent or ''
+			return Path(path).parent or ''
 
 	def extract(self, extract_thumbnails=True):
 		import qshot.projectpaths.version_path as vpath

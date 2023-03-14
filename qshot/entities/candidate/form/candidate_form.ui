@@ -1700,7 +1700,7 @@
    <header>qshot.gui.form.form_widgets</header>
   </customwidget>
   <customwidget>
-   <class>TagEditor3</class>
+   <class>TagEditor4</class>
    <extends>QListWidget</extends>
    <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>

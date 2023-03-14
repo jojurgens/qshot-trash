@@ -1,8 +1,11 @@
+from __future__ import print_function
+from __future__ import absolute_import
 import os, sys
 
 def _showSplashScreen():
+	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen()
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(applyStyle=_qshot_bootstrap.GUI_STYLE)
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -22,26 +25,34 @@ import qshot
 import qshot.startup
 import qshot.application
 import qshot.qt
-import main
-import misc
+from qshot.gui import main
+from qshot.gui import misc
 
 if ARGS.create_demo_project:
 	import qshot.startup
 	qshot.startup.create_demo_project()
 
+SINGLE_INSTANCE = not qshot.DEV2022 # allow mutiple instances while debugging in Maya and Nuke
 QSHOT_APP_WINDOW = None
 def launch(parent=None, splashscreen=None, show=True,
 		   projectname='', page='',
 		   errorlogger='', panel=False):
+	if splashscreen is None and 'python' in qshot.EXECUTABLE:
+		x = _showSplashScreen() # must bind QApp or Qt croaks
+
 	global QSHOT_APP_WINDOW
 
 	if not projectname:
-		projectname = ARGS.project or os.getenv('PROJECTNAME', '')
+		if qshot.EXECUTABLE=='maya':
+			# Maya's `project` flag interferes with Qshot's
+			projectname = os.getenv('PROJECTNAME', '')
+		else:
+			projectname = ARGS.project or os.getenv('PROJECTNAME', '')
 	if not page:
 		page = ARGS.page
 
-	if QSHOT_APP_WINDOW:
-		# We only allow one instance of the gui
+	if SINGLE_INSTANCE and QSHOT_APP_WINDOW:
+		# We normally only allow one instance of the gui
 		QSHOT_APP_WINDOW[1].show()
 		return QSHOT_APP_WINDOW
 
@@ -50,7 +61,11 @@ def launch(parent=None, splashscreen=None, show=True,
 
 	qshot.qt._patch_qsettings()
 
-	if not misc.test_database_connection('noparent'):
+	if not misc.test_database_connection(parent=None):
+		if splashscreen:
+			splashscreen.hide()
+			splashscreen.deleteLater()
+			sys.exit(1)
 		return None, None
 
 	if parent is None:
@@ -81,13 +96,15 @@ def launch(parent=None, splashscreen=None, show=True,
 		splashscreen.deleteLater()
 
 	QSHOT_APP_WINDOW = [app, gui]
-	if _qshot_bootstrap._IS_NUKE:
-		return gui
-	else:
-		if show:
-			gui.show()
-		qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
-		return app, gui
+	if show:
+		gui.show()
+	if qshot.HOSTNAME != 'stasjon109':
+		qshot.report_message('Started Qshot',
+							 'info',
+							 extra_data={'user': qshot.USERNAME,
+										 'version': qshot.__version__,
+										 'python': sys.version.split(' ')[0]})
+	return app, gui
 
 def _run_with_coverage():
 	import coverage
@@ -176,8 +193,8 @@ def _showInNuke():
 			p = self
 			while True:
 				parentWidget = p.parentWidget()
-				print parentWidget
-				print parentWidget.layout()
+				print(parentWidget)
+				print(parentWidget.layout())
 				try:
 					parentWidget.layout().setContentsMargins(0,0,0,0)
 				except:

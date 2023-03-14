@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import os, time
 import qshot
 from qshot import constants as c
@@ -8,9 +9,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
+from qshot.qsix import range2
 
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)
@@ -95,7 +96,7 @@ class ToolBar(QtGui.QToolBar):
 			self._addTaskStatusButton()
 
 		if qshot.DEBUGMODE and not qshot._RUNNING_QCLOCK2:
-			from pages.entity_page_gui import PageDebugMenu
+			from qshot.gui.pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
 				                                   fixedSize=(20,20))
 			self._debugButton._PageDebugMenu = PageDebugMenu(self, self.window())
@@ -132,7 +133,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def topLevelWidget(self):
 		widget = self
-		for i in range(100):
+		for i in range2(100):
 			widget = self.parent()
 			if isinstance(widget, QtGui.QMainWindow):
 				return widget
@@ -164,7 +165,6 @@ class ToolBar(QtGui.QToolBar):
 		                                qicons.view.bar_chart_grey.QIcon, flat=False,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.status_gui_button = b
-		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
 	# what's this?
 	def _add_edit_button(self, force=False):

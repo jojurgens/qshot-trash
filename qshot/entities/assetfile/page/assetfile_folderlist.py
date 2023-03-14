@@ -4,6 +4,8 @@ import time
 import sys, os
 import qshot
 from qshot import Path
+from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
@@ -12,8 +14,9 @@ import qshot.qt.projexui.widgets.xtreewidget as xtree
 from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-import qshot.lib.debug as qsdebug
 from qshot.api.gallery import folder_hierarchy
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def _with(x):
@@ -44,8 +47,8 @@ class FolderBrowseWidget(QtGui.QWidget):
 		if qshot.DEBUGMODE:
 			debugButtons = QtGui.QHBoxLayout()
 			if _with(debugButtons):
-				wingButton = qsdebug.build_reload_button(self)
-				reloadButton = qsdebug.build_wing_button(self)
+				reloadButton = qdebug_widgets.makeReloadButton(self)
+				wingButton = qdebug_widgets.makeWingButton(self)
 				debugButtons.addWidget(wingButton)
 				debugButtons.addWidget(reloadButton)
 				debugButtons.addItem(QtGui.QSpacerItem(1, 1,

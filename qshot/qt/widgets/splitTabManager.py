@@ -1,6 +1,7 @@
 from __future__ import print_function
-from splitTabWidget import SplitTabWidget, _TabWidget, QtGui, QtCore
+from __future__ import absolute_import
 from qshot.qt.qtwidgets2 import PushButton
+from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget, QtGui, QtCore
 
 class SplitTabManager(object):
 	def __init__(self, parent):
@@ -113,8 +114,8 @@ if __name__=='__main__':
 	main_and_bottomTabs = QtGui.QVBoxLayout()
 	main_and_right.addLayout(main_and_bottomTabs)
 
-	from  qshot.qt.style.config.color import BUTTON_CSS
-	buttonArgs = {'styleSheet': BUTTON_CSS['greyButton2'],
+	from qshot.qt.style import STYLESHEET
+	buttonArgs = {'styleSheet': STYLESHEET.BUTTON_CSS['greyButton2'],
 	              'parentLayout': main_and_bottomTabs}
 	buttons = [
 	    PushButton('Save', clicked=tabm.saveState, **buttonArgs),

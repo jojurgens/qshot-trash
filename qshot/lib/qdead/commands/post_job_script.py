@@ -1,5 +1,6 @@
 import sys
 import socket
+from qshot.qsix import reload
 
 WHAT = 'post_job_script'
 

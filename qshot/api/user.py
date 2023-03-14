@@ -31,7 +31,7 @@ def create_user(firstname='', lastname='', shortname='', email='',
 	``kwargs`` - any additional values to set on user's database record. ::
 
 	   create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
-	   $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --description "Junior animator and CEO" --fm 123
+	   $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO" --fm 123
 
 	Here's a more or less complete list of what values may be added to the user record: ::
 
@@ -39,6 +39,10 @@ def create_user(firstname='', lastname='', shortname='', email='',
         ===================  ============   ===========================================
         name                 type           Description
         ===================  ============   ===========================================
+		**code**             *String*       Set automatically by API. Nornally, code is the 'name' of
+		                                    an entity, but on users, that is shortname. This will be changed
+		**shortname**        *String*       Required., Must be unique. This is the main identifier for the user.
+		                                    Usually first name and first letter of last name.
         **active**           *Boolean*      User is currently working
         **assign_tasks**     *Boolean*      Show user name in task menus
         **code**             *String*       Internal
@@ -59,14 +63,14 @@ def create_user(firstname='', lastname='', shortname='', email='',
 	"""
 	## from qshot import wing
 	## wing()
-
+	debug = kwargs.pop('debug', {})
 	User = _m.User
 	loggers.addStdoutHandler(LOG, format_template='create_user: %(message)s')
 	LOG.setLevel(loggers.DEBUG)
 
 	name = kwargs.pop('name', '')
 	if not name:
-		name = kwargs.pop('name', '%s %s' % (firstname, lastname))
+		name = '%s %s' % (firstname, lastname)
 		name = ' '.join([x.capitalize() for x in name.split(' ')])
 		LOG.debug('Setting `name` to %s (firstname+lastname)' % name)
 
@@ -81,26 +85,44 @@ def create_user(firstname='', lastname='', shortname='', email='',
 		shortname = shortname.capitalize()
 	else:
 		shortname = firstname.capitalize() + '.'+lastname[0].lower()
-		LOG.debug("Setting shortname to %s" % shortname)
+		LOG.debug("Auto setting shortname to %s" % shortname)
 
 	if not code:
-		# todo: merge code and shortname, or maybe login
-		import qshot.lib.helpers as _h
-		code = _h.str_safe(name).lower()
+		code = _h.str_safe(shortname).lower()
+		## todo: merge code and shortname, or maybe login
+		#import qshot.lib.helpers as _h
+		#code = _h.str_safe(name).lower()
 
-	if assert_unique:
-		for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
-			col = getattr(User, colname)
-			value = locals()[colname]
-			if value:
-				if User.find(col==value):
-					raise UniqueNameError("A user with %s '%s' already exists" % (colname, value))
-			
-	record = User(firstname=firstname, lastname=lastname,
-	              name=name, code=code, shortname=shortname,
-	              login=login, email=email, fm=fm,
+	if debug.get('randomize_name'):
+		import uuid, random
+		randstr   = '__%s' % uuid.uuid1()
+		shortname = (shortname + randstr)[:60]
+		login     = (login + randstr)[:60]
+		code      = (code + randstr)[:60]
+		name      = (name + randstr)[:60]
+		if email:
+			email = email.split('@')
+			email = '%s%s@%s' % (email[0], randstr[:60], email[1])
+		if fm:
+			fm = random.randint(1,11818181)
+
+	for colname in ('shortname', 'code', 'email', 'login', 'fm', 'name'):
+		col = getattr(User, colname)
+		value = locals()[colname]
+		if value:
+			if User.find(col==value):
+				raise UniqueNameError("A user with %s '%s' already exists" % (colname, value))
+
+	record = User(firstname = firstname,
+				  lastname = lastname,
+	              name = name,
+				  code = code,
+				  shortname = shortname,
+	              login = login,
+				  email = email,
+				  fm = fm,
 	              **kwargs)
-		
+
 	if commit:
 		_commit_user(record)
 	return record
@@ -115,44 +137,14 @@ def _commit_user(record):
 	import qshot.api.cache as cache
 	usrfind.CachedQueries().clear()
 	cache.GigaCache.clear('User')
-	
-	
+
+
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_user(*args, **kwargs)
 
-
-##def get_user(arg, users):
-##	"""
-##	Attempt to locate a specific user in given list of users.
-##	``args`` may be Windows display name or login - or Qshot username, shortname, first name etc"""
-##	#employee id or email."""
-##	arg = arg.lower()
-##	users_by_login      = dict((usr['login'].lower(),     usr) for usr in users)
-##	users_by_name_os    = dict((usr['name_os'].lower(),   usr) for usr in users)
-##	users_by_code       = dict((usr['code'].lower(),      usr) for usr in users)
-##	users_by_shortname  = dict((usr['shortname'].lower(), usr) for usr in users)
-##	users_by_name       = dict((usr['name'].lower(),      usr) for usr in users)
-##	users_by_firstname  = dict((unicode(usr['firstname']).lower(), usr) for usr in users)
-##
-##	# --------------------------------------------------------------------------
-##	# Qvisten hacks
-##	if arg in users_by_name_os:
-##		return users_by_name_os[arg]
-##	elif arg in users_by_login:
-##		return users_by_login[arg]
-##	elif arg in users_by_shortname:
-##		return users_by_shortname[arg]
-##	elif arg in users_by_code:
-##		return users_by_code[arg]
-##	elif arg in users_by_name:
-##		return users_by_code[arg]
-##	elif arg in users_by_firstname:
-##		return users_by_firstname[arg]
-##	# --------------------------------------------------------------------------
-
 _RESOLVE_USERNAME_DEBUG = False
-USERNAME_RESOLVE_ORDER = ('aliases', 'shortname', 'login', 'name', 'name_os')
+USERNAME_RESOLVE_ORDER = ('shortname', 'login', 'email', 'name')
 
 def resolve_username(name, userlist=None, resolve_order=None):
 	"""

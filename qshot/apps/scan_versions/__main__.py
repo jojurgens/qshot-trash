@@ -1,6 +1,8 @@
-import os, sys, imp
+from __future__ import print_function
 
-#-project kutoppen2 -steps render -shots q011.0_s003.0 -loglevel DEBUG
+import os, sys, imp, time
+import json
+
 # from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
 # -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
 
@@ -13,8 +15,14 @@ if __name__=='__main__':
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
+import qshot
+from qshot.qsix import unicode, map2, reload
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+
+
+if sys.version_info.major==3:
+	raise qshot.exc.Python3error("This requires studio, which doesnt work with Python 3 yet")
 
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
@@ -83,7 +91,7 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 		render_rootdir = paths.driveletter(render_rootdir)
 		LOG.debug('render_rootdir: %s' % render_rootdir)
 	if render_dirs:
-		render_dirs = map(paths.driveletter, render_dirs)
+		render_dirs = map2(paths.driveletter, render_dirs)
 		LOG.debug('render_dirs: %s' % render_dirs)
 
 	found_versions = []

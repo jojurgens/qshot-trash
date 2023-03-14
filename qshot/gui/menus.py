@@ -20,6 +20,9 @@ import qshot.thumbnail
 from qshot.qt.qthelpers import makeAction
 
 from qshot import loggers
+from qshot.qsix import long
+from qshot.qsix import unicode
+from qshot.qsix import map2
 
 class MainMenuBar(object):
 
@@ -160,8 +163,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			qshot.RAISE_HELL('app passed to ViewContextMenu')
 
 		guiWidget = parent.CONTROLLER.parent()
-		self.parentPage = guiWidget.page
-		assert hasattr(self.parentPage, 'pageGrid')
+		self.parentPage = getattr(guiWidget, 'page', None)
+		#assert hasattr(self.parentPage, 'pageGrid')
 
 		self._mouseClickPosition = QtGui.QCursor.pos()
 		super(ViewContextMenu, self).__init__(parent)
@@ -190,6 +193,17 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.add_items_last()
 
 		self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
+
+	@property
+	def app(self):
+		"""
+		Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
+		That's completely stupid - a menu should just send a signal upstairs or
+		have the required data or callbacks passed to it. Getting rid of this will
+		take a while, so for ow, we just run without app on menu in dev mode, and
+		deal with any errors that pop up before completely removing app
+		"""
+		return self._menuApp
 
 	@property
 	def data(self):
@@ -293,11 +307,11 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		data = self.first.sourcedata
 		if data['entity_type'] == 'Task':
 			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
-				from qshot.actions.create_files_gui \
+				from qshot.filesys.create_files_gui \
 			         import taskMenu_assetFileFolderCommands as crfileMenu
 
 			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
-				from qshot.actions.create_files_gui \
+				from qshot.filesys.create_files_gui \
 			         import taskMenu_seqFileFolderCommands as crfileMenu
 
 			else:
@@ -486,8 +500,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 							else:
 								return
 						else:
-							 from qshot.lib.debug import show_stacktrace
-							 show_stacktrace(self, err)
+							 from qshot.lib.qdebug.widgets import showTracebackDialog
+							 showTracebackDialog(self, err)
 				else:
 					retire.purge_shots(slected)
 
@@ -908,7 +922,7 @@ class CopyMenu(QtGui.QMenu):
 		codes = [x[key] for x in self.getData()]
 		try:
 			# Get rid of u'unicode indicators'
-			codes = map(str, codes)
+			codes = map2(str, codes)
 		except:
 			# Guess this has unicode - so keep it as is
 			pass
@@ -920,7 +934,7 @@ class CopyMenu(QtGui.QMenu):
 		if len(ids)==1:
 			where = 'id=%i' % ids[0]
 		else:
-			where = 'id IN (%s)' % ', '.join(map(str, ids))
+			where = 'id IN (%s)' % ', '.join(map2(str, ids))
 
 		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
 		self.setClipBoard(statement)
@@ -932,9 +946,9 @@ class CopyMenu(QtGui.QMenu):
 		else:
 			values = [x[key] for x in self.getData()]
 		if all([isinstance(x, long) for x in values]):
-			values = map(int, values)
+			values = map2(int, values)
 		if key=='id_str':
-			values = ' '.join(map(str, values))
+			values = ' '.join(map2(str, values))
 		self.setClipBoard(str(values))
 		self._log.debug(str(values)[:100])
 
@@ -996,10 +1010,9 @@ class CopyMenu(QtGui.QMenu):
 					paths.append(path.replace('/','\\'))
 		elif what=='Asset':
 			for ass in self.getData():
-				from qshot.actions.bloody_mess import resolve_asset_db_path
-				path = resolve_asset_db_path(ass, assetdir_only=True)
-				if path:
-					paths.append(path)
+				from qshot.filesys.paths import path_from_entity
+				path = path_from_entity(ass)
+				paths.append(path)
 		elif what=='Version':
 			paths = []
 			from qshot.projectpaths.version_path import get_path
@@ -1051,7 +1064,7 @@ class CopyMenu(QtGui.QMenu):
 
 		self._log.debug(','.join(files)[:100])
 		mime = QtCore.QMimeData()
-		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+		mime.setUrls(map2(QtCore.QUrl.fromLocalFile, files))
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setMimeData(mime)
 		self.showPopupMessage(('Copied %i thumbnails. Paste the files into a'
@@ -1270,12 +1283,12 @@ class ExportMenuController(QtCore.QObject):
 
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
-		app = qshot.core.get_app(self)
+		app = qshot.get_app(self)
 		app.gui.setBusyCursor()
 		shots = app.selectedEntities(None)
 		import qshot.projects.solan3.carlos_thumbnails as carlos
 		carlos._showInQshot(app.window, shots)
-		self.appx.gui.setArrowCursor()
+		app.gui.setArrowCursor()
 
 	def showPopupMessage(self, message):
 		if self.where == 'contextMenu':
@@ -1316,6 +1329,13 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
+
+		if entity_type=='Sequence' and qshot.DEBUGMODE:
+			self.addSeparator()
+			makeAction(self, **actions['fredsfunkyflyer_anim_start'])
+			makeAction(self, **actions['fredsfunkyflyer_anim_end'])
+			makeAction(self, **actions['fredsfunkyflyer_light_start'])
+			makeAction(self, **actions['fredsfunkyflyer_light_end'])
 
 		if 'carlos_window' in actions:
 			self.addSeparator()

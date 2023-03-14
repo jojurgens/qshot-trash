@@ -47,99 +47,8 @@ try:
 except ImportError:
     # 3.x
     import queue
-
-# import request objects from various frameworks, if available
-try:
-    from webob import BaseRequest as WebobBaseRequest
-except ImportError:
-    WebobBaseRequest = None
-
-try:
-    from django.core.exceptions import ImproperlyConfigured
-except ImportError:
-    DjangoHttpRequest = None
-    RestFrameworkRequest = None
-
-else:
-    try:
-        from django.http import HttpRequest as DjangoHttpRequest
-    except (ImportError, ImproperlyConfigured):
-        DjangoHttpRequest = None
-
-    try:
-        from rest_framework.request import Request as RestFrameworkRequest
-    except (ImportError, ImproperlyConfigured):
-        RestFrameworkRequest = None
-
-    del ImproperlyConfigured
-
-try:
-    from werkzeug.wrappers import Request as WerkzeugRequest
-except (ImportError, SyntaxError):
-    WerkzeugRequest = None
-
-try:
-    from werkzeug.local import LocalProxy as WerkzeugLocalProxy
-except (ImportError, SyntaxError):
-    WerkzeugLocalProxy = None
-
-try:
-    from tornado.httpserver import HTTPRequest as TornadoRequest
-except ImportError:
-    TornadoRequest = None
-
-try:
-    from bottle import BaseRequest as BottleRequest
-except ImportError:
-    BottleRequest = None
-
-try:
-    from google.appengine.api.urlfetch import fetch as AppEngineFetch
-except ImportError:
-    AppEngineFetch = None
-
-
-def passthrough_decorator(func):
-    def wrap(*args, **kwargs):
-        return func(*args, **kwargs)
-    return wrap
-
-try:
-    from tornado.gen import coroutine as tornado_coroutine
-    from tornado.httpclient import AsyncHTTPClient as TornadoAsyncHTTPClient
-except ImportError:
-    tornado_coroutine = passthrough_decorator
-    TornadoAsyncHTTPClient = None
-
-try:
-    import treq
-    from twisted.python import log as twisted_log
-
-    def log_handler(event):
-        """
-        Default uncaught error handler
-        """
-        try:
-            if not event.get('isError') or 'failure' not in event:
-                return
-
-            err = event['failure']
-
-            # Don't report Rollbar internal errors to ourselves
-            if issubclass(err.type, ApiException):
-                log.error('Rollbar internal error: %s', err.value)
-            else:
-                report_exc_info((err.type, err.value, err.getTracebackObject()))
-        except:
-            log.exception('Error while reporting to Rollbar')
-
-    # Add Rollbar as a log handler which will report uncaught errors
-    twisted_log.addObserver(log_handler)
-
-
-except ImportError:
-    treq = None
-
+    
+# Removed support for Django, Werkzeug, Tornado etc 
 
 def get_request():
     """
@@ -147,50 +56,7 @@ def get_request():
     library support. Modified below when we know which framework
     is being used.
     """
-
-    # TODO(cory): add in a generic _get_locals_request() which
-    # will iterate up through the call stack and look for a variable
-    # that appears to be valid request object.
-    for fn in (_get_bottle_request,
-               _get_flask_request,
-               _get_pyramid_request,
-               _get_pylons_request):
-        try:
-            req = fn()
-            if req is not None:
-                return req
-        except:
-            pass
-
     return None
-
-
-def _get_bottle_request():
-    if BottleRequest is None:
-        return None
-    from bottle import request
-    return request
-
-
-def _get_flask_request():
-    if WerkzeugRequest is None:
-        return None
-    from flask import request
-    return request
-
-
-def _get_pyramid_request():
-    if WebobBaseRequest is None:
-        return None
-    from pyramid.threadlocal import get_current_request
-    return get_current_request()
-
-
-def _get_pylons_request():
-    if WebobBaseRequest is None:
-        return None
-    from pylons import request
-    return request
 
 
 BASE_DATA_HOOK = None
@@ -401,8 +267,7 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
     """
     if exc_info is None:
         exc_info = sys.exc_info()
-    msg = exc_info[1]
-    if any([x in exc_info[1].message
+    if any([x in str(exc_info[1])
             for x in ('Lost connection to MySQL server during query',
                       'MySQL server has gone away',
                       "Can't reconnect until invalid transaction is rolled back")]):
@@ -1016,178 +881,7 @@ def _build_request_data(request):
     Returns a dictionary containing data from the request.
     Can handle webob or werkzeug-based request objects.
     """
-
-    # webob (pyramid)
-    if WebobBaseRequest and isinstance(request, WebobBaseRequest):
-        return _build_webob_request_data(request)
-
-    # django
-    if DjangoHttpRequest and isinstance(request, DjangoHttpRequest):
-        return _build_django_request_data(request)
-
-    # django rest framework
-    if RestFrameworkRequest and isinstance(request, RestFrameworkRequest):
-        return _build_django_request_data(request)
-
-    # werkzeug (flask)
-    if WerkzeugRequest and isinstance(request, WerkzeugRequest):
-        return _build_werkzeug_request_data(request)
-
-    if WerkzeugLocalProxy and isinstance(request, WerkzeugLocalProxy):
-        try:
-            actual_request = request._get_current_object()
-        except RuntimeError:
-            return None
-        return _build_werkzeug_request_data(actual_request)
-
-    # tornado
-    if TornadoRequest and isinstance(request, TornadoRequest):
-        return _build_tornado_request_data(request)
-
-    # bottle
-    if BottleRequest and isinstance(request, BottleRequest):
-        return _build_bottle_request_data(request)
-
-    # Plain wsgi (should be last)
-    if isinstance(request, dict) and 'wsgi.version' in request:
-        return _build_wsgi_request_data(request)
-
     return None
-
-
-def _build_webob_request_data(request):
-    request_data = {
-        'url': request.url,
-        'GET': dict(request.GET),
-        'user_ip': _extract_user_ip(request),
-        'headers': dict(request.headers),
-        'method': request.method,
-    }
-
-    try:
-        if request.json:
-            request_data['json'] = request.json
-    except:
-        pass
-
-    # pyramid matchdict
-    if getattr(request, 'matchdict', None):
-        request_data['params'] = request.matchdict
-
-    # workaround for webob bug when the request body contains binary data but has a text
-    # content-type
-    try:
-        request_data['POST'] = dict(request.POST)
-    except UnicodeDecodeError:
-        request_data['body'] = request.body
-
-    return request_data
-
-
-def _extract_wsgi_headers(items):
-    headers = {}
-    for k, v in items:
-        if k.startswith('HTTP_'):
-            header_name = '-'.join(k[len('HTTP_'):].replace('_', ' ').title().split(' '))
-            headers[header_name] = v
-    return headers
-
-
-def _build_django_request_data(request):
-    request_data = {
-        'url': request.build_absolute_uri(),
-        'method': request.method,
-        'GET': dict(request.GET),
-        'POST': dict(request.POST),
-        'user_ip': _wsgi_extract_user_ip(request.environ),
-    }
-
-    request_data['headers'] = _extract_wsgi_headers(request.environ.items())
-
-    return request_data
-
-
-def _build_werkzeug_request_data(request):
-    request_data = {
-        'url': request.url,
-        'GET': dict(request.args),
-        'POST': dict(request.form),
-        'user_ip': _extract_user_ip(request),
-        'headers': dict(request.headers),
-        'method': request.method,
-        'files_keys': request.files.keys(),
-    }
-
-    try:
-        if request.json:
-            request_data['body'] = request.json
-    except Exception:
-        pass
-
-    return request_data
-
-
-def _build_tornado_request_data(request):
-    request_data = {
-        'url': request.full_url(),
-        'user_ip': request.remote_ip,
-        'headers': dict(request.headers),
-        'method': request.method,
-        'files_keys': request.files.keys(),
-        'start_time': getattr(request, '_start_time', None),
-    }
-    request_data[request.method] = request.arguments
-
-    return request_data
-
-
-def _build_bottle_request_data(request):
-    request_data = {
-        'url': request.url,
-        'user_ip': request.remote_addr,
-        'headers': dict(request.headers),
-        'method': request.method,
-        'GET': dict(request.query)
-    }
-
-    if request.json:
-        try:
-            request_data['body'] = request.body.getvalue()
-        except:
-            pass
-    else:
-        request_data['POST'] = dict(request.forms)
-
-    return request_data
-
-
-def _build_wsgi_request_data(request):
-    request_data = {
-        'url': wsgiref.util.request_uri(request),
-        'user_ip': _wsgi_extract_user_ip(request),
-        'method': request.get('REQUEST_METHOD'),
-    }
-    if 'QUERY_STRING' in request:
-        request_data['GET'] = parse_qs(request['QUERY_STRING'], keep_blank_values=True)
-        # Collapse single item arrays
-        request_data['GET'] = dict((k, v[0] if len(v) == 1 else v) for k, v in request_data['GET'].items())
-
-    request_data['headers'] = _extract_wsgi_headers(request.items())
-
-    try:
-        length = int(request.get('CONTENT_LENGTH', 0))
-    except ValueError:
-        length = 0
-    input = request.get('wsgi.input')
-    if length and input and hasattr(input, 'seek') and hasattr(input, 'tell'):
-        pos = input.tell()
-        input.seek(0, 0)
-        request_data['body'] = input.read(length)
-        input.seek(pos, 0)
-
-    return request_data
-
-
 def _build_server_data():
     """
     Returns a dictionary containing information about the server environment.
@@ -1244,32 +938,6 @@ def _send_payload(payload, access_token):
     except queue.Empty:
         pass
 
-
-def _send_payload_appengine(payload, access_token):
-    try:
-        _post_api_appengine('item/', payload, access_token=access_token)
-    except Exception as e:
-        log.exception('Exception while posting item %r', e)
-
-
-def _post_api_appengine(path, payload, access_token=None):
-    headers = {'Content-Type': 'application/json'}
-
-    if access_token is not None:
-        headers['X-Rollbar-Access-Token'] = access_token
-
-    url = urljoin(SETTINGS['endpoint'], path)
-    resp = AppEngineFetch(url,
-                          method="POST",
-                          payload=payload,
-                          headers=headers,
-                          allow_truncated=False,
-                          deadline=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
-                          validate_certificate=SETTINGS.get('verify_https', True))
-
-    return _parse_response(path, SETTINGS['access_token'], payload, resp)
-
-
 def _post_api(path, payload, access_token=None):
     headers = {'Content-Type': 'application/json'}
 
@@ -1292,64 +960,6 @@ def _get_api(path, access_token=None, endpoint=None, **params):
     params['access_token'] = access_token
     resp = transport.get(url, params=params, verify=SETTINGS.get('verify_https', True))
     return _parse_response(path, access_token, params, resp, endpoint=endpoint)
-
-
-def _send_payload_tornado(payload, access_token):
-    try:
-        _post_api_tornado('item/', payload, access_token=access_token)
-    except Exception as e:
-        log.exception('Exception while posting item %r', e)
-
-
-@tornado_coroutine
-def _post_api_tornado(path, payload, access_token=None):
-    headers = {'Content-Type': 'application/json'}
-
-    if access_token is not None:
-        headers['X-Rollbar-Access-Token'] = access_token
-
-    url = urljoin(SETTINGS['endpoint'], path)
-
-    resp = yield TornadoAsyncHTTPClient().fetch(
-        url, body=payload, method='POST', connect_timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT),
-        request_timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT)
-    )
-
-    r = requests.Response()
-    r._content = resp.body
-    r.status_code = resp.code
-    r.headers.update(resp.headers)
-
-    _parse_response(path, SETTINGS['access_token'], payload, r)
-
-
-def _send_payload_twisted(payload, access_token):
-    try:
-        _post_api_twisted('item/', payload, access_token=access_token)
-    except Exception as e:
-        log.exception('Exception while posting item %r', e)
-
-
-def _post_api_twisted(path, payload, access_token=None):
-    def post_data_cb(data, resp):
-        resp._content = data
-        _parse_response(path, SETTINGS['access_token'], payload, resp)
-
-    def post_cb(resp):
-        r = requests.Response()
-        r.status_code = resp.code
-        r.headers.update(resp.headers.getAllRawHeaders())
-        return treq.content(resp).addCallback(post_data_cb, r)
-
-    headers = {'Content-Type': ['application/json']}
-    if access_token is not None:
-        headers['X-Rollbar-Access-Token'] = [access_token]
-
-    url = urljoin(SETTINGS['endpoint'], path)
-    d = treq.post(url, payload, headers=headers,
-                  timeout=SETTINGS.get('timeout', DEFAULT_TIMEOUT))
-    d.addCallback(post_cb)
-
 
 def _send_failsafe(message, uuid, host):
     body_message = ('Failsafe from pyrollbar: {0}. Original payload may be found '

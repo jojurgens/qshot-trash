@@ -1,10 +1,14 @@
 from __future__ import print_function, absolute_import
+from .qsix import basestring, unicode
+
 import os, sys, time
 import warnings
 import traceback
 from fnmatch import fnmatch
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
-def format_traceback(err=None, stack=None, show_locals=False,
+def format_traceback(err=None, stack=None, show_locals=True,
                      exclude_unittest_package=True):
 	r"""
 	Big and dirty old function - this may be deprecated in the future.
@@ -143,7 +147,7 @@ def format_traceback(err=None, stack=None, show_locals=False,
 			errs.append('...')
 			return
 
-		if show_locals:
+		if show_locals and frame_locals:
 			longest_key = max([len(k) for k in frame_locals.keys()])
 			for key, value in frame_locals.items():
 				# Add the frame's locals (values passed to each function)

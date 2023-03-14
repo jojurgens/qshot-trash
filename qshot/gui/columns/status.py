@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot import qgrid
 from qshot import loggers
@@ -18,7 +19,7 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		painter.setPen(self.cachedColors('fontColor'))
+		painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 		if cellDataX['pixmap']:
 			if w > 30:
@@ -31,7 +32,7 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 								 cellDataX['display'])
 			elif DRAW_CENTERED:
 				# narrow column; draw icon centered
-				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) / 2 + x,
+				painter.drawPixmap((w - cellDataX['pixmap'].rect().width()) // 2 + x,
 								   y + 3,
 								   cellDataX['pixmap'])
 			else:
@@ -109,7 +110,7 @@ class StepColumn(StatusColumn):
 		return defaults
 
 	def statusStepThings(self, rowDataX):
-		return config_tasks.get_steps_all().values()
+		return list(config_tasks.get_steps_all().values())
 
 
 class StatusContextMenu(ViewContextMenu):

@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import long
+from qshot.qsix import basestring
 __all__ = ['get_thumbnail_paths', 'get_entity_thumbnail_path']
 import datetime
 import qshot
@@ -49,7 +51,7 @@ def get_thumbnail_paths(entity_type, projectname, id,
 		data['cache'] = None
 	data['path'] = data['root'] + '/' + data['base']
 
-	if qshot.database_config.test_db:
+	if qshot.database_config().test_db:
 		data['path'] = data['path'].replace('/qshot_storage2/',
 		                                    '/qshot_storage2/test/')
 	return data

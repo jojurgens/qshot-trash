@@ -21,9 +21,6 @@ class TABNAMES(tabs.TABNAMES):
 	qload_eventLog = tabs.TABNAMES.prefix+'eventLog'
 
 class EntityTabWidget(tabs.EntityTabWidget):
-	##def __init__(self, *args, **kwargs):
-	##	super(EntityTabWidget, self).__init__(*args, **kwargs)
-
 	def tabConfig(self, side='bottom'):
 		if not self._tabConfig:
 			self._tabConfig = ProjectFile_TabConfig(self)

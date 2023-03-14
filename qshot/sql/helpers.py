@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
-from __future__ import absolute_import # print_function,
-from qshot.qsix import basestring, reload
+from __future__ import absolute_import
+from qshot.qsix import basestring, reload, long
 
 import six
 import datetime as dt
@@ -16,17 +16,17 @@ from . import config
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
-
 def execute_query(query_str,
-            as_dict=True,
-            scoped_session=False,
-            print_query=False,  print_timing=False,
-            session=None,
-            caller='',
-            inject = None,
-			commit = True,
-            precommit = False):
-	from qshot.lib.debug import typecheck
+				  params = None,
+				  as_dict=True,
+				  scoped_session=False,
+				  print_query=False,  print_timing=False,
+				  session=None,
+				  caller='',
+				  inject = None,
+				  commit = True,
+				  precommit = False):
+	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')
 	if precommit:
@@ -77,7 +77,7 @@ def execute_query(query_str,
 				else:
 					session = replace_sessions('_sq_exe', exception=err)
 
-	result = session.execute(query_str)
+	result = session.execute(query_str, params)
 	if commit:
 		session.commit()
 ##	except Exception as err:
@@ -94,7 +94,17 @@ def execute_query(query_str,
 		if as_dict:
 			data = []
 			for row in result.fetchall():
-				record = dict(zip(row.keys(), row.values()))
+				# 'The Row.keys() method is considered legacy as of the 1.x series
+				# of ' 'SQLAlchemy and will be removed in 2.0. Use the namedtuple
+				# standard accessor Row._fields, or for full mapping behavior use
+				# row._mapping.keys()
+				if SQA_1_4:
+					keys = row._fields
+					values = row
+				else:
+					keys = list(row.keys())
+					values = list(row.values())
+				record = dict(zip(keys, values))
 				if inject:
 					for k,v in inject:
 						record[k] = v
@@ -121,12 +131,6 @@ def execute_query(query_str,
 	return result
 _sq_exe = execute_query
 
-def execute(*args, **kwargs):
-	# The public function is `execute`, but internally we use `_sq_exe`.
-	# This is to make it easier to locate usages in the code, since `execute`
-	# is a farly standard word.
-	qshot.RAISE_HELL('sqh.execute')
-	return sqh._sq_exe(*args, **kwargs)
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
 	"""
@@ -482,6 +486,8 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 	getattr(Many, x['one_lower']+'_id').__doc__ = doc + ' (foreign key)'
 	getattr(Many, x['one_lower']).__doc__ = doc + ' (relationship)'
 
+	#return getattr(Many, x['one_lower']), getattr(Many, x['one_lower']+'_id')
+
 
 def format_query(statement, bind=None, pretty=True):
 	"""
@@ -602,9 +608,13 @@ def format_query(statement, bind=None, pretty=True):
 	return text
 
 
-def print_query(statement, bind=None):
+def print_query(statement, bind=None, skip_columns=False):
 	"""Prints the result of ``format_query()``"""
-	print(format_query(statement, bind=bind))
+	text = format_query(statement, bind=bind)
+	if 'JOIN' not in text:
+		print('SELECT ... FROM %s' % text.split('FROM ')[-1])
+	else:
+		print(text)
 
 
 def equals_or_in(entity_type, key, value, joinedload, extract):

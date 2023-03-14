@@ -9,6 +9,8 @@ from __future__ import print_function, absolute_import, division
 
 import os, sys, time
 from datetime import date, timedelta
+from qshot.qsix import unicode
+from qshot.qsix import reload
 _total_time = time.time()
 
 import qshot
@@ -20,7 +22,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 import qshot.qt.spyder.icon_manager as ima
-import qshot.lib.debug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 
 from qshot.apps.qclock_old.ui import header_ui, summary_ui
 
@@ -233,8 +235,7 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 			QtGui.QMessageBox.critical(parent, 'Sync Error', msg)
 			return
 		else:
-			from qshot.lib.qdebug.widgets import showTracebackDialog
-			showTracebackDialog(parent, err, True)
+			qdebug_widgets.showTracebackDialog(parent, err, True)
 
 	if not syncer.qs_hours:
 		QtGui.QMessageBox.information(parent, 'Nada', 'Nothing to do here')
@@ -313,9 +314,9 @@ class TaskWorkFrame(QtGui.QFrame):
 															  QtGui.QSizePolicy.Minimum))
 
 				if qshot.DEBUGMODE:
-					qshot.lib.debug.build_logwindow_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_reload_button(self, topHorizontalLayout)
-					qshot.lib.debug.build_wing_button(self, topHorizontalLayout)
+					qdebug_widgets.makeLogWindowButton(self, topHorizontalLayout)
+					qdebug_widgets.makeReloadButton(self, topHorizontalLayout)
+					qdebug_widgets.makeWingButton(self, topHorizontalLayout)
 
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
@@ -550,7 +551,7 @@ class SummaryWidget(QtGui.QWidget):
 
 
 def show(filters=None, parent=None, standalone=True, splashscreen=None):
-	from qshot.core.application import Application
+	from qshot.core import Application
 	if standalone:
 		app = Application(errorlogger='',  # rollbar
 						  id_2018=('qclock', '1.0'))

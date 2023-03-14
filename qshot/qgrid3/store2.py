@@ -30,6 +30,21 @@ else:
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
 
 _SKIP_QSHOT_CRAP = True
+_DEADLINE_BATCH_SORT = 1
+
+if qshot._PY3:
+	# Annoying change to Python 3 sorting - can no longer compare various types
+	# against None. This just breaks a lot of code that has worked for 10 years,
+	# but so be it
+	from functools import total_ordering
+
+	@total_ordering
+	class MinType(object):
+		def __le__(self, other):
+			return True
+		def __eq__(self, other):
+			return (self is other)
+	_nothingAtAll = MinType()
 
 class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
@@ -181,7 +196,7 @@ class NoGroupingStore(RowStore):
 
 	def noGroupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
-		assert self.mainStore.items == parent.childItems
+		assert self.mainStore.items == parent.childItems('store.noGroupStoreSort')
 		self._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 
 
@@ -254,7 +269,7 @@ class GroupingStore(object):
 		else:
 			if CRASHY.separateFlatAndGroupStore:
 				raise Exception('separateFlatAndGroupStore')
-			assert self.mainStore.items == parent.childItems
+			assert self.mainStore.items == parent.childItems('store.groupStoreSort')
 			self.mainStore._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 
 		if _TIMING:
@@ -270,19 +285,19 @@ class GroupingStore(object):
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. Not used by flat grids"""
 		_LOADLOG.debug('')
-		items = parent.childItems
+		parentChildItems = parent.childItems('store._sortGroupChildren1')
 
-		for item in parent.childItems: # item = GroupItem
+		for item in parentChildItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem)
-						for child in item.childItems]):
+						for child in item.childItems('store._sortGroupChildren2')]):
 					if self._overrideGroupChildrenSort(item, parent, numcol,
 													   direction, is_summary_column):
 						pass
 					else:
 						# Sort group rows on the groupKey. Bit hacky
-						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems
-						item._store.items = sortGroups # note: item._store.items and item.childItems are the same
+						sortGroups = sorted(item._store.items, key=lambda x: x.groupKey) # item.childItems()
+						item._store.items = sortGroups # note: item._store.items and item.childItems() are the same
 
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
@@ -290,6 +305,9 @@ class GroupingStore(object):
 				elif len(item._store.items) > 1:
 					isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
+
+	def _overrideGroupChildrenSort(self, item, parent, numcol, direction, is_summary_column):
+		pass
 
 	def _overrideGroupChildrenSort(self, item, parent, numcol, direction, is_summary_column):
 		pass
@@ -447,7 +465,7 @@ class GroupingStore(object):
 			_TIMING['GroupingStore 1b _createGroupItem > init RowStore'][1] += time.time()-tm
 			tm = time.time()
 
-		for c in groupItem.childItems: # storeHack.items
+		for c in groupItem.childItems('store._createGroupItem'): # storeHack.items
 			c.groupLevel = groupItem.groupLevel + 1
 		return groupItem
 
@@ -520,7 +538,7 @@ if groupDefinition['hasChildGroups']:
 			path = [x.split('-')[0] for x in grp['key'].split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in grp['key'].split('|') if x])
 			tooltip = '<b>%s:</b>: %s' % (path.replace('>','.').replace('@','>'), grp['value'])
-			del(path, x)
+			del path
 
 			if qshot.DEV2022:
 				entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]

@@ -1,7 +1,11 @@
 from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import map2
+
 import sys, time
 import datetime as dt
 import qshot
+from qshot import loggers
 from qshot import Path, C, api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -9,9 +13,9 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.gui.widgets import loginWidget
-from qshot.actions import create_files_gui
+from qshot.filesys import create_files_gui
+from qshot.projectpaths.assetpath2 import ResolvePathError
 
-from qshot import loggers
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -31,7 +35,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def goToShotPage(self, *x):
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
 		query = ('SELECT sequence_id from Shot '
-		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
+		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map2(str, shot_ids))
 		seq_ids = [x['sequence_id'] for x in api.execute_query(query)]
 
 		self.signal_command.emit('setSelectedSequences',
@@ -45,7 +49,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar = self.parentPage.sidebar
 		sidebar.customSearch.checkBox.setVisible(True)
 		sidebar.customSearch.setVisible(False)
-		sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.customSearch.lineEdit.setText('shot_id:%s' % ','.join(map2(str,shot_ids)))
 		sidebar.customSearch.checkBox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
@@ -75,7 +79,10 @@ class _TaskSummaryMenu_base(object):
 		if (entityType == 'Asset'
 			or (entityType== 'Task'
 				and data['link_type'] == 'Asset')):
-			create_files_gui.taskMenu_assetFileFolderCommands(self)
+			try:
+				create_files_gui.taskMenu_assetFileFolderCommands(self)
+			except ResolvePathError:
+				qshot.report_exception()
 			self.addSeparator()
 
 		elif (entityType in ('Sequence', 'Shot')

@@ -1,9 +1,10 @@
+from __future__ import absolute_import
 import sys
 import qshot
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
 from qshot import Path
-from console import console
+from .console import console
 
 CSS = (Path(__file__).parent / 'console/style.qss').read()
 CSS_MINIMUM = (Path(__file__).parent / 'console/style_minimum.css').read()

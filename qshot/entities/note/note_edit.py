@@ -12,7 +12,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
-import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.api.note as api_note
@@ -26,6 +25,8 @@ import qshot.entities.note.widgets.new_note as new_note
 
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
+from qshot.qsix import basestring
+from qshot.qsix import range2
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
 
@@ -165,10 +166,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.popups = {'step': None,
 				       'subject_length_warning': None}
 
-		import note_application
+		import qshot.entities.note.note_application as note_application
+		import qshot.entities.note.note_sidepanel as note_sidepanel
 		isinstance(self.NoteApp, note_application.NoteGuiApp)
 
-		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
 		self.editing_something = None
@@ -209,7 +210,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._addVersionButton()
 		self._addAssetfileButton()
 
-		for i in range(5):
+		for i in range2(5):
 			self._addAttachmentButton(i+1)
 
 		# Set up button menus (menu_status, menu_type, menu_step)
@@ -464,17 +465,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self._log.debug('Load %i replies' % len(replies))
 
 		# -------------------------------------------------------------
-		def _add_replybox(self):
-			##self._log.debug('')
-			replybox = new_note.ReplyWidget(self)
-
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,
 		# and we'll ionly add more boxes when we get a not ethat has ane ven larger
 		# number of replies.
-		if len(replies)>len(self.reply_boxes):
-			for i in range(len(replies)-len(self.reply_boxes)):
-				#_add_replybox(self)
+		if len(replies) > len(self.reply_boxes):
+			for i in range2(len(replies)-len(self.reply_boxes)):
 				box = new_note.ReplyWidget(self)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
@@ -487,13 +483,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# then show those that we need and fill
 		for i, reply in enumerate(replies):
-			self.reply_boxes[i].show()
-			gui = self.reply_boxes[i].gui
-			gui.f_author.setText(reply['author']+'   ')
-			gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
-			gui.f_note_id.setText(str(reply['note_id']))
-			gui.f_id.setText(str(reply['id']))
-			gui.f_content.setText(reply['content'])
+			self.reply_boxes[i].loadReply(reply)
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')
@@ -784,7 +774,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 def _debugWidget(parent, APPX):
-	import qshot.lib.debug as debug
+	from qshot.lib.qdebug import widgets as qdebug_widgets
 	dbw = parent.debugWidget = QtGui.QWidget(parent)
 	parent.gui._scrollAreaWidgetContents.layout().insertWidget(0, dbw)
 	lay = QtGui.QHBoxLayout(dbw)
@@ -794,9 +784,9 @@ def _debugWidget(parent, APPX):
 
 	dbw.appx = qshot.core.connect_to_app2(dbw, APPX, '_debugWidget')
 
-	dbw.button_reload = debug.build_reload_button(parent, lay)
-	dbw.button_wing = debug.build_wing_button(parent, lay)
-	dbw.button_logWindow = debug.build_logwindow_button(parent, lay)
+	dbw.button_reload = qdebug_widgets.makeReloadButton(parent, lay)
+	dbw.button_wing = qdebug_widgets.makeWingButton(parent, lay)
+	dbw.button_logWindow = qdebug_widgets.makeLogWindowButton(parent, lay)
 
 	dbw.button_restart = \
 		qtw.PushButton(parent, flat=True, fixedSize=(30, 16),

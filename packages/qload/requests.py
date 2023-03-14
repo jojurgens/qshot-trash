@@ -1,9 +1,9 @@
 from __future__ import division, print_function as _print_function
 
+import qshot.sql.model as m
 from qshot import api
 from qshot import loggers
-import qshot.sql.model as m
-import qload
+
 LOG = loggers.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):
@@ -53,7 +53,8 @@ def load_sequence_assets(projectname, seqname):
 	basjen = dict((s.id, s) for s in result2)
 	dritten = dict((s['id'], s) for s in result3)
 	for id, shot in basjen:
-		assert sorted(ass.id for ass in shot.assets) == sorted(ass.id for ass in dritten[s.id].assets)
+		assert sorted(ass.id for ass in shot.assets) \
+			   == sorted(ass.id for ass in dritten[s.id].assets)
 	return result3
 
 def snapshot_resolve_entities(entity_type, *args, **kwargs):

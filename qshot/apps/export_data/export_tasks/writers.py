@@ -1,7 +1,9 @@
 from __future__ import print_function
 import sys
 from qshot import Path, sdict, constants as c
-import config
+from . import config
+from qshot.qsix import unicode
+from qshot.qsix import map2
 
 class WriterRow(sdict):
 	pass
@@ -20,24 +22,6 @@ class Writer(object):
 		                      for x in self.column_keys]
 		self.rows = rows
 		self.data = None
-##	def __init__(self, projectname, link_type, columns, rows, stupidExcelWriterBugfix=False):
-##		self.projectname = projectname
-##		self.link_type = link_type
-##		if stupidExcelWriterBugfix:
-##			self.column_keys   = [x[0] for x in columns]
-##			self.column_labels = [x[1] for x in columns]
-##		else:
-##		self.column_keys = [x['qshot'] for x in columns
-##							 if x['link_type'] in (self.link_type, 'all')
-##							 and x['qshot']]
-##		self.column_labels = [self.column_configs[x][self.scheme_name]
-##							  for x in self.column_keys]
-##		self.column_configs = {x['qshot']: x for x in columns}
-##
-##		self.scheme_name = 'omniplan' if self.type=='omniplan' else 'qshot'
-##		self.rows = rows
-##		self.data = None
-
 
 	def _build(self):
 		raise RuntimeError('build method must be implemented in subclass')
@@ -111,8 +95,6 @@ class ExcelWriter(Writer):
 		hidden_column = wb.add_format({'color': '#C0C0C0'})#, 'hidden': True, 'locked': True})
 		header_format = wb.add_format({'bold': True, 'bg_color': '#C0C0C0', 'color': 'green'})
 
-		#column_names  = [x['qshot'] for x in self.columns]
-		#column_labels = [x['pretty'] for x in self.columns]
 		column_names  = self.column_keys
 		column_labels = self.column_labels
 
@@ -120,7 +102,7 @@ class ExcelWriter(Writer):
 		for entry in self.rows:
 			rows.append([entry[col] for col in column_names])
 
-		# Trying to hide columns
+		# Trying to hide columns - didn't work
 		for i, label in enumerate(column_labels):
 			if label.lower() in ('id', 'task id', 'entity type',
                                  'assignee ids','entity id'):
@@ -199,7 +181,7 @@ class CsvWriter(Writer):
 		for row in self.rows:
 			csvrow = [row[col] for col in column_names]
 			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
+		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 
@@ -214,7 +196,7 @@ class OmniPlanWriter(CsvWriter):
 		for row in self.rows:
 			csvrow = [row.get(col) for col in self.column_keys]
 			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
+		lines = [map2(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 

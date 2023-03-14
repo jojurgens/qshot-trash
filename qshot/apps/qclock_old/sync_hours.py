@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import, unicode_literals
-from qshot.qsix import basestring
+from qshot.qsix import basestring, map2, range2
 
 import os, sys
 import json
@@ -238,7 +238,7 @@ class SyncRow(object):
 		# Do NOT use this for Asset.code, Sequence.code
 		values = set([tw[key] for tw in self.taskworks])
 		if len(values) > 1:
-			raise Exception('Found more than value for key %s in %i entries'
+			raise Exception('Found more than one value for key %s in %i entries'
 							% (key, len(self.taskworks)))
 		if self.taskworks._get_value_from_all(key) != list(values)[0]:
 			qshot.RAISE_HELL('mismatch')
@@ -354,7 +354,7 @@ class SyncRow(object):
 	def update_qshot(self, status):
 		taskwork_ids = [x['id'] for x in self.taskworks]
 		if len(taskwork_ids) > 1:
-			tw_id = 'id IN (%s)' % ', '.join(map(str, taskwork_ids))
+			tw_id = 'id IN (%s)' % ', '.join(map2(str, taskwork_ids))
 		else:
 			tw_id = 'id=%i' % taskwork_ids[0]
 		if self.fm.hours_row:
@@ -736,17 +736,18 @@ def save_activity(syncrow, report_text):
 		'fm_hours_row': {
 			'id': hr['id'],
 			'hours': dict((d, float(hr['sheet_day_%i' % d]))
-						   for d in range(1, 32)
+						   for d in range2(1, 32)
 						   if hr['sheet_day_%i' % d])
 			},
 		'diff': diff
 		}
 
-	id_hack = '|%s|' % '|'.join([str(tw['id']) for tw in syncrow.taskworks])
+	taskwork_ids = [x['id'] for x in syncrow.taskworks]
+	id_hack = '|%s|' % '|'.join(map(str, taskwork_ids))
 	activity = FEEDTABLE(code = id_hack,
 						group = 'sync_fm_hours',
 						text = report_text,
-						entity_id = syncrow.taskworks[0]['id'],
+						entity_id = taskwork_ids[0],
 						entity_type = 'TaskWork',
 						entity_code = syncrow._id,
 						data = data)
@@ -754,9 +755,10 @@ def save_activity(syncrow, report_text):
 	activity.commit()
 	data['qshot_activity'] = activity.id
 
-	tw_record = TaskWork.find_one(TaskWork.id==tw['id'])
-	tw_record._metadata = json.dumps(data) # TaskWork._metadata
-	tw_record.commit()
+	tw_records = TaskWork.find(TaskWork.id.in_(taskwork_ids))
+	for tw_record in tw_records:
+		tw_record._metadata = json.dumps(data)
+	TaskWork.commit()
 
 	return activity
 

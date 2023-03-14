@@ -1,11 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-if sys.version_info.major==3 or os.name == 'posix':
-	import pymysql
-	pymysql.install_as_MySQLdb()
-
-__version__ = '3.8.3d'
+__version__ = '3.9.0'
 
 if 'maya' in __file__:
 	# alpha deploy system
@@ -17,15 +13,17 @@ elif 'qshot-3.5-source' in __file__:
 	# alpha deploy system
 	__version__ += '-alpha'
 
-__detailed_version__ = __version__ # backwards compatibility hack
+try:
+	__major_version__ = __version__[:5]
+except:
+	__major_version__ = __major_version__
+
 __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-22'
+__copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
-
-
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
@@ -36,14 +34,14 @@ HOSTNAME = socket.gethostname().lower()
 # has been disabled or a very long while, so we are keeping it off, to
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
-DEV = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 
 # Enable stuff that may fail
-DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = DEV2022
+DEBUGMODE = False
 
 
 # =============================================================================
@@ -61,12 +59,12 @@ def global_argparse(groups='all', name='', experimental=False):
 	::
 
 	    QShot Gui:
-	      -style {dark,light}   Gui only. What Qt style to use.
-	      -qt {pyqt4,pyqt5,pyside,pyside2}
+	      -style {dark, light}   Gui only. What Qt style to use.
+	      -qt {pyqt4, pyqt5, pyside, pyside2}
 	    						Gui only, Choose which Qt wrapper to use. Qshot will
-	    						select PySide2 automatically when running in Maya,
-	    						Nuke, Rv, etc. If PyQt4 can't be found, it will fall
-	    						back to PySide2, then PyQt5
+	                            select PySide2 automatically when running in Maya,
+	                            Nuke, Rv, etc. If PyQt4 can't be found, it will fall
+	                            back to PySide2, then PyQt5
 
 	    Database:
 	      -database DATABASE    Specify database url - eg
@@ -93,6 +91,7 @@ def global_argparse(groups='all', name='', experimental=False):
 	    						to use Coverage.
 
 	"""
+	from qshot.qsix import basestring
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
 			groups = [x.strip() for x in groups.split(',')]
@@ -125,8 +124,8 @@ def global_argparse(groups='all', name='', experimental=False):
 						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
 						type = str.lower,
 						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
-							  ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
-							  ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'))
+							  ' PySide2 automatically when running in Maya, Nuke, Rv, etc.'
+							  ' If PyQt4 can\'t be found, it will fall back to PySide2, then PyQt5'))
 
 	if groups=='all' or 'database' in groups:
 		gr = parser.add_argument_group('Database')
@@ -157,7 +156,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-create_project', type=str, default='',
 						help='Create an empty project with given name')
 
-
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')
 		gr.add_argument('-log_broadcast', action = 'store_true')
@@ -165,7 +163,12 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-logwindow', action = 'store_true')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
-			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
+			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
+		if _IS_MAYA:
+			# Maya's `-log` flag may interfere with our log flags, so add an empty
+			# placeholder to be on the safe side.
+			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
+			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
 		if experimental:
 			gr.add_argument('-coverage',
 							help=('Run with Coverage. Output is saved to main Qshot folder unless -coverage_path is given.'
@@ -229,7 +232,7 @@ def simple_argstring():
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring
 
-GUI_STYLE = 'dark'
+GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
 # =============================================================================
 
@@ -244,7 +247,7 @@ __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
-if not any([x in _hostapp for x in ('python','wing')]):
+if not any([x in _hostapp for x in ('python', 'wing')]):
 	__id__ = ['qshot-'+_hostapp, '3.0']
 	__id2__ += '-'+_hostapp
 del _hostapp
@@ -268,6 +271,7 @@ try:
 except ImportError:
 	deploy_config = None
 
+
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
 if deploy_config:
 	ICONS_DIR    = deploy_config.ICONS_DIR
@@ -289,11 +293,25 @@ EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 _SYS_PATH_ORIG = None
 def set_sys_path():
-	"""
-	This will all be changed
-	"""
+	# Absolutely evil pile of badger poop in a bucket.
+	# This is being phased out as we switch to QShot 4
 	if __started__:
 		return
+
+	if 'qshot-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
+		# Don't do anything here. All paths should have been set by main QShot already
+		import _qshot_bootstrap
+		if not _qshot_bootstrap._STARTED:
+			import qshot.startup
+			qshot.startup()
+			return
+
+	if (os.getenv('QSHOT_DEV')=='1'
+		or os.getenv('QSHOT_BETA')=='1'
+		or EXECUTABLE=='houdini'):
+		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
+		return
+
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 
@@ -301,35 +319,16 @@ def set_sys_path():
 
 	syspath2.append(VENDOR_2022)   # ...qshot_deploy\qshot3-x\external
 	syspath2.append(VENDOR_DIR)    # ...qshot_deploy\qshot3-x\external
+	syspath2.append(_PACKAGES_DIR)    # ...qshot_deploy\qshot3-x\external
 	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
 		# DO NOT add qload/qsnap to path unless using the Maya beta release!
 		# This will be removed once 3.5 beta becomes the main branch
 		syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if 'dev' not in __file__:
-		# Deprecating this old piss
-		if deploy_config:
-			# Add the Qshot specific versions of a few packages. These also exist
-			# under S:/pipeline/qscripts, but we use the shot deploy versions here
-			for pkg in ('qdebug', 'qtemplates', 'qpath'):
-				if not any([pkg in f for f in sys.path]):
-					syspath2.append(deploy_config.SYS_PATH[pkg])
-		else:
-			# Brutal hacking - figure out how to do this w studio.env later
-			syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-			syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-			syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
-
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
-
-	if deploy_config:
-		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_35_EXPORT)
-		qs4  = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT4_EXPORT)
-		syspath2.append(qs35)
-		syspath2.append(qs4)
 
 	syspath3 = []
 	for p in syspath2 + sys.path:
@@ -339,7 +338,36 @@ def set_sys_path():
 				syspath3.append(p)
 	sys.path = syspath3
 
-	bootstrap_sqalchemy()
+def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
+	"""
+	Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
+	as we're completely refactoring how QShot is loaded in Maya
+	"""
+	# daniel gonna loooove this when he sees it!
+	syspath = [p for p in sys.path if 'qshot' not in p.lower()]
+	if os.getenv('QSHOT_DEV')=='1':
+		poopers = [
+			r'C:\qvisten_pipeline\SHITBALLS_ON_FIRE',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\external',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\packages',
+			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
+		]
+	else:
+		poopers = [
+			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
+			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
+			r'C:\qvisten_pipeline\qshot\vendor',
+		]
+	poopers.extend([
+		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
+		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
+		r'C:\qVisten_pipeline\qshot\qshoT-4',
+		r'C:\qVisten_pipeline\qshot\qshoT-4\external'
+	])
+	sys.path = poopers + syspath
 
 def _get_executable():
 	EXECUTABLE = 'python'
@@ -352,14 +380,18 @@ def _get_executable():
 	if 'mayapy' in sys.executable.lower():
 		EXECUTABLE = 'mayapy'
 	else:
-		for _k in ('maya','hiero','nuke','rv'):
+		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
 			if _k in sys.executable.lower():
 				EXECUTABLE = _k
 	return EXECUTABLE
 EXECUTABLE = _get_executable()
 
-LOCATION = 'oslo'
 
+# Need a way to check if machine is on Qvisten VPN - but for now, just hack it
+if HOSTNAME == 'desktop-28rhs0m':
+	LOCATION = 'jo_at_home'
+else:
+	LOCATION = 'oslo'
 # =============================================================================
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
@@ -494,9 +526,9 @@ def setup_logging(level=0,
 
 def setup_test_environment(default_username='unittest-user'):
 	from qshot.sql.database import DatabaseConfig
-	os.environ['QSHOT_SQLITE'] = 'True'
+	#os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
-	DatabaseConfig().init(sqlite=True)
+	DatabaseConfig(sqlite=True).init()
 	import qshot.startup
 	user = qshot.startup.create_default_user(name=default_username)
 
@@ -513,7 +545,9 @@ def bootstrap_sqalchemy():
 		except ImportError:
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
 			import MySQLdb
-		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
+		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
+		if sqla_path not in sys.path and sys.version_info.major==2:
+			sys.path.insert(1, sqla_path)
 
 	import sqlalchemy
 
@@ -532,3 +566,7 @@ def locate_imagemagick():
 		return local_dir
 	else:
 		return server_dir
+
+
+if __name__ == '__main__':
+	print('QShot version is {}'.format(__version__))

@@ -4,6 +4,7 @@ import sys, os
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import inspect
+from qshot.qsix import basestring
 
 tm = time.time()
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree

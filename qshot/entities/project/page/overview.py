@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 # Butt ugly code. This is just a quick hack that isn't really supported any longer
 
+from __future__ import division
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
@@ -60,8 +61,8 @@ class Page(entity_page.EntityPage):
 			self.content.sub_tabs.parent().hide()
 
 	def openProjectDir(self, *x):
-		import qshot.commands
-		qshot.commands.open_projectdir(self.project, self.widget)
+		from qshot.filesys.stuff import open_projectdir
+		open_projectdir(self.project, self.widget)
 
 	def loadBanner(self, cache=True):
 		banner_path = qshot.storage('project_banners')
@@ -109,7 +110,6 @@ class Page(entity_page.EntityPage):
 		if not cache:
 			self.gui.webView.settings().setObjectCacheCapacities(0,0,0)
 		self.gui.webView.setHtml(html)
-
 
 	def _add_view_HACKSCHMACK(self):
 		try:
@@ -171,7 +171,6 @@ class Page(entity_page.EntityPage):
 
 		self.gui.label.setText(u'''
 <table>
-    <tr><td><b>Client/Product:</b></td><td>{client}</td></tr>
     <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
     <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
     <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
@@ -186,8 +185,9 @@ class Page(entity_page.EntityPage):
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass
-	def settings_save(self):
+	def saveSettings(self):
 		pass
+
 
 	def uglyOldGalleryLoadingFunction(self,
 		                              filters = None,
@@ -220,22 +220,3 @@ class Page(entity_page.EntityPage):
 			                             caller = caller)
 		self.content.widget.setCursor(Qt.ArrowCursor)
 		return parentEntities # emit on loaded
-
-
-def demo():
-	from qshot.qt.window import MainWindow
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
-
-		def setupUi(self, parent):
-			page = Page(self, None, None)
-			self.setCentralWidget(page.widget)
-
-	Demo.launch(parent=None, dark=True)
-
-
-if __name__ == '__main__':
-	demo()

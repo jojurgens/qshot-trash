@@ -11,10 +11,20 @@ from . import _base as base
 
 SLATE_NAMING = 1
 
-def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
-				 optitrack=False, moco=False, shotgroup=None, name='', code='',
-				 auto_set_name=True, add_to_session=True, commit=True,
-				 naming=SLATE_NAMING, **kwargs):
+def create_slate(project,
+				 shots = None,
+				 unit = '',
+				 setup = '',
+				 shoot_start = None,
+				 shoot_end = None,
+				 moco = False,
+				 name = '',
+				 code = '',
+				 auto_set_name = True,
+				 add_to_session = True,
+				 commit = True,
+				 naming = SLATE_NAMING,
+				 **kwargs):
 	if commit and not add_to_session:
 		raise qshot.ArgumentError('Cannot commit without adding to session')
 
@@ -29,10 +39,9 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	project = base.resolve('Project', project)
 	shots = base.resolve('Shot', shots, joinedload=['sequence', 'assets'],
 						 force_return_list=True) if shots else []
-	shotgroup = base.resolve('Shotgroup', shotgroup,  project=project) if shotgroup else None
 
 	args = locals().copy()
-	[args.pop(k, None) for k in ('add_to_session', 'commit',
+	[args.pop(k, None) for k in ('add_to_session', 'commit', 'kwargs',
 								 'auto_set_name', 'x', 'shots')]
 
 	if not code:

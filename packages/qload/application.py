@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
 
 import os, sys, time
 import datetime as dt
@@ -15,6 +15,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import basestring, unicode, long
 qshot._QGRID_ENTITY = False
 
 if __name__=='__main__':
@@ -24,25 +25,38 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
-import qshot.core.application
+from qshot import api
 import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
 from qshot import Path
 from qshot import loggers
 import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
 
-from qload.constants import HOOKS, BUGFIX
-from qload import actions
-from qload import publish_scratch
+from . import constants as c
+from .context import Context
+from . import actions
+from . import publish_scratch
+from . import actions
+from . import load_2020
+from . import load as load_2023
+
+from .gui import sidebar
+if 0:
+	from . import paths
+
+from qshot.gui.readers import task as readtasks
 
 MAYA = 'maya' in sys.executable
 
-class QloadApp(qshot.core.application.Application):
-	id_2018 = ['QLoad', __version__]
-	_log = loggers.getLogger(__name__+'.APP')
-	__restarts__= 0
-	__name__ = 'QLoad'
+class QloadApp(object):
+	__id__ = ['QLoad', __version__]
+	id_2018 = __id__ # compatibility hack
+
+	_log = loggers.getLogger(__name__+'.QloadApp')
+	#__restarts__= 0
+	#__name__ = 'QLoad'
 
 	_preference_defaults = qshot.core.Application._preference_defaults.copy()
 	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
@@ -53,15 +67,112 @@ class QloadApp(qshot.core.application.Application):
 	    'show_publish_action': True,
 	    'show_new_asset_action': False,
 	    'sidebar_show_debug_buttons': False,
-	    'sidebar_show_workspace_combo': False}
+	    'sidebar_show_workspace_combo': False,
+		'show_quicklinks': False
+	}
 
 
-	def __init__(self, *args, **kwargs):
-		super(QloadApp, self).__init__(*args, **kwargs)
-		if not self.project:
-			self.set_project()
-		isinstance(self.gui, qshot.core.gui.Gui)
+	def __init__(self,
+	             project = '',
+	             overrides = None,
+	             save_prefs_to_db = False
+				 ):
+		defaults = getattr(self, '_preference_defaults', {})
+		self.preferences2018 = self._cls_preferences(
+			self, defaults, save_prefs_to_db) # type: prefs.Preferences
+
+		self.window = None
+		self._commands = {}
+		self.context = None
+		self._children = []
+
+		from qshot.core.gui import Gui
+		self.gui = Gui(self)
+
+		self._install_commands()
+
+		if project:
+			self.set_project(project)
+		else:
+			self.project = None
+
+		#isinstance(self.gui, qshot.core.gui.Gui)
 		isinstance(self.preferences2018, QloadPreferences)
+		self.megaRefactor = {
+			'entities': None,
+			'steps': None,
+			'hide_missing': False,
+			'published_only': False
+		}
+		self.api = QloadApi()
+		self.api.APP = self
+
+
+	def set_project(self, project=None, force=False):
+		self._log.debug('')
+		if project and project is getattr(self, 'project', None) and not force:
+			# bug: projectButton.changed is emitted twice
+			return
+		from qshot.api import Entity, cache
+		if isinstance(project, (api.Entity, api.cache.CachedEntity)):
+			self.project = project
+		elif isinstance(project, (dict, basestring, int, long)):
+			self.project = qshot.api.cache.ProjectCache2.get(project)
+		else:
+			self.project = project
+
+		if self.window:
+			self.window.logEntry('set_project',
+				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
+			self._log.info(str(project))
+			self.window.setProject(project)
+			self.window.sidebar.setProject(project)
+
+	def set_context(self, *args, **kwargs):
+		if args==(None,) and not kwargs:
+			self.context = None
+		else:
+			self.context = self.get_context(*args, **kwargs)
+		return self.context
+
+	def get_context(self,
+					entities           = None,
+					current_entities   = None,
+					project            = None,
+					tasks              = None,
+					current_tasks      = None,
+					variations         = None,
+					current_variations = None,
+					versions           = None,
+					current_version    = None,
+					steps              = None,
+					paths              = None,
+					**swallow):
+		if entities and not current_entities:
+			current_entities = [entities[0]]
+		if current_entities and not project:
+			project = current_entities[0]['project']
+		args = {k: v for k, v in locals().items() if k not in ('self', 'swallow')}
+		args.update(**swallow)
+		context = Context(**args)
+		return context
+
+	def update_context(self, **kwargs):
+		self.context._context_update(**kwargs)
+
+	def connect(self, child):
+		"""
+		Children may connect themselves to the app, in order to recieve the
+		context each time it is changed.
+		"""
+		if child not in self._children:
+			self._log.debug('Connected child %s to app' % child)
+			self._children.append(child)
+		return self
+	_app_connect = lambda slf, *x: slf.connect(*x)
+
+	def register_widget(self, objectName, widget, *x, **xx):
+		self.connect(widget)
 
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
@@ -77,20 +188,73 @@ class QloadApp(qshot.core.application.Application):
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 
-	def set_project(self, project=None, force=False):
-		self._log.debug('')
-		if project and project is getattr(self, 'project', None) and not force:
-			# bug: projectButton.changed is emitted twice
+	def megaRefactorMethod(self, what, args):
+		if what=='reload20298':
+			files = self.api.get_files(**self.megaRefactor)
+			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
 			return
-		super(QloadApp, self).set_project(project)
-		qshot.core.application.Application.set_project # ide helper
 
-		if self.window:
-			self.window.logEntry('set_project',
-				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
-			self._log.info(str(project))
-			self.window.setProject(project)
-			self.window.sidebar.assetList.load(project['code'])
+		#if what=='refresh_context':
+		#	return
+
+		load = False
+		#entities, steps = args.get('entities'), args.get('steps')
+
+		if what=='set_gui_option':
+			self.megaRefactor.update(args)
+			load = True
+		elif what=='entitiesSelected':
+			entities = args.get('entities')
+			if not entities or entities[0] in ('Favorites', 'Recent', 'References'):
+				self.megaRefactor['entities'] = entities
+				files = self.api.get_files(**self.megaRefactor)
+				self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
+			else:
+				entities = args.get('entities')
+				if entities != self.megaRefactor['entities']:
+					if entities:
+						print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
+					else:
+						print('Entities changed: None')
+					self.megaRefactor['entities'] = entities
+					self.loadTasks(entities)
+					load = True
+				else:
+					print('Entities not changed')
+
+		elif what=='tasksSelected':
+			steps = [x['step'] for x in args['tasks']]
+			if steps != self.megaRefactor['steps']:
+				print('Steps changed: ' + ', '.join(steps))
+				self.megaRefactor['steps'] = steps
+				load = True
+			else:
+				print('Steps not changed')
+
+		if load:
+			entities = self.megaRefactor['entities']
+			self.currentEntity = entities[0]
+
+			files = self.api.get_files(**self.megaRefactor)
+			self.set_context(entities, steps=self.megaRefactor['steps'])
+			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
+			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
+
+			# Set context debug text in gui
+			##self.WINDOW._afterSetContext()
+
+	def loadTasks(self, entities):
+		taskGrid = self.window.sidebar.taskListWidget.grid
+		if not entities:
+			taskGrid.clear()
+
+		tasks = self.api.fetch_tasks(entities)
+		selectedSteps = taskGrid.selectedData()
+		selectedSteps = [x['id'] for x in selectedSteps
+						 if x['step']!='design']
+		taskGrid.VIEW.blockSignals(True)
+		taskGrid._loadGrid(tasks, slectRows=selectedSteps)
+		taskGrid.VIEW.blockSignals(False)
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -99,14 +263,11 @@ class QloadApp(qshot.core.application.Application):
 		if self.window:
 			self.window.logEntry('execute '+operation, args)
 
-		if operation == HOOKS.publish:
-			self.show_qpublish()
-
 		#elif operation=='register_custom_file':
 		#	self.register_custom_file(**args)
 
-		elif operation=='reloadAfterSettingCurrentFile':
-			self.window._reloadWindow()
+		if operation=='reloadAfterSettingCurrentFile':
+			self.execute_command('reload20298', {})
 
 		elif operation=='add_favorite':
 			self.preferences2018.add_favorite(self.context)
@@ -116,7 +277,7 @@ class QloadApp(qshot.core.application.Application):
 			from qshot.qt import QtCore
 			slected = self.window.sidebar.assetList.listWidget.selectedItems()[0].data(1, QtCore.Qt.EditRole)
 			if slected=='Favorites':
-				self.window._reloadWindow()
+				self.execute_command('reload20298', {})
 
 		elif operation in self._commands \
 		   or operation.startswith('register'):
@@ -124,38 +285,75 @@ class QloadApp(qshot.core.application.Application):
 				self.show_warning('Nothing selected')
 				return
 
-			if args.get(BUGFIX.pass_context_to_integrator):
+			if args.get(c.BUGFIX.pass_context_to_integrator):
+				qshot.RAISE_HELL('pass_context_to_integrator')
 				context = args['context']
 			else:
 				context = self.context
 
-			if args.get(BUGFIX.pass_filepath_to_integrator):
+			if args.get(c.BUGFIX.pass_filepath_to_integrator):
+				qshot.RAISE_HELL('pass_filepath_to_integrator')
 				filepath = args['filepath']
 			else:
-				filepath = context.filepath
+				use_ma = operation not in (c.REFERENCE_PUBFILE,
+										   c.REFERENCE_DEFAULT,
+										   c.IMPORT_FILE)
+				filepath = context.filepath(dev=use_ma)
 
-			return super(QloadApp, self).execute_command(operation,
-			                                               {'filepath': filepath,
-			                                                'context': context})
+			args = {
+				'variation': context.current_variations[0],
+				'filepath': filepath,
+			}
+			#return super(QloadApp, self).execute_command(operation, args)
+			if self._commands and operation in self._commands._commands:
+				self._execute_with_catch(self._commands._execute_command, operation, **args)
+			else:
+				qshot.RAISE_HELL('2rfq2f2qfq2fw2fqwf')
 
-		elif operation in (HOOKS.open_file, HOOKS.import_file, HOOKS.launch_file,
-		                   HOOKS.reference_file, HOOKS.reference_workfile,
-		                   HOOKS.reference_pubfile, HOOKS.reference_default,
-		                   HOOKS.create_file, HOOKS.register_existing_file):
+		elif operation in (c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
+		                   c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
+		                   c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
+		                   c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
-		else:
-			publish_scratch.APP_execute_command(self, operation, args,
-		                                    qshot.core.application.Application)
 
-	def show_qpublish(self):
-		import qpublish.qpublish as qp
-		widget = qp.QPublish()
-		widget.update_publish_plugin_list()
-		widget.show()
-		self.registry.things['qpublish'].append(weakref.proxy(widget))
-		return widget
+		elif operation==c.CREATE_THUMBNAIL:
+			publish_scratch.APP_execute_command(
+				self, operation,
+				{'entities': self.context.current_variations})
+
+		else:
+			args = {
+				'variation': self.context.current_variations[0],
+				'filepath': self.context.current_variations[0].dev_path,
+			}
+			publish_scratch.APP_execute_command(self, operation, args)
+
+	def _execute_with_catch(self, func, *args, **kwargs):
+		if os.getenv('USERNAME')=='jo.jurgens': # ok
+			func(*args, **kwargs)
+		else:
+			try:
+				func(*args, **kwargs)
+			except UserWarning as err:
+				self.gui.show_warning(str(err))
+			except Exception as err:
+				err_name = err.__class__.__name__
+				if 'IntegratorFileMissingError' in err_name\
+				   or 'IntegratorFolderMissingError' in err_name:
+					self.gui.show_warning(str(err))
+				else:
+					self.gui.show_error(str(err), err_name)
+					self.raise_exception(err)
+
+	#def open_file(self, filepath='', variation=None):
+	#	actions.OpenCommand.execute # navigation helper
+	#	args = {
+	#		'variation': variation or self.context.current_variations[0], # type: paths.AssetVariation
+	#		'filepath': filepath or variation.dev_path
+	#	}
+	#	self._execute_with_catch(c.OPEN_FILE, args)
 
 	def __slots(self): pass
 
@@ -165,16 +363,16 @@ class QloadApp(qshot.core.application.Application):
 		if operation!='log':
 			self._log.debug(operation)
 
-		if operation=='integrator_save_snapshot-START':
+		if operation=='save_snapshot-START':
 			window._toolBar._busySpinnner.show()
-			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(True)
+			window._toolBar._actions[c.SAVE_SNAPSHOT].setDisabled(True)
 			# damnit, cant get that stupid spinner widget to show
 			window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON = True
 
-		if operation==HOOKS.save_snapshot:
+		if operation==c.SAVE_SNAPSHOT:
 			window._toolBar._busySpinnner.hide()
 			window._toolBar._busySpinnner.setVisible(False)
-			window._toolBar._actions[HOOKS.save_snapshot].setDisabled(False)
+			window._toolBar._actions[c.SAVE_SNAPSHOT].setDisabled(False)
 			del(window.SAVING_SNAPSHOT_DONT_ENABLE_BUTTON)
 
 		# hackbang because of silly scratch module
@@ -183,45 +381,46 @@ class QloadApp(qshot.core.application.Application):
 				self.window.logEntry(data.pop('operation'), data)
 			return
 
-		if operation in (HOOKS.create_file,
-		                 HOOKS.open_file,
-		                 HOOKS.save_as,
+		if operation in (c.CREATE_FILE,
+		                 c.OPEN_FILE,
+		                 c.SAVE_AS,
 		                 'register_workfile',
-		                 HOOKS.register_existing_file,
-		                 HOOKS.save_snapshot,
-		                 HOOKS.create_thumbnail,
-		                 HOOKS.reference_file,
-		                 HOOKS.reference_workfile,
-		                 HOOKS.reference_default,
-		                 HOOKS.reference_pubfile,
-		                 HOOKS.unload_reference,
-		                 HOOKS.load_reference,
-		                 HOOKS.remove_reference,
+		                 c.REGISTER_EXISTING_FILE,
+		                 c.SAVE_SNAPSHOT,
+		                 c.CREATE_THUMBNAIL,
+		                 c.REFERENCE_FILE,
+		                 c.REFERENCE_WORKFILE,
+		                 c.REFERENCE_DEFAULT,
+		                 c.REFERENCE_PUBFILE,
+		                 c.UNLOAD_REFERENCE,
+		                 c.LOAD_REFERENCE,
+		                 c.REMOVE_REFERENCE,
 		                 'shithack_copy_thumbnail'):
-			# FIXME: may get two reloads on integrator_create_file/register_workfile
+			# FIXME: may get two reloads on create_file/register_workfile
 			if self.window:
 				# I've worked very hard to make this as confusing as possible.
 				# Did I do a good job?
 				context = data.get('context', self.context) # huh?
-				##self.window.mainTab.loadShit([data['entity']], context)
-				self.window.mainTab.loadShit([context.entity], context)
+				self.megaRefactorMethod('reload20298', {})
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
 
-		if operation in (HOOKS.create_file,
-						 HOOKS.open_file,
-						 HOOKS.reference_file,
-						 HOOKS.reference_workfile,
-						 HOOKS.reference_default,
-						 HOOKS.reference_pubfile):
-			self.preferences2018.add_to_recent(data['context'])
+		if operation in (c.CREATE_FILE,
+						 c.OPEN_FILE,
+						 c.REFERENCE_FILE,
+						 c.REFERENCE_WORKFILE,
+						 c.REFERENCE_DEFAULT,
+						 c.REFERENCE_PUBFILE):
+			self.preferences2018.add_to_recent(operation,
+											   data['filepath'],
+											   data['variation'])
 
 	def reload(self, **args):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGridFromPage(highlight=1000)
 
 	def _reload_app(self):
-		import manage
+		from . import manage
 		manage.reload_app(self)
 
 	def __register_custom_file(self, **kwargs):
@@ -233,17 +432,106 @@ class QloadApp(qshot.core.application.Application):
 		           "\n\nThe pipeline step will be set to '%s' (select a"
 		           " different step in the main file list first to change this)"
 		           ) % (filestr.replace('\\','/'), self.app.context.step)
-		reply = self.app.gui.show_question(message, 'Register Custom File')
+		reply = self.app.window.showQuestion2(message, 'Register Custom File')
 		result = []
 		if reply:
 			for f in files:
 				args =  {'filepath': f,
 					     'context': self.app.context}
-				x = self.app._commandManager._execute_command(HOOKS.register_existing_file,
+				x = self.app._commandManager._execute_command(c.REGISTER_EXISTING_FILE,
 															  f, self.app.context)
 				result.append(x)
 			return result
 
+	def shutdown(self, _savePreferencesOnShitdonw2020=False):
+		if _savePreferencesOnShitdonw2020 and self.preferences2018:
+			self.preferences2018.save_preferences()
+		# Reset self.__dict__ to remove any references to Qt objects,
+		# in order to avoid crashes when Python exits.
+		# Todo? Close threads?
+		# Not sure if any of this is needed
+		self.gui.__dict__ = {}
+		#self.registry.__dict__ = {}
+		self.__dict__  = {}
+		try:
+			import qshot.sql.session as session
+			session.SESSION.close()
+			if session.EVENTLOG_SESSION:
+				session.EVENTLOG_SESSION.close()
+		except Exception as err:
+			if 'Lost connection to MySQL server during query' not in str(err):
+				six.reraise(*sys.exc_info())
+
+
+class QloadApi(object):
+	def fetch_tasks(self, parent_entities):
+		entity = parent_entities[0]
+		tasks = readtasks.fetch_linked_tasks('Asset', [entity])
+
+		tasksByStep = {t['step']: t for t in tasks['data']}
+		data = []
+		steps = qshot.config.tasks.get_steps(entity['entity_type'],
+											 entity['project']['code'])
+		steps = {st.code: st for st in steps}
+		for step in steps:#sorted(steps, key=lambda st: st.weight): # step = steps[1]
+			task = tasksByStep.get(step, {})
+			step = steps[step]
+			entry = {
+				'step':   step.code,
+				'usernames':task.get('usernames', ''),
+				'status': task.get('status', ''),
+				'bid':    task.get('bid_days', ''),
+				'worked': task.get('worked', ''),
+
+				'id':     step.weight,
+				'code':  '%05d' % step.weight,
+				'entity_type': entity['entity_type'],
+				'projectname': entity['project']['code']
+			}
+			data.append(entry)
+			#if task.get('status'):
+			#	entry['']
+		data = sorted(data, key=lambda x: x['id'])
+		return data
+
+	def get_files(self,
+				  entities, # type: list
+				  steps, # type: list
+				  hide_missing=False,
+				  published_only=False):
+		sqh.replace_sessions(caller=__name__+'MainWidget.get_files') # Reconnect before loading files in qload
+
+		if not isinstance(entities, (list, tuple)):
+			raise TypeError('entities should be list')
+
+		if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
+			or getattr(self.APP.WINDOW, '_customSelection', None)):
+			files = load_2020.load_custom_filelist(self.APP, entities[0])
+			self.APP.WINDOW._customSelection[0] # depr
+		else:
+			filters = {
+				'steps': steps,
+				'hide_missing': hide_missing,
+				'published_only': published_only
+			}
+
+			# filter hack @9e4901
+			# Simplify entity data so that it only contains what is needed.
+			# Not really necessary, but makes debugging easier
+			data = []
+			for ent in entities:
+				entry = {}
+				data.append(entry)
+				for k in ('id','code','type','type','entity_type',
+						  'project', 'path_root', 'path_ref'):
+					entry[k] = ent.get(k)
+
+			if entities[0]['project'].path_template == 2023:
+				files = load_2023.load_filelist_2023(data, filters)
+			else:
+				files = load_2020.load_filelist_2020(data, filters)
+
+		return files
 
 class QloadPreferences(qshot.core.preferences.Preferences):
 	_FUNKY_PREFS_REFACTOR_2020 = True
@@ -286,9 +574,9 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 			return data
 		return {}
 
-	def add_to_recent(self, context, operation='x'):
-		project = str(context.project.id)
-		filepath = str(context.filepath)
+	def add_to_recent(self, operation, filepath, variaton):
+		project = str(variaton.project.id)
+		#filepath = str(variaton.filepath)
 
 		entry = [filepath, operation,
 				 dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')]
@@ -344,7 +632,7 @@ QloadApp._cls_preferences = QloadPreferences
 ##	# Not in use - just trying to figure this out...
 ##
 ##	def import_file             (self): pass
-##	def reference_pubfile       (self): pass
+##	def c.REFERENCE_PUBFILE       (self): pass
 ##	def launch_file             (self): pass
 ##	def create_file             (self): pass
 ##	def save_as                 (self): pass

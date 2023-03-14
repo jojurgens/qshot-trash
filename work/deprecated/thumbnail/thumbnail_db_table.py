@@ -1,7 +1,11 @@
+from __future__ import print_function
 import datetime
 from qshot import Path
 from qshot.sql.helpers import execute
 import ujson
+from qshot.qsix import basestring
+from qshot.qsix import long
+from qshot.qsix import map2
 
 keys = [
     'MISSING',
@@ -76,7 +80,7 @@ def sync_versions():
 		try:
 			thumbdata = eval(ent['_thumbnail'])
 		except:
-			print ent['id'], ent['_thumbnail']
+			print(ent['id'], ent['_thumbnail'])
 
 		thumb = Thumbnail(code='Version/%s/%s' % (ent['projectname'],ent['code']),
 			              version_id=ent['id'],
@@ -94,7 +98,7 @@ def sync_versions():
 			if hasattr(thumb, k) \
 			   and not k.endswith('_id'):
 				if isinstanc2e(v, (list,tuple,dict)):
-					v = ','.join(map(str, v))
+					v = ','.join(map2(str, v))
 				elif isinstance(v, dict):
 					v = str(v)
 				elif v and not isinstance(v, (basestring, datetime.date, datetime.date, int, long, float)):
@@ -103,7 +107,7 @@ def sync_versions():
 			elif v not in (0,None,''):
 				extra_data[k] = v
 		if extra_data:
-			print extra_data
+			print(extra_data)
 			thumb.data = extra_data
 
 		thumb.add_to_session()
@@ -127,7 +131,7 @@ def sync_gallery():
 		try:
 			thumbdata = eval(ent['_thumbnail'])
 		except:
-			print ent['id'], ent['_thumbnail']
+			print(ent['id'], ent['_thumbnail'])
 
 		thumb = Thumbnail(code='Gallery/%s/%s' % (ent['projectname'],ent['code']),
 			              gallery_id = ent['id'],
@@ -154,7 +158,7 @@ def sync_gallery():
 			elif v not in (0,None,'') and k not in ('filmstrip','thumbnail'):
 				extra_data[k] = v
 		if extra_data:
-			print extra_data
+			print(extra_data)
 			thumb.data = extra_data
 
 		thumb.add_to_session()

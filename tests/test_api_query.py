@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 
 import os, sys
 os.environ['QSHOT_SQLITE'] = 'True'
@@ -11,7 +13,7 @@ import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
 import qshot.api.query_helpers as query_helpers
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata

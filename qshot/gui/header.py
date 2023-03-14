@@ -1,22 +1,23 @@
 from __future__ import print_function, absolute_import, division
 
-import os, time
+import os, time, sys
 import qshot
 import _qshot_bootstrap
 from qshot import Path
 from qshot import loggers
+from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.application
 import qshot.qt.qthelpers as qth
+import qshot.qt.style as qtstyle
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.qt.style.stylesheet.dark as dark_colors
 import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
-import qshot.lib.debug
-import qshot.commands as qscommands
+import qshot.filesys.stuff as fsstuff
 import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
@@ -25,19 +26,22 @@ import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
 import qshot.gui.menus as menus
 
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
-_moreDebugButtons = False # qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
+_debugButtons = qshot.DEBUGMODE
+_moreDebugButtons = False
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
-    'button_logwindow':  qshot.DEBUGMODE,
-    'button_tooltip':    qshot.DEBUGMODE,
+    'button_logwindow':  _debugButtons,
+    'button_tooltip':    _debugButtons,
     'button_reload':     _moreDebugButtons,
     'button_restart':    _moreDebugButtons,
-    'button_save':       qshot.DEBUGMODE,
+    'button_save':       _debugButtons,
     'button_wing':       _moreDebugButtons,
     'button_debugMenu':  False,
-	'button_timing':     qshot.DEBUGMODE,
+	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
 	'button_help':       True,
     'note_count_thread': False
@@ -129,6 +133,41 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
 		#self._setup_noteCountLabel()
+		self.toggleBar(qproject=False)
+		self.widget.setMaximumHeight(100)
+
+		def qt5_being_stupid(event):
+			self._stupidButtonStyleSheetFix()
+			QtGui.QWidget.showEvent(self.widget, event)
+		self.widget.showEvent = lambda event: qt5_being_stupid(event)
+
+	def _stupidButtonStyleSheetFix(self):
+		for butt in (self.pageLink_Project, self.pageLink_User,
+					 self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages):
+			butt.setAutoFillBackground(True)
+			butt.setStyleSheet("""
+                     QPushButton{
+                          color:rgb(74,74,74);
+						  background-color: rgb(245,245,245);
+						  border: 0px solid transparent;
+                      }
+                      QPushButton:hover{
+                          color:orange;
+                      }
+                      QPushButton:checked{
+                          color: blue;
+                      }
+                      QPushButton:focus:pressed {
+                           color:orange;
+                      }
+				""")
+
+	def toggleBar(self, qproject=False):
+		qprojectCurrent = self.subTopBar_qproject.isVisible()
+		self.subTopBar.setVisible(not qproject)
+		self.subTopBar_qproject.setVisible(qproject)
+		if not qproject and qprojectCurrent:
+			QtGui.QApplication.processEvents()
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -160,8 +199,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 	def openProjectDir(self):
 		LOG.debug('')
-		self.makeMinimalGui()
-		qscommands.open_projectdir(self._parent.project, self.widget)
+		fsstuff.open_projectdir(self._parent.project, self.widget)
 
 	"""
 	def __set_note_count(self, all_notes=None, new_notes=None):
@@ -187,7 +225,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		if count_new:
 			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet(dark_stylesheet.noteCountLabel)
+			self.noteCountLabel.setStyleSheet(qtstyle.STYLESHEET.noteCountLabel)
 			self.noteCountLabel.show()
 
 		elif all_notes:
@@ -242,16 +280,17 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 					self._parent.currentPage().reloadGridFromPage()
 
 	def _addButtons(self):
-		def button(icon, tip, clicked, objectName='', fixedSize=None):
+		def button(icon, tip, clicked, objectName='', fixedSize=None, **kwargs):
 			assert isinstance(objectName, basestring)
 			if not objectName:
 				objectName = '%sButton' % tip.replace(' ', '')
 			fixedSize = fixedSize or (30, 16)
-			return qtw.PushButton(self._parent, '', icon,
+			return qtw.PushButton(self._parent, kwargs.pop('text', ''), icon,
 								  flat=True, fixedSize=fixedSize,
 								  toolTip = tip,
 								  clicked = clicked,
-								  parentLayout = self.horizontalLayout_3)
+								  parentLayout = self.horizontalLayout_3,
+								  **kwargs)
 
 		lay = self.horizontalLayout_3
 
@@ -259,16 +298,24 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 								lambda x: self._parent.setPage('Help', None))
 
+		if qshot._PY3:
+			butt = button(qicons.logos.python.QIcon,
+						  ' '.join(sys.version), None, 'py3butt',
+						  text = 'Python 3',
+						  styleSheet='color:red; font-weight: bold')
+			butt.setFixedWidth(100)
+
+
 		if _OPTIONS['button_qlaunch']:
 			self.qlaunchButton = button(qicons.qvisten.qvisten_bw.QIcon, 'QLaunch', None)
 			self.qlaunchButton.clicked.connect(lambda: toggleQlaunch(self.appx, self.qlaunchButton))
 
 		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-						        lambda *x: self._parent.settingsWrite())
+						        lambda *x: self._parent.saveWindowSettings())
 
 		if _OPTIONS['button_reload']:
-			qshot.lib.debug.build_debug_button('reload', self.widget, lay)
+			qdebug_widgets.makeReloadButton(self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
 			b = button(qicons.icons.info_12.QIcon,
@@ -276,7 +323,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			                       lambda: qth.addWidgetToolTips(self.appx.window))
 
 		if _OPTIONS['button_wing']:
-			qshot.lib.debug.build_debug_button('wing', self.widget, lay)
+			qdebug_widgets.makeWingButton(self.widget, lay)
 
 		if _OPTIONS['button_debugMenu']:
 			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -315,19 +362,19 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			warnings.append(dev_version)
 		if QT_VERSION != 'PyQt4':
 			warnings.append(QT_VERSION)
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			warnings.append('Test DB')
-		elif qshot.database_config.sqlite:
+		elif qshot.database_config().sqlite:
 			warnings.append('SQLITE')
 
-		if qshot.database_config.test_db:
+		if qshot.database_config().test_db:
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
 		#else:
-		#	self.test_db_warning.setText('database: %s' % qshot.database_config.hostname)
+		#	self.test_db_warning.setText('database: %s' % qshot.database_config().hostname)
 
-		if dev_version or qshot.database_config.test_db:
+		if dev_version or qshot.database_config().test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 	def _addGitInfo(self):
@@ -402,20 +449,21 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
 	def _setStyleSheet(self):
-		setStyle = self.appx.gui.set_widget_stylesheet
-		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
-		setStyle('headerStyle',  self.subTopBar,             'subHeader')
-		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
+		LOG.nag('')
+		headerStyle = qtstyle.STYLESHEET.headerStyle
+		self.top_navBar_scrollArea.setStyleSheet(headerStyle('header')) # qtstyle
+		self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
 
 		for k, widget in self.__dict__.items():
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
-				setStyle('headerStyle',  widget,  'topHeaderButtons')
+				widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
+		self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
 
 		# This makes ToolButton menu dark when torn off:
 		self.top_navBar_scrollAreaWidgetContents\
-			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
-				           .format(dark_colors.look.colors.window))
+			.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
+				           .format(*qtstyle.Colors.window))
 
 	def _updateProjectButton(self, project, icon=None, showCow=True):
 		if project:
@@ -475,7 +523,7 @@ class ProjectNavBar(object):
 
 	def __init__(self, header):
 		self._header = header
-		self._mainWindow = header._parent
+		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
 		self._buttons = {}
 
 		for k, widget in self._header.__dict__.items():
@@ -500,6 +548,11 @@ class ProjectNavBar(object):
 		self._header.pageLink_Pages.setMenu(menu)
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
+
+		if qshot._QPROJECT:
+			menu = custom_pages.QProjectPagesMenu(self._header.pageButtonMenu,
+												  self._header)
+			self._header.pageLink_qprojectPages.setMenu(menu)
 
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)
@@ -609,7 +662,7 @@ class StatusBarContents(object):
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-	@qshot.swallow
+	@qshot.catch_errors
 	def setStatusbarInfo(self, page=None, selectedRowsData=None, clear=False, caller=None):
 		if clear:
 			text = ''
@@ -694,7 +747,7 @@ class NoteCountThread(QtCore.QThread):
 		self.sleep_seconds = sleep_seconds
 
 	def run(self):
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			return
 		# Do not execute queries here, just tell the main thread to do stuff?
 		while 1:

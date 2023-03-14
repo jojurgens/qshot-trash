@@ -1,17 +1,20 @@
 from __future__ import print_function
+from qshot.qsix import basestring, range2
+
 import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, isdeleted
-import qshot.qt.qthelpers as qth
 from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+import qshot.qt.style as qtstyle
+import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
+from qshot.apps import qproject
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -25,10 +28,10 @@ RESTORE_TAB_SELECTION = False # crashy
 
 class PageManager(QtGui.QWidget):
 	pages = {
-	    'standalone_pages': ['Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                         'SmLightSetup', 'TaskWork', 'Work', 'Role',
-	                         'Qa_activities', 'Qa_hours', 'Skattefunn',
+	    'standalone_pages': ['Help', 'MyTasks', 'Tasks', 'ColumnSchema',
+	                         'User', 'Note', 'Ticket', 'Candidate',
+	                         'SmLightSetup', 'TaskWork', 'Work',
+	                         'Qa_hours', 'Skattefunn', 'TaskGroupDefault'
 	                         ],
 
 	    'Note': {},
@@ -50,6 +53,7 @@ class PageManager(QtGui.QWidget):
 	    'Cutlist': {},
 	    qshot.constants.GALLERY:{}
 	}
+	pages['standalone_pages'].extend(qproject.ENTITY_TYPES)
 	for p in pages['standalone_pages']:
 		pages[p] = None # backw comp
 	del p
@@ -330,9 +334,14 @@ class PageManager(QtGui.QWidget):
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)
 				if not os.getenv('QSHOT_SQLITE'):
-					defaultProject = qshot.config.projects.default_projects['default']
-					testProject = self.app18.cache.projects.get(defaultProject)
-					self.window().gui._updateProjectButton(testProject)
+					try:
+						defaultProject = qshot.config.projects.default_projects['default']
+						testProject = self.app18.cache.projects.get(defaultProject)
+						self.window().gui._updateProjectButton(testProject)
+					except Exception as err:
+						# Probably default project project found - possibly because
+						# we're running with a clean new Qshot
+						qshot.report_exception()
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
@@ -554,7 +563,7 @@ class PageSet(QtGui.QTabWidget):
 		                self._fixStupidTabNames(self._tabs[-1]['title']))
 		tabWidget.setObjectName(self._tabs[-1]['objectName'])
 
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			self.setTabIcon(i, QtGui.QIcon())
 
 		# Create the NEXT available tab with 'Add Tab' text
@@ -577,7 +586,7 @@ class PageSet(QtGui.QTabWidget):
 		nextTab = SecondaryTab(self, self.pageType, self.project)
 		nextTab.secondaryTabShown.connect(self._addNewTab)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
-		for i in range(self.count()):
+		for i in range2(self.count()):
 			self.setTabIcon(i, qicons.gui.transparent.QIcon)
 		##self.setTabIcon(self.count()-1,
 		##                qicons.Icon(qicons._ROOT, 'applications/subversion/added12.png').QIcon)
@@ -624,9 +633,8 @@ class PageSet(QtGui.QTabWidget):
 
 	def _setStyleSheet(self):
 		if qshot._GUI_STYLE != 'light':
-			import qshot.qt.style.stylesheet.dark_stylesheet as style
-			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
-			                              '/*xxx*/ border-right:')
+			qss = qtstyle.STYLESHEET.DARK_TABS.replace('/*xxx*/ border-bottom:',
+			                                           '/*xxx*/ border-right:')
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):

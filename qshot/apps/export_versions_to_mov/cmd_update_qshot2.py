@@ -15,6 +15,7 @@ if __name__=='__main__':
 # -----------------------------------------------------------------------------
 ##import qshot
 ##qshot.wing()
+from qshot.qsix import unicode
 import argparse
 from qshot import Path
 

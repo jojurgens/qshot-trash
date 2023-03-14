@@ -2,6 +2,8 @@
 #  Get fm and qs hours for specific time range, not just one week at a time
 
 from __future__ import absolute_import
+from qshot.qsix import range2, map2
+
 import logging
 import datetime as dt
 import qshot
@@ -30,7 +32,7 @@ def _merge_qshot_qore_hours(user, dates=None):
 	fm_vertical = fm_read.rotate_fm_rows(fm_horizontal)
 	#row for row in fm_vertical if row['s']
 	if qdbg.MAP_STUFF:
-		fm_vertical = map(qdbg.FmVerticalEntry, fm_vertical)
+		fm_vertical = map2(FmVerticalEntry, fm_vertical)
 
 	# Debug: Remove all entries without values, just to make it easier to hunt down bugs
 	#if qshot.DEBUGMODE:
@@ -70,8 +72,8 @@ def _get_fm_hours(user, dates=None):
 	months = sorted(set([d.month for d in dates]))#type: ignore
 	filters = {
 		'conditions': [['sheet_employee_id', 'is', user['fm']],
-							['sheet_year', 'is', config.YEAR],
-							['sheet_month', 'is', months]],
+					   ['sheet_year', 'is', config.YEAR],
+					   ['sheet_month', 'is', months]],
 		'operator': 'all'}
 	# The original Qore/Filemaker row, with individual columns per day
 	fm_horizontal = fm_read.get_fm_hours(filters,
@@ -105,8 +107,8 @@ def _get_fm_hours(user, dates=None):
 		try:
 			print(u'\n'.join(text))
 			raise RuntimeError(u'Duplicate Qore rows on %s, %s'
-								  % (user['code'],
-									 dt.datetime.now().strftime('%Y-%m-%d')))
+							   % (user['code'],
+								  dt.datetime.now().strftime('%Y-%m-%d')))
 		except:
 			from qshot.lib.qdebug import reporter
 			reporter.report_exception()
@@ -118,7 +120,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	for gui display
 	"""
 	week_start = h.days_in_week(config.YEAR, week)[0]
-	week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
 
 	def get_fm_qs_rows():
@@ -273,4 +275,4 @@ def get_weekview_hours(user, week, hide_empty=False):
 			if any([d.get('hours') for d in row['days'].values()]):
 				merged_rows2.append(row)
 		return merged_rows2
-	return merged_rows.values()
+	return list(merged_rows.values())

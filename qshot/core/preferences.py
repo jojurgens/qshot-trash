@@ -1,15 +1,14 @@
 from __future__ import print_function
 from __future__ import absolute_import
+from qshot.qsix import basestring, long, map2, cPickle
 
 __all__ = ['Preferences']
 import time
-import warnings
+import datetime as dt
 from copy import deepcopy
 
 import qshot
 from qshot import loggers
-
-#_LOG = loggers.getLogger(__name__)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.core_preferences')
 
 class _Constants(object):
@@ -227,7 +226,10 @@ class Preferences(object):
 		# Auto save state for widgets that have a getWidgetState method.
 		# These are saved to the `widgets` dict, keyed by objectName
 		widgets = {}
-		for item in self._app.registry.connected_list:
+		connected = (self._app.registry.connected_list
+					 if hasattr(self._app, 'registry')
+					 else self._app._children)
+		for item in connected:
 			# Loop through all widgets that are known to app and call the relevant
 			# getWidgetState on those that have that method.
 
@@ -245,7 +247,7 @@ class Preferences(object):
 				elif prefs:
 					self.widgets[name] = state
 
-		for item in self._app.registry.connected_list:
+		for item in connected:
 			if hasattr(item, 'getPrefs2020'):
 				prefs = item.getPrefs2020()
 				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
@@ -318,7 +320,7 @@ class QtSettings(object):
 				try:
 					value = self._qsettings.value(k)
 					self._saved_settings[k] = value
-				except TypeError as err:
+				except Exception as err: # TypeError, UnicodeDecodeError
 					msg = "app.preferences: QVariant %s" % k
 					self._app.report_message(msg, level='error')
 
@@ -350,11 +352,7 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-try:
-	import cPickle as pickle
-except ImportError:
-	import pickle
-import datetime as dt
+
 def check_type(app, prefix, data):
 	from qshot.qt import QtCore, Qt
 	if data is None:

@@ -1,19 +1,16 @@
 from __future__ import print_function
+from __future__ import division
 from qshot.qsix	import basestring, long
+from qshot.qsix import map2
 
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
            'STATUS_GROUPS', 'STATUSES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
-# ------------------------------------------------------------------------------
-# set sys.path
-import time,os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
 
+
+# This module is used by qshot.api.rest, which needs to be able to run without Qt.
+# Some functions require `qshot.qt.style`, but do not import it up here.
 import qshot
 import qshot.icons2 as _qicons
 import qshot._timing as _timing
@@ -23,9 +20,9 @@ try:
 	import qshot.config.tasks.step as cnf_step # circular import
 except:
 	# goddamn py3 import problem - try the old way
-	import step_status_config as stconf
-	from step_status_config import STEP_STATUS_CONFIG, get_step_icon
-	import step as cnf_step # circular import
+	from . import step_status_config as stconf
+	from .step_status_config import STEP_STATUS_CONFIG, get_step_icon
+	from . import step as cnf_step # circular import
 
 
 _ = qshot.sdict
@@ -260,7 +257,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 			codes = []
 			for stp, statuses in task_statuses.items():
 				codes.extend(statuses)
-			codes = sorted(set(map(str, codes)))
+			codes = sorted(set(map2(str, codes)))
 		else:
 			codes = task_statuses.get(step)
 		if not codes:
@@ -376,7 +373,7 @@ def _map_statuslist(status_list, step='', unique=False):
 			# stupid bug - we are assuming that we actually have more than 3 statuses,
 			# and the last 2 are assumed to be hld and omt
 			try:
-				progress = (((i - 0) * new_range) / old_range) + 0
+				progress = (((i - 0) * new_range) // old_range) + 0
 				progresses.append(progress * -1)
 			except:
 				progresses.append(0)
@@ -401,26 +398,34 @@ def get_status_groups():
 	return grouplist
 
 
-def get_status_color(status, projectname=''):
-	import qshot.qt.style.config.gui as guiconfig3 # circular import
-	c = guiconfig3.colors.task_status
+def get_status_color(status, projectname='', qcolor=False):
+	import qshot.qt.style as qtstyle
+	c = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):
-		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+		color = (c.ip,c.hld)[c.show_separate_ip_hld]
 	elif status in ('wish','fin'):
-		color = c['fin']
+		color = c.fin
 	elif status == ('apr'):
-		color = (c['ip'], c['fin'])[show_apr_as_fin]
+		color = (c.ip, c.fin)[show_apr_as_fin]
 	elif status in STATUS_WAITING or status in ('omt', 'ign'):
 		color = 180,180,180
 	elif status in STATUS_WORKING:
-		color = c['ip']
+		color = c.ip
 	else:
-		color = guiconfig3.colors.COLORS3['text_rgb']
+		color = c.default
 	if isinstance(color, (int, long)):
-		color = color,color,color
-	return color
+		color = (color, color, color)
+
+	if qcolor:
+		from qshot.qt.QtGui import QColor
+		if isinstance(color, basestring):
+			color = QColor(color)
+		else:
+			color = QColor(*color)
+	return color # type: qshot.qt.QtGui.QColor|str|tuple
+
 
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()

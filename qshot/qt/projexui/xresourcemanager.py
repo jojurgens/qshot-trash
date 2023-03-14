@@ -26,6 +26,8 @@ import sys
 import qshot.qt.projexui
 import qshot.qt.projexui._qt_hack
 from qshot.qt.projexui._qt_hack import QtCore
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 # define globals
 log = logging.getLogger(__name__)
@@ -56,7 +58,7 @@ class XResourceManager(object):
 
         # define resource path
         if resourcePath is None:
-            for i in range(2, 4):
+            for i in range2(2, 4):
                 rcpath = os.path.join(path, *['..']*i+['resources'])
                 if os.path.exists(rcpath):
                     resourcePath = os.path.abspath(rcpath)
@@ -230,7 +232,7 @@ class XResourceManager(object):
             resource = QtCore.QResource(filepath)
 
             # load the resource
-            return map(str, resource.children())
+            return map2(str, resource.children())
 
         # parse a filepath
         elif os.path.isdir(filepath):

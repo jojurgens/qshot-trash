@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from qshot.qsix import basestring, long
 
 __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
@@ -12,9 +12,9 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-_dbconfig = qshot.database_config
+_dbconfig = qshot.database_config()
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
@@ -194,7 +194,7 @@ def batch_update2(changes,
 		if isinstance(entry, list):
 			assert len(entry) == 4
 			assert isinstance(entry[0], str), TypeError('entry[0]')
-			assert isinstance(entry[1], (int,long)), TypeError('entry[1]')
+			assert isinstance(entry[1], (int, long)), TypeError('entry[1]')
 			assert isinstance(entry[2], str), TypeError('entry[2]')
 			assert isinstance(entry[3], (basestring, type(None),
 			                             int, long, bool, float,

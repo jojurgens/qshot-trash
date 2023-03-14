@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 
 __all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
 
@@ -13,6 +15,7 @@ from qshot.lib.dicts import DictMixin
 from . import columns
 from . import formatters
 from . config import CRASHY
+from . import config as qgconf
 
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
@@ -137,10 +140,10 @@ class RowDataX(sdict):
 
 		elif colConfigX.code in rowDataX:
 			value = rowDataX[colConfigX.code]
-		elif colConfigX.code in (' ','HACK'):
+		elif colConfigX.code in qgconf.firstColName:
 			value = ''
 		else:
-			value = ''#^%#^(#%@*_!`0#
+			value = '' # ^%#^(#%@*_!`0#
 
 		value_display = value_edit = value_sort = value_group = value
 
@@ -203,29 +206,25 @@ class GroupingRow(DictMixin):
 		self.__dict__ = data
 		self._rowSourceData18 = self.__dict__
 
-if CRASHY.dataIsQObject:
+if CRASHY.dataIsQObject: # False
 	_dataClass = QtCore.QObject
 else:
 	_dataClass = object
 
 class DisplayData(_dataClass):
-	if CRASHY.dataEmitLayoutChanged:
+	if CRASHY.dataEmitLayoutChanged:# False
 		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-	COLOR2 = False
 	_log = loggers.getLogger('qshot.LOADING.DisplayData')
 
 	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
 		         gridConfig=None, **kwargs):
-		if qshot.qt._PYQT5:
-			super(DisplayData, self).__init__('orphan qobject')
-		else:
-			super(DisplayData, self).__init__()
+		super(DisplayData, self).__init__()
 		_LOADLOG.debug('Create %s' % self.__class__.__name__)
 
 		self.DICT = self.__dict__
 		self.DESTROYED = False
 
-		if CRASHY.setOnData_controller:
+		if CRASHY.setOnData_controller:# False
 			self.controller = controller
 		if CRASHY.setOnData_requestRefreshCallback:
 			self.requestRefreshCallback = requestRefreshCallback
@@ -302,7 +301,7 @@ class DisplayData(_dataClass):
 
 		if newRows: # [x['code'] for x in newRows]
 			self.addRows(newRows)
-		if CRASHY.dataEmitLayoutChanged:
+		if CRASHY.dataEmitLayoutChanged:# False
 			self.emitLayoutChanged.emit()
 		return newRows, existingRows
 

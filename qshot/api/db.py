@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
@@ -11,7 +12,7 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-_dbconfig = qshot.database_config
+_dbconfig = qshot.database_config()
 from .update import *
 
 import qshot._timing as _timing
@@ -19,6 +20,8 @@ from qshot import loggers
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
+	qshot.RAISE_HELL('db.select')
+
 	LOG.debug("table='%s', columns='%s', where='%s'" % (table, columns, where))
 	if _secret_arg != '3jkedjeie':
 		print('api.request.select called') # breakpoint 2016-03-12
@@ -136,7 +139,7 @@ _DB_TIMES_CONNECTED = 0
 def connect(dictcursor=True):
 	global _DB_TIMES_CONNECTED
 	_DB_TIMES_CONNECTED += 1
-	dbconfig = qshot.database_config
+	dbconfig = qshot.database_config()
 	if not dbconfig._inited:
 		dbconfig.init('api.db.connect')
 	kwargs = {
@@ -161,33 +164,6 @@ def connect(dictcursor=True):
 
 	return connection
 
-"""
-
-import qshot.sql.helpers as sqh
-def execute_query(*args, **kwargs):
-	if qshot._KARDEMOMME_FIXES and not kwargs.get('scoped_session'):
-		kwargs.pop('query_name', '')
-		record_class = kwargs.pop('record_class', None)
-		inject = kwargs.pop('inject', None)
-
-		result = sqh._sq_exe(*args, **kwargs)
-
-		if inject:
-			if isinstance(inject, (list, tuple)):
-				inject = dict(*zip(inject))
-			for k, v in inject.items():
-				for res in result:
-					res[k] = v
-		if record_class:
-			result = map(record_class, result)
-		return result
-
-	else:
-		return _mysqldb_execute_query(*args, **kwargs)
-
-
-def _mysqldb_execute_query(statement,
-"""
 
 def execute_query(statement,
             query_name = '',
@@ -196,7 +172,6 @@ def execute_query(statement,
             caller = '',
             commit = None,
             _kdowbfpo2bfol = False,
-            #close = None,
             inject = None,
             record_class = None,
 
@@ -227,9 +202,8 @@ def execute_query(statement,
 			timing['execute'] = time.time() - tm
 			return resultproxy
 		else:
-			# c:\qvisten_pipeline\python\py27-x64\MySQLdb\cursors.py
 			cursor = cursor or connection.cursor()
-			result = cursor.execute(x)
+			cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor
 
@@ -292,7 +266,8 @@ def execute_query(statement,
 		if _dbconfig.sqlite:
 			result = []
 			for row in sqlite_resultproxy.cursor.fetchall():
-				result.append(dict(zip(sqlite_resultproxy.keys(), row)))
+				_keys = list(sqlite_resultproxy.keys())
+				result.append(dict(zip(_keys, row)))
 		else:
 			result = cursor.fetchall()
 
@@ -305,7 +280,7 @@ def execute_query(statement,
 				for res in result:
 					res[k] = v
 		if record_class:
-			result = map(record_class, result)
+			result = map2(record_class, result)
 		result = list(result)
 	elif operation == 'insert':
 		result = cursor.lastrowid

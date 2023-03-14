@@ -4,12 +4,14 @@ import time
 import datetime as dt
 
 import qshot
+from qshot import loggers
 from qshot import api, constants as c
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
-from qshot import loggers
+from . import taskwork as twread
+from qshot.qsix import map2
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE
@@ -27,9 +29,11 @@ def find_tasks(filters, limit=None, query_name=''):
 	if isinstance(filters, list):
 		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
 	else:
-		filters = {'conditions': filters['conditions'],
-			       'dates':       filters.get('dates'),
-			       'text_search': filters.get('text_search')}
+		filters = {
+			'conditions': filters['conditions'],
+			'dates':       filters.get('dates'),
+			'text_search': filters.get('text_search')
+		}
 
 	tasks = api._gui_find('Task',
 	                      caller='reader.find_tasks',
@@ -53,12 +57,12 @@ def find_tasks(filters, limit=None, query_name=''):
 			if ltyp in ('stupid_tasknote_hack', 'Shot'):
 				taskworks = {}
 			else:
-				taskworks, _ = _get_taskworks(ltyp, tasks_of_type)
+				taskworks, _ = twread.get_taskworks(ltyp, tasks_of_type)
 
 			for t in tasks_of_type:
 				taskworks_for_this_task = taskworks.get(t['id'], [])
-				merged = _merge_qore_triptex_hours(t, taskworks_for_this_task,
-												   delete_none_asset_entries=True)
+				merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
+														  delete_none_asset_entries=True)
 				t.update(merged)
 
 	return tasks
@@ -92,7 +96,7 @@ def fetch_linked_tasks(link_type,
 	        or 'Entity' in unicode(entity_list[0])):
 		ids = [int(x['id']) for x in entity_list]
 	elif isinstance(entity_list[0], (int, long)):
-		ids = map(int, entity_list)
+		ids = map2(int, entity_list)
 	else:
 		raise TypeError('entity_list must be dict, EntityList, list of entities or ids')
 
@@ -110,8 +114,6 @@ def fetch_linked_tasks(link_type,
 	elif isinstance(columns, (list,tuple)) and columns:
 		columns = ','.join(columns)
 	elif not columns:
-		assert c.TASK_OLDREMAIN=='remaining'
-		assert c.TASK_OLDWORKED=='worked'
 
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
@@ -146,18 +148,24 @@ def fetch_linked_tasks(link_type,
 	             step = step,
 	             status = status,
 	             link_id_column = link_id_column,
-	             ids = ','.join(map(str, ids)))
+	             ids = ','.join(map2(str, ids)))
 	query = query.replace('\n \n','\n')
-	_task_count = len(ids) # debug
+
 
 	tm = time.time()
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
 		print('* Linked tasks query', round(time.time()-tm, 3))
 
-	if tasks:
-		taskworks, shots_seqs = _get_taskworks(link_type, tasks)
+	# Add some extra data to tasks - mostly stuff we won't bother to fetch from
+	# the database since it's faster to add it manually
+	# Fix 2022-08: Separate TaskWork stuff from bo0ring gui reader stuff
 
+	if tasks:
+		taskworks, shots_seqs = twread.get_taskworks(link_type, tasks)
+		#id = [t['id'] for t in tasks if t['step']=='model']
+		#tw = [tw['hours'] for tw in taskworks[304545]]
+		#sum(tw) / 7.5
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]
@@ -176,6 +184,7 @@ def fetch_linked_tasks(link_type,
 		    'entity':       parent_entity,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		})
+
 		if taskworks:
 			if t['link_type'] in ('Asset', 'Sequence'):
 				task_timelogs = taskworks.get(t['id'], [])
@@ -187,11 +196,11 @@ def fetch_linked_tasks(link_type,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			merge_hours = _merge_qore_triptex_hours(t, task_timelogs,
+			merge_hours = twread._merge_qore_triptex_hours(t, task_timelogs,
 													delete_none_asset_entries=False)
 			t.update(merge_hours)
 		else:
-			# This is an older task with Tripletex days only
+			# This is an older project with Tripletex tasks only
 			# Add columns excpected by TaskSummary delegate
 			whored, remaining = t['worked'] or 0, t['remaining'] or 0
 			assert c.TASK_WORKED == 'worked_total_days'
@@ -202,9 +211,9 @@ def fetch_linked_tasks(link_type,
 			    'worked2_hours':      whored * 7.5,
 			    'worked1_days':       whored,
 			    'worked2_days':       whored,
-			    'worked_total_hours': whored * 7.5,
+			    #'worked_total_hours': whored * 7.5, # deprecated
 			    c.TASK_WORKED:        whored,
-			    'remain_total_hours': remaining * 7.5,
+			    #'remain_total_hours': remaining * 7.5, # deprecated
 			    c.TASK_REMAIN:        remaining
 			}
 			t.update(ugly_merge_placeholder)
@@ -213,6 +222,11 @@ def fetch_linked_tasks(link_type,
 
 		if inject:
 			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
+
+	# And then the QClock/TaskWork ugliness...
+	# DOING IT SECOND TIME WHILE TESTING - we\ll remove the above and only use
+	# twread.inject_taskwork_dataI() once we're certain it's working
+	twread.inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debug=True)
 
 	for id in entity_list.keys():
 		if id not in tasks_by_entity:
@@ -230,149 +244,13 @@ def fetch_linked_tasks(link_type,
 		}
 	return result
 
-def _get_taskworks(link_type, tasks):
-	if not tasks:
-		return {}, None
-	if link_type in ('Sequence', 'Asset'):
-		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-		                  ' FROM TaskWork WHERE task_id IN (%s)'
-		                  % ', '.join([ str(t['id']) for t in tasks]))
-		taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
-		taskworks = {}
-		for tw in taskworklist:
-			taskworks.setdefault(tw['task_id'], [])
-			taskworks[tw['task_id']].append(tw)
-		return taskworks, None
-	else:
-		shots_seqs, taskworks = _get_seqshot_taskworks(tasks)
-		return (taskworks, shots_seqs)
-
-def _get_seqshot_taskworks(tasks):
-	# taskworks are linked to seqs, so we need an extra query here, damnit
-	steps = list(set(t['step'] for t in tasks))
-	shot_ids = list(set(t['shot_id'] for t in tasks))
-
-	# I'm too busy and lazy to do this with a join query at the moment
-	# so first get the seqs that these shots
-	seq_shot_query = ('SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
-					  % ', '.join(map(str, shot_ids)))
-	seqs_shots = api.execute_query(seq_shot_query)
-	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
-	shots_seqs = {s['id']: s['sequence_id'] for s in seqs_shots}
-
-	# Then get the seq tasks, since timelogs are connected to the seq tasks,
-	# not the shot tasks that we are dealing with here
-	seqtask_query = ("SELECT id FROM task"
-					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
-					  %  (", ".join(seq_ids), "', '".join(steps)))
-	seqtasks = api.execute_query(seqtask_query,
-								 query_name = 'q::reader._fetch_linked_tasks #32628')
-	if not seqtasks:
-		return [], {}
-
-	taskwork_query = ("SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,"
-					  " tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id"
-					  " FROM TaskWork AS tw, Task AS t"
-					  " WHERE tw.task_id=t.id AND task_id IN (%s)"
-					  %  ', '.join([str(t['id']) for t in seqtasks]))
-	seq_timelogs = api.execute_query(taskwork_query,
-									 query_name = 'q::reader._fetch_linked_tasks #32627')
-
-	taskworks = {}
-	for tl in seq_timelogs:
-		key = (tl['sequence_id'], tl['step'])
-		taskworks.setdefault(key, [])
-		taskworks[key].append(tl)
-	return shots_seqs, taskworks
-
-
-##def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs,
-##											  qore_can_go_fuck_itself=False):
-##	'''
-##	This code is a bucket of evil, due to the change from Tripletex to Qore
-##	for logging hours in 2021. We need to display data from Tripletex on
-##	older projects, from Tripletex AND Qore on Kardemommeby, and then from
-##	Qore only on newer projects.
-##	'''
-##	if not qore_can_go_fuck_itself:
-##		qshot.RAISE_HELL('oh yes it can')
-##	worked1 = (t['worked'] or 0) * HRS_PER_DAY
-##	if 1:#task_timelogs:
-##		worked2 = sum([(tw['hours'] or 0) for tw in task_timelogs])
-##		remain2_days = (t['bid_days'] or 0) + (t['days_adjust'] or 0) - ((worked1 + worked2) / 7.5)
-##		values = {
-##			'timelogs':     task_timelogs,
-##			'worked1_hours': worked1,
-##			'worked2_hours': worked2,
-##			'worked1_days': worked1 / HRS_PER_DAY,
-##			'worked2_days': worked2 / HRS_PER_DAY,
-##			'worked_total_hours': worked1 + worked2,
-##			'worked_total_days': (worked1 + worked2) / HRS_PER_DAY,
-##			'remain_total_hours': remain2_days * HRS_PER_DAY,
-##			'remain_total_days': remain2_days}
-##	return values
-
-def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
-	total_bid = (t['bid_days'] or 0) + (t['days_adjust'] or 0)
-
-	# old tripletex `worked` is given in days FOR FUCKS SAKE
-	worked1_days = (t[c.TASK_OLDWORKED] or 0)
-	worked1_hours = worked1_days * HRS_PER_DAY # we need hours here for debug
-	remain1_days = total_bid - worked1_days # Just kill me now
-	remain1_hours = remain1_days / HRS_PER_DAY # Alas, this fucktard column is in days as well
-
-	if task_timelogs:
-		# Qore tracks hours, not days - whereas that idiot Jurgens decided to
-		# track work by days when he implemented tasks back on Knutsen 1
-		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
-		remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
-	else:
-		worked2_hours = remain2_hours = 0
-
-	worked2_days = worked2_hours / HRS_PER_DAY
-	remain2_days = remain2_hours / HRS_PER_DAY
-
-	worked_total_days = worked1_days + worked2_days
-	remain_total_days = total_bid - worked_total_days
-
-	loc = locals().copy()
-	values = {k: loc[k] for k in loc
-	          if k.startswith('worked') or k.startswith('remain')}
-
-
-	if delete_none_asset_entries and t['link_type']!='Asset': # FUCK ME
-		for k in values:
-			values[k] = 0
-	##else:
-	##	debugCrap = _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs,
-	##														  qore_can_go_fuck_itself=True)
-	##	pissPunk = values.copy()
-	##	for dear, god in [('remain_total_days',  'remain_total_days'),
-	##					  ('remain_total_hours', 'remain2_hours'),
-	##					  ('worked1_hours', 'worked1_hours'),
-	##					  ('worked1_days', 'worked1_days'),
-	##					  ('worked2_hours', 'worked2_hours'),
-	##					  ('worked2_days', 'worked2_days'),
-	##					  ('worked_total_days', 'worked_total_days'),
-    ##
-	##					  ]:
-	##		old, new = round(debugCrap.get(dear), 5), round(pissPunk.get(god), 5)
-	##		if old != new:
-	##			qshot.RAISE_HELL('mismatch on %s/%s: %s/%s' % (dear, god, old, new))
-    ##
-	##	#if len(debugCrap) != 2:
-	##	#		qshot.RAISE_HELL('GO TO HELL')
-	##	#if len(pissPunk) != 3:
-	##	#		qshot.RAISE_HELL('DIE, MOTAFUCKA')
-    ##    #
-	values['timelogs'] = task_timelogs
-	return values
-
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
 	query = ('SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 
+# 3.8
+"""
 def _extract_taskwork_metadata(row, inject=True):
 	import json
 	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
@@ -384,6 +262,7 @@ def _extract_taskwork_metadata(row, inject=True):
 			row['metadata'] = metadata # TaskWork._metadata
 			row.update(data)
 	return data
+"""
 
 def __count_notes(task_ids): # not in use
 	api.execute_query('''

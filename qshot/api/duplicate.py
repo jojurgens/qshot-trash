@@ -5,6 +5,7 @@ from qshot.qsix import basestring
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
+from qshot.qsix import unicode
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
 from qshot.api._base import resolve
@@ -177,8 +178,9 @@ class DuplicateEntity(object):
 
 		print('-' * 120)
 		print(self.duplicate)
-		columns = sorted(set(self.columns.keys() + self.values.keys()))
-		for colname in columns:# sorted(self.columns.keys()):
+		columns = sorted(set(list(self.columns.keys())
+							 + list(self.values.keys())))
+		for colname in columns:
 			value = data.get(colname)
 			if value not in ('', None) and value != getattr(self.duplicate, colname):
 				print_value = unicode(value).replace('\n','\\n')
@@ -265,12 +267,12 @@ if __name__=='__main__':
 
 	# misc testing
 	# Error when new shot has duplicate name
-	from qshot.lib.helpers import assert_raises
+	from qshot.lib.qdebug.helpers import assert_raises
 	assert_raises(qshot.exc.UniqueNameError, DuplicateShot, 21716, code='q021.0_s001.1')
 
 	# pass columns or columns_ignore
 	dupe = DuplicateShot(21716, columns=['code','id'])
-	assert dupe.columns.keys() == ['code','id']
+	assert list(dupe.columns.keys()) == ['code','id']
 	assert dupe.get_data() == {'code': dupe.original.code,
 	                           'id': dupe.original.id}
 

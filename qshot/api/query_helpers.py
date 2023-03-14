@@ -58,3 +58,15 @@ def order_by(table, *column_entries):
 			raise qshot.exc.FilterError("Expected 'asc' or 'desc'")
 		cols.append(attr)
 	return cols
+
+def cleanup_columns_argument(table, columns):
+	if not columns:
+		return []
+	else:
+		columns2 = []
+		for col in columns:
+			if isinstance(col, basestring) and qshot.sql.SQA_1_4:
+				columns2.append(sqlalchemy.text(col))
+			else:
+				columns2.append(col)
+		return columns2

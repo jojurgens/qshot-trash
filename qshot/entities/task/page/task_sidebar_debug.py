@@ -1,14 +1,16 @@
 from __future__ import print_function
 from functools import partial
 import pprint
+import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
-import qshot.lib.debug
-import qshot.lib.debug as libdebug
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 SHOW_BOX_DEBUG_WIDGETS = False
 SHOW_DEBUG_WIDGET = qshot.DEV2022
@@ -42,7 +44,7 @@ def boxDebugWidget(self):
 
 
 def _debug_saveRestoreWidget(self):
-	import task_sidebar
+	from . import task_sidebar
 	DADDY = self.DADDY
 	isinstance(DADDY, task_sidebar.SideBar)
 
@@ -62,9 +64,9 @@ def _debug_saveRestoreWidget(self):
 	def reloadBox():
 		guiValues = self.DADDY.getGuiValues(DADDY, caller='reloadBox')
 		self.DADDY._loadFilterBoxes(guiValues, caller='reloadBox')
-	self.app18.debug.build_wing_button(DADDY.gui, lay1)
-	self.app18.debug.build_reload_button(DADDY.gui, lay1)
-	self.app18.debug.build_logwindow_button(DADDY.gui, lay1)
+	qdebug_widgets.makeWingButton(DADDY.gui, lay1)
+	qdebug_widgets.makeReloadButton(DADDY.gui, lay1)
+	qdebug_widgets.makeLogWindowButton(DADDY.gui, lay1)
 	self._reloadButton = qtw.PushButton(DADDY.gui, 'Reload',
 			                            clicked=reloadBox, parentLayout=lay1,
 	                                    namedStyleSheet='greyButton2')
@@ -152,7 +154,7 @@ class _DebugBox(QtGui.QWidget):
 				self.mainLayout.addLayout(self._lay1)
 
 				self.bookMarkButtons = []
-				for i in range(8):
+				for i in range2(8):
 					b = BookMarkButton(self, str(i+1), width=18, height=18,
 					                   parentLayout=self._lay1,
 					                   clicked=self.bookmarkHack)
@@ -162,8 +164,8 @@ class _DebugBox(QtGui.QWidget):
 				self._debug_printing.clicked[bool].connect(self.set_debug_printing)
 				self._lay1.addWidget(self._debug_printing)
 
-				libdebug.build_reload_button(self, self._lay1)
-				libdebug.build_wing_button(self, self._lay1)
+				qdebug_widgets.makeReloadButton(self, self._lay1)
+				qdebug_widgets.makeWingButton(self, self._lay1)
 
 				timingButton = qtw.PushButton(self, '',
 					                          clicked = self.printTiming,
@@ -229,11 +231,11 @@ class BookMarkButton(qtw2.PushButton):
 
 
 def _demo():
-	from qshot.qt.window import MainWindow
+	from qshot.qt.window import FunkyWindow
 	import qshot.gui.main_config
 	from qshot.core import DemoApplication
-	from task_sidebar import SideBar
-	import __init__
+	from .task_sidebar import SideBar
+	from . import __init__
 	globals()['MY_TASKS_ONLY'] = False
 
 	# TODO: Make this work WITHOUT an app instance!
@@ -242,16 +244,17 @@ def _demo():
 	settings = qshot.gui.main_config.GuiConfig(None, sideBarDemoApp)
 	from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
-	class Demo(MainWindow):
+	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
+			self.buildWindow()
 
 		def resizeEvent(self, e):
 			print(self.width(), self.height())
 			super(Demo, self).resizeEvent(e)
 
-		def setupUi(self, parent):
+		def buildWindow(self):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 			uglySearchWidgetHack = FunkyLineEdit(self)
@@ -271,7 +274,7 @@ def _demo():
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 		def sequence_selected(self, selected):
-			print('sequence_selected', map(str, selected))
+			print('sequence_selected', map2(str, selected))
 
 		def showEvent(self, event):
 			super(Demo, self).showEvent(event)

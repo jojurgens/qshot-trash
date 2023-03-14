@@ -23,6 +23,7 @@ if __name__=='__main__':
 
 tm = time.time()
 import qshot
+from qshot.qsix import unicode, raw_input
 from qshot import api
 from qshot.api.util import bulk_create_assets, bulk_create_tasks
 import qshot.sql.model as m

@@ -1,7 +1,8 @@
-from bulk_create_tasks import *
 from qshot import api
 from qshot.core.exceptions import CreateEntityError
 from qshot import loggers
+from .bulk_create_tasks import *
+
 LOG = loggers.getLogger('qshot.apps.schedule.bulk_create_assets')
 
 
@@ -47,8 +48,7 @@ def bulk_create_assets(project, asset_data, assert_unique=True, commit=True):
 		#	if k in columns:
 		#		ass[k] = v
 		#	else:
-		#		print "Warning: No column named '%s' exists on table Asset" % k
-		#print ass
+		#		pr int( "Warning: No column named '%s' exists on table Asset" % k)
 
 	##if commit or add_to_session:
 	##	[ass.add_to_session() for ass in db_assets]

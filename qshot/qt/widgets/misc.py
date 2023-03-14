@@ -131,7 +131,6 @@ class MenuWithTips(QtGui.QMenu):
 		self.hovered.connect(self.showActionToolTip)
 
 	def showActionToolTip(self, action):
-		# Same
 		tip = action.toolTip()
 		if tip and tip != action.text():
 			desktop = QtGui.QApplication.desktop()

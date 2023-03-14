@@ -9,18 +9,18 @@ We'll clean this up a bit pretty soon (2022-08), but just did a major
 refactor, so we're keeping some old trash - as well as the older version
 of this module - stateful.py
 """
-from __future__ import print_function
+from __future__ import print_function, division
 from fnmatch import fnmatch
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.config._stupid_gui_config import look
+import qshot.qt.style as qtstyle
 from qshot import loggers
 
 _DEBUG_PRINTING = False
 def _dbgprint(msg, widget):
 	if _DEBUG_PRINTING:
-		print('*** %s *** %s' % (msg, widget.objectName()))
+		_dbgprint('*** %s *** %s' % (msg, widget.objectName()))
 
 class StatefulWidget(object):
 	_lazyInit = False
@@ -134,13 +134,13 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		index = splitter.indexOf(self)
 		self.splitterHandleClicked.emit(index, int(event.buttons()))
 		self.repaint()
-		print('PRESS')
+		_dbgprint('PRESS', self)
 		self._justPressedMouse = True
 		super(SplitterHandle, self).mousePressEvent(event)
 
 	def mouseMoveEvent(self, event):
 		if self._justPressedMouse:
-			print('Moving splitter')
+			_dbgprint('Moving splitter', self)
 			self.movingSplitterHandle.emit()
 		self._justPressedMouse = False
 		super(SplitterHandle, self).mouseMoveEvent(event)
@@ -159,8 +159,8 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 	def paintEvent(self, event):
 		painter = QtGui.QPainter(self)
-		base = look.colors.base[0]
-		wind = look.colors.window[0]
+		base = qtstyle.Colors.base[0]
+		wind = qtstyle.Colors.window[0]
 
 		if self._mouseState=='over':
 			dotColor = QtGui.QColor(240,240,240)
@@ -170,11 +170,11 @@ class SplitterHandle(QtGui.QSplitterHandle):
 			bgColor = QtGui.QColor(wind+40,wind+40,wind+40)
 		else:
 			dotColor = QtGui.QColor(160,160,160)
-			bgColor = QtGui.QColor(*look.colors.window)
+			bgColor = QtGui.QColor(*qtstyle.Colors.window)
 
 		r = self.rect()
-		w2 = r.width() / 2
-		h2 = r.height() / 2
+		w2 = r.width() // 2
+		h2 = r.height() // 2
 
 		painter.fillRect(r, bgColor)
 
@@ -187,7 +187,9 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 _MINIMUM_PANE_SIZE = 27 # SHould be same as standard tabBar height
 
-class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+_super = (StatefulWidget, QtGui.QSplitter) if qshot.qt.QT_VERSION=='PyQt5' \
+    else (QtGui.QSplitter, StatefulWidget)
+class StatefulSplitter(_super[0], _super[1]):
 	# tabpanel.PagePanel is stateful2.StatefulSplitter
 	# everyhthing else uses stateful1
 	# Looks like difference is mainly in how prefs are saved
@@ -227,9 +229,10 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		"""
 		self._stretchFactor = stretchFactor
 		self._initialSize = initialSize
-		#self._collapse = collapse
+
 		QtGui.QSplitter.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName)
+
 		self.setOrientation(orientation or Qt.Horizontal)
 
 		# Set initial size with everything collapsed - before applying preferences
@@ -244,13 +247,6 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 		    lambda *x: self.splitterHandleDoubleClicked.emit(*x))
 		handle.movingSplitterHandle.connect(self._shittySplitterHackOhNo)
 		return handle
-
-##	def _splitterHandleMoving(self):
-##		print(self.sizes())
-##		if self.sizes()[1] < 30:
-##			#print('GO FUCK YOURSELF, BABY')
-##			self._shittySplitterHackOhNo.emit()
-
 
 	def showEvent(self, event):
 		# Only apply settings once gui has been built and we actually need to show
@@ -368,13 +364,19 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 			self.setSizes([sizes[0] + sizes[1]-_MINIMUM_PANE_SIZE, _MINIMUM_PANE_SIZE])
 	"""
 
-class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
+
+_super = (StatefulWidget, QtGui.QTabWidget) if qshot.qt.QT_VERSION=='PyQt5' \
+    else (QtGui.QTabWidget, StatefulWidget)
+class StatefulTabWidget(_super[0], _super[1]):
 	_log = loggers.getLogger(__name__+'.StatefulTabWidget')
 
 	def __init__(self, parent, app, objectName, parentSplitter):
+		#if qshot.qt.QT_VERSION=='PyQt5':
+		#	StatefulWidget.__init__(self, parent, app, objectName)
+		#	QtGui.QTabWidget.__init__(self, parent)
+		#else:
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName)
-		self.setDocumentMode(look['documentMode'])
 		self._beingTornOff = False
 		self._expandedSize = None
 		self._currentIndex = None
@@ -392,7 +394,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			# Seems QTabBar in PyQt4 has no tabBarClicked signal
 			tb = _PyQt4TabBar(self)
 			self.setTabBar(tb)
- 		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
+		self.tabBar().tabBarClicked.connect(lambda x: self.toggleCollapse(x)) # StatefulTabWidget
 		self.tabBar().setObjectName(self.objectName() + '/tabBar')
 		isinstance(self.app18, qshot.core.Application) # WingIde
 		#self.toggleCollapse(None, collapse=True)
@@ -549,10 +551,6 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 				#tabw.hide()
 				splitter.setSizes([splitter.height()-tabwCollapsedSize,
 				                   tabwCollapsedSize])
-				#def bikkjetryne():
-				#	print('BIKKJE')
-				#	tabw.setMaximumHeight(12345)
-				#QtCore.QTimer.singleShot(1000, bikkjetryne)
 				#tabw.show()
 				#tabw.setMaximumHeight(123456)
 
@@ -652,7 +650,8 @@ class SplitterManager(QtCore.QObject):
 				tabw.tabBar()._previousClick = -666
 			else:
 				tabwCollapsedSize = tabw.tabBar().width() + 0
-				tabwExpandedSize = getattr(tabw, '_expandedSize', self._defaultTabSize)
+				tabwExpandedSize = (getattr(tabw, '_expandedSize', None) 
+				                    or self._defaultTabSize)
 				if tabwExpandedSize > splitter.width() - 200:
 					tabwExpandedSize = splitter.width() - 200
 
@@ -736,6 +735,24 @@ def _splitterDemo(tabPosition):
 		return window
 
 	return _splitterDemoWindow(tabPosition)
+
+"""
+if qshot.qt._PYQT5:
+	# da fok
+	class StatefulSplitter(QtGui.QSplitter):
+		def __init__(self, parent, *args, **kwargs):
+			super(StatefulSplitter, self).__init__(parent)
+		def restoreStateSettingsHoHey(self):
+			pass
+
+
+	class StatefulTabWidget(QtGui.QTabWidget):
+		def __init__(self, parent, *args, **kwargs):
+			super(StatefulTabWidget, self).__init__(parent)
+		def restoreStateSettingsHoHey(self):
+			pass
+"""
+
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

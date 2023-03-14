@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring, long, reload, raw_input
 
 import os
 import time
@@ -7,6 +8,7 @@ from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
 import qshot.projectpaths.assetpath2 as ap2
+from qshot import filesys
 import qshot.sql.schema
 
 
@@ -148,7 +150,6 @@ class Context(object):
 		self.path = path or ''
 		self.filepath = self.path
 		self._projectpaths = None
-		self.paths2 = AssetContextPaths(self.entity)
 
 		if step:
 			if self.task and self.task['step'] != step:
@@ -303,9 +304,10 @@ class Context(object):
 		if self._projectpaths:
 			return self._projectpaths
 		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath_old as asspath
-			self._projectpaths = asspath.assetdir(self.project, self.entity,
-			                               self.step, db=True)
+			qshot.RAISE_HELL('Deprecated path function')
+			#import qshot.projectpaths.asset-path_old as asspath
+			#self._projectpaths = asspath.assetdir(self.project, self.entity,
+			#                               self.step, db=True)
 
 	def refresh_paths(self):
 		self._projectpaths = None
@@ -344,58 +346,8 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	def default_files(self, what='', steps=None):
-		#self._log.debug('')
-		if self.entity_type!='Asset':
-			raise NotImplementedError(self.entity_type)
-		##	import qshot35.projectpaths.assetpath2 as asspth
-		##	files = asspth.ap2_default_files2(self.entity, steps)
-		##	if what=='master':
-		##		paths = files['public']
-		##	else:
-		##		paths = files['dev']
-		##else:
-		######################################import qtemplates.asset as asp
-		######################################paths = asp.default_files(self.entity, steps=steps, flatten=True)
-
-		import qshot.projectpaths.assetpath2 as asp
-		reload(asp)
-		paths = asp.default_files_so_fucking_deprecated(self.entity, steps=steps, flatten=True)
-
-		if what in ('master', 'work', 'dev'):
-			return [f for f in paths if f.is_master]
-		elif what in ('pub', 'public', 'publish'):
-			return [f for f in paths if f.is_public]
-		return paths
-	_context_default_files = default_files
-
 	def _debug_info(self):
 		return {'ERRLOG:context': self._ID}
-
-
-class AssetContextPaths(object):
-	def __init__(self, entity):
-		self.entity = entity
-
-	def assetdir(self):
-		return ap2.ap2_assetdir_from_entity(self.entity)
-
-	def stepdir(self, step):
-		return ap2.ap2_assetdir_from_entity(self.entity, step)
-
-	def default_folders(self, step):
-		stepdir = self.stepdir(step)
-		return ap2.ap2_default_folders(stepdir, step, self.entity.code, safe=True)
-
-	def default_files(self, step):
-		stepdir = self.stepdir(step)
-		return ap2.ap2_default_files2(self.entity, step)
-
-	def main_pubfile(self, step):
-		return self.default_files(step)['publish'][0]
-
-	def main_workfile(self, step):
-		return self.default_files(step)['dev'][0]
 
 
 def _handle_error(message, error_level='strict'):
@@ -411,9 +363,10 @@ def _handle_error(message, error_level='strict'):
 def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
 	import qshot.projectpaths.resolve_path2 as resolve
+	import qshot.projectpaths.resolve as resolve2022
 	from qshot.api import _fnd, find_one
 
-	project = resolve._r2_project(path)
+	project = resolve2022.resolve_project(path)
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'
@@ -432,10 +385,10 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 			return None, None if step else None
 
 	try:
-		entity = find_one(entity_type, projectname=project, code=entity, map_entity=True)
+		entity = find_one(entity_type, project_id=project.id, code=entity, map_entity=True)
 	except qshot.exc.FindOneError:
 		raise qshot.exc.FindOneError("Found no %s named '%s' in project %s"
-		                             % (entity_type.lower(), entity, project))
+		                             % (entity_type.lower(), entity, project.code))
 
 	#if not entity:
 	#	raise ArithmeticError('Could not resolve entity from path %s' % path)

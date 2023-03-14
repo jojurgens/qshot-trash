@@ -1115,4 +1115,7 @@ def qInitResources():
 def qCleanupResources():
     QtCore.qUnregisterResourceData(0x01, qt_resource_struct, qt_resource_name, qt_resource_data)
 
-qInitResources()
+try:
+    qInitResources()
+except Exception as err:
+    print('qrc fail: %s' % repr(err))

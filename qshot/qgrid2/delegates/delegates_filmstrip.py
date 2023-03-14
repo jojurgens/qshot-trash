@@ -1,5 +1,4 @@
-from __future__ import print_function, absolute_import
-
+from __future__ import print_function, absolute_import, division
 __all__ = ['FilmStripDelegate']
 
 import os, time
@@ -123,24 +122,24 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth / self.delegateConfig['thumbnailRatio']
+			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
 
 		else:
 			# standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
-					imageHeight = thumbOrigHeight / scaleFactor
+					imageHeight = thumbOrigHeight // scaleFactor
 				else:
-					imageHeight = thumbOrigHeight / scaleFactor
+					imageHeight = thumbOrigHeight // scaleFactor
 			else:
 				imageHeight = 123
 			imageHeight = RECT.height()
 		try:
-			origFactor  = float(thumbOrigWidth)/float(thumbOrigHeight)
-			finalFactor = float(rectWidth)/float(imageHeight)
+			origFactor  = float(thumbOrigWidth)//float(thumbOrigHeight)
+			finalFactor = float(rectWidth)//float(imageHeight)
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
@@ -180,14 +179,14 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 			if thumbOrigWidth == thumbOrigHeight:
 				# square thumbnail
-				centerImageOffset = int((w - pixmap_width)/2)
+				centerImageOffset = int((w - pixmap_width)//2)
 
 			if VIEW_TYPE=='cardView':
 				centerImageOffset = 0
 			elif VIEW_TYPE=='boxView':
 				centerImageOffset = 0
 			else:
-				centerImageOffset = int((w - pixmap_width)/2)
+				centerImageOffset = int((w - pixmap_width)//2)
 				if centerImageOffset < 0:
 					centerImageOffset = 0
 
@@ -314,15 +313,15 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# issues with square thumbnails being shown in 16:9 boxes *asset tasks, for
 		# example, so this needs to be looked into
 		if is_thumbnail and (int(origFactor) != int(finalFactor)):
-			if not THUMBNAIL_CONFIG['scaleTwice']:
-				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+			if not THUMBNAIL_CONFIG['scaleTwice'] and all([thumbOrigWidth, scaleFactor]):
+				pixmap = pixmap.scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 			else:
 				# First scale up image to twice the desired size, then scale it
 				# down to target size. This gives better quality, but is twice as slow
 				# Huh - why scale up to 12? Must be a typo
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
-				               .scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
 				                       *THUMBNAIL_CONFIG['quality'])
 		elif thumbnail:
 			pixmap = self._scaleThumbnail(pixmap, rectWidth, imageHeight,
@@ -611,14 +610,14 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			if 'framenums' not in filmstrip:
 				raise qshot.exc.QshotError('framenums: %s' % filmstrip['path'])
 			frameCount = len(filmstrip['framenums'])
-		unitsPerFrame = frameWidth / frameCount ## config['unitsPerFrame'].value()# / scaleFactor
-		scaleFactor = float(filmstrip['imageHeight']) / float(rect.height())
+		unitsPerFrame = frameWidth // frameCount ## config['unitsPerFrame'].value()# / scaleFactor
+		scaleFactor = float(filmstrip['imageHeight']) // float(rect.height())
 
 		mouseLocalX_scaled = mouseLocalX * scaleFactor
 		if mouseLocalX_scaled == 0:
 			mouseLocalX_scaled = 1
 
-		offset = int(frameWidth * int(mouseLocalX_scaled / unitsPerFrame))
+		offset = int(frameWidth * int(mouseLocalX_scaled // unitsPerFrame))
 
 		# hacky: just make sure we dont move past the width of image
 		if offset > filmstrip['imageWidth']-frameWidth:
@@ -660,7 +659,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
-		painter.setPen(self._cachedColors['fontColor'])
+		painter.setPen(self._cachedColors['cachedColors_fontColor'])
 
 		if rect.height()<60:
 			return

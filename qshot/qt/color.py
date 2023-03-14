@@ -1,4 +1,7 @@
-from qshot.qt import QtGui,Qt,QtCore
+from __future__ import absolute_import
+from qshot.qsix import basestring, unicode, map2
+
+from qshot.qt import QtGui, Qt, QtCore
 from qshot.qt.QtGui import QColor, QBrush
 
 
@@ -134,7 +137,7 @@ class Color2(object):
 		self.hsv = (self.hsv_light, self.hsv_dark)[dark]
 
 		if sum(self.rgb) <= 3:
-			self.rgb = map(int, (self.rgb[0]*255, self.rgb[1]*255, self.rgb[2]*255))
+			self.rgb = map2(int, (self.rgb[0]*255, self.rgb[1]*255, self.rgb[2]*255))
 
 		if CACHE_COLORS:
 			self.qcolor = QColor(*self.rgb)
@@ -448,8 +451,44 @@ def highlightColor(self, index, option, color):
 
 
 """
+class ColorList(object):
+
+	@classmethod
+	def init(cls):
+		for k in dir(cls):
+			v = getattr(cls, k)
+			if isinstance(v, ColorName):
+				v.init()
 
 
+class ColorName(unicode):
+	"""
+	A string class representing a color name, with helper methods for getting
+	QBrush or QCoor objects with that color"""
+	def __new__(cls, text):
+		return unicode.__new__(cls, text)
+
+	def __init__(self, text):
+		self._qcolor = None
+		self._qbrush = None
+
+	def init(self):
+		self.QColor
+		self.QBrush
+
+	@property
+	def QColor(self):
+		if not self._qcolor:
+			from qshot.qt.QtGui import QColor
+			self._qcolor = QtGui.QColor(str(self))
+		return self._qcolor
+
+	@property
+	def QBrush(self):
+		if not self._qbrush:
+			from qshot.qt.QtGui import QBrush
+			self._qbrush = QBrush(self.QColor)
+		return self._qbrush
 
 class NamedColorList(QtGui.QTreeWidget):
 	def __init__(self, parent=None):

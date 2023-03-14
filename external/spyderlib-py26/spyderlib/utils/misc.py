@@ -73,7 +73,7 @@ def select_port(default_port=20128):
                                  socket.IPPROTO_TCP)
 #            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind( ("127.0.0.1", default_port) )
-        except socket.error, _msg:  # analysis:ignore
+        except socket.error as _msg:  # analysis:ignore
             default_port += 1
         else:
             break

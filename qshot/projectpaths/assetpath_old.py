@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long, map2
+
 import time
 import qshot
 from qshot import Path
@@ -489,7 +491,7 @@ class AssetStepDir(_AssetPathBase):
 		return self._apply_dict(files)
 
 	def default_files(self):
-		files = map(MayaScene, [
+		files = map2(MayaScene, [
 			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
 			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__) # Jesus
 		])
@@ -659,7 +661,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	#``flatten`` arg will be removed; page.load() is using it
 
 	if not steps:
-		steps = map(str, get_steps('Asset', project['code']))
+		steps = map2(str, get_steps('Asset', project['code']))
 
 	asspath = assetdir(project, asset)
 	paths = {

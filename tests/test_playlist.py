@@ -8,7 +8,6 @@ import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
 import qshot
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
 import qshot.sql.model as m
 
 SHOTS = [{'code': 'q046.0_s001.0', 'edit_in':   0, 'edit_out':  53, 'cut_in': 1001, 'cut_out': 1055},
@@ -57,7 +56,7 @@ class _Test_base(unittest.TestCase):
 				              version    = version,
 				              link_type  = 'Version',
 				              _thumbnail = version._thumbnail,
-				              cut_order  = (i+1)*100,
+				              order      = (i+1)*100,
 				              cut_in     = shot.cut_in,
 				              cut_out    = shot.cut_out,
 				              edit_in    = shot.edit_in,
@@ -66,18 +65,20 @@ class _Test_base(unittest.TestCase):
 				              source_out = version.source_out,
 				              audio      = shot.audio,
 				              audio_offset = shot.audio_offset,
-				              cut_duration = shot.cut_duration,
+				              duration   = shot.cut_duration,
 				              )
 			items[item.code] = item
 ##			print item, item.shot.code, '/', item.version.code
 
 		items2 = sorted(set(items.values()), key=lambda x: x.code.lower())
-		Playlist = m.Playlist(code='friday_review',
-		                      name = 'Friday Review',
-		                      project = self.project,
-		                      shots = sorted(set([x.shot for x in items2])),
-		                      sequences = sorted(set([x.sequence for x in items2])),
-		                      playitems = items2,
+		Playlist = m.Playlist(code       = 'friday_review',
+		                      name       = 'Friday Review',
+		                      project    = self.project,
+		                      shots      = sorted(set([x.shot for x in items2]),
+												  key=lambda x: x.code),
+		                      sequences  = sorted(set([x.sequence for x in items2]),
+												  key=lambda x: x.code),
+		                      play_items = items2,
 		                      _thumbnail = items2[0]._thumbnail)
 		Playlist.add_to_session(True)
 

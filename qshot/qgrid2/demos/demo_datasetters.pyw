@@ -1,11 +1,14 @@
 """
 Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
 """
+from __future__ import absolute_import
+
 from random import randint
 import _bootstrap
+from _bootstrap import Controller, Column
+
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.core
-from qshot.qgrid2 import Controller, Column
 
 DATA = []
 for i in range(30):

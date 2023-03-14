@@ -12,7 +12,6 @@
 # Retire TaskWork when retiring task
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring, unicode
 import six
 
 import os, sys, time
@@ -42,6 +41,7 @@ if __name__ == '__main__':
 _total_time = time.time()
 
 import qshot
+from qshot.qsix import basestring, unicode, range2, reload
 import qshot.api
 import qshot.lib.helpers as h
 try:
@@ -50,8 +50,10 @@ try:
 	from qshot.qt import Qt # type: ignore
 	import qshot.lib.helpers as h
 except ImportError:
-	from PySide2 import QtWidgets as QtGui # type: ignore
-
+	try:
+		from PySide2 import QtWidgets as QtGui
+	except:
+		QtGui = None
 from . import config
 from . import __version__, __minor_version__
 
@@ -61,7 +63,6 @@ else:
 	from . import api
 from .config import constants as const
 
-qshot._QGRID = 3
 qshot._RUNNING_QCLOCK2 = True
 
 from qshot import loggers
@@ -136,6 +137,16 @@ class QClock(object):
 	def set_context(self, date=None, user=None, week=None, force=False,
 					tasks=None, activities=None, qclock_entries=None,
 					recent_tasks=None, user_tasks=None):
+		"""
+		Sets the context for the QClock object, including the current date,
+		user, week, tasks, and activities. The ``force`` parameter specifies
+		whether the context should be updated even if the current date and user
+		are the same as before. The ``tasks``, ``activities``, ``qclock_entries``,
+		``recent_tasks``, and ``user_tasks`` parameters specify the data for these
+		fields and will be used instead of fetching the data from other sources
+		if they are provided.
+		""" # ai doc
+
 		tm = time.time()
 
 		if config.SUBSCRIBE:
@@ -325,7 +336,6 @@ class QClock(object):
 			assert isinstance(args[0], dict)
 			assert not kwargs
 			kwargs = args[0]
-			str.encode
 
 		if action in (const.POPUP_COMMENT_CHANGED,
 					  const.EDIT_WEEKVIEW,
@@ -362,9 +372,6 @@ class QClock(object):
 		elif action==const.COPY_PREVIOUS_WEEK:
 			return self.copy_previous_week()
 
-		#elif action in (const.EDIT_WEEKVIEW, const.FORM_SAVED):
-		#	self.weekview_edited(**kwargs)
-
 		elif action==const.SHOW_ADD_ACTIVITIES_DIALOG:
 			_assert_running_gui(self)
 			self.window.showAddActivitiesDialog()
@@ -373,7 +380,7 @@ class QClock(object):
 			self.add_weekview_activity(**kwargs)
 
 		elif action in (const.ADD_RECENT_TASK,
-							 const.ADD_USER_TASK):
+						const.ADD_USER_TASK):
 			self.add_weekview_activity(fm_project=None, activity=None,
 									   tasks=kwargs['tasks'])
 			self.refresh_context(tasks = True)
@@ -470,7 +477,7 @@ class QClock(object):
 		self.refresh_context(qclock_entries=True)
 
 	def copy_previous_week(self):
-		assert const.COPY_PREVIOUS_WEEK # naVIHa
+		assert const.COPY_PREVIOUS_WEEK # navigation helper
 		import qshot.api.taskwork as tw
 
 		new_entries, messages = tw.copy_previous_week(self.context.user)
@@ -511,19 +518,21 @@ class QClock(object):
 		if self._running_gui:
 			# Show question in gui. If not running gui, we'll just go anhead
 			# and delete the rows
-			reply = self.window.showMessageBox2022(
+			import qshot.qt.widgets.dialogs as dialogs
+			reply = dialogs.showMessageBox2022(
+				self.window,
 				'question', 'Delete entries',
 				'Are you sure you want to delete selected rows?',
 				buttons=('Yes', 'Cancel'), defaultButton='Yes'
 			)
-			if reply=='Cancel':
+			if not reply:
 				return
 		if ids:
 			retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self, rows):
-		_assert_running_gui()
+		_assert_running_gui(self)
 		for row in rows:
 			for daystr, daydata in row['days'].items():
 				if not daydata.get('placeholder'):
@@ -779,7 +788,7 @@ class Context(object):
 		self.week = week
 		self.__class__._count += 1
 		week_start = h.days_in_week(config.YEAR, week)[0]
-		self._dates = [week_start + dt.timedelta(days=d) for d in range(7)]
+		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):
 		text = u'%s - %s - %i tasks, %i activities' % (self.user['shortname'],
@@ -855,6 +864,7 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	from qshot.qt import style
 	from .gui import window as win
 
+
 	if qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None:
 		raise Exception('qshot._SHOW_NEW_QCLOCK_PAGE is None or qshot._SHOW_OLD_QCLOCK_PAGE is None')
 
@@ -898,6 +908,14 @@ def window_factory(parent=None, filters=None, splashscreen=True,
 	if splashscreen:
 		splashscreen.hide()
 		splashscreen.deleteLater()
+
+	if 'dev' not in __file__.lower():
+		qshot.report_message('Started QClock',
+							 'info',
+							 extra_data={'user': qshot.USERNAME,
+										 'qshot': qshot.__version__,
+										 'qclock': '%s.%s' % (__version__, __minor_version__),
+										 'python': sys.version.split(' ')[0]})
 
 	if not parent and exec_:
 		qapp.exec_() # type: ignore

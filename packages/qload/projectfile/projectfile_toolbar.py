@@ -1,128 +1,82 @@
-from qshot.entities.shot.page.shot_toolbar import *
-import qshot.qt.qtwidgets as qtw
-import qshot.lib.debug
+##from qshot.entities.shot.page.shot_toolbar import *
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets2 as qtw
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
+from qshot.lib.qdebug import widgets as qdebug_widgets
+
 from qshot import loggers
 import qshot.gui.misc
 import qshot.gui.widgets.statusCombo
+import qshot.gui.toolbar3
 
-class ToolBarBase(object):
+class ToolBar(QtGui.QToolBar):
 	_debug = loggers.getLogger(__name__+'.ToolBar').debug
 
-	def _addToolBarItems(self):
-		lay = self.mainLayout
-		lay.setContentsMargins(0,0,0,0)
-##		if qshot.DEV:
-##			self.searchLine = ClearableLineEdit(self)
-##			self.searchLine.setDelay(0.1)
-##			self.searchLine.setPlaceholderText('')
-##			self.searchLine.setMaximumWidth(220)
-##			self.searchLine.textEditedDelayed.connect(self._textSearchChanged)
-##			lay.addWidget(self.searchLine)
+	def __init__(self, parent, *x, **xx):
+		super(ToolBar, self).__init__(parent)
 
-		lay.addWidget(QtGui.QLabel('  Step: '))
-		self.stepCombo = qshot.gui.widgets.statusCombo.StepCombo(self)
-		lay.addWidget(self.stepCombo)
-		self.stepCombo.view().setMinimumWidth(65)
-		self.stepCombo.checkStateChanged.connect(lambda x: self.filtersChanged.emit({}))
+		"""
+				self.searchLine = ClearableLineEdit(
+			self,
+			delay = (0.1),
+			placeholderText = 'Filter by name',
+			maximumWidth = 150,
+			textEditedDelayed = lambda text: self.changeGuiValue('filter_text', text),
+			parentLayout = self
+		)
+		self.addWidget(self.searchLine)
 
-		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
-		self.hideMissing.clicked.connect(lambda: self.filtersChanged.emit({})) # PySide OK
-		lay.addWidget(QtGui.QLabel(' '))
-		lay.addWidget(self.hideMissing)
 
-		self.hideUnpublished = QtGui.QCheckBox('Hide Unpublished',self)
-		self.hideUnpublished.clicked.connect(lambda: self.filtersChanged.emit({})) # PySide OK
-		lay.addWidget(QtGui.QLabel(' '))
-		lay.addWidget(self.hideUnpublished)
+		self.searchLine = ClearableLineEdit(self)
+		self.searchLine.setDelay(0.1)
+		self.searchLine.setPlaceholderText('Filter by name')
+		self.searchLine.setMaximumWidth(150)
+		self.searchLine.textEditedDelayed.connect(
+			lambda text: self.changeGuiValue('filter_text', text))
+		self.addWidget(self.searchLine)
 
-##		lay.addWidget(QtGui.QLabel('  Show: '))
-##		self.showCombo = QtGui.QComboBox(self)
-##		for code, label in (['latest_workFiles', 'Assets with no files' ],
-##	                        ['all_workFiles',    'Only assets with Dev files'],
-##	                        ['all_releases',     'Only published assets with publisheded ub File Only'],):
-##			self.showCombo.addItem(label)
-##		lay.addWidget(self.showCombo)
-##			self.combo.currentIndexChanged.connect(lambda *x: self.filtersChanged.emit({}))
-##			self.combo.hide()
+		qtw.Label(' ', parentLayout=self)
+		"""
+
+		self.hideMissing = qtw.CheckBox(
+			'Hide Missing',
+			self,
+			clicked = lambda state: self.changeGuiValue('hide_missing', state),
+			parentLayout = self
+		)
+
+		self.showPublishedOnly = qtw.CheckBox(
+			'Published Only',
+			self,
+			clicked = lambda state: self.changeGuiValue('published_only', state),
+			parentLayout = self
+		)
 
 		if qshot.DEV:
-			self.reloadButton = qshot.lib.debug.build_reload_button(self)
-			lay.addWidget(self.reloadButton)
+			self.reloadButton = qdebug_widgets.makeReloadButton(self, lay)
+			self.wingButton = qdebug_widgets.makeWingButton(self, lay)
 
-			self.wingButton = qshot.lib.debug.build_wing_button(self)
-			lay.addWidget(self.wingButton)
+			self.restartButton = qtw.PushButton(
+				self, '',
+				qicons.actions.undo_grey_16.QIcon,
+				flat=True, fixedSize=(20,20),
+				parentLayout=lay,
+				clicked=lambda: self.signal_command2.emit('restart')
+			)
 
-			self.restartButton = qtw.PushButton(self, '',
-			                                    qicons.actions.undo_grey_16.QIcon,
-			                                    flat=True, fixedSize=(20,20),
-			                                    parentLayout=lay,
-			                                    clicked=lambda: self.signal_command2.emit('restart'))
-
-			self.debugButton =  qtw.PushButton(self, '',
-				                               qicons.icons.firebug_16.QIcon,
-				                               flat=True, fixedSize=(20,20),
-				                               parentLayout=lay)
+			self.debugButton =  qtw.PushButton(
+				self, '',
+				qicons.icons.firebug_16.QIcon,
+				flat=True, fixedSize=(20,20),
+				parentLayout=lay
+			)
 
 	def getFilters(self):
-		ff = {
+		return {
 		    'exists': self.hideMissing.isChecked(),
-		    'published': self.hideUnpublished.isChecked()
+		    'published': self.showPublishedOnly.isChecked()
 		}
-		step = self.stepCombo.currentText()
-		if step :
-			ff['step'] = step.split(' ')
-		return ff
 
-
-	##def _textSearchChanged(self, *x):
-	##	text = self.searchLine.text()
-	##	columns = self.searchColumnsCombo.currentText().lower()
-	##	if columns == 'all':
-	##		columns = None
-	##	if columns=='project':
-	##		columns = 'projectname'
-	##	filters = {'column': None, 'text': None}
-	##	if text:
-	##		filters = {
-	##		    'column':  columns,
-	##		    'text':     self.searchLine.text()
-	##	}
-	##	self.filtersChanged.emit(filters)
-
-class ToolBar(ToolBarBase, ToolBar):
-	page_type = 'Config'
-	filtersChanged = QtCore.Signal(dict)
-
-	def _addToolBarItemsFirst(self):
-		pass
-
-class GroupedViewToolBar(ToolBarBase, QtGui.QToolBar):
-	filtersChanged = QtCore.Signal(dict)
-
-	def __init__(self, parent):
-		super(GroupedViewToolBar, self).__init__(parent)
-		self.mainLayout = self
-		self.setContentsMargins(0,0,0,0)
-		self._addToolBarItems()
-
-		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-		self._busySpinnner = Busy_Indicator_Widget(self)
-		#self._busySpinnner.hide()
-		self.mainLayout.addWidget(self._busySpinnner)
-
-
-##class StepCombo(IconCheckBoxCombo):
-##	def populate(self, entity_type, project, playableOnly=True):
-##		import qshot.config.tasks as config_tasks
-##		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
-##		self._addCheckableComboItems(steps)
-##		self.lineEdit().values = steps
-##	_populateStepCombo = populate
-##
-##class StepCombo(QtGui.QComboBox):
-##	def showEvent(self, event):
-##		super(StepCombo, self).showEvent(event)
-
-
-##		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
-##			self.stepCombo.addItem(step)
+	def changeGuiValue(self, what, value):
+		app = qshot.get_app(self)
+		app.megaRefactorMethod('set_gui_option', {what: value})

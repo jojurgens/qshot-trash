@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import os, sys, time
 from fnmatch import fnmatch
 import unittest
@@ -10,14 +11,14 @@ import qshot
 # InvalidRequestError("This session is in 'committed' state; no further SQL can
 # be emitted within this transaction."") all the time
 # So these tests need to be run wit MySql
-#dbconf = qshot.database_config.init(sqlite=True, sqlite_events=True)
+#dbconf = qshot.database_config().init(sqlite=True, sqlite_events=True)
 
 import qshot.sql.model as m
 from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
-if not qshot.database_config.test_db:
+if not qshot.database_config().test_db:
 	qshot.RAISE_HELL('These test can only be run with the test database')
 
 class test_Model_Events(unittest.TestCase):
@@ -212,7 +213,7 @@ class test_Model_Events(unittest.TestCase):
 			EventLog.entity_type=='Shot',
 			EventLog.entity_id==shot.id).all()
 		for e in events:
-			print e.description
+			print(e.description)
 		shot.commit()
 		shot.scene = None
 		shot.commit()

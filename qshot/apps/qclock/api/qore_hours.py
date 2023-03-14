@@ -10,6 +10,7 @@ Note that this is primarily for gui display, so the results returnbe from
 here is formatted so that it plays nicely with Qshot/QGrid
 """
 from __future__ import absolute_import
+from qshot.qsix import map2, range2
 
 from random import randint
 import datetime as dt
@@ -167,17 +168,22 @@ def get_fm_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 				fh2[key][subkey] = v
 			else:
 				fh2[k] = v
+
 		if get_qshot_users: # fixme: Cache this
 			fh2['qshot_user'] = qs_users.get(fh['sheet_employee_id'], {})
+
 		if get_qshot_projects: # fixme: Cache this
 			fh2['qshot_project'] = qs_projects.get(fh['project_id'],{})
+
+		fh2['activity_label'] = fh2['activity_label'] or ''
 		fh2['code'] = (u'{sheet_year}/{sheet_month} - {project_name}; '
 					   u'{fm_employee[nickname]} - {activity_label}'
 					   .format(**fh2))
 		fmhours2.append(fh2)
+	[(x['sheet_month'], x['activity_label'], x['id']) for x in fmhours2]
 	fmhours2.sort(key=lambda x: (x['sheet_month'], x['activity_label'], x['id']))
 	if qdbg._CAST_QA_ROWS_TO_CLASSES:
-		return map(qdbg.QaHoursRow, fmhours2)
+		return map2(qdbg.QaHoursRow, fmhours2)
 	return fmhours2
 
 def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
@@ -190,7 +196,7 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 	vertical = []
 	for row in fm_rows:
 		days = cal.monthrange(row['sheet_year'], row['sheet_month'])[1]
-		for daynum in range(1, days+1):
+		for daynum in range2(1, days+1):
 			date = dt.date(row['sheet_year'], row['sheet_month'], daynum)
 			entry = {k: row[k] for k in ['id', 'activity', 'activity_label',
 			                             'activity_name', 'code', 'created',
@@ -215,5 +221,5 @@ def rotate_fm_rows(fm_rows, tech_debt=randint(10, 100)):
 	vertical.sort(key=lambda x: (x['date'], x['activity_label']))
 
 	if qdbg._CAST_QA_ROWS_TO_CLASSES:
-		return map(qdbg.QoreDay, vertical)
+		return map2(qdbg.QoreDay, vertical)
 	return vertical

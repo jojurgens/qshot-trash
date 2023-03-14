@@ -1283,7 +1283,7 @@
                </widget>
               </item>
               <item>
-               <widget class="QLineEdit" name="f_path_root_3">
+               <widget class="QLineEdit" name="f_path_root">
                 <property name="whatsThis">
                  <string>single_entity_save</string>
                 </property>

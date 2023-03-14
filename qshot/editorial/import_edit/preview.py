@@ -5,6 +5,7 @@ import qshot
 from qshot import Path, sdict
 from qshot.editorial.import_edit.support import _extract_shotdata
 from qshot.lib.edl import EDL as edl
+import qshot.lib.ipython_helpers as ipy
 from .app import ImportEdl, Importer, _DEFAULTS
 
 
@@ -22,7 +23,7 @@ class ChangeList(object):
 			'shots_after':   _extract_shotdata(importer.shots),
 			'shots_new':     [{'code':x.code,
 				               'id': x.id} for x in importer.shots_new],
-			'changes':       importer.changes.values(),
+			'changes':       list(importer.changes.values()),
 			'messages':      importer.messages,
 			'paths':         importer.paths.serialize(),
 			'cutlist':       importer.cuts.serialize()
@@ -31,17 +32,17 @@ class ChangeList(object):
 	def _repr_html_(self):
 		imp = self.importer
 		html = '<h3>Created %i shots</h3>' % len(imp.shots_new)
-		html += qshot._ipython.entitylist(('code','id','project_id','sequence_id','cut_duration'),
-				                          imp.shots_new)
+		html += ipy.entitylist(('code','id','project_id','sequence_id','cut_duration'),
+							   imp.shots_new)
 		html += '<h3>Created %i versions</h3>' % len(imp.versions_new)
-		html += qshot._ipython.entitylist(('code','id','shot_id','path_base'),
-				                          imp.versions_new)
+		html += ipy.entitylist(('code','id','shot_id','path_base'),
+							   imp.versions_new)
 		return html
 
 	def __save_pickle(self, f=''): # not in use
 		if not f:
 			f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s\%s_{0}.pcl'
-					 % (self.importer._projectname, self.importer._seqname))\
+					 % (self.importer.projectname, self.importer._seqname))\
 				.append_date(now=True)
 		else:
 			f = Path(f)
@@ -70,7 +71,7 @@ class ChangeList(object):
 
 class _ChangePreview(sdict):
 	"""Preview changes that will be made in Jupyter (I think)"""
-	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+	_repr_html_ = ipy.import_animatic__ImportSequence
 
 	def __init__(self, app, importer, project, sequence, shots,
 	             show_properties=False, show_shots=True,
@@ -129,7 +130,7 @@ class _ChangePreview(sdict):
 				else:
 					rows.append((k,v))
 
-			env = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			env = jinja2.Environment().from_string(ipy.LIST_TABLE_TEMPLATE)
 			html += env.render(rows=rows)
 
 		if self._options['show_shots']:
@@ -174,7 +175,7 @@ class _ChangePreview(sdict):
 					change_table.append(entry)
 
 				import jinja2
-				html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+				html = jinja2.Environment().from_string(ipy.LIST_TABLE_TEMPLATE)
 				html = html.render(headers=columns, rows=change_table)
 				return html
 		return Changes()

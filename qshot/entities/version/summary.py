@@ -1,3 +1,4 @@
+from __future__ import division
 import os
 os_path_getsize = os.path.getsize
 import datetime as dt
@@ -6,7 +7,6 @@ from qshot import api
 import qshot.lib.helpers as h
 from qshot.lib.qpath import pathstr
 import qshot.config
-import qshot.config._stupid_gui_config
 
 _SQLITE = os.getenv('QSHOT_SQLITE')
 
@@ -127,7 +127,7 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 		if size > lim:
 			continue
 		else:
-			calculated_size = size / float(lim/2**10)
+			calculated_size = size / (lim / 2 ** 10)
 			round_ = rounds_[suf]
 			if rounds_[suf]==0:
 				return int(calculated_size).__str__()+' '+suf
@@ -156,7 +156,6 @@ def get_summary_dates(v):
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
-	        #table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
@@ -166,8 +165,6 @@ def get_summary_dates(v):
 def get_tooltip(version):
 	if not version or version=='deferred_load':
 		return ''
-	##	 ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
-	##	        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 	if 'filetypes' not in version:
 		more_data = api.execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
 		                              'source_in, source_out '

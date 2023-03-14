@@ -11,7 +11,10 @@ Dont know the license.
 from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
-from future_builtins import *
+
+import sys
+if sys.version_info.major==2:
+	from future_builtins import *
 
 # ====================================================================
 
@@ -22,6 +25,7 @@ import sys
 # ====================================================================
 #Some extra stuff needed with PyQt4, not with PySide
 import sip
+from qshot.qsix import basestring
 for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
               'QTime', 'QUrl', 'QVariant'):
 	sip.setapi(thing, 2)
@@ -766,6 +770,6 @@ if __name__ == '__main__':
 	qapp = QtGui.QApplication([])
 
 	gui = ImageViewer(parent = None,
-	                  pixmap = r"N:\sabeltann\asset\char\oldSailor\design\Pirate_Jo_turnaround_05_SN.jpg")
+	                  pixmap = r"N:\2019_sabeltann\asset\char\oldSailor\design\Pirate_Jo_turnaround_05_SN.jpg")
 	gui.show()
 	qapp.exec_()

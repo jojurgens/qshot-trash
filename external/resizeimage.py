@@ -111,8 +111,8 @@ def resize_crop(image, size):
     img_format = image.format
     image = image.copy()
     old_size = image.size
-    left = (old_size[0] - size[0]) / 2
-    top = (old_size[1] - size[1]) / 2
+    left = (old_size[0] - size[0]) // 2
+    top = (old_size[1] - size[1]) // 2
     right = old_size[0] - left
     bottom = old_size[1] - top
     rect = [int(math.ceil(x)) for x in (left, top, right, bottom)]
@@ -132,7 +132,7 @@ def resize_cover(image, size):
     img_format = image.format
     img = image.copy()
     img_size = img.size
-    ratio = max(size[0] / img_size[0], size[1] / img_size[1])
+    ratio = max(size[0] // img_size[0], size[1] // img_size[1])
     new_size = [
         int(math.ceil(img_size[0] * ratio)),
         int(math.ceil(img_size[1] * ratio))
@@ -154,8 +154,8 @@ def resize_contain(image, size):
     img.thumbnail((size[0], size[1]), Image.LANCZOS)
     background = Image.new('RGBA', (size[0], size[1]), (255, 255, 255, 0))
     img_position = (
-        int(math.ceil((size[0] - img.size[0]) / 2)),
-        int(math.ceil((size[1] - img.size[1]) / 2))
+        int(math.ceil((size[0] - img.size[0]) // 2)),
+        int(math.ceil((size[1] - img.size[1]) // 2))
     )
 	# qshot
     try:
@@ -187,7 +187,7 @@ def resize_width(image, size):
     img_format = image.format
     img = image.copy()
     img_size = img.size
-    new_height = int(math.ceil((width / img_size[0]) * img_size[1]))
+    new_height = int(math.ceil((width // img_size[0]) * img_size[1]))
     img.thumbnail((width, new_height), Image.LANCZOS)
     img.format = img_format
     return img
@@ -207,7 +207,7 @@ def resize_height(image, size):
     img_format = image.format
     img = image.copy()
     img_size = img.size
-    new_width = int(math.ceil((height / img_size[1]) * img_size[0]))
+    new_width = int(math.ceil((height // img_size[1]) * img_size[0]))
     img.thumbnail((new_width, height), Image.LANCZOS)
     img.format = img_format
     return img

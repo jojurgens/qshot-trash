@@ -1,31 +1,14 @@
+from __future__ import absolute_import
 import os, sys
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-import qshot.config._stupid_gui_config as config_gui
 
 MOVE_WINDOW = False
-DEFAULT_STYLE = config_gui.look['style']
+DEFAULT_STYLE = 'Plastique'
 if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
-
-##if qshot._GUI_STYLE=='motif':
-##	DEFAULT_STYLE = 'motif'
-##if qshot._GUI_STYLE=='white':
-##	DEFAULT_STYLE = 'WindowsVista'
-
-##def qApplication(qapp=None):
-##	"""
-##	Return QApplication instance. Creates it if it doesn't already exist
-##	"""
-##	instance = QtGui.QApplication.instance()
-##	if instance and qapp and instance is not qapp:
-##		raise Exception('instance is not qapp')
-##	if not instance:
-##		return QtGui.QApplication(sys.argv)
-##	return instance
-
 
 
 def _showWidget(widget=None, parent=None):
@@ -37,25 +20,6 @@ def _showWidget(widget=None, parent=None):
 		widget.widget.show()
 	else:
 		parent.show()
-
-
-##def mayaWindow():
-##	if 'maya' not in sys.executable.lower():
-##		return None
-##
-##	# PySide
-##	import qshot
-##	import maya.OpenMayaUI as apiUI
-##
-##	if qshot.qt.QT_VERSION=='PySide':
-##		import shiboken
-##		ptr = apiUI.MQtUtil.mainWindow()
-##		if ptr is not None:
-##			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-##	else:
-##		import sip
-##		mainWindow = apiUI.MQtUtil.mainWindow()
-##		return sip.wrapinstance(long(mainWindow), QtCore.QObject)
 
 
 def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True,
@@ -123,13 +87,13 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # create qapp if doesnt exist, or use instance
 		qapp.dark = dark # hack
 		qapp.DARK_SCHEME = dark # hack
-		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work
+		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what for now, to get white sceme to work
 
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
 
 		if not qshot._GUI_STYLE=='light':
-			from darkscheme import applyScheme
+			from qshot.qt.darkscheme import applyScheme
 			widget.colorScheme = applyScheme(widget, dark)
 
 		if show:
@@ -151,13 +115,10 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 
 
 if __name__=='__main__':
-	#from qtlib.demos import
-
-
-	class Demo2(QtGui.QMainWindow):
+	class _Demo(QtGui.QMainWindow):
 		def __init__(self, parent):
 			# must call parent MainWindow class first
-			super(Demo2, self).__init__(parent)
+			super(_Demo, self).__init__(parent)
 
 			# required. This will be the parent to rest of the gui
 			# Make sure you set this as the window's central widget
@@ -175,5 +136,5 @@ if __name__=='__main__':
 			# Execute the Qt ui file
 			#self.gui.setupUi(self.widget)
 
-	launch(Demo2, dark=True, sysexit=False)
-	launch(Demo2, sysexit=True)
+	launch(_Demo, dark=True, sysexit=False)
+	launch(_Demo, sysexit=True)

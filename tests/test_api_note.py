@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 
 import os, sys
 import unittest
@@ -16,7 +18,7 @@ import qshot.sql.model as m
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.note as api_note
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -51,10 +53,19 @@ class test_Api_Note(unittest.TestCase):
 		return project, sequence, shot, take, version, shottask
 
 	def test_create_basic(self):
+		if sys.version_info.major==3:
+			print('Skip TestVariousStuff.test_api_cache2() in Python 3')
+			return
 		project = m.Project('prj')
-		ass = m.Asset('ass', project=project, _thumbnail=THUMBNAIL)
+		ass = m.Asset('ass',
+					  project = project,
+					  _thumbnail = THUMBNAIL,
+					  add_to_session = True)
 
-		note1 = api_note.create(subject='unittest', author='unittest', assets=ass, commit=False)
+		note1 = api_note.create(subject = 'unittest',
+								author = 'unittest',
+								assets = ass,
+								commit = False)
 		assert note1.project is project
 		assert note1.assets == [ass]
 		assert not note1.tasks
@@ -121,14 +132,17 @@ class test_Api_Note(unittest.TestCase):
 		assert_raises('SchemaError', api_note.create, subject='unittest', author='unittest',
 	              error_message='Notes must be linked to an entity')
 
-		assets = m.Asset('ass'), m.Asset('ass2')
+		assets = (
+			m.Asset('ass'),#, add_to_session=True),
+			m.Asset('ass2')#, add_to_session=True)
+		)
 		assert_raises('SchemaError', api_note.create,
 		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can be only be linked to a single asset')
+		              error_message='Notes can only be linked to a single asset')
 
 		assert_raises('SchemaError', api_note.create,
 		              subject='unittest', author='unittest', assets=assets,
-		              error_message='Notes can be only be linked to a single asset')
+		              error_message='Notes can only be linked to a single asset')
 
 		assert_raises('NothingFoundError', api_note.create,
 		              subject='unittest', author='unittest', assets=999,

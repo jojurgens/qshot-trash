@@ -1,22 +1,15 @@
-"""A collection of Qt widgets that save and restore their state automatically.
+"""
+A collection of Qt widgets that save and restore their state automatically.
 The saving is done by qshot.gui.main_config, while the settings are applied
-when the widgets are built *or is it shown_ dont remember)
-
-3.0:
-
-from qshot.config._stupid_gui_config import look
-
-if qshot._GUI_STYLE=='light':
-	import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
-else:
-	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
+when the widgets are built (or when is it shown - don't remember)
 """
 from __future__ import print_function
+from __future__ import division
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.style as qtstyle
 import qshot.config as CONFIG
-from qshot.config._stupid_gui_config import look
 from qshot import loggers
 
 class StatefulWidget(object):
@@ -143,8 +136,8 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 	def paintEvent(self, event):
 		painter = QtGui.QPainter(self)
-		base = look.colors.base[0]
-		wind = look.colors.window[0]
+		base = qtstyle.Colors.base[0]
+		wind = qtstyle.Colors.window[0]
 
 		if self._mouseState=='over':
 			dotColor = QtGui.QColor(240,240,240)
@@ -154,11 +147,11 @@ class SplitterHandle(QtGui.QSplitterHandle):
 			bgColor = QtGui.QColor(wind+40,wind+40,wind+40)
 		else:
 			dotColor = QtGui.QColor(160,160,160)
-			bgColor = QtGui.QColor(*look.colors.window)
+			bgColor = QtGui.QColor(*qtstyle.Colors.window)
 
 		r = self.rect()
-		w2 = r.width() / 2
-		h2 = r.height() / 2
+		w2 = r.width() // 2
+		h2 = r.height() // 2
 
 		painter.fillRect(r, bgColor)
 
@@ -358,7 +351,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 		qshot.RAISE_HELL('StatefulTabWidget')
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-		self.setDocumentMode(look['documentMode'])
+		self.setDocumentMode(qtstyle.LOOK['documentMode'])
 		self._beingTornOff = False
 		self.currentChanged.connect(self._currentChanged)
 
@@ -406,3 +399,13 @@ def getStates(topWidget):
 		if name:
 			savedata[name] = widget._settings_get()
 	return savedata
+
+if qshot.qt._PYQT5:
+	# da fok
+	class StatefulScrollArea(QtGui.QScrollArea):
+			def __init__(self, parent, *args, **kwargs):
+				super(StatefulScrollArea, self).__init__(parent)
+
+	class StatefulSplitter(QtGui.QSplitter):
+			def __init__(self, parent, *args, **kwargs):
+				super(StatefulSplitter, self).__init__(parent)

@@ -1,4 +1,6 @@
 # s:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\scripts\mayamov_export__update_qshot.py
+from __future__ import print_function
+
 import os, sys, imp
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
@@ -11,6 +13,7 @@ if __name__=='__main__':
 # -----------------------------------------------------------------------------
 
 from qshot import api, Path
+from qshot.qsix import unicode, range2
 import qshot.projectpaths.fix_paths as fp
 import qshot.projectpaths.version_path as vp
 
@@ -20,7 +23,7 @@ def renumber_frames(v, files, target_date):
 
 	imseq_start = int(files[0].stem.split('.')[-1])
 	imseq_end = int(files[-1].stem.split('.')[-1])
-	new_range = range(v.source_in, v.source_out+1)
+	new_range = range2(v.source_in, v.source_out+1)
 	if imseq_start==v.source_in and imseq_end==v.source_out:
 		#raise Exception(files[-1] + ': Same framerange')
 		return True

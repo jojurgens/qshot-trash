@@ -14,7 +14,7 @@ import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 from qshot.sql.helpers import json_decode
-from task_summary_delegate import TaskSummaryDelegate
+from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 from qshot import loggers
 
@@ -33,6 +33,7 @@ TASK_DISPLAY = {
     'show_time_range': True,
     'ALWAYS_SHOW_WTG': True
 }
+
 
 def is_this_week(date):
 	if not date:
@@ -74,7 +75,7 @@ if 1:
 
 class TaskSummaryColumn(qgrid.columns.Column):
 	def __init__(self, step, **kwargs):
-		import task_menu
+		import qshot.entities.task.page.task_menu as task_menu
 		self._defaults = {
 			'datatype': 'task',
 			'editable': False,
@@ -262,7 +263,7 @@ class TaskHtmlTooltip(object):
 			##		for entry in metadata['summary']:
 			##			html += '{user} ({days:.1f} days)<br>'.format(**entry)
             ##
-		if qshot.DEBUGMODE:
+		if 'dev' in __file__.lower():
 			if task['metadata']:
 				if 'days' in task['metadata']:# and qshot.DEV:
 					html += '</table><br><br><b>Tripletex entries:</b> (debug)<br>'
@@ -281,8 +282,6 @@ class TaskHtmlTooltip(object):
 				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
 				if task.get(c.TASK_OLDWORKED):
 					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{%s:.1f} </td></tr>' % c.TASK_OLDWORKED
-
-				##html += '<font color=grey>#akk71< id: %s/font>' % task['id']
 
 		status_rows = []
 		if not webpage:

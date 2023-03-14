@@ -1,6 +1,8 @@
 import os, sys, time
 _total_time = time.time()
+
 from qshot import constants as c
+from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
@@ -8,7 +10,6 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as CONFIG
 import qshot.gui.pages._stuff as _stuff
 
-from qshot import loggers
 
 class Page(entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):

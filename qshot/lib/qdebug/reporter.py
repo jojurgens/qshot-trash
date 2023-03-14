@@ -1,21 +1,14 @@
 from __future__ import print_function, absolute_import
 import six
-from qshot.qsix import reload
+from .qsix import reload, basestring
 
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
-import warnings
 from . import config
-from . import helpers
 
 _PRINT_ERRORS = True
-try:
-	import _qshot_bootstrap
-	_IS_NUKE = _qshot_bootstrap._IS_NUKE
-except:
-	_IS_NUKE = 'nuke' in sys.executable.lower()
-
+_IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
 
 
 # Store the last part of traceback in REPORTED, so that we can avoid
@@ -25,6 +18,7 @@ REPORTED = {}
 
 # Stop reporting when this number has been reached for an error
 MAX_REPORTS = 10
+
 
 class Reporter(object):
 	"""
@@ -173,11 +167,11 @@ class Reporter(object):
 		    logger = Reporter('Test')
 		    logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
-		return
+
 		if os.getenv('RUNNING_UNITTEST'):
 			return
 		if _IS_NUKE:
-			_no_rollbar_fallback(exc_info)
+			_no_rollbar_fallback(message)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
@@ -213,9 +207,8 @@ def report_message(message, level='info', project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	return
 	if _IS_NUKE:
-		_no_rollbar_fallback(exc_info)
+		_no_rollbar_fallback(message)
 	else:
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_message(**args)
@@ -229,7 +222,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
 	if _IS_NUKE:
-		_no_rollbar_fallback(exc_info)
+		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
 		args = locals().copy(); del args['project']
 		return Reporter(project).report_exception(**args)
@@ -237,22 +230,26 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 def import_rollbar(reload_module=False):
 	try:
-		import six, requests
-	except ImportError:
-		if os.name=='nt':
-			sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
-		else:
-			sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
-		import six, requests
+		try:
+			import six, requests
+		except ImportError:
+			if os.name=='nt':
+				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
+			else:
+				sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
+			import six, requests
 
-	rootdir = os.path.dirname(os.path.dirname(__file__))
-	rollbar_dir = os.path.normpath(rootdir + '/vendor')
-	if rollbar_dir not in sys.path:
-		sys.path.append(rollbar_dir)
-	import rollbar
-	if reload_module:
-		reload(rollbar)
-	return rollbar
+		rootdir = os.path.dirname(os.path.dirname(__file__))
+		rollbar_dir = os.path.normpath(rootdir + '/vendor')
+		if rollbar_dir not in sys.path:
+			sys.path.append(rollbar_dir)
+		import rollbar
+		if reload_module:
+			reload(rollbar)
+		return rollbar
+	except Exception as err:
+		print('Importing Rollbar failed: %s' % repr(err))
+		return FakeRollbar()
 
 def _no_rollbar_fallback(thing=None):
 	"""
@@ -263,3 +260,23 @@ def _no_rollbar_fallback(thing=None):
 	else:
 		import six
 		six.reraise(*sys.exc_info())
+
+class FakeRollbar(object):
+	"""
+	A class that can be used in place of the real RollBar reporter if it has
+	failed to be imported for some reason. Having the error logger cause errors
+	is kind'a wrong, so we use this as a last resort.
+
+	ToDo. Report errors!
+	"""
+	_faker = True
+	def __init__(self, *args, **kwargs):
+		pass
+
+	def fake_function(self, *args, **kwargs):
+		if 'houdini' in sys.executable:
+			print('Rollbar disabled in Houdini')
+		pass
+
+	def __getattr__(self, key):
+		return self.fake_function

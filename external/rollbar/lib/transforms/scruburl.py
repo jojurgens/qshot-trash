@@ -1,7 +1,8 @@
 import re
 
-from rollbar.lib import iteritems, map, urlsplit, urlencode, urlunsplit, parse_qs, string_types, binary_type
+from rollbar.lib import iteritems, map2, urlsplit, urlencode, urlunsplit, parse_qs, string_types, binary_type
 from rollbar.lib.transforms.scrub import ScrubTransform
+from qshot.qsix import map2
 
 
 _starts_with_auth_re = re.compile(r'^[a-zA-Z0-9-_]*(:[^@/]+)?@')
@@ -21,7 +22,7 @@ class ScrubUrlTransform(ScrubTransform):
                                                 randomize_len=randomize_len)
         self.scrub_username = scrub_username
         self.scrub_password = scrub_password
-        self.params_to_scrub = set(map(lambda x: x.lower(), params_to_scrub))
+        self.params_to_scrub = set(map2(lambda x: x.lower(), params_to_scrub))
 
     def in_scrub_fields(self, key):
         # Returning True here because we want to scrub URLs out of
@@ -53,7 +54,7 @@ class ScrubUrlTransform(ScrubTransform):
 
         for qs_param, vals in iteritems(qs_params):
             if qs_param.lower() in self.params_to_scrub:
-                vals2 = map(_redact, vals)
+                vals2 = map2(_redact, vals)
                 qs_params[qs_param] = vals2
 
         scrubbed_qs = urlencode(qs_params, doseq=True)

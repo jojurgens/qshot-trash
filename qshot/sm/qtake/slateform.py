@@ -8,6 +8,9 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.programs.dragon.config as dragon_config
+from qshot.qsix import long
+from qshot.qsix import reload
+from qshot.qsix import range2
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
@@ -310,7 +313,7 @@ class Click(QtCore.QObject):
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
-		from window import RESOURCES
+		from .window import RESOURCES
 		self.mediaSource = Phonon.MediaSource(RESOURCES + 'cameraClick.mp3') # camera-shutter-click-03.mp3
 		self.mediaObject.setCurrentSource(self.mediaSource)
 
@@ -345,7 +348,7 @@ class SetupCombo(QtGui.QComboBox):
 
 	def setValue(self, value):
 		self.setCurrentIndex(0)
-		comboItems = [self.itemText(i) for i in range(self.count())]
+		comboItems = [self.itemText(i) for i in range2(self.count())]
 		for i, it in enumerate(comboItems):
 			if it.startswith(value+' (Unit'):
 				self.setCurrentIndex(i)

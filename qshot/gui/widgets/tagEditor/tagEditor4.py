@@ -1,17 +1,15 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 
 """
 TagEditor1 is the old version that\s been used almost everywhere up til now
 
-TagEditor3 is a newer refactor that is used by EntityForms
-NO, IT'S FUCKING DEPRECATED
-
-TagEditor4 is based on TagEditor4 and is the funky new one that merges
-both of the above's fucntionality
-We\re keeping all 3 for a while until we're certain the new one is stable
+TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially disabled
 
 Please see shotform_assetboxes.py for some leftover code
 """
+
 import qshot
 from qshot import qgrid
 import qshot.constants as c
@@ -248,15 +246,6 @@ class TagColumn4(qgrid.columns.Column):
 			    'hello':   '23u7ertsuyw'
 			}
 		return entry
-
-	# 2020-07-05 @tags-refactor/cleanup
-	##def _onDelegateSetModelData(self, view, editor, index, values):
-	##	# good god, this is ugly, but just want to get this to work.
-	##	# This needs to be refactored to using signals as soon as possible
-	##	view.APP_HACK.execute_command('tags_updated',
-	##	                              {'colname': self.code,
-	##	                               'rowdata': index.internalPointer().itemRowSourceData,
-	##	                               'values': values})
 
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)

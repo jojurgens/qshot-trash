@@ -1,12 +1,12 @@
 import _bootstrap
+from _bootstrap import Controller, qgrid_toolbar
+
+import qshot
+import _qshot_bootstrap
 import qshot.core
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
-from qshot.qgrid3 import Controller
-from qshot.qgrid3.grouping import GroupingControl, GroupingDialog
-import qshot.qgrid3.toolbar as qgrid_toolbar
-
 
 DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
         {'value1': 'a', 'value2': '2', '_thumbnail': None},
@@ -23,12 +23,11 @@ DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
         ]
 
 for i, row in enumerate(DATA):
-	row['SORT_FIELD'] = '%s/%s' % (row['value1'],row['value2'])
+	row['customSort'] = '%s/%s' % (row['value1'],row['value2'])
 	row['id'] = str(i)
 
 
 if __name__=='__main__':
-	import _qshot_bootstrap
 	_qshot_bootstrap.setup_logging(1)
 
 	qapp = QtGui.QApplication([])
@@ -39,9 +38,8 @@ if __name__=='__main__':
 		              lazy = False,
 		              objectName2018 = 'QGridDemo-Grouping-simple',
 	                  clearSettings = True,
-	                  sort2016 = 'value1',
-	                  defaultGrouping = [{'column': u'value1'}],
-		              columnConfig = [{'code': 'value1'},
+	                  defaultSortColumn = ['value1', 'descending'],
+	                  columnConfig = [{'code': 'value1'},
 	                                  {'code': 'value2'}])
 
 	dialog = QtGui.QDialog()

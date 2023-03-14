@@ -7,8 +7,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-from gmail import GMail
-from message import Message
+from .gmail import GMail
+from .message import Message
 
 from qshot import Path
 

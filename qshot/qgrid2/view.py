@@ -3,17 +3,17 @@ http://doc.qt.io/qt-4.8/qtreeview.html
 http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
-from __future__ import print_function, absolute_import
+from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, unicode, long, range2, map2, reload, cPickle
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
-import cPickle
 import inspect
 
 import qshot
+from qshot import loggers
 from qshot import constants as c
-from qshot import Path
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QTreeView
@@ -25,13 +25,12 @@ import qshot.qt.darkscheme
 from . import menus
 from . import delegates
 from . import config as _qgrid_config
-from . import columns as _qgrid_columns
-from . import methods as _qgrid_methods
-from . import constants as qgconst
+from . import config as _qgconf
+from . import columns as qgrid_columns
+from . import methods as qgrid_methods
+from . import constants as qconst
 from . config import LOGLEVELS
-from . config import CRASHY
 
-from qshot import loggers
 
 # ==============================================================================
 
@@ -42,13 +41,10 @@ class _GroupingMixin(object):
 		Make a few changes to view when grouping
 		"""
 		self._log.debug('')
-		if self.columns()._columns_[0]['name']==' ':
-			self.showColumn(' ')
-			extraWidth = 10 if len(columns)==1 else 12
-			self.setColumnWidth(0, (20 * len(columns))+extraWidth)
-		self.setRootIsDecorated(True)
+		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(True)
+		self.setRootIsDecorated(True) # show expand/collapse arrows
 		self.setUniformRowHeights(False)
-		self.setIndentation(20)
+		self.setIndentation(_qgconf.firstColIndentation)
 		self.expandAll()
 		self.spanAll(True)
 
@@ -56,32 +52,51 @@ class _GroupingMixin(object):
 		step, what = str(step), str(what)
 		self._viewSetGrouping('task:%s/%s'%(step, what))
 
-	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
+	def setGroupingOff(self):
 		self._log.debug('')
-		if not secretArgument:
-			secretArgument
-		self.groupBy = ''
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
 		self.spanAll(False)
+		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(False)
 
-		if self.columns()._columns_[0]['name']==' ':
-			self.hideColumn(' ')
+	def _setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(self, show):
+		columns = self.columns()
+		firstColumn = columns.get(0)
+		if firstColumn.code != _qgconf.firstColName:
+			return
+		if _qgconf.firstColAutoHide:
+			if show:
+				groupLevelCount = len(self.CONTROLLER.gridGrouping())
+				self.showColumn(_qgconf.firstColName)
+				#width = _qgconf.firstColWidth
+				#extraWidth = 10 if len(columns)==1 else 12
+				#indentPerColumn = _qgconf.firstColAutoHide
+				#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
+				width = _qgconf.firstColWidth
+				extraWidth = 0 #10 if len(columns)==1 else 12
+				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+			else:
+				self.hideColumn(_qgconf.firstColName)
 		else:
-			qshot.RAISE_HELL('cant find first spacer column')
+			if show:
+				groupLevelCount = len(self.CONTROLLER.gridGrouping())
+				width = _qgconf.firstColWidth
+				extraWidth = 0#10 if len(columns)==1 else 12
+				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+			else:
+				self.setColumnWidth(0, 1)
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
 		model = self.model()
-		rowCount = model.rowCount
-		INDEXES = []
-		ITEMS = []
 
 		def iterChildren(self, parentIndex):
 			model = self.model()
 			rowCount = model.rowCount(parentIndex)
-			for rowNum in range(rowCount):
+			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer()
@@ -92,7 +107,7 @@ class _GroupingMixin(object):
 				else:
 					yield childIndex
 
-		for g1_rowNum in range(model.rowCount(QtCore.QModelIndex())):
+		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
 			item_g1  = g1_index.internalPointer()
@@ -100,13 +115,13 @@ class _GroupingMixin(object):
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
-				for g2_rowNum in range(model.rowCount(g1_index)):
+				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
 					item_g2  = g2_index.internalPointer()
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
-					for g3_rowNum in range(model.rowCount(g2_index)):
+					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
 						item_g3  = g3_index.internalPointer()
 						if item_g3.isGroupingRow:
@@ -129,7 +144,6 @@ class _GroupingMixin(object):
 			for index in indexes: # [idx.internalPointer().isGroupingRow for idx in indexes]
 				self.collapse(index)
 
-
 # ==============================================================================
 
 class _DragDropMixin(QtCore.QObject):
@@ -138,7 +152,6 @@ class _DragDropMixin(QtCore.QObject):
 		'''Start drag and drop operation.'''
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
-		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
 		self._selectedOnMousePress = [item.sourceData['id']
 		                              for item in self.getSelectedItems()
 		                              if not item.isGroupingRow]
@@ -149,6 +162,7 @@ class _DragDropMixin(QtCore.QObject):
 			selection, so that all selected rows will be dragged.
 			If another set of rows are selected than the one clicked,
 			change selection to clicked row."""
+			selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
 			selectedRows = [x.row() for x in selectedIndexes]
 			if indexAt.row() not in selectedRows:
 				# Select the row
@@ -156,7 +170,7 @@ class _DragDropMixin(QtCore.QObject):
 				# Calls to super mousePressEvent have to go through QTreeView/QListView
 				# classes because PySide
 				self._super_mousePressEvent(event)
-				selectedIndexes = [indexAt]
+##				selectedIndexes = [indexAt]
 			else:
 				self._log.debug('clicked draggable area; SKIP mouseClickEvent %s/%s' % (indexAt.row(), selectedRows))
 
@@ -296,6 +310,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
+		qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray')
 		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
@@ -341,17 +356,17 @@ class _DragDropMixin(QtCore.QObject):
 			files = dnd._setupVersionDragFiles(entity_type, dragOptions['Shot'],
 											   slected)
 			if files:
-				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+				mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, files))
 
 		elif entity_type == 'Movie':
 			paths = [os.path.normpath(x['path_base']) for x in slected]
-			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		elif entity_type == 'Assetfile':
 			import qshot.api.gallery as api_gallery
 			paths = api_gallery.get_paths(slected)
-			paths = map(os.path.normpath, paths)
-			mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
+			paths = map2(os.path.normpath, paths)
+			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		# Removed a lot of filthy hack code to drag'n drop assets into Maya.
 		# This has to be redone in a more professional way that works with QLoad.
@@ -427,8 +442,6 @@ class _DragDropMixin(QtCore.QObject):
 					# This is raised by PySide2, but not by PyQt4
 					thumb = thumb.scaled(QtCore.QSize(128, 96),
 										 Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-				else:
-					raise err
 
 			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
 			painter.drawImage(offsetX, offsetY, thumb)
@@ -440,8 +453,8 @@ class _DragDropMixin(QtCore.QObject):
 			# draw a dark rectangle under attachment iconButtons
 			#painter.setPen(QColor(255,255,255))
 			#text = '%i items' % len(slected)
-			box = QRect(imgRect.x() + (imgRect.width()  / 2 - 25) + (offsetIncrease_X * (count-1)),
-		                imgRect.y() + (imgRect.height() / 2 - 10) + (offsetIncrease_Y * (count-1)),
+			box = QRect(imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
+		                imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
 		                45, 20)
 			##pixmap1 = QtGui.QPixmap.fromImage(image)
 			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
@@ -705,7 +718,7 @@ class _ResizeImage_mixin(object):
 			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-		rowHeight = int((displayWidth/ratio))
+		rowHeight = int(displayWidth / ratio)
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
 
@@ -1012,19 +1025,19 @@ class _ViewBase(_DragDropMixin):
 		rowdata = [x['sourcedata'] for x in selected]
 		if _qgrid_config.CRASHY.emitLessSelectionData:
 			args = {
-				#qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				#qgconst.SL_TIME: time.time(),
-				#qgconst.SL_CALLER: caller,
-				#qgconst.SL_VIEW: self
+				#qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				#qconst.SL_TIME: time.time(),
+				#qconst.SL_CALLER: caller,
+				#qconst.SL_VIEW: self
 			}
 		else:
 			args = {
-				qgconst.SL_SELECTION_INFO: selected, # selectionInfo
-				qgconst.SL_ROWDATA:  rowdata, # selectedRowsData
-				qgconst.SL_TIME: time.time(),
-				qgconst.SL_CALLER: caller,
-				qgconst.SL_VIEW: self
+				qconst.SL_SELECTION_INFO: selected, # selectionInfo
+				qconst.SL_ROWDATA:  rowdata, # selectedRowsData
+				qconst.SL_TIME: time.time(),
+				qconst.SL_CALLER: caller,
+				qconst.SL_VIEW: self
 			}
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
@@ -1056,7 +1069,7 @@ class _ViewBase(_DragDropMixin):
 		        'rowData': rowDataX, 'cellData':cellDataX}
 
 	def getIndexes(self, caller=''):
-		return _qgrid_methods.getViewIndexes(self, caller='')
+		return qgrid_methods.getViewIndexes(self, caller='')
 
 	def getItems(self, caller=''):
 		return [r.internalPointer() for r in self.getIndexes(caller)]
@@ -1085,7 +1098,7 @@ class _ViewBase(_DragDropMixin):
 			colNum = visibleColumns[0]['num']
 
 		visibleRows = []
-		for rowNum in range(self.model().rowCount()):
+		for rowNum in range2(self.model().rowCount()):
 			index = self.model().index(rowNum, colNum)
 			visualRect = self.visualRect(index)
 
@@ -1142,30 +1155,18 @@ class _ViewBase(_DragDropMixin):
 			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
 			tm = timeit('columnConfig', tm)
 
-			rownum = index.row()
 			tm = timeit('rownum', tm)
 
 			rows.append(sdict(
-		        #item =      item,
-		        #row =      item,
 		        treeItemx = item,
-		        ##celldata   = cell,
 		        getSelected_REFACTORING_index = index,
-		        #currentIndex = currentIndex,
-		        #rownum =   rownum,
-		        #colnum =   colnum,
-		        #rowdata =  item.itemData,
 		        sourcedata = item.itemRowSourceData,
 		        kolumnConfig = columnConfig
 		    ))
 			tm = timeit('doodah', tm)
-			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
-			#self._log.debug('getSelected %i rows' % len(rows))
-			#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
 
 		self.TIMER_GET_SELECTED += (time.time()-TM)
 		self.TIMER_GET_SELECTED_count += 1
-		#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
 		if time.time()-TM > 0.2:
 			print('Get selection %s' % (time.time()-TM))
 		return rows
@@ -1209,8 +1210,8 @@ class _ViewBase(_DragDropMixin):
 		# debug use only:
 		try:
 			# misc debug data to use with tracebacks
-			_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
-			_CONTROLLER_NAME = self.CONTROLLER._name
+			_DEBUG_SELECTED = [x.sourcedata.get('ID', x.sourcedata.get('code')) for x in selected]
+			_DEBUG_CONTROLLER_NAME = self.CONTROLLER._name
 		except:
 			pass
 
@@ -1231,7 +1232,10 @@ class _ViewBase(_DragDropMixin):
 								 [x.sourcedata for x in selected],
 								 **kwargs)
 			else:
-				menu = menuClass(self, secret='bluaaargggh')
+				try:
+					menu = menuClass(self, secret='bluaaargggh')
+				except TypeError:
+					menu = menuClass(self)
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1240,7 +1244,7 @@ class _ViewBase(_DragDropMixin):
 			menuClass = self._classes[c.QGRID_MENU]
 			menu = menuClass(self, secret='-20o2-01kl')
 
-		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 			self.showingContextMenu.emit(menu)
 
 			if hasattr(menu, 'signal_command'):
@@ -1306,8 +1310,8 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage.showMessage(' '+text+' ', timeout=timeout)
 
 		if not pos:
-			pos = QtCore.QPoint((self.width()/2) - (self._popupMessage.width()/2),
-			                    self.y()+10)
+			pos = QtCore.QPoint((self.width() // 2) - (self._popupMessage.width() // 2),
+			                    self.y() + 10)
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 
@@ -1797,7 +1801,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def columns(self):
 		columnList = self.CONTROLLER.COLUMNS
-		isinstance(columnList, _qgrid_columns.ColumnList)
+		isinstance(columnList, qgrid_columns.ColumnList)
 		return columnList
 
 	def data(self):
@@ -1819,15 +1823,19 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
-		col = self.columns().hide(name)
+		col = self.columns().hide(name) # update qgrid.columns.ColumnList
 		#visibleIndex = self.header()
-		self._log.debug('%i - hide %s/%i (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
-		super(TreeView, self).hideColumn(col['num'])
+		self._log.debug('%i - hide %s/%i (v: %i)'
+						% (id(self), name, col['num'],
+						   self.header().visualIndex(col['num'])))
+		super(TreeView, self).hideColumn(col['num']) # update Qt view
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		col = self.columns().show(name)
-		self._log.nag('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self._log.nag('%i - show %s/%s (v: %i)'
+					  % (id(self), name, col['num'],
+						 self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
 
 	def getColumnWidths(self):
@@ -1865,8 +1873,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		cols.reverse()
 		for col in cols:
 			if not col['hidden']:
-				# set last visible column very short; column stretch will do the rest
-				self.setColumnWidth(col['num'], 10)
+				# Set last visible column very short; column stretch will do the rest
+				# `num` is (usually) set on the column to indicate their default order,
+				# but have seen at least one case where it\s been missing, so try/except
+				try:
+					self.setColumnWidth(col['num'], 10) # huh?
+				except:
+					pass
 				break
 
 		self._updateThumbnailSize()
@@ -1915,15 +1928,15 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 	def _super_mousePressEvent(self, event):
-		from . import model
-		model.ii['i'] = 0 # Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
-		model.ii['getItem'] = 0
-		model.MOUSE_PRESSED = True
+		##from . import model
+		##model.ii['i'] = 0 # Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
+		##model.ii['getItem'] = 0
+		##model.MOUSE_PRESSED = True
 		super(TreeView, self).mousePressEvent(event)
 
 	def _super_mouseReleaseEvent(self, event):
-		from . import model
-		model.MOUSE_PRESSED = False
+		##from . import model
+		##model.MOUSE_PRESSED = False
 		super(TreeView, self).mouseReleaseEvent(event)
 
 	def _super_mouseMoveEvent(self, event):
@@ -2046,7 +2059,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
-			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 				self.signal_requestResize.emit(size)
 			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
 			#self.model().layoutChanged.emit()

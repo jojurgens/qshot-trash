@@ -45,9 +45,13 @@ The usual dict methods all return dict content alphabetized by key: ::
 '''
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long
 
 import sys, time
 import qshot
+from qshot.qsix import map2
+from qshot.qsix import range2
+import six
 _MARKER = object()
 
 class BasicDict(object):
@@ -128,7 +132,7 @@ class BasicDict(object):
 
 	def update(self, other):
 		if isinstance(other, sdict):
-			self.__dict__.update(data)
+			self.__dict__.update(other)
 		elif isinstance(other, sdict):
 			data = other.__dict__.copy()
 			del(data['_keys'])
@@ -202,7 +206,7 @@ class DictMixin_python_orig(object):
 		used in set algorithms. If the dictionary is empty, calling popitem()
 		raises a KeyError."""
 		try:
-			k, v = self.iteritems().next()
+			k, v = six.iteritems(self)
 		except StopIteration:
 			raise KeyError('container is empty')
 		del self[k]
@@ -213,7 +217,7 @@ class DictMixin_python_orig(object):
 		if other is None:
 			pass
 		elif hasattr(other, 'iteritems'):  # iteritems saves memory and lookups
-			for k, v in other.iteritems():
+			for k, v in six.iteritems(other):
 				self[k] = v
 		elif hasattr(other, 'keys'):
 			for k in other.keys():
@@ -500,7 +504,7 @@ class odict(sdict):
 		if args or len(kwargs)>1:
 			raise ValueError("odict can't be initialized with more than one dict value")
 		if kwargs:
-			self.__setattr__(*kwargs.items()[0])
+			self.__setattr__(*list(kwargs.items())[0])
 
 	def __delitem__(self, key):
 		#sdict.__delitem__(self, key)
@@ -575,7 +579,7 @@ class odict(sdict):
 				self._keys.append(key)
 
 	def values(self):
-		return list(map(self.get, self._keys)) # py2 style
+		return list(map2(self.get, self._keys)) # py2 style
 
 	def pprint(self):
 		from pprint import pformat
@@ -735,23 +739,23 @@ if __name__=='__main__':
 
 	import time
 	tm = time.time()
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = sdict(a=1,b=2,c=3, d="a", e='ø')
 	print('* ``sdict()``    : %s seconds' % round(time.time()-tm, 5))
 	tm = time.time()
 
 	from UserDict import UserDict
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
 	#print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = dict(a=1,b=2,c=3, d="a", e='ø')
 	#print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
-	for i in range(0,1000000):
+	for i in range2(0,1000000):
 		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
 	#print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
 

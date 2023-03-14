@@ -5,15 +5,20 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-
-from qload import actions
-import qload.lib as lib
-from qload.constants import HOOKS
 from qshot import loggers
+
+from .. import actions
+from .. import lib
+from .. import constants as c
 
 MAYA = 'maya' in sys.executable or qshot.DEV
 
 class _BaseMenu(object):
+
+	def _context(self):
+		app = qshot.get_app(self)
+		return app.context
+
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
 		try:
@@ -45,45 +50,48 @@ class _BaseMenu(object):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-                           lambda: emit(HOOKS.create_thumbnail, entity_arg),
+                           lambda: emit(c.CREATE_THUMBNAIL, entity_arg),
                            qicons.film.camera_negative,
-                           enabled = self.single and HOOKS.create_thumbnail in enabled_actions)
+                           enabled = self.single and c.CREATE_THUMBNAIL in enabled_actions)
 			if qshot.DEBUGMODE:
 				self._addThumbnailMenu()
 			self.addSeparator()
 
 		if not data['dev']['exists']:
-			self.createAction(HOOKS.create_file, self.single)
+			self.createAction(c.CREATE_FILE, self.single)
+		else:
+			self.createAction(c.CREATE_VARIATION, self.single)
+
 
 		if 1:#data['id'] is None:
-			self.createAction(HOOKS.register_existing_file, self.single)
+			self.createAction(c.REGISTER_EXISTING_FILE, self.single)
 			self.addSeparator()
 
 		if data['dev']['exists']:
-			self.createAction(HOOKS.launch_file)
+			self.createAction(c.LAUNCH_FILE)
 
 		open_reference_import = [
-            [HOOKS.open_file,          None, ''],
-            ##[HOOKS.import_file,        None, ''],
+            [c.OPEN_FILE,          None, ''],
+            ##[c.IMPORT_FILE,        None, ''],
             ['','',''],
-            ##[HOOKS.reference_file,    not is_current_file],
-            ##[HOOKS.reference_default,  None,  'Reference rig.mb'],
-            [HOOKS.reference_workfile, None, ''],
-            [HOOKS.reference_pubfile,  None, 'Reference Published File (mb)'],
+            ##[c.REFERENCE_FILE,    not is_current_file],
+            ##[c.REFERENCE_DEFAULT,  None,  'Reference rig.mb'],
+            [c.REFERENCE_WORKFILE, None, ''],
+            [c.REFERENCE_PUBFILE,  None, 'Reference Published File (mb)'],
             ['','',''],
-            [HOOKS.save_as,  None, 'Save As...'],
+            [c.SAVE_AS,  None, 'Save As...'],
             ['','','']]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 
 		if lib.is_referenced_in_hostapp(data, caller='gui_display'):
 			if lib.reference_is_loaded(data, caller='gui_display'):
-				open_reference_import.append([HOOKS.unload_reference,
+				open_reference_import.append([c.UNLOAD_REFERENCE,
                                               True, 'Unload Reference'])
 			else:
-				open_reference_import.append([HOOKS.load_reference,
+				open_reference_import.append([c.LOAD_REFERENCE,
                                               True, 'Load Reference'])
-			open_reference_import.append([HOOKS.remove_reference,
+			open_reference_import.append([c.REMOVE_REFERENCE,
                                           True, 'Remove Reference'])
 
 		open_reference_import.append(['','',''])
@@ -101,9 +109,9 @@ class _BaseMenu(object):
                        enabled = self.single)
 		self.addSeparator()
 
-		app = self.APP_HACK
+		app = qshot.get_app(self)
 		if app._gui_settings['show_snapshot_action']:
-			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
+			self.createAction(c.SAVE_SNAPSHOT, self.single and file_exists)
 			self.addSeparator()
 
 		self.addSeparator()
@@ -125,13 +133,15 @@ class _BaseMenu(object):
                        ima.icon2('paste'))
 
 
+		qth.makeAction(self, 'Show All Data', self._show_spyder_form)
 		if qshot.DEBUGMODE:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 			self.addSeparator()
-			qth.makeAction(self, str(app.context.dirpath_relative))
+			relPath = data.dev_path.parent.fslash.replace(data.project.path_root+'/','')
+			qth.makeAction(self, str(relPath))
 
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""
@@ -143,7 +153,7 @@ class _BaseMenu(object):
 		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
-		if self.APP_HACK.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
+		if self._menuApp.window.showQuestion2('Are you really sure you want to do this? This can not be undone!'):
 			from qshot.sql.model import ProjectFile
 			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
 			for pub in pfile.publish_events:
@@ -153,7 +163,7 @@ class _BaseMenu(object):
 			self.signal_command.emit('reload', {'what':'filelist'})
 
 	def _show_spyder_form(self):
-		import projectfile_form
+		from . import projectfile_form
 		self._formWidget = projectfile_form.create_form(self, self._selectedEntities[0])
 
 
@@ -164,9 +174,6 @@ class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		return conf, data
-
-	def _context(self):
-		return self.APP_HACK.context
 
 	def add_items_first(self):
 		pass
@@ -189,7 +196,6 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 		self.single = len(selectedEntities)==1
 		self._allEntities = allEntities
 		self._selectedEntities = selectedEntities
-		self.APP_HACK = qshot.core.get_app_from_parent(self)
 		self.add_items()
 
 	def getStuff(self):
@@ -203,6 +209,3 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 
 	def selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE(self):
 		return self._selectedEntities
-
-	def _context(self):
-		return self.APP_HACK.context

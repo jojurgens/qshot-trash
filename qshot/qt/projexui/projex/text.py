@@ -2,13 +2,20 @@
 
 """ Defines a variety of useful string operators and methods. """
 
+from __future__ import division
+from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import range2
+
 import ast
 import datetime
 import logging
 import re
 import sys
-
-from HTMLParser import HTMLParser
+if sys.version_info.major==2:
+    from HTMLParser import HTMLParser
+else:
+    from html.parser import HTMLParser
 from encodings.aliases import aliases
 
 # utilize the inflect engine if possible for plurarlize and singularize
@@ -271,7 +278,7 @@ def __findkeys(text):
 
     :return     [<str>, ..]
     """
-    return map(lambda x: x[1], re.findall('(^|[^%])%\((\w+)\)\w',
+    return map2(lambda x: x[1], re.findall('(^|[^%])%\((\w+)\)\w',
                                           nativestring(text)))
 
 
@@ -622,8 +629,8 @@ def __sectioned(text, sections=1):
     text = nativestring(text)
     if not text:
         return ''
-    count = len(text) / max(1, sections)
-    return ' '.join([text[i:i + count] for i in range(0, len(text), count)])
+    count = len(text) // max(1, sections)
+    return ' '.join([text[i:i + count] for i in range2(0, len(text), count)])
 
 
 def __singularize(word):

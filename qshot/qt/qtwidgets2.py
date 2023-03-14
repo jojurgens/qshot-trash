@@ -55,6 +55,7 @@ from __future__ import print_function
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
 
 PRINT_SETATTR = False
 PRINT_HIERARCHY = False
@@ -123,7 +124,7 @@ class Base(object):
 
 		for k, v in kwargs.items():
 			name = str(getattr(self, k, None))
-			if 'bound signal' in name or 'SignalInstance' in name:
+			if any([x in name for x in ('bound signal', 'SignalInstance', 'PYQT_SIGNAL')]):
 				# If signals are just passed as normal arguments, eg clicked=widget.buttonClicked
 				# we will try our best to figure out that the argument is a signal.
 				# This has not been tested that much
@@ -401,11 +402,19 @@ class SpinBox(QtGui.QSpinBox, Base):
 
 class CheckBox(QtGui.QCheckBox, Base):
 	def __init__(self, parent, text='', checked=False, **kwargs):
+		if isinstance(parent, basestring):
+			x = text
+			text = parent
+			parent = x
 		QtGui.QCheckBox.__init__(self, parent)
 		Base.__init__(self, text=text, checked=checked, **kwargs)
 
 class RadioButton(QtGui.QRadioButton, Base):
 	def __init__(self, parent, text='', checked=None, **kwargs):
+		if isinstance(parent, basestring):
+			x = text
+			text = parent
+			parent = x
 		QtGui.QRadioButton.__init__(self, parent)
 		Base.__init__(self, text=text, checked=checked, **kwargs)
 

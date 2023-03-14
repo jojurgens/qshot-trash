@@ -11,7 +11,9 @@ Dont know the license.
 from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
-from future_builtins import *
+import sys
+if sys.version_info.major==2:
+	from future_builtins import *
 
 # ====================================================================
 
@@ -20,6 +22,7 @@ import platform
 import sys
 
 import qshot
+from qshot.qsix import basestring
 
 # avoid total Maya 2017 crash on QGraphicsScene.sceneChanged signal
 _SCENE_CHANGED_SIGNAL = False # not qshot.qt._PYSIDE2

@@ -30,7 +30,6 @@ import qshot.core
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import default_projects
-import qshot.lib.debug
 import qshot.qt.spyder.icon_manager as ima
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config

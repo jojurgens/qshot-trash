@@ -7,7 +7,6 @@
 
 from __future__ import print_function, absolute_import
 import os, sys, imp
-
 #from pprint import pprint
 reload(sys)
 sys.setdefaultencoding('UTF8')
@@ -20,6 +19,8 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot.qsix import unicode, reload
+
 from qshot import api
 import qshot.sql.model as qmodel
 import qshot.apps.fmsync.filemaker as fmdb

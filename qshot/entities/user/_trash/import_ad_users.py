@@ -5,6 +5,8 @@ import active_directory # http://timgolden.me.uk/python/active_directory.html
 
 from qshot import Path, sdict, ArgumentError
 from qshot.programs.msproject.lib import pytime_to_datetime
+from qshot.qsix import unicode
+from qshot.qsix import map2
 
 DOMAIN = "LDAP://qvisten.no/OU=HQ,OU=Qvisten Users,DC=qvisten,DC=no"
 IGNORE_DUPLICATE_USERS = ['qadmin2']
@@ -20,7 +22,7 @@ _IGNORE = ('nTSecurityDescriptor',
 
 def _make_pickleabel(value):
 	if isinstance(value, (list, tuple)):
-		value = map(_make_pickleabel, value)
+		value = map2(_make_pickleabel, value)
 	elif 'PyTime' in repr(value):
 		value = dt.datetime.fromtimestamp(int(value))
 	elif type(value).__name__ in _BUILTINS or isinstance(value, dt.datetime):

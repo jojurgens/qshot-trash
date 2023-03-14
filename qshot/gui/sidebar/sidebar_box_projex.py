@@ -1,7 +1,10 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import pprint
 
 from qshot.qt import QtGui, Qt, QtCore
+from qshot.qsix import basestring
+from qshot.qsix import range2
 q = QtGui
 
 import qshot
@@ -10,10 +13,10 @@ import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.config as CONFIG
 import qshot.qt.projexui.widgets.xtreewidget as xtree
-
 import qshot.qgrid.methods as qgrid_methods
-import qshot.gui.sidebar.sidebar_filters as sbf
-import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+
+from . import sidebar_filters as sbf
+from . import sidebar_box2
 
 MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
@@ -350,7 +353,7 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		# or just `code` may vary. For now, we'll just match on code
 		codes = [x['code'] for x in values]
 		self.selectedItems
-		for rownum in range(model.rowCount()):
+		for rownum in range2(model.rowCount()):
 			item = model.index(rownum, MAIN_COLUMN).internalPointer()
 			data = item.data(Qt.UserRole)
 			if rowData['code'] in codes:

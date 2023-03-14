@@ -5,7 +5,9 @@ functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
 """
 from __future__ import print_function
+import time
 import datetime as dt
+
 import qshot
 from qshot import api
 from qshot import constants as c
@@ -15,6 +17,7 @@ import qshot.gui.readers as rd
 from . import entity_grid
 
 from qshot import loggers
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 
@@ -106,7 +109,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	if entity_type=='QoreEntry':
 		# Temp solution for saving hours to FileMaker.
-		from qshot.apps.qclock_old import update_fm_activities, config
+		from qshot.apps.qclock_old import update_fm_activities
 		update_fm_activities.shitball(entities, column, value)
 		if not qshot._RUNNING_QCLOCK2:
 			pg = self.appGrid.page()
@@ -251,7 +254,7 @@ def PAGE_command_delegator(self, what, args):
 		how = ('save_multiple_jan2017', 'GRID_onDataChanged')
 		result = GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
-			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
+			print('_command_delegator SAVE', round(time.time()-args['tm'], 3), 'sec:')
 
 def _uglyOldMultiSaveShots(self, colname, ids, value):
 	# Worthless shit code, gonna refactor

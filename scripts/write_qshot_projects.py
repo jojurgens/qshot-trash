@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 
 import os, sys, time
 import socket
@@ -9,13 +11,15 @@ tm = time.time()
 sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))
 
 import qshot
+from qshot.qsix import unicode
+from qshot.qsix import long
 from qshot import Path
 from qshot.sql.model import Project
 from qshot.api import _fnd
 from qshot.api.project import ProjectProperties
 import _qshot_bootstrap
 
-if qshot.database_config.test_db:
+if qshot.database_config().test_db:
 	raise RuntimeError('Currently using test database')
 
 
@@ -67,9 +71,9 @@ def run(filepath=MASTER_CACHE_FILE):
 	datastr = pprint.pformat(PROJECTS)
 	datastr = datastr.replace('"$', '').replace('$"', '')
 	# make sure this is importable
-	test = eval(datastr)
+	test = eval(datastr) # eval what?
 
-	from qshot import PACKAGE_ROOT, Path
+	from qshot import Path
 	text = u'\n'.join([
 		'# -*- coding: utf-8-*-',
 		'# Qshot %s' % qshot.__version__,

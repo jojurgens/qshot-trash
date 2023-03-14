@@ -14,6 +14,9 @@ from . import project_details_old_scratch as scratch
 from .ui import project_details_old_ui
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import range2
+from qshot.qsix import reload
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 
@@ -169,20 +172,13 @@ class ProjectDetails(QtGui.QWidget):
 			widget = QtGui.QWidget(self)
 			gui = project_details_old_ui.Ui_Form()
 			gui.setupUi(widget)
-			#gui.ScrollArea = ScrollArea
 		dateCombo = gui.f_year
 		dateCombo.clear()
-		years = [str(y) for y in range(1993, dt.datetime.now().year+2)]
+		years = [str(y) for y in range2(1993, dt.datetime.now().year+2)]
 		years.reverse()
 		dateCombo.addItem('')
 		for y in years:
 			dateCombo.addItem(y)
-
-		import qshot
-		if qshot.DEBUGMODE:
-			import qshot.lib.debug
-			bar = qshot.lib.debug.build_debugbar(self, None)
-			gui.verticalLayout_3.addWidget(bar)
 		return gui
 
 	def _setup_thumbnail_menu(self):
@@ -272,7 +268,6 @@ class ProjectDetails(QtGui.QWidget):
 	def save(self, values=None):
 		self._log.debug('')
 		values = values or self.get_values()
-		if RELOAD: reload(scratch)
 		changes = scratch.save(self, values)
 		if changes:
 			# hack
@@ -489,7 +484,7 @@ def _QLineEdit_focusOutEvent(self, event):
 
 
 def _QCombo_setMultiValue(self, onOff):
-	items = [self.itemText(i) for i in range(self.count())]
+	items = [self.itemText(i) for i in range2(self.count())]
 	if onOff:
 		if 'multiple values' not in items:
 			self.addItem('multiple values')
@@ -522,7 +517,7 @@ class Demo(QtGui.QDialog):
 		widget = QtGui.QWidget()
 		lay.addWidget(widget)
 
-		import qshot.entities.project.page.ui.project_details_old_ui as ui
+		import qshot.entities.project.page.ui.project_details_ui as ui
 		gui = ui.Ui_Form()
 		gui.setupUi(widget)
 

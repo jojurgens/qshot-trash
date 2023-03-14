@@ -1,20 +1,27 @@
 from __future__ import division
 from __future__ import print_function
 from __future__ import unicode_literals
-from future_builtins import *
+from __future__ import absolute_import
+
+import sys
+if sys.version_info.major==2:
+	from future_builtins import *
 
 import os
 import qshot
+
 import qshot.core.support
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.qt.style.config.color as colorconf
 import qshot.thumbnail
-import vlc
-import imageviewer
+from . import vlc
+from . import imageviewer
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import map2
 
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
@@ -241,7 +248,7 @@ class MediaViewer(QtGui.QWidget):
 			self.currentEntity = {
 			    'path': self.currentEntity
 			}
-		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
+		imageFormats = map2(str, QtGui.QImageReader.supportedImageFormats())
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
 		self._log.info("setMedia %i: '%s'" % (num, path))
@@ -305,6 +312,7 @@ class MediaViewer(QtGui.QWidget):
 			self._firstShow = True
 
 	def hideEvent(self, event):
+		# FixMe: Don't hide window when it is fullscreen - only restore
 		super(MediaViewer, self).hideEvent(event)
 
 	def _fullscreenWindow(self, *x):
@@ -430,7 +438,7 @@ class ToolBar(QtGui.QToolBar):
 	#	butt = QtGui.QPushButton('Return to Qshot (esc) ')
 	#	butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
 	#	butt.clcked.connect(lambda: self.parent()._restoreMainWindow())
-	#	butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+	#	butt.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 	#	self.addWidget(butt)
 
 	def wheelEvent(self, wheelEvent):

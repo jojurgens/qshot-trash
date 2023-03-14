@@ -17,6 +17,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+from qshot.qsix import unicode, reload
 _OLD_DEMO_SHIT = False
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
@@ -106,9 +107,9 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui = windowlayout_ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 
-		import qshot.lib.debug
-		dbg = qshot.lib.debug.build_debugbar(self)
-		self.gui.horizontalLayout_4.addWidget(dbg)
+		#from qshot.lib.qdebug import widgets
+		#dbg = widgets.DebugBar(self)
+		#self.gui.horizontalLayout_4.addWidget(dbg)
 
 		self.form = slateform.SlateForm(self)
 		self.gui.slateBoxLayout.addWidget(self.form)
@@ -167,9 +168,9 @@ class QTakeWindow(QtGui.QMainWindow):
 				widget = getattr(self.form.gui, 'f_'+k)
 				qth.setValue(widget, value, True)
 
-	def settingsWrite(self):
+	def saveWindowSettings(self):
 		self._log.debug('')
-		settings = super(QTakeWindow, self).settingsWrite()
+		settings = super(QTakeWindow, self).saveWindowSettings()
 		settings.beginGroup('guiValues')
 		#228b save restore settings
 		values = self.form._getSlateFormValues()
@@ -321,15 +322,17 @@ class QTakeWindow(QtGui.QMainWindow):
 		trace = stacktrace(err)
 		print(u'\n'.join(trace))
 
-		import qshot.qt.window as qtwin
-		self.errorMessage = qtwin.MessageDialog(self,
-												title='Qtake Error',
-												message = message,
-												message2 = '',
-												text='\n'.join(trace),
-												exitOnClose = False,
-												showDetails=True,
-												showYes = False, showCancel=False, showOk=True)
+		import qshot.qt.window as qtwindow
+		self.errorMessage = qtwindow.MegaDialog(
+			self,
+			title='Qtake Error',
+			message = message,
+			message2 = '',
+			text='\n'.join(trace),
+			exitOnClose = False,
+			showDetails=True,
+			showYes = False, showCancel=False, showOk=True
+		)
 		self.errorMessage.show()
 
 	def showEvent(self, event):

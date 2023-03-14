@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
+from qshot.qsix import basestring
+from qshot.qsix import unicode
 __all__ = ['Qtake', 'iter_slates']
 
 import json

@@ -14,6 +14,7 @@ from .. import config
 from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 
@@ -336,22 +337,29 @@ class SummaryWidget(qtw.Widget):
 			self.setLayout(self.mainLayout)
 			self.mainLayout.setContentsMargins(0,0,0,0)
 			self.mainLayout.setSpacing(0)
-			qtw.Label('', width=28)
-			qtw.Label('', width=250)
+
+			if qshot.DEBUGMODE:
+				from qshot.lib.qdebug.widgets import build_debugbar
+				self.debugBar = build_debugbar(self)
+				self.debugBar.setFixedWidth(145)
+				self.mainLayout.addWidget(self.debugBar)
+			else:
+				qtw.Label('', width=278)
+
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',
 						'fri', 'sat', 'sun', 'total']:
 				with qtw.VBoxLayout(contentsMargins=[0,0,0,0]):
-					qtw.Label(day, 
+					qtw.Label(day,
 							  styleSheet = 'font-weight: bold; color:rgb(150,150,150)', #, background-color:yellow
 							  alignment = QtCore.Qt.AlignRight)
 					self.dayLabels[day] = qtw.Label('7.5',
-													width=50, 
+													width=50,
 													alignment = QtCore.Qt.AlignRight)
 			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
 											  QtGui.QSizePolicy.Expanding,
 											  QtGui.QSizePolicy.Fixed))
-			
+
 	def contextChanged(self, context):
 		entries = context.qclock_entries
 		days = {}
@@ -362,7 +370,7 @@ class SummaryWidget(qtw.Widget):
 			days[day] = hours
 			total += hours
 			self.dayLabels[day].setText(str(hours))
-			
+
 			# Change color of label when people are working too much
 			textColor = ''
 			if hours > 9:
@@ -371,11 +379,10 @@ class SummaryWidget(qtw.Widget):
 				# dim text if no hours worked
 				textColor = 'color:rgb(150,150,150)'
 			self.dayLabels[day].setStyleSheet(textColor)
-			
+
 		self.dayLabels['total'].setText(str(total))
 		if total > 40:
 			self.dayLabels['total'].setStyleSheet('color:orange')
 		elif total:
 			self.dayLabels['total'].setStyleSheet('color:yellow')
-			
-			
+

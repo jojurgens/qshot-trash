@@ -20,6 +20,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 
 import stopwatch
+from qshot.qsix import basestring, long
 import qshot.core
 import qshot
 from qshot import constants as c
@@ -191,7 +192,7 @@ class Reader(object):
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._snapshots = {}
 		self.APP = app  # APP OK 2018-10-27
 		if not isinstance(self, SnapshotReader):
@@ -248,7 +249,7 @@ class Reader(object):
 
 	def get_db_data(self, ignore, summary_statuses):
 		self._log.debug('')
-		data = shot_status.ShotStatus(self._projectname,
+		data = shot_status.ShotStatus(self.projectname,
 				                      ##ignore=ignore,
 		                              summary_statuses=summary_statuses)
 		return data
@@ -282,7 +283,7 @@ class Reader(object):
 		self._log.debug('')
 		statusWeights = tsconfig._get_status_weights(self._entity_type)
 		step_config = config_tasks.STEPS3[self._entity_type]
-		stepcodes = [x.code for x in config_tasks.get_steps('Shot', self._projectname)
+		stepcodes = [x.code for x in config_tasks.get_steps('Shot', self.projectname)
 				     if x.code not in ('animatic','editorial')]
 
 		flattened = []
@@ -299,7 +300,7 @@ class Reader(object):
 				# the number of rows will change whenever one switches between
 				# snapshots, which makes the gui harder to read
 				status_config = config_tasks.get_statuses('Task', '',  '')
-				statuscodes = [x.code for x in config_tasks.get_statuses('Task', self._projectname,  stepcode)]
+				statuscodes = [x.code for x in config_tasks.get_statuses('Task', self.projectname,  stepcode)]
 				statuscodes.extend(['NONE','WORK','DONE'])
 				##if stepcode == 'light':
 				##	statuscodes.insert(-4, 'wish')
@@ -314,7 +315,7 @@ class Reader(object):
 				if st not in statuscodes:# and st != 'wish':
 					warnings.warn('Unkown status: %s' % st)
 
-			total_frames = tsconfig.TOTAL_FRAMES.get(self._projectname, 666)
+			total_frames = tsconfig.TOTAL_FRAMES.get(self.projectname, 666)
 			for statuscode in statuscodes:
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 				# this is just a cheap hack to ensure correct sorting, since Qshot is
@@ -324,7 +325,7 @@ class Reader(object):
 				isinstance(status_entry, shot_status.StatusEntry)
 
 				if not status_entry:
-					flattened.append(PlaceHolderRow(self._entity_type, self._projectname,
+					flattened.append(PlaceHolderRow(self._entity_type, self.projectname,
 					                                stepcode, statuscode))
 				else:
 					status_entry = status_entry.copy()
@@ -411,7 +412,7 @@ class Reader(object):
 						'bid_days':           round(row['status_bid_days'], 1),
 						'days_adjust':        round(row['status_days_adjust'], 1),
 						c.TASK_OLDWORKED:     round(row['status_worked'], 1),
-						'projectname':        self._projectname,
+						'projectname':        self.projectname,
 						'DISPLAY DATA hello': 'XX31e1dj'
 					}
 
@@ -451,14 +452,14 @@ class SnapshotReader(Reader):
 		sw = self.APP.stopwatch
 
 		with sw.timer('SnapshotReader.load'):
-			if self._projectname=='elias':
+			if self.projectname=='elias':
 				cachepath = Path(r'\\qfile01\qarchive02\elias\elias\.config\database_snapshots', snapshot_filename + '.pcl')
 			else:
-				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
+				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self.projectname,
 					             snapshot_filename + '.pcl')
 
 			with sw.timer('SnapshotReader [read pickle]'):
-				import cPickle
+				from qshot.qsix import map2
 				if not Path(cachepath).exists():
 					self._log.warn('Missing cache file: %s' % cachepath )
 					return [], []
@@ -712,7 +713,7 @@ class Days(Weeks):
 		self.projectname = projectname
 		self.data = {}
 
-		for week, date, label, cachefile in self._snapshots[self._projectname]:
+		for week, date, label, cachefile in self._snapshots[self.projectname]:
 			data, flattened, displaydata = self.get_data(cachefile)
 			self.data[date] = flattened
 ##		self.data['2017-02-28'] = self.get_data(None)[1] # huh?
@@ -900,7 +901,6 @@ if __name__=='__main__':
 	displaydata, weeks, sourcedata, flatdata \
 		    = [_result[x] for x in [C.displaydata, C.weeks, C.sourcedata, C.flatdata]]
 
-	[x.pop('Shot Ids') for x in displaydata]
 
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])

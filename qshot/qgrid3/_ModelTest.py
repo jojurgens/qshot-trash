@@ -54,6 +54,7 @@ HEAD tree:bddde76
 from __future__ import print_function
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
+from qshot.qsix import range2
 #from qshot.qt.Qt import *
 
 
@@ -353,14 +354,14 @@ class ModelTest(QObject):
         #         << "columns:" << columns << "parent column:" << parent.column()
 
         QVERIFY( not self._model.hasIndex ( rows + 1, 0, parent ) )
-        for r in range(rows):
+        for r in range2(rows):
             if self._model.canFetchMore ( parent ):
                 self._fetchingMore = True
                 self._model.fetchMore ( parent )
                 self._fetchingMore = False
 
             QVERIFY( not self._model.hasIndex ( r, columns + 1, parent ) )
-            for c in range(columns) :
+            for c in range2(columns) :
                 QVERIFY( self._model.hasIndex ( r, c, parent ) )
                 index = self._model.index ( r, c, parent )
                 # rowCount() and columnCount() said that it existed...
@@ -530,7 +531,7 @@ class ModelTest(QObject):
         QVERIFY( c.next == self._model.data( self._model.index ( end + 1, 0, c.parent ), Qt.DisplayRole ) )
 
     def layoutAboutToBeChanged(self):
-        for i in range(min(max(0, self._model.rowCount(QModelIndex())), 100)):
+        for i in range2(min(max(0, self._model.rowCount(QModelIndex())), 100)):
             self._changing.append ( QPersistentModelIndex ( self._model.index ( i, 0, QModelIndex() ) ) )
 
     def layoutChanged(self):
@@ -573,14 +574,14 @@ def installModelTest(model):
     import time
     print('Install ModelTest')
     tm = time.time()
-    import _ModelTest as m
+    from qshot.qgrid3 import _ModelTest as m
     model._running_modelTest = True
     m.ModelTest(model)
     model._running_modelTest = False
     print('Ran Modeltest in %s sec' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
-    import config
+    from qshot.qgrid3 import config
     config.MODELTEST = True
-    import demos.demo_datasetters
-    demos.demo_datasetters.main()
+    from qshot.qgrid3.demos import demo_datasetters
+    demo_datasetters.main()

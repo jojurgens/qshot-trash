@@ -8,6 +8,7 @@ init.add_to_syspath()
 import _qshot_bootstrap
 import qshot
 from qshot import Path
+from qshot.qsix import raw_input
 
 def main():
 	tm = time.time()

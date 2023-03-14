@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+from __future__ import absolute_import, division
+from qshot.qsix import unicode, range2, map2
+
 import sys
 import six
 from fnmatch import fnmatch
@@ -12,7 +15,7 @@ from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 import qshot.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.model as m
 import qshot.ui.create.create_asset_ui as create_asset_ui
-import create_entities
+from . import create_entities
 
 HIDE_PATHS = True
 
@@ -82,7 +85,7 @@ you drop one, and will always use the Qsvisten asset path
 defaults. So make sure the path is correct, or Qshot and
 other systems won't find it.
 """.strip())
-		self.gui.label_7.setStyleSheet('color: orange')
+		self.gui.label_7.setStyleSheet('color: grey')
 
 		if HIDE_PATHS:
 			self.gui.f_path_root.hide()
@@ -91,9 +94,6 @@ other systems won't find it.
 			self.gui.label_16.hide()
 
 	def _fillTypeMenu(self):
-		# Fill type combo
-
-		getdata = api.requests._asset_sidebar__get_stuff
 		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
 		types = [x['value'].capitalize() for x in types]
 
@@ -138,7 +138,7 @@ other systems won't find it.
 		self.gui.f_subtype.addItem('')
 		for typ in subtypes:
 			self.gui.f_subtype.addItem(typ)
-
+	"""
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
 		self.gui.f_code.textChanged.connect(self.updatePaths)
@@ -148,19 +148,18 @@ other systems won't find it.
 		if HIDE_PATHS:
 			qshot.RAISE_HELL('CreateAsset.updatePaths()')
 			return
-		import qshot.projectpaths.assetpath_old as asspath
 		values = self.getValues()
 		if ',' in values['code']:
 			self.gui.f_path_root.setText('')
 			self.gui.f_path_ref.setText('')
 			return
 		if values['code'] and values['code'][0].isdigit():
-			self.showError('Error', 'Asset names cannot start with numbers')
+			self.showError('Asset names cannot start with numbers')
 			return
 		code = values['code']
 
 		if self.project['technique'] != 'Stop Motion':
-			for k, v in (values.items()):
+			for k, v in values.items():
 				try:
 					str(v) #"Æ-Ø-Å!"
 				except UnicodeEncodeError:
@@ -182,6 +181,8 @@ other systems won't find it.
 
 
 		if 1:
+			qshot.RAISE_HELL('Deprecated path function')
+			import qshot.projectpaths.assetpath_old as asspath
 			resolved_path = asspath.AssetPath(projectdir = self.project.path_root,
 			                                  code = code,
 			                                  projectname = self.project['code'],
@@ -195,11 +196,11 @@ other systems won't find it.
 
 			if self.something_dropped != 'file':
 				self.gui.f_path_ref.setText('rig/%s_rig.mb' % name)
-
+	"""
 	def saveEntities(self):
 		kwargs = self._beforeSave()
 		if not kwargs['type']:
-			self.showError('Error', 'Type not set')
+			self.showError('Type not set')
 			self._restoreAfterSave()
 			return
 		if HIDE_PATHS:
@@ -212,14 +213,13 @@ other systems won't find it.
 		existing = api._gui_find('Asset', code = codes,
 		                         project_id = self.project['id'])
 		if len(existing)==1:
-			self.showError('Duplicate name error', "An asset named '%s' already exists"\
-			                % existing[0]['code'])
+			self.showDuplicateNameError("An asset named '%s' already exists"\
+			                            % existing[0]['code'])
 			self._restoreAfterSave()
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'" % e['code'] for e in existing[:-1]])
-			self.showError('Duplicate name error',
-			               "Assets named %s and '%s' already exist"\
+			self.showDuplicateNameError("Assets named %s and '%s' already exist"\
 			               % (err1, existing[-1]['code']))
 			self._restoreAfterSave()
 			return
@@ -266,7 +266,7 @@ other systems won't find it.
 	def test(self):
 		from random import randint
 		def rand_text(join=' ', max=10):
-			return join.join([r() for i in range(1, randint(3,max))])
+			return join.join([r() for i in range2(1, randint(3,max))])
 
 		r = h.str_random
 		for lineEdit in self.findChildren(QtGui.QLineEdit):
@@ -296,7 +296,7 @@ other systems won't find it.
 		if event.mimeData().hasUrls:
 			event.setDropAction(QtCore.Qt.CopyAction)
 			event.accept()
-			urls = map(Path, [url.toLocalFile()
+			urls = map2(Path, [url.toLocalFile()
 			                  for url in event.mimeData().urls()])
 			self.handleDrop(urls)
 			event.accept()
@@ -304,7 +304,7 @@ other systems won't find it.
 			event.ignore()
 
 	def handleDrop(self, urls):
-		urls = map(Path, urls)
+		urls = map2(Path, urls)
 		if fnmatch(urls[0], '*qshotDragDrop*py'):
 			self._importAssetsFromDropFile(urls)
 		elif len(urls) > 1:
@@ -319,9 +319,7 @@ other systems won't find it.
 			#	self.gui.f_thumbnail.setImage(urls[1])
 			#	self._onDroppedSomething(urls[0])
 			#else:
-			QtGui.QMessageBox.critical(self, 'Error',
-		                               'Please drop a single file or folder',
-		                               QtGui.QMessageBox.Ok)
+			self.showError('Please drop a single file or folder')
 		else:
 			self._onDroppedSomething(urls[0])
 
@@ -387,7 +385,7 @@ other systems won't find it.
 	def hasValues(self):
 		fields = (self.gui.f_code, self.gui.f_path_root, self.gui.f_path_ref,
 		          self.gui.f_subtype, self.gui.f_subtype)
-		values = map(qth.getValue, fields)
+		values = map2(qth.getValue, fields)
 		return any(values)
 
 

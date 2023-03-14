@@ -15,6 +15,7 @@ if __name__=='__main__':
 import time
 import datetime
 import qshot
+from qshot.qsix import map2
 from qshot import Path
 import qshot.api as api
 import qshot.api.db as db
@@ -67,7 +68,7 @@ class MaintenanceApp(qshot.core.Application):
 		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
-			self.debug.add_errorlogger('rollbar', attach=True)
+			qshot.core.application._add_errorlogger('rollbar', attach=True)
 
 	def _args(self, _locals):
 		_locals = _locals.copy()
@@ -109,7 +110,7 @@ class MaintenanceApp(qshot.core.Application):
 		return task_set_notecount(events=events)
 
 	def sequence_set_notecount(self, events=False):
-		from set_notecount import set_sequence_notecount
+		from .set_notecount import set_sequence_notecount
 		qshot.sql.events.NO_EVENTS2 = not events
 		# when user sets note step, tasks are passed. When running maintenance,
 		# fetch all tasks for active projects
@@ -160,7 +161,7 @@ class MaintenanceApp(qshot.core.Application):
 		maintenance_sm.set_sm_animator_dop(projectname)
 
 	def set_shot_thumbnail(self):
-		import maintenance_files
+		from . import maintenance_files
 		for prj in self.projectnames:
 			maintenance_files.set_shot_thumbnail(prj)
 
@@ -208,7 +209,7 @@ def cleanup_projectname(events=False, commit=True):
 
 
 def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
-	from set_notecount import set_task_notecount
+	from .set_notecount import set_task_notecount
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	projects_query, projects, project_ids = \
@@ -279,7 +280,7 @@ def task_set_thumbnail_asset(project, commit=True, events=False):
 	updates = []
 	for ass in assets:
 		for t in ass.tasks:
-			assthumb, taskthumb = map(qshot.thumbnail.extract_thumbnail, (ass, t))
+			assthumb, taskthumb = map2(qshot.thumbnail.extract_thumbnail, (ass, t))
 			if not assthumb:
 				continue
 			if assthumb != taskthumb:
@@ -636,7 +637,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 		all_ids = []
 		for dupe_set in dupes:
 			PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
-		          % ','.join(map(str, [x['id'] for x in dupe_set])))
+		          % ','.join(map2(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
@@ -644,7 +645,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 				all_ids.append(t['id'])
 		PRINT('')
 		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
-	          % ','.join(map(str, all_ids)))
+	          % ','.join(map2(str, all_ids)))
 
 		raise MaintenanceError('Duplicate tasks: %s' % all_ids)
 	else:

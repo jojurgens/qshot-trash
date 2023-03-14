@@ -1,3 +1,4 @@
+from __future__ import division
 import qshot
 from qshot import constants as c
 import qshot.icons2 as qicons
@@ -504,14 +505,14 @@ class StatusBarInfo(object):
 		hour = 60 * 60 * fps
 		if frames > hour:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
 			frames -= hour
-			seconds = round((frames/fps))
+			seconds = round((frames//fps))
 
 			import datetime as dt
 			sec = dt.timedelta(seconds=seconds)
 			d = dt.datetime(1,1,1) + sec
 			return '1hr, %i min, %i sec' % (d.minute, d.second)
 		else:
-			seconds = round((frames/fps))
+			seconds = round((frames//fps))
 			if seconds > 120:
 				import datetime as dt
 				sec = dt.timedelta(seconds=seconds)

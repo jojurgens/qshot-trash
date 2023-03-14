@@ -52,18 +52,18 @@ def _gui_find_one(*args, **kwargs):
 
 
 def _fnd(entity_type,
-         magic = None,
-         fancyfilters = None,
-         conditions = None,
-         text_search = '',
-         qq_linked = None,
-         expressions = None,
-		 include_ids_2021 = None,
+         magic         = None,
+         fancyfilters  = None,
+         conditions    = None,
+         text_search   = '',
+         qq_linked     = None,
+         expressions   = None,
+         include_ids_2021 = None,
 
-         columns    = None,
-         qq_group_by   = None,
-         order_by   = None,
-         project    = NULL,
+         columns        = None,
+         qq_group_by    = None,
+         order_by       = None,
+         project        = NULL,
 
          load_id        = None,
          extract_thumbnails = None,
@@ -72,9 +72,58 @@ def _fnd(entity_type,
          secret         = '',
          map_entity     = None,
          include_retired= False,
-		 add_custom_columns = False,
+         add_custom_columns = False,
          **kwargs
          ):
+	"""
+    Search for and return records of the specified entity type.
+
+    entity_type (str):
+	    The type of entity to search for. Must be one of the values in the `m.TABLES` list.
+    magic (mixed):
+	    Deprecating - we qill have qa single first argument which may either be
+		a list of simple filters, or a dict of conditions.
+    fancyfilters (mixed):
+	    Deprecating - we qill have qa single first argument which may either be
+		a list of simple filters, or a dict of conditions.
+    conditions (mixed):
+	    Deprecating - we qill have qa single first argument which may either be
+		a list of simple filters, or a dict of conditions.
+    text_search (str):
+	    A string to search for within specific columns - usually `code`.
+    linked (dict):
+	    A dictionary representing linked search conditions.
+    expressions (list of SqlAlchemy expressions):
+	    A list of SqlAlchemy expressions to use as search conditions.
+    include_ids_2021 (list of ints):
+	    A list of IDs to include in the search results.
+    columns (list of str):
+	    A list of columns to include in the search results.
+    group_by (str):
+	    A column to group the search results by.
+    order_by (list of str):
+	    A list of columns to order the search results by.
+    project (str or Project):
+	    The project to which the entities being searched belong. This will
+		probably be deprecated.
+    extract_thumbnails (bool):
+	    If True, decode thumbnail data for each record in the search results.
+    caller (str):
+	    The name of the function calling this method. Used for debugging purposes.
+    query_name (str):
+	    The name of the search query. Used for debugging purposes.
+    secret (str):
+	    Used for debugging purposes.
+    map_entity (bool):
+	    Blablabla
+    include_retired (bool):
+	    If True, include retired records in the search results.
+    add_custom_columns (bool):
+	    If True, add custom columns to the search results.
+
+    Returns:
+    A list of records matching the search criteria.
+    """ # ai doc
 	_log.debug('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 
 	if map_entity is None:
@@ -87,7 +136,7 @@ def _fnd(entity_type,
 	for x in ('precommit', 'asset', 'shot', 'sequences',
 	          'custom_filters', 'joinedload', 'retired'):
 		if x in kwargs:
-			qshot.RAISE_HELL(x)
+			qshot.RAISE_HELL('Deprecated argument to api.find(): %s' % x)
 	del x
 	# lazy bastard - remove these args once we know it's safe
 	custom_filters = kwargs.get('custom_filters')
@@ -125,7 +174,7 @@ def _fnd(entity_type,
 		conditions = conditions['conditions']
 		assert 'conditions' in conditions
 
-	if conditions and conditions.keys() == ['conditions']:
+	if conditions and list(conditions.keys()) == ['conditions']:
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
 
@@ -378,12 +427,24 @@ def _sanitize_find_arguments(args):
 			else:
 				raise qshot.exc.FilterError('fix_un_nested_filters')
 
+		filtered_filters = []
 		for entry in args['fancyfilters']:
 			if not isinstance(entry, (list, tuple)): # FixMe 2018
 				raise qshot.exc.FilterError("All members of 'filters' must be lists")
-			if not len(entry)==3:
-				raise qshot.exc.FilterError("'filters' entry has wrong length")
+
 			query_condition._check_comparision_argument(entry[1])
+
+			if len (entry) == 4:
+				if  entry[3].get('enable', True):
+					# Added ability to pass a dict with config settings - currently just `enable`
+					# as an optional fourth element in filter list entry.
+					# We need this in Retool, and it might be quite useful in any case
+					filtered_filters.append(entry[:3])
+			elif not len(entry)==3:
+				raise qshot.exc.FilterError("'filters' entry has wrong length")
+			else:
+				filtered_filters.append(entry)		
+			args['fancyfilters'] = filtered_filters
 	return args
 
 

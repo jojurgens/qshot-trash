@@ -1,6 +1,8 @@
 from __future__ import print_function, division, absolute_import
+from qshot.qsix import long
 
 import os, sys, time
+from qshot.qsix import long
 
 if __name__=='__main__':
 	# absolute imports anti-guido-pattern

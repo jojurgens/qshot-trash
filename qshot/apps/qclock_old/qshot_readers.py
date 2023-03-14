@@ -2,6 +2,7 @@
 Most of the queries made by the QClock gui and TaskWork and Work pages.
 Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hours.py
 """
+from __future__ import division
 import qshot
 from qshot import api
 from qshot.apps.qclock_old import qore_readers
@@ -101,7 +102,6 @@ WHERE  usr.id = %i
 			active_recent.append(t)
 	return sorted(active_recent, key = lambda t: t['code'])
 
-
 def get_fmhours_normalized(filters, query_name=''):
 	if qshot._RUNNING_QCLOCK2 and not query_name:
 		qshot.RAISE_HELL('query name')
@@ -137,7 +137,7 @@ def get_fmhours_normalized(filters, query_name=''):
 	}
 	hours = qore_readers.normalize_hours(**args)
 	for hr in hours:
-		hr['id'] = hr['fm'] + (hr['day'] / 100)
+		hr['id'] = hr['fm'] + (hr['day'] // 100)
 		#hr['id'] = (hr['fm'] * 100000) + hr['day']
 
 	if qshot._STOPWATCH_DB:

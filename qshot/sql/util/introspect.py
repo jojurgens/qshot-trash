@@ -1,6 +1,6 @@
 # MERGE MESS
 from __future__ import print_function
-import os,sys, time, imp
+import os, sys, time, imp
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
@@ -125,7 +125,7 @@ def get_column_metadata(class_, colname, detailed=True):
 			try:
 				nullable = prop.local_side[0].nullable
 			except:
-				# not sure we're getting the right one here, or if we even need it
+				# Not sure we're getting the right one here, or if we even need it.
 				nullable = list(prop.local_columns)[0].nullable
 
 			uselist = prop.uselist
@@ -174,6 +174,10 @@ def get_column_metadata(class_, colname, detailed=True):
 
 	            #'collection':  collection
 		        }
+		try:
+			info['doc'] = prop.columns[0].doc
+		except:
+			info['doc'] = ''
 
 		if coltype != 'RelationshipProperty':
 			info['column_info'] = prop.columns[0].info
@@ -196,7 +200,7 @@ def get_column_metadata(class_, colname, detailed=True):
 	return md
 
 def _get_primary_join_both_sides(this_side_tablename, prop):
-	primaryjoin = prop.primaryjoin.get_children()
+	primaryjoin = [x for x in prop.primaryjoin.get_children()]
 	assert len(primaryjoin) == 2
 
 	if primaryjoin[0].table.key == this_side_tablename:
@@ -383,10 +387,12 @@ ____ATTRS = []
 def cleanup(data):
 	for col,entry in data.items():
 		____ATTRS.extend(entry.keys())
-		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
-		del(entry['doc'])
-		#if entry['info'] == {}:
-		#	del(entry['info'])
+		if not entry['doc'] \
+		   or any([x in entry['doc']
+				   for x in ("String(256) - The entity's name",
+							 'If 1, record should be considered deleted')]):
+			del entry['doc']
+
 		if entry['nullable'] is True:
 			del(entry['nullable'])
 
@@ -395,7 +401,7 @@ def cleanup(data):
 				raise DeprecationWarning(k)
 
 		if entry['relationship']:
-			for k,v in entry['relationship'].items():
+			for k, v in entry['relationship'].copy().items():
 				____RELATION_ATTRS.append(k)
 				if v is None:
 					del(entry['relationship'][k])
@@ -408,14 +414,14 @@ def cleanup(data):
 			del(entry['column_info'])
 
 
-		for k,v in entry.items():
+		for k, v in entry.copy().items():
 			if v is None:
 				del(entry[k])
 	return data
 
 
 
-# We dont save default data to sche,a.py, in order to save some space
+# We dont save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
 def restore_attrs(schema):
 	for typ, columns in schema.items():
@@ -455,6 +461,7 @@ if __name__=='__main__':
 	import pprint
 	from qshot import Path
 	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
+			'from __future__ import print_function\n\n',
 	        'SCHEMA = ' +\
 	        pprint.pformat(data) +\
 """\n

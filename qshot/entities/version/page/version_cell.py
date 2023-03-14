@@ -1,4 +1,5 @@
-from __future__ import division
+from __future__ import division, absolute_import
+
 import time
 import datetime as dt
 import pprint
@@ -12,7 +13,7 @@ from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
-from version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
+from .version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
 
 _COLORS = {
     'grey': Color2('grey'),
@@ -142,7 +143,8 @@ class VersionColumn(qgrid.columns.Column):
 		return entry
 
 	def set_color(self):
-		## FileSystemVersion/FileSequence._placeholder = False # Not sure, but I think this is used by MovieDrop for gui display
+		## FileSystemVersion/FileSequence._placeholder = False
+		# Not sure, but I think this is used by MovieDrop for gui display
 		#qshot.RAISE_HELL('Version._placeholder')
 		if self.value and getattr(self.value, '_placeholder', None):
 			self.textColor = _COLORS['grey']

@@ -3,19 +3,23 @@
    Project code or database id
 
 * **steps**:
-   List of steps to submit, separated by spaces. For example ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']`` - or ``$python submit_version.py -project MyMovie -steps anim render comp``. If empty, all steps are submitted - unless ``exclude_steps`` is passed.
+   List of steps to submit, separated by spaces. For example
+   ``submit_version.run(project='MyMovie', steps=['anim', 'render', 'comp']``
+   - or ``$python submit_version.py -project MyMovie -steps anim render comp``.
+   If empty, all steps are submitted - unless ``exclude_steps`` is passed.
 
 * **steps**:
-   List of steps to skip when ``steps`` is empty and we're submitting *all* steps. Note that *animatic* and *shoot* are always skipped.
+   List of steps to skip when ``steps`` is empty and we're submitting *all* steps.
+   Note that *animatic* and *shoot* are always skipped.
 
 * **seqs**:
    List of sequence codes or ids. When passing codes, project must be passed as well.
 
 * **shots**:
-   List of shot codes or ids. When passing codes,, project must be passed as well.
+   List of shot codes or ids. When passing codes, project must be passed as well.
 
 * **version**:
-   List of shot codes or ids. When passing codes,, project must be passed as well.
+   List of shot codes or ids. When passing codes, project must be passed as well.
 
 * **minimum_length:** Don't convert image sequences shorter than this.
 
@@ -27,10 +31,10 @@
 """
 
 from __future__ import print_function, division
+# no qsix imports here, wait til path has been set!
 import six
 
 import os, sys, time
-import socket
 from datetime import datetime
 
 
@@ -44,12 +48,12 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import long
 from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
-from qshot.lib.qdead.api import query as qdead_query
-import deadline_jobtypes as jobtypes
-import util
+import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
+import qshot.apps.export_versions_to_mov.util as util # from .
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
@@ -292,7 +296,26 @@ def _get_active_jobs():
 	jobs = con.Jobs.GetJobsInState(state='Active')
 	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
 	return rvio_jobs
+"""
 
+def _get_active_jobs():
+	from Deadline.DeadlineConnect import DeadlineCon
+	con = DeadlineCon('deadline.qvisten.no', 8082)
+	#jobs1 = con.Jobs.GetJobsInState(state='Suspended')
+	#jobs2 = con.Jobs.GetJobsInState(state='Active')
+	#jobs = jobs1 + jobs2
+	jobs = con.Jobs.GetJobs()
+	i =  0
+	rvio_jobs = []
+	for x in jobs:
+		if 'version_mov' in x['Props']['Name']:
+			i += 1
+			rvio_jobs.append(x)
+			con.Jobs.DeleteJob(x['_id'])
+			print('kill %i, %s - %s' % (i, x['_id'], x['Props']['Name']))
+
+	return rvio_jobs
+"""
 def _get_audio(v):
 	if qshot._SHOTS_USE_VERSION_AUDIO and v.audio:
 		audio = v.audio

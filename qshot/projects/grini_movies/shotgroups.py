@@ -12,6 +12,7 @@ import qshot.config.naming as qname
 
 import qshot.api._base as base
 import qshot.api.db as db
+from qshot.qsix import map2
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
@@ -71,7 +72,7 @@ def update_name(group, commit=True, projectname=''):
 	name = shotcodes[0]
 	if len(shotcodes) > 1:
 		if projectname=='knerten4': # hack
-			numbers = map(int, [x.split(' ')[0] for x in shotcodes])
+			numbers = map2(int, [x.split(' ')[0] for x in shotcodes])
 			import qshot.lib.helpers as h
 			group.name = h.range_str(numbers)
 		else:

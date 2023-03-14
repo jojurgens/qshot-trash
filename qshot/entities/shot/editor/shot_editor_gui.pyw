@@ -1,6 +1,7 @@
 """
 Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
 """
+from __future__ import print_function
 import os, sys, time
 import imp
 import datetime as dt
@@ -16,8 +17,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
+from qshot.qsix import reload
 from qshot import api
-import qshot.lib.debug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
@@ -200,9 +202,9 @@ class ToolBar(QtGui.QWidget):
 				                                    icon=qicons.qshot.Sequence.QIcon, enabled=False)
 				toolBarLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
 
-				if qshot.database_config.test_db:
+				if qshot.database_config().test_db:
 					qtw.Label('Test Database', styleSheet='color:red')
-				qshot.lib.debug.build_reload_button(self, parentLayout=toolBarLayout)
+				qdebug_widgets.makeReloadButton(self, parentLayout=toolBarLayout)
 
 	def setSequence(self, seq):
 		if not isinstance(seq, basestring):
@@ -227,7 +229,7 @@ class ToolBar(QtGui.QWidget):
 			w.setEnabled(False)
 
 		from qshot import api
-		seqs = api.find('Sequence', project_id=project['id'])
+		seqs = api._gui_find('Sequence', project_id=project['id'])
 
 		self.seqCombo.model().blockSignals(True)
 		self.seqCombo.clear()
@@ -265,7 +267,7 @@ class ToolBar(QtGui.QWidget):
 		self._changedProject(self.project)
 		self.setSequence(seqs[0])
 
-from qshot.qt.style.config.color import BUTTON_CSS
+import qshot.qt.style as qtstyle
 class CommandPanel(QtGui.QWidget):
 	addShot = QtCore.Signal()
 	removeShot = QtCore.Signal()
@@ -284,11 +286,11 @@ class CommandPanel(QtGui.QWidget):
 		self.addShotButton = qtw.PushButton(self, 'Add Shot',
 											clicked=self.addShot,
 											extra={'_enableWhenNoSelection': True},
-											styleSheet=BUTTON_CSS['grey'])
+											styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['grey'])
 		self.removeShotButton = qtw.PushButton(self, 'Remove Shot',
 											   clicked=self.removeShot,
 											   extra={'_labelTemplate': 'Remove {count} Shot{ss}'},
-											   styleSheet=BUTTON_CSS['grey'])
+											   styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['grey'])
 		self.mainLayout.addWidget(Separator(self))
 		labelText = 'Update Cut In/Out on {count} shot{ss}:'
 		self.updateCutsLabel = qtw.Label(self, labelText,
@@ -299,12 +301,12 @@ class CommandPanel(QtGui.QWidget):
 										  maximum=999999, value=0)
 		self.applyInOut = qtw.PushButton(self, 'Apply In/Out Changes',
 										  clicked=lambda: self.updateCuts.emit(self.startFrame.value()),
-										  styleSheet=BUTTON_CSS['grey'])
+										  styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['grey'])
 		self.mainLayout.addWidget(Separator(self))
 
 
 		self.submitButton = qtw.PushButton('Submit to Qshot', height=30, enabled=False,
-										   styleSheet=BUTTON_CSS['blue'],
+										   styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 		                                   clicked=self.submitToQShot)
 
 		self.mainLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding))
@@ -373,7 +375,7 @@ def run(parent, project, sequence):
 	dialog.resize(800, 500)
 	dialog.app.gui.apply_dark_scheme()
 	dialog.show()
-	print 'Show window in {0:.2f} sec'.format(time.time() - tm)
+	print( 'Show window in {0:.2f} sec'.format(time.time() - tm))
 	if not parent:
 		qapp.exec_()
 	else:

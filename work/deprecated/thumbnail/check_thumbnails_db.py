@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, datetime, time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -19,7 +20,7 @@ import ast
 
 FUCKED = []
 def check_fuck(entity_type, main_projects=False):
-	print 'check_fuck %s %s' % (entity_type, main_projects),
+	print('check_fuck %s %s' % (entity_type, main_projects), end=' ')
 	if entity_type in ('Project','User'):
 		entities = execute(("SELECT id, _thumbnail, retired FROM %s"
 			               " WHERE _thumbnail IS NOT NULL AND retired=0") % entity_type)
@@ -32,7 +33,7 @@ def check_fuck(entity_type, main_projects=False):
 			               " WHERE _thumbnail IS NOT NULL AND retired=0"
 		                   " AND projectname IN ('solan2','solan1','hakkebakke','pelle2','odd','solan2_animatic2','solan2_animatic35','kongsberg_ics','knerten_03','rulletrappen')") % entity_type)
 	fuckers = []
-	print ' - %s entities' % len(entities)
+	print(' - %s entities' % len(entities))
 
 	for ent in entities:
 		text = ent['_thumbnail']
@@ -61,7 +62,7 @@ if __name__=='__main__':
 	for typ in ['Asset', 'Assetfile', 'Movie', 'Note', 'Playlist', 'Project', 'Sequence', 'Shot', 'Take', 'Task', 'User', 'Version', 'activity']:
 		if typ not in ('asdasdd',):
 			check_fuck(typ, main_projects=len(sys.argv)>1)
-	print 'Ran in %s seconds' % round(time.time()-tm, 3)
+	print('Ran in %s seconds' % round(time.time()-tm, 3))
 
 ##	for typ in m._HAS_THUMBNAIL:
 ##		print """

@@ -1,14 +1,16 @@
+from qshot.qsix import range2
+
 import os
 import datetime as dt
 import qshot
 import qshot.lib.helpers as h
 from qshot.qt import QtCore, QtGui, QtCore
+import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers2 as loggers
 import qshot.entities.work.page.work_toolbar
-from qshot.qt.style.config.color import BUTTON_CSS
 import qshot.apps.qclock.config as clockconfig
 
 if 0:
@@ -45,37 +47,40 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 
 		# Stupid Qt not expanding enough with just one spacer
 		qtw2.Widget(self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum], parentLayout=self.mainLayout)
-
+		#qth.createSpacer(self.mainLayout, 1, 1, True)	
 
 		buttColor = 'grey'
 		b = qtw.PushButton(self, '  Recent ',
-								 tip=("Add Qshot tasks you've logged hours on recently"),
-								 styleSheet = BUTTON_CSS[buttColor],
-								 #clicked = self.showRecentTasksDialog,
-								 parentLayout=self.mainLayout)
+						   tip=("Add Qshot tasks you've logged hours on recently"),
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+						   #clicked = self.showRecentTasksDialog,
+						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
 
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
 		b = qtw.PushButton(self, '  My Tasks ',
-								 tip=('Add tasks that have been assigned to you'),
-								 styleSheet = BUTTON_CSS[buttColor],
-								 #clicked = self.showUserTasksDialog,
-								 parentLayout=self.mainLayout)
+						   tip=('Add tasks that have been assigned to you'),
+						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+						   #clicked = self.showUserTasksDialog,
+						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
 		#qtw.PushButton(self, 'Copy Previous',
 		#			   clicked = self.copyPrevious,
-		#			   styleSheet = BUTTON_CSS[buttColor],
+		#			   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
 		#			   parentLayout=self.mainLayout)
 		#qtw2.Widget(width=10, parentLayout=self.mainLayout)
 		#b.clicked.connect(lambda: self.copyPrevious(b))
 
 		qtw.PushButton(self, 'Add Activities',
-							clicked = self.addActivities,
-							styleSheet = BUTTON_CSS['blue'],
-							parentLayout=self.mainLayout)
+					   clicked = self.addActivities,
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+					   parentLayout=self.mainLayout)
+
+	def add_spacer(self, *x, **xx):
+		pass
 
 	def hideEmptyChanged(self, state):
 		LOG.nag('hide_empty_changed')
@@ -153,8 +158,8 @@ class WeekCombo(qtw2.Combo):
 		super(WeekCombo, self).__init__(parent)
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
-		for i in range(1, 53):
-			dates = h.days_in_week(clockconfig.YEAR, i) # jaaa jeg veeeeet
+		for i in range2(1, 53):
+			dates = h.days_in_week(clockconfig.YEAR, i)
 			text = '%i (%s - %s)' % (i,
 								   dates[0].strftime('%b %d'),
 								   dates[1].strftime('%b %d'))

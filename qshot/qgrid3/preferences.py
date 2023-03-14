@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import map2
 
 __all__ = ['GridPreferences']
 import time
@@ -91,7 +92,7 @@ class GridPreferences(object):
 			# Perhaps building this page failed? Not sure if we should keep saving
 			# preferences or abort when that happens. Discuss!
 			pass
-		columnsWidth_current = grid.gridView.getColumnWidths().items()
+		columnsWidth_current = list(grid.gridView.getColumnWidths().items())
 		columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 		columnsWidth_saved = self.columnsWidth
 		columnsWidth_saved.update(columnsWidth_current)
@@ -117,9 +118,9 @@ class GridPreferences(object):
 
 		try:
 			# fixme 2018 Project page - TypeError: int() argument must be a string or a number, not 'NoneType'
-			slected = map(int, [x.sourcedata['id'] \
+			slected = map2(int, [x.sourcedata['id'] \
 			                    for x in grid.VIEW.getSelected()])
-		except ValueError, TypeError:
+		except (ValueError, TypeError):
 			# fails on Task statusbox; id = 'ip', 'rej', etc
 			slected = [x.sourcedata['id'] for x in grid.VIEW.getSelected()]
 

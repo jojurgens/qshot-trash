@@ -2,6 +2,7 @@ from qshot import odict, loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.apps.qclock_old import qore_readers
+from qshot.qsix import range2
 
 SHOW_QSHOT_ACTIVITIES = True
 
@@ -23,7 +24,8 @@ class SideBar(sidebar.SideBar):
 		bx18['fm_project_name'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
-		    'values': sorted(set([x['project_name'] for x in fmHours])),
+		    'values': sorted(set([x['project_name'] for x in fmHours
+								  if x['project_name']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -31,8 +33,7 @@ class SideBar(sidebar.SideBar):
 		bx18['fm_activity_label'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Activity',
-		    'values': sorted(set([x['activity_label']
-								  for x in fmHours
+		    'values': sorted(set([x['activity_label'] for x in fmHours
 								  if x['activity_label']])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
@@ -42,7 +43,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Users',
 			'values': sorted(set([x['employee']['nickname']
-								  for x in fmHours if x['employee']])),
+								  for x in fmHours if x.get('employee', {}).get('nickname')])),
 		    'boxSuper': 'ListFilterBox',
 			'height': 300
 		}
@@ -73,11 +74,11 @@ class SideBar(sidebar.SideBar):
 			dayrange[1] = tbf['toDate'].day
 
 		if dayrange[0] and dayrange[1]:
-			filters['filter_days'] = range(dayrange[0], dayrange[1]+1)
+			filters['filter_days'] = range2(dayrange[0], dayrange[1]+1)
 		elif dayrange[0]:
-			filters['filter_days'] = range(dayrange[0], 32)
+			filters['filter_days'] = range2(dayrange[0], 32)
 		elif dayrange[1]:
-			filters['filter_days'] = range(1, dayrange[1]+1)
+			filters['filter_days'] = range2(1, dayrange[1]+1)
 
 		#filters['use_test_db'] = tbf['useTestDatabase']
 		filters['qshot_activities'] = SHOW_QSHOT_ACTIVITIES

@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 import qshot
 from qshot import Path
@@ -196,7 +197,7 @@ class EditSummaryColumn(qgrid.columns.Column):
 		if 'seconds' in d:
 			values['seconds'] = d['seconds']
 		else:
-			values['seconds'] = duration / d['project']['fps']
+			values['seconds'] = duration // d['project']['fps']
 
 		cellDataX = {
 		    'value': values,

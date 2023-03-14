@@ -1,11 +1,11 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
+from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring, long, unicode, map2
 
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
-import time
-import json
+import os, time
+from sqlalchemy import or_
 import qshot
 
 import qshot.sql.model as m
@@ -68,11 +68,11 @@ def create(subject        = '',
 	::
 
 	   create(**{'assetfiles': None,
-				 'auto_create_tasks': True,
-				 'step': u'render',
-				 'subject': u'Please stop submitting final renders as jpeg!',
-				 'content': u'The compers are complaining',
-				 'versions': 64550})
+	             'auto_create_tasks': True,
+	             'step': u'render',
+	             'subject': u'Please stop submitting final renders as jpeg!',
+	             'content': u'The compers are complaining',
+	             'versions': 64550})
 	'''
 	_log.info('Create Note')
 	if takes:
@@ -166,7 +166,7 @@ def create(subject        = '',
 		for typ, entries in linked.items():
 			if len(entries)>1:
 				raise qshot.exc.SchemaError(
-					'Notes can be only be linked to a single %s' % typ.lower()[:-1])
+					'Notes can only be linked to a single %s' % typ.lower()[:-1])
 		del typ, entries
 
 	# 3.0, not in 2.7
@@ -413,6 +413,51 @@ def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
 
 # ------------------------------------------------------------------------------
 """
+def update_note(note,
+                subject=qshot.NULL,
+                content=qshot.NULL,
+                author=qshot.NULL,
+                status=qshot.NULL,
+                closed=qshot.NULL,
+                type=qshot.NULL,
+                step=qshot.NULL,
+                commit=True,
+                caller=''):
+	_log.debug('')
+
+	args = dict(subject=subject, content=content, author=author, status=status,
+	         closed=closed, type=type, step=step)
+
+	if '_TempNotePlaceHolder' not in str(note):
+		# _TempNotePlaceHolder is used by create_note() to avoid getting a dirty
+		# session if an exception is raised at any point while creating the note
+		note = base.resolve('Note', note)
+
+	if author is not None \
+	   and (hasattr(author, 'shortname') or isinstance(author, dict)):
+		note.author = author['shortname']
+	elif author==qshot.NULL:
+		# damnit - this only happened a few times, but still...
+		note.author = qshot.LoggedInUser.user.shortname
+	else:
+		note.author = author
+
+	for k,v in args.items():
+		## AUTO_LINK_NOTE_TASKS
+		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
+		##	# True, and corresponding task gets created automatically if it doesnt exist
+		##	##note.set_task_step(v, auto_create_tasks=False)
+		##	pass
+		if k != 'author':
+			if caller=='create_note' and getattr(note, k, None) not in (None,''):
+				raise Exception('value of %s already set huh bobo' % k)
+			_set_record_value(note, k, v, placeholder_hack=True)
+	if commit:
+		note.commit()
+
+	return note
+
+
 def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	_log.debug('')
 	if tasks:
@@ -489,16 +534,16 @@ def _save_note_thumbnail(note, path): # bitch2
 		try:
 			thumbfile_new_name.delete()
 		except Exception as err:
-			print( err)
+			print(err)
 	try:
 		thumbfile.rename(thumbfile_new_name)
 		thumb['thumbnail_path'] = thumbfile_new_name
 	except Exception as err:
-		print( err)
+		print(err)
 	return thumb
 
-def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
-	from _all import NoteEntity, resolve
+def set_thumbnail_from_entity(note, attachment=None, commit=True):
+	from ._all import NoteEntity, resolve
 	if isinstance(note, m.Note):
 		n = note.__dict__
 	elif isinstance(note, NoteEntity):
@@ -530,7 +575,7 @@ def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
 		versions = rd.add_latest_version_to_shots(n['shots'],
 												  step = n['step'] or 'date',
 												  inject = True)
-		print('add_main_version_to_shots')
+		print('add_latest_version_to_shots')
 		if versions:
 			setattr(note, '_thumbnail', list(versions.values())[0].DATA['_thumbnail'])
 			changed = True
@@ -561,7 +606,7 @@ class NoteList(UserList):
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
 		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                    % ','.join(map(str,notedict.keys())),
+		                                    % ','.join(map2(str,notedict.keys())),
 		                                    query_name = 'q::NoteList.fetch_replies')
 		for note in self.data:
 			note['replies'] = []
@@ -646,8 +691,8 @@ def find_notes_by_linked_entity(link_type,
 	#	force_include_notes.extend([x[0] for x in shotnotes_ids])
 
 	if force_include_notes:
-		query = query.filter(m.or_(table.id==linked_id,
-		                           Note.id.in_(force_include_notes)))
+		query = query.filter(or_(table.id==linked_id,
+		                         Note.id.in_(force_include_notes)))
 	else:
 		query = query.filter(table.id==linked_id)
 

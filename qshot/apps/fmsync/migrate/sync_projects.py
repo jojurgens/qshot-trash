@@ -14,6 +14,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
 import qshot
+from qshot.qsix import reload
 import qshot.sql.model as qmodel
 
 import MySQLdb

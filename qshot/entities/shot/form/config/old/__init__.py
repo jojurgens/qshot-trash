@@ -1,5 +1,6 @@
 import time
 from  qshot import api
+from qshot.qsix import reload
 
 
 def getPageConfig(projectname, refresh=False):

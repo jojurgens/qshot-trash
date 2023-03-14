@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, long, reload, map2
 
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)
@@ -839,7 +840,7 @@ class AttachmentManager(object):
 		self._log.debug('')
 		def callback(self, images):
 			self.attach_image(images[-1])
-			for image in map(Path, images):
+			for image in map2(Path, images):
 				image.remove()
 		import qshot.qt.tank.screen_grab as tankthumb
 		dlg = tankthumb.ScreenGrabDialog(self.app.window)

@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
 from qshot.qsix import unicode, basestring
+from qshot.qsix import map2
 
 __all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
@@ -41,8 +42,11 @@ def find_galleryitems(fancyfilters=None, conditions=None,
                       query_name='q::api.gallery.find', **swallow):
 	##tm = time.time() # fixme: Belongs to reader, not api
 
-	find = _fnd(_GALLERY, fancyfilters=fancyfilters,
-	            conditions=conditions, query_name=query_name)
+	find = _fnd(_GALLERY,
+	            fancyfilters=fancyfilters,
+	            conditions=conditions,
+	            map_entity=True,
+	            query_name=query_name)
 	##query = find._queryset.query
 	result = find.execute(True)
 
@@ -86,7 +90,7 @@ def create_galleryitem(
 	##entity_type = entity['entity_type']
 	if isinstance(dropped, basestring):
 		dropped = [dropped]
-	files = map(Path, dropped)
+	files = map2(Path, dropped)
 
 	# Exclude items in ``files`` that have already been added to given ``entity``
 	new_files, existing_files = _exclude_existing(entity, files)
@@ -156,7 +160,7 @@ def create_galleryitem(
 		    project_id    = project_id,
 		    projectname   = projectname,
 		    link_type     = entity['entity_type'],
-		    link_name     = entity['code'],
+		    link_code     = entity['code'],
 		    frame         = framenumber,
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
@@ -169,8 +173,10 @@ def create_galleryitem(
 
 		if prp_hacks.is_local(f):
 			# Add original local unc path to comment
+			# this is just completely pointless!
 			from socket import gethostname
-			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
+			args['comment'] = (u'\\\\%s\%s'
+			                   % (gethostname(), unicode(f).replace(':','').replace('/','\\')))
 
 		##user = None
 		if entity['entity_type']=='Task':
@@ -213,7 +219,7 @@ def create_galleryitem(
 	if qube_label:
 		qshot.RAISE_HELL('_extract_qube_data')
 
-	exceptions = []
+	thumbnail_exceptions = []
 	if records: # todo: extract thumbnail shit to separate function
 		AF.commit()
 		_log(2, 'Comitted database record %s'%record, verbosity, start_time)
@@ -246,7 +252,7 @@ def create_galleryitem(
 					##	qdebug.raise_exception(err)
 					##elif errors=='report':
 					qdebug.report_exception()
-					exceptions.append(err)
+					thumbnail_exceptions.append(err)
 					thumb = None
 
 			if thumb:
@@ -284,8 +290,12 @@ def create_galleryitem(
 		message = 	"Something didn't work. Maybe the file is corrupt, or the path contains illegal characters"
 
 	_log(1, message, verbosity, start_time)
-	if exceptions:
-		qdebug.raise_exception(exceptions[-1])
+
+	if thumbnail_exceptions and qshot.DEBUGMODE:
+		# Don't raise here in production use, so that gui refreshes.
+		# The item has been added but thumbnail conversion failed.
+		qdebug.raise_exception(thumbnail_exceptions[-1])
+
 	return records, existing_files, message
 
 def create(*args, **kwargs):

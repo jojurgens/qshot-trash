@@ -1,4 +1,7 @@
+from __future__ import print_function
+
 import sys
+from qshot.qsix import raw_input
 sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot import Path
 from qshot.api import find

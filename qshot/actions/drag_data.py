@@ -1,7 +1,10 @@
+from __future__ import print_function
+
 import pprint
 import qshot
 from qshot import api, Path
 import qshot.projectpaths.assetpath2 as ap2
+from qshot import filesys
 from qshot.config.tasks.step import get_steps_all
 
 from qshot import loggers
@@ -70,16 +73,24 @@ def getMayaDragData(entities):
 	# be executed when the user releases the mouse button.
 	LOG.info('Create drop data for %s' % ', '.join([e['code'] for e in entities]))
 	entity_data = []
+	steps =  get_steps_all()
 	for e in entities:
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,
 									   extra_columns = ['type', 'subtype'])
-			entry['files'] = ap2.default_files_so_fucking_deprecated(e, serializable=1)
+			import qload.paths as paths
+			from qshot.filesys import paths
+			entry['files'] = {}
+			for step in steps:
+				if step!='design':
+					entry['files'][str(step)] = {
+						'dev': paths.path_from_entity(e, step, default_devfile=True).str,
+						'pub': paths.path_from_entity(e, step, default_pubfile=True).str,
+					}
 		entity_data.append(entry)
 
-	steps =  get_steps_all()
 	steplist = []
-	for step in entity_data[0]['files'].keys():
+	for step in steps:
 		entry = steps.get(step)
 		if entry:
 			steplist.append((entry.weight, step, entry.name, str(entry.icon)))
@@ -98,7 +109,6 @@ def getMayaDragData(entities):
 		'steps': steps,
 		'ids': (', '.join([str(x['id']) for x in entities]))
 		}
-	#text = json.dumps(data, indent=4, sort_keys=True)
 	dragnDropFile = Path().tempfile(prefix='qshotDragDrop-', suffix='.py')
 	text = PYFILE_TEMPLATE.format(pprint.pformat(data))
 	dragnDropFile.write(text)

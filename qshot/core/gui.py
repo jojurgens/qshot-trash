@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function, division
 import six
 import sys
 import warnings
@@ -11,7 +11,7 @@ class Gui(object):
 		self.app = app
 		self._timing = {}
 
-		from application import Application
+		from .application import Application
 		isinstance(app, Application)
 
 		# Hack: Trick SqlAlchemy into diplaying a dialog when session error occur
@@ -100,7 +100,7 @@ class Gui(object):
 			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
 		if move_to_cursor:
 			cpos = QtGui.QCursor.pos()
-			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()//2, cpos.y()))
 		x = msg.exec_()
 		return x
 
@@ -143,23 +143,27 @@ class Gui(object):
 		Show a big and scary dialog to the user displaying a complete traceback
 		and the exception text. Then re-raise the actual exception.
 		"""
+		qshot.RAISE_HELL('use qshot.lib.qdebug.widgets.showTracebackDialog')
+		"""
 		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception.message))
+		exception_message = unicode(exception)
+		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
 		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
-			from qshot.lib.qdebug.widgets import showTracebackDialog2
-			dlg = showTracebackDialog2(self.window, exception, raise_exception)
+			from qshot.lib.qdebug.widgets import showTracebackDialog
+			dlg = showTracebackDialog(self.window, exception, raise_exception)
 			dlg.resize(700, 350)
 			self.app.registry.things['stacktrace_window'] = dlg
 
 		dlg = self.app.registry.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception.message, '\n'.join(stack))
+		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
 		dlg.show()
 
 		self.app.raise_exception(exception)
+		"""
 
 	def hidePopupThing(self):
 		if self.app.registry.things['popupThing']:
@@ -167,12 +171,12 @@ class Gui(object):
 			if not isdeleted(self.app.registry.things['popupThing']):
 				self.app.registry.things['popupThing'].hide()
 				self.app.registry.things['popupThing'].deleteLater()
+				self.app.registry.things['popupThing'] = None
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, aboveMouse=False, point=None, dev=False,
 	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
-		##self._log.debug('')
 		import qshot.qt.gpl.message as pop
 		window = self.app.window
 		self.hidePopupThing()
@@ -211,7 +215,7 @@ class Gui(object):
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (popup.width()/2)
+			left_pos = (parent.width()//2) - (popup.width()//2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
 		self.app.registry.things['popupThing'] = popup
@@ -281,8 +285,8 @@ class Gui(object):
 			styled[name][str(widget)] = [weakref.proxy(widget), None]
 
 		if name in ('greyButton', 'greyButton2', 'blueButton'):
-			import qshot.qt.style.config.color as colorconf
-			style = colorconf.BUTTON_CSS[name]
+			import qshot.qt.style as qtstyle
+			style = stylesheet.BUTTON_CSS[name]
 		else:
 			style = getattr(stylesheet, name, None)
 

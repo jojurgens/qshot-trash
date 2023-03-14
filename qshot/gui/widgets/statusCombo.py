@@ -188,18 +188,13 @@ def demo():
 	    {'code': 'avi', 'name': 'Video (avi}',     'icon': qicons.filetypes.avi},
 		{'code': 'mov', 'name': 'Quicktime Movie', 'icon': qicons.filetypes.mov}]
 
-	from qshot.qt.window import MainWindow
-##	import config_tasks
-##	steps = config_tasks.get_steps('Shot', 'solan')
-##	statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
+	from qshot.qt.window import FunkyWindow
 
 
-	class Demo(MainWindow):
+	class Demo(FunkyWindow):
 		_app_id = ('x', 'y')
 		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
-
-		def setupUi(self, parent):
 			widget = QtGui.QWidget()
 			self.setCentralWidget(widget)
 
@@ -232,18 +227,4 @@ def demo():
 	Demo.launch(dark=True)
 
 if __name__ == "__main__":
-	#from qshot.icons2 import Icon
-	#app = QtGui.QApplication([])
-	#args = {'objectName2018': '/lineEdit', 'parent': None,
-	#        'values': ['',
-	#                     {'code': 'wav', 'name': 'Audio file', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/wav.png')},
-	#                     {'code': 'jpg', 'name': 'Jpeg Image', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/jpg.png')},
-	#                     {'code': 'ma', 'name': 'Maya Ascii', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/ma.png')},
-	#                     {'code': 'psd', 'name': 'Photoshop Image', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/psd.png')}
-	#                     ]}
-	#line = IconLineEdit(**args)
-	#line.setText('Audio file')
-	#line.show()
-	#combo =
-	#app.exec_()
 	demo()

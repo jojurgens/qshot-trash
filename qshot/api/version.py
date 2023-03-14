@@ -15,12 +15,13 @@ from qshot.config import default_projects
 
 def create_version(project, shot, step, layer='main', filepath='',
 				   code = '', master=None, status='', version_number=0,
-				   source_in=None, source_out=None, head=None, tail=None,
+				   source_in=0, source_out=0, head=0, tail=0,
 				   audio=None, metadata=None, movie=True, **kwargs):
 	project = _base.resolve('Project', project)
 	filepath = Path(filepath)
 
 	code = code or Path(filepath).stem
+
 	if isinstance(version_number, basestring):
 		try:
 			version_number = int(version_number[1:])
@@ -65,7 +66,26 @@ def create_version(project, shot, step, layer='main', filepath='',
 	#path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
 	#if path_movie.startswith('/'):
 	#	path_movie = path_movie[1:]
-
+	"""# from 3.0:
+		data = dict(
+		#code = filepath.stem,
+		#project = project,
+		#shot = shot,
+		#master = master,
+		#length = length,
+		status = status,
+		source_in = source_in,
+		source_out = source_out,
+		length = source_out - source_in + 1,
+		head = head,
+		tail = tail,
+		master = master,
+		#path_root = filepath.parent.fslash.replace(project.path_root, ''),
+		path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, ''),
+		version_number = version_number,
+		_filetypes = filetypes
+		)
+	"""
 	if audio:
 		audio = audio.replace(project.path_root, '').replace(project.path_unc, '')
 		if audio.startswith('/'):

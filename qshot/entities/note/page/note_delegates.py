@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import division
 __all__ = ['NoteIconDelegate', 'NoteSummaryDelegate']
 import os
 import qshot
@@ -87,7 +88,7 @@ class NoteIconDelegate(icon_columns.IconTextDelegate):
 					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
 					self.__colorWhere = 2
 			else:
-				backgroundColor = self.cachedColors()['rowSelected']
+				backgroundColor = self.cachedColors()['cachedColors_rowSelected']
 				self.__colorWhere = 3
 				if HOVER:
 					backgroundColor = self.cachedColors()['rowSelected_hover']
@@ -105,11 +106,11 @@ class NoteIconDelegate(icon_columns.IconTextDelegate):
 			# default colors
 			if index.row()%2==0:
 				# dark/light are wrong!
-				backgroundColor = self.cachedColors('brush_rowLight')  # 57
+				backgroundColor = self.cachedColors('cachedColors_brush_rowLight')  # 57
 				self.__colorWhere = 7
 				returnBrush = False
 			else:
-				backgroundColor = self.cachedColors('brush_rowDark')  # 65
+				backgroundColor = self.cachedColors('cachedColors_brush_rowDark')  # 65
 				returnBrush = False
 				self.__colorWhere = 8
 
@@ -140,8 +141,8 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		self.subjectFont.setWeight(75)
 		self.subjectFont.setBold(True)
 		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
-		self.subjectPens = [QPen(self.cachedColors('fontColor')),
-		                    QPen(self.cachedColors('veryDimmed'))]
+		self.subjectPens = [QPen(self.cachedColors('cachedColors_fontColor')),
+		                    QPen(self.cachedColors('cachedColors_veryDimmed'))]
 
 		self.authorPen = QPen(QColor(170,170,170))
 		self.authorDarkPen = QPen(QColor(170,170,170))
@@ -160,7 +161,7 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		x += 3 + self.extraSpaceLeft
 		y += 3
 		if self.extraSpace and not self.compact:
-			y += (self.extraSpace / 2)
+			y += (self.extraSpace // 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
 

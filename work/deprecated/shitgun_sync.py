@@ -1,5 +1,9 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import raw_input
 SYNC_BUNNY_TASKS = True
 
 import os, sys, time
@@ -643,7 +647,7 @@ class ShotgunSync(object):
 			sg_value = int(sg_value)
 
 		if sg_key=='code' and db_value and not sg_value:
-			print sg_entity.ID, ('The code field has been set on the database entity, but not the Shotgun entity')
+			print(sg_entity.ID, ('The code field has been set on the database entity, but not the Shotgun entity'))
 			return False
 
 		if sg_key=='code':
@@ -686,15 +690,15 @@ class ShotgunSync(object):
 		dirty = self.session.dirty
 		new = self.session.new
 
-		print '%i DIRTY, %i NEW' % (len(dirty), len(new))
+		print('%i DIRTY, %i NEW' % (len(dirty), len(new)))
 
 		self.session.commit()
 
 		try:
 			updated = dict((e[0].id, e[0]) for e in events['update'].values())
-			return updated.values()
+			return list(updated.values())
 		except Exception as err:
-			print err
+			print(err)
 			return True
 
 
@@ -786,7 +790,7 @@ class SyncTasks(ShotgunSync):
 			# the 'Task.entity' property method on the database Task class
 			link_attr_name = task_entity_type.lower()
 			if not hasattr(db_entity, link_attr_name):
-				print 'NOT SUPPORTED: '+link_attr_name# AttributeError('Task.'+link_attr_name)
+				print('NOT SUPPORTED: '+link_attr_name)# AttributeError('Task.'+link_attr_name)
 
 			# find linked entity in database
 			linked_db_entity = self.entities.get_entity(task_entity_type, sg_entity['entity'])
@@ -822,7 +826,7 @@ def __unicode_hack(value):
 				valuex.append(str(x))
 			except:
 				valuex.append('[UNICODE]')
-				print 'unicode error', ''.join(value)
+				print('unicode error', ''.join(value))
 		value = ''.join(valuex)
 	return value
 
@@ -839,7 +843,7 @@ def set_shotlength():
 		s.cut_out = sg_shot.cut_out
 		s.cut_duration = sg_shot.cut_duration
 		if s.cut_duration != (s.cut_out - s.cut_in + 1):
-			print s
+			print(s)
 		#s.cut_duration = s.cut_out - s.cut_in + 1
 		#assert s.cut_duration == sg_shots.find(s.sg).cut_duration# = s.cut_duration
 	SESSION.commit()

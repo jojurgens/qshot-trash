@@ -14,6 +14,9 @@ from apiclient import discovery
 from oauth2client import client
 from oauth2client import tools
 from oauth2client.file import Storage
+from qshot.qsix import range2
+from qshot.qsix import map2
+from qshot.qsix import raw_input
 
 print('Python: %s' % sys.executable)
 print('Script: %s' % __file__)
@@ -93,9 +96,9 @@ def read_goog():
 	spreadsheetId = '12v8VR6Do6q4ipHc7P1b5Bl0falkd2oAL9nc6Ioy6kGE'
 	rangeName = 'Skjemasvar 1!A1:O'
 
-	values = list(service.spreadsheets()).values()
+	values = list(service.spreadsheets()).values() # py 3 huh?
 	result = values.get(spreadsheetId=spreadsheetId,
-                        range=rangeName).execute()
+                        range2=rangeName).execute()
 	values = result.get('values', [])
 
 	if values:
@@ -203,7 +206,7 @@ def main(show_input=False):
 		Candidate.commit()
 		if show_input:
 			print('-'*80)
-			print('\n'.join(map(str, records)))
+			print('\n'.join(map2(str, records)))
 			print('-'*80)
 			raw_input('\nDone')
 

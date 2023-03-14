@@ -20,6 +20,3 @@ for (table, col) in sorted(columns_w_default):
 			  " AND attribute_name='%s'"
 			  " AND old_value IS NULL and new_value='%s';")
 			  % (TABLE_IDS[table], col, columns_w_default[(table, col)]))
-
-
-#print('UPDATE EventLog SET table_id=%i WHERE table_id IS NULL AND entity_type="%s";' % (TABLE_IDS[table], table))

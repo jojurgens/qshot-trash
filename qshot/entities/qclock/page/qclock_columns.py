@@ -15,20 +15,20 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
 
-			DayColumn('mon'),
-			DayColumn('tue'),
-			DayColumn('wed'),
-			DayColumn('thu'),
-			DayColumn('fri'),
-			DayColumn('sat'),
-			DayColumn('sun'),
+			DayColumn('mon', columnGroup='Days'),
+			DayColumn('tue', columnGroup='Days'),
+			DayColumn('wed', columnGroup='Days'),
+			DayColumn('thu', columnGroup='Days'),
+			DayColumn('fri', columnGroup='Days'),
+			DayColumn('sat', columnGroup='Days'),
+			DayColumn('sun', columnGroup='Days'),
 			('total',              'Total',                'funkyfloat', False,  {'dataSetter': self._sumRow,
-		                                                                     'cellDelegateClass': DayDelegate}),
+																				  'cellDelegateClass': DayDelegate}),
 			('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
-			('activity_name'     , 'Activity\nName',        'str',   False,  {'wordwrap': True, 'html': True}),
-			('activity_number'   , 'Activity\nNumber',      'int',   False,  {}),
-			('activity_type'     , 'Activity\nType',        'int',   False,  {}),
+			('activity_name'     , 'Activity\nName',        'str',   False, {'wordwrap': True, 'html': True}),
+			('activity_number'   , 'Activity\nNumber',      'int',   False, {}),
+			('activity_type'     , 'Activity\nType',        'int',   False, {}),
 			('hours'             , '',                     'float', False,  {}),
 
 
@@ -36,17 +36,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('year',               '',                     'int',   True,   {'hidden': True}),
 			('status',             '',                     'str',   False,  {}),
 			('username',           'User',                 'str',   False,  {}),
-			('project_id',         'Prj Id',               'int',   False,  {'hidden': True}),
 			('qa_hours_id',         '',                    'int',   False,  debug),
 			('qs_taskwork_ids',    '',                    'int',   False,  debug),
 			('task_id',             '',                    'int',   False,  debug),
-			('ACTIVITY',         'Activity Data',               'str',   False,  {'columnGroup': 'Debug',
-																				  'hidden': True,
-																				  'dataSetter': self._activityDataSetter,
-																				  'showCellTooltip': True}),
+			('ACTIVITY',         'Activity Data',          'str',   False,  {'columnGroup': 'Debug',
+																			 'hidden': True,
+																			 'dataSetter': self._activityDataSetter,
+																			 'showCellTooltip': True}),
+			('project_id',         'Prj Id',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+			#('sheet_activity_id',  '',                    'int',   False,  {'hidden': True}),
 
-			#('sheet_activity_id',  '',                     'int',   False,  {'hidden': True}),
-			#('sheet_employee_id',  '',                     'int',   False,  {'hidden': True}),
+			('sheet_activity_id',  '',                     'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+			#('sheet_employee_id',  '',                    'int',   False,  {'hidden': True}),
 		]
 
 		self._columns_config.extend([
@@ -88,9 +89,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	def titleDataSetter(self, x, xx, colConfigX, rowDataX):
 		prname = (rowDataX['qshot_project'].get('name')
 		          or rowDataX['fm_project'].get('name'))
-		html = (u'<b><font color=lightblue>{activity_label}</font></b><br>'
-				u'<font color=lightgrey>{prname}</font><br>'
-				.format(prname=prname, **rowDataX))
+
+		html = (u'<b><font color={headingColor}>{activity_label}</font></b><br>'
+				u'<font color={textColor}>{prname}</font><br>'
+				.format(prname=prname,
+						headingColor = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+						textColor = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+						**rowDataX))
 		return {
 		    'value': rowDataX['activity_label'],
 		    'display': html,
@@ -107,12 +112,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 class DayColumn(qgrid.columns.Column):
-	def __init__(self, code):
-		super(DayColumn, self).__init__(code, code.capitalize(),
-										datatype = 'float',
-										editable = True,
-										cellDelegateClass = DayDelegate,
-										singleClick = True)
+	def __init__(self, code, **kwargs):
+		super(DayColumn, self).__init__(
+			code, code.capitalize(),
+			datatype = 'float',
+			editable = True,
+			cellDelegateClass = DayDelegate,
+			singleClick = True,
+			**kwargs)
 
 	def dataSetter(self, x, xx, colConfigX, rowDataX):
 		suffix = ''

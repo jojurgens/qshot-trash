@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os
 from qshot import loggers
 from qshot import Path
@@ -5,8 +7,11 @@ from qshot.lib import qpath
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
-import rvio_qthread
-import outputlog_window
+from . import rvio_qthread
+from . import outputlog_window
+from qshot.qsix import unicode
+from qshot.qsix import reload
+from qshot.qsix import map2
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -55,9 +60,9 @@ class ExportMovies(object):
 		self.__debug('')
 		if swallow:
 			try:
-				print 'unexpected argument to ExportMovies', swallow
+				print('unexpected argument to ExportMovies', swallow)
 			except:
-				print 'unexpected argument to ExportMovies'
+				print('unexpected argument to ExportMovies')
 
 		self.thread_parent_widget = thread_parent_widget
 		args = locals().copy()
@@ -147,7 +152,7 @@ class ExportMovies(object):
 				rvio_command = RV.get_command(output,
 				                              max_width=args['max_width'],
 				                              max_height=args['max_height'])
-				print rvio_command
+				print(rvio_command)
 
 ##				rvio_command = rv_play.export_shot__get_command(
 ##			        s, output, rvio_overlay=self.args['OVERLAY'], **rv_options)
@@ -159,14 +164,14 @@ class ExportMovies(object):
 			# build sequence rvio command
 			output = os.path.join(self.args['sequence_path'], self.args['sequence_filename'])
 			if not output.endswith('.mov'):
-				print 'Output doesnt end with .mov'
+				print('Output doesnt end with .mov')
 				output += '.mov'
 			self.rv = rv.Rv(INPUT=self.shots,
 			                rvio_overlay=self.args['OVERLAY'],
 			                **rv_options)
 			rvio_command = self.rv.get_command(output)
 			if rvio_command.startswith('['):
-				print 'WARNING: Single file Rv command'
+				print('WARNING: Single file Rv command')
 				rvio_command = rvio_command[1:-1]
 			return [rvio_command]
 
@@ -185,7 +190,7 @@ class ExportMovies(object):
 
 		import subprocess
 		for i, cmd in enumerate(commands):
-			print '%s\nRunning %i of %i:\n%s' % (('-'*80), i+1, len(commands),cmd)
+			print('%s\nRunning %i of %i:\n%s' % (('-'*80), i+1, len(commands),cmd))
 			process = subprocess.Popen(cmd)
 ##			while 1:
 ##				stdout = process.stdout.readline().strip()
@@ -221,7 +226,7 @@ class ExportMovies(object):
 		for cmd in commands:
 			if self.KILL:
 				message = 'Submitted %s of %s jobs: %s' \
-				    % (len(jobs), len(commands), ', '.join(map(str, [j['id'] for j in jobs])))
+				    % (len(jobs), len(commands), ', '.join(map2(str, [j['id'] for j in jobs])))
 				self.emit_callback('batch_done_callback', message)
 				return
 
@@ -280,7 +285,7 @@ class ExportMovies(object):
 			message = 'Submitted 1 job: %i' % jobs[0]['id']
 		else:
 			message = 'Submitted %s jobs: %s' \
-				% (len(jobs), ', '.join(map(str, [j['id'] for j in jobs])))
+				% (len(jobs), ', '.join(map2(str, [j['id'] for j in jobs])))
 
 		self.emit_callback('batch_done_callback', message)
 
@@ -368,7 +373,7 @@ def split_framerange(start, end, increment=100):
 		end = start + increment - 1
 		if end > range_end:
 			end = range_end
-		print start, end
+		print(start, end)
 		frameranges.append((start, end))
 		start  = start  + increment
 		offset = offset + increment
@@ -387,7 +392,7 @@ def submit_multi_job(name, source, output, start, end, increment=300, outfps=RV_
 		sourcestring = source % (start, end)
 		commandstr = command % locals()
 		commandstr = commandstr.replace('*','%06d')
-		print commandstr
+		print(commandstr)
 
 		ARGS = {
 			    'name': 'rvio: %s %i-%i (%i/%i)' % (name, start, end, i, len(frameranges)),

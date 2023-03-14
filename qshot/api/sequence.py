@@ -9,7 +9,6 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 import qshot.sql.events as events
-from qshot.lib.helpers import assert_raises
 
 from . import db
 from . import _base as base

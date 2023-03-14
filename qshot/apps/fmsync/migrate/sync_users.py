@@ -1,4 +1,5 @@
-import os,sys, time, imp
+from __future__ import print_function
+import os, sys, time, imp
 
 
 if __name__ == '__main__':
@@ -10,6 +11,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 	del _here, _x, imp
 
+from qshot.qsix import raw_input
 import qshot.apps.fmsync.sync_entity_types.fm_sync as sync
 from qshot.sql.model import User
 

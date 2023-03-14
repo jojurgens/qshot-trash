@@ -73,7 +73,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 import qshot.gui.menus
-from __init__ import _getRenderTypes
+from .__init__ import _getRenderTypes
 class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.RenderTypeContextMenu')
 

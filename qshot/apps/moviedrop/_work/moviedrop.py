@@ -5,6 +5,8 @@ app. I'm not sure.
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
+from qshot.qsix import basestring
+from qshot.qsix import map2
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -259,7 +261,7 @@ class MovieDropApp(qshot.core.Application):
 
 	def run(self, shots):
 		"""Entry point for running or submitting the conversion jobs"""
-		if isinstance(shots, dict) and shots.keys()==['shots']:
+		if isinstance(shots, dict) and list(shots.keys())==['shots']:
 			shots = shots['shots'] # App.execute_command stupidity
 		for i, s in enumerate(shots):
 			if not isinstance(s, dict):
@@ -267,7 +269,7 @@ class MovieDropApp(qshot.core.Application):
 
 		max_size = self.getValue('rv_max_size')
 		if max_size:
-			max_size = map(int, max_size.split('x'))
+			max_size = map2(int, max_size.split('x'))
 		else:
 			max_size = -1, -1
 

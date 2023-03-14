@@ -1,6 +1,9 @@
 from __future__ import print_function
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import basestring
+from qshot.qsix import unicode
+from qshot.qsix import map2
 tm = time.time()
 
 import qshot.icons2 as qicons
@@ -345,7 +348,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 				nodeitem.setText(1, node['file'])
 				groupitem.addChild(nodeitem)
 
-				node = node.items()
+				node = list(node.items())
 				node.reverse()
 				for k, v in node:
 					if k=='file':
@@ -390,7 +393,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		self._log.debug('')
 		if blockSignals:
 			self.blockSignals(True)
-		seqnames = map(unicode, seqnames)
+		seqnames = map2(unicode, seqnames)
 		items = []
 		for item in self.items:
 			text = unicode(item.text()).split(' ')[0]

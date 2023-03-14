@@ -1,7 +1,10 @@
+from __future__ import division
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.tank.tk_framework_qtwidgets.view import (
     GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
+from qshot.qsix import basestring
+from qshot.qsix import range2
 
 # very simple model/view example:
 """
@@ -41,11 +44,13 @@ class TankModel(QtGui.QStandardItemModel):
             {'group': 'Benny', 'step': 'groom' , 'tags': 'fillifjonka-9'},
             {'group': 'Benny', 'step': 'drape' , 'tags': 'FlatFish'},
         ]
+        # [e['group'] for e in contents]
+        # [e['thingamaboob'] for e in contents]
 
         for entry in contents:
             parent = self.invisibleRootItem()
             for thing in (entry['group'], entry):
-                for i in range(parent.rowCount()):
+                for i in range2(parent.rowCount()):
                     item = parent.child(i)
                     if item.text() == thing:
                         it = item
@@ -58,32 +63,6 @@ class TankModel(QtGui.QStandardItemModel):
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
-
-##        contents = [
-##            '|A|Bobby|model',
-##            '|A|Bobby|shapes',
-##            '|A|Bobby|look',
-##            '|A|Bobby|groom',
-##            '|B|Bobby|drape',
-##            '|B|Benny|model',
-##            '|B|Benny|shapes',
-##            '|B|Benny|look',
-##            '|C|Benny|groom',
-##            '|C|Benny|drape',
-##        ]
-##
-##        for content in contents:
-##            parent = self.invisibleRootItem()
-##            for word in content.split("|")[1:]:
-##                for i in range(parent.rowCount()):
-##                    item = parent.child(i)
-##                    if item.text() == word:
-##                        it = item
-##                        break
-##                else:
-##                    it = QtGui.QStandardItem(word)
-##                    parent.setChild(parent.rowCount(), it)
-##                parent = it
 
 
 class TankView(GroupedListView):
@@ -109,7 +88,9 @@ class TankGroupWidget(GroupWidgetBase):
         # create the checkbox that indicates the toggled/expanded state for
         # the group:
         self._cb = QtGui.QCheckBox(self)
-        self._cb.hide()
+        self._cb.setStyleSheet('color:white')
+        self._cb.setMinimumWidth(333)
+        #self._cb.hide()
         # and add it to a basic layout:
         layout = QtGui.QHBoxLayout(self)
         layout.addWidget(self._cb)
@@ -167,7 +148,7 @@ class TankDelegate(GroupedListViewItemDelegate):
 
         leftOffset = 10
         offset = 5
-        thumbWidth = r.width() - (offset*2) - (r.width() / 2)
+        thumbWidth = r.width() - (offset*2) - (r.width() // 2)
         thumbWidth = 127
         thumbRect = QtCore.QRect(leftOffset + r.x()+offset, r.y()+offset, thumbWidth, r.height()-offset*2)
 
@@ -194,7 +175,6 @@ class TankDelegate(GroupedListViewItemDelegate):
 				         textRect.height() - 4, # not -10, because the row might not be high enough for this
 				         Qt.AlignLeft | Qt.AlignTop,
 				         str(textAreaWidth) + ' '+data['step']+'\n'+data['tags'])
-
 
         color = QtGui.QColor('green')
         painter.setPen(color.toRgb())

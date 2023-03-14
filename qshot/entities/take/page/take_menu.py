@@ -2,7 +2,7 @@
 # They're hidden from the menu, but we keep the commands until we've washed
 # out the tools they call in various other places in the code
 
-from __future__ import print_function
+from __future__ import print_function, division
 import six
 
 import os, sys
@@ -13,6 +13,7 @@ from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
 from qshot import Path
+from qshot.qsix import unicode
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
@@ -147,7 +148,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				take = slected.sourcedata
 				paths = dragpaths.get_paths(**take)
 				resized  = paths['exposure_dir']+'_exr/'+paths['frame_name'][:-3]+'.exr'
-				denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
+				denoised = paths['plate_dir'] // paths['plate_name'][:-3]+'.exr'
 				cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
 					   ' "%s" "%s" -wipe') % (resized, denoised)
 				print(cmd)

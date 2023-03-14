@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os,sys
+from qshot.qsix import unicode
 sys.path.append('C:\qvisten_pipeline\qshot\qshot\projects\hakkebakke\scripts\export_breakdown_shotlist.pyw')
 sys.path.append(os.path.dirname(__file__))
 
@@ -12,14 +13,14 @@ OUT_DIR = r"N:\solan3\documents\breakdown\breakdown_sheets"
 
 def seq_entry(shot):
 	seq = shot.sequence
-	from export_breakdown_shotlist_html import HEADER, SEQ_HEADER
+	from .export_breakdown_shotlist_html import HEADER, SEQ_HEADER
 	return SEQ_HEADER.format(seqname = seq.code,
 	                         seqtitle = seq.title,
 	                         seq_frames = seq.cut_duration,
 	                         seq_seconds = seq.seconds)
 
 def shot_entry(shot):
-	from export_breakdown_shotlist_html import SHOT
+	from .export_breakdown_shotlist_html import SHOT
 	puppets = [x for x in shot.assets if x.type.lower()=='char']
 
 	if puppets:
@@ -47,7 +48,7 @@ def shot_entry(shot):
 def write(write_all=False):
 	print('write', write_all)
 	from qshot.sql.model import Shot
-	from export_breakdown_shotlist_html import HEADER
+	from .export_breakdown_shotlist_html import HEADER
 	new = []
 	exist = []
 	errors = []

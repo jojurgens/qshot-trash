@@ -10,6 +10,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+from qshot.qsix import map2
 from qshot import api
 import qshot.api.slate as api_slate
 from qshot.sql.model import Slate, Shot, Task, Take, Note
@@ -195,7 +196,7 @@ def sync_slate_takes(project_id):
 
 			def set_thumbnail(sl, take):
 				import qshot
-				sl_thumb, tk_thumb = map(qshot.thumbnail.extract_thumbnail,
+				sl_thumb, tk_thumb = map2(qshot.thumbnail.extract_thumbnail,
 				                         (sl._thumbnail, take._thumbnail))
 				if sl_thumb != tk_thumb:
 					#try: # thumb-json-2021

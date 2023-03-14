@@ -1,2 +1,2 @@
-from widgets import *
-from text import *
+from .widgets import *
+from .text import *

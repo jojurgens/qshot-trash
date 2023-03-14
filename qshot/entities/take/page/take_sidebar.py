@@ -18,7 +18,7 @@ class SideBar(shot_sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-		if self._projectname==qshot.KARDEMOMMEBY:
+		if self.projectname==qshot.KARDEMOMMEBY:
 			bx18['seqlist'] = {'boxClass': Box_KardemommeTakeSeqListHack,
 							   'boxTitle': 'SeXuence'}
 		else:
@@ -26,7 +26,7 @@ class SideBar(shot_sidebar.SideBar):
 							   'boxTitle': 'Sequence'}
 
 		# LAYERS
-		if self._projectname not in ('knerten4', 'knerten5'):
+		if self.projectname not in ('knerten4', 'knerten5'):
 			layers = GigaCache.get_columnvalues('Take', 'layer', self.config_page.project['id'])
 			bx18['layer'] = {
 				'boxClass': Box_Layer,
@@ -48,14 +48,14 @@ class SideBar(shot_sidebar.SideBar):
 		# Broken in beta 50
 		"""
 		# Shoot/camera
-		if self._projectname not in ('knerten4', 'knerten5'):
+		if self.projectname not in ('knerten4', 'knerten5'):
 			bx18['shoot'] = {'boxClass': Box_Shoot, 'boxTitle': 'Shoot'}
 			bx18['camera'] = {'boxClass': Box_Camera, 'boxTitle': 'Camera'}
 		"""
 
 		# TAGS
 		import qshot.api.requests as requests
-		tags = requests._sidebar_get_stuff('Take', 'tagstr', self._projectname)
+		tags = requests._sidebar_get_stuff('Take', 'tagstr', self.projectname)
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'objectName': self.objectName()+'/box/tags',
@@ -136,7 +136,7 @@ class SideBar(shot_sidebar.SideBar):
 		                           ['status', 'is_not', ['planned']]])]
 
 		sequences = self.boxes['seqlist'].content.selectedEntities()
-		if self._projectname=='knerten4':
+		if self.projectname=='knerten4':
 			# dbconfig: Use seqname or seq id? Some errors exist in solan1/2
 			sequences = [x['id'] for x in sequences]
 			if sequences:

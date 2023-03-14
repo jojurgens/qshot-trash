@@ -5,6 +5,7 @@ enumerated types
 
 # use the text module from qshot.qt.projexui.projex
 from qshot.qt.projexui.projex import text
+from qshot.qsix import long
 
 
 class enum(dict):
@@ -234,7 +235,7 @@ class enum(dict):
 
         :return     <int>
         """
-        keys = self.keys() # py3 custom dict
+        keys = list(self.keys()) # py3 custom dict
         labels = [text.pretty(key) for key in keys]
         if label in labels:
             return self[keys[labels.index(label)]]

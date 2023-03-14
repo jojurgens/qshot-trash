@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+from qshot.qsix import range2
+
 
 import time
 import datetime as dt
@@ -9,7 +12,7 @@ from qshot.api import find
 
 from qshot.apps.fmsync import filemaker as fm
 from qshot.apps.qclock import config
-from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
+#from .sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 LOG = loggers.getLogger(__name__)
 
 """
@@ -67,6 +70,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		# Hack Schmackadoodle - use Qshot's query bulder for conditions, and then
 		# combble the query str together with the query we'll execute on Filemaker
 		# database
+		qshot._PY3_SQA_ERRORS.append('qore_raeders.get_hours')
 		api_query = api.QuerySet('Qa_hours',
 		                         secret_argument='fm_hours',
 		                         conditions=conditions)
@@ -154,7 +158,7 @@ def normalize_hours(filters=None, qshot_activities=False,
 			# specific says, we need to exclude any other days
 			days = filter_days
 		else:
-			days = range(1, 32)
+			days = range2(1, 32)
 
 		row_entries = []
 		for d in days:
@@ -185,12 +189,12 @@ def normalize_hours(filters=None, qshot_activities=False,
 					# .........................................................
 					# Arntzen Party:
 				    # Activity_name er navnet fra NFI malen f.eks SET MODEL. Label er stort
-				    # sett det samme, men kan være døpt om av linje til noe annet fornuftig
+				    # sett det samme, men kan vaere dopt om av linje til noe annet fornuftig
 				    # hvis vi vil spesifisere.
 				    #
-				    # Det er label som syns i menyer i Qore. Det kan f.eks være Plakat til
-				    # trykk På den måten kan vi ha flere SET MODEL aktiviteter, og holde
-				    # kontroll på ulike oppgaver vi gir artistene
+				    # Det er label som syns i menyer i Qore. Det kan f.eks vaere Plakat til
+				    # trykk. Paa den maaten kan vi ha flere SET MODEL aktiviteter, og holde
+				    # kontroll paa ulike oppgaver vi gir artistene
 				    'hrs_activity_name':  row['activity_name'],
 					'hrs_activity_label': row['activity_label'],
 
@@ -392,3 +396,29 @@ def get_ended_activities(qshot_activities=True):
 	activities = get_activities(qshot_activities=qshot_activities,
 	                            ended='ENDED ONLY (SECRET HACK CAUSE IM LAZY)')
 	return activities
+
+if __name__=='__main__':
+	qshot._PY3_SQA_ERRORS
+	conditions = {
+		'conditions': [
+				 ['sheet_employee_id', 'is', 375],
+				 ['sheet_year', 'is', 2022],
+				 ['sheet_month', 'is', 8],
+				 {'conditions': [['sheet_day_20', 'is_not', (None, 0)],
+								 ['sheet_day_20_text', 'is_not', (None, '')]],
+				  'operator': 'any'}
+				 ],
+			 'operator': 'all'
+			 }
+	#conditions = {
+	#	'conditions': [
+	#			 {'conditions': [['sheet_day_20', 'is_not', (None, 0)],
+	#							 ['sheet_day_20_text', 'is_not', (None, '')]],
+	#			  'operator': 'any'}
+	#			 ],
+	#		 'operator': 'all'
+	#		 }
+	query = api.QuerySet('Qa_hours',
+						 secret_argument='fm_hours',
+						 conditions=conditions)
+	print(query.format_query())

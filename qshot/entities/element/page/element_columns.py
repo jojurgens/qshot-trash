@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 
 import qshot
@@ -10,7 +11,6 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.path_columns as path_columns
-from qshot.config._stupid_gui_config import COLORS
 
 EDIT = True
 _MAYA = False #'maya' in sys.executable
@@ -30,10 +30,10 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 	page = view.CONTROLLER.appGrid.page()
 	if what=='type':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['assetType2'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_type].loadListFilterBox(types)
 	elif what=='subtype':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes['asset_subtype'].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_subtype].loadListFilterBox(types)
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
@@ -88,7 +88,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 			('description',     '',         'str',          True,     SHOW,   {'wordwrap': True}),
 		    tagEditor.TagColumn1(),
 
-		    path_columns.AssetPathColumn(code = 'path_base',
+		    path_columns.PathColumn(code = 'path_base',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,
@@ -194,9 +194,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		result = {'value': frames, 'sort': frames}
 
 		if frames > 3600:
-			result['display'] = '{0:.1f} min'.format((float(frames) / 24) / 60)
+			result['display'] = '{0:.1f} min'.format((frames / 24) // 60) # float
 		else:
-			result['display'] = '{0:01d} sec'.format(frames / 24)
+			result['display'] = '{0:01d} sec'.format(frames // 24)
 		return result
 
 	def dataSetter_shotCount(self, item, rowObject, colConfig, rowData):

@@ -47,7 +47,7 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
- # type: ignore
+from __future__ import absolute_import
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
@@ -61,11 +61,12 @@ from qshot import loggers as _loggers
 import _qshot_bootstrap
 from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
                       _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
+from qshot.qsix import long
 _LOG = _loggers.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------
 
-def __do_some_import_stuff():
+def _choose_qt_version():
 	if QT_VERSION == 'PyQt4':
 		try:
 			import sip
@@ -102,15 +103,15 @@ def __do_some_import_stuff():
 
 	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
 	return __versiondata__, __version__
-__versiondata__, __version__ = __do_some_import_stuff()
+__versiondata__, __version__ = _choose_qt_version()
 
-import QtGui      # type: ignore
-import QtCore     # type: ignore
+from . import QtGui
+from . import QtCore
 QtWidgets = QtGui # type: ignore
 Qt = QtCore.Qt    # type: ignore
 
 def _patch_qsettings():
-	import qsettingshack
+	from . import qsettingshack
 	if qsettingshack.ENABLED:
 		QtCore._QSettings_original = QtCore.QSettings
 		QtCore.QSettings = qsettingshack.QSettingsHack
@@ -271,8 +272,8 @@ def isdeleted(widget):
 isValid = isdeleted
 
 def loadUi(path, parent):
-	if QT_VERSION.startswith('PySide'):
-		from PySide import QtUiTools
+	if _PYSIDE2:
+		from PySide2 import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
 		uifile.open(QtCore.QFile.ReadOnly)
@@ -291,34 +292,37 @@ def loadUi(path, parent):
 		_LOG.debug("loadUi('%s')" % path)
 		return widget
 
-def getWindowParent():
+def getMainWindow():
 	"""
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
+	window = None # type: QtGui.QMainWindow|None
 	if _qshot_bootstrap._IS_RV:
 		try:
 			import rv.qtutils
-			return rv.qtutils.sessionWindow()
+			window = rv.qtutils.sessionWindow()
 		except ImportError:
 			# Probably running standalone in rv/bin/py-interp.exe
-			return None
+			pass
 
 	elif _qshot_bootstrap._IS_NUKE:
-		return QtGui.QApplication.activeWindow()
+		window = QtGui.QApplication.activeWindow()
 
 	elif _qshot_bootstrap._IS_HOUDINI:
 		import hou
-		return hou.qt.mainWindow()
+		window = hou.qt.mainWindow()
 
 	elif _qshot_bootstrap._IS_MAYA:
 		import maya.OpenMayaUI as apiUI
 		import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
-			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+			window = shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+	return window
 
-mayaWindow = getWindowParent
+mayaWindow = getMainWindow
+getWindowParent = getMainWindow
 
 _OBJECTNAMES = []
 

@@ -1,4 +1,5 @@
-from  __future__ import division
+from __future__ import print_function, division
+
 import qshot
 import qshot.qt.qtawesome as qtaw
 import qshot.qt.qtwidgets2 as qtw
@@ -8,6 +9,7 @@ from qshot.qt.QtGui import QColor, QBrush, QPalette
 from .. import config
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 def createPopups(parent):

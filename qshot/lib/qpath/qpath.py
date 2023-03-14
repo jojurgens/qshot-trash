@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function,  division, absolute_import
+from qshot.qsix import basestring, unicode, long, map2, range2
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
@@ -12,6 +13,7 @@ __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
 # walk: Having dir_pattern AND patterm is confusing
 
 import sys
+import datetime
 import time
 import os
 import posixpath
@@ -21,15 +23,6 @@ from warnings import warn
 from . import pathstr as _pathstr
 
 _PY3 = sys.version_info.major==3
-if _PY3:
-	basestring = str
-	unicode = str
-	long = int
-	def MAP(typ, values):
-		return list(map(typ, values))
-	# todo: ntpath.splitunc
-else:
-	MAP = map
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -50,12 +43,12 @@ _splitext = os.path.splitext
 _TEXT_MODE = 'r'
 if sys.version[0]=='2':
 	# no idea what this is for
-	if hasattr(file, 'newlines'):
+	if hasattr(file, 'newlines'): # type: ignore
 		_TEXT_MODE = 'U'
 
 	# Universal newline support
 	_TEXT_MODE = 'r'
-	if hasattr(file, 'newlines'):
+	if hasattr(file, 'newlines'): # type: ignore
 		_TEXT_MODE = 'U'
 
 FILETYPES_IMAGE = [
@@ -79,19 +72,10 @@ class OPTIONS:
 	args_starting_with_slash = 'fix'
 	default_encoding = 'utf-8'
 	text_mode = 'r'
-	if sys.version[0]=='2':
+	if sys.version_info.major=='2':
 		# Universal newline support - don't ask
-		if hasattr(file, 'newlines'):
+		if hasattr(file, 'newlines'): # type: ignore
 			text_mode = 'U'
-
-
-class PathMissing(OSError):
-	def __init__(self, path, locals_=None, **kwargs):
-		self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-		self.locals = locals_.copy()
-		self.__dict__.update(kwargs)
-	def __str__(self):
-		return repr(self.message)
 
 
 class _backslash_option(str):
@@ -258,7 +242,6 @@ class PathStr(_base):
 			bs = 'convert'
 		elif bs is None:
 			bs = self.options.backslash_policy
-
 		self._backslash = str(bs)
 
 		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
@@ -273,6 +256,9 @@ class PathStr(_base):
 	def __repr__(self):
 		return '%s(%r)' % (self.__class__.__name__, _base(self))
 
+	def __hash__(self):
+		return hash(u'%s' % self)
+
 	@classmethod
 	def _join(class_, a, *p):
 		"""Slightly modified os.path.join. Force slash if element is driveletter
@@ -283,7 +269,7 @@ class PathStr(_base):
 			s = os.path.splitdrive(s)[1]
 			return s != '' and s[:1] in '/\\'
 
-		p = MAP(_base, p)
+		p = map2(_base, p)
 
 		#Auto-add : in drive letter paths. Too much magic, maybe...
 		if class_.options.equal_ignore_case:
@@ -358,10 +344,13 @@ class PathStr(_base):
 		return self.__class__(unicode(self), rel, self._backslash)
 
 	# Make the / operator work even when true division is enabled.
-	# Not sure this works as expected in Py3
 	__truediv__ = __div__
 
 	def __eq__(self, other):
+		# FixMe: Here path with different slashes are still considered equal.
+		# Stop trying to be so damn smart. We're already raising hell when eq is
+		# called with different slash paths though, so probably not a problem to
+		# remove this funtionality. Should have a method called `same()` or `equal` or something. We already have
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return unicode(self) == ''
 
@@ -402,7 +391,7 @@ class PathStr(_base):
 		  with Path().temdir() as temp:
 		    # do stuff
 
-		Whn used with tempfiles, the temp dir/file is deleted.'''
+		When used with tempfiles, the temp dir/file is deleted.'''
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
 			if self.isdir():
@@ -440,6 +429,7 @@ class PathStr(_base):
 		return pth
 
 	def _parent(self):
+		_stupid_deprecation_checker('_parent', '')
 		pth = self.parent
 		isinstance(pth, Path) # WingIde completion helper
 		return pth
@@ -470,9 +460,9 @@ class PathStr(_base):
 
 	def up(self, levels):
 		what = self
-		for i in range(levels):
+		for i in range2(levels):
 			what = what.parent
-		return what
+		return what # type: path
 
 #-------------------------------------------------------------------------------
 	# os.path functions that only do string manipulation
@@ -550,7 +540,7 @@ class PathStr(_base):
 	# splitting paths
 	def ___splitting_paths(self): pass
 
-	def splitall(self, stripFirstSlash=(os.name=='nt')): # AbstractPath
+	def splitall(self, stripFirstSlash=(os.name=='nt'), windows=True): # AbstractPath
 		r""" Return a list of the path components in this path.
 
 		The first item in the list will be a path. Its value will be either
@@ -574,7 +564,12 @@ class PathStr(_base):
 		loc = self
 		while loc != os.curdir and loc != os.pardir:
 			prev = loc
-			loc, child = os_path.split(prev)
+			if windows:
+				# Force Linux to split unc paths the same way as on Windows
+				# NOT TESTED!
+				loc, child = ntpath.split(prev)
+			else:
+				loc, child = os_path.split(prev)
 			if loc == prev:
 				break
 			parts.append(child)
@@ -692,7 +687,7 @@ class PathStr(_base):
 		'''Just a helper for easier IDE navigation, okay?'''
 		pass
 
-	def equal(self, other, ignore_slash=None, ignore_case=None):
+	def equal(self, other, ignore_slash=None, ignore_case=None, secret=''):
 		'''Compares two path strings and returns True if they point to the same file/dir.
 
 		* Disregards differences in slashes.
@@ -700,6 +695,9 @@ class PathStr(_base):
 		* Case sensitive on Posix, unless case is ``False``.
 		* TODO: compare unc and drive letters
 		'''
+		# We may want to change how a couple of these methods work,
+		# so just some extra debug stuff to help us locate all usages
+		_stupid_deprecation_checker('equal', secret)
 		first = unicode(self)
 		second = unicode(other)
 
@@ -713,11 +711,14 @@ class PathStr(_base):
 			second = [s for s in second.split('/') if s]
 
 		return first == second
+	_path_equal = lambda slf, *x, **xx: slf.equal(secret='foobarf', *x, **xx)
 
-	def exactly(self, other):
+	def exactly(self, other, secret=''):
+		_stupid_deprecation_checker('exactly', secret)
 		return unicode(self) == unicode(other)
+	_path_exactly = lambda slf, *x, **xx: slf.exactly(secret='foobarf', *x, **xx)
 
-	def contains(self, other, ignore_case=None):
+	def contains(self, other, ignore_case=None, secret=''):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
@@ -725,6 +726,8 @@ class PathStr(_base):
 		   >>> Path('C:\\Program Files').contains('c:/program')
 		   True
 		"""
+		_stupid_deprecation_checker('contains', secret)
+
 		first = unicode(self).replace('\\', '/')
 		if str(other) not in ('/', '\\'):
 			second = unicode(other).replace('\\', '/')
@@ -733,6 +736,7 @@ class PathStr(_base):
 			first, second = first.lower(), second.lower()
 
 		return second in first
+	_path_contains = lambda slf, *x, **xx: slf.contains(secret='foobarf', *x, **xx)
 
 	def insert(self, string, first=False):
 		'''Inserts given text at beginning or end (default) of file name.
@@ -876,6 +880,9 @@ class PathStr(_base):
 		return [cls(s, self._backslash)
 		        for s in glob.glob(_base(self / pattern))]
 
+	def isunc(self):
+		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
+
 	def exists(self):
 		return os_path.exists(self)
 
@@ -886,9 +893,6 @@ class PathStr(_base):
 	isfile = os_path.isfile
 	islink = os_path.islink
 	ismount = os_path.ismount
-
-	def isunc(self):
-		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
 
 	if hasattr(os_path, 'samefile'):
 		# Supposedly available in Python 3 on Windows
@@ -1089,11 +1093,13 @@ class PathStr(_base):
 #-------------------------------------------------------------------------------
 
 class _FileOperations(object):
-	"""Mixin for the Path class. This can NOT be used on its own. The only
+	"""
+	Mixin for the Path class. This can NOT be used on its own. The only
 	reason this is kept in a mixin class, is to make navigating the code a
 	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
-
+	but then we'll loose most of the Git Blame history. Or split into multiple
+	files. Whatever...
+	"""
 
 	def mkdir(self, newdir=None):
 		'''
@@ -1357,7 +1363,7 @@ class _FileOperations(object):
 			# target file already exists. rename old target file before copy
 			# operation,then delete it after copy. This is so we don't loose the target
 			# file if the copy operation fails.
-			dest_renamed = self.__class__(destination, self._backslash).append_date()
+			dest_renamed = self.__class__(destination, self._backslash).append_date() # type: Path
 			i = 1
 			while dest_renamed.exists():
 				splat = dest_renamed.splitext()
@@ -1375,6 +1381,7 @@ class _FileOperations(object):
 		if isinstance(copy_result, Exception) and (target_rename_old or target_delete_old):
 			# Copy failed. The target file existed and has been temporarly renamed
 			# Rename it back
+			rename_error = None
 			try:
 				dest_renamed.rename(destination)
 			except Exception as rename_error:
@@ -1389,8 +1396,9 @@ class _FileOperations(object):
 				raise rename_error
 			target_delete_old = False
 			dest_renamed = None
-			## okay, we managed to rename it back. Now raise the original exception
-			raise(rename_error)
+			if rename_error:
+				## okay, we managed to rename it back. Now raise the original exception
+				raise(rename_error)
 
 		if target_delete_old:
 			# The original file in the target location was renamed before the copy; now delete it
@@ -1627,7 +1635,7 @@ class _ReadWrite(object):
 		If ``pickle`` is ``True``, writes file with cPickle.
 		'''
 		if pickle:
-			import cPickle
+			from qshot.qsix import cPickle
 
 			# Make parent dir and open file.
 			if self.parent:
@@ -1706,7 +1714,7 @@ class _ReadWrite(object):
 		  Replace all *\r* line breaks with *\n*
 		'''
 		if pickle:
-			import cPickle
+			from qshot.qsix import cPickle
 			FILE = open(self, 'r')
 			try:
 				data = cPickle.load(FILE)
@@ -1951,18 +1959,16 @@ class _WalkList(object):
 		With the optional 'pattern' argument, this only lists
 		directories whose names match the given pattern.  For
 		example, d.dirs('build-*').
-
-		Returns |FileList| object.
 		"""
 		if not self.exists():
-			raise PathMissing(self, locals())
+			raise OSError("The system cannot find the file specified: '%s'" % self)
 
 		if realpath:
 			###return [p.realpath() for p in self.listdir(pattern) if p.isdir()]
-			return FILELIST([p.realpath() for p in self.listdir(pattern) if _isdir(p)]) # listdir type
+			return [p.realpath() for p in self.listdir(pattern) if _isdir(p)] # listdir type
 		else:
 			###return [p for p in self.listdir(pattern) if p.isdir()]
-			return FILELIST([p for p in self.listdir(pattern) if _isdir(p)])
+			return [p for p in self.listdir(pattern) if _isdir(p)]
 
 	def files(self, pattern=None, types=None, fast=False, guess=False, **kwargs):
 		"""List of the files in this directory.
@@ -1979,7 +1985,7 @@ class _WalkList(object):
 		  Return files that have a suffix longer than one character, instead of
 		  checking each item on disk to see if it is a file.
 
-		Returns |FileList| of ``unicode`` or |Path| objects. Returns empty list if result is None.
+		Returns list of ``unicode`` or |Path| objects. Returns empty list if result is None.
 
 		Note that this is significantly slower than |Path.listdir|, as we have to access
 		each child item in the file system to see if it is a file or folder. To speed
@@ -2009,7 +2015,7 @@ class _WalkList(object):
 		"""
 		# do not start dir if file exists
 		if not fast and not os.path.exists(self):
-			raise PathMissing(unicode(self), locals())
+			raise OSError("The system cannot find the file specified: '%s'" % self)
 
 		filelist = self.listdir(pattern, types, fast)
 		if guess:
@@ -2101,7 +2107,6 @@ class _WalkList(object):
 			return filelist
 		else:
 			return [self.__class__(f, self._backslash) for f in filelist]
-
 
 	def walk(self,
 	         pattern = '',
@@ -2208,7 +2213,7 @@ class _WalkList(object):
 		from fnmatch import fnmatch # only if...
 
 		if not self.exists():
-			raise PathMissing(self, locals())
+			raise OSError("The system cannot find the file specified: '%s'" % self)
 
 		#if ignore:
 		if isinstance(args['ignore'], basestring):
@@ -2295,7 +2300,6 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		return self.__class__(unicode(self).format(*args,**kwargs),
 		                      self._backslash)
 
-
 	def __getattr__(self, key):
 		if key == 'unicode':
 			return self.str
@@ -2316,12 +2320,14 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		if key=='__name__': # pydoc thingy (i think)
 			return self.__class__.__name__
 
-		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
+		raise AttributeError("%s object has no attribute '%s'" % (self.__class__.__name__, key))
 
-	@classmethod
-	def chdir(self, pth=''): #hmmmm
+	def chdir(self, secret=''): #hmmmm
 		'''Set ``self`` as the current working directory.'''
-		os.chdir(pth or self)
+		_stupid_deprecation_checker('chdir', secret)
+		os.chdir(self)
+	_path_chdir = lambda slf: slf.chdir('slksldk')
+
 
 	def relpath(self, rel_path_to='', lowercase=True):
 		if lowercase:
@@ -2331,7 +2337,7 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		return self.__class__(os.path.relpath(p2, p1))
 
 	def set_time(self, arg):
-		# I think this owrks on Windows, but needs more testing.
+		# I think this works on Windows, but needs more testing.
 		#  Much longer functions for Windows and Linux were removed
 		#  after commit 926fd690e86cdc965e175541a09ac8b48e5567cc
 		import datetime, time
@@ -2339,7 +2345,10 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 			target_date = Path(arg).modified().datetime
 		elif isinstance(arg, datetime.datetime):
 			target_date = arg
-		mod_time = time.mktime(target_date.timetuple())
+		elif isinstance(arg, int):
+			current_date = self.modified().datetime
+			target_date = current_date + datetime.timedelta(seconds=arg)
+			mod_time = time.mktime(target_date.timetuple())
 		os.utime(self, (mod_time, mod_time))
 		return self
 
@@ -2457,11 +2466,8 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		import tempfile
 		return cls(tempfile.gettempdir())
 
-	def _raise_hell(self):
-		'''Purposely raise an exception. Used for debugging.'''
-		raise PathMissing('Oh dear')
-
-	def __links(self): pass
+	if 0:
+		def __links(self): pass
 
 	# The Linux versions of these have not been tested yet
 	def link(self, target):
@@ -2615,3 +2621,8 @@ def path2str(data):
 	if is_tuple:
 		return tuple(data)
 	return data
+
+def _stupid_deprecation_checker(what, secret):
+	if not secret and not os.getenv('RUNNING_UNITTEST'):
+		import qshot
+		qshot.RAISE_HELL('Path.%s()' % what)

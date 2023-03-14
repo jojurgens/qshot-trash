@@ -5,11 +5,13 @@ import qshot
 from qshot import Path, USERNAME
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.api.version as version
+from qshot.qsix import unicode
+from qshot.qsix import map2
 
 def purge(widget, action, versions):
 	ids = [v['id'] for v in versions]
 	purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
-	command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
+	command = '%s %s %s' % (purgepy, action,  ' '.join(map2(str, ids)))
 	print(command)
 
 	reply = QtGui.QMessageBox.critical(widget, 'Death Murder Kill',
@@ -27,7 +29,7 @@ def purge(widget, action, versions):
 
 def load_related_versions(page, versions): # spagheti hack
 	shot_ids =  [x['shot_id'] for x in versions]
-	page.setCustomSearch('shot_id:%s' % ','.join(map(str,shot_ids)))
+	page.setCustomSearch('shot_id:%s' % ','.join(map2(str,shot_ids)))
 
 def open_assdir_hack(widget, versions):
 	missing = []

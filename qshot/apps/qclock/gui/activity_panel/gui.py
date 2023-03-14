@@ -1,19 +1,19 @@
 # pyright: reportGeneralTypeIssues=false
 
-from  __future__ import absolute_import
+from __future__ import print_function, absolute_import
+from qshot.qsix import reload
+
 import pprint
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
+import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.projexui.widgets import xtreewidget
 import qshot.icons2 as qicons
-if qshot.__version__.startswith('3.8'):
-	import qshot.qt.window2 as window
-else:
-	import qshot.qt.window as window
+import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
-from qshot.qt.style.config.color import BUTTON_CSS
+BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
 	from ...config import constants as const
@@ -34,7 +34,7 @@ TOOLTIPS = {
     'userTasksCombo': "Add a task that has been assigned to you in Qshot"
 }
 
-class ActivityDialog(window.FunkyDialog):
+class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, app, dont_close=False, build=True):
@@ -78,7 +78,7 @@ class ActivityDialog(window.FunkyDialog):
 			self, '  Copy Previous Tasks',
 			tip=('Copy Qshot tasks from previous week.'
 				 ' Not implemented for Qore activities yet'),
-			styleSheet = BUTTON_CSS['blue'],
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
 
 		self.projectList = listwidgets.ProjectList(
@@ -112,14 +112,14 @@ class ActivityDialog(window.FunkyDialog):
 
 		self.megaButton = qtw.PushButton(
 			self, 'Add Row',
-			styleSheet = BUTTON_CSS['blue'],
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			minimumWidth =100,
 			minimumHeight = 30,
 			clicked = self.accept)
 
 		self.closeButton = qtw.PushButton(
 			self, 'Close',
-			styleSheet = BUTTON_CSS['grey'],
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 			minimumWidth =100,
 			minimumHeight = 30,
 			clicked = self.close)
@@ -161,7 +161,7 @@ class ActivityDialog(window.FunkyDialog):
 			super(ActivityDialog, self).close()
 
 	def closeEvent(self, e):
-		self.saveSettings()
+		self.saveWindowSettings()
 		if self._dont_close:
 			self.hide()
 		else:
@@ -175,8 +175,8 @@ class ActivityDialog(window.FunkyDialog):
 		}
 		return data
 
-	def saveSettings(self):
-		qsettings = super(ActivityDialog, self).saveSettings()
+	def saveWindowSettings(self):
+		qsettings = super(ActivityDialog, self).saveWindowSettings()
 		for k, v in self.guiState().items():
 			qsettings.setValue(k, v)
 		return qsettings
@@ -255,7 +255,7 @@ class ActivityDialog(window.FunkyDialog):
 		self._dialogs['userTasks'].show()
 
 
-class RecentTasksDialog(window.FunkyDialog):
+class RecentTasksDialog(qtwindow.FunkyDialog):
 	what = const.ADD_RECENT_TASK
 	taskSelectedSignal = QtCore.Signal(object)
 

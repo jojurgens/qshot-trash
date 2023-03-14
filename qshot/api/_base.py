@@ -1,7 +1,7 @@
 from __future__ import print_function
-from qshot.qsix import basestring, long, MAP
+from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
+__all__ = ['DEFAULT_PROJECT_COLUMNS',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
@@ -17,14 +17,14 @@ import qshot.sql
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
                                    NothingFoundError)
-from qshot.lib.debug import typecheck
+from qshot.lib.qdebug import typecheck
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
-                           'Project.path_root', 'Project.path_unc',
+                           'Project.path_root', 'Project.path_unc', 'Project.path_template',
                            'Project.name', 'Project.project_type',
                            'Project.technique', 'Project.fps',
                            'Project.properties', 'Project.fm',
-                           'Project._thumbnail')
+                           'Project._thumbnail', 'Project.resolution')
 
 class Keywords:
 	is_              = 'is'
@@ -120,26 +120,6 @@ import qshot.sql.helpers as sqh
 _RESOLVE_DECLARATIVE = True
 
 
-def _auto_session(func):
-	"""Currently not in use, except by api.project.create()"""
-	def wrapper(*args, **kwargs):
-		if qshot.sql.config.PRINT_SESSION_ID:
-			print('\n',func.__name__)
-
-		record = func(*args, **kwargs)
-
-		if qshot.sql.config.PRINT_SESSION_ID:
-			print('wrp', str(record._SESSION).split(' ')[-1][:-1])
-			print('fnc', str(record.session).split(' ')[-1][:-1])
-
-		record.session.add(record)
-		if not kwargs.get('commit') is False:
-			record.session.commit()
-
-		return record
-	return wrapper
-
-
 def resolve_table(table):
 	'''When given a qshot model class or instance, or the name of one,
 	returns the corresponding class.
@@ -195,7 +175,7 @@ def resolve_columns(table, fields):
 	if isinstance(fields, basestring):
 		fields = resolve_column(fields)
 	elif isinstance(fields, (list, tuple)):
-		fields = MAP(resolve_column, fields)
+		fields = map2(resolve_column, fields)
 	else:
 		raise TypeError('fields:%s'%fields)
 	return fields
@@ -374,21 +354,28 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			if instance_state(pattern).session:
 				resolved.append(pattern)
 			else:
-				# sqa record unbound from session, so need to fetch it over again
-				# the record has been emptied, except for the ID attr that is
-				# added by qshot.sql.base.init_on_load
-				try:
-					record_id = pattern.ID['id']
-				except:
-					from sqlalchemy.orm.exc import DetachedInstanceError
-					raise DetachedInstanceError("Record instance <%s %s> is not bound"
-					                            " to a Session. Failed to re-fetch the data."
-					                            % (pattern, hex(id(pattern))))
-				ent = table.find_one(table.id==record_id, precommit=C.precommit)
-				qshot.report_message('Re-fetched dead sqa record',
-				                     level = 'debug',
-				                     payload_data=pattern.ID)
-				resolved.append(ent)
+				if pattern.__dict__.get('id') is None:
+					# We're going to assume that this is a newly created record
+					# that hasn't been added to session yet. This can sometimes
+					# happen when batch creating and linking multiple records
+					resolved.append(pattern)
+				else:
+					# sqa record unbound from session, so need to fetch it over
+					# again. We can tell this by the fact that the record has
+					# been emptied, except for the ID attr that is added by
+					# qshot.sql.base.init_on_load
+					try:
+						record_id = pattern.ID['id']
+					except:
+						from sqlalchemy.orm.exc import DetachedInstanceError
+						raise DetachedInstanceError("Record instance <%s %s> is not bound"
+							                        " to a Session. Failed to re-fetch the data."
+							                        % (pattern, hex(id(pattern))))
+					ent = table.find_one(table.id==record_id, precommit=C.precommit)
+					qshot.report_message('Re-fetched dead sqa record',
+						                 level = 'debug',
+						                 payload_data=pattern.ID)
+					resolved.append(ent)
 
 		elif isinstance(pattern, (int, long))\
 		     or isinstance(pattern, (entitylist.Entity, cache.CachedEntity)):
@@ -533,7 +520,7 @@ def _find_one(table, key, value, project_id=None,
 		result = query.all() # sqh.print_query(query)
 	else:
 		qshot.RAISE_HELL('None-declarative find_one')
-		import db
+		from . import db
 		connection = connection or db.ConnectionWrapper()
 		querystr = "SELECT * FROM %s WHERE %s='%s'" % (table.__tablename__, key, value)
 		if project_id:
@@ -556,7 +543,7 @@ def _find_one(table, key, value, project_id=None,
 
 		elif len(result) > 1:
 			msg = 'Found more than one record matching clause `%s`' % print_clauses
-			if not project_id:
+			if not project_id and table.__tablename__ != 'Project':
 				msg += '. Try specifying the parent project as well'
 			raise FindOneError(msg)
 	return result[0]

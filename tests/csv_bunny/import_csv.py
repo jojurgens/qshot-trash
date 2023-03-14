@@ -1,3 +1,4 @@
+from __future__ import print_function
 CSV = """
 
 """
@@ -18,7 +19,7 @@ def csv_to_dict(csvfile, strip_last=False, convert_int=True):
 	reader = csv.reader(open(csvfile))
 	rows = [row for row in reader]
 	keys = rows[0]
-	data = []
+	data = [].
 	for y, row in enumerate(rows[1:]):
 		if len(keys) != len(row)-strip_last:
 			raise ValueError('Uneven length of row %i - keys: %i, row: %i - "%s"' \
@@ -30,6 +31,7 @@ def csv_to_dict(csvfile, strip_last=False, convert_int=True):
 				value = int(value)
 			data[-1][k] = value
 	return data
+
 
 def csv_to_qshot():
 	assetdata = csv_to_dict(HERE+'/bbb_assets.csv', strip_last=True)
@@ -43,17 +45,20 @@ def csv_to_qshot():
 	                  id=98)
 	project.add_to_session()
 
-	for klass, data in [(Asset, assetdata), (Sequence, seqdata),
+	#records = {}
+	for table, data in [(Asset, assetdata), (Sequence, seqdata),
 	                    (Shot, shotdata), (Task, taskdata)]:
-		schema = SCHEMA[klass.__tablename__]
+		schema = SCHEMA[table.__tablename__]
+		#records.setdefault(table, {})
 		for row in data:
 			rowdata = row.copy()
 			#rowdata.pop('id')
 			for k, v in rowdata.items():
 				if v=='':
 					rowdata.pop(k)
-		entity = klass(**rowdata)
+		entity = table(**rowdata)
 		entity.add_to_session()
+		#records[table][entity.code] =
 		entity.commit()
 	Project.commit()
 
@@ -66,10 +71,10 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	project = csv_to_qshot()
-	print 'Created Sqlite session with bunny entities in %s seconds' % round(time.time()-tm, 3)
-	print 'project:', project
-	print 'project session:', project._sa_instance_state.session
-	print '-'*80
+	print('Created Sqlite session with bunny entities in %s seconds' % round(time.time()-tm, 3))
+	print('project:', project)
+	print('project session:', project._sa_instance_state.session)
+	print('-'*80)
 	import qshot.gui.main
 	qshot.gui.main.main()
 

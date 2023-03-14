@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 os.environ['RUNNING_UNITTEST'] = 'True'
 
@@ -31,7 +32,7 @@ def fucking_shotQuery():
 ##	                 joinedload=['tasks'])#'takes',
 
 	shots.print_query()
-	print 'TIME / COUNT', round(time.time()-tm, 3), '/', len(shots)
+	print('TIME / COUNT', round(time.time()-tm, 3), '/', len(shots))
 	changes = [] # shots['codes'] =
 	#def has_shoot_task(s):
 	#	return any((t.step=='shoot' for t in s.tasks])
@@ -50,8 +51,8 @@ def fucking_shotQuery():
 	                                                            u'q079.0_s001.1',
 	                                                            u'q069.0_s002.0']]
 
-	print 'Overdue:', len(overdue)
-	print 'Fuckers:', len(fuckers)
+	print('Overdue:', len(overdue))
+	print('Fuckers:', len(fuckers))
 
 	wtf
 

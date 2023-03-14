@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from copy import deepcopy
 
 import sqlalchemy
+from sqlalchemy import or_
 import qshot
 from qshot import ArgumentError, constants as c
 from qshot import loggers
@@ -32,6 +33,7 @@ log = loggers.getLogger(__name__)
 
 
 class QuerySet(object):
+
 	def __init__(self,
 	             entity_type = '',
 	             conditions = None,
@@ -62,6 +64,41 @@ class QuerySet(object):
 	             ##goddamn_linked_task_hack = False,
 	             ##query_magic = None,
 	             **kwargs):
+		"""
+
+		entity_type (str):
+		    The type of entity to be queried.
+		conditions (dict):
+		    A dictionary containing conditions to filter the query.
+		filters (list):
+		    A list of lists containing filters to apply to the query.
+		expressions (list):
+		    A list of SQLAlchemy expressions to be applied to the query.
+		project (str or None):
+		    The project to filter the query by.
+		columns (list or None):
+		    A list of columns to include in the query.
+		linked (dict or None):
+		    A dictionary containing linked conditions for the query.
+		order_by (str or None):
+		    An order by clause for the query.
+		caller (str or None):
+		    A string containing the name of the calling function.
+		query_name (str):
+		    A name for the query.
+		print_query (bool):
+		    A flag indicating whether to print the query.
+		secret_argument (str or None):
+		    A secret argument.
+		text_search (str):
+		    A string to search for in the query.
+		group_by (list or None):
+		    A list of columns to group the query by.
+		goddamn_linked_task_hack (bool):
+		    A flag indicating whether to use a hack for linked tasks.
+		include_retired (bool):
+		    A flag indicating whether to include retired entities in the query.
+		"""
 		#-----------------------------------------------------------------------
 		# Various debugging stuff
 		_initial_args = dict((k,v) for k,v in locals().copy().items() if k!='self')
@@ -144,8 +181,7 @@ class QuerySet(object):
 		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
-		if SQA_1_4:
-			columns = []
+		columns = query_helpers.cleanup_columns_argument(self.table, columns)
 		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
@@ -386,7 +422,7 @@ class QuerySet(object):
 	def print_query(self, pretty=True, separator=''): # pragma: no cover
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
-		formatted = self.format_query(self.query)
+		formatted = self.format_query()
 		if separator:
 			print(('-'*80) + '# 23452')
 		print(formatted)
@@ -417,7 +453,7 @@ class QuerySet(object):
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
                                    goddamn_linked_task_hack=False):
-	# TODO: Some kind'a subquery or something?
+	# TODO: This is INSANELY slow in some cases. Total refactor needed
 	#_LOG.debug(h.unicode_hack(task_filters))
 	from sqlalchemy.orm import aliased
 	from . import query_condition

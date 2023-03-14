@@ -8,6 +8,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+from qshot.qsix import basestring
 from qshot.sql.model import Sequence, Shot
 import qshot.sql.model as m
 import qshot.sql.events
@@ -58,10 +59,10 @@ def assets_timeofday(projectname_or_seqs=None):
 				prnt.append(updates[-1])
 
 		if prnt:
-			print( '\n' + seq.code)
+			print('\n' + seq.code)
 			for seq, column, current_value, new_value in prnt:
 				print('%s: %s' % (column, new_value))
-			print( '-' * 80)
+			print('-' * 80)
 
 	if updates and not DRY_RUN:
 		for seq, column, current_value, new_value in updates:

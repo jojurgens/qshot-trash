@@ -6,9 +6,18 @@ import os, sys, time
 import traceback
 import logging
 import logging.handlers
-from logging import *
+from logging import DEBUG, INFO, WARN, ERROR, CRITICAL
+#from logging import *
 import _qshot_bootstrap
-from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
+#import qshot
+from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
+from qshot.qsix import basestring
+
+if sys.version_info.major==3:
+	_levelNames = logging._nameToLevel # type: ignore
+else:
+	from logging import _levelNames
+
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
@@ -48,8 +57,8 @@ class QshotLogger(logging.getLoggerClass()):
 
 	def __repr__(self):
 		return "<%s (%s) at %s>" % (str(self.__class__).split("'")[1],
-		                            self.name,
-		                            hex(id(self)).upper().replace('X', 'x'))
+									self.name,
+									hex(id(self)).upper().replace('X', 'x'))
 
 	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
 		"""
@@ -66,7 +75,6 @@ class QshotLogger(logging.getLoggerClass()):
 		# I can fix it for real
 		self.manager.emittedNoHandlerWarning
 
-		logging.Logger._log
 		# If `frame`, use tracback instead of original method, so that we can walk
 		# further up the stack. This is useful when the main function calls another
 		# function that does the actual logging, but we want the original message
@@ -218,32 +226,30 @@ def _getDefaultLevel():
 		logLevel = os.getenv('LOGLEVEL')
 		if all([x.isdigit() for x in str(logLevel)]):
 			logLevel = int(logLevel)
-		elif sys.version_info.major==3 \
-			 and logLevel in list(logging._nameToLevel.keys()):
-			logLevel = logging._nameToLevel[logLevel]
-		elif sys.version_info.major==2 \
-			 and logLevel in logging._levelNames:
-			logLevel = logging._levelNames[logLevel]
+		elif logLevel in _levelNames:
+			logLevel = _levelNames[logLevel]
 	else:
 		logLevel = WARN
 	return logLevel
 
 
-def getLogger(name, level=0):
+def getLogger(name, level=0, BOLLE=False):
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
-	current_class = Logger.manager.loggerClass
+	current_class = logging.Logger.manager.loggerClass
 
-	Logger.manager.loggerClass = QshotLogger
-	logger = Logger.manager.getLogger(name)
+	logging.Logger.manager.loggerClass = QshotLogger
+	logger = logging.Logger.manager.getLogger(name) # type: QshotLogger # type checking goes bananas otherwise
 
 	# restore
-	Logger.manager.loggerClass = current_class
+	logging.Logger.manager.loggerClass = current_class
 
 	if level:
 		logger.setLevel(level)
-##	_LOGGERS[name] = logger
-	return logger
+	return logger # type: QshotLogger
+
+def getQshotLogger(name, level=0):
+	return getLogger(name, level) # type: QshotLogger
 
 if 'dev' in __file__:
 	log1 = logging.getLogger('PythonLoggingSucks')
@@ -373,7 +379,6 @@ def logLevelMenu(parent):
 	"""
 	# Main class is inside this function, so that loggers don't import Qt
 	from functools import partial
-	from logging import _levelNames
 	from qshot import constants as c
 	from qshot.qt import QtGui, QtCore
 	import qshot.qt.qthelpers as qth
@@ -462,18 +467,13 @@ import _qshot_bootstrap
 _SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 if _SIMPLE_ARGS.get('loglevel'):
-	QSHOT_LOGGER.level = logging._levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
+	QSHOT_LOGGER.level = _levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
 else:
 	QSHOT_LOGGER.level = _getDefaultLevel()
 
 if _SIMPLE_ARGS.get('logwindow'):
-	##from qshot.lib.qdebug import widgets
-	##widgets.show_logwindow()
-	##
-	##import qshot.lib.debug
-	##qshot.lib.debug._start_logwindow()
 	# Deal with this later
-	os.startfile(r'C:\qvisten_pipeline\qshot_deploy-dev\packages\logview\__main__.pyw')
+	os.startfile(r'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw')
 
 if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
 	addSocketHandler()

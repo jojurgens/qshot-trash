@@ -7,25 +7,31 @@ from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot as _qshot
 import qshot.gui.tooltips as tooltips
+from ..schema import SCHEMA
 from .. import config
 from .. import base as _b
-from ..schema import SCHEMA
 
 
 class Project(_b.EntityBase, _b.DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
-	_cache_columns = (
-		'code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
-		'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'path_template'
-	)
+	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
+					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc',
+					  'path_template')
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	client       = sq.Column(sq.Unicode(256),   nullable=True,
-							 doc='Deprecated - will be replaced with Brand')
+	if _qshot.database_config().test_db:
+		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+		#sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
+		#sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
+	else:
+		client       = sq.Column(sq.Unicode(256), nullable=True,
+								 doc='Deprecated - will be replaced with Brand')
+
 	brand        = sq.Column(sq.Unicode(256),   default=u'')
 	campaign     = sq.Column(sq.Unicode(256),   default=u'')
+
 	project_type = sq.Column(sq.String(32),     default='')
 	technique    = sq.Column(sq.String(32),     default='')
 	status       = sq.Column(sq.String(32),     default='')
@@ -73,20 +79,29 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	if _qshot._QPROJECT:
-		# funky business
-		roles = relationship(
-				'Role',
+		# this can wait: Perhaps client / project should be m2m
+		##client_id = sq.Column('client_id', # o2m
+		##					  sq.Integer,
+		##					  sq.ForeignKey('Client.id'))
+		##client = relationship(
+		##		'Client',
+		##		back_populates = 'projects',
+		##		primaryjoin = 'Project.client_id==Client.id'
+		##	)
+		##
+		positions = relationship(
+				'Position',
 				back_populates = 'project',
 				cascade = 'all, delete-orphan',
-				primaryjoin = 'Project.id==Role.project_id'
+				primaryjoin = 'Project.id==Position.project_id'
 			)
 		department_assignments = association_proxy(
-				target_collection = 'roles',
+				target_collection = 'positions',
 				attr = 'department',
 				creator=lambda d: not_implemented(d)
 			)
 		user_assignments = association_proxy(
-				target_collection = 'roles',
+				target_collection = 'positions',
 				attr = 'user',
 				creator=lambda d: not_implemented(d)
 			)
@@ -166,33 +181,12 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 		for col in sorted(SCHEMA['Project'].keys()):
 			data = SCHEMA['Project'][col]
-			if col in ('created_by','updated_by'):
+			if col in ('created_by', 'updated_by'):
 				continue
-			if data['type']=='RelationshipProperty':
+			if data['type']=='RelationshipProperty' and data['relationship_type']!='m2o':
 				entities = [x for x in getattr(self, col) if x.projectname==old_value]
 				if entities and hasattr(entities[0], 'projectname'):
 					[setattr(x, 'projectname', value) for x in entities]
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
 		return value
-
-
-##from sqlalchemy.orm import relationship#, backref
-##from sqlalchemy.ext.associationproxy import association_proxy
-##
-##Project.roles = relationship(
-##        'Role',
-##        back_populates='project',
-##        cascade='all, delete-orphan',
-##        primaryjoin='Project.id==Role.project_id'
-##    )
-##Project.departments = association_proxy(
-##        'roles',
-##        'department',
-##        creator=lambda d: _creator(d)
-##    )
-##Project.users = association_proxy(
-##        'roles',
-##        'user',
-##        #creator=lambda d: _creator(d)
-##    )

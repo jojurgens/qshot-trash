@@ -15,14 +15,13 @@ def show_splashscreen():
 	global _SPLASHSCREEN_PROCESS
 	import subprocess
 	splashscript = __file__.split('apps')[0] + '/apps/qclock/gui/splashscreen.py'
-	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'python ' + splashscript,
-											 stdout=subprocess.PIPE, shell=False,
-											 creationflags=0x08000000)
+	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'C:/Python27/pythonw.exe ' + splashscript,
+                                             stdout=subprocess.PIPE, shell=False,
+                                             creationflags=0x08000000)
 if __name__ == '__main__':
 	show_splashscreen()
 
 import qshot
-qshot._QGRID = 3
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
@@ -31,7 +30,6 @@ loggers.addSocketHandler(qslog)
 
 
 DEV = 'dev' in __file__.lower()
-qshot._QGRID = 3 if DEV else 2
 
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
 
@@ -68,10 +66,8 @@ def run():
 	import qshot
 	from qshot.qt import QtGui
 
-	qapp = QtGui.QApplication([])
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
-
-	from qshot.apps.qclock import config
 
 	from qshot.apps.qclock import app, app_old
 	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE

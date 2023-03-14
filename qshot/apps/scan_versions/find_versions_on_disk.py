@@ -6,6 +6,7 @@ This is very old and very evil code.
 """
 
 from __future__ import print_function, absolute_import, division
+from qshot.qsix	import basestring, map2, unicode
 
 SAVED_NEW = []
 import os, time
@@ -15,7 +16,8 @@ from qshot import Path
 from qshot.lib.qpath import scandir
 import qshot.thumbnail
 import qshot.lib.qpath.file_sequence as file_sequence
-from . filesystem_version import FileSystemVersion, get_path_template
+from qshot.projectpaths.version_path import get_path_template
+from . filesystem_version import FileSystemVersion
 from .helpers import handle_error, _timing, EMPTY_DIRS
 
 from qshot import loggers
@@ -139,7 +141,7 @@ def	find_filesystem_versions(step,
 		raise TypeError('render_subdirs')
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
-	render_subdirs = map(Path, render_subdirs)
+	render_subdirs = map2(Path, render_subdirs)
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
@@ -213,7 +215,6 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 	# User must have passed list of files, not list of Imseqs
 	if isinstance(imseqs[0], basestring): # or DirEntry
 		raise TypeError('Expected list of image sequences; got list of strings')
-	del parentdirs, imq
 
 	name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 

@@ -26,6 +26,7 @@ model.
    https://docs.sqlalchemy.org/en/latest/core/inspection.html
 
 """
+from __future__ import print_function
 import datetime
 import inspect
 
@@ -843,11 +844,11 @@ if __name__=='__main__':
 
     ##test_list_relationships() - global name 'assoc_proxy_scalar_collections' is not defined
     # for table, attr, related
-    print get_related_model(m.Shot, 'assets')
+    print(get_related_model(m.Shot, 'assets'))
     #schema_related_model('Shot', 'assets')
-    print get_related_model(m.Asset, 'shots')
+    print(get_related_model(m.Asset, 'shots'))
     fk =  foreign_key_columns(m.Shot)
-    print foreign_key_columns(m.Task)
+    print(foreign_key_columns(m.Task))
     _get_related_model_from_attribute(m.Shot.assets)
 
 
@@ -857,4 +858,4 @@ if __name__=='__main__':
                 column_info = SCHEMA[name][colname]
                 if colname.endswith('_id') and column_info['relationship']\
                    and not column_info['relationship'].get('primarykey'):
-                    print 'asdjlaksjdlkajsd', name, colname
+                    print('asdjlaksjdlkajsd', name, colname)

@@ -1,5 +1,6 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from qshot.qsix import map2
 
 __all__ = ['ENTITY_TYPES', '_get_class',
 
@@ -91,7 +92,7 @@ class _TaskMixin(object):
 		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
 		if step or status or user:
-			print('Warning: Merging incomplete tasklist into %s' % self.repr_object())
+			print('Warning: Merging incomplete tasklist into %s' % self._repr_object())
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,
@@ -208,27 +209,38 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 		super(AssetEntity, self).__init__(*args, **kwargs)
 		self._path = None
 
+	def _get_shotinfo(self, inject=True, **kwargs):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers import summaries
+		shotinfo = kwargs.get('data') or summaries.assets_shots([self.id])
+		if inject:
+			self.shotinfo = {}
+			for k in shotinfo:
+				if self.id in shotinfo[k]:
+					self.shotinfo[k] = shotinfo[k][self.id]
+		return self.shotinfo
+
 	@property
 	def path(self):
 		if not self._path:
-			import qshot.projectpaths.assetpath_old as asp
-			project = self.project
-			self._path = asp.AssetPath(projectname = project['code'],
-			                           project_type = "project['project_type']",
-			                           #project_client = "project['client']",
-			                           projectdir = project['path_root'],
-			                           code = self['code'],
-			                           asset_type = self['type'],
-			                           root = self['path_root'],
-			                           master = self['path_ref'],
-			                           projectdata = project,
-			                           assetdata = self)
+			from qshot.filesys.paths import path_from_entity
+			self._path = path_from_entity(self)
 		return self._path
 
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
 	_repr_columns = ['id', 'type', 'code', 'status', 'path_root', 'updated_at']
+
+	def _get_shotinfo(self, inject=True):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers import summaries
+		shotinfo = summaries.assets_shots([ass.id for ass in self])
+		result = {}
+		if inject:
+			for ass in self:
+				result[ass.id] = ass._get_shotinfo(inject=True, data=shotinfo)
+		return shotinfo
 
 
 def __seq_shot_take_version(): pass
@@ -541,11 +553,11 @@ class VersionList(EntityList):
 		relation_column = relation_column or link_type.lower()+'_id' # shot_id
 
 		this_side_versions = dict((x[relation_column],x) for x in self._raw)
-		ids = map(str, [x[relation_column] for x in self._raw if x[relation_column]])
+		ids = map2(str, [x[relation_column] for x in self._raw if x[relation_column]])
 
 		connection = connection or _db.ConnectionWrapper()
 		statement = 'SELECT * FROM %s WHERE id IN (%s)'\
-		    % (link_type, ','.join(map(str,ids)))
+		    % (link_type, ','.join(map2(str,ids)))
 
 		other_side = connection._execute_query(statement, entity_type=link_type)
 		entitylist = return_class()._inject_data(other_side)
@@ -560,7 +572,7 @@ class VersionList(EntityList):
 			raise qshot.exc.UserError('Not all versions in list contain %s' % relation_column)
 
 		#this_side_versions = dict((x[relation_column],x) for x in self)
-		ids = map(str, [x[relation_column] for x in self if x[relation_column]])
+		ids = map2(str, [x[relation_column] for x in self if x[relation_column]])
 
 		filters = kwargs.pop('filters',[])
 		filters.append(['id','is',ids])
@@ -667,7 +679,7 @@ def fetch_linked(entities, *args, **kwargs):
 		raise qshot.exc.UserError('Not all entities in list contain %s' % relation_column)
 
 	#this_side_versions = dict((x[relation_column],x) for x in self)
-	ids = map(str, [x[relation_column] for x in entities if x[relation_column]])
+	ids = map2(str, [x[relation_column] for x in entities if x[relation_column]])
 
 	filters = kwargs.pop('filters',[])
 	filters.append([relation_column,'is',ids])
@@ -861,6 +873,13 @@ class TaskList(EntityList):
 	def __init__(self, *args, **kwargs):
 		super(TaskList, self).__init__(*args, **kwargs)
 
+
+	def _get_work(self, inject=True):
+		# Not totally sure about including this, so it's private
+		from qshot.gui.readers.taskwork import inject_taskwork_data
+		work = inject_taskwork_data(self[0].link_type, self, inject=inject)
+		return work
+
 	def get_step(self, step):
 		return [x for x in self if x.step==step]
 
@@ -958,8 +977,11 @@ class NoteList(EntityList):
 			return self
 		notedict = dict((x['id'],x) for x in self._raw)
 		connection = connection or _db.ConnectionWrapper()
+
+		note_dict_keys = list(notedict.keys())
 		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
-		                                   % ','.join(map(str,notedict.keys())))
+		                                   % ','.join(map2(str, note_dict_keys)))
+
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note

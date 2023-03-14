@@ -1,3 +1,6 @@
+from __future__ import print_function
+from qshot.qsix import unicode, reload
+
 import os, datetime
 import pprint
 import qshot
@@ -6,7 +9,7 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 from qshot.qt.widgets.separator import Separator
-from qshot.qt.style.config import color as colorconf
+import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock_old.sync_hours_helpers import _log1, _log2, _log3
@@ -116,7 +119,7 @@ class MegaNiceGui(object):
 					if LABELS_ABOVE:
 						qtw.Label('')
 					self.addButton = qtw.PushButton(' Add Task ',
-					                                styleSheet = colorconf.BUTTON_CSS['blue'],
+					                                styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					                                width = 75,
 					                                clicked=lambda: parent._addTaskClicked())
 
@@ -289,7 +292,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 			QtGui.QMessageBox.warning(self, 'Add task to wat?', 'Please select a %s'
 			                          % values['active_entity_type'] or 'Sequence or Asset')
 			return
- 		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
+		print('%s\n%s _addTaskClicked: gui values:\n%s\n%s'
 		       % ('-'*100, datetime.datetime.now(),
 		          pprint.pformat(values), '.'*100))
 		_log2('Add task button clicked: {project[code]}/{entity[code]}({entity[id]}), {step}'

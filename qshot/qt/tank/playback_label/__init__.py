@@ -9,4 +9,5 @@
 # not expressly granted therein are reserved by Shotgun Software Inc.
 
 
-from playback_label import ShotgunPlaybackLabel, ShotgunPlaybackButton
+from __future__ import absolute_import
+from .playback_label import ShotgunPlaybackLabel, ShotgunPlaybackButton

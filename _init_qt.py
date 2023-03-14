@@ -19,27 +19,33 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.8.2.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
 # Nuke, Houdini etc.
 
-if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
+import _qshot_bootstrap
+_args = _qshot_bootstrap.simple_argparse()
+
+if (_args.get('-qt')=='pyside2'
+    or any([x in sys.executable.lower()
+            for x in ('maya', 'nuke', 'houdini', 'rv')])):
+	QT_VERSION = 'PySide2'
+elif _args.get('-qt')=='pyqt5':
+	QT_VERSION = 'PyQt5'
+elif sys.version_info.major==3:
 	QT_VERSION = 'PySide2'
 else:
 	QT_VERSION = 'PyQt4'
+del _args, _qshot_bootstrap
 
 if QT_VERSION=='PyQt4':
 	try:
 		import PyQt4
 	except ImportError:
-		# Fallback to PySide if PyQt4 not available
-		try:
-			import PySide
-			QT_VERSION = 'PySide'
-		except ImportError:
-			QT_VERSION = 'PySide2'
+		# Fallback to PySide2 if PyQt4 not available
+		QT_VERSION = 'PySide2'
 
 _PYQT4   = QT_VERSION=='PyQt4'
 _PYQT5   = QT_VERSION=='PyQt5'
@@ -50,7 +56,7 @@ _QT5     = _PYQT5 or _PYSIDE2
 
 # ------------------------------------------------------------------------------
 
-def startup(applyStyle='', getQtModules=False):
+def startup(applyStyle='dark', getQtModules=False):
 	"""
 	Quick and dirty way of importing the correct version of Qt. This is
 	currently only used by show_splashscreen(), so that we can show it as
@@ -83,6 +89,12 @@ def startup(applyStyle='', getQtModules=False):
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
 
+		#if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
+		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+        #
+		#if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
+		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+
 	else:
 		from PySide import QtCore, QtGui
 		QtWidgets = QtGui
@@ -91,7 +103,15 @@ def startup(applyStyle='', getQtModules=False):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
 			setattr(QtGui, x, getattr(QtWidgets, x))
 
+
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	if QT_VERSION=='PySide2':
+		import qshot.ui.icons.qrc_pyside2
+		import qshot.ui.icons_gui.gui_qrc_pyside2
+	else:
+		import qshot.ui.icons.qrc
+		import qshot.ui.icons_gui.gui_qrc
 
 	if applyStyle:
 		tm = time.time()
@@ -114,10 +134,10 @@ class _SplashScreenDummy(object):
 	def hide(self, *x, **xx): pass
 	def deleteLater(self): pass
 
-
 SPLASHSCREEN = _SplashScreenDummy()
-_TEXT_TOP = False
-_MAX_DIMENSIONS = (600, 600) # should be opposite if splash has portrait orientation
+_TEXT_TOP = True
+_TEXT_COLOR = 'black'
+_MAX_DIMENSIONS = (500, 700) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
@@ -155,9 +175,12 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(222,222,222))
+			if isinstance(_TEXT_COLOR, str):
+				pen = QtGui.QPen(QtGui.QColor(_TEXT_COLOR))
+			else:
+				pen = QtGui.QPen(QtGui.QColor(*_TEXT_COLOR))
 			painter.setPen(pen)
-			font = QtGui.QFont()#'Arial')
+			font = QtGui.QFont()
 			font.setPixelSize(X['fontSize'])
 			painter.setFont(font)
 
@@ -175,21 +198,6 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
                                  Qt.AlignRight | Qt.AlignBottom,
                                  qshot_version)
 				y -= 30
-
-			try:
-				if DatabaseConfig()._TEST_DB:
-					if _TEXT_TOP:
-						painter.drawText(x + w - 80, y,  75, 15,
-                                         Qt.AlignRight | Qt.AlignTop,
-                                         'test db')
-						y += 17
-					else:
-						painter.drawText(x + w - 80, y+h,  75, 15,
-                                         Qt.AlignRight | Qt.AlignBottom,
-                                         'test db')
-						y -= 17
-			except:
-				pass
 
 			path = __file__.replace('\\','/')
 			if qshot_deploy and qshot_deploy.QSHOT3_MASTER not in path:
@@ -212,22 +220,25 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	if filename.lower()[-3:] not in ('jpg', 'png'):
-		filename += '.jpg'
-	if qshot_deploy:
-		splashdir = qshot_deploy.SPLASHSCREENS + '/'
+	if ':' in  filename:
+		splash_pix = QtGui.QPixmap(filename)
 	else:
-		splashdir = os.path.dirname(__file__) + '/splashscreens/'
-	if os.path.exists(splashdir + filename):
-		splash_pix = QtGui.QPixmap(splashdir + filename)
-	else:
-		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
+		if filename.lower()[-3:] not in ('jpg', 'png'):
+			filename += '.jpg'
+		if qshot_deploy:
+			splashdir = qshot_deploy.SPLASHSCREENS + '/'
+		else:
+			splashdir = os.path.dirname(__file__) + '/splashscreens/'
+		if os.path.exists(splashdir + filename):
+			splash_pix = QtGui.QPixmap(splashdir + filename)
+		else:
+			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	screen = QtGui.QDesktopWidget().screenGeometry()
-	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+	screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+	if screenGeometry.width() < 2000:
 		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-												 Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
@@ -278,11 +289,14 @@ def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
 
 def splashScreenPixmap():
 	from  qshot.qt import QtGui
-	splashdir = ROOTDIR + '/splashscreens/'
-	if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
-		pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
+	if ':' in _SPLASHSCREEN_PATH:
+		pix = QtGui.QPixmap(_SPLASHSCREEN_PATH)
 	else:
-		pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
+		splashdir = ROOTDIR + '/splashscreens/'
+		if os.path.exists(splashdir+_SPLASHSCREEN_PATH):
+			pix = QtGui.QPixmap(splashdir+_SPLASHSCREEN_PATH)
+		else:
+			pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\rails_unicorn.png")
 	return pix
 
 def _showSplashScreenMessage(msg, really_show=False):

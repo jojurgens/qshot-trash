@@ -9,6 +9,8 @@ based on some kind of filepath template system.
 This is very deprecated, but some stuff in QCam relies on this
 """
 from __future__ import print_function
+from __future__ import division
+from qshot.qsix import basestring, unicode
 
 import os
 import warnings

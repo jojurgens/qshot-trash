@@ -1,0 +1,178 @@
+from qshot import TYPE_CHECKING
+
+from qshot import Path
+from qshot.qt import QtGui
+import qshot.apps.export_versions_to_mov.submit_rv_session as sub
+import qshot.gui.pages.playback as plb
+import qshot.apps.export_versions_to_mov.submit_rv_session as sub_rv
+
+
+if TYPE_CHECKING:
+	from qshot.entities.shot.page import shot_page # type: ignore
+
+# HACK ALERT!!!
+# This gets called in a very silly and roundabout way
+# We've moved thse functionsfrom entity_page.py - once we know that\s stable, we'll do some refacto fun
+
+def exportMovie(self,      # type: shot_page.Page
+                what,      # type: str # all, selected
+                codec,     # type: str # h264, dnxhd
+                outputdir, # type: str | qshot.Path
+                filename,  # type: str
+                run_where, # type: str # local, deadline
+                how        # type: str # all, single
+                ):
+	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
+	if how=='individual':
+		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
+	else:
+		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
+
+def _exportIndividualMovs(self,        # type: shot_page.Page
+                          what,        # type: str
+                          codec,       # type: str
+                          outputdir,   # type: str | qshot.Path
+                          filename,    # type: str
+                          run_where,   # type: str
+                          how          # type: str
+                ):
+	# FixMe: Maybe gotta merge _exportIndividualMovs and _exportSingleMov
+
+	# This whole function is just a quick hack that uses the current grid
+	# selection to build an Rv session that is then sent to Deadline.
+	# So when exporting individual movs, we need to select one row at a time
+
+	jobs, local_jobs, commands = [], [], []
+	currentSelection = self.pageGrid.selectedItems()
+	if what=='all':
+		rows = self.ENTITY_LIST2
+	else:
+		rows = self.selectedEntities()
+		if not rows:
+			QtGui.QMessageBox.warning(self.widget, 'Warny Warn Warn', 'Nothing Selected')
+			return
+
+	rows = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
+	for row in rows:
+		self.pageGrid.viewManager.selectRowsById([row['id']]) # seriously? Is this really necessary?
+
+		rv = plb.do_rv(self.page_type,
+			           entities = [row],
+			           step = self.step if self.page_type=='Shot' else '',
+			           playback_settings = self.app18.preferences2018.playPrefs,
+			           error_callback = self.app18.gui.show_error
+			           )
+		session = rv.playlist.get_input(rvpush=False)
+		rvcut = rv.playlist.cuts[0]
+
+		if rvcut['_entity']['entity_type']=='Shot':  # ixme slate element gallery take
+			shot, version = rvcut['_entity'], rvcut['_version']
+		else:
+			shot, version = None, rvcut['_entity']
+
+		if shot:  # fixme slate element gallery take
+			filename = shot['code'] + '_' + version['step']
+		else:
+			filename = version['code'] # version
+
+		if run_where=='deadline':
+			# Submit right away if this is going to run in Deadline.
+			jobname = ('%s - %s (Qshot Rvio)' % (self.projectname, filename))
+			job =_do_mov_submit(sub_rv.submit_deadline,
+			                    session,
+			                    Path(outputdir, filename + '.mov'),
+			                    jobname=jobname,
+			                    codec=codec,
+			                    width=version['width'],
+			                    height=version['height'],
+			                    fps=self.project.fps)
+			jobs.append(job['_id'])
+		else:
+			# For local runs, we'll build a bat file with Rvio commands and execute that
+			local_jobs.append({
+			    'filename': filename + '.mov',
+			    'sessionfile': session,
+			    'width': version['width'],
+			    'height': version['height'],
+			    'fps': self.project.fps
+			})
+
+	self.pageGrid.viewManager.selectRowsById([it.itemData['id'] for it in currentSelection])
+
+	if run_where=='deadline':
+		_dialog1(self.widget, jobs, jobname, job, session)
+	else:
+		_do_mov_submit(sub_rv.batch_run_local,
+		               local_jobs, outputdir, codec)
+
+
+def _exportSingleMov(self,        # type: shot_page.Page
+                     what,        # type: str
+                     codec,       # type: str
+                     outputdir,   # type: str | qshot.Path
+                     filename,    # type: str
+                     run_where,   # type: str
+                     how          # type: str
+                ):
+	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
+
+	entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
+	playback_settings = self.app18.preferences2018.playPrefs.copy()
+	playback_settings['play_mov_2022'] = False
+	rv = plb.do_rv(self.page_type,
+	               entities = entities,
+	               step = self.step if self.page_type=='Shot' else '',
+	               playback_settings = playback_settings,
+	               error_callback = self.app18.gui.show_error
+	               )
+	session = rv.playlist.get_input(rvpush=False)
+
+	# Make sure dimensions are divisible by 2, or conversion will fail
+	# note that DNxHD aleays deaults to 1920x1080, so this is just for h264
+	width = max([cut['_version']['width'] or 0 for cut in rv.playlist.cuts])
+	height = max([cut['_version']['height'] or 0 for cut in rv.playlist.cuts])
+
+	if run_where=='deadline':
+		shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
+		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'
+				   % (self.projectname, filename,
+					  shotcount, 's' if shotcount>1 else ''))
+		job = _do_mov_submit(sub.submit_deadline,
+		                     session,
+		                     Path(outputdir, filename.replace('.mov', '')+'.mov'),
+		                     jobname=jobname, codec=codec,
+		                     width=width, height=height, fps=self.project.fps)
+
+		_dialog2(self.widget, session, job, jobname)
+	else:
+		_do_mov_submit(sub.run_local,
+		               session, Path(outputdir, filename.replace('.mov', '')+'.mov'),
+		               codec=codec, width=width, height=height, fps=self.project.fps)
+
+
+
+def _do_mov_submit(func, *args, **kwargs):
+	# All mov submits go through here, so that we can set breakpoint in one place
+	return func(*args, **kwargs)
+
+def _dialog1(parent, jobs, jobname, job, session):
+	import qshot.qt.widgets.dialogs as dlgs
+	dlg = dlgs.TextDialog2(parent,
+		                   text=('Submitted %i Deadline job<br>'
+		                         '<font color=lightblue>%s</font>'
+		                         '<br>Job id: <font color=lightblue>%s</font> etc'
+		                         '<br><br>Saved Rv session file <font color=lightblue>%s</font> etc'
+		                         % (len(jobs), jobname, job['_id'], session)),
+		                   html=True, width=450, height=230)
+	dlg.exec_()
+
+def _dialog2(parent, session, job, jobname):
+	import qshot.qt.widgets.dialogs as dlgs
+	dlg = dlgs.TextDialog2(parent,
+						   text=('Submitted Deadline job<br>'
+								 '<font color=lightblue>%s</font>'
+								 '<br>Job id: <font color=lightblue>%s</font>'
+								 '<br><br>Saved Rv session file <font color=lightblue>%s</font>'
+								 % (jobname, job['_id'], session)),
+						   html=True, width=450, height=230)
+	dlg.exec_()

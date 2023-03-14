@@ -1,5 +1,5 @@
 from __future__ import print_function
-from shotpath import *
+from qshot.projectpaths.shotpath import *
 STEPS = ('block', 'cache_anim', 'assetsim', 'render', 'comp')
 
 def _shotpath_caller(steps, func, func_tpl, args, relative=False, unc=False):
@@ -13,34 +13,35 @@ def _shotpath_caller(steps, func, func_tpl, args, relative=False, unc=False):
 			FOO[-1]['tpl'] = func_tpl(step)
 	return FOO
 
+PROJECT_ROOT = 'N:/2019_sabeltann'
 def test_seqpath():
 	seqpath = SeqPath('sabeltann', 'q005.0')
-	assert seqpath               == 'N:/sabeltann/footage/q005.0'
-	assert seqpath.animdir()     == 'N:/sabeltann/footage/q005.0/anim'
-	assert seqpath.anim()        == 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma'
+	assert seqpath               == PROJECT_ROOT + '/footage/q005.0'
+	assert seqpath.animdir()     == PROJECT_ROOT + '/footage/q005.0/anim'
+	assert seqpath.anim()        == PROJECT_ROOT + '/footage/q005.0/anim/q005.0_anim.ma'
 	# for f in seqpath.animfiles(): f.write('')
 	# Jurgens, you lazy bastard- these files need to exist on disk or test fails!
-	assert seqpath.animfiles()   == [MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s001_s021_anim.ma'),
-	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s022_s028_anim.ma'),
-	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s029_s041_anim.ma'),
-	                                 MayaScene(u'N:/sabeltann/footage/q005.0/anim/q005.0_s032_and_s038_anim.ma')]
+	assert seqpath.animfiles()   == [MayaScene(PROJECT_ROOT + '/footage/q005.0/anim/q005.0_s001_s021_anim.ma'),
+	                                 MayaScene(PROJECT_ROOT + '/footage/q005.0/anim/q005.0_s022_s028_anim.ma'),
+	                                 MayaScene(PROJECT_ROOT + '/footage/q005.0/anim/q005.0_s029_s041_anim.ma'),
+	                                 MayaScene(PROJECT_ROOT + '/footage/q005.0/anim/q005.0_s032_and_s038_anim.ma')]
 
 
-	assert seqpath.lightdir()    == 'N:/sabeltann/footage/q005.0/light'
-	assert seqpath.light()       == 'N:/sabeltann/footage/q005.0/light/q005.0_light.ma'
-	assert seqpath.lightfiles()  ==[MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_PROD_s003_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_production_s001_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_production_s029_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s005.0_fix_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s005_6.5_7.5_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s016_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s017_s019_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s017_s019_production_testLightSamples_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s022.0_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s025.5_production_light.ma'),
-	                                MayaScene(u'N:/sabeltann/footage/q005.0/light/q005.0_s041.0_production_light.ma')]
+	assert seqpath.lightdir()    == PROJECT_ROOT + '/footage/q005.0/light'
+	assert seqpath.light()       == PROJECT_ROOT + '/footage/q005.0/light/q005.0_light.ma'
+	assert seqpath.lightfiles()  ==[MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_PROD_s003_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_production_s001_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_production_s029_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s005.0_fix_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s005_6.5_7.5_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s016_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s017_s019_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s017_s019_production_testLightSamples_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s022.0_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s025.5_production_light.ma'),
+	                                MayaScene(PROJECT_ROOT + '/footage/q005.0/light/q005.0_s041.0_production_light.ma')]
 
 def test_shotpath_outdir():
 	seqpath = SeqPath('sabeltann', 'q005.0')
@@ -50,23 +51,23 @@ def test_shotpath_outdir():
 	EXPECT = [
 	    {'step': 'block',
 	     'tpl': '{shotdir}/output_{step}',
-	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block',
-	     'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block'},
+	     'shotpath_w_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_block',
+	     'shotpath_no_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_block'},
 	    {'step': 'cache_anim',
 	     'tpl': '{output}/{step}/{seq}/shots/{shot}',
-	     'shotpath_w_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0',
-	     'shotpath_no_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0'},
+	     'shotpath_w_args': PROJECT_ROOT + '/output/cache_anim/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': PROJECT_ROOT + '/output/cache_anim/q005.0/shots/q005.0_s001.0'},
 	    {'step': 'assetsim', 'tpl': '{output}/{step}/{seq}/shots/{shot}',
-	     'shotpath_w_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0',
-	     'shotpath_no_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0'},
+	     'shotpath_w_args': PROJECT_ROOT + '/output/assetsim/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': PROJECT_ROOT + '/output/assetsim/q005.0/shots/q005.0_s001.0'},
 	    {'step': 'render',
 	     'tpl': '{output}/{step}/{seq}/shots/{shot}',
-	     'shotpath_w_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0',
-	     'shotpath_no_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0'},
+	     'shotpath_w_args': PROJECT_ROOT + '/output/render/q005.0/shots/q005.0_s001.0',
+	     'shotpath_no_args': PROJECT_ROOT + '/output/render/q005.0/shots/q005.0_s001.0'},
 	    {'step': 'comp',
 	     'tpl': '{shotdir}/output_{step}',
-	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp',
-	     'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp'}]
+	     'shotpath_w_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_comp',
+	     'shotpath_no_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_comp'}]
 
 	assert EXPECT == _shotpath_caller(STEPS, shotpath.outdir,
 	                                  shotpath.outdir_template, args) == EXPECT
@@ -109,20 +110,20 @@ def test_shotpath_imgpath():
 	args = {'layer': 'beauty', 'version': 1}
 
 	EXPECT = [
-	    {'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block/v{version:03d}/q005.0_s001.0_block_v{version:03d}.%05d.%s',
-	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_block/v001/q005.0_s001.0_block_v001.%05d.%s',
+	    {'shotpath_no_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_block/v{version:03d}/q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_block/v001/q005.0_s001.0_block_v001.%05d.%s',
 	     'step': 'block'},
-	    {'shotpath_no_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0/v{version:03d}/preview/q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
-	     'shotpath_w_args': 'N:/sabeltann/output/cache_anim/q005.0/shots/q005.0_s001.0/v001/preview/q005.0_s001.0_cache_anim_v001.%05d.%s',
+	    {'shotpath_no_args': PROJECT_ROOT + '/output/cache_anim/q005.0/shots/q005.0_s001.0/v{version:03d}/preview/q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': PROJECT_ROOT + '/output/cache_anim/q005.0/shots/q005.0_s001.0/v001/preview/q005.0_s001.0_cache_anim_v001.%05d.%s',
 	     'step': 'cache_anim'},
-	    {'shotpath_no_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/preview/q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
-	     'shotpath_w_args': 'N:/sabeltann/output/assetsim/q005.0/shots/q005.0_s001.0/beauty-v001/preview/q005.0_s001.0-assetsim-beauty-v001.%05d.%s',
+	    {'shotpath_no_args': PROJECT_ROOT + '/output/assetsim/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/preview/q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args': PROJECT_ROOT + '/output/assetsim/q005.0/shots/q005.0_s001.0/beauty-v001/preview/q005.0_s001.0-assetsim-beauty-v001.%05d.%s',
 	     'step': 'assetsim'},
-	    {'shotpath_no_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
-	     'shotpath_w_args': 'N:/sabeltann/output/render/q005.0/shots/q005.0_s001.0/beauty-v001/q005.0_s001.0-beauty-v001-{renderpass}.%05d.%s',
+	    {'shotpath_no_args': PROJECT_ROOT + '/output/render/q005.0/shots/q005.0_s001.0/{layer}-v{version:03d}/q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args': PROJECT_ROOT + '/output/render/q005.0/shots/q005.0_s001.0/beauty-v001/q005.0_s001.0-beauty-v001-{renderpass}.%05d.%s',
 	     'step': 'render'},
-	    {'shotpath_no_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp/v{version:03d}/q005.0_s001.0_comp_v{version:03d}.%05d.%s',
-	     'shotpath_w_args': 'N:/sabeltann/footage/q005.0/shots/q005.0_s001.0/output_comp/v001/q005.0_s001.0_comp_v001.%05d.%s',
+	    {'shotpath_no_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_comp/v{version:03d}/q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args': PROJECT_ROOT + '/footage/q005.0/shots/q005.0_s001.0/output_comp/v001/q005.0_s001.0_comp_v001.%05d.%s',
 	     'step': 'comp'}]
 
 	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgpath, None, args)
@@ -260,24 +261,24 @@ def _demo():
 def test_misc():
 	sp = ShotPath('sabeltann', 'q030.0_s001.0')
 
-	expect = (r'N:/sabeltann/footage/q030.0/shots/q030.0_s001.0/output_anim/v001/q030.0_s001.0_anim_v001.00999.jpg')
+	expect = (r'N:/2019_sabeltann/footage/q030.0/shots/q030.0_s001.0/output_anim/v001/q030.0_s001.0_anim_v001.00999.jpg')
 	imgpath = sp.imgpath('anim', version=1, padding=5, framenum=999, ext='jpg')
 	assert imgpath == expect
 	#assert imgpath.exists()
 
-	expect = ('N:/sabeltann/output/cache_anim/q030.0/shots/q030.0_s001.0/v001/preview/q030.0_s001.0_cache_anim_v001.00976.jpg')
+	expect = ('N:/2019_sabeltann/output/cache_anim/q030.0/shots/q030.0_s001.0/v001/preview/q030.0_s001.0_cache_anim_v001.00976.jpg')
 	imgpath = sp.imgpath('cache_anim', version=1, padding=5, framenum=976, ext='jpg')
 	assert imgpath == expect
 	#assert imgpath.exists()
 
-	expect = 'N:/sabeltann/output/assetsim/q030.0/shots/q030.0_s001.0/main-v001/preview/q030.0_s001.0-assetsim-main-v001.0971.jpg'
+	expect = 'N:/2019_sabeltann/output/assetsim/q030.0/shots/q030.0_s001.0/main-v001/preview/q030.0_s001.0-assetsim-main-v001.0971.jpg'
 	imgpath = sp.imgpath('assetsim', layer='main', renderpass='beauty',
 	                     version=1, padding=4, framenum=971, ext='jpg')
 	assert imgpath == expect
 	#assert imgpath.exists()
 
 
-	expect = 'N:/sabeltann/output/render/q030.0/shots/q030.0_s001.0/main-v009/q030.0_s001.0-main-v009-beauty.1001.png'
+	expect = 'N:/2019_sabeltann/output/render/q030.0/shots/q030.0_s001.0/main-v009/q030.0_s001.0-main-v009-beauty.1001.png'
 	imgpath = sp.imgpath('render', layer='main', renderpass='beauty',
 	                     version=9, padding=4, framenum=1001, ext='png')
 	assert imgpath == expect

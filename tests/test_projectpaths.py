@@ -13,7 +13,7 @@ import qshot.projectpaths.resolve_path_old as r1
 import qshot.projectpaths.resolve_path2 as r2
 import qshot.projectpaths.resolve_path_test as rtest
 import qshot.projectpaths.shotpath_test as shot_test
-from qshot.lib.helpers import run_test
+from qshot.lib.qdebug.helpers import run_test
 
 class test_AssetPath(unittest.TestCase):
 

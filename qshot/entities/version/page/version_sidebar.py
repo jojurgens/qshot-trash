@@ -15,6 +15,7 @@ else:
 
 import qshot.entities.version.page.version_filter_presets as filter_presets
 import qshot.config.tasks as config_tasks
+from qshot.qsix import map2
 
 
 class SideBarGui(sidebar.SideBarGui):
@@ -53,7 +54,7 @@ class ProjectBox(sidebar_box_projex.XTreeFilterBox):
 			' WHERE project_id IN (%s)'
 			' AND retired != 1'
 			' GROUP BY project_id'
-			% ','.join(map(str, [x.id for x in  active_projects]))
+			% ','.join(map2(str, [x.id for x in  active_projects]))
 		)
 		active_projects_with_versions \
 			= [x['project_id'] for x in active_projects_with_versions]
@@ -165,7 +166,7 @@ class SideBar(sidebar.SideBar):
 		bx18[c.sb_tasks] = {
 		    'boxClass': sidebar_box2.TaskFilterBox,
 		    'entity_type': self.page_type,
-		    'projectname': self._projectname,
+		    'projectname': self.projectname,
 		    'objectName': self.objectName()+'/box/TaskFilters',
 		    'boxSuper': 'sidebar.Box',
 		    'boxTitle': 'Tasks'

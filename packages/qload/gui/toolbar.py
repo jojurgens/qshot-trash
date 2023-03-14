@@ -1,22 +1,22 @@
-from __future__ import division, print_function as _print_function
-import sys
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qtwidgets as qtw
-import qshot.qt.qtwidgets2 as qtw2
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
-import qshot.qt.spyder.icon_manager as ima
-import qshot.gui.misc
-import qshot.lib.debug
+from __future__ import division, print_function
 
-from qload.actions import _ACTIONS, _tooltip
-from qload.constants import HOOKS
-import qload.constants as c
+import qshot
+import qshot.gui.misc
+import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.spyder.icon_manager as ima
+from qshot.lib.qdebug import widgets as qdebug_widgets
+from qshot.qt import QtGui, QtCore, Qt
+
+from .. import constants as c
+from ..actions import _ACTIONS, _tooltip
+
 
 
 class QLoadToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
+
 	def __init__(self, parent, options):
 		assert parent is not None
 		super(QLoadToolBar, self).__init__(parent)
@@ -35,44 +35,44 @@ class QLoadToolBar(QtGui.QToolBar):
 				           shortcut = 'Altt+F',
 				           tooltip = 'Open parent folder')
 
-		for op in (HOOKS.create_file,
-				   HOOKS.launch_file,
-				   HOOKS.open_file,
-				   #HOOKS.import_file,
-				   HOOKS.reference_workfile,
-				   HOOKS.reference_pubfile):
+		for op in (c.CREATE_FILE,
+				   c.LAUNCH_FILE,
+				   c.OPEN_FILE,
+				   #c.IMPORT_FILE,
+				   c.REFERENCE_WORKFILE,
+				   c.REFERENCE_PUBFILE):
 			ac = _ACTIONS[op].copy()
-			if op==HOOKS.reference_workfile:
+			if op==c.REFERENCE_WORKFILE:
 				ac['label'] =  'Ref ma'
-			elif op==HOOKS.reference_pubfile:
+			elif op==c.REFERENCE_PUBFILE:
 				ac['label'] =  'Ref mb'
 			actions[op] = qth.makeAction(self,
 						                 callback = lambda x, op=op: emit(op),
 						                 **ac)
 
 		if not c.MAYA:
-			actions[HOOKS.register_existing_file] = \
+			actions[c.REGISTER_EXISTING_FILE] = \
 				qth.makeAction(self,
-						       callback=lambda: emit(HOOKS.register_existing_file),
-						       **_ACTIONS[HOOKS.register_existing_file])
+						       callback=lambda: emit(c.REGISTER_EXISTING_FILE),
+						       **_ACTIONS[c.REGISTER_EXISTING_FILE])
 
 		if self._options['show_snapshot_action']:
-			actions[HOOKS.save_snapshot] = \
+			actions[c.SAVE_SNAPSHOT] = \
 			    qth.makeAction(self, 'Snapshot',
-			                   lambda: emit(HOOKS.save_snapshot),
+			                   lambda: emit(c.SAVE_SNAPSHOT),
 			                   qicons.actions.save_blue,
 			                   shortcut = 'Ctrl+S',
-			                   tooltip = _tooltip(HOOKS.save_snapshot,
+			                   tooltip = _tooltip(c.SAVE_SNAPSHOT,
 			                                      'Save a snapshot of currently open file'))
 
-		if self._options['show_publish_action']:
-			actions[HOOKS.publish] = \
-				qth.makeAction(self, 'Publish...',
-				               lambda: emit(HOOKS.publish),
-				               qicons.qshot.qpublish16,
-				               shortcut = 'Ctrl+U',
-				               tooltip = _tooltip(HOOKS.publish,
-				                                  'Publish currently open file'))
+		#if self._options['show_publish_action']:
+		#	actions[c.PUBLISH] = \
+		#		qth.makeAction(self, 'Publish...',
+		#		               lambda: emit(c.PUBLISH),
+		#		               qicons.qshot.qpublish16,
+		#		               shortcut = 'Ctrl+U',
+		#		               tooltip = _tooltip(c.PUBLISH,
+		#		                                  'Publish currently open file'))
 
 		##from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
 		##self._busySpinnner = Busy_Indicator_Widget(self)
@@ -93,12 +93,12 @@ class QLoadToolBar(QtGui.QToolBar):
 			                   shortcut = 'Ctrl+N',
 			                   tooltip = _tooltip('', 'Create a new Asset in Qshot'))
 
-		actions[HOOKS.create_thumbnail] = \
+		actions[c.CREATE_THUMBNAIL] = \
 			qth.makeAction(self, 'Thumbnail',
-				           lambda: emit(HOOKS.create_thumbnail),
+				           lambda: emit(c.CREATE_THUMBNAIL),
 				           qicons.film.camera_negative,
 				           shortcut = 'Ctrl+T',
-				           tooltip = _tooltip(HOOKS.create_thumbnail,
+				           tooltip = _tooltip(c.CREATE_THUMBNAIL,
 				                              'Create a screengrab to use as thumbnail'))
 
 		actions['add_favorite'] = qth.makeAction(self, 'Add to Favorites',
@@ -114,15 +114,15 @@ class QLoadToolBar(QtGui.QToolBar):
 				l = QtGui.QLabel(' ')
 				l.setMaximumHeight(10)
 				self.addWidget(l)
-			self.reloadButton = qshot.lib.debug.build_reload_button(self)
+			self.reloadButton = qdebug_widgets.makeReloadButton(self)
 			self.addWidget(self.reloadButton)
 			labl()
 
-			self.wingButton = qshot.lib.debug.build_wing_button(self)
+			self.wingButton = qdebug_widgets.makeWingButton(self)
 			self.addWidget(self.wingButton)
 			labl()
 
-			self.logButton = qshot.lib.debug.build_logwindow_button(self)
+			self.logButton = qdebug_widgets.makeLogWindowButton(self)
 			self.addWidget(self.logButton)
 			labl()
 
@@ -141,19 +141,19 @@ class QLoadToolBar(QtGui.QToolBar):
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Reference Default File (rig.mb)',
-				       lambda *x: emit(HOOKS.reference_default),
+				       lambda *x: emit(c.REFERENCE_DEFAULT),
 				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference WorkFile (ma)',
-				       lambda *x: emit(HOOKS.reference_workfile),
+				       lambda *x: emit(c.REFERENCE_WORKFILE),
 				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference PubFile (mb)',
-				       lambda *x: emit(HOOKS.reference_pubfile),
+				       lambda *x: emit(c.REFERENCE_PUBFILE),
 				       icon=qicons.filetypes.mb)
 		def showMenu(toolbar):
 			menu.move(toolbar.cursor().pos())
 			menu.show()
 
-		button = self.widgetForAction(actions[HOOKS.reference_default])
+		button = self.widgetForAction(actions[c.REFERENCE_DEFAULT])
 		button.setMenu(menu)
 
 	def _onOrientationChanged(self, orientation):
@@ -201,11 +201,11 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 				       qicons.actions.undo_grey_16)
 
 		qth.makeAction(self, 'Reload Scripts',
-				       lambda: self.signal_command.emit('reload_scripts',{}),
+				       lambda: qshot.refresh,
 				       qicons.actions.refresh)
 
 		qth.makeAction(self, 'Wing Debug',
-				       lambda: self.signal_command.emit('wing_debug',{}),
+				       lambda: qshot.wing(),
 				       r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Show Log Window',

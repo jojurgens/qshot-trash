@@ -1,6 +1,8 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -67,16 +69,16 @@ class Ui_MainWindow(object):
 		self.f_shortname.setObjectName(_fromUtf8("f_shortname"))
 		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_shortname)
 
-		self.label_working = QtGui.QLabel(self.centralwidget)
-		self.label_working.setMinimumSize(QtCore.QSize(70, 0))
-		self.label_working.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.label_working.setObjectName(_fromUtf8("label_working"))
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.label_working)
+		self.label_active = QtGui.QLabel(self.centralwidget)
+		self.label_active.setMinimumSize(QtCore.QSize(70, 0))
+		self.label_active.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_active.setObjectName(_fromUtf8("label_active"))
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.label_active)
 
-		self.field_working = QtGui.QCheckBox(self.centralwidget)
-		self.field_working.setChecked(True)
-		self.field_working.setObjectName(_fromUtf8("field_working"))
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_working)
+		self.field_active = QtGui.QCheckBox(self.centralwidget)
+		self.field_active.setChecked(True)
+		self.field_active.setObjectName(_fromUtf8("field_active"))
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_active)
 
 		self.label_qshot_user = QtGui.QLabel(self.centralwidget)
 		self.label_qshot_user.setMinimumSize(QtCore.QSize(70, 0))
@@ -149,9 +151,9 @@ class Ui_MainWindow(object):
 		self.loginNameLabel.setObjectName(_fromUtf8("loginNameLabel"))
 		self.formLayout.setWidget(11, QtGui.QFormLayout.LabelRole, self.loginNameLabel)
 
-		self.field_description = QtGui.QLineEdit(self.centralwidget)
-		self.field_description.setObjectName(_fromUtf8("field_description"))
-		self.formLayout.setWidget(11, QtGui.QFormLayout.FieldRole, self.field_description)
+		self.field_info = QtGui.QLineEdit(self.centralwidget)
+		self.field_info.setObjectName(_fromUtf8("field_info"))
+		self.formLayout.setWidget(11, QtGui.QFormLayout.FieldRole, self.field_info)
 
 		self.label_login = QtGui.QLabel(self.centralwidget)
 		self.label_login.setMinimumSize(QtCore.QSize(70, 0))
@@ -251,7 +253,7 @@ class Ui_MainWindow(object):
 		self.label_firstname.setText(_translate("MainWindow", "First Name", None))
 		self.label_lastname.setText(_translate("MainWindow", "Last Name", None))
 		self.label_shortname.setText(_translate("MainWindow", "Short Name", None))
-		self.label_working.setText(_translate("MainWindow", "Working", None))
+		self.label_active.setText(_translate("MainWindow", "Active", None))
 		self.label_qshot_user.setText(_translate("MainWindow", "Qshot User", None))
 		self.label_assign_tasks.setText(_translate("MainWindow", "Assign Tasks", None))
 		self.label_location.setText(_translate("MainWindow", "Location", None))

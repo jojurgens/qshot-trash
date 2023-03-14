@@ -1,4 +1,4 @@
-from export_tasks import *
+from .export_tasks import *
 
 
 

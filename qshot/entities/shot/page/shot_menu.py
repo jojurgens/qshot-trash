@@ -11,6 +11,7 @@ from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
+from qshot.qsix import reload
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
@@ -18,7 +19,7 @@ import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
 import qshot.gui.menus
-import qshot.actions.open_dir_2021 as opdir
+import qshot.filesys.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
 if CONFIG.debug['reload_menu']:
@@ -98,14 +99,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		if not stopMotion:
-			import qshot.actions.nuke_filecommands as nuke_filecommands
-			# Maya menu is too much hassle at this point. Need to improve tracking
-			# of shots/scenes first, probably in Qshot 3
-			# Oh... hang on. This IS QShot 3!
-			##mayaMenu = commands.buildMayaMenu(self, self.first.sourcedata, subMenu=True, stopMotion=False)
-			##mayaMenu._mayaActions.signal_command.connect(self.signal_command)
-
-			nukeMenu = nuke_filecommands.buildNukeMenu(
+			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
+			nukeMenu = buildNukeMenu(
 				self, [x.sourcedata for x in self.selected], subMenu=True)
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
@@ -157,7 +152,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                                self.signal_reloadData.emit)
 
 		makeAction(editMenu, 'Apply Shot Lengths...',
-				   lambda: apply_shot_lengths(self.APP_HACK.window),
+				   lambda: apply_shot_lengths(self._menuApp.window),
 				   qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
@@ -175,7 +170,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
-		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
+		self.signal_command.emit('setSelectedSequences', {'what': 'Shot', 'sequences': seqs})
+
 	def showScanVersionsDialog(self):
 		import qshot.apps.scan_versions.gui as gui
 		rows = self.selectedEntities()
@@ -258,7 +254,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
-		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
+		shotfolder = d['path_root'] or self.projectpaths._ppget('shotdir')
 		return ff(self, 'Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
@@ -356,7 +352,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 							qshot.core.get_app_from_parent(self).report_exception()
 							continue
 				else:
-					path = path or self.projectpaths.get(key)
+					path = path or self.projectpaths._ppget(key)
 
 				ff(self, name, path,
 				   icon = self._icons.get(key, self._icons['default']),

@@ -16,10 +16,11 @@ class VeryNewForm(entity_form.Form):
 
 	def buildForm(self, parent):
 		super(VeryNewForm, self).buildForm(parent)
-		# the various tabs are part of the form ui, which is a bit hacky. Fix later
-		tabWidget = self.widget.gui.tabWidget
 		if qshot._QPROJECT:
-			import qshot.entities.role.page.role_page as rolepage
+			# the various tabs are part of the form ui, which is a bit hacky. Fix later
+			tabWidget = self.widget.gui.tabWidget
+
+			import qshot.apps.qproject.gui.pages.position.position_page as rolepage
 			from qshot.gui.pages.entity_page import EntityPage
 			self.rolePage = rolepage.Page(self.widget, self.appx, default_projects['NO_PROJECT'],
 								 objectName2018 = 'ProjectForm/Role',
@@ -32,6 +33,8 @@ class VeryNewForm(entity_form.Form):
 			tabWidget.addTab(self.rolePage.widget, icon, ' Roles ')
 
 	def loadForm(self, rows, **xx):
+		if not qshot._PROJECT_FORM:
+			return
 		super(VeryNewForm, self).loadForm(rows)
 		if qshot._QPROJECT:
 			if rows:

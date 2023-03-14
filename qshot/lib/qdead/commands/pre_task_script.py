@@ -1,5 +1,6 @@
 import sys
 import socket
+from qshot.qsix import reload
 
 WHAT = 'pre_task_script'
 

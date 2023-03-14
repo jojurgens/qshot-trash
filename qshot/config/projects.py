@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 import os
+from qshot.qsix import range2
 
 _CHECK_DB_STUFF = {
 
@@ -117,7 +118,7 @@ def techniques(as_dict=False):
 def years():
 	"""What years to show in project page combo and sidebar"""
 	import datetime as _dt
-	years = [str(y) for y in range(1993, _dt.datetime.now().year+2)]
+	years = [str(y) for y in range2(1993, _dt.datetime.now().year+2)]
 	years.reverse()
 	years.append('')
 	return years

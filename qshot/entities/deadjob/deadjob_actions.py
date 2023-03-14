@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring, map2
 import os
 import uuid
 from qshot import Path, Path as Qpath
@@ -21,7 +22,7 @@ def _cleanup_outdir(job):
 			if p[0] in ('/', '\\') and p[1] not in ('/', '\\'):
 				p = '/' + p
 		outdirs2.append(p)
-	return map(Qpath, outdirs2)
+	return map2(Qpath, outdirs2)
 
 def open_dir(what, jobs, widget=None):
 	if isinstance(jobs, dict):

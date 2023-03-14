@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 
 import os, sys
 if __name__=='__main__':
@@ -80,7 +81,7 @@ class Window(QtWdg.QMainWindow):
 		return values
 
 	def accept(self):
-		v = self.values()
+		v = self.values() # not dict
 		missing = []
 		for required in ('source', 'outputdir', 'outputname'):
 			if not v.get(required):

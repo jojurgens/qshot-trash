@@ -2,6 +2,7 @@
 
 import re
 from .text import nativestring as nstr
+from qshot.qsix import range2
 
 EXPR_NATURAL = re.compile('([^\d]*)(\d*)')
 EXPR_VERSIONAL = re.compile('([^\d]*)([\.]?\d*)')
@@ -39,7 +40,7 @@ def natural(a, b):
 
     # make sure we have the same number of results
     bcount = len(bresults)
-    for i in range(len(aresults)):
+    for i in range2(len(aresults)):
         # make sure we don't exceed the number of elements in b
         if bcount <= i:
             break
@@ -97,7 +98,7 @@ def __versional(a, b):
 
     # make sure we have the same number of results
     bcount = len(bresults)
-    for i in range(len(aresults)):
+    for i in range2(len(aresults)):
         # make sure we don't exceed the number of elements in b
         if bcount <= i:
             break

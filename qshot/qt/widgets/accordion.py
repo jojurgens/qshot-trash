@@ -25,6 +25,8 @@ Changes:
   #
 '''
 from __future__ import print_function
+from qshot.qsix import range2
+
 import os
 import qshot
 import qshot.qt
@@ -39,8 +41,9 @@ from qshot import loggers
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.icons2 as qicons
-from qshot.config._stupid_gui_config import look, layoutPrefs
-from qshot.qt.style.config.color import ColorConfig2, stylesheet, stylesheetOld
+import qshot.qt.style as qtstyle
+import qshot.qt.style.colors
+
 
 LOGALOT = False
 
@@ -129,7 +132,7 @@ class AccordionItem(QGroupBox):
 		self.tits = title
 		self.setTitle( title )
 
-		self.COLORS = ColorConfig2.accordion()
+		self.COLORS = qshot.qt.style.colors.accordion
 
 	def accordionWidget( self ):
 		"""
@@ -537,8 +540,8 @@ class AccordionWidget( QScrollArea ):
 		self.setWidget( widget )
 
 		if qshot._GUI_STYLE != 'light':
-			self.setVerticalScrollBar(stylesheetOld.ScrollBar(self))
-			self.setHorizontalScrollBar(stylesheetOld.ScrollBar(self))
+			self.setVerticalScrollBar(qtstyle.STYLESHEET.ScrollBar(self))
+			self.setHorizontalScrollBar(qtstyle.STYLESHEET.ScrollBar(self))
 
 	def addItem(self, code, title, widget, collapsed=False, **swallow):
 		self.setUpdatesEnabled(False)
@@ -556,7 +559,7 @@ class AccordionWidget( QScrollArea ):
 		return item
 
 	def eventFilter( self, object, event ):
-
+		# PySIde2 error: QPainter' object has no attribute 'type
 		if ( event.type() == QEvent.MouseButtonPress ):
 			self.mousePressEvent( event )
 			return True
@@ -587,7 +590,7 @@ class AccordionWidget( QScrollArea ):
 			\return		<int>
 		"""
 		layout = self.widget().layout()
-		for index in range(layout.count()):
+		for index in range2(layout.count()):
 			if layout.itemAt(index).widget().widget() == widget:
 				return index
 		return -1
@@ -693,7 +696,7 @@ def demo(GroupBox):
 	formLayout.setWidget(3, QFormLayout.FieldRole, happyCheckBoxCheckBox)
 	comboBox = QComboBox(GroupBox)
 
-	[comboBox.addItem(str(i)) for i in range(5)]
+	[comboBox.addItem(str(i)) for i in range2(5)]
 	formLayout.setWidget(1, QFormLayout.FieldRole, comboBox)
 	spinBox = QSpinBox(GroupBox)
 

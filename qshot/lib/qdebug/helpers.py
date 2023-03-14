@@ -1,5 +1,14 @@
 from __future__ import print_function, absolute_import
 import os, sys
+from fnmatch import fnmatch
+from .qsix import basestring
+
+__all__ = [
+	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
+	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'wing'
+]
+
 
 def swallow_stdout():
 	"""
@@ -54,11 +63,7 @@ def wing(ignore_errors=True, quiet=True):
 		do_IT(os.getenv('WINGHOME'))
 		return
 
-	for pth in (
-		#r'C:\Program Files (x86)\Wing Pro 8',
-		r'C:\Program Files (x86)\Wing Pro 7.2',
-		r'C:\Program Files (x86)\Wing Pro 7.1',
-		r'C:\Program Files (x86)\Wing Pro 7.0'):
+	for pth in (r'C:\Program Files\Wing Pro 9',):
 		if os.path.exists(pth):
 			break
 	if pth:
@@ -105,6 +110,13 @@ def simple_traceback(print_=False, full_path=True):
 		print('\n'.join(simpletrace))
 	else:
 		return simpletrace
+
+
+def run_test(module, verbosity=1):
+	"""Execute the tests in a ``unittest`` class."""
+	import unittest
+	suite = unittest.TestLoader().loadTestsFromTestCase(module)
+	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
 def assert_raises(exception, function, *args, **kw):
 	"""
@@ -249,6 +261,35 @@ def list_callable(filepath, public_only=True, print_names=False, all_string=Fals
 			print(sorted([o[0] for o in result]))
 	return result
 
+def print_sys_argv(indent=10):
+	"""Formats sys.argvs so that each argument is on a new line"""
+	text = []
+	args = sys.argv[1:]
+
+	if len(args)>1:
+		y = 0
+		for x in args:
+			if y>len(args)-1:
+				break
+
+			this, next_ =  args[y], args[y+1]
+
+			if y!=len(args)-1 and next_.startswith('-'):
+				y += 1
+				text.append(this)
+			elif y==len(args)-1:
+				text.append(this)
+				break
+			else:
+				key, value = this, next_.strip()
+				if ' ' in value:
+					value = '"%s"' % value
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	prefix = '\n' + (' ' * indent)
+	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+
+
 def compare_dicts(a, b, prefix, raise_on_error=False,
 				  ignore_missing_1=False, ignore_missing_2=False):
 	def report_error(key, expect, result, errors=None, raise_on_errors=True):
@@ -335,9 +376,13 @@ def stupid_unicode_printer(text):
 			x2 = '#'
 		text2.append(x2)
 	return ''.join(text2)
-"""
-list_callable() can be quite useful for populating ``__all``, so that we
-don't have to make sure that we remember to include all new none-private functions.
-See how much time we save here? Make sure you use that time for something valuable!
-"""
-__all__ = sorted([x[0] for x in list_callable(__file__)])
+
+#"""
+#list_callable() can be quite useful for populating ``__all``, so that we
+#don't have to make sure that we remember to include all new none-private functions.
+#See how much time we save here? Make sure you use that time for something valuable!
+#"""
+#try:
+#	__all__ = sorted([x[0] for x in list_callable(__file__)])
+#except exception as err:
+#	print('Swallowed error: ' + err) # fails in houdini

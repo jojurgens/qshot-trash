@@ -495,6 +495,7 @@ new_table = old_table[0:5]
 """
 from __future__ import print_function
 
+from __future__ import division
 __version__ = "0.7.2"
 
 import copy
@@ -508,11 +509,11 @@ import unicodedata
 
 py3k = sys.version_info[0] >= 3
 if py3k:
-    unicode = str
-    basestring = str
+    basestring = unicode = str
     itermap = map
     iterzip = zip
     uni_chr = chr
+    long = int
     from html.parser import HTMLParser
 else:
     itermap = itertools.imap
@@ -1589,7 +1590,7 @@ class PrettyTable(object):
             dHeight = row_height - len(lines)
             if dHeight:
                 if valign == "m":
-                    lines = [""] * int(dHeight / 2) + lines + [""] * (dHeight - int(dHeight / 2))
+                    lines = [""] * int(dHeight // 2) + lines + [""] * (dHeight - int(dHeight // 2))
                 elif valign == "b":
                     lines = [""] * dHeight + lines
                 else:
@@ -1923,7 +1924,11 @@ def from_html_one(html_code, **kwargs):
         raise Exception("More than one <table> in provided HTML code!  Use from_html instead.")
     return tables[0]
 
-
+def from_dictlist(data):
+    return main(
+        list(data[0].keys()),
+        data
+    )
 def main(headers, data):
     x = PrettyTable(headers)
     for row in data:
@@ -1931,7 +1936,7 @@ def main(headers, data):
             row = [row[k] for k in headers]
         x.add_row(row)
     for k in headers:
-        if all([isinstance(row[k], (int,float,long)) for row in data]):
+        if all([isinstance(row[k], (int, float, long)) for row in data]):
             x.align[k] = 'r'
         else:
             x.align[k] = 'l'

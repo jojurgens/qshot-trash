@@ -1,15 +1,16 @@
+from  __future__ import absolute_import
+
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot import loggers
-
-import qload
-from qload import load
-from qload.projectfile import projectfile_page as projectfile_page
-from qload.projectfile import projectfile_toolbar as prf_toolbar
-from qload.gui import grouped_view
 import qshot.sql.helpers as sqh
+
+from .. import load
+from ..projectfile import projectfile_page as projectfile_page
+from ..projectfile import projectfile_toolbar as prf_toolbar
+from . import grouped_view
 
 _RIGHTPANEL_TABS = True
 
@@ -33,13 +34,13 @@ class GroupedViewWidget(QtGui.QWidget):
 		model = grouped_view.GroupedViewModel(w)
 		w.setModel(model)
 
-		self.toolBar = prf_toolbar.GroupedViewToolBar(self)
+		self.toolBar = prf_toolbar.ToolBar(self)
 
 		self.mainLayout.addWidget(self.toolBar)
 		self.mainLayout.addWidget(self.splitter)
 		self.splitter.addWidget(w)
 
-		import publishevents_panel2
+		from . import publishevents_panel2
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 
 		if _RIGHTPANEL_TABS:
@@ -51,7 +52,7 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.addWidget(self.rightTabPanel)
 			self.splitManager = stateful2.SplitterManager(self, self.splitter,
 														  self.rightTabPanel,
-														  collapsed=True)
+														  collapsed=False)
 
 		else:
 			self.splitter.addWidget(self.publishEvents)
@@ -106,18 +107,18 @@ class MainWidget(_mainWidgetBase):
 																'acceptDropXXX': 123,})
 			self.fileList.buildPage()
 			app.register_widget('fileList', self.fileList)
-			app.connect_signal(self.fileList.widget.signal_command)
+			self.fileList.widget.signal_command.connect(app.execute_command)
 			self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
 			self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
 				lambda slection: self.onSelectionChanged(slection))
-			self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
+##			self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 
 		# -------------------------------------------------------------------------
 		self.groupedViewWidget = GroupedViewWidget(self, self.app)
 		self.groupedView = self.groupedViewWidget.groupedView
 
 		self.app.register_widget('groupedView', self.groupedView)
-		self.app.connect_signal(self.groupedView.SIGNAL_COMMAND)
+		self.groupedView.SIGNAL_COMMAND.connect(app.execute_command)
 
 		# -------------------------------------------------------------------------
 		crashyWidget = QtGui.QWidget(self)
@@ -150,12 +151,12 @@ class MainWidget(_mainWidgetBase):
 		self.groupedView.ITEMS_SELECTED.connect(ITEMS_SELECTED)
 		self.groupedView.ITEM_DOUBLECLICK.connect(ITEM_DOUBLECLICK)
 		self.groupedView.SIGNAL_COMMAND.connect(SIGNAL_COMMAND)
-		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
+##		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
 	def setProject(self, project):
-		self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
-		if not DEPR_OLD:
-			self.fileList.toolBar.stepCombo.populate('Asset', project)
+		#self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
+		#if not DEPR_OLD:
+		#	self.fileList.toolBar.stepCombo.populate('Asset', project)
 		self.clear()
 
 	def slectedFiles(self):
@@ -164,35 +165,9 @@ class MainWidget(_mainWidgetBase):
 		else:
 			return self.fileList.selectedEntities()
 
-	def loadShit(self, entities, context):
-		self._log.debug('')
-		if not qshot.DEBUGMODE:
-			sqh.replace_sessions(caller=__name__+'MainWidget.loadShit') # Reconnect before loading files in qload
+	def loadShit_DoLoadHoHey(self, files):
+		self.groupedView.pageLoadFiles(files)
 
-		if not isinstance(entities, (list, tuple)):
-			raise TypeError('entities should be list')
-		if self.currentIndex()==0:
-			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
-				or getattr(self.window(), '_customSelection', None)):
-				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
-			else:
-				filters = self.groupedViewWidget.toolBar.getFilters()
-				self.fileList._loadArguments_hack = (entities, context) # probably redundant
-
-				# filter hack @9e4901
-				# Simplify entity data so that it only contains what is needed.
-				# Not really necessary, but makes debugging easier
-				data = []
-				for ent in entities:
-					entry = {}
-					data.append(entry)
-					for k in ('id','code','type','type','entity_type',
-							  'project', 'path_root', 'path_ref'):
-						entry[k] = ent.get(k)
-
-				files = load.load_filelist(data, filters)
-
-			self.groupedView.pageLoadFiles(files)
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])

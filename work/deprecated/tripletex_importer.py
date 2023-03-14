@@ -52,6 +52,10 @@ Update Qshot
 
 from __future__ import division
 from __future__ import print_function
+from qshot.qsix import basestring
+from qshot.qsix import unicode
+from qshot.qsix import map2
+from qshot.qsix import raw_input
 __all__ = ('TruckerTexas main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
@@ -145,7 +149,7 @@ import qshot.sql.model as m
 import qshot._ipython
 import qshot.config.tasks as config_tasks
 import qshot.lib.helpers as h
-import preview as tx_repr
+from . import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
 from qshot.config.naming import is_shotname
@@ -187,7 +191,7 @@ if __name__=='__main__':
 	if dupes:
 		PRINT('-'*50)
 		print('DUPLICATE TASKS:')
-		print('\n'.join(map(str, dupes)))
+		print('\n'.join(map2(str, dupes)))
 		print('Found duplicate tasks. Please tell Jo immediately, and delete'
 		      ' them manually from Qshot.')
 
@@ -262,7 +266,7 @@ class TruckerTexas(object):
 		_tasks_by_lowercase_name = dict((k.lower(), v) for k,v in self._tasks_by_name.items())
 
 		# Lower case entity names, same thing
-		entitynames_lower = map(unicode.lower, self._entities)
+		entitynames_lower = map2(unicode.lower, self._entities)
 
 		# Go through each line and parse them, unless they should be ignored
 		for i, row in enumerate(self._rows):
@@ -1163,7 +1167,7 @@ class TaskSummaryList(UserList):
 		headers, rows = self._repr_html_(return_data=True)
 		text = [u'\t'.join(headers)]
 		for row in rows:
-			text.append(u'\t'.join(map(unicode, row)))
+			text.append(u'\t'.join(map2(unicode, row)))
 		LOG.notice( u'\n'.join(text))
 		Path(path).write(u'\n'.join(text))
 
@@ -1436,7 +1440,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 							LOG.nag2('UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
 			m.Task.commit()
 
-	return tx_repr.UpdatePreview(BATCH_UPDATES.values())
+	return tx_repr.UpdatePreview(list(BATCH_UPDATES.values()))
 
 
 def _add_batch_entry(entity, column, value, BATCH_UPDATES):
@@ -1664,7 +1668,7 @@ def hackfix_days_adjust(seqtask):
 	seq_shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
 	if not seq_shots:
 		return 0
-	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
+	shot_ids = ','.join(map2(str, [x['id'] for x in seq_shots]))
 	shot_tasks = api.execute_query(("SELECT days_adjust FROM Task"
 	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0")
 									% (shot_ids, seqtask.step))

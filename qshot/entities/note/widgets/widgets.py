@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import basestring
 __all__ = ['StepStatusTypeButtons', 'ButtonMenu', 'CreateNoteDialog', 'ClosedNotesCheckBox',
            'CopyPasteMenu', 'NoteStepCombo', 'show_popup_message']
 import qshot

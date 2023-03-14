@@ -1,6 +1,7 @@
-import api
-import util
-import mel
+from . import api
+from . import util
+from . import mel
+from qshot.qsix import unicode
 
 def about(**kwargs):
 	if 'version' in kwargs or 'v' in kwargs:

@@ -3,6 +3,24 @@ from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
 
+"""
+current testers:
+sylvia, martin, randi, karl, adrian
+maya: frode martin randi karl daniel mads
+
+QClock
+  FunkyFloat broken
+  py3: Row deselectd after form update
+  Reload icon missing
+Not attachment rightclick menu
+Bulk create tasks - shots/1509
+QClock
+  FunkyFloat broken
+  Row deselectd after form update
+  Reload icon missing
+
+"""
+
 # BUGS March 2020
 """
 Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
@@ -27,44 +45,17 @@ Fix Show Selected
 
 # 2022
 """
-EntityWIndow closes when Esc pressed (Skattefunn)
+EntityWindow closes when Esc pressed (Skattefunn)
 delegate getColors2019 receives colConfig argument twice with different names!
 Tasks with days_adjust show correctly in Task Summary but not in Task grid (task_summary_delegate,line 297)
 
 
+Git log filters not working
+QLoad PublishFile columnconfig
+
 # deprecate
 __project_gallery_add_remove
 edit_in_photoshop
-
-
-Older Qshot versions
-Qshot 2.7.9
-   Comtains a lot of stop motion functionality used at Grini that was never
-   ported to Qshot 3. This was still needed during Kardemomme shoot, but will
-   now be removed from QLaucnh and Qshot deploy
-Qshot-Maya
-   Still used in a limited number of scripts that run in Maya.
-   This is the C:/qvisten_pipeline/qshot-maya folder.
-Qshot 3.5-beta
-   1 year old Qshot version with earlier version of API 2.0. This is only used
-   inside Maya, and will probably remain in use until Qshot 4 is released
-Qshot 3.7.0
-  The current default release (C:/qvisten_pipeline/qshot-master) A lot of reactor and cleaning + Custom Columns
-
-In development:
-
-Qshot 3.8
-  A lot of refactor and cleaning
-  Improved Qt stylesheets
-  Python 3 alpha
-  Api 2 alpha
-Qshot 3.9
-  Python 3 beta
-  Api 2 beta
-QShot 4 (fall 2022)
-  Python 3
-  Api 2
-  QClock 2.0?
 """
 
 import os, sys, time
@@ -91,7 +82,9 @@ del _parser, _
 import qshot
 qshot._QGRID_ENTITY = False
 
+from qshot import TYPE_CHECKING
 import _qshot_bootstrap
+from qshot.qsix import basestring, map2
 from qshot import constants as c
 from qshot import loggers
 import qshot._timing as _timing
@@ -100,14 +93,16 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.style as qtstyle
+import qshot.qt.window as qtwindow
 
 import qshot.qgrid.constants as qgconst
 import qshot.startup
 import qshot.application
 import qshot.config as CONFIG
-import qshot.commands
 import qshot.icons2 as qicons
 import qshot.config.dbconfig as dbconfig
+from qshot.apps import qproject
 
 import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
@@ -122,16 +117,22 @@ loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_t
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
+if TYPE_CHECKING:
+	_SPLASHSCREEN = None # set by manage.py
+
 # ==============================================================================
 
 
-class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
+
+class QshotWindow(qtwindow.FunkyWindow):
+	#class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None, projectname='', page=''):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
+		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 
@@ -276,7 +277,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint
@@ -321,12 +322,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			msg = ('QShot is running in demo mode. Changes will not be'
 				   ' visible in standard Qshot, so go crazy and test things!')
-			if qshot.database_config.sqlite_path:
+			if qshot.database_config().sqlite_path:
 				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
-				        % qshot.database_config.sqlite_path)
+				        % qshot.database_config().sqlite_path)
 			else:
 				msg += ('\nData is only held in memory while Qshot is running and'
 				        ' will not be saved when Qshot quits.')
@@ -375,10 +376,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		if what=='header':
 			self.gui.widget.setVisible(not self.gui.widget.isVisible())
 		elif what=='sidebar':
-			self.page().GUI.togglePane(sideBarX=True)
+			self.page().GUI.togglePane(sideBar=True)
 		elif what=='panels':
 			hidden = getattr(self, 'parts_of_gui_hidden', False)
-			showhide = not hidden
 
 			for name in ('centerSplitter_bottomContentWidget', 'mainSplitter_contentRight'):
 				widget = page_layout[name]
@@ -389,7 +389,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 						widget.hide()
 			self.parts_of_gui_hidden = not hidden
 			if self.parts_of_gui_hidden:
-				self.showPopupThing('Panels hidden. Press § to show them again')
+				self.showPopup('Panels hidden. Press § to show them again')
 			else:
 				self.hidePopup()
 
@@ -397,7 +397,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def setFontSize(self, x='', processEvents=True):
 		self._log.debug('')
 		DEFAULT_SIZE = 11
-		cnf = self.config_global
 		if not getattr(QtGui, 'qApp', None):
 			return # pyside
 		font = QtGui.QApplication.font();
@@ -498,8 +497,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
 				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-				('Ctrl+Shift+`',   lambda: window._hideThings('all'),   'Toggle showing left sidebar'),
-				('Ctrl+Shift+|',   lambda: window._hideThings('all'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+				('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
+				('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
 				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
 				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
@@ -524,7 +523,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
 				('-','-','-'),
 				('F1',             lambda: window.setPage('Help'), 'Show Help'),
-				('F4',             qshot.lib.debug.reload_scripts, 'Reload'),
 				('Ctrl+R',         window.reloadPage, 'Reload'),
 				('-','-','-'),
 				('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
@@ -643,7 +641,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			QtGui.QApplication.processEvents()
 			self.hide()
 
-		self.settingsWrite()
+		self.saveWindowSettings()
+
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
 			self.hide()
@@ -656,9 +655,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				sys.exit(0)
 
 	@qshot.catch_errors
-	def settingsWrite(self, echo=False):
-		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
-		QSettings are handled by ``GuiConfig``'''
+	def saveWindowSettings(self, echo=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
 
@@ -686,7 +683,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def cmd_play(self, slected_only=False, **kwargs):
 		self._log.debug('')
 		page = self.pageManager.currentPage()
-		currentPage =  page
 		if CONFIG.use_view_under_mouse: # False
 			viewUnderMouse = page.pageGrid.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
@@ -722,30 +718,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 									after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
 
-		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):
-			# When jumping from sequence to shot page,
-			# or selecting 'Show all shots in Sequence' in shot contextmenu,
-			# Then we'll just select the corresponding sequences in the seqlist.
-
-			# When jumping from Version, Note, Take pages to Shot page,
-			# on the other hand, we need to load specific shots
-			toPage = args.pop('jumpToPage', args.pop('what', None))
-			project = args.pop('project', self.project)
-			page = self.setPage(toPage, project,
-		                        setProject = True,
-		                        clear = True,
-		                        after_switch_args = {'cancel_initial_load': True})
-
-			if what in ('jump_to', 'setSelectedSequences'):
-				page.setSelectedSequences(**args)
-			else:
-				if 'textSearch' in args:
-					page.setTextSearch(args['textSearch'])
-				else:
-					ids = 'id:%s' % ','.join(MAP(str, args['shot_ids']))
-					page.setCustomSearch(ids)
-
-			QtGui.QApplication.processEvents() # ok
+		elif what in ('jump_to2', 'setSelectedSequences'):
+			if 'project' not in args:
+				args['project'] = self.project
+			self.pageLoader.jumpTo(what, args)
 
 		elif what == 'afterStatusGridSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -763,7 +739,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				statuses = list(set(statuses))
 
 				conditions = [['projectname', 'is', [projectname]],
-							  ['step', 'is', steps_statuses.keys()],
+							  ['step', 'is', list(steps_statuses.keys())],
 							  ['status', 'is', statuses],
 							  ['link_type','is', entity_type]]
 				page.load({'conditions': {'conditions': conditions,
@@ -782,7 +758,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			self.setWindowTitle()
 			# Save prefs each time we switch page
 			# FixMe: but only AFTER window has actually been built
-			self.settingsWrite()
+			self.saveWindowSettings()
 
 		elif what == 'setDirtyPage':
 			pass
@@ -795,6 +771,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		              c.EXPORT_FREDSFUNKYFLYER):
 			entities = (page._pageSelectedEntities()
 			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+			import qshot.commands
 			qshot.commands.export_webpage(what, entities, **args)
 
 		elif what=='set_dirty':
@@ -841,12 +818,12 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 												forceHack=True)
 
 		if not moviepath:
-			self.showPopupThing('Could not find movie', 2000)
+			self.showPopup('Could not find movie', 2000)
 			return
 
 		if 'python' not in qshot.EXECUTABLE:
-			self.showPopupThing('QuickPlay not available in '\
-								+ qshot.EXECUTABLE.capitalize(), 2000)
+			self.showPopup('QuickPlay not available in %s'
+						   % qshot.EXECUTABLE.capitalize(), 2000)
 			return
 
 		if not player:
@@ -933,6 +910,13 @@ class PageLoader(object):
 	             newStyleCustomPage2017=False, **kwargs):
 		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
 
+		if qshot._QPROJECT:
+			if pageType=='ProjectsMain':
+				pageType = 'Project'
+			if pageType=='activities':
+				pageType = 'Qa_activities'
+			self.w.gui.toggleBar(pageType in qproject.ENTITY_TYPES)
+
 		if pageType=='PlayItem':
 			pageType = 'Playlist' # PlayList/PlayItem hack #93810
 
@@ -973,8 +957,7 @@ class PageLoader(object):
 	def _reloadPage(self, reloadScripts=False):
 		self._log.debug('')
 		if reloadScripts:
-			import qshot.core.support
-			qshot.core.support.reload_scripts()
+			qshot.refresh()
 		self.w.currentPage().reloadGridFromPage(emit_selection_changed=True)
 
 	def setDirtyPage(self, page_type, projectname):
@@ -1036,6 +1019,34 @@ class PageLoader(object):
 		else:
 			self._setProject(alternate)
 
+	def jumpTo(self, what, args):
+		# When jumping from sequence to shot page,
+		# or selecting 'Show all shots in Sequence' in shot contextmenu,
+		# Then we'll just select the corresponding sequences in the seqlist.
+
+		# When jumping from Version, Note, Take pages to Shot page,
+		# on the other hand, we need to load specific shots
+		toPage = args.pop('jumpToPage', args.pop('page', self.w.page().page_type))
+		project = args.pop('project')
+		page = self._setPage(toPage, project,
+							 setProject = True,
+							 clear = True,
+							 after_switch_args = {
+								 'cancel_initial_load': True
+							 })
+
+		if what in ('setSelectedSequences',):
+			page.setSelectedSequences(**args)
+		else:
+			if 'textSearch' in args:
+				page.setTextSearch(args['textSearch'])
+			else:
+				ids = 'id:%s' % ','.join(map2(str, args['shot_ids']))
+				page.setCustomSearch(ids)
+
+		QtGui.QApplication.processEvents() # ok
+
+
 def launch(**kwargs):
 	import qshot.gui.manage as manage
 	qapp, splashscreen = qshot.gui.manage._showSplashScreen()
@@ -1049,6 +1060,7 @@ if __name__=='__main__':
 	# database unless path to ``sqlite_file`` is given (use . for the Qshot root folder).
 
 	# -sqlite -sqlite_file . -create_demo_project
+	# -sqlite -sqlite_file C:\qvisten_pipeline\QSHOT.db -create_demo_project
 
 	# Override which database to connect to by providing a different MySQL url
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot5_dev
@@ -1060,7 +1072,6 @@ if __name__=='__main__':
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow
 
-	# run with logging enabled and print to StdOut
 	# -log_print -loglevel DEBUG
 
 

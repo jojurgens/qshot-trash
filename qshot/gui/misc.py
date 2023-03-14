@@ -1,5 +1,6 @@
 from __future__ import print_function
 
+from __future__ import absolute_import
 import os, time, sys
 from functools import partial
 import weakref
@@ -7,9 +8,11 @@ import weakref
 import qshot
 import _qshot_bootstrap
 import qshot.core
+from qshot.lib import qdebug
+from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot import loggers
 from qshot import api, constants as c
-from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -19,6 +22,7 @@ import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.gui.tooltips
+from qshot.qsix import reload
 
 LOG = loggers.getLogger(__name__)
 
@@ -97,12 +101,7 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction2(schedule, 'Export Seqs to OmniPlan (%s)' % prj,
 							partial(omniExport, 'Sequence', prj),
 							icon=qicons.filetypes.excel)
-			schedule.addSeparator()
 
-		schedule.addSeparator()
-		qth.makeAction2(schedule, 'Export Kardemomme Asset/Shots',
-						acrun.kardemomme_asset_shots,
-						icon=qicons.filetypes.excel)
 		schedule.addSeparator()
 		qth.makeAction2(schedule, 'Batch create tasks...',
 						acrun.bulk_create_tasks,
@@ -196,6 +195,7 @@ class ConfigMenu(QtGui.QMenu):
 		f.selectfile()
 		self.setCursor(Qt.ArrowCursor)
 
+
 _TIPS = qshot.gui.tooltips.DebugMenuTips
 class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	signal_debugMenuCommand = QtCore.Signal(str, dict)
@@ -218,7 +218,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               shortcut = 'Ctrl+Alt+E',
 		               )
 
-		if not qshot.qt._PYSIDE:
+		if not qshot.qt._QT5:
 			qth.makeAction(menu, 'IPython...',
 						   lambda: self.showShell('ipython'),
 						   qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,
@@ -237,13 +237,12 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 					tooltip=_TIPS.logWindow)
 		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
-		               lambda: self._runCommand('Wing Debug', self.appx.debug.wing_debug),
+		               lambda: self._runCommand('Wing Debug', qdebug.wing),
 					   qicons.apps.wing_ide,
 					   shortcut = 'Alt+W',
 					   tooltip=_TIPS.wingIDE)
-
 		qth.makeAction(menu, 'Reload Code',
-		               lambda: self._runCommand('Reload Scripts', self.appx.debug.reload_scripts),
+		               lambda: self._runCommand('Reload Scripts', qshot.refresh),
 		               qicons.actions.refresh,
 		               shortcut = 'Alt+R',
 					   tooltip = _TIPS.reloadScripts)
@@ -271,7 +270,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		               shortcut = 'Ctrl+Alt+G',
 					   tooltip = _TIPS.clickTest)
 
-		from pages.entity_page_gui import PageDebugMenu
+		from .pages.entity_page_gui import PageDebugMenu
 		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
 		pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(pageDebugMenu)
@@ -405,6 +404,8 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		qth.makeAction(subMenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace())
+		qth.makeAction(subMenu, 'Show StackTrace2',
+		               lambda *x: self.showStackTrace2())
 
 	def showColorEditor(self):
 		#import qshot.qt.style.config.editors.ColorEditor
@@ -454,13 +455,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			shot.add_to_session()
 			shot.commit(auto_reconnect=False)
 		except Exception as err:
-			self.appx.gui.show_traceback(err)
+			qdebug_widgets.showTracebackDialog(self.mainWindow)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
 	def raiseHell(self):
-		qshot.RAISE_HELL('Hellraiser!')
+		qshot.RAISE_HELL('Hellraiser!', echo=True)
 
 	def reportException(self):
 		try:
@@ -472,9 +473,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		try:
 			self.raiseException()
 		except Exception as err:
-			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self, err)
+			qdebug_widgets.showTracebackDialog(self.mainWindow)
 
+	def showStackTrace2(self):
+		try:
+			self.raiseException()
+		except Exception as err:
+			qdebug_widgets.showTracebackDialog(self.mainWindow,
+											   title = 'Shit got sick',
+											   message = 'Stop doing stupid stuff',
+											   raise_exception=False)
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
 	conn.connectionDialog(parent)
@@ -482,8 +490,10 @@ def show_database_connections(parent):
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
+	if qshot._PY3:
+		return True
 	from qshot.sql.helpers import _sq_exe
-	if qshot.database_config.sqlite:
+	if qshot.database_config().sqlite:
 		return True
 	try:
 		processes = _sq_exe('SHOW PROCESSLIST', scoped_session=True)
@@ -503,7 +513,7 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 		print('\n'.join(trace))
 	except:
 		trace = []
-	import qshot.qt.window as qtwin
+	import qshot.qt.widgets.dialogs as dialogs
 
 	if what=='commit':
 		message = message or ('Qshot lost connection to the database. If you were in the middle '
@@ -520,7 +530,7 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	if isinstance(message, Exception):
 		message = repr(message)
 
-	win = qtwin.MessageDialog(parent,
+	win = dialogs.MegaDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,
@@ -673,8 +683,10 @@ class HelpPage(QtGui.QWidget):
 			layout.addWidget(self.webview)
 			url = self.urls['Help']
 			self.webview.setUrl(QtCore.QUrl(url))
+
 	def _onShow(self):
 		pass
+
 
 
 class FontSizeMenu(QtGui.QMenu):

@@ -1,3 +1,4 @@
+from qshot.qsix import range2
 HEAD = 10
 TAIL = 10
 DESKTOP_INI = False
@@ -16,8 +17,8 @@ SHUTTER = ("30'' 25'' 20'' 15'' 13'' 10'' 8'' 6'' 5'' 4'' 3''2 2''5 2'' 1''6 1''
            " 1/125 1/160 1/200 1/250 1/320 1/400 1/500 1/640 1/800 1/1000").split(' ')
 
 def get_cameras(projectname):
-	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
-	cameras.extend(['%02d - Canon 7d II' % i for i in range(21,25)])
+	cameras = ['%02d - Canon 7d' % i for i in range2(2,18)]
+	cameras.extend(['%02d - Canon 7d II' % i for i in range2(21,25)])
 	from qshot import api
 	cameras2 = api.execute_query(("SELECT camera FROM take where projectname='%s' "
 	                              "and camera is not NULL and retired=0 "

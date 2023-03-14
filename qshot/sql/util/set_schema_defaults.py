@@ -1,5 +1,6 @@
 from __future__ import print_function
 from qshot.sql.schema import SCHEMA
+from qshot.qsix import basestring
 
 def set_column_defaults(table):
 	if isinstance(table, basestring):

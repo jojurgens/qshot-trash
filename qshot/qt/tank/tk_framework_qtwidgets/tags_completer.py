@@ -1,12 +1,12 @@
+from __future__ import absolute_import
 import time
 from qshot.qt import QtGui, QtCore
 import qshot.ui.icons.qrc
 
-##tm = time.time()
-from sgtk.platform.qt import QtGui, QtCore
-import shotgun_fields.tags_widget as tags_widget ## import TagsEditorWidget, BubbleWidget
-##print round(time.time()-tm, 3)
 from qshot.qt.darkscheme import DarkScheme
+from .sgtk.platform.qt import QtGui, QtCore
+from .shotgun_fields import tags_widget
+
 API2 = True
 
 class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
@@ -117,12 +117,12 @@ class SgTagsEditorWidget(tags_widget.TagsEditorWidget):
 
 
 if __name__=='__main__':
+	import qshot.lib.qdebug.testdata
 	app = QtGui.QApplication([])
 	widget = SgTagsEditorWidget()
 	colorScheme = DarkScheme()
 
-	import qshot.lib.debug
-	completer = QtGui.QCompleter(qshot.lib.debug.ANIMALS, widget)
+	completer = QtGui.QCompleter(qshot.lib.qdebug.testdata.ANIMALS, widget)
 	widget.setCompleter(completer)
 	widget.show()
 	app.exec_()

@@ -13,6 +13,7 @@ import tempfile
 import sys
 import os
 from functools import partial
+from qshot.qsix import range2
 
 # FIXME:
 # The Shotgun screengrab/Qload thumbnail and QSnap dialog system
@@ -300,7 +301,7 @@ class ScreenGrabber(QtGui.QDialog):
 		# Compute the union of all screen geometries, and resize to fit.
 		desktop = QtGui.QApplication.desktop()
 		workspace_rect = QtCore.QRect()
-		for i in range(desktop.screenCount()):
+		for i in range2(desktop.screenCount()):
 			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
 		self.setGeometry(workspace_rect)
 
@@ -346,7 +347,7 @@ class ExternalCaptureThread(QtCore.QThread):
 
 			else:
 				raise sgtk.TankError("Unsupported platform.")
-		except Exception, e:
+		except Exception as e:
 			self._error = str(e)
 
 def _external_screenshot():
@@ -553,7 +554,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._gui.setupUi(self)
 
 		# Moved the signal connecting from screenGrabButton to here, in order to
-		# get aspect ratio to work correctly. This took AGES to figure out!
+		# get aspect ratio to work correctly.
 		self._gui.screenGrabButton.clicked.connect(self.capture)
 
 		for w, r in ((self._gui.aspect_16_9, '16:9'),
@@ -564,9 +565,9 @@ class ScreenGrabDialog(QtGui.QDialog):
 			w.clicked.connect(partial(AspectRatio.setRatio, r))
 
 		self._gui.aspect_help.hide()
-		if not hasattr(self._gui, '_pyside_hack'):
-			raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
-						     'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
+		##if not hasattr(self._gui, '_pyside_hack'):
+		##	raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
+		##				     'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
 
 		if not showAspectRatioOptions:
 			for k, widget in self._gui.__dict__.items():

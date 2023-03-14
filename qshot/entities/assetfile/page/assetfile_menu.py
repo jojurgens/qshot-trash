@@ -28,10 +28,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qth.makeAction(self, 'Show in New Window',
 		               lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
 		               icon = ima.icon2('fa.window-restore'))
-
-		self.makeAction("Floaters (beta)", self.showFloaters,
-		                icon = qicons.icons.gallery_grey,
-		                enabled = filetype=='image')
+		# Disabled. Never did this properly. Was a waste of time
+		##self.makeAction("Floaters (beta)", self.showFloaters,
+		##                icon = qicons.icons.gallery_grey,
+		##                enabled = filetype=='image')
 		super(ViewContextMenu, self).add_items_first()
 
 	def add_items(self):
@@ -83,12 +83,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ---------------------------------------------------------------------
 		self.addSeparator()
 
-		self.makeAction('Create Photoshop Note (beta)',
-	                    callback=self.editInPhotoshop,
-	                    enabled=os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
-	                                           r"\com.qvisten.qshotphotoshop\js\main.js"),
-	                    icon=qicons.apps.photoshop.QIcon)
-		self.addSeparator()
+		##self.makeAction('Create Photoshop Note (beta)',
+	    ##                callback=self.editInPhotoshop,
+	    ##                enabled=os.path.exists(r"C:\Program Files (x86)\Common Files\Adobe\CEP\extensions"
+	    ##                                       r"\com.qvisten.qshotphotoshop\js\main.js"),
+	    ##                icon=qicons.apps.photoshop.QIcon)
+		##self.addSeparator()
 
 		if not all([x['format'] =='movie' for x in entities]):
 			if not all([x['format'] in ('imseq','movie') for x in entities]):
@@ -196,7 +196,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def showFloaters(self):
 		entities = self._menuSelectedEntities()
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
-		gallery_viewer.showFloaters(self.APP_HACK.window, entities)
+		gallery_viewer.showFloaters(self._menuApp.window, entities)
 		self.signal_reloadData.emit()
 
 	def editInPhotoshop(self):

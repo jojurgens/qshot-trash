@@ -1,6 +1,9 @@
 from __future__ import print_function
+from __future__ import division
 import os, time, sys
 from functools import partial
+from qshot.qsix import unicode
+from qshot.qsix import range2
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp
@@ -390,7 +393,7 @@ class ExplorerWidget2(QtGui.QWidget):
 		popup.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
-		pos_x = (self.width()/2)-(popup.width()/2)
+		pos_x = (self.width()//2)-(popup.width()//2)
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		popup.updatePosition(windowPoint)
@@ -466,7 +469,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir(*x):
 				path = Path(self.adress_field.text())
 				if not path.exists():
-					for i in range(20):
+					for i in range2(20):
 						path = path.parent
 						if path.exists():
 							path.startfile()

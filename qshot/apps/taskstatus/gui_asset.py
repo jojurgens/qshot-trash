@@ -1,7 +1,6 @@
-from __future__ import print_function
-# ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp,time
+from __future__ import print_function, division
+
+import os, sys, imp, time
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -12,6 +11,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import map2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 
@@ -36,17 +36,16 @@ import MySQLdb
 import MySQLdb.cursors
 
 import qshot
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons2
+import qshot.qt.window as qtwindow
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid.controller import Controller
-import qshot.config as CONFIG
-from qshot.qt.window import MainWindow
 import qshot.gui.columns.status as status_column
 import qshot.entities.task.page.task_columns as task_columns
+
 
 DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q701.0',
                                      'q901.0', 'q902.0', 'q903.0', 'xAnimatic 1']
@@ -54,7 +53,7 @@ DEFAULT_IGNORE = {'elias': {'Shot': ['q501.0', 'q504.0', 'q505.0', 'q666.6', 'q7
                   }
 
 def execute_query(querystring):
-	dbcnf = qshot.database_config
+	dbcnf = qshot.database_config()
 	db = MySQLdb.connect(host = dbcnf.hostname,
 	                     port = dbcnf.port,
 	                     user = dbcnf.user,
@@ -161,7 +160,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 			frames = sum([x['frames'] for x in by_status.values()])
 			counts[step] = frames
 			for status, entry in by_status.items():
-				entry['percent'] =  round((100.0 * float(entry['frames'])/float(total_frames)), 2)
+				entry['percent'] =  round((100.0 * (entry['frames']) / total_frames), 2)
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
@@ -173,7 +172,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 			#frames = sum([x['frames'] for x in by_status.values()])
 			#counts[step] = frames
 			for status, entry in by_status.items():
-				entry['percent'] =  round((100.0 * len(entry['entities'])/total_shots), 2)
+				entry['percent'] =  round((100.0 * len(entry['entities']) // total_shots), 2)
 				types = {}
 				for e in entry['entities']:
 					types.setdefault(e['type'], [])
@@ -183,7 +182,8 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 	if entity_type=='Shot':
 		result = {
 		    'data': data,
-		    'looks_correct': all([c==counts.values()[0] for c in counts.values()]),
+		    'looks_correct': all([c==list(counts.values())[0]
+		                          for c in counts.values()]),
 		    #'text': text,
 		    'total_shots': total_shots,
 		    'total_frames': total_frames
@@ -257,7 +257,7 @@ class StatusGrid(Controller):
 
 	def __init__(self, parent, app, data, entity_type, projectname):
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._sourcedata = self.get_data(data)
 		self._assume_length = None
 
@@ -345,7 +345,7 @@ class StatusGrid(Controller):
 				if self._entity_type == 'Shot':
 					seqs = [s['seqname'] for s in entry['entities']]
 					seqs = sorted(set(seqs))
-					seqs = map(seqnum, sorted(list(seqs)))
+					seqs = map2(seqnum, sorted(list(seqs)))
 				else:
 					seqs = ['']
 
@@ -378,7 +378,7 @@ class StatusGrid(Controller):
 				    'entities': len(entry['entities']),
 				    'Percent': int(entry['percent']),
 				    'Shot Ids': [e['id'] for e in entry['entities']],
-				    'projectname': self._projectname,
+				    'projectname': self.projectname,
 				    'entity_type': 'Task', # need this for getting task icons
 				    'link_type': self._entity_type,
 				    'hello': 'fa17-33'
@@ -387,7 +387,7 @@ class StatusGrid(Controller):
 					row_data.update({
 					    'Frames': entry['frames'],
 					    'Duration': time_pretty(entry['frames']),
-					    'Sequences': ', '.join(map(str, seqs))})
+					    'Sequences': ', '.join(map2(str, seqs))})
 				else:
 					types = []
 					for name, entities in entry['asset_types'].items():
@@ -416,7 +416,7 @@ class StatusWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._built = False
 
 		self.DICT = self.__dict__
@@ -425,9 +425,9 @@ class StatusWidget(QtGui.QWidget):
 		super(StatusWidget, self).showEvent(event)
 		if not self._built:
 			self.parent().setCursor(Qt.BusyCursor)
-			ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
-			self.data = shotcount(self._entity_type, self._projectname, ignore=ignore)
-			#self.setWindowTitle('Task Status - %s %ss' % (self._projectname.capitalize(), self._entity_type))
+			ignore = DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
+			self.data = shotcount(self._entity_type, self.projectname, ignore=ignore)
+			#self.setWindowTitle('Task Status - %s %ss' % (self.projectname.capitalize(), self._entity_type))
 			self.setupUi()
 			self._built = True
 			self.parent().setCursor(Qt.ArrowCursor)
@@ -465,7 +465,7 @@ class StatusWidget(QtGui.QWidget):
 		#self._data = self.get_data()
 
 		self.grid = StatusGrid(self, self.app19, self.data,
-		                       self._entity_type, self._projectname)
+		                       self._entity_type, self.projectname)
 
 		if GROUPING:
 			self.grid.setGroupingNEW('step')
@@ -542,20 +542,20 @@ class StatusWidget(QtGui.QWidget):
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
 			                      'AND retired=0 '
-			                      'ORDER BY code') % self._projectname)
+			                      'ORDER BY code') % self.projectname)
 			itemData = checkBoxCombo.makeComboEntries(seqs, icon=qicons2.shotgun.Shot,
 			                                          checkable=False, heyBobby='d2qdd')
 		else:
 			if ignore_asset_types:
 				assets = execute_query(('SELECT type FROM Asset where projectname="%s" '
-				                        'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
+				                        'AND retired=0 GROUP BY type ORDER BY type') % self.projectname)
 				key = 'type'
 				for ass in assets:
 					ass['code'] = ass['type']
 					ass['name'] = ass['type'].capitalize()
 			else:
 				assets = execute_query(('SELECT code FROM Asset where projectname="%s" '
-				                        'AND retired=0 ORDER BY code') % self._projectname)
+				                        'AND retired=0 ORDER BY code') % self.projectname)
 				key = 'code'
 
 			itemData = checkBoxCombo.makeComboEntries(assets, icon=qicons2.shotgun.Asser,
@@ -563,7 +563,7 @@ class StatusWidget(QtGui.QWidget):
 
 		combo = combo.IconCheckBoxCombo(self, itemData)
 
-		ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 		if ignore:
 			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
@@ -590,11 +590,11 @@ class StatusWidget(QtGui.QWidget):
 			if assume_length is None and self._entity_type=='Shot':
 				if self.assume_length_checkBox.isChecked():
 					assume_length = self.assume_length_spinBox.value()*24*60
-			self.data = shotcount(self._entity_type, self._projectname,
+			self.data = shotcount(self._entity_type, self.projectname,
 			                      assume_length, ignore)
 		else:
 			ignore_types = [item.code for item in self.ignore_types_combo.getCheckedData()]
-			self.data = shotcount(self._entity_type, self._projectname,
+			self.data = shotcount(self._entity_type, self.projectname,
 			                      ignore=ignore, ignore_types=ignore_types)
 		tm = time.time()
 
@@ -624,10 +624,10 @@ class StatusWidget(QtGui.QWidget):
 	#def onShow(self):
 	if SHOW_TEXT:
 		def show_text(self):
-			from qshot.qt.window import Dialog
-			text = shotcount(self._entity_type, self._projectname)['text']
+			from qshot.qt.widgets.dialogs import SomeOtherOldDialog
+			text = shotcount(self._entity_type, self.projectname)['text']
 
-			win = Dialog(self, title='Updates', text='\n'.join(text),
+			win = SomeOtherOldDialog(self, title='Updates', text='\n'.join(text),
 			             buttons=False,
 			             width=500, height=650, font='courier',
 			             horizontalLayout=False)
@@ -671,7 +671,7 @@ class StatusWidget(QtGui.QWidget):
 			steps_statuses.setdefault(d['step'], [])
 			steps_statuses[d['step']].append(d['status'])
 		self.afterStatusGridSelectionChanged.emit(
-		    self._entity_type, self._projectname, steps_statuses)
+		    self._entity_type, self.projectname, steps_statuses)
 
 _TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
@@ -747,7 +747,7 @@ class _LazyWidget(QtGui.QFrame):
 
 
 
-class StatusWindow(MainWindow):
+class StatusWindow(qtwindow.FunkyWindow):
 	afterSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	# separate signals emitted by SmScheduleBoard - clean up later
@@ -797,19 +797,19 @@ class StatusWindow(MainWindow):
 					self._ignoreSavedTabIndex = True
 				break
 
-	def settingsWrite(self):
-		settings = super(StatusWindow, self).settingsWrite()
+	def saveWindowSettings(self):
+		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
 	def showEvent(self, event):
-		self.restoreSettings()
+		self.restoreWindowSettings()
 		if _splashscreen:
 			_splashscreen.hide()
 		super(StatusWindow, self).showEvent(event)
 
-	def restoreSettings(self):
-		settings = super(StatusWindow, self).restoreSettings()
+	def restoreWindowSettings(self):
+		settings = super(StatusWindow, self).restoreWindowSettings()
 		selectedTab = settings.value('selectedTab', None)
 		if selectedTab and not self._ignoreSavedTabIndex:
 			self.tabWidget.setCurrentIndex(selectedTab)

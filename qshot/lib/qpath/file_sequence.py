@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import unicode, long
+from qshot.qsix import unicode, long, map2, range2
 
 import os, sys
 import logging
@@ -7,7 +7,6 @@ import logging
 import qshot
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
@@ -147,7 +146,7 @@ class FileSequence(object):
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
-			return self.files[i]
+			return self.files[key]
 		raise AttributeError("AttributeError: '%s' object has no attribute '%s'"\
 		                     % (self.__class__.__name__, key))
 
@@ -165,7 +164,7 @@ class FileSequence(object):
 		from copy import deepcopy
 		dupe = self.__class__(None)
 		dupe.__dict__ = deepcopy(self.__dict__)
-		return this
+		return dupe
 
 	def copy(self):
 		cop = self.__class__(None)
@@ -196,9 +195,9 @@ def padding(files, format=None, errors='strict'):
 	   '%03d'
 	'''
 	if hasattr(files[0], 'path'):
-		files = map(pathstr.splitnum, [f.path for f in files])
+		files = map2(pathstr.splitnum, [f.path for f in files])
 	else:
-		files = map(pathstr.splitnum, files)
+		files = map2(pathstr.splitnum, files)
 	lengths = [len(f[1]) for f in files]
 	lengths = set(lengths)
 	if len(lengths)>1:
@@ -265,7 +264,7 @@ def extract_frameranges(files, start=None, end=None):
 	if end is None:
 		end = framenums[-1]
 
-	for i in range(start, end+1):
+	for i in range2(start, end+1):
 		if i in framenums:
 			existing_frames.append(i)
 		else:

@@ -1,7 +1,10 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import map2
+
 import time
 import warnings
 
+from qshot import loggers
 from qshot import Path, api
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
@@ -9,11 +12,10 @@ from qshot.qgrid import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
-from qshot import loggers
 import qshot.gui.readers as rd
 
-from circlejerk import *
-from tabpanel import PagePanel
+from .circlejerk import *
+from .tabpanel import PagePanel
 
 
 class NoteTab(PagePanel):
@@ -116,10 +118,10 @@ class QloadTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
-		import qload.manage as qload
+		import qload.launch
 		import qload.gui.window as qload_window
 
-		app, window = qload.launch(self, show=False)
+		app, window = qload.launch.launch(self, show=False)
 		assert isinstance(window, qload_window.PublishedWindow)
 
 		self.qloadApp = app
@@ -139,7 +141,7 @@ class SeqList_on_AssPage(PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
-		ids = map(str, [x['id'] for x in parentPageData])
+		ids = map2(str, [x['id'] for x in parentPageData])
 		if parentPageData[0]['projectname'] in config_projects.link_asset_seq:
 			SHITTY_HACK = """
 			    SELECT Asset.id AS asset_id,
@@ -186,7 +188,7 @@ class SeqTab_Linked_Assets(PagePanel):
 			warnings.warn('knutsen/elias dont have asset/shot')
 			return
 
-		ids = map(str, [x['id'] for x in parentPageData])
+		ids = map2(str, [x['id'] for x in parentPageData])
 		SHITTY_HACK	= """
 	        SELECT Asset.id AS asset_id,
 	               Asset.code AS asset_code,
@@ -212,7 +214,7 @@ class ShotList_on_AssPage(PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
-		ids = map(str, [a['id'] for a in parentPageData])
+		ids = map2(str, [a['id'] for a in parentPageData])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
@@ -234,7 +236,7 @@ class ShotList_on_SlatePage(PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
-		ids = map(str, [a['id'] for a in parentPageData])
+		ids = map2(str, [a['id'] for a in parentPageData])
 ##		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
 ##FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
 ##LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`

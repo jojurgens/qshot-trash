@@ -5,43 +5,6 @@ from qshot.projectpaths.fix_paths import join_projectdir
 import qshot.projectpaths.version_path as vpath
 from qshot.sql.helpers import json_decode
 
-if 0:
-	# These lines help us anchor the diff correctly in BC
-	# final fixes - these may belong in different places
-	for cut in playback_shots:
-		cut['fps'] = _set_fps(cut, OPTIONS)
-		if cut['audio']:
-			if ':' not in cut['audio'] and not cut['audio'].replace('\\', '/').startswith('//'):
-				# same as above?
-				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
-				                           + '/' + cut['audio']), 'audio-4')
-	return OPTIONS, playback_shots
-
-
-def get_rid_of_stupid_aanerud_crap(shot, version, OPTIONS):
-	qshot.RAISE_HELL('get_rid_of_stupid_aanerud_crap')
-	qshot._LAST_UGLY_MOV_PLAYBACK_FIX
-	if not OPTIONS.get('fuck_mov_playback'):
-		return False
-	try:
-		metadata = json_decode(version['_metadata']) # Version._metadata
-	except:
-		return False
-	if 'converted_mov' not in metadata:
-		return False
-	entry = {
-		'_entity': shot or version,
-		'_version':version,
-		'code':    version['code'],
-		'cut_in':  _FrameNumber(version['source_in'], 'version:converted_mov:source_in'),
-		'cut_out': _FrameNumber(version['source_out'], 'version:converted_mov:source_out'),
-		'source':  _SourcePath(metadata['new_path'], 'version:converted_mov:source_out'),
-		'audio':   _AudioPath(metadata['new_audio'], 'version:converted_mov-audio'),
-		'audio_offset_frames': _AudioOffset(0, 'version:converted_mov-audio_offset'),
-		'hello-2sd2': 'je02w-02j'
-	}
-	return entry
-
 def add_shot_2021(shot, version, options):
 	# I'm, relatively certain that add_shot_2021 is used when playling
 	# cache_anim and blasts, while the older add_shot is used or renders,
@@ -108,7 +71,7 @@ def add_shot_2021(shot, version, options):
 	cut_entry['_version'] = version
 	return cut_entry
 
-
+"""
 def _shot_playback_range_2021(shot, version, options, **swallow):
 	meta = {'handles': options['play_handles']}
 
@@ -133,12 +96,10 @@ def _shot_playback_range_2021(shot, version, options, **swallow):
 
 	return cut_in, cut_out, audio, audio_offset, meta
 
-
 def _replace_stupid_mayamovs(shot, version):
 	qshot.RAISE_HELL('_replace_stupid_mayamovs')
 	imgseqpath = vpath._ugly_mayamov_hack__output_path(shot, version)
 	return imgseqpath, shot['cut_in'], shot['cut_out']
-
 
 def _animatic_shot_2021(e, version):
 	qshot.RAISE_HELL('_animatic_shot_2021')
@@ -160,3 +121,4 @@ def _animatic_shot_2021(e, version):
 		    'audio_offset_frames': _AudioOffset(0, 'ldjklwejw'),
 		}
 		return cut
+"""

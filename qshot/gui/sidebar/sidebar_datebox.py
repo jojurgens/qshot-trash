@@ -3,6 +3,7 @@
 # Last seen in 027b349377b9da85ad1bf93b217e24250cf784c8
 
 from __future__ import print_function
+from __future__ import absolute_import
 import time
 import datetime as dt
 import pprint
@@ -14,8 +15,8 @@ import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
-from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 from qshot import loggers
+from . import sidebar_box2
 PRINT_CONDITIONS = False
 
 class DateBox(sidebar_box2.Box2):
@@ -331,8 +332,6 @@ class ShotVersionDateBox(VersionDateBox):
 		else:
 			# Hack, ensure query will return nothing
 			result = ['id', 'is', -1]
-		##if PRINT_CONDITIONS:
-		##	pprint.pprint(result)
 		self._previousResult = result
 		self._previousCall = time.time()
 		return result

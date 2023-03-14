@@ -1,3 +1,4 @@
+from __future__ import division
 import os, sys
 import qshot
 from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
@@ -5,6 +6,20 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
+from qshot.qsix import unicode
+
+"""
+FUCK MAya 2022
+
+from PySide2 import QtWidgets
+line = QtWidgets.QLineEdit()
+frameWidth = line.style().pixelMetric(QtWidgets.QStyle.PM_DefaultFrameWidth)
+# Error: Internal C++ object (PySide2.QtWidgets.QProxyStyle) already deleted.
+
+from qshot.qt.widgets.lineEdit2 import _demo
+_demo()
+
+"""
 
 
 class FunkyLineEdit(qtw.LineEdit):
@@ -125,6 +140,7 @@ class FunkyLineEdit(qtw.LineEdit):
 		# Tab isn't picked up by keyPressEvent - or so it seems, so using event()
 		if QT_VERSION=='PySide2':
 			# event may be PySide2.QtWidgets.QWidgetItem?
+			qshot._PY3_ERRORS.append('FunkyLineEdit.event()')
 			if not hasattr(event, 'type'):
 				return super(FunkyLineEdit, self).event(event)
 		if event.type() == QtCore.QEvent.KeyPress:
@@ -167,7 +183,8 @@ class FunkyLineEdit(qtw.LineEdit):
 		                               "2px; padding-right: 4px;}")
 		self.clearButton.hide()
 
-		frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+		frameWidth = self._frameWidth(quiet=False)
+
 		self.setStyleSheet("QLineEdit { padding-right: %spx;}"
 		                   % (self.clearButton.sizeHint().width() + frameWidth - 2))
 		msz = self.minimumSizeHint()
@@ -177,11 +194,18 @@ class FunkyLineEdit(qtw.LineEdit):
 		self.clearButton.clicked[bool].connect(self.clear)
 		return self.clearButton
 
+	def _frameWidth(self, quiet=True):
+		if '2022' in sys.executable:
+			# This fails in Maya 2022 for some bizarre reason
+			return 1
+		else:
+			return self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
+
 	def resizeEvent(self,  evt):
 		if self.clearButton:
 			sz = self.clearButton.sizeHint()
-			frameWidth = self.style().pixelMetric(QtGui.QStyle.PM_DefaultFrameWidth)
-			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())/2)
+			frameWidth = self._frameWidth()
+			self.clearButton.move(self.rect().right() - frameWidth - sz.width(), (self.rect().bottom() + 1 - sz.height())//2)
 
 	def setHighlightingEnabled(self, state):
 		if state:
@@ -250,6 +274,13 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 		Determines whether input is valid. The pos parameter indicates the
 		position in the string. Reimplemented in the various subclasses.
 		"""
+		if qshot.qt._PYSIDE2:
+			# figure out what to use below
+			# QtGui.QValidator.State.Acceptable
+			# QtGui.QValidator.State.Intermediate
+			# QtGui.QValidator.State.Invalid
+			return super(FunkyFloatEdit, self).validate(text, pos)
+
 		foo, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
 
 		validText = ''.join([x for x in text if x in self._allowed])
@@ -286,7 +317,7 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 		vals = value.split(':')
 		t, hours = divmod(float(vals[0]), 24)
 		t, minutes = divmod(float(vals[1]), 60)
-		minutes = minutes / 60.0
+		minutes = minutes // 60.0
 		return hours + minutes
 
 	def value(self):

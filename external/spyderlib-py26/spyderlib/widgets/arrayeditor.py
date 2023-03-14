@@ -218,13 +218,13 @@ class ArrayModel(QAbstractTableModel):
                 val = complex(value)
                 if not val.imag:
                     val = val.real
-            except ValueError, e:
+            except ValueError as e:
                 QMessageBox.critical(self.dialog, "Error",
                                      "Value error: %s" % str(e))
                 return False
         try:
             self.test_array[0] = val # will raise an Exception eventually
-        except OverflowError, e:
+        except OverflowError as e:
             print type(e.message)
             QMessageBox.critical(self.dialog, "Error",
                                  "Overflow error: %s" % e.message)

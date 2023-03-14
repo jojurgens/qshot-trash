@@ -6,6 +6,7 @@ import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
+from qshot.qsix import map2
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -27,17 +28,18 @@ SHOW_TEXT = False
 
 import qshot
 from qshot import Path
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons2
+import qshot.qt.window as qtwindow
 import qshot.qt.qtwidgets as qwidgets
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qt.window import MainWindow
-import qshot.lib.debug as debug
 import qshot.apps.taskstatus.shot_status as shot_status
 import qshot.apps.taskstatus.config as tsconfig
 from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 import qshot.apps.taskstatus.grids as grids
+
 
 
 
@@ -113,7 +115,7 @@ class ToolBar(QtGui.QWidget):
 	def __init__(self, parent, entity_type, projectname):
 		super(ToolBar, self).__init__(parent)
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 
 		self.toolBarLayout = QtGui.QHBoxLayout()
 		self.setLayout(self.toolBarLayout)
@@ -122,12 +124,9 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
 		if qshot.DEBUGMODE:
-			wingButton = debug.build_wing_button(self)
-			reloadButton = debug.build_reload_button(self)
-			logButton = debug.build_logwindow_button(self)
-			self.toolBarLayout.addWidget(wingButton)
-			self.toolBarLayout.addWidget(reloadButton)
-			self.toolBarLayout.addWidget(logButton)
+			qdebug_widgets.makeWingButton(self, self.toolBarLayout)
+			qdebug_widgets.makeReloadButton(self, self.toolBarLayout)
+			qdebug_widgets.makeLogWindowButton(self, self.toolBarLayout)
 
 		_addSpacer(self.toolBarLayout)
 		self.displayLabel = QtGui.QLabel('Show Statuses:')
@@ -175,7 +174,7 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY.get(self._projectname, []))
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY.get(self.projectname, []))
 		if weeks:
 			weeks.reverse()
 			for week, date, label, cachefile in weeks:
@@ -217,7 +216,7 @@ class ToolBar(QtGui.QWidget):
 				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
 		fc_layout.addWidget(label)
 
-		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
+		entities = shot_status._combo__get_entities(self._entity_type, self.projectname,
 		                                            ignore_asset_types)
 
 		if self._entity_type == 'Asset' and ignore_asset_types:
@@ -229,7 +228,7 @@ class ToolBar(QtGui.QWidget):
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 
-		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 		if ignore:
 			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
@@ -265,7 +264,7 @@ class StatusWidget(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self._entity_type = entity_type
-		self._projectname = projectname
+		self.projectname = projectname
 		self._built = False
 		self._cachedData = None
 		self.app19 = qshot.connect_app2018(self, app, 'TaskStatus/StatusWidget')
@@ -287,9 +286,9 @@ class StatusWidget(QtGui.QWidget):
 		if hasattr(self, '_toolBar'):
 			ignore = self._toolBar.ignore_combo.getCheckedData()
 		else:
-			ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+			ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 
-		data = self.app19.get_data(self._entity_type, self._projectname,
+		data = self.app19.get_data(self._entity_type, self.projectname,
 		                         snapshot, forceRefresh=forceRefresh,
 		                         ignore=ignore, conform_length=True)
 		self._sourceData, self._displayData = data[0], data[2]
@@ -301,12 +300,12 @@ class StatusWidget(QtGui.QWidget):
 
 	def build(self):
 		self.parent().setCursor(Qt.BusyCursor)
-		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
+		ignore = tsconfig.DEFAULT_IGNORE.get(self.projectname,{}).get(self._entity_type)
 
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
-		self._toolBar = ToolBar(self, self._entity_type, self._projectname)
+		self._toolBar = ToolBar(self, self._entity_type, self.projectname)
 		self._toolBar.requestReload.connect(lambda: self.refresh(forceRefresh=True))
 
 		self.gridParent = QtGui.QVBoxLayout()
@@ -359,16 +358,16 @@ class StatusWidget(QtGui.QWidget):
 	def _buildGrids(self):
 		self.getData()
 		self.grid = grids.StatusGrid(self, self.app19, self._displayData,
-		                       self._entity_type, self._projectname,
+		                       self._entity_type, self.projectname,
 		                       objectName2018=('StatusGrid-%s/%s'
-		                                       % (self._entity_type, self._projectname)))
+		                                       % (self._entity_type, self.projectname)))
 		self.load(self._displayData)
 		self.detailsPanel = None
 		# History Panel, go to Hell
-		##if self._projectname=='sabeltann':
+		##if self.projectname=='sabeltann':
 		##	self.detailsPanel = None
 		##else:
-		##	self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
+		##	self.detailsPanel = DetailsPanel(self, self._entity_type, self.projectname)
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -400,8 +399,8 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				data['duration'] = '(unknown)'
 		else:
-			data['total_frames'] = tsconfig.TOTAL_FRAMES.get(self._projectname, 0)
-			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES.get(self._projectname, 0))
+			data['total_frames'] = tsconfig.TOTAL_FRAMES.get(self.projectname, 0)
+			data['duration'] = time_pretty(tsconfig.TOTAL_FRAMES.get(self.projectname, 0))
 
 		if self._entity_type=='Shot':
 			self.label_totalCount.setText(
@@ -443,14 +442,14 @@ class StatusWidget(QtGui.QWidget):
 			rows = gridSelectionData['selectedRowsData']
 			if rows:
 				steps = list(set([row[COL.step] for row in rows]))
-				weekdata = self.app19.weekdata(self._projectname, steps)
+				weekdata = self.app19.weekdata(self.projectname, steps)
 				self.detailsPanel.load(weekdata)
 			else:
 				items = self.grid.selectedItems()
 				if items and items[0].isGroupingRow:
 					step = items[0].itemData[0]['value'].lower()
 					step = step.split('>')[1].split('<')[0]
-					weekdata = self.app19.weekdata(self._projectname, step)
+					weekdata = self.app19.weekdata(self.projectname, step)
 					self.detailsPanel.load(weekdata)
 				else:
 					self.detailsPanel.grid._clearGrid()
@@ -468,7 +467,7 @@ class StatusWidget(QtGui.QWidget):
 			else:
 				steps_statuses[STEP].append(STATUS)
 
-		self.afterStatusGridSelectionChanged.emit(self._entity_type, self._projectname,
+		self.afterStatusGridSelectionChanged.emit(self._entity_type, self.projectname,
 		                                          steps_statuses)
 
 
@@ -552,7 +551,7 @@ class _LazyWidget(QtGui.QFrame):
 		return self.child_widget
 
 
-class StatusWindow(MainWindow):
+class StatusWindow(qtwindow.FunkyWindow):
 	afterStatusGridSelectionChanged = QtCore.pyqtSignal(str, str, dict) # @2qr2-1
 
 	# separate signals emitted by SmScheduleBoard - clean up later
@@ -561,8 +560,12 @@ class StatusWindow(MainWindow):
 	_windowShown = QtCore.Signal()
 
 	def __init__(self, parent, defaultWidth=None, defaultHeight=None, app=None):
+		super(StatusWindow, self).__init__(parent,
+										   autoSaveSettings = True,
+										   autoRestoreSettings = True,
+										   windowId = 'StatusWindow')
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow3'
-		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
+
 		self.DICT = self.__dict__
 		self.app19 = qshot.connect_app2018(self, app)
 		self.setWindowTitle('Task Status - Qshot %s' % qshot.__version__)
@@ -590,7 +593,7 @@ class StatusWindow(MainWindow):
 				widget = StatusWidget(self.tabWidget, self.app19, entity_type, projectname)
 			else:
 				# We use an older version of TaskStatus for the asset tab
-				import gui_asset
+				from . import gui_asset
 				widget = gui_asset.StatusWidget(self, self.app19, 'Asset', projectname)
 			widget.afterStatusGridSelectionChanged.connect(
 			    lambda *x: self.afterStatusGridSelectionChanged.emit(*x))
@@ -609,19 +612,20 @@ class StatusWindow(MainWindow):
 					self._ignoreSavedTabIndex = True
 				break
 
-	def settingsWrite(self):
-		settings = super(StatusWindow, self).settingsWrite()
+	def saveWindowSettings(self):
+		settings = super(StatusWindow, self).saveWindowSettings()
 		settings.setValue('selectedTab', self.tabWidget.currentIndex())
 		return settings
 
-	def restoreSettings(self):
-		settings = super(StatusWindow, self).restoreSettings()
-		selectedTab = settings.value('selectedTab', None)
-		if selectedTab and not self._ignoreSavedTabIndex:
-			self.tabWidget.setCurrentIndex(selectedTab)
+	def restoreWindowSettings(self):
+		settings = super(StatusWindow, self).restoreWindowSettings()
+		if settings:
+			selectedTab = settings.value('selectedTab', None)
+			if selectedTab and not self._ignoreSavedTabIndex:
+				self.tabWidget.setCurrentIndex(selectedTab)
 
 	def showEvent(self, event):
-		self.restoreSettings()
+		self.restoreWindowSettings() # huh?
 		self._windowShown.emit()
 		super(StatusWindow, self).showEvent(event)
 
@@ -642,9 +646,9 @@ class SettingsWidget(QtGui.QDialog):
 		self.ui.setupUi(self)
 
 		statuses = self.app19.summary_statuses()
-		self.ui.w_none.setText(' '.join(map(str, statuses['NONE'])))
-		self.ui.w_work.setText(' '.join(map(str, statuses['WORK'])))
-		self.ui.w_done.setText(' '.join(map(str, statuses['DONE'])))
+		self.ui.w_none.setText(' '.join(map2(str, statuses['NONE'])))
+		self.ui.w_work.setText(' '.join(map2(str, statuses['WORK'])))
+		self.ui.w_done.setText(' '.join(map2(str, statuses['DONE'])))
 
 		for group in ('NONE', 'WORK', 'DONE'):
 			groupItem = QtGui.QTreeWidgetItem(self.ui.treeWidget)
@@ -668,10 +672,3 @@ class SettingsWidget(QtGui.QDialog):
 
 	def reject(self):
 		super(SettingsWidget, self).reject()
-
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	import qshot.apps.taskstatus.app as app
-	app = app.StatusApp()
-	qapp.exec_()

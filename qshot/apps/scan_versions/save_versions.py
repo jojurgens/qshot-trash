@@ -8,6 +8,7 @@ import qshot.thumbnail
 from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
 
 from qshot import loggers
+from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
@@ -132,7 +133,10 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 			version_args['_filetypes'] = fv.filetypes
 
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
-			version_args['_filetypes'].append('mov')
+			if version_args['_filetypes']:
+				version_args['_filetypes'] += ',mov'
+			else:
+				version_args['_filetypes'] = 'mov'
 
 		UPDATES = []
 		if not sequence and shot:

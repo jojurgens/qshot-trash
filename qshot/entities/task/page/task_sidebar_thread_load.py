@@ -9,7 +9,7 @@ import qshot.config.tasks as config_tasks
 from qshot.entities.task.page import BOXNAMES
 from qshot import loggers
 from qshot import loggers as _loggers2
-import task_sidebar_load
+from . import task_sidebar_load
 
 PROJECTCACHE = api.cache.ProjectCache()
 
@@ -90,7 +90,7 @@ class BoxLoader(QtCore.QObject):
 		self._log.nag('Start TaskFilterBox thread')
 
 		# Run thread command directly in mainthhread if using SqLite
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			thread.run()
 		else:
 			thread.start()

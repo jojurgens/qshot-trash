@@ -1,6 +1,8 @@
 
+from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -93,6 +95,7 @@ class Ui_Form(object):
 		self.f_year.setObjectName(_fromUtf8("f_year"))
 		self.f_year.addItem(_fromUtf8(""))
 		self.f_year.setItemText(0, _fromUtf8(""))
+		self.f_year.addItem(_fromUtf8(""))
 		self.f_year.addItem(_fromUtf8(""))
 		self.f_year.addItem(_fromUtf8(""))
 		self.f_year.addItem(_fromUtf8(""))
@@ -242,35 +245,35 @@ class Ui_Form(object):
 		self.f_status.setItemText(0, _fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon5, _fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/bug.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon7, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
 
@@ -290,51 +293,51 @@ class Ui_Form(object):
 		self.f_project_type.setItemText(0, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/commercial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/commercial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon8, _fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/design.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/design.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon9, _fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/feature.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/feature_film.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon10, _fromUtf8(""))
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/illustration.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/illustration.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon11, _fromUtf8(""))
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon12, _fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/music_video.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/music_video.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon13, _fromUtf8(""))
 
 		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/short_film.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/short_film.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon14, _fromUtf8(""))
 
 		icon15 = QtGui.QIcon()
-		icon15.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/promotion.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon15.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/promotion.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon15, _fromUtf8(""))
 
 		icon16 = QtGui.QIcon()
-		icon16.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/reversioning.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon16.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/reversioning.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon16, _fromUtf8(""))
 
 		icon17 = QtGui.QIcon()
-		icon17.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/stills.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon17.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/stills.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon17, _fromUtf8(""))
 
 		icon18 = QtGui.QIcon()
-		icon18.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/tv_series.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon18.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/tv_series.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon18, _fromUtf8(""))
 
 		icon19 = QtGui.QIcon()
-		icon19.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon19.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon19, _fromUtf8(""))
 		self.formLayout_3.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_project_type)
 
@@ -354,27 +357,27 @@ class Ui_Form(object):
 		self.f_technique.setItemText(0, _fromUtf8(""))
 
 		icon20 = QtGui.QIcon()
-		icon20.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/3d.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon20.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/3d.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon20, _fromUtf8(""))
 
 		icon21 = QtGui.QIcon()
-		icon21.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/2d_digital.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon21.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/2d_digital.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon21, _fromUtf8(""))
 
 		icon22 = QtGui.QIcon()
-		icon22.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/2d_hand_drawn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon22.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/2d_hand_drawn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon22, _fromUtf8(""))
 
 		icon23 = QtGui.QIcon()
-		icon23.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/editorial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon23.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/editorial.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon23, _fromUtf8(""))
 
 		icon24 = QtGui.QIcon()
-		icon24.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon24.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/misc.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon24, _fromUtf8(""))
 
 		icon25 = QtGui.QIcon()
-		icon25.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot-dev/qshot/entities/project/page/technique/stop_motion2.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon25.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/technique/stop_motion.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_technique.addItem(icon25, _fromUtf8(""))
 		self.formLayout_3.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_technique)
 		self.verticalLayout.addLayout(self.formLayout_3)
@@ -414,7 +417,7 @@ class Ui_Form(object):
 		self.b_open_root.setText(_fromUtf8(""))
 
 		icon26 = QtGui.QIcon()
-		icon26.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon26.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon26)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -425,7 +428,7 @@ class Ui_Form(object):
 		self.b_select_root.setText(_fromUtf8(""))
 
 		icon27 = QtGui.QIcon()
-		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon27)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
@@ -792,35 +795,36 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.productLabel_2.setText(_translate("Form", "Client", None))
+		self.productLabel_2.setText(_translate("Form", "Product", None))
 		self.agencyLabel.setText(_translate("Form", "Agency", None))
 		self.nameLabel.setText(_translate("Form", "Name", None))
 		self.codeLabel.setText(_translate("Form", "Code", None))
 		self.yearLabel_2.setText(_translate("Form", "Year", None))
 		self.f_name.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.f_code.setWhatsThis(_translate("Form", "single_entity_save", None))
-		self.f_year.setItemText(1, _translate("Form", "2014", None))
-		self.f_year.setItemText(2, _translate("Form", "2013", None))
-		self.f_year.setItemText(3, _translate("Form", "2012", None))
-		self.f_year.setItemText(4, _translate("Form", "2011", None))
-		self.f_year.setItemText(5, _translate("Form", "2010", None))
-		self.f_year.setItemText(6, _translate("Form", "2009", None))
-		self.f_year.setItemText(7, _translate("Form", "2008", None))
-		self.f_year.setItemText(8, _translate("Form", "2007", None))
-		self.f_year.setItemText(9, _translate("Form", "2006", None))
-		self.f_year.setItemText(10, _translate("Form", "2005", None))
-		self.f_year.setItemText(11, _translate("Form", "2004", None))
-		self.f_year.setItemText(12, _translate("Form", "2003", None))
-		self.f_year.setItemText(13, _translate("Form", "2002", None))
-		self.f_year.setItemText(14, _translate("Form", "2001", None))
-		self.f_year.setItemText(15, _translate("Form", "2000", None))
-		self.f_year.setItemText(16, _translate("Form", "1999", None))
-		self.f_year.setItemText(17, _translate("Form", "1998", None))
-		self.f_year.setItemText(18, _translate("Form", "1997", None))
-		self.f_year.setItemText(19, _translate("Form", "1996", None))
-		self.f_year.setItemText(20, _translate("Form", "1995", None))
-		self.f_year.setItemText(21, _translate("Form", "1994", None))
-		self.f_year.setItemText(22, _translate("Form", "1993", None))
+		self.f_year.setItemText(1, _translate("Form", "2015", None))
+		self.f_year.setItemText(2, _translate("Form", "2014", None))
+		self.f_year.setItemText(3, _translate("Form", "2013", None))
+		self.f_year.setItemText(4, _translate("Form", "2012", None))
+		self.f_year.setItemText(5, _translate("Form", "2011", None))
+		self.f_year.setItemText(6, _translate("Form", "2010", None))
+		self.f_year.setItemText(7, _translate("Form", "2009", None))
+		self.f_year.setItemText(8, _translate("Form", "2008", None))
+		self.f_year.setItemText(9, _translate("Form", "2007", None))
+		self.f_year.setItemText(10, _translate("Form", "2006", None))
+		self.f_year.setItemText(11, _translate("Form", "2005", None))
+		self.f_year.setItemText(12, _translate("Form", "2004", None))
+		self.f_year.setItemText(13, _translate("Form", "2003", None))
+		self.f_year.setItemText(14, _translate("Form", "2002", None))
+		self.f_year.setItemText(15, _translate("Form", "2001", None))
+		self.f_year.setItemText(16, _translate("Form", "2000", None))
+		self.f_year.setItemText(17, _translate("Form", "1999", None))
+		self.f_year.setItemText(18, _translate("Form", "1998", None))
+		self.f_year.setItemText(19, _translate("Form", "1997", None))
+		self.f_year.setItemText(20, _translate("Form", "1996", None))
+		self.f_year.setItemText(21, _translate("Form", "1995", None))
+		self.f_year.setItemText(22, _translate("Form", "1994", None))
+		self.f_year.setItemText(23, _translate("Form", "1993", None))
 		self.xlb_12.setText(_translate("Form", "Status", None))
 		self.f_status.setItemText(1, _translate("Form", "Pitch", None))
 		self.f_status.setItemText(2, _translate("Form", "Active", None))

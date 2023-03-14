@@ -1,5 +1,7 @@
 import os, sys, imp
 from qshot import Path
+from qshot.apps import qproject
+from qshot.qsix import map2
 
 _MODULES = {}
 _DEPRECATED_PAGES = ('qube', 'qa_hours', 'qa_activities')
@@ -43,20 +45,32 @@ def get_page_module(page_type, projectname, what, default=None):
 		return module
 
 	module = None
-	shitdir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
-	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
+	package_dir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
+	module_path = '%s/%s_%s.py' % (package_dir, page_type, what)
 
-	# @import_error_wtf
+	if page_type in map2(str.lower, qproject.ENTITY_TYPES) and page_type not in ('project', ):
+		qproject_page = qshot.ROOT + '/apps/qproject/gui/pages/%s' % page_type
+		if os.path.exists(qproject_page):
+			package_dir = qproject_page
+			module_path = '%s/%s_%s.py' % (qproject_page, page_type, what)
+		# Look for single-page modules in qproject/pages
+		# too much hassle at this point, but could be useful
+		##qproject_pages = qshot.ROOT + '/apps/qproject/gui/pages'
+		##if os.path.exists('%s/%s.py' % (qproject_pages, page_type)):
+		##	found_module = imp.find_module(page_type, [qproject_pages])
+		##	module = imp.load_module(page_type, *found_module)
+		##	return module
+
 	# Module name must use '/' instead of '.' - otherwise we get some strange
 	# errors when importing the same modules with standard Python `import`
-	module_name = shitdir.split('qshot')[-1]
+	module_name = package_dir.split('qshot')[-1]
 	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
 	if module_name in _MODULES:
 		module = _MODULES[module_name]
 	elif os.path.exists(module_path):
 		module = imp.load_module(module_name,
-		                         *imp.find_module(page_type+'_'+what, [shitdir]))
+		                         *imp.find_module(page_type+'_'+what, [package_dir]))
 		_MODULES[module_name] = module
 	if not module:
 		return default

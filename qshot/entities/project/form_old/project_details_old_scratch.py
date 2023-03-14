@@ -2,6 +2,8 @@
 
 # Absolute crap code. Most of this is deprecated or should be
 
+from qshot.qsix import basestring, unicode, long, map2, range2
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -54,7 +56,7 @@ def load(self, rows, blockSignals=False):
 
 	try:
 		self.gui.f_id.blockSignals(True)
-		self.gui.f_id.setText(','.join(map(str, [row['id'] for row in rows])))
+		self.gui.f_id.setText(','.join(map2(str, [row['id'] for row in rows])))
 		self.gui.f_id.blockSignals(False)
 	except:
 		LOG.debug('missing id field')
@@ -130,7 +132,7 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 
 			# remove 'multiple values' entry frtom combo if it has been set
 			# THIS DOESNT WORK!
-			items = [widget.itemText(i) for i in range(widget.count())]
+			items = [widget.itemText(i) for i in range2(widget.count())]
 			if 'multiple values' in items:
 				widget.removeItem(widget.count()-1)
 
@@ -166,7 +168,7 @@ def set_multi_enable_state(self):
 
 
 def is_enabled(widget):
-	LOG.debug('')
+	#LOG.debug('')
 	if isinstance(widget, (QtGui.QLineEdit, QtGui.QComboBox)):
 		return widget.isEnabled()
 	return widget.isEnabled()
@@ -288,6 +290,7 @@ def create(self, values):
 		return
 
 	if self.page_type=='Project':
+		# Just set code to same as name
 		if not values['name']:
 			import qshot.lib.helpers as h
 			values['name'] = values['code']#h.str_safe(values['name'])
@@ -306,26 +309,49 @@ def create(self, values):
 		import qshot.lib.helpers as h
 		values['code'] = h.str_safe(values['name'], scandinavian=True).lower()
 
-	import qshot.sql.model as m
-	projectnames = m.Project.find(m.Project.code==values['code'])
-	if projectnames:
-		QtGui.QMessageBox.warning(self,
-	                    'Duplicate name', "A project with the code '%s' already exists. Please choose something else" % values['code'],
-	                    QtGui.QMessageBox.Ok)
-		return
+	showed_error = None
+	def error_callback(message):
+		showed_error = message
+		QtGui.QMessageBox.critical(self, 'Error', message)
 
-	ENTITY = m.Project(**values)
+	from qshot.api import create
+	projectrecord = create._create_entity(entity_type='Project',
+										  assert_unique = True,
+										  add_to_session = True,
+										  commit = True,
+										  return_type = 'record',
+										  validate_columns_exist = False,
+										  debug = None,
+										  error_callback = error_callback,
+										  **values)
+	if not projectrecord:
+		if showed_error:
+			# Something failed during project creation, but an error message
+			# has already been displayed to the user, so just abort
+			return
+		else:
+			raise RuntimeError('Shit got sick while creating project')
 
-	for key, value in values.items():
-		if getattr(ENTITY, key, None) != value:
-			LOG.critical('Possibly not saved: %s (%s)' % (key,value))
+##	import qshot.sql.model as m
+##	projectnames = m.Project.find(m.Project.code==values['code'])
+##	if projectnames:
+##		QtGui.QMessageBox.warning(self,
+##	                    'Duplicate name', "A project with the code '%s' already exists. Please choose something else" % values['code'],
+##	                    QtGui.QMessageBox.Ok)
+##		return
+##
+##	ENTITY = m.Project(**values)
+##
+##	for key, value in values.items():
+##		if getattr(ENTITY, key, None) != value:
+##			LOG.critical('Possibly not saved: %s (%s)' % (key,value))
+##
+##	ENTITY.add_to_session(True)
 
-	ENTITY.add_to_session(True)
-
-	self.gui.f_id.setText(str(ENTITY.id))
+	self.gui.f_id.setText(str(projectrecord.id))
 
 	self.dirty = False
-	self.initial_values = [ENTITY.extract()]
+	self.initial_values = [projectrecord.extract()]
 	return self.initial_values
 
 
@@ -343,7 +369,7 @@ def save(self, values):
 		#self._sig_detailpage_save_new.emit(new_projects)
 		return new_projects
 	else:
-		db_ids = map(int, db_ids.split(','))
+		db_ids = map2(int, db_ids.split(','))
 
 	if not hasattr(self, '_table'):
 		LOG.critical("self._table.query() ERROR")

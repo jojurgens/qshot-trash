@@ -1,6 +1,7 @@
 import qshot.entities.skattefunn.page.skattefunn_sidebar as sb
 from qshot.entities.skattefunn.page.skattefunn_sidebar import *
 import qshot.entities.gitlog.page.gitlog_config as conf
+from qshot.qsix import range2
 
 class SideBar(sb.SideBar):
 	page_type = 'GitLog'
@@ -103,7 +104,7 @@ class Box_ComboFilters(sidebar_box2.ComboFilterBox):
 		"""Config for what combos to show in box"""
 		import calendar
 		months = []
-		for i in range(1, 13):
+		for i in range2(1, 13):
 			months.append({
 			    'code': i,
 			    'name': calendar.month_name[i],

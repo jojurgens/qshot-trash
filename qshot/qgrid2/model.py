@@ -1,4 +1,6 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring
+from qshot.qsix import range2
 
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
@@ -22,7 +24,7 @@ _CACHE_ITEMS = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 
-ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
+##ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
 class ModelFuckFail(Exception):
 	pass
@@ -237,7 +239,7 @@ class TreeItem(object):
 	def removeChildren(self, position, count):
 		if position < 0 or position + count > len(self.childItems):
 			return False
-		for row in range(count):
+		for row in range2(count):
 			self.childItems.pop(position)
 		return True
 
@@ -284,6 +286,20 @@ class GroupItem(RootItem):
 	def __repr__(self):
 		return ("<GroupItem '%s' at %s>'"
 		        % (self.groupKey, hex(id(self)).upper().replace('X', 'x')))
+
+	def childRows(self):
+		"""Returns all rows (not child groups) under this group. """
+		rowList = []
+		def recurseChildren(group, rowList=None):
+			children = group.childItems
+			if isinstance(children[0], GroupItem):
+				for childGroup in children:
+					recurseChildren(childGroup, rowList)
+			else:
+				for treeItem in children:
+					rowList.append(treeItem)
+			return rowList
+		return recurseChildren(self, rowList)
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
@@ -430,7 +446,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
 		columnConfig = self.COLUMNS._columns_[section]
-##		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
 			if 'headerName' in columnConfig:
@@ -468,17 +483,22 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if parent.internalPointer().isGroupingRow:
 					if qgrid_config.PRINT_MODEL_ERRORS > 1:
 						# Really not sure about this
-						print("ModelFuckFail: groupRow child index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+						print("model error: groupRow child index called with"
+							  " invalid parent column (%i)" % colNum)
+						#return QtCore.QModelIndex()
 				else:
 					parent.column()
-					print("ModelFuckFail: index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+					print("model error: index called with invalid"
+						  " parent column (%i)" % colNum)
+					#return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0:
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
 			if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
-				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, colNum))
+				print("model error: Called Model.index() with negative numbers(%i/%i)"
+								 " - caller:'%s'" % (row, colNum, caller))
 			return QtCore.QModelIndex() # breakpoint
 
 		#-----------------------------------------------------------------------
@@ -498,12 +518,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if parentItem.childItems:
 			parentChildCount = len(parentItem.childItems)
 			if row >= parentChildCount:  # ModelTest
-				if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
+				if not qgrid_config.MODELTEST \
+				   and qgrid_config.PRINT_MODEL_ERRORS:
 					if parentItem.isGroupingRow:
-						print('ModelFuckFail - groupRow child: Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - groupRow child:'' Called Model.index()'
+							  ' with too high row number (%i/%i) - caller: %s'
 							  % (row, parentChildCount, caller))
 					else:
-						print('ModelFuckFail - Called Model.index() with too high row number (%i/%i) - caller: %s' \
+						print('model error - Called Model.index() with too'
+							  ' high row number (%i/%i) - caller: %s' \
 							  % (row, parentChildCount, caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
@@ -665,7 +688,7 @@ class TreeModel(_TreeModelCore):
 		self._controller = controller
 		self._storeClass = storeClass
 
-		#self.objectName2018 = qshot.qt.setStrictObjectName(self, objectName2018)
+		#self.setObjectName(objectName2018)
 
 		# We ought to be able to set grouping right here during init, but Qgrid
 		# just loads nothing then. Refactor next year (2023)
@@ -679,7 +702,8 @@ class TreeModel(_TreeModelCore):
 		headers = self.COLUMNS.getColumnNames()
 		if _UGLY_OLD_GETITEM_METHOD:
 			self.PREVIOUS_GOT_ITEMS2 = []
-		self.rootItem = RootItem(headers, root=True, caller='Mod.__init__') # move this down to store
+		self.rootItem = RootItem(headers, root=True,
+		                         caller='Mod.__init__') # move this down to store
 		self.setupModelData(caller='Mod.__init__')
 
 	def clear(self, secret=''):
@@ -690,12 +714,6 @@ class TreeModel(_TreeModelCore):
 			self.rootItem._store.clear()
 		self.layoutChanged.emit()
 	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
-	"""
-	def _grouping(self):
-		if self.modelGroupBy2:
-			assert self.modelGroupBy2==self.savedSettings.grouping2018
-		return self.savedSettings.grouping2018
-	"""
 
 	def setGrouping(self, grouping, caller='', secret=''):
 		if not secret: qshot.RAISE_HELL('Model.setGrouping')
@@ -772,6 +790,26 @@ class TreeModel(_TreeModelCore):
 	def sort(self, numcol, order, _initial_sort=False, secret='', check=True):
 		if check and self._checkThingsBeforeSort(numcol, order, _initial_sort) is False:
 			return
+		column = self.COLUMNS.get(numcol)
+		if self.modelGroupBy2 and any([x['column']=='Batch' for x in self.modelGroupBy2]):
+			if order != self.modelSortConfig['direction'] \
+			   or column['name'] != self.modelSortConfig['name']:
+				# Groups are simply sorted alphabetically and that's it. We might
+				# want to do various improvements there, but the really important
+				# thing is getting Deadline Batch grouping to sort properly.
+
+				# Ran into a lot of priblems with just sortibg groups on the store.
+				# It seems that the only way that works at the moment is storing
+				# the sort config and then rebuilding the entire model. Oh well...
+				self.modelSortConfig.update({
+					'name': column['name'],
+					'num': column['num'],
+					'direction':order
+				})
+				#self._controller._onDisplayDataBuilt(self.DATA)
+				self.rebuildModel.emit()
+				return
+
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		self.layoutAboutToBeChanged.emit()
@@ -779,8 +817,6 @@ class TreeModel(_TreeModelCore):
 			# saves grid selection etc
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
-
-		column = self.COLUMNS.get(numcol)
 		is_summary_column = column['datatype'] in('task','task2')
 		if CRASHY.separateFlatAndGroupStore and not self.modelGroupBy2:
 			self.store.noGroupStoreSort(self.rootItem, numcol, order, is_summary_column,

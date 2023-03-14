@@ -1,0 +1,124 @@
+from __future__ import print_function, division
+import datetime as dt
+
+from .. import _sqlalchemy_imports as sq
+from sqlalchemy.orm import relationship
+from sqlalchemy.ext.associationproxy import association_proxy
+
+import qshot
+from qshot.lib.helpers import str_safe
+from .. import base as _b
+from .. import config
+from qshot.qsix import unicode
+
+class User(_b.EntityBase, _b.DeclarativeBase,
+           _b.Thumbnail_mixin):
+	"""
+	::
+
+	   ===================  ============   ===========================================
+	   name                 type           Description
+	   ===================  ============   ===========================================
+	   **active**           *Boolean*      User is currently working
+	   **assign_tasks**     *Boolean*      Show user name in task menus
+	   **code**             *String*       Internal
+	   **email**            *String*       User's work email
+	   **email_private**    *String*       User's private email. This may be deprecated because of GDPR
+	   **firstname**        *String*
+	   **fm**               *Integer*      Qvisten only. The user's id in FileMaker
+	   **info**             *String*       Usually the user's job title
+	   **lastname**         *Unicode*
+	   **location**         *String*       Oslo, external, Kristiansand, etc
+	   **login**            *String*       Computer user name. This is what is used to automatically log in the user in Qshot gui
+	   **long_gone**        *Boolean*      User hasn't worked for Qvisten in a long while. Will be hidden in gui by default
+	   **name**             *Unicode*
+	   **phone**            *String*
+	   **shortname**        *Unicode*
+	   ===================  ============   ===========================================
+	"""
+	__tablename__ =  'User'
+
+	fm            = sq.Column(sq.Integer, doc='ID of corresponding entry in ShitMaker')
+	tb            = sq.Column(sq.Integer, doc='ID of corresponding entry in TiffBiffen')
+	firstname     = sq.Column(sq.String(96),  default='')
+	middlename    = sq.Column(sq.Unicode(96), default=u'')
+	lastname      = sq.Column(sq.Unicode(96), default=u'')
+	shortname     = sq.Column(sq.Unicode(64), default=u'')
+	fm_shortname  = sq.Column(sq.Unicode(96), default=u'')
+	fm_nickname   = sq.Column(sq.Unicode(96), default=u'')
+	login         = sq.Column(sq.String(256),
+	                          default='',
+	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
+	employee_id   = sq.Column(sq.Integer)
+	name          = sq.Column(sq.Unicode(77), default=u'')
+	active        = sq.Column(sq.Boolean,     default=1)
+	assign_tasks  = sq.Column(sq.Boolean,     default=1)
+	qshot_user    = sq.Column(sq.Boolean,     default=1)
+	email         = sq.Column(sq.String(64),  default='')
+	email_private = sq.Column(sq.String(64),  default='')
+	retired       = sq.Column(sq.Boolean,     default=0)
+	info          = sq.Column(sq.String(256), default='')
+	location      = sq.Column(sq.String(64),  default='')
+	phone         = sq.Column(sq.String(16),  default='')
+	long_gone     = sq.Column(sq.Boolean,     default=0)
+	_read_notes   = sq.Column(sq.String(6666))
+	if qshot.database_config().test_db:
+		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
+		#sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
+		#sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
+
+	if qshot._QPROJECT:
+		# User.positions <> Positon.user
+		positions = relationship(
+				'Position',
+				back_populates = 'user',
+				cascade = 'all, delete-orphan',
+				primaryjoin ='User.id==Position.user_id'
+			)
+		department_assignments = association_proxy(
+				'positions',
+				'department',
+				creator=lambda d: not_implemented(d)
+			)
+		project_assignments = association_proxy(
+				'positions',
+				'project',
+				creator=lambda d: not_implemented(d)
+			)
+
+		computers = relationship('Computer',
+								back_populates='user',
+								primaryjoin='Computer.user_id==User.id')
+
+		@property
+		def departments(self):
+			return sorted(set(self.department_assignments), key=lambda x: x.id)
+
+		@property
+		def users(self):
+			return sorted(set(self.project_assignments), key=lambda x: x.id)
+
+
+	def __repr__(self):
+		name = self.login if self.login else (self.shortname if self.shortname else self.code)
+		return u"<%s(login='%s', id=%s) at %s>"\
+		       % (self.__class__.__name__, self.login, self.id,
+		          unicode(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+
+	@sq.orm.validates('firstname')
+	def _validate_firstname(self, key, value):
+		if not self.name and self.lastname:
+			self.name = value + ' ' + self.lastname
+		return value
+
+	@sq.orm.validates('lastname')
+	def _validate_lastname(self, key, value):
+		if not self.name and self.firstname:
+			self.name = self.firstname + ' ' + value
+		return value
+
+	@sq.orm.validates('name')
+	def _validate_name(self, key, value):
+		if not self.code:
+			self.code = str_safe(value)
+		return value

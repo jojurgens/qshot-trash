@@ -8,24 +8,21 @@ import unittest
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 import qshot.api.update as db
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
+from qshot.qsix import long
 
 class test_Api_Update(unittest.TestCase):
 
 	def test_batch_update(self):
-		proj =  m.Project('big_buck_bunny', client='dISNEY')
-		#pr2 =  m.Project('some_movie')
+		proj =  m.Project('big_buck_bunny', brand='dISNEY')
 		ass = m.Asset('rabbit', description='foobar', type='whatever', project=proj)
-		#rabbit2 = m.Asset('rabbit', project=pr2)
-		#pr1.add_to_session()
-		#pr2.add_to_session()
-		proj.add_to_session(True)
+		proj.add_to_session(commit=True)
 
 		update = [{
 		    'entity_type': 'Project',
@@ -35,7 +32,7 @@ class test_Api_Update(unittest.TestCase):
 		    'entity_type': 'Project',
 		    'id': proj.id,
 		    'technique': 'SM',
-		    'client': 'dISNEY'
+		    'brand': 'dISNEY'
 		},{
 		    'entity_type': 'Asset',
 		    'id': ass.id,
@@ -51,7 +48,7 @@ class test_Api_Update(unittest.TestCase):
 		assert result['changed'][1]['columns'] \
 		       == {'type': {'new_value': 'whatever', 'old_value': u'Whatever'}}
 
-		assert result['unchanged'][0]['columns'] == {'client': 'dISNEY'}
+		assert result['unchanged'][0]['columns'] == {'brand': 'dISNEY'}
 		assert result['unchanged'][1]['columns'] == {'description': 'foobar'}
 
 		assert proj.description=='foobar'

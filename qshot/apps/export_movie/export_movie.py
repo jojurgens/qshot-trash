@@ -1,5 +1,8 @@
-from __future__ import division
+from __future__ import division, print_function
+
 import os, sys, subprocess
+from qshot.qsix import map2
+from qshot.qsix import raw_input
 IMAGEMAGICK = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/'
 
 def identify(img, errors='warn'):
@@ -23,7 +26,7 @@ def identify(img, errors='warn'):
 		return {}
 
 	result = result[0].replace(img+' ', '').split(' ')
-	width, height = map(int, result[1].split('x'))
+	width, height = map2(int, result[1].split('x'))
 	aspect = float(width) / float(height)
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])

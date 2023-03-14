@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
 import six
 
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
@@ -14,6 +15,7 @@ if __name__=='__main__':
 
 
 import qshot
+from qshot.qsix import map2, range2
 from qshot import Path
 from qshot.lib import qpath
 import qshot.config.environment as qenv
@@ -202,7 +204,7 @@ class CreateThumbnailFilmstrip(object):
 				self.entry.update({
 					'thumbnail_path':    self.path_thumbnail,
 					'thumbnail_sourceframe':  None,
-					'thumbnail_sizes':   ','.join(map(str, tconfig.THUMBNAIL_SIZES)),
+					'thumbnail_sizes':   ','.join(map2(str, tconfig.THUMBNAIL_SIZES)),
 					'thumbnail_created_at': datetime.datetime.now(),
 					't-rev': qshot.__version__})
 
@@ -328,7 +330,7 @@ class CreateThumbnailFilmstrip(object):
 		DragonFrame take hack - hq frames are a lot smaller, so quicker conversion"""
 		ent = self.entity
 		assert isinstance(self.path, Path)
-		if any([x in ent.path_base for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+		if any([x in ent.path_base for x in ['_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']]):
 			name = '_'.join(self.path.parent.name.split('_')[:-1])
 			hq_path = Path(self.path.up(2), name+'_feed/hq/', self.path.name)
 			if hq_path.parent.exists():
@@ -368,7 +370,7 @@ class CreateThumbnailFilmstrip(object):
 				else:
 					gapsize = 15
 			else:
-				gapsize = self.length / 15
+				gapsize = self.length // 15
 				if gapsize <= 1 or self.length <= gapsize:
 					# if total self.length of shot is LESS THAN 6, use all frames
 					# if less than gapssize (15), use every other
@@ -384,14 +386,14 @@ class CreateThumbnailFilmstrip(object):
 			# FIXME: Extract this to function
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
-					frames  = range(0, self.length)[0::gapsize]
+					frames  = range2(0, self.length)[0::gapsize]
 				elif (self.entity_type=='Version'
 					  and self.is_movie and
 					  self.entity.step!='animatic'):
 					# Assuming no timecode in movie
-					frames = range(0, self.length)[0::gapsize] # PLUS ONE????
+					frames = range2(0, self.length)[0::gapsize] # PLUS ONE????
 				else:
-					frames = range(ent.source_in+OFFSET_HACK,
+					frames = range2(ent.source_in+OFFSET_HACK,
 					               ent.source_out+OFFSET_HACK)[0::gapsize] # PLUS ONE????
 				framenums = frames
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
@@ -405,8 +407,8 @@ class CreateThumbnailFilmstrip(object):
 						# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
 						# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
 						frames = [self.path % i
-							      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-						framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+							      for i in range2(ent.source_in, ent.source_out+1)[0::gapsize]]
+						framenums = range2(ent.source_in, ent.source_out+1)[0::gapsize]
 					except TypeError:
 						import qshot
 						qshot.PRINT(('ERROR $3725: Incorrectly formatted path'
@@ -428,7 +430,7 @@ class CreateThumbnailFilmstrip(object):
 				# Need to fugure this out, but first make thumbs work at all
 				num = self.frames[0]
 			else:
-				source = self.frames[int(len(self.frames)/2)]
+				source = self.frames[int(len(self.frames)//2)]
 				num = int(Path(source).splitnum()[1])
 
 			path = self.path % 'mov' if '%' in self.path else self.path
@@ -466,7 +468,7 @@ class CreateThumbnailFilmstrip(object):
 		if len(self.frames)<3:
 			source = Path(self.frames[0])
 		else:
-			source = Path(self.frames[int(len(self.frames)/2)])
+			source = Path(self.frames[int(len(self.frames)//2)])
 
 		if not source.exists():
 			source = None
@@ -567,7 +569,8 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 			##			# source is 1998x1080 + + 1158
 			##			frames[i] = f+'[1998x1178+0+0]'
 			##			#frames[i] = f+'[1998x1080+0+1]'
-			if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+			if any([x in frames[0] for x in ['_X1','_X2','_X3','_X4',
+											 '_X5','_X6','_X7','_X8']]):
 				if 'hq' not in frames[0]:
 					for i,f in enumerate(frames):
 						# Solan shoot - original resolution is 2103x1401
@@ -731,7 +734,7 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, 
 
 	for i, num in enumerate(frames):
 		tm = time.time() # -accurate_seek
-		timefloat = num / float(fps)
+		timefloat = num / fps # float
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
 		command = '{FFMPEG}  -ss {timefloat}   -i "{movie}"  -vframes 1  {vfilters} {outfile}'.format(**locals())
 
@@ -834,5 +837,5 @@ def _send_message(level, what, path_filmstrip, extra_data=None):
 
 
 if __name__=='__main__':
-	ids = map(int, sys.argv[1:])
+	ids = map2(int, sys.argv[1:])
 	create_version_thumbnails(ids, refresh=True, rollbar=True)

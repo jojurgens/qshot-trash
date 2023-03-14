@@ -46,7 +46,7 @@ def check_with_pyflakes(source_code, filename=None):
     # First, compile into an AST and handle syntax errors.
     try:
         tree = compile(source_code, filename, "exec", _ast.PyCF_ONLY_AST)
-    except SyntaxError, value:
+    except SyntaxError as value:
         # If there's an encoding problem with the file, the text is None.
         if value.text is None:
             return []

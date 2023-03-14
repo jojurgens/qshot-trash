@@ -1,10 +1,12 @@
-from __future__ import print_function
+from __future__ import print_function, division
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
 
 import os, sys
 import datetime as dt
+if sys.version_info.major==3:
+	basestring = str
 
 opd = os.path.dirname
 sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
@@ -26,10 +28,12 @@ class LoggedInUser(object):
 	_USER = None
 
 	def _get_user(cls):
+		import qshot.constants, qshot.startup
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
 			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
 				from qshot.sql.model import User
-				user = User.find_one(User.code=='qshot', precommit=False) # this causes some problems with events.py, it seems
+				user = User.find_one(User.code=='qshot',
+				                     precommit=False) # this causes some problems with events.py, it seems
 				return cls._set_user_properties(user)
 			return cls._USER
 
@@ -37,7 +41,8 @@ class LoggedInUser(object):
 			from qshot.sql.model import User
 			# Do not precommit this query - User may be fetched by an SqlAlchemy
 			# event in the middle of another commit!
-			users = User.find(User.login==cls._USERNAME, precommit=False)
+			users = User.find(User.login==cls._USERNAME,
+			                  precommit=False)
 			if not users:
 				# Once more, with feeling
 				users = User.find(User.email==cls._USERNAME+'@qvisten.no',
@@ -51,7 +56,6 @@ class LoggedInUser(object):
 				if users:
 					return cls._set_user_properties(users[0])
 				elif os.getenv('QSHOT_SQLITE'):
-					import qshot.startup
 					demo_user = qshot.startup.create_default_user('Demo User')
 					return cls._set_user_properties(demo_user)
 				else:
@@ -143,7 +147,7 @@ class LoggedInUser(object):
 		return cls._get_user()
 
 	@classmethod
-	def clear(cls):
+	def clear(cls, refetch=True):
 		# Used by replace_sessions, since user instance on this will belong to
 		# an expired session. Though seriously, why would we need cls._USER to
 		# be an SqlAlchemy instance?
@@ -151,12 +155,13 @@ class LoggedInUser(object):
 		if hasattr(cls, '_userdata'):
 			del cls._userdata, cls._userhash
 
-		# Get user again immediately. Up until now, we've done this lazily when
-		# it's needed, but there are some edge cases where a new Sqlalchemy record
-		# gets created and THEN the user is fetched during record creation in
-		# order to set the created_by property. This may lead to problems with
-		# the new sqa instance not being committed yet
-		cls._get_user()
+		if refetch:
+			# Get user again immediately. Up until now, we've done this lazily when
+			# it's needed, but there are some edge cases where a new Sqlalchemy
+			# record gets created and THEN the user is fetched during record
+			# creation in order to set the created_by property. This may lead to
+			# problems with the new sqa instance not being committed yet
+			cls._get_user()
 
 	@classmethod
 	def _refetch_from_db(cls):
@@ -208,7 +213,7 @@ def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
-	from qshot.sql.session import SESSION, EVENTLOG_SESSION
+	from qshot.sql.session import SESSION
 	import sqlalchemy
 	import datetime as dt
 
@@ -226,10 +231,10 @@ def get_environment(sys_path=True, minimal=False):
 
 	uptime = (dt.datetime.now() - _qshot_bootstrap._STARTED).seconds
 	if uptime > 3600 * 4:
-		uptime_pretty = '{:.1f} hours'.format(uptime / 60.0 / 60.0)
-		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime / 60.0)
+		uptime_pretty = '{:.1f} hours'.format(uptime // 60.0 // 60.0)
+		uptime_str = '{} ({:.1f} minutes)'.format(uptime_pretty, uptime // 60.0)
 	else:
-		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
+		uptime_str = ('{0:.1f} minutes'.format(uptime // 60.0))
 	data = dict(#qshot_version_string = version1,
 	            qshot_version         = qshot.__version__,
 	            qshot_deploy          = 'N/A',
@@ -244,7 +249,7 @@ def get_environment(sys_path=True, minimal=False):
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            mysql_host            = qshot.database_config.url(),
+	            mysql_host            = qshot.database_config().url(),
 	            hostname              = _qshot_bootstrap.HOSTNAME,
 	            username              = _qshot_bootstrap.USERNAME,
 	            user                  = '',
@@ -339,14 +344,11 @@ def get_environment(sys_path=True, minimal=False):
 	return data
 
 def check_drive_mapping(mainWindow): # qvisten specific
-	if os.name != 'nt':
+	import qshot
+	if os.name != 'nt' or qshot._LOCATION == 'jo_at_home':
 		return
 	missing = []
-	import qshot
 	check_drives = ('S:/','N:/','P:/')
-
-	if qshot.HOSTNAME=='joju':
-		return # jo@home
 
 	for drive in check_drives:
 		if not os.path.exists(drive):
@@ -381,9 +383,9 @@ def setup_ipython():
 		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
 		worked_hours = sum([t.worked for t in tasks if t.worked])
 		LOG.notice('%i tasks       ' % len(tasks))
-		LOG.notice('Bid Days:    %s' % round(bid_hours / 7.5, 2))
-		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
-	from qshot.lib.debug import wing
+		LOG.notice('Bid Days:    %s' % round(bid_hours // 7.5, 2))
+		LOG.notice('Worked Days: %s' % round(worked_hours // 7.5, 2))
+	from qshot import wing
 	return wing, table, task_summary, display, HTML
 
 def create_empty_project(code, name='', commit=True, **kwargs):

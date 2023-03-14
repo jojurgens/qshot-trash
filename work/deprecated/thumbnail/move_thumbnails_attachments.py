@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot.sql.model as m
 from qshot import Path, STORAGE
 import datetime
@@ -33,7 +34,7 @@ def move_assetfile_attachments(projectname=''):
 ##                    old_dir.startfile()#.copy_to(old_dir)
 ##                    old_dir
 			for f in files:
-				print str(count).ljust(3), rec.projectname, 'COPY', f, '>>', new_dir
+				print(str(count).ljust(3), rec.projectname, 'COPY', f, '>>', new_dir)
 				count += 1
 				if not DRY_RUN:
 					f.copy_to(new_dir)
@@ -41,7 +42,7 @@ def move_assetfile_attachments(projectname=''):
 			if '/qshot_storage/' in rec.path:
 				if not DRY_RUN:
 					rec.path = Path(new_dir, Path(rec.path).name)
-				print '    SET ', rec.path
+				print('    SET ', rec.path)
 				changed.append(rec)
 			elif '/qshot_storage2/' not in rec.path:
 				rec.path # probably too big
@@ -81,9 +82,9 @@ def move_note_attachments(projectname): # 8131
 				        or 'c:' in attach_vrsn['thumbnail_origin'].lower()):
 					continue
 
-				print note, i, 'thumbnail_path:  ', attach_vrsn['thumbnail_path']
-				print note, i, 'thumbnail_source:', attach_vrsn['thumbnail_source']
-				print note, i, 'thumbnail_origin:', attach_vrsn['thumbnail_origin']
+				print(note, i, 'thumbnail_path:  ', attach_vrsn['thumbnail_path'])
+				print(note, i, 'thumbnail_source:', attach_vrsn['thumbnail_source'])
+				print(note, i, 'thumbnail_origin:', attach_vrsn['thumbnail_origin'])
 
 				old_thumbnail = Path(attach_vrsn['thumbnail_path'])
 				old_cache     = Path(attach_vrsn['thumbnail_source'])
@@ -119,7 +120,7 @@ def move_note_attachments(projectname): # 8131
 							attach_vrsn['thumbnail_path']    = str(new_thumbnail)
 							attach_vrsn['thumbnail']['path'] = str(new_thumbnail)
 				else:
-					print note, 'MISSING THUMBNAIL', note, old_thumbnail
+					print(note, 'MISSING THUMBNAIL', note, old_thumbnail)
 
 
 				if old_cache.exists():
@@ -132,19 +133,19 @@ def move_note_attachments(projectname): # 8131
 							attach_vrsn['thumbnail_source']  = str(new_cache)
 							moved_cache = True
 				else:
-					print note, 'MISSING CACHE', note, old_cache
+					print(note, 'MISSING CACHE', note, old_cache)
 
 
 			if moved_thumbnail or moved_cache:
 				note.attachment = str(attachments)
 				changes.append(note.id)
-				print '\n',note
+				print('\n',note)
 				if moved_thumbnail:
-					print ('    old_thumbnail: {old_thumbnail}\n'
-						   '    new_thumbnail: {new_thumbnail}\n').format(**locals())
+					print(('    old_thumbnail: {old_thumbnail}\n'
+						   '    new_thumbnail: {new_thumbnail}\n').format(**locals()))
 				if moved_cache:
-					print ('    old_cache:     {old_cache}\n'
-						   '    new_cache:     {new_cache}').format(**locals())
+					print(('    old_cache:     {old_cache}\n'
+						   '    new_cache:     {new_cache}').format(**locals()))
 
 
 			if i % 100 == 0 and changes and i!=0:

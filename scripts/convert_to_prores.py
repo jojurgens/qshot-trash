@@ -4,6 +4,7 @@ from __future__ import print_function
 import sys
 import subprocess
 from qshot import Path
+from qshot.qsix import raw_input
 
 # pathto ffmpeg:
 FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"

@@ -3,6 +3,8 @@
 """ [desc] """
 
 # define authorship information
+from __future__ import absolute_import
+from __future__ import division
 __authors__         = ['Eric Hulser']
 __author__          = ','.join(__authors__)
 __credits__         = []
@@ -21,7 +23,8 @@ from qshot.qt.projexui.projex.lazymodule import LazyModule
 from qshot.qt.projexui.projex.text import nativestring
 from qshot.qt.projexui import resources
 
-from xtreewidgetitem import XTreeWidgetItem
+from .xtreewidgetitem import XTreeWidgetItem
+from qshot.qsix import unicode
 xtreewidget = LazyModule('qshot.qt.projexui.widgets.xtreewidget')
 
 class XTreeWidgetDelegate(QtGui.QItemDelegate):
@@ -62,7 +65,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
         # setup defaults
         palette     = parent.palette()
         base_clr    = palette.color(palette.Base)
-        avg         = (base_clr.red() + base_clr.green() + base_clr.blue())/3.0
+        avg         = (base_clr.red() + base_clr.green() + base_clr.blue())//3.0
 
         if avg < 80:
             grid_clr = base_clr.lighter(200)
@@ -209,8 +212,8 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
         if not pixmap:
             return
 
-        x = rect.x() + (rect.width() - 16) / 2.0
-        y = rect.y() + (rect.height() - 16) / 2.0
+        x = rect.x() + (rect.width() - 16) // 2.0
+        y = rect.y() + (rect.height() - 16) // 2.0
 
         painter.drawPixmap(int(x), int(y), pixmap)
 
@@ -376,7 +379,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
             check_size = min(size.width(), size.height())
             check_size = min(14, check_size)
             checkRect  = QtCore.QRect(2,
-                                     (rect_h - check_size) / 2.0,
+                                     (rect_h - check_size) // 2.0,
                                       check_size,
                                       check_size)
         else:
@@ -428,7 +431,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
             h = opt.decorationSize.height()
 
             x += 2
-            y += (rect_h - size.height()) / 2.0
+            y += (rect_h - size.height()) // 2
 
             decorationRect  = QtCore.QRect(x, y, w, h)
         else:
@@ -440,8 +443,8 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
             overlay = item.iconOverlay(column)
             dec_w = decorationRect.width()
             dec_h = decorationRect.height()
-            over_w = int(dec_w / 1.7)
-            over_h = int(dec_h / 1.7)
+            over_w = int(dec_w // 1.7)
+            over_h = int(dec_h // 1.7)
             overlayRect = QtCore.QRect(decorationRect.right() - over_w,
                                        decorationRect.bottom() - over_h,
                                        over_w,

@@ -18,7 +18,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
 #
-from __future__ import division
+from __future__ import division, absolute_import
 import os.path
 import sys
 
@@ -30,6 +30,7 @@ from qshot.qt.QtCore import QTimer
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
+from qshot.qsix import unicode
 
 
 # https://wiki.videolan.org/VLC_command-line_help/
@@ -93,8 +94,7 @@ class PlayerWidget(QtGui.QWidget):
 		self.gui.stopButton.clicked.connect(self.stop)
 		self.gui.fullScreenButton.clicked.connect(self.toggleFullScreen)
 
-		from qshot.lib.debug import reload_scripts
-		self.gui.audioButton.clicked.connect(reload_scripts)
+		self.gui.audioButton.clicked.connect(qshot.refresh)
 
 		self.settingsMenu = SettingsMenu(self)
 		self.gui.settingsButton.setMenu(self.settingsMenu)
@@ -110,7 +110,7 @@ class PlayerWidget(QtGui.QWidget):
 
 	def initVlc(self):
 		self.log.debug('Init VLC')
-		import vlc
+		from qshot.qt.mediaviewer.vlc import vlc
 		self.vlcInstance = vlc.Instance(['vlc',
 	                                  '--plugin-path='+vlc.plugin_path,
 	                                  '--input-repeat=999999'])
@@ -221,7 +221,7 @@ class PlayerWidget(QtGui.QWidget):
 		if sys.version < '3':
 			filename = unicode(filename)
 		self.media = self.vlcInstance.media_new(filename)
-		import vlc
+		from . import vlc
 		isinstance(self.media, vlc.Media)
 
 		# put the media in the media player
@@ -432,24 +432,14 @@ class PlayerWithFilmstrip(PlayerWidget):
 			super(PlayerWithFilmstrip, self).stop()
 			self.showFilmStrip()
 
-##	def showEvent(self, event):
-##		self.loadDeferredMovie()
-##		super(PlayerWidget, self).showEvent(event)
 
-##if qshot.qt._PYSIDE2:
-##	class VlcPlaceHolder(QtGui.QWidget):
-##		"""
-##		Vlc makes PySide2 crash. This placeholder widget swallows all method
-##		calls that normally go to ``vlc.Instance``"""
-##		def __getattr__(self, k):
-##			pass
-
+'''
 if __name__ == "__main__":
 	qapp = QtGui.QApplication([])
 	from qshot.core import DemoApplication
 	import qshot.gui.main_config as main_config
 	app = DemoApplication(app_id_2018='MediaPlayerDemo')
-	conf = main_config.GuiConfig(None, APP=app)
+	conf = main_config.GuiConfig(None, app)
 	app.global_config = conf
 
 	#app.installEventFilter(SomeFilter(app))
@@ -484,3 +474,4 @@ if __name__ == "__main__":
 	applyScheme(player)
 
 	sys.exit(qapp.exec_())
+'''

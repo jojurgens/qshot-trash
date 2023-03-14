@@ -11,7 +11,7 @@ from . import shot_sidebar_scratch as scratch
 class Box_Qube(sidebar_box2.Box2):
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
-		self._projectname = parent.config_page['projectname']
+		self.projectname = parent.config_page['projectname']
 		self._previousFilters =  []
 		self._renderTypes = None
 		super(Box_Qube, self).__init__(parent, *args, **kwargs)

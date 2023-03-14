@@ -1,5 +1,6 @@
 # coding: utf-8
 import sys
+import datetime as dt
 """
 UPDATE gitlog SET year=2021 WHERE `date` like '2021%';
 UPDATE gitlog SET year=2022 WHERE `date` like '2022%';
@@ -17,6 +18,12 @@ UPDATE gitlog SET month=11 WHERE `date` like '%-11-%';
 UPDATE gitlog SET month=12 WHERE `date` like '%-12-%';
 """
 REPOS = [
+
+    #{'name': 'qapi',
+    # 'path': r'C:\qvisten_pipeline\qapi'},
+    {'name': 'qdead',
+     'path': r'\\storage\repository\custom\qdead'},
+
     #{'name': 'studio',
     # 'path': r'S:\pipeline\qscripts\studio\studio-dev'},
     #{'name': 'qshot',
@@ -30,29 +37,27 @@ REPOS = [
     # 'path': 'S:\\pipeline\\qscripts\\qscripts\\qscripts-dev'},
     #{'name': 'qcache',
     # 'path': r'S:\pipeline\qscripts\qcache\qcache-dev'},
-    #{'name': 'qcache',
-    # 'path': r'S:\pipeline\qscripts\qcache\qcache-dev'},
-##    {'name': 'qnuke',
-##    'path': r'S:\pipeline\qscripts\qnuke\qnuke-dev'},
-##    {'name': 'qpublish',
-##    'path': r'S:\pipeline\qscripts\qpublish\qpublish-dev'},
-##    {'name': 'light_toolbox',
-##     'path': r'S:\pipeline\qscripts\light_toolbox\light_toolbox-dev'},
-##    {'name': 'qudini',
-##     'path': r'S:\pipeline\qscripts\qudini\qudini-dev'},
-##    {'name': 'qcam',
-##     'path': r'S:\pipeline\qscripts\qcam\qcam-dev'},
-##    {'name': 'qtemplates',
-##     'path': r'S:\pipeline\qscripts\qtemplates\qtemplates-dev'},
-##    {'name': 'qrigmanager',
-##     'path': r'S:\pipeline\qscripts\qrigmanager\qrigmanager-v1.0'},
-    {'name': 'qrig',
-     'path': r'C:\qvisten_pipeline\qrig\qrig-master'},
-
+    #{'name': 'qnuke',
+    #'path': r'S:\pipeline\qscripts\qnuke\qnuke-dev'},
+    #{'name': 'qpublish',
+    #'path': r'S:\pipeline\qscripts\qpublish\qpublish-dev'},
+    #{'name': 'light_toolbox',
+    # 'path': r'S:\pipeline\qscripts\light_toolbox\light_toolbox-dev'},
+    #{'name': 'qudini',
+    # 'path': r'S:\pipeline\qscripts\qudini\qudini-dev'},
+    #{'name': 'qcam',
+    # 'path': r'S:\pipeline\qscripts\qcam\qcam-dev'},
+    #{'name': 'qtemplates',
+    # 'path': r'S:\pipeline\qscripts\qtemplates\qtemplates-dev'},
+    #{'name': 'qrigmanager',
+    # 'path': r'S:\pipeline\qscripts\qrigmanager\qrigmanager-v1.0'},
+    #{'name': 'qrig',
+    # 'path': r'C:\qvisten_pipeline\qrig\qrig-master'},
+    #
 
 ]
 
-CACHE = r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\entities\skattefunn\scripts\gitlogs.pickle'
+CACHE = r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\gitlogs.pickle'
 
 def get_logs():
     import git

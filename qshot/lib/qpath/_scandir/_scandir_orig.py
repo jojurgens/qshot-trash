@@ -25,6 +25,7 @@ from stat import S_IFDIR, S_IFLNK, S_IFREG
 import collections
 import os
 import sys
+from qshot.qsix import unicode
 
 try:
     import _scandir

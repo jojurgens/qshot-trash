@@ -9,14 +9,14 @@ from qshot import api
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
-import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.gui.widgets.tagEditor
-from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 class AssetTab(QtGui.QWidget):
@@ -66,7 +66,6 @@ class AssetTab(QtGui.QWidget):
 				    lambda assetType: self.copyPasteClear.emit(ac.CLEAR_ASSETS, {'asset_type': assetType}))
 				box.assetBoxPaste.connect(
 				    lambda assetType: self.copyPasteClear.emit(ac.PASTE_ASSETS, {'asset_type': assetType}))
-
 
 	def boxChanged(self, box, assetType, *x):
 		assets = [ass['code'] for ass in self.getAssets()]

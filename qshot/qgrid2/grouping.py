@@ -5,6 +5,7 @@ used to crash a lot up until July 2021). Once we feel it's safe, we'll
 refactor this whole thing big time"""
 
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, range2
 
 __all__ = ['Grouping2018', 'GroupingDialog']
 
@@ -14,6 +15,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers
+from qshot.lib.qdebug import widgets as qdebug_widgets
+import qshot.qt.window as qtwindow
 from . import menus as qgrid_menus
 from . config import CRASHY
 LOG = loggers.getLogger('qshot.qgrid.grouping')
@@ -139,7 +142,7 @@ class Grouping2018(object):
 		#if groupConf18 is None:
 		#	if CRASHY.setGroupingCrash:
 		#		self._grid.MODEL._modelSetGrouping(None)
-		#		self._grid.gridView.setGroupingOff(secretArgument=2383823)
+		#		self._grid.gridView.setGroupingOff()
 		#	self._grid._loadGrid(self._grid.sourceData(), emit_layout_changed=False)
 		#else:
 		#	self._grid.MODEL._modelSetGrouping(groupConf18, caller='')
@@ -238,7 +241,7 @@ class GroupingControl(QtGui.QWidget):
 		with qtw2.VBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
 
-			for i in range(3):
+			for i in range2(3):
 				row = GroupingRow(self, self.app18, self._grid)
 				row.setFixedHeight(30)
 				self.mainLayout.addWidget(row) #
@@ -254,7 +257,6 @@ class GroupingControl(QtGui.QWidget):
 			                                   parentLayout=self.mainLayout)
 
 			if showDebugButtons:
-				from qshot.lib.debug import build_reload_button, build_wing_button
 				with qtw2.HBoxLayout() as self.buttonLayout:
 					self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 						                                       QtGui.QSizePolicy.Fixed))
@@ -265,7 +267,7 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.duplicate_window.getQIcon(),
 						            clicked = self._startNew)
 
-					if self.app18:
+					if self.app18 and self.app18.preferences2018:
 						qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 										icon = qicons.actions.save_grey,
 										clicked = self.app18.preferences2018.save_preferences)
@@ -273,8 +275,8 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.undo_grey_16,
 						            #clicked = self._grid.__restoreDefaults)
 					                )
-					build_reload_button(self, self.buttonLayout)
-					build_wing_button(self, self.buttonLayout)
+					qdebug_widgets.makeReloadButton(self, self.buttonLayout)
+					qdebug_widgets.makeWingButton(self, self.buttonLayout)
 
 		self.mainLayout.addItem(
 	        QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,
@@ -321,8 +323,7 @@ class GroupingControl(QtGui.QWidget):
 		print(command)
 		subprocess.Popen(command)
 
-import qshot.qt.window2
-class GroupingDialog(qshot.qt.window2.FunkyDialog):
+class GroupingDialog(qtwindow.FunkyDialog):
 	def __init__(self, parent, app, grid, showDebugButtons=False):
 		super(GroupingDialog, self).__init__(parent)
 		self.mainWidget = GroupingControl(self, app, grid, showDebugButtons)

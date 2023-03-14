@@ -1,4 +1,5 @@
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qsix import range2
 question = QtGui.QMessageBox.question
 import qshot.gui.pages.entity_page as entity_page
 from qshot.sql.model import PlayItem, Playlist, Shot, Version
@@ -43,7 +44,7 @@ def pageReceivedDrop(self, view, rowData, dropped):
 						source_out = version.source_out,
 						audio      = shot.audio,
 						audio_offset = shot.audio_offset,
-						cut_duration = shot.cut_duration,
+						duration = shot.cut_duration,
 						)
 		item.add_to_session()
 		items.append(item)
@@ -96,7 +97,7 @@ class DragDropWidget(QtGui.QDialog):
 	def accept(self):
 		items = []
 		w = self.listWidget
-		for i in range(w.count()):
+		for i in range2(w.count()):
 			items.append(w.item(i).data(Qt.UserRole))
 		ids = [it[2] for it in items]
 		playitems = PlayItem.find(PlayItem.id.in_(ids))

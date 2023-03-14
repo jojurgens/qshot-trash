@@ -8,6 +8,7 @@ import qshot.qgrid.menus as qgrid_menus
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 from qshot.entities.shot.page.shot_toolbar import *
+from qshot.qsix import unicode
 
 
 class ToolBar(ToolBar):
@@ -65,9 +66,8 @@ class ToolBar(ToolBar):
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
-		from qshot.lib.debug import build_reload_button
-		butt = build_reload_button(self)
-		self.addWidget(butt)
+		from qshot.lib.qdebug.widgets import makeReloadButton
+		makeReloadButton(self, self)
 
 	def getCondition(self, *x):
 		project = self.projectButton.project()

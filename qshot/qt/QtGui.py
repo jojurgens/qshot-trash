@@ -58,9 +58,9 @@ if not _init_qt._PYQT4:
 
 
 if _init_qt._QT5:
-	QHeaderView.setMovable = QHeaderView.setSectionsMovable	#lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
-	QHeaderView.setClickable = QHeaderView.setSectionsClickable #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
-	QHeaderView.setResizeMode = QHeaderView.setSectionResizeMode #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
+	QHeaderView.setMovable    = lambda slf, *x: slf.setSectionsMovable(*x)
+	QHeaderView.setClickable  = lambda slf, *x: slf.setSectionsClickable(*x)
+	QHeaderView.setResizeMode = lambda slf, *x: slf.setSectionResizeMode(*x)
 
 	# Monkeypatch a few things. This is safer than subclassing, to avoid wrong
 	# results when calling isinstance(x, QApplication) etc

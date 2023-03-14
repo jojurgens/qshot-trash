@@ -1537,9 +1537,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
                          </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
-                         </property>
                         </widget>
                        </item>
                       </layout>
@@ -1715,9 +1712,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </property>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
-                         </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
                          </property>
                          <property name="horizontalScrollBarPolicy">
                           <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -1911,9 +1905,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </property>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
-                         </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
                          </property>
                         </widget>
                        </item>
@@ -2111,9 +2102,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          <property name="statusTip">
                           <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
                          </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
-                         </property>
                         </widget>
                        </item>
                       </layout>
@@ -2297,9 +2285,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </property>
                          <property name="statusTip">
                           <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                         </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
                          </property>
                         </widget>
                        </item>
@@ -2495,9 +2480,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
                          </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
-                         </property>
                         </widget>
                        </item>
                        <item>
@@ -2680,9 +2662,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                             </property>
                             <property name="statusTip">
                              <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                            </property>
-                            <property name="styleSheet">
-                             <string notr="true">background-color: rgb(50, 50, 50)</string>
                             </property>
                            </widget>
                           </item>
@@ -2867,9 +2846,6 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                          </property>
                          <property name="focusPolicy">
                           <enum>Qt::StrongFocus</enum>
-                         </property>
-                         <property name="styleSheet">
-                          <string notr="true">background-color: rgb(50, 50, 50)</string>
                          </property>
                         </widget>
                        </item>

@@ -17,6 +17,8 @@ import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
 import qshot.config as CONFIG
+from qshot.qsix import range2
+from qshot.qsix import map2
 
 LOAD_COLUMNS = {
     'Version': {
@@ -63,8 +65,8 @@ LOAD_COLUMNS = {
                  ]
     }
 }
-if CONFIG.VERSIONS_IN_SHOTLIST:
-	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
+##if CONFIG.VERSIONS_IN_SHOTLIST:
+##	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
 class ShotVersions(object):
@@ -145,7 +147,7 @@ class ShotVersions(object):
 		# This is where the pigs get their wings:
 		# Figure out which version to show if prioritizing by date or step
 		shot_id, shot_versions, v, newest_step_version, step_versions \
-		    = [None for i in range(5)]
+		    = [None for i in range2(5)]
 
 		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
@@ -166,7 +168,7 @@ class ShotVersions(object):
 					versions.append(newest_step_version)
 					newest_step_version[c.VERSION_HACK_this_is_the_step_we_want] = True
 				elif not self.options['show_selected_step_only']:
-					newest_version = versions_by_date.get(v['shot_id'])
+					newest_version = versions_by_date.get(shot_id)
 					newest_version[c.VERSION_HACK_this_is_the_step_we_want] = False
 					versions.append(newest_version)
 
@@ -305,6 +307,7 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		#                     secret_argument='findVersions_filterShotTasks')
 		#shot_ids = [s[0] for s in shots.query_all()]
 		#shot_ids = [s['id'] for s in shots.query_all()]
+		qshot.RAISE_HELL('qq_linked') # not an error - just want to see this in action
 		shots = api._fnd('Shot', qq_linked=qq_linked, map_entity=False)
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
@@ -376,7 +379,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		# more, since we'll be asking for the same shots twice
 		shot_ids = [v['shot_id'] for v in versions if v['shot_id']]
 		if shot_ids:
-			shot_ids = ','.join(map(str, set(shot_ids)))
+			shot_ids = ','.join(map2(str, set(shot_ids)))
 			tm = time.time()
 			shots_on_versions = api.execute_query(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)

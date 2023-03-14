@@ -3,11 +3,9 @@ import time, os, sys
 import socket as _socket
 import qshot
 from .projects import default_projects
-from qshot.config._stupid_gui_config import look
 
 
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
-#MAIL = ['qshotmegamailreporterwoohoo@gmail.com', 'Qvisten123']
 
 _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',
@@ -87,7 +85,7 @@ default_page = 'Help'
 
 fps = 24
 
-_username = os.environ.get('USERNAME', os.environ.get('USER'))
+username = os.environ.get('USERNAME', os.environ.get('USER'))
 
 # ------------------------------------------------------------------------------
 

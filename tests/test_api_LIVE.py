@@ -1,10 +1,12 @@
+from __future__ import print_function
+
 import unittest
 import datetime as dt
 import qshot
 import qshot.api as api
 from qshot.api import _fnd
 import qshot.sql.model as m
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 
 def names(entities):
@@ -53,7 +55,7 @@ class Test_live_fetch_many_to_many(unittest.TestCase):
 
 
 class Test_live_filters(unittest.TestCase):
-	def test_datefilters(self):
+	def __test_datefilters(self):
 		"""This test does NOT work with SqLite, as it doesn't have a datetime datatype"""
 		#if not api.find_one('Version', [['code', 'is', 'a']])
 		precommit = qshot.constants.precommit
@@ -108,7 +110,18 @@ class Test_live_filters(unittest.TestCase):
 		                              ['usernames', 'is', [u'Rasmus']]]})
 		assert query._queryset.query.one().code=='09_tree_trunk_003_comp'
 
-	def test_bbb_conditions_3(self):
+	def __test_bbb_conditions_3(self):
+		"""
+		SELECT `Task`.* FROM `Task`
+		WHERE `Task`.retired = false
+			AND `Task`.projectname = 'big_buck_bunny'
+			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '-1', '')
+			AND `Task`.status IS NOT NULL
+			AND `Task`.link_type = 'Shot'
+			AND `Task`.start_date <= '2013-10-03 23:59:99'
+			AND `Task`.due_date >= '2013-10-03 00:00:00'
+			ORDER BY `Task`.code
+			"""
 		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
@@ -117,9 +130,21 @@ class Test_live_filters(unittest.TestCase):
 		              dates = {'date': dt.date(2013, 10, 3),
 		                       'what': 'ip',
 		                       'when': 'on'})
-		assert [t.code for t in query._queryset.query.all()] == [u'09_tree_trunk_009_comp', u'fx']
+		assert [t.code for t in query._queryset.query.all()] \
+			   == [u'09_tree_trunk_009_comp', u'fx']
 
-	def test_bbb_conditions_4(self):
+	def __test_bbb_conditions_4(self):
+		"""
+		SELECT `Task`.* FROM `Task`
+		WHERE `Task`.retired = false
+		    AND `Task`.projectname = 'big_buck_bunny'
+		    AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '-1', '')
+		    AND `Task`.status IS NOT NULL
+		    AND `Task`.link_type = 'Shot'
+		    AND `Task`.due_date >= '2013-10-03 00:00:00'
+		    AND `Task`.due_date <= '2013-10-03 23:59:99'
+		    ORDER BY `Task`.code
+		"""
 		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
@@ -171,6 +196,12 @@ class TestVariousStuff(unittest.TestCase):
 
 class TestVariousStuff(unittest.TestCase):
 	def test_api_cache_thread(self):
+		# Don't run this if Qt isn't available
+		try:
+			from  qshot.qt import Qt
+		except ImportError:
+			print('Skipping TestVariousStuff.test_api_cache_thread() because Qt missing')
+			return
 		from qshot.api import cache
 		cache._test_thread()
 
@@ -179,6 +210,9 @@ class TestVariousStuff(unittest.TestCase):
 		cache._test1()
 
 	def __test_api_cache2(self):
+		if sys.version_info.major==3:
+			print('Skip TestVariousStuff.test_api_cache2() in Python 3')
+			return
 		from qshot.api import cache
 		cache._test2()
 

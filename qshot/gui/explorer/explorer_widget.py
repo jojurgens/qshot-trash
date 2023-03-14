@@ -1,4 +1,6 @@
 from __future__ import print_function
+from __future__ import absolute_import
+from __future__ import division
 import os, time, sys
 from functools import partial
 # ------------------------------------------------------------------------------
@@ -9,6 +11,8 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
+
+from qshot.qsix import unicode, range2
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
 import qshot.icons2 as qicons
@@ -286,8 +290,8 @@ class ExplorerWidget(QtGui.QWidget):
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
+
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
-		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
@@ -374,7 +378,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		try:
 			self.treewidget.chdir(path)
-			self.show_widgets(showHideWidgets)
+			#self.show_widgets(showHideWidgets)
 			return True
 		except Exception as err:
 			self.show_message(u'OS Error: %s'%err)
@@ -403,7 +407,7 @@ class ExplorerWidget(QtGui.QWidget):
 		popup.linkClicked.connect(self._on_link_clicked)
 
 		# goddamnit, this was hard:
-		pos_x = (self.width()/2)-(popup.width()/2)
+		pos_x = (self.width()//2)-(popup.width()//2)
 		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
 		windowPoint = self.window().mapFromGlobal(globalPoint)
 		popup.updatePosition(windowPoint)
@@ -421,17 +425,19 @@ class ExplorerWidget(QtGui.QWidget):
 			self.show_message(unicode(err))
 			return
 
-		args = self._shitfuck_args
-		args.update(args.pop('kwargs'))
-		args.pop('self')
-		self.set_shitfucker(**args)
+		if hasattr(self, '_shitfuck_args'):
+			# bunch of QShot specific hacksz
+			args = self._shitfuck_args
+			args.update(args.pop('kwargs'))
+			args.pop('self')
+			self.set_shitfucker(**args)
 
-		if 'solan' in link and 'xsheet' in link:
-			# we could use lots of warnings likethis
-			QtGui.QMessageBox.information(self, 'Creating X-Sheets',
-						                  ('The X-Sheet folder has been created. To set up the actual '
-						                   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
-						                  QtGui.QMessageBox.Ok)
+			if 'solan' in link and 'xsheet' in link:
+				# we could use lots of warnings likethis
+				QtGui.QMessageBox.information(self, 'Creating X-Sheets',
+											  ('The X-Sheet folder has been created. To set up the actual '
+											   'X-Sheet Dragon project, go to the DragonFrame tab on the Sequence page'),
+											  QtGui.QMessageBox.Ok)
 
 	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
 		self._log.debug('%s %s' % (entity_type, what))
@@ -479,7 +485,7 @@ class ToolBar(QtGui.QToolBar):
 			def open_dir(*x):
 				path = Path(self.adress_field.text())
 				if not path.exists():
-					for i in range(20):
+					for i in range2(20):
 						path = path.parent
 						if path.exists():
 							path.startfile()
@@ -698,12 +704,9 @@ class ToolBar(QtGui.QToolBar):
 			return
 
 		select = self.selected_buttons[entity_type]
-		try:
-			self.setCheckState(self.buttons2[entity_type][select], True)
-		except Exception as err:
-			print('Failed to set button checkState:',repr(err))
+		self.setCheckState(self.buttons2[entity_type][select])
 
-	def setCheckState(self, checked_button, True):
+	def setCheckState(self, checked_button):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
@@ -783,13 +786,6 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 	_log.debug('')
 
 	actions = actions or []
-
-	# Load image on poly plane
-	##if path.filetype == 'image':
-	##	import apps.maya.tools.texPlate as texPlate
-	##	texPlate.create(str(path))
-	##	texPlate.TexPlate()
-
 	if 'maya' in sys.executable.lower():
 		if not hasattr(self, 'app'):
 			self.app = qshot.core.get_app_from_parent(self)  # APP OK 2018-10-27
@@ -857,24 +853,10 @@ def copy_path(filenames):
 	clipboard.setText('\n'.join(filenames))
 	_log.debug(unicode(filenames))
 
-def demo(rootdir):
-	from qshot.qt.window import MainWindow
-
-	class Demo(MainWindow):
-		_app_id = ('x', 'y')
-		def __init__(self, parent):
-			super(Demo, self).__init__(parent)
-			self.resize(800, 600)
-
-			ex = ExplorerWidget(rootdir=rootdir,
-						        SUBTAB_ARGS={'page_type':'Shot',
-						                     'projectname':'pelle2'})
-			self.setCentralWidget(ex)
-
-	Demo.launch(dark=True)
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
+	import _init_qt
+	qapp = _init_qt.startup()
 	from qshot.core import DemoApplication
 
 	class APP(DemoApplication):
@@ -892,5 +874,4 @@ if __name__=='__main__':
 	w.resize(800, 600)
 	w.show()
 	app.window = w
-	app.gui.apply_dark_scheme()
 	qapp.exec_()

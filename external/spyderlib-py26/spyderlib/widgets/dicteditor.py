@@ -358,7 +358,7 @@ class DictDelegate(QItemDelegate):
             return None
         try:
             value = self.get_value(index)
-        except Exception, msg:
+        except Exception as msg:
             QMessageBox.critical(self.parent(), _("Edit item"),
                                  _("<b>Unable to retrieve data.</b>"
                                    "<br><br>Error message:<br>%s"
@@ -491,7 +491,7 @@ class DictDelegate(QItemDelegate):
                 value = display_to_value(to_qvariant(value),
                                          self.get_value(index),
                                          ignore_errors=False)
-            except Exception, msg:
+            except Exception as msg:
                 raise
                 QMessageBox.critical(editor, _("Edit item"),
                                      _("<b>Unable to assign data to item.</b>"
@@ -892,7 +892,7 @@ class BaseTableView(QTableView):
             key = self.model.get_key(index)
             try:
                 self.plot(key, funcname)
-            except (ValueError, TypeError), error:
+            except (ValueError, TypeError) as error:
                 QMessageBox.critical(self, _( "Plot"),
                                      _("<b>Unable to plot data.</b>"
                                        "<br><br>Error message:<br>%s"
@@ -908,7 +908,7 @@ class BaseTableView(QTableView):
                     self.show_image(key)
                 else:
                     self.imshow(key)
-            except (ValueError, TypeError), error:
+            except (ValueError, TypeError) as error:
                 QMessageBox.critical(self, _( "Plot"),
                                      _("<b>Unable to show image.</b>"
                                        "<br><br>Error message:<br>%s"
@@ -930,7 +930,7 @@ class BaseTableView(QTableView):
             try:
                 import numpy as np
                 np.save(self.array_filename, data)
-            except Exception, error:
+            except Exception as error:
                 QMessageBox.critical(self, title,
                                      _("<b>Unable to save array</b>"
                                        "<br><br>Error message:<br>%s"

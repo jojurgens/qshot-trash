@@ -3,8 +3,6 @@
 from __future__ import print_function, absolute_import, unicode_literals
 import os, sys, imp, time
 import datetime as dt
-reload(sys)
-sys.setdefaultencoding('UTF8')
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
@@ -13,6 +11,9 @@ if __name__ == '__main__':
 	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
 	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
 
+from qshot.qsix import reload
+reload(sys)
+sys.setdefaultencoding('UTF8')
 import qshot
 from qshot.api import find
 from qshot.sql.model import Work

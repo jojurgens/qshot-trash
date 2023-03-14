@@ -1,12 +1,11 @@
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
+from qshot.qsix import basestring, unicode, map2
 
-import sys
 import __main__
 
-import qshot
 from qshot import Path
 from qshot import loggers
-from qload import constants as c
+from . import constants as c
 
 if c.MAYA:
 	import maya.cmds as mc
@@ -34,8 +33,8 @@ def is_loaded_in_hostapp(projectfile, caller=''):
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 
-	return filepath_dev.equal(currentScene) \
-	       or filepath_pub.equal(currentScene)
+	return filepath_dev._path_equal(currentScene) \
+	       or filepath_pub._path_equal(currentScene)
 
 
 def _get_references(to_dict=False, caller=''):
@@ -53,7 +52,7 @@ def _get_references(to_dict=False, caller=''):
 			def path(self):
 				return self
 
-		references = map(RefHack, [u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/shapes/dev/bartek_shapes.ma',
+		references = map2(RefHack, [u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/shapes/dev/bartek_shapes.ma',
 		                           u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/rig/dev/bartek_rig.ma',
 		                           u'S:/pipeline/test_projects/qshot_test_project/asset/char/bartek/look/dev/bartek_look.ma'])
 	if to_dict:
@@ -73,8 +72,10 @@ def is_referenced_in_hostapp(projectfile, caller=''):
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 	return any([
-	    any([filepath_dev.equal(unicode(ref).split('{')[0]) for ref in references]),
-	    any([filepath_pub.equal(unicode(ref).split('{')[0]) for ref in references])])
+	    any([filepath_dev._path_equal(unicode(ref).split('{')[0])
+			 for ref in references]),
+	    any([filepath_pub._path_equal(unicode(ref).split('{')[0])
+			 for ref in references])])
 
 
 def reference_is_loaded(projectfile, caller=''):

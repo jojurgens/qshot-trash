@@ -7,14 +7,18 @@ import qshot
 from qshot import Path, C
 from qshot import api
 from qshot.qt import QtGui, QtCore
-import qshot.actions.open_dir as opendir_actions
-import qshot.actions.open_dir_2021 as opendir_actions_2021
+import qshot.filesys.open_dir as opendir_actions
+import qshot.filesys.open_dir_2021 as opendir_actions_2021
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 
 from qshot import loggers
+from qshot.qsix import unicode
+from qshot.qsix import basestring
+from qshot.qsix import range2
+from qshot.qsix import reload
 LOG = loggers.getLogger(__name__)
 
 
@@ -23,30 +27,6 @@ class __export_html_shotlist(qshot.Command):
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
-
-
-def launch_xsheet(menu, kill=False, texteditor=False):
-	LOG.info('')
-	if kill:
-		kill_dragonframe(None)
-	def get_paths():
-		take = menu.first.sourcedata
-		import qshot.sm.takepaths as dragpaths
-		return dragpaths.get_paths(**menu.first.sourcedata)
-
-	paths = get_paths()
-	if not paths['xsheet'].exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%paths['xsheet'],
-		                          QtGui.QMessageBox.Ok)
-	else:
-		if texteditor:
-			import os
-			os.startfile(paths['xsheet'])
-		else:
-			import subprocess
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
-			                 % paths['xsheet_dir'].replace('//','/'))
 
 
 def split_shot(parent, shot):
@@ -119,7 +99,7 @@ def create_subshots(parent, shot):
 			                           'You can use q001.0_s001.0b, q001.0_s001.0c, etc'), self)
 			lay.addWidget(self.label)
 			self.shotLineEdits = []
-			for i in range(4):
+			for i in range2(4):
 				self.shotLineEdits.append(QtGui.QLineEdit(self))
 				lay.addWidget(self.shotLineEdits[-1])
 
@@ -202,7 +182,7 @@ def apply_audio(menu):
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
-	import qshot.actions.open_dir_2021 as opdir
+	import qshot.filesys.open_dir_2021 as opdir
 
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 	if menu.first.sourcedata['entity_type']=='Slate':
@@ -241,36 +221,6 @@ def _create_take_action(menu):
 
 		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
-
-		# Older SM stuff
-		"""
-		if menu.first.sourcedata['projectname']!=qshot.KARDEMOMMEBY:
-			dragonMenu = QtGui.QMenu(menu)
-			dragonMenu.setTitle("Dragonframe")
-			dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
-			qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
-				           lambda *x: launch_dragonframe(menu),
-				           qicons.apps.dragon_head16)
-			qth.makeAction(dragonMenu, u'Force Open Shot in DragonFrame',
-				           lambda *x: kill_dragonframe(menu),
-				           qicons.actions.kill)
-
-			qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
-				           lambda *x: launch_xsheet(menu),
-				           qicons.qshot.xsheet)
-
-			qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
-				           lambda *x: launch_xsheet(menu, True),
-				           qicons.actions.kill)
-
-			qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
-				           lambda *x: launch_xsheet(menu, None, True),
-				           qicons.qshot.xsheet)
-			menu.addMenu(dragonMenu)
-
-			import qshot.sm.nuke.nuke_sm_actions as nukeactions
-			nukeactions.buildMenu(menu, menu.first.sourcedata)
-		"""
 	menu.addSeparator()
 
 def errorMessage(parent, error):

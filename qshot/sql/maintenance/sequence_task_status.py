@@ -2,6 +2,7 @@
 # MERGE MESS
 
 from __future__ import print_function
+from __future__ import division
 import time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -14,6 +15,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import unicode
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.shot as api_shot
@@ -164,7 +166,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 					changelist_entry[k] = (old_value, new_value)
 				del(k,old_value,new_value)
 
-			if changelist_entry and changelist_entry.keys() != ['_metadata']: # Task._metadata
+			if changelist_entry and list(changelist_entry.keys()) != ['_metadata']:
 				changekey = (seqtask.code, int(seqtask.id))
 				CHANGES[changekey] = {
 					'entity_type': 'Task',
@@ -180,7 +182,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 				if k != '_metadata' # Task._metadata
 				}
 
-			del(x, VALUES, changelist_entry, seqtask)
+			del VALUES, changelist_entry, seqtask
 		del(seqname, seqtasks_all)
 
 		# Auto set status on the seqs themself
@@ -223,7 +225,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		print(_ptable)
 
 	if (CHANGES or changed_seq_status) and commit and not dry_run:
-		api.batch_update2(CHANGES.values())
+		api.batch_update2(list(CHANGES.values()))
 	if changed_seq_status:
 		seq.commit()
 
@@ -356,7 +358,7 @@ def get_seqtask_data(seq_stepdata):
 	for st in status_sorted:
 		if seq_stepdata['_seq'].cut_duration:
 			frames = float(st[2])
-			time_worked = (frames / seq_stepdata['_seq'].cut_duration) * 100
+			time_worked = (frames // seq_stepdata['_seq'].cut_duration) * 100
 			st.append(round(time_worked, 3))
 		else:
 			st.append('?')

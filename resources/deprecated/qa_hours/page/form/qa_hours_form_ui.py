@@ -2,6 +2,7 @@ from __future__ import absolute_import
 
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 

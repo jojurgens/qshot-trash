@@ -2,6 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 from . import submit_cache_dialog_ui as ui
+from qshot.qsix import reload
 
 ##try:
 ##	from . import submit_cache_gui as gui
@@ -21,7 +22,7 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self.setWindowTitle('Submit Cache')
 		self.setObjectName('SubmitCache-%s' % projectname)
 		self._mayaScenes = mayaScenes
-		self._projectname = projectname
+		self.projectname = projectname
 		self._env = env
 		self._flags = flags
 		self._buildCommandCallable = buildCommandCallable # hack, I know
@@ -105,7 +106,7 @@ class SubmitCacheDialog(QtGui.QDialog):
 
 	def accept(self):
 		options = self.getOptions()
-		if options.values()==[False, False, False]:
+		if list(options.values())==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
 										  "Enable at least one option",
 										  QtGui.QMessageBox.Ok)
@@ -123,12 +124,8 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self._saveCheckBoxState()
 		#self.__class__._qcacheVersion = self.ui.w_qcache_version.currentText()
 
-		# build_command doesnt work with refresh, so moving to a different file while devving
-		import qshot.actions.bloody_mess as bloody
-		reload(bloody)
-
 		commands = self._buildCommandCallable(
-			self._projectname, self._mayaScenes,
+			self.projectname, self._mayaScenes,
 			options, self._env,
 			self.ui.w_qcache_version.currentText())
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))

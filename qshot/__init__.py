@@ -5,32 +5,56 @@ import os as _os
 import sys as _sys
 
 import _qshot_bootstrap
+from qshot.qsix import reload
 if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
-from _qshot_bootstrap import (__version__, __doc_version__,
-                              __detailed_version__, __deploy__, deploy_config,
+from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
+                              __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+__detailed_version__ = __version__ # backwards compatibility hack
 
-from .lib.qpath import Path, PathStr
 from . import startup as _startup
 from .startup import LoggedInUser, get_environment
-from .core.support import (wing, refresh, report_message, report_exception,
+from .core import get_app, connect_app #, get_app_from_parent
+from .core.support import (#wing, #refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
+from .lib.qpath import Path, PathStr
+from .lib.qdebug import wing, refresh, report_message, report_exception, RAISE_HELL, catch_errors
 
-from .sql.database import DatabaseConfig
-database_config = DatabaseConfig()
+_database_config = None
+def database_config():
+	"""
+	Wrapping this in a function so that we can avoid importing
+	qshot.sql/SqlAlchemy etc at startup. Will move whole thing to
+	``qshot.sql`` eventually."""
+	global _database_config
+	if not _database_config:
+		from .sql.database import DatabaseConfig
+		_database_config = DatabaseConfig()
+	return _database_config
+
 _startup.startup()
-del(_startup, DatabaseConfig)
+del _startup
 
 # ==============================================================================
 
-_PY3 = _sys.version_info.major==3
-_QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
+_PY3 = _sys.version_info.major == 3
+_PY3_ERRORS = []
+_PY3_SQA_ERRORS = []
+
+if _sys.version_info.major==3:
+	from typing import TYPE_CHECKING # type: bool
+else:
+	# typing module is missing from at least some Maya and Nuke versions
+	TYPE_CHECKING = False
+
+_QGRID = 2 # if 'dev' in __file__ else 2
+_QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
@@ -45,9 +69,10 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
 
-_QPROJECT = False
-_PROJECT_FORM = _QPROJECT
-_PROJECT_DETAILS = _QPROJECT
+_QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
+_PROJECT_DETAILS = False
+_PROJECT_FORM = False
+
 _SHOTS_USE_VERSION_AUDIO = False
 
 _RUNNING_QCLOCK2 = False
@@ -76,8 +101,12 @@ from . import core
 from .config import debug2 as debug
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, connect_app, get_app,
-				   RAISE_HELL, deprecation_warning, catch_errors, swallow)
+from .core import (connect_to_app2, connect_app2018,
+				   #RAISE_HELL,
+				   #deprecation_warning,
+				   #catch_errors,
+				   #swallow
+				   )
 
 #-------------------------------------------------------------------------------
 
@@ -87,30 +116,19 @@ _PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 # =============================================================================
 
 
-def assetdir(project, asset, step=''):
-	import qshot.projectpaths.assetpath_old as assetpath_old
-	return assetpath_old.assetdir(project, asset, step)
-
-def playlist():
-	print('import qshot; qshot.playlist()')
-	import qshot.programs.maya.playlist
-	qshot.programs.maya.playlist.qPlayList()
-
-def playblast():
-	print('import qshot; qshot.playblast()')
-	import qshot.programs.maya.playblast_gui
-	qshot.programs.maya.playblast_gui.PlayblastGui()
-
-def qshot(*args, **kwargs):
+def launch(*args, **kwargs):
 	# This is kind'a broken, though works inside Maya
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
+qshot = launch
 
 def qload(): # deprecate
+	from . import startup
+	startup.startup()
 	print('import qshot; qshot.qload()')
-	import qload.manage as mng
-	return mng.launch()
+	import qload.launch
+	return qload.launch.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	kwargstring = (', **%s'%kwargs) if kwargs else ''
@@ -179,9 +197,8 @@ class Command(object):
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 			                          message, QtGui.QMessageBox.Ok)
-
-			"""
-					if level=='info':
+		"""
+		if level=='info':
 			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
 			                              message, QtGui.QMessageBox.Ok)
 		elif 'warn' in level:
@@ -192,7 +209,8 @@ class Command(object):
 			box = QtGui.QMessageBox.create
 			title = title or 'Error'
 			QtGui.QMessageBox.warning(self.parent, title or 'Warning',
-			                          message, QtGui.QMessageBox.Ok)"""
+			                          message, QtGui.QMessageBox.Ok)
+		"""
 
 	def messageBox(self, level, message, title=''):
 		self.__log.debug('%s %s' % (level, message))
@@ -228,18 +246,8 @@ class Command(object):
 		six.reraise(*_sys.exc_info())
 
 	def show_traceback(self, exception):
-		from qshot.qt import QtGui
-		message = u'%s: %s' % (exception.__class__.__name__,
-	                          unicode(exception))
-
-		from qshot.lib.qdebug import format_traceback
-		stack = format_traceback(exception)
-
-		import qshot.sm.qtake.window as crui
-		from qshot.lib.qdebug.widgets import TracebackDialog
-		TracebackDialog(self.parent, 'Fail fail fail',
-						message, more_text='\n'.join(stack))
-		self.raise_exception(exception)
+		from qshot.lib.qdebug.widgets import showTracebackDialog
+		showTracebackDialog(self.parent)
 
 	def registerGuiToMainWindow(self, what, gui):
 		self.__log.debug('%s %s' % (what, gui))

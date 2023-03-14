@@ -1,4 +1,5 @@
 from __future__ import print_function, absolute_import
+from qshot.qsix import map2
 __all__ = ['Config2']
 
 import os, time
@@ -53,7 +54,7 @@ class Config(object):
 		else:
 			projectname = projectname_or_code
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			from qshot.config import projects
 			if code == 'project_statuses':
 				return [x['code'] for x in projects._project_statuses()]
@@ -105,7 +106,7 @@ class Config(object):
 		             if x['type']=='user' and x['username']==username)
 
 		if values_only:
-			return map(self._do_ding_dong, [x['code'] for x in prefs])
+			return map2(self._do_ding_dong, [x['code'] for x in prefs])
 
 	def _do_ding_dong(self, res):
 		if res['datatype'] == 'int':
@@ -168,7 +169,7 @@ class Config2(Config):
 		else:
 			projectname = projectname_or_code
 
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			from qshot.config import projects
 			if code == 'project_statuses':
 				return [x['code'] for x in projects._project_statuses()]
@@ -176,6 +177,8 @@ class Config2(Config):
 				return [x['code'] for x in projects.project_types()]
 			if code == 'project_techniques':
 				return [x['code'] for x in projects.techniques()]
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
 
 		value = qshot.NULL
 		if projectname:
@@ -194,3 +197,14 @@ class Config2(Config):
 		if value_only:
 			return value['value']
 		return value
+
+def _test():
+	pcache = Config()
+	assert pcache.get_userprefs('jo') is None
+	assert pcache.get(None, 'project_types') \
+	       == pcache.get('project_types') \
+	       == ['Commercial', 'Design', 'Feature Film', 'Illustration',
+	           'Misc', 'Music Video', 'Short Film', 'Promotion',
+	           'Reversioning', 'Stills', 'Tv Series', 'Web/App']
+
+	assert pcache.get('project_techniques') == ['3d', '2d Digital', '2d hand Drawn', 'Editorial', 'Misc', 'Stop Motion']

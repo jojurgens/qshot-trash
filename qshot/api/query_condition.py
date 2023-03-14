@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long
+from qshot.qsix import basestring, long, map2
 
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
@@ -294,7 +294,6 @@ def do_single_clause(E, condition):
 
 		if attr.key=='step' and E.__tablename__ in ('Version','Movie'):
 			value = _terrible_version_light_render_step_hack(value)
-
 		any_or_none_predicate = _any_or_none(attr, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
@@ -310,15 +309,16 @@ def do_single_clause(E, condition):
 
 		value = _get_rid_of_bobby(value) # hack, don't ask
 
-		if isinstance(value, (list,tuple)) and len(value) == 1:
+		if isinstance(value, (list, tuple)) and len(value) == 1:
+			# Slightly misformed value. Just fix it
 			value = value[0]
 
-		if isinstance(value, (list,tuple)):
+		if isinstance(value, (list, tuple)):
 			# TODO 2015-05-04: Merge this with the things in else clause
-			if len(value)==1 and isinstance(value[0], (list,tuple)):
-				# Slightly misformed filters. Just fix it
-				value = value[0]
-			elif any([isinstance(v, (list, tuple)) for v in value]):
+			#if len(value)==1 and isinstance(value[0], (list,tuple)):
+			#	# Slightly misformed filters. Just fix it
+			#	value = value[0]
+			if any([isinstance(v, (list, tuple)) for v in value]):
 				raise FilterError('Filters contain list inside a list')
 
 			values = []
@@ -472,13 +472,27 @@ def like(field, operator, value): # contains, startswith, endswith
 		return field.notlike(value)
 
 def _any_or_none(field, comparison, value):
+	# This is waaay too much magic!
+	# FixMe: Should we skip columns tyhat have default value ''?
+	table, attrname = str(field).split('.')
+	if table.startswith('AliasedClass_'):
+		table = table.replace('AliasedClass_', '')
+		if table != field.parent._target.__tablename__:
+			qshot.RAISE_HELL('AliasedClass')
+
+	schema = SCHEMA[table][attrname]
+	if schema['type'] not in ('VARCHAR', 'String', 'Unicode', 'Text',
+	                          'DateTime', 'Date'):
+		#Integer, RelationshipProperty, PickleType, Boolean, Float, BigInteger, TIMESTAMP, DECIMAL
+		return
+
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
 	if value in (None,'','- None', 'None', 'NONE', 'NULL', '- All', '- Any', c.FILTER_ANY, c.FILTER_NONE):
 		#raise qshot.exc.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 		value = c.FILTER_NONE
+
 	if isinstance(value, tuple):
-		#raise TypeError('tuple') # why the fuck. We do allow lists
 		value = list(value)
 
 	if isinstance(value, list) and len(value)==1:
@@ -493,6 +507,7 @@ def _any_or_none(field, comparison, value):
 
 		if '$NULL' in value:
 			value = value[:]
+
 			del(value[value.index('$NULL')])
 			value.append('')
 			if comparison=='is':
@@ -737,15 +752,13 @@ class DateQuery(api_query.QuerySet):
 			elif custom=='Next Month':
 				days = self.get_days_in_month(offset=1)
 
-			first,last = map(str, days)
-			#if what == 'ip':
+			first, last = map2(str, days)
 			q = q.filter(start<=last, end>=first)
 
 		elif date:
 			date = str(date) # for printing
 			a = ' 00:00:00'
 			b = ' 23:59:99'
-			#a,b = '',''
 
 			if what == 'ip':
 				if when == 'on':
@@ -847,6 +860,7 @@ def _get_rid_of_bobby(value):
 	else:
 		if hasattr(value, 'this_is_bobby'):
 			value = value.value
+			qshot.RAISE_HELL('Still Bobby!')
 		elif hasattr(value, 'silly_billy'):
 			raise qshot.exc.FilterError('This is the wrong Bobby!')
 	return value

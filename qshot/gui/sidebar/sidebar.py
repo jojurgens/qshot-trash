@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, map2, range2
 
 import datetime as dt
 from warnings import warn
@@ -6,14 +7,17 @@ from warnings import warn
 import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
+from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.config as CONFIG
 from qshot import loggers
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw1
 import qshot.qt.qtwidgets2 as qtw2
+import qshot.qt.style as qtstyle
 import qshot.qt.widgets.accordion as accordion
-import sidebar_filters as sbf
-from __init__ import _SideBarGui_base
+
+import qshot.gui.sidebar.sidebar_filters as sbf
+from qshot.gui.sidebar.__init__ import _SideBarGui_base
 accordion.AccordionWidget.NoDragDrop = True
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
@@ -45,7 +49,7 @@ class SideBarGui(_SideBarGui_base):
 
 		acc = self.accordion_widget = accordion.AccordionWidget(self)
 		acc.WIDGETNAME = \
-		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page)
+		    '{projectname}_{page_type}/AccordionWidget'.format(**self.config_page) # type: ignore
 		acc.setObjectName(acc.WIDGETNAME)
 
 		acc.setFrameShape(QtGui.QFrame.NoFrame)
@@ -58,7 +62,6 @@ class SideBarGui(_SideBarGui_base):
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
 		if self.showClearButton:
-			import qshot.qt.style.config.color as colorconf
 			with qtw2.HBoxLayout(self,
 			                     contentsMargins=(15, 10, 45, 0), # l t r b
 			                     parentLayout = self.mainLayout):
@@ -66,7 +69,7 @@ class SideBarGui(_SideBarGui_base):
 												   objectName = self.objectName()+'/clearFiltersButton',
 				                                   text = 'Clear Filters',
 				                                   clicked = self.clearGuiFilters,
-				                                   styleSheet=colorconf.BUTTON_CSS['blue'])
+				                                   styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 				self.clearButton.hide()
 
 	def _addItems2018(self):
@@ -81,6 +84,7 @@ class SideBarGui(_SideBarGui_base):
 		# on all pages. Or is it already?
 		# Or, wait - _boxConfig2018 is already doing this. We don't really
 		# need this method at all
+		boxOrder = []
 		if not self.sideBarGuiSavedPrefs.get('prefsOverride-2022-10-03-sidebar_boxOrder'):
 			boxOrder = self.sideBarGuiSavedPrefs.get(c.sidebar_boxOrder, [])
 			if boxOrder and len(boxOrder)>1 and 'dates' in boxOrder and boxOrder[1] != 'dates':
@@ -93,8 +97,8 @@ class SideBarGui(_SideBarGui_base):
 			# New box has been added since last time prefs were saved.
 			# Just restore defaults - anything else is too much hassle
 			self._log.info('Restore box order old/new: %i/%i items - old: %s - new: %s'
-			               % (len(boxOrder), len(boxes.keys()),
-			                  sorted(map(str, boxOrder)), sorted(boxes.keys())))
+			               % (len(boxOrder), len(boxes),
+			                  sorted(map2(str, boxOrder)), sorted(boxes.keys())))
 			boxOrder = list(boxes.keys())
 
 		self.boxes = qshot.odict()
@@ -154,8 +158,8 @@ class SideBarGui(_SideBarGui_base):
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
-	def clearGuiFilters(self, blockSignals=False): # overridden by task_sidebar - only used by jump_to
-		self._log.debug('')
+	def clearGuiFilters(self, blockSignals=False):
+		# overridden by task_sidebar - only used by setSelectedSequences
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
 			self.refreshClearButtons()
@@ -248,7 +252,7 @@ class SideBar(object):
 		self._log.debug("SideBar <%s> name='%s'" % (self.__class__.__name__, objectName2018))
 		#super(SideBar, self).__init__(parent, objectName2018, config_page)
 
-		self._projectname = config_page['projectname']
+		self.projectname = config_page['projectname']
 		self.config_page = config_page
 		self.parentWidget = parent
 		self.accordions = {}
@@ -264,16 +268,20 @@ class SideBar(object):
 		self.buildSidebar(parent, objectName2018)
 
 	def __getattr__(self, key): # moving stuff around, so keep this for a while
-		if key not in ('getPreferences',
-		               'getPreferences_grid',
-		               'appPrefs_sidebarGetState',
-		               'statefulWidgetState',
-		               'currentState',
-					   'customSearch',
-		               'mainPageGetPreferences',
-		               'thisFuckingPrefsSavingRefactor'):
-			#qshot.RAISE_HELL('Sidebar > sideBarWidget')
-			key # breakpoint 2020-07
+		#if key not in ('getPreferences',
+		#               'getPreferences_grid',
+		#               'appPrefs_sidebarGetState',
+		#               'statefulWidgetState',
+		#               'mainPageGetPreferences',
+		#               'thisFuckingPrefsSavingRefactor',
+		#			   'getPrefs2020',
+		#			   'getPreferences2020'
+		#               'currentState',
+		#			   'customSearch',
+		#			   'signal_from_sidebar',):
+		#	qshot.RAISE_HELL('Sidebar > sideBarWidget not vetted attr: ' + key)
+		if 'sideBarWidget' not in self.__dict__:
+			raise KeyError(key)
 		return getattr(self.sideBarWidget, key)
 
 	@property
@@ -419,7 +427,7 @@ class SideBar(object):
 		_PREFSLOG.nag('Save settings on %s' % self.objectName())
 
 		box_order = []
-		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
+		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):
 			itemAt = self.gui.accordion_widget.itemAt(i)
 			if isinstance(itemAt, accordion.AccordionItem):
 				box_order.append(self.gui.accordion_widget.itemAt(i)._code)
@@ -464,7 +472,7 @@ class SideBar(object):
 		self.app18.preferences2018.save_preferences()
 		# set self.sideBarPrefs again. Not sure we need this
 		self.sideBarPrefs \
-		    = self.app18.preferences2018.get(self.objectName(), {})
+		    = self.app18.preferences2018.get(self.objectName(), {}) # type: dict
 	saveSettings = _appPrefs_save
 
 	def __signals(self): pass
@@ -569,7 +577,6 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot.qt import QtGui, set_windows_app_id
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.style import applyQshotStyle
-	import qshot.lib.debug
 	from qshot import loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
@@ -612,15 +619,14 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 
 			if 1:#not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
 				lay = QtGui.QHBoxLayout()
-				import qshot.lib.debug
-				button = qshot.lib.debug.build_reload_button(self)
-				button2 = qshot.lib.debug.build_wing_button(self)
+				button = qdebug_widgets.makeReloadButton(self)
+				button2 = qdebug_widgets.makeWingButton(self)
 				lay.addWidget(button)
 				lay.addWidget(button2)
 				self.sidebar.sideBarWidget.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
-			print('sequence_selected: %s' % map(str, selected))
+			print('sequence_selected: %s' % map2(str, selected))
 
 		def onChanged_filters(self, *x):
 			print('-'*80)
@@ -646,7 +652,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	#window.bootstrap(sideBarDemoApp)
 	window.setupUi()
 	window.resize(300, 900)
-	#debugRow = qshot.lib.debug.build_debugbar(window, None)
+	#debugRow = qdebug_widgets.build_debugbar(window, None)
 	#window.mainLayout.insertWidget(0, debugRow)
 	if not embed:
 		window.show()

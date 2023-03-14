@@ -12,7 +12,7 @@ class ComputerLoader(object):
 def load(conditions, query_name='', **xx):
 	tm = time.time()
 	conditions = conditions or {}
-	if conditions.keys()=='conditions':
+	if list(conditions.keys())==['conditions']:
 		conditions = conditions['conditions']
 	puters = api._gui_find('Computer', conditions, query_name=query_name)
 

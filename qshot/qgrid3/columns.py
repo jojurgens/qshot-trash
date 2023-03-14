@@ -18,6 +18,7 @@ out iin detail. These include:
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, long, unicode
 __all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
 		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
 
@@ -28,10 +29,12 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
-from . import config as qgrid_config
+from . import config as qgconf
 
 from qshot import loggers
-CRAZY_LOGGING = False
+_CRAZY_LOGGING = False
+_COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
+_HEADER_DEBUG_TOOLTIPS = False #qshot.DEBUGMODE
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -83,8 +86,10 @@ class ColumnConfig(object):
 				entry = self._create_column_entry(code, name, datatype, default_widths,
 				                                  editable, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
-					entry['width'] = 50
+				if (entry['width'] == 0
+					and entry['code'] != qgconf.firstColName
+					and not entry['private']):
+					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
 					entry = Column(**entry)
@@ -99,8 +104,10 @@ class ColumnConfig(object):
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
-				if entry.width == 0 and entry.code not in ('hack',' '):
-					entry.width = 50
+				if (entry['width'] == 0
+					and entry['code'] != qgconf.firstColName
+					and not entry['private']):
+					entry['width'] = _COLWIDTH
 
 			self.applyOverrides(entry)
 			self.columns.append(entry)
@@ -109,6 +116,8 @@ class ColumnConfig(object):
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
+			if entry['code'] == qgconf.firstColNameDeprecated:
+				qshot.RAISE_HELL('Column named %s' % qgconf.firstColNameDeprecated)
 			if col.get('private'):
 				col['hidden'] = True
 
@@ -118,7 +127,6 @@ class ColumnConfig(object):
 		for col in check_dupes.values():
 			if len(col)>1:
 				msg = 'Duplicate entries for column %s' % col[0]['code']
-				print(msg)
 				qshot.RAISE_HELL(msg)
 
 		self.columns_by_name = dict([(col['name'], col) for col in self.columns])
@@ -194,7 +202,7 @@ class ColumnConfig(object):
 		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
-		    'width':    defaultWidths.get(code, 50)
+		    'width':    defaultWidths.get(code, _COLWIDTH)
 		}
 		if code in self.args.get('hideColumns2016', []):
 			if 'hidden' in kwargs:
@@ -226,7 +234,6 @@ class ColumnConfig(object):
 			entry['private'] = True
 
 	def get_nicename(self, name, code=''): # not touched
-		##return ' '.join([x.capitalize() for x in name.split('_')])
 		if not name:
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
@@ -386,8 +393,10 @@ class ColumnConfig3(ColumnConfig2):
 				entry = self._createEntry(code, name, datatype, editable, hidden,
 				                          default_widths, width_overrides, **config)
 
-				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
-					entry['width'] = 50
+				if (entry['width'] == 0
+					and entry['code'] != qgconf.firstColName
+					and not entry['private']):
+					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
 					entry = Column(**entry)
@@ -402,8 +411,8 @@ class ColumnConfig3(ColumnConfig2):
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
-				if entry.width == 0 and entry.code not in ('hack',' '):
-					entry.width = 50
+				if entry.width == 0 and entry.code != qgconf.firstColName:
+					entry.width = _COLWIDTH
 
 			self.applyOverrides(entry)
 			self.columns.append(entry)
@@ -439,7 +448,7 @@ class ColumnConfig3(ColumnConfig2):
 		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
-		    'width':    kwargs.get('width', defaultWidths.get(code, 50)),
+		    'width':    kwargs.get('width', defaultWidths.get(code, _COLWIDTH)),
 		    'hidden':   hidden
 		}
 		col.update(kwargs)
@@ -490,7 +499,9 @@ class Column(DictMixin):
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'alwaysVisible': False,    # bool       False      Always show column.
 	    'private': False,          # bool       False      Column is invisible.
-	    'width': 50,               # int        50         Width of column.
+
+	    'width': _COLWIDTH,        # int          50         Width of column.
+
 	    'saveWidth': True,         # bool       True       Save column width to preferences.
 	    'saveWidthMinimum': None,  # int                   Enforce minimum column width when saving widths.
 	    'headerToolTip': '',       # str                   Tooltip to display in column header. Individual tooltips for each cell are set when showCellTooltip is True.
@@ -625,7 +636,7 @@ class Column(DictMixin):
 
 class ColumnList(DictMixin):
 	_log = loggers.getLogger('qshot.qgrid.ColumnList')
-	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.ColumnList'])
+	_log.setLevel(qgconf.LOGLEVELS['qshot.qgrid.ColumnList'])
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')
@@ -633,13 +644,15 @@ class ColumnList(DictMixin):
 		self._initialColumnConfig = columns[:]
 
 		if columns[0].get('code') != ' ':
-			columns.insert(0, {'code': ' ',
-			                   'datatype': 'str',
-			                   'groupHack': True,
-			                   'name': ' ',
-			                   'nicename': ' ',
-			                   'hidden': True,
-			                   'width': 30})
+			columns.insert(0, {
+				'code': qgconf.firstColName,
+				'datatype': 'str',
+				'groupHack': True,
+				'name': 'fUck',
+				'nicename': ' ',
+				'hidden': qgconf.firstColAutoHide,
+				'width': qgconf.firstColIndentation
+			})
 		self.gridConfig = gridConfig
 
 		# TODO: Watch out for duplicate entries in columnOrder
@@ -655,8 +668,6 @@ class ColumnList(DictMixin):
 			c.num = i
 			self._columns_.append(c)
 
-			if c.get('tooltip'):
-				c
 			headerToolTip = c['headerToolTip'] or c.get('tooltip')
 			if headerToolTip:
 				if '<br>' not in headerToolTip and '<p>' not in headerToolTip:
@@ -667,7 +678,7 @@ class ColumnList(DictMixin):
 				c['headerToolTip'] = '<b>%s</b>' % c['nicename']
 
 			# add debug info to the header tooltip
-			if qshot.DEV:
+			if qgconf.HEADER_DEBUG_TOOLTIPS:
 				c['headerToolTip'] += self._addDebugTooltip(c)
 
 			if c['datatype'] in ('int','float'):
@@ -786,13 +797,13 @@ class ColumnList(DictMixin):
 		columns = []
 		for c in colNames:
 			if not hasattr(self, c):
-				print('Missing column config: %s' % c)
-				continue
-			columns.append(self.__dict__[c])
+				qshot.RAISE_HELL('Missing column config: %s' % c)
+			else:
+				columns.append(self.__dict__[c])
 		return columns
 
 	def getColumnNames(self, hidden=True):
-		if CRAZY_LOGGING: self._log.nag2('')
+		if _CRAZY_LOGGING: self._log.nag2('')
 
 		if hidden:
 			names = [c['name'] for c in self]
@@ -806,7 +817,7 @@ class ColumnList(DictMixin):
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
-		#if CRAZY_LOGGING: self._log.nag2(x)
+		#if _CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()
 		elif isinstance(x, (int, long)):
@@ -842,13 +853,13 @@ class ColumnList(DictMixin):
 			return cols[0]
 
 	def getColName(self, colNum):
-		if CRAZY_LOGGING: self._log.debug('')
+		if _CRAZY_LOGGING: self._log.debug('')
 		if not isinstance(colNum, int):
 			raise TypeError('Expected int, got %s' % str(type(colNum)).split("'")[1])
 		return self.getColumnNames()[colNum]
 
 	def getColNum(self, colName, errors='strict'):
-		if CRAZY_LOGGING: self._log.nag2(colName)
+		if _CRAZY_LOGGING: self._log.nag2(colName)
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):
@@ -862,16 +873,18 @@ class ColumnList(DictMixin):
 	def _addDebugTooltip(self, c):
 		def _tr(label, value):
 			colon = ['',':'][label!='']
-			return ('<tr><td align=right valign=top><b>{label}{colon}</b></td>'
-				    '<td> </td><td>{value}</td></tr>').format(**locals())
+			return (u'<tr><td align=right valign=top><b>{label}{colon}</b></td>'
+				    u'<td> </td><td>{value}</td></tr>').format(**locals())
 
 		table = []
 		classname = str(c.__class__).split("'")[1]
 		for k, v in c.__dict__.items():
 			if (k not in ('CODE','tooltip','gridConfig','headerToolTip','name')
-			    and (Column._global_defaults.get(k) != str(v)
+			    and (Column._global_defaults.get(k) != unicode(v)
 			         and k not in ('datatype','editable'))):
-				strvalue = str(v)
+				if v in (None, False):
+					continue
+				strvalue = unicode(v)
 				if '<class' in strvalue:
 					v = strvalue.split("'")[1]
 				elif '<function ' in strvalue:
@@ -880,8 +893,8 @@ class ColumnList(DictMixin):
 		if hasattr(c, 'dataSetter'):
 			table.append(_tr('dataSetter', classname+'.dataSetter'))
 
-		tip = (('<br>-------------------------------------------'
-		        '<br><b>{cls}</b> <font color=grey> - #934830</font>'
-		        '<table>{table}</table>')
+		tip = ((u'<br>-------------------------------------------'
+		        u'<br><b>{cls}</b> <font color=grey> - #934830</font>'
+		        u'<table>{table}</table>')
 		       .format(cls=classname, table='\n'.join(table)))
 		return tip

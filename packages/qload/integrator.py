@@ -1,14 +1,12 @@
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
+from qshot.qsix import unicode
 
-import os
-import fnmatch
-import qshot
 import qshot.context
 from qshot import Path
-
-from qload.constants import HOOKS
-from qload import constants as c
-from qload import lib
+from qshot import filesys
+from qshot import loggers
+from . import constants as c
+from . import lib
 
 if c.MAYA:
 	import maya.cmds as mc
@@ -16,9 +14,7 @@ if c.MAYA:
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 
-from qshot import loggers
 _LOG = loggers.getLogger(__name__)
-# C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
 class IntegratorError(Exception):
 	pass
@@ -28,8 +24,8 @@ class IntegratorFolderMissingError(Exception):
 	pass
 
 _ERROR_MESSAGES = {
-    'file_and_folder_missing': "Neither the file '%s' or its parent folder exist",
-    'file_missing': "The file '%s' does not exist",
+    'file_and_folder_missing':     "Neither the file '%s' or its parent folder exist",
+    'file_missing':                "The file '%s' does not exist",
     'cannot_create_existing_file': "Cannot create '%s'. File already exists"
 }
 
@@ -56,10 +52,11 @@ class SceneOperation(object):
 		:param context:         Context
 		                        The context the file operation is being
 		                        performed in.
+		                        THIS IS A FUCKING LIE. IT'S THE VARIATION!
 
 		:param parent_action:   This is the action that this scene operation is
 		                        being executed for.  This can be one of:
-		                        - integrator_open_file
+		                        - open_file
 		                        - new_file
 		                        - save_file_as
 		                        - version_up
@@ -81,11 +78,11 @@ class SceneOperation(object):
 		if not self.is_valid_operation(operation):
 			raise IntegratorError('Invalid operation: ' % operation)
 		filepath = Path(filepath).fslash
-		if operation in (HOOKS.reference_file,
-		                 HOOKS.reference_default,
-		                 HOOKS.reference_workfile,
-		                 HOOKS.reference_pubfile):
-			return self.integrator_reference_file(filepath, context, operation)
+		if operation in (c.REFERENCE_FILE,
+		                 c.REFERENCE_DEFAULT,
+		                 c.REFERENCE_WORKFILE,
+		                 c.REFERENCE_PUBFILE):
+			return self.reference_file(filepath, context, operation)
 
 		elif hasattr(self, operation):
 			func = getattr(self, operation)
@@ -107,17 +104,17 @@ class SceneOperation(object):
 		raise NotImplementedError('current_path')
 
 	def is_valid_operation(self, operation):
-		##if operation==HOOKS.open_file:
+		##if operation==c.OPEN_FILE:
 		##	if c.MAYA_VERSION > 2018:
 		##		raise IntegratorError("This operation is disabled in Maya 2019."
 		##		                      " You can right click the file and select 'Copy File Path'"
 		##		                      " instead, then paste that in the Maya Open box")
 		return True
 
-	# the names for the following methods are pretty clunky (integrator_create_file etc)
+	# the names for the following methods are pretty clunky (create_file etc)
 	# it's just to make it easier to search for them. They will be changed eventually
 
-	def integrator_open_file(self, filepath, context):
+	def open_file(self, filepath, context):
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
@@ -134,7 +131,8 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open_file')
 
-	def ma_mb_hack(self, filepath, errors='strict'):
+
+	def _ma_mb_hack(self, filepath, errors='strict'):
 		if filepath.ext2=='ma':
 			splat = filepath.splitpath()
 			filepath2 = filepath.parent.parent / filepath.stem+'.mb'
@@ -147,12 +145,12 @@ class SceneOperation(object):
 				print(msg); _LOG.warn(msg)
 		return filepath
 
-	def integrator_import_file(self, filepath, context, options=None):
-		self._log.debug(HOOKS.import_file)
+	def import_file(self, filepath, context, options=None):
+		self._log.debug(c.IMPORT_FILE)
 		print("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, filepath.stem))
 		if not options:
-			filepath = self.ma_mb_hack(filepath)
+			filepath = self._ma_mb_hack(filepath)
 		if c.MAYA:
 			qcm.importFile(str(filepath))
 			return True
@@ -168,53 +166,51 @@ class SceneOperation(object):
 			raise IntegratorError('%s is not referenced into current scene')
 		return references[filepath.lower()]
 
-	def integrator_remove_reference(self, filepath, context):
+	def remove_reference(self, filepath, context):
 		reference = self._get_reference(filepath)
-		self._log.info('integrator_remove_reference: %s' % reference)
+		self._log.info('remove_reference: %s' % reference)
 		reference.remove()
 		return True
 
-	def integrator_unload_reference(self, filepath, context):
+	def unload_reference(self, filepath, context):
 		reference = self._get_reference(filepath)
-		self._log.info('integrator_unload_reference: %s' % reference)
+		self._log.info('unload_reference: %s' % reference)
 		reference.unload()
 		return True
 
-	def integrator_load_reference(self, filepath, context):
+	def load_reference(self, filepath, context):
 		reference = self._get_reference(filepath)
-		self._log.info('integrator_load_reference: %s' % reference)
+		self._log.info('load_reference: %s' % reference)
 		reference.load()
 		return True
 
-	def integrator_reference_file(self, filepath, context, operation=HOOKS.reference_default):
-		_LOG.debug('integrator_reference_file')
-		if operation==HOOKS.reference_default or (operation==HOOKS.reference_pubfile
+	def reference_file(self, filepath, variation, operation=c.REFERENCE_DEFAULT):
+		_LOG.debug('reference_file')
+		if operation==c.REFERENCE_DEFAULT or (operation==c.REFERENCE_PUBFILE
 												  and '/dev/' in filepath):
 			# Reference the rig mb file, for the active asset, regardless of which
 			# file happens to be selected in the gui. This is a cheap hack - we
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			files = context._context_default_files('public', context.step)
-			assert len(files)==1
-			assert isinstance(files[0], basestring)
-			filepath = files[0]
-			operation = HOOKS.reference_pubfile
+			expected_path = filesys.path_from_entity(variation.entity,
+													 variation.step,
+													 default_pubfile=True)
+			if variation.pub_path != expected_path:
+				qshot.RAISE_HELL('variation.dev_path != expected_path')
+			operation = c.REFERENCE_PUBFILE
 
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
 		namespace = Path(filepath.stem)
-		if operation==HOOKS.reference_pubfile\
+		if operation==c.REFERENCE_PUBFILE\
 		   and filepath.ext2=='ma':
-			filepath = self.ma_mb_hack(filepath)
+			filepath = self._ma_mb_hack(filepath)
 
-		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
-			namespace = context.entity['code']
-
-		# Make sure namespace is unique.
-		namespace = getAvailableNamespace(Path(namespace))
+		if operation==c.REFERENCE_PUBFILE and '_rig' in filepath:
+			namespace = variation.entity['code']
 
 		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
@@ -228,13 +224,14 @@ class SceneOperation(object):
 		if c.MAYA or c.MOCK_MAYA:
 			return True
 		return False
-	def integrator_save_file(self, filepath, context):
+
+	def save_file(self, filepath, variation=None):
 		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
 		raise NotImplementedError('save')
 
-	def integrator_save_as(self, targetpath, context):
+	def save_as(self, targetpath, variation=None):
 		"""Save currently open file as target file"""
 		if c.MAYA:
 			import pymel.core as pc
@@ -253,62 +250,28 @@ class SceneOperation(object):
 		raise NotImplementedError('save')
 
 
-	def integrator_create_file(self, filepath, context):
+	def create_file(self, filepath, variation):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
 			if c.NUKE or c.RV:
-				raise IntegratorError('`integrator_create_file` only works with Maya')
+				raise IntegratorError('`create_file` only works with Maya')
 
-			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			self._log.debug("# create_file > create_asset_step_files")
 
 			# I can't remember where the filepath value originates from, but
 			# create_asset_step_files ALSO figures out the filepath for us. Which
 			# is better. I dont know. Just hacking this now, will clean up once we
 			# move QLoad to 3.0
-			from qshot.actions.create_files_gui import create_asset_step_files
+			from qshot.filesys.create_files_gui import create_asset_step_files
 			result = create_asset_step_files(widget=None,
-			                                 assetdata = context.entity,
-			                                 step = context.step,
-			                                 task = context.task,
+			                                 entity = variation.entity,
+			                                 step = variation.step,
+			                                 #task = None,# context.task,
 			                                 create_rootdir = True,
 			                                 debug = {'expected_filepath': filepath})
 			return result not in (None, False)
 
 		raise NotImplementedError('create')
-
-
-# Removed in Maya branch?
-def create_maya_scene(filepath, context, ignore_file_exists_error=True):
-	"""Creates a default Maya scene file for an asset.
-
-	If a template file exists in "", that file will be used.
-	If not, it will use the default Maya template file
-	(qshot/projectpaths/resources/asset_startfile.ma|mb).
-
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
-	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
-
-	# Run folder creation no matter what, so that folders are created even if
-	# the file exists
-	import qshot.projectpaths.assetpath2 as asp
-	asset_root = asp.assetpath_from_entity(context.entity)
-	default_dirs = asp.ap2_default_folders(asset_root, context.step,
-	                                       context.entity.code)
-	for d in default_dirs:
-		d.mkdir()
-
-	if filepath.exists():
-		if ignore_file_exists_error:
-			return False
-		else:
-			raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
-
-	if filepath.ext == '.ma':
-		import qshot.actions.create_files as cr
-		cr.create_mayafile(context, None, filepath)
-	else:
-		raise NotImplemented('Can only create ma files')
-	return True
 
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))

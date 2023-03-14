@@ -10,9 +10,9 @@ from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as CONFIG2
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 import qshot.lib.timedate as timedate
+import qshot.qt.style.colors as qtstylecolors
 
 
 from qshot import loggers
@@ -36,8 +36,6 @@ TASK_DISPLAY = {
     'always_show_days': True
 }
 
-import qshot.config._stupid_gui_config
-colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
 PAINT_DATES = False
 PAINT_DAYS_REMAINING = True
 PAINT_EMPTY = False
@@ -56,28 +54,21 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		self._grey160 = QtGui.QColor(160,160,160)
 		self._emptyCellGreen = QtGui.QColor(122,122,1)
 
+		color = lambda x: qshot.qt.color.Color2(x).QColor
+		cl = qtstylecolors.taskSummary
 		self.textColors = {
 		    'sillyGeorg': QtGui.QColor(32,95,66).toRgb(),
-		    'lightbg': {
-		        'grey':               QtGui.QColor(255,70,70),
-		        'text':               QtGui.QColor(20,20,20),
-		        #'overdueTextColor':   QtGui.QColor(250,70,70),
-		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(50,50,50)),
-		        'errorPen':           QtGui.QPen(QtGui.QColor('red')),
-		        'overduePen':         QtGui.QPen(QtGui.QColor(255,80,80)),
-				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(220,50,50)),
-		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen')),
-		    },
-		    'darkbg': {
-		        'grey':               QtGui.QColor(180,180,180),
-		        'text':               QtGui.QColor(220,220,220),
-		        #'overdueTextColor':   QtGui.QColor(250,70,70),
-		        'daysRemainingPen':   QtGui.QPen(QtGui.QColor(180,180,180)),
-		        'errorPen':           QtGui.QPen(QtGui.QColor('yellow')),
-		        'overduePen':         QtGui.QPen(QtGui.QColor(250,70,70)),
-				'overdueFinalPen':    QtGui.QPen(QtGui.QColor(200,100,100)),
-		        'darkGreenPen':       QtGui.QPen(QtGui.QColor('darkgreen'))
-		    }
+			'grey':               color(cl.grey),
+			'greyPen':            QtGui.QPen(color(cl.grey)),
+			'text':               color(cl.text),
+			'textPen':            QtGui.QPen(color(cl.text)),
+			#'overdueTextColor':   QtGui.QColor(250,70,70),
+			'bidDaysPen':         QtGui.QPen(color(cl.bidDays)),
+			'errorPen':           QtGui.QPen(color(cl.error)),
+			'overduePen':         QtGui.QPen(color(cl.overdue)),
+			'overdueFinalPen':    QtGui.QPen(color(cl.overdueFinal)),
+			'darkGreenPen':       QtGui.QPen(color(cl.darkGreen))
+
 		}
 
 	def paint(self, painter, option, index):
@@ -88,8 +79,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
 		task = cellDataX['value']
 
-		STEPCOLOR = self.colorConfig(colConfig, rowSourceData)
-		TEXTCOLORS = self.textColors[STEPCOLOR.textColorScheme]
+		TEXTCOLORS = self.textColors
 
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -113,7 +103,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		# PAINT USERNAME
 		if r.width() > 30:
 			# Only paint icon - not name - in very narrow columns (less than 30 pixels)
-			bold = self._paintUserName(task.get('status'), TEXTCOLORS, painter,
+			bold = self._paintUserName(task.get('status'), painter,
 			                           None, task, r, name_offset, notes_new_line)
 			if bold: # restore none-bold font
 				font = QtGui.QFont()
@@ -133,9 +123,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 		painter.fillRect(option.rect, backgroundColor)
 
-		showNone = any([qshot.USERNAME.startswith(x)
-		                for x in ['jo','martin','fredrik','arnfinn','georg','carl','sylvia']])
-		if PAINT_EMPTY and showNone:
+		if PAINT_EMPTY and qshot.DEBUGMODE:
 			painter.setPen(self.textColors['sillyGeorg'])
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,
@@ -188,10 +176,10 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 				painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
 								 Qt.AlignLeft|Qt.AlignTop, str(task['id']))
 
-	def _paintUserName(self, status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line):
+	def _paintUserName(self, status, painter, due, task, r, name_offset, notes_new_line):
 		bold = False
 		if status in ('fin','omt'):
-			painter.setPen(TEXTCOLORS['grey'])
+			painter.setPen(self.textColors['greyPen'])
 		else:
 			GREY_WTG = False
 			try:
@@ -208,7 +196,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 				font.setBold(True)
 				painter.setFont(font)
 				bold = True
-				painter.setPen(TEXTCOLORS['text'])
+				painter.setPen(self.textColors['textPen'])
 
 		has_notes = True if task.get('note_count') else False
 
@@ -245,17 +233,15 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 		older projects, from Triplete AND Qore on Kardemommeby, and then from
 		Qore only on newer projects.
 		"""
-		pen = TEXTCOLORS['daysRemainingPen']
+		pen = TEXTCOLORS['bidDaysPen']
 		for k in ('bid_days','days_adjust',
 				  c.TASK_OLDWORKED, c.TASK_OLDREMAIN,
 				  c.TASK_WORKED, c.TASK_REMAIN):
 
-			### BUG: When creating new tasks, TaskEntity is returned rather than
-			### just a dict. And certain virtual hour logging related columns are
-			### only included on tasks when fetcing with readers. doesn't really
-			### matter though - the task won't have any hours logged since it's new!
-			##if not task.get(k, 0):
-			##	task[k] = 0
+			# BUG: When creating new tasks, TaskEntity is returned rather than
+			# just a dict. And certain virtual hour logging related columns are
+			# only included on tasks when fetcing with readers. doesn't really
+			# matter though - the task won't have any hours logged since it's new!
 			if task.get(k) is None:
 				task[k] = 0
 
@@ -286,7 +272,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 			# check for some very old bug, probably gone by now
 			# No, it's NOT - Tasks with days_adjust show correctly in Task Summary but not in Task grid
 			result = BID + ADJUST - WORKED # oops
-			stupid_decimals = round(result, 2) - round(REMAIN, 2)
+			##stupid_decimals = round(result, 2) - round(REMAIN, 2)
 			##if qshot.DEV2022 and 0 and stupid_decimals > 0.1 or stupid_decimals < -0.1:
 			##	REMAIN_ERROR = True
 			##	taskname = task['code'],task['id']
@@ -315,84 +301,7 @@ class TaskSummaryDelegate(qgrid.delegates.BaseDelegate):
 	                     r.height() - 18,
 	                     Qt.AlignLeft|Qt.AlignTop, bid_text)
 
-	# Method for painting start and end dates on tasks. Currently not in use
-	"""
-	def _paintDates(self, painter, option, index, r, step, status, due, data=None):
-		if due:
-			datestr = qgrid.formatters.date_dataSetter(due)
-		else:
-			datestr = ''
-
-		line_height = 18
-		date_color = None
-		DUE_BEFORE = {
-			'default': (255,76,76),
-			'blue': (255,76,76),
-			'blueSelected': (255,111,111),
-		}
-		DUE_NOW = {
-			'default': (249,227,107),
-			'blue': (249,227,107),
-			'blueSelected': (255,255,1)
-		}
-
-		scheme = 'default'
-		DATE_RED = (255,76,76)
-		if CONFIG2.PRETTY_BLUE:
-			scheme = 'blue'
-			if (option.state & QtGui.QStyle.State_Selected):
-				scheme = 'blueSelected'
-
-		if due and status not in ('omt','fin','cmpt'):
-			try:
-				if due < THIS_WEEK[0]:
-					# due before this week
-					date_color = DUE_BEFORE[scheme]
-				elif is_this_week(due):
-					date_color = DUE_NOW[scheme]
-			except:
-				# TASK DATETIME SCHEMA
-				if due < dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time()):
-					# due before this week
-					date_color = DUE_BEFORE[scheme]
-				elif is_this_week(due):
-					date_color = DUE_NOW[scheme]
-
-		if not date_color:
-			if status in ('',None,'wtg'):
-				fontColor = self._grey100
-			else:
-				fontColor = self._grey160
-
-		fontColor = QtGui.QColor(*date_color)
-		painter.setPen(fontColor.toRgb())
-
-		painter.drawText(r.x() + 2,
-		                 r.y() + line_height,
-		                 r.width() - 1,
-		                 r.height() - 2,
-				         Qt.AlignLeft|Qt.AlignTop, datestr)
-	"""
+	# Deprecated method for painting start and end dates on tasks - 3d6c90f520ff3f1e9e836409f51d8689c545ac93
 
 	def createEditor(self, parent, option, index):
 		pass
-
-	def colorConfig(self, colConfigX, rowDataX):
-####		#COLORS = self._colors.stepColors(refresh=True)
-####		COLORS = self._colors._stepColors
-####		if not COLORS:
-####			# The _stepColors dict on the Colors class may have been emptied,
-####			# for example by code reload
-####			COLORS = self._colors.stepColors(refresh=True)
-##		try:
-##			# Refactoring how colors work, so disable caching for now
-		COLORS = colorconf.COLORCONFIG_STEP
-		if not hasattr(COLORS, '_currentSchemeFucker'):
-			COLORS.loadPROJECTSPECIFIC(rowDataX['project'])
-
-		scheme = COLORS._currentSchemeFucker
-		if colConfigX.step in scheme and self._stepColorTest:
-			STEPCOLOR = scheme[colConfigX.step]
-		else:
-			STEPCOLOR = scheme['default']
-		return STEPCOLOR

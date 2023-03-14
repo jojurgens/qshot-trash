@@ -15,6 +15,7 @@ del(imp, startup)
 import qshot
 from qshot.api._base import resolve
 from qshot.sql.model import Project, Sequence, Shot, Version
+import qshot.config.naming as qname
 
 
 DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
@@ -50,7 +51,6 @@ def split_shot(project, shot,
 			raise qshot.exc.UniqueNameError('A shot named %s in project %s already exists' \
 		                                % (second_shot_name, project['code']))
 
-	import qshot.config.naming as qname
 	if not qname.is_shotname(second_shot_name):
 		raise qshot.exc.ArgumentError('Shot name not correctly formatted')
 

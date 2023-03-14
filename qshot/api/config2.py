@@ -76,14 +76,16 @@ class DbConfigs(object):
 			projectname = args[0]
 			code = args[1]
 
-		if qshot.database_config.sqlite:
 			from qshot.config import projects
 			if code == 'project_statuses':
 				return [x['code'] for x in projects._project_statuses()]
 			if code == 'project_types':
 				return [x['code'] for x in projects.project_types()]
+
 			if code == 'project_techniques':
 				return [x['code'] for x in projects.techniques()]
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
 
 		value = qshot.NULL
 		#defaults = self.projects.get('-default', {})

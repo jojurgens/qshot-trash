@@ -75,6 +75,8 @@ from socket import gethostname
 
 import qshot
 from qshot import Path, odict
+from qshot.qsix import basestring
+from qshot.qsix import map2
 
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
@@ -248,7 +250,7 @@ def get_paths(projectname = '',
 	# --------------------------------------------------------------------------
 	# dragon scenefolder dgn_parent
 	if local_shoot and machine:
-		args['dgn_parent'] = LOCAL_ROOT_UNC % (machine, projectname)
+		args['dgn_parent'] = LOCAL_ROOT_UNC.format(project=projectname)
 	elif local_shoot:
 		args['dgn_parent'] = LOCALDIR.format(project=projectname)
 	elif TAKES_IN_SHOTDIR:
@@ -299,7 +301,7 @@ def get_paths(projectname = '',
 	args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
 
 	# xsheet
-	if qshot.database_config.test_db:
+	if qshot.database_config().test_db:
 		args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
 		args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
 		args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
@@ -335,14 +337,14 @@ def get_paths(projectname = '',
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
 			                     precommit=qshot._NOCOMMIT)
-		audio_seq, audio_shot =  map(Path, _get_db_audio(args, shot, '%s'))
+		audio_seq, audio_shot =  map2(Path, _get_db_audio(args, shot, '%s'))
 
-		if not qshot.database_config.test_db:
+		if not qshot.database_config().test_db:
 			# check backwards compat
 			if projectname in ('solan','solan2','hakkebakke'):
-				test_audio_seq, test_audio_shot = map(Path, __get_db_audio1(shot, '%s'))
+				test_audio_seq, test_audio_shot = map2(Path, __get_db_audio1(shot, '%s'))
 			else:
-				test_audio_seq, test_audio_shot = map(Path, __get_db_audio2(args, shot, '%s'))
+				test_audio_seq, test_audio_shot = map2(Path, __get_db_audio2(args, shot, '%s'))
 			assert audio_seq == test_audio_seq
 			assert audio_shot == test_audio_shot
 

@@ -1,6 +1,7 @@
 from __future__ import print_function
 import sys, time
 import socket
+from qshot.qsix import raw_input
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import MySQLdb
 import MySQLdb.cursors
@@ -25,7 +26,7 @@ def get_connections(hosts=None):
 	return hosts, count
 
 def kill(hosts, count, my_machine=False, instakill=False):
-	dbconfig = qshot.database_config
+	dbconfig = qshot.database_config()
 	dbconfig.init('api.db.connect')
 	dbconfig = {
 		    'host':        dbconfig.hostname,
@@ -47,7 +48,7 @@ def kill(hosts, count, my_machine=False, instakill=False):
 		return
 	else:
 		for num, name in count:
-			_do_kill(num, name, hosts, cursor)
+			_do_kill(num, name, hosts, cursor, instakill)
 
 def _do_kill(num, name, hosts, cursor, instakill=False):
 	def killarooni(proc_id, hostname):
@@ -76,15 +77,15 @@ if __name__=='__main__':
 
 	if not args.instakill:
 		instant_death = raw_input('\nEnter 666 if you want to kill ALL database connections'
-								  ' IMMEDIATELY, or press Enter to continue...')
+								  ' IMMEDIATELY, or press Enter to continue...\n')
 		if instant_death== '666':
 			args.instakill = True
 
 	if args.instakill:
 		hosts, count = get_connections()
-		kill(hosts, count, my_machine=True, instakill=True)
-		time.sleep(2)
-		kill(hosts, count, my_machine=True, instakill=True)
+		#kill(hosts, count, my_machine=True, instakill=True)
+		#time.sleep(2)
+		kill(hosts, count, my_machine=False, instakill=True)
 	else:
 		while 1:
 			hosts, count = get_connections()

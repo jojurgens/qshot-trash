@@ -1,5 +1,8 @@
 
+from qshot.qsix import unicode
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
+from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -12,6 +15,10 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_MainWindow(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
 
@@ -69,7 +76,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/cow_big.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/qvisten/cow_big.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(32, 32))
 		self.logoButton.setFlat(True)
@@ -1448,7 +1455,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton_2.setIcon(icon2)
 		self.linkButton_2.setIconSize(QtCore.QSize(18, 18))
 		self.linkButton_2.setFlat(True)
@@ -1484,7 +1491,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon4)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -1516,7 +1523,7 @@ class Ui_MainWindow(object):
 		self.previousButton.setText(_fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.previousButton.setIcon(icon5)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
@@ -1529,7 +1536,7 @@ class Ui_MainWindow(object):
 		self.nextButton.setText(_fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.nextButton.setIcon(icon6)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
@@ -1816,37 +1823,37 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Version.setObjectName(_fromUtf8("pageLinkSep_Version"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Version)
 
-		self.pageLink_Render = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLink_Render.setMinimumSize(QtCore.QSize(60, 0))
-		self.pageLink_Render.setMaximumSize(QtCore.QSize(60, 24))
+		self.pageLinkSep_Render = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Render.setMinimumSize(QtCore.QSize(60, 0))
+		self.pageLinkSep_Render.setMaximumSize(QtCore.QSize(60, 24))
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(False)
 		font.setWeight(50)
 		font.setKerning(True)
-		self.pageLink_Render.setFont(font)
-		self.pageLink_Render.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Render.setCheckable(True)
-		self.pageLink_Render.setChecked(False)
-		self.pageLink_Render.setFlat(True)
-		self.pageLink_Render.setObjectName(_fromUtf8("pageLink_Playlist"))
-		self.buttonGroup.addButton(self.pageLink_Render)
-		self.horizontalLayout_9.addWidget(self.pageLink_Render)
+		self.pageLinkSep_Render.setFont(font)
+		self.pageLinkSep_Render.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Render.setCheckable(True)
+		self.pageLinkSep_Render.setChecked(False)
+		self.pageLinkSep_Render.setFlat(True)
+		self.pageLinkSep_Render.setObjectName(_fromUtf8("pageLinkSep_Render"))
+		self.buttonGroup.addButton(self.pageLinkSep_Render)
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Render)
 
-		self.pageLinkSep_Render = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLinkSep_Render.setMaximumSize(QtCore.QSize(10, 16777215))
+		self.pageLinkSep_Render1 = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Render1.setMaximumSize(QtCore.QSize(10, 16777215))
 
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Modern"))
 		font.setPointSize(10)
-		self.pageLinkSep_Render.setFont(font)
-		self.pageLinkSep_Render.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLinkSep_Render.setStyleSheet(_fromUtf8("color: grey;\n"
+		self.pageLinkSep_Render1.setFont(font)
+		self.pageLinkSep_Render1.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Render1.setStyleSheet(_fromUtf8("color: grey;\n"
 "background-color: transparent"))
-		self.pageLinkSep_Render.setFlat(True)
-		self.pageLinkSep_Render.setObjectName(_fromUtf8("pageLinkSep_Render"))
-		self.horizontalLayout_9.addWidget(self.pageLinkSep_Render)
+		self.pageLinkSep_Render1.setFlat(True)
+		self.pageLinkSep_Render1.setObjectName(_fromUtf8("pageLinkSep_Render1"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Render1)
 
 		self.pageLink_Cut = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Cut.setMinimumSize(QtCore.QSize(32, 0))
@@ -1953,7 +1960,7 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setText(_fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_open_projectdir.setIcon(icon7)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
@@ -1970,7 +1977,7 @@ class Ui_MainWindow(object):
 		self.linkButton.setText(_fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton.setIcon(icon8)
 		self.linkButton.setObjectName(_fromUtf8("linkButton"))
 		self.horizontalLayout_4.addWidget(self.linkButton)
@@ -1998,7 +2005,7 @@ class Ui_MainWindow(object):
 		self.restartButton_2.setStyleSheet(_fromUtf8("color:black"))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.restartButton_2.setIcon(icon9)
 		self.restartButton_2.setFlat(True)
 		self.restartButton_2.setObjectName(_fromUtf8("restartButton_2"))
@@ -2180,7 +2187,7 @@ class Ui_MainWindow(object):
 		self.actionShow_Log_Window = QtGui.QAction(MainWindow)
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../packages/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Log_Window.setIcon(icon11)
 		self.actionShow_Log_Window.setObjectName(_fromUtf8("actionShow_Log_Window"))
 
@@ -2284,8 +2291,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Take.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Version.setText(_translate("MainWindow", "Versions", None))
 		self.pageLinkSep_Version.setText(_translate("MainWindow", "|", None))
-		self.pageLink_Render.setText(_translate("MainWindow", "Render", None))
-		self.pageLinkSep_Render.setText(_translate("MainWindow", "|", None))
+		self.pageLinkSep_Render.setText(_translate("MainWindow", "Render", None))
+		self.pageLinkSep_Render1.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Cut.setText(_translate("MainWindow", "Cuts", None))
 		self.pageLinkSep_Cut.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Assetfile.setText(_translate("MainWindow", "Gallery", None))

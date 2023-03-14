@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import qshot
 from qshot.qt import QtGui
 from qshot.qt.darkscheme import applyScheme

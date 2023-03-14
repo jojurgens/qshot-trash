@@ -1,4 +1,7 @@
 from __future__ import print_function, absolute_import
+from __future__ import division
+from qshot.qsix import reload
+from qshot.qsix import range2
 
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
@@ -15,7 +18,6 @@ from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as guiConfig
 from qshot import loggers
 from . delegates_base import BaseDelegate
 from .. import config as qgridconfig
@@ -117,7 +119,7 @@ class HtmlDelegate(BaseDelegate):
 		   and text == self._wrappedTextCache[key][0]:
 			return self._wrappedTextCache[key][1]
 
-		maxLines = rectHeight / self._lineHeight
+		maxLines = rectHeight // self._lineHeight
 		wordWidths = []
 		if ':' in text and ('/' in text or '\\' in text):
 			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
@@ -287,7 +289,7 @@ class ImageDelegate(BaseDelegate):
 
 		# Aligned top/middle
 		r = option.rect
-		left = ((r.width() - pixmap.width()) / 2 + r.x() + (self.columnSingle.offsetLeft or 3))
+		left = ((r.width() - pixmap.width()) // 2 + r.x() + (self.columnSingle.offsetLeft or 3))
 		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
 
@@ -457,7 +459,7 @@ def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
 	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
                                    cursorLocalPos.y() - view.header().height())
-	middle = int(rect.width() / 2)
+	middle = int(rect.width() // 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
 	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
 
@@ -523,6 +525,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 		painter.save();
 		painter.translate(option.rect.topLeft());
+		qshot._PY3_ERRORS.append('pyside paint')
 		bar.render(painter) # PySide 2 error
 		painter.restore()
 
@@ -827,7 +830,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		# documents[0] will contain the document for the last hovered item
 		# documents[1] will be used to draw ordinary (not hovered) items
 		self.documents = []
-		for i in range(2):
+		for i in range2(2):
 			self.documents.append(QtGui.QTextDocument(self))
 			self.documents[i].setDocumentMargin(0)
 		self.lastTextPos = QtCore.QPoint(0,0)

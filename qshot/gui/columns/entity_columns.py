@@ -1,10 +1,11 @@
+from __future__ import absolute_import, division
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui,Qt,QtCore
 import qshot.icons2 as qicons
-from qshot.config._stupid_gui_config import COLORS
+import qshot.qt.style as qtstyle
 import qshot.sql.helpers as sqh
-import icon_columns
+from . import icon_columns
 
 from colour import Color # path may need to be set by qshot.startup(), so import this last
 
@@ -40,7 +41,9 @@ class EntityTypeColumn(qgrid.columns.Column):
 		entry['pixmap'] = self.cachedPixmap(img) if img else None
 		return entry
 
-
+# Fixme: Identical code for setting asset name colors:
+#        qshot.gui.columns.entity_columns.AssetCodeColumn
+#        qshot.gui.tagEditor2.AssetColumn
 class AssetCodeColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
@@ -61,34 +64,25 @@ class AssetCodeColumn(qgrid.columns.Column):
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		# Birgit's colors
+		colors = qtstyle.colors.asset_cell
+
 		text= rowDataX['code']
 		asstype = rowDataX['type'].lower()
-		html = ''
-		if qshot._GUI_STYLE == 'dark':
-			if asstype == 'char':
-				html = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-			elif 'morten' in asstype or 'bakery' in asstype:
-				html = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-			elif 'bakery' in asstype:
-				html = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
-			elif asstype.startswith('prop'):
-				html = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
-			elif 'set' in asstype:
-				html = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
-			elif 'vfx' in asstype:
-				html = '<font color=%s>%s</font>' % ('orange', text)
-			else:
-				html = '<font color=lightgrey>%s</font>' % text
-		else:
-			if asstype == 'char':
-				html = '<font color=%s>%s</font>' % ('orange', text)
-			elif asstype.startswith('prop'):
-				html = '<font color=%s>%s</font>' % ('green', text)
-			elif 'set' in asstype:
-				html = '<font color=%s>%s</font>' % ('blue', text)
-			else:
-				html = '<font color=lightgrey>%s</font>' % text
 
+		if asstype in ('char', 'animal'):
+			html = '<font color=%s>%s</font>' % (colors.char, text)
+		elif 'morten' in asstype:
+			html = '<font color=%s>%s</font>' % (colors.prop_morten, text)
+		elif 'bakery' in asstype:
+			html = '<font color=%s>%s</font>' % (colors.prop_bakery, text)
+		elif asstype.startswith('prop'):
+			html = '<font color=%s>%s</font>' % (colors.prop, text)
+		elif 'set' in asstype:
+			html = '<font color=%s>%s</font>' % (colors.set, text)
+		elif 'vfx' in asstype:
+			html = '<font color=%s>%s</font>' % ('orange', text)
+		else:
+			html = '<font color=%s>%s</font>' % (colors.default, text)
 		entry = {'value':   text,
 		         'display': html,
 		         'group':   html,
@@ -175,8 +169,8 @@ class ShotNameDelegate(qgrid.delegates.BaseDelegate):
 		# Solan 3 had the concept of SubShots, where one shot could be parented to another
 		# We used to have a lot of code here for counting the different types of shots
 		# Last seen in bd5a4d25e8f8102cc154e3ac053fc2ddb7ee09a3
-
-		fontColor = (self._cachedColors3['lightgrey'] if rowDataX['status'] == 'omt'
+		fontColor = (self._cachedColors3['lightgrey']
+					 if rowDataX['status'] == 'omt'
 					 else self._cachedColors3['text'])
 		painter.setPen(fontColor)
 
@@ -233,7 +227,7 @@ class NoteCountDelegate(qgrid.delegates.BaseDelegate):
 
 		noteCount = rowDataX.get('note_count')
 		if noteCount and cellDataX['pixmap'] is not None:
-			pos = (option.rect.x() + option.rect.width() / 2) - 4
+			pos = (option.rect.x() + option.rect.width() // 2) - 4
 			painter.drawPixmap(pos, option.rect.y()+3, cellDataX['pixmap'])
 
 
@@ -255,7 +249,7 @@ class NoteCountColumn(qgrid.columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		if 'note_count' not in rowDataX:
 			if rowDataX['_note_count']:
-				noteCount = rowDataX['note_count'] =\
+				noteCount = rowDataX['note_count'] = \
 					sqh.json_decode(rowDataX['_note_count'],
 									force_json=True)
 			else:

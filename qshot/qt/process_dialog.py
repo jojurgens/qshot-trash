@@ -9,6 +9,7 @@ sys.stdout.flush() after print statements.
 http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
 from __future__ import print_function
+from qshot.qsix import basestring, unicode, range2
 
 import sys, time
 # Aborted attempt at getting nice line colors
@@ -28,7 +29,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
 from qshot.qt.darkscheme import applyScheme
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
@@ -88,7 +89,7 @@ class ProcessWidget(QtGui.QWidget):
 
 		if not simplified:
 			self.runButton = QtGui.QPushButton('Start')
-			self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+			self.runButton.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 			self.runButton.setFixedWidth(100)
 			if showStartButton:
 				self.runButton.clicked.connect(self._runButtonClicked)
@@ -386,7 +387,7 @@ if __name__ == '__main__':
 	_LOG.nag2('NAG')"""
 
 
-	commands = [[__file__, 'hello %i' % i] for i in range(10)]
+	commands = [[__file__, 'hello %i' % i] for i in range2(10)]
 	qapp = QtGui.QApplication([])
 	dialog, widget = run(None, commands,
 	                     autoRun=True, autoClose=True)

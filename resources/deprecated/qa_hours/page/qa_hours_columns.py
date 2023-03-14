@@ -4,6 +4,7 @@ from datetime import date
 import qshot
 from qshot import qgrid
 from qshot.qt import QtGui
+from qshot.qsix import range2
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
@@ -27,7 +28,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('billable',           '',                'bool',     True,   {'hidden': True}),
 
 		]
-		for i in range(1, 32):
+		for i in range2(1, 32):
 			self._columns_config.append(('sheet_day_%i' % i, str(i), float,  True,
 										 {'cellDelegateClass': DayDelegate,
 										  'toolTipSetter2019': self._toolTipSetter2019}))

@@ -7,13 +7,14 @@ oauth2client
 Maybe needs:
 PyOpenSSL
 """
-from __future__ import print_function
+from __future__ import print_function, division
 import sys, time
 import gspread
 import types
 from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound, APIError
 import qshot
 from qshot.sql.model import Asset
+from qshot.qsix import range2
 
 def read_service_account_credentials_from_file(filename):
 	"""Reads a JSON file with Google API credentials
@@ -75,7 +76,7 @@ class SpreadSync(object):
 		self.sheet = self.config.get_spreadsheet()
 		try:
 			self.sheet.title # This will
-		except APIError, response:
+		except APIError as response:
 			print("Could not get spreadsheet. Try inviting the user %s" % (self.config.service_account_email))
 			print(response)
 			self.sheet = None
@@ -149,7 +150,7 @@ def create_new_worksheet(sheet, title, data_column_names, row_data, order_keys =
 	cells[column_count-1].value = "Import at %s by %s" % (time.asctime(), qshot.__version__)
 
 	# Grid
-	for row_index in range(row_count):
+	for row_index in range2(row_count):
 		y = row_index + 1 # Again, because of the header
 		for x, key in enumerate(column_keys):
 			idx = y * (column_count) + x
@@ -186,7 +187,7 @@ if __name__ == "__main__":
 	asset_list = AssetList(project_name)
 
 	import time
-	import export_tasks
+	from . import export_tasks
 	qdt = export_tasks.QshotDumpTasks('Asset', project_name)
 	column_names = qdt.columns
 	row_data = qdt.extract_data()
@@ -212,5 +213,6 @@ if __name__ == "__main__":
 
 		task_duration = time.time() - start_time
 
-		print("Done in %.2f seconds (%d rows, %.2f rows/sec)" % (task_duration, row_count, row_count / task_duration))
+		print("Done in %.2f seconds (%d rows, %.2f rows/sec)" 
+			  % (task_duration, row_count, row_count // task_duration))
 	print("** Fin **")

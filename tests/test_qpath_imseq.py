@@ -1,17 +1,19 @@
 import os, sys
+from qshot.qsix import map2
+from qshot.qsix import range2
 os.environ['QSHOT_SQLITE'] = 'True'
 
 _PY3 = sys.version_info.major==3
 if _PY3:
-	def MAP(typ, values):
-		return list(map(typ, values))
-	
+	def map2(typ, values):
+		return list(map2(typ, values))
+
 import unittest
 import doctest
 
 from qshot.lib.qpath.file_sequence import *
 import qshot.lib.qpath.file_sequence as imq
-from qshot.lib.helpers import assert_raises
+from qshot.lib.qdebug.helpers import assert_raises
 from  qshot.lib.qpath._scandir.scandir import GenericDirEntry
 
 class FakeFastWalkHack(object):
@@ -42,7 +44,7 @@ class Test_Functions(unittest.TestCase):
 		assert imq.padding(entr('a0001','a0010','a0100'), '%') == '%04d'
 
 	def test_extract_frameranges(self):
-		##frames = MAP(FakeFastWalkHack,
+		##frames = map2(FakeFastWalkHack,
 		##             ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)])
 		frames = ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)]
 		frameranges = imq.extract_frameranges(frames)
@@ -83,13 +85,13 @@ class Test_Functions(unittest.TestCase):
 			assert frameranges[what] == expect, (what, expect, frameranges[what])
 
 	def test_extract_sequence(self):
-		files = ['c/x.%02d.exr'%i for i in range(100)]
-		files.extend(['b/y.%02d.png'%i for i in range(100)])
-		files.extend(['a/foo.%02d.exr'%i for i in range(100)])
-		files.extend(['a/bar.%02d.png'%i for i in range(100)])
+		files = ['c/x.%02d.exr'%i for i in range2(100)]
+		files.extend(['b/y.%02d.png'%i for i in range2(100)])
+		files.extend(['a/foo.%02d.exr'%i for i in range2(100)])
+		files.extend(['a/bar.%02d.png'%i for i in range2(100)])
 
 		tempdir, files = tempfiles(files)
-		files = MAP(Path, files)
+		files = map2(Path, files)
 
 		imseqs = imq.extract_sequences(files)
 		tempdir.rmtree()
@@ -109,7 +111,7 @@ class Test_Functions(unittest.TestCase):
 ##	def test_extract_sequence__duplicate_entries(self):
 ##		files = ['a/x.%02d.exr'%i for i in range(100)]
 ##		files += files
-##		files = MAP(Path, files)
+##		files = map2(Path, files)
 ##		x = assert_raises(RuntimeError, imq.extract_sequences, files,
 ##		                  error_message="Duplicate entries in 'files'",
 ##						  _remove_imagemagick_trash_hack=False)
@@ -124,7 +126,7 @@ def tempfiles(files):
 
 class Test_FileSequence(unittest.TestCase):
 	def test_none_frames_in_filelist(self):
-		files = ['a/x.%02d.exr'%i for i in range(100)]
+		files = ['a/x.%02d.exr'%i for i in range2(100)]
 		files.append('Thumbs.db')
 		files.append('DS.store')
 		try:
@@ -135,7 +137,7 @@ class Test_FileSequence(unittest.TestCase):
 
 
 	def test_missing_frames(self):
-		files = ['a/x.%02d.exr'%i for i in range(100)]
+		files = ['a/x.%02d.exr'%i for i in range2(100)]
 		del(files[10:15], files[17])
 		tempdir, files = tempfiles(files)
 
@@ -144,9 +146,9 @@ class Test_FileSequence(unittest.TestCase):
 
 		assert len(imseq.files) == 94
 		for what, expect in {
-			'existing_ranges': [list(range(0,10)), list(range(15,22)), list(range(23,100))],
+			'existing_ranges': [list(range2(0,10)), list(range2(15,22)), list(range2(23,100))],
 			'existing_ranges_str': '0-9, 15-21, 23-99',
-			'existing': list(range(0,10)) + list(range(15,22)) + list(range(23,100)),
+			'existing': list(range2(0,10)) + list(range2(15,22)) + list(range2(23,100)),
 			'missing_ranges': [[10, 11, 12, 13, 14], [22]],
 			'missing_ranges_str': '10-14, 22',
 			'missing': [10, 11, 12, 13, 14, 22],

@@ -12,7 +12,7 @@ import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api
 import qshot.api._base as api_base
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -34,7 +34,7 @@ class test_Api_Asset(unittest.TestCase):
 
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
-		if qshot.database_config.sqlite:
+		if qshot.database_config().sqlite:
 			SESSION['session'] = m.set_sqlite_session()
 		_setup_testdata.create_current_user()
 
@@ -45,9 +45,9 @@ class test_Api_Asset(unittest.TestCase):
 
 	def test_MYSQL_assets_w_same_code(self):
 		"""Assert that we can't create multiple assets on same project with same code"""
-		#if database_config.DATABASE == 'sqlite':
+		#if database_config().DATABASE == 'sqlite':
 		#	print 'Skip test_MYSQL_assets_w_same_code() - using SqLite'
-		#elif not database_config.mysql_test_database:
+		#elif not database_config().mysql_test_database:
 		#	print 'Skip test_MYSQL_assets_w_same_code() - using production database'
 		#	return
 		prj = m.Project('a')

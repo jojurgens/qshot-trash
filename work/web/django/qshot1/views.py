@@ -3,7 +3,7 @@ import json
 from django.http import HttpResponse
 #from django.template import RequestContext, loader
 from django.shortcuts import render
-import models as m
+from . import models as m
 try:
     import qshot
 except:

@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qshot.qsix import map2
 __all__ = ['create_cutlist', 'create_playlist']
 
 import os, time
@@ -14,13 +15,12 @@ from qshot import constants as c
 from qshot import Path, api
 from qshot.sql.model import Sequence, Shot, Playlist, PlayItem, Version, Cutlist, CutItem
 from qshot.sql.helpers import print_query
-from qshot.lib.helpers import run_test
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def create_cutlist(name, project, sequence, shots, versions,
                    revision_number = 1,
-                   paths = None,
+                   paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                    add_to_session = True,
                    commit = True):
 	args = locals().copy()
@@ -28,7 +28,7 @@ def create_cutlist(name, project, sequence, shots, versions,
 
 def create_playlist(name, project, sequence, shots, versions,
                     revision_number = 1,
-                    paths = None,
+                    paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                     add_to_session = True,
                     commit = True):
 	args = locals().copy()
@@ -36,7 +36,7 @@ def create_playlist(name, project, sequence, shots, versions,
 
 def _create_list(list_type, name, project, sequence, shots, versions,
                  revision_number = 1,
-                 paths = None,
+                 paths = None, # type: qshot.editorial.import_edit.paths.EditPaths
                  add_to_session = True,
                  commit = True):
 	LOG.info("create_list {list_type} '{name}'")
@@ -147,7 +147,7 @@ def _create_list(list_type, name, project, sequence, shots, versions,
 
 	LOG.info('Created {count} {what}Items: {ids}'
 	         .format(count=len(ids),  what=list_type.split('List'),
-	                 ids=','.join(map(str, ids))))
+	                 ids=','.join(map2(str, ids))))
 	LOG.info('Created {}'.format(list_record))
 
 	return list_record

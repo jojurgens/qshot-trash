@@ -1,8 +1,9 @@
 from __future__ import print_function
 from __future__ import division
+from qshot.qsix import basestring, long, range2, map2, reduce
+
 import time
 import os
-#from datetime import *
 import datetime as dt
 from datetime import date, timedelta, datetime
 
@@ -53,7 +54,7 @@ PRINT = False
 def datetime_to_epoch(datetime_):
 	# TODO: we loose microseconds when doing this
 	# http://stackoverflow.com/questions/6999726/python-getting-millis-since-epoch-from-datetime
-	return time.mktime(self.datetime.timetuple())
+	return time.mktime(datetime_.timetuple())
 
 
 def epoch_to_datetime(epoch):
@@ -99,7 +100,7 @@ def get_dates(files=None, epochs=None):
 		raise ValueError('Neither files or epochs specified')
 	elif files and epochs:
 		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
-	if files and not epochs and isinstance(files[0], (int, Long)):
+	if files and not epochs and isinstance(files[0], (int, long)):
 		epochs = files
 		files = None
 
@@ -245,8 +246,8 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	text = ''
 	if days:
 		count_weeks = {}
-		for i in range(10):
-			for d in range(i*7, (i+1)*7):
+		for i in range2(10):
+			for d in range2(i*7, (i+1)*7):
 				count_weeks[d] = i
 
 		if days < 21:
@@ -576,7 +577,7 @@ def seconds_to_string(seconds):
 	elif seconds < 0:
 		return 'Below zero error'
 	def mss(ms):
-		digits = range(len(ms))
+		digits = range2(len(ms))
 		digits.reverse()
 		for i in digits:
 			if ms[:i]=='0'*i:
@@ -588,7 +589,7 @@ def seconds_to_string(seconds):
 		s, ms = s.split('.')
 	else:
 		ms = 0
-	h, m, s = map(int, (h,m,s))
+	h, m, s = map2(int, (h,m,s))
 
 	if not h and not m and int(s) < 60 and ms:
 		if not s:

@@ -4,9 +4,10 @@ The one you're looking for is in qshot.core.app
 """
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, long
 import six
 
-__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
+__all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands',
            'connect_app2018', 'connect_to_app2', 'connect_app',
            'get_app_from_parent', 'get_app', 'restart_app', 'DemoApplication']
 
@@ -16,13 +17,12 @@ import warnings
 import imp
 
 import _qshot_bootstrap
+import qshot
 from qshot.lib import qdebug
 from qshot import loggers
-from .support import DebugHelpers
 from . import exceptions as exc
 from . import preferences as prefs
 from .preferences import CONSTANTS as prefconst
-from .gui import Gui
 
 class AppRegistry(object):
 	def __init__(self, app):
@@ -58,8 +58,8 @@ class Application(object):
 	_classes = {
 	    'api': 'Api',
 	    'registry': AppRegistry,
-	    'debug': 'Debug',
 	}
+	_gui_class = None
 	_cls_preferences = prefs.Preferences
 	_preference_defaults = {'pref_from_core.App': 'foo'}
 
@@ -83,24 +83,19 @@ class Application(object):
 		self.__id__ = id_2018
 		self._log.info('Init %s' % self)
 
-		# ---------------------------------------------------------------------
-		self.debug = _init_class('debug', self)
-		isinstance(self.debug, DebugHelpers)
-
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True)
+			self._errorlogger = _add_errorlogger(errorlogger, attach=True)
 		else:
 			self._errorlogger = None
-		# ---------------------------------------------------------------------
 
 		if parent_app:
 			self.preferences2018 = None
 		else:
 			defaults = getattr(self, '_preference_defaults', {})
-			self.preferences2018 = self._cls_preferences(self, defaults, save_prefs_to_db)
-			#isinstance(self.preferences2018, prefs.Preferences)
+			self.preferences2018 = self._cls_preferences(
+			    self, defaults, save_prefs_to_db) # type: prefs.Preferences
 
 		if save_settings_on_close:
 			self.gui.save_on_close(True)
@@ -135,9 +130,10 @@ class Application(object):
 		self._commands = {}
 		self.context = None
 
-		if self._gui_class:
-			self.gui = self._gui_class(self)
-			isinstance(self.gui, Gui)
+		if not self._gui_class:
+			from .gui import Gui
+			self._gui_class = Gui
+		self.gui = self._gui_class(self)
 
 		self.api = _init_class('api', self)
 		isinstance(self.api, Api)
@@ -179,7 +175,7 @@ class Application(object):
 		self.registry.connected_signals.append(signal)
 		signal.connect(lambda *x: self.execute_command(*x))
 
-	def set_context(self, entity, project=None, task=None, version=None,
+	def set_context(self, entity=None, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
 		from qshot.context import Context
@@ -270,11 +266,11 @@ class Application(object):
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = self.cache.projects.get(project)
+				self.project = qshot.api.cache.ProjectCache2.get(project)
 
-			self.set_context(self.project, secret_argument=666)
+			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
-				                                      self.project._HASH)
+				                                      qshot._entity_hash(self.project))
 			return self.project
 
 	def __commands(self): pass
@@ -337,13 +333,14 @@ class Application(object):
 				func()
 
 		elif operation==c.CMD_SHOW_LOGWINDOW:
-			# Let's call methods explicitely instead of all this funky magic. It's
-			# rather annoying to not be able to find the actual place where the call
-			# is passed on to the correct function. Auto-detecting functions based
-			# on naming and funcky and nice and all, but sometimes explicit is
-			# better than implicit (or something like that)
 			self.gui.setBusyCursor(restore=2000)
-			self.debug.show_logwindow()
+
+			from qshot import loggers
+			loggers.addSocketHandler()
+			loggers.getLogger('qshot').setLevel(loggers.DEBUG)
+
+			from qshot.lib.qdebug import widgets
+			widgets.show_logwindow()
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
@@ -375,6 +372,7 @@ class Application(object):
 					self.raise_exception(err)
 
 	def _execute_qload_command(self, operation, args):
+		qshot.HODET_OPP_I_ARSLET
 		args = args or {}
 		if not hasattr(self, 'qload'):
 			import qload.application as qload_app
@@ -425,7 +423,7 @@ class Application(object):
 			args = locals().copy();  del args['self']
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger(attach=False)
+				self._errorlogger = _add_errorlogger(attach=False)
 			return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
@@ -438,7 +436,7 @@ class Application(object):
 			del(args['self'])
 			if not self._errorlogger:
 				# Add the error logger, but do NOT attach it, since that wasn't done at startup
-				self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
+				self._errorlogger = _add_errorlogger('rollbar', attach=False)
 			if args.pop('test'):
 				raise ArithmeticError('deprecated argument: test')
 			return self._errorlogger.report_message(**args)
@@ -512,13 +510,10 @@ class Application(object):
 ##		          'window'):
 ##			self.__dict__[k] = None
 
-
-Application._gui_class = Gui
-
 class DemoApplication(Application):
 	"""
 	Most uses of Application are in various example code, so we will use this
-	in order to make finding real usage of Application easier"""
+	in order to make finding real usages of Application easier"""
 	pass
 
 class Api(object):
@@ -641,26 +636,14 @@ class Cache(object):
 			self._projectcache = qshot.api.cache.ProjectCache2()
 		return self._projectcache
 
-def __helpers(): pass
 
-##		import gc
-##		from types import FunctionType
-##		refcount = sys.getrefcount(self.appx)
-##
-##		gc.collect() #make sure all garbage cleared before collecting referrers.
-##		referrers = gc.get_referrers(self.appx)
-##
-##		objects = []
-##		for obj in gc.get_objects():
-##			if hasattr(obj, '__dict__'):
-##				if obj.__class__ == FunctionType:
-##					continue
-##				objects.append(obj)
-##				#if isinstance(obj, ClassType):
-##				#	objects.append(obj)
-##		print 'Found %i references to app %s' % (refcount, self.appx)
-##		print 'Found %i class instances' % len(objects)
-##		ob1000 = objects[:1000]
+def _add_errorlogger(which='rollbar', attach=False):
+	if _qshot_bootstrap._IS_NUKE:
+		raise Exception('RollBar cannot be used with Nuke')
+	errorlogger = qdebug.Reporter('qshot')
+	if attach:
+		errorlogger.attach_rollbar()
+	return errorlogger
 
 def get_app_from_parent(widget, require_app=True):
 	i = 0
@@ -682,7 +665,7 @@ def get_app_from_parent(widget, require_app=True):
 			if not require_app:
 				return None
 			raise RuntimeError('Could not get app from parent')
-get_app = get_app_from_parent
+get_app = get_app_from_parent # type: Application | None
 
 
 def connect_to_app2(widget, app=None, name='', persistent=True):
@@ -738,7 +721,7 @@ def connect_app2018(thing, app=None, name='', signals=None,
 		##			warnings.warn("You ain't got mail") # disappeared in a refactor
 		##		return
 		raise NotImplementedError('app signals')
-	return app
+	return app # type: Application
 
 
 def connect_app(thing, app=None, name='', require_app=True):
@@ -756,7 +739,7 @@ def connect_app(thing, app=None, name='', require_app=True):
 		raise AttributeError('Could not determine name of widget')
 
 	app.register_widget(name, thing)
-	return app
+	return app # type: Application
 
 def restart_app(current):
 	import qshot.entities.note.note_application as note_application
@@ -775,7 +758,7 @@ def restart_app(current):
 			widget.note_signal.disconnect()
 			widget.note_signal.connect(lambda x: appi.execute_command(x))
 	current.__dict__ = {}
-	return appi
+	return appi # type: Application
 
 def _init_class(name, app, **kwargs):
 	# trying out a few things - factory and such

@@ -6,21 +6,15 @@ from qshot import qgrid
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.lib.qpath import pathstr
-from qshot.qt.color import Color2
+import qshot.qt.style.colors as clr
 import qshot.icons2 as qicons
 import qshot.api.slate
-
-_COLORS = {
-    'grey': Color2('grey'),
-    'red': Color2('grey'),
-    'yellow': Color2('yellow')
-}
 
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
 class SlateNameColumn(qgrid.columns.Column):
-    _defaults = {
+	_defaults = {
 	    'datatype':   'str',
 	    'code':       'name',
 	    'nicename':   'Shots',
@@ -29,7 +23,7 @@ class SlateNameColumn(qgrid.columns.Column):
 	    'editable':   False
 	}
 
-    def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		name = rowDataX['name']
 		entry = {
 	        'value':   name,#.replace('_',' '),
@@ -52,40 +46,36 @@ class SlateNameColumn(qgrid.columns.Column):
 class CountDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
 		super(CountDelegate, self).__init__(*args, **kwargs)
+		clr.slateColumns.count.init()
 
-		self._colors = {
-		    'darkGrey': QtGui.QColor('darkgrey'),
-		    #'orange':   QtGui.QColor('orange'),
-		    'lightblue':   QtGui.QColor('lightblue'),
-		    'black':    QtGui.QColor(1,1,1),
-		    'yellow':   QtGui.QColor('yellow'),
-		    'red':      QtGui.QColor('red'),
-		    'orange':   QtGui.QColor('orange'),
-		    'grey200':  QtGui.QColor(200,200,200),
-		}
+		#self._colors = {
+		#    'darkGrey': clr.slateColumns.count.grey.QColor,
+		#    'orange':   clr.slateColumns.count.orange.QColor,
+		#    'lightblue':clr.slateColumns.count.blue.QColor,
+		#    'yellow':   clr.slateColumns.count.yellow.QColor,
+		#    'orange':   clr.slateColumns.count.orange.QColor,
+		#}
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
 
 		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
 		    self, painter, option, index, columnConfig, itemX, colConfigX, rowDataX, cellDataX)
 
-		if colConfigX.code=='code' and rowDataX['code'].startswith('z'):
-			return self._colors['red'], bgColor
-
 		value = rowDataX['shotcount']
+		colors = clr.slateColumns.count
 		if colConfigX.code=='shotcount':
 			if not value:
-				return  self._colors['darkGrey'], bgColor
+				return  colors.countDefault._qcolor, bgColor
 			elif value==1:
-				return  self._colors['darkGrey'], bgColor
+				return  colors.countDefault._qcolor, bgColor
 			else:
-				return  self._colors['orange'], bgColor
+				return  colors.countMultiple._qcolor, bgColor
 		else:
 			if value and value > 1:
-				return  self._colors['yellow'], bgColor
+				return  colors.codeMultiple._qcolor, bgColor
 			elif value==1:
-				return  self._colors['lightblue'], bgColor
+				return  colors.codeSingle._qcolor, bgColor
 			else:
-				return  self._colors['darkGrey'], bgColor
+				return  colors.codeZero._qcolor, bgColor
 
 		return fontColor, bgColor

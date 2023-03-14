@@ -1,6 +1,8 @@
 from __future__ import print_function, division, absolute_import
 import os, sys, imp
 import csv
+from qshot.qsix import unicode
+from qshot.qsix import map2
 csv.register_dialect('fiskestang', delimiter='\t')
 
 
@@ -35,7 +37,7 @@ def _get_missing_assets(rows):
 	csv_assets = dict((x['code'], x) for x in rows)
 	assets = api.find('Asset', projectname='heltsuper')
 	qs_assetnames = sorted([x.code for x in assets])
-	qs_assetnames_lower = map(unicode.lower, qs_assetnames)
+	qs_assetnames_lower = map2(unicode.lower, qs_assetnames)
 
 	missing = []
 	case_mismatch = []
@@ -59,7 +61,7 @@ def create_missing_assets(project, rows):
 							 assert_unique=False, add_to_session=False, commit=False))
 	if new_assets:
 		new_assets[0].commit()
-		print('Created assets:\n\t%s' % '\n\t'.join(map(unicode, new_assets)))
+		print('Created assets:\n\t%s' % '\n\t'.join(map2(unicode, new_assets)))
 
 def _get_missing_tasks(rows):
 	tasks = api.find('Task', projectname='heltsuper', link_type='Asset')
@@ -107,7 +109,7 @@ def create_missing_tasks(project, rows):
 				api._create_task(asset, step=taskdata['step'],
 								 status='wtg', commit=False))
 		Task.commit()
-		print('Created tasks:\n\t%s' % '\n\t'.join(map(unicode, new_tasks)))
+		print('Created tasks:\n\t%s' % '\n\t'.join(map2(unicode, new_tasks)))
 		return missing_tasks
 
 if __name__=='__main__':

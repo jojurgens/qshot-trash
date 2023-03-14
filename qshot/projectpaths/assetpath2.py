@@ -2,7 +2,8 @@
 Much simplified version of ``assetpath``, which just has way too much magic
 """
 
-from __future__ import print_function
+from __future__ import print_function, division
+from qshot.qsix import basestring, long
 
 
 # IMPORTANT! This is used elsewere:
@@ -20,7 +21,7 @@ qscripts/qscripts-dev/qscripts/apps/maya/events.py
 				import qshot.projectpaths.assetpath2 as asp2
 				model_mb = asp2.assetpath_from_entity(self.entity_id, 'model', default_pubfile=True)
 				p.createReference(str(model_mb), defaultNamespace=True)
-ap2_assetdir_from_entity = ap2_assetdir_from_entity
+assetpath_from_entity = assetpath_from_entity
 -------------------------------------------------------------------------------
 
 195:                            import qshot.projectpaths.assetpath2 as asp2
@@ -105,11 +106,12 @@ def _resolve(entity):
 		asset = resolve('Asset', entity)
 	return asset
 
-def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
-                             default_pubfile=False, db=True):
+def assetpath_from_entity(asset, step='', default_devfile=False,
+                          default_pubfile=False, db=True):
 	# This is used by `qscripts/apps/maya/events.py`!!!
 	tm = time.time()
 	if db:
+		asset_arg = asset # debug
 		asset = _resolve(asset)
 	##if qshot.DEV:
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
@@ -119,7 +121,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
-	        'type': asset['type'], # enabled in Maya branch
+	        'type': asset['type'].lower(), # enabled in Maya branch
 	        'code': asset['code'],
 	        'step': step,
 	        'sep': constants.STEP_SEPARATOR}
@@ -151,8 +153,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 		if default_pubfile or default_devfile:
 			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
 		return Path(asset_root2)
-
-assetpath_from_entity = ap2_assetdir_from_entity
+ap2_assetdir_from_entity = assetpath_from_entity
 
 def _test_assetdir_from_entity():
 	# prj = m.Project.find_by(code='big_buck_bunny')
@@ -161,16 +162,21 @@ def _test_assetdir_from_entity():
 	asset = _TEST_DATA['asset']
 	project_root = _TEST_DATA['project_root']
 
-	assert ap2_assetdir_from_entity(asset, 'model') \
-	       == project_root + '/asset/Char/rabbit/model'
+	assert assetpath_from_entity(asset, 'model') \
+	       == project_root + '/asset/char/rabbit/model'
 
-	ap2_assetdir_from_entity({'id': 9854, 'project': {'id': 1008}}, 'model') \
+	basic_asset = {'entity_type': 'Asset',
+	               'id': 9854,
+	               'project': {'id': 1008}}
+	assetpath_from_entity(basic_asset, 'model') \
 		== 'N:/kardemommeby/feature/asset/char/jesper/model'
 
 	# assetpath_from_entity will fetch asset and project from db, UNLESS when
 	# path_root is passed with the asset data. Not very intuitive at all
 	p1 = assetpath_from_entity({'id': 9854,
 								'code': 'jesper',
+	                            'entity_type': 'Asset',
+	                            'type': 'Char',
 								#'path_root': '/gagaga/boing/jasper.blend',
 								'project': {
 									'id': 1008,
@@ -179,8 +185,10 @@ def _test_assetdir_from_entity():
 							   step = 'model')
 	assert p1 == 'N:/kardemommeby/feature/asset/char/jesper/model'
 
-	p2 = ap2_assetdir_from_entity({'id': 9854,
+	p2 = assetpath_from_entity({'id': 9854,
 								   'code': 'jesper',
+	                               'entity_type': 'Asset',
+	                               'type': 'Char',
 								   'path_root': '/gagaga/boing/jasper/3dFiles',
 								   'project': {
 									   'id': 1008,
@@ -270,7 +278,7 @@ def ap2_default_folders(parent_dir, step, assetname,
 	if step in ('model', 'fur', 'look'):
 		folders.append(Path(asset_root, 'output', step))
 
-	return sorted(folders)
+	return sorted(folders) # type: list[Path]
 
 def default_files_so_fucking_deprecated(asset, steps=None,
                                         flatten=False, serializable=False):
@@ -293,7 +301,7 @@ def default_files_so_fucking_deprecated(asset, steps=None,
 		if step in ('design', 'texture', 'sculpt'):
 			files = sorted_dict(dev=[], publish={})
 		else:
-			# def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
+			# def assetpath_from_entity(asset, step='', default_devfile=False,
             #                default_pubfile=False, db=True):
 
 			dev, pub = (assetpath_from_entity(asset, step, default_devfile=True),
@@ -336,7 +344,7 @@ def ap2_default_files(parent_dir, step, assetname,
 	Takes the asset type folder as argument. Does not hit the database
 	"""
 	parent_dir = Path(parent_dir).normpath().fslash
-	if not parent_dir.endswith('/'+step):
+	if not parent_dir.lower().endswith('/'+step.lower()):
 		parent_dir = parent_dir / step
 	if safe:
 		assetname = h.str_safe(assetname)
@@ -366,7 +374,7 @@ def ap2_default_files2(asset, steps): # , safe=True
 	else:
 		step = steps
 		del steps
-		parent_dir = ap2_assetdir_from_entity(asset, step)
+		parent_dir = assetpath_from_entity(asset, step)
 		##if safe:
 		##	assetname = h.str_safe(assetname)
 		if step not in ('design', 'texture', 'sculpt'):
@@ -401,8 +409,8 @@ def _test_default_files2():
 	asset = _TEST_DATA['asset']
 
 	assert ap2_default_files2(asset, 'model') == {
-	    'dev':     [BUNNY_ROOT+'/asset/Char/rabbit/model/dev/rabbit_model.ma'],
-	    'publish': [BUNNY_ROOT+'/asset/Char/rabbit/model/rabbit_model.mb']}
+	    'dev':     [BUNNY_ROOT+'/asset/char/rabbit/model/dev/rabbit_model.ma'],
+	    'publish': [BUNNY_ROOT+'/asset/char/rabbit/model/rabbit_model.mb']}
 
 	# TODO: Testing how to handle path overrides in db
 
@@ -427,6 +435,6 @@ def _demo():
 if __name__=='__main__':
 	_test_expand()
 	_test_relative_path()
-	_test_default_files()
 	_test_default_files2()
+	_test_default_files()
 	_test_assetdir_from_entity()

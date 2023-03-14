@@ -11,7 +11,7 @@ from __future__ import print_function
 
 """
 
-from subtitling import Timecode, Subtitles, SubtitleFrame
+from .subtitling import Timecode, Subtitles, SubtitleFrame
 
 
 # Parsing

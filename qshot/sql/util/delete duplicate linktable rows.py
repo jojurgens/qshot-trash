@@ -5,7 +5,6 @@
 # eg DELETE FROM "x_Note_Task" WHERE "x_Note_Task"."Note_id" = :Note_id AND "x_Note_Task"."Task_id" = :Task_id
 # fails when theres more  than one maytching row in association table
 from __future__ import print_function
-
 from qshot3.api import execute, find
 if __name__=='__main__':
 	rows = execute("""
