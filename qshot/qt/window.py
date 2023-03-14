@@ -199,13 +199,13 @@ class FunkyCore(qtw.Base):
 		# half. This provides an origin for the upper-left corner of the window to be
 		# located such that the window itself is fully 'centered'.
 		resolution = QtGui.QDesktopWidget().screenGeometry()
-		self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-			              (resolution.height() / 2) - (self.frameSize().height() / 2))
+		self.move((resolution.width() // 2) - (self.frameSize().width() // 2),
+				  (resolution.height() // 2) - (self.frameSize().height() // 2))
 
 	def moveToMouse(self, offsetX=0, offsetY=20, centered=True):
 		point = self.mapFromGlobal(QtGui.QCursor.pos())
 		if centered:
-			x = point.x() - int(self.width()/2) + offsetX
+			x = point.x() - (self.width() // 2) + offsetX
 		else:
 			x = point.x() + offsetX
 		y = point.y() + offsetY
@@ -350,8 +350,8 @@ class FunkyCore(qtw.Base):
 		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.things:
-			from qshot.lib.qdebug.widgets import showTracebackDialog2
-			dlg = showTracebackDialog2(self, exception, raise_exception)
+			from qshot.lib.qdebug.widgets import showTracebackDialog
+			dlg = showTracebackDialog(self, exception, raise_exception)
 			dlg.resize(700, 350)
 			self.things['stacktrace_window'] = dlg
 

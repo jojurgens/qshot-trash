@@ -5,22 +5,24 @@ Now with new and better bugs
 
 3.9.0
 ------------------
-*February 2022*
+*February-March 2023*
 
+* Maya
+  - Qshot 3.9.0 is the new default Qshot version in Maya. Deprecating qshot-maya package
 * Python 3
   - Most of Qshot works with Python 3. Works with PySide 2 except for some evil bugs
 * Asset paths
   - Replace asset paths with Qtemplates
-  - Moved lots of create fiels functionality to `qshot.filesys`
+  - Moved lots of create files functionality to `qshot.filesys`
   - New path system on Sabeltann
   - Start supporting variants on assets
-* QLoad 4  
+* QLoad 4
   - Works with Qtemplates - both 2020 and 2023 templates
   - Variants support
   - Improved SideBar with Task step filters
   - Gui improvements
 * Started work on QProject
-  - Added a lot of tables that are synced with Qore - Role, Posituon, etc
+  - Added a lot of tables that are synced with Qore - Role, Position, etc
   - Started integrating with ReTool
 * Api
   - Rest: Create projects and users, works with QApi
@@ -39,11 +41,14 @@ Now with new and better bugs
 * Fixes
   - Deprecated enormous amout of old poop
   - QDebug: Mega cleanup; replace old debug functionality with QDebug.
-
+  - Folder navigator panel in Gallery page
+  - Thumbnail json fix
 
 
 Latest fixes:
 
+  * SQL: Add param support to execute_query()
+  * SQL: Separate function to create engine
   * API: Improve setting Task.link_type
   * SQL: Change some column lengths, and turn some very long varchar columns into text.
   * Qproject: Fixes, sync, added TaskWork table & page
@@ -55,7 +60,7 @@ Latest fixes:
   * API: Quick'n dirty rest updatecreating projects & users
   * QLoad: Fixed using publish filepath, not dev, when reffing pub
   * QLoad: Disabled funky grouping
-  * QProject: 
+  * QProject:
   * QProject: Renamed Role/Position tables; mega update schema and sync
   * Repaired asset drag'n drop to work with new path system
   * 3.9.0-beta9b - Skattefun shitty fun (tm)
@@ -80,9 +85,9 @@ QLOAD
   * Split qload and qload_old
   * Qshot @ home fixes (sqlite etc)
   * Deprecated nuke sm stuff
-  
+
 -------------------------------------------------------------------------------
-  
+
 PATHS/QTEMPLATES
  * Deprecating some old resolve functions
  * Deleted qshot/programs/maya - moved `programs/maya/scene` to `programs/maya_scene.py`
@@ -101,10 +106,10 @@ PATHS/QTEMPLATES
  * Rerouting calls to old assetpath functions (path_from_entity, default_assetfiles, default_assetdirs)
  * START PATHS REFACTOR - deprecating a lot of old ProjectPaths
  * Merge all extra QPath classes back into one class
-  
+
 -------------------------------------------------------------------------------
-  
-API  
+
+API
   * SQL: Removed Slate -> ShotGroup relation
   * API: Avoid tablename error on aliased tables
   * API: Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
@@ -113,7 +118,7 @@ API
   * SQL: Removed Slate -> ShotGroup relation
   * API: Avoid tablename error on aliased tables
   * API: Fixed bugs with new records that have no session yet when resolving; avoids DetachedInstanceError
-  * API: add_to_session arg when creating SqlAclhemy records  
+  * API: add_to_session arg when creating SqlAclhemy records
   * SQL: Improve auto setting created_at, 'created_by_str', retired
   * api: Added better repr, repr_object (moved from list base class)
   * api: better EngtityList repr, repr_object()
@@ -132,7 +137,7 @@ API
   * Alias ProjectPaths.get() > _ppget()
   * Houdini fixes
   * Maya fixes; improve sys.path hacks
-  
+
 -------------------------------------------------------------------------------
 
 **Qt Style:**
@@ -140,7 +145,7 @@ API
   * get_status_color() optionally return QColor
   * QShot header stylesheet fixes
   * QClock header cleanup
-  
+
   **QGrid:**
     * Optimize model.index() and a few other methods by reducing number of calls to item.childItems(). Added insane amount of ugly debug & timing code
     * QGrid cleaning
@@ -149,15 +154,15 @@ API
     * QGrid cleaning
     * QGrid: Fixed evil problem with first grouping column disappearing in Qt 5 (more or less, anyway)
   * Qgrid group sorting (Deadline batch) WORKS (py3 branch)
-  
+
   * QClock ActivityPanel: Don't clear TaskList after creating TaskWorks
   * Create multiple TaskWorks at te same time - Multi-select tasks in ActivityPanel and pass list of tasks up to main QCLock app, loop through tasks and create those we need
   * QClock ActivityPanel: Improve DebugPanel
   * QClock ActivityPanel: Apply text filters on next load
-  
+
 -------------------------------------------------------------------------------
- 
-Fixes 
+
+Fixes
   * SqLite fixes
   * Cleanup database config
   * Py3 bugfix + clean saving feed entry when syncing activities
@@ -194,7 +199,7 @@ Fixes
   * Make qshot.database_config a function and delay importing SqlAlchemy, pymysql etc. This makes it possible to import qshot without loading all the database stuff, which is slightly faster and a bit cleaner
   * Added env vars 'QSHOT_MYSQL_URL', 'QSHOT_TEST_DB' to override database
   * Cleaning apps/export_data
-  
+
 -------------------------------------------------------------------------------
 
 qdebug fixes
@@ -216,16 +221,16 @@ qdebug fixes
 ------------------
 *December 2022*
 
-* QClock: 
-  - Added subscribe/props functionality to app; replace most contextChanged 
+* QClock:
+  - Added subscribe/props functionality to app; replace most contextChanged
     with propsChanged on widgets
   - Recent Tasks/My Tasks dialogs in main gui
   - Cache FM user & project
   - Added app._running_gui - separate gui functionality as much as possible
 
 * Show new alphabetized usermenu in task context menu
-* Refacforing messageBox doialogs: 
-  - All messageBoxes are built by a single factory function. 
+* Refacforing messageBox doialogs:
+  - All messageBoxes are built by a single factory function.
   - Cleanup app.show_message(), show_warning() etc
 
 
@@ -235,11 +240,11 @@ qdebug fixes
 *November 2022*
 
 * Send mails with QApi
-* Works on Linux 
+* Works on Linux
 * Deleted a lot of old stuff
-* Refactor XTreeWidget 
+* Refactor XTreeWidget
 * Note panel and rejected task popup on Deadline page
-  
+
 ### Deadline page
 * Notes panel
 * DeadJob page 'Go to shot' command
@@ -253,14 +258,14 @@ qdebug fixes
 * Emit items and data on selection change; making a nice demo
 
 ### QClock
-* ActivityPanel: 
-  - Save/restore settingsQClock Activity panel - 
+* ActivityPanel:
+  - Save/restore settingsQClock Activity panel -
   - api gets icon and grouping data etc
   - preserve selection, using what was actively selected by user, not just last displayed
   - Filter out ended activities
   - Recent Task/User tasks dialogs
 * Refactoring the previous stupid `App.add_weekview_activity()` so it doesnt just
-  add activities at beginning of week, 
+  add activities at beginning of week,
   which is useless for weeks where the month changes in the middle of the week
 
 ### Api
@@ -274,7 +279,7 @@ qdebug fixes
 * ProjectMenu: Use 'SubMenu' custom column for controlling how menu contents is organised
 * Task Menu: Deleted old date widget
 * Cleaning qshot.DEV/qshot.DEBUGMODE use; debug fixes
-  
+
 
 3.8.0
 ----------------------
@@ -284,13 +289,13 @@ qdebug fixes
 * Rv
   - New mov playback option
   - Fixed shotlist Play Sequence command
-  - Split Rv playlist into `qshot_playlist.py` (will be completely refactored) 
+  - Split Rv playlist into `qshot_playlist.py` (will be completely refactored)
     and `qshot_playlist_2021.py` (older playback system, for projects older than Momme/Super)
   - Simplify args to `get_playlist_from_shotlist()`
 * Custom Columns
   - User ProjectCache2
   - Added `all_entities` argument to fetch cust cols more efficiently, for example on projects
-* ProjectCache2 
+* ProjectCache2
   - New cleaned up version of ProjectCache with several improvements:
     - Fetches ALL project data AND custom columns
     - No funky helper methods
@@ -306,7 +311,7 @@ qdebug fixes
   - Fixed loading deprecated Render page
   - Fixed copying Asset thumbnails
   - Submenus in login UserListMenu
-  - Cleanup Create Asset; dragn'drop; drag assets from Qshot into Create Asset window; 
+  - Cleanup Create Asset; dragn'drop; drag assets from Qshot into Create Asset window;
     Hide path widgets in Create Asset dialog, hide asset columns
   - Submit Cache: Moved gui to separate module. Moved submit_cache to apps,
   - Qt window/dialog moveToMouse()
@@ -338,25 +343,25 @@ qdebug fixes
   - QClock: Try to avoid duplicate hour rows
   - QClock: Set activity_number
   - Pass whole dict/entity - not just id; Renamed some methods; logging
-  
 
-  
+
+
 3.7.5
 ----------------------
 *August 2022*
 * Gui splitter/subtabs
-  - Collapse & expand tabs. 
+  - Collapse & expand tabs.
   - Save/restore splitter size
   - Deprecated SplitTabWidget - using stateful TabWidget instead for subtabs
   - Restore PageSet tab selection. Not really working, so testing only
 * Submit cache when anim status is set to final
 * Toggle sidebar/header/subtabs with hotkeys
-* QClock: 
+* QClock:
   - Use Projex boxes in TaskWork page; hide zero option
   - TaskWork day entry bugfix - set id correctly
   - Set Qore hours value to None if it is zero
-  - Zero all values in row, delete TaskWork row 
-  
+  - Zero all values in row, delete TaskWork row
+
 
 3.7.4
 ----------------------
@@ -444,7 +449,7 @@ qdebug fixes
 
 *May 2022*
 
-* Repaired and improved CustomColumns 
+* Repaired and improved CustomColumns
 * Notes: Show shot notes on versions/playitems
 * Elements: Added entity type, page and sql table
 
@@ -481,38 +486,38 @@ qdebug fixes
 * Added `_debug_info()` to Attachment button
 * Fixed `_get_taskworks()` ailing when no tasks passed
 * Fixed annoying qdebug.print_error() error
-* Final attempt at cleaning up and refactoring resolve_path before we begin 
+* Final attempt at cleaning up and refactoring resolve_path before we begin
   extracting it to a standalone package
 * From Maya branch (3.5_alpha29f) - Switch QLoad to using qscript/apps/maya/qload_command.py
   for reference, import, open operations
-  
+
 * readers cleaning
   - Moved/renamed find_shots() > get_shots(), _get_play_cut_items()
-  - Moved version and task functions  
-  
+  - Moved version and task functions
+
 **Api**
 * query order_by
-* Some hacky bugfixes - api is returning record or entity when creating tasks, 
+* Some hacky bugfixes - api is returning record or entity when creating tasks,
 * so we need to reread the task in order to inject bunch of extra columns
 * DatabaseConfig fixes (alpha f7f4b83fda7fbe4e6ad4a1f4a4e33f2deaddd82b)
 * DatabaseConfig sqlite bugfixes
-* Cleanup db configs a bit, start reactor - added api.config2    
-* Cleanup sql.DatabaseConfig, renamed attrs  
+* Cleanup db configs a bit, start reactor - added api.config2
+* Cleanup sql.DatabaseConfig, renamed attrs
 * Don't set note step to 'None'
 * Don't retire notes when retiring tasks.
 
-  
+
 **QGrid**
   - Disable grouping when populating boxView
   - api.gallery: Error handling and some cleaning
   - QGRid: Moved all filmstrip functions back into class; fixed FilmStrip label widget
   - QGrid: Disable thumbnail refresh thread, print/count calls on TreeItem
-  
-**Thumbnails (dev):** 
+
+**Thumbnails (dev):**
   Hackfix for converting files with ��� in path. Fixed some api.gallery ��� issues
   Added callback from convert function
   Avoid using movs for version thumbnails
-  
+
 **Movs:**
   - Execute Rvio & Qshot jobs locally
   - Submit editorial movs directly from gui to Deadline
@@ -540,9 +545,9 @@ qdebug fixes
   * Use day selected in gui when doing 'Copy from Previous'
   * Moved header to separate class
   * Filter recent tasks/user tasks by activity active/exists
-  * Moving reader functions to separate Qore & Qshot modules in Qclock, rather 
+  * Moving reader functions to separate Qore & Qshot modules in Qclock, rather
   * than having it spread out all over the place
-  * Include Activity.task_ended. Show ended activities as disabled in Qore Activities 
+  * Include Activity.task_ended. Show ended activities as disabled in Qore Activities
   * list and refuse to save.
   * Show Qshot actvities in mega activity list
   * Bugfix on fetching tasks from submit_to_core() - use correct user id when no entries passed to function
@@ -550,11 +555,11 @@ qdebug fixes
 **Qpath:**
   * Fix more issues with imseq_fast.py always expecting ScanDir objects (see also c00e2cf6782b78454e168cc6fd99f06603656a93)
   * Use unicode when comparing paths
-  * Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c) 
+  * Fix *some* issues with imseq_fast.py always expecting ScanDir objects (from qpath standalone, 2020-02-14, 3e253d61928f7869ab1c3302cd8d6cf3c6282f2c)
   * Combined qpath1 and qpath2, synced with standalone package
-    
+
 #------------------------------------------------------------------------------
-    
+
 3.6.5
 ----------------------
 *April 2022*
@@ -567,7 +572,7 @@ Total refactor of Scan Versions:
 * Saving metadata fixes
 * Versions metadata - added render info html; split version_cell.py and version_metadata.py
 * Rv: Fix playing EXR versions
-* Use new scan_versions in gui; deprecated old scanner (but keeping it for scanning 
+* Use new scan_versions in gui; deprecated old scanner (but keeping it for scanning
   stop motion takes as that has not been tested with the new scanner yet)
 
 * Synced QDebug 1.1.3 with Qshot's version (3.6.5)
@@ -576,7 +581,7 @@ Total refactor of Scan Versions:
 * Bugfixes; improve refreshing thumbnails
 * Deleted old Qube mov exporter
 
-  
+
 3.6.4
 ----------------------
 *February 2022*
@@ -587,12 +592,12 @@ Total refactor of Scan Versions:
   - Mega Skattefunn page for logging hours
   - Qore/Tripletex import fix and cleanup. Dealing with confusing Qore columns -  Activity/Hours name and label
   - Added GitLog tab/page
-* QClock: 
-  - Fixed adding 'Recent' and 'My Tasks' 
+* QClock:
+  - Fixed adding 'Recent' and 'My Tasks'
   - Make 'Copy previous day' work on any old day
   - Task Reader: Inject extra `worked/remaining` columns on tasks with Tripletex hours only, as TaskSummary delegate expects them (3.6.4-beta4)
   - FileMaker: Adding new spaghetti to help us untangle all the old spaghetti
-  - Cleaning filemaker.normalize_hours() - make filling extra days optional  
+  - Cleaning filemaker.normalize_hours() - make filling extra days optional
 * Gui
   - Disable 'Add Custom Column' option
   - Show Qshot gui in Nuke panel
@@ -610,7 +615,7 @@ Total refactor of Scan Versions:
 ----------------------
 *January 2022*
 * 3.6.3f - Show shot notes on versions/playitems
-* 3.6.3d 
+* 3.6.3d
   - Fixed loading versions on notes
   - Restored some deprecated methods on Version model, to avoid backwards compatibility
     issues with other packages that still use them
@@ -654,17 +659,17 @@ Total refactor of Scan Versions:
 3.6.2
 ----------------------
 *January 3, 2022*
-  * Fixed setting step on new notes 
+  * Fixed setting step on new notes
   * Submit cache: Grab versions and default from studio
-  * Qore: Improved script for syncing Qore user to Qshot. Added interactive mode  
-  * QClock: Get activities for given asset type (char, prop, set), 
+  * Qore: Improved script for syncing Qore user to Qshot. Added interactive mode
+  * QClock: Get activities for given asset type (char, prop, set),
     but ALSO any asset activities that DO NOT have asset_type specified.
     Usually, QClock will try to find an activity with matching asset type to write
-    to, and fall back to prop for unknown asset types (vehicle, setdress, etc). 
+    to, and fall back to prop for unknown asset types (vehicle, setdress, etc).
     However, we may have a single activity with no asset type specified for some steps - for example design
-  * Fixed Shot Page 'Add Assets' command   
+  * Fixed Shot Page 'Add Assets' command
   *  QDebug: Moved/renamed print_error()   Fixed setting step on new notes
-    
+
 3.6.1
 ----------------------
 *December 2022*
@@ -690,7 +695,7 @@ Total refactor of Scan Versions:
   - Fixed playing version attachments (was missing playback settings)
   - Show warning when pasting image on unsaved notes
   - splitter orientation
-  - Fixed status menu in NotePanel grid 
+  - Fixed status menu in NotePanel grid
   - Move step button and show step text; hide step combo when creating new tasks
     (auto setting tasks when creating new notes is broken at the moment)
 * File Browser, file loading:
@@ -699,16 +704,16 @@ Total refactor of Scan Versions:
   - Explorer: Deleted old explorer2019; Copied new. clean Explorer widget from Spyder 3.3.6
   - FileBrowser: Double click in to launch with qstart; added browser to Gallery page
   - Launch UsdView/Houdini commands
-* QClock 
-  - toolbar hack: We have different needs in Work Page and QClock gui, so just 
+* QClock
+  - toolbar hack: We have different needs in Work Page and QClock gui, so just
     inject additional widgets into toolbar when running QClock
   - Exclude Helt Super 2dfx assets from AssetBar, subclass OmniBar asset loader
   - Exclude omitted seqs from SeqCombo
   - Work tabs on User and Task pages
-  - qclock_gui.submit_to_core() from QClockWindow; 
+  - qclock_gui.submit_to_core() from QClockWindow;
   - right click command to sync hours in TaskWorkpage
   - Add asset data to TaskWork entries
-  
+
 * Rv playlist: Avpid error when some shots have deferred versions
 * PopupMessage: Don't show outside window boundaries
 * Bug: QTreeView.indexAt fails when selecting lower part of a row
@@ -733,7 +738,7 @@ Total refactor of Scan Versions:
 * Mega clean Qshot's QClock/Qore pages - added date filtering and stuff.
 * Added animatic2d step
 
-  
+
 3.4.8
 ----------------------
 *October 2021*
@@ -751,37 +756,37 @@ Total refactor of Scan Versions:
   - Improved Open Version command, showing movs and imngseqs in File Explorer
   - Fixed VLC movie loading in Info Panel on Kardemomme/Super
 
-   
-* GUI  
+
+* GUI
  - Allow passing extra data that is set as properties on widgets
  - Added Qgrid 3
- - SeqListWidget: 
+ - SeqListWidget:
    - Extracted menu classes; added more stuff to contextMenu
- 
+
 * API
   - Added limit argument  to query/find
   - Sequence set_length()
-  
-* Fixes 
+
+* Fixes
   - Set global default fps to 25
   - Improved Sequence set_length()
-  - Updated bid days script from Tripletex to work standalone on Helt Super. 
+  - Updated bid days script from Tripletex to work standalone on Helt Super.
     Deprecated rest of Tripletex shit.
   - Bugfix + filemaker pymysql
-  
+
 * Maintenance
   - Don't generate seq thumbnails unless versions have changed; some cleaning
-  - Cleanup and move update_seqs > sequence_summaries.assets_timeofday(); 
+  - Cleanup and move update_seqs > sequence_summaries.assets_timeofday();
     maintenance.update_sequence_summaries() > sequence_summaries.assets_shotnames_shotlengths()
   - Move & clean sequence_task_status.py; start new maintenance folder
-  
+
 * BugFixes
   - Restored task details columns (updated, updated by) on shot list
  - Fix ShotForm grid not painting assets column after paste/clear (Arnfinn bug)
   - Fixed silly old override on SHotForm columns - some task were hidden (Arnfinn bug)
   - Bugfix + filemaker pymysql
- 
-  
+
+
 Qshot 3.4.7
 ----------------------
 *October 2021*
@@ -798,7 +803,7 @@ Qshot 3.4.6
 ----------------------
 *September 2021*
 
-* Play animatic movs in VLC - dirty hack 
+* Play animatic movs in VLC - dirty hack
 * Fixed VLC movie loading in Info Panel on Kardemomme/Super
 * Added Maya 2022 to QPuters
 * Editorial: apply_shot_lengths()
@@ -807,7 +812,7 @@ Qshot 3.4.6
 
 Qshot 3.4.5
 ----------------------
-* Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly. 
+* Fixed a LOT of QGrid crashineess - mainly related to not clearing model properly.
 * Based on qgrid3/main branch - since 9a588ee85fe0230f9449b9c77140bad6a133c1f9
 * Editorial: apply_shot_lengths()
 * Submit cache: Combo for selecting QCache version (dev)
@@ -825,14 +830,14 @@ Qshot 3.4.4
 
 * Fixed Nuke open actions (wrong project argument to ProjectPaths)
 * Generate simplified commandline string reflecting default args passed to Qshot gui, like -database. Append this to some commands that run scripts in external Python processes.
-* Qload fixes and cleaning - repaired loading files on dev branch  
+* Qload fixes and cleaning - repaired loading files on dev branch
 * Move reader2 > gui/readers/relations, reader_new > gui/readers/stuff
 * Move reader2 > gui/readers/task, reader_new > gui/readers/version
 * Tasks
   - Task worked/remain columns
   - Removed Sylvia's hack
   - Updated Export Tasks/OmniDump to work with old and new hours
-  - Task hours: 
+  - Task hours:
     - Merge values for Qore and Tripletex worked/remain values
     - Added debug columns for seeing both Qore and Tripletex values
   - Refactored Momme task step/status config. Add same render statuses to most steps after anim
@@ -848,7 +853,7 @@ Qshot 3.4.4
 * Api/DB
   - Batch update chars, sets, time of day on seqs
   - Create db fixes, run with (almost) blank database; create bbb project
-  
+
 
 Qshot 3.4.3
 ----------------------
@@ -860,7 +865,7 @@ Qshot 3.4.3
   * Notes: Pass current_note when refreshing context (fixes wrong note showing after saving reply)
   * Avoid doubleloading subtabs
   * Deprecating App.api
-  * Submit cache: 
+  * Submit cache:
     - Run as subprocess or with os.system
     - Beta checkBox (use qcache-dev)
     - Preserve checkBox state in each gui session
@@ -885,7 +890,7 @@ Qshot 3.4.3
   * Enable asset tab on shot page for all projects
   * New QMenu base class for showing action tooltips on the side of the menu.
   * Fixed showCellToolTip
-  
+
 **QShot backend stuff**
   * A lot of thumbnail maintenance
   * Catch thumbnail errors and report to Rollbar; Restore folders submenu on Momme; open current versiondir command
@@ -894,9 +899,9 @@ Qshot 3.4.3
   * Slate maintenance: Dry run options, disabled some scripts now that shoot is done
   * Retire sequence
   * API: Include `fm` and `code` in cached users query
-  
+
 **QCLock & Filemaker fixes...**
-  * `fm.get_hours()` - Fetches all qa_hours rows with stuff merged in 
+  * `fm.get_hours()` - Fetches all qa_hours rows with stuff merged in
     from employees and activities tables. Add Qshot user records where match found
   * Filemaker printing & logging
   * Always recycle connection before querying hours; reconnect database command
@@ -906,14 +911,14 @@ Qshot 3.4.3
   * Rearranging the furniture - moved/renamed fm sync scripts
   * Renamed qa_hours colums (sheet_day_, etc)
   * Sync fm emails
-  
+
 **QClock Activities**
   * Added Work table & page
-  * Total QClock loading hackparty. Reading day entries directly from Filemaker database!  
+  * Total QClock loading hackparty. Reading day entries directly from Filemaker database!
   * Show Work panel in QClock; moved Qshot stuff to separate classes
   * Very hacky way of loading activities without hour values for given day
-  * Dirty hack to load live FileMaker data in Work grid, instead of the 
-    normalized Qshot data. This reroutes reader queries so that they go to  
+  * Dirty hack to load live FileMaker data in Work grid, instead of the
+    normalized Qshot data. This reroutes reader queries so that they go to
     `filemaker.normalize_hours()` instead of through `api.find()`
   * Work page loading, switch between production and test databases
 
@@ -932,18 +937,18 @@ Qshot 3.4.2
    - Toolbar: Moved gui stuff to separate class; renamed class
    - API: Added option to pass task rather than seq/asset when
           creating TaskWork entries
-   - User is only set externally by QClock - too much hassle to set it on toolbar 
+   - User is only set externally by QClock - too much hassle to set it on toolbar
  * Cleanup and improve syncing qa_hours and qa_activities table
  * Fix error with frame paths on filmstrips
- * Cleanup LoggedInUser...  
-   - Removed old deprecated code for setting user  
-   - Removed signatures  
-   - Added user data and hash  
+ * Cleanup LoggedInUser...
+   - Removed old deprecated code for setting user
+   - Removed signatures
+   - Added user data and hash
    - Deprecating username property
   Include shortname in user hash
  * Copy email command
  * get project icon
-  
+
 
 Qshot 3.4.1
 ----------------------
@@ -969,9 +974,9 @@ Qshot 3.4.0
 QClock
 Filemaker sync
 Repaired drag'n drop
-Pathetic attempt at repairing MovieDrop 
+Pathetic attempt at repairing MovieDrop
 
- * SQL Model: Moved default colums to EntityBase, so that tables that only 
+ * SQL Model: Moved default colums to EntityBase, so that tables that only
  * inherit Base can have any schema
  * QGrid: Display floats with comma
  * Gui ClickTest

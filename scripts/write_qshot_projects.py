@@ -6,13 +6,13 @@ import os, sys, time
 import socket
 import datetime as dt
 import pprint
-from qshot.qsix import unicode
-from qshot.qsix import long
 tm = time.time()
 
 sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))
 
 import qshot
+from qshot.qsix import unicode
+from qshot.qsix import long
 from qshot import Path
 from qshot.sql.model import Project
 from qshot.api import _fnd

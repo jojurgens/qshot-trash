@@ -44,7 +44,7 @@ def find_tasks(filters, limit=None, query_name=''):
 	if tasks:
 		tasks_by_linktype = {}
 		for t in tasks:
-			if '_note_count' in t:
+			if '_note_count' in t and 'note_count' not in t:
 				t['note_count'] = sqh.json_decode(t['_note_count'], force_json=True)
 			else:
 				t['note_count'] = None
@@ -114,8 +114,6 @@ def fetch_linked_tasks(link_type,
 	elif isinstance(columns, (list,tuple)) and columns:
 		columns = ','.join(columns)
 	elif not columns:
-		assert c.TASK_OLDREMAIN=='remaining'
-		assert c.TASK_OLDWORKED=='worked'
 
 		columns = ('id, code, step, status, usernames, %s, status_changed,'
 		           ' status_changed_by, _note_count, projectname,'
@@ -152,7 +150,7 @@ def fetch_linked_tasks(link_type,
 	             link_id_column = link_id_column,
 	             ids = ','.join(map2(str, ids)))
 	query = query.replace('\n \n','\n')
-	_task_count = len(ids) # debug
+
 
 	tm = time.time()
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
@@ -165,7 +163,9 @@ def fetch_linked_tasks(link_type,
 
 	if tasks:
 		taskworks, shots_seqs = twread.get_taskworks(link_type, tasks)
-
+		#id = [t['id'] for t in tasks if t['step']=='model']
+		#tw = [tw['hours'] for tw in taskworks[304545]]
+		#sum(tw) / 7.5
 	entity_list = dict((x['id'],x) for x in entity_list)
 	for t in tasks:
 		parent_entity = entity_list[t[link_id_column]]

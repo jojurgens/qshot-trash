@@ -687,6 +687,14 @@ def window_factory(parent = None,
 		window.show()
 	qclock_app.set_context() # force loading gui with current date/user
 
+	if 'dev' not in __file__.lower():
+		qshot.report_message('Started QClock',
+							 'info',
+							 extra_data={'user': qshot.USERNAME,
+										 'qshot': qshot.__version__,
+										 'qclock': '%s.%s' % (__version__, __minor_version__),
+										 'python': sys.version.split(' ')[0]})
+
 	if not parent and exec_:
 		qapp.exec_() # type: ignore
 	return qclock_app, window

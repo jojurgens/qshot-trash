@@ -263,7 +263,7 @@ class TaskHtmlTooltip(object):
 			##		for entry in metadata['summary']:
 			##			html += '{user} ({days:.1f} days)<br>'.format(**entry)
             ##
-		if qshot.DEBUGMODE:
+		if 'dev' in __file__.lower():
 			if task['metadata']:
 				if 'days' in task['metadata']:# and qshot.DEV:
 					html += '</table><br><br><b>Tripletex entries:</b> (debug)<br>'

@@ -283,7 +283,7 @@ class ColumnConfig(object):
 
 		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
 			thumb = rowData.get('thumbnail', {})
-			if thumb and thumb!='not_extracted':
+			if thumb and thumb not in ('not_extracted', 'deferred'):
 				thumb = thumb.copy()
 				lines = []
 				for key, label, default in (('source', 'source', ''),
