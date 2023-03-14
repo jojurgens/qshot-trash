@@ -4,7 +4,7 @@ import subprocess
 import time
 
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.window import MainWindow as FunkyWindow
+from qshot.qt.window import FunkyWindow
 import qshot.loggers as loggers
 from qshot.qsix import unicode
 
