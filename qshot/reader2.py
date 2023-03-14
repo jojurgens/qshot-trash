@@ -126,7 +126,7 @@ if 1:
 			result = computer_load.load(filters, query_name=query_name)
 
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
-			from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
+			from qshot.apps.qclock_qore.api.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 

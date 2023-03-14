@@ -61,7 +61,8 @@ class StatusColumn(qgrid.columns.Column):
 			'cellProgressBar': True,
 			'cellDelegateClass': icon_columns.IconTextDelegate,
 			'cellContextMenu': StatusContextMenu,
-			'showMenuOnDoubleClick': True}
+			'showMenuOnDoubleClick': True
+		}
 
 	def statusStepThings(self, rowObjectX):
 		key = (rowObjectX['entity_type'], rowObjectX['projectname'])
@@ -142,8 +143,10 @@ class StatusContextMenu(ViewContextMenu):
 				       lambda x: self._emit(''))
 
 	def statusStepThings(self):
-		return config_tasks.get_statuses(self.firstEntity['entity_type'],
-		                                 self.firstEntity['projectname'])
+		return config_tasks.get_statuses(
+			self.firstEntity['entity_type'],
+			self.firstEntity['projectname']
+		)
 
 	def _emit(self, status_code):
 		self._log.debug('Emit status: %s' % status_code)
@@ -156,10 +159,12 @@ class StatusContextMenu(ViewContextMenu):
 		#   'hello': '_TaskSummaryMenu_base-2371',
 		#   'step': 'model',
 		#   'values': {'status': 'ip'}}
-		args = {'column': self.first.kolumnConfig.code,
-		        'entities': qshot._entity_hash(self.selectedEntities()),
-		        'hello': 3038,
-		        'value': status_code}
+		args = {
+			'column': self.first.kolumnConfig.code,
+			'entities': qshot._entity_hash(self.selectedEntities()),
+			'hello': 3038,
+			'value': status_code
+		}
 		self.signal_command.emit('save_multiple_jan2017', args)
 
 class StepContextMenu(StatusContextMenu):

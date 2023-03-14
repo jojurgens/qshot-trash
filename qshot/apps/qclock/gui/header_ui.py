@@ -28,7 +28,7 @@ class Ui_Form(object):
 		self.mainLayout.setObjectName(_fromUtf8("mainLayout"))
 
 		self.widget = QtGui.QWidget(Form)
-		self.widget.setAutoFillBackground(True)
+		self.widget.setAutoFillBackground(False)
 		self.widget.setStyleSheet(_fromUtf8("background-color:#243961"))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
@@ -88,8 +88,27 @@ class Ui_Form(object):
 		self.gkljgkgkhg.addLayout(self.verticalLayout_7)
 		self.horizontalLayout_3.addLayout(self.gkljgkgkhg)
 
-		spacerItem3 = QtGui.QSpacerItem(587, 24, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_3.addItem(spacerItem3)
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem3)
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout()
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem4)
+
+		self.label_2 = QtGui.QLabel(self.widget)
+		self.label_2.setStyleSheet(_fromUtf8("color: orange"))
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.verticalLayout_3.addWidget(self.label_2)
+		self.horizontalLayout.addLayout(self.verticalLayout_3)
+
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem5)
+		self.horizontalLayout_3.addLayout(self.horizontalLayout)
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
@@ -97,16 +116,6 @@ class Ui_Form(object):
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setContentsMargins(-1, 9, -1, -1)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-
-		self.py3warning = QtGui.QPushButton(self.widget)
-		self.py3warning.setMinimumSize(QtCore.QSize(68, 0))
-		self.py3warning.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.py3warning.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.py3warning.setStyleSheet(_fromUtf8("color: yellow"))
-		self.py3warning.setIconSize(QtCore.QSize(14, 14))
-		self.py3warning.setFlat(True)
-		self.py3warning.setObjectName(_fromUtf8("py3warning"))
-		self.horizontalLayout_2.addWidget(self.py3warning)
 
 		self.userCombo = SelectUserButton(self.widget)
 		self.userCombo.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -126,8 +135,8 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addWidget(self.reloadButton)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_2)
 
-		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem4)
+		spacerItem6 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem6)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 		self.mainLayout.addWidget(self.widget)
 
@@ -138,7 +147,9 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.logoButton.setStatusTip(_translate("Form", "Have  you ever tried to eat a clock? It\'s very time consuming!", None))
 		self.label.setText(_translate("Form", "QClock", None))
-		self.py3warning.setText(_translate("Form", "Python 3  ", None))
+		self.label_2.setText(_translate("Form", "Using test database - changes are NOT saved to normal QClock 2,\n"
+" and data shown may be different\n"
+"", None))
 		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))

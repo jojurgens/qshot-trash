@@ -20,8 +20,8 @@ class Header(QtGui.QWidget):
 		self.ui = self.ui = header_ui.Ui_Form()
 
 		self.ui.setupUi(self)
-		if not qshot._PY3:
-			self.ui.py3warning.hide()
+		#if not qshot._PY3:
+		#	self.ui.py.warning.hide()
 		self.ui.label.setText(u'QCOCK 3 alpha')
 		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)

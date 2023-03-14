@@ -63,7 +63,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	def merge_qs_rows(qs_row, # type: MegaQueryRow
 					  merged_rows,
 					  default_days_dict):
-		if merged_rows != []:
+		if merged_rows:
 			qshot.RAISE_HELL(';lwskp-wddk')
 		for i, qs_row in enumerate(qs_rows):
 			qs_taskwork_id = qs_row.qq_id

@@ -3,7 +3,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
 from qshot.entities.task.page.task_columns import TaskStepColumn
-from qshot.gui.columns.status import StatusColumn
+import qshot.gui.columns.status
 
 
 if qshot.TYPE_CHECKING:
@@ -319,3 +319,24 @@ def _formatFloat(value, zero=''):
 		else:
 			valuestr = str(value)
 	return valuestr
+
+class StatusColumn(qshot.gui.columns.status.StatusColumn):
+	def __init__(self, *args, **kwargs):
+		self._defaults = self.statusStepThingsDefaults()
+		self._statuses = {}
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def statusStepThingsDefaults(self):
+		defaults = super(StatusColumn, self).statusStepThingsDefaults()
+		defaults['cellContextMenu'] = StatusContextMenu
+		return defaults
+
+from qshot.gui.menus import ViewContextMenu
+import qshot.config.tasks as config_tasks
+
+class StatusContextMenu(ViewContextMenu):
+	def statusStepThings(self):
+		return config_tasks.get_statuses(
+			self.firstEntity['entity_type'],
+			self.firstEntity['projectname']
+		)
