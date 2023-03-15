@@ -88,7 +88,7 @@ class ActivityApp(app_core.App):
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
-
+		force_clear_tasks = False
 		if activities:
 			qshot.RAISE_HELL('aciviyeis')
 
@@ -96,6 +96,7 @@ class ActivityApp(app_core.App):
 			self._log.debug('Context: Refresh projects')
 			active_project = curr_ctx.active_project
 			projects = self.reader.get_projects()
+			force_clear_tasks = True
 
 		if active_project and active_project != curr_ctx.active_project:
 			# Project has changed, so clear the data that belonged to
@@ -103,6 +104,7 @@ class ActivityApp(app_core.App):
 			self._log.debug('Context: active_project has changed - clear context data for previous project')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_activity, curr_ctx.active_tasks = None, None
+			force_clear_tasks = True
 
 		if refresh_activities:
 			# When the user clicks a project in the ProjectList widget in the gui,
@@ -123,6 +125,7 @@ class ActivityApp(app_core.App):
 													week = self._parent_app.context.week,
 													user = self._parent_app.context.user)
 			self._log.debug('context: Fetched %i activities' % len(activities))
+##			refresh_tasks = True
 
 		if refresh_tasks:
 			# FixMe: When switching between activities, maybe we should try to
@@ -132,14 +135,16 @@ class ActivityApp(app_core.App):
 			# task is selected if available
 			self._log.debug('context: Refresh tasks')
 			curr_ctx.tasks = []
-			tasks = self.reader.get_tasks(
-       			active_project  or curr_ctx.active_project, # type: ignore
-				active_activity or curr_ctx.active_activity # type: ignore
-    		)
+			project  = active_project  or curr_ctx.active_project
+			activity = active_activity or curr_ctx.active_activity
+			if activity:
+				tasks = self.reader.get_tasks(project, activity)
+			else:
+				tasks = []
 			self._log.debug('context: Fetched %i tasks' % len(tasks))
 
 		args = {}
-		for key, passed, previous in (
+		data = (
             ('projects',        projects       , curr_ctx.projects),
 			('activities',      activities     , curr_ctx.activities),
 			('tasks',           tasks          , curr_ctx.tasks),
@@ -154,8 +159,21 @@ class ActivityApp(app_core.App):
 			args['tasks'] = []
 
 		self.context = Context(**args)
-		self.push_context()
+		self.push_context(force_clear_tasks)
 		return self.context
+
+	def push_context(self, force_clear_tasks=False):
+		if force_clear_tasks:
+			# I admit defeat
+			tasklist = [x for x in self._subscribers if 'TaskList' in str(x)][0][0]
+			tasklist.blockSignals(True)
+			data = {
+				'_pushed': dt.datetime.now(),
+				'tasks': []
+			}
+			tasklist.propsChanged(data)
+			tasklist.blockSignals(False)
+		super(ActivityApp, self).push_context()
 
 	def message_from_child(self, what, args):
 		"""
