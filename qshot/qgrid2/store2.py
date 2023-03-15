@@ -156,8 +156,9 @@ class RowStore(object):
 			_TIMING['RowStore.sort'][0] += 1
 			_TIMING['RowStore.sort'][1] += time.time()-tm_total
 
-		if _TIMING and len(sortDict)>1000:
-			print('SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm_total, 3)))
+			if len(sortDict)>1000:
+				print('SORT %i ROWS in %s sec'
+					  % (len(sortDict), round(time.time()-tm_total, 3)))
 
 		try:
 			keys = sorted(sortDict.keys())
@@ -202,8 +203,9 @@ class NoGroupingStore(RowStore):
 
 	def noGroupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
+		args = {k: v for k, v in locals().items() if k != 'self'}
 		assert self.mainStore.items == parent.childItems
-		self._rowStoreSort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+		self._rowStoreSort(**args)
 
 
 

@@ -174,6 +174,13 @@ class MegaQueryRow(sdict):
 		else:
 			self.qq_data_type = '%s Tasks' %  data['task.link_type'].capitalize()
 
+		self.code = '%s/%s/%s/%s' % (
+			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
+			data['task.code'] or 'zzzZZZzzz',
+			data['taskgroup.category'] or 'zzzZZZzzz',
+			data['taskgroup.label'] or 'zzzZZZzzz'
+		)
+
 		self.qq_taskgroup_category = data['taskgroup.category'] or ''
 		self.qq_taskgroup_label    = data['taskgroup.label'] or ''
 ##		self.qq_taskgroup_number   = data['taskgroup.number']
@@ -183,7 +190,6 @@ class MegaQueryRow(sdict):
 		self.qq_created_by_str     = data['created_by_str']
 ##		self.qq_taskgroup_id       = data['taskgroup_id']
 		self.qq_id                 = data['id']
-##		self.qq_code               = data['code']
 		self.qq_name               = data['name'] or ''
 		self.qq_date               = data['date']
 ##		self.qq_username           = data['username']
