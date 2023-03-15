@@ -680,9 +680,11 @@ class Controller(QtCore.QObject):
 
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
 			self.__log.nag('%s - Get sort 2' % self._logName)
-			return {'name': 'SORT_FIELD',
-			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
-			        'direction': Qt.AscendingOrder}
+			return {
+				'name': 'SORT_FIELD',
+				'num': self.COLUMNS.get('SORT_FIELD')['num'],
+				'direction': Qt.AscendingOrder
+			}
 
 		if self.savedSettings.sort2016:
 			self.__log.nag('%s - Get sort 3' % self._logName)
@@ -695,13 +697,17 @@ class Controller(QtCore.QObject):
 				if sortKey in self.COLUMNS.getColumnNames():
 					colnum = self.COLUMNS.get(sortKey)['num']
 					self.__log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
-					return  {'name': sortKey,
-					         'num': self.COLUMNS.get(sortKey)['num'],
-					         'direction':Qt.AscendingOrder}
+					return  {
+						'name': sortKey,
+						'num': self.COLUMNS.get(sortKey)['num'],
+						'direction':Qt.AscendingOrder
+					}
 		self.__log.nag('%s - Get sort 4' % self._logName)
-		return {'name':None,
-		        'num': 0,
-		        'direction': Qt.AscendingOrder}
+		return {
+			'name':None,
+			'num': 0,
+			'direction': Qt.AscendingOrder
+		}
 
 	def gridGrouping(self):
 		return self.grouping2018.groupConf18

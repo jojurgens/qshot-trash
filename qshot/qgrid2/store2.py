@@ -21,6 +21,8 @@ from . import data as qgrid_data
 from . stuff.group_summary import doGroupColSummary
 from . config import CRASHY
 
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid2 as qgrid
 
 import qshot._timing as qtm
 if qtm.OPTIONS[qtm.QGRID_STORE]:
@@ -50,7 +52,12 @@ class RowStore(object):
 	_log = loggers.getLogger('qshot.qgrid.store.RowStore')
 	_log.setLevel(LOGLEVELS['qshot.qgrid.store'])
 
-	def __init__(self, items, displayData, columns, savedSettings):
+	def __init__(self,
+				 items, # type: list[qgrid.TreeItem] | None
+				 displayData, # type: qgrid.DisplayData
+				 columns,  # type: dict[qgrid.Column]
+				 savedSettings # type: qgrid.GridPreferences
+				 ):
 		"""
 		:param items: I think this is supposed to be used when initing child
 		              stores - probably not implemented yet.
@@ -67,9 +74,9 @@ class RowStore(object):
 		#self.savedSettings = savedSettings
 
 		if items:
-			self.items = items
+			self.items = items # type: list[qgrid.TreeItem]
 		elif self.displayData:
-			self.items = self.createItems()
+			self.items = self.createItems() # type: list[qgrid.TreeItem]
 ##		try:
 ##			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
 ##		except:
@@ -97,16 +104,13 @@ class RowStore(object):
 
 			item.rowObject = rowObject
 			item.isGroupingRow = False
-			##if isGroupingRow:
-			##	qshot.RAISE_HELL('createItems>isGroupingRow')#item.groupSortValue = groupSortValue
 
-			##item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData18
 			items.append(item)
 			if _TIMING:
 				_TIMING['RowStore.createItems 2'][0] += 1
 				_TIMING['RowStore.createItems 2'][1] += time.time()-tm
-		return items
+		return items # type: grid.TreeItem
 
 	def _rowStoreSort(self, parent, numcol, direction, is_summary_column=False,
 					  sortConfigRefactoring=None):
@@ -133,7 +137,6 @@ class RowStore(object):
 				tm = time.time()
 
 			# Call getRowData directly, rather than going through item.rowInfo
-			item.rowInfo # ide navigation
 			x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
 			cellDataX = x[-1] # item, colConfigX, rowDataX, cellDataX
 
@@ -252,6 +255,7 @@ class GroupingStore(object):
 			self.rootItem.setStore(self.mainStore)
 		else:
 			self.setupGrouping(caller=caller+' > Store.load')
+
 	def groupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None, caller=''):
 		_LOADLOG.info('Store.groupStoreSort called by '+ caller)
@@ -292,9 +296,9 @@ class GroupingStore(object):
 	def _sortGroupChildren(self, parent, numcol, direction, is_summary_column):
 		"""Sort the children in each group. Not used by flat grids"""
 		_LOADLOG.debug('')
-		items = parent.childItems
+		items = parent.childItems # type: list[qgrid.GroupItem]
 
-		for item in parent.childItems: # item = GroupItem
+		for item in parent.childItems:
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem)
 						for child in item.childItems]):

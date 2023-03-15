@@ -40,6 +40,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			self._columns_config = [
 				IconColumn(),
 				TaskStepColumn(gridConfig=gridConfig),
+
 				('title', 'Project/Activity',  'str', True,
 				 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
 				StatusColumn(gridConfig=gridConfig),
@@ -64,7 +65,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 				('qs_taskwork_ids',    '',                    'int',   False,  debug),
-				('qq_data_type',          'Type',             'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
+				('code',               'Code',                'str',   False,  debug),
+				('qq_data_type',       'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
 
 			]
 			for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'taskwork', 'user'):
@@ -114,10 +116,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				('project_id',         'Prj Id',               'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
 			]
 
-		self._columns_config.extend([
-			('code', '', 'str', False, {'wordwrap': True }),#{'dataSetter': self.code_dataSetter}),
-			('  ', '', 'str', True, {})
-		])
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
 			    and col[0] not in ('shittyRowHeightHack', 'title', 'total',
@@ -168,11 +166,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			return {
 				'value': data['qq_taskgroup_label'],
 				'display': html,
+				'sort': data['code'],
 				'group': data['qq_project_name']
 			}
 		else:
-			prname = (data['qshot_project'].get('name')
-					  or data['fm_project'].get('name'))
+			prname = (
+				data['qshot_project'].get('name')
+				or data['fm_project'].get('name')
+			)
 
 			html = (u'<b><font color={headingColor}>{activity_label}</font></b><br>'
 					u'<font color={textColor}>{prname}</font><br>'
@@ -284,13 +285,13 @@ class IconColumn(qgrid.columns.Column):
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
-			'nicename':    ' ',
+			'nicename':    'basj',
 		    'width': 30,
 			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
 		}
 		super(IconColumn, self).__init__(*args, **kwargs)
 
-	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+	def dataSetter(self, x, xx, colConfigX, rowDataX):
 		icon = rowDataX['icon']
 		if icon:
 			if icon not in self._pixmaps:
@@ -305,8 +306,10 @@ class IconColumn(qgrid.columns.Column):
 		entry = {
 		    'value':   '',
 		    'display':  '',
+			'sort': rowDataX['code'],
 		    'pixmap':  pixmap,
-		    'hello':   '1s2qs2eed'}
+		    'hello':   '1s2qs2eed'
+		}
 		return entry
 
 def _formatFloat(value, zero=''):

@@ -6,6 +6,7 @@ RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
 ASSET_TYPES = ('char', 'prop', 'set')
 REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
+PRINT_SQL_QUERIES = False
 
 import _qshot_bootstrap
 YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2023))

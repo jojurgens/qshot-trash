@@ -199,8 +199,9 @@
              <string notr="true">color: orange</string>
             </property>
             <property name="text">
-             <string>Using test database - changes are NOT saved to normal QClock 2,
- and data shown may be different
+             <string>THIS IS A TEST VERSION
+Changes are NOT saved to normal QClock or Qore,
+ and hours shown here may not match reality
 </string>
             </property>
            </widget>

@@ -22,7 +22,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.10-beta.jpg'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -143,7 +143,7 @@ class _SplashScreenDummy(object):
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = True
 _TEXT_COLOR = 'black'
-_MAX_DIMENSIONS = (500, 700) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (700, 700) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):

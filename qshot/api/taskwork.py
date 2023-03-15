@@ -52,8 +52,8 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
         Returns TaskWork entry for given task, user, and date.
 	"""
 	LOG.info(
-		'Find or create TaskWork entry on {date}, with task={task},'
-		' entity={entity}, user={user}'.format(
+		u'Find or create TaskWork entry on {date}, with task={task},'
+		u' entity={entity}, user={user}'.format(
 		   date = date,
 		   task = (task if isinstance(task, (int, long))
 				   else (task['code'] if task else 'NA')),

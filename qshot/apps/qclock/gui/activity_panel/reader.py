@@ -74,7 +74,8 @@ class Reader(object):
 						.format(**project)) # type: ignore
 
 		querystr = TASKGROUP_QUERY.format(project_id=project.pp_id)
-		print(querystr)
+		if qclock_config.PRINT_SQL_QUERIES:
+			print(querystr)
 		taskgroups = execute_query(querystr)
 
 		taskgroups_dict = {}
@@ -87,8 +88,8 @@ class Reader(object):
 		return taskgroups_sorted # type: dict[str, TaskData]
 
 	def get_tasks(self,
-				  project, # type: ProjectData
-				  activity # type: TaskGroupData
+				  project, # type: ProjectData | None
+				  activity # type: TaskGroupData | None
 				  ):
 		"""Get list of tasks for display in Activity window"""
 		# ToDo:
@@ -97,7 +98,8 @@ class Reader(object):
 		#  Maybe cache results.
 		tm  = time.time()
 		replace_sessions()
-		link_type = activity.tg_entity_type
+		link_type = activity.tg_qshot_type
+
 		query = Task.query(joined_load = [link_type.lower()])\
                     .filter(Task.project_id == project.pp_id,
 			                Task.link_type == link_type,

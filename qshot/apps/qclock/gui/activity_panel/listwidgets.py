@@ -46,8 +46,9 @@ class ItemList(QtGui.QWidget):
 		self.props = None
 
 	def __repr__(self):
-		return '<%s %s at %s>' % (self.__class__.__name__, self.objectName(),
-								  hex(int(id(self))))
+		return ('<%s %s at %s>'
+				% (self.__class__.__name__, self.objectName(),
+				   hex(int(id(self)))))
 
 	def build(self):
 		self._buildWidgets()
@@ -119,7 +120,7 @@ class ItemList(QtGui.QWidget):
 
 	def propsChanged(self, props):
 		"""
-		Nornally list of projects,
+		Normally list of projects,
 		"""
 		self.props = props # type: dict
 		rows = self._applyFilters(self.props[self._what])
@@ -152,8 +153,14 @@ class ItemList(QtGui.QWidget):
 			data = self.listWidget.selectedData()
 			if data and self._singleSelect:
 				data = data[0]
-			self.app.message_from_child(const.ITEM_CLICKED,
-										{'what': self._what, 'value': data})
+
+			self.app.message_from_child(
+				const.ITEM_CLICKED,
+				{
+					'what': self._what,
+					'value': data,
+					'called_from': self.__class__.__name__ + '.restoreSelection()'
+				})
 
 	def addItem(self, entry):
 		tree = self.listWidget
@@ -198,9 +205,13 @@ class ItemList(QtGui.QWidget):
 		if data:
 			data = data[0] if self._singleSelect else data
 
-		self.app.message_from_child(const.ITEM_CLICKED,
-									{'what': self._what,
-									 'value': data})
+		self.app.message_from_child(
+			const.ITEM_CLICKED,
+			{
+				'what': self._what,
+				'value': data,
+				'called_from': self.__class__.__name__ + '._selectionChanged()'
+			})
 		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _itemsExpandedCollapsed(self, indexes):

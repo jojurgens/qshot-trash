@@ -89,8 +89,8 @@ class TaskGroupData(sdict):
 	__getitem__ = __getattr__
 
 	def __repr__(self):
-		text = ('<TaskGroupData {projectname}: {_nfi_category} / {_nfi_name}'
-				' ({_nfi_number})'.format(**self._data))
+		text = (u'<TaskGroupData {projectname}: {_nfi_category} / {_nfi_name}'
+				u' ({_nfi_number})'.format(**self._data))
 		return text
 
 

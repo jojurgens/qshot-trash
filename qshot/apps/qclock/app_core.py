@@ -8,7 +8,7 @@ if qshot.TYPE_CHECKING:
 	from .app import Context
 	from .app import QClock
 	from qshot.qt.window import FunkyWindow
-	
+
 
 class App(object):
 	_name = ''
@@ -137,6 +137,7 @@ class App(object):
 				if (not self._previous_context
 					or self.context[prop] != self._previous_context[prop]):
 					data[prop] = self.context[prop]
+
 			if data:
 				if hasattr(child, 'blockSignals'):
 					blocked = child.signalsBlocked()
@@ -153,6 +154,12 @@ class App(object):
 
 				if blocked is not None:
 					child.blockSignals(blocked)
+
+			#if (not data
+			#	and 'TaskList' in str(child)
+			#	and child.listWidget.topLevelItemCount()):
+			#	# Temp hack to ensure we actually clear the stupid list
+			#	child.propsChanged([])
 
 	def connect(self, child):
 		"""

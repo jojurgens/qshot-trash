@@ -3,12 +3,12 @@
 
 from  __future__ import absolute_import
 import time
-
+import datetime as dt
 
 import qshot
 from qshot import loggers
 if qshot.TYPE_CHECKING:
-	from ...datatypes import TaskGroupData, ProjectData
+	from ...datatypes import TaskGroupData, ProjectData, TaskData
 
 ##def qshot_schema(entity_type):
 ##	from qshot.sql.schema import SCHEMA
@@ -50,7 +50,6 @@ class ActivityApp(app_core.App):
                  parent_app = None,
                  running_gui = False,
                  **swallow):
-##		#args = {k: v for l, v in locals().items()}
 		super(ActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
@@ -78,7 +77,7 @@ class ActivityApp(app_core.App):
                         refresh_tasks = False,
 						projects = None,  # type: list[ProjectData] | None
 						activities = None, # type: list[TaskGroupData] | None
-						tasks = None,
+						tasks = None, # type: list[TaskData] | None
 						active_project = None, # type: ProjectData | None
 						active_activity = None, # type: TaskGroupData | None
 						active_tasks = None, # type: list[TaskGroupData] | None
@@ -150,7 +149,9 @@ class ActivityApp(app_core.App):
 			('tasks',           tasks          , curr_ctx.tasks),
 			('active_project',  active_project , curr_ctx.active_project),
 			('active_activity', active_activity, curr_ctx.active_activity),
-			('active_tasks',     active_tasks    , curr_ctx.active_tasks)):
+			('active_tasks',    active_tasks   , curr_ctx.active_tasks)
+		)
+		for key, passed, previous in data:
 			if passed is None:
 				args[key] = previous
 			else:
@@ -183,28 +184,37 @@ class ActivityApp(app_core.App):
 		ought to be supported in the first place.
 		"""
 		msg = ("App received message: '%s'" % what)
+		if 'called_from' in args:
+			msg += ' from %s' % args.pop('called_from')
+
 		if what==const.ITEM_CLICKED:
-			self._log.debug(msg + ' - call refresh_context() to refresh %s' % args['what'])
+			self._log.info(msg)
+			print(msg)
+			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':
-				self.refresh_context(active_project=args['value'],
-                                     refresh_activities=True)
+				self.refresh_context(
+					active_project=args['value'],
+					refresh_activities=True,
+					clear_tasks = True
+				)
 			elif args['what'] == 'activities':
 				activity = args['value'] # type: TaskGroupData
-				##if isinstance(activity, (dict, TaskGroupData)):
-				##	refresh_tasks = activity.tg_is_qshot
-				##else:
-				##	refresh_tasks = False
-
-				self.refresh_context(active_activity = activity,
-                                     refresh_tasks = activity.tg_is_qshot,
-									 clear_tasks = not activity.tg_is_qshot)
+				if not activity:
+					self.refresh_context(clear_tasks=True)
+				else:
+					self.refresh_context(
+						active_activity = activity,
+						refresh_tasks = activity.tg_is_qshot,
+						clear_tasks = not activity.tg_is_qshot
+					)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])
+
 			else:
 				raise RuntimeError('You must have done something silly')
 
 		elif what==const.REFRESH_PROJECTLIST:
-			self._log.debug(msg + ' - call refresh_context()')
+			self._log.info(msg + ' - call refresh_context()')
 			self.refresh_context(refresh_projects=True)
 
 		elif what==const.ADD_ACTIVITY:

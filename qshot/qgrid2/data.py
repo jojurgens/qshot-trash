@@ -30,7 +30,11 @@ class Cell(object):
 		self
 
 class RowDataX(sdict):
-	def __init__(self, data, columnConfig):
+	def __init__(self,
+				 data,  # type: dict
+				 columnConfig # type: columns.Column
+				 ):
+		#if 'QsActivityRow' in str(type(data)):
 		try:
 			self.__dict__ = data.copy()
 			self._rowSourceData18 = data
@@ -68,7 +72,12 @@ class RowDataX(sdict):
 
 	_rowDataUpdate = lambda slf, *x, **xx: slf.update(secret='skdjkdj', *x, **xx)
 
-	def getRowData(self, index, item, colConfigX=None, caller=''):
+	def getRowData(self,
+				   index, # type: QtCore.QModelIndex
+				   item, # type: qshot.qgrid2.TreeItem
+				   colConfigX=None, # type: columns.Column | None
+				   caller=''
+				   ):
 		""""
 		Get the data that the grid and its delegates needs for each cell.
 		Execute any dataGetter methods where necessary. Save result to cache and
@@ -109,8 +118,6 @@ class RowDataX(sdict):
 
 		if hasattr(colConfigX, 'dataSetter'):
 			# Call the dataSetter method for current row/column
-			if _TIMING:
-				tm_ds = time.time()
 			cellDataX = colConfigX.dataSetter(item, rowDataX, colConfigX, rowDataX)
 			if _TIMING:
 				_TIMING['Row.dataGetter'][0] += 1
@@ -126,7 +133,7 @@ class RowDataX(sdict):
 				return (item, colConfigX, rowDataX, columns.EMPTY_CELL)
 
 			if cellDataX.get('missingAssets'):
-				#qshot.RAISE_HELL('missingAssets hack')
+				qshot.RAISE_HELL('missingAssets hack')
 				pass # forgot what this is for
 			else:
 				# Cache the result of the dataSetter method, so that it's only
@@ -171,7 +178,7 @@ class RowDataX(sdict):
 			value_sort = value.lower()
 
 		elif colConfigX.datatype in ('int','float', 'id'):
-			if colConfigX.hideZero and value in (0,'',None):
+			if colConfigX.hideZero and value in (0, '', None):
 				value_display = ''
 			else:
 				if colConfigX.datatype=='float':

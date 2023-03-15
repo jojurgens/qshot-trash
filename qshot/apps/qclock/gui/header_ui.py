@@ -147,8 +147,9 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.logoButton.setStatusTip(_translate("Form", "Have  you ever tried to eat a clock? It\'s very time consuming!", None))
 		self.label.setText(_translate("Form", "QClock", None))
-		self.label_2.setText(_translate("Form", "Using test database - changes are NOT saved to normal QClock 2,\n"
-" and data shown may be different\n"
+		self.label_2.setText(_translate("Form", "THIS IS A TEST VERSION\n"
+"Changes are NOT saved to normal QClock or Qore,\n"
+" and hours shown here may not match reality\n"
 "", None))
 		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
