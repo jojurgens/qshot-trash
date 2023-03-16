@@ -136,6 +136,6 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	_icon_class = qicons.ProjectTypeIcons
 	_defaults = ProjectStatusColumn._defaults.copy()
 	_defaults.update({
-	    'code':              'project_type',
-	    'listValues':         projconfig.project_types(as_dict=True)
+	    'code':      'project_type',
+	    'listValues': projconfig.project_types(as_dict=True),
 	})

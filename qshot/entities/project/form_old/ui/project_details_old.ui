@@ -925,6 +925,16 @@
                  <normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</normaloff>../../../../../../../../Users/jo/.designer/project_type/web_app.png</iconset>
                </property>
               </item>
+              <item>
+               <property name="text">
+                <string>Qvisten</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Qore</string>
+               </property>
+              </item>
              </widget>
             </item>
             <item row="2" column="0">

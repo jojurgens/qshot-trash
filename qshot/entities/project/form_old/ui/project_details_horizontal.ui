@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>889</width>
-    <height>315</height>
+    <height>321</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -763,6 +763,16 @@
              <property name="icon">
               <iconset>
                <normaloff>../../../../../../qshot/icons/qshot/project/project_type/web_app.png</normaloff>../../../../../../qshot/icons/qshot/project/project_type/web_app.png</iconset>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Qvisten</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Qore</string>
              </property>
             </item>
            </widget>

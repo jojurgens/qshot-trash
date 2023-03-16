@@ -1,6 +1,3 @@
-# -*- coding: utf-8-*-
-
-from __future__ import print_function
 import datetime as dt
 
 from qshot import Path
@@ -172,6 +169,7 @@ class ProjectDetails(QtGui.QWidget):
 			widget = QtGui.QWidget(self)
 			gui = project_details_old_ui.Ui_Form()
 			gui.setupUi(widget)
+
 		dateCombo = gui.f_year
 		dateCombo.clear()
 		years = [str(y) for y in range2(1993, dt.datetime.now().year+2)]
@@ -179,6 +177,17 @@ class ProjectDetails(QtGui.QWidget):
 		dateCombo.addItem('')
 		for y in years:
 			dateCombo.addItem(y)
+
+		import qshot.config.projects as projconfig
+		import qshot.icons2 as qicons
+		projectTypes = [x for x in projconfig.project_types()]
+
+		typeCombo = gui.f_project_type
+		typeCombo.clear()
+		typeCombo.addItem('')
+		for prj in projectTypes:
+			typeCombo.addItem(qicons.Icon(prj['icon']).QIcon, prj['code'])
+
 		return gui
 
 	def _setup_thumbnail_menu(self):

@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -314,15 +313,15 @@ class Ui_Form(object):
 		self.f_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
@@ -338,7 +337,7 @@ class Ui_Form(object):
 		self.f_status.addItem(icon7, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
 
@@ -404,6 +403,8 @@ class Ui_Form(object):
 		icon20 = QtGui.QIcon()
 		icon20.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon20, _fromUtf8(""))
+		self.f_project_type.addItem(_fromUtf8(""))
+		self.f_project_type.addItem(_fromUtf8(""))
 		self.formLayout_3.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_project_type)
 
 		self.xlb_5 = QtGui.QLabel(self.groupBox_2)
@@ -573,7 +574,7 @@ class Ui_Form(object):
 		self.b_open_root_2.setText(_fromUtf8(""))
 
 		icon27 = QtGui.QIcon()
-		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root_2.setIcon(icon27)
 		self.b_open_root_2.setFlat(True)
 		self.b_open_root_2.setObjectName(_fromUtf8("b_open_root_2"))
@@ -584,7 +585,7 @@ class Ui_Form(object):
 		self.b_select_root_2.setText(_fromUtf8(""))
 
 		icon28 = QtGui.QIcon()
-		icon28.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon28.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root_2.setIcon(icon28)
 		self.b_select_root_2.setFlat(True)
 		self.b_select_root_2.setObjectName(_fromUtf8("b_select_root_2"))
@@ -1152,6 +1153,8 @@ class Ui_Form(object):
 		self.f_project_type.setItemText(10, _translate("Form", "Stills", None))
 		self.f_project_type.setItemText(11, _translate("Form", "Tv Series", None))
 		self.f_project_type.setItemText(12, _translate("Form", "Web/App", None))
+		self.f_project_type.setItemText(13, _translate("Form", "Qvisten", None))
+		self.f_project_type.setItemText(14, _translate("Form", "Qore", None))
 		self.xlb_5.setText(_translate("Form", "Technique", None))
 		self.f_technique.setItemText(1, _translate("Form", "3d", None))
 		self.f_technique.setItemText(2, _translate("Form", "2d Digital", None))

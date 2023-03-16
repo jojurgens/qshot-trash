@@ -99,7 +99,9 @@ def project_types(as_dict=False):
 		{'code': 'Reversioning', 'icon': _icons+'qshot/project/project_type/reversioning.png'},
 		{'code': 'Stills',       'icon': _icons+'qshot/project/project_type/stills.png'},
 		{'code': 'Tv Series',    'icon': _icons+'qshot/project/project_type/tv_series.png'},
-		{'code': 'Web/App',      'icon': _icons+'qshot/project/project_type/web_app.png'}
+		{'code': 'Web/App',      'icon': _icons+'qshot/project/project_type/web_app.png'},
+		{'code': 'Qore',         'icon': _icons+'qshot/project/project_type/web_app.png'},
+		{'code': 'Qvisten',      'icon': _icons+'qshot/project/project_type/web_app.png'},
 	]
 	return _return_values(values, as_dict)
 

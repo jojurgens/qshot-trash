@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -21,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(889, 315)
+		Form.resize(889, 321)
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
@@ -339,6 +338,8 @@ class Ui_Form(object):
 		icon19 = QtGui.QIcon()
 		icon19.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/project/project_type/web_app.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_project_type.addItem(icon19, _fromUtf8(""))
+		self.f_project_type.addItem(_fromUtf8(""))
+		self.f_project_type.addItem(_fromUtf8(""))
 		self.formLayout_3.setWidget(1, QtGui.QFormLayout.FieldRole, self.f_project_type)
 
 		self.xlb_5 = QtGui.QLabel(self.groupBox_2)
@@ -417,7 +418,7 @@ class Ui_Form(object):
 		self.b_open_root.setText(_fromUtf8(""))
 
 		icon26 = QtGui.QIcon()
-		icon26.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon26.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon26)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -428,7 +429,7 @@ class Ui_Form(object):
 		self.b_select_root.setText(_fromUtf8(""))
 
 		icon27 = QtGui.QIcon()
-		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon27)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))
@@ -847,6 +848,8 @@ class Ui_Form(object):
 		self.f_project_type.setItemText(10, _translate("Form", "Stills", None))
 		self.f_project_type.setItemText(11, _translate("Form", "Tv Series", None))
 		self.f_project_type.setItemText(12, _translate("Form", "Web/App", None))
+		self.f_project_type.setItemText(13, _translate("Form", "Qvisten", None))
+		self.f_project_type.setItemText(14, _translate("Form", "Qore", None))
 		self.xlb_5.setText(_translate("Form", "Technique", None))
 		self.f_technique.setItemText(1, _translate("Form", "3d", None))
 		self.f_technique.setItemText(2, _translate("Form", "2d Digital", None))
