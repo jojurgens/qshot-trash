@@ -5,10 +5,14 @@ from qshot.qsix import map2
 from qshot.api import execute_query
 from qshot.sql.model import Asset, Task
 from qshot.sql.helpers import replace_sessions
+from qshot.api.cache import ProjectCache2
 from qshot import loggers
-from qshot.apps.qclock.api.old import qshot_readers
-from ... import config as qclock_config
-from ...datatypes import ProjectData, TaskData, TaskGroupData
+try:
+	from ... import config as qclock_config
+	from ...datatypes import ProjectData, TaskData, TaskGroupData
+except:
+	from qshot.apps.qclock import config as qclock_config
+	from qshot.apps.qclock.datatypes import ProjectData, TaskData, TaskGroupData
 
 
 TASKGROUP_QUERY = """
@@ -41,7 +45,6 @@ class Reader(object):
 
 	def get_projects(self, state='active'):
 		"""Get list of projects for display in Activity window"""
-		from qshot.api.cache import ProjectCache2
 		qs_projects = ProjectCache2.filter('status', 'active')
 
 		# Separate QShot and none-Qshot projects. This isn't really supported in
@@ -126,9 +129,11 @@ class Reader(object):
 
 	def get_recent_tasks(self, user_id):
 		#self._log.debug(str(user_id))
+		from qshot.apps.qclock.api.old import qshot_readers
 		return qshot_readers.recent_tasks(user_id,
                                           query_name='App.api.get_recent_tasks')
 
 	def get_user_tasks(self, user_id):
 		#self._log.debug(str(user_id))
+		from qshot.apps.qclock.api.old import qshot_readers
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')

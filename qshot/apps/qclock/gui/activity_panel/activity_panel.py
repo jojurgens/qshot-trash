@@ -7,26 +7,11 @@ import datetime as dt
 
 import qshot
 from qshot import loggers
+import qshot.ui.icons.qrc
+import qshot.ui.icons_gui.gui_qrc
+
 if qshot.TYPE_CHECKING:
 	from ...datatypes import TaskGroupData, ProjectData, TaskData
-
-##def qshot_schema(entity_type):
-##	from qshot.sql.schema import SCHEMA
-##	schema = SCHEMA[entity_type.capitalize()]
-##	for col, entry in schema.copy().items():
-##		if col=='_thumbnail2':
-##			continue
-##		if entry is None:
-##			schema.pop(col)
-##		if entry.get('relationship'):
-##			entry['relationship'].pop('primaryjoin')
-##			entry['relationship'].pop('_primaryjoin')
-##			for k, v in entry['relationship'].copy().items():
-##				if v is None:
-##					entry['relationship'].pop(k)
-##		return schema
-##qshot_schema('Shot')
-
 try:
 	from ...config import constants as const
 except ValueError:
@@ -228,6 +213,14 @@ class ActivityApp(app_core.App):
 		elif what==const.COPY_PREVIOUS_WEEK:
 			self._log.debug(msg + ' - pass up to parent')
 			self._parent_app.message_from_child(what)
+
+		elif what=='set_project_is_qshot':
+			# hackballz
+			prj = qshot.api.find_one('Project', id=args['project'].pp_id)
+			prj.setattr('qshot', args['yeah'])
+			prj.commit()
+			self.refresh_context(refresh_projects=True)
+
 
 		else:
 			raise RuntimeError('No idea what to do about this')

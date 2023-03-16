@@ -20,16 +20,14 @@ class ProjectData(sdict):
 	eventually be removed`"""
 	def __init__(self, data):
 		self.pisseskunk = data
-		self.pp_id = data['id'] # type: int
-		self.pp_code = data['code'] # type: str
-		self.pp_name = data['name'] # type: str
-		self.pp_status = data['status'] # type: str
-		self.pp_icon = data['icon'] # type: qicons.Icon
-
+		self.pp_id           = data['id'] # type: int
+		self.pp_code         = data['code'] # type: str
+		self.pp_name         = data['name'] # type: str
+		self.pp_status       = data['status'] # type: str
+		self.pp_icon         = data['icon'] # type: qicons.Icon
+		self.pp_project_type = data['project_type'] # type: str
+		self.pp_is_qshot     = data['qshot']
 	def __getattr__(self, key):
-		#if not key.startswith('prj_'):
-		#	print(key)
-		#	key = 'prj_' + key
 		if key=='pisseskunk':
 			return self.pisseskunk
 		elif key.startswith('pp_'):
@@ -52,7 +50,7 @@ class TaskGroupData(sdict):
 		self.tg_label       = data['label'] # type hinting gets confused if this is set to str!
 		#self.tg_number      = data['number']
 		self.tg_id          = data['id']
-		self.tg_project_id = data['project_id']
+		self.tg_project_id  = data['project_id']
 		self.tg_qshot_type  = data['qshot_type'] # type: str
 		self.tg_asset_type  = data['asset_type'] # type: str
 		self.tg_step        = data['step'] # type: str

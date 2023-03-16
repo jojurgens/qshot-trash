@@ -14,10 +14,13 @@ if __name__=='__main__':
 	sys.path.pop(0)
 	#print('\m'.join(sys.path))
 
-import qshot
 from qshot.qsix import reload
 from activity_panel import activity_panel, gui
 
+class DemoApp(object):
+	class context(object):
+		week = 10
+		user = 'bobby'
 
 def run():
 	from qshot.qt import QtGui
@@ -30,9 +33,9 @@ def run():
 
 	def makeDialog(parent):
 		reload(activity_panel)
-		reload(gui) # this is for testing ,okay?
+		reload(gui) # this is for testing, okay?
 
-		activity_app = activity_panel.ActivityApp()
+		activity_app = activity_panel.ActivityApp(parent_app=DemoApp())
 		dialog = gui.ActivityDialog(parent, activity_app)
 		if gui.SHOW_DEBUGPANEL:
 			dialog.resize(900, 500)

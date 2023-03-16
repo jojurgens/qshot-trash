@@ -204,7 +204,10 @@ class ItemList(QtGui.QWidget):
 
 		if data:
 			data = data[0] if self._singleSelect else data
-
+		#if isinstance(data, basestring):
+		#	return
+		#if data[0][0] in self._rootItems:
+		#	pass
 		self.app.message_from_child(
 			const.ITEM_CLICKED,
 			{
@@ -223,12 +226,61 @@ class ProjectList(ItemList):
 	_checkBoxConfigs = [
 		('qshotOnly', 'Qshot Projects Only'),
 	]
+	def __init__(self, *args, **kwargs):
+		super(ProjectList, self).__init__(*args, **kwargs)
+		self._rootItems = {}
 
-	def _applyFilters(self, rows):
+	def _buildListWidget(self):
+		super(ProjectList, self)._buildListWidget()
+
+		#def showContextMenu()
+		self.listWidget.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.listWidget._contextMenu = ProjectListMenu(self)
+		self.listWidget.customContextMenuRequested.connect(self.listWidget.contextMenu)
+
+##	def contextMenu(self, position):
+##		self._log.debug('')
+##		globalPosition = self.viewport().mapToGlobal(position)
+##		self._contextMenu.exec_(globalPosition)
+
+	def addItem(self,
+				entry # type: ProjectData
+				):
+		projectType = entry.pp_project_type
+		if projectType not in self._rootItems:
+			item = xtreewidget.XTreeWidgetItem(self.listWidget, [projectType])
+			item.setData(0, Qt.UserRole, entry)
+			item.setData(1, Qt.EditRole, projectType)
+			self._rootItems[projectType] = item
+			self.listWidget.setFirstItemColumnSpanned(item, True)
+			item.setExpanded(True)
+
+		item = xtreewidget.XTreeWidgetItem(
+			self._rootItems[projectType],
+			[self._displayValue(entry)]
+		)
+		item.setData(0, Qt.UserRole, entry) # used when emitting selection
+		item.setData(1, Qt.EditRole, projectType) # used for filtering text
+
+		icon = self._getIcon(entry)
+		if icon:
+			item.setIcon(0, icon)
+		self.listWidget.setFirstItemColumnSpanned(item, True)
+		return item
+
+	def refreshList(self,
+					rows # type list[ProjectData]
+					):
+		self._rootItems = {}
+		super(ProjectList, self).refreshList(rows)
+
+	def _applyFilters(self,
+					  rows # type list[ProjectData]
+					  ):
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.guiState.get('qshotOnly') and not row['_is_qshot']:
+			if self.guiState.get('qshotOnly') and not row.pp_is_qshot:
 				continue
 			rows2.append(row)
 		return rows2
@@ -242,6 +294,27 @@ class ProjectList(ItemList):
 				 data # type: ProjectData
 				):
 		return super(ProjectList, self)._getIcon(data, 'pp_icon')
+
+
+class ProjectListMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(ProjectListMenu, self).__init__(parent)
+		qth.makeAction(self, 'QPiss')
+
+	def showEvent(self, event):
+		app = qshot.get_app(self)
+		self.clear()
+		# ugly hack, life's too short
+		selection = self.parent().listWidget.selectedData()
+		is_qshot = selection[0].pp_is_qshot
+		qth.makeAction(
+			self, 'Qshot Project',
+			lambda *x: app.message_from_child('set_project_is_qshot',
+											  {'yeah': not is_qshot,
+											   'project': selection[0]}),
+			checkable=True,
+			checked=is_qshot
+		)
 
 
 class ActivityList(ProjectList):
@@ -279,7 +352,7 @@ class ActivityList(ProjectList):
 		parent = self._getRootItem(entry.tg_listwidget_group)
 
 		text = self._displayValue(entry)
-		item = xtreewidget.XTreeWidgetItem(parent, [self._displayValue(entry)])
+		item = xtreewidget.XTreeWidgetItem(parent, [text])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
 		if not entry.tg_is_active:
