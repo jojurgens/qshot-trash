@@ -9,7 +9,7 @@ import lib2to3.refactor
 import libmodernize.main
 
 import helpers
-from qshot.qsix import basestring
+from qdebug.qsix import basestring
 helpers.add_to_syspath()
 
 from qshot import Path
@@ -24,18 +24,7 @@ CRLF = '\r\n'
 CR = '\r'
 
 IGNORE = [
-	'/Deadline/',
-	'external/rollbar/',
-	'external/spyderlib-py26/',
-	'external/yaml/',
-	'external/sqlalchemy/',
-	'/work!/',
-	'qsix.py',
-	'vlc.py',
-	'_all.py',
-	'pyside2_patcher.py',
-	'qore_hellfuck_on_fire',
-	'prettytable.py'
+	'xgen_manager'
 	]
 
 def convert_py23(files, fixers=''):
@@ -102,11 +91,13 @@ def convert_py23(files, fixers=''):
 			print('Finished with errors')
 			for f, err in errors:
 				print('\n%s\n%s' % (f, err))
-
-
+"""
+1 < None
+sorte (1,2,3, None)
+"""
 if __name__=='__main__':
 	import qshot
-	ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev'
+	ROOT = r'C:\qvisten_pipeline\qscripts-jo'
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
 	#libmodernize.fixes.fix_import
 	# fixme: getcwd vs getcwdu?
@@ -115,18 +106,18 @@ if __name__=='__main__':
 			#'libfuturize.fixes.fix_raise',
 			#'lib2to3.fixes.fix_except',
 
-			'qfixers.fix_long',
-			'qfixers.fix_unicode',
-			'qfixers.fix_basestring',
-
-			'qfixers.fix_map',
-			'qfixers.fix_range',
-			'qfixers.fix_reload',
-			'qfixers.fix_raw_input',
+			#'qfixers.fix_long',
+			#'qfixers.fix_unicode',
+			#'qfixers.fix_basestring',
+            #
+			#'qfixers.fix_map',
+			#'qfixers.fix_range',
+			#'qfixers.fix_reload',
+			#'qfixers.fix_raw_input', mising
 
 			# DANGER ZONE:
 			#'qfixers.fix_import',
-			#'libmodernize.fixes.fix_import'
+			'libmodernize.fixes.fix_import'
 			#'qfixers.fix_classic_division'
 			#'libmodernize.fixes.fix_dict_six'
 
@@ -177,7 +168,7 @@ if __name__=='__main__':
 ##			'libmodernize.fixes.fix_urllib_six',
 ##			#'libmodernize.fixes.fix_xrange_six',
 ##			#'libmodernize.fixes.fix_zip',
-
+asdfqwertqwe
 
 	]
 	# C:\Python27\Lib\site-packages\libfuturize\fixes\fix_order___future__imports.py

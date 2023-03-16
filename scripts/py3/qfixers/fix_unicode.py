@@ -11,4 +11,4 @@ class FixUnicode(fixer_base.BaseFix):
 
     def transform(self, node, results):
         if fixer_util.is_probably_builtin(node):
-            touch_import('qshot.qsix', 'unicode', node)
+            touch_import('qdebug.qsix', 'unicode', node)

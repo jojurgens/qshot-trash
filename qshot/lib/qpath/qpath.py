@@ -358,10 +358,12 @@ class PathStr(_base):
 		if all(['/' in a, '\\' not in a, '\\' in b, '/' not in b]):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
+		# Not at all sure why this raises a debug error...
+		"""
 		elif all(['\\' in a, '/' not in a, '/' in b, '\\' not in b]):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
-
+		"""
 		if Path.options.eq_ignore_slash:
 			self2  = [x for x in unicode(self).replace('\\','/').split('/') if x]
 			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]

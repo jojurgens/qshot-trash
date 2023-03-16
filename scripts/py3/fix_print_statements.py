@@ -30,10 +30,8 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
-ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev' # qshot.PACKAGE_ROOT
-IGNORE = ['Deadline', 'sqlalchemy', '/trash', '/_trash', 'pymysql', 
-		  ' - copy', 'spyderlib-py26', 'rollbar', 
-		  'vlc.py', 'qsix.py', '/py3/']
+ROOT = r'C:\qvisten_pipeline\qscripts-jo' # qshot.PACKAGE_ROOT
+IGNORE = ['xgen_manager',]
 
 
 def _ignore_file(f):
@@ -57,7 +55,7 @@ def has_brackets_and_spaces(files):
 	for f in files:
 		if _ignore_file(f):
 			continue
-		
+
 		text = f.read()
 		if not _has_prfunc(text):
 			both = [False, False]
@@ -166,13 +164,13 @@ def missing_prfunc_has_spaces(files):
 
 if __name__=='__main__':
 	files = [f for f in Path(ROOT).walk(pattern=['*.py'], dirs=False)]
-	
+
 	files_brackets_and_spaces = has_brackets_and_spaces(files)
-	files2 = [f for f in files if f not in files_brackets_and_spaces]
+	files2 = [f.bslash for f in files if f not in files_brackets_and_spaces]
 
 	files_brackets_missing_future = no_future(files2, fix=True)
 	files3 = [f for f in files2 if f not in files_brackets_and_spaces]
-
+	files3 = [f.bslash for f in files3]
 	# Find remaining files that ought to safe to fix automatically
 	files_w_spaces = missing_prfunc_has_spaces(files3)
 

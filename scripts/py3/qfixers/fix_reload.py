@@ -11,4 +11,4 @@ class FixReload(fixer_base.BaseFix):
 
     def transform(self, node, results):
         if fixer_util.is_probably_builtin(node):
-            touch_import('qshot.qsix', 'reload', node)
+            touch_import('qdebug.qsix', 'reload', node)

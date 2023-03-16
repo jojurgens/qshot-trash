@@ -11,5 +11,5 @@ class FixMap(fixer_base.BaseFix):
 
     def transform(self, node, results):
         if fixer_util.is_probably_builtin(node):
-            touch_import('qshot.qsix', 'map2', node)
+            touch_import('qdebug.qsix', 'map2', node)
             node.replace(fixer_util.Name('map2', prefix=node.prefix))

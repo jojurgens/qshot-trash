@@ -11,4 +11,4 @@ class FixLong(fixer_base.BaseFix):
 
     def transform(self, node, results):
         if fixer_util.is_probably_builtin(node):
-            touch_import('qshot.qsix', 'long', node)
+            touch_import('qdebug.qsix', 'long', node)
