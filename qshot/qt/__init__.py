@@ -208,9 +208,10 @@ class BlockAppSignals():
 
 	def __enter__(self):
 		if BlockAppSignals._state:
-			raise RuntimeError('Already blocked by context')
+			print('BlockAppSignals enter: _state already set to %s' % BlockAppSignals._state)
 		if self.qapp.signalsBlocked():
-			raise RuntimeError('Already blocked')
+			print('BlockAppSignalss enter: QApp already blocked')
+			#raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True
 		_LOG.nag('Block app signals')
@@ -218,7 +219,7 @@ class BlockAppSignals():
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
-			raise RuntimeError('Signals already restored by context')
+			print('BlockAppSignalss enter: _state already set to %s' % BlockAppSignals._state)
 		if not self.qapp.signalsBlocked():
 			raise RuntimeError('Signals not blocked')
 		self.qapp.blockSignals(False)
