@@ -401,6 +401,11 @@ class SpinBox(QtGui.QSpinBox, Base):
 		QtGui.QSpinBox.__init__(self, parent)
 		Base.__init__(self, value=value, **kwargs)
 
+class DoubleSpinBox(QtGui.QDoubleSpinBox, Base):
+	def __init__(self, parent, value=None, **kwargs):
+		QtGui.QDoubleSpinBox.__init__(self, parent)
+		Base.__init__(self, value=value, **kwargs)
+
 class CheckBox(QtGui.QCheckBox, Base):
 	def __init__(self, parent, text='', checked=False, **kwargs):
 		if isinstance(parent, basestring):

@@ -20,6 +20,11 @@ import imp
 
 
 if __name__ == '__main__':
+	sys.argv.extend(['-testdb',
+					 '-log_broadcast',
+					 '-loglevel', 'DEBUG',
+					 '-logwindow'])
+
 	_here = os.path.dirname(__file__)
 	if _here == '':
 		_here = os.getcwd()
@@ -465,6 +470,12 @@ class QClock(app_core.App):
 						rows = [row]
 					)
 					self.window.newGui.grid.VIEW.repaint()
+
+	def batch_set_value(self, rows, day, gui=False):
+		_assert_running_gui(self)
+		from .gui.widgets import BatchSetValue
+		self._batchDialog = BatchSetValue(self.window, self, rows, day)
+		self._batchDialog.exec_()
 
 	def show_message(self, text, timeout=2000):
 		"""

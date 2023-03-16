@@ -4,7 +4,10 @@
 import datetime as dt
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt, qthelpers as qth
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import qthelpers as qth
+from qshot.qt.window import FunkyDialog
+from qshot.qt import qtwidgets2 as qtw
 
 from . import header_ui
 
@@ -39,3 +42,23 @@ class Header(QtGui.QWidget):
 	def showEvent(self, e):
 		self.ui.widget.setAutoFillBackground(True) # just Qt being silly
 		super(Header, self).showEvent(e)
+
+class BatchSetValue(FunkyDialog):
+	def __init__(self, parent, app, rows, day):
+		super(BatchSetValue, self).__init__(parent)
+		with qtw.VBoxLayout(self) as lay:
+			self.setLayout(lay)
+			date = day.qq_date
+			qtw.Label(
+				self,
+				'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows))
+			)
+			qtw.Label(self, '')
+			rbAll = qtw.RadioButton(self, 'Set same value on all',
+									   checkable=True, checked=True)
+			rbDistribute = qtw.RadioButton(self, 'Distribute value across all',
+							checkable=True, checked=False)
+			value = qtw.DoubleSpinBox(self, 0)
+			value.setFocus()
+
+			qtw.PushButton(self, 'Save not implemented yet. Sorry')

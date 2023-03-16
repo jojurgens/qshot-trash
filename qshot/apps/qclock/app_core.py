@@ -48,7 +48,7 @@ class App(object):
                                                                self._minor_version))
 		else:
 			self.reporter = None
-		if report_exceptions:
+		if report_exceptions and self.reporter:
 			self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self.logged_in_user = qshot.startup.LoggedInUser.user

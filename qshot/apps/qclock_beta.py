@@ -12,11 +12,10 @@ def _showSplashScreen():
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
-	if len(sys.argv) == 1:
-		sys.argv.extend(['-testdb',
-						 '-log_broadcast',
-						 '-loglevel', 'DEBUG',
-						 '-logwindow'])
+	sys.argv.extend(['-testdb',
+					 '-log_broadcast',
+					 '-loglevel', 'DEBUG',
+					 '-logwindow'])
 
 	import imp
 	x = os.path.dirname(__file__)
@@ -35,14 +34,14 @@ qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
 
 
-DEV = 'dev' in __file__.lower()
+DEV = 'dev' in __file__
 
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
 
-if not DEV:
+if 0 and not DEV:
 	now = datetime.datetime.now()
 	try:
-		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
+		#loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
@@ -52,6 +51,8 @@ if not DEV:
 
 		stdout_file = (LOGDIR + '/%s_output.txt'
 					   % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+		print('Writing output to %s' % os.path.normpath(stdout_file))
+		print('-'*100)
 		sys.stdout = open(stdout_file, 'w')
 
 		log_file = (LOGDIR + '/%s_log.txt'
@@ -62,9 +63,6 @@ if not DEV:
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
 		rollbar.attach_rollbar()
-
-		print(__file__)
-		print('Writing output to %s' % stdout_file)
 	except:
 		pass
 

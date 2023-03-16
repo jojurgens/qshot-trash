@@ -1836,6 +1836,10 @@ class XTreeWidget2(XTreeWidget):
                     item.setExpanded(True)
             iterator += 1
 
+    def contextMenu(self, position):
+        globalPosition = self.viewport().mapToGlobal(position)
+        self._contextMenu.exec_(globalPosition)
+
 def _demo():
     from qshot.lib.debug import ANIMALS, THINGS
     from qshot.qt import qtwidgets2 as qtw

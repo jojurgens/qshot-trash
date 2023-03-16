@@ -15,14 +15,29 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		if qshot._RUNNING_QCLOCK:
-			app = qshot.get_app(self)
-			isinstance(app, qclock_app.QClock)
+			app = qshot.get_app(self)  # type: qclock_app.QClock
+
+			grid = self.parent()
+			cell = grid.cellUnderMouse()
+			colConfig = cell['columnConfig']
+			daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+			if daySelected:
+				dayData = cell['rowData']['days'][colConfig.code]
+			else:
+				dayData = {}
+			def faen(*x):
+				app.batch_set_value(self.selectedEntities(),
+									gui=True,
+									day = dayData)
+			# Call qclock app directly. Signals are boring
+			self.makeAction("Batch Set Value...", faen,
+							enabled = daySelected)
 			self.makeAction("Zero All",
-							lambda: app.zero_rows(self.selectedEntities()), # Call qclock app directly. Signals are boring
+							lambda: app.zero_rows(self.selectedEntities()),
 							qicons.actions.kill,
 							enabled = self.first.sourcedata['source']=='qshot')
 			self.makeAction("Delete Row",
-							lambda: app.delete_qclock_rows(self.selectedEntities()), # Call qclock app directly. Signals are boring
+							lambda: app.delete_qclock_rows(self.selectedEntities()),
 							qicons.actions.kill,
 							enabled = self.first.sourcedata['source']=='qshot')
 
