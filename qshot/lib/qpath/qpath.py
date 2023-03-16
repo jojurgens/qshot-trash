@@ -1,11 +1,13 @@
 # -*- coding: utf-8-*-
+# pyright: reportGeneralTypeIssues=false
+
 from __future__ import print_function,  division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
-__all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
-           '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
-           'path2str', 'FILETYPES_IMAGE',
-           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
+__all__ = [
+    'Path', 'PathMissing', 'PathStr', 'path2str',  'TimeFloat',
+	'FILETYPES_IMAGE', 'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT'
+]
 
 # Deleted methods that can still be found in the old QPath:
 # slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
@@ -14,6 +16,7 @@ __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
 
 import sys
 import datetime
+import datetime as dt
 import time
 import os
 import posixpath
@@ -31,7 +34,6 @@ if sys.version_info.major==2:
 else:
 	_base = str
 
-FILELIST = list
 _getcwd = os.getcwd
 os_path = os.path
 _isfile = os.path.isfile
@@ -91,7 +93,7 @@ class PathStr(_base):
 	bs_smart   = _backslash_option('smart')
 
 	options = OPTIONS
-	OPTIONS.backslash_policy = bs_convert
+	OPTIONS.backslash_policy = bs_convert # type: ignore
 
 	def __new__(cls, *args, **kwargs):
 		# Figure out backslash policy. This may be passed when instancing Path;
@@ -344,6 +346,7 @@ class PathStr(_base):
 		return self.__class__(unicode(self), rel, self._backslash)
 
 	# Make the / operator work even when true division is enabled.
+	# Not sure this works as expected in Py3
 	__truediv__ = __div__
 
 	def __eq__(self, other):
@@ -846,7 +849,7 @@ class PathStr(_base):
 		if key=='basename':
 			return self.name
 
-		raise TypeError("Path has no attribute or method named '%s'" % key)
+		raise AttributeError("Path has no attribute or method named '%s'" % key)
 
 	@classmethod
 	def cwd(cls):
@@ -884,6 +887,13 @@ class PathStr(_base):
 
 	def isunc(self):
 		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
+
+#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
+
+class Path(PathStr):
 
 	def exists(self):
 		return os_path.exists(self)
@@ -960,6 +970,9 @@ class PathStr(_base):
 			os.chmod(self, mode)
 
 	### chown  # linux only?
+
+	if 0:
+		def _RENAME_________________________(self): pass
 
 	# TODO: combine move, rename, mkdir, mkfile error handling
 	def rename(self, new, remove_existing=False):
@@ -1089,19 +1102,9 @@ class PathStr(_base):
 		else:
 			raise OSError(self.bslash+' not found')
 		return self
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
 
-class _FileOperations(object):
-	"""
-	Mixin for the Path class. This can NOT be used on its own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history. Or split into multiple
-	files. Whatever...
-	"""
+	if 0:
+		def _CREATE_DELETE__________________(self): pass
 
 	def mkdir(self, newdir=None):
 		'''
@@ -1240,6 +1243,12 @@ class _FileOperations(object):
 			p = p.parent
 
 		return True
+
+
+	###########################################################################
+
+	if 0:
+		def _COPY___________________________(self): pass
 
 	def copy_to(self, destination_dir, **kwargs):
 		'''Same as `copy``, except it takes the target directory as argument;
@@ -1466,12 +1475,10 @@ class _FileOperations(object):
 				raise NotImplementedError
 		return False
 
-########################################################################
-class _Stat(object):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
+	###########################################################################
+
+	if 0:
+		def _STAT_DATE____________________(self): pass
 
 	def older(self, other):
 		'''Compares ``self`` with another path; returns True if ``self`` is same
@@ -1580,6 +1587,11 @@ class _Stat(object):
 		:class:`~qshot.lib.helpers.TimeFloat` object. """
 		return TimeFloat(os.path.getmtime(self))
 
+	###########################################################################
+
+	if 0:
+		def _STAT_SIZE____________________(self): pass
+
 	def size_bytes(self):
 		return os_path.getsize(self)
 
@@ -1613,7 +1625,6 @@ class _Stat(object):
 			warn('append_date: File not found - using current time for date (%s)' % self)
 			now = True
 		if now:# or not os_path.exists(self):
-			import datetime
 			datestr = datetime.datetime.now().strftime(format)
 		else:
 			modified = (Path(date_of).modified().datetime
@@ -1621,14 +1632,13 @@ class _Stat(object):
 
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(new_name, self._backslash)
+		return self.__class__(new_name, self._backslash) # type: Path
 
 
-class _ReadWrite(object):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
+	###########################################################################
+
+	if 0:
+		def _READ_WRITE________________(self): pass
 
 	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
 	          append=False, pickle=None):
@@ -1656,7 +1666,6 @@ class _ReadWrite(object):
 
 		return self
 
-
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
 		if self.isdir():
@@ -1666,7 +1675,7 @@ class _ReadWrite(object):
 		if _PY3:
 			return open(self, mode)
 		else:
-			return file(self, mode)
+			return file(self, mode) # type: ignore
 
 	def _bytes(self):
 		""" Open this file, read all bytes, return them as a string. """
@@ -1945,11 +1954,9 @@ class _ReadWrite(object):
 		return self
 
 
-class _WalkList(object):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
+	###########################################################################
+	if 0:
+		def _WALK_LIST_DIRS___________(self): pass
 
 	def dirs(self, pattern=None, realpath=False):
 		"""List of this directory's subdirectories.
@@ -2292,9 +2299,10 @@ class _WalkList(object):
 					if args['files']:
 						yield child
 
+	###########################################################################
+	if 0:
+		def _GENERAL_CRAP_____________(self): pass
 
-
-class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	ISDIR = None
 	ISFILE = None
 
@@ -2342,7 +2350,6 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		# I think this works on Windows, but needs more testing.
 		#  Much longer functions for Windows and Linux were removed
 		#  after commit 926fd690e86cdc965e175541a09ac8b48e5567cc
-		import datetime, time
 		if isinstance(arg, basestring):
 			target_date = Path(arg).modified().datetime
 		elif isinstance(arg, datetime.datetime):
@@ -2353,6 +2360,10 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 			mod_time = time.mktime(target_date.timetuple())
 		os.utime(self, (mod_time, mod_time))
 		return self
+
+	###########################################################################
+	if 0:
+		def _TEMPFILES______________________(self): pass
 
 	#@classmethod # cannot use w contextmanager
 	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
@@ -2468,8 +2479,9 @@ class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		import tempfile
 		return cls(tempfile.gettempdir())
 
+	###########################################################################
 	if 0:
-		def __links(self): pass
+		def _LINKS__________________________(self): pass
 
 	# The Linux versions of these have not been tested yet
 	def link(self, target):
@@ -2556,12 +2568,10 @@ class TimeFloat(float):
 
 	@property
 	def time(self):
-		import time
 		return time.localtime(self)
 
 	@property
 	def datetime(self):
-		import datetime as dt
 		tm = self.time
 		return dt.datetime.combine(dt.datetime(*tm[0:3]), dt.time(*tm[3:7]))
 
