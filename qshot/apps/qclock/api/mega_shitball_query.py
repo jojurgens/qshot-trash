@@ -1,3 +1,4 @@
+import datetime
 from qshot.qsix import unicode
 from qshot.sql import session
 from sqlalchemy.sql import text
@@ -181,27 +182,30 @@ class MegaQueryRow(sdict):
 			data['taskgroup.label'] or 'zzzZZZzzz'
 		)
 
-		self.qq_taskgroup_category = data['taskgroup.category'] or ''
-		self.qq_taskgroup_label    = data['taskgroup.label'] or ''
+		self.qq_taskgroup_category = data['taskgroup.category'] or '' # type: str
+		self.qq_taskgroup_label    = data['taskgroup.label'] or '' # type: str
+		self.qq_created_by_str     = data['created_by_str'] # type: str
+		self.qq_id                 = data['id'] # type: int
+		self.qq_name               = data['name'] or '' # type: str
+		self.qq_date               = data['date'] # type: datetime.datetime
+		self.step                  = data['step'] or '' # type: str
+		self.qq_hours              = data['hours'] or 0.0 # type.float
+		self.qq_comment            = data['comment'] or '' # type: str
+		self.projectname           = data['project.code'] # type: str
+		self.qq_project_code       = data['project.code'] # type: str
+		self.qq_project_name       = data['project.name'] # type: str
+		self.qq_task_id            = data['task.id'] # type: int
+		self.status                = data['task.status'] # type: str
+		self.qq_task_retired       = data['task.retired'] # type: bool
 ##		self.qq_taskgroup_number   = data['taskgroup.number']
 ##		self.qq_taskgroup_start_date=data['taskgroup.start_date']
 ##		self.qq_taskgroup_end_date = data['taskgroup.end_date']
 ##		self.qq_taskgroup_end_date = data['taskgroup.end_date']
-		self.qq_created_by_str     = data['created_by_str']
 ##		self.qq_taskgroup_id       = data['taskgroup_id']
-		self.qq_id                 = data['id']
-		self.qq_name               = data['name'] or ''
-		self.qq_date               = data['date']
 ##		self.qq_username           = data['username']
-		self.step                  = data['step'] or ''
 ##		self.qq_step               = data['step']
-		self.qq_hours              = data['hours'] or 0
-		self.qq_comment            = data['comment'] or ''
 ##		self.qq__metadata          = data['_metadata']
 ##		self.qq_project_id         = data['project.id']
-		self.projectname           = data['project.code']
-		self.qq_project_code       = data['project.code']
-		self.qq_project_name       = data['project.name']
 ##		self.qq_project_tb         = data['project.tb']
 ##		self.qq_project_fm         = data['project.fm']
 ##		self.qq_project_start_date = data['project.start_date']
@@ -209,13 +213,10 @@ class MegaQueryRow(sdict):
 ##		self.qq_user_id            = data['user.id']
 ##		self.qq_user_tb            = data['user.tb']
 ##		self.qq_user_shortname     = data['user.shortname']
-		self.qq_task_id            = data['task.id']
-		self.status                = data['task.status']
 ##		self.qq_task_status        = data['task.status']
 ##		self.qq_task_thumbnail     = data['task.thumbnail']
 ##		self.qq_task_code          = data['task.code']
 ##		self.qq_task_step          = data['task.step']
-		self.qq_task_retired       = data['task.retired']
 ##		self.qq_task_status        = data['task.status']
 ##		self.qq_task_bid_days      = data['task.bid_days']
 ##		self.qq_task_days_adjust   = data['task.days_adjust']
@@ -233,14 +234,15 @@ class MegaQueryRow(sdict):
 					  .format(task = self.qqq_task['code'] or 'NO TASK',
 							  **self.__dict__))
 
-
 	def copy(self):
 		return self.__class__(self._db_row)
-
 
 	def __repr__(self):
 		return ("<%s '%s' at %s>" % (self.__class__.__name__,
 								   self._name, hex(id(self))))
+
+	def getattr(self):
+		wkolkwldk
 
 
 if __name__=='__main__':

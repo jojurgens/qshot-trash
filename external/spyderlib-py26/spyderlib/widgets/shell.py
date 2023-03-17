@@ -256,7 +256,7 @@ class ShellBaseWidget(ConsoleBaseWidget, SaveHistoryMixin):
                 encoding.write(unicode(self.get_text_with_eol()), filename)
                 self.historylog_filename = filename
                 CONF.set('main', 'historylog_filename', filename)
-            except EnvironmentError, error:
+            except EnvironmentError as error:
                 QMessageBox.critical(self, title,
                                      _("<b>Unable to save file '%s'</b>"
                                        "<br><br>Error message:<br>%s"

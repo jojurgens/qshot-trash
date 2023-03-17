@@ -64,7 +64,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
-from typing import TYPE_CHECKING
+from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
 	from .datatypes import TaskData, TaskGroupData

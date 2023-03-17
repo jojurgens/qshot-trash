@@ -7,7 +7,7 @@ from qshot.icons2 import Icon
 from qshot import api
 from qshot.sql import model as m
 
-from .cache import Cache
+##from .cache import Cache
 from .. import datatypes as qdbg
 from .. import config
 

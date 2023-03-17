@@ -98,7 +98,7 @@ def execute_fm_query(querystr, commit=False, use_default_connection=True,
 
 		cursor = connection.cursor()
 		close = True
-		_log2('FM: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
+		#_log2('FM: Connected to test db in {:.2f} seconds'.format(time.time()-tm))
 
 	elif admin_user:
 		from .credentials import very_secret_login

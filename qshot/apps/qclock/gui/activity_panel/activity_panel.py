@@ -178,8 +178,8 @@ class ActivityApp(app_core.App):
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':
 				self.refresh_context(
-					active_project=args['value'],
-					refresh_activities=True,
+					active_project = args['value'],
+					refresh_activities = True,
 					clear_tasks = True
 				)
 			elif args['what'] == 'activities':
@@ -265,13 +265,6 @@ class ActivityApp(app_core.App):
 			##self.refresh_context(
 			##	active_project = self.context.active_project,
 			##	refresh_activities = True)
-
-##	def show_warning(self, title, message):
-##		if not self.window:
-##			raise RuntimeError('%s - %s' % (title, message))
-##		from qshot.qt import QtGui
-##		QtGui.QMessageBox.warning(self.window, title, message,
-##                                  QtGui.QMessageBox.Ok)
 
 
 class Context(qshot.sdict):

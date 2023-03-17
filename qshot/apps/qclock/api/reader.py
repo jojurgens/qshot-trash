@@ -7,7 +7,7 @@ from qshot.icons2 import Icon
 from qshot import api
 from qshot.sql import model as m
 
-from .cache import Cache
+##from .cache import Cache
 from .. import datatypes as qdbg
 from .. import config
 # ToDo:
@@ -22,7 +22,6 @@ from qshot import helpers as h, constants as c
 from . import qshot_hours as qs_read
 from .. import datatypes as qdbg
 from .. import config
-from .mega_shitball_query import MegaQueryRow
 
 LOG = logging.getLogger(__name__)
 
@@ -31,7 +30,9 @@ from qshot.sql import session
 from sqlalchemy.sql import text
 import sqlalchemy.engine.base
 
-
+if qshot.TYPE_CHECKING:
+	from .mega_shitball_query import MegaQueryRow
+	from ..datatypes import QsActivityRow
 
 class DayPlaceHolder(qshot.sdict):
 	pass
@@ -41,7 +42,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	Take the result from _merge_qshot_qore_hours() and rotate it horizontally
 	for gui display
 	"""
-	week_start = h.days_in_week(config.YEAR, week)[0]
+	week_start = h.days_in_week(config.YEAR, week)[0] # type: dt.datetime # type: ignore
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
 	qs_rows = get_qs_hours(user['id'], week_dates)
@@ -58,7 +59,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	}
 	default_days_dict = DayPlaceHolder(default_days_dict)
 
-	merged_rows = {}
+	merged_rows = {} # type: dict[int, QsActivityRow]
 
 	def merge_qs_rows(qs_row, # type: MegaQueryRow
 					  merged_rows,
@@ -67,7 +68,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 			qshot.RAISE_HELL(';lwskp-wddk')
 		for i, qs_row in enumerate(qs_rows):
 			qs_taskwork_id = qs_row.qq_id
-			task_id = qs_row.qq_task_id#['task']['id']
+			task_id = qs_row.qq_task_id
 
 			if task_id not in merged_rows:
 				entry = qdbg.QsActivityRow(qs_row) \
@@ -89,13 +90,13 @@ def get_weekview_hours(user, week, hide_empty=False):
 			day_entry =  qs_row.copy()
 			day_entry['qa_hours_id'] = None
 			day_entry['qs_taskwork_id'] = qs_taskwork_id
-			daystr = day_entry.qq_date.strftime('%a').lower()
+			daystr = day_entry.qq_date.strftime('%a').lower() # type: str
 			entry['days'][daystr] = day_entry
 
 		for bollebasj in merged_rows.values():
 			tw_ids = [d['qs_taskwork_id']
 					  for d in bollebasj['days'].values()
-					  if d.get('qs_taskwork_id')]
+					  if d.get('qs_taskwork_id')] # type: list[int]
 			bollebasj['qs_taskwork_ids'] = tw_ids#','.join(map(str, tw_ids))
 
 	merge_qs_rows(qs_rows, merged_rows, default_days_dict)
@@ -115,7 +116,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	if hide_empty:
 		merged_rows2 = []
 		for row in merged_rows.values():
-			if any([d.get('hours') for d in row['days'].values()]):
+			if any([d.get('qq_hours') for d in row.days.values()]):
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
@@ -142,7 +143,7 @@ def get_qs_hours(user_id, # type int | long
 
 	# Do some cleaning so that we only return the data we may actually have
 	# some use for in QClock. The queries above will be optimized so that we
-	# don't fetch so much redundant data that we're just throwing away here0
+	# don't fetch so much redundant data that we're just throwing away here
 	rows = []
 	for entry in taskworks: # record = taskworks[0]
 		is_qshot_task = entry.qq_created_by_str != 'Qore'
@@ -156,7 +157,7 @@ def get_qs_hours(user_id, # type int | long
 			'week':      entry.qq_date.isocalendar()[1]
 		})
 		rows.append(entry)
-	return rows
+	return rows # type: list[MegaQueryRow]
 
 
 def get_project_icon(qs_project, fm_project, activity=''):

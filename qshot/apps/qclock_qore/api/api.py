@@ -65,7 +65,7 @@ class Api(object):
 		""" # ai docs
 		sqh.replace_sessions()
 		self._log.debug('Sync tasks for user %i on %s' % (user_id, date))
-		from qshot.apps.qclock_old import sync_hours
+		from . import sync_hours
 		tm = time.time()
 		syncer = sync_hours.ShitShakerSync(user_id, date) # Evil code warning!
 		syncer.sync()
@@ -98,8 +98,7 @@ class Api(object):
 		""" # ai docs
 		sqh.replace_sessions()
 		from . import merge_hours
-		data = merge_hours.get_weekview_hours(user=user, week=week,
-											  hide_empty=hide_empty)
+		data = merge_hours.get_weekview_hours(user=user, week=week, hide_empty=hide_empty)
 		return data
 
 	def save_weekview_entries(self, what, user, day, value, rows, callback=None):

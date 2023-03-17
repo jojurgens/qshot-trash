@@ -94,7 +94,6 @@ if __name__ == '__main__':
 	run()
 	sys.stdout.close()
 
-
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow
 
