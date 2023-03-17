@@ -18,7 +18,7 @@ import qshot.qt.qthelpers as qth
 
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
-from qshot.qt.window import MainWindow as FunkyWindow
+from qshot.qt.window import FunkyWindow
 import qshot.icons2 as qicons
 
 import qshot.qgrid2.controller as qgrid_controller
@@ -29,7 +29,6 @@ import qshot.qgrid2.menus as qgrid_menus
 import qshot.qgrid2.data as qgrid_data
 
 import qshot.programs.rv.rv as rv
-import qshot.lib.debug
 
 from qshot.lib.qpath import Path
 import qshot.thumbnail.image as image
@@ -1011,7 +1010,7 @@ class ExportMovieWindow(FunkyWindow):
 
 		qsettings.setValue("window_geometry", self.saveGeometry())
 		qsettings.setValue("window_state", self.saveState(1))
-		self.CONTROLLER.settingsSave()
+##		self.CONTROLLER.settingsSave()
 		map2(str, qsettings.allKeys()) # debug
 
 
@@ -1261,9 +1260,9 @@ class ToolBar(tb2.ToolBar):
 		self.open_sourcedir = QtGui.QPushButton('Open Source')
 		self.open_outputdir = QtGui.QPushButton('Open Output')
 		self.open_movie = QtGui.QPushButton('Open Movie')
-		if 'qshot-dev' in __file__:
-			self.addWidget(qshot.lib.debug.build_reload_button(self))
-			self.addWidget(qshot.lib.debug.build_wing_button(self))
+		#if 'qshot-dev' in __file__:
+		#	self.addWidget(qshot.lib.debug.build_reload_button(self))
+		#	self.addWidget(qshot.lib.debug.build_wing_button(self))
 
 
 ##		self.play_button.setIcon(qicons.film.play_darktheme.getQIcon())

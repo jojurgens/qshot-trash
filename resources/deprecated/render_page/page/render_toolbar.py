@@ -54,7 +54,7 @@ class ToolBar(ToolBar):
 		##self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
-			from .render_page import page as renderpage
+			import render_page.page as renderpage
 			import qshot.gui.widgets.statusCombo as statusCombo
 
 			combo = QtGui.QComboBox(self)

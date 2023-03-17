@@ -164,7 +164,7 @@ header_projectButton = """
     QPushButton {
        color: rgb(255,227,7);}
     QPushButton:pressed {
-        background-color: pink;
+       color: rgb(255,227,7);}
     }"""
 
 header_toolButton = """
