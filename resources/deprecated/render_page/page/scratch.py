@@ -6,7 +6,6 @@ import qshot
 import qshot.sql.helpers as sqh
 from decimal import Decimal
 from qshot import loggers
-from qshot.qsix import map2
 LOG = loggers.getLogger(__name__)
 
 import qshot.api as api
@@ -35,7 +34,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	sequences = self.boxes['seqlist'].content.selectedEntities()
 	if sequences:
 		if resolveShots:
-			seq_ids = ','.join(map2(str, [x['id'] for x in sequences]))
+			seq_ids = ','.join(map(str, [x['id'] for x in sequences]))
 			# Oh my God, one of those HACKS! Makes me feel nervous, but also
 			# somewhat excited. Will the hack work? Will no one realise that it
 			# does its job beautifully, and spending hours on a refactor doesn't
@@ -201,8 +200,8 @@ def get_job_facts(jobs):
 	    `worktime_avg`/60 AS 'work_avg',
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
-	WHERE job_id IN ({0})""".format(','.join(map2(str, [x['id'] for x in jobs])))
-	from .render_page.qube import qube_db as qdb
+	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
+	import render_page.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):

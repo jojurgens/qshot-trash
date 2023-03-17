@@ -1,4 +1,3 @@
-from __future__ import division
 import os, sys
 import datetime as dt
 import qshot
@@ -13,7 +12,6 @@ import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
-from qshot.qsix import long
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid.grid_delegate as delegate
 	def __init__(self, project, gridConfig):
@@ -130,8 +128,8 @@ class QubeFramesTab(tabs.PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		import qb
-		from . import render_page.qube.qube_db as qdb
-		from . import render_page.qube.qube_jobinfo3 as qube_jobinfo3
+		import render_page.qube.qube_db as qdb
+		import render_page.qube.qube_jobinfo3 as qube_jobinfo3
 
 		job_id = parentPageData[0].get('job_id', parentPageData[0].get('id'))
 		if not job_id:
@@ -165,7 +163,7 @@ class QubeFramesTab(tabs.PagePanel):
 				ag['timecomplete'], ag['time_ago'] = '', ''
 
 			if ag['timetotal']:
-				ag['timetotal_min'] = str(int(ag['timetotal'].seconds//60))+' '
+				ag['timetotal_min'] = str(int(ag['timetotal'].seconds/60))+' '
 				hours, remainder = divmod(ag['timetotal'].seconds, 3600)
 				minutes, seconds = divmod(remainder, 60)
 				if hours:
@@ -328,9 +326,9 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 		if not self._cachedColors \
 		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
 			self._cachedColors.update({
-				'rowSelected':        Color2(gridColors['gridColors_rowSelected']),
+				'rowSelected':        Color2(gridColors['rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),
-			    'rowHover':           Color2(gridColors['gridColors_rowDark']).hsvChange(200, 0, 10),
+			    'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
 				#'font_QColor':       QtGui.QColor(255,0,255),
 				#'textDimmed':        QtGui.QColor(175,175,175),

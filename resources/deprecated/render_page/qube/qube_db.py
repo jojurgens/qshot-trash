@@ -10,7 +10,6 @@ import MySQLdb.cursors
 import qshot
 from qshot import api
 from . import _qb as qb
-from qshot.qsix import long
 
 QUBE_STATUS = {
     336: 'running',

@@ -88,11 +88,44 @@ class Page(entity_page.EntityPage):
 		elif what==c.qube_open_destdir:
 			render_actions.open_dir('destpath', ids, self.widget)
 
+		elif what==c.qube_play:
+			render_actions.play(ids, self.widget)
+
+		elif what in (c.qube_assprobe, c.qube_assprobe_copy):
+			render_actions.assprobe(ids, copy_files=what==c.qube_assprobe_copy)
+
+		elif what in (c.qube_block_purge, c.qube_block_finish,
+		              c.qube_unblock, c.qube_kill):
+			import render_page.qube.commands as qcmd
+			result = qcmd._gui_command(what, ids, self.widget)
+
+			if what==c.qube_block_finish and result.get('success'):
+				QtGui.QMessageBox.information(self.widget, 'Qube', result['message'],
+					                          QtGui.QMessageBox.Ok)
+			if result.get('success') is False:
+				QtGui.QMessageBox.warning(self.widget, 'Qube',
+					                      'Nothing Happened',
+					                      QtGui.QMessageBox.Ok)
+			self.reloadGridFromPage(clear=True)
+
+		elif what == c.qube_override_status:
+			render_actions.override_status(ids, **args)
+			self.reloadGridFromPage(clear=True)
+
 		elif what=='qube_copy_to_clipboard':
 			render_actions.copy_to_clipboard(jobs=entities, **args)
 
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+		##elif what=='qube_show_info':
+		##	# Show dialog w host/agenda info
+		##	import render_page.qube.arnold_info as arn
+		##	info = arn.main(ids[0], print_=False)
+		##	text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
+		##	import qshot.gui.misc as gmsc
+		##	dlg = gmsc.showTextDialog(self.widget, text, 400, 800)
+		##	dlg.exec_()
 
 	def cmd_play(self, *x, **xx):
 		self._command_delegator(c.qube_play, None)

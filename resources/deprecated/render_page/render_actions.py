@@ -2,8 +2,6 @@ from __future__ import print_function
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import render_page.render_reader as render_reader
-from qshot.qsix import long
-from qshot.qsix import map2
 
 def assprobe(job_ids, copy_files=False):
 	commands = []
@@ -81,7 +79,7 @@ def override_status(jobs, status):
 		statement = ("UPDATE Renderjob SET status_override='%s'"
 		             " WHERE id=%s") % (status, job_ids[0])
 	else:
-		job_ids = ','.join(map2(str, job_ids))
+		job_ids = ','.join(map(str, job_ids))
 		statement = ("UPDATE Renderjob SET status_override='%s'"
 		             " WHERE id IN (%s)") % (status, job_ids)
 	print(statement)
@@ -92,7 +90,7 @@ def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):
 		separator = ' ' if what=='id' else '\n'
 		values = [x[what] for x in jobs]
-		text = separator.join(map2(str, values))
+		text = separator.join(map(str, values))
 	else:
 		data = []
 		for job in jobs:

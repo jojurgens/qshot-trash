@@ -117,13 +117,13 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 			##print rtype, job['name']
 
 			job['_qshot_data'] = projectname, shotname, step, rtype
-			job['projectname'] = projectname
+			job['_projectname'] = projectname
 			job['_seqname'] = shotname.split('_')[0]
 			job['_shotname'] = shotname
 			job['_step'] = step
 			job['_rendertype'] = rtype
 		else:
-			for k in ['_qshot_data', 'projectname', '_seqname', '_shotname',
+			for k in ['_qshot_data', '_projectname', '_seqname', '_shotname',
 			          '_step', '_rendertype']:
 				job[k] = ''
 
@@ -360,7 +360,7 @@ def get_hosts_agendas(hostinfo=True, all_hosts=True, resolve_entities=False):
 				 'job_id':            job['id'],
 				 'job_user':          job['user'],
 				 'job_priority':      job['priority'],
-				 'project':           job['projectname'],
+				 'project':           job['_projectname'],
 				 'seq':               job['_seqname'],
 				 'shot':              job['_shotname'],
 				 'step':              job['_step'],

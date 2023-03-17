@@ -1,6 +1,5 @@
 from __future__ import absolute_import
 
-from __future__ import division
 from warnings import warn
 import os,sys,time
 import datetime as dt
@@ -9,8 +8,6 @@ import qshot.sql.helpers as sqh
 
 from . import _qb as qb
 from . import qube_db as qdb
-from qshot.qsix import long
-from qshot.qsix import map2
 
 def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	"""Extracts data from a job's agenda. For example: ::
@@ -59,12 +56,12 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 			if work['timetotal_sec']==0:
 				work['summary']['timetotal_mins'] = 0
 			else:
-				work['summary']['timetotal_mins'] = work['timetotal_sec'] // 60
+				work['summary']['timetotal_mins'] = work['timetotal_sec'] / 60
 
 			if work['timecumulative']==0:
 				work['summary']['timecumulative_mins'] = 0
 			else:
-				work['summary']['timecumulative_mins'] = work['timecumulative'] // 60
+				work['summary']['timecumulative_mins'] = work['timecumulative'] / 60
 
 			agendas.append({'host': work['host'].capitalize(),#.replace('Rb','rb'),
 			                'name': work['name'],
@@ -84,8 +81,8 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 		peaks = [-1]
 	if not cpus:
 		cpus = [-1]
-	peaks = map2(int, peaks)
-	cpus = map2(int, cpus)
+	peaks = map(int, peaks)
+	cpus = map(int, cpus)
 
 	result = {
 	    'id': job['id'],
@@ -94,10 +91,10 @@ def extract_arnold_info_from_agenda(job, tables=True, in_place=True):
 	    'agendas': agendas,
 	    'highest_peak': max(peaks),
 	    'lowest_peak':  min(peaks),
-	    'average_peak': sum(peaks)//len(peaks),##reduce(lambda x, y: x + y, peaks) / len(peaks),
+	    'average_peak': sum(peaks)/len(peaks),##reduce(lambda x, y: x + y, peaks) / len(peaks),
 	    'highest_cpu_use': max(cpus),
 	    'lowest_cpu_use':  min(cpus),
-	    'average_cpu_use': sum(cpus)//len(cpus),##reduce(lambda x, y: x + y, cpus) / len(cpus)
+	    'average_cpu_use': sum(cpus)/len(cpus),##reduce(lambda x, y: x + y, cpus) / len(cpus)
 	}
 	return result
 

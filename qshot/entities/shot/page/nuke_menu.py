@@ -19,6 +19,7 @@ class NukeActions(QtCore.QObject):
 	# dbconfig
 	nukeVersions = [
 		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True),
+		('14.0v2', False, False), ('14.0v2', True, False), ('14.0v2', False, True),
 		#('13.2v3',   False, False), ('13.2v3',   True, False), ('13.2v3',   False, True)
 	]
 
