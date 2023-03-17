@@ -8,12 +8,7 @@ Prymatex code is distributed under the terms of GPL V.2 licence, please
 refer to GPL.txt.
 
 """
-from __future__ import print_function, division
-import os
-import sys
-opd = os.path.dirname
-sys.path.append(opd(opd(opd(__file__))))
-
+from __future__ import division
 
 from qshot.qt import QtCore, QtGui, _QT5
 
@@ -31,9 +26,7 @@ class PopupMessageWidget(QtGui.QLabel):
     '''
     linkClicked  = QtCore.pyqtSignal(str)
 
-    # Padding
     paddingLeft = 10
-    # Padding
     paddingBottom = 10
 
     def __init__(self, parent, animationIn = False, offsetY=0, underMouse=False):
@@ -49,25 +42,33 @@ class PopupMessageWidget(QtGui.QLabel):
         self.linkActivated.connect(self.linkHandler)
 
         self.goe = QtGui.QGraphicsOpacityEffect(self)
+        self.goe.setOpacity(1)
         self.setGraphicsEffect(self.goe)
 
         self.timeoutTimer = QtCore.QTimer(self)
         self.timeoutTimer.setSingleShot(True)
 
-        #if animationIn:
-        if _QT5:
-            self.animationIn = QtCore.QPropertyAnimation(self.goe)
+        if animationIn:
+            if _QT5:
+                self.animationIn = QtCore.QPropertyAnimation(self.goe)
+            else:
+                self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
+            self.animationIn.setDuration(100)
+            self.animationIn.setStartValue(0)
+            self.animationIn.setEndValue(1.0)
+            self.animationIn.finished.connect(self.timeoutTimer.start)
         else:
-            self.animationIn = QtCore.QPropertyAnimation(self.goe, "opacity")
-        self.animationIn.setDuration(100)
-        self.animationIn.setStartValue(0)
-        self.animationIn.setEndValue(1.0)
-        self.animationIn.finished.connect(self.timeoutTimer.start)
-        #else:
-        #    self.animationIn = None
+            self.animationIn = None
 
         if _QT5:
-            self.animationOut = QtCore.QPropertyAnimation(self.goe)
+            self.animationOut = QtCore.QPropertyAnimation(
+                self,
+                propertyName=b"opacity",
+                targetObject=self.goe,
+                duration=500,
+                startValue=0.0,
+                endValue=1.0,
+            )
         else:
             self.animationOut = QtCore.QPropertyAnimation(self.goe, "opacity")
 
@@ -97,8 +98,8 @@ class PopupMessageWidget(QtGui.QLabel):
             self.timeoutTimer.start()
         else:
             self.timeoutTimer.setInterval(9999999)
-            #self.timeoutTimer.stop()
         self.show()
+
         if self.animationIn:
             self.animationIn.start()
 
@@ -139,13 +140,13 @@ class PopupMessageWidget(QtGui.QLabel):
         self.timeoutTimer.start()
 
 
-if __name__=='__main__':
-    qapp = QtGui.QApplication([])
-
-    viggo = QtGui.QWidget(None)
-    viggo.resize(800,666)
-    gui = PopupMessageWidget(viggo)
-    gui.showMessage('''<pre>print('hellow whirl')</pre><a href="kdjkdkjdkj">LINK</a>''', timeout=1)
-    gui.updatePosition(QtCore.QPoint(10,10))
-    viggo.show()
-    qapp.exec_()
+##if __name__=='__main__':
+##    qapp = QtGui.QApplication([])
+##
+##    viggo = QtGui.QWidget(None)
+##    viggo.resize(800,666)
+##    gui = PopupMessageWidget(viggo)
+##    gui.showMessage('''<pre>print('hellow whirl')</pre><a href="kdjkdkjdkj">LINK</a>''', timeout=1)
+##    gui.updatePosition(QtCore.QPoint(10,10))
+##    viggo.show()
+##    qapp.exec_()
