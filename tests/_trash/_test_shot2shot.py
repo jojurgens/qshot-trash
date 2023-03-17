@@ -9,7 +9,7 @@ import qshot.sql.model_sqlite as m
 import qshot.sql.events
 #qshot.sql.events.NO_EVENTS2 = True
 import qshot.api._base as api_base
-from qshot.lib.qdebug.helpers import assert_raises, run_test
+from qshot.lib.helpers import assert_raises, run_test
 
 
 class test_Shot2shot(unittest.TestCase):

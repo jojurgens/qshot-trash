@@ -11,6 +11,8 @@ except ImportError:
 		from qb import *
 		import qb
 	except ImportError:
+		#from _qb_mock import *
+		#import _qb_mock as qb
 		ENABLE_QUBE = False
 	_sys.path.pop(0)
 	del _os, _sys
