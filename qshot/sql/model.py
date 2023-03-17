@@ -1374,6 +1374,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 	else:
 		_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
+	if _dbconf.db_name=='qshot4_dev':
+		tb = sq.Column(sq.Integer, info={'no_events': True})
+
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
 	def _set_days(self, key, value):
