@@ -32,7 +32,6 @@ _QCLOCK_3_QORE_TITLE = u"""
     {prname}
 </font><br>
 """
-qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
 trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
@@ -40,12 +39,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		debug = {'columnGroup': 'Debug', 'hidden': 'dev' not in __file__}
 		if qshot._QCLOCK_VERSION==3:
 			self._columns_config = [
-				IconColumn(trw+'icon'),
-				TaskStepColumn(trw+'step', gridConfig=gridConfig),
+				IconColumn('qr_icon'),
+				TaskStepColumn('qr_step', gridConfig=gridConfig),
 
 				('title', 'Project/Activity',  'str', True,
-				 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-				StatusColumn(trw+'status', gridConfig=gridConfig),
+				 {'html': True, 'dataSetter': self.titleDataSetter_qclock3, 'wordwrap': True}),
+				StatusColumn('qr_status', gridConfig=gridConfig),
 
 
 				DayColumn('mon', columnGroup='Days'),
@@ -82,7 +81,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 											  'showCellTooltip': True}))
 
 		else:
-
 			self._columns_config = [
 				IconColumn('icon'),
 				('id',                 '',                     'id',    False,  {'hidden': True}),
@@ -90,7 +88,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				('projectname',        '',                     'str',   False,   {'hidden': False}),
 				('activity_label', 'activity\nlabel',       'str',  False,  {}),
 
-				('title',              'Project/Activity',     'str',   True,   {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+				('title',              'Project/Activity',     'str',   True,
+				 {'html': True, 'dataSetter': self.titleDataSetter_qclock2, 'wordwrap': True}),
 
 				DayColumn('mon', columnGroup='Days'),
 				DayColumn('tue', columnGroup='Days'),
@@ -143,34 +142,38 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		return {'value': '', 'display': ''}
 
 	def _sumRow(self, x, xx, colConfigX, rowDataX):
-		total = sum([(day.get(qq+'hours') or 0)
-		             for day in rowDataX[trw+'days'].values()])
+		if qshot._QCLOCK_VERSION==3:
+			total = sum([day.tw_hours for day in rowDataX.qr_days.values()])
+		else:
+			total = sum([(day.get('hours') or 0)
+						 for day in rowDataX['days'].values()])
 		return {
 		    'value': total,
 		    'display': _formatFloat(total, '0')
 		}
 
-	def titleDataSetter(self, x, xx, xxx, data):
-		if qshot._QCLOCK_VERSION==3:
-			if data[trw+'task']['link_type'] == 'Qore':
+	if qshot._QCLOCK_VERSION==3:
+		def titleDataSetter_qclock3(self, x, xx, xxx, data):
+			if data.qr_task['link_type'] == 'Qore':
 				html_tpl = _QCLOCK_3_QORE_TITLE#\
 			else:
 				html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
 
 			html = html_tpl.format(
-				prname          = data[trw+'project_name'],
-				taskgroup_label = data[trw+'taskgroup_label'],
+				prname          = data.qr_project_name,
+				taskgroup_label = data.qr_taskgroup_label,
 				headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 				textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
 				**data
 			)
 			return {
-				'value': data[trw+'taskgroup_label'],
+				'value': data.qr_taskgroup_label,
 				'display': html,
-				'sort': data[trw+'code'],
-				'group': data[trw+'project_name']
+				'sort': data.qr_code,
+				'group': data.qr_project_name
 			}
-		else:
+	else:
+		def titleDataSetter_qclock2(self, x, xx, xxx, data):
 			prname = (
 				data['qshot_project'].get('name')
 				or data['fm_project'].get('name')
@@ -190,8 +193,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 	def _activityDataSetter(self, x, xx, colConfigX, rowDataX):
-		import pprint
 		if qshot._QCLOCK_VERSION==3:
+			import pprint
 			text = pprint.pformat(rowDataX[colConfigX.code])
 			text = text.replace(" u'",  " '")
 		else:
@@ -220,7 +223,10 @@ class DayColumn(qgrid.columns.Column):
 			elif rowDataX['activity']['ended_task']:
 				suffix = '*'
 
-		day = rowDataX[trw+'days'].get(colConfigX.code) # type: TaskWorkEntry
+			day = rowDataX['days'].get(colConfigX.code) # type: TaskWorkEntry
+		else:
+			day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
+
 		if not day:
 			return {'value': 0, 'display': 'nd' if qshot.DEBUGMODE else ''+suffix}
 
@@ -240,49 +246,65 @@ class DayColumn(qgrid.columns.Column):
 				'value': day['hours'],
 				'display': _formatFloat(day['hours']) + suffix
 			}
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		day = rowDataX[trw+'days'].get(colConfigX.code) # type: TaskWorkEntry
-		print('TITS:', day)
-		commentstr = id = daystr = 'na'
-		if day:
-			if day.get('placeholder'):
-				daystr = '<font color=red><b>placeholder</font></b>'
-				commentstr = ''
-			else:
-				prefix = 'tw_' if qshot._QCLOCK_VERSION==3 else ''
-				daystr = day[prefix+'date'].strftime('%A, %B %d')
-				commentstr = ('<br><i>%s</i><br>'
-							  % (day[prefix + 'comment']
-								 if rowDataX.get(prefix + 'comment') else ''))
 
-		if qshot._QCLOCK_VERSION==3:
+	if qshot._QCLOCK_VERSION==3:
+		def toolTipSetter2019_qclock3(self, item, colConfigX, rowDataX, cellDataX):
+			day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
+			commentstr = id = daystr = 'na'
+			if day:
+				if day.get('placeholder'):
+					daystr = '<font color=red><b>placeholder</font></b>'
+					commentstr = ''
+				else:
+					prefix = 'tw_' if qshot._QCLOCK_VERSION==3 else ''
+					daystr = day[prefix+'date'].strftime('%A, %B %d')
+					commentstr = ('<br><i>%s</i><br>'
+								  % (day[prefix + 'comment']
+									 if rowDataX.get(prefix + 'comment') else ''))
+
 			html = (u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
 					u'{qr_project_name}<br>'
 					u'{day}'
 					u'{commentstr}'
 					.format(day=daystr, commentstr=commentstr, **rowDataX))
-			if 1:
-				import pprint
+			import pprint
+			if day.get('placeholder'):
+				html += '<pre>%s</pre>' % pprint.pformat(day)
+			else:
+				html += (
+					u'<b>TaskWork:</b> {tw_name} ({tw_id})'
+					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
+					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+					u'<font color=grey> #k237s</font>'
+				).format(**day)
+			return html
+
+	else:
+
+		def toolTipSetter2019_qclock2(self, item, colConfigX, rowDataX, cellDataX):
+			day = rowDataX['days'].get(colConfigX.code) # type: TaskWorkEntry
+			commentstr = id = daystr = 'na'
+			if day:
 				if day.get('placeholder'):
-					html += '<pre>%s</pre>' % pprint.pformat(day)
+					daystr = '<font color=red><b>placeholder</font></b>'
+					commentstr = ''
 				else:
-					html += (
-						u'<b>TaskWork:</b> {tw_name} ({tw_id})'
-						u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-						u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-						u'<font color=grey> #k237s</font>'
-					).format(**day)
-		else:
-			html = (u'<b>{activity_label}</b><br>'
-					u'{projectname}<br>'
-					u'{day}'
-					u'{commentstr}'
-					.format(day=daystr, id=id, commentstr=commentstr,
-							activity_label = rowDataX['activity_label'],
-							projectname    = (rowDataX['qshot_project'].get('code')
-											  or rowDataX['fm_project'].get('name'))
-							))
-		return html
+					prefix = 'tw_' if qshot._QCLOCK_VERSION==3 else ''
+					daystr = day[prefix+'date'].strftime('%A, %B %d')
+					commentstr = ('<br><i>%s</i><br>'
+								  % (day[prefix + 'comment']
+									 if rowDataX.get(prefix + 'comment') else ''))
+				html = (u'<b>{activity_label}</b><br>'
+						u'{projectname}<br>'
+						u'{day}'
+						u'{commentstr}'
+						.format(day=daystr, id=id, commentstr=commentstr,
+								activity_label = rowDataX['activity_label'],
+								projectname    = (rowDataX['qshot_project'].get('code')
+												  or rowDataX['fm_project'].get('name'))
+								))
+			return html
+
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

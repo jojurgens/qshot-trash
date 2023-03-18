@@ -60,7 +60,7 @@ class DebigWidget(QtGui.QPlainTextEdit):
 		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
 		self.setPlainText(text)
 
-
+import qshot.constants as c
 class Page(entity_page.EntityPage):
 	page_type = qshot.constants.QCLOCK_DATA
 	_log = loggers.getLogger(__name__+'.Page')
@@ -68,8 +68,10 @@ class Page(entity_page.EntityPage):
 	_config_overrides = {
 	    'gridConfig2017': {
 	        'defaultGrouping': 'qr_data_type',
-			'overrideSavedGrouping': True
+			'overrideSavedGrouping': True,
+			'preserveSourceDataType': True
 	    },
+
 	    'pageConfig2017': {
 	        'has_sidebar': True,
 	        'sidebar_width': 300,

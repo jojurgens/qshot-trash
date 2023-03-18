@@ -23,7 +23,6 @@ class CRASHY:
 
 	setOnData_controller              = False
 	setOnData_requestRefreshCallback  = False
-	setOnData_gridConfig              = False
 
 	clearData = False   # Empty previous DisplayData
 	clearModel = True  # Empty previous TreeModel

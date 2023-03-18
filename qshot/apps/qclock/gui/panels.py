@@ -21,7 +21,6 @@ if qshot.TYPE_CHECKING:
 	from ..app import Context
 	from ..api.reader import QClockRow
 
-qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
 trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class TaskWorkFrame(QtGui.QFrame):

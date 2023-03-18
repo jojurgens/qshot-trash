@@ -734,19 +734,19 @@ class EntityPage_Gui(object):
 		self._log.debug('/START _pageGui_buildGrid (%s)' % self.parentName2018)
 		module = self._get_module(c.PAGE_GRID, entity_grid)
 
-		args = dict(DADDY          = self,
-		            APPX           = self.app2018,
-		            page_type      = self.config_page['page_type'],
-		            project        = self.config_page['project'],
-		            projectname    = self.config_page['projectname'],
-		            #name           = self.config_page['name'],
-		            parent_widget  = self.widget,
-		            classes_or_modules = self.config_page.classes,
-		            gridConfig     = self.config_page['gridConfig'],
-		            objectName2018 = self.parentName2018+'/grd',
-		            logName        =  (('%sPage' if self.config_page['is_subtab']
-		                                else '%sSubTab') % self.config_page['page_type'])
-		            )
+		args = {
+		    'DADDY':           self,
+		    'APPX':            self.app2018,
+		    'page_type':       self.config_page.page_type,
+		    'project':         self.config_page.project,
+		    'projectname':     self.config_page.projectname,
+		    'parent_widget':   self.widget,
+		    'gridConfig':      self.config_page.gridConfig,
+		    'objectName2018':  self.parentName2018 + '/grd',
+		    'logName':          (('%sPage' if self.config_page.is_subtab
+		                        else '%sSubTab') % self.config_page.page_type),
+		    'classes_or_modules': self.config_page.classes
+		}
 		args['gridConfig']['subtabNameHack'] = subtabNameHack
 
 		cls = module if callable(module) else module.PageGrid # type: ignore

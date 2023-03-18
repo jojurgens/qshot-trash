@@ -110,7 +110,7 @@ class Controller(QtCore.QObject):
 		         lazy = False,
 	             objectName2018 = '',
 	             logName = '',
-	             **swallow
+	             **additionalGridConfigOptionsOhMyGodWhatAmess
 		         ):
 
 		self.__log.debug('Init Grid controller (%s)' % objectName2018)
@@ -118,10 +118,9 @@ class Controller(QtCore.QObject):
 		super(Controller, self).__init__(parent)
 		qshot.qt.setStrictObjectName(self, objectName2018)
 		self._logName = logName or objectName2018
-
 		for k in ('app', 'app_id', 'app_id_REFACTOR_2015', 'name',
 		          'objectName', 'columnWidth_overrideShitbang'):
-			if swallow.get(k):
+			if additionalGridConfigOptionsOhMyGodWhatAmess.get(k):
 				qshot.RAISE_HELL(k)
 
 		if APPX:
@@ -186,7 +185,7 @@ class Controller(QtCore.QObject):
 				'showVerticalLines': showVerticalLines,
 				'minimumColumnWidth': minimumColumnWidth,
 				'minimumRowHeight': minimumRowHeight,
-		        'maximumRowHeight': maximumRowHeight,
+				'maximumRowHeight': maximumRowHeight,
 				'delegateRowHeight': rowHeight or minimumRowHeight,
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
@@ -194,6 +193,9 @@ class Controller(QtCore.QObject):
 				'showBottomBorder': showBottomBorder,
 			}
 		}
+		# What a fucking mess this is...
+		self.gridConfig.update(additionalGridConfigOptionsOhMyGodWhatAmess)
+
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
 
 		self._initialLoadDone = False
@@ -419,18 +421,18 @@ class Controller(QtCore.QObject):
 			#	self.DATA.highlightRows(new_rows, highlight)
 		else:
 			data_class = self._classes['Data']
-			isinstance(data, _qgrid_data.DisplayData)
+			assert _qgrid_data.DisplayData # navigation helper
 			DATA = data_class(data,
 							  columns = self.COLUMNS,
-							  gridConfig = (self.gridConfig
-											if CRASHY.setOnData_gridConfig
-											else None),
+							  gridConfig = self.gridConfig,
 							  requestRefreshCallback = (self.onCellRequestRefresh
 														if CRASHY.setOnData_requestRefreshCallback
 														else None),
-							  controller = None)
-			isinstance(DATA, _qgrid_data.DisplayData)
+							  controller = None
+							  ) # type: _qgrid_data.DisplayData
+
 			self._onDisplayDataBuilt(DATA)
+
 		if highlight:
 			self.__log.warn('Controller.load() - not implemented: highlight')
 		if slectRows:

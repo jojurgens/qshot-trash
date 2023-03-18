@@ -32,15 +32,18 @@ class Cell(object):
 class RowDataX(sdict):
 	def __init__(self,
 				 data,  # type: dict
-				 columnConfig # type: columns.Column
+				 columnConfig, # type: columns.Column
+				 preserveSourceDataType = False
 				 ):
-		#if 'QsActivityRow' in str(type(data)):
-		try:
-			self.__dict__ = data.copy()
+		if preserveSourceDataType:
 			self._rowSourceData18 = data
-		except:
-			self.__dict__ = data.__dict__.copy()
-			self._rowSourceData18 = data.__dict__
+		else:
+			try:
+				self.__dict__ = data.copy()
+				#self._rowSourceData18 = data
+			except:
+				self.__dict__ = data.__dict__.copy()
+				self._rowSourceData18 = data.__dict__
 		self._rowColumnConfig18 = columnConfig
 		self._rowCachedAttributes18 = {}
 
@@ -56,7 +59,10 @@ class RowDataX(sdict):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 
-		self.__dict__.update(data)
+		if ORIG_DATA:
+			self._rowSourceData18.update(data)
+		else:
+			self.__dict__.update(data)
 
 		# Cells that have data methods etc will have stored their values on
 		# _rowCachedAttributes18. Delete this so that all display values for the
@@ -223,29 +229,39 @@ class DisplayData(_dataClass):
 		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
 	_log = loggers.getLogger('qshot.LOADING.DisplayData')
 
-	def __init__(self, sourceData, columns, controller, requestRefreshCallback=None,
-		         gridConfig=None, **kwargs):
+	def __init__(self,
+				 sourceData, # type: list[dict] # type: ignore
+				 columns,  # type: dict[str, columns.Column]
+				 controller, # deprecated
+				 requestRefreshCallback=None, # type: callable
+		         gridConfig = None, # type: dict
+				 rowDataClass = None, # type: RowDataX | None
+				 **kwargs
+				 ):
 		super(DisplayData, self).__init__()
 		_LOADLOG.debug('Create %s' % self.__class__.__name__)
 
 		self.DICT = self.__dict__
 		self.DESTROYED = False
 
-		if CRASHY.setOnData_controller:# False
-			self.controller = controller
-		if CRASHY.setOnData_requestRefreshCallback:
-			self.requestRefreshCallback = requestRefreshCallback
-		if CRASHY.setOnData_gridConfig:
-			self.gridConfig = gridConfig
+
+
+		if controller:
+			qshot.RAISE_HELL('controller')
+
+		if requestRefreshCallback:
+			qshot.RAISE_HELL('requestRefreshCallback')
 
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
-		if MEMORY_LEAK_FIX:
+		self.gridConfig = gridConfig
+
+		if MEMORY_LEAK_FIX: # true
 			self.gridRows18 = []
 		else:
 			self.gridRows18 = sourceData
 
-		if MEMORY_LEAK_FIX:
+		if MEMORY_LEAK_FIX: # true
 			tm = time.time()
 			self.addRows(sourceData)
 
@@ -317,7 +333,8 @@ class DisplayData(_dataClass):
 	def addRows(self, sourceData):
 		self._log.nag('Add %i rows' % len(sourceData))
 		for rowData in sourceData:
-			row = RowDataX(rowData, self.columns)
+			row = RowDataX(rowData, self.columns, 
+						   self.gridConfig.get('preserveSourceDataType'))
 			self.gridRows18.append(row)
 		"""
 		for row in sourceData:
