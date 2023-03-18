@@ -398,22 +398,25 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		rowDataX = rowObjectX._rowSourceData18
 		colConfigX = self.COLUMNS.get(index.column())
 
-		if qshot._RUNNING_QCLOCK and 'days' in rowDataX:
-			self._log.debug('Hours edited')
-			if not newValue:
-				newValue = 0
+		if qshot._RUNNING_QCLOCK:
+			qq  = 'tw_'  if qshot._QCLOCK_VERSION==3 else ''
+			trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
-			qq = 'qq_' if qshot._QCLOCK_VERSION==3 else ''
-			currentValue = rowDataX['days'][colConfigX.code].get(qq+'hours')
+			if trw+'days' in rowDataX:
+				self._log.debug('Hours edited')
+				if not newValue:
+					newValue = 0
 
-			if currentValue != float(newValue):
-				self.modelDataEdited.emit(
-					{'column': colConfigX.code,
-					 'rows':   [rowDataX],
-					 'value':  newValue,
-					 'caller': 'Model.setData'}
-				)
-			return
+				currentValue = rowDataX[trw+'days'][colConfigX.code].get(qq+'hours')
+
+				if currentValue != float(newValue):
+					self.modelDataEdited.emit(
+						{'column': colConfigX.code,
+						 'rows':   [rowDataX],
+						 'value':  newValue,
+						 'caller': 'Model.setData'}
+					)
+				return
 
 		if rowDataX[colConfigX.code] == newValue:
 			self._log.debug('Data not changed. Abort setting model data')

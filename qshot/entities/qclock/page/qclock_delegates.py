@@ -17,8 +17,10 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if TYPE_CHECKING:
-	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow, DayPlaceHolder
+	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
 
+qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
+trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -96,10 +98,10 @@ class DayDelegate(HoursDelegate):
 			self, painter, option, index, columnConfig,
 			itemX, colConfigX, rowDataX, cellDataX)
 
-		if columnConfig.code in rowDataX['days']:
-				day = rowDataX['days'][columnConfig.code] # type: MegaQueryRow | DayPlaceHolder | dict
+		if columnConfig.code in rowDataX[trw+'days']:
+				day = rowDataX[trw+'days'][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 				try:
-					if day.qq_date == dt.date.today():
+					if day.tw_date == dt.date.today():
 						# highlight current day
 						fontColor = self._colors['yellow']
 				except:

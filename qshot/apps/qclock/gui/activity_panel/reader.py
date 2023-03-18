@@ -9,10 +9,10 @@ from qshot.api.cache import ProjectCache2
 from qshot import loggers
 try:
 	from ... import config as qclock_config
-	from ...datatypes import ProjectData, TaskData, TaskGroupData
+	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 except:
 	from qshot.apps.qclock import config as qclock_config
-	from qshot.apps.qclock.datatypes import ProjectData, TaskData, TaskGroupData
+	from qshot.apps.qclock.datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 
 
 TASKGROUP_QUERY = """
@@ -28,7 +28,7 @@ SELECT /* hello: 23djk028 */
 	tg.step,
 	tg.ended,
 	tg.id,
-	tg.projectname AS _tg_projectname,*/
+	tg.projectname AS _qr_projectname,*/
 	prj.code AS _prj_projectname,
 	tg.*
 FROM
@@ -58,7 +58,7 @@ class Reader(object):
 			data['_is_active'] = prj.status == 'Active'
 			data['icon'] = self._get_project_icon(data)
 			projects.append(data)
-		return map2(ProjectData, projects)
+		return map2(ActivityPanelProject, projects)
 
 	def _get_project_icon(self, project):
 		if project['_is_qshot']:
@@ -67,7 +67,7 @@ class Reader(object):
 			return qshot.api.project.guess_project_icon(project['name'])
 
 	def get_taskgroups(self,
-					   project, # type: ProjectData
+					   project, # type: ActivityPanelProject
 					   active_only=False,
 					   week=None,
 					   user=None
@@ -81,18 +81,21 @@ class Reader(object):
 			print(querystr)
 		taskgroups = execute_query(querystr)
 
+		for tg in taskgroups:
+			tg['icon'] = _get_activity_type_icon(tg)
+
 		taskgroups_dict = {}
 		for tg in taskgroups:
-			tg = TaskGroupData(tg)
+			tg = ActivityPanelTaskGroup(tg)
 			taskgroups_dict[tg._sortkey] = tg
 
 		taskgroups_sorted = [taskgroups_dict[key]
 							 for key in sorted(taskgroups_dict)]
-		return taskgroups_sorted # type: dict[str, TaskData]
+		return taskgroups_sorted # type: dict[str, ActivityPanelTask]
 
 	def get_tasks(self,
-				  project, # type: ProjectData | None
-				  activity # type: TaskGroupData | None
+				  project, # type: ActivityPanelProject | None
+				  taskgroup # type: ActivityPanelTaskGroup | None
 				  ):
 		"""Get list of tasks for display in Activity window"""
 		# ToDo:
@@ -101,31 +104,31 @@ class Reader(object):
 		#  Maybe cache results.
 		tm  = time.time()
 		replace_sessions()
-		link_type = activity.tg_qshot_type
+		link_type = taskgroup.tgrp_qshot_type
 
 		query = Task.query(joined_load = [link_type.lower()])\
                     .filter(Task.project_id == project.pp_id,
 			                Task.link_type == link_type,
 			                Task.status != 'omt',
-			                Task.step == activity.tg_step)\
+			                Task.step == taskgroup.tgrp_step)\
 			        .order_by(Task.code)
 
 		assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
-		if str(activity.tg_asset_type).lower()=='prop':
+		if str(taskgroup.tgrp_asset_type).lower()=='prop':
 			# Painful hack that has cost so much pain: All other asset types
 			# (vehicles, setdress, etc) count as props
 			query = query.join(Task.asset)\
                 .filter(Asset.type.notin_(('char', 'set')))
-		elif activity.tg_asset_type:
+		elif taskgroup.tgrp_asset_type:
 			query = query.join(Task.asset)\
-                .filter(Asset.type==activity.tg_asset_type)
+                .filter(Asset.type==taskgroup.tgrp_asset_type)
 
 		tasks = query.all()
 		#  Throw away SqlAlchemy objects, and only use the required data
-		data = map2(TaskData, [t.extract() for t in tasks])
+		data = map2(ActivityPanelTask, [t.extract() for t in tasks])
 
 		self._log.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
-		return data # type: list[TaskData]
+		return data # type: list[ActivityPanelTask]
 
 	def get_recent_tasks(self, user_id):
 		#self._log.debug(str(user_id))
@@ -137,3 +140,21 @@ class Reader(object):
 		#self._log.debug(str(user_id))
 		from qshot.apps.qclock.api.old import qshot_readers
 		return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
+
+
+from qshot import icons2 as qicons
+from qshot.qt import qtawesome
+
+def _get_activity_type_icon(ac):
+	qshot_entity_type = (ac['qshot_type'] or '').lower()
+	if qshot_entity_type.lower()=='asset':
+		asset_type = (ac['asset_type'] or '').lower()
+		if asset_type == 'char':
+			return qicons.qshot.action_pose
+		elif asset_type=='set':
+			return qtawesome.icon('ph.house', color='white', opacity=0.7)
+		return qicons.shotgun.Asset
+	elif qshot_entity_type.lower()=='sequence':
+		return qicons.shotgun.Shot
+	else:
+		return qicons.shotgun.Task

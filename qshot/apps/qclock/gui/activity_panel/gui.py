@@ -92,7 +92,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.activityList = listwidgets.ActivityList(
 			parent = self,
 			what = 'activities',
-			columnName = 'tg_code',
+			columnName = 'tgrp_code',
 			guiState = settings.get('activityList')
 		)
 		self.activityList.setMaximumWidth(300)

@@ -56,7 +56,6 @@ import qshot.lib.helpers as h
 
 from . import config
 from . import __version__, __minor_version__
-from .datatypes import QsActivityRow#, QsDayEntry, QsTaskworkRow
 from . import app_core
 from . import api  as api
 from .api import reader
@@ -68,8 +67,9 @@ LOG = loggers.getLogger(__name__)
 from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
-	from .datatypes import TaskData, TaskGroupData
-	from .api.mega_shitball_query import MegaQueryRow
+	from . import datatypes
+	from .api.reader import QClockRow
+	from .api.mega_shitball_query import TaskWorkEntry
 
 
 class QClock(app_core.App):
@@ -136,7 +136,7 @@ class QClock(app_core.App):
 					week = None,           # type: int # type: ignore
 					date = None,           # type: dt.datetime # type: ignore
 					user = None,           # type: dict | qshot.api.UserEntity # type: ignore
-					qclock_entries = None, # type: list[QsActivityRow] # type: ignore
+					qclock_entries = None, # type: list[QClockRow] # type: ignore
 					tasks = None,          # type: list # type: ignore
 					force = False
 					):
@@ -302,8 +302,8 @@ class QClock(app_core.App):
 	execute_command = message_from_child
 
 	def add_weekview_activity(self,
-							  taskgroup, # type: list[TaskGroupData]
-							  tasks, # type: list[TaskData]
+							  taskgroup, # type: list[datatypes.TaskGroupDataData]
+							  tasks, # type: list[datatypes.ActivityPanelTask]
 							  create_missing_tasks = False
 							  ):
 		"""Create row for given taskgroup in qa_hours table on current user/month
@@ -316,7 +316,7 @@ class QClock(app_core.App):
 		assert const.ADD_WEEKVIEW_ACTIVITY
 		if self._check_activity_ended(taskgroup):
 			return
-		if taskgroup.tg_is_qshot and not tasks:
+		if taskgroup.tgrp_is_qshot and not tasks:
 			self.show_warning('No tasks selected')
 			return
 
@@ -339,13 +339,19 @@ class QClock(app_core.App):
 			# corresponding studio task if it doesn't exist. For production
 			# activities, QClock only supports adding timelogs to tasks that
 			# already exist, though this may change in the future
-			tasks = self._create_missing_studio_tasks(taskgroup, tasks)
+			tasks = [self._create_missing_studio_tasks(taskgroup, tasks)]
+		else:
+			# ugly hacking neccesitated by ugly column naming - fix later
+			from qshot.sql.model import Task
+			_task_ids = [t['tt_id'] for t in tasks]
+			tasks = Task.find(Task.id.in_(_task_ids))
+
 
 
 		for task in tasks:
 			# Fetch or create TaskWork entries for given tasks
 			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task.tt_id,
+											  task = task,
 											  date = date)
 
 		self._log.debug('Finished creating %i TaskWork entr%s'
@@ -353,19 +359,19 @@ class QClock(app_core.App):
 		self.refresh_context(qclock_entries=True)
 
 	def _check_activity_ended(self,
-							  activity # type: TaskGroupData
+							  activity # type: datatypes.TaskGroupDataData
 							  ):
-		if activity and activity.tg_ended:
+		if activity and activity.tgrp_ended:
 			self.window.showError("TaskGroup (prosjektlinje) '%s' has ended."
 								  "\nPlease talk to the production department"
 								  " if you believe this is wrong."
-								  % activity.tg_code.capitalize())
+								  % activity.tgrp_code.capitalize())
 			return True
 		return False
 
 	def _create_missing_studio_tasks(self,
-									 taskgroup, # type: TaskGroupData
-									 tasks = None, # type: list[TaskData]
+									 taskgroup, # type: datatypes.TaskGroupDataData
+									 tasks = None, # type: list[datatypes.ActivityPanelTask]
 									 ):
 		"""Actually creates either studio or project tasks - meaning tasks that
 		aren't linked to any production entities (Asset, Sequence, Shot). This
@@ -383,7 +389,7 @@ class QClock(app_core.App):
 					TaskGroup.taskgroupdefault
 					).filter(
 						User.id==self.context.user['id'],
-						TaskGroup.id==taskgroup.tg_id
+						TaskGroup.id==taskgroup.tgrp_id
 					)
 		)
 
@@ -395,15 +401,15 @@ class QClock(app_core.App):
 		else:
 			users = User.find(User.id==self.context.user['id'])
 			args = {
-				'code'        : '%s - %s' % (taskgroup.tg_category,
-											 taskgroup.tg_label),
-				'taskgroup_id': taskgroup.tg_id,
+				'code'        : '%s - %s' % (taskgroup.tgrp_category,
+											 taskgroup.tgrp_label),
+				'taskgroup_id': taskgroup.tgrp_id,
 				'users'       : users,
 				'usernames'   : users[0].shortname,
-				'project_id'  : taskgroup.tg_project_id,
-				'projectname' : taskgroup.tg_project_id,
+				'project_id'  : taskgroup.tgrp_project_id,
+				'projectname' : taskgroup.tgrp_project_id,
 				'link_type'   : 'Qore',
-				'status'      : 'fin' if taskgroup.tg_ended else 'ip'
+				'status'      : 'fin' if taskgroup.tgrp_ended else 'ip'
 			}
 			task = Task(**args)
 			task.add_to_session()
@@ -411,7 +417,7 @@ class QClock(app_core.App):
 
 	def set_task_status(self, taskworks, status):
 		# Quick'n dity hack
-		task_ids = [tw['qqq_task']['id'] for tw in taskworks]
+		task_ids = [tw['qr_task']['id'] for tw in taskworks]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
 		for t in tasks:
 			t.setattr('status', status)
@@ -446,11 +452,11 @@ class QClock(app_core.App):
 		none_zero, ids = [], []
 
 		for row in rows:
-			for daystr in row['days'].keys():
-				day = row['days'][daystr] # type: MegaQueryRow
+			for daystr in row['qr_days'].keys():
+				day = row['qr_days'][daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
-					ids.append(day.qq_id)
-					if day.qq_hours:
+					ids.append(day.tw_id)
+					if day.tw_hours:
 						none_zero.append(day)
 		if none_zero:
 			count = len(none_zero)
@@ -458,7 +464,7 @@ class QClock(app_core.App):
 				"{count} {entries} {has} hours added. Do you want to continue?"
 				 .format(count = count,
 			             entries = 'entries' if count > 1 else 'entry',
-			             has = 'has' if count > 1 else 'have')
+			             has = 'has' if count == 1 else 'have')
 			    ):
 				return
 		else:
@@ -471,7 +477,7 @@ class QClock(app_core.App):
 	def zero_rows(self, rows):
 		_assert_running_gui(self)
 		for row in rows:
-			for daystr, daydata in row['days'].items():
+			for daystr, daydata in row['qr_days'].items():
 				if not daydata.get('placeholder'):
 					self.syncer._weekview_edited(
 						what = 'hours',
@@ -530,8 +536,8 @@ class CallbackHell(object):
 		row = rows[0]
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
-		dayEntry = row['days'][daystr]
-		currentValue = dayEntry['qq_hours']
+		dayEntry = row['qr_days'][daystr]
+		currentValue = dayEntry['tw_hours']
 
 		if not dayEntry['activity']:
 			try:
@@ -554,11 +560,7 @@ class CallbackHell(object):
 
 		self.window.showPopup(result['message'], timeout=3000,
 							  parent=self.window.header)
-		if row['source']=='qshot':
-			self._refresh_grid_after_save(what, daystr,
-										  value, rows)
-		else:
-			self._refresh_grid_after_save(what, daystr, value, rows)
+		self._refresh_grid_after_save(what, daystr, value, rows)
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
@@ -572,17 +574,22 @@ class CallbackHell(object):
 			changed_row_ids = [x['id'] for x in rows]
 			for i, row in enumerate(self.context.qclock_entries):
 				if row['id'] in changed_row_ids:
-					context_entry = self.context.qclock_entries[i]['days'][daystr]
-					if context_entry.get('placeholder'):
+					taskweekrow = self.context.qclock_entries[i] # type: QClockRow
+					day_entry = taskweekrow.qr_days[daystr] # type: TaskWorkEntry
+
+					if day_entry.get('placeholder'):
 						# Hack - this is the first time current entry is edited boom boom
 						self._log.info('New entry - force context reload')
 						self.refresh_context(qclock_entries=True)
 						return
 					self._log.debug(
 						'Update context data - set %s on %s for %s'
-						% (what, daystr.capitalize(), self.context.qclock_entries[i])
+						% (what, daystr.capitalize(), taskweekrow)
 					)
-					self.context.qclock_entries[i]['days'][daystr]['qq_' + what] = value
+					if what=='hours':
+						day_entry.tw_hours = value
+					if what=='comment':
+						day_entry.tw_comment = value
 			self.push_context()
 
 	def push_context(self, *args, **kwargs):
@@ -601,8 +608,8 @@ class Context(object):
 				 week,                  # type: int
 				 date,                  # type: dt.datetime
 				 user,                  # type: dict | qshot.api.UserEntity
-				 qclock_entries = None, # type: list[QsActivityRow] | None
-				 tasks = None,          # type: list[TaskData] | None
+				 qclock_entries = None, # type: list[QClockRow] | None
+				 tasks = None,          # type: list[datatypes.ActivityPanelTask] | None
 				 user_tasks = None,     # type: list[dict] | None
 				 recent_tasks = None    # type: list[dict] | None
 				 ):

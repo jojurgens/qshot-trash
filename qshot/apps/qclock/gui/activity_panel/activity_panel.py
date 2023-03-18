@@ -10,15 +10,16 @@ from qshot import loggers
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 
-if qshot.TYPE_CHECKING:
-    import qshot.api
-    from ...datatypes import TaskGroupData, ProjectData, TaskData
 try:
 	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
+
+if qshot.TYPE_CHECKING:
+    import qshot.api
+    from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
 from qshot.apps.qclock import app_core
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
@@ -61,12 +62,12 @@ class ActivityApp(app_core.App):
 						refresh_projects = False,
 						refresh_activities = False,
                         refresh_tasks = False,
-						projects = None,  # type: list[ProjectData] | None
-						activities = None, # type: list[TaskGroupData] | None
-						tasks = None, # type: list[TaskData] | None
-						active_project = None, # type: ProjectData | None
-						active_activity = None, # type: TaskGroupData | None
-						active_tasks = None, # type: list[TaskGroupData] | None
+						projects = None,  # type: list[ActivityPanelProject] | None
+						activities = None, # type: list[ActivityPanelTaskGroup] | None
+						tasks = None, # type: list[ActivityPanelTask] | None
+						active_project = None, # type: ActivityPanelProject | None
+						active_activity = None, # type: ActivityPanelTaskGroup | None
+						active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
 						clear_tasks = False
 						):
 		"""Update or refetch data for an existing context. """
@@ -184,14 +185,14 @@ class ActivityApp(app_core.App):
 					clear_tasks = True
 				)
 			elif args['what'] == 'activities':
-				activity = args['value'] # type: TaskGroupData
+				activity = args['value'] # type: ActivityPanelTaskGroup
 				if not activity:
 					self.refresh_context(clear_tasks=True)
 				else:
 					self.refresh_context(
 						active_activity = activity,
-						refresh_tasks = activity.tg_is_qshot,
-						clear_tasks = not activity.tg_is_qshot
+						refresh_tasks = activity.tgrp_is_qshot,
+						clear_tasks = not activity.tgrp_is_qshot
 					)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])
@@ -228,7 +229,7 @@ class ActivityApp(app_core.App):
 
 	def add_activity(self):
 		# kick message upstairs to parent app
-		activity = self.context.active_activity or {} # type: TaskGroupData # type: ignore
+		activity = self.context.active_activity or {} # type: ActivityPanelTaskGroup # type: ignore
 		if not activity:
 			qshot.RAISE_HELL('Oh, I dont know')
 		args = {
@@ -270,8 +271,8 @@ class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
 
 	def __init__(self,
-				 projects, # type: list[ProjectData]
-				 activities, # type: list[TaskGroupData]
+				 projects, # type: list[ActivityPanelProject]
+				 activities, # type: list[ActivityPanelTaskGroup]
 				 tasks,
                  active_project=None,
 				 active_activity=None,
@@ -279,10 +280,10 @@ class Context(qshot.sdict):
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.projects        = projects or []
-		self.activities      = activities or [] # type: list[TaskGroupData]
+		self.activities      = activities or [] # type: list[ActivityPanelTaskGroup]
 		self.tasks           = tasks or []
 		self.active_project  = active_project
-		self.active_activity = active_activity # type: TaskGroupData | None
+		self.active_activity = active_activity # type: ActivityPanelTaskGroup | None
 		self.active_tasks    = active_tasks or []
 		assert isinstance(self.active_tasks, list)
 		self._log.debug(str(self))

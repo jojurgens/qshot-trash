@@ -19,7 +19,10 @@ LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from ..app import Context
-	from ..datatypes import QsActivityRow
+	from ..api.reader import QClockRow
+
+qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
+trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
@@ -64,7 +67,7 @@ class TaskWorkFrame(QtGui.QFrame):
 
 	def buildPage(self, app):
 		"""Build a Qshot page for the panel's entity type"""
-		# Note: while mkost of QClock is designed to be a standalone as
+		# Note: while most of QClock is designed to be a standalone as
 		# possible,  this part digs deep into Qshot's internal spaghetti.
 		# So wait for Jo to wake up if you get stuck here...
 		args = {
@@ -199,7 +202,7 @@ class ShinyNewGui(TaskWorkFrame):
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self, app):
 		super(ShinyNewGui, self).buildPage(app)
-		self.grid.setGroupingNEW('qq_data_type')
+		self.grid.setGroupingNEW(trw+'data_type')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):
@@ -348,11 +351,11 @@ class SummaryWidget(qtw.Widget):
 	def contextChanged(self,
 					   context # type: Context
 					   ):
-		activity_rows = context.qclock_entries # type: list[QsActivityRow]
+		activity_rows = context.qclock_entries # type: list[QClockRow]
 		days = {}
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
-			hours = sum([(x.days[day]['qq_hours'] or 0)
+			hours = sum([(x.qr_days[day]['tw_hours'] or 0)
 						 for x in activity_rows])
 			days[day] = hours # type: float
 			total += hours

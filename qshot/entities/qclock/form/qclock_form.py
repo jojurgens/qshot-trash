@@ -11,8 +11,11 @@ from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
-	from qshot.apps.qclock.api.mega_shitball_query import MegaQueryRow
+	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry
 	from qshot.apps.qclock.api.reader import DayPlaceHolder
+
+qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
+trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class Form(entity_form.Form):
 	entity_type = 'QClock'
@@ -115,16 +118,16 @@ class FormWidget(entity_form.FormWidget):
 			self.gui.titleLabel.setText('%s (%s)' % (
 			    values['activity_label'], self._loadCounter))
 		elif qshot._QCLOCK_VERSION==3:
-			self.gui.titleLabel.setText(values['qq_taskgroup_label'])
+			self.gui.titleLabel.setText(values[trw + 'taskgroup_label'])
 		else:
 			self.gui.titleLabel.setText(values['activity_label'])
 
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			day = values['days'][d] # type: MegaQueryRow | DayPlaceHolder
+			day = values[trw + 'days'][d] # type: TaskWorkEntry | DayPlaceHolder
 			try:
-				date    = day.qq_date
-				hours   = day.qq_hours
-				comment = day.qq_comment
+				date    = day.tw_date
+				hours   = day.tw_hours
+				comment = day.tw_comment
 			except:
 				date  = day['date']
 				hours = day.get('hours')

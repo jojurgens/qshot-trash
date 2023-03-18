@@ -13,7 +13,7 @@ from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
 if qshot.TYPE_CHECKING:
-	from ...datatypes import ProjectData, TaskData, TaskGroupData
+	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 
 SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
@@ -244,7 +244,7 @@ class ProjectList(ItemList):
 ##		self._contextMenu.exec_(globalPosition)
 
 	def addItem(self,
-				entry # type: ProjectData
+				entry # type: ActivityPanelProject
 				):
 		projectType = entry.pp_project_type
 		if projectType not in self._rootItems:
@@ -269,13 +269,13 @@ class ProjectList(ItemList):
 		return item
 
 	def refreshList(self,
-					rows # type list[ProjectData]
+					rows # type list[ActivityPanelProject]
 					):
 		self._rootItems = {}
 		super(ProjectList, self).refreshList(rows)
 
 	def _applyFilters(self,
-					  rows # type list[ProjectData]
+					  rows # type list[ActivityPanelProject]
 					  ):
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
@@ -286,12 +286,12 @@ class ProjectList(ItemList):
 		return rows2
 
 	def _displayValue(self,
-					  data # type: ProjectData
+					  data # type: ActivityPanelProject
 					  ):
 		return data.pp_code
 
 	def _getIcon(self,
-				 data # type: ProjectData
+				 data # type: ActivityPanelProject
 				):
 		return super(ProjectList, self)._getIcon(data, 'pp_icon')
 
@@ -332,30 +332,30 @@ class ActivityList(ProjectList):
 		self._rootItems = {}
 
 	def _applyFilters(self,
-					  rows # type: list[TaskGroupData]
+					  rows # type: list[ActivityPanelTaskGroup]
 					  ):
 		#rows = super(ActivityList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			if self.guiState['qshotOnly'] and not row.tg_is_qshot:
+			if self.guiState['qshotOnly'] and not row.tgrp_is_qshot:
 				continue
-			if self.guiState['qshotNada'] and row.tg_is_qshot:
+			if self.guiState['qshotNada'] and row.tgrp_is_qshot:
 				continue
-			if self.guiState['activeOnly'] and row.tg_ended:
+			if self.guiState['activeOnly'] and row.tgrp_ended:
 				continue
 			rows2.append(row)
 		return rows2
 
 	def addItem(self,
-				entry # type: TaskGroupData
+				entry # type: ActivityPanelTaskGroup
 				):
-		parent = self._getRootItem(entry.tg_listwidget_group)
+		parent = self._getRootItem(entry.tgrp_listwidget_group)
 
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [text])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
 		item.setData(1, Qt.EditRole, text) # used for filtering text
-		if not entry.tg_is_active:
+		if not entry.tgrp_is_active:
 			item.setData(0, Qt.ForegroundRole, QtGui.QBrush(QtGui.QColor('grey'))) # used for filtering text
 			item.setDisabled(True)
 			item.setFlags(Qt.NoItemFlags)
@@ -386,14 +386,14 @@ class ActivityList(ProjectList):
 	# debugga
 
 	def _displayValue(self,
-					  data # type: TaskGroupData
+					  data # type: ActivityPanelTaskGroup
 					  ):
-		return data.tg_code
+		return data.tgrp_code
 
 	def _getIcon(self,
-				 data # type: TaskGroupData
+				 data # type: ActivityPanelTaskGroup
 				):
-		return ItemList._getIcon(self, data, 'tg_icon')
+		return ItemList._getIcon(self, data, 'tgrp_icon')
 
 
 class TaskList(ItemList):
@@ -422,7 +422,7 @@ class TaskList(ItemList):
 		self.refreshGui()
 
 	def _displayValue(self,
-					  task # type: TaskData
+					  task # type: ActivityPanelTask
 					  ):
 		if task.tt_link_type=='Asset':
 			return task.tt_asset.ent_code # type: str
@@ -432,13 +432,13 @@ class TaskList(ItemList):
 			return 'NO TASK'
 
 	def _getIcon(self,
-				 task # type: TaskGroupData
+				 task # type: ActivityPanelTaskGroup
 				 ):
 		return self._iconCache.get(task.tt_status)\
 			   or self._iconCache['default']
 
 	def _applyFilters(self,
-					  rows # type: list[TaskData]
+					  rows # type: list[ActivityPanelTask]
 					  ):
 		rows = super(TaskList, self)._applyFilters(rows)
 		if self.guiState.get('hideFinal'):

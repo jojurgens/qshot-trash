@@ -12,6 +12,9 @@ from qshot import loggers
 from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
+qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
+trw = 'trw' if qshot._QCLOCK_VERSION==3 else ''
+
 def createPopups(parent):
 	if not config.SHOW_COMMENT_POPUP:
 		qshot.RAISE_HELL('SHOW_COMMENT_POPUP is False')
@@ -42,7 +45,7 @@ def showPopup(self, parent, option, index, editor):
 
 	column = item.columnConfig(index.column())
 	colname = column.code
-	daydata = item.sourceData['days'][colname]
+	daydata = item.sourceData[trw+'days'][colname]
 
 	rect = view.visualRect(index)
 	popup = view.editorPopup
@@ -59,7 +62,7 @@ def showPopup(self, parent, option, index, editor):
 	context = {
 		'day': colname,
 		'rows': [rowdata],
-		'text': rowdata['days'][colname].get('comment') or ''
+		'text': rowdata[trw+'days'][colname].get('comment') or ''
 	}
 	popup.setContext(context)
 

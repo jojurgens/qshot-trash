@@ -48,7 +48,7 @@ class BatchSetValue(FunkyDialog):
 		super(BatchSetValue, self).__init__(parent)
 		with qtw.VBoxLayout(self) as lay:
 			self.setLayout(lay)
-			date = day.qq_date
+			date = day.tw_date
 			qtw.Label(
 				self,
 				'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows))

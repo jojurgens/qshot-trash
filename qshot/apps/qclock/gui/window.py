@@ -166,7 +166,7 @@ class QClockWindow2(window.FunkyWindow):
 	def _command_delegator(self, what, args):
 		#self.app.message_from_child(what, args)
 		pop = self.newGui.editorPopup
-		day = args['entry']['days'][args['day']]
+		day = args['entry']['qr_days'][args['day']]
 		pop.setText(day.get('comment') or '')
 		pop.setDebugText(u'{date}: {activity_label}'.format(**day))
 		pop.popup()

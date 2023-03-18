@@ -19,12 +19,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 			grid = self.parent()
 			cell = grid.cellUnderMouse()
-			colConfig = cell['columnConfig']
-			daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-			if daySelected:
-				dayData = cell['rowData']['days'][colConfig.code]
-			else:
-				dayData = {}
+			try:
+				colConfig = cell['columnConfig']
+				daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+				if daySelected:
+					dayData = cell['rowData']['qr_days'][colConfig.code]
+				else:
+					dayData = {}
+			except:
+				print('Stupid grid.cellUnderMouse() bug')
+				daySelected = dayData = None
+
 			def faen(*x):
 				app.batch_set_value(self.selectedEntities(),
 									gui=True,
@@ -34,12 +39,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 							enabled = daySelected)
 			self.makeAction("Zero All",
 							lambda: app.zero_rows(self.selectedEntities()),
-							qicons.actions.kill,
-							enabled = self.first.sourcedata['source']=='qshot')
+							qicons.actions.kill)
 			self.makeAction("Delete Row",
 							lambda: app.delete_qclock_rows(self.selectedEntities()),
-							qicons.actions.kill,
-							enabled = self.first.sourcedata['source']=='qshot')
+							qicons.actions.kill)
 
 	def add_items_last(self, *x, **xx):
 		pass

@@ -26,17 +26,17 @@ class DebigWidget(QtGui.QPlainTextEdit):
 		[data.pop(k, None) for k in ('_db_row', 'entity_type', 'icon', 'hello', )]
 		days = {}#data.pop('days')
 		if qshot._QCLOCK_VERSION==3:
-			for d, daydata in data.pop('days').items():
+			for d, daydata in data.pop('qr_days').items():
 				dayentry = {}
-				for k in ('activity', 'qq_date', 'qq_id', 'qq_hours', 'qq_comment'):
+				for k in ('activity', 'tw_date', 'tw_id', 'tw_hours', 'tw_comment'):
 					if daydata.get(k):
 						dayentry[k] = daydata[k]
 				days[d] = dayentry
 			data['DAYS'] = days
-			data['qqq_task']['entity_type'] = 'Task'
-			data['qqq_task'] = qshot._entity_hash(data['qqq_task'])
-			data['TASKGROUP'] = data.pop('qqq_taskgroup')
-			data['TASKWORK'] = data.pop('qqq_taskwork')
+			data['qr_task']['entity_type'] = 'Task'
+			data['qr_task'] = qshot._entity_hash(data['tw_task'])
+			data['TASKGROUP'] = data.pop('qr_taskgroup')
+			data['TASKWORK']  = data.pop('qr_taskwork')
 		else:
 			for d, daydata in data.pop('days').items():
 				#dayentry = {k: daydata[k] for k in  ('date', 'id', 'hours', 'comment')}
@@ -67,7 +67,7 @@ class Page(entity_page.EntityPage):
 
 	_config_overrides = {
 	    'gridConfig2017': {
-	        'defaultGrouping': 'qq_data_type',
+	        'defaultGrouping': 'qr_data_type',
 			'overrideSavedGrouping': True
 	    },
 	    'pageConfig2017': {
