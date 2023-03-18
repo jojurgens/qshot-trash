@@ -1,2 +1,1 @@
-import qshot as _qshot
-from .api import Api
+from .api import save_weekview_entries

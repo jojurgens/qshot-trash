@@ -57,8 +57,9 @@ import qshot.lib.helpers as h
 from . import config
 from . import __version__, __minor_version__
 from .datatypes import QsActivityRow#, QsDayEntry, QsTaskworkRow
-from . import api
 from . import app_core
+from . import api  as api
+from .api import reader
 from .config import constants as const
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -118,7 +119,7 @@ class QClock(app_core.App):
 ##		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2 | None
 ##		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
 
-		self.api = api.Api(self.report_message)
+##		self.api = api.Api(self.report_message)
 
 		# Compatibility hacks
 		self.app_id = self._id
@@ -167,7 +168,7 @@ class QClock(app_core.App):
 			self.week = self.date.isocalendar()[1]
 
 		self.user = user or self.user
-		self.syncer = CallbackHell(self, self.api, self.window)
+		self.syncer = CallbackHell(self, self.window)
 
 		data = {
 		    'date': self.date,
@@ -186,7 +187,7 @@ class QClock(app_core.App):
 			force = True
 		if force or qclock_entries is None:
 			data['qclock_entries'] = \
-				self.api.get_weekview_entries(self.user, self.week, self.hide_empty)
+				reader.get_weekview_hours(self.user, self.week, self.hide_empty)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
@@ -520,8 +521,8 @@ class CallbackHell(object):
 	removed once we're done with Qore"""
 	_log = loggers.getLogger(__name__ + '.CallbackHell')
 
-	def __init__(self, app, api, window):
-		self.app, self.api, self.window = app, api, window
+	def __init__(self, app, window):
+		self.app, self.window = app, window
 
 	def _weekview_edited(self, what, value, daystr, rows):
 		self.context = self.app.context # hack
@@ -549,7 +550,7 @@ class CallbackHell(object):
 			'value': value,
 			'rows': rows
 		}
-		result = self.api.save_weekview_entries(**args)
+		result = api.save_weekview_entries(**args)
 
 		self.window.showPopup(result['message'], timeout=3000,
 							  parent=self.window.header)
