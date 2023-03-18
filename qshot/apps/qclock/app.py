@@ -443,26 +443,24 @@ class QClock(app_core.App):
 		none_zero, ids = [], []
 
 		for row in rows:
-			for day in row['days'].values():
+			for daystr in row['days'].keys():
+				day = row['days'][daystr] # type: MegaQueryRow
 				if not day.get('placeholder'):
-					ids.append(day['qs_taskwork_id'])
-					if day['hours']:
+					ids.append(day.qq_id)
+					if day.qq_hours:
 						none_zero.append(day)
 		if none_zero:
-			self.show_warning("Can only delete rows when all days have zero hours",
-							  none_gui='raise')
-			return
-
-		if self._running_gui:
-			# Show question in gui. If not running gui, we'll just go anhead
-			# and delete the rows
-			from qshot.qt import QtGui
-			if not self.window._showWindowQuestion(
-				text = 'Are you sure you want to delete selected rows?',
-				buttons = QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
-				defaultButton = QtGui.QMessageBox.Yes
-			):
+			count = len(none_zero)
+			if not self.window.showQuestion(
+				"{count} {entries} {has} hours added. Do you want to continue?"
+				 .format(count = count,
+			             entries = 'entries' if count > 1 else 'entry',
+			             has = 'has' if count > 1 else 'have')
+			    ):
 				return
+		else:
+			if not self.window.showQuestion('You sure about this?'):
+				retire
 		if ids:
 			retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
