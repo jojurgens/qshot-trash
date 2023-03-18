@@ -76,8 +76,6 @@ _PROJECT_FORM = False
 _SHOTS_USE_VERSION_AUDIO = False
 
 _RUNNING_QCLOCK = False
-_QCLOCK_VERSION = 2
-_DEPRECATE_QORE = False
 
 _SHOW_OLD_QCLOCK_PAGE = False
 #_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',

@@ -8,19 +8,13 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 
-if qshot._QCLOCK_VERSION==2:
-	from qshot.apps.qclock_qore.config import SHOW_COMMENT_POPUP
-else:
-	from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
+from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if TYPE_CHECKING:
 	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
-
-qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
-trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class HoursDelegate(qgrid.delegates.BaseDelegate):
 	def __init__(self, *args, **kwargs):

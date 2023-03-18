@@ -12,9 +12,6 @@ from qshot import loggers
 from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
-qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
-trw = 'trw' if qshot._QCLOCK_VERSION==3 else ''
-
 def createPopups(parent):
 	if not config.SHOW_COMMENT_POPUP:
 		qshot.RAISE_HELL('SHOW_COMMENT_POPUP is False')

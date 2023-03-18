@@ -21,8 +21,6 @@ if qshot.TYPE_CHECKING:
 	from ..app import Context
 	from ..api.reader import QClockRow
 
-trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
-
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
 	dataSavedSignalFromQlockPanel = QtCore.Signal(str, object)
@@ -201,7 +199,7 @@ class ShinyNewGui(TaskWorkFrame):
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
 	def buildPage(self, app):
 		super(ShinyNewGui, self).buildPage(app)
-		self.grid.setGroupingNEW(trw+'data_type')
+		self.grid.setGroupingNEW('qr_data_type')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):

@@ -1,12 +1,7 @@
 import qshot.icons2 as qicons
 import qshot.gui.menus
-
-if qshot._QCLOCK_VERSION==2:
-	import qshot.apps.qclock_qore.app as qclock_app
-	from qshot.apps.qclock_qore.config import constants
-else:
-	import qshot.apps.qclock.app as qclock_app
-	from qshot.apps.qclock.config import constants
+import qshot.apps.qclock.app as qclock_app
+from qshot.apps.qclock.config import constants
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 

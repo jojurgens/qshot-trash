@@ -15,10 +15,7 @@ from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock import config as clockconfig
 
 if qshot._RUNNING_QCLOCK:
-	if qshot._QCLOCK_VERSION==2:
-		from qshot.apps.qclock_qore import app
-	else:
-		from qshot.apps.qclock import app
+	from qshot.apps.qclock import app
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

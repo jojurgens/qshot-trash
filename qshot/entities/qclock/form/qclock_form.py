@@ -2,20 +2,13 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 
-if qshot._QCLOCK_VERSION==3:
-	import qshot.apps.qclock.config as qclock_config
-else:
-	import qshot.apps.qclock_qore.config as qclock_config
-
+import qshot.apps.qclock.config as qclock_config
 from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
 	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry
 	from qshot.apps.qclock.api.reader import DayPlaceHolder
-
-qq = 'tw_'   if qshot._QCLOCK_VERSION==3 else ''
-trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
 
 class Form(entity_form.Form):
 	entity_type = 'QClock'
@@ -114,16 +107,14 @@ class FormWidget(entity_form.FormWidget):
 		self._currentRow = values
 		self._initialValues = {}
 
-		if qshot.DEBUGMODE and qshot._QCLOCK_VERSION==2:
+		if qshot.DEBUGMODE:
 			self.gui.titleLabel.setText('%s (%s)' % (
-			    values['activity_label'], self._loadCounter))
-		elif qshot._QCLOCK_VERSION==3:
-			self.gui.titleLabel.setText(values[trw + 'taskgroup_label'])
+			    values['qr_taskgroup_label'], self._loadCounter))
 		else:
-			self.gui.titleLabel.setText(values['activity_label'])
+			self.gui.titleLabel.setText(values['qr_taskgroup_label'])
 
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			day = values[trw + 'days'][d] # type: TaskWorkEntry | DayPlaceHolder
+			day = values['qr_days'][d] # type: TaskWorkEntry | DayPlaceHolder
 			try:
 				date    = day.tw_date
 				hours   = day.tw_hours
