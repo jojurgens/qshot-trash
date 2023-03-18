@@ -5,6 +5,7 @@ from sqlalchemy.sql import text
 import sqlalchemy.engine.base
 import qshot.thumbnail
 from .. import config
+from .. import datatypes
 
 QUERY = """
 SELECT
@@ -118,15 +119,16 @@ def execute(
 	if close:
 		connection.close()
 
-	printable_query = \
-		QUERY.replace(':start_date', "'%s'" % params['start_date'])\
-		     .replace(':end_date', "'%s'" % params['end_date'])\
-		     .replace(':user_id', "'%s'" % params['user_id'])
-
 	response = list(map(MegaQueryRow, result)) # type: list[MegaQueryRow]
+
 	if response:
+		printable_query = \
+			QUERY.replace(':start_date', "'%s'" % params['start_date'])\
+				 .replace(':end_date', "'%s'" % params['end_date'])\
+				 .replace(':user_id', "'%s'" % params['user_id'])
 		for row in response:
-			row._QUERY = printable_query
+			row._QUERY = datatypes.SqlQueryString(printable_query)
+
 		if config.PRINT_SQL_QUERIES:
 			print('-' * 100)
 			print('/* mega_shitball_query.execute() */')
@@ -229,21 +231,23 @@ class MegaQueryRow(sdict):
 ##		self.qq_asset_id           = data['asset.id']
 ##		self.qq_asset_code         = data['asset.code']
 ##		self.qq_asset_type         = data['asset.type']
-		self._name = (u'{qq_project_code} - {qq_taskgroup_category}'
-					  u' / {qq_taskgroup_label} / {task}'
-					  u' ({qqq_user[shortname]}, {qq_date}, {qq_hours} hrs)'
-					  .format(task = self.qqq_task['code'] or 'NO TASK',
-							  **self.__dict__))
+		self._name = (
+			u'{qq_project_code} - {qq_taskgroup_category}'
+			u' / {qq_taskgroup_label} / {task}'
+			u' ({qqq_user[shortname]}, {qq_date}, {qq_hours} hrs)'
+			.format(task = self.qqq_task['code'] or 'NO TASK',
+					**self.__dict__))
 
 	def copy(self):
 		return self.__class__(self._db_row)
 
 	def __repr__(self):
 		return ("<%s '%s' at %s>" % (self.__class__.__name__,
-								   self._name, hex(id(self))))
+									 self._name.encode(errors='xmlcharrefreplace'),
+									 hex(id(self))))
 
 	def getattr(self):
-		wkolkwldk
+		raise ArithmeticError('No way, Jose!')
 
 
 if __name__=='__main__':

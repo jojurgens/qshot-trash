@@ -1,46 +1,38 @@
-from __future__ import print_function, absolute_import
-
+from qshot.qsix import range2
 import qshot
 import datetime as dt
-from qshot import _entity_hash as _hash
 from qshot.icons2 import Icon
 from qshot import api
-from qshot.sql import model as m
 
-##from .cache import Cache
-from .. import datatypes as qdbg
-from .. import config
 # ToDo:
 #  Get qs hours for specific time range, not just one week at a time
 
-from qshot.qsix import range2, map2
 
 import logging
 import datetime as dt
 import qshot
 from qshot import helpers as h, constants as c
-from .. import datatypes as qdbg
+from .. import datatypes as datatypes
 from .. import config
+from . import mega_shitball_query
 
 LOG = logging.getLogger(__name__)
 
-
-from qshot.sql import session
-from sqlalchemy.sql import text
-import sqlalchemy.engine.base
-
 if qshot.TYPE_CHECKING:
+	from qshot.sql import model as m
+	from qshot import api
 	from .mega_shitball_query import MegaQueryRow
-	from ..datatypes import QsActivityRow
+	from ..datatypes import QsActivityRow, DayPlaceHolder
 
-class DayPlaceHolder(qshot.sdict):
-	pass
 
-def get_weekview_hours(user, week, hide_empty=False):
+def get_weekview_hours(user, # type: dict | m.User | api.UserEntity
+					   week, # type: int
+					   hide_empty=False
+					   ):
 	week_start = h.days_in_week(config.YEAR, week)[0] # type: dt.datetime # type: ignore
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
-	qs_rows = get_qs_hours(user['id'], week_dates)
+	qs_rows = _get_qs_hours(user['id'], week_dates) # type: list[MegaQueryRow]
 	qs_rows = sorted(qs_rows, key= lambda x: x.qq_date)
 
 	default_days_dict = {
@@ -53,49 +45,40 @@ def get_weekview_hours(user, week, hide_empty=False):
 		}
 		for d in week_dates
 	}
-	default_days_dict = DayPlaceHolder(default_days_dict)
+	default_days_dict = datatypes.DayPlaceHolder(default_days_dict)
 
 	merged_rows = {} # type: dict[int, QsActivityRow]
 
-	def merge_qs_rows(qs_row, # type: MegaQueryRow
-					  merged_rows,
-					  default_days_dict):
-		if merged_rows:
-			qshot.RAISE_HELL(';lwskp-wddk')
-		for i, qs_row in enumerate(qs_rows):
-			qs_taskwork_id = qs_row.qq_id
-			task_id = qs_row.qq_task_id
+	for qs_row in qs_rows:
+##		qs_taskwork_id = qs_row.qq_id
+		task_id = qs_row.qq_task_id
 
-			if task_id not in merged_rows:
-				entry = qdbg.QsActivityRow(qs_row) \
-					if qdbg.MAP_STUFF else qs_row.copy()
+		if task_id not in merged_rows:
+			entry = datatypes.QsActivityRow(qs_row) \
+				if datatypes.MAP_STUFF else qs_row.copy()
 
-				merged_rows[task_id] = entry
-				entry['id'] = task_id
+			merged_rows[task_id] = entry
+			entry['id'] = task_id
 
-				entry['days'] = default_days_dict.copy()
-				entry['icon'] = get_project_icon(qs_row.qqq_project, None)
-			else:
-				entry = merged_rows[task_id]
+			entry['days'] = default_days_dict.copy()
+			entry['icon'] = get_project_icon(qs_row.qqq_project, None)
+		else:
+			entry = merged_rows[task_id]
 
-			day = qs_row.qq_date.strftime('%a').lower()
-			entry['days'][day] = qs_row # qdbg.QsDayEntry(qs_row) if qdbg.MAP_STUFF else qs_row
+		daystr = qs_row.qq_date.strftime('%a').lower()
+		entry['days'][daystr] = qs_row
 
-			#day_entry = qdbg.QsDayEntry(qs_row) \
-			#	if qdbg.MAP_STUFF else qs_row.copy()
-			day_entry =  qs_row.copy()
-			day_entry['qa_hours_id'] = None
-			day_entry['qs_taskwork_id'] = qs_taskwork_id
-			daystr = day_entry.qq_date.strftime('%a').lower() # type: str
-			entry['days'][daystr] = day_entry
+		#day_entry =  qs_row.copy()
+		#day_entry['qa_hours_id'] = None
+##		qs_row['qs_taskwork_id'] = qs_taskwork_id
+##		daystr = day_entry.qq_date.strftime('%a').lower() # type: str
+##		entry['days'][daystr] = day_entry
 
-		for bollebasj in merged_rows.values():
-			tw_ids = [d['qs_taskwork_id']
-					  for d in bollebasj['days'].values()
-					  if d.get('qs_taskwork_id')] # type: list[int]
-			bollebasj['qs_taskwork_ids'] = tw_ids#','.join(map(str, tw_ids))
-
-	merge_qs_rows(qs_rows, merged_rows, default_days_dict)
+	for bollebasj in merged_rows.values():
+		tw_ids = [d['qs_taskwork_id']
+				  for d in bollebasj['days'].values()
+				  if d.get('qs_taskwork_id')] # type: list[int]
+		bollebasj['qs_taskwork_ids'] = tw_ids #','.join(map(str, tw_ids))
 
 	# -------------------------------------------------------------------------
 
@@ -118,8 +101,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 	return list(merged_rows.values())
 
 
-
-def get_qs_hours(user_id, # type int | long
+def _get_qs_hours(user_id, # type int | long
 				 dates, # type: list[dt.datetime]
 				 ):
 	# fixme:
@@ -129,7 +111,6 @@ def get_qs_hours(user_id, # type int | long
 	default_row.update({k: None for k in ('activity_label', 'activity_name',
                                           'activity_number', 'activity_type')})
 
-	from . import mega_shitball_query
 	taskworks = mega_shitball_query.execute(
 		start_date = dates[0],
 		end_date = dates[-1],
