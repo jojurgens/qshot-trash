@@ -239,9 +239,9 @@ class DayColumn(qgrid.columns.Column):
 				'value': day['hours'],
 				'display': _formatFloat(day['hours']) + suffix
 			}
-
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		day = rowDataX['days'].get(colConfigX.code)
+		day = rowDataX['days'].get(colConfigX.code) # type: MegaQueryRow
+		print('TITS:', day)
 		commentstr = id = daystr = 'na'
 		if day:
 			if day.get('placeholder'):
@@ -266,7 +266,7 @@ class DayColumn(qgrid.columns.Column):
 					u'<br><b>Task:</b> {qqq_task[code]} ({qqq_task[id]})'
 					u'<br><b>TaskGroup:</b> {qqq_taskgroup[label]} ({qqq_taskgroup[id]})'
 					u'<font color=grey> #k237s</font>'
-				).format(**rowDataX)
+				).format(**day)
 		else:
 			html = (u'<b>{activity_label}</b><br>'
 					u'{projectname}<br>'

@@ -365,6 +365,29 @@ class NoCrashThread(QtCore.QThread):
 	def startOrRun(self, checkSqlite=False):
 		self.start()
 
+		from qshot.qt import QtCore
+
+def installMessageHandler():
+	"""Qt logging - so that we can set breakpoints on Qt warnings"""
+	def messy(mode, context, message):
+		if mode == QtCore.QtInfoMsg:
+			mode = 'Info'
+		elif mode == QtCore.QtWarningMsg:
+			mode = 'Warning'
+		elif mode == QtCore.QtCoreriticalMsg:
+			mode = 'critical'
+		elif mode == QtCore.QtFatalMsg:
+			mode = 'fatal'
+		else:
+			mode = 'Debug'
+		print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
+										  context.line, context.file))
+	try:
+		QtCore.qInstallMessageHandler(messy)
+	except:
+		pass
+
+
 if __name__=='__main__':
 	_globs = []
 	for k in sorted(globals()):

@@ -19,7 +19,6 @@ import logging
 import datetime as dt
 import qshot
 from qshot import helpers as h, constants as c
-from . import qshot_hours as qs_read
 from .. import datatypes as qdbg
 from .. import config
 
@@ -38,10 +37,6 @@ class DayPlaceHolder(qshot.sdict):
 	pass
 
 def get_weekview_hours(user, week, hide_empty=False):
-	"""
-	Take the result from _merge_qshot_qore_hours() and rotate it horizontally
-	for gui display
-	"""
 	week_start = h.days_in_week(config.YEAR, week)[0] # type: dt.datetime # type: ignore
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
@@ -52,6 +47,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 		d.strftime('%a').lower(): {
 			'date': d,
 			'qq_date': d,
+			'qq_hours': 0,
 			'placeholder': True,
 			'hello': '320292j'
 		}
@@ -78,7 +74,7 @@ def get_weekview_hours(user, week, hide_empty=False):
 				entry['id'] = task_id
 
 				entry['days'] = default_days_dict.copy()
-				entry['icon'] = qs_read.get_project_icon(qs_row.qqq_project, None)
+				entry['icon'] = get_project_icon(qs_row.qqq_project, None)
 			else:
 				entry = merged_rows[task_id]
 
@@ -146,9 +142,6 @@ def get_qs_hours(user_id, # type int | long
 	# don't fetch so much redundant data that we're just throwing away here
 	rows = []
 	for entry in taskworks: # record = taskworks[0]
-		is_qshot_task = entry.qq_created_by_str != 'Qore'
-		if is_qshot_task and entry.qq_task_retired: # data_type in
-			continue
 		entry.update({
 			'source':    'qshot',
 			'fetched':   fetched,

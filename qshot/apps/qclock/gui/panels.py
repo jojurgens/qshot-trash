@@ -17,6 +17,9 @@ from qshot import loggers
 from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
+if qshot.TYPE_CHECKING:
+	from ..app import Context
+	from ..datatypes import QsActivityRow
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
@@ -342,14 +345,16 @@ class SummaryWidget(qtw.Widget):
 											  QtGui.QSizePolicy.Expanding,
 											  QtGui.QSizePolicy.Fixed))
 
-	def contextChanged(self, context):
-		entries = context.qclock_entries
+	def contextChanged(self,
+					   context # type: Context
+					   ):
+		activity_rows = context.qclock_entries # type: list[QsActivityRow]
 		days = {}
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
-			hours = sum([(x['days'][day].get('qq_hours') or 0)
-						 for x in entries])
-			days[day] = hours
+			hours = sum([(x.days[day]['qq_hours'] or 0)
+						 for x in activity_rows])
+			days[day] = hours # type: float
 			total += hours
 			self.dayLabels[day].setText(str(hours))
 

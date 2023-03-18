@@ -17,10 +17,9 @@ _total_time = time.time()
 
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, set_windows_app_id, window
+from qshot.qt import QtGui, QtCore, set_windows_app_id, window, installMessageHandler
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-from qshot.lib import qdebug
 from qshot.lib.qdebug.widgets import showTracebackDialog
 
 from .. import app as qclock_app
@@ -30,6 +29,7 @@ from . import panels, widgets
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
+installMessageHandler()
 
 class QClockWindow2(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
@@ -141,7 +141,6 @@ class QClockWindow2(window.FunkyWindow):
 		           " Qore web page and delete any extra rows there.")
 			QtGui.QMessageBox.critical(self, 'Sync Error', msg)
 		else:
-			from qshot.lib.qdebug.widgets import showTracebackDialog
 			showTracebackDialog(self, exception, True)
 
 	def showAddActivitiesDialog(self):

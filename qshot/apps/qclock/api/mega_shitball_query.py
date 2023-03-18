@@ -4,7 +4,7 @@ from qshot.sql import session
 from sqlalchemy.sql import text
 import sqlalchemy.engine.base
 import qshot.thumbnail
-
+from .. import config
 
 QUERY = """
 SELECT
@@ -127,15 +127,16 @@ def execute(
 	if response:
 		for row in response:
 			row._QUERY = printable_query
-		print('-' * 100)
-		print('/* mega_shitball_query.execute() */')
-		#print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
-		print(printable_query)
-		try:
-			print('\n'.join(map(unicode, response)))
-		except UnicodeEncodeError:
-			print('FOUND %i SHiTHEADS' % len(response))
-		print('-' * 100)
+		if config.PRINT_SQL_QUERIES:
+			print('-' * 100)
+			print('/* mega_shitball_query.execute() */')
+			#print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
+			print(printable_query)
+			try:
+				print('\n'.join(map(unicode, response)))
+			except UnicodeEncodeError:
+				print('FOUND %i SHiTHEADS' % len(response))
+			print('-' * 100)
 	return response
 
 from qshot import sdict

@@ -68,7 +68,7 @@ class Api(object):
 
 	def save_weekview_entries(self, what, user, day, value, rows, callback=None):
 		# only supporting single rows for now
-		result = {'message': '', 'work': None}
+		result = {'work': None}
 		row = rows[0]
 		sqh.replace_sessions()
 		work = taskwork.find_or_create(user = user,
@@ -78,14 +78,17 @@ class Api(object):
 									   return_type = 'declarative',
 									   commit = False
 									   ) # type: qshot.sql.model.TaskWork
+		if row['qq_data_type'] in ('Asset Tasks', 'Sequence Tasks'):
+			result['message'] = u"Saved {qq_project_name} / {qqq_task[code]}".format(**row)
+		else:
+			result['message'] = u"Saved {qq_project_name} / {qq_taskgroup_label}".format(**row)
+
 		if what=='hours':
 			self._log.info('Set hours=%s on %s' % (value, work))
 			# Callback is usually app._weekview_edited_callback
-			result['message'] = ('Set hours=%s on %s' % (value, work))
 			work.hours = value
 		else:
 			self._log.info('Set comment on %s' % work)
-			result['message'] = ('Set comment=%s on %s' % (value, work))
 			work.comment = value
 		work.commit()
 		result['work'] = work

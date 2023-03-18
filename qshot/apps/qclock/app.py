@@ -68,6 +68,7 @@ from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
 	from .datatypes import TaskData, TaskGroupData
+	from .api.mega_shitball_query import MegaQueryRow
 
 
 class QClock(app_core.App):
@@ -384,6 +385,7 @@ class QClock(app_core.App):
 						TaskGroup.id==taskgroup.tg_id
 					)
 		)
+
 		ball = format_query(task_query)
 		sack = execute_query(ball)
 		if sack:
@@ -527,9 +529,10 @@ class CallbackHell(object):
 		row = rows[0]
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
-		current_activity = row['days'][daystr]
+		dayEntry = row['days'][daystr]
+		currentValue = dayEntry['qq_hours']
 
-		if not current_activity['activity']:
+		if not dayEntry['activity']:
 			try:
 				self.sync_tasks(force_error='Unknown or closed activity')
 			except:
@@ -539,11 +542,13 @@ class CallbackHell(object):
 				self.refresh_context(qclock_entries=True)
 				six.reraise(*sys.exc_info())
 
-		args = dict(what = what,
-					user = user or self.context.user,
-					day = daystr,
-					value = value,
-					rows = rows)
+		args = {
+			'what': what,
+			'user': user or self.context.user,
+			'day': daystr,
+			'value': value,
+			'rows': rows
+		}
 		result = self.api.save_weekview_entries(**args)
 
 		self.window.showPopup(result['message'], timeout=3000,
@@ -595,10 +600,10 @@ class Context(object):
 				 week,                  # type: int
 				 date,                  # type: dt.datetime
 				 user,                  # type: dict | qshot.api.UserEntity
-				 qclock_entries = None, # type: list[QsActivityRow]
-				 tasks = None,          # type: list[TaskData]
-				 user_tasks = None,     # type: list[dict]
-				 recent_tasks = None    # type: list[dict]
+				 qclock_entries = None, # type: list[QsActivityRow] | None
+				 tasks = None,          # type: list[TaskData] | None
+				 user_tasks = None,     # type: list[dict] | None
+				 recent_tasks = None    # type: list[dict] | None
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date
