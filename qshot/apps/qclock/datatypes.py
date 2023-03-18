@@ -15,10 +15,6 @@ class TaskWorkEntry(sdict): # tw
 				 data # type: sqlalchemy.engine.row.LegacyRow
 				 ):
 		self._db_row = data
-##		data = dict(data)
-##		if data['task.thumbnail']:
-##			data['task.thumbnail'] = \
-##				qshot.thumbnail.extract_thumbnail(data['task.thumbnail'])
 
 		# Using butt ugly column names here, to make it easier to locate usages
 		self.tw_asset = {}
@@ -26,8 +22,8 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_sequence = {}
 		self.tw_task = {}
 		self.tw_taskgroup = {}
-		self.tw_taskwork = {}
 		self.tw_user = {}
+		discard = {}
 
 		for k, v in data.items():
 			if '.' in k:
@@ -35,24 +31,7 @@ class TaskWorkEntry(sdict): # tw
 				self['tw_' + k1][k2] = v
 				self['tw_' + k1]['entity_type'] = k1.capitalize()
 			else:
-				#self[k] = v
-				self.tw_taskwork[k] = v
-
-##		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-##			if data['taskgroup.category'].lower() \
-##			   in ('administrasjon', 'administrasjon', 'it'):
-##				self.tw_data_type = 'Studio Activities'
-##			else:
-##				self.tw_data_type = 'Project Activities'
-##		else:
-##			self.tw_data_type = '%s Tasks' %  data['task.link_type'].capitalize()
-
-##		self.tw_code = '%s/%s/%s/%s' % (
-##			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
-##			data['task.code'] or 'zzzZZZzzz',
-##			data['taskgroup.category'] or 'zzzZZZzzz',
-##			data['taskgroup.label'] or 'zzzZZZzzz'
-##		)
+				discard[k] = v
 
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
@@ -71,37 +50,6 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_status             = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
 		self.tw_data_type          = data['data_type'] # type: bool
-##		self.tw_taskgroup_number   = data['taskgroup.number']
-##		self.tw_taskgroup_start_date=data['taskgroup.start_date']
-##		self.tw_taskgroup_end_date = data['taskgroup.end_date']
-##		self.tw_taskgroup_end_date = data['taskgroup.end_date']
-##		self.tw_taskgroup_id       = data['taskgroup_id']
-##		self.tw_username           = data['username']
-##		self.tw_step               = data['step']
-##		self.tw__metadata          = data['_metadata']
-##		self.tw_project_id         = data['project.id']
-##		self.tw_project_tb         = data['project.tb']
-##		self.tw_project_fm         = data['project.fm']
-##		self.tw_project_start_date = data['project.start_date']
-##		self.tw_project_due_date   = data['project.due_date']
-##		self.tw_user_id            = data['user.id']
-##		self.tw_user_tb            = data['user.tb']
-##		self.tw_user_shortname     = data['user.shortname']
-##		self.tw_task_status        = data['task.status']
-##		self.tw_task_thumbnail     = data['task.thumbnail']
-##		self.tw_task_code          = data['task.code']
-##		self.tw_task_step          = data['task.step']
-##		self.tw_task_status        = data['task.status']
-##		self.tw_task_bid_days      = data['task.bid_days']
-##		self.tw_task_days_adjust   = data['task.days_adjust']
-##		self.tw_task_worked        = data['task.worked']
-##		self.tw_task_remaining     = data['task.remaining']
-##		self.tw_task_link_type     = data['task.link_type']
-##		self.tw_sequence_id        = data['sequence.id']
-##		self.tw_sequence_code      = data['sequence.code']
-##		self.tw_asset_id           = data['asset.id']
-##		self.tw_asset_code         = data['asset.code']
-##		self.tw_asset_type         = data['asset.type']
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
 			u' / {tw_taskgroup_label} / {task}'
@@ -122,48 +70,11 @@ class TaskWorkEntry(sdict): # tw
 
 class QClockRow(sdict): # qr
 	def __init__(self, **data):
-##		data2 = {k: v for k, v in data.items()
-##				if k in [#'fuckkball',
-##						 'id',
-##						 #'days',
-##						 'icon',
-##						 #'_db_row',
-##						 #'_name',
-##						 #'_QUERY',
-##						 #'code',
-##						 #'fetched',
-##						 #'projectname',
-##						 #'tw_comment',
-##						 #'tw_created_by_str',
-##						 #'tw_data_type',
-##						 #'tw_date',
-##						 #'tw_hours',
-##						 #'tw_id',
-##						 #'tw_name',
-##						 #'tw_project_code',
-##						 #'tw_project_name',
-##						 #'tw_task_id',
-##						 #'tw_task_retired',
-##						 #'tw_taskgroup_category',
-##						 #'tw_taskgroup_label',
-##						 #' ',
-##						 #' ',
-##						 #'',
-##						 #' ',
-##						 #' ',
-##						 #' ',
-##						 #' ',
-##						 #'source',
-##						 #'status',
-##						 'step',
-##						 'week']}
-##		super(QClockRow, self).__init__(data2)
 		self.qr_taskgroup_category = data['tw_taskgroup_category'] # type: str
 		self.qr_taskgroup_label    = data['tw_taskgroup_label'] # type: str
 		self.qr_project_name       = data['tw_project_name'] # type: str
 		self.qr_data_type          = data['tw_data_type'] # type: str
 		self.qr_name               = data['tw_name'] # type: str
-		#self.qr_code               = data['code'] # type: str
 		self.qr_code                = data['tw_code'] # type: str
 		#self.qr_icon                = data['icon']
 		self.id                     = data['tw_id'] # type: int
@@ -179,9 +90,7 @@ class QClockRow(sdict): # qr
 		self.qr_asset               = data['tw_asset'] # type: dict
 		self.qr_project             = data['tw_project'] # type: dt.datetime
 		self.qr_sequence            = data['tw_sequence'] # type: dt.datetime
-		self.qr_taskwork            = data['tw_taskwork'] # type: str
-		#self.qr_taskgroup           = data['tw_taskgroup'] # type: str
-##		self._QUERY = SqlQueryString(data['_QUERY'])
+		self.qr_taskgroup           = data['tw_taskgroup'] # type: dict
 
 	def __repr__(self):
 		try:
@@ -189,6 +98,9 @@ class QClockRow(sdict): # qr
 		except:
 			name = str(self.qr_name.encode(errors='xmlcharrefreplace'))
 		return "<QClockRow '%s'>" % name
+
+	#def copy(self):
+	#	return QClockRow(**self._sourcedata)
 
 class EntityData(sdict):
 	def __init__(self, data):

@@ -37,6 +37,7 @@ class RowDataX(sdict):
 				 ):
 		if preserveSourceDataType:
 			self._rowSourceData18 = data
+			self.id = data['id']
 		else:
 			try:
 				self.__dict__ = data.copy()
@@ -333,7 +334,7 @@ class DisplayData(_dataClass):
 	def addRows(self, sourceData):
 		self._log.nag('Add %i rows' % len(sourceData))
 		for rowData in sourceData:
-			row = RowDataX(rowData, self.columns, 
+			row = RowDataX(rowData, self.columns,
 						   self.gridConfig.get('preserveSourceDataType'))
 			self.gridRows18.append(row)
 		"""

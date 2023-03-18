@@ -399,15 +399,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		colConfigX = self.COLUMNS.get(index.column())
 
 		if qshot._RUNNING_QCLOCK:
-			qq  = 'tw_'  if qshot._QCLOCK_VERSION==3 else ''
-			trw = 'qr_' if qshot._QCLOCK_VERSION==3 else ''
-
-			if trw+'days' in rowDataX:
+			if 'qr_days' in rowDataX:
 				self._log.debug('Hours edited')
 				if not newValue:
 					newValue = 0
 
-				currentValue = rowDataX[trw+'days'][colConfigX.code].get(qq+'hours')
+				currentValue = rowDataX.qr_days[colConfigX.code].tw_hours
 
 				if currentValue != float(newValue):
 					self.modelDataEdited.emit(

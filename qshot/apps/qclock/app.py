@@ -417,7 +417,7 @@ class QClock(app_core.App):
 
 	def set_task_status(self, taskworks, status):
 		# Quick'n dity hack
-		task_ids = [tw['qr_task']['id'] for tw in taskworks]
+		task_ids = [tw.qr_task['id'] for tw in rows]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
 		for t in tasks:
 			t.setattr('status', status)
@@ -452,8 +452,8 @@ class QClock(app_core.App):
 		none_zero, ids = [], []
 
 		for row in rows:
-			for daystr in row['qr_days'].keys():
-				day = row['qr_days'][daystr] # type: TaskWorkEntry | dict
+			for daystr in row.qr_days.keys():
+				day = row.qr_days[daystr] # type: TaskWorkEntry | dict
 				if not day.get('placeholder'):
 					ids.append(day.tw_id)
 					if day.tw_hours:
@@ -477,7 +477,7 @@ class QClock(app_core.App):
 	def zero_rows(self, rows):
 		_assert_running_gui(self)
 		for row in rows:
-			for daystr, daydata in row['qr_days'].items():
+			for daystr, daydata in row.qr_days.items():
 				if not daydata.get('placeholder'):
 					self.syncer._weekview_edited(
 						what = 'hours',
@@ -536,8 +536,8 @@ class CallbackHell(object):
 		row = rows[0]
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
-		dayEntry = row['qr_days'][daystr]
-		currentValue = dayEntry['tw_hours']
+		dayEntry = row.qr_days[daystr]
+		currentValue = dayEntry.tw_hours
 
 		if not dayEntry['activity']:
 			try:

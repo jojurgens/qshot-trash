@@ -42,7 +42,7 @@ def showPopup(self, parent, option, index, editor):
 
 	column = item.columnConfig(index.column())
 	colname = column.code
-	daydata = item.sourceData[trw+'days'][colname]
+	daydata = item.sourceData.qr_days[colname]
 
 	rect = view.visualRect(index)
 	popup = view.editorPopup
@@ -59,7 +59,7 @@ def showPopup(self, parent, option, index, editor):
 	context = {
 		'day': colname,
 		'rows': [rowdata],
-		'text': rowdata[trw+'days'][colname].get('comment') or ''
+		'text': rowdata.qr_days[colname].get('comment') or ''
 	}
 	popup.setContext(context)
 

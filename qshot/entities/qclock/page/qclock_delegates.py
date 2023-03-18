@@ -92,8 +92,8 @@ class DayDelegate(HoursDelegate):
 			self, painter, option, index, columnConfig,
 			itemX, colConfigX, rowDataX, cellDataX)
 
-		if columnConfig.code in rowDataX[trw+'days']:
-				day = rowDataX[trw+'days'][columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+		if columnConfig.code in rowDataX.qr_days:
+				day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 				try:
 					if day.tw_date == dt.date.today():
 						# highlight current day

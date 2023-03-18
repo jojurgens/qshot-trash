@@ -3,6 +3,8 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
 from qshot.entities.task.page.task_columns import TaskStepColumn
+import qshot.config.tasks as config_tasks
+import qshot.apps.qclock.config as clockconfig
 import qshot.gui.columns.status
 
 
@@ -223,7 +225,7 @@ class IconColumn(qgrid.columns.Column):
 		entry = {
 		    'value':   '',
 		    'display':  '',
-			'sort': rowDataX[trw+'code'],
+			'sort': rowDataX.qr_code,
 		    'pixmap':  pixmap,
 		    'hello':   '1s2qs2eed'
 		}
@@ -252,29 +254,27 @@ class StatusColumn(status_columns.StatusColumn):
 		defaults['cellContextMenu'] = StatusContextMenu
 		return defaults
 
-	def dataSetter(self, x, xx, col, row):
-		dataType = row[trw+'data_type'].split(' ')[0]
+	def dataSetter(self, x, xx, col, clockrow):
+		dataType = clockrow.qr_data_type.split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
-			return super(StatusColumn, self).dataSetter(x, xx, col, row)
+			return super(StatusColumn, self).dataSetter(x, xx, col, clockrow)
 		else:
 			return self._empty
 
-	def statusStepThings(self, rowObjectX):
-		key = (rowObjectX['entity_type'], rowObjectX[trw+'project_name'])
+	def statusStepThings(self, clockrow):
+		key = (clockrow.entity_type, clockrow.qr_project_name)
 		if key not in self._statuses:
 			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
 
-import qshot.config.tasks as config_tasks
-import qshot.apps.qclock.config as clockconfig
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
-		dataType = self.firstEntity[trw+'data_type'].split(' ')[0]
+		dataType = self.firstEntity.qr_data_type.split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return config_tasks.get_statuses(
 				'Task',
-				self.firstEntity[trw+'project_name']
+				self.firstEntity.qr_project_name
 			)
 		else:
 			#config_tasks.get_statuses('Qore', '')

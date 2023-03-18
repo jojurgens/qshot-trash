@@ -18,7 +18,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				colConfig = cell['columnConfig']
 				daySelected = colConfig.code in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 				if daySelected:
-					dayData = cell['rowData']['qr_days'][colConfig.code]
+					dayData = cell['rowData'].qr_days[colConfig.code]
 				else:
 					dayData = {}
 			except:
