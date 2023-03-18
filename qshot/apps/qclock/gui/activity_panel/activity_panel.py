@@ -11,7 +11,8 @@ import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 
 if qshot.TYPE_CHECKING:
-	from ...datatypes import TaskGroupData, ProjectData, TaskData
+    import qshot.api
+    from ...datatypes import TaskGroupData, ProjectData, TaskData
 try:
 	from ...config import constants as const
 except ValueError:
@@ -227,14 +228,13 @@ class ActivityApp(app_core.App):
 
 	def add_activity(self):
 		# kick message upstairs to parent app
-
 		activity = self.context.active_activity or {} # type: TaskGroupData # type: ignore
-
+		if not activity:
+			qshot.RAISE_HELL('Oh, I dont know')
 		args = {
-			'activity': activity,
-			'fm_project': self.context.active_project,
+			'taskgroup': activity,
 			'tasks': self.context.active_tasks,
-			'create_missing_tasks': not activity.get('_is_qshot')
+			#'create_missing_tasks': not activity.get('_is_qshot')
 		}
 
 		if not self.context.active_project:
@@ -251,8 +251,7 @@ class ActivityApp(app_core.App):
 			if self._parent_app:
 				if 0:
 					self._parent_app.add_weekview_activity # navigation helper
-				self._parent_app.message_from_child(
-					const.ADD_WEEKVIEW_ACTIVITY, args)
+				self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY, args)
 			else:
 				raise NotImplementedError('add_activity')
 

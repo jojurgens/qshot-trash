@@ -299,31 +299,23 @@ class QClock(app_core.App):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def _check_activity_ended(self,
-							  activity # type: TaskGroupData
-							  ):
-		if activity and activity.tg_ended:
-			self.window.showError("TaskGroup (prosjektlinje) '%s' has ended."
-								  "\nPlease talk to the production department"
-								  " if you believe this is wrong."
-								  % activity.tg_code.capitalize())
-			return True
-		return False
-
 	def add_weekview_activity(self,
-							  fm_project,
-							  activity, # type: list[TaskGroupData]
+							  taskgroup, # type: list[TaskGroupData]
 							  tasks, # type: list[TaskData]
 							  create_missing_tasks = False
 							  ):
-		"""Create row for given activity in qa_hours table on current user/month
+		"""Create row for given taskgroup in qa_hours table on current user/month
 
 		TODO:
 
-		* Assert that current user is allowed to add given activity.
+		* Assert that current user is allowed to add given taskgroup.
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		"""
-		if self._check_activity_ended(activity):
+		assert const.ADD_WEEKVIEW_ACTIVITY
+		if self._check_activity_ended(taskgroup):
+			return
+		if taskgroup.tg_is_qshot and not tasks:
+			self.show_warning('No tasks selected')
 			return
 
 		# Just create activities on current day - or first day of selected week
@@ -339,28 +331,44 @@ class QClock(app_core.App):
 		self._log.debug('Start creating %i TaskWork entr%s'
 				  % (count, 'y' if count==1 else 'ies'))
 
-		if create_missing_tasks:
-			if tasks:
-				qshot.RAISE_HELL('da fock')
-			task = self._create_missing_tasks(activity)
+		if not tasks:
+			# If given TaskGroup is a studio activity (meaning it's not connected
+			# to any production entities asset, sequence etc), we will create the
+			# corresponding studio task if it doesn't exist. For production
+			# activities, QClock only supports adding timelogs to tasks that
+			# already exist, though this may change in the future
+			tasks = self._create_missing_studio_tasks(taskgroup, tasks)
+
+
+		for task in tasks:
+			# Fetch or create TaskWork entries for given tasks
 			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task,
+											  task = task.tt_id,
 											  date = date)
-		else:
-			for task in tasks:
-				# Fetch or create TaskWork entries
-				qshot.api.taskwork.find_or_create(user = self.context.user,
-												  task = task.tt_id,
-												  date = date)
 
 		self._log.debug('Finished creating %i TaskWork entr%s'
 						% (count, 'y' if count==1 else 'ies'))
 		self.refresh_context(qclock_entries=True)
 
-	def _create_missing_tasks(self,
-							  taskgroup # type: TaskGroupData
+	def _check_activity_ended(self,
+							  activity # type: TaskGroupData
 							  ):
+		if activity and activity.tg_ended:
+			self.window.showError("TaskGroup (prosjektlinje) '%s' has ended."
+								  "\nPlease talk to the production department"
+								  " if you believe this is wrong."
+								  % activity.tg_code.capitalize())
+			return True
+		return False
 
+	def _create_missing_studio_tasks(self,
+									 taskgroup, # type: TaskGroupData
+									 tasks = None, # type: list[TaskData]
+									 ):
+		"""Actually creates either studio or project tasks - meaning tasks that
+		aren't linked to any production entities (Asset, Sequence, Shot). This
+		is equuivalent to what we used to call Activities in Qore. Still haven't
+		decided on the naming conventions here."""
 		from qshot.sql.helpers import format_query, execute_query
 		from qshot.sql.model import Task, TaskGroup, User
 
@@ -383,17 +391,18 @@ class QClock(app_core.App):
 			return sack[0]['id']
 		else:
 			users = User.find(User.id==self.context.user['id'])
-			task = Task(
-				code         = '%s - %s' % (taskgroup.tg_category,
-											taskgroup.tg_label),
-				taskgroup_id = taskgroup.tg_id,
-				users        = users,
-				usernames    = users[0].shortname,
-				project_id   = taskgroup.tg_project_id,
-				projectname  = taskgroup.tg_project_id,
-				link_type    = 'Qore',
-				status       = 'fin' if taskgroup.tg_ended else 'ip'
-			)
+			args = {
+				'code'        : '%s - %s' % (taskgroup.tg_category,
+											 taskgroup.tg_label),
+				'taskgroup_id': taskgroup.tg_id,
+				'users'       : users,
+				'usernames'   : users[0].shortname,
+				'project_id'  : taskgroup.tg_project_id,
+				'projectname' : taskgroup.tg_project_id,
+				'link_type'   : 'Qore',
+				'status'      : 'fin' if taskgroup.tg_ended else 'ip'
+			}
+			task = Task(**args)
 			task.add_to_session()
 		return task
 
