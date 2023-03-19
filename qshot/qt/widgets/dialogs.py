@@ -393,7 +393,7 @@ def showQuestion(parent, # type QtGui.QWidget
 
 	if moveToCursor:
 		cpos = QtGui.QCursor.pos()
-		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+		msg.move(QtCore.QPoint(cpos.x() - sizeHint.width() // 2, cpos.y()))
 
 	if not exec_:
 		return x

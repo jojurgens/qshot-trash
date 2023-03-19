@@ -7,8 +7,7 @@ from qshot.gui.form import entity_form as entity_form
 from . import qclock_form_ui as ui
 
 if qshot.TYPE_CHECKING:
-	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry
-	from qshot.apps.qclock.api.reader import DayPlaceHolder
+	from qshot.apps.qclock.datatypes import QClockRow, DayPlaceHolder, TaskWorkEntry
 
 class Form(entity_form.Form):
 	entity_type = 'QClock'
@@ -102,19 +101,21 @@ class FormWidget(entity_form.FormWidget):
 		#			changedValues[k] = v
 		#return values
 
-	def populate(self, values):
+	def populate(self,
+	             values # type: QClockRow
+	             ):
 		self._loadCounter += 1
 		self._currentRow = values
 		self._initialValues = {}
 
 		if qshot.DEBUGMODE:
 			self.gui.titleLabel.setText('%s (%s)' % (
-			    values['qr_taskgroup_label'], self._loadCounter))
+			    values.qr_taskgroup_label, self._loadCounter))
 		else:
-			self.gui.titleLabel.setText(values['qr_taskgroup_label'])
+			self.gui.titleLabel.setText(values.qr_taskgroup_label)
 
 		for d in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'):
-			day = values['qr_days'][d] # type: TaskWorkEntry | DayPlaceHolder
+			day = values.qr_days[d] # type: TaskWorkEntry | DayPlaceHolder
 			try:
 				date    = day.tw_date
 				hours   = day.tw_hours

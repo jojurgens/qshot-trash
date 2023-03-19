@@ -1,10 +1,8 @@
-import datetime
-from qshot.qsix import unicode, map2
+from qshot.qsix import map2
 from qshot.sql import session
 from sqlalchemy.sql import text
 import sqlalchemy.engine.base
 import qshot.thumbnail
-from .. import config
 from .. import datatypes
 from ..datatypes import TaskWorkEntry
 
@@ -90,41 +88,47 @@ ORDER BY TaskWork.code DESC
 
 def execute(
 	query = QUERY, # type: str
-	params=None,
-	engine=None, # type: sqlalchemy.engine.base.Engine
-	connection=None, # type: sqlalchemy.engine.base.Connection
-	#as_dict=False,
-	close=True,
-	raw_data = False,
-	**params_as_kwargs
+	params=None, # type: dict | None # Parameters to pass to the SQL query
+	engine=None, # type: sqlalchemy.engine.base.Engine | None
+	connection=None, # type: sqlalchemy.engine.base.Connection | None # type: ignore
+	close=True, # Close the database connection after the query is executed
+	raw_data = False, # Return the raw result instead of processing it
+	**params_as_kwargs # Additional parameters passed as keyword arguments
 ):
-	"""Much simplified query executer with less magic"""
+	"""The big one"""
 
-	if not connection:
-		if not engine:
+	# If no connection is specified, get one from SqlAlchemy
+	if connection is None:
+		if engine is None:
 			engine = session.get_engine()
 		connection = engine.connect() # type: sqlalchemy.engine.base.Connection
 
+	# If additional parameters are passed as keyword arguments, use them instead
+	# of the "params" argument
 	if params_as_kwargs:
 		if params:
 			raise ArithmeticError('bobpnbiososos')
 		else:
 			params = params_as_kwargs
 
+	# Convert the query string to a SQLAlchemy text object
+	# and execute the query with the given parameters
 	querystr = text(query)
-	resultset = connection.execute(querystr, params)
+	resultset = connection.execute(querystr, params)  # type: ignore
 
-	#if as_dict:
-	#	result = resultset.mappings().all()
-	#else:
+	# Fetch the results and convert them to a dictionary format
 	result = resultset.fetchall()
 	result = map2(dict, result)
+
+	# Close the database connection if requested
 	if close:
 		connection.close()
 
+	# Process the result to add additional information
 	for row in result:
 		data = row
 
+		# Generate a code based on project, task, task group information
 		data['code'] = '%s/%s/%s/%s' % (
 			data['project.name'] or data['project.code'] or 'zzzZZZzzz',
 			data['task.code'] or 'zzzZZZzzz',
@@ -132,10 +136,12 @@ def execute(
 			data['taskgroup.label'] or 'zzzZZZzzz'
 		)
 
+		# Extract thumbnail information from the task data
 		if data['task.thumbnail']:
 			data['task.thumbnail'] = \
 				qshot.thumbnail.extract_thumbnail(data['task.thumbnail'])
 
+		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
 			if data['taskgroup.category'].lower() \
 			   in ('administrasjon', 'administrasjon', 'it'):
@@ -145,11 +151,14 @@ def execute(
 		else:
 			data['data_type'] = '%s Tasks' %  data['task.link_type'].capitalize()
 
+	# Return the result in raw format if requested, otherwise convert each row TaskWorkEntry
+	# instances and add additional information
 	if raw_data:
 		response = result
 	else:
 		response = list(map(datatypes.TaskWorkEntry, result)) # type: list[TaskWorkEntry]
 
+		# Add the query information to each object in the response
 		if response:
 			printable_query = \
 				QUERY.replace(':start_date', "'%s'" % params['start_date'])\
@@ -157,26 +166,11 @@ def execute(
 					 .replace(':user_id', "'%s'" % params['user_id'])
 
 			for row in response:
-				row._QUERY = datatypes.SqlQueryString(printable_query)
-
-			if config.PRINT_SQL_QUERIES:
-				print('-' * 100)
-				print('/* mega_shitball_query.execute() */')
-				#print('SELECT ... FROM ... WHERE%s\n' % printable_query.split('WHERE')[-1])
-				print(printable_query)
-				try:
-					print('\n'.join(map(unicode, response)))
-				except UnicodeEncodeError:
-					print('FOUND %i SHiTHEADS' % len(response))
-				print('-' * 100)
-	return response # type list[TaskWorkEntry]
-
-from qshot import sdict
-
+				row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
+	return response
 
 if __name__=='__main__':
 	res = execute(QUERY,
-				  as_dict = True,
 				  start_date = '2023-02-01',
 				  end_date = '2023-02-05',
 				  username = 'frode'

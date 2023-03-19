@@ -122,18 +122,18 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
+			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
+			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
 
 		else:
 			# standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
-					imageHeight = thumbOrigHeight // scaleFactor
+					imageHeight = int(thumbOrigHeight / scaleFactor)
 				else:
-					imageHeight = thumbOrigHeight // scaleFactor
+					imageHeight = int(thumbOrigHeight / scaleFactor)
 			else:
 				imageHeight = 123
 			imageHeight = RECT.height()

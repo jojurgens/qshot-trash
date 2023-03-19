@@ -5,6 +5,7 @@ import datetime as dt
 import qshot
 from qshot.icons2 import Icon
 from qshot import api
+import qshot.api.project as api_project
 from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
@@ -60,7 +61,7 @@ def get_weekview_hours(user, # type: dict | m.User | api.UserEntity
 		task_id = qs_row.tw_task_id
 
 		if task_id not in merged_rows:
-			entry = QClockRow(**qs_row)
+			entry = QClockRow(qs_row)
 
 			merged_rows[task_id] = entry
 			entry['id'] = task_id
@@ -102,7 +103,7 @@ def get_weekview_hours(user, # type: dict | m.User | api.UserEntity
 	if hide_empty:
 		merged_rows2 = []
 		for row in merged_rows.values():
-			if any([d.get('tw_hours') for d in row.days.values()]):
+			if any([d.get('tw_hours') for d in row.days.values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
@@ -115,8 +116,8 @@ def _get_qs_hours(user_id, # type int | long
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
 	default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
-	default_row.update({k: None for k in ('activity_label', 'activity_name',
-                                          'activity_number', 'activity_type')})
+	#default_row.update({k: None for k in ('activity_label', 'activity_name',
+    #                                      'activity_number', 'activity_type')})
 
 	taskworks = mega_shitball_query.execute(
 		start_date = dates[0],
@@ -142,14 +143,15 @@ def _get_qs_hours(user_id, # type int | long
 	return rows # type: list[TaskWorkEntry]
 
 
-def get_project_icon(qs_project, fm_project, activity=''):
+def get_project_icon(qs_project, fm_project=None, activity=''):
 	icon = None
+	fm_project = fm_project or {}
 	if qs_project:
-		icon = api.project.get_project_logo(qs_project['code'])
+		icon = api_project.get_project_icon(qs_project)
 	if not icon and fm_project:
-		icon = api.project.get_project_logo(fm_project['name'] or fm_project['code'])
+		icon = api_project.get_project_logo(fm_project['name'] or fm_project['code'])
 	if not icon and activity:
-		icon = api.project.get_project_logo(activity)
+		icon = api_project.get_project_logo(activity)
 	if not icon and (fm_project and fm_project['name']) or activity:
 		prj = (fm_project['name'] or '').lower() + activity.lower()
 		if 'pipeline' in prj:
@@ -159,4 +161,4 @@ def get_project_icon(qs_project, fm_project, activity=''):
 		elif 'sykdom' in prj:
 			return Icon(r"S:\pipeline\qscripts\qlaunch\qlaunch-master\qlaunch\icons\sick.png")
 
-	return icon
+	return icon # type: Icon

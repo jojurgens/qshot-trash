@@ -1,6 +1,8 @@
 from qshot import constants as c
 from qshot import loggers
+from qshot import Path
 import qshot.gui.menus
+from qshot.qt import pyqode
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.qclock.form.qclock_form as form
 import qshot.entities.qclock.page.qclock_menu as menu
@@ -8,57 +10,43 @@ import qshot.entities.qclock.page.qclock_menu as menu
 
 
 from qshot.qt import QtGui
-class DebigWidget(QtGui.QPlainTextEdit):
+class DebigWidget(QtGui.QWidget):
 	def __init__(self, parent, *args, **kwargs):
 		super(DebigWidget, self).__init__(parent)
-		font = QtGui.QFont('courier')
-		font.setPointSize(9)
-		self.setFont(font)
-		#app = qshot.get_app(self)
-		#app._app_connect(self)
+		lay = QtGui.QHBoxLayout(self)
+		self.setLayout(lay)
+		self.editor = pyqode.CodePanel(self)
+		lay.addWidget(self.editor)
 
 	def _formBuilt(self, *args, **kwargs):
 		pass
 
 	def loadPanel(self, parentPageData):
-		data = parentPageData[0].copy()
+		data = parentPageData[0].__dict__.copy()
 		sql_query = data.pop('_QUERY')
 		[data.pop(k, None) for k in ('_db_row', 'entity_type', 'icon', 'hello', )]
 		days = {}#data.pop('days')
-		if qshot._QCLOCK_VERSION==3:
-			for d, daydata in data.pop('qr_days').items():
-				dayentry = {}
-				for k in ('activity', 'tw_date', 'tw_id', 'tw_hours', 'tw_comment'):
-					if daydata.get(k):
-						dayentry[k] = daydata[k]
-				days[d] = dayentry
-			data['DAYS'] = days
-			data['qr_task']['entity_type'] = 'Task'
-			data['qr_task'] = qshot._entity_hash(data['tw_task'])
-			data['TASKGROUP'] = data.pop('qr_taskgroup')
-			data['TASKWORK']  = data.pop('qr_taskwork')
-		else:
-			for d, daydata in data.pop('days').items():
-				#dayentry = {k: daydata[k] for k in  ('date', 'id', 'hours', 'comment')}
-				#	if daydata.get(k):
-				#		dayentry[k] = daydata[k]
-				#	dayentry['activity'] = {k: dayentry['activity'][k]
-				#							for k in ('label', 'name', 'number')}
-				days[d] = {k: daydata[k] for k in  ('date', 'id', 'hours', 'comment')}
-			data['DAYS'] = days
-			data.pop('qore_crap')
-			data['fm_employee'] = {k: data['fm_employee'][k] for k in ('nickname', 'id')}
-			data['fm_project']  = {k: data['fm_project'][k]  for k in ('name', 'id', 'code')}
-
+		for d, daydata in data.pop('qr_days').items():
+			dayentry = {}
+			for k in ('activity', 'qr_date', 'tw_id', 'tw_hours', 'tw_comment'):
+				if daydata.get(k):
+					dayentry[k] = daydata[k]
+			days[d] = dayentry
+		data['DAYS'] = days
+		data['qr_task']['entity_type'] = 'Task'
+		data['qr_task'] = qshot._entity_hash(data['qr_task'])
+		data['TASKGROUP'] = data.pop('qr_taskgroup')
 
 		import pprint
 		text = '%s\n%s\n%s' % (
-			pprint.pformat(data).replace("u'", "'"),
+			pprint.pformat(data).replace("u'", "'").replace('L,', ','),
 			'*' * 50,
-			sql_query
+			sql_query.replace('`', '')
 		)
-		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.setPlainText(text)
+
+		tempfile = Path(__file__).parent / '.temp.py'
+		tempfile.write(text)
+		self.editor.openFile(tempfile)
 
 import qshot.constants as c
 class Page(entity_page.EntityPage):

@@ -43,8 +43,7 @@ _total_time = time.time()
 
 import qshot
 qshot._RUNNING_QCLOCK = True
-qshot._QCLOCK_VERSION = 3
-qshot._DEPRECATE_QORE = True
+
 from qshot.qsix import basestring, range2
 import qshot.api
 import qshot.api.taskwork
@@ -415,7 +414,10 @@ class QClock(app_core.App):
 			task.add_to_session()
 		return task
 
-	def set_task_status(self, taskworks, status):
+	def set_task_status(self,
+						rows, # type: list[QClockRow]
+						status # type: str
+						):
 		# Quick'n dity hack
 		task_ids = [tw.qr_task['id'] for tw in rows]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
@@ -447,7 +449,9 @@ class QClock(app_core.App):
 			self.show_warning('Nothing Found', message_text)
 		return new_entries
 
-	def delete_qclock_rows(self, rows):
+	def delete_qclock_rows(self,
+						   rows # type: list[QClockRow]
+						   ):
 		from qshot.api.retire import retire
 		none_zero, ids = [], []
 
@@ -474,7 +478,9 @@ class QClock(app_core.App):
 			retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
-	def zero_rows(self, rows):
+	def zero_rows(self,
+				  rows # type: list[QClockRow]
+				  ):
 		_assert_running_gui(self)
 		for row in rows:
 			for daystr, daydata in row.qr_days.items():
@@ -530,7 +536,12 @@ class CallbackHell(object):
 	def __init__(self, app, window):
 		self.app, self.window = app, window
 
-	def _weekview_edited(self, what, value, daystr, rows):
+	def _weekview_edited(self,
+						 what,  # type: str
+						 value, # type: float | str
+						 daystr, # type: str
+						 rows # type: list[QClockRow]
+						 ):
 		self.context = self.app.context # hack
 		user = self.context.user
 		row = rows[0]
@@ -712,7 +723,7 @@ def window_factory(parent = None,
 						**args) # type: QClock
 	style.applyQshotStyle()
 
-	window = win.QClockWindow2(parent, qclock_app)
+	window = win.QClockWindow(parent, qclock_app)
 	window.app = qclock_app
 	qclock_app.window = window
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))

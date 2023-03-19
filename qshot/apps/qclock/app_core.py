@@ -55,7 +55,7 @@ class App(object):
 		#self.report_message('Started {} {}'.format(*self._id))
 
 		self.context = None # type: Context # type: ignore
-		self.window = None # type: FunkyWindow
+		self.window = None # type: FunkyWindow | None
 		self._children = []
 		self._subscribers = []
 		self._previous_context = self.context

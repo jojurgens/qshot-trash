@@ -31,19 +31,18 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 installMessageHandler()
 
-class QClockWindow2(window.FunkyWindow):
+class QClockWindow(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
 	userChangedSignal = QtCore.Signal(object)
 	submitSignal = QtCore.Signal(dict)
 
 	def __init__(self, parent, app):
-		super(QClockWindow2, self).__init__(parent, windowId='qclock',
-											autoSaveSettings = True,
-											autoRestoreSettings = True)
+		super(QClockWindow, self).__init__(parent, windowId='qclock',
+										   autoSaveSettings = True,
+										   autoRestoreSettings = True)
 		set_windows_app_id('QClock-beta')
 
-		isinstance(app, qclock_app.QClock)
-		self.app = app._app_connect(self)
+		self.app = app._app_connect(self) # type: qclock_app.QClock
 		self._popup = None
 		self._activitiesDialog = None
 

@@ -41,12 +41,13 @@ class RowDataX(sdict):
 		else:
 			try:
 				self.__dict__ = data.copy()
-				#self._rowSourceData18 = data
+				self._rowSourceData18 = data
 			except:
 				self.__dict__ = data.__dict__.copy()
 				self._rowSourceData18 = data.__dict__
 		self._rowColumnConfig18 = columnConfig
 		self._rowCachedAttributes18 = {}
+		self._preserveSourceDataType = preserveSourceDataType
 
 	def __repr__(self):
 		try:
@@ -60,7 +61,7 @@ class RowDataX(sdict):
 		if not secret:
 			qshot.RAISE_HELL('Dont call Rowdata.update directly')
 
-		if ORIG_DATA:
+		if self._preserveSourceDataType:
 			self._rowSourceData18.update(data)
 		else:
 			self.__dict__.update(data)

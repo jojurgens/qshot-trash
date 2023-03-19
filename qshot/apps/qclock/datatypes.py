@@ -69,7 +69,7 @@ class TaskWorkEntry(sdict): # tw
 		raise ArithmeticError('No way, Jose!')
 
 class QClockRow(sdict): # qr
-	def __init__(self, **data):
+	def __init__(self, data):
 		self.qr_taskgroup_category = data['tw_taskgroup_category'] # type: str
 		self.qr_taskgroup_label    = data['tw_taskgroup_label'] # type: str
 		self.qr_project_name       = data['tw_project_name'] # type: str
@@ -91,6 +91,7 @@ class QClockRow(sdict): # qr
 		self.qr_project             = data['tw_project'] # type: dt.datetime
 		self.qr_sequence            = data['tw_sequence'] # type: dt.datetime
 		self.qr_taskgroup           = data['tw_taskgroup'] # type: dict
+		self.qr_days = {} # type: dict[str, TaskWorkEntry]
 
 	def __repr__(self):
 		try:
@@ -107,7 +108,7 @@ class EntityData(sdict):
 		#self.__dict__ = data
 		self.ent_id = data['id'] # type: int
 		self.ent_code = data['code'] # type: str
-		self.ent_entity_type = data['entity_type'] # type:
+		self.ent_entity_type = data['entity_type'] # type: str
 
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entitity fetched from
@@ -163,7 +164,7 @@ class ActivityPanelTaskGroup(sdict):
 				self.tgrp_listwidget_group = 'sequence'
 			else:
 				self.tgrp_listwidget_group = 'asset'
-			step = STEPS3._all.get(self.tgrp_step)
+			step = STEPS3._all.get(self.tgrp_step) # type: ignore
 			if step:
 				self._sortkey = (self.tgrp_qshot_type,
 								(self.tgrp_asset_type or ''),
