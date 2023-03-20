@@ -1,17 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0c'
-
-if 'maya' in __file__:
-	# alpha deploy system
-	__version__ += '-maya'
-elif '_qshot35' in __file__:
-	# alpha deploy system
-	__version__ += '-35_build'
-elif 'qshot-3.5-source' in __file__:
-	# alpha deploy system
-	__version__ += '-alpha'
+__version__ = '3.9.0d'
 
 try:
 	__major_version__ = __version__[:5]

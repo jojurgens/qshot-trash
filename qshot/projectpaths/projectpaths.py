@@ -131,16 +131,14 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 
 		if quiet:
 			try:
-				return self._get(**kwargs)
+				return self._do_get(**kwargs)
 			except:
 				return ''
-		return self._get(**kwargs)
-	_ppget = lambda slf, *x, **xx: slf.get(secret='sldlskd', *x, **xx)
+		return self._do_get(**kwargs)
 
-
-
-	def _get(self, what, seqname='', shotname='', assetname='', step='',
-	         version='', local=None, **discard):
+	_get = lambda slf, *x, **xx: slf._do_get(*x, **xx)
+	def _do_get(self, what, seqname='', shotname='', assetname='', step='',
+				version='', local=None, **discard):
 		args = locals().copy()
 		del(args['self'], args['discard'])
 		tm = time.time()
