@@ -55,6 +55,9 @@ import qshot.projectpaths.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
 import qshot.apps.export_versions_to_mov.util as util # from .
 
+if qshot.TYPE_CHECKING:
+	import qshot.sql.mo
+
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
 
@@ -101,18 +104,24 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	versions = api.find('Version', filters)
 
 	LOG.debug('Found %i versions' % len(versions))
-	return versions
+	return versions # type: list[api.VersionEntity]
 
-def filter_versions(versions,
+def filter_versions(versions, # type: list[api.VersionEntity]
 					minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
 					overwrite=False):
 	"""
 	Filter out versions that are too short or long, don't have any image
 	sequence or movie is newer than image sequence. Prints message stating
 	how many versions were skipped and why."""
-	submit_versions = []
-	skipped = {'mov': [], 'mayamov': [], 'date': [],
-			   'short': [], 'long': [], 'path_base': []}
+	submit_versions = []# type: list[api.VersionEntity]
+	skipped = {
+		'mov': [],
+		'mayamov': [],
+		'date': [],
+		'short': [],
+		'long': [],
+		'path_base': []
+	} # type: dict[str, api.VersionEntity]
 	for v in versions:
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
@@ -187,10 +196,19 @@ def filter_versions(versions,
 	return submit_versions
 
 FUCKFAILS = []
-def submit_version_movs(version, moviepath='', manager='deadline', batchname=None,
-						force=False, dry_run=False, submit_qshot_job=True,
-						run_local=False, active_jobs=None, run_qshot_job=False,
-						number=None, total_count=None):
+
+def submit_version_movs(version, # type: api.VersionEntity
+						moviepath = '',
+						manager = 'deadline',
+						batchname = None,
+						force = False,
+						dry_run = False,
+						submit_qshot_job = True,
+						run_local = False,
+						active_jobs = None,
+						run_qshot_job = False,
+						number = 0,
+						total_count = 0):
 	LOG.info('Submit jobs for %s' % version)
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 
@@ -220,7 +238,7 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 	audio, audio_offset = _get_audio(v)
 
 	if run_qshot_job:
-		#import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+		#import qshot.apps.export_versions_to_mov.cmd_update_qshot as cmd
 		#cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 		raise DeprecationWarning('run_qshot_job')
 
@@ -241,21 +259,23 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
 
-	rvio_args = dict(jobname = jobname_rvio + ' dnxhd',
-					 batchname = batchname,
-					 source = sourcepath,
-					 dest = os.path.normpath(outpath),
-					 start = v.source_in,
-					 end = v.source_out,
-					 version_id = v.id,
-					 audio = audio,
-					 #audio_offset = audio_offset,
-					 fps = v.project.fps or constants.FPS_DEFAULT,
-					 jobdata = job_extra,
-					 plugindata = plugin_extra,
-					 dry_run = dry_run,
-					 visitor = visitor,
-					 delete_when_done = True)
+	rvio_args = {
+		'jobname':     jobname_rvio + ' dnxhd',
+		'batchname':   batchname,
+		'source':      sourcepath,
+		'dest':        os.path.normpath(outpath),
+		'start':       v.source_in,
+		'end':         v.source_out,
+		'audio':       audio,
+		#'audio_offset:audio_offset,
+		'fps':         v.project.fps or constants.FPS_DEFAULT,
+		'version_id':  v.id,
+		'jobdata':     job_extra,
+		'plugindata':  plugin_extra,
+		'dry_run':     dry_run,
+		'visitor':     visitor,
+		'delete_when_done': True
+	}
 
 	if run_local:
 		rvio_args['source'] = imgseqpath
@@ -268,20 +288,16 @@ def submit_version_movs(version, moviepath='', manager='deadline', batchname=Non
 		result.append(rvio_job)
 
 	if submit_qshot_job:
-		qshot_args = dict(jobname = jobname_qshot,
-						  batchname = batchname,
-						  source = sourcepath,
-						  dest = os.path.normpath(outpath),
-						  rvio_job = rvio_job,
-						  audio = audio,
-						  audio_offset = audio_offset,
-						  version_id = v.id,
-						  fps = v.project.fps or constants.FPS_DEFAULT,
-						  jobdata_override = job_extra,
-						  plugindata_override = plugin_extra,
-						  dry_run = dry_run,
-						  visitor = visitor,
-						  delete_when_done = True)
+		qshot_args2 = rvio_args.copy()
+		for k in ('plugindata', 'end', 'start', 'jobdata'):
+			del qshot_args2[k]
+
+		qshot_args2.update({
+			'jobname': jobname_qshot,
+			'rvio_job': rvio_job,
+			'jobdata_override': job_extra,
+			'plugindata_override': plugin_extra
+		})
 
 		if run_local:
 			jobtypes.execute_qshot_job(v.id, outpath)
