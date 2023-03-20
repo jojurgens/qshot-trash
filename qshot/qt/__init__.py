@@ -219,9 +219,10 @@ class BlockAppSignals():
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
-			print('BlockAppSignalss enter: _state already set to %s' % BlockAppSignals._state)
+			print('BlockAppSignals exit: _state already set to %s' % BlockAppSignals._state)
 		if not self.qapp.signalsBlocked():
-			raise RuntimeError('Signals not blocked')
+			print('BlockAppSignals exit: Signals not blocked %s')
+
 		self.qapp.blockSignals(False)
 		BlockAppSignals._state = False
 		_LOG.nag('Unlock app signals')

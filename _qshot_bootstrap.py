@@ -3,16 +3,6 @@ import os, sys, socket, time, datetime, argparse as _argparse
 
 __version__ = '3.10-beta4'
 
-if 'maya' in __file__:
-	# alpha deploy system
-	__version__ += '-maya'
-elif '_qshot35' in __file__:
-	# alpha deploy system
-	__version__ += '-35_build'
-elif 'qshot-3.5-source' in __file__:
-	# alpha deploy system
-	__version__ += '-alpha'
-
 try:
 	__major_version__ = __version__[:5]
 except:

@@ -51,9 +51,12 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 			thumbnail = eval(thumbnail)
 			thumbnail['JSON'] = False
 	else:
-		thumbnail = eval(thumbnail)
-		thumbnail['JSON'] = False
-
+		try:
+			thumbnail = thumbnail.replace('L,', ',').replace('L]', ']').replace('L}', '}')
+			thumbnail = eval(thumbnail)
+			thumbnail['JSON'] = False
+		except:
+			print(thumbnail)
 	if minimal:
 		qshot.RAISE_HELL('thumbnail minimal')
 		for k in ('t-rev', 'ext', 'filmstrip_framenums', 'source', 'source_in',

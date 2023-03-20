@@ -68,7 +68,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 									 'xsheet']]],
 					'operator': 'and'},
 	 'dates': {},
-	 'tw_group_by': [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
+	 'qq_group_by': [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
 	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
 	 'text_search': u''}
 	"""
@@ -86,12 +86,12 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	if what==c.t_status:
 		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.status), m.Task.status]
-		tw_group_by = m.Task.status
+		qq_group_by = m.Task.status
 
 	elif what==c.t_users:
 		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.usernames), m.Task.usernames]
-		tw_group_by = m.Task.usernames
+		qq_group_by = m.Task.usernames
 
 	elif what==c.t_project:
 		# If showing users tasks only, simply show whatever is assigned to her.
@@ -102,12 +102,12 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 		##	    ['projectname','is', restrict_to_active_projects()])
 		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.project_id), m.Task.project_id]
-		tw_group_by = m.Task.project_id
+		qq_group_by = m.Task.project_id
 
 	elif what.startswith('step'):
 		logger.nag('Count/group by '+what)
 		columns = [func.count(m.Task.step), m.Task.step]
-		tw_group_by = m.Task.step
+		qq_group_by = m.Task.step
 		if what == c.t_steps_asset:
 			conditions.append(['link_type', 'is', 'Asset'])
 		else:
@@ -121,13 +121,15 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 			conditions.append(
 			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
 
-	args = dict(conditions = filters['conditions'],
-                columns = columns,
-                tw_group_by = [tw_group_by],
-                dates = (filters.get(c.t_dates)
-	                     if tsb_debug.TASK_DATEFILTERS else None),
-                text_search = filters[c.sidebar_textSearch],
-                query_name = 'q::task.sidebar.BuildBoxQuery (%s)' % what)
+	args = {
+		'conditions':  filters['conditions'],
+		'columns':     columns,
+		'qq_group_by': [qq_group_by],
+		'dates':       (filters.get(c.t_dates)
+						if tsb_debug.TASK_DATEFILTERS else None),
+		'text_search': filters[c.sidebar_textSearch],
+		'query_name': 'q::task.sidebar.BuildBoxQuery (%s)' % what
+	}
 	# this included exclude_omitted = False -  why would we do that?
 
 	logger.debug("BuildBoxQuery__FIND/%s - call api.find to build query" % what)

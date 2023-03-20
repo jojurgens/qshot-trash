@@ -113,7 +113,16 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 
 	return rvio_job
 
-def execute_rvio_job(source, dest, audio, start, end, fps, codec='dnxhd', width=1920, height=1080, **kwargs):
+def execute_rvio_job(source, # type: Path
+					 dest,   # type: Path
+					 audio,  # type: Path
+					 start,  # type: int
+					 end,    # type: int
+					 fps,    # type: int
+					 codec = 'dnxhd',
+					 width = 1920,
+					 height = 1080,
+					 **kwargs):
 	'''"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
 	[ "N:/heltsuper/feature/output/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/feature/footage/q003.0/audio/q003.0_s001.0_v001.wav" ]
 	-v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
@@ -208,7 +217,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		jobdata['OnJobComplete'] = 'Delete'
 
 	plugindata = {
-		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.7.0\qshot\apps\export_versions_to_mov\cmd_update_qshot2.py',
+		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.9.0\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
 		'Arguments': qshot_args,
 		'Version': 2.7
 	}
@@ -237,7 +246,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		return job
 
 def execute_qshot_job(version, outpath):
-	import qshot.apps.export_versions_to_mov.cmd_update_qshot2 as cmd
+	import qshot.apps.export_versions_to_mov.cmd_update_qshot as cmd
 	cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 
 def _get_extra_info(version):

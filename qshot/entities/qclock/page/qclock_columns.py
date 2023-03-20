@@ -204,7 +204,7 @@ class IconColumn(qgrid.columns.Column):
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
-			'nicename':    'basj',
+			'nicename': '',
 		    'width': 30,
 			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
 		}

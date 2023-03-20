@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
 
-from __future__ import print_function, division, absolute_import
+from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
 

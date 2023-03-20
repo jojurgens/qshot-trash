@@ -79,9 +79,9 @@ class QClock(app_core.App):
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self,
-				 user  = None, # type: qshot.api.UserEntity | dict | int | str # type: ignore
-				 date  = None, # type: dt.datetime # type: ignore
-				 week  = None, # type: int # type: ignore
+				 user  = None, # type: qshot.api.UserEntity | dict | int | str | None
+				 date  = None, # type: dt.datetime | None
+				 week  = None, # type: int | None
 	             attach_errorlogger = True,
 				 report_exceptions = 'dev' not in __file__.lower(),
 	             parent_app = None,
@@ -415,11 +415,11 @@ class QClock(app_core.App):
 		return task
 
 	def set_task_status(self,
-						rows, # type: list[QClockRow]
+						taskworks, # type: list[QClockRow]
 						status # type: str
 						):
 		# Quick'n dity hack
-		task_ids = [tw.qr_task['id'] for tw in rows]
+		task_ids = [tw.qr_task['id'] for tw in taskworks]
 		tasks = qshot.api.find('Task', id=task_ids, map_entity=True)
 		for t in tasks:
 			t.setattr('status', status)
@@ -705,6 +705,9 @@ def _assert_running_gui(app):
 	return True
 
 def window_factory(parent = None,
+				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
+				   date  = None, # type: dt.datetime | None
+				   week  = None, # type: int | None
 				   filters = None,
 				   splashscreen = True,
 				   report_exceptions = 'dev' not in __file__.lower(),
@@ -717,6 +720,7 @@ def window_factory(parent = None,
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	args = _argparser().parse_args().__dict__ # experimental
+	args.update({'user': user, 'date': date, 'week': week})
 
 	qclock_app = QClock(report_exceptions=report_exceptions,
 						running_gui=True,

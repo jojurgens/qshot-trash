@@ -94,8 +94,8 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 
 
 	def _get_image_sequence_template(self, **kwargs):
-		qshot.RAISE_HELL('Deprecated ProjectPaths method')
-		pth = self._ppget(**kwargs)
+		#qshot.RAISE_HELL('Deprecated ProjectPaths method')
+		pth = self._do_get(**kwargs)
 
 		if 'format' in kwargs: # is this in use?
 			if kwargs['format'].startswith('.'):
@@ -111,7 +111,7 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 	def get_compfile(self, seqname='', shotname='', version='VERSION', check_disk=True):
 		qshot.RAISE_HELL('Deprecated ProjectPaths method')
 
-		template = self._get('compfile', seqname, shotname, version=version)
+		template = self._do_get('compfile', seqname, shotname, version=version)
 		template = PATH(template)
 
 		if version in ('', None, 'VERSION') and check_disk:
@@ -161,10 +161,10 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 		seqname = seqname or self.seqname
 
 		if 'project' in what or (not seqname and 'seq' not in what):
-			tpl = self._get('comp_template_project')
+			tpl = self._do_get('comp_template_project')
 
 		elif 'seq' in what:
-			tpl = self._get('comp_template_seq', seqname)
+			tpl = self._do_get('comp_template_seq', seqname)
 
 		else:
 			tpl = self.get_comp_template(seqname, 'comp_template_seq')
