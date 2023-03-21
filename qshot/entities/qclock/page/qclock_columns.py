@@ -1,3 +1,4 @@
+import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import qgrid
@@ -6,6 +7,7 @@ from qshot.entities.task.page.task_columns import TaskStepColumn
 import qshot.config.tasks as config_tasks
 import qshot.apps.qclock.config as clockconfig
 import qshot.gui.columns.status
+from qshot.entities.qclock.page import qclock_columns_scratch
 
 
 if qshot.TYPE_CHECKING:
@@ -45,7 +47,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			('title', 'Project/Activity',  'str', True,
 			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-			StatusColumn('qr_status', gridConfig=gridConfig),
+			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
 			DayColumn('mon', columnGroup='Days'),
 			DayColumn('tue', columnGroup='Days'),
@@ -170,32 +172,9 @@ class DayColumn(qgrid.columns.Column):
 		}
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
-		commentstr = id = daystr = 'na'
-		if day:
-			if day.get('placeholder'):
-				daystr = '<font color=red><b>placeholder</font></b>'
-				commentstr = ''
-			else:
-				daystr = day.tw_date.strftime('%A, %B %d')
-				commentstr = ('<br><i>%s</i><br>'  % day.tw_comment)
-
-		html = (u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-				u'{qr_project_name}<br>'
-				u'{day}'
-				u'{commentstr}'
-				.format(day=daystr, commentstr=commentstr, **rowDataX))
-		import pprint
-		if day.get('placeholder'):
-			html += '<pre>%s</pre>' % pprint.pformat(day)
-		else:
-			html += (
-				u'<b>TaskWork:</b> {tw_name} ({tw_id})'
-				u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-				u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-				u'<font color=grey> #k237s</font>'
-			).format(**day)
-		return html
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 
 
 class IconColumn(qgrid.columns.Column):

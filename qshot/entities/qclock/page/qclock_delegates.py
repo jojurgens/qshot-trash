@@ -1,14 +1,14 @@
 from __future__ import division
-
+from qshot.qsix import reload
 import datetime as dt
 
-import qshot
 from qshot import qgrid, TYPE_CHECKING
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
 
 from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
+from . import qclock_columns_scratch
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -87,23 +87,10 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 class DayDelegate(HoursDelegate):
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-
-		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
-			self, painter, option, index, columnConfig,
-			itemX, colConfigX, rowDataX, cellDataX)
-
-		if columnConfig.code in rowDataX.qr_days:
-				day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
-				try:
-					if day.tw_date == dt.date.today():
-						# highlight current day
-						fontColor = self._colors['yellow']
-				except:
-					if day['date'] == dt.date.today():
-						# highlight current day
-						fontColor = self._colors['yellow']
-
-		return fontColor, bgColor
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.getColors2019(self, painter, option, index, columnConfig,
+													  itemX, colConfigX, rowDataX, cellDataX)
 
 	def createEditor(self, parent, option, index):
 		editor = super(DayDelegate, self).createEditor(parent, option, index)
