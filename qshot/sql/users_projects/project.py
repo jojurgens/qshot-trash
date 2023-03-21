@@ -35,7 +35,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
-	department   = sq.Column(sq.Integer, server_default=0)
+	department   = sq.Column(sq.Integer, server_default="0")
 
 	fm           = sq.Column(sq.Integer,        nullable=True,
 							 doc='ID of corresponding entry in FileMaker')

@@ -443,7 +443,7 @@ def create_demo_project(name='demo_project'):
 		return existing_project[0]
 
 	if not m.Project.find(m.Project.code==code):
-		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
+		sys.path.append(os.path.join(qshot.PACKAGE_ROOT, 'tests'))
 		import _setup_testdata
 		projectdata = {
 		    'code': name.replace(' ', '_').lower(),

@@ -215,7 +215,7 @@ class ShotVersions(object):
 		versionstypes = dict((pr, []) for pr in priority_order)
 
 		# FixMe: This fails if sorting by date and it is None
-		shot_versions = sorted(shot_versions, key=lambda v: v['newest'])
+		shot_versions = sorted(shot_versions, key=lambda v: v['newest'] or 0)
 		for v in shot_versions:
 			if v['step'] in dconf.playback_by_date__exclude_steps.getconf(projectname):
 				# Versions whose steps are ignored (usually Vfxm Cloth Sim, etc)

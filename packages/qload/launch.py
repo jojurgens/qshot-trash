@@ -101,7 +101,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	return app, gui
 
 def _main():
-	app, gui = launch(project='pipepath') # type: ignore
+	app, gui = launch(project=_PROJECTNAME) # type: ignore
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:

@@ -1,5 +1,6 @@
 import os, os.path as op
 import datetime as dt
+os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['QSHOT_SQLITE'] = '1'
 os.environ['QSHOT_SQLITE_FILE'] = sqlitefile = op.join(op.dirname(__file__), '_qclock_sqlite_test.db')
 
@@ -99,6 +100,6 @@ if not project:
 	print(taskworks)
 
 from qshot.apps.qclock.app import window_factory
-kuk = window_factory(user=user)
+kuk = window_factory(user=user, report_exceptions=False)
 ##from  qshot.qt.QtGui import QApplication
 #QApplication.installEventFilter

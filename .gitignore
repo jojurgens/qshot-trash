@@ -65,3 +65,5 @@ credentials.py
 /qshot/qgrid
 /qshot/qgrid3
 /qshot/lib/qpath/_py3path.py
+qshot/.DS_Store
+*.db

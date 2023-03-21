@@ -4,3 +4,4 @@ rollbar
 sqlalchemy==1.4.*
 requests
 pyaml
+qtpy
