@@ -96,11 +96,11 @@ _PYSIDE  = _PYSIDE2
 _QT5     = _PYQT5 or _PYSIDE2
 
 def startup(applyStyle='dark', getQtModules=False):
-		#if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
-		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
-        #
-		#if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
-		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+	if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
+		QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+
+	if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
+		QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
 
 	if QT_VERSION in ('PyQt5', 'PySide2'):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
