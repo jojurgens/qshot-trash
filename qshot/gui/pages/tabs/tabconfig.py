@@ -52,7 +52,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': '1ee1e'}])
 
-		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
+		if pageType=='Asset':# and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()
 
 		if pageType in ('Asset', 'Shot', 'Element'):
