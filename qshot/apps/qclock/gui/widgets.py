@@ -44,21 +44,27 @@ class Header(QtGui.QWidget):
 		super(Header, self).showEvent(e)
 
 class BatchSetValue(FunkyDialog):
+	goForItBaby = QtCore.Signal(str, float)
 	def __init__(self, parent, app, rows, day):
 		super(BatchSetValue, self).__init__(parent)
 		with qtw.VBoxLayout(self) as lay:
 			self.setLayout(lay)
 			date = day.tw_date
-			qtw.Label(
-				self,
-				'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows))
-			)
+			qtw.Label(self,
+					  'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows)))
 			qtw.Label(self, '')
-			rbAll = qtw.RadioButton(self, 'Set same value on all',
-									   checkable=True, checked=True)
-			rbDistribute = qtw.RadioButton(self, 'Distribute value across all',
+			self.rbSame = qtw.RadioButton(self, 'Set same value on all selected',
+										  checkable=True, checked=True)
+			self.rbDivide = qtw.RadioButton(self, 'Divide value across all on all selected',
 							checkable=True, checked=False)
-			value = qtw.DoubleSpinBox(self, 0)
-			value.setFocus()
+			self.value = qtw.DoubleSpinBox(self, 0)
+			self.value.setFocus()
 
-			qtw.PushButton(self, 'Save not implemented yet. Sorry')
+			qtw.PushButton(self, 'Save', clicked=self.accept)
+
+	def accept(self):
+		self.goForItBaby.emit(
+			'same' if self.rbSame.isChecked() else 'divide',
+			self.value.value()
+		)
+		self.close()

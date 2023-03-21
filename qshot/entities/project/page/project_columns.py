@@ -34,6 +34,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('pitch',             '',              'bool',     True,     {'hidden': True}),
 			('qshot',             '',              'bool',     True,     {'hidden': True}),
+			('department',        '',              'int',      True,     {'hidden': True}),
 
 			('resolution',        '',              'str',      True,     {'hidden': False}),
 			('fps',               '',              'int',      True,     {'hidden': False}),
@@ -79,6 +80,23 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		        'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
 		    }
 		}
+
+
+##	def addContextMenus(self):
+##		from qshot.gui.widgets.value_widgets import CellValueMenu
+##		contextmenus = {
+##			' ':      CellValueMenu,
+##		}
+##
+##		for code, col in columns_by_name.items():
+##			if not columns_by_name[code].get('cellContextMenu')\
+##			   and contextmenus.get(code):
+##				columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+##				columns_by_name[code]['showMenuOnDoubleClick'] = True
+##
+##		if self.gridConfig.get('thisIsGoddamnFormGrid'):
+##			for c in self.columns:
+##				c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
 
 import qshot.api.config as api_config
