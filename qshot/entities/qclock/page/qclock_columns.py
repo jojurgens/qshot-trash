@@ -68,7 +68,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 			('qr_taskwork_ids',    '',                    'int',   False,  debug),
-			('qr_code',               'Code',                'str',   False,  debug),
+			('code',               'Code',                'str',   False,  debug),
 			('qr_data_type',       'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
 
 		]
@@ -125,10 +125,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
 			**data
 		)
+
 		return {
 			'value': data.qr_taskgroup_label,
 			'display': html,
-			'sort': data.qr_code,
+			'sort': data.code, # qr_code
 			'group': data.qr_project_name
 		}
 
@@ -204,7 +205,7 @@ class IconColumn(qgrid.columns.Column):
 		entry = {
 		    'value':   '',
 		    'display':  '',
-			'sort': rowDataX.qr_code,
+			'sort': rowDataX.code, # qr_code
 		    'pixmap':  pixmap,
 		    'hello':   '1s2qs2eed'
 		}

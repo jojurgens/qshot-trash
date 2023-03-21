@@ -34,7 +34,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('pitch',             '',              'bool',     True,     {'hidden': True}),
 			('qshot',             '',              'bool',     True,     {'hidden': True}),
-			('department',        '',              'int',      True,     {'hidden': True}),
+			('department',        '',              'int',      False,     {'hidden': True,
+																		  'dataSetter': departmentDataSetter,
+																		  'cellContextMenu': departmentMenuFactory,
+																		  'showMenuOnDoubleClick': True,}),
 
 			('resolution',        '',              'str',      True,     {'hidden': False}),
 			('fps',               '',              'int',      True,     {'hidden': False}),
@@ -157,3 +160,27 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'code':      'project_type',
 	    'listValues': projconfig.project_types(as_dict=True),
 	})
+
+from qshot.gui.widgets import value_widgets
+from qshot.api.cache import GigaCache
+DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
+
+def departmentMenuFactory(view):
+	menu = value_widgets.CellValueMenu(view,
+									   dataFormat = 'dict',
+									   displayKey = 'label',
+									   saveKey = 'value',
+									   showAddAction = False,
+									   data = DEPARTMENTS)
+	return menu
+
+
+def departmentDataSetter(_, __, colConfig, rowData):
+	value = rowData[colConfig.code]
+	depts_by_id = {x['value']: x['label'] for x in DEPARTMENTS}
+	return {
+		'value':   value,
+		'display': depts_by_id.get(value, ''),
+		'group':   depts_by_id.get(value, 'None'),
+		'sort':    value
+	}

@@ -21,13 +21,9 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	if _qshot.database_config().test_db:
-		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
-		#sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
-		#sync_date   = sq.Column(sq.DateTime,    doc = "Date of last sync with Tidsbanken")
-	else:
-		client       = sq.Column(sq.Unicode(256), nullable=True,
-								 doc='Deprecated - will be replaced with Brand')
+	if not _qshot.database_config().test_db:
+		client = sq.Column(sq.Unicode(256), nullable=True,
+						   doc='Deprecated - will be replaced with Brand')
 
 	brand        = sq.Column(sq.Unicode(256),   default=u'')
 	campaign     = sq.Column(sq.Unicode(256),   default=u'')
@@ -39,9 +35,11 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'') # this should be named tagstr!
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	department   = sq.Column(sq.Integer, server_default=0)
 
 	fm           = sq.Column(sq.Integer,        nullable=True,
-							 doc='ID of corresponding entry in FileNaker')
+							 doc='ID of corresponding entry in FileMaker')
+	tb           = sq.Column(sq.Integer, doc = 'Tidsbanken id')
 	qshot        = sq.Column(sq.Boolean, default=True)
 
 	# production info

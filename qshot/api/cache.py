@@ -725,11 +725,9 @@ class GigaCache(object):
 
 	@classmethod
 	def get_column_defaults(cls, project_id, entity_type, column_name, refresh=False, get_values=True):
-
-
 		key = (entity_type, column_name, project_id)
 		if key not in cls._column_defaults or refresh:
-			project_clause = 'AND project_id=%s' if project_id else ''
+			project_clause = 'AND project_id=%s' % project_id if project_id else ''
 			querystr = (
 			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 {project_clause}"
 			            " AND entity_type='{entity_type}' AND column_name='{column_name}'"
