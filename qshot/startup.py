@@ -177,17 +177,20 @@ class LoggedInUser(object):
 		return usr
 
 
-def create_default_user(name='unittest-user', commit=False):
+def create_default_user(name='', commit=False):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
 	global USERNAME
 	os.environ['DONT_SET_USER'] = '1'
-	if os.name=='nt':
-		os.environ['USER'] = name
+	if not name:
+		name = os.getenv('USER', os.getenv('USERNAME', '')).lower()
 	else:
-		os.environ['USERNAME'] = name
+		if os.name=='nt':
+			os.environ['USER'] = name
+		else:
+			os.environ['USERNAME'] = name
 
 	import qshot
 	import qshot.startup as startup

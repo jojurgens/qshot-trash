@@ -13,7 +13,7 @@ try:
 except:
 	from qshot.apps.qclock import config as qclock_config
 	from qshot.apps.qclock.datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
-
+from qshot.sql.helpers import print_query
 
 TASKGROUP_QUERY = """
 SELECT /* hello: 23djk028 */
@@ -39,6 +39,11 @@ WHERE prj.id={project_id}
 ORDER BY tgdef.category, tgdef.label
 """.strip()
 
+if qshot.database_config().sqlite:
+	from ...api import _sqlite_check
+	_sqlite_check()
+	TASKGROUP_QUERY = TASKGROUP_QUERY.replace('IF', 'IIF')
+
 class Reader(object):
 	_log = loggers.getLogger(__name__ + '.Reader')
 
@@ -54,7 +59,13 @@ class Reader(object):
 			if prj.year is None or prj.year < 2022:
 				continue
 			data = prj.__dict__.copy()
-			data['_is_qshot'] = prj.submenu.lower() != 'Qore'
+
+			if qshot.database_config().sqlite:
+				# project.submenu is a custom column - not implemented for SqLite
+				data['_is_qshot'] = True
+			else:
+				data['_is_qshot'] = prj.submenu.lower() != 'Qore'
+
 			data['_is_active'] = prj.status == 'Active'
 			data['icon'] = self._get_project_icon(data)
 			projects.append(data)

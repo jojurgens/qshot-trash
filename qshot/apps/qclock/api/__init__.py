@@ -1,2 +1,8 @@
+def _sqlite_check():
+	from  distutils.version import LooseVersion
+	import sqlite3
+	if LooseVersion(sqlite3.sqlite_version) < LooseVersion('3.32.0'):
+		raise RuntimeError('Need at least SqLite 3.32.0 - try with Python 3.11')
+
 from .api import save_weekview_entries
 from .reader import get_weekview_hours, get_project_icon

@@ -1,3 +1,4 @@
+import qshot
 from qshot.qsix import map2
 from qshot.sql import session
 from sqlalchemy.sql import text
@@ -84,6 +85,11 @@ GROUP BY taskwork.id
 ORDER BY TaskWork.code DESC
 
 """.strip()
+
+if qshot.database_config().sqlite:
+	from . import _sqlite_check
+	_sqlite_check()
+	QUERY = QUERY.replace('IF', 'IIF')
 
 
 def execute(

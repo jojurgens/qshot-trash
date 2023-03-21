@@ -11,6 +11,10 @@ There are several ways of forcing which MySQL database Qshot should use
 
 Note that the database must be selected on startup - it can not be changed during a Qshot session.
 
+For testing with SqLite, pass ``-sqlite`` or set ``QSHOT_SQLITE=1``. To
+persist the SqLite database to disk, also pass -sqllite_file <path> or set
+``QSHOT_SQLITE_FILE=<path>``. Note that not all of Qshot will work
+properly with SqLite unless you do this.
 """
 #|Cmd arg   | Env var |  Info
 #|--|--|--|

@@ -1,3 +1,4 @@
+import datetime as dt
 import qshot.thumbnail
 from qshot.qsix import unicode
 from qshot import sdict, TYPE_CHECKING
@@ -39,7 +40,11 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_id                 = data['id'] # type: int
 		self.tw_code               = data['code'] # type: int
 		self.tw_name               = data['name'] or '' # type: str
-		self.tw_date               = data['date'] # type: dt.datetime
+		if qshot.database_config().sqlite:
+			self.tw_date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
+		else:
+			self.tw_date               = data['date'] # type: dt.datetime
+
 		self.tw_step               = data['step'] or '' # type: str
 		self.tw_hours              = data['hours'] or 0.0 # type.float
 		self.tw_comment            = data['comment'] or '' # type: str
