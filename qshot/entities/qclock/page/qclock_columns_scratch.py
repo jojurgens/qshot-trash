@@ -1,0 +1,98 @@
+from __future__ import division
+
+import datetime as dt
+
+import qshot
+from qshot import qgrid, TYPE_CHECKING
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
+import qshot.gui.columns.icon_columns as icon_columns
+
+from qshot.apps.qclock.config import SHOW_COMMENT_POPUP
+import datetime as dt
+
+import qshot
+from qshot.entities.task.page.task_columns import TaskStepColumn
+import qshot.config.tasks as config_tasks
+import qshot.apps.qclock.config as clockconfig
+import qshot.gui.columns.status
+
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+
+if TYPE_CHECKING:
+	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
+
+if 1:
+	def getColors2019(self, painter, option, index, columnConfig,
+                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+		today = dt.date.today()
+		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
+			self, painter, option, index, columnConfig,
+			itemX, colConfigX, rowDataX, cellDataX)
+
+		if columnConfig.code in rowDataX.qr_days:
+			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+			date = _to_date(day.tw_date)
+			if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
+				# activity has ended
+				bgColor = QtGui.QColor('#383f45')
+				if date == today:
+					fontColor = QtGui.QColor('#6eaa86')
+				else:
+					fontColor = QtGui.QColor(127, 127, 127)
+			elif date == today:
+				# today's column
+				bgColor = QtGui.QColor('#3d7051')
+			elif date > today:
+				# the future
+				bgColor = QtGui.QColor('#2e3e4e')
+			else:
+				# the past
+				bgColor = QtGui.QColor('#3a637c')
+		else:
+			bgColor =  QtGui.QColor('#214365')
+
+		return fontColor, bgColor
+
+def _to_date(date):
+	if isinstance(date, dt.datetime):
+		return date.date()
+	return date
+
+
+if 1:
+	def toolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+		today = dt.date.today()
+		day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
+		commentstr = id = daystr = 'na'
+		if day:
+			daystr = day.tw_date.strftime('%A, %B %d')
+			if day.get('placeholder'):
+				commentstr = ''
+			elif day.tw_comment:
+				commentstr = ('<br><i>%s</i><br>'  % day.tw_comment)
+			else:
+				commentstr = ''
+
+		html = (u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
+				u'{qr_project_name}<br>'
+				u'{day}'
+				u'{commentstr}'
+				.format(day=daystr, commentstr=commentstr, **rowDataX))
+
+		if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
+			html += '<br><b>Activity ended</b>'
+		elif rowDataX.qr_taskgroup['start_date'] and rowDataX.qr_taskgroup['start_date'] > today:
+			html += '<br><b>Activity not started</b>'
+		#import pprint
+		#if day.get('placeholder'):
+		#	html += '<pre>%s</pre>' % pprint.pformat(day)
+		#else:
+		#	html += (
+		#		u'<b>TaskWork:</b> {tw_name} ({tw_id})'
+		#		u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
+		#		u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+		#		u'<font color=grey> #k237s</font>'
+		#	).format(**day)
+		return html
