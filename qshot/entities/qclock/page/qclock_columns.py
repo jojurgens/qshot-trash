@@ -155,22 +155,7 @@ class DayColumn(qgrid.columns.Column):
 			**kwargs)
 
 	def dataSetter(self, x, xx, colConfigX, rowDataX):
-		suffix = ''
-
-		day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
-		if not day:
-			return {'value': 0, 'display': 'nd' if qshot.DEBUGMODE else ''+suffix}
-
-		if day.get('placeholder'):
-			display = ''#.' if qshot.DEBUGMODE else ''
-			return {
-			    'value': 0,
-			    'display': display+suffix
-			}
-		return {
-			'value': day.tw_hours,
-			'display': _formatFloat(day.tw_hours) + suffix
-		}
+		return qclock_columns_scratch.dayColumn_dataSetter(self, x, xx, colConfigX, rowDataX)
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		#if 'dev' in __file__:

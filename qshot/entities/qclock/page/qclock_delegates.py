@@ -85,13 +85,6 @@ class HoursDelegate(qgrid.delegates.BaseDelegate):
 		return fontColor, bgColor
 
 class DayDelegate(HoursDelegate):
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		#if 'dev' in __file__:
-		#	reload(qclock_columns_scratch)
-		return qclock_columns_scratch.getColors2019(self, painter, option, index, columnConfig,
-													  itemX, colConfigX, rowDataX, cellDataX)
-
 	def createEditor(self, parent, option, index):
 		editor = super(DayDelegate, self).createEditor(parent, option, index)
 		editor.setFocusPolicy(Qt.StrongFocus)

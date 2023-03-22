@@ -478,26 +478,45 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		'''
 		if TIMING:
 			tm_total = time.time()
-		if self.gridColors2016['colors_updated_by_gui']:
+		if self.gridColors2016['colors_updated_by_gui']: # Some kind of hack that works with the Color Editor. That is currently dead. But leavbing this here as a reminder...
 			self.cachedColors()
 		if not self._cachedColors:
 			# the contents of this is lost when running qdebug.refresh()
 			self.cachedColors()
 		COLORS = self._cachedColors
-		COLORS2 = self._cachedColors2
+		##COLORS2 = self._cachedColors2 - dict with color names, but dom't think it's used much
 
 		self.__colorWhere = 0
 
-		if columnConfig:
+		cellBgColorConfig = False
+		cellFgColorConfig = False
+		if cellDataX:
+			# 2023: Specifying colors in cell config. Much much cleaner, but needs
+			# to work with caching, and the rest of this poop should be deprecated
+			if cellDataX.get('backgroundColor'):
+				color = cellDataX['backgroundColor']
+				COLORS.update({
+					'ShitballsOnFire':               True,
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
+				})
+				cellBgColorConfig = True
+
+			if cellDataX.get('foregroundColor'):
+				fontColor = cellDataX['foregroundColor'].QColor
+				cellFgColorConfig = True
+
+		if columnConfig and not cellBgColorConfig:
 			self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
-
-		if columnConfig and columnConfig.textColor:
-			if 'textColor_qcolor' not in columnConfig:
-				columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
-			fontColor = columnConfig.textColor_qcolor
-		else:
-			fontColor = COLORS['cachedColors_fontColor']
+		if not cellFgColorConfig:
+			if columnConfig and columnConfig.textColor:
+				if 'textColor_qcolor' not in columnConfig:
+					columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
+				fontColor = columnConfig.textColor_qcolor
+			else:
+				fontColor = COLORS['cachedColors_fontColor']
 		# moved entity_type specific things to qgrid\_deprecated\deprecated_2018_delegates.py
 
 # Well, this was a surprise: Checking hover and selected is actually a bit heavy.
@@ -592,9 +611,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			if color and colName not in COLORS:
 				COLORS.update({
 					colName: True,
-					'cachedColors_rowLightRefactor':        color,
-					'cachedColors_rowDarkRefactor':         color.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':        color.hsvChange(0, 15, -10)
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
 				})
 		elif 'Shot>sm_schedule' not in COLORS \
 			 and (colName.startswith('sched_')\
@@ -611,7 +630,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		elif columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in COLORS:
-				color = Color2((72,63,77))
+				color = Color2((72, 63, 77))
 				color = Color2(qtstylecolors.editSummary.gridBackground)
 				COLORS.update({
 					'Shot>editorial': True,
@@ -634,20 +653,20 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
-				#colorConfig = qtstyle.colors.taskSummary.gridBackground
 				color = Color2(qtstyle.colors.taskSummary.gridBackground)
 				COLORS.update({
 					'task':      True,
 					'cachedColors_rowLightRefactor':  color,
 					'cachedColors_rowDarkRefactor':   color.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':  color.hsvChange(0, 15, -10)
+					'cachedColors_rowHover':          color.hsvChange(0, 15, -10)
 				})
-
 
 		if TIMING:
 			tm = time.time()-tm
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm
+
+
 # not in use yet
 ##	def isHovered(self, option, data):
 ##		return self.delegateConfig['hoverRows']\

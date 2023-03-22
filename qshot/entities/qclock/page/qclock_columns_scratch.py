@@ -24,36 +24,71 @@ if TYPE_CHECKING:
 	from qshot.apps.qclock.api.mega_shitball_query import TaskWorkEntry, DayPlaceHolder
 
 if 1:
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		today = dt.date.today()
-		fontColor, bgColor = qgrid.delegates.BaseDelegate.getColors2019(
-			self, painter, option, index, columnConfig,
-			itemX, colConfigX, rowDataX, cellDataX)
 
+	def _formatFloat(value, zero=''):
+		if not value:
+			return zero
+		else:
+			decimal = str(value).split('.')[1]
+			if len(decimal)==1 and decimal=='0':
+				valuestr = str(int(value))
+			else:
+				valuestr = str(value)
+		return valuestr
+
+	from qshot.qt.color import Color2
+
+	def dayColumn_dataSetter(self, x, xx, columnConfig, rowDataX):
+		suffix = ''
+		today = dt.date.today()
+
+		day = rowDataX.qr_days.get(columnConfig.code) # type: TaskWorkEntry
+		foregroundColor = None
 		if columnConfig.code in rowDataX.qr_days:
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
 			date = _to_date(day.tw_date)
 			if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
 				# activity has ended
-				bgColor = QtGui.QColor('#383f45')
+				bgColor = Color2('#383f45')
 				if date == today:
-					fontColor = QtGui.QColor('#6eaa86')
+					foregroundColor = Color2('#6eaa86')
 				else:
-					fontColor = QtGui.QColor(127, 127, 127)
+					foregroundColor = Color2((127, 127, 127))
 			elif date == today:
 				# today's column
-				bgColor = QtGui.QColor('#3d7051')
+				bgColor = Color2('#3d7051')
 			elif date > today:
 				# the future
-				bgColor = QtGui.QColor('#2e3e4e')
+				bgColor = Color2('#2e3e4e')
 			else:
 				# the past
-				bgColor = QtGui.QColor('#3a637c')
+				bgColor = Color2('#3a637c')
 		else:
-			bgColor =  QtGui.QColor('#214365')
+			bgColor =  Color2('#214365')
 
-		return fontColor, bgColor
+		if not day:
+			display = 'nd' if qshot.DEBUGMODE else ''
+			cellConfig = {
+				'value': 0,
+				'display': display + suffix
+			}
+
+		elif day.get('placeholder'):
+			display = ''#.' if qshot.DEBUGMODE else ''
+			cellConfig = {
+			    'value': 0,
+			    'display': display + suffix
+			}
+		else:
+			cellConfig = {
+				'value': day.tw_hours,
+				'display': _formatFloat(day.tw_hours) + suffix
+			}
+		cellConfig['backgroundColor'] = bgColor
+		cellConfig['foregroundColor'] = foregroundColor
+		cellConfig['hello'] = 'd0ehd0'
+
+		return cellConfig
 
 def _to_date(date):
 	if isinstance(date, dt.datetime):
