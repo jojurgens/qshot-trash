@@ -32,12 +32,12 @@ def find(args):# dict):
             columns.append('_thumbnail')
 
     if isinstance(args.get('filters'), dict):
-        entities = api_find(entity_type.capitalize(),
+        entities = api_find(entity_type,
                             columns = columns,
                             map_entity=False,
                             **args['filters'])
     else:
-        entities = api_find(entity_type.capitalize(),
+        entities = api_find(entity_type,
                             args.get('filters'),
                             columns = columns,
                             map_entity=False)
@@ -72,5 +72,5 @@ def baked_query(args):
 def get_csv(project, entity_type):
     from qshot.apps.export_data import export_entitylist
     reload(export_entitylist)
-    text = export_entitylist.export_assets(project, entity_type.capitalize())
+    text = export_entitylist.export_assets(project, entity_type)
     return text
