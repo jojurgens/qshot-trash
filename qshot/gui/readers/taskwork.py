@@ -18,14 +18,15 @@ PRTIME= loggers.print_timing
 HRS_PER_DAY = 7.5 # dbconfig
 
 
-def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debug=False, inject=True):
+def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
+                         COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=False, inject=True):
 	if not tasks:
 		return
 	if taskworks is None:
 		taskworks, shots_seqs = get_taskworks(link_type, tasks)
 	result = {}
 	for t in tasks:
-		if debug:
+		if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
 			taskwork_keys = ['remain1_days', 'remain1_hours', 'remain2_days', 'remain2_hours',
 		                     'remain_total_days', 'timelogs', 'worked1_days', 'worked1_hours',
 		                     'worked2_days', 'worked2_hours', 'worked_total_days']
@@ -45,7 +46,7 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debu
 
 			merge_hours = _merge_qore_triptex_hours(t, task_timelogs,
 				                                    delete_none_asset_entries=False)
-			if debug:
+			if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
 				if orig_data != merge_hours:
 					qshot.RAISE_HELL('taskwork refactor fail, oh no')
 					return
@@ -80,7 +81,7 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debu
 				#'remain_total_hours': remaining * 7.5,# deprecated
 				c.TASK_REMAIN:        remaining
 			}
-			if debug:
+			if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
 				wrongnesses = []
 				for k, v in ugly_merge_placeholder.items():
 					if orig_data[k] != v:
