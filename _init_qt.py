@@ -89,11 +89,11 @@ def startup(applyStyle='dark', getQtModules=False):
 	elif QT_VERSION=='PySide2':
 		from PySide2 import QtCore, QtWidgets, QtGui
 
-		#if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
-		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
-        #
-		#if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
-		#	QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+		if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
+			QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+
+		if hasattr(QtCore.Qt, 'AA_UseHighDpiPixmaps'):
+			QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
 
 	else:
 		from PySide import QtCore, QtGui
