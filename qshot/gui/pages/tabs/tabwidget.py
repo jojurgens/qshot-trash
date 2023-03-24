@@ -385,7 +385,10 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			except TypeError:
 				# figure out later (Asset/Note panel)
 				kwargs.pop('passPageWholeWay', None)
-				func(secretArg='strutsetryne', **kwargs)
+				try:
+					func(secretArg='strutsetryne', **kwargs)
+				except:
+					func(**kwargs)
 				self._log.warn('ERROR 2020: page to subtab argument')
 
 		for tab in visibleTabs:

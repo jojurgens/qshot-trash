@@ -387,7 +387,7 @@ class GridLoader(object):
 			                self.daddyGrid.model().modelSortConfig['name'].split(':')[-1])
 			tm = time.time()
 			result = rd.fetch_linked_tasks(entity_type, entity_list,
-												  caller='_loadTasks2')
+										   caller='_loadTasks2')
 			self._loadtime.debug('GET TASK SHIT: {0:.2f} sec'.format(time.time()-tm))
 			for e in entity_list:
 				e['tasks'] = result['tasks_by_entity'].get(e['id'], [])
