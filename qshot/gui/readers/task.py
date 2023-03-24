@@ -18,13 +18,29 @@ _NO_VALUE = qshot._NO_VALUE
 import qshot.config.dbconfig as dconf
 
 HRS_PER_DAY = 7.5 # dbconfig
+_NO_TASKWORKS = {
+	'remain1_days': 0,
+	'remain1_hours': 0.0,
+	'remain2_days': 0.0,
+	'remain2_hours': 0,
+	'remain_total_days': 0.0,
+	'timelogs': [],
+	'worked1_days': 0,
+	'worked1_hours': 0.0,
+	'worked2_days': 0.0,
+	'worked2_hours': 0,
+	'worked_total_days': 0.0
+}
+_TASKWORKS_MAX_TASKCOUNT = 1500
 
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
-def find_tasks(filters, limit=None, query_name=''):
+def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 	"""
 	When fetching tasks as individual rows in the Task page, we use find_tasks()
 	When fetching tasks for the task summary columns in the Asset, Seq and Shot pages,
 	  we use fetch_linked_tasks()
+
+	``use_seq_id`` is for an evil fucking bugfix
 	"""
 	if isinstance(filters, list):
 		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
@@ -39,31 +55,38 @@ def find_tasks(filters, limit=None, query_name=''):
 	                      caller='reader.find_tasks',
 	                      query_name=query_name,
 	                      **filters)
-	tm = time.time()
-
 	if tasks:
-		tasks_by_linktype = {}
 		for t in tasks:
 			if '_note_count' in t and 'note_count' not in t:
 				t['note_count'] = sqh.json_decode(t['_note_count'], force_json=True)
 			else:
 				t['note_count'] = None
+			t.update(_NO_TASKWORKS)
 
+	if len(tasks) < _TASKWORKS_MAX_TASKCOUNT:
+		tasks_by_linktype = {}
+		for t in tasks:
 			ltyp = t['link_type']
 			tasks_by_linktype.setdefault(ltyp, [])
 			tasks_by_linktype[ltyp].append(t)
 
 		for ltyp, tasks_of_type in tasks_by_linktype.items():
-			if ltyp in ('stupid_tasknote_hack', 'Shot'):
+			if ltyp in ('stupid_tasknote_hack',):
 				taskworks = {}
 			else:
-				taskworks, _ = twread.get_taskworks(ltyp, tasks_of_type)
+				taskworks, seqs_shots = twread.get_taskworks(ltyp, tasks_of_type, use_seq_id)
+		if taskworks:
+			for id, yw in taskworks.items():
+				hours = [x['hours'] for x in yw if x['hours']]
+				#print(id, sum(hours)/7.5, hours, )
 
-			for t in tasks_of_type:
-				taskworks_for_this_task = taskworks.get(t['id'], [])
-				merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
-														  delete_none_asset_entries=True)
-				t.update(merged)
+				for t in tasks_of_type:
+					taskworks_for_this_task = taskworks.get(t['id'], [])
+					merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
+															  delete_none_asset_entries=use_seq_id)
+					t.update(merged)
+		else:
+			t.update(_NO_TASKWORKS)
 
 	return tasks
 

@@ -362,7 +362,7 @@ class LinkedTasksTab(PagePanel):
 			result = rd.find_tasks([['asset_id','is',ids]])
 
 		elif page_type=='Shot':
-			result = rd.find_tasks([['shot_id','is',ids]])
+			result = rd.find_tasks([['shot_id', 'is', ids]], use_seq_id=False)
 
 		elif page_type=='User':
 			result = rd.find_tasks([['usernames', 'is', data[0]['shortname']],

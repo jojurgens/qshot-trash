@@ -110,7 +110,7 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None, debu
 	return result
 
 
-def get_taskworks(link_type, tasks):
+def get_taskworks(link_type, tasks, use_seq_id=True):
 	if not tasks:
 		return {}, None
 	if link_type in ('Sequence', 'Asset'):
@@ -124,11 +124,16 @@ def get_taskworks(link_type, tasks):
 			taskworks[tw['task_id']].append(tw)
 		return taskworks, None
 	else:
-		shots_seqs, taskworks = get_seqshot_taskworks(tasks)
+		taskworks, shots_seqs = get_seqshot_taskworks(tasks, use_seq_id)
 		return (taskworks, shots_seqs)
 
-def get_seqshot_taskworks(tasks):
-	# taskworks are linked to seqs, so we need an extra query here, damnit
+def get_seqshot_taskworks(tasks, use_seq_id=True):
+	# This is isnanely confusing, but it works and I'm too scared to refactor
+	# it Shot tasks in Qshot don't have any actual taskWorks - they are all
+	# connected to the sequences. But we still want to display the taskworks
+	# for that seq on all shot tasks. So we need to do multiple queries to
+	# hook up the seq taskworks to the corresponding shot tasks.
+
 	steps = list(set(t['step'] for t in tasks))
 	shot_ids = list(set(t['shot_id'] for t in tasks))
 
@@ -138,9 +143,9 @@ def get_seqshot_taskworks(tasks):
 					  % ', '.join(map2(str, shot_ids)))
 	seqs_shots = api.execute_query(seq_shot_query)
 	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
-	shots_seqs = {s['id']: s['sequence_id'] for s in seqs_shots}
+	shots_seqs = {int(s['id']): int(s['sequence_id'] or 0) for s in seqs_shots}
 
-	# Then get the seq tasks, since timelogs are connected to the seq tasks,
+	# Then get the seq tasks, since taskworks are connected to the seq tasks,
 	# not the shot tasks that we are dealing with here
 	seqtask_query = ("SELECT id FROM task"
 					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
@@ -150,20 +155,40 @@ def get_seqshot_taskworks(tasks):
 	if not seqtasks:
 		return [], {}
 
-	taskwork_query = ("SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,"
-					  " tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id"
-					  " FROM TaskWork AS tw, Task AS t"
-					  " WHERE tw.task_id=t.id AND task_id IN (%s)"
-					  %  ', '.join([str(t['id']) for t in seqtasks]))
-	seq_timelogs = api.execute_query(taskwork_query,
+	taskwork_query = (
+	    '\n\t'.join((
+	        "SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
+	        "tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
+	        "FROM TaskWork AS tw, Task AS t",
+	        " WHERE tw.task_id=t.id AND task_id IN (%s)"#,"AND t.step='anim'"
+	    )) %  ', '.join([str(t['id']) for t in seqtasks]))
+	seq_taskworks = api.execute_query(taskwork_query,
 									 query_name = 'q::reader._fetch_linked_tasks #32627')
 
 	taskworks = {}
-	for tl in seq_timelogs:
+
+	for tl in seq_taskworks:
 		key = (tl['sequence_id'], tl['step'])
 		taskworks.setdefault(key, [])
 		taskworks[key].append(tl)
-	return shots_seqs, taskworks
+
+	if not use_seq_id:
+		# This is evil
+		taskworks_by_seq_id = {}
+		for task in tasks:
+			task_id = task['id']
+			shot_id = task['shot_id']
+			seq_id = shots_seqs[shot_id]
+			taskworks_on_current_seq_and_step = taskworks.get((seq_id, task['step']))
+			if taskworks_on_current_seq_and_step:
+				#taskworks_by_seq_id.setdefault(task_id, [])
+				#taskworks_by_seq_id[task_id].append(taskworks_on_current_seq_and_step)
+				taskworks_by_seq_id[task_id] = taskworks_on_current_seq_and_step
+			#matching_taskwork = taskworks[(seq_id, task['step'])]
+			#taskworks_by_task_id.setdefault(task['id'], [])
+			#taskworks_by_task_id[task_id].append()
+		return taskworks_by_seq_id, None
+	return taskworks, shots_seqs
 
 
 ##def _merge_qore_triptex_hours_on_linked_tasks(t, task_timelogs,
@@ -219,7 +244,7 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	values = {k: loc[k] for k in loc
 	          if k.startswith('worked') or k.startswith('remain')}
 
-
+	# WHat the FUCK is this for?
 	if delete_none_asset_entries and t['link_type']!='Asset': # FUCK ME
 		for k in values:
 			values[k] = 0
