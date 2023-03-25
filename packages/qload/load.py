@@ -4,11 +4,7 @@ from random import randint
 try:
 	import qtemplates
 except:
-	# this fails in Nuke
-	import sys
-	sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-master')
-	import qtemplates
-from qtemplates import resolve as tpl_resolve
+	from qshot.lib import qtemplates
 
 import qshot
 from qshot import api

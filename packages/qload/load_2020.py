@@ -1,5 +1,4 @@
 from qshot.qsix import basestring, map2
-from qtemplates import resolve as tpl_resolve
 import qshot
 import qshot.sql.model as m
 from qshot import constants as qc, icons2 as qicons

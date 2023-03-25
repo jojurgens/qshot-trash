@@ -2,7 +2,10 @@
 
 from qshot import Path
 from qshot.qt import QtCore, QtGui
-import qtemplates
+try:
+	import qtemplates
+except:
+	from qshot.lib import qtemplates
 from .. import actions
 
 

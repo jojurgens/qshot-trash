@@ -1,9 +1,12 @@
 # -*- coding: utf-8-*-
 
-import qtemplates
+try:
+	import qtemplates
+except:
+	from qshot.lib import qtemplates
+
 from qshot.qt import QtGui
 from qshot.filesys.create_files import create_mayafile_from_template
-#from .constants import QTEMPLATES_KEYS as qtpk
 
 def create_variation(widget, sourcefile, source_variation, step=''):
 	name, ok = QtGui.QInputDialog.getText(app.window,

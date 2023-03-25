@@ -1,4 +1,8 @@
-import qtemplates as qtpl
+try:
+	import qtemplates
+except:
+	from qshot.lib import qtemplates
+
 from qshot import Path
 import qshot.projectpaths.assetpath2 as assetpath
 
@@ -30,7 +34,7 @@ def path_from_entity(entity,
 		}
 		prp_path = assetpath.assetpath_from_entity(**prp_args)
 		"""
-		qtpl_args = {
+		qtemplates_args = {
 			 'asset': entity['code'],
 			 'type': entity['type'].lower(),
 			 'step': step,
@@ -46,7 +50,7 @@ def path_from_entity(entity,
 				what = 'asset_stepdir'
 
 		# The new funky
-		qtp_path = qtpl._get_value(what, **qtpl_args)
+		qtp_path = qtemplates._get_value(what, **qtemplates_args)
 		#if qtp_path != prp_path and step not in ('look', 'groom'):
 		#	print('Mismatch: %s - old: %s' % (what, prp_path))
 		#	print('Mismatch: %s - new: %s' % (what, qtp_path))
@@ -76,8 +80,8 @@ def default_assetfiles(entities, step, existing_only=False, missing_only=False, 
 			'ext': 'ma',
 			'template': entity['project']['path_template']
 		})
-		default_dirs  = qtpl._get_value('default_assetdirs', **kwargs)
-		default_files = qtpl._get_value('default_assetfiles', **kwargs)
+		default_dirs  = qtemplates._get_value('default_assetdirs', **kwargs)
+		default_files = qtemplates._get_value('default_assetfiles', **kwargs)
 		paths.extend(default_dirs + default_files)
 
 	if existing_only or missing_only:
