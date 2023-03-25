@@ -151,7 +151,6 @@ def cycleAllPages(window):
 
 	if qshot.USERNAME in qshot.config._GDPR:
 		setPage('TaskWork')
-		setPage('Work')
 	setPage('GitLog')
 	setPage('SmLightSetup')
 	setPage('ColumnSchema')

@@ -198,18 +198,18 @@ class TaskExporter(object):
 			if not len(tasks) == len(tasks2) == len(tasks3):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
-		if link_type=='Asset':
-			# Qclock ugliness
-			tasksworks, _ = taskwork.get_taskworks('Asset', tasks)
-			for t in tasks:
-				tw_for_this_task = tasksworks.get(t.id)
-				merged = taskwork._merge_qore_triptex_hours(t, tw_for_this_task,
-															delete_none_asset_entries=True)
-				t.__dict__.update(merged)
-		else:
-			for t in tasks:
-				t.__dict__[c.TASK_WORKED] = ''
-				t.__dict__[c.TASK_REMAIN] = ''
+		##if link_type=='Asset':
+		# Qclock ugliness
+		tasksworks, _ = taskwork.get_taskworks(link_type, tasks)
+		for t in tasks:
+			tw_for_this_task = tasksworks.get(t.id)
+			merged = taskwork._merge_qore_triptex_hours(t, tw_for_this_task,
+														delete_none_asset_entries=link_type=='Asset')
+			t.__dict__.update(merged)
+		##else:
+		##	for t in tasks:
+		##		t.__dict__[c.TASK_WORKED] = ''
+		##		t.__dict__[c.TASK_REMAIN] = ''
 		self.query, self.tasks = (query, tasks)
 		return (query, entities, tasks)
 

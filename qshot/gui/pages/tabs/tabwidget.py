@@ -388,7 +388,6 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 				try:
 					func(secretArg='strutsetryne', **kwargs)
 				except:
-					# Go to hell
 					func(**kwargs)
 
 				self._log.warn('ERROR 2020: page to subtab argument')
