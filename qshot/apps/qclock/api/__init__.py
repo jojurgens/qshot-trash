@@ -5,4 +5,6 @@ def _sqlite_check():
 		raise RuntimeError('Need at least SqLite 3.32.0 - try with Python 3.11')
 
 from .api import save_weekview_entries
-from .reader import get_weekview_hours, get_project_icon
+from . import taskworks
+from . import taskgroups
+from .taskworks import get_project_icon

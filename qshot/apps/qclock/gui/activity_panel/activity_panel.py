@@ -20,10 +20,17 @@ except ValueError:
 if qshot.TYPE_CHECKING:
     import qshot.api
     from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
-from qshot.apps.qclock import app_core
+
+try:
+	from ... import app_core
+	from ... import api
+except:
+	from qshot.apps.qclock import app_core
+	from qshot.apps.qclock import api
+
+
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
-from . import reader
 
 class ActivityApp(app_core.App):
 	_name = 'ActivityApp'
@@ -44,14 +51,12 @@ class ActivityApp(app_core.App):
             running_gui = running_gui
         )
 
-		self.reader = reader.Reader()
-
 	def set_context(self, context=None):
 		if context:
 			self.context = context
 		else:
 			tm = time.time()
-			projects = self.reader.get_projects()
+			projects = api.taskgroups.get_projects()
 			self.context = Context(projects, [], None) # type: Context
 			msg = (u'Set Context `{}` in {:.1f} seconds'
 				   .format(self.context, time.time()-tm))
@@ -81,7 +86,7 @@ class ActivityApp(app_core.App):
 		if refresh_projects:
 			self._log.debug('Context: Refresh projects')
 			active_project = curr_ctx.active_project
-			projects = self.reader.get_projects()
+			projects = api.taskgroups.get_projects()
 			force_clear_tasks = True
 
 		if active_project and active_project != curr_ctx.active_project:
@@ -107,9 +112,11 @@ class ActivityApp(app_core.App):
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			assert active_project
-			activities = self.reader.get_taskgroups(project = active_project,
-													week = self._parent_app.context.week,
-													user = self._parent_app.context.user)
+			activities = api.taskgroups.get_taskgroups(
+			    project = active_project,
+			    week = self._parent_app.context.week,
+			    user = self._parent_app.context.user
+			)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 ##			refresh_tasks = True
 
@@ -124,7 +131,7 @@ class ActivityApp(app_core.App):
 			project  = active_project  or curr_ctx.active_project
 			activity = active_activity or curr_ctx.active_activity
 			if activity:
-				tasks = self.reader.get_tasks(project, activity)
+				tasks = api.taskgroups.get_tasks(project, activity)
 			else:
 				tasks = []
 			self._log.debug('context: Fetched %i tasks' % len(tasks))

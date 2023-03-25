@@ -57,7 +57,6 @@ from . import config
 from . import __version__, __minor_version__
 from . import app_core
 from . import api  as api
-from .api import reader
 from .config import constants as const
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -67,7 +66,7 @@ from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
 	import qshot.apps.qclock.gui.window
 	from . import datatypes
-	from .api.reader import QClockRow
+	from .api.taskworks import QClockRow
 	from .api.mega_shitball_query import TaskWorkEntry
 
 
@@ -186,7 +185,7 @@ class QClock(app_core.App):
 			force = True
 		if force or qclock_entries is None:
 			data['qclock_entries'] = \
-				reader.get_weekview_hours(self.user, self.week, self.hide_empty)
+				api.taskworks.get_weekview_hours(self.user, self.week, self.hide_empty)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
