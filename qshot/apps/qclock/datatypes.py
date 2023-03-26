@@ -204,8 +204,8 @@ class ActivityPanelTask(sdict):
 	def __init__(self, data):
 		seq, asset = data.get('sequence'), data.get('asset')
 		self.tt_link_type = data['link_type'] # type: str
-		self.tt_asset     = EntityData(asset) if asset else None # type: EntityData | None
-		self.tt_sequence  = EntityData(seq) if seq else None # type: EntityData | None
+		self.tt_link_name = data['link_name']
+		#self.tt_sequence  = EntityData(seq) if seq else None # type: EntityData | None
 		self.tt_status    = data['status'] # type: str
 		self.tt_id        = data['id'] # type: int
 		self.tt_code      = data['code'] # type: str

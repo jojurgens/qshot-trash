@@ -424,12 +424,7 @@ class TaskList(ItemList):
 	def _displayValue(self,
 					  task # type: ActivityPanelTask
 					  ):
-		if task.tt_link_type=='Asset':
-			return task.tt_asset.ent_code # type: str
-		elif task:
-			return task.tt_sequence.ent_code # type: str
-		else:
-			return 'NO TASK'
+		return task.tt_link_name # type: str
 
 	def _getIcon(self,
 				 task # type: ActivityPanelTaskGroup

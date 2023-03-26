@@ -114,10 +114,10 @@ class DanielsFunkyWrapper(object):
 
 		return r
 
-def request(endpoint, **args):
+def request(endpoint, url=QAPI_URL, **args):
 	tm = time.time()
 	client = DanielsFunkyWrapper()
-	url = '{}/{}'.format(QAPI_URL, _dict_to_str(endpoint))
+	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 	print('INFO: %s %s' % (url, args))
 	if args:
 		result = client.post(url, args)

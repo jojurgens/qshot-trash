@@ -7,13 +7,22 @@ from qshot.sql.model import Asset, Task
 from qshot.sql.helpers import replace_sessions
 from qshot.api.cache import ProjectCache2
 from qshot import loggers
+from qshot import icons2 as qicons
+from qshot.sql.helpers import _sq_exe
+from . import queries
+
 try:
-	from ... import config as qclock_config
-	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
+	from .. import config as qclock_config
+	from ..datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 except:
 	from qshot.apps.qclock import config as qclock_config
 	from qshot.apps.qclock.datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
-from qshot.sql.helpers import print_query
+
+try:
+	from qshot.qt import qtawesome
+except:
+	qtawesome = None
+
 
 TASKGROUP_QUERY = """
 SELECT /* hello: 23djk028 */
@@ -101,38 +110,34 @@ def get_taskgroups(project, # type: ActivityPanelProject
 						 for key in sorted(taskgroups_dict)]
 	return taskgroups_sorted # type: dict[str, ActivityPanelTask]
 
+_TEST_NEW_QUERY = True
+REST = False
 def get_tasks(project, # type: ActivityPanelProject | None
 			  taskgroup # type: ActivityPanelTaskGroup | None
 			  ):
 	"""Get list of tasks for display in Activity window"""
-	# ToDo:
-	#  Optimize this query
-	#  Filter by assigned user, status etc
-	#  Maybe cache results.
-	tm  = time.time()
-	replace_sessions()
-	link_type = taskgroup.tgrp_qshot_type
-
-	query = Task.query(joined_load = [link_type.lower()])\
-				.filter(Task.project_id == project.pp_id,
-						Task.link_type == link_type,
-						Task.status != 'omt',
-						Task.step == taskgroup.tgrp_step)\
-				.order_by(Task.code)
-
-	assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
-	if str(taskgroup.tgrp_asset_type).lower()=='prop':
-		# Painful hack that has cost so much pain: All other asset types
-		# (vehicles, setdress, etc) count as props
-		query = query.join(Task.asset)\
-			.filter(Asset.type.notin_(('char', 'set')))
-	elif taskgroup.tgrp_asset_type:
-		query = query.join(Task.asset)\
-			.filter(Asset.type==taskgroup.tgrp_asset_type)
-
-	tasks = query.all()
-	#  Throw away SqlAlchemy objects, and only use the required data
-	data = map2(ActivityPanelTask, [t.extract() for t in tasks])
+	tm = time.time()
+	args = {
+	    'project_id': project.pp_id,
+	    'link_type':  taskgroup.tgrp_qshot_type,
+	    'step':       taskgroup.tgrp_step,
+	    'asset_type': taskgroup.tgrp_asset_type
+	}
+	endpoint = (
+		'qclock/tasks'
+		'?project_id={project_id}'
+		'&link_type={link_type}'
+		'&step={step}'
+		'&asset_type={asset_type}'
+	).format(**args)
+	print(qclock_config.URL+'/'+endpoint)
+	if qclock_config.REST:
+		from qshot.lib.daniels_funky_wrapper import request
+		tasks = request(endpoint, qclock_config.URL)
+		data = map2(ActivityPanelTask, tasks['data'])
+	else:
+		tasks = queries.get_activity_tasks(**args)
+		data = map2(ActivityPanelTask, tasks)
 
 	LOG.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
 	return data # type: list[ActivityPanelTask]
@@ -149,8 +154,6 @@ def get_user_tasks(user_id):
 	return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
-from qshot import icons2 as qicons
-from qshot.qt import qtawesome
 
 def _get_activity_type_icon(ac):
 	qshot_entity_type = (ac['qshot_type'] or '').lower()
