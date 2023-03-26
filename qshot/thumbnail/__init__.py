@@ -31,43 +31,32 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	if entity=='deferred_load':
 		return {}
 	if isinstance(entity, basestring):
-		thumbnail = entity
+		thumbnail = entity # type: dict
 	else:
-		thumbnail = entity.get('_thumbnail', {})
+		thumbnail = entity.get('_thumbnail', {}) # type: dict
 
 	if thumbnail in (None, {}, 'deferred', ''):
-		##if inject:
-		##	  entity['thumbnail'] = 'deferred'
 		return {}
+	try:
+		thumbnail = _json.loads(thumbnail) # type: dict
+	except:
+		thumbnail = {}
 
-	if ('JSON' in thumbnail
-		and ': True' not in thumbnail
-		and ': False' not in thumbnail)\
-	   or (': true' in thumbnail
-		   or ': false' in thumbnail):
-		try:
-			thumbnail = _json.loads(thumbnail)
-		except:
-			thumbnail = eval(thumbnail)
-			thumbnail['JSON'] = False
-	else:
-		try:
-			thumbnail = thumbnail.replace('L,', ',').replace('L]', ']').replace('L}', '}')
-			thumbnail = eval(thumbnail)
-			thumbnail['JSON'] = False
-		except:
-			print(thumbnail)
 	if minimal:
-		qshot.RAISE_HELL('thumbnail minimal')
-		for k in ('t-rev', 'ext', 'filmstrip_framenums', 'source', 'source_in',
-		          'filmstrip_gapsize', 'thumbnail_sourceframe', 'filmstrip_created_at',
-		          'source_out', 'filmstrip_frames', 'filmstrip_sizes', 'thumbnail_created_at',
-		          'f-rev', 'MISSING'):
-			thumbnail.pop(k, None)
-		if 'filmstrip_path' in thumbnail:
-			thumbnail['filmstrip_path'] = thumbnail['filmstrip_path'] % 320
-		if any([k not in ('thumbnail_path', 'filmstrip_path', 'thumbnail_sizes') for k in thumbnail]):
-			qshot.RAISE_HELL('Unknown thumbnail key: %s' % ', '.join(thumbnail.keys()))
+		minithumb = {}
+		for k in ('thumbnail_path', 'filmtrip_path'):
+			if thumbnail.get(k):
+				minithumb[k] = thumbnail[k]
+
+		if '%' in minithumb.get('thumbnail_path', ''):
+			if minithumb.get('thumbnail_sizes')==[[320, 320]]:
+				minithumb['thumbnail_path'] = minithumb['thumbnail_path'] % 320
+			else:
+				minithumb['thumbnail_path'] = minithumb['thumbnail_path'] % 320
+
+		if '%' in minithumb.get('filmstrip_path', ''):
+			minithumb['filmstrip_path'] = minithumb['filmstrip_path'] % 320
+		thumbnail = minithumb
 
 	if sql:
 		if ',' in thumbnail.get('thumbnail_sizes', ''):
@@ -78,8 +67,8 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
 		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
 	if inject:
-		from qshot import api
-		if isinstance(entity, qshot.api.Entity):
+		from qshot.api import Entity
+		if isinstance(entity, Entity):
 			entity.__dict__['thumbnail'] = thumbnail
 		else:
 			entity['thumbnail'] = thumbnail
