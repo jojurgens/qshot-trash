@@ -375,8 +375,7 @@ class _QtMailThread(object):
 def send_mail(data):
 	if QAPI:
 		# Let QApi handle this
-		from qshot.lib.daniels_funky_wrapper import request
-		return request('email/send', **data)
+		return qshot._api_request('email/send', **data)
 
 	import email, smtplib
 	from email.mime.multipart import MIMEMultipart

@@ -2,14 +2,13 @@ import time
 import qshot
 import qshot.api, qshot.api.project
 from qshot.qsix import map2
-from qshot.api import execute_query
-from qshot.sql.model import Asset, Task
-from qshot.sql.helpers import replace_sessions
+##from qshot.api import execute_query
+##from qshot.sql.model import Asset, Task
+##from qshot.sql.helpers import replace_sessions
 from qshot.api.cache import ProjectCache2
 from qshot import loggers
 from qshot import icons2 as qicons
-from qshot.sql.helpers import _sq_exe
-from qshot.lib.daniels_funky_wrapper import request
+##from qshot.sql.helpers import _sq_exe
 from . import queries
 
 try:
@@ -28,19 +27,17 @@ LOG = loggers.getLogger(__name__)
 
 def get_projects(state='active'):
 	"""Get list of projects for display in Activity window"""
-	qs_projects = ProjectCache2.filter('status', 'active')
 
 	# Separate QShot and none-Qshot projects. This isn't really supported in
 	# the database while we switch from Qore to TiffBiffen
-	if qclock_config.REST:
-		qs_projects = request(
-			endpoint = 'qshot/find',
-			url = qclock_config.URL,
-			entity_type = 'Project',
-			columns = ["id", "code", "name", "year", "project_type", "status", "qshot"],
-			filters = [["year", "larger_or_equal", 2022],
-					   ["status", "is", "active"]]
-		)['data']
+	if qshot.REST:
+		qs_projects = qshot._api_request(endpoint = 'qshot/find',
+										 entity_type = 'Project',
+										 columns = ["id", "code", "name", "year",
+													"project_type", "status", "qshot"],
+										 filters = [["year", "larger_or_equal", 2022],
+													["status", "is", "active"]]
+		)
 		print('REST: Found %i projects' % len(qs_projects))
 	else:
 		qs_projects = ProjectCache2.filter('status', 'active')
@@ -49,7 +46,7 @@ def get_projects(state='active'):
 	for prj in qs_projects:
 		if prj['year'] is None or prj['year'] < 2022:
 			continue
-		if qclock_config.REST:
+		if qshot.REST:
 			data = prj
 		else:
 			data = prj.__dict__.copy()
@@ -77,8 +74,8 @@ def get_taskgroups(project, # type: ActivityPanelProject
 
 	endpoint = 'qclock/taskgroups?project_id=%i' % project['id']
 	##print(qclock_config.URL+'/'+endpoint)
-	if qclock_config.REST:
-		taskgroups = request(endpoint, qclock_config.URL)['data']
+	if qshot.REST:
+		taskgroups = qshot._api_request(endpoint)
 	else:
 		taskgroups = queries.get_activity_taskgroups(project.pp_id)
 
@@ -116,9 +113,9 @@ def get_tasks(project, # type: ActivityPanelProject | None
 	).format(**args)
 	##print(qclock_config.URL+'/'+endpoint)
 
-	if qclock_config.REST:
-		tasks = request(endpoint, qclock_config.URL)
-		data = map2(ActivityPanelTask, tasks['data'])
+	if qshot.REST:
+		tasks = qshot._api_request(endpoint)
+		data = map2(ActivityPanelTask, tasks)
 	else:
 		tasks = queries.get_activity_tasks(**args)
 		data = map2(ActivityPanelTask, tasks)

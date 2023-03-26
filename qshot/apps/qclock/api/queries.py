@@ -3,12 +3,12 @@ import qshot
 from qshot.qsix import map2
 from qshot import loggers
 from qshot.sql.helpers import _sq_exe
+from qshot.thumbnail import extract_thumbnail
 from .. import config as qclock_config
 from ..api import _sqlite_check
 
 LOG = loggers.getLogger(__name__)
 
-_TEST_NEW_QUERY = False
 
 TASKGROUP_QUERY = """
 SELECT /* hello: 23djk028 */
@@ -32,8 +32,7 @@ WHERE prj.id=:project_id
 ORDER BY tgdef.category, tgdef.label
 """.strip()
 
-if qshot.database_config().sqlite:
-	TASKGROUP_QUERY = TASKGROUP_QUERY.replace('IF', 'IIF')
+
 
 
 TASKWORK_QUERY = """
@@ -115,10 +114,9 @@ ORDER BY TaskWork.code DESC
 
 """.strip()
 
-##if qshot.database_config().sqlite:
-##	from . import _sqlite_check
-##	_sqlite_check()
-##	QUERY = QUERY.replace('IF', 'IIF')
+if qshot.database_config().sqlite:
+	TASKWORK_QUERY  = TASKWORK_QUERY.replace('IF', 'IIF')
+	TASKGROUP_QUERY = TASKGROUP_QUERY.replace('IF', 'IIF')
 
 from qshot.sql import session
 from sqlalchemy.sql import text
@@ -165,7 +163,7 @@ def get_taskworks(start_date = None, # type: dt.date | dt.datetime | str | None
 		# Extract thumbnail information from the task data
 		if row['task.thumbnail']:
 			row['task.thumbnail'] = \
-				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'])
+				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'], minimal=True)
 
 	return result # type: list[dict]
 

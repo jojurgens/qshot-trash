@@ -37,7 +37,7 @@ def save_weekview_entries(what, # type: str
 	if what=='hours':
 		LOG.info('Set hours=%s on %s' % (value, work))
 		# Callback is usually app._weekview_edited_callback
-		work.hours = value  # type: ignore 
+		work.hours = value  # type: ignore
 	else:
 		LOG.info('Set comment on %s' % work)
 		work.comment = value # type: ignore

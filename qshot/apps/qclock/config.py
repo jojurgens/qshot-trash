@@ -1,4 +1,5 @@
 import os as _os
+import qshot as _qshot
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
@@ -8,9 +9,6 @@ ASSET_TYPES = ('char', 'prop', 'set')
 REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
 PRINT_SQL_QUERIES = False
 
-REST = True
-URL = 'http://localhost/qapi/v1'
-URL = 'https://api.qvisten.no/qapi-livedev/v1'
 import _qshot_bootstrap
 YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2023))
 

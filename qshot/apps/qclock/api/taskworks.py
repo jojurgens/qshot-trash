@@ -1,4 +1,4 @@
-from qshot.qsix import range2
+from qshot.qsix import range2, basestring
 import logging
 import datetime as dt
 
@@ -129,15 +129,14 @@ def _get_qs_hours(user_id, # type int | long
 	    'end_date': dates[-1],
 	    'user_id': user_id
 	}
-	if qclock_config.REST:
-		from qshot.lib.daniels_funky_wrapper import request
+	if qshot.REST:
 		endpoint = (
 		    'qclock/taskworks'
 		    '?start_date={start_date}'
 		    '&end_date={end_date}'
 		    '&user_id={user_id}'
 		).format(**params)
-		taskworks = request(endpoint, url=qclock_config.URL)['data']
+		taskworks = qshot._api_request(endpoint)
 	else:
 		taskworks = queries.get_taskworks(**params)
 
@@ -171,8 +170,9 @@ def _get_qs_hours(user_id, # type int | long
 		else:
 			data['data_type'] = '%s Tasks' %  data['task.link_type'].capitalize()
 
-		data['fetched']  = fetched,
-		entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
+		data['fetched']  = fetched
+		if isinstance(entry['date'], basestring):
+			entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
 		data['day_name'] = entry['date'].strftime('%a'),
 		data['week']     = entry['date'].isocalendar()[1],
 			#'qr_is_qshot': self.tg_qshot_type in TASK_TYPES['qshot']

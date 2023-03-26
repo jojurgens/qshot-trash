@@ -155,8 +155,11 @@ def _init_events(): # huh?
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print('CONNECTION ERROR')
 
+SESSION, EVENTLOG_SESSION = None, None
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
+	if qshot.REST:
+		return
 	if _dbconfig.sqlite:
 		SESSION = init(database = 'sqlite',
 		               sqlite_path = _dbconfig.sqlite_path,

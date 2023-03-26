@@ -83,8 +83,6 @@ def run():
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-	#from dayu_widgets import dayu_theme
-	#dayu_theme.apply(window)
 
 	QtGui.QApplication.instance().exec_()
 

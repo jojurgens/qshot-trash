@@ -8,6 +8,10 @@ from qshot.qsix import reload
 if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
+REST = True
+#API_URL = 'http://localhost/qapi/v1'
+API_URL = 'https://api.qvisten.no/qapi-livedev/v1'
+
 from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
                               __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
@@ -25,6 +29,7 @@ from .core.support import (STORAGE, storage, PRINT, _entity_hash,
 from .lib.qpath import Path, PathStr                                           # type: ignore
 from .lib.qdebug import (wing, refresh, report_message, report_exception,
 						 RAISE_HELL, catch_errors)                             # type: ignore
+from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
 
 _database_config = None
 def database_config():

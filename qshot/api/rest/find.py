@@ -25,20 +25,21 @@ def find(args):# dict):
 
     get_thumbnail = None
     columns = args.get('columns', [])
+    filters = args.get('filters', [])
     if columns:
         get_thumbnail = 'thumbnail' in columns
         columns = [x for x in args.get('columns', []) if x!='thumbnail']
         if get_thumbnail:
             columns.append('_thumbnail')
 
-    if isinstance(args.get('filters'), dict):
+    if isinstance(filters, dict):
         entities = api_find(entity_type,
                             columns = columns,
                             map_entity=False,
                             **args['filters'])
     else:
         entities = api_find(entity_type,
-                            args.get('filters'),
+                            filters,
                             columns = columns,
                             map_entity=False)
     entities.execute()

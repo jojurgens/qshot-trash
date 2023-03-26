@@ -1,6 +1,7 @@
 from __future__ import print_function
 import time
-from  qshot import api
+import qshot
+from qshot import api
 from qshot import loggers
 from qshot.qsix import unicode
 _debug = loggers.getLogger(__name__).debug
@@ -15,17 +16,19 @@ class CachedQueries(object):
 			self.get_users()
 
 	def get_users(self, extra_columns=None):
-		#tm = time.time()
+		columns = ['id', 'fm', 'code', 'name',
+				   'active', 'location', 'shortname',
+				   'email', 'assign_tasks', 'login']
 		if extra_columns:
-			extra_columns =  ', ' +  ','.join(extra_columns)
+			columns += extra_columns
+		if qshot.REST:
+			users = qshot._api_request('qshot/find', type='User', columns=columns, filters=[])
 		else:
-			extra_columns = ''
-
-		querystr = ("SELECT id, fm, code, name, active, location, shortname, "
-					" email, assign_tasks, login %s"
-					" FROM User WHERE retired=0 ORDER BY code") % extra_columns
-		users = api.execute_query(querystr,
-		                          query_name = 'q::user.find.CachedQueries')
+			querystr = ("SELECT %s"
+						" FROM User WHERE retired=0 ORDER BY code"
+						 % ', '.join(columns))
+			users = api.execute_query(querystr,
+									  query_name = 'q::user.find.CachedQueries')
 
 		#if print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'

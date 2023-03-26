@@ -27,6 +27,16 @@ class LoggedInUser(object):
 		_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
 
+	@classmethod
+	def _rest_hack(cls, filters):
+		from qshot import _api_request
+		users = _api_request('qshot/find',
+		                     filters=filters,
+		                     entity_type='User',
+		                     columns = ['id', 'fm', 'code', 'name', 'active', 'shortname',
+		                                'email', 'assign_tasks', 'login'])
+		return users
+
 	def _get_user(cls):
 		import qshot.constants, qshot.startup
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
@@ -38,15 +48,23 @@ class LoggedInUser(object):
 			return cls._USER
 
 		if not cls._USER:
-			from qshot.sql.model import User
-			# Do not precommit this query - User may be fetched by an SqlAlchemy
-			# event in the middle of another commit!
-			users = User.find(User.login==cls._USERNAME,
-			                  precommit=False)
+			if qshot.REST:
+				users = cls._rest_hack([['login', 'is', cls._USERNAME]])
+			else:
+				# Do not precommit this query - User may be fetched by an SqlAlchemy
+				# event in the middle of another commit!
+				from qshot.sql.model import User
+				users = User.find(User.login==cls._USERNAME,
+					              precommit=False)
+
 			if not users:
 				# Once more, with feeling
-				users = User.find(User.email==cls._USERNAME+'@qvisten.no',
-				                  precommit=False)
+				if qshot.REST:
+					from qshot.sql.model import User
+					users = cls._rest_hack([['email', 'is', cls._USERNAME]])
+				else:
+					users = User.find(User.email==cls._USERNAME+'@qvisten.no',
+						              precommit=False)
 
 			if len(users)==1:
 				return cls._set_user_properties(users[0])
@@ -85,7 +103,10 @@ class LoggedInUser(object):
 		if hasattr(user, 'extract'):
 			cls._userdata = user.extract()
 		else:
-			cls._userdata = user.__dict__
+			if isinstance(user, dict):
+				cls._userdata = user
+			else:
+				cls._userdata = user.__dict__
 		cls._userhash = _entity_hash(user)
 		return user
 	_set_user_properties = classmethod(_set_user_properties)
@@ -97,15 +118,15 @@ class LoggedInUser(object):
 	def _get_username(cls):
 		import qshot
 		qshot.RAISE_HELL('username')
-		return cls._get_user().shortname
+		return cls._get_user()['shortname']
 	_get_username = classmethod(_get_username)
 
 	def _get_user_shortname(cls):
-		return cls._get_user().shortname
+		return cls._get_user()['shortname']
 	_get_user_shortname = classmethod(_get_user_shortname)
 
 	def _get_user_id(cls):
-		return cls._get_user().id
+		return cls._get_user()['id']
 	_get_user_id = classmethod(_get_user_id)
 
 	def _get_userdata(cls):

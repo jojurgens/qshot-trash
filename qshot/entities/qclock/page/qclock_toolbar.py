@@ -113,6 +113,9 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		app = qshot.get_app(self) # type: qshot.apps.qclock.app.QClock
 		app.message_from_child(clockconfig.constants.COPY_PREVIOUS_WEEK)
 
+	def _addToolBarItemsLast(self):
+		pass
+
 class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):
 		super(WeekSelector, self).__init__(parent)

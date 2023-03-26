@@ -3,9 +3,7 @@
 import socket
 import time
 import json
-import datetime
 import logging
-
 
 try:
 	# Py3
@@ -21,11 +19,9 @@ except ImportError:
 		urlopen
 	)
 
+import qshot
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
-
-#QAPI_URL = 'http://stasjon109/qapi/v1'
-QAPI_URL = 'https://api.qvisten.no/qapi/v1'
 
 def _dict_to_str(dct):
 	# Make a json friendly string, but without \" and shit
@@ -114,7 +110,7 @@ class DanielsFunkyWrapper(object):
 
 		return r
 
-def request(endpoint, url=QAPI_URL, **args):
+def request(endpoint, url=qshot.API_URL, return_data=True, **args):
 	tm = time.time()
 	client = DanielsFunkyWrapper()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
@@ -123,18 +119,22 @@ def request(endpoint, url=QAPI_URL, **args):
 		result = client.post(url, args)
 	else:
 		result = client.get(url)
-	#print('INFO: Received data from server in {:.1f} seconds'.format(time.time()-tm))
-	return result
+	print('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+	if return_data and isinstance(result, dict):
+		return result['data'] # type: dict | list
+	return result # type: dict | list
+_api_request = request
+
+##if __name__=='__main__':
+##	data = {
+##		'subject': 'QPublish Nagging',
+##		'body': 'blablabla',
+##		'to': 'jo@qvisten.no'
+##	}
+##	from qshot.lib.daniels_funky_wrapper import request
+##	request('email/send', **data)
 
 if __name__=='__main__':
-	data = {
-		'subject': 'QPublish Nagging',
-		'body': 'blablabla',
-		'to': 'jo@qvisten.no'
-	}
-	from qshot.lib.daniels_funky_wrapper import request
-	request('email/send', **data)
-
-##	import pprint
-##	kuk = request('qdead/qshot_metadata/63221f2242354c01a596c806')
-##	pprint.pprint(kuk)
+	import pprint
+	kuk = request('qshot/qshot_info')
+	pprint.pprint(kuk)
