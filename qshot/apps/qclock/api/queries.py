@@ -1,4 +1,5 @@
 import time
+import qshot
 from qshot import loggers
 from qshot.sql.helpers import _sq_exe
 
@@ -12,6 +13,51 @@ except:
 	from qshot.apps.qclock.datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 
 _TEST_NEW_QUERY = False
+
+TASKGROUP_QUERY = """
+SELECT /* hello: 23djk028 */
+	tgdef.version AS "version",
+	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
+	tgdef.code AS tdef_code,
+	tg.code AS tg_code,
+	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
+	tgdef.number,
+	tg.qshot_type AS taskgroup_type,
+	tg.asset_type,
+	tg.qshot_type,
+	tg.step,
+	tg.ended,
+	tg.id
+FROM
+	taskgroup AS tg
+	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
+	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
+WHERE prj.id=:project_id
+ORDER BY tgdef.category, tgdef.label
+""".strip()
+# 	tg.*
+##	tg.status,
+
+##	tg.link_type,
+##	tg.link_name,
+
+if qshot.database_config().sqlite:
+	TASKGROUP_QUERY = TASKGROUP_QUERY.replace('IF', 'IIF')
+
+def get_activity_taskgroups(project_id):
+	if qshot.database_config().sqlite:
+		# Raise if sqlite version is < 3.32.0
+		from ..api import _sqlite_check
+		_sqlite_check()
+
+	if qclock_config.PRINT_SQL_QUERIES:
+		print(TASKGROUP_QUERY.replace(':project_id', project_id))
+
+	data = _sq_exe(TASKGROUP_QUERY, {'project_id': project_id})
+	for row in data:
+		row['project_id'] = project_id
+	return data
+
 def get_activity_tasks(project_id, # type: int
 					   link_type, # type: str
 					   step, # type: str
@@ -70,8 +116,9 @@ def get_activity_tasks(project_id, # type: int
 				         .filter(Asset.type.notin_(('char', 'set')))
 	elif asset_type:
 		querystr.append("    AND `Asset`.type = :asset_type")
-		query = query.join(Task.asset)\
-			         .filter(Asset.type==asset_type)
+		if _TEST_NEW_QUERY:
+			query = query.join(Task.asset)\
+			             .filter(Asset.type==asset_type)
 
 	querystr.append("ORDER BY Task.code")
 	querystr = '\n'.join(querystr)

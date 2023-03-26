@@ -9,6 +9,7 @@ from qshot.api.cache import ProjectCache2
 from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.sql.helpers import _sq_exe
+from qshot.lib.daniels_funky_wrapper import request
 from . import queries
 
 try:
@@ -23,36 +24,6 @@ try:
 except:
 	qtawesome = None
 
-
-TASKGROUP_QUERY = """
-SELECT /* hello: 23djk028 */
-	tgdef.version AS "version",
-	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
-	tgdef.code AS tdef_code,
-	tg.code AS tg_code,
-	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
-	tgdef.number,
-	/*tg.qshot_type AS taskgroup_type,
-	tg.asset_type,
-	tg.step,
-	tg.ended,
-	tg.id,
-	tg.projectname AS _qr_projectname,*/
-	prj.code AS _prj_projectname,
-	tg.*
-FROM
-	taskgroup AS tg
-	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
-	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
-WHERE prj.id={project_id}
-ORDER BY tgdef.category, tgdef.label
-""".strip()
-
-if qshot.database_config().sqlite:
-	from ...api import _sqlite_check
-	_sqlite_check()
-	TASKGROUP_QUERY = TASKGROUP_QUERY.replace('IF', 'IIF')
-
 LOG = loggers.getLogger(__name__)
 
 def get_projects(state='active'):
@@ -61,19 +32,35 @@ def get_projects(state='active'):
 
 	# Separate QShot and none-Qshot projects. This isn't really supported in
 	# the database while we switch from Qore to TiffBiffen
+	if qclock_config.REST:
+		qs_projects = request(
+			endpoint = 'qshot/find',
+			url = qclock_config.URL,
+			entity_type = 'Project',
+			columns = ['id', 'code', 'name', 'year', 'project_type', 'status', 'qshot'],
+			filters = [["year", "larger_or_equal", 2022],
+					   ["status", "is", "active"]]
+		)['data']
+		print('REST: Found %i projects' % len(qs_projects))
+	else:
+		qs_projects = ProjectCache2.filter('status', 'active')
+
 	projects = []
 	for prj in qs_projects:
-		if prj.year is None or prj.year < 2022:
+		if prj['year'] is None or prj['year'] < 2022:
 			continue
-		data = prj.__dict__.copy()
+		if qclock_config.REST:
+			data = prj
+		else:
+			data = prj.__dict__.copy()
 
 		if qshot.database_config().sqlite:
 			# project.submenu is a custom column - not implemented for SqLite
 			data['_is_qshot'] = True
 		else:
-			data['_is_qshot'] = prj.submenu.lower() != 'Qore'
+			data['_is_qshot'] = prj['project_type'].lower() not in ('qore', 'qvisten')
 
-		data['_is_active'] = prj.status == 'Active'
+		data['_is_active'] = prj['status'] == 'Active'
 		data['icon'] = _get_project_icon(data)
 		projects.append(data)
 	return map2(ActivityPanelProject, projects)
@@ -93,10 +80,12 @@ def get_taskgroups(project, # type: ActivityPanelProject
 	LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
 			  .format(**project)) # type: ignore
 
-	querystr = TASKGROUP_QUERY.format(project_id=project.pp_id)
-	if qclock_config.PRINT_SQL_QUERIES:
-		print(querystr)
-	taskgroups = execute_query(querystr)
+	endpoint = 'qclock/taskgroups?project_id=%i' % project['id']
+	print(qclock_config.URL+'/'+endpoint)
+	if qclock_config.REST:
+		taskgroups = request(endpoint, qclock_config.URL)['data']
+	else:
+		taskgroups = queries.get_activity_taskgroups(project.pp_id)
 
 	for tg in taskgroups:
 		tg['icon'] = _get_activity_type_icon(tg)
@@ -131,8 +120,8 @@ def get_tasks(project, # type: ActivityPanelProject | None
 		'&asset_type={asset_type}'
 	).format(**args)
 	print(qclock_config.URL+'/'+endpoint)
+
 	if qclock_config.REST:
-		from qshot.lib.daniels_funky_wrapper import request
 		tasks = request(endpoint, qclock_config.URL)
 		data = map2(ActivityPanelTask, tasks['data'])
 	else:
