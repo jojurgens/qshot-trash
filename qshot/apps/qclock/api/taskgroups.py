@@ -137,6 +137,9 @@ def get_user_tasks(user_id):
 
 
 def _get_project_icon(project):
+	if qshot.REST:
+		# fix later...
+		return
 	if project['_is_qshot']:
 		return qshot.api.project.guess_project_icon(project)
 	else:

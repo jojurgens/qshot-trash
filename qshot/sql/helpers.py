@@ -26,6 +26,8 @@ def execute_query(query_str,
 				  inject = None,
 				  commit = True,
 				  precommit = False):
+	if qshot.REST:
+		qshot.RAISE_HELL('rest')
 	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')

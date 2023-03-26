@@ -84,6 +84,8 @@ def init(database  = _dbconfig.database,
          create    = False,
          event_logging = True
 		 ):
+	if qshot.REST:
+		qshot.RAISE_HELL('rest')
 
 	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
 		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')

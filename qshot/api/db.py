@@ -193,6 +193,8 @@ def execute_query(statement,
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	#if scoped_session:
 	#	qshot.RAISE_HELL('scoped_session')
+	if qshot.REST:
+		qshot.RAISE_HELL('rest')
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if _dbconfig.sqlite:
