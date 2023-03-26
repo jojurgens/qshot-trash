@@ -37,7 +37,7 @@ def get_projects(state='active'):
 			endpoint = 'qshot/find',
 			url = qclock_config.URL,
 			entity_type = 'Project',
-			columns = ['id', 'code', 'name', 'year', 'project_type', 'status', 'qshot'],
+			columns = ["id", "code", "name", "year", "project_type", "status", "qshot"],
 			filters = [["year", "larger_or_equal", 2022],
 					   ["status", "is", "active"]]
 		)['data']
@@ -65,11 +65,6 @@ def get_projects(state='active'):
 		projects.append(data)
 	return map2(ActivityPanelProject, projects)
 
-def _get_project_icon(project):
-	if project['_is_qshot']:
-		return qshot.api.project.guess_project_icon(project)
-	else:
-		return qshot.api.project.guess_project_icon(project['name'])
 
 def get_taskgroups(project, # type: ActivityPanelProject
 				   active_only=False,
@@ -81,7 +76,7 @@ def get_taskgroups(project, # type: ActivityPanelProject
 			  .format(**project)) # type: ignore
 
 	endpoint = 'qclock/taskgroups?project_id=%i' % project['id']
-	print(qclock_config.URL+'/'+endpoint)
+	##print(qclock_config.URL+'/'+endpoint)
 	if qclock_config.REST:
 		taskgroups = request(endpoint, qclock_config.URL)['data']
 	else:
@@ -99,8 +94,8 @@ def get_taskgroups(project, # type: ActivityPanelProject
 						 for key in sorted(taskgroups_dict)]
 	return taskgroups_sorted # type: dict[str, ActivityPanelTask]
 
-_TEST_NEW_QUERY = True
-REST = False
+
+
 def get_tasks(project, # type: ActivityPanelProject | None
 			  taskgroup # type: ActivityPanelTaskGroup | None
 			  ):
@@ -119,7 +114,7 @@ def get_tasks(project, # type: ActivityPanelProject | None
 		'&step={step}'
 		'&asset_type={asset_type}'
 	).format(**args)
-	print(qclock_config.URL+'/'+endpoint)
+	##print(qclock_config.URL+'/'+endpoint)
 
 	if qclock_config.REST:
 		tasks = request(endpoint, qclock_config.URL)
@@ -130,6 +125,7 @@ def get_tasks(project, # type: ActivityPanelProject | None
 
 	LOG.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time()-tm))
 	return data # type: list[ActivityPanelTask]
+
 
 def get_recent_tasks(user_id):
 	#LOG.debug(str(user_id))
@@ -143,6 +139,11 @@ def get_user_tasks(user_id):
 	return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
+def _get_project_icon(project):
+	if project['_is_qshot']:
+		return qshot.api.project.guess_project_icon(project)
+	else:
+		return qshot.api.project.guess_project_icon(project['name'])
 
 def _get_activity_type_icon(ac):
 	qshot_entity_type = (ac['qshot_type'] or '').lower()

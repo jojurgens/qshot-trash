@@ -55,6 +55,9 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_status             = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
 		self.tw_data_type          = data['data_type'] # type: bool
+		self.tw_day_name           = data['day_name'] # type: str
+		self.tw_week               = data['week'] # type: int
+		self.tw_fetched            = data['fetched']
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
 			u' / {tw_taskgroup_label} / {task}'
@@ -109,12 +112,12 @@ class QClockRow(sdict): # qr
 	#def copy(self):
 	#	return QClockRow(**self._sourcedata)
 
-class EntityData(sdict):
-	def __init__(self, data):
-		#self.__dict__ = data
-		self.ent_id = data['id'] # type: int
-		self.ent_code = data['code'] # type: str
-		self.ent_entity_type = data['entity_type'] # type: str
+##class EntityData(sdict):
+##	def __init__(self, data):
+##		#self.__dict__ = data
+##		self.ent_id = data['id'] # type: int
+##		self.ent_code = data['code'] # type: str
+##		self.ent_entity_type = data['entity_type'] # type: str
 
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entitity fetched from
@@ -128,7 +131,7 @@ class ActivityPanelProject(sdict):
 		self.pp_status       = data['status'] # type: str
 		self.pp_icon         = data['icon'] # type: qicons.Icon
 		self.pp_project_type = data['project_type'] # type: str
-		self.pp_is_qshot     = data['qshot']
+		self.pp_is_qshot     = data['qshot'] # type: bool
 
 	def __getattr__(self, key):
 		if key=='pisseskunk':

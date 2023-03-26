@@ -185,7 +185,7 @@ class QClock(app_core.App):
 			force = True
 		if force or qclock_entries is None:
 			data['qclock_entries'] = \
-				api.taskworks.get_weekview_hours(self.user, self.week, self.hide_empty)
+				api.taskworks.get_taskworks(self.user, self.week, self.hide_empty)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
 		wrongness = [k for k,v in data.items() if v is None]
