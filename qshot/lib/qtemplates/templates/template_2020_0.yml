@@ -1,0 +1,263 @@
+template_name: template_2020.0
+template_version: 1
+
+path_sep: '/'
+file_sep: '_'
+
+#projectdir:
+#    template: '{mount}/{projectdir}'
+#    env_var: PROJECTDIR
+#    entity_type: Project
+#    type: folder
+
+outputdir:
+    template: '{projectdir}/output'
+
+#types:
+#    - char
+#    - prop
+#    - set
+#    - vehicles
+#    - boink
+
+# =============================================================================
+
+filetype_defaults:
+    template: hackball # breaks formatter otherwisem, will resolver later, sorry
+    asset_pubfile:
+        default: mb
+        look: usd
+        groom: usda
+    asset_workfile:
+        default: ma
+
+
+_asset_defaults: &ASSET_DEFAULTS
+    template: ''
+    type: folder
+    entity_type: Asset
+    defaults:
+        variant: __default
+        layer: main
+        version: 1
+        padding: 3
+
+_seq_defaults: &SEQ_DEFAULTS
+    type: folder
+    entity_type: Sequence
+    defaults:
+        sequence_workflow: true
+        extra: ''
+        version: 1
+
+_shot_defaults: &SHOT_DEFAULTS
+    type: folder
+    entity_type: Shot
+    defaults:
+        sequence_workflow: true
+        extra: ''
+        version: 1
+
+_version_defaults: &VERSION_DEFAULTS
+    type: folder
+    entity_type: 'Version'
+    defaults:
+        layer: main
+        aov: beauty
+        extra: ''
+        version: 1
+        frame: '%05d'
+        ext: jpg
+
+# .............................................................................
+
+asset_root_name: 'asset'
+
+assetdir:
+    <<: *ASSET_DEFAULTS
+    template: '{projectdir}/@asset_root_name/{type}/{asset}'
+    doc: "The root folder for each individual asset. For example 'movie/assets/prop/my_prop'"
+
+asset_stepdir:
+    <<: *ASSET_DEFAULTS
+    template: '@assetdir/{step}'
+
+asset_pubdir:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_stepdir'
+    step_overrides:
+        look:
+            template: '@asset_stepdir/{variant}/{version}'
+        groom:
+            template: '@asset_stepdir/{variant}/{version}'
+
+asset_pubfile:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_pubdir/{asset}_{step}.{ext}'
+    type: file
+    defaults.ext: mb
+    step_overrides:
+        look:
+            # current limitation: overrides from other entries
+            # aren't inherited properly - so we can't just refer @asset_subdir
+            #on steps where that has been overridden. So instead of just using
+            # `@asset_pubdir/{asset}_{step}.{ext}`, we have to
+            # write the whole thing. Will fix later
+            template: '@asset_stepdir/{variant}/{version}/{asset}_{step}.{ext}'
+
+            # This would have been cleaner, but doesn't currently work:
+            # template: '@asset_pubdir/{asset}_{step}.{ext}'
+            ext: usd
+        groom:
+            template: '@asset_stepdir/{variant}/{version}/groom.{ext}'
+            ext: usda
+
+asset_workdir:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_stepdir/dev'
+
+asset_workfile:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_workdir/{asset}_{step}.{ext}'
+    type: file
+    defaults.ext: ma
+
+    
+asset_output:
+    <<: *ASSET_DEFAULTS
+    template:  '@assetdir/output/{step}'
+
+default_assetdirs:
+    default:
+        - '@asset_workdir'
+    design:
+        - '@asset_stepdir'
+        - '@asset_stepdir/reference'
+    model:
+        - '@asset_output'
+        - '@asset_workdir'
+        - '@assetdir/texture/__default/v001'
+        - '@assetdir/texture/dev'
+        - '@assetdir/texture/fbx'
+    look:
+        - '@asset_output'
+        - '@asset_stepdir'
+        - '@assetdir/texture/__default/v001'
+        - '@assetdir/texture/dev'
+        - '@assetdir/texture/fbx'
+    groom:
+        - '@asset_output'
+        - '@asset_stepdir'
+    setdress:
+        - '@asset_output'
+        - '@asset_stepdir'
+
+default_assetfiles:
+    default:
+        - '@asset_workfile'
+    design:
+        []
+        
+# FixMe: Entries in the above that link to other entries that have default values
+# - for example {ext} in @asset_workfile - aren't resolved properly
+
+# ---------------------------------------------
+
+seqdir:
+    <<: *SEQ_DEFAULTS
+    template: '{projectdir}/footage/{seq}'
+    type: folder
+
+audiodir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/audio'
+
+audiofile:
+    <<: *SHOT_DEFAULTS
+    template: '@audiodir/{shot}_v{version:03d}{extra}.wav'
+    type: file
+    entity_type: 'shot'
+# ---------------------------------------------
+
+animdir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/anim'
+
+# While output paths have both a filename and a filepath definition, we use a
+# single definition for workfiles at the moment. Not sure what we'll end up with.
+# Also, we don't really need separate animdir and animfile definitions.
+# We might need it in other places though?
+animfile:
+    <<: *SEQ_DEFAULTS
+    template: '@animdir/{seq}_anim{extra}.ma'
+
+# ---------------------------------------------
+
+lightdir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/light'
+
+lightfile:
+    <<: *SEQ_DEFAULTS
+    template: '@lightdir/{seq}-light{extra}.ma'
+
+# ============================================================================='
+
+outputdir:
+    template: '{projectdir}/output'
+
+versiondir:
+    <<: *VERSION_DEFAULTS
+    template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}-v{version:03d}'
+    type: folder
+    entity_type: Version
+    step_overrides:
+        previz:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
+        layout:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
+        block:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
+        anim:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
+        cache_anim:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}/v{version:03d}/preview'
+        comp:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}'
+
+
+versionname:
+    <<: *VERSION_DEFAULTS
+    template: '{shot}_{step}_v{version:03d}.{frame}.{ext}'
+    type: file
+    entity_type: Version
+    defaults.layer: main
+    defaults.aov: beauty
+    step_overrides:
+        preview:
+            template: '{shot}-{layer}-v{version:03d}.{frame}.{ext}'
+        render:
+            template: '{shot}-{layer}-v{version:03d}.{frame}.{ext}'
+
+version:
+    <<: *VERSION_DEFAULTS
+    template: '@versiondir/@versionname'
+    type: file
+    step_overrides:
+        # really really need to make step overiddes work with inheritance!
+        previz:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
+        layout:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
+        block:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
+        anim:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
+        preview:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}/v{version:03d}/preview/@versionname'
+        preview:
+            template: '@versiondir/{shot}-{layer}-v{version:03d}.{frame}.{ext}'
+        render:
+            template: '@versiondir/{shot}-{layer}-v{version:03d}.{frame}.{ext}'
+        comp:
+            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/@versionname'

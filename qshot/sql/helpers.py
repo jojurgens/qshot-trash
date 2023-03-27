@@ -26,7 +26,7 @@ def execute_query(query_str,
 				  inject = None,
 				  commit = True,
 				  precommit = False):
-	if qshot.REST:
+	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
 	from qshot.lib.qdebug import typecheck
 	if not scoped_session:

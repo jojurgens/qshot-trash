@@ -388,7 +388,7 @@ class ActivityList(ProjectList):
 	def _displayValue(self,
 					  data # type: ActivityPanelTaskGroup
 					  ):
-		return data.tgrp_code
+		return data.tgrp_label
 
 	def _getIcon(self,
 				 data # type: ActivityPanelTaskGroup

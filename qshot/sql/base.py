@@ -241,7 +241,7 @@ class Base(object):
 
 	@classmethod
 	def _auto_replace_session(cls):
-		if qshot.REST:
+		if qshot.REST_NO_SQLA:
 			return
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			pass #cls._replace_sessions(caller='query', print_=True)

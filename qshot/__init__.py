@@ -9,6 +9,7 @@ if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
 REST = False
+REST_NO_SQLA = False
 #API_URL = 'http://localhost/qapi/v1'
 API_URL = 'https://api.qvisten.no/qapi-livedev/v1'
 

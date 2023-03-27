@@ -29,6 +29,7 @@ else:
 
 import qshot
 qshot.REST = True
+
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)

@@ -183,7 +183,6 @@ class ActivityApp(app_core.App):
 
 		if what==const.ITEM_CLICKED:
 			self._log.info(msg)
-			print(msg)
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':
 				self.refresh_context(

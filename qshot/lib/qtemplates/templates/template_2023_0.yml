@@ -1,0 +1,265 @@
+template_name: template_2023.0
+template_version: 1
+
+path_sep: '/'
+file_sep: '-'
+
+#projectdir:
+#    template: '{mount}/{projectdir}'
+#    env_var: PROJECTDIR
+#    entity_type: Project
+#    type: folder
+
+
+#types:
+#    - char
+#    - prop
+#    - set
+#    - vehicles
+#    - boink
+
+# =============================================================================
+_asset_defaults: &ASSET_DEFAULTS
+    template: ''
+    type: folder
+    entity_type: Asset
+    defaults:
+        variant: default
+        layer: main
+        extra: ''
+        version: 1
+        padding: 3
+
+_seq_defaults: &SEQ_DEFAULTS
+    type: folder
+    entity_type: Sequence
+    defaults:
+        sequence_workflow: true
+        extra: ''
+        version: 1
+
+_shot_defaults: &SHOT_DEFAULTS
+    template: ''
+    type: folder
+    entity_type: Shot
+    defaults:
+        sequence_workflow: true
+        extra: ''
+        version: 1
+
+_version_defaults: &VERSION_DEFAULTS
+    template: ''
+    type: folder
+    entity_type: 'Version'
+    defaults:
+        layer: main
+        aov: beauty
+        extra: ''
+        version: 1
+        frame: '%05d'
+        ext: jpg
+
+# .............................................................................
+
+filetype_defaults:
+    template: hackball # breaks formatter otherwisem, will resolver later, sorry
+    asset_pubfile:
+        default: mb
+        look: usd
+        groom: usda
+    asset_workfile:
+        default: ma
+
+asset_root_name: 'asset'
+
+assetdir:
+    <<: *ASSET_DEFAULTS
+    template: '{projectdir}/@asset_root_name/{type}/{asset}'
+    doc: "The root folder for each individual asset. For example 'movie/assets/prop/my_prop'"
+
+asset_configdir:
+    <<: *ASSET_DEFAULTS
+    template: '@assetdir/.config'
+    doc: "Non-versioned configuration folder for the asset. Various metadata end up here"
+
+asset_stepdir:
+    <<: *ASSET_DEFAULTS
+    template: '@assetdir/{step}'
+
+asset_pubdir:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_stepdir/{variant}/pub/{version}'
+
+asset_pubdir_src:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_pubdir/source'
+
+asset_pubfile_bare:
+    <<: *ASSET_DEFAULTS
+    template: '{asset}-{step}-{variant}-{version}-{extra}.{ext}'
+    type: file
+    # defaults.ext: mb
+    # step_overrides:
+    #     look:
+    #         ext: usd
+    #     groom:
+    #         ext: usda
+
+asset_pubfile_relative:
+    <<: *ASSET_DEFAULTS
+    template: '{dir}/@asset_pubfile_bare'
+    type: file
+
+asset_pubfile_full: &ASSET_PUBFILE_FULL
+    <<: *ASSET_DEFAULTS
+    template: '@asset_pubdir/@asset_pubfile_bare'
+    doc: "Usually the published mb file. For example 'movie/assets/prop/my_prop/rig/default/pub/latest/my_prop-rig-default-latest.mb'"
+    type: file
+
+# Just make Qload AND QPublish work, then decide later
+asset_pubfile:
+    <<: *ASSET_PUBFILE_FULL
+
+asset_workdir:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_stepdir/{variant}/dev'
+
+asset_workdir_snapshots:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_workdir/_snapshots'
+
+asset_workfile_bare:
+    <<: *ASSET_DEFAULTS
+    template: '{asset}-{step}-{variant}.{ext}'
+    type: file
+#    defaults.ext: ma
+
+asset_workfile_relative:
+    <<: *ASSET_DEFAULTS
+    template: '{dir}/@asset_workfile_bare'
+    type: file
+
+asset_workfile_full: &ASSET_WORKFILE_FULL
+    <<: *ASSET_DEFAULTS
+    template: '@asset_workdir/@asset_workfile_bare'
+    type: file
+
+# Just make Qload AND QPublish work, then decide later
+asset_workfile:
+    <<: *ASSET_WORKFILE_FULL
+
+asset_output:
+    <<: *ASSET_DEFAULTS
+    template:  '@assetdir/output/{step}/{variant}'
+
+default_assetdirs:
+    default:
+        - '@asset_workdir'
+    design:
+        - '@asset_stepdir'
+        - '@asset_stepdir/reference'
+    model:
+        - '@asset_output'
+        - '@asset_workdir'
+        - '@assetdir/texture/{variant}/dev'
+    look:
+        - '@asset_output'
+        - '@asset_stepdir'
+        - '@assetdir/texture/{variant}/dev'
+    groom:
+        - '@asset_output'
+        - '@asset_stepdir'
+    setdress:
+        - '@asset_output'
+        - '@asset_stepdir'
+
+default_assetfiles:
+    default:
+        - '@asset_workfile'
+    design:
+        []
+# FixMe: Entries in the above that link to other entries that have default values
+# - for example {ext} in @asset_workfile - aren't resolved properly
+
+
+
+# WIP below
+
+
+
+# ---------------------------------------------
+
+seqdir:
+    <<: *SEQ_DEFAULTS
+    template: '{projectdir}/footage/{seq}'
+    type: folder
+
+audiodir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/audio'
+
+audiofile:
+    <<: *SHOT_DEFAULTS
+    template: '@audiodir/{shot}_v{version:03d}{extra}.wav'
+    type: file
+    entity_type: 'shot'
+
+# ---------------------------------------------
+
+animdir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/anim'
+
+# While output paths have both a filename and a filepath definition, we use a
+# single definition for workfiles at the moment. Not sure what we'll end up with.
+# Also, we don't really need separate animdir and animfile definitions.
+# We might need it in other places though?
+animfile:
+    <<: *SEQ_DEFAULTS
+    template: '@animdir/{seq}-anim-{extra}.ma'
+
+# ---------------------------------------------
+
+lightdir:
+    <<: *SEQ_DEFAULTS
+    template: '@seqdir/light'
+
+lightfile:
+    <<: *SEQ_DEFAULTS
+    template: '@lightdir/{seq}-light-{extra}.ma'
+
+# ============================================================================='
+
+outputdir:
+    template: '{projectdir}/output'
+
+versiondir:
+    <<: *VERSION_DEFAULTS
+    template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}-v{version:03d}'
+    type: folder
+    entity_type: Version
+
+versionname:
+    <<: *VERSION_DEFAULTS
+    template: '{shot}_{step}--{renderlayer}-{aov}--v{version:03d}.{frame}.{ext}'
+    type: file
+    entity_type: Version
+    defaults.layer: main
+    defaults.aov: beauty
+
+versionname_detailed:
+    <<: *VERSION_DEFAULTS
+    template: '{shot}_{step}--{renderlayer}-{aov}--v{version:03d}{extra}.%05d.{img}'
+    type: file
+    entity_type: Version
+    defaults.renderlayer: main
+    defaults.aov: beauty
+    examples:
+        - q001.0_s001.0_render--main-beauty--v001-preview.01001.exr
+        - q001.0_s001.0_render--fire_bg-beauty--v001-edvards_testrender.01001.exr
+        - q001.0_s001.0_render--fx_explosion_sparks-aov--v001-preview.01001.exr
+
+version:
+    <<: *VERSION_DEFAULTS
+    template: '@versiondir/@versionname'
+    type: file

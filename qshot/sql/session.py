@@ -84,7 +84,7 @@ def init(database  = _dbconfig.database,
          create    = False,
          event_logging = True
 		 ):
-	if qshot.REST:
+	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
 
 	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
@@ -160,7 +160,7 @@ def _init_events(): # huh?
 SESSION, EVENTLOG_SESSION = None, None
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
-	if qshot.REST:
+	if qshot.REST_NO_SQLA:
 		return
 	if _dbconfig.sqlite:
 		SESSION = init(database = 'sqlite',
