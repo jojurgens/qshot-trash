@@ -568,7 +568,7 @@ class CallbackHell(object):
 			'user': qshot._entity_hash(user or self.context.user['id']),
 			'value': value,
 			'task': qshot._entity_hash(rows[0].qr_task),
-			'date': rows[0].qr_days[daystr].tw_date,
+			'date': rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
 			#'data_type': row.qr_data_type
 		}
 		if qshot.REST:

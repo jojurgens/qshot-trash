@@ -32,7 +32,7 @@ def _dict_to_str(dct):
 	text = str(dct)
 	text = text.replace("u'", "'").replace("'", '"')
 	return text
-
+"""
 def _json_serialize(obj):
 	if isinstance(obj, dt.datetime):
 		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
@@ -41,6 +41,7 @@ def _json_serialize(obj):
 	elif isinstance(obj, qshot.Path):
 		return str(obj)
 	return obj
+"""
 
 class ApiCredentials:
 	app_name = 'dev-jo'
@@ -62,9 +63,9 @@ class DanielsFunkyWrapper(object):
 
 	def post(self, url, data, content_type='application/json', encode_json=True, decode_json=True):
 		if encode_json:
-			data = json.dumps(data,
-							  default=_json_serialize,
-							  sort_keys=True)
+			data = json.dumps(data)
+			##				  default=_json_serialize,
+			##				  sort_keys=True)
 
 			if _PY3:
 				data = data.encode('utf-8')
@@ -132,7 +133,7 @@ def request(endpoint, *args, **kwargs):
 	if args:
 		assert len(args)==1
 		assert not kwargs
-		params = args
+		params = args[0]
 	else:
 		params = kwargs
 
