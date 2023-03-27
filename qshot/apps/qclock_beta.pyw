@@ -19,17 +19,19 @@ def _showSplashScreen():
 if __name__=='__main__':
 	sys.argv.extend(['-testdb',
 					 '-log_broadcast',
-					 '-loglevel', 'DEBUG',
-					 '-logwindow'])
-	print('* __file__', __file__)
-	print('* curdir:', os.curdir)
-	if os.curdir=='.':
+					 '-loglevel', 'DEBUG'])
+
+	if not os.path.exists(__file__) and os.curdir=='.':
+		print('* __file__', __file__)
+		print('* curdir:', os.curdir)
 		rootdir = os.path.abspath('.')
 		print('* abspath:', os.curdir)
 	else:
 		rootdir = os.path.dirname(__file__)
+
 	import imp
 	while os.path.basename(rootdir) != 'qshot':
+		print(rootdir)
 		rootdir = os.path.dirname(rootdir)
 	imp.load_module('startup',
 					*imp.find_module('startup', [rootdir])).startup()
