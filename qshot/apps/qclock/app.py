@@ -347,9 +347,9 @@ class QClock(app_core.App):
 
 		for task in tasks:
 			params = {
-				'user_id': self.context.user,
+				'user': qshot._entity_hash(self.context.user),
 				'task': task,
-				'date': date
+				'date': date.strftime('%Y-%m-%d')
 			}
 			# Fetch or create TaskWork entries for given tasks
 			if qshot.REST:
@@ -357,11 +357,8 @@ class QClock(app_core.App):
 			else:
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
-
-			qshot.api.taskwork.find_or_create(user = self.context.user,
-											  task = task,
-											  date = date)
-
+		import pprint
+		pprint.pprint(result)
 		self._log.debug('Finished creating %i TaskWork entr%s'
 						% (count, 'y' if count==1 else 'ies'))
 		self.refresh_context(qclock_entries=True)
@@ -438,7 +435,6 @@ class QClock(app_core.App):
 	def delete_qclock_rows(self,
 						   rows # type: list[QClockRow]
 						   ):
-		from qshot.api.retire import retire
 		none_zero, ids = [], []
 
 		for row in rows:
@@ -459,9 +455,13 @@ class QClock(app_core.App):
 				return
 		else:
 			if not self.window.showQuestion('You sure about this?'):
-				retire
+				return
 		if ids:
-			retire('TaskWork', ids)
+			if qshot.REST:
+				qshot.request('qclock/retire', {'entity_type': 'TaskWork', 'ids': ids})
+			else:
+				from qshot.api.retire import retire
+				retire('TaskWork', ids)
 		self.refresh_context(qclock_entries=True)
 
 	def zero_rows(self,

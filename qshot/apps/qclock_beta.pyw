@@ -2,6 +2,11 @@
 
 from __future__ import absolute_import
 import os, sys, datetime
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+os.environ['QSHOT_REST'] = '1'
+os.environ['QSHOT_REST_NO_SQLA'] = '1'
 
 def _showSplashScreen():
 	import _qshot_bootstrap
@@ -16,13 +21,18 @@ if __name__=='__main__':
 					 '-log_broadcast',
 					 '-loglevel', 'DEBUG',
 					 '-logwindow'])
-
+	print('* __file__', __file__)
+	print('* curdir:', os.curdir)
+	if os.curdir=='.':
+		rootdir = os.path.abspath('.')
+		print('* abspath:', os.curdir)
+	else:
+		rootdir = os.path.dirname(__file__)
 	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
+	while os.path.basename(rootdir) != 'qshot':
+		rootdir = os.path.dirname(rootdir)
 	imp.load_module('startup',
-					*imp.find_module('startup', [x])).startup()
+					*imp.find_module('startup', [rootdir])).startup()
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
 	_SPLASHSCREEN = None

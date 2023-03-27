@@ -80,7 +80,7 @@ def find_or_create_taskwork(user, # type: int
 							return_type = 'dict'
 							):
 	result = api_taskwork.find_or_create(user=user, task=task, date=date)
-	return result
+	return rest_util.cleanup_entities([result])[0]
 
 def save_taskworks(what, # type: str
 				   user, # type: dict

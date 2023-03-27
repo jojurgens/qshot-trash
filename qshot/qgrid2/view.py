@@ -1059,7 +1059,13 @@ class _ViewBase(_DragDropMixin):
 
 	def cellUnderMouse(self):
 		# not much used, and seems to fail when selecting the lowest part of a row
-		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
+		# 2023-03: Actually, this fails quite a lot with QClock rightclick
+		pos = QtGui.QCursor.pos()
+		localPos = self.mapFromGlobal(pos)
+		print('Cursor pos: %s' % pos)
+		print('Cursor mapped to view: %s' % localPos)
+
+		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()

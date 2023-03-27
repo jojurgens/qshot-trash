@@ -1,0 +1,10 @@
+six
+pymysql
+sqlalchemy==1.4.*
+requests
+rollbar
+pyaml
+
+PySide2
+jinja2
+qtpy
