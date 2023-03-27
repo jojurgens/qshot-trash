@@ -200,6 +200,8 @@ def _get_qs_hours(user_id, # type int | long
 
 
 def get_project_icon(qs_project, fm_project=None, activity=''):
+	if qshot.REST_NO_SQLA:
+		return
 	icon = None
 	fm_project = fm_project or {}
 	if qs_project:

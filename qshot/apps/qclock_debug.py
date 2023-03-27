@@ -5,6 +5,9 @@ import os, sys, datetime
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
+os.environ['QSHOT_REST'] = '1'
+os.environ['QSHOT_REST_NO_SQLA'] = '1'
+
 def _showSplashScreen():
 	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen
@@ -35,8 +38,6 @@ if __name__=='__main__':
 else:
 	_SPLASHSCREEN = None
 
-import qshot
-qshot.REST = True
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)

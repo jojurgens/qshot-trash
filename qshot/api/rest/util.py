@@ -2,10 +2,13 @@ import datetime as dt
 import qshot
 import qshot.thumbnail
 from qshot.qsix import map2
+import qshot.sql.model as m
 
 def cleanup_entities(entities):
     entity_data = []
     for ent in entities:
+        if isinstance(ent, m.Base):
+            ent = ent.extract()
         _remove_debug_data(ent)
         try:
             extract_thumbnail(ent)

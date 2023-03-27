@@ -273,6 +273,8 @@ class Base(object):
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
+		if qshot.REST_NO_SQLA:
+			qshot.RAISE_HELL('rest')
 		cls._auto_replace_session()
 
 		if is_precommit:

@@ -8,10 +8,11 @@ from qshot.qsix import reload
 if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
-REST = False
-REST_NO_SQLA = False
-#API_URL = 'http://localhost/qapi/v1'
-API_URL = 'https://api.qvisten.no/qapi-livedev/v1'
+REST         = _os.getenv('QSHOT_REST')=='1'
+REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
+
+API_URL = 'http://localhost/qapi/v1'
+##API_URL = 'https://api.qvisten.no/qapi-livedev/v1'
 
 from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
                               __deploy__, deploy_config,

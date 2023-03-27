@@ -30,7 +30,7 @@ def get_projects(state='active'):
 
 	# Separate QShot and none-Qshot projects. This isn't really supported in
 	# the database while we switch from Qore to TiffBiffen
-	if qshot.REST:
+	if qshot.REST_NO_SQLA:
 		qs_projects = qshot._api_request(endpoint = 'qshot/find',
 										 entity_type = 'Project',
 										 columns = ["id", "code", "name", "year",

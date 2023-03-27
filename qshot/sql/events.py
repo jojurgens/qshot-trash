@@ -79,6 +79,16 @@ def get_user():
 	username = user = qshot.LoggedInUser.name
 	return username, user
 
+def get_user2():
+	if _FUCKING_USERNAME_HACKSHIT:
+		return _FUCKING_USERNAME_HACKSHIT, None
+	if os.getenv('USER')=='root' or qshot.REST:
+		# hack, fix soon, promise
+		username = 'qapi'
+	else:
+		username = qshot.LoggedInUser.name
+	return username
+
 def _is_admin(username):
 	return username and (username.lower().startswith('qshot')
                          or username.lower().startswith('qclean'))
@@ -498,9 +508,9 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		new_value = entity.validate_value('', new_value)
 
 	if os.getenv('DONT_SET_USER'):
-		username, user = '', None
+		user = username = ''
 	else:
-		username, user = get_user()
+		username = get_user2()
 
 	if meta and DISABLE_META_COLUMN:
 		qshot.RAISE_HELL('meta')
@@ -536,7 +546,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	args = dict(
 		created_at = dt.datetime.now(),
 	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
-		user = user,
+		user = username,
 		description = description,
 		event_type = event_type,
 		entity_type = entity_type,

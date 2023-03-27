@@ -28,7 +28,6 @@ else:
 	_SPLASHSCREEN = None
 
 import qshot
-qshot.REST = True
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
