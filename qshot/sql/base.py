@@ -241,6 +241,8 @@ class Base(object):
 
 	@classmethod
 	def _auto_replace_session(cls):
+		if qshot.REST:
+			return
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			pass #cls._replace_sessions(caller='query', print_=True)
 		elif not config.AUTO_REPLACE_SESSION:
@@ -766,7 +768,7 @@ class ProjectLink_mixin(object):
 	# lazy though
 	@sq.declared_attr
 	def project_id(cls):
-		fk = sq.ForeignKey(cap('Project.id'), 
+		fk = sq.ForeignKey(cap('Project.id'),
                      	   use_alter=True,
 						   name='fk_' + cls.__tablename__ + '_project_id')
 		return sq.Column('project_id', sq.Integer, fk) # type: int | sqlalchemy.orm.attributes.InstrumentedAttribute

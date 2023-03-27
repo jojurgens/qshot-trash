@@ -63,23 +63,27 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.recentTasksButton = qtw.PushButton(
 			self, '  Recent Tasks ',
 			tip=("Add Qshot tasks you've logged hours on recently"),
-			styleSheet = BUTTON_CSS['grey'],
-			clicked = self.showRecentTasksDialog
+			#styleSheet = BUTTON_CSS['grey'],
+			clicked = self.showRecentTasksDialog,
+			enabled = False
 		)
 
 		self.userTasksButton = qtw.PushButton(
 			self, '  My Tasks ',
 			tip=('Add tasks that have been assigned to you'),
-			styleSheet = BUTTON_CSS['grey'],
-			clicked = self.showUserTasksDialog
+			#styleSheet = BUTTON_CSS['grey'],
+			clicked = self.showUserTasksDialog,
+			enabled = False
 		)
 
 		self.copyButton = qtw.PushButton(
 			self, '  Copy Previous Tasks',
 			tip=('Copy Qshot tasks from previous week.'
 				 ' Not implemented for Qore activities yet'),
-			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}))
+			#styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
+			enabled = False
+		)
 
 		self.projectList = listwidgets.ProjectList(
 			parent = self,

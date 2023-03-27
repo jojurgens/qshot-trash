@@ -109,7 +109,7 @@ def applyQshotStyle(widget = None,
 		print('WARNING: Applying style is taking way too long')
 		print('\n'.join(timing['text']))
 		_LOG.warn(', '.join(timing['text']))
-	print('\n'.join(timing['text']))
+	#print('\n'.join(timing['text']))
 	return timing
 
 

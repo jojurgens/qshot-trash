@@ -140,7 +140,7 @@ class WeekSelector(QtGui.QWidget):
 		self._combo.stepWeek(direction)
 
 	def propsChanged(self, props):
-		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self._combo.setCurrentIndex(props['week']-1)
 
 	def weekChanged(self, index):
@@ -176,7 +176,7 @@ class WeekCombo(qtw2.Combo):
 	"""
 	if clockconfig.SUBSCRIBE:
 		def propsChanged(self, props):
-			print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+			LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 			self.setCurrentIndex(props['week']-1)
 	else:
 		def contextChanged(self, context):

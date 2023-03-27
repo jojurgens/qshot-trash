@@ -413,7 +413,7 @@ class RecentTasksCombo(qtw.Combo):
 			app.subscribe(self, self._subscribeProps)
 
 	def propsChanged(self, props):
-		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		if 'dev' in __file__:
 			try:
 				self.setToolTip(str(props['_pushed']))

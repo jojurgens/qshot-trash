@@ -35,7 +35,7 @@ class Header(QtGui.QWidget):
 		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
 
 	def propsChanged(self, props):
-		print("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self.props = props
 		qth.setValue(self.ui.dateEdit, props['date'], blockSignals=True)
 
