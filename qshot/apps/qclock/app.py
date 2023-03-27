@@ -56,7 +56,8 @@ import qshot.lib.helpers as h
 from . import config
 from . import __version__, __minor_version__
 from . import app_core
-from . import api  as api
+from . import api as api
+from .api import write
 from .config import constants as const
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -344,10 +345,19 @@ class QClock(app_core.App):
 			_task_ids = [t['tt_id'] for t in tasks]
 			tasks = Task.find(Task.id.in_(_task_ids))
 
-
-
 		for task in tasks:
+			params = {
+				'user_id': self.context.user,
+				'task': task,
+				'date': date
+			}
 			# Fetch or create TaskWork entries for given tasks
+			if qshot.REST:
+				result = qshot._api_request('qclock/find_or_create_taskwork', params)
+			else:
+				from .api import write
+				result = write.find_or_create_taskwork(**params)
+
 			qshot.api.taskwork.find_or_create(user = self.context.user,
 											  task = task,
 											  date = date)
@@ -373,45 +383,22 @@ class QClock(app_core.App):
 									 ):
 		"""Actually creates either studio or project tasks - meaning tasks that
 		aren't linked to any production entities (Asset, Sequence, Shot). This
-		is equuivalent to what we used to call Activities in Qore. Still haven't
+		is equivalent to what we used to call Activities in Qore. Still haven't
 		decided on the naming conventions here."""
-		from qshot.sql.helpers import format_query, execute_query
-		from qshot.sql.model import Task, TaskGroup, User
-
-		task_query = (
-			Task.query(
-				Task.id
-				).join(
-					Task.users,
-					Task.taskgroup,
-					TaskGroup.taskgroupdefault
-					).filter(
-						User.id==self.context.user['id'],
-						TaskGroup.id==taskgroup.tgrp_id
-					)
-		)
-
-		ball = format_query(task_query)
-		sack = execute_query(ball)
-		if sack:
-			assert len(sack)==1
-			return sack[0]['id']
+		params = {
+			'user_id': self.context.user['id'],
+			'taskgroup_id': taskgroup.tgrp_id,
+			'project_id': taskgroup.tgrp_project_id,
+			'project_code': taskgroup.tgrp_project_code,
+			'category': taskgroup.tgrp_category,
+			'label': taskgroup.tgrp_label,
+		}
+		if qshot.REST:
+			result = qshot._api_request('qclock/create_missing_studio_tasks', **params)
 		else:
-			users = User.find(User.id==self.context.user['id'])
-			args = {
-				'code'        : '%s - %s' % (taskgroup.tgrp_category,
-											 taskgroup.tgrp_label),
-				'taskgroup_id': taskgroup.tgrp_id,
-				'users'       : users,
-				'usernames'   : users[0].shortname,
-				'project_id'  : taskgroup.tgrp_project_id,
-				'projectname' : taskgroup.tgrp_project_id,
-				'link_type'   : 'Qore',
-				'status'      : 'fin' if taskgroup.tgrp_ended else 'ip'
-			}
-			task = Task(**args)
-			task.add_to_session()
-		return task
+			from .api import write
+			result = write.create_missing_studio_tasks(**params)
+		return result
 
 	def set_task_status(self,
 						taskworks, # type: list[QClockRow]
@@ -566,6 +553,7 @@ class CallbackHell(object):
 		currentValue = dayEntry.tw_hours
 
 		if not dayEntry['activity']:
+			qshot.RAISE_HELL('wsk2-2-e')
 			try:
 				self.sync_tasks(force_error='Unknown or closed activity')
 			except:
@@ -575,16 +563,27 @@ class CallbackHell(object):
 				self.refresh_context(qclock_entries=True)
 				six.reraise(*sys.exc_info())
 
-		args = {
+		params = {
 			'what': what,
-			'user': user or self.context.user,
-			'day': daystr,
+			'user': qshot._entity_hash(user or self.context.user['id']),
 			'value': value,
-			'rows': rows
+			'task': qshot._entity_hash(rows[0].qr_task),
+			'date': rows[0].qr_days[daystr].tw_date,
+			#'data_type': row.qr_data_type
 		}
-		result = api.save_weekview_entries(**args)
+		if qshot.REST:
+			result = qshot.request('qclock/save_taskworks', params)
+		else:
+			result = write.save_taskworks(**params)
 
-		self.window.showPopup(result['message'], timeout=3000,
+		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
+			message = (u"Saved '{qr_projectname} / {qr_task[code]}'"
+					   .format(**rows[0]))  # type: ignore
+		else:
+			message = (u"Saved '{qr_projectname} / {qr_taskgroup_label}'"
+					   .format(**rows[0])) # type: ignore
+
+		self.window.showPopup(message, timeout=3000,
 							  parent=self.window.header)
 		self._refresh_grid_after_save(what, daystr, value, rows)
 

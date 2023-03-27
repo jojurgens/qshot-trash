@@ -1,5 +1,5 @@
 #!/usr/bin/python
-
+import datetime as dt
 import socket
 import time
 import json
@@ -22,6 +22,10 @@ except ImportError:
 import qshot
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
+TIMEOUT = 30
+if 'dev' in __file__:
+	# avoid having the connection die in the middle of debugging
+	TIMEOUT = 999999
 
 def _dict_to_str(dct):
 	# Make a json friendly string, but without \" and shit
@@ -29,13 +33,22 @@ def _dict_to_str(dct):
 	text = text.replace("u'", "'").replace("'", '"')
 	return text
 
+def _json_serialize(obj):
+	if isinstance(obj, dt.datetime):
+		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+	elif isinstance(obj, dt.date):
+		return obj.strftime('%Y-%m-%d')
+	elif isinstance(obj, qshot.Path):
+		return str(obj)
+	return obj
+
 class ApiCredentials:
 	app_name = 'dev-jo'
 	api_key = 'q_OdzEUFWmJELWi7BClxo-ZMRov1XrHIg_Os21LuCg'
 
 
 class DanielsFunkyWrapper(object):
-	def __init__(self, timeout=30):
+	def __init__(self, timeout=TIMEOUT):
 		self.timeout = timeout
 		socket.setdefaulttimeout(self.timeout)
 
@@ -49,7 +62,9 @@ class DanielsFunkyWrapper(object):
 
 	def post(self, url, data, content_type='application/json', encode_json=True, decode_json=True):
 		if encode_json:
-			data = json.dumps(data)
+			data = json.dumps(data,
+							  default=_json_serialize,
+							  sort_keys=True)
 
 			if _PY3:
 				data = data.encode('utf-8')
@@ -110,19 +125,31 @@ class DanielsFunkyWrapper(object):
 
 		return r
 
-def request(endpoint, url=qshot.API_URL, return_data=True, **args):
+def request(endpoint, *args, **kwargs):
+	return_data = kwargs.pop('return_data', True)
+	url = kwargs.pop('url', qshot.API_URL)
+
+	if args:
+		assert len(args)==1
+		assert not kwargs
+		params = args
+	else:
+		params = kwargs
+
 	tm = time.time()
 	client = DanielsFunkyWrapper()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
-	print('INFO: %s %s' % (url, args))
-	if args:
-		result = client.post(url, args)
+	print('INFO: %s %s' % (url, params))
+	if params:
+		result = client.post(url, params)
 	else:
 		result = client.get(url)
 	print('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+
 	if return_data and isinstance(result, dict):
 		return result['data'] # type: dict | list
-	return result # type: dict | list
+	else:
+		return result # type: dict | list
 _api_request = request
 
 ##if __name__=='__main__':

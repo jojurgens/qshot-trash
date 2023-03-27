@@ -19,7 +19,7 @@ def startup():
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
 # ------------------------------------------------------------------------------
-_USER_REST_TEST = 'dev' in __file__
+_USER_REST_TEST = False # 'dev' in __file__
 class LoggedInUser(object):
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva' # qvisten hack
@@ -38,7 +38,7 @@ class LoggedInUser(object):
 		return users
 
 	def _get_user(cls):
-		import qshot.constants, qshot.startup
+		import qshot, qshot.constants, qshot.startup
 		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
 			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
 				from qshot.sql.model import User

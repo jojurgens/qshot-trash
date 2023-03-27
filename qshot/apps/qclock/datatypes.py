@@ -158,6 +158,7 @@ class ActivityPanelTaskGroup(sdict):
 		#self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
+		self.tgrp_project_code= data['project_code']
 		self.tgrp_qshot_type  = data['qshot_type'] # type: str
 		self.tgrp_asset_type  = data['asset_type'] # type: str
 		self.tgrp_step        = data['step'] # type: str

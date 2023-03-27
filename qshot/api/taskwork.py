@@ -51,17 +51,19 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
-	LOG.info(
-		u'Find or create TaskWork entry on {date}, with task={task},'
-		u' entity={entity}, user={user}'.format(
+	msg = (
+		u"Find or create TaskWork entry on {date}, with task='{task}',"
+		u" entity='{entity}', user='{user}'".format(
 		   date = date,
 		   task = (task if isinstance(task, (int, long))
 				   else (task['code'] if task else 'NA')),
 		   entity = entity['code'] if entity else 'NA',
 		   user = (user if isinstance(user, (int, long))
 				   else (user['shortname'] if user else 'NA'))
-		)
+		).replace('\n', ' ')
 	)
+	print(msg)
+	LOG.info(msg)
 	# ................................................................
 
 	debug = debug or {}
@@ -146,7 +148,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		if debug.get('return_new'):
 			return _gui_find_one('TaskWork', id=work.id), new
 		else:
-			return _gui_find_one('TaskWork', id=work.id)
+			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
 def _get_taskwork_name(task, entity, user, date):
 	if task.link_type == c.QORE_TASK_LINKTYPE:
