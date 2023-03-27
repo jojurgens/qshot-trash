@@ -28,11 +28,12 @@ def get_stylesheet(scheme, reload_css=False, plastique=True):
 		from . import dark_stylesheet as css
 	else:
 		from . import light_stylesheet as css
-	LOG.debug('Get default_stylesheet (dark=%s)' % scheme)
+##	LOG.debug('Get default_stylesheet (dark=%s)' % scheme)
 	if reload_css:
 		reload(css) # ok
 
-	LOG.debug('Loaded css from %s' % css)
+	# Bizarre bug: This partucular log statement sometimes takes a lot of time
+##	LOG.debug('Loaded css from %s' % css)
 	from qshot.qt.style import Colors as clr
 
 	try:

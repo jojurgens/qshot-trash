@@ -25,7 +25,6 @@ def applyQshotStyle(widget = None,
 	as possible in the application's life cycle. If you run this after having
 	built the gui, it may take a very long time.
 	"""
-	from _qshot_bootstrap import EXECUTABLE
 	if widget is None \
 	   and not ('python' in _qshot_bootstrap.EXECUTABLE
 			or _qshot_bootstrap.EXECUTABLE=='rv'
@@ -42,7 +41,8 @@ def applyQshotStyle(widget = None,
 
 	TM = time.time()
 	timing = {
-	    'text':[],
+	    'text': [],
+	    'import_style': 0,
 	    'apply_style': 0,
 	    'apply_palette': 0,
 	    'apply_css': 0,
@@ -57,8 +57,11 @@ def applyQshotStyle(widget = None,
 			setPlastiqueFusion(qapp)
 			return
 
+	tm = time.time()
 	from .stylesheet import helpers
 	css = helpers.get_stylesheet(scheme, plastique=plastique)
+	timing['import_style'] = time.time()-tm
+	timing['text'].append('GUI SCHEME Import style:   %s' % round(timing['import_style'], 3))
 
 	if scheme=='light':
 		_LOG.info('Apply light scheme')
@@ -96,7 +99,7 @@ def applyQshotStyle(widget = None,
                                + timing.get('apply_css', 0))
 
 	timing['text'].append('GUI SCHEME Apply Total:     :   %s'
-                          % round(timing['apply_palette'], 3))
+                          % round(timing['total'], 3))
 
 	if time.time()-TM   > 0.1:
 		_LOG.debug(', '.join(timing['text']))
@@ -106,6 +109,9 @@ def applyQshotStyle(widget = None,
 		print('WARNING: Applying style is taking way too long')
 		print('\n'.join(timing['text']))
 		_LOG.warn(', '.join(timing['text']))
+	print('\n'.join(timing['text']))
+	return timing
+
 
 	#print('\n'.join(timing['text']))
 

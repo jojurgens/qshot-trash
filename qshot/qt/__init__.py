@@ -371,6 +371,8 @@ class NoCrashThread(QtCore.QThread):
 def installMessageHandler():
 	"""Qt logging - so that we can set breakpoints on Qt warnings"""
 	def messy(mode, context, message):
+		if message.startswith('QLayout: Attempting to add QLayout'):
+			return
 		if mode == QtCore.QtInfoMsg:
 			mode = 'Info'
 		elif mode == QtCore.QtWarningMsg:
@@ -383,10 +385,14 @@ def installMessageHandler():
 			mode = 'Debug'
 		print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
 										  context.line, context.file))
-	try:
-		QtCore.qInstallMessageHandler(messy)
-	except:
-		pass
+
+	if hasattr(QtCore, 'qInstallMessageHandler'):
+		try:
+			print('qshot.qt.installMessageHandler()')
+			QtCore.qInstallMessageHandler(messy)
+			print('qshot.qt.installMessageHandler() done')
+		except Exception as err:
+			print('qshot.qt.installMessageHandler() failed: %s' % repr(err))
 
 
 if __name__=='__main__':

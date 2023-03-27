@@ -256,7 +256,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 		import qshot.qt.style
 		qshot.qt.style.applyStyle(applyStyle, QT_VERSION)
 		if _PRINT_TIMING:
-			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
+			print('APPLIED QSHOT.QT STYLE in {0:.2f} seconds'.format(time.time()-tm))
 
 	if 'python' in sys.executable:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
