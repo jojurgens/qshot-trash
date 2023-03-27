@@ -473,7 +473,8 @@ else:
 
 if _SIMPLE_ARGS.get('logwindow'):
 	# Deal with this later
-	os.startfile(r'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw')
+	if os.name=="nt":
+		os.startfile(r'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw')
 
 if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
 	addSocketHandler()

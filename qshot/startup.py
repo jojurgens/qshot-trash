@@ -60,17 +60,21 @@ class LoggedInUser(object):
 			if not users:
 				# Once more, with feeling
 				if qshot.REST or _USER_REST_TEST:
-					from qshot.sql.model import User
 					users = cls._rest_hack([['email', 'is', cls._USERNAME]])
 				else:
+					from qshot.sql.model import User
 					users = User.find(User.email==cls._USERNAME+'@qvisten.no',
 						              precommit=False)
 
 			if len(users)==1:
 				return cls._set_user_properties(users[0])
 			else:
-				users = User.find(User.shortname=='Unknown User',
-				                  precommit=False)
+				if qshot.REST or _USER_REST_TEST:
+					users = cls._rest_hack([['shortname', 'is', "Unknown User"]])
+				else:
+					from qshot.sql.model import User
+					users = User.find(User.shortname=='Unknown User',
+						              precommit=False)
 				if users:
 					return cls._set_user_properties(users[0])
 				elif os.getenv('QSHOT_SQLITE'):
