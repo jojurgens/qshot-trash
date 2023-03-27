@@ -19,7 +19,7 @@ def startup():
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
 # ------------------------------------------------------------------------------
-
+_USER_REST_TEST = 'dev' in __file__
 class LoggedInUser(object):
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva' # qvisten hack
@@ -48,7 +48,7 @@ class LoggedInUser(object):
 			return cls._USER
 
 		if not cls._USER:
-			if qshot.REST:
+			if qshot.REST or _USER_REST_TEST:
 				users = cls._rest_hack([['login', 'is', cls._USERNAME]])
 			else:
 				# Do not precommit this query - User may be fetched by an SqlAlchemy
@@ -59,7 +59,7 @@ class LoggedInUser(object):
 
 			if not users:
 				# Once more, with feeling
-				if qshot.REST:
+				if qshot.REST or _USER_REST_TEST:
 					from qshot.sql.model import User
 					users = cls._rest_hack([['email', 'is', cls._USERNAME]])
 				else:
@@ -172,6 +172,9 @@ class LoggedInUser(object):
 		# Used by replace_sessions, since user instance on this will belong to
 		# an expired session. Though seriously, why would we need cls._USER to
 		# be an SqlAlchemy instance?
+		import qshot
+		if qshot.REST or _USER_REST_TEST:
+			return
 		cls._USER = None
 		if hasattr(cls, '_userdata'):
 			del cls._userdata, cls._userhash
