@@ -69,12 +69,12 @@ def run():
 	qapp = QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock import app, app_old
-	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
-                  else app.QClock)
+	from qshot.apps.qclock import app #, app_old
+	#app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
+	#              else app.QClock)
 	qclock_app, window = app.window_factory(None, splashscreen=None,
                                             exec_=False, show=False,
-                                            app_class = app_class)
+                                            app_class = app.QClock)
 	if _SPLASHSCREEN_PROCESS:
 		_SPLASHSCREEN_PROCESS.kill()
 	window.show()

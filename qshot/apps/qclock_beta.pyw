@@ -1,25 +1,43 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import absolute_import
-import os, sys, time, datetime
+import os, sys, datetime
+import warnings
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+os.environ['QSHOT_REST'] = '1'
+os.environ['QSHOT_REST_NO_SQLA'] = '1'
 
-_SPLASHSCREEN_PROCESS = None
-def show_splashscreen():
-	global _SPLASHSCREEN_PROCESS
-	import subprocess
-	splashscript = __file__.split('apps')[0] + '/apps/qclock/gui/splashscreen.py'
-	_SPLASHSCREEN_PROCESS = subprocess.Popen(r'C:/Python27/pythonw.exe ' + splashscript,
-                                             stdout=subprocess.PIPE, shell=False,
-                                             creationflags=0x08000000)
-if __name__ == '__main__':
-	show_splashscreen()
+def _showSplashScreen():
+	import _qshot_bootstrap
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock_beta',
+												   applyStyle=None,#_qshot_bootstrap.GUI_STYLE,
+												   max_dimensions = [500, 600])
+	return _qapp, _SPLASHSCREEN
+
+if __name__=='__main__':
+	sys.argv.extend(['-testdb',
+					 '-log_broadcast',
+					 '-loglevel', 'DEBUG'])
+
+	if not os.path.exists(__file__) and os.curdir=='.':
+		print('* __file__', __file__)
+		print('* curdir:', os.curdir)
+		rootdir = os.path.abspath('.')
+		print('* abspath:', os.curdir)
+	else:
+		rootdir = os.path.dirname(__file__)
+
+	import imp
+	while os.path.basename(rootdir) != 'qshot':
+		print(rootdir)
+		rootdir = os.path.dirname(rootdir)
+	imp.load_module('startup',
+					*imp.find_module('startup', [rootdir])).startup()
+	_QAPP, _SPLASHSCREEN = _showSplashScreen()
+else:
+	_SPLASHSCREEN = None
 
 import qshot
 
@@ -46,6 +64,8 @@ if not DEV:
 
 		stdout_file = (LOGDIR + '/%s_output.txt'
 					   % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
+		print('Writing output to %s' % os.path.normpath(stdout_file))
+		print('-'*100)
 		sys.stdout = open(stdout_file, 'w')
 
 		log_file = (LOGDIR + '/%s_log.txt'
@@ -56,9 +76,6 @@ if not DEV:
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
 		rollbar.attach_rollbar()
-
-		print(__file__)
-		print('Writing output to %s' % stdout_file)
 	except:
 		pass
 
@@ -69,20 +86,20 @@ def run():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock import app, app_old
-	app_class =  (app_old.QClockOld if qshot._SHOW_OLD_QCLOCK_PAGE
-				  else app.QClock)
+	from qshot.apps.qclock import app
 	qclock_app, window = app.window_factory(None,
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											report_exceptions = not DEV,
-											app_class = app_class)
-	if _SPLASHSCREEN_PROCESS:
-		_SPLASHSCREEN_PROCESS.kill()
+											report_exceptions = not DEV)
+
+
+	if _SPLASHSCREEN:
+		_SPLASHSCREEN.hide()
+		_SPLASHSCREEN.deleteLater()
 	window.show()
 
-	QtGui.QApplication.instance().exec_()
+	qapp.exec_()
 
 if __name__ == '__main__':
 	run()
