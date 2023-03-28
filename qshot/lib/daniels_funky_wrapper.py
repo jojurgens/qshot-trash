@@ -45,13 +45,18 @@ def _json_serialize(obj):
 """
 
 def get_credentials():
-	if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+	API_URLS, API_NAME, API_KEY = None, None, None
+	if os.name=="posix":
+		sys.path.append(os.getenv("HOME"))
+		# /Users/jojurgens/Documents/super_secret_password.py
+		from super_secret_password import API_URLS, API_NAME, API_KEY # type: ignore
+		sys.path.pop(0)
+	else:
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
 		sys.path.pop(0)
-		return API_URLS, API_NAME, API_KEY
-	else:
-		return None, None, None
+	return API_URLS, API_NAME, API_KEY
+
 API_URLS, API_NAME, API_KEY = get_credentials()
 ##API_URLS = ['http://localhost/qapi/v1']
 

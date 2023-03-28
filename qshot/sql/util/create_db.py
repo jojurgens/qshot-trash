@@ -41,11 +41,5 @@ def init(database  = _dbconfig.database,
 
 
 if __name__=='__main__':
-	"""
-	DROP TABLE `qshot4_dev`.`role`;
-	DROP TABLE `qshot4_dev`.`department`;
-	"""
 	# -database mysql://root:a@localhost:3306/qshot4
-	#import _qshot_bootstrap
-	#_qshot_bootstrap.global_argparse()
 	init()

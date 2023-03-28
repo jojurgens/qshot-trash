@@ -1,7 +1,6 @@
 import os
 DEBUG = True
 import uuid
-##os.environ['QSHOT_MYSQL_URL'] = 'mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev'
 os.environ['QSHOT_TEST_DB'] = '1'
 
 

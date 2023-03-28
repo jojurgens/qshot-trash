@@ -102,6 +102,11 @@ def get_settings():
 		}
 
 	else:
+		if os.name=="posix":
+			sys.path.append(os.getenv("HOME"))
+			# /Users/jojurgens/Documents/super_secret_password.py
+			from super_secret_password import DATABASE_SETTINGS
+			sys.path.pop(-1)
 		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			try:
 				sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')

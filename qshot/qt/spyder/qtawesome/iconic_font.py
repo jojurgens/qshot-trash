@@ -248,31 +248,34 @@ class IconicFont(QObject):
                         raise FontError(u"Font is corrupt at: '{0}'".format(
                                         os.path.join(directory, ttf_filename)))
 
-    @qshot.catch_errors
     def icon(self, *names, **kwargs):
         """Return a QIcon object corresponding to the provided icon name."""
-        options_list = kwargs.pop('options', [{}] * len(names))
-        general_options = kwasdfasdfargs
+        try:
+            options_list = kwargs.pop('options', [{}] * len(names))
+            general_options = kwa2rgs
 
-        if len(options_list) != len(names):
-            error = '"options" must be a list of size {0}'.format(len(names))
-            raise Exception(error)
+            if len(options_list) != len(names):
+                error = '"options" must be a list of size {0}'.format(len(names))
+                raise Exception(error)
 
-        if QApplication.instance() is not None:
-            parsed_options = []
-            for i in range2(len(options_list)):
-                specific_options = options_list[i]
-                parsed_options.append(self._parse_options(specific_options,
-                                                          general_options,
-                                                          names[i]))
+            if QApplication.instance() is not None:
+                parsed_options = []
+                for i in range2(len(options_list)):
+                    specific_options = options_list[i]
+                    parsed_options.append(self._parse_options(specific_options,
+                                                              general_options,
+                                                              names[i]))
 
-            # Process high level API
-            api_options = parsed_options
+                # Process high level API
+                api_options = parsed_options
 
-            return self._icon_by_painter(self.painter, api_options)
-        else:
-            warnings.warn("You need to have a running "
-                          "QApplication to use QtAwesome!")
+                return self._icon_by_painter(self.painter, api_options)
+            else:
+                warnings.warn("You need to have a running "
+                              "QApplication to use QtAwesome!")
+                return QIcon()
+        except:
+            qshot.report_exception()
             return QIcon()
 
     def _parse_options(self, specific_options, general_options, name):

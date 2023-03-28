@@ -40,6 +40,9 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 				# The timelogs are linked to sequence tasks, while here we're dealing
 				# with tasks linked to shots. We need to find all corresponding shot
 				# tasks for shots in each sequence
+				if t['shot_id'] not in shots_seqs:
+					print('inject_taskwork_data: Missing shot id %i (task %s)' % (t['shot_id'], t['code']))
+					continue
 				sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])

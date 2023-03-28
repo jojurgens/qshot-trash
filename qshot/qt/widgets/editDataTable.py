@@ -241,12 +241,12 @@ class DataTableWidget(QtGui.QWidget):
 		super(DataTableWidget, self).__init__(parent)
 		self._log.debug('')
 		self.build()
-		self.load(data)
+		self.load(data or [])
 		self.setWindowTitle('Edit data')
 
 	def load(self, data):
 		self._log.debug('')
-		self.textArea.setPlainText(','.join(data))
+		self.textArea.setPlainText(','.join(data or []))
 		self.fillTable(data)
 
 	def clear(self):
