@@ -1,8 +1,8 @@
 six
 pymysql
+rollbar
 sqlalchemy==1.4.*
 requests
-rollbar
 pyaml
 
 PySide2
