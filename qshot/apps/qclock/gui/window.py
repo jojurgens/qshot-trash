@@ -50,7 +50,8 @@ class QClockWindow(window.FunkyWindow):
 
 		self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
-		url = ' - %s' % qshot.API_URL if qshot.REST else ''
+		from qshot.lib.daniels_funky_wrapper import API_URLS
+		url = ' - %s' % API_URLS[0] if qshot.REST else ''
 		self.setWindowTitle(u'QClock %s-beta%s%s%s'
 							% (app._version, app._minor_version, py3, url))
 

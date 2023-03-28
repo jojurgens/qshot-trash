@@ -302,7 +302,7 @@ def submit_version_movs(version, # type: api.VersionEntity
 		if run_local:
 			jobtypes.execute_qshot_job(v.id, outpath)
 		else:
-			qshot_job = jobtypes.submit_qshot_job(**qshot_args)
+			qshot_job = jobtypes.submit_qshot_job(**qshot_args2)
 			result.append(qshot_job)
 	return result
 

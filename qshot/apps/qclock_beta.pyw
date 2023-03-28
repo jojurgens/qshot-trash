@@ -45,6 +45,8 @@ from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
 loggers.addSocketHandler(qslog)
+
+
 DEV = 'dev' in __file__.lower()
 
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
@@ -52,7 +54,7 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 if not DEV:
 	now = datetime.datetime.now()
 	try:
-		#loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
+		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,

@@ -21,6 +21,7 @@ import os
 import warnings
 
 # Third party imports
+import qshot
 from six import unichr
 from qtpy.QtCore import QByteArray, QObject, QPoint, QRect, Qt
 from qtpy.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
@@ -286,6 +287,7 @@ class IconicFont(QObject):
             ##            raise FontError(u"Font is corrupt at: '{0}'".format(
             ##                            os.path.join(directory, ttf_filename)))
 
+    @qshot.catch_errors
     def icon(self, *names, **kwargs):
         """Return a QIcon object corresponding to the provided icon name."""
         cache_key = '{}{}'.format(names,kwargs)

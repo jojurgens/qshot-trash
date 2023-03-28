@@ -21,6 +21,7 @@ import hashlib
 import warnings
 
 # Third party imports
+import qshot
 from qshot.qt.QtCore import QObject, QPoint, QRect, Qt
 from qshot.qt.QtGui import (QColor, QFont, QFontDatabase, QIcon, QIconEngine,
                         QPainter, QPixmap)
@@ -247,10 +248,11 @@ class IconicFont(QObject):
                         raise FontError(u"Font is corrupt at: '{0}'".format(
                                         os.path.join(directory, ttf_filename)))
 
+    @qshot.catch_errors
     def icon(self, *names, **kwargs):
         """Return a QIcon object corresponding to the provided icon name."""
         options_list = kwargs.pop('options', [{}] * len(names))
-        general_options = kwargs
+        general_options = kwasdfasdfargs
 
         if len(options_list) != len(names):
             error = '"options" must be a list of size {0}'.format(len(names))
