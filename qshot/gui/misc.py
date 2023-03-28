@@ -490,6 +490,14 @@ def show_database_connections(parent):
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
+	# This doesn't work yet:
+	##if not qshot.database_config().password:
+	##	pw, ok = QtGui.QInputDialog.getText(
+	##	    parent,
+	##	    'Password, what?',
+	##	    'Something went wrong. Please enter the database password'
+	##	)
+	##	qshot.database_config().set_password(pw)
 	if qshot._PY3:
 		return True
 	from qshot.sql.helpers import _sq_exe

@@ -5,9 +5,9 @@ import os, sys, datetime
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-if os.name != 'nt':
-	os.environ['QSHOT_REST'] = '1'
-	os.environ['QSHOT_REST_NO_SQLA'] = '1'
+#if os.name != 'nt':
+os.environ['QSHOT_REST'] = '1'
+os.environ['QSHOT_REST_NO_SQLA'] = '1'
 
 def _showSplashScreen():
 	import _qshot_bootstrap

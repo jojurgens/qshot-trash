@@ -34,16 +34,9 @@ SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
 	'user': 'qshot_user',
-	'password': 'brusen-dyrket-Qvisten-99',
+	'password': '',
 	'port': 3306,
 	'db_name': 'qshot4'
-}
-TEST_DATABASE_SETTINGS = {
-	'hostname': '10.1.0.42',
-	'user': 'qshot_root',
-	'password': 'eieren-grilla-duden-558',
-	'port': 3306,
-	'db_name': 'qshot4_dev'
 }
 
 def get_settings():
@@ -108,9 +101,6 @@ def get_settings():
 			'db_name': db
 		}
 
-	elif _TEST_DB:
-		DATABASE_SETTINGS = TEST_DATABASE_SETTINGS.copy()
-
 	else:
 		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			try:
@@ -122,6 +112,9 @@ def get_settings():
 				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 		else:
 			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+		if _TEST_DB:
+			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
+
 
 	return {
 		'database_settings': DATABASE_SETTINGS,
@@ -213,6 +206,13 @@ class DatabaseConfig(object):
 			setattr(self, k, getattr(self, k))
 		self._inited = True
 	_init_database = lambda slf, *x, **xx: slf.init(*x, **xx)
+
+	# This doesn't work yet:
+	##def set_password(self, password):
+	##	self.password = password
+	##	self.database_url = (
+	##		'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
+	##		.format(**self.__dict__))
 
 	def url(self, show_password=False): # silly name, `database_url` was taken
 		pw = self.password if show_password else '<password>'

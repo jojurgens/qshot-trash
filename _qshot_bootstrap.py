@@ -16,7 +16,11 @@ __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
 _STARTED = datetime.datetime.now()
-USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
+if os.name!='nt':
+	# fixme: look for a user file...
+	USERNAME = 'jo.jurgens'
+else:
+	USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
