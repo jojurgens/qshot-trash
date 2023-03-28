@@ -1,4 +1,5 @@
 #!/usr/bin/python
+import os, sys
 import datetime as dt
 import socket
 import time
@@ -19,7 +20,7 @@ except ImportError:
 		urlopen
 	)
 
-import qshot
+
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
 TIMEOUT = 30
@@ -43,9 +44,16 @@ def _json_serialize(obj):
 	return obj
 """
 
-class ApiCredentials:
-	app_name = 'dev-jo'
-	api_key = 'q_OdzEUFWmJELWi7BClxo-ZMRov1XrHIg_Os21LuCg'
+def get_credentials():
+	if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
+		sys.path.pop(0)
+		return API_URLS, API_NAME, API_KEY
+	else:
+		return None, None, None
+API_URLS, API_NAME, API_KEY = get_credentials()
+##API_URLS = ['http://localhost/qapi/v1']
 
 
 class DanielsFunkyWrapper(object):
@@ -117,8 +125,8 @@ class DanielsFunkyWrapper(object):
 
 	def _request_factory(self, url, content_type=None):
 		r = Request(url)
-		r.add_header('Q-App-Name', ApiCredentials.app_name)
-		r.add_header('Q-Api-Key', ApiCredentials.api_key)
+		r.add_header('Q-App-Name', API_NAME)
+		r.add_header('Q-Api-Key', API_KEY)
 		r.original_url = url
 
 		if content_type:
@@ -128,7 +136,7 @@ class DanielsFunkyWrapper(object):
 
 def request(endpoint, *args, **kwargs):
 	return_data = kwargs.pop('return_data', True)
-	url = kwargs.pop('url', qshot.API_URL)
+	url = kwargs.pop('url', API_URLS[0])
 
 	if args:
 		assert len(args)==1
