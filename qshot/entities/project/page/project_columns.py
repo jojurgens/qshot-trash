@@ -20,14 +20,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('thumbnail',         '',             'thumbnail', False,    {'width':30}),
 			('id',                'Database id',  'id',        False,    {'hidden': True}),
 			('fm',                'Filemaker id', 'int',       True,     {'hidden': True}),
+			('retired',           '',             'bool',      True,     {'hidden': True, 'private': True}),
 
 			ProjectTypeColumn(gridConfig=self.gridConfig),
 			('brand',            'Brand',          'str',      True,     True),
 			('campaign',          '',              'str',      True,     True),
-			('client',            '',              'str',      True,     None),
+			#('client',            '',              'str',      True,     None),
 			('agency',            '',              'str',      True,     True),
 			('name',              'Name',          'str',      True,     None),
-			('code',              'Code',          'str',      True,     {'hidden': True}),
+			('code',              'Code',          'str',      True,     {'alwaysVisible': True}),
 			ProjectTechniqueColumn(gridConfig=self.gridConfig),
 			ProjectStatusColumn(gridConfig=self.gridConfig),
 			('year',              '',              'int',      True,     None),
@@ -65,8 +66,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 	def getSettingsData(self):
 		return {
-		    'no_grouping': ['code', 'description', 'hack', 'id',
-							'name', 'path_movie', 'path_online', 'path_root',
+		    'no_grouping': ['description', 'hack', 'id',
+							'path_movie', 'path_online', 'path_root',
 							'sg', 'tag_str', 'thumbnail', 'timetracker_id'],
 
 		    'defaultColumnWidths':  {'code': 149, 'project_type': 98, 'pitch': 22,

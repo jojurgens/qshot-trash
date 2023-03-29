@@ -11,7 +11,7 @@ from . import cache
 
 def create_project(code,
                    name         = '',
-                   client       = '',
+                   #client       = '',
                    project_type = '',
                    technique    = '',
                    status       = '',

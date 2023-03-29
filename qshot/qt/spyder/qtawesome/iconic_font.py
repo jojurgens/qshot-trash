@@ -252,7 +252,7 @@ class IconicFont(QObject):
         """Return a QIcon object corresponding to the provided icon name."""
         try:
             options_list = kwargs.pop('options', [{}] * len(names))
-            general_options = kwa2rgs
+            general_options = kwargs
 
             if len(options_list) != len(names):
                 error = '"options" must be a list of size {0}'.format(len(names))
