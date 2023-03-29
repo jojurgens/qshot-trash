@@ -71,7 +71,6 @@ def run(filepath=MASTER_CACHE_FILE):
 	datastr = pprint.pformat(PROJECTS)
 	datastr = datastr.replace('"$', '').replace('$"', '')
 	# make sure this is importable
-	test = eval(datastr) # eval what?
 
 	from qshot import Path
 	text = u'\n'.join([

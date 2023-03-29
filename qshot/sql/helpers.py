@@ -712,16 +712,11 @@ def _lowercase(x):
 
 import json as _json
 def json_encode(data, force_json=False): # type: ignore
-	import datetime # type: ignore
-	from qshot import Path # type: ignore
 	if not data:
 		return None
 
 	if isinstance(data, basestring):
 		data = json_decode(data, force_json)
-
-	if isinstance(data, dict):
-		data['JSON'] = True
 
 	text = _json.dumps(data,
 					  default=json_serialize,
@@ -735,18 +730,7 @@ def json_decode(data, force_json=False): # type: ignore
 	from qshot import Path # type: ignore
 	try:
 		if isinstance(data, basestring):
-			if 'JSON' in data or force_json:
-				if force_json:
-					data = data.replace(' True',  ' true')\
-						       .replace(' False', ' false')
-				try:
-					data = _json.loads(data)
-				except:
-					data = eval(data)
-			else:
-				data = data.replace(' true', ' True')\
-						   .replace(' false', ' False')
-				data = eval(data)
+			data = _json.loads(data)
 		return data or {}
 	except:
 		qshot.report_exception()
