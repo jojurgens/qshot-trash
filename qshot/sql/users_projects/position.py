@@ -41,24 +41,24 @@ if __name__=='__main__':
 class Role(base.EntityBase, base.DeclarativeBase):
 	__tablename__ = 'Role'
 
-	label_no       = Column(String(256), default='')
-	label_en       = Column(String(256), default='')
-	location       = Column(String(256), default='')
-	category       = Column(String(256), default='') # qa role
-	order          = Column(Integer)
-	cost_day       = Column(Integer)
-	description    = Column(Text)
-	responsibility = Column(Text)
-	requirements   = Column(Text)
-	bonus          = Column(Text)
+	#label_no       = Column(String(256), default='')
+	#label_en       = Column(String(256), default='')
+	#location       = Column(String(256), default='')
+	#category       = Column(String(256), default='') # qa role
+	#order          = Column(Integer)
+	#cost_day       = Column(Integer)
+	#description    = Column(Text)
+	#responsibility = Column(Text)
+	#requirements   = Column(Text)
+	#bonus          = Column(Text)
 	fm             = Column(Integer)
-	sync_date      = Column(DateTime)
-
-	department_id = Column('department_id', Integer,
-	                       ForeignKey('Department.id'))
-	department = relationship('Department',
-	                          backref='base_roles',
-							  primaryjoin='Role.department_id==Department.id')
+	#sync_date      = Column(DateTime)
+    #
+	#department_id = Column('department_id', Integer,
+	#                       ForeignKey('Department.id'))
+	#department = relationship('Department',
+	#                          backref='base_roles',
+	#						  primaryjoin='Role.department_id==Department.id')
 
 class Position(base.EntityBase, base.DeclarativeBase):
 	__tablename__ = 'Position'

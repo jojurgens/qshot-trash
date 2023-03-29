@@ -21,9 +21,9 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-	if not _qshot.database_config().test_db:
-		client = sq.Column(sq.Unicode(256), nullable=True,
-						   doc='Deprecated - will be replaced with Brand')
+##	if not _qshot.database_config().test_db:
+##		client = sq.Column(sq.Unicode(256), nullable=True,
+##						   doc='Deprecated - will be replaced with Brand')
 
 	brand        = sq.Column(sq.Unicode(256),   default=u'')
 	campaign     = sq.Column(sq.Unicode(256),   default=u'')
@@ -164,7 +164,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
-
+	"""
 	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
 		'''Update ``projectname`` value on all entitities that are linked to this project'''
@@ -182,9 +182,11 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 			if col in ('created_by', 'updated_by'):
 				continue
 			if data['type']=='RelationshipProperty' and data['relationship_type']!='m2o':
-				entities = [x for x in getattr(self, col) if x.projectname==old_value]
+				entities = [x for x in getattr(self, col)
+							if x.projectname==old_value
+							and col not in ('positions', 'role', 'department', 'roles', 'departments')]
 				if entities and hasattr(entities[0], 'projectname'):
 					[setattr(x, 'projectname', value) for x in entities]
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
-		return value
+		return value"""
