@@ -34,7 +34,7 @@ LOG = loggers.getLogger(__name__)
 ##loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 # -----------------------------------------------------------------------------
 
-_PRINT_QUERIES = False # 'dev' in __file__.lower()
+_PRINT_QUERIES = 'dev' in __file__.lower()
 
 class TaskExporter(object):
 	"""
@@ -172,15 +172,19 @@ class TaskExporter(object):
 		# Node.children.property.strategy.join_depth or something like that
 		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
                         .filter(Task.link_type==link_type,
-                                Task.project_id==self.project.id)
-
-		if _PRINT_QUERIES:
-			sqh.print_query(taskquery)
+                                Task.project_id==self.project.id)\
+                        .order_by(Task.code)
+		## Task.sequence_id.in_([4710, 4711, 4805])
 
 		tm = time.time()
 		tasks = taskquery.all()
 
-		if len(tasks)>1000:
+		if _PRINT_QUERIES:
+			print('-'*100)
+			sqh.print_query(taskquery)
+			print('Fetched %i tasks in %1f seconds\n'
+				  % (len(tasks), time.time()-tm, ))
+		elif len(tasks)>1000:
 			print('\nFetched %i tasks in %1f seconds\n'
 				  % (len(tasks), time.time()-tm, ))
 
@@ -367,6 +371,26 @@ class TaskEntry(qshot.sdict):
 					v = str(v).replace('.',',')
 			data[col] = v
 
+		if t.link_type=='Sequence':
+			# Some bug with users on seq tasks For example, bukkene q056.0_anim has
+			# usernames string 'Maar P, Morten', which is correct but task.users is
+			# [<User(login='David.Beer', id=913)>] I dont have time to fuigure out
+			# at which point this goes wrong, so we\ll just trust the usernames
+			# string, since that is what's diosplayed in Qshot gui
+			if t.users:
+				if t.usernames == t.users[0].shortname:
+					data['assignee'] = t.users[0].shortname
+					data['assignee_id'] = t.users[0].id
+				else:
+					print('user/usernames mismatch: %s / %s on %s' % (t.users[0].shortname, t.usernames, t))
+					data['assignee'] = t.usernames.replace(',', ';')
+					data['assignee_id'] = ''
+			else:
+				if t.usernames:
+					print("user not set, using usernames '%s' on %s" % (t.usernames, t))
+				data['assignee'] = t.usernames.replace(',', ';')
+				data['assignee_id'] = ''
+		"""
 		if t.users:
 			# There's quite a bunch of ways that names are stored in the
 			# database. `shortname` is what the users see in Qshot, but
@@ -382,7 +406,7 @@ class TaskEntry(qshot.sdict):
 		else:
 			data['assignee'] = ''
 			data['assignee_id'] = ''
-
+		"""
 		if self._link_type=='Asset':
 			data['asset_type'] = t.asset.type  # shots not implemented here yet
 		else:
@@ -415,7 +439,7 @@ for w in (writers.ExcelWriter, writers.TableWriter, writers.CsvWriter, writers.O
 	TaskExporter._writer_classes[w.type] = w
 
 def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
-		entity_ids=None, show_file=False):
+		entity_ids=None, show_file=False, append_date=False, project_subfolder=False):
 	# Init the exporter, but don't fetch any data.
 	exporter = TaskExporter(entity_type, projectname, entity_ids=entity_ids)
 
@@ -440,7 +464,10 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 		print('')
 		if writer is not exporter.table:
 			writer.print_table(20)
-		fp = writer.save(targetdir)
+		fp = writer.save(folderpath = targetdir,
+						 append_date = append_date,
+						 project_subfolder = project_subfolder,
+						 projectname = projectname)
 		print(fp)
 
 	if show_file:
@@ -469,6 +496,8 @@ def _argparse():
 	parser.add_argument('-all', action='store_true')
 	parser.add_argument('-test', action='store_true')
 	parser.add_argument('-interactive', action='store_true')
+	parser.add_argument('-append_date', action='store_true')
+	parser.add_argument('-project_subfolder', action='store_true')
 	return parser
 
 if __name__=="__main__":
@@ -490,8 +519,13 @@ if __name__=="__main__":
 	else:
 		for project in args.project:
 			for entity_type in args.entity_type:
-				exporter, writer, fp = run(args.format, entity_type, project,
-										   args.output_dir)
+				exporter, writer, fp = run(save_format = args.format,
+										   entity_type = entity_type,
+										   projectname = project,
+										   targetdir = args.output_dir,
+										   append_date = args.append_date,
+										   project_subfolder = args.project_subfolder
+										   )
 				if fp:
 					files.append(fp)
 	if args.show:
