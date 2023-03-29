@@ -116,7 +116,7 @@ def match_projects(connection=None):
 		for (code, fm), columns in changes:
 			qs_entity = qs_synced_projects[fm]
 			for (fmcol, fmval), (qscol, qsval) in columns:
-				if (fmcol=='state' and fmval=='Done') or fmcol!='state':
+				if 1 or (fmcol=='state' and fmval=='Done') or fmcol!='state':
 					print(code, fmval)
 					qs_entity.setattr(qscol, fmval)
 					qs_entity.commit()

@@ -46,9 +46,9 @@ class Credentials(object):
 	def fm(cls):
 		if TEST_DATABASE:
 			raise RuntimeError('use TEST_DATABASE')
-		ip = "mysql.kvart.no"
-		user = "qa_filemaker_jo"
-		pw = "j0k3RKhy10eEvpfinTE4rqsL"
+		ip = "10.40.10.1"
+		user = "qa_admin"
+		pw = "myiuGMZmDaKWp5UlmqY7"
 		db = "qa_filemaker"
 		return [ip, user, pw, db]
 
@@ -64,17 +64,7 @@ class Credentials(object):
 
 	@classmethod
 	def default(cls):
-		if PY3:
-			return {
-				'host': 'mysql.kvart.no',
-				'user': 'qa_filemaker_jo',
-				'password': 'j0k3RKhy10eEvpfinTE4rqsL',
-				'database': 'qa_filemaker'
-			}
-		if TEST_DATABASE:
-			return cls.fm_test()
-		else:
-			return cls.fm()
+		return cls.fm()
 
 def connect_fm():
 	tm = time.time()

@@ -20,9 +20,9 @@ if __name__=='__main__':
 import datetime as dt
 from qshot.sql.model import TaskGroupDefault, TaskGroup, Project
 from qshot.sql.helpers import print_query, format_query
-import qshot.apps.qclock.api.filemaker as fm
+import qshot.apps.fmsync.filemaker as fm
 import qshot.api.db as db
-from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, FUCK_THIS
+from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify
 
 
 
@@ -83,13 +83,14 @@ class SyncParty(object):
                       .format(**ac))
                 continue
 
-            if ac['id'] in taskgroups:
+            if ac['id'] in taskgroups: # taskgroups are qshot's version of activities; keyed by fm
                 tg = taskgroups[ac['id']]
             else:
                 tg = TaskGroup(code = ac['Name'],
                                project = projects.get(ac['project_id']),
                                created_by_str = 'Qore',
                                add_to_session=True)
+                print(u'\nCREATE NEW: {label}, {created}'.format(**ac))
                 NEW.append(tg)
 
             for fm_column, qs_column in MAPPING:
@@ -104,7 +105,7 @@ class SyncParty(object):
             tg.updated_by_str = 'Qshot'
 
         for tg in NEW:
-            print('NEW: %s - %s' % (tg.code, tg.label))
+            print('NEW: %s - %s (%s)' % (tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
 
         TaskGroup.commit()
 
@@ -121,6 +122,9 @@ class SyncParty(object):
         SET_VALUE(tg, '_nfi_category', tgd.category)
         SET_VALUE(tg, '_nfi_number', tgd.number)
         SET_VALUE(tg, '_fm_number', ac['Number'])
+        SET_VALUE(tg, 'created_at', ac['created'])
+        SET_VALUE(tg, 'created_by_str', 'Qore')
+        SET_VALUE(tg, 'updated_by_str', 'Qore')
         tg.taskgroupdefault_id = tgd.id
 
         errors = []
@@ -176,7 +180,13 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
-    if old_value != new_value and column not in ('start_date', 'end_date'):
+    if old_value != new_value:
+        if column not in ('start_date', 'end_date', 'code') \
+           and (column, old_value, new_value)!=('ended', False, 1)\
+           and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'):
+            print(taskgroup._nfi_category, taskgroup._nfi_name,
+                  column, old_value, new_value)
+            taskgroup
         taskgroup[column] = new_value
 
 

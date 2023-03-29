@@ -90,7 +90,7 @@ def update_tasks__taskworks__set_taskgroup():
 
     #taskgroup_list = map(sdict, taskgroup_list)
     taskgroups = {}
-    dupes = []
+    dupes = {}
     for tg in taskgroup_list:
         key = (
             tg['project_id'],
@@ -100,10 +100,15 @@ def update_tasks__taskworks__set_taskgroup():
         ) # type: tuple(int, str, str, str)
         tg['_KEY'] = key
         if key in taskgroups:
-            dupes.append((key, taskgroups[key]['fm']))
-            dupes.append((key, tg['fm']))
+            dupes.setdefault(key, [])
+            dupes[key].append(tg)
         else:
             taskgroups[key] = tg
+    for key, dupe in dupes.items():
+        tg_matching_dupe = taskgroups[key]
+        print(u'DUPE: {projectname}, {code} - {created_at}'.format(**tg_matching_dupe))
+        for entry in dupe:
+            print('   {id} {label}'.format(**entry))
 
     giga = api.execute_query(TASKWORK_TASK_QUERY)
     #giga = map(sdict, giga)
