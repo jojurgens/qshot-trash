@@ -54,20 +54,29 @@ class Writer(object):
 		if numrows:
 			print('Skipped printing %i rows' % (len(self.rows)-numrows))
 
-	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
+	def _filepath(self,
+				  folderpath,
+				  filename='qshot_dump',
+				  append_date=False,
+				  project_subfolder=False,
+				  projectname=''):
 		if not filename:
 			filename = config.DEFAULT_FILENAME % (self.projectname, self.link_type)
 		if not folderpath:
 			folderpath = config.DEFAULT_SAVEDIR
-
+		if project_subfolder:
+			folderpath += '/' + projectname
 		filepath = Path(folderpath, filename+'.'+self.ext)
 		if append_date:
 			filepath = filepath.append_date(now=True)
 		return filepath
 
-	def save(self, folderpath='', filename='', append_date=False):
+	def save(self, folderpath='', filename='',
+			 append_date=False, project_subfolder=False, projectname=''):
+		args = {k:v for k, v in locals().copy().items() if k!='self'}
+		self.filepath = self._filepath(**args)
+
 		data = self.data or self._build()
-		self.filepath = self._filepath(folderpath, filename, append_date)
 		self.filepath.write(unicode(data))
 		return self.filepath
 
@@ -141,8 +150,11 @@ class ExcelWriter(Writer):
 	def print_(self):
 		print(self.workbook)
 
-	def save(self, folderpath='',  filename='', append_date=False):
-		self.filepath = self._filepath(folderpath, filename, append_date)
+	def save(self, folderpath='', filename='',
+			 append_date=False, project_subfolder=False, projectname=''):
+		args = {k:v for k, v in locals.copy() if k!='self'}
+		self.filepath = self._filepath(**args)
+
 		self.filepath.parent.mkdir()
 		self._build(self.filepath)
 		return self.filepath
@@ -200,7 +212,13 @@ class OmniPlanWriter(CsvWriter):
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
 
-	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
-		fp = super(OmniPlanWriter, self)._filepath(folderpath, filename, append_date)
+	def _filepath(self,
+				  folderpath,
+				  filename='qshot_dump',
+				  append_date=False,
+				  project_subfolder=False,
+				  projectname=''):
+		args = {k:v for k, v in locals().copy().items() if k!='self'}
+		fp = super(OmniPlanWriter, self)._filepath(**args)
 		fp = fp.parent / 'omniplan-' + fp.name
 		return fp

@@ -92,7 +92,7 @@ def get_qs_hours(user_id, dates, fm_rows):
 		if task.link_type=='Sequence':
 			key = ('sequence', task.step.lower(),
                    '', record.project.fm)
-		else:
+		elif task.asset:
 			asset_type = task.asset.type.lower()
 			if asset_type not in config.ASSET_TYPES:
 				# Use prop as type for anything else, like vehicles

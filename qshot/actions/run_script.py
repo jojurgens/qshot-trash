@@ -13,13 +13,16 @@ LOG = loggers.getLogger(__name__)
 
 def omniplan_dump(entity_type, projectname):
 	command = os.path.normpath(
-		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
+		'{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
 		 ' -format omniplan'
 		 ' -entity_type {entity_type}'
 		 ' -project {projectname}'
 		 ' -show'
-		 ' -output_dir S:/schedule/qshot_dump')\
-		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals()))
+		 ' -output_dir S:/schedule/qshot_dump'
+		 ' -append_date'
+		 ' -project_subfolder'
+		 .format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals())
+		)
 	_run(command, start=True)
 
 def bulk_create_tasks():

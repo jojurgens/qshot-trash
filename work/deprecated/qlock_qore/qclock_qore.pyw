@@ -1,12 +1,14 @@
 from __future__ import absolute_import
 import os, sys, time, datetime
 
-if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+# WAT DA FOKK
+sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
+##if __name__ == '__main__':
+##	_here = os.path.dirname(__file__)
+##	if _here == '': _here = os.getcwd()
+##	import imp as _imp; _x = os.path.dirname(_here)
+##	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+##	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 
 _SPLASHSCREEN_PROCESS = None
 def show_splashscreen():
@@ -67,10 +69,9 @@ def run():
 	qapp = QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
 
-	from qshot.apps.qclock_qore import app
+	from qshot.apps.qclock import app
 	qclock_app, window = app.window_factory(None, splashscreen=None,
-                                            exec_=False, show=False,
-                                            app_class = app.QClock)
+                                            exec_=False, show=False)
 	if _SPLASHSCREEN_PROCESS:
 		_SPLASHSCREEN_PROCESS.kill()
 	window.show()
