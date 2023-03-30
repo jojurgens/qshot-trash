@@ -43,10 +43,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		self._columns_config = [
 			IconColumn('qr_icon'),
-			TaskStepColumn('qr_step', gridConfig=gridConfig),
+			FuckStepColumn('qr_step', gridConfig=gridConfig),
 
 			('title', 'Project/Activity',  'str', True,
 			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+			ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
 			DayColumn('mon', columnGroup='Days'),
@@ -162,6 +163,21 @@ class DayColumn(qgrid.columns.Column):
 		#	reload(qclock_columns_scratch)
 		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 
+class ShitColumn(qgrid.columns.Column):
+##			('title', 'Project/Activity',  'str', True,
+##			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
+
+	def __init__(self, *args, **kwargs):
+		self._defaults = {
+			'html': True,
+			'wordwrap': True,
+		}
+		super(ShitColumn, self).__init__(*args, **kwargs)
+
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}
@@ -195,6 +211,11 @@ class IconColumn(qgrid.columns.Column):
 		    'hello':   '1s2qs2eed'
 		}
 		return entry
+
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 def _formatFloat(value, zero=''):
 	if not value:
@@ -232,6 +253,11 @@ class StatusColumn(status_columns.StatusColumn):
 			self._statuses[key] = config_tasks.get_statuses(*key)
 		return self._statuses[key]
 
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
+
 
 class StatusContextMenu(status_columns.StatusContextMenu):
 	def statusStepThings(self):
@@ -254,3 +280,9 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
+class FuckStepColumn(TaskStepColumn):
+
+	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		#if 'dev' in __file__:
+		#	reload(qclock_columns_scratch)
+		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)

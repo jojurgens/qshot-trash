@@ -46,23 +46,27 @@ if 1:
 		foregroundColor = None
 		if columnConfig.code in rowDataX.qr_days:
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
-			date = _to_date(day.tw_date)
-			if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
-				# activity has ended
-				bgColor = Color2('#383f45')
-				if date == today:
-					foregroundColor = Color2('#6eaa86')
-				else:
-					foregroundColor = Color2((127, 127, 127))
-			elif date == today:
-				# today's column
-				bgColor = Color2('#3d7051')
-			elif date > today:
-				# the future
-				bgColor = Color2('#2e3e4e')
+			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
+				foregroundColor = Color2('black')
+				bgColor = Color2('red')
 			else:
-				# the past
-				bgColor = Color2('#3a637c')
+				date = _to_date(day.tw_date)
+				if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
+					# activity has ended
+					bgColor = Color2('#383f45')
+					if date == today:
+						foregroundColor = Color2('#6eaa86')
+					else:
+						foregroundColor = Color2((127, 127, 127))
+				elif date == today:
+					# today's column
+					bgColor = Color2('#3d7051')
+				elif date > today:
+					# the future
+					bgColor = Color2('#2e3e4e')
+				else:
+					# the past
+					bgColor = Color2('#3a637c')
 		else:
 			bgColor =  Color2('#214365')
 
@@ -120,14 +124,25 @@ if 1:
 			html += '<br><b>Activity ended</b>'
 		elif rowDataX.qr_taskgroup['start_date'] and rowDataX.qr_taskgroup['start_date'] > today:
 			html += '<br><b>Activity not started</b>'
-		#import pprint
-		#if day.get('placeholder'):
-		#	html += '<pre>%s</pre>' % pprint.pformat(day)
-		#else:
-		#	html += (
-		#		u'<b>TaskWork:</b> {tw_name} ({tw_id})'
-		#		u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-		#		u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-		#		u'<font color=grey> #k237s</font>'
-		#	).format(**day)
+		import pprint
+		if day.get('placeholder'):
+			html += '<pre>%s</pre>' % pprint.pformat(day)
+		else:
+			html += (
+				u'<b>TaskWork:</b> {tw_name} ({tw_id})'
+				u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
+				u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+				u'<font color=grey> #k237s</font>'
+			).format(**day)
 		return html
+
+	import pprint
+
+	def FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX):
+		data = rowDataX.__dict__.copy()
+		for col in ('qr_project', 'qr_asset', 'qr_sequence', 'qr_user', 'qr_task'):
+			try:
+				data[col][col] = '{code}/{id}'.format(**data[col])
+			except:
+				data[col] = 'xxxxx'
+		return '<pre>%s</pre>' % pprint.pformat(data)

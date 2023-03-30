@@ -85,12 +85,14 @@ class SyncParty(object):
 
             if ac['id'] in taskgroups: # taskgroups are qshot's version of activities; keyed by fm
                 tg = taskgroups[ac['id']]
+                tg.__dict__['NEW'] = False
             else:
                 tg = TaskGroup(code = ac['Name'],
                                project = projects.get(ac['project_id']),
                                created_by_str = 'Qore',
                                add_to_session=True)
-                print(u'\nCREATE NEW: {label}, {created}'.format(**ac))
+                #print(u'\nCREATE NEW: {label}, {created}'.format(**ac))
+                tg.__dict__['NEW'] = True
                 NEW.append(tg)
 
             for fm_column, qs_column in MAPPING:
@@ -122,9 +124,9 @@ class SyncParty(object):
         SET_VALUE(tg, '_nfi_category', tgd.category)
         SET_VALUE(tg, '_nfi_number', tgd.number)
         SET_VALUE(tg, '_fm_number', ac['Number'])
-        SET_VALUE(tg, 'created_at', ac['created'])
-        SET_VALUE(tg, 'created_by_str', 'Qore')
-        SET_VALUE(tg, 'updated_by_str', 'Qore')
+        tg.created_at = ac['created']
+        tg.created_by_str = 'Qore'
+        tg.updated_by_str = 'Qore'
         tg.taskgroupdefault_id = tgd.id
 
         errors = []
@@ -180,16 +182,57 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
-    if old_value != new_value:
+    if old_value != new_value and not taskgroup.NEW:
         if column not in ('start_date', 'end_date', 'code') \
-           and (column, old_value, new_value)!=('ended', False, 1)\
-           and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'):
-            print(taskgroup._nfi_category, taskgroup._nfi_name,
-                  column, old_value, new_value)
-            taskgroup
+           and (column, old_value, new_value)!=('ended', False, 1):
+            # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
+            try:
+                print("setattr %s/%s %s: '%s'>'%s'"
+                      % (taskgroup._nfi_category,
+                         taskgroup.nfi_name,
+                         column,
+                         old_value,
+                         new_value))
+            except:
+                taskgroup
         taskgroup[column] = new_value
 
 
 if __name__=='__main__':
     buttfucker = SyncParty()
     buttfucker.main()
+
+# FUCK:
+"""
+bukkene / ambulance_design - Jo (2023-01-16)
+dragonride / Dragons_Hunderfossen_model - Bjarmi (2022-03-30)
+elkompis / q002.0_anim - Mauro G. (2022-01-11)
+elkompis / q003.0_anim - Mauro G. (2022-01-20)
+kardemommeby / q002.0_light - Nimesh (2021-06-04)
+krake / crow_design - Roy K. (2022-09-01) True
+kutoppen2 / q083.0_anim - Mads (2021-09-16)
+kutoppen3 / agatha_design - Simon.d (2022-01-19)
+kutoppen3 / bernt_design - Simon.d (2022-01-19)
+kutoppen3 / brushAgatha_design - Amund S. (2022-01-20)
+kutoppen3 / buttonAgatha_design - Amund S. (2022-01-19)
+kutoppen3 / cabinBase_design - Simon.d (2022-01-25)
+kutoppen3 / cabinCorridor_design - Simon.d (2022-01-20)
+kutoppen3 / cloche_design - Amund S. (2022-01-20)
+kutoppen3 / detectivKit_design - Amund S. (2022-01-21)
+kutoppen3 / evidenceBagAgatha_design - Amund S. (2022-01-21)
+kutoppen3 / evidenceBagGaute_design - Amund S. (2022-01-20)
+kutoppen3 / fingerprintKit_design - Amund S. (2022-01-21)
+kutoppen3 / fork_design - Amund S. (2022-01-19)
+kutoppen3 / hoofPrint_design - Tonje.m (2022-07-07)
+kutoppen3 / knife_design - Amund S. (2022-01-19)
+kutoppen3 / locomotiveInt_design - Simon.d (2022-01-24)
+kutoppen3 / notebookGaute_design - Amund S. (2022-01-20)
+kutoppen3 / officeAlbert_design - Simon.d (2022-01-18)
+kutoppen3 / policeTape_design - Amund S. (2022-01-21)
+kutoppen3 / prisonCargoHold_design - Simon.d (2022-01-18)
+kutoppen3 / trainTrackExt_design - Simon.d (2022-01-21)
+kutoppen3 / train_design - Simon.d (2022-01-25)
+likefintsomfor / q001.0_anim - David.b (2021-06-07)
+maskot / Bertil_design - Roy K. (2022-09-28) True
+solan_tran / workoutMachine_design - Roy K. (2022-09-29) True
+"""

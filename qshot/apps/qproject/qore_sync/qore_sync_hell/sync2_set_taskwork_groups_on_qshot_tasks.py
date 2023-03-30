@@ -3,7 +3,7 @@ QORE TO QSHOT CONVERTER BOOM BOOM
 
 AUTO GENERATED CODE, DO NOT EDIT!
 Created by `pissparser` 0.0.0.01.31z.z.666 alpha beta gamma
-August 31, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
+May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 """
 
 # -*- coding: utf-8-*-
@@ -12,7 +12,7 @@ from sqlalchemy import update
 from sqlalchemy import bindparam
 
 from qshot import api, sdict
-from qshot.lib import prettytable
+##from qshot.lib import prettytable
 from qshot.sql.model import Task, TaskWork
 from qshot.sql.session import get_engine
 from qshot.sql.model import Task
@@ -61,10 +61,10 @@ FROM TaskWork
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-	#AND TaskWork.step != 'design'
-    #AND TaskWork.taskgroup_id is NULL
-	#AND Task.retired = 0
-	AND Task.link_type is null
+	#AND (Task.link_type IS NULL OR Task.link_type='' OR TaskWOrk.taskgroup_Id IS NULL)
+
+	#AND Task.link_type is null
+
 	AND (Task.sequence_id IS NOT NULL or Task.shot_id IS NOT NULL or task.asset_id IS NOT NULL)
     %s
 ORDER BY Project.id, Task.link_type, Asset.type
@@ -72,6 +72,13 @@ ORDER BY Project.id, Task.link_type, Asset.type
      #' AND TaskWork.id IN (22557, 22617, 22619, 22614, 22621, 22615)'
      ''
      )
+"""	AND (Task.link_type IS NULL
+	     OR Task.link_type=''
+		 OR TaskWOrk.taskgroup_Id IS NULL)
+"""
+#AND TaskWork.step != 'design'
+#AND TaskWork.taskgroup_id is NULL
+#AND Task.retired = 0
 
 def _asset_type(asstype):
     asstype = (asstype or '').lower()
@@ -79,39 +86,45 @@ def _asset_type(asstype):
         return 'prop'
     return asstype
 
+ARNTZENS_BEDRITNE_HACK = []
 def update_tasks__taskworks__set_taskgroup():
-    taskgroup_list_query = (
-        "SELECT * FROM TaskGroup"
-        " WHERE qshot_type IN ('sequence', 'asset') AND step<>''"
-        " AND project_id IS NOT NULL"
-        " AND step != 'design'"
-    )
-    taskgroup_list = api.execute_query(taskgroup_list_query)
+    def get_taskgroups():
+        taskgroup_list_query = (
+            "SELECT * FROM TaskGroup"
+            " WHERE qshot_type IN ('sequence', 'asset') AND step<>''"
+            " AND project_id IS NOT NULL"
+            " AND step != 'design'"
+        )
+        taskgroup_list = api.execute_query(taskgroup_list_query)
 
-    #taskgroup_list = map(sdict, taskgroup_list)
-    taskgroups = {}
-    dupes = {}
-    for tg in taskgroup_list:
-        key = (
-            tg['project_id'],
-            tg['qshot_type'].lower(), # type: ignore
-            _asset_type(tg['asset_type']).lower(), # type: ignore
-            tg['step'].lower() # type: ignore
-        ) # type: tuple(int, str, str, str)
-        tg['_KEY'] = key
-        if key in taskgroups:
-            dupes.setdefault(key, [])
-            dupes[key].append(tg)
-        else:
-            taskgroups[key] = tg
-    for key, dupe in dupes.items():
-        tg_matching_dupe = taskgroups[key]
-        print(u'DUPE: {projectname}, {code} - {created_at}'.format(**tg_matching_dupe))
-        for entry in dupe:
-            print('   {id} {label}'.format(**entry))
+        #taskgroup_list = map(sdict, taskgroup_list)
+        taskgroups = {}
+        dupes = {}
+        # Srparater
+        for tg in taskgroup_list:
+            key = (
+                tg['project_id'],
+                tg['qshot_type'].lower(), # type: ignore
+                _asset_type(tg['asset_type']).lower(), # type: ignore
+                tg['step'].lower() # type: ignore
+            ) # type: tuple(int, str, str, str)
+            tg['_KEY'] = key
+            if key in taskgroups:
+                ARNTZENS_BEDRITNE_HACK.append(tg['id'])
+                dupes.setdefault(key, [])
+                dupes[key].append(tg)
+            else:
+                taskgroups[key] = tg
+        for key, dupe in dupes.items():
+            tg_matching_dupe = taskgroups[key]
+            print(u'DUPE: {projectname}, {code} - {created_at}'.format(**tg_matching_dupe))
+            for entry in dupe:
+                print('   {id} {label}'.format(**entry))
 
-    giga = api.execute_query(TASKWORK_TASK_QUERY)
-    #giga = map(sdict, giga)
+        giga = api.execute_query(TASKWORK_TASK_QUERY)
+        #giga = map(sdict, giga)
+        return giga, taskgroups, dupes
+    giga, taskgroups, dupe_taskgroups = get_taskgroups()
 
     taskwork_params = []
     task_params = []

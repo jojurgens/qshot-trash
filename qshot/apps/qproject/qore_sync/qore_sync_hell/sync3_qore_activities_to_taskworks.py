@@ -1,13 +1,15 @@
 # coding: utf-8
 from __future__ import print_function
 
+import sys
+sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\work\deprecated')
+
 from sqlalchemy import insert
 from qshot.api.db import execute_query
 from qshot.sql.model import TaskWork
 from qshot.sql.session import get_engine
-import qshot.apps.qclock_old.qore_readers as fm
+import qclock_old.qore_readers as fm
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify, chunks
-
 
 
 ERRORS = []
@@ -35,21 +37,37 @@ SKIP = [
 	'plakat til bil'
  ]
 
+from qshot import Path
 def get_stuff():
+    CACHE = False
     qs_users = execute_query('SELECT * FROM User')
     qs_projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
+    if CACHE:
+        qs_taskworks = Path('C:/qvisten_pipeline/taskworks.pickle').read(pickle=True)
+    else:
+        qs_taskworks = execute_query("SELECT id, code, fm, project_id, user_id, date, taskgroup_id "
+                                     " FROM TaskWork"
+                                     " WHERE retired=0"
+                                     " AND hours>0"
+                                     " AND link_type in ('', 'Qore')")
+        Path('C:/qvisten_pipeline/taskworks.pickle').write(qs_taskworks, pickle=True)
 
-    qs_taskgroups = execute_query("""
-    SELECT IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
-           IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
-           tg.id,
-           tg.fm,
-           tg.project_id,
-           tg._nfi_number,
-           tgdef.id AS taskgroupdefault_id
-    FROM taskgroup AS tg
-           INNER JOIN taskgroupdefault AS tgdef
-             ON tg.taskgroupdefault_id = tgdef.id""")
+    if CACHE:
+        qs_taskgroups = Path('C:/qvisten_pipeline/taskgroups.pickle').read(pickle=True)
+    else:
+        qs_taskgroups = execute_query("""
+        SELECT IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
+               IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
+               tg.id,
+               tg.fm,
+               tg.project_id,
+               tg._nfi_number,
+               tgdef.id AS taskgroupdefault_id
+        FROM taskgroup AS tg
+               INNER JOIN taskgroupdefault AS tgdef
+                 ON tg.taskgroupdefault_id = tgdef.id""")
+        Path('C:/qvisten_pipeline/taskgroups.pickle').write(qs_taskgroups, pickle=True)
+
     #WHERE tg.qshot_type NOT IN ('Sequence', 'Asset')
     #  AND tG.retIred=0""")
     # AND tg.id in (5549, 1010, 109131)
@@ -75,10 +93,22 @@ def get_stuff():
     conditions = {}
 
     hours = fm.normalize_hours(conditions, qshot_activities=False)
-    return users, projects, taskgroups_by_fm, hours
+    Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
+    return users, projects, taskgroups_by_fm, hours, qs_taskworks
 
 def sync3_qore_activities_to_taskworks():
-    users, projects, taskgroups_by_fm, hours = get_stuff()
+    users, projects, taskgroups_by_fm, hours, qs_taskworks = get_stuff()
+    qs_taskworks_dict = {}
+    qs_taskworks_dupes = {}
+    for tw in qs_taskworks:
+        key = tuple([tw[k] for k in ('project_id', 'user_id', 'date', 'taskgroup_id')])
+        if key in qs_taskworks_dict:
+            print('dupe', tw['code'])
+            if key not in qs_taskworks_dupes:
+                qs_taskworks_dupes[key] = [qs_taskworks_dict[key]]
+            qs_taskworks_dupes[key].append(tw)
+        qs_taskworks_dict[key] = tw
+    # dildodupes = qs_taskworks_dupes.values()[-222:]
 
     entries = []
     i = 0
@@ -87,6 +117,7 @@ def sync3_qore_activities_to_taskworks():
     missing_user = []
 
     for row in hours: # hrs = hours[-100:]
+        key = [row[k] for k in ('project_id', 'user_id', 'date', 'taskgroup_id')]
         if row['qs_entity_type']:
             row
         if not row['hours']:# and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):

@@ -162,8 +162,10 @@ def _get_qs_hours(user_id, # type int | long
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
-			if data['taskgroup.category'].lower() \
-			   in ('administrasjon', 'administrasjon', 'it'):
+			if not data['taskgroup.category']:
+				data['data_type'] = 'ERROR 238327623'
+			elif (data['taskgroup.category'].lower()
+			      in ('administrasjon', 'administrasjon', 'it')):
 				data['data_type'] = 'Studio Activities'
 			else:
 				data['data_type'] = 'Project Activities'

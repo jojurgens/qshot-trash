@@ -67,13 +67,14 @@ def sync4_create_qore_activity_tasks():
             continue
         key = (t.taskgroup_id, t.project_id, t.users[0].id)
         taskdict[key] = t
-
+    matches =[]
     new_tasks = []
     set_task_on_taskwork_params = []
     for tw in mega_taskwork_query:
         key = (tw['tg.id'], tw['prj.id'], tw['usr.id'])
         if key in taskdict:
             task = taskdict[key]
+            matches.append(matches)
         else:
             task = Task('yolo')
             task.add_to_session()
@@ -85,6 +86,14 @@ def sync4_create_qore_activity_tasks():
             task_users = [user]
         else:
             task_users = []
+        #setattr(task, 'code',        '%s - %s' % (tw['tg.category'], tw['tg.label']))
+        #setattr(task, 'taskgroup_id',tw['tg.id'])
+        #setattr(task, 'users',       task_users)
+        #setattr(task, 'project_id',  tw['prj.id'])
+        #setattr(task, 'projectname', tw['prj.code'])
+        #setattr(task, 'link_type',   'Qore')
+        #setattr(task, 'status',      'fin' if tw['tg.ended'] else 'ip')
+
         task.code         =  '%s - %s' % (tw['tg.category'], tw['tg.label'])
         task.taskgroup_id =  tw['tg.id']
         task.users        =  task_users
@@ -98,8 +107,16 @@ def sync4_create_qore_activity_tasks():
             '_NAME_': tw['name'],
             '_TASK_': task
         })
+    for i, t in enumerate(new_tasks):
+        print(u'new task: {i} - {projectname}: {code}'.format(i=i, **t.DATA))
 
     Task.commit()
+
+##def setattr(obj, name, value):
+##    old_value = obj.DATA[name]
+##    if value != old_value:
+##        setattr(obj, name, value)
+
 ##
 ##    #replace_sessions()
 ##    taskwork_query = (
