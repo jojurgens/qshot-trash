@@ -3,8 +3,9 @@ QORE TO QSHOT CONVERTER BOOM BOOM
 
 AUTO GENERATED CODE, DO NOT EDIT!
 Created by `pissparser` 0.0.0.01.31z.z.666 alpha beta gamma
-August 31, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
+May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 """
+
 
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
@@ -39,16 +40,8 @@ class SyncParty(object):
 
     def get_stuff(self):
         fm_query = 'SELECT * FROM Qa_activities'
-        ##if FUCK_THIS:
-        ##    fm_query += ' WHERE id = %s' % FUCK_THIS
         activities = fm.execute_fm_query(fm_query) # type: list[dict] # type: ignore
-
-        ##if FUCK_THIS:
-        ##    taskgroups = {tg.fm: tg
-        ##                  for tg in TaskGroup.find(TaskGroup.fm==FUCK_THIS)}
-        ##else:
         taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
-
         taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]
 
         #taskgroupsdefaults_fm  = {tgd['fm']: tgd for tgd in taskgroupsdefaults}
@@ -73,6 +66,7 @@ class SyncParty(object):
         NEW = []
         for ac in activities:
             if ac['Number'] not in taskgroupsdefaults_num:
+                #ac['label']!='Eva\r\rAdministrasjon':
                 if not ac['Number']:
                     ac['Number'] = 'NULL'
                 if not  ac['activitiesstudio_id']:

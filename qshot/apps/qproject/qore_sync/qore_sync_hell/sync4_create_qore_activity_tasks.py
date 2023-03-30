@@ -1,3 +1,11 @@
+"""
+QORE TO QSHOT CONVERTER BOOM BOOM
+
+AUTO GENERATED CODE, DO NOT EDIT!
+Created by `pissparser` 0.0.0.01.31z.z.666 alpha beta gamma
+May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
+"""
+
 # coding: utf-8
 
 from sqlalchemy import update
