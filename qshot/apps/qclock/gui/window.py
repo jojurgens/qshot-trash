@@ -60,6 +60,9 @@ class QClockWindow2(window.FunkyWindow):
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
 
+		self._hotkeys = HotKeys(self)
+		self._hotkeys.setup()
+
 	def buildOldGui(self):
 		with qtw.Widget(self,
 						styleSheet = "QToolTip {color: black}",
@@ -297,3 +300,70 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	reply.exec_()
 
 
+
+from ..config import constants as const
+
+class HotKeys(object):
+	# FixMe: this class accesses too much on window
+	def __init__(self, window):
+		self.window = window
+
+	def setup(self):
+		window = self.window
+		self._hotkeyActions = [
+			('Ctrl+Left',  lambda: self.setWeek('previous'),  'Go to previous week'),
+			('Ctrl+Right', lambda: self.setWeek('next'),      'Go to next week'),
+			('Ctrl+Up',    lambda: self.setUser('previous'),  'Go to previous user'),
+			('Ctrl+Down',  lambda: self.setUser('next'),      'Go to next user'),
+			('Ctrl++',     lambda: self.showActivityWindow(), 'Show Add Activities window'),
+			('Ctrl+N',     lambda: self.showActivityWindow(), 'Show Add Activities window'),
+			('F1',         lambda: self.showHelp(),           'This window here'),
+		]
+
+		# hotkey actions
+		for hotkey, callback, x in self._hotkeyActions:
+			if hotkey != '-' and callback is not None:
+				action = QtGui.QAction(window)
+				action.setShortcut(hotkey)
+				action.triggered.connect(callback)
+				window.addAction(action)
+
+	# These call app directly and generally do stuff that this class
+	# shouldn't have any knowledge of. But I seriously don't have time to
+	# do this correctly right now
+	@property
+	def app(self):
+		return qshot.get_app(self.window)
+
+	def setWeek(self, direction):
+		app = self.app
+		# hackety
+		currentWeek = app.week
+		if direction=='previous':
+			app.set_context(week=currentWeek-1)
+		else:
+			app.set_context(week=currentWeek+1)
+
+	def setUser(self, direction):
+		combo = self.window.header.ui.userCombo
+		if direction=='previous':
+			combo.setPreviousUser()
+		else:
+			combo.setNextUser()
+
+	def showActivityWindow(self):
+		self.app.message_from_child(const.SHOW_ADD_ACTIVITIES_DIALOG, {})
+
+	def showHelp(self, *x):
+		LOG.debug('')
+		text = '<b>HotKeys:</b><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
+			if hotkey=='-':
+				text += '</table><hr color=grey><table>'
+			else:
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		self.textWindow = TextDialog(self.window, 'Help', text, html=True)
+		self.textWindow.resize(300, 300)
+		self.textWindow.show()
