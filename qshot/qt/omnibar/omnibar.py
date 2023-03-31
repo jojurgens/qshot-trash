@@ -140,9 +140,10 @@ class OmniCompleter(QtGui.QCompleter):
 class ProxyModel(QtGui.QSortFilterProxyModel):
 	"""http://doc.qt.io/archives/qt-4.8/QSortFilterProxyModel.html"""
 	#_searchStrings = {}
-	def __init__(self, parent):
+	def __init__(self, parent, filterCallable=None):
 		super(ProxyModel, self).__init__(parent)
 		self._text = ''
+		self._filterCallable = filterCallable
 		#self.setDynamicSortFilter(True) # force re-evaluate
 
 	def filterAcceptsRow(self, sourceRow, sourceParent):
@@ -158,6 +159,8 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 		lineEditText = self._text.lower()
 
 		self.DELEGATE_HACK._TYPED_TEXT = lineEditText
+		if self._filterCallable:
+			return self._filterCallable(lineEditText, itemText)
 		return lineEditText in itemText.lower()
 
 
@@ -186,7 +189,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 	def __init__(self, parent, loader=None, showSpinner=False,
 	             showSearchIcon=False, autoClose=False,
-	             objectName='', dataType='', **classes):
+	             objectName='', dataType='', filterCallable=None, **classes):
 		super(Omnibar, self).__init__(parent)
 		if classes:
 			for k, v in classes.items():
@@ -200,6 +203,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._label_hidden = True
 		self._dataType = dataType
 		self._currentSelection = None
+		self._filterCallable = filterCallable
 
 		if showSpinner:
 			self._buildSpinner()
@@ -251,7 +255,10 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 			view.setMaximumHeight(self._viewMaximumHeight)
 
 		sourceModel = self._sourceModelClass(self)
-		proxyModel = self._proxyModelClass(self)
+		try:
+			proxyModel = self._proxyModelClass(self, filterCallable=self._filterCallable)
+		except:
+			proxyModel = self._proxyModelClass(self)
 		sourceModel.setObjectName(self._objectName+'/sourceModel')
 		proxyModel.setObjectName(self._objectName+'/proxyModel')
 
