@@ -195,46 +195,73 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 
 	return submit_versions
 
-FUCKFAILS = []
+FAILED_SUBMITS = []
 
-def submit_version_movs(version, # type: api.VersionEntity
-						moviepath = '',
-						manager = 'deadline',
-						batchname = None,
-						force = False,
-						dry_run = False,
-						submit_qshot_job = True,
-						run_local = False,
-						active_jobs = None,
-						run_qshot_job = False,
-						number = 0,
-						total_count = 0):
+def submit_version_movs(
+    version,                  # type: api.entities.VersionEntity # The version to submit the jobs for.
+    moviepath = '',           # type: str # The path where the movie file will be saved.
+    manager = 'deadline',     # type: str # The name of the manager to use.
+    batchname = None,         # type: Optional[str] # The name of the Deadline batch to submit the job to.
+    force = False,            # type: bool # If True, forces the job to be submitted even if it already exists.
+    dry_run = False,          # type: bool # If True, does a dry run and does not submit the job.
+    submit_qshot_job = True,  # type: bool # If True, submits a qshot job.
+    run_local = False,        # type: bool # If True, runs the jobs locally instead of submitting it to the manager.
+    active_jobs = None,       # type: Optional[List[dict]] #  A list of active Rvio jobs in Deadline.
+    run_qshot_job = False,    # type: bool # If True, runs the qshot job.
+    number = 0,               # type: int # The number of the job in the sequence.
+    total_count = 0           # type: int # The total number of jobs in the sequence.
+):
+	"""
+    Submits RVIO and qshot jobs to render the specified version as a QuickTime movie.
+
+    :param version: The version to submit the jobs for.
+    :param moviepath: The path where the movie file will be saved.
+    :param manager: The name of the manager to use.
+    :param batchname: The name of the Deadline batch to submit the job to.
+    :param force: If True, forces the job to be submitted even if it already exists.
+    :param dry_run: If True, does a dry run and does not submit the jobs.
+    :param submit_qshot_job: If True, submits a qshot job.
+    :param run_local: If True, runs the jobs locally instead of submitting it to the manager.
+    :param active_jobs: A list of active Rvio jobs in Deadline.
+    :param run_qshot_job: If True, runs the qshot job.
+    :param number: The number of the job in the sequence.
+    :param total_count: The total number of jobs in the sequence.
+    """ # chatgpt
 	LOG.info('Submit jobs for %s' % version)
+
+	# Names of active Rvio jobs in Deadline
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 
+	# If the version is a dictionary, resolve it to a VersionEntity
 	if isinstance(version, dict):
 		version = api.resolve('Version', version)
 	v = version
 
+	# If the version path contains 'maya' or ends with '.mov', return
 	if (v.path_movie and 'maya' in v.path_movie) \
 	   or (v.path_base and v.path_base.endswith('mov')):
 		# Old style crap. Fucked up, deprecating
 		return
 
+	# Get the image sequence path
 	imgseqpath = vp.extract_path(v, fullres=False, movie=False)
 	if not imgseqpath:
 		imgseqpath = vp.extract_path(v, fullres=True)
 
+	# Replace .%s with file extension
 	if imgseqpath.ext2.startswith('%'):
-		# Fix erroryness
 		imgseqpath = imgseqpath.replace(imgseqpath.ext, '.'+imgseqpath.ext2[1:])
 
+	# If the path contains a '%', substitute it with the source_in (start frame) value
 	if '%' in imgseqpath:
-		sourcepath =  os.path.normpath(imgseqpath) % v.source_in
+		sourcepath = os.path.normpath(imgseqpath) % v.source_in
 	else:
-		sourcepath = os.path.normpath(imgseqpath) # probably mov. rvpiss fix
+		sourcepath = os.path.normpath(imgseqpath)
 
+	# Set the output path for the movie file
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
+
+	# Get the audio information - audio path and audio offset
 	audio, audio_offset = _get_audio(v)
 
 	if run_qshot_job:
@@ -242,51 +269,63 @@ def submit_version_movs(version, # type: api.VersionEntity
 		#cmd.update_version(version, os.path.normpath(outpath).replace('dnxhd', '%s'))
 		raise DeprecationWarning('run_qshot_job')
 
+	# Set the name of the rvio job
 	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
-					.format(s='s' if v.length>1 else '', **v.__dict__))
+						.format(s='s' if v.length > 1 else '', **v.__dict__))
+
+	# Set the name of the qshot job
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
 
+	# If a job with the same name is already active in Deadline, skip it
 	if not run_local and jobname_rvio + ' dnxhd' in active_jobs_names:
 		print('Skip job that is already active in Deadline: ' + jobname_rvio + ' dnxhd')
 		return False
 
+	# Print some information about the version
 	print('-'*100)
 	count = ('%i of %i: ' % (number, total_count)) if number else ''
 	print('%s%s (%i-%i) - %s\n%s' % (count, v.code, v.source_in, v.source_out,
 									 v.newest, sourcepath))
 
 	result = []
+
+	# Get extra information for the job and plugin data.
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
+
 	visitor = jobtypes.Visitor(v.project, v, 'version_mov')
 
+	# Set up RVIO arguments.
 	rvio_args = {
-		'jobname':     jobname_rvio + ' dnxhd',
-		'batchname':   batchname,
-		'source':      sourcepath,
-		'dest':        os.path.normpath(outpath),
-		'start':       v.source_in,
-		'end':         v.source_out,
-		'audio':       audio,
-		#'audio_offset:audio_offset,
-		'fps':         v.project.fps or constants.FPS_DEFAULT,
-		'version_id':  v.id,
-		'jobdata':     job_extra,
-		'plugindata':  plugin_extra,
-		'dry_run':     dry_run,
-		'visitor':     visitor,
-		'delete_when_done': True
+	    'jobname':     jobname_rvio + ' dnxhd',
+	    'batchname':   batchname,
+	    'source':      sourcepath,
+	    'dest':        os.path.normpath(outpath),
+	    'start':       v.source_in,
+	    'end':         v.source_out,
+	    'audio':       audio,
+	    #'audio_offset:audio_offset,
+	    'fps':         v.project.fps or constants.FPS_DEFAULT,
+	    'version_id':  v.id,
+	    'jobdata':     job_extra,
+	    'plugindata':  plugin_extra,
+	    'dry_run':     dry_run,
+	    'visitor':     visitor,
+	    'delete_when_done': True
 	}
 
+	# Process RVIO job locally or submit to the farm.
 	if run_local:
 		rvio_args['source'] = imgseqpath
 		rvio_job = jobtypes.execute_rvio_job(**rvio_args)
 		if not rvio_job:
-			FUCKFAILS.append(rvio_args)
-			return
+			# Add failed RVIO job to list of failed jobs.
+			FAILED_SUBMITS.append(rvio_args)
+			return None
 	else:
 		rvio_job = jobtypes.submit_rvio_job(**rvio_args)
 		result.append(rvio_job)
 
+	# Submit Qshot job if specified.
 	if submit_qshot_job:
 		qshot_args2 = rvio_args.copy()
 		for k in ('plugindata', 'end', 'start', 'jobdata'):
@@ -304,6 +343,7 @@ def submit_version_movs(version, # type: api.VersionEntity
 		else:
 			qshot_job = jobtypes.submit_qshot_job(**qshot_args2)
 			result.append(qshot_job)
+
 	return result
 
 def _get_active_jobs():

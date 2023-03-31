@@ -31,9 +31,9 @@ class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
 		'order': [
 			'projectname', 'code', '_qore_activity_name',
 			'id', 'fm', 'tb',
+			'_nfi_number', '_nfi_category', '_nfi_name',
 			'start_date', 'end_date', 'ended',
 			'qshot_type', 'asset_type', 'step',
-			'nfi_number', 'nfi_category', 'nfi_name',
 		],
 		'labels': {
 			'_qore_activity_name': 'Qore Label',

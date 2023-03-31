@@ -126,12 +126,11 @@ class FunkyLineEdit(qtw.LineEdit):
 
 	def clear(self, blockSignals=False):
 		currentText = self.text()
-		emit = currentText != self.defaultText
 		self.setText(self.defaultText)
 		self.clearButton.hide()
 		self.highlight()
 
-		if not blockSignals and emit:
+		if not blockSignals and currentText != self.defaultText:
 			self._emit_textEditDone(force=True)
 
 	def event(self, event):
@@ -141,6 +140,9 @@ class FunkyLineEdit(qtw.LineEdit):
 		if QT_VERSION=='PySide2':
 			# event may be PySide2.QtWidgets.QWidgetItem?
 			qshot._PY3_ERRORS.append('FunkyLineEdit.event()')
+			if isinstance(event, QtGui.QPainter):
+				print('Py3 error: FunkyLineEdit.event()')
+				return
 			if not hasattr(event, 'type'):
 				return super(FunkyLineEdit, self).event(event)
 		if event.type() == QtCore.QEvent.KeyPress:

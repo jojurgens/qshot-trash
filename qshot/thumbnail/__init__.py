@@ -51,8 +51,11 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 			thumbnail = eval(thumbnail)
 			thumbnail['JSON'] = False
 	else:
-		thumbnail = eval(thumbnail)
-		thumbnail['JSON'] = False
+		try:
+			thumbnail = eval(thumbnail)
+			thumbnail['JSON'] = False
+		except:
+			return {}
 
 	if minimal:
 		qshot.RAISE_HELL('thumbnail minimal')
