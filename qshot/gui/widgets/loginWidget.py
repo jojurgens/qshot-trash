@@ -7,21 +7,29 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
+import qshot.qt.omnibar.omnibar as omnibar
+import qshot.qt.omnibar.loader as loader
+
+# ToDo: Merge ProjectMenu and UserMenu
+
 
 
 class SelectUserButton(QtGui.QPushButton):
+	"""A button that opens a dropdown menu to select a user."""
 	userSelectedSignal = QtCore.Signal(object)
 
 	def setup(self, selectUser=None):
+		"""Set up the button with a UserListMenu and connect its signals."""
 		self.menu = UserListMenu(self, selectUser)
 		self.setMenu(self.menu)
-		self.menu.userSelectedSignal.connect(self._on_user_selected)
+		self.menu.userSelectedSignal.connect(self.userSelected)
 		self.setMenu(self.menu)
 		self._user = None
 		if selectUser:
-			self._on_user_selected(self.menu.user, True)
+			self.userSelected(self.menu.user, True)
 
-	def _on_user_selected(self, user, blockSignals=False):
+	def userSelected(self, user, blockSignals=False):
+		"""Set the button text and emit the userSelectedSignal."""
 		self.setText(user['name'])
 		self.userSelectedSignal.emit(user)
 		self._user = user
@@ -29,9 +37,28 @@ class SelectUserButton(QtGui.QPushButton):
 	def user(self):
 		"""Get the currently selected user. This value is set by the menu's ``userSelectedSignal``"""
 		if self._user['name'] != self.text():
+			# Raise hell if there's a mismatch between the selected user and the button text.
 			qshot.RAISE_HELL('User menu mismatch')
 		return self._user
 	getValue = user
+
+	def _cycleUsers(self, direction):
+		"""Cycle to the next or previous user in the list."""
+		# Get the list of all users from the UserListMenu.
+		allUsers = self.menu._users['all'][1]
+		# Find the position of the current user in the list.
+		currentUserPos = allUsers.index(self._user)
+		# Calculate the position of the next or previous user.
+		goToUser = allUsers[currentUserPos+direction]
+		self.userSelected(goToUser)
+
+	def setPreviousUser(self):
+		"""Cycle to the previous user in the list."""
+		self._cycleUsers(-1)
+
+	def setNextUser(self):
+		"""Cycle to the next user in the list."""
+		self._cycleUsers(1)
 
 
 class LoginButton(SelectUserButton):
@@ -39,7 +66,7 @@ class LoginButton(SelectUserButton):
 		selectUser = selectUser or qshot.LoggedInUser.name.lower()
 		super(LoginButton, self).setup(selectUser)
 
-	def _on_user_selected(self, user, blockSignals=False):
+	def userSelected(self, user, blockSignals=False):
 		if user:
 			qshot.LoggedInUser.set_user(user)
 			self.setStyleSheet('''QPushButton{color:rgb(50,50,50);
@@ -97,14 +124,26 @@ class UserListMenu(QtGui.QMenu):
 		self.setObjectName('UserListMenu')
 		self.user = None
 		self._selectUser = selectUser
-		if not lazy:
-			self.populate()
 
-	def populate(self):
+		entries, mainUsers = self.getUsers()
+
+		#if not QtGui.qt5:
+		self.omnibar = self._buildOmniBar( mainUsers + entries['external'][1])
+		wac = QtGui.QWidgetAction(self)
+		wac.setDefaultWidget(self.omnibar)
+		self.addAction(wac)
+
+		entries, mainUsers
+		self.populate(entries, mainUsers)
+
+	def getUsers(self):
 		entries = self.__class__._users = get_active_users_by_location()
 		mainUsers = entries.pop(qshot._LOCATION, entries.pop('default'))[1]
 		mainUsers = sorted(mainUsers + entries['external'][1],
 						   key=lambda usr: usr['shortname'].lower())
+		return entries, mainUsers
+
+	def populate(self, entries, mainUsers):
 		limiters = [
 			('A-C', list('abc')),
 			('D-F', list('def')),
@@ -176,8 +215,56 @@ class UserListMenu(QtGui.QMenu):
 	def showEvent(self, e):
 		if not self._users:
 			self.populate()
+		self.omnibar.setFocus()
 		super(UserListMenu, self).showEvent(e)
 
+	def _buildOmniBar(self, users):
+		# Similar code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
+		def filterCallable(needle, haystack):
+			return (haystack or '').startswith(needle)
+		def userSelected(user):
+			self.omnibar.clear(blockSignals=True)
+			self.hide()
+			self.userSelectedSignal.emit(user)
+
+		self._omniBarLoader = _DataLoader(users=users)
+		bar = omnibar.Omnibar(self,
+							  self._omniBarLoader,
+							  autoClose = False,
+							  filterCallable = filterCallable)
+		bar.setPlaceholderText('Search...')
+		bar._view.setMinimumWidth(250)
+		bar._view.setMaximumHeight(600)
+
+		bar.somethingSelected.connect(userSelected)
+		return bar
+
+class _DataLoader(loader.LoaderThread):
+	"""Thread to populate the initial User list"""
+
+	def __init__(self, root='', users=None, mask=None, func=None, parent=None):
+		super(_DataLoader, self).__init__(func, parent)
+		self._root = root
+		self._mask = mask
+		self._users = users
+
+	def setModel(self, model):
+		self._model = model
+
+	def __len__(self):
+		"""Returns how much of the long name to trim"""
+		return len(self._root)
+
+	def run(self):
+		import qshot.qt.omnibar.constants as constants
+
+		for ent in self._users:
+			subject = (ent['name'] or ent['shortname'])
+			item = QtGui.QStandardItem(subject)
+			item.setData(subject.lower(), constants.FILTER_ROLE)
+			item.setData(ent, constants.DATA_ROLE)
+			item.setData(ent['name'], constants.LONG_NAME_ROLE)
+			self._model.appendRow(item)
 
 
 class LoginDialog(QtGui.QDialog):
