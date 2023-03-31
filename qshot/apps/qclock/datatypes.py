@@ -84,7 +84,7 @@ class QClockRow(sdict): # qr
 		self.qr_data_type          = data['tw_data_type'] # type: str
 		self.qr_name               = data['tw_name'] # type: str
 		self.code                  = data['tw_code'] # type: str # can't be qr_code because QGrid is stupid
-		self.qr_e                  = data['tw_code'] # type: str # Jo is stoopid
+		self.qr_code                  = data['tw_code'] # type: str # Jo is stoopid
 		#self.qr_icon                = data['icon']
 		self.id                     = data['tw_id'] # type: int
 		self._QUERY                 = data['_QUERY'] # type: str

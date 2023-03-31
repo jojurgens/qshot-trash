@@ -82,7 +82,7 @@ class QClock(app_core.App):
 				 user  = None, # type: qshot.api.UserEntity | dict | int | str | None
 				 date  = None, # type: dt.datetime | None
 				 week  = None, # type: int | None
-	             attach_errorlogger = True,
+	             attach_errorlogger = 'dev' not in __file__.lower(),
 				 report_exceptions = 'dev' not in __file__.lower(),
 	             parent_app = None,
 				 running_gui = False,
@@ -724,6 +724,7 @@ def window_factory(parent = None,
 				   week  = None, # type: int | None
 				   filters = None,
 				   splashscreen = True,
+				   attach_errorlogger = 'dev' not in __file__.lower(),
 				   report_exceptions = 'dev' not in __file__.lower(),
 				   exec_ = True,
 				   show = True):
@@ -737,6 +738,7 @@ def window_factory(parent = None,
 	args.update({'user': user, 'date': date, 'week': week})
 
 	qclock_app = QClock(report_exceptions=report_exceptions,
+						attach_errorlogger=attach_errorlogger,
 						running_gui=True,
 						**args) # type: QClock
 	style.applyQshotStyle()

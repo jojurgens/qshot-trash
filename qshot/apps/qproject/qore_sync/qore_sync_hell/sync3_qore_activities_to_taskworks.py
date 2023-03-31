@@ -14,7 +14,7 @@ sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta\work\deprecate
 
 from sqlalchemy import insert
 from qshot.api.db import execute_query
-from qshot.sql.model import TaskWork
+from qshot.sql.model import TaskWork, TaskGroup
 from qshot.sql.session import get_engine
 import qclock_old.qore_readers as fm
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import chunks
@@ -45,11 +45,30 @@ SKIP = [
 	'plakat til bil'
  ]
 
+ammefri = TaskGroup.find(TaskGroup.projectname=='qclock_hack2')#=='Ferie, syk, etc')
+ammefri = {tg.fm: tg for tg in ammefri}
+
+##fuckyeah = {
+##    '1 Egen sykdom (egenmelding) (hele dager)' : ammefri['sykdom_egenmelding'],
+##	'10 Ikke godkjent fravær (trekk i lønn)'   : ammefri['ikke_godkjent_fravaer'],
+##	'11 Off Work (freelancer)'                 : ammefri['off_work_freelancer'],
+##	'2 Egen sykdom (sykemelding)'              : ammefri['egen_sykdom'],
+##	'3 Sykt barn'                              : ammefri['sykdom_sykemelding'],
+##	'4 Ferie (Permanent employees only)'       : ammefri['ferie_employees'],
+##	'5 Ferie (Freelancers)'                    : ammefri['ferie_freelancers'],
+##	'6 Godkjent avspasering (hele dager)'      : ammefri['avspasering'],
+##	'7 Godkjent permisjon (uten lønn)'         : ammefri['permisjon_u_loenn'],
+##	'8 Godkjent permisjon m/lønn'              : ammefri['permisjon_m_loenn'],
+##	'9 Ammefri'                                : ammefri['ammefri'],
+##
+##
+##}
 from qshot import Path
+CACHE = True
 def get_stuff():
-    CACHE = False
     qs_users = execute_query('SELECT * FROM User')
     qs_projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
+
     if CACHE:
         qs_taskworks = Path('C:/qvisten_pipeline/taskworks.pickle').read(pickle=True)
     else:
@@ -72,8 +91,8 @@ def get_stuff():
                tg._nfi_number,
                tgdef.id AS taskgroupdefault_id
         FROM taskgroup AS tg
-               INNER JOIN taskgroupdefault AS tgdef
-                 ON tg.taskgroupdefault_id = tgdef.id""")
+        INNER JOIN taskgroupdefault AS tgdef
+        ON tg.taskgroupdefault_id = tgdef.id""")
         Path('C:/qvisten_pipeline/taskgroups.pickle').write(qs_taskgroups, pickle=True)
 
     #WHERE tg.qshot_type NOT IN ('Sequence', 'Asset')
@@ -89,21 +108,22 @@ def get_stuff():
         key = (tg['project_id'], tg['_nfi_number'])
         taskgroups_by_shit.setdefault(key, [])
         taskgroups_by_shit[key].append(tg)
-    multi = {k: v for k, v in taskgroups_by_shit.items() if len(v)>1}
 
-    #conditions = {
-    #    'conditions': [
-    #        ['sheet_year', 'is', 2022],
-    #        ['sheet_month', 'is', 3],
-    #        ],
-    #    'operator': 'all'
-    #}
     conditions = {}
+    #conditions = {
+    #   'conditions': [
+    #       ['sheet_activity_id', 'is', 1],
+    #       ],
+    #   'operator': 'all'
+    #}
 
-    hours = fm.normalize_hours(conditions, qshot_activities=False)
-    Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
+    if CACHE:
+        hours = Path('C:/qvisten_pipeline/qa_hours.pickle').read(pickle=True)
+    else:
+        hours = fm.normalize_hours(conditions, qshot_activities=False)
+        Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
     return users, projects, taskgroups_by_fm, hours, qs_taskworks
-
+BALLELAIKA = []
 def sync3_qore_activities_to_taskworks():
     users, projects, taskgroups_by_fm, hours, qs_taskworks = get_stuff()
     qs_taskworks_dict = {}
@@ -119,25 +139,18 @@ def sync3_qore_activities_to_taskworks():
     # dildodupes = qs_taskworks_dupes.values()[-222:]
 
     entries = []
-    i = 0
+    #i = 0
     orphaned_suckers = {}
     missing_project = []
     missing_user = []
 
     for row in hours: # hrs = hours[-100:]
-        key = [row[k] for k in ('project_id', 'user_id', 'date', 'taskgroup_id')]
+        #key = [row[k] for k in ('project_id', 'user_id', 'date', 'taskgroup_id')]
         if row['qs_entity_type']:
             row
         if not row['hours']:# and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):
             continue
 
-        project = projects.get(row['fm_project_id'])
-        if not project:
-            project = {
-                'id': None,
-                'code': 'qore project: %s' % row['fm_project_id']
-            }
-            missing_project.append(row['fm_project_id'])
 
         user = users.get(row['fm_employee_id'])
         if not user:
@@ -145,16 +158,48 @@ def sync3_qore_activities_to_taskworks():
                 'id': None,
                 'shortname': 'qore user: %s' % row['fm_employee_id']
             }
-            missing_user.append(row['fm_employee_id'])
+            missing_user.append(row)
+
+        project = projects.get(row['fm_project_id'])
+        if not project:
+            if row['fm_activity_id'] in (ammefri):
+                tg = ammefri[row['fm_activity_id']]
+
+                params = {
+                    'project_id':     tg.project_id,
+                    'projectname':    tg.projectname,
+                    'username':       user['shortname'],
+                    'user_id':        user['id'],
+                    'comment':        row['comment'],
+                    'hours':          row['hours'],
+                    'fm':             row['fm'],
+                    'created_at':     row['created'],
+                    'date':           row['date'],
+                    'created_by_str': 'Qore',
+                    #'code':          u'{taskgroup[id]}/{user[id]}/{row[date]}'.format(**locals()),
+                    'code':           tg['label'],
+                    'taskgroup_id':   tg.id,
+                    'name':           u'%s/%s' % (tg.label, row['fm_activity_label'])
+                }
+                BALLELAIKA.append(params)
+                #entries.append(params)
+                #i += 1
+                continue
+            else:
+                project = {
+                    'id': None,
+                    'code': 'qore project: %s' % row['fm_project_id']
+                }
+                missing_project.append(row)
 
         taskgroup = taskgroups_by_fm.get(row['fm_activity_id'])
         if not taskgroup:
-            key = row['fm_activity_label']
+            key = (row['fm_project_name'], row['fm_project_id'], row['fm_activity_label'])
             #if not any([key.startswith(x) for x in SKIP]):
             orphaned_suckers.setdefault(key, [])
             orphaned_suckers[key].append(row)
             continue
-
+        #'Eva\r\rAdministrasjon'
         # DELETE FROM taskwork WHERE created_by_str='qore'
         params = {
             'project_id':     project['id'],
@@ -174,8 +219,8 @@ def sync3_qore_activities_to_taskworks():
                                u'\\{user[shortname]}\\{row[date]}').format(**locals()),
 
         }
-        entries.append(params)
-        i += 1
+        #entries.append(params)
+        #i += 1
         #print('{row[fm_activity_label]} / {taskgroup[label]}'.format(**locals()))
 
     i = 0
@@ -192,7 +237,27 @@ def sync3_qore_activities_to_taskworks():
 
         with get_engine().connect() as conn:
             conn.execute(insert(TaskWork), batch)
-
+    conn
 
 if __name__=='__main__':
     sync3_qore_activities_to_taskworks()
+
+
+# ORHPAN SUCKERS
+"""
+[(u'Administrasjon Q', 269, u'Eva\r\rAdministrasjon'),
+ (u'Paradox - 360 opptak', 767, u'ANDRE KOSTNADER'),
+ (u'Pitch Reklame', 383, u'plakat til bil'),
+ (u'Rottefangeren utv', 421, u'PUPPET WORKSHOP'),
+ (u'Meta Valen - Galleri Valen', 768, u'PRODUSENT'),
+ (u'Rottefangeren utv', 421, u'ASSET RnD'),
+ (u'Spermageddon', 395, u'MEETINGS'),
+ (u'Rottefangeren utv', 421, u'RIG RnD'),
+ (u'Kapt. Sabeltann - Grevinnens Trolldom', 644, u'KONSULENTER'),
+ (u'Rights & Brands - Aukrust', 775, u'PRODUKSJONSLEDER'),
+ (u'Lollo & Bernie Company - Sov s\xe5 godt', 771, u'PRODUKSJONSLEDER'),
+ (u'Bukkene Bruse', 275, u'WRANGLING'),
+ (u'We Are Learning - 7 Karakterer', 778, u'PRODUKSJONSLEDER'),
+ (u'Mocap', 772, u'UTVIKLING: LINE PROD'),
+ (u'Fl\xe5klypa - Jorda Rundt p\xe5 8 dager', 461, u'UTVIKLING: LINE PROD')]
+ """

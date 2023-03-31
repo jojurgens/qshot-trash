@@ -39,7 +39,7 @@ class SyncParty(object):
         self.projects) = self.get_stuff()
 
     def get_stuff(self):
-        fm_query = 'SELECT * FROM Qa_activities'
+        fm_query = 'SELECT * FROM Qa_activities WHERE id=202878'
         activities = fm.execute_fm_query(fm_query) # type: list[dict] # type: ignore
         taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
         taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]

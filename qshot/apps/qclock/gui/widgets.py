@@ -25,8 +25,8 @@ class Header(QtGui.QWidget):
 		self.ui.setupUi(self)
 		#if not qshot._PY3:
 		#	self.ui.py.warning.hide()
-		self.ui.label.setText(u'QCOCK 3 alpha')
-		self.ui.logoButton.setIcon(qicons.launcher.clock.QIcon)
+		self.ui.label.setText(u'QClock 3')
+		self.ui.logoButton.setIcon(qicons.launcher.clockmelt.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
 
 		self.ui.userCombo.setup(user['login'])

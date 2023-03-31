@@ -87,6 +87,7 @@ def run(splashscreen=_SPLASHSCREEN):
 											splashscreen = None,
 											exec_ = False,
 											show = False,
+											attach_errorlogger = not DEV,
 											report_exceptions = not DEV)
 
 

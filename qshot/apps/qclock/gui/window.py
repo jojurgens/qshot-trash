@@ -48,7 +48,7 @@ class QClockWindow(window.FunkyWindow):
 
 		self._buildGui()
 
-		self.setWindowIcon(qicons.launcher.clock.QIcon)
+		self.setWindowIcon(qicons.launcher.clockmelt.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
 		from qshot.lib.daniels_funky_wrapper import API_URLS
 		url = ' - %s' % API_URLS[0] if qshot.REST else ''
