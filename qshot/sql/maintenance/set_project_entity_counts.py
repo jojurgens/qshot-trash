@@ -1,0 +1,78 @@
+import sys
+sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-beta')
+import time
+from qshot.sql import events
+from qshot.sql.helpers import replace_sessions, _sq_exe
+events.NO_EVENTS2 = True
+from qshot.api import find, execute_query
+
+ENTITY_TYPES = ('Asset', 'Sequence', 'Shot', 'Version', 'Note', 'Task', 'TaskGroup',
+                'TaskWork', 'ProjectFile', 'PublishEvent')
+QUERYSTR = """
+SELECT Project.code, Project.id, COUNT(balls.id) AS count
+    FROM Project
+    INNER JOIN %s AS balls ON balls.project_id=Project.id
+    WHERE balls.retired=0
+      AND Project.retired=0
+    GROUP BY Project.id
+"""
+
+#def set_entity_count(entity_types: List[str] = ENTITY_TYPES, project_ids: List[int] = None) -> None:
+def set_entity_count(entity_types=ENTITY_TYPES, project_ids=None):
+	"""
+	Set the count of entities of the specified types in each project.
+
+	Args:
+	    entity_types (list of str): The types of entities to count.
+	    project_ids (list of int): The IDs of the projects to update. Default is None, in which case ALL projects will be updated
+	"""
+	total_time = time.time()
+
+	# Find all projects, and add cistom columns (this will include the count columns)
+	projects = {p.code: p for p in find('Project', add_custom_columns=True)}
+
+	qshot_project_ids = []
+	for typ in entity_types:
+		tm = time.time()
+
+		# Create the query string based on the entity type and - optionally - project IDs
+		if project_ids:
+			if isinstance(project_ids, (int, tuple)):
+				project_ids = [project_ids]
+			querystr = QUERYSTR.replace('Project.retired=0',
+                                        ('Project.retired=0\n'
+                                         '      AND Project.id IN {}'
+                                         .format(tuple(project_ids))
+                                         .replace(',)', ')')))
+		else:
+			querystr = QUERYSTR
+		querystr = querystr % typ
+
+		# Execute the query and update the counts in each project
+		count = execute_query(querystr)
+		for entry in count:
+			project = projects[entry['code']]
+			project.setattr('count_%ss' % typ.lower(), entry['count'])
+			if entry['count'] and typ not in ('ProjectFile', 'PublishEvent'):
+				qshot_project_ids.append(int(entry['id']))
+		project.commit()
+		print('Updated {typ} in {duration:.1f} seconds ({num} projects)'
+			  .format(typ=typ, duration=time.time()-tm, num=len(count)))
+
+	# Set Project.qshot to 1 for projects that have at least one entity of the specified types
+	if qshot_project_ids:
+		qshot_project_ids = sorted(set(qshot_project_ids))
+		qshot_project_ids_str = str(tuple(qshot_project_ids)).replace(',)', ')')
+	_sq_exe('UPDATE Project SET qshot=0')
+	_sq_exe('UPDATE Project SET qshot=1 WHERE id IN %s' % qshot_project_ids_str)
+
+	print('Updated %i projects in %i seconds' % (len(qshot_project_ids), time.time()-total_time))
+
+
+
+
+if __name__=='__main__':
+	while 1:
+		replace_sessions()
+		set_entity_count() # project_ids=[1008]
+		time.sleep(600)
