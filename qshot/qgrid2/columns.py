@@ -31,6 +31,7 @@ import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
+from .stuff import data_setters
 
 
 from qshot import loggers
@@ -153,6 +154,10 @@ class ColumnConfig(object):
 				from qshot.gui.widgets.value_widgets import CustomListMenu
 				col['cellContextMenu'] = CustomListMenu
 				col['showMenuOnDoubleClick'] = True
+			elif col['datatype'] in ('int', 'float'):
+				# Group numbers nicely
+				# FixMe: avoid using this on columns that contain years
+				col['dataSetter'] = data_setters.prettyNumberGrouping
 
 			if col['datatype']=='assetlist':
 				import qshot.gui.widgets.tagEditor as tagEditor
