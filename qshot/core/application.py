@@ -322,10 +322,15 @@ class Application(object):
 					# Hack, because App.execute_command can't take None as arg
 					# This whole thing needs to be refactored
 					args = None
-				spec = inspect.getargspec(func)
-				if len(spec.args) > 2:
+				if qshot._PY3:
+					spec = inspect.signature(func)
+					function_args = spec.parameters
+				else:
+					spec = inspect.getargspec(func)
+					function_args = spec.args
+				if len(function_args) > 2:
 					func(**args)
-				elif len(spec.args) == 2:
+				elif len(function_args) == 2:
 					func(args)  # FIXME 7663 crappy signal_command
 				else:
 					func(args)
