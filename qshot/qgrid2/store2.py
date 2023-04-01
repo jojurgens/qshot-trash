@@ -271,8 +271,18 @@ class GroupingStore(object):
 											is_summary_column, sortConfigRefactoring):
 				pass
 			else:
-				sortGroups = sorted(groupsOnThisLevelMyGod,
-									key=lambda group: group.groupDefinition.groupSortValue) # groupsOnThisLevelMyGod[0].groupDefinition.groupSortValue
+				# Getting a py3 sort error here
+				#  [{'column': 'status', 'groupSort': [], 'rowSort': [], 'collapse': False}]
+				#  ['zzzzz', 1, 3, 6]
+				#[group.groupDefinition.groupSortValue for group in groupsOnThisLevelMyGod]
+				if qshot._PY3:
+					if 'group.groupDefinition.groupSortValue' not in qshot._PY3_ERRORS:
+						qshot._PY3_ERRORS.append('group.groupDefinition.groupSortValue')
+					sortGroups = sorted(groupsOnThisLevelMyGod,
+										key=lambda group: str(group.groupDefinition.groupSortValue))
+				else:
+					sortGroups = sorted(groupsOnThisLevelMyGod,
+										key=lambda group: group.groupDefinition.groupSortValue) # groupsOnThisLevelMyGod[0].groupDefinition.groupSortValue
 				self.rootItem._store.items = sortGroups
 
 			# Sort the children in each group.
