@@ -227,34 +227,50 @@ def fetch(entitylist, inject=True, all_entities=False):
 	those passed in ``entitylist``. This is significantly faster in some
 	cases, like when fetching columns for all projects"""
 	from .find import _gui_find
+	tm = time.time()
+
 	enttype = entitylist[0]['entity_type']
+
 	if enttype=='Project':
+		# Get schema for the Project entity
 		# Most tables have custom columns on a per-project page, but the Project
 		# type obvisouly doesnt
 		schemas = ColumnSchemaCache.get('Project', None)
 	else:
+		# Get schemas for given project and entity type
 		# This fails if entitylist contains shots from different projects,
 		# but that's very rare, so don't care
 		schemas = ColumnSchemaCache.get(enttype, entitylist[0]['project_id'])
 
-	tm = time.time()
+	# Set primary key column to enttype with '_id' appended - for example `asset_id`
 	pk = enttype.lower()+'_id'
 
+	# If `all_entities` is True, fetch all custom columns for the specified enttype,
+	# otherwise fetch only for those in given entitylist
 	if all_entities:
 		if enttype=='Project':
 			ids = [[sch.id for sch in schemas]]
 			fancyfilters = [['schema_id', 'is', ids]]
 		else:
+			entity_ids = [x['id'] for x in entitylist]
 			fancyfilters = [[pk, 'is_not', None]]
 	else:
-		fancyfilters = [[pk, 'is', [x['id'] for x in entitylist]]]
+		if enttype=='Project':
+			ids = [[sch.id for sch in schemas]]
+			fancyfilters = [['schema_id', 'is', ids]]
+		else:
+			entity_ids = [x['id'] for x in entitylist]
+			fancyfilters = [[pk, 'is', entity_ids]]
+
+	# Fetch CustomColumn objects with specified columns and filters
 	coldata = _gui_find('CustomColumn',
-	                    columns = ['code', 'value', 'date_value', 'id', pk],
-	                    fancyfilters = fancyfilters,
-	                    map_entity=False,
-	                    query_name = 'q::fetchCustomColumns')
+                        columns = ['code', 'value', 'date_value', 'id', pk],
+                        fancyfilters = fancyfilters,
+                        map_entity=False,
+                        query_name = 'q::fetchCustomColumns')
 	coldata.execute()
 
+	# Print  fetching took more than 0.2 seconds - that's too long
 	tm = time.time()-tm
 	if tm > 0.2:
 		print('Fetched {} custom columns entries in {:.2f} sec'
