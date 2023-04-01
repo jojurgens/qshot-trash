@@ -25,7 +25,6 @@ ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
 
 
 def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-json-2021
-	"""Old version from Qshot 2 - creating thumbnails broke"""
 	if entity is None:
 		return None
 	if entity=='deferred_load':

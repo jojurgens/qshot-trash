@@ -159,6 +159,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.projectMenuChanged.emit(project)
 
 	def _buildOmniBar(self):
+		# Same code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
 		import qshot.qt.omnibar.omnibar as omnibar
 		import qshot.qt.omnibar.loader as loader
 

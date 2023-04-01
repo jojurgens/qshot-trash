@@ -36,6 +36,23 @@ class FunkyCore(qtw.Base):
 				 autoSaveSettings = False,
 				 autoRestoreSettings = False,
 				 *args, **kwargs):
+
+		"""
+		Constructor for the FunkyCore class.
+
+		:param parent: The parent widget of the window.
+		:param app: A ``qshot.core.app.Application`` instance (optional).
+		:param windowId: An identifier used when saving preferences.
+		:param icon: The path to the window icon.
+		:param buildWindow: If True, build the window upon creation.
+		:param centered: If True, center the window on the screen.
+		:param hideOnClose: If True, hide the window instead of closing it.
+		:param showWindow: If True, show the window upon creation.
+		:param processGroupId: A unique identifier used for grouping multiple instances of the same window in the Windows TaskBar.
+		:param autoSaveSettings: If True, automatically save window settings.
+		:param autoRestoreSettings: If True, automatically restore window settings.
+		"""
+
 		self._super.__init__(self, parent)
 		qtw.Base.__init__(self, **kwargs)
 		if isinstance(self, QtGui.QMainWindow) and not windowId:
@@ -98,11 +115,24 @@ class FunkyCore(qtw.Base):
 			self.show()
 
 	def buildWindow(self):
+		"""
+		Builds the window. This should be overrideen in a subclass, unles
+		all you need is a button with the word 'Hello', in which case, this does
+		all you want.
+		"""
 		b = QtGui.QPushButton('Hello')
 		self.setCentralWidget(b) # type: ignore
 
 	@classmethod
-	def launch(self, *args, **kwargs):
+	def launch(self, parent=None, qapp=None, plastique=False, dark=False, show=True,
+			   child=None, sysexit=True, exec_=True, *args, **kwargs):
+		"""
+		Creates a new QApplication or uses the one that is already running,
+		then shows the window. Additional argunents are passed on to the window class'
+		constructor.
+		"""
+		kwargs.update({k: v for k, v in locals().copy().items()
+					   if k not in ('self', 'args', kwargs)})
 		from qshot.qt.launch import launch
 		return launch(self, *args, **kwargs)
 
@@ -113,8 +143,10 @@ class FunkyCore(qtw.Base):
 		pass
 
 	def show(self, force=True):
-		'''Kills any splashScreen and shows window. If `force` (default), also
-		calls `raise_() and `showNormal()` on the window.'''
+		'''
+		Kills any splashScreen and shows window. If `force` (default), also
+		calls `raise_() and `showNormal()` on the window.
+		'''
 		if self.isVisible():
 			self.showNormal()
 			self.raise_()
@@ -142,6 +174,12 @@ class FunkyCore(qtw.Base):
 		self.afterShown.emit(self)
 
 	def closeEvent(self, event):
+		"""
+		If the window is maximized, saves the unmaximized size. If
+		``hideOnClose`` is True, hides the window and ignores the event.
+		Otherwise, accepts the event. If ``autoSaveSettings`` is True, saves the
+		window settings.
+		"""
 		if self.isMaximized():
 			# Save the unmaximized size. Maybe we should restore maximize state?
 			self.hide()
@@ -157,6 +195,11 @@ class FunkyCore(qtw.Base):
 			self.saveWindowSettings()
 
 	def toggleMaximize(self, restorePosition=True):
+		"""
+		Toggles the window between maximized and normal size. If
+		``restorePosition`` is True (default), restores the window's
+		position and size before maximizing.
+		"""
 		if self.isMaximized():
 			self.showNormal()
 		else:

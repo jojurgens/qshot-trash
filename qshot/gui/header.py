@@ -247,10 +247,10 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 	def _onUserSelected(self, user, blockSignals=False):
 		LOG.debug(unicode(user))
-		self.signal_command.emit('showPopupThing',
-				                 {'message': 'You have received a new note',
-				                  'timeout': 6000,
-				                  'closable': True})
+		#self.signal_command.emit('showPopupThing',
+		#		                 {'message': 'You have received a new note',
+		#		                  'timeout': 6000,
+		#		                  'closable': True})
 		if user:
 			user = qshot.LoggedInUser.set_user(user)
 			username = user.shortname.capitalize()

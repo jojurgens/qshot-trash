@@ -1,7 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import basestring
 
-import os, sys
+import os, sys, time
 import socket
 from qshot import Path, __version__
 
@@ -15,46 +15,83 @@ _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
 		'Pool':  'win',
 		'Group': 'rvio',
-		#'UserName': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
 		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
 		'FailureDetectionTaskErrors':   1,
-		'FailureDetectionTaskErrors':   10,
-		#'PreJobScript':                 r"S:\pipeline\hello_world.py",
-		#'PostJobScript':                r"S:\pipeline\hello_world.py",
-		#'PreTaskScript':                r"S:\pipeline\hello_world.py",
-		#'PostTaskScript':               r"S:\pipeline\hello_world.py",
+		'FailureDetectionTaskErrors':   10
 	}
 
-def submit_rvio_job(jobname, source, dest, start, end, batchname='',
-					codec='dnxhd', fps=24.0,
-					audio='', audio_offset=0.0, version_id=None,
-					jobdata=None, plugindata=None, dry_run=False,
-					visitor=None, delete_when_done=False):
+def submit_rvio_job(jobname, # type: str
+					source,  # type: str | Path
+					dest,    # type: str | Path
+					start,   # type: int
+					end,     # type: int
+					batchname = '',
+					codec = 'dnxhd',
+					fps = 24.0,
+					audio = '',
+					audio_offset = 0.0,
+					version_id = None, # type: int | None # not used?
+					jobdata = None,    # type: dict
+					plugindata = None, # type: dict
+					dry_run = False,
+					visitor = None,
+					delete_when_done = False
+					):
+	"""
+	Submit an RVIO job to Deadline.
+
+	:param str jobname: Name of the RVIO job.
+	:param str source: Path to the source media file.
+	:param str dest: Path to the output RV file.
+	:param int start: Starting frame number.
+	:param int end: Ending frame number.
+	:param str batchname: Name of the batch.
+	:param str codec: Output video codec.
+	:param float fps: Output video frame rate.
+	:param str audio: Path to the audio file.
+	:param float audio_offset: Audio offset in seconds.
+	:param str version_id: Version ID. Not used?
+	:param dict jobdata: Optional dictionary with job data.
+	:param dict plugindata: Optional dictionary with plugin data.
+	:param bool dry_run: If True, only return the job and plugin data without submitting the job.
+	:param visitor: Optional visitor object with before/after submit hooks.
+	:param bool delete_when_done: If True, delete the job when it's completed.
+
+	:return: Dictionary with the RVIO job information.
+	""" # chatgpt
 	if not dry_run:
+		# Import the DeadlineCon class from the Deadline.DeadlineConnect module
 		from Deadline.DeadlineConnect import DeadlineCon
+		# Instantiate a DeadlineCon object with the specified hostname and port
 		con = DeadlineCon('deadline.qvisten.no', 8082)
 
+	# Create copies of jobdata and plugindata to override later
 	jobdata_override = jobdata
 	plugindata_override = plugindata
 
+	# Convert source and dest to Path objects
 	source, dest = Path(source), Path(dest)
+
+	# Set jobdata to _JOB_DEFAULTS dictionary and update it with new values
 	jobdata = _JOB_DEFAULTS.copy()
 	jobdata.update({
-		'Name':    jobname,
+		'Name': jobname,
 		'OutputDirectory0': dest.parent.str,
 		'OutputFilename0': dest.name,
 		'OutputDirectory1': source.parent.str,
 		'OutputFilename1': source.name,
 		'BatchName': batchname,
-		'Priority':   80,
+		'Priority': 80,
 		'LimitGroups': 'rvio',
 	})
+	# Set OnJobComplete to 'Delete' if delete_when_done is True
 	if delete_when_done:
 		jobdata['OnJobComplete'] = 'Delete'
 
+	# Set plugindata dictionary with default values
 	plugindata = {
 		'Layer0Input1': source,
 		'Layer0Input1StartFrame': start,
@@ -69,33 +106,85 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='',
 		'OutputFPS': fps,
 		'OutputFile': dest,
 	}
-	#  -inlog -outsrgb
-	if codec=='dnxhd':
+	# Set OutputCodec and CommandLine based on codec value
+	if codec == 'dnxhd':
+		# -outparams pix_fmt=yuv422p vcc:b=36000000 is configuring the DNXHD codec
+		# for a video stream with a 4:2:2 YUV color space and a maximum bitrate of 36 Mbps.
+		#
+		# `pix_fmt` sets the pixel format of the output video
+		# stream. yuv422p specifies a planar YUV 4:2:2 color space with 8 bits
+		# per sample.
+		#
+		# `vcc:b` sets the video bitrate in bits per second. In this
+		# case, it is set to 36000000 which corresponds to a bitrate of 36 Mbps.
+		# This is the maximum bitrate allowed for DNXHD encoding with the ffmpeg
+		# encoder.
 		plugindata['OutputCodec'] = 'dnxhd'
 		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
-	elif codec=='h264':
+	elif codec == 'h264':
 		plugindata['OutputCodec'] = 'libx264'
-		plugindata['CommandLine'] = '-outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
+		plugindata['CommandLine'] = ' '.join((
+			'-outparams',
+			'pix_fmt=yuv420p', # Sets the pixel format to YUV 4:2:0, which is a common subsampling method used for video compression.
+			'vcc:b=2000000'    # Sets the video bitrate to 2,000,000 bits per second.
+			'acc:b=160000'     # Sets the audio bitrate to 160,000 bits per second.
+			'vcc:g=30'         # Sets the GOP size, which is the number of frames between keyframes, to 30.
+			'cc:profile=high'  # Sets the H.264 profile to high, a high-quality compression setting.
+			'vcc:bf=0'         # Sets the number of B-frames to 0, which means that only I-frames and P-frames will be used.
+		))
+		"""
+		I-frames are standalone frames that contain all
+		the information needed to display the image. P-frames and B-frames are
+		compressed frames that rely on other frames to be decoded.
 
+		P-frames (predictive frames) only contain the differences between the
+		current frame and the previous I or P-frame. They use motion
+		compensation to compare pixels in the current frame with those in the
+		previous frame to calculate the differences. This makes P-frames smaller
+		and quicker to encode and decode than I-frames.
+
+		B-frames (bi-predictive frames) use motion compensation to compare
+		pixels in the current frame with both the previous and next I or
+		P-frame. This makes B-frames even smaller than P-frames and helps reduce
+		the overall file size. However, B-frames require more processing power
+		to encode and decode than P-frames.
+
+		I-frames provide the most compression but require the highest bitrate,
+		while P-frames provide good compression and are used most frequently.
+		B-frames provide the best compression but require the most computational
+		power and can be more prone to visual artifacts.
+		"""
+
+	# Set Layer0AudioFiles if source is not a .rv file
 	if not source.lower().endswith('.rv'):
 		plugindata['Layer0AudioFiles'] = audio
 
+	# Set OutputConvertSRGB to True if source is a .exr file
 	if source.lower().endswith('.exr'):
-		#plugindata['InputConvertLog'] = True
 		plugindata['OutputConvertSRGB'] = True
 
+	# Update jobdata and plugindata with overrides if they exist
 	if jobdata_override:
 		jobdata.update(jobdata_override)
 	if plugindata_override:
 		plugindata.update(plugindata_override)
 
+	# Call before_submit method of visitor object if it exists
 	if visitor:
 		visitor.before_submit(None, jobdata, plugindata)
+
+	# Return jobdata and plugindata if dry_run is True
 	if dry_run:
 		if visitor:
 			visitor.before_submit(None, jobdata, plugindata, dry_run=True)
 		return (jobdata, plugindata)
 
+	# Submit job to Deadline and store the result in rvio_job variable
+	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
+
+	# Raise a RuntimeError if rvio_job is a string
+	if isinstance(rvio_job, basestring):
+		raise RuntimeError(rvio_job)
 
 	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
 	if isinstance(rvio_job, basestring):
@@ -123,10 +212,23 @@ def execute_rvio_job(source, # type: Path
 					 width = 1920,
 					 height = 1080,
 					 **kwargs):
-	'''"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
-	[ "N:/heltsuper/feature/output/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/feature/footage/q003.0/audio/q003.0_s001.0_v001.wav" ]
-	-v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
-	-o "N:/heltsuper/feature/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
+	"""
+	Executes an RVIO job to create a movie file from a series of images and an audio file.
+
+	:param Path source: The source path of the image sequence.
+	:param Path dest: The destination path where the movie file will be saved.
+	:param Path audio: The path of the audio file to be added to the movie.
+	:param int start: The frame number to start the rendering.
+	:param int end: The frame number to end the rendering.
+	:param int fps: The frames per second of the image sequence.
+	:param str codec: The codec to use for the output movie. Default is 'dnxhd'.
+	:param int width: The width of the output movie. Default is 1920.
+	:param int height: The height of the output movie. Default is 1080.
+	"""
+	# C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
+	# [ "N:/heltsuper/feature/output/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/feature/footage/q003.0/audio/q003.0_s001.0_v001.wav" ]
+	# -v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
+	# -o "N:/heltsuper/feature/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
 	source, dest = Path(source), Path(dest)
 	rvio = r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe'
 	currdate = source.modified().datetime if source.exists() else None
@@ -141,7 +243,6 @@ def execute_rvio_job(source, # type: Path
 
 	cmd = cmd_template.format(**locals())
 
-	import time
 	tm = time.time()
 	print(cmd)
 	dest.parent.mkdir()
@@ -165,8 +266,10 @@ def execute_rvio_job(source, # type: Path
 			else:
 				print('    ' + line.rstrip())
 
-		#assert '100%' in result
-		assert dest.exists() # 'N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s001.0_render_main-v001.mov, N:/heltsuper/feature/movies/shots/render/q012.0/dnxhd/q012.0_s002.0_render_main-v001.mov
+		##assert '100%' in result
+
+		# Check that the destination file exists and that it has been modified more recently than the source file
+		assert dest.exists()
 		if currdate:
 			assert dest.modified().datetime > currdate
 
@@ -269,8 +372,8 @@ def _get_extra_info(version):
 		'version.shot_id,':              version['shot_id'],
 		'version.layer,':                  version['layer'],
 		'version.code,':                    version['code'],
-		'version.step,':                     version['step'],
-		'version.id,':                         version['id'],
+		'version.step,':                    version['step'],
+		'version.id,':                        version['id'],
 	}
 	return job_extra, plugin_extra
 
