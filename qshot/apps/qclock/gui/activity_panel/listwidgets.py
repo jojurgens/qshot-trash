@@ -224,8 +224,13 @@ class ItemList(QtGui.QWidget):
 
 class ProjectList(ItemList):
 	_checkBoxConfigs = [
+		('activeOnly', 'Active Projects Only'),
 		('qshotOnly', 'Qshot Projects Only'),
 	]
+	_defaultValues = {
+		'activeOnly': True,
+		'qshotOnly': False
+	}
 	def __init__(self, *args, **kwargs):
 		super(ProjectList, self).__init__(*args, **kwargs)
 		self._rootItems = {}
@@ -280,6 +285,8 @@ class ProjectList(ItemList):
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
+			if self.guiState.get('activeOnly') and row.pp_status.lower()!='active':
+				continue
 			if self.guiState.get('qshotOnly') and not row.pp_is_qshot:
 				continue
 			rows2.append(row)

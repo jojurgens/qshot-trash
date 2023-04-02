@@ -1,14 +1,10 @@
 import time
+import datetime as dt
 import qshot
 import qshot.api, qshot.api.project
 from qshot.qsix import map2
-##from qshot.api import execute_query
-##from qshot.sql.model import Asset, Task
-##from qshot.sql.helpers import replace_sessions
-from qshot.api.cache import ProjectCache2
 from qshot import loggers
 from qshot import icons2 as qicons
-##from qshot.sql.helpers import _sq_exe
 from . import queries
 
 try:
@@ -28,38 +24,40 @@ LOG = loggers.getLogger(__name__)
 def get_projects(state='active'):
 	"""Get list of projects for display in Activity window"""
 
-	# Separate QShot and none-Qshot projects. This isn't really supported in
-	# the database while we switch from Qore to TiffBiffen
+	filters = [["year", "larger_or_equal", dt.datetime.now().year - 1]]
+	#if state=='active':
+	#	filters.append(["status", "is", "active"])
+
 	if qshot.REST_NO_SQLA:
-		qs_projects = qshot._api_request(endpoint = 'qshot/find',
-										 entity_type = 'Project',
-										 columns = ["id", "code", "name", "year",
-													"project_type", "status", "qshot"],
-										 filters = [["year", "larger_or_equal", 2022],
-													["status", "is", "active"]]
-		)
+		qs_projects = qshot._api_request(
+			'qshot/find', {
+				'entity_type': 'Project',
+				'columns': ["id", "code", "name", "year",
+							"project_type", "status", "qshot"],
+				'filters': filters
+			})
 		print('REST: Found %i projects' % len(qs_projects))
 	else:
-		qs_projects = ProjectCache2.filter('status', 'active')
+		qs_projects = qshot.api._fnd('Project',
+									 filters,
+									 add_custom_columns=True,
+									 map_entity=False)
 
 	projects = []
 	for prj in qs_projects:
-		if prj['year'] is None or prj['year'] < 2022:
+		prj.pop('__custom_columns', None)
+		if not prj['count_taskgroups']:
 			continue
-		if qshot.REST:
-			data = prj
-		else:
-			data = prj.__dict__.copy()
+		prj['_is_qshot'] = prj['qshot']
 
 		if qshot.database_config().sqlite:
-			# project.submenu is a custom column - not implemented for SqLite
-			data['_is_qshot'] = True
+			prj['_is_qshot'] = True
 		else:
-			data['_is_qshot'] = prj['project_type'].lower() not in ('qore', 'qvisten')
+			prj['_is_qshot'] = prj['project_type'].lower() not in ('qore', 'qvisten')
 
-		data['_is_active'] = prj['status'] == 'Active'
-		data['icon'] = _get_project_icon(data)
-		projects.append(data)
+		prj['_is_active'] = prj['status'] == 'Active'
+		prj['icon'] = _get_project_icon(prj)
+		projects.append(prj)
 	return map2(ActivityPanelProject, projects)
 
 
