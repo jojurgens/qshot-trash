@@ -3,7 +3,7 @@
 
 from qshot.sql.model import Project, TaskGroup, Task, TaskWork
 
-project = Project('ammefri', name=u'Ferie, fravær, etc', project_type='Qvisten')
+project = Project('ferie_fravaer', name=u'Ferie, fravær, ammefri, etc', project_type='1 Qvisten', status='Active')
 project.add_to_session()
 
 SKIP = [

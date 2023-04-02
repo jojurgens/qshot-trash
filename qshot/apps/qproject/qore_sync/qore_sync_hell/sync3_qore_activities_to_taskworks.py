@@ -22,49 +22,13 @@ from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import chunks
 
 ERRORS = []
 
-SKIP = [
-	'1 Egen sykdom (egenmelding) (hele dager)',
-	'10 Ikke godkjent fravær (trekk i lønn)',
-	'11 Off Work (freelancer)',
-	'2 Egen sykdom (sykemelding)',
-	'3 Sykt barn',
-	'4 Ferie (Permanent employees only)',
-	'5 Ferie (Freelancers)',
-	'6 Godkjent avspasering (hele dager)',
-	'7 Godkjent permisjon (uten lønn)',
-	'8 Godkjent permisjon m/lønn',
-	'9 Ammefri',
-	'Egenreklame (med kommentar)',
-	'Eva\r\rAdministrasjon',
-	'Fagsjef',
-	'Forhåndsgodkjent av studio man. (m kommentar)',
-	'Personalmøte',
-	'Produsentforeningen',
-	'Service (med kommentar)',
-	'Tillitsvalgt',
-	'plakat til bil'
- ]
-
-ammefri = TaskGroup.find(TaskGroup.projectname=='qclock_hack2')#=='Ferie, syk, etc')
+ammefri = TaskGroup.find(TaskGroup.projectname=='ferie_fravaer')#=='Ferie, syk, etc')
 ammefri = {tg.fm: tg for tg in ammefri}
 
-##fuckyeah = {
-##    '1 Egen sykdom (egenmelding) (hele dager)' : ammefri['sykdom_egenmelding'],
-##	'10 Ikke godkjent fravær (trekk i lønn)'   : ammefri['ikke_godkjent_fravaer'],
-##	'11 Off Work (freelancer)'                 : ammefri['off_work_freelancer'],
-##	'2 Egen sykdom (sykemelding)'              : ammefri['egen_sykdom'],
-##	'3 Sykt barn'                              : ammefri['sykdom_sykemelding'],
-##	'4 Ferie (Permanent employees only)'       : ammefri['ferie_employees'],
-##	'5 Ferie (Freelancers)'                    : ammefri['ferie_freelancers'],
-##	'6 Godkjent avspasering (hele dager)'      : ammefri['avspasering'],
-##	'7 Godkjent permisjon (uten lønn)'         : ammefri['permisjon_u_loenn'],
-##	'8 Godkjent permisjon m/lønn'              : ammefri['permisjon_m_loenn'],
-##	'9 Ammefri'                                : ammefri['ammefri'],
-##
-##
-##}
+# DELETE FROM taskwork WHERE created_by_str='qore'
+
 from qshot import Path
-CACHE = True
+CACHE = False
 def get_stuff():
     qs_users = execute_query('SELECT * FROM User')
     qs_projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
@@ -92,7 +56,8 @@ def get_stuff():
                tgdef.id AS taskgroupdefault_id
         FROM taskgroup AS tg
         INNER JOIN taskgroupdefault AS tgdef
-        ON tg.taskgroupdefault_id = tgdef.id""")
+        ON tg.taskgroupdefault_id = tgdef.id
+        """)
         Path('C:/qvisten_pipeline/taskgroups.pickle').write(qs_taskgroups, pickle=True)
 
     #WHERE tg.qshot_type NOT IN ('Sequence', 'Asset')
@@ -123,7 +88,7 @@ def get_stuff():
         hours = fm.normalize_hours(conditions, qshot_activities=False)
         Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
     return users, projects, taskgroups_by_fm, hours, qs_taskworks
-BALLELAIKA = []
+
 def sync3_qore_activities_to_taskworks():
     users, projects, taskgroups_by_fm, hours, qs_taskworks = get_stuff()
     qs_taskworks_dict = {}
@@ -176,14 +141,11 @@ def sync3_qore_activities_to_taskworks():
                     'created_at':     row['created'],
                     'date':           row['date'],
                     'created_by_str': 'Qore',
-                    #'code':          u'{taskgroup[id]}/{user[id]}/{row[date]}'.format(**locals()),
                     'code':           tg['label'],
                     'taskgroup_id':   tg.id,
                     'name':           u'%s/%s' % (tg.label, row['fm_activity_label'])
                 }
-                BALLELAIKA.append(params)
-                #entries.append(params)
-                #i += 1
+                entries.append(params)
                 continue
             else:
                 project = {
@@ -199,8 +161,7 @@ def sync3_qore_activities_to_taskworks():
             orphaned_suckers.setdefault(key, [])
             orphaned_suckers[key].append(row)
             continue
-        #'Eva\r\rAdministrasjon'
-        # DELETE FROM taskwork WHERE created_by_str='qore'
+
         params = {
             'project_id':     project['id'],
             'projectname':    project['code'],
@@ -212,52 +173,27 @@ def sync3_qore_activities_to_taskworks():
             'created_at':     row['created'],
             'date':           row['date'],
             'created_by_str': 'Qore',
-            #'code':          u'{taskgroup[id]}/{user[id]}/{row[date]}'.format(**locals()),
             'code':           u'{taskgroup[category]} - {taskgroup[label]}'.format(**locals()),
             'taskgroup_id':   taskgroup['id'],
             'name':           (u'{project[code]}\\{taskgroup[category]}\\{taskgroup[label]}'
                                u'\\{user[shortname]}\\{row[date]}').format(**locals()),
 
         }
-        #entries.append(params)
-        #i += 1
-        #print('{row[fm_activity_label]} / {taskgroup[label]}'.format(**locals()))
+        entries.append(params)
 
     i = 0
     batch_size = 1000
     for batch in chunks(entries, batch_size):
         i += 1
-        print('\nChunk {chunknum}, {start}-{end} of {total} rows'
+        print('Chunk {chunknum}, {start}-{end} of {total} rows'
               .format(chunknum = i,
                       start = batch_size * (i-1),
                       end = batch_size * (i-1) + len(batch) - 1,
                       total = len(entries)))
-        #for basj in batch:
-        #    print('   ' + basj['name'])
 
         with get_engine().connect() as conn:
             conn.execute(insert(TaskWork), batch)
-    conn
+    return entries
 
 if __name__=='__main__':
     sync3_qore_activities_to_taskworks()
-
-
-# ORHPAN SUCKERS
-"""
-[(u'Administrasjon Q', 269, u'Eva\r\rAdministrasjon'),
- (u'Paradox - 360 opptak', 767, u'ANDRE KOSTNADER'),
- (u'Pitch Reklame', 383, u'plakat til bil'),
- (u'Rottefangeren utv', 421, u'PUPPET WORKSHOP'),
- (u'Meta Valen - Galleri Valen', 768, u'PRODUSENT'),
- (u'Rottefangeren utv', 421, u'ASSET RnD'),
- (u'Spermageddon', 395, u'MEETINGS'),
- (u'Rottefangeren utv', 421, u'RIG RnD'),
- (u'Kapt. Sabeltann - Grevinnens Trolldom', 644, u'KONSULENTER'),
- (u'Rights & Brands - Aukrust', 775, u'PRODUKSJONSLEDER'),
- (u'Lollo & Bernie Company - Sov s\xe5 godt', 771, u'PRODUKSJONSLEDER'),
- (u'Bukkene Bruse', 275, u'WRANGLING'),
- (u'We Are Learning - 7 Karakterer', 778, u'PRODUKSJONSLEDER'),
- (u'Mocap', 772, u'UTVIKLING: LINE PROD'),
- (u'Fl\xe5klypa - Jorda Rundt p\xe5 8 dager', 461, u'UTVIKLING: LINE PROD')]
- """

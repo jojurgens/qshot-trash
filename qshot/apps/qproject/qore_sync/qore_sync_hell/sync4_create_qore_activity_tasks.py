@@ -94,13 +94,6 @@ def sync4_create_qore_activity_tasks():
             task_users = [user]
         else:
             task_users = []
-        #setattr(task, 'code',        '%s - %s' % (tw['tg.category'], tw['tg.label']))
-        #setattr(task, 'taskgroup_id',tw['tg.id'])
-        #setattr(task, 'users',       task_users)
-        #setattr(task, 'project_id',  tw['prj.id'])
-        #setattr(task, 'projectname', tw['prj.code'])
-        #setattr(task, 'link_type',   'Qore')
-        #setattr(task, 'status',      'fin' if tw['tg.ended'] else 'ip')
 
         task.code         =  '%s - %s' % (tw['tg.category'], tw['tg.label'])
         task.taskgroup_id =  tw['tg.id']
@@ -120,36 +113,6 @@ def sync4_create_qore_activity_tasks():
 
     Task.commit()
 
-##def setattr(obj, name, value):
-##    old_value = obj.DATA[name]
-##    if value != old_value:
-##        setattr(obj, name, value)
-
-##
-##    #replace_sessions()
-##    taskwork_query = (
-##        'SELECT  id, `code`, project_id, user_id, taskgroup_id, task_id'
-##        ' FROM `TaskWork`'
-##        ' WHERE TaskWork.retired=0'
-##        "   AND TaskWork.`date` >= '2023-02-20'"
-##        "   AND TaskWork.`date` <= '2023-02-26'"
-##        "   AND TaskWork.user_id = 828"
-##    )
-##    taskworks = execute_query(taskwork_query)
-##    prettytable.from_dictlist(taskworks)
-##
-##    suckers = []
-##    params = []
-##    for tw in taskworks:
-##        key = (tw['taskgroup_id'], tw['project_id'], tw['user_id'])
-##        if key in taskdict:
-##            params.append({
-##                '_ID_': tw['id'],
-##                'task_id': tw['task_id']
-##            })
-##        else:
-##            suckers.append(tw)
-
     statement = \
         update(TaskWork).where(TaskWork.id==bindparam('_ID_')) \
                         .values(
@@ -161,7 +124,7 @@ def sync4_create_qore_activity_tasks():
         i += 1
         for entry in batch:
             entry['task_id'] = entry['_TASK_']['id']
-        print('\nChunk {chunknum}, {start}-{end} of {total} rows'
+        print('Chunk {chunknum}, {start}-{end} of {total} rows'
               .format(chunknum = i,
                       start = batch_size * (i-1),
                       end = batch_size * (i-1) + len(batch) - 1,

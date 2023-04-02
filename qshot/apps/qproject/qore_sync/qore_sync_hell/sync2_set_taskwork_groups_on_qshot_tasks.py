@@ -17,6 +17,7 @@ from qshot.sql.session import get_engine
 from qshot.sql.model import Task
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import FUCK_THIS, chunks
 
+FAEN_I_HELVETE = ''
 
 TASKWORK_TASK_QUERY = """
 SELECT
@@ -60,26 +61,10 @@ FROM TaskWork
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
 WHERE TaskWork.retired = 0
-
-	#AND Task.link_type is null
 	AND (Task.sequence_id IS NOT NULL or Task.shot_id IS NOT NULL or task.asset_id IS NOT NULL)
     %s
 ORDER BY Project.id, Task.link_type, Asset.type
-"""  % (
-     #' AND TaskWork.id IN (22557, 22617, 22619, 22614, 22621, 22615)'
-     ''
-     )
-"""	AND (Task.link_type IS NULL
-	     OR Task.link_type=''
-		 OR TaskWOrk.taskgroup_Id IS NULL)
-"""
-#AND TaskWork.step != 'design'
-#AND TaskWork.taskgroup_id is NULL
-#AND Task.retired = 0
-
-#AND (Task.link_type IS NULL OR Task.link_type='' OR TaskWOrk.taskgroup_Id IS NULL)
-#AND Task.projectname='heltsuper'
-#AND Task.step='anim' AND Task.projectname='spe
+"""  % FAEN_I_HELVETE
 
 def _asset_type(asstype):
     asstype = (asstype or '').lower()

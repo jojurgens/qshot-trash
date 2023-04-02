@@ -26,7 +26,12 @@ import qshot.api.db as db
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify
 
 
-
+FAEN_I_HELVETE = u"""
+WHERE id IN (202859, # jotun - ANIMATØR 1
+	         202992, # 7 karakterer - CHAR MODEL
+	         202969 #  Rights & Brands - ANIMATØR 1
+	         )"""
+FAEN_I_HELVETE = ''
 
 class SyncParty(object):
     """
@@ -39,7 +44,7 @@ class SyncParty(object):
         self.projects) = self.get_stuff()
 
     def get_stuff(self):
-        fm_query = 'SELECT * FROM Qa_activities WHERE id=202878'
+        fm_query = 'SELECT * FROM Qa_activities' + FAEN_I_HELVETE
         activities = fm.execute_fm_query(fm_query) # type: list[dict] # type: ignore
         taskgroups = {tg.fm: tg for tg in TaskGroup.find()}
         taskgroupsdefaults = TaskGroupDefault.find() # type: list[TaskGroupDefault]
@@ -101,7 +106,8 @@ class SyncParty(object):
             tg.updated_by_str = 'Qshot'
 
         for tg in NEW:
-            print('NEW: %s - %s (%s)' % (tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
+            print(u'NEW: %s/%s - %s (%s)'
+                  % (tg.projectname, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
 
         TaskGroup.commit()
 
@@ -125,7 +131,6 @@ class SyncParty(object):
 
         errors = []
         if tgd:
-
             # CATEGORY
             tg_category = prettify('', ac['category_label'])
             if tg_category==tgd.category_label:
@@ -176,9 +181,10 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
-    if old_value != new_value and not taskgroup.NEW:
+    if old_value != new_value:
         if column not in ('start_date', 'end_date', 'code') \
-           and (column, old_value, new_value)!=('ended', False, 1):
+           and (column, old_value, new_value)!=('ended', False, 1)\
+            and not taskgroup.NEW:
             # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
             try:
                 print("setattr %s/%s %s: '%s'>'%s'"
@@ -195,38 +201,3 @@ def SET_VALUE(taskgroup, column, new_value):
 if __name__=='__main__':
     buttfucker = SyncParty()
     buttfucker.main()
-
-# FUCK:
-"""
-bukkene / ambulance_design - Jo (2023-01-16)
-dragonride / Dragons_Hunderfossen_model - Bjarmi (2022-03-30)
-elkompis / q002.0_anim - Mauro G. (2022-01-11)
-elkompis / q003.0_anim - Mauro G. (2022-01-20)
-kardemommeby / q002.0_light - Nimesh (2021-06-04)
-krake / crow_design - Roy K. (2022-09-01) True
-kutoppen2 / q083.0_anim - Mads (2021-09-16)
-kutoppen3 / agatha_design - Simon.d (2022-01-19)
-kutoppen3 / bernt_design - Simon.d (2022-01-19)
-kutoppen3 / brushAgatha_design - Amund S. (2022-01-20)
-kutoppen3 / buttonAgatha_design - Amund S. (2022-01-19)
-kutoppen3 / cabinBase_design - Simon.d (2022-01-25)
-kutoppen3 / cabinCorridor_design - Simon.d (2022-01-20)
-kutoppen3 / cloche_design - Amund S. (2022-01-20)
-kutoppen3 / detectivKit_design - Amund S. (2022-01-21)
-kutoppen3 / evidenceBagAgatha_design - Amund S. (2022-01-21)
-kutoppen3 / evidenceBagGaute_design - Amund S. (2022-01-20)
-kutoppen3 / fingerprintKit_design - Amund S. (2022-01-21)
-kutoppen3 / fork_design - Amund S. (2022-01-19)
-kutoppen3 / hoofPrint_design - Tonje.m (2022-07-07)
-kutoppen3 / knife_design - Amund S. (2022-01-19)
-kutoppen3 / locomotiveInt_design - Simon.d (2022-01-24)
-kutoppen3 / notebookGaute_design - Amund S. (2022-01-20)
-kutoppen3 / officeAlbert_design - Simon.d (2022-01-18)
-kutoppen3 / policeTape_design - Amund S. (2022-01-21)
-kutoppen3 / prisonCargoHold_design - Simon.d (2022-01-18)
-kutoppen3 / trainTrackExt_design - Simon.d (2022-01-21)
-kutoppen3 / train_design - Simon.d (2022-01-25)
-likefintsomfor / q001.0_anim - David.b (2021-06-07)
-maskot / Bertil_design - Roy K. (2022-09-28) True
-solan_tran / workoutMachine_design - Roy K. (2022-09-29) True
-"""
