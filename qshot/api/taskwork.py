@@ -26,9 +26,9 @@ LOG = loggers.getLogger(__name__)
 
 def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
 				   task = None,  # type: dict | Task # type: ignore
+				   date = None, # type: str | date | datetime | None
 				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
 				   step = '',
-				   date = None, # type: str | date | datetime | None
 				   return_type = 'gui',
 				   debug = None, # type: dict | None
 				   add_to_session = True,
@@ -133,6 +133,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'_thumbnail':   task._thumbnail,
 		}
 		work = TaskWork(**data)
+		work.__NEW = True
 
 		if task.link_type != 'Qore':
 			assert work.step == task.step==step
@@ -186,7 +187,7 @@ def _get_taskwork_name(task, entity, user, date):
 			)
 	return groupname, tw_name
 
-
+"""
 def copy_previous_day(user, target_date=None, max_previous_days=30):
 	target_date = target_date or date.today()
 	messages = {'created': [], 'exists': [], 'ended': []}
@@ -243,58 +244,31 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 			else:
 				messages['exists'].append((row['projectname'], row['step']))
 	return new_entries, messages
+"""
 
+import datetime as dt
+import qshot.lib.helpers as h
+def copy_previous_week(user, week=None):
+	from qshot.apps.qclock.api.taskworks import get_taskworks
+	if week:
+		last_week = week - 1
+		date = h.days_in_week(2023, week)[0]
+	else:
+		date = dt.datetime.now()
+		last_week = date.isocalendar()[1] - 1
 
-def copy_previous_week(user):
-	from qshot.apps.qclock.config import constants
-	from qshot.lib.helpers import days_in_week
-	constants.COPY_PREVIOUS_WEEK # navigation helper
+	last_week_work = get_taskworks(user, last_week)
+	result = {'ended': [], 'new': [], 'exist': []}
 
-	today = date.today()
-	dates = days_in_week(offset=-1)
-
-	work_entries = find(
-		'TaskWork', [['date', 'larger_or_equal', dates[0].strftime('%Y-%m-%d')],
-						 ['date', 'smaller_or_equal', dates[-1].strftime('%Y-%m-%d')]],
-		user_id=user['id']
-	)
-	messages = {'created': [], 'exists': [], 'ended': []}
-
-	# Fetch ended activities from Qore, so we can be sure we don't copy
-	# any activities that have ended
-
-	##if qshot._DEPRECATE_QORE:
-	##	from qshot.apps.qclock.api.old import qore_readers
-	##else:
-	##	from qshot.apps.qclock_old import qore_readers
-
-	ended = []
-	for ac in qore_readers.get_ended_activities():
-		ended.append((ac['project_id'], ac['qs_step']))
-
-	new_entries = []
-	for row in work_entries:
-		if not row['task_id']:
-			continue
-		# FixMe: Copying asset tasks where some asset types have ended
-		# Since we have different activities for asset char, set and model one
-		# activity may have ended, while others are open. For example, if we're
-		# trying to copy a prop-model task, and the char-model activity has
-		# ended, QShot will think all model tasks have ended
-		activity_key = (row['project']['fm'], row['step'])
-		if activity_key in ended:
-			messages['ended'].append((row['projectname'], row['step']))
+	for entry in last_week_work:
+		if entry.qr_taskgroup['ended']:
+			result['ended'].append()
 		else:
-			entry = {
-				'user': user,
-				'task': {'id': row['task_id']},
-				'step': row['step'],
-				'date': today
-			}
-			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
-			if is_new:
-				messages['created'].append((row['projectname'], row['step']))
-				new_entries.append(record)
+			record = find_or_create(user, entry.qr_task, date, commit=False)
+			if hasattr(record, '__NEW'):
+				result['new'].append(record)
+				del record.__NEW
 			else:
-				messages['exists'].append((row['projectname'], row['step']))
-	return new_entries, messages
+				result['exist'].append(record)
+	TaskWork.commit()
+	return result

@@ -413,24 +413,36 @@ class QClock(app_core.App):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
 		import qshot.api.taskwork as tw
 
-		new_entries, messages = tw.copy_previous_week(self.context.user)
+		result = tw.copy_previous_week(self.context.user, self.context.week)
 
-		if new_entries:
+		if result['new']:
 			self.refresh_context(qclock_entries=True)
+		if self._running_gui:
+			message_text = ''
+			if result['ended']:
+				ended = ['%s/%s' % tw.qr_taskgroup['label'] for tw in result['ended']]
+				message_text = (
+					'Could not copy some tasks. The corresponding\n'
+					'Activit{ies} {has} been locked:\n   {activities}'
+					.format(
+						ies = 'y' if len(ended)==1 else 'ies',
+						has = 'has' if len(ended)==1 else 'have',
+						activities = '\n   '.join(ended)))
+				self.show_warning('Closed activities', message_text)
 
-		message_text = ''
-		if messages.get('ended'):
-			ended = ['%s/%s' % ac for ac in messages['ended']]
-			message_text = ('Could not copy some tasks. The corresponding\n'
-							'Qore activit{ies} {has} been locked:\n   {activities}'
-							).format(ies = 'y' if len(ended)==1 else 'ies',
-									 has = 'has' if len(ended)==1 else 'have',
-									 activities = '\n   '.join(ended))
-			self.show_warning('Closed Activities', message_text)
-		elif messages.get('nothing_found'):
-			message_text = messages['nothing_found']
-			self.show_warning('Nothing Found', message_text)
-		return new_entries
+			elif (result['new'], result['exist'])==(None, None):
+				self.show_warning('Nothing found')
+
+			elif not result['new']:
+				self.window.showPopupMessage('All activities have already been added')
+
+			else:
+				self.window.showPopupMessage(
+					'Added %i activit%s'
+					% (len(result['new']),
+					   'y' if len(result['new'])==1 else 'ies'))
+
+		return result['new'] + result['exist']
 
 	def delete_qclock_rows(self,
 						   rows # type: list[QClockRow]

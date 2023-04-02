@@ -66,12 +66,12 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
-		#qtw.PushButton(self, 'Copy Previous',
-		#			   clicked = self.copyPrevious,
-		#			   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-		#			   parentLayout=self.mainLayout)
-		#qtw2.Widget(width=10, parentLayout=self.mainLayout)
-		#b.clicked.connect(lambda: self.copyPrevious(b))
+		qtw.PushButton(self, 'Copy Previous',
+					   clicked = self.copyPrevious,
+					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
+					   parentLayout=self.mainLayout)
+		qtw2.Widget(width=10, parentLayout=self.mainLayout)
+		b.clicked.connect(lambda: self.copyPrevious(b))
 
 		qtw.PushButton(self, 'Add Activities',
 					   clicked = self.addActivities,
