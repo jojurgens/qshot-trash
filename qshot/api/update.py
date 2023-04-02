@@ -223,12 +223,20 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	"""Perform given changes, using qshot.sql.model."""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
+
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
+
+	# Replace SqlAlchemy sessions. We always do this before any write, just to
+	# be on the safe side, since things will go spectacularly wrong if database
+	# connection has been broken since last read/write - plus doing this is faster
+	# than SqlAlchemy suddenly decising to re-fetch hundreds of previously fetchd records.
 	sqh.replace_sessions(caller='api._update_declarative')
+
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 
+	# Check if events should be logged
 	if kwargs['events'] is not None:
 		# This might be redundant - it's done by qshot.sql.base.Base.commit already.
 		# Todo 2017-03-15: Check if no event stuff happens when it's only disabled
@@ -237,29 +245,38 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
 	entity_type = kwargs['entity_type']
-	if entity_type=='Taskwork':
-		entity_type = 'TaskWork' # wtf
-	if entity_type=='Columnschema':
-		table = m.TABLES['ColumnSchema'] # hack
-	else:
-		table = m.TABLES[entity_type]
 
-	# Fetch SqlAlchemy records for all entitities specified in `changes`
+	if entity_type=='Taskwork':
+		# Annoying case bug that happens some times when this is called from gui.
+		# Just pretend like nothing happened
+		entity_type = 'TaskWork'
+	elif entity_type=='Columnschema':
+		# Same problem
+		entity_type = 'ColumnSchema'
+
+	table = m.TABLES[entity_type]
+
+	# Fetch SqlAlchemy records for all entities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
 	entities = table.find(table.id.in_(ids))
+
+	# If the number of ids in `changes` and found entities do not match, raise an exception
 	if len(ids) != len(entities):
-		raise qshot.exc.FilterError('Could not find all entities specified in update list')
+		raise qshot.exc.FilterError('Could not find database records for'
+		                            ' all entities specified in update list')
 	del(ids)
 	entities_by_id = dict((x.id,x) for x in entities)
 
+	# Initialize the result dictionary that we'll be returning
 	result = {
 	    qc.api_changedvalue: {},
 	    constants.UNCHANGED: {},
 	    qc.ENTITY_TYPE: entity_type,
-	    'events_logged': kwargs['events']}
+	    'events_logged': kwargs['events']
+	}
 
+	# For each change entry, get the record object with corresponding id
 	for change in kwargs['changes']:
-		# For each change entry, get the record object with corresponding id
 		record = entities_by_id.get(change['id'])
 
 		i = 0
@@ -278,33 +295,38 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 				# We obviously don't want to set the id on an existing record.
 				# entity_type is not a database column, and dict keys starting
 				# with __ are only used for debugging.
+
+				# FixMe: What about the tables where we do have an entity_type column
+				# (which is completely stupid, buy the way)
 				continue
+
+			# Check if the column name is valid
+			# FixMe: This was commented out in 2018 - shouldn't we do this here?
 			##elif not hasattr(record, colname):
 			##	raise qshot.exc.SchemaError('%s is not a column on %s' % (colname, kwargs['entity_type']))
 
+			# Get the original value of the column
 			value_orig = getattr(record, colname, None)
+
+			# Do not update db if new value is same as old
 			if value == value_orig:
 				# Todo 2015-03-24: Improve comparing old and new values when
 				# using datetime (tz, date vs datetime vs string)
 				entry = result[constants.UNCHANGED].setdefault(record.id, entry)
 				entry['columns'][colname] = value
 			else:
-# ------------- Call _set_record_value
 				setvalue_result = _set_record_value(record, colname, value)
 				entry = result[qc.api_changedvalue].setdefault(record.id, entry)
 
 				if colname in entry['columns']:
-					##if colname=='code':
-					##	# Stupid bug - we're setting code above, but what if we
-					##	# actually want to change the code?
-					##	entry['columns']['code'] = value
-					##else:
-					# Todo: Check for this *before* we start modifying the SqlAlchemy records
+					# FixMe: Isn't this handled upstairs already?
 					raise qshot.exc.ArgumentError('got multiple entries for column %s on %s %i' \
-				                              % (colname, entity_type, record.id))
+					                              % (colname, entity_type, record.id))
 
-				entry['columns'][colname] = {constants.OLD_VALUE: value_orig,
-				                             constants.NEW_VALUE: value}
+				entry['columns'][colname] = {
+					constants.OLD_VALUE: value_orig,
+					constants.NEW_VALUE: value
+				}
 				assert qc.CUSTOM_COLUMNS # ide helper
 				entry[qc.api_customcolumn] = setvalue_result[qc.api_customcolumn]
 
@@ -312,6 +334,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 		m.commit()
 
 	if kwargs['events'] is not None:
+		# Restore SqlA events if it was disabled above
 		qshot.sql.events.NO_EVENTS2 = current_event_state
 
 	# For convenience, result['changed/unchanged'] are dicts keyed by entity id
@@ -408,8 +431,9 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 		        qc.api_customcolumn: custcol
 		        }
 		else:
-			raise qshot.exc.SchemaError("'%s' is not a column on %s" %
-		                            (column, record.__tablename__))
+			return
+			#raise qshot.exc.SchemaError("'%s' is not a column on %s" %
+			#                        (column, record.__tablename__))
 	else:
 		current_value = getattr(record, column)
 		if current_value == value:

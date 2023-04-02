@@ -82,13 +82,64 @@ class Color(object):
 		self.qbrush = QBrush(self.qcolor)
 
 
-CACHE_COLORS = False
+CACHE_COLORS = True
 class Color2(object):
+	"""
+    Represents a color object that can be used to create QColor and QBrush objects.
+	It provides methods to convert colors between RGB and HSV color
+    spaces and to change the hue, saturation, and value of a color.
+
+    Parameters
+    ----------
+    color : int or str or tuple
+        The initial color of the Color2 object. If an int, it is treated as an index to a named color.
+        If a str, it is treated as the name of a color. If a tuple, it should be a 3-element tuple
+        representing the RGB or HSV components of a color.
+    dark : bool, optional
+        Use with different variations of color schemes. I Don't remember exactly, and it's probably broken in any case.
+    rgb : bool, optional
+        Whether the given color argument should be treated as an RGB color. If None, it defaults to True.
+    hsv : bool, optional
+        Whether given color argument should be treated as an HSV color. If None, it defaults to False.
+
+    Attributes
+    ----------
+    QColor : QColor
+        A cached QColor object representing the current color.
+    QBrush : QBrush
+        A cached QBrush object representing the current color.
+    hsv : tuple of int
+        The current HSV components of the color.
+    rgb : tuple of int
+        The current RGB components of the color.
+    hsv_light : tuple of int
+        The HSV components of the "light" version of the color.
+    hsv_dark : tuple of int
+        The HSV components of the "dark" version of the color.
+    rgb_light : tuple of int
+        The RGB components of the "light" version of the color.
+    rgb_dark : tuple of int
+        The RGB components of the "dark" version of the color.
+    mouseOver : Color2 or None
+        A Color2 object representing the color when the mouse is over a grid cell.
+        This is used in grid-specific contexts.
+    alternateRow : Color2 or None
+        A Color2 object representing the color of alternate rows in a grid.
+        This is used in grid-specific contexts.
+
+    Methods
+    -------
+    _getRgb(color, hsv=False)
+        Converts a color to an RGB tuple.
+    hsvChange(h_add, s_add, v_add, **_internal)
+        Changes the HSV components of the color by adding the specified values.
+        Returns a new Color2 object with the modified color.
+	"""
 
 	def __init__(self, color, dark=True, rgb=None, hsv=None, **_internal):
 		#if isinstance(color,int) and isinstance(dark,int) and isinstance(rgb
 		self._cache = {'QColor': None, 'QBrush': None}
-		initialColor = color
+		self._initialColorArg = color
 		if dark is None:
 			dark = False
 		self.dark = dark
@@ -151,7 +202,15 @@ class Color2(object):
 		else:
 			self.mouseOver = None
 			self.alternateRow = None
-		self
+
+	def __repr__(self):
+		return ('<{cls} {name} - rgb: {rgb}, hsv: {hsv} at {address}>'
+				.format(
+					cls = self.__class__.__name__,
+					name = self.QColor.name(),
+					rgb = tuple(self.rgb),
+					hsv = tuple(self.hsv),
+					address = hex(id(self))))
 
 	if not CACHE_COLORS:
 		@property
@@ -163,20 +222,26 @@ class Color2(object):
 			qcolor = QColor(*self.rgb)
 			return QBrush(qcolor)
 
-		@property
-		def QColor(self):
-			if not self._cache['QColor']:
-				self._cache['QColor'] = QColor(*self.rgb)
-			return self._cache['QColor']
+	@property
+	def QColor(self):
+		if not self._cache['QColor']:
+			self._cache['QColor'] = QColor(*self.rgb)
+		return self._cache['QColor']
 
-		@property
-		def QBrush(self):
-			if not self._cache['QBrush']:
-				qcolor = QColor(*self.rgb)
-				self._cache['QBrush'] = QBrush(*self.rgb)
-			return self._cache['QBrush']
+	@property
+	def QBrush(self):
+		if not self._cache['QBrush']:
+			qcolor = QColor(*self.rgb)
+			self._cache['QBrush'] = QBrush(*self.rgb)
+		return self._cache['QBrush']
 
 	def _getRgb(self, color, hsv=False):
+		"""
+		Converts a color to RGB format.
+
+		:param mixed color: The color to convert (int, basestring, or list/tuple)
+		:param bool hsv: Whether the color is in HSV format. Defaults to False.
+		"""
 		if isinstance(color, (basestring, int)):
 			if hsv:
 				raise ValueError('Cannot specify hsv when color argument is named color')
@@ -187,11 +252,16 @@ class Color2(object):
 			else:
 				raise ValueError('color: '+str(color))
 		else:
-			raise TypeError('color argument is %s; expected string, list/tuple or int' \
-			                % str(type(str)).split("'")[1].split("'")[0])
+			raise TypeError(
+				'color argument is %s; expected string, list/tuple or int' \
+				% str(type(str)).split("'")[1].split("'")[0]
+			)
 
 
 	def hsvChange(self, h_add, s_add, v_add, **_internal):
+		"""
+		Creates a new Color2 object with an adjusted HSV color.
+		"""
 		h,s,v = self.hsv
 		if (h,s,v) == (-1, 0, 0):
 			v = 20

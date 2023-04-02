@@ -25,33 +25,76 @@ class ColumnSchemaError(qshot.exc.QshotError):
 
 
 class ColumnSchemaCache(object):
-	_schemas = {}
-	_schemas_by_code = {}
-	_schemas_by_project = {}
+	"""
+	A cache for storing column schema data from the database.
+
+	Attributes:
+        ``_schemas`` (dict):
+           All schemas that have been fetched from the database, keyed by project code, link type.
+        ``_schemas_by_code`` (dict):
+           Schema records indexed by their column codes.
+        ``_schemas_by_project`` (dict):
+           Schema records indexed by their respective projects.
+	"""
+	_schemas = {} #  Caches all schemas by (project code, link type)
+	_schemas_by_code = {} # Caches all schemas by column name
+	_schemas_by_project = {} # Caches all schemas by project code
 
 	@classmethod
 	def get(self, link_type, project, column_name='', refresh=False, return_dict=False):
+		"""
+        Retrieve column schema data from the cache, or from the database if not present.
+
+        Args:
+            ``link_type`` (str):
+              The type of entity to retrieve the schema for.
+            ``project`` (str):
+              The project to retrieve the schema for.
+            ``column_name`` (str, optional):
+              The name of the column to retrieve the schema for.
+            ``refresh`` (bool, optional):
+              Fetch the schema data from the database even if it is already present in the cache.
+            ``return_dict`` (bool, optional):
+              If True, the method will return a dictionary of schema records indexed by
+              their respective column codes.
+
+        Returns:
+            A list of schema records, a single schema record indexed by its column code,
+        	or a dictionary of schema records indexed by their respective column codes.
+
+        Raises:
+            ``qshot.exc.ArgumentError``: If both `column_name` and `return_dict` are True.
+
+        """
 		from . import cache, db
-		if link_type=='Project':
+
+		# Create a unique key to identify a schema in the cache
+		if link_type == 'Project':
 			key = 'Project'
 		else:
 			if project and not isinstance(project, cache.CachedEntity):
+				# Get the project cache if not already a CachedEntity object
 				project = cache.ProjectCache.get(project)
 			key = (project['code'], link_type)
 
 		if refresh or key not in self._schemas:
+			# Build query to fetch schema from database
 			if link_type == 'Project':
 				querystr = ("SELECT * FROM ColumnSchema"
-				            " WHERE link_type='%s' AND retired=0") % link_type
+							" WHERE link_type='%s' AND retired=0"
+							) % link_type
 			else:
 				querystr = ("SELECT * FROM ColumnSchema"
-				            " WHERE link_type='%s'"
-				            " AND project_id=%i AND retired=0") % (link_type, project['id'])
+							" WHERE link_type='%s'"
+							" AND project_id=%i AND retired=0"
+							) % (link_type, project['id'])
+
 			schemas = db.execute_query(querystr)
 
+			# Add some extra data to each schema record
 			for sch in schemas:
-				# Add some extra data to each schema record
 				if link_type != 'Project':
+					# Add project reference to each schema
 					sch['project'] = project
 				sch['entity_type'] = 'ColumnSchema'
 				# Cast `default_value` to correct type (always stored as string in db)
@@ -60,66 +103,116 @@ class ColumnSchemaCache(object):
 				else:
 					_convert_datatype(sch['datatype'], sch, key='default_value')
 
-			# Cast to cache.CachedEntity
+			# Cast fetched schemas into CachedEntity objects
 			schemas = map2(cache.CachedEntity, schemas)
-
-			# Keep track of all Project/entity_type schemas that have been
-			# fetched from db, for caching use
 			self._schemas[key] = schemas
 
+			# Create dicts to cache schemas by column name or project code
 			schema_dict = {}
 			for entry in schemas:
 				if entry['code'] in schema_dict:
 					raise RuntimeError('duplicate schema key: %s' % entry['code'])
 				schema_dict[entry['code']] = entry
-			if link_type!='Project':
+			if link_type != 'Project':
 				self._schemas_by_project[project['code']] = schema_dict
 			self._schemas_by_code.update(schema_dict)
 
 		if column_name and return_dict:
 			raise qshot.exc.ArgumentError("column_name and return_dict can't both be True")
 		elif column_name:
+			# Get schema by column name. Usually this follows the patterm
+			# `projectname/entity_type/column_name` - for example `myMovie/shot1/megaSim`.
+			# For custom columns on none-project entity types, its's entity/column_name -
+			# for example Project/myColumn
 			column_name = get_column_name(link_type, project, column_name)
 			return self._schemas_by_code.get(column_name)
 		elif return_dict:
+			# Return dictionary of schemas by project code
 			return self._schemas_by_project[project['code']]
 		else:
+			# Return all schemas by project code and link type
 			return self._schemas[key]
 
-	@classmethod
-	def clear(cls):
-		cls._schemas.clear()
-		cls._schemas_by_code.clear()
-		cls._schemas_by_project.clear()
+		@classmethod
+		def clear(cls):
+			"""Clear all schema caches"""
+			cls._schemas.clear()
+			cls._schemas_by_code.clear()
+			cls._schemas_by_project.clear()
 
 
 def get_schema(project, link_type, code, datatype='', name='', category='',
                default_value=None, default_visible=False, gui_visible=True,
                description='', list_values=None,
                create_missing=False, commit=COMMIT, sqla_record=False, **args):
+	"""
+    Retrieve or create a ColumnSchema object based on the provided parameters.
+
+    :param project:
+        Project code or entity that the schema belongs to.
+    :param link_type: ``str``
+        The link type of the schema, e.g. "Shot".
+    :param code: ``str``
+        The unique code of the schema, e.g. "Shot/simulation/start_time".
+    :param datatype: str, optional
+        The datatype of the schema, e.g. "float".
+    :param name: ``str, optional``
+        The display name of the schema, e.g. "Start Time".
+    :param category: ``str, optional``
+        The category that the schema belongs to, e.g. "Simulation".
+    :param default_value: ``str or None, optional``
+        The default value of the schema.
+    :param default_visible: ``bool, optional``
+        Whether the schema is visible by default in the GUI.
+    :param gui_visible: ``bool, optional``
+        Whether the schema is visible in the GUI.
+    :param description: ``str, optional``
+        The description of the schema.
+    :param list_values: ``List[str] or None, optional``
+        A list of allowed values for the schema if the datatype is a list.
+    :param create_missing: ``bool, optional``
+        Whether to create a new ColumnSchema if one with the given code does not exist.
+    :param commit: ``bool, optional``
+        Whether to commit the new schema to the database.
+    :param sqla_record: ``bool, optional``
+        Whether to retrieve the schema from the database as a SQLA record.
+    :param args: ``dict, optional``
+        Additional keyword arguments to be passed to the ColumnSchema constructor.
+
+    :return: ColumnSchema object
+        The retrieved or newly created ColumnSchema object.
+    """ # ChatGPT
+
 	from . import cache, resolve
 
-	project = cache.ProjectCache.get(project) # sometimes redundant when passing project record
+	project = cache.ProjectCache.get(project)
 
+	# get the column name with format "project/code"
 	code = get_column_name(link_type, project.code, code)
 
+	# Get the ColumnSchema object from cache or database
 	schema = ColumnSchemaCache.get(link_type, project, code, return_dict=False)
+
 	if not schema:
 		# Try once more, but refresh cache first - in case schema has just been created
 		schema = ColumnSchemaCache.get(link_type, project, code,
 		                               refresh=True, return_dict=False)
-	#if len(schema) > 1:
-	#	raise qshot.exc.FindOneError('Found more than one ColumnSchema named '+code)
+
+	if len(schema) > 1:
+		qshot.RAISE_HELL('Found more than one ColumnSchema named '+code) # qshot.exc.FindOneError
+
 	if schema and sqla_record:
+		# Resolve to SQLA record
 		schema = resolve('ColumnSchema', schema)
+
+	# if schema doesn't exist, create it or raise an Exception
 	if not schema:
 		if not datatype:
 			raise qshot.exc.ArgumentError('datatype not specified')
 		if not create_missing:
 			raise ColumnSchemaError("No ColumnSchema named '%s' exists" % code)
 
-		# FixMe: Extract column creation to separate function.
-		# Having it here is ridiculous
+		# Create a new ColumnSchema record with given attributes
 		args.update({
 		    'link_type':       link_type,
 		    'code':            code,
@@ -132,6 +225,8 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 		    'list_values':     list_values,
 		    'default_visible': default_visible,
 		})
+
+		# if link_type is not 'Project', add 'project' attribute to args
 		if link_type != 'Project':
 			args['project'] = resolve_one('Project', project)
 
@@ -139,19 +234,29 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 		for col in args.keys():
 			if col not in ColumnSchema.columns():
 				unknown_columns.append(col)
+
+		# If there are unknown columns, raise SchemaError
 		if unknown_columns:
 			raise qshot.exc.SchemaError(
 			    'Unknown column%s: %s' % ('s' if len(unknown_columns)>1 else '',
 			                              ', '.join(unknown_columns)))
 
+		# Create a new ColumnSchema object with given attributes
 		schema = ColumnSchema(**args)
 
 		if commit:
+			# Add schema to session and clear cache
 			schema.add_to_session(True)
-		ColumnSchemaCache.clear()
+			ColumnSchemaCache.clear()
+
 	return schema
 
 def get_column_name(link_type, projectname, code):
+	"""
+	Get schema by column name. Usually this is ``projectname/entity_type/column_name``
+	- for example ``Movie/shot/megaSim``. For custom columns on none-project entity types,
+	its's ``entity/column_name`` - for example ``Project/myColumn``.
+	"""
 	if link_type=='Project':
 		return 'Project/%s' % (code.lower())
 	if not isinstance(projectname, basestring):
@@ -167,30 +272,32 @@ _set_custom_column_value = lambda *x, **xx: set_value(*x, **xx)
 
 def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolved=False):
 	"""
-	``entity`` - a resolvable entity, hash or database id
+    ``entity`` - a resolvable entity, hash or database id
 
-	``schema`` can be any of the following:
+    ``schema`` can be any of the following:
 
-	 * An SqlAlchemy, CachedEntity or Entity instance
-	 * The schema code (either *projectname/link_type/code* or just the code - eg
-	   *myproject/shot/myproperty* or simply *myproperty*
-	 * The schema id
+     * An SqlAlchemy, CachedEntity or Entity instance
+     * The schema code (either *projectname/link_type/code* or just the code - eg
+       *myproject/shot/myproperty* or simply *myproperty*
+     * The schema id
 	"""
 	# todo: preserve db connection
 	# Removed resolving schemas based on their names - sha1: 8bd6111f5cd8a92674e3a126f1fdcb73b6e8e032
 	if not resolved:
 		entity = resolve_one(entity['entity_type'], entity)
 
-	# Look for existing custom column entry on entity and use that - or create new one
-	custcols = [x for x in entity[c.CUSTOM_COLUMNS] if x.code==schema.code]
+	# Look for existing custom column entry on given entity and use that - or create new one
+	custcols = [x for x in entity[c.CUSTOM_COLUMNS]
+	            if x.code==schema.code]
 	if len(custcols) > 1:
+		# Waaaay too many
 		raise qshot.exc.FindOneError("Found more than one CustomColumn named '%s' on entity '%s'"
 		                             % (schema.code, entity.code))
 	elif custcols:
-		# Use existing
+		# Use existing CustomColumn record for this entity/column
 		custcol = custcols[0]
 	else:
-		# Create new
+		# Create new CustomColumn record for this entity/column
 		if not resolved:
 			schema = resolve_one('ColumnSchema', schema)
 		args = {
@@ -212,8 +319,9 @@ def set_value(entity, schema, value, add_to_session=True, commit=COMMIT, resolve
 		custcol.value = str(value)
 	elif schema.datatype in ('date', 'datetime'):
 		if value:
-			custcol.value = value.strftime('%Y-%m-%d' if schema.datatype=='date'
-			                               else '%Y-%m-%d %H.%M.%S')
+			custcol.value = value.strftime('%Y-%m-%d'
+			                               if schema.datatype=='date'
+			                               else '%Y-%m-%d %H.%M.%S') # type: ignore
 		custcol.date_value = value
 	else:
 		custcol.value = value
@@ -286,29 +394,42 @@ def fetch(entitylist, inject=True, all_entities=False):
 			# eg ``{'code': u'knerten5/Shot/camera', 'value': u'ARRI ALEXA Mini', 'shot_id': 41846}
 			#
 			# We turn this into a list of dicts keyed by parent entity's id and colname:
-			# {41874 {'knerten5/Shot/camera': {'code': 'knerten5/Shot/camera',
-			#                                   'entity_type': 'CustomColumn',
-			#                                   'id': 12965L,
-			#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
-			#                                   'shot_id': 41874L,
-			#                                   'value': 'ARRI ALEXA Mini'},
-			#   'knerten5/Shot/focal_length': {'code': 'knerten5/Shot/focal_length',
-			#                                   ...
-			#                                   'value': '25'}
-			parent_id = col[pk]
-			colname = col['code']
+			#   {41874: {
+			#       'knerten5/Shot/camera': {
+			#           'code': 'knerten5/Shot/camera',
+			#           'entity_type': 'CustomColumn',
+			#           'id': 12965L,
+			#           'schema': <CachedEntity (ColumnSchema/knerten5/Shot/camera/404) at 0x12146fc8>,
+			#           'shot_id': 41874L,
+			#           'value': 'ARRI ALEXA Mini'
+			#           },
+			#     'knerten5/Shot/focal_length': {
+			#         'code': 'knerten5/Shot/focal_length',
+			#         ...
+			#         'value': '25'}
+			#   parent_id = col[pk]
+			#   colname = col['code']
+			#
+			# If the parent entity's id is not in custcols_per_entity, add it as
+			# a key with an empty dictionary value
 			custcols_per_entity.setdefault(parent_id, {})
+
+			# Add the column data as a value for the parent entity's ID key and column name key
 			custcols_per_entity[parent_id][colname] = col
 
 			# Add the corresponding CustomColumn schema to each column entry
-			# FixMe: This may fail if column entries belong to a deprecated schema of type AssetList (kardemommeby/shoe_size)
+			# This may fail if column entries belong to a deprecated schema
+			# of type AssetList (kardemommeby/shoe_size)
 			if isinstance(col, dict):
 				col['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
 			else:
 				col.__dict__['schema'] = ColumnSchemaCache._schemas_by_code.get(colname)
+
+			# If no schema exists for the column, add the column name to the errors list
 			if not col['schema']:
 				errors.append(colname)
 
+		# If errors exist and not in test mode, report a message with the list of missing schemas
 		if errors and not qshot.database_config().test_db:
 			errors = sorted(set(errors))
 			msg = ('No ColumnSchema exists for propert%s %s'
@@ -317,14 +438,18 @@ def fetch(entitylist, inject=True, all_entities=False):
 			# but just live with it for now
 			try:
 				qshot.report_message(msg, 'debug')
+				qshot.RAISE_HELL(msg)
 			except:
 				# fails in qapi.fix later
 				pass
+
+		# Return the dictionary of custom columns per entity
 		return custcols_per_entity
 
 	custcols_per_entity = goober()
 
 	asset_ids = []
+	# Loop through each entity in entitylist
 	for s in entitylist:
 		# For each entity, add existing CustomColumn values as if they were
 		# normal attributes on the actual entity. When no CustomColumn record
@@ -336,13 +461,17 @@ def fetch(entitylist, inject=True, all_entities=False):
 		# corresponding `foo` CustomColumn record - OR we set it to 'bar' on
 		# any shot that has no CustomColumn entry for `foo`.
 		#
-		#    {'_custom_columns': {u'lens': {'_original_value': u'Cooke S4/i 32mm',
-		#                                   'code': u'knerten5/Shot/lens',
-		#                                   'entity_type': 'CustomColumn',
-		#                                   'id': 18139L,
-		#                                   'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
-		#                                   'shot_id': 41613L,
-		#                                   'value': u'Cooke S4/i 32mm'}},
+		#     {'_custom_columns': {
+		#         'lens': {
+		#             '_original_value': u'Cooke S4/i 32mm',
+		#             'code': u'knerten5/Shot/lens',
+		#             'entity_type': 'CustomColumn',
+		#             'id': 18139L,
+		#             'schema': <CachedEntity (ColumnSchema/knerten5/Shot/lens/403) at 0x17070d48>,
+		#             'shot_id': 41613L,
+		#             'value': u'Cooke S4/i 32mm'
+		#         }
+		#     },
 		#     ...
 		#     'code': u'q003.0_s001.0',
 		#     'lens': u'Cooke S4/i 32mm',
@@ -356,8 +485,9 @@ def fetch(entitylist, inject=True, all_entities=False):
 			if code in custcols_per_entity.get(s['id'], {}):
 				# CustomColumn record exists for current column on current entity
 				col = custcols_per_entity[s['id']][code]
+				# Add custom column to entity s
 				s['_custom_columns'][colname] = col
-
+				# Convert datatype to correct value and add to entity s
 				_convert_datatype(col['schema']['datatype'], col)['value']
 				s[colname] = col['value']
 
@@ -370,7 +500,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 				# No value exists for current column on this entity.
 				# Use default value, as defined in ColumnSchema
 				s[colname] = col_schema['default_value']
-
+			# Add column schema to the entity s
 			try:
 				s._KoLuMnS[colname] = col_schema # Different in QShot 4!
 			except:

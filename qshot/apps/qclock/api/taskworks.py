@@ -26,69 +26,114 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
                   week, # type: int
                   hide_empty=False
                   ):
+	u"""
+    The task rows in the main QClock gui
+
+    .-----------------------------------------------------------------------.
+    |   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
+    -------------------------------------------------------------------------
+
+    cosist of a list of ``QClockRow`` entries,. that are returned by this function
+
+    Each QClockRow entry has a ``days`` dict containing ``TaskWorkEntry``
+    entries that make up the day data that is shown in each day cell in the gui.
+
+    This function retrieves taskwork rows for a given week, with each row representing the hours
+    worked on a single day on a specific task.
+    consisting of QClockRow entries with a days dict containing TaskWorkEntry entries that are displayed in the main QClock GUI.
+
+    The returned data looks something like this: ::
+
+        {
+           'code': 'Lystig Gjøk/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
+           'entity_type': 'QClock',
+
+           'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
+           'qr_sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
+           'qr_task': {'code': 'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': 'Task', 'id': 311030Le},
+           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimef\xf8ring 2.0'},
+           'qr_user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
+
+           'qr_code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
+           'qr_data_type': 'Project Activities',
+           'qr_days': {'fri': <DayPlaceHolder at 0xEA02048L>,
+                       'mon': <DayPlaceHolder  <DayPlaceHolder at 0xEA02048L>,
+                       'sat': <TaskWorkEntry 'lindgren_lystiggjok - Animasjon / Cgi supervisor / Animasjon - Cgi supervisor (Jo, 2023-04-01, 0.0 hrs)' at 0xea0f608L>,
+                       ...}
+           'qr_icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/projects/lindgren.png'),
+           'qr_is_qshot': False,
+           'qr_name': 'lindgren_lystiggjok / Cgi supervisor /  - Jo (2023-04-01)',
+           'qr_week': (13,)
+        }
 	"""
-	The task rows in the main QClock gui
+	# Get the start of the week based on year and week number
+	week_start = h.days_in_week(qclock_config.YEAR, week)[0]   # type: dt.datetime # type: ignore
 
-	.-----------------------------------------------------------------------.
-	|   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
-	-------------------------------------------------------------------------
-
-	cosist of a list of ``QClockRow`` entries,. that are returned by this function
-
-	Each QClockRow entry has a ``days`` dict containing ``TaskWorkEntry``
-	entries that make up the daya that is shown in each day cell in the guy
-	"""
-	week_start = h.days_in_week(qclock_config.YEAR, week)[0] # type: dt.datetime # type: ignore
+	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
-	qs_rows = _get_qs_hours(user['id'], week_dates) # type: list[TaskWorkEntry]
+
+	# Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
+	#  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimef\xf8ring 2.0/It/Banke opp duer i parken\rTimef\xf8ring 2.0',
+	#   'tw_comment': 'Did a lot of work',
+	#   'tw_date': datetime.date(2023, 3, 27),
+	#   'tw_day_name': ('Mon',),
+	#   'tw_hours': 8.0,
+	#   'tw_id': 121849L,
+	#   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimef\xf8ring 2.0\\Jo\\2023-03-27',
+	#   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
+	#   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
+	#   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': u'Task', u'id': 311030Le},
+	#   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimef\xf8ring 2.0'},
+	#   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
+	#   'tw_week': (13,)}
+	qs_rows = _get_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date)
 
+	# Create a default dictionary with the seven week_dates as keys and
+	# DayPlaceHolder objects as values. We will replace the day placeholders with
+	# TaskWork entries on the days where they exist
 	default_days_dict = {
-		d.strftime('%a').lower(): DayPlaceHolder(**{
-			'date': d,
-			'tw_date': d,
-			'tw_hours': 0,
-			'placeholder': True,
-			'hello': '320292j'
-		})
-		for d in week_dates
-	}
-	#default_days_dict = datatypes.DayPlaceHolder(default_days_dict)
+		    d.strftime('%a').lower(): DayPlaceHolder(**{
+		        'date': d,
+		        'tw_date': d,
+		        'tw_hours': 0,
+		        'placeholder': True,
+		        'hello': '320292j'
+		    })
+		    for d in week_dates
+		}
 
-	merged_rows = {} # type: dict[int, QClockRow]
+	merged_rows = {}    # type: dict[int, QClockRow]
 
 	for qs_row in qs_rows:
 		task_id = qs_row.tw_task_id
-
+		# If the task ID is not already in merged_rows, create a new QClockRow object
+		# and add it to merged_rows, setting qr_days to default_days_dict
 		if task_id not in merged_rows:
 			entry = QClockRow(qs_row)
-
 			merged_rows[task_id] = entry
 			entry['id'] = task_id
-
 			entry['qr_days'] = default_days_dict.copy()
 			entry['qr_icon'] = get_project_icon(qs_row.tw_project, None)
 			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
-
 		else:
+			# The corresponding QClockRow has already been added to  merged_rows
 			entry = merged_rows[task_id]
 
+		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
 		daystr = qs_row.tw_date.strftime('%a').lower()
 		entry['qr_days'][daystr] = qs_row
 
-		#day_entry =  qs_row.copy()
-		#day_entry['qa_hours_id'] = None
-##		qs_row['qs_taskwork_id'] = qs_taskwork_id
-##		daystr = day_entry.tw_date.strftime('%a').lower() # type: str
-##		entry['qr_days'][daystr] = day_entry
+	## Create a list of taskwork IDs for each QClockRow object by iterating through the
+	## qr_days dictionary and appending the qs_taskwork_id of each TaskWorkEntry object
+	##for bollebasj in merged_rows.values():
+	##	tw_ids = [d['qs_taskwork_id']
+	##		      for d in bollebasj['qr_days'].values()
+	##		      if d.get('qs_taskwork_id')]    # type: list[int]
+	##	bollebasj['qs_taskwork_ids'] = tw_ids    #','.join(map(str, tw_ids))
 
-	for bollebasj in merged_rows.values():
-		tw_ids = [d['qs_taskwork_id']
-				  for d in bollebasj['qr_days'].values()
-				  if d.get('qs_taskwork_id')] # type: list[int]
-		bollebasj['qs_taskwork_ids'] = tw_ids #','.join(map(str, tw_ids))
-
+	# Add some extra attributes to each QClockRow object and each TaskWork
 	# -------------------------------------------------------------------------
 
 	for row in merged_rows.values():
@@ -102,6 +147,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 				}
 
 	if hide_empty:
+		# not working, fix later
 		merged_rows2 = []
 		for row in merged_rows.values():
 			if any([d.get('tw_hours') for d in row.days.values()]): # type: ignore
