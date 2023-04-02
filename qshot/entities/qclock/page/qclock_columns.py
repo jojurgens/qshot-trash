@@ -159,25 +159,18 @@ class DayColumn(qgrid.columns.Column):
 		return qclock_columns_scratch.dayColumn_dataSetter(self, x, xx, colConfigX, rowDataX)
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		#if 'dev' in __file__:
-		#	reload(qclock_columns_scratch)
 		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 
 class ShitColumn(qgrid.columns.Column):
-##			('title', 'Project/Activity',  'str', True,
-##			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 			'html': True,
 			'wordwrap': True,
 		}
 		super(ShitColumn, self).__init__(*args, **kwargs)
-
-	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-		#if 'dev' in __file__:
-		#	reload(qclock_columns_scratch)
-		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
+	#if 'dev' in __file__.lower():
+	#	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+	#		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

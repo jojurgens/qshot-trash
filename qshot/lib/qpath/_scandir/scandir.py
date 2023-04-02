@@ -397,10 +397,8 @@ if sys.platform == 'win32':
     if _scandir is not None:
         scandir = scandir_c
     elif ctypes is not None:
-        print('Using scandir_python')
         scandir = scandir_python
     else:
-        print('Using scandir_generic')
         scandir = scandir_generic
 
 

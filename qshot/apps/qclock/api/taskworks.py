@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 from qshot.qsix import range2, basestring
 import logging
 import datetime as dt
@@ -45,7 +46,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
     The returned data looks something like this: ::
 
         {
-           'code': 'Lystig Gjøk/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
+           'code': 'Lystig GjÃ¸k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
            'entity_type': 'QClock',
 
            'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
@@ -246,7 +247,7 @@ def _get_qs_hours(user_id, # type int | long
 
 	return response # type: list[TaskWorkEntry]
 
-
+@qshot.catch_errors
 def get_project_icon(qs_project, fm_project=None, activity=''):
 	if qshot.REST_NO_SQLA:
 		return

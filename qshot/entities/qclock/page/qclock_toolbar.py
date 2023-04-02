@@ -120,6 +120,8 @@ class WeekSelector(QtGui.QWidget):
 	def __init__(self, parent):
 		super(WeekSelector, self).__init__(parent)
 		self.setObjectName('WeekSelector')
+		if 'dev' in __file__.lower():
+			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekSelector')
 
 		self.app = qshot.connect_app(self) # type: QClock
 		self.app.subscribe(self, 'week')
@@ -150,6 +152,8 @@ class WeekSelector(QtGui.QWidget):
 class WeekCombo(qtw2.Combo):
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
+		if 'dev' in __file__.lower():
+			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekCombo')
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
 		for i in range2(1, 53):
@@ -159,13 +163,13 @@ class WeekCombo(qtw2.Combo):
 								   dates[1].strftime('%b %d'))
 			item = QtGui.QStandardItem(text)
 			self.model().appendRow(item)
-			if i==currentWeek and clockconfig.YEAR==2023:
+			if i==currentWeek+1 and clockconfig.YEAR==2023:
 				font = item.font()
 				font.setBold(True)
 				item.setFont(font)
 				item.setForeground(QtGui.QColor('yellow'))
-				if not qshot.DEBUGMODE:
-					# Break after current wek so we don't show weeks in the future
+				if qshot.USERNAME!='jo.jurgens':
+					# Break after current week so we don't show weeks in the future
 					break
 		self.view().setMinimumWidth(150)
 

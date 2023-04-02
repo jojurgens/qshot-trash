@@ -120,6 +120,7 @@ film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
 stupid  = _Icons(ICONS + 'icons/stupid')
+projects= _Icons(ICONS + 'projects')
 gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
 # ------------------------------------------------------------------------------

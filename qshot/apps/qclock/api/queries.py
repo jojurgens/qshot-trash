@@ -97,9 +97,9 @@ SELECT
 	Asset.type         AS "asset.type"
 
 FROM TaskWork
-	LEFT OUTER JOIN Project          ON Taskwork.project_id = Project.id
-	LEFT OUTER JOIN User             ON Taskwork.user_id    = User.id
-	LEFT OUTER JOIN Task             ON Taskwork.task_id    = Task.id
+	LEFT OUTER JOIN Project          ON TaskWork.project_id = Project.id
+	LEFT OUTER JOIN User             ON TaskWork.user_id    = User.id
+	LEFT OUTER JOIN Task             ON TaskWork.task_id    = Task.id
 	LEFT OUTER JOIN Sequence         ON Task.sequence_id    = Sequence.id
 	LEFT OUTER JOIN Asset            ON Task.asset_id       = Asset.id
 	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
@@ -114,6 +114,68 @@ GROUP BY taskwork.id
 ORDER BY TaskWork.code DESC
 
 """.strip()
+
+"""
+from sqlalchemy import func
+from qshot.sql.model import (Project, User, TaskGroupDefault, TaskGroup, TaskWork,
+							 Task, Asset, Sequence)
+
+def get_columns(table, columnnames, label=False):
+	columns = []
+	for col in columnnames:
+		attribute = getattr(table, col)
+		if label:
+			attribute = attribute.label(table.__tablename__.lower() + '.category')
+		columns.append(attribute)
+	return columns
+
+columns = [
+	func.if_(func.length(TaskGroup.c.category) > 0,
+			 TaskGroup.c.category,
+			 TaskGroup.c.category_label
+			 ).label('taskgroup.category'),
+	func.if_(func.length(TaskGroup.c.label) > 0,
+			 TaskGroup.c.label,
+			 TaskGroup.c.label
+			 ).label('taskgroup.label'),
+	TaskGroupDefault.number.label('taskgroup.number')
+]
+columns.extend(
+	get_columns(TaskGroup, ('number', 'id', 'start_date', 'end_date', 'ended'), False) + \
+	get_columns(TaskWork, ('created_by_str', 'taskgroup_id', 'id', 'code',
+						   'name', 'date', 'username', 'step', 'hours',
+						   'comment', '_metadata'), False) + \
+	get_columns(Project, ('id', 'code', 'name', 'tb', 'fm',
+						  'start_date', 'due_date'), True) + \
+	get_columns(Project, ('id', '_thumbnail', 'code', 'step', 'retired',
+						  'status', 'bid_days', 'days_adjust', 'worked',
+						  'remaining', 'link_type'), True) + \
+	get_columns(User, ('id', 'tb', 'shortname'), True) + \
+	get_columns(Sequence, ('id', 'code'), True) + \
+	get_columns(Asset, ('id', 'code'), True)
+)
+
+
+# Build the query
+query = (
+    TaskWork.query(*columns) \
+    .outerjoin(Project, TaskWork.project_id == Project.id)
+    .outerjoin(User, TaskWork.user_id == User.id)
+    .outerjoin(Task, TaskWork.task_id == Task.id)
+    .outerjoin(Sequence, Task.sequence_id == Sequence.id)
+    .outerjoin(Asset, Task.asset_id == Asset.id)
+    .outerjoin(TaskGroup, TaskWork.taskgroup_id == TaskGroup.id)
+    .outerjoin(TaskGroupDefault, TaskGroup.taskgroupdefault_id == TaskGroupDefault.id)
+    .filter(TaskWork.retired == False,
+			Task.retired == False,
+			TaskWork.date >= start_date,
+			TaskWork.date <= end_date,
+			User.id == user_id)
+    .group_by(TaskWork.id)
+    .order_by(TaskWork.code.desc())
+)
+"""
+
 
 if qshot.database_config().sqlite:
 	TASKWORK_QUERY  = TASKWORK_QUERY.replace('IF', 'IIF')
@@ -222,8 +284,8 @@ def get_activity_tasks(project_id, # type: int
 
 	assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
 	if str(asset_type).lower()=='prop':
-		# Painful hack that has cost so much pain: All other asset types
-		# (vehicles, setdress, etc) count as props
+		# Painful hack that has cost a lot of pain: All asset types other than
+		# char, prop, set (like vehicles, setdress, etc) count as props
 		querystr.append("    AND `Asset`.type NOT IN ('char', 'set')")
 	elif asset_type:
 		querystr.append("    AND `Asset`.type = :asset_type")

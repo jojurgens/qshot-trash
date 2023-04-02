@@ -39,7 +39,7 @@ class DebigWidget(QtGui.QWidget):
 
 		import pprint
 		text = '%s\n%s\n%s' % (
-			pprint.pformat(data).replace("u'", "'").replace('L,', ','),
+			pprint.pformat(data).replace("u'", "'").replace('L,', ',').replace('\t', '    '),
 			'*' * 50,
 			sql_query.replace('`', '')
 		)

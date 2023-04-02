@@ -133,7 +133,7 @@ def get_user_tasks(user_id):
 	from qshot.apps.qclock.api.old import qshot_readers
 	return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
-
+@qshot.catch_errors
 def _get_project_icon(project):
 	if qshot.REST:
 		# fix later...
@@ -143,6 +143,7 @@ def _get_project_icon(project):
 	else:
 		return qshot.api.project.guess_project_icon(project['name'])
 
+@qshot.catch_errors
 def _get_activity_type_icon(ac):
 	qshot_entity_type = (ac['qshot_type'] or '').lower()
 	if qshot_entity_type.lower()=='asset':

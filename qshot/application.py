@@ -124,7 +124,7 @@ class QshotApp(qshot.core.Application):
 	# Not completely sure if we want this directly on app - we'll see
 
 	def open_dir(self, entities, selected_task_step=''):
-		qshot.RAISE_HELL('old app open_dir()')
+		#qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return

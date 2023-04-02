@@ -415,7 +415,7 @@ def showMessageBox2022(
 	detailedText = '',
 	defaultButton = None,
 	buttons = None,
-	moveToCursor = True,
+	moveToCursor = False,
 	moveToWidget = False,
 	exec_ = True
 ):

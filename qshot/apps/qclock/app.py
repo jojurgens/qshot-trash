@@ -72,7 +72,6 @@ if TYPE_CHECKING:
 
 
 class QClock(app_core.App):
-	"""The main app"""
 	_name = 'QClock'
 	_version = __version__
 	_minor_version = __minor_version__
@@ -313,13 +312,18 @@ class QClock(app_core.App):
 		  I don't think this supported in Qore, so we'll need to roll our own.
 		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
+
+		# Abort if the taskgroup has ended
 		if self._check_activity_ended(taskgroup):
 			return
+
+		# For Qshot TaskGroups, abort if no task specified
 		if taskgroup.tgrp_is_qshot and not tasks:
 			self.show_warning('No tasks selected')
 			return
 
-		# Just create activities on current day - or first day of selected week
+		# Determine the date to add the tasks to - use current day, or Monday
+		# if user is on a different week
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context is current week, so just create a TaskWork entry for today
 			date = dt.date.today()
@@ -352,11 +356,12 @@ class QClock(app_core.App):
 				'date': date.strftime('%Y-%m-%d')
 			}
 			# Fetch or create TaskWork entries for given tasks
-			if qshot.REST:
+			if qshot.REST: # use the intewebz
 				result = qshot._api_request('qclock/find_or_create_taskwork', params)
-			else:
+			else: # Use direct db connection
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
+
 		import pprint
 		pprint.pprint(result)
 		self._log.debug('Finished creating %i TaskWork entr%s'
@@ -761,7 +766,7 @@ def window_factory(parent = None,
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
 	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
-	window.resize(850, 600)
+	window.resize(900, 700)
 
 	if filters:
 		window.load(filters)

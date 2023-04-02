@@ -80,9 +80,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self, '  Copy Previous Tasks',
 			tip=('Copy Qshot tasks from previous week.'
 				 ' Not implemented for Qore activities yet'),
-			#styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
-			enabled = False
+			enabled = True
 		)
 
 		self.projectList = listwidgets.ProjectList(

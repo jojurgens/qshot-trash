@@ -160,7 +160,8 @@ def _fnd(entity_type,
 
 	magic, expressions, qq_linked, custom_filters = \
 	    _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs)
-
+	if not fancyfilters and 'filters' in kwargs:
+		fancyfilters = kwargs.pop('filters')
 	expressions, fancyfilters, conditions, text_search, include_ids_2021 = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 
@@ -443,7 +444,7 @@ def _sanitize_find_arguments(args):
 			elif not len(entry)==3:
 				raise qshot.exc.FilterError("'filters' entry has wrong length")
 			else:
-				filtered_filters.append(entry)		
+				filtered_filters.append(entry)
 			args['fancyfilters'] = filtered_filters
 	return args
 

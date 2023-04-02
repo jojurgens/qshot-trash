@@ -237,7 +237,8 @@ class ActivityApp(app_core.App):
 		# kick message upstairs to parent app
 		activity = self.context.active_activity or {} # type: ActivityPanelTaskGroup # type: ignore
 		if not activity:
-			qshot.RAISE_HELL('Oh, I dont know')
+			self.show_warning('Nothing selected', 'Please select an activity')
+			return
 		args = {
 			'taskgroup': activity,
 			'tasks': self.context.active_tasks,
@@ -336,7 +337,7 @@ def get_app(widget, require_app=True):
 def make_dialog(parent, parent_app, dont_close=False):
 	from .gui import ActivityDialog
 
-	app = ActivityApp(parent_app=parent_app)
+	app = ActivityApp(parent_app=parent_app, running_gui=True)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
 	dialog.resize(650, 500)
 	app.window = dialog # type: ActivityDialog # type: ignore

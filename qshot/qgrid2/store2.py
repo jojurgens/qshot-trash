@@ -732,7 +732,6 @@ class _FlatGroupList(object):
 
 
 	def getGroupValue(self, GROUP_COLNAME, item):
-		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > getGroupValue"""
 		if LOGLEVELS['store._createGroupEntry']:self._log.nag2('')
 		# multi level grouping only?
 		isinstance(item, qgrid_model.TreeItem)
@@ -763,7 +762,6 @@ class _FlatGroupList(object):
 			colConfig = self._columns[GROUP_COLNAME]
 			if _TIMING:
 				tm = time.time()
-##			cellDataX = item.rowInfo('cell', colConfig)
 
 			# Call getRowData directly, rather than going through item.rowInfo
 			item.rowInfo # ide navigation

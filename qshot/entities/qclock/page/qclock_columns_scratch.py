@@ -51,6 +51,8 @@ if 1:
 				bgColor = Color2('red')
 			else:
 				date = _to_date(day.tw_date)
+				daystr = date.strftime('%a')
+
 				if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
 					# activity has ended
 					bgColor = Color2('#383f45')
@@ -58,17 +60,26 @@ if 1:
 						foregroundColor = Color2('#6eaa86')
 					else:
 						foregroundColor = Color2((127, 127, 127))
+
 				elif date == today:
 					# today's column
 					bgColor = Color2('#3d7051')
-				elif date > today:
+
+				elif date > today and daystr not in ('Sat', 'Sun'):
 					# the future
 					bgColor = Color2('#2e3e4e')
+
 				else:
 					# the past
 					bgColor = Color2('#3a637c')
+
+			if daystr in ('Sat', 'Sun'):
+				bgColor = bgColor.hsvChange(0, -70, -50)
+
 		else:
 			bgColor =  Color2('#214365')
+
+
 
 		if not day:
 			display = 'nd' if qshot.DEBUGMODE else ''
@@ -124,16 +135,18 @@ if 1:
 			html += '<br><b>Activity ended</b>'
 		elif rowDataX.qr_taskgroup['start_date'] and rowDataX.qr_taskgroup['start_date'] > today:
 			html += '<br><b>Activity not started</b>'
-		import pprint
-		if day.get('placeholder'):
-			html += '<pre>%s</pre>' % pprint.pformat(day)
-		else:
-			html += (
-				u'<b>TaskWork:</b> {tw_name} ({tw_id})'
-				u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
-				u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
-				u'<font color=grey> #k237s</font>'
-			).format(**day)
+
+		if 'dev' in __file__.lower():
+			import pprint
+			if day.get('placeholder'):
+				html += '<pre>%s</pre>' % pprint.pformat(day)
+			else:
+				html += (
+					u'<b>TaskWork:</b> {tw_name} ({tw_id})'
+					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
+					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
+					u'<font color=grey> #k237s</font>'
+				).format(**day)
 		return html
 
 	import pprint

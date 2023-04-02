@@ -412,6 +412,8 @@ def fetch(entitylist, inject=True, all_entities=False):
 			#
 			# If the parent entity's id is not in custcols_per_entity, add it as
 			# a key with an empty dictionary value
+			parent_id = col[pk]
+			colname = col['code']
 			custcols_per_entity.setdefault(parent_id, {})
 
 			# Add the column data as a value for the parent entity's ID key and column name key
