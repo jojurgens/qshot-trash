@@ -6,7 +6,9 @@ Created by `pissparser` 0.0.0.01.31z.z.666 alpha beta gamma
 May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 """
 
-
+##task 309925
+##taskwork 85181 spermageddon / oarbone_model - Kjetil  B. (2023-04-01) FALSE
+##taskgroup 1875
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
 
@@ -26,11 +28,11 @@ import qshot.api.db as db
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify
 
 
-FAEN_I_HELVETE = u"""
-WHERE id IN (202859, # jotun - ANIMATØR 1
-	         202992, # 7 karakterer - CHAR MODEL
-	         202969 #  Rights & Brands - ANIMATØR 1
-	         )"""
+##FAEN_I_HELVETE = u"""
+##WHERE id IN (202859, # jotun - ANIMATOR 1
+##	         202992, # 7 karakterer - CHAR MODEL
+##	         202969 #  Rights & Brands - ANIMATOR 1
+##	         )"""
 FAEN_I_HELVETE = ''
 
 class SyncParty(object):

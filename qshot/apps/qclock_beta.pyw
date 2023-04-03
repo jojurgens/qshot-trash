@@ -5,10 +5,10 @@ if os.name == 'posix':
 	os.environ['QSHOT_REST_NO_SQLA'] = '1'
 
 if __name__=='__main__':
-	sys.argv.extend(['-testdb',
-					 '-log_broadcast',
-					 '-loglevel', 'DEBUG',
-					 ])
+	sys.argv.extend([
+		'-log_broadcast',
+		 '-loglevel', 'DEBUG'
+	])
 
 	if not os.path.exists(__file__) and os.curdir=='.':
 		print('* __file__', __file__)

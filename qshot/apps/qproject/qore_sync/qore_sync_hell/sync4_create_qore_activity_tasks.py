@@ -43,11 +43,6 @@ FROM TaskWork
 
 WHERE TaskWork.retired = 0
     AND Task.id IS NULL
-    /*
-	AND TaskWork.`date` >= '2023-01-09'
-	AND TaskWork.`date` <= '2023-01-15'
-    AND TaskWork.user_id = 828
-    */
 ORDER BY TaskWork.code
 """.strip()
 

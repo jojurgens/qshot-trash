@@ -171,6 +171,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			assert parent is not None
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
+			self.filename = filename
 
 		def showMessage(self, message, really_show=False):
 			if really_show and self.VISIBLE:
@@ -206,7 +207,9 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 				y -= 30
 
 			path = __file__.replace('\\','/')
-			if qshot_deploy and qshot_deploy.QSHOT3_MASTER not in path:
+			if (qshot_deploy
+				and qshot_deploy.QSHOT3_MASTER not in path
+				and 'clock' not in self.filename):
 				dev_version = os.path.split(os.path.dirname(__file__))[-1]
 				if _TEXT_TOP:
 					painter.drawText(x + w - 80, y,  75, 15,

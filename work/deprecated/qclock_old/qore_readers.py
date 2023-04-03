@@ -56,7 +56,7 @@ ON ac.project_id = prj.id
 
 
 def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
-			  qshot_activities=False, use_test_db=False):
+			  qshot_activities=False, only_qshot_activities=False, use_test_db=False):
 	"""
 	Get mega list of all hours from Filemaker, with names merged in from
 	qa_employees_safe and qa_activities. Add Qshot user records where match found
@@ -83,8 +83,23 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 		querystr +=  "\n    AND " if conditions else "\n   WHERE "
 		querystr += ("(qs_entity_type IS NULL OR qs_entity_type ='')"
 					 "\n    AND (qs_step IS NULL OR qs_step='')")
-
-
+	'''
+	if only_qshot_activities:
+		querystr +=  "\n    AND " if conditions else "\n   WHERE "
+		querystr += ("(qs_entity_type > '')")		
+	elif not qshot_activities:
+		querystr +=  "\n    AND " if conditions else "\n   WHERE "
+		querystr += u"""(
+          (qs_entity_type IS NULL OR qs_entity_type ='')
+           AND (qs_step IS NULL OR qs_step='')
+           OR ac.id IN (
+               202625, # Promo Berlin (Jens, Lisa in bed)
+               202859, # Jotun - Pingvin AR - ANIMATØR 1
+               202992, # We Are Learning - 7 Karakterer - CHAR MODEL
+               202969  # Rights & Brands - Aukrust - ANIMATØR 1 
+            )
+        )"""
+	'''
 	fmhours = fm.execute_fm_query(querystr, use_test_db=use_test_db,
 	                              query_name='qore.readers.get_hours')
 
@@ -121,7 +136,7 @@ def get_hours(conditions=None, get_qshot_users=True, get_qshot_projects=None,
 
 _COMPARE_TO_OLD = False
 
-def normalize_hours(filters=None, qshot_activities=False,
+def normalize_hours(filters=None, qshot_activities=False, only_qshot_activities=False,
 					filter_days=False, filter_dates=None,
 					use_test_db=False, show_all_activities=True,
 					add_missing_days=False, query_name='',
@@ -147,7 +162,10 @@ def normalize_hours(filters=None, qshot_activities=False,
 	tm = time.time()
 	# Get list of all hours from Filemaker, with names merged in from
 	# qa_employees_safe and qa_activities. Add Qshot user records where match found
-	fm_hours = get_hours(filters, qshot_activities=qshot_activities, use_test_db=use_test_db)
+	fm_hours = get_hours(filters, 
+	                     qshot_activities=qshot_activities, 
+	                     only_qshot_activities=only_qshot_activities, 
+	                     use_test_db=use_test_db)
 
 	flattened = []
 	for row in fm_hours:

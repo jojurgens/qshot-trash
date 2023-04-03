@@ -16,10 +16,11 @@ def _showSplashScreen():
 
 if __name__=='__main__':
 	DEV = True
-	sys.argv.extend(['-testdb',
-					 '-log_broadcast',
-					 '-loglevel', 'DEBUG',
-					 '-logwindow'])
+	sys.argv.extend([
+		'-log_broadcast',
+		'-loglevel', 'DEBUG',
+		'-logwindow'
+	])
 	if not os.path.exists(__file__) and os.curdir=='.':
 		print('* __file__', __file__)
 		print('* curdir:', os.curdir)

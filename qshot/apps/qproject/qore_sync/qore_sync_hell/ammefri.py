@@ -6,20 +6,6 @@ from qshot.sql.model import Project, TaskGroup, Task, TaskWork
 project = Project('ferie_fravaer', name=u'Ferie, fravær, ammefri, etc', project_type='1 Qvisten', status='Active')
 project.add_to_session()
 
-SKIP = [
-	'1 Egen sykdom (egenmelding) (hele dager)',
-	'2 Egen sykdom (sykemelding)',
-	'3 Sykt barn',
-	'4 Ferie (Permanent employees only)',
-	'5 Ferie (Freelancers)',
-	'6 Godkjent avspasering (hele dager)',
-	'7 Godkjent permisjon (uten lønn)',
-	'8 Godkjent permisjon m/lønn',
-	'9 Ammefri'
-	'10 Ikke godkjent fravær (trekk i lønn)',
-	'11 Off Work (freelancer)',
- ]
-
 groups = [
 	TaskGroup(code='sykdom_egenmelding',    fm=1,  category='Ferie, syk, etc', label='1 Egen sykdom (egenmelding) (hele dager)', project=project),
 	TaskGroup(code='sykdom_sykenmelding',   fm=2,  category='Ferie, syk, etc', label='2 Egen sykdom (sykemelding)',              project=project),
@@ -35,3 +21,5 @@ groups = [
 ]
 
 project.commit()
+
+

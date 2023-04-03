@@ -151,6 +151,7 @@ class Ui_Form(object):
 "Changes are NOT saved to normal QClock or Qore,\n"
 " and hours shown here may not match reality\n"
 "", None))
+		self.label_2.hide()
 		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))

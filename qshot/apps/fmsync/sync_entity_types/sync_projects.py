@@ -160,8 +160,9 @@ def _fetch_fm_projects():
 				   " services.services_id, services.projects_id, services.note"
 				   "  FROM qa_projects AS p, qa_projects_join_services AS services"
 				   "  WHERE services.projects_id=p.id"
-				   "    AND services.services_id=17"
-				   "    AND services.status != 'disabled'")
+				   "    AND services.services_id=17")
+	
+	#			   "    AND services.status != 'disabled'"
 	fm_projects = execute_fm_query(querystr)
 
 	# Couldnt get join query to work here cause im stupid,
@@ -204,7 +205,7 @@ def create_projects(fm_projects):
 			data[qscol] = fmprj[fmcol]
 		data['qshot'] = False
 		data['tag_str'] = 'fmsync'
-		data['project_type'] = 'qore'
+		data['project_type'] = 'qore2'
 		import pprint
 		pprint.pprint(data)
 		print('-'*80)

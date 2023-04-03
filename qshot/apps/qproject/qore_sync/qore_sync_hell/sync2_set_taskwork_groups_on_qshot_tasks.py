@@ -8,6 +8,18 @@ May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 
 # -*- coding: utf-8-*-
 
+"""
++----------+----------------------+---------+-------------------------------------------------------------------------+---------+-----------+----------------------+--------------+----------------+-------------+--------------------+---------------+--------------+------------+------------+----------------+-------+-----------------------+
+| asset_id | code                 | user_id | name                                                                    | task_id | task_step | asset_code           | project_code | user_shortname | sequence_id | task__taskgroup_id | sequence_code | taskgroup_id | asset_type | project_id | task_link_type |    id | TaskWork.taskgroup_id |
++----------+----------------------+---------+-------------------------------------------------------------------------+---------+-----------+----------------------+--------------+----------------+-------------+--------------------+---------------+--------------+------------+------------+----------------+-------+-----------------------+
+| 12473    | ambulance            |      15 | bukkene / ambulance_design - Jo (2023-01-22) False                      |  289895 | design    | ambulance            | bukkene      | Jo             | None        |               1043 | None          |         1043 | Vehicle    |       1010 | Asset          | 20768 |                  1043 |
+| 12473    | ambulance            |      15 | bukkene / ambulance_design - Jo (2023-01-16) False                      |  289895 | design    | ambulance            | bukkene      | Jo             | None        |               1043 | None          |         1043 | Vehicle    |       1010 | Asset          | 22178 |                  1043 |
+| 12473    | ambulance            |      15 | bukkene / ambulance_design - Jo (2023-01-17) False                      |  289895 | design    | ambulance            | bukkene      | Jo             | None        |               1043 | None          |         1043 | Vehicle    |       1010 | Asset          | 22179 |                  1043 |
+
+| None     | q018.0               |    1019 | spermageddon / q018.0_anim - Chris (2023-01-26) False                   |  297472 | anim      | None                 | spermageddon | Chris          | 4718        |               1291 | q018.0        |         1291 | None       |       1439 | Sequence       | 21477 |                  1291 |
+| None     | q018.0               |     913 | spermageddon / q018.0_anim - David.b (2023-01-23 00:00:00) False        |  297472 | anim      | None                 | spermageddon | David.b        | 4718        |               1291 | q018.0        |         1291 | None       |       1439 | Sequence       | 21551 |                  1291 |
+| None     | q021.0               |     967 | spermageddon / q021.0_anim - Karl (2023-03-03) False                    |  299488 | anim      | None                 | spermageddon | Karl           | 4740        |               1291 | q021.0        |         1291 | None       |       1439 | Sequence       | 83989 |                  1291 |
+"""
 from sqlalchemy import update
 from sqlalchemy import bindparam
 
@@ -231,3 +243,54 @@ def update_tasks__taskworks__set_taskgroup():
 if __name__=='__main__':
     #sync1_qore_activities_to_taskgroups()
     update_tasks__taskworks__set_taskgroup()
+
+
+"""
+NOTFOUND: bukkene - (1010L, u'asset', 'prop', u'shapes')
+NOTFOUND: kutoppen2 - (1202L, u'sequence', '', u'anim')
+NOTFOUND: kutoppen2 - (1202L, u'sequence', '', u'anim')
+NOTFOUND: ving_cg_asset - (1387L, u'asset', u'char', u'shapes')
+NOTFOUND: likefintsomfor - (1406L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
+NOTFOUND: maskot - (1429L, u'asset', u'char', u'design')
+NOTFOUND: nordlys_pilot - (1440L, u'asset', u'char', u'assfx')
+"""

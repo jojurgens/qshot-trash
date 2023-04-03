@@ -20,15 +20,17 @@ import qclock_old.qore_readers as fm
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import chunks
 
 
+# DELETE FROM taskwork WHERE created_by_str='qore'
 ERRORS = []
 
 ammefri = TaskGroup.find(TaskGroup.projectname=='ferie_fravaer')#=='Ferie, syk, etc')
 ammefri = {tg.fm: tg for tg in ammefri}
 
-# DELETE FROM taskwork WHERE created_by_str='qore'
-
 from qshot import Path
-CACHE = False
+
+FAEN_I_HELVETE = False
+CACHE = 1
+
 def get_stuff():
     qs_users = execute_query('SELECT * FROM User')
     qs_projects = execute_query('SELECT * FROM Project WHERE fm IS NOT NULL')
@@ -74,19 +76,26 @@ def get_stuff():
         taskgroups_by_shit.setdefault(key, [])
         taskgroups_by_shit[key].append(tg)
 
-    conditions = {}
-    #conditions = {
-    #   'conditions': [
-    #       ['sheet_activity_id', 'is', 1],
-    #       ],
-    #   'operator': 'all'
-    #}
+    if FAEN_I_HELVETE:
+        conditions = {
+           'conditions': [
+               ['sheet_activity_id', 'is', (202859, # jotun - ANIMATØR 1
+                                            202992, # 7 karakterer - CHAR MODEL
+                                            202969 #  Rights & Brands - ANIMATØR 1
+                                            )],
+               ],
+           'operator': 'all'
+        }
+    else:
+        conditions = {}
 
-    if CACHE:
+    if CACHE and not conditions:
         hours = Path('C:/qvisten_pipeline/qa_hours.pickle').read(pickle=True)
     else:
+        fm.get_hours
         hours = fm.normalize_hours(conditions, qshot_activities=False)
-        Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
+        if not conditions:
+            Path('C:/qvisten_pipeline/qa_hours.pickle').write(hours, pickle=True)
     return users, projects, taskgroups_by_fm, hours, qs_taskworks
 
 def sync3_qore_activities_to_taskworks():
@@ -116,15 +125,16 @@ def sync3_qore_activities_to_taskworks():
         if not row['hours']:# and row['date'].year == YEAR and row['date'].day in (27,28,29,30,31):
             continue
 
-
         user = users.get(row['fm_employee_id'])
         if not user:
             user = {
                 'id': None,
                 'shortname': 'qore user: %s' % row['fm_employee_id']
-            }
+            }# NOTFOUND: medeier - (1428L, u'sequence', '', u'anim')
             missing_user.append(row)
-
+        #if row['fm_project_id'] == 732:
+        #    project = projects.get(723) # ikutoppen3 boeker
+        #else:
         project = projects.get(row['fm_project_id'])
         if not project:
             if row['fm_activity_id'] in (ammefri):

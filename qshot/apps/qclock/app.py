@@ -110,15 +110,6 @@ class QClock(app_core.App):
 				user_record = {}
 		self.user = qshot._entity_hash(user_record) # type: dict # type: ignore
 
-##		self.context = None # type: Context
-##		#if 1:
-##		#	self.context = Context()#1, dt.datetime.now(), 1, 1, 1, 1, 1, 1) # type: ignore # empty placeholder just so that PyLance will shut the fuck up
-##
-##		self.window = None # type: qshot.apps.qclock.gui.window.QClockWindow2 | None
-##		self.logged_in_user = qshot.startup.LoggedInUser.user._HASH
-
-##		self.api = api.Api(self.report_message)
-
 		# Compatibility hacks
 		self.app_id = self._id
 		self.preferences2018 = None
