@@ -529,11 +529,21 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 		                      'Qshot will now try to reconnect to the database. '
 		                      'If the problem continues, please restart.')
 	elif what=='connection':
-		message = ('Could not connect to the %s database.'
-				   '\nPlease wait a little, then try again. \n\n'
-		           'If the problem continues, please email pipeline@qvisten.no\n'
-				   'and support@hovedkvarteret.no\n\n'
-				   % which_database)
+		if os.name=='posix':
+			message = (
+				"Could not connect to the %s database."
+				"\nMake sure you're connected to QvistenWPAE in the WiFi menu.\n\n"
+				% which_database
+			)
+		else:
+			message = (
+				'Could not connect to the %s database.'
+				'\nPlease wait a little, then try again. \n\n'
+				'If the problem continues, please email pipeline@qvisten.no\n'
+				'and support@hovedkvarteret.no\n\n'
+				% which_database
+			)
+
 
 	if isinstance(message, Exception):
 		message = repr(message)

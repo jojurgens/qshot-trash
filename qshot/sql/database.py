@@ -83,7 +83,7 @@ def get_settings():
 			_SQLITE = True
 
 	if _DATABASE_URL:
-		# Use specifgic url to database
+		# Use specific url to database
 		# fixme: fails on hostnames without . in name ('localhost', will probably work with '127.0.0.1')
 		import re
 		m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL)
@@ -103,11 +103,15 @@ def get_settings():
 
 	else:
 		if os.name=="posix":
-			sys.path.append(os.getenv("HOME"))
-			# /Users/jojurgens/Documents/super_secret_password.py
-			from super_secret_password import DATABASE_SETTINGS
-			sys.path.pop(-1)
-		if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+			if os.path.exists('/Volumes/pipeline/pipeline/qscripts/studio/database_settings.py'):
+				try:
+					sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
+					from database_settings import DATABASE_SETTINGS # type: ignore
+					sys.path.pop(0)
+					assert 'hostname' in DATABASE_SETTINGS.keys()
+				except:
+					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+		elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			try:
 				sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 				from database_settings import DATABASE_SETTINGS # type: ignore
@@ -117,6 +121,7 @@ def get_settings():
 				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 		else:
 			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+
 		if _TEST_DB:
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
 

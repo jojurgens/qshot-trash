@@ -888,6 +888,16 @@ class PathStr(_base):
 	def isunc(self):
 		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
 
+	@property
+	def mac(self):
+		"""Qvisten hack, convert a drive letter or unc path to a Mac compatible path"""
+		path = unicode(self).replace('\\', '/')
+		for windowsPath in ('S:/', '//storage/pipeline', '//storage.qvisten.no/pipeline'):
+			if windowsPath in path:
+				path = path.replace(windowsPath, '/Volumes/pipeline/')
+		return self.__class__(path)
+
+
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------

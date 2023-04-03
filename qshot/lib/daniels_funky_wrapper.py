@@ -47,10 +47,15 @@ def _json_serialize(obj):
 def get_credentials():
 	API_URLS, API_NAME, API_KEY = None, None, None
 	if os.name=="posix":
-		sys.path.append(os.getenv("HOME"))
-		# /Users/jojurgens/Documents/super_secret_password.py
-		from super_secret_password import API_URLS, API_NAME, API_KEY # type: ignore
-		sys.path.pop(0)
+		if os.path.exists('/Volumes/pipeline/pipeline/qscripts/studio/database_settings.py'):
+			sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
+			from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
+			sys.path.pop(-1)
+		else:
+			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
+			# /Users/jojurgens/Documents/super_secret_password.py
+			from super_secret_password import API_URLS, API_NAME, API_KEY # type: ignore
+			sys.path.pop(-1)
 	else:
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
