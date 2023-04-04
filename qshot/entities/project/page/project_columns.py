@@ -2,9 +2,11 @@ import qshot
 from qshot import qgrid
 import qshot.icons2 as qicons
 from qshot import loggers
+from qshot.qt import QtCore, QtGui, color
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.widgets.tagEditor as tagEditor
+from qshot.gui.widgets import value_widgets
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
@@ -13,7 +15,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 	def getColumnsData(self):
 ##		self._log.debug('')
-
+		cellValueMenu = {
+			'alwaysVisible': True,
+			'cellContextMenu': value_widgets.CellValueMenu,
+			'cellContextMenuArgs': {
+				'showAddAction': False
+			}
+		}
 		columns = [
 			# code                name           type          Editable  config
 			('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
@@ -22,12 +30,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('fm',                'Filemaker id', 'int',       True,     {'hidden': True}),
 
 			ProjectTypeColumn(gridConfig=self.gridConfig),
-			('brand',            'Brand',          'str',      True,     True),
-			('campaign',          '',              'str',      True,     True),
-			('client',            '',              'str',      True,     None),
-			('agency',            '',              'str',      True,     True),
-			('name',              'Name',          'str',      True,     None),
-			('code',              'Code',          'str',      True,     {'hidden': True}),
+			('brand',            '',               'str',      True,     cellValueMenu),
+			('campaign',          '',              'str',      True,     cellValueMenu),
+			('client',            'Client (old)',  'str',      True,     {'hidden': True, 'private': True}),
+			('agency',            '',              'str',      True,     cellValueMenu),
+			('name',              'Name',          'str',      True,     {'textColor': color.Color2('lightblue')}),
+			('code',              'Code',          'str',      True,     {'alwaysVisible': True}),
 			ProjectTechniqueColumn(gridConfig=self.gridConfig),
 			ProjectStatusColumn(gridConfig=self.gridConfig),
 			('year',              '',              'int',      True,     None),
@@ -35,7 +43,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('pitch',             '',              'bool',     True,     {'hidden': True}),
 			('qshot',             '',              'bool',     True,     {'hidden': True}),
 
-			('resolution',        '',              'str',      True,     {'hidden': False}),
+			('resolution',        '',              'str',      True,     cellValueMenu),
 			('fps',               '',              'int',      True,     {'hidden': False}),
 
 
@@ -50,8 +58,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
 			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
 			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),
-			PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
-			PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
+			#PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
+			#PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
 
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
@@ -66,13 +74,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 							'sg', 'tag_str', 'thumbnail', 'timetracker_id'],
 
 		    'defaultColumnWidths':  {'code': 149, 'project_type': 98, 'pitch': 22,
-		                 'count_task': 30,'technique': 72, 'updated_by_str': 50, 'project_id': 30,
-		                 'start_date': 66, 'due_date': 64, 'created_by_str': 50, 'crew_production_manager': 100,
-		                  'path_root_exists': 50, 'timetracker_id': 22, 'path_online': 150, 'name': 180, 'path_root': 108,
-		                 'path_movie_exists': 50, 'crew_art_director': 81, 'vimeo': 50, 'hack': 0, 'updated_at': 64,
-		                 'count_sequence': 30, 'year': 34, 'id': 27, 'agency': 80, 'client': 107, 'fps': 20, 'path_offline': 50,
-		                 'thumbnail': 111, 'status': 68, 'path_thumbnail_source': 50, 'description': 150, 'hack2': 10, 'tag_str': 71,
-		                 'resolution': 40, 'created_at': 65, 'youtube': 50, 'crew_director': 101, 'count_shot': 30, 'sg': 22, 'path_movie': 150},
+									 'count_task': 30,'technique': 72, 'updated_by_str': 50, 'project_id': 30,
+									 'start_date': 66, 'due_date': 64, 'created_by_str': 50, 'crew_production_manager': 100,
+									  'path_root_exists': 50, 'timetracker_id': 22, 'path_online': 150, 'name': 180, 'path_root': 108,
+									 'path_movie_exists': 50, 'crew_art_director': 81, 'vimeo': 50, 'hack': 0, 'updated_at': 64,
+									 'count_sequence': 30, 'year': 34, 'id': 27, 'agency': 80, 'client': 107, 'fps': 20, 'path_offline': 50,
+									 'thumbnail': 111, 'status': 68, 'path_thumbnail_source': 50, 'description': 150, 'hack2': 10, 'tag_str': 71,
+									 'resolution': 40, 'created_at': 65, 'youtube': 50, 'crew_director': 101, 'count_shot': 30, 'sg': 22, 'path_movie': 150},
 
 		    'columns_hide': {},
 		    'tooltips': {
@@ -93,7 +101,14 @@ class ProjectStatusColumn(qgrid.columns.Column):
 	    'code':              'status',
 	    'width':              69,
 	    'cellDelegateClass':  icon_columns.IconTextDelegate,
-	    'listValues':         projconfig._project_statuses(as_dict=True)
+	    'listValues':         projconfig._project_statuses(as_dict=True),
+		'cellContextMenu':    value_widgets.SimpleCellValueMenu,
+		'cellContextMenuArgs': {
+	        'addNew': False,
+	        'addNewLabel': 'Add new type...',
+	        'values':  projconfig._project_statuses(as_dict=False)
+	        },
+		'showMenuOnDoubleClick': True
 	}
 
 	def getIcon(self, key, path):
@@ -128,14 +143,26 @@ class ProjectTechniqueColumn(ProjectStatusColumn):
 	_defaults = ProjectStatusColumn._defaults.copy()
 	_defaults.update({
 	    'code':              'technique',
-	    'listValues':         projconfig.techniques(as_dict=True)
+	    'listValues':         projconfig.techniques(as_dict=True),
+		'cellContextMenu':    value_widgets.SimpleCellValueMenu,
+		'cellContextMenuArgs': {
+	        'addNew': False,
+	        'addNewLabel': 'Add new type...',
+	        'values':  projconfig.techniques(as_dict=False)
+	        },
 	})
-
 
 class ProjectTypeColumn(ProjectStatusColumn):
 	_icon_class = qicons.ProjectTypeIcons
 	_defaults = ProjectStatusColumn._defaults.copy()
 	_defaults.update({
 	    'code':              'project_type',
-	    'listValues':         projconfig.project_types(as_dict=True)
+	    'listValues':         projconfig.project_types(as_dict=True),
+		'cellContextMenu':    value_widgets.SimpleCellValueMenu,
+		'cellContextMenuArgs': {
+	        'addNew': False,
+	        'addNewLabel': 'Add new type...',
+	        'values':  projconfig.project_types(as_dict=False)
+	        },
+		'showMenuOnDoubleClick': True
 	})

@@ -89,13 +89,18 @@ def project_types(as_dict=False):
 	# This will eventually be moved to the database
 	values = [
 		{'code': 'Commercial',   'icon': _icons+'qshot/project/project_type/commercial.png'},
-		{'code': 'Design',       'icon': _icons+'qshot/project/project_type/design.png'},
 		{'code': 'Feature Film', 'icon': _icons+'qshot/project/project_type/feature_film.png'},
+		{'code': 'Pitch/Development','icon': _qicons.shotgun.Launch},
+		{'code': 'Short Film',   'icon': _icons+'qshot/project/project_type/short_film.png'},
+
+		{'code': 'Admin',        'icon': _icons+'qshot/icons/icons/silly/cow.png'},
+		{'code': 'Design',       'icon': _icons+'qshot/project/project_type/design.png'},
 		{'code': 'Illustration', 'icon': _icons+'qshot/project/project_type/illustration.png'},
 		{'code': 'Misc',         'icon': _icons+'qshot/project/project_type/misc.png'},
 		{'code': 'Music Video',  'icon': _icons+'qshot/project/project_type/music_video.png'},
-		{'code': 'Short Film',   'icon': _icons+'qshot/project/project_type/short_film.png'},
 		{'code': 'Promotion',    'icon': _icons+'qshot/project/project_type/promotion.png'},
+		{'code': 'Qore',         'icon': _icons+'qshot/project/project_type/web_app.png'},
+		{'code': 'Qvisten',      'icon': _qicons.qvisten.qvisten_white_16},
 		{'code': 'Reversioning', 'icon': _icons+'qshot/project/project_type/reversioning.png'},
 		{'code': 'Stills',       'icon': _icons+'qshot/project/project_type/stills.png'},
 		{'code': 'Tv Series',    'icon': _icons+'qshot/project/project_type/tv_series.png'},
