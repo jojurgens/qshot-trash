@@ -31,11 +31,11 @@ if __name__ == '__main__':
 	imp.load_module('startup', *module).startup()
 
 	import qshot
-	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
+	import qshot.apps.qclock_2 # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
 	qshot._SHOW_OLD_QCLOCK_PAGE = False
 	qshot._SHOW_NEW_QCLOCK_PAGE = True
-	qshot.apps.qclock_beta.show_splashscreen()
-	qshot.apps.qclock_beta.run()
+	qshot.apps.qclock_2.show_splashscreen()
+	qshot.apps.qclock_2.run()
 	sys.exit(1)
 
 _total_time = time.time()

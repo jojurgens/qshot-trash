@@ -59,8 +59,8 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 			filters['text_search'] = filters.pop('search_text')
 		if filters.get('text_search'):# and len(filters['search_text'])>2:
 			clauses, text = [], filters['text_search'].replace('*', '%')
-			searchcolumns = ('name', 'client', 'agency',  'description', 'tag_str',
-								  'path_root', 'path_online', 'path_movie')
+			searchcolumns = ('name', 'agency',  'description', 'tag_str',
+							 'path_root', 'path_online', 'path_movie')
 			if len(text)<3:
 				clauses.append(m.Project.name.like('{0}%'.format(text)))
 			else:
@@ -68,9 +68,9 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 					clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
 			expressions.append(or_(*clauses))
 			'''Search the database. Searches for given text in the following fields:
-		Name, Product/Client, Agency, Description, Tags, Director, Art Director,
-		and path to Root, Online, and Movie.
-		Press Esc to clear the search field.'''
+			Name, Product/Client, Agency, Description, Tags, Director, Art Director,
+			and path to Root, Online, and Movie.
+			Press Esc to clear the search field.'''
 
 	func = api._fnd if map_entity else api._gui_find
 	projects = func('Project', query_name=query_name,

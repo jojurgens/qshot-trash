@@ -1757,7 +1757,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self._log.debug('')
 		hidden = hidden or self.columns().getHidden() # [h['name'] for h in hidden]
 		for col in hidden:
-			super(TreeView, self).hideColumn(col['num'])
+			if not col.alwaysVisible:
+				super(TreeView, self).hideColumn(col['num'])
 
 	def sort(self, key, direction=0):
 		# direction 0: A-Z, 1: Z-A

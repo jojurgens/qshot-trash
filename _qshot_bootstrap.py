@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.9.0j'
+__version__ = '3.9.1'
 
 try:
 	__major_version__ = __version__[:5]
