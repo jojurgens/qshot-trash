@@ -14,12 +14,13 @@ class ValueWidgetBase(QtCore.QObject):
 	def fetchData(self):
 		# TODO: Combine defaults and actual values in database, if allowed overrides blaaah
 		entity = self._entities[0]
-		defaults = api.GigaCache.get_column_defaults(entity['project_id'],
-													 entity['entity_type'],
-													 self._columnName)
-		existing_values = api.GigaCache.get_columnvalues(entity['entity_type'],
-														 self._columnName,
-														 entity['project_id']) # bah. different argument order
+		gig = api.GigaCache
+		defaults = gig.get_column_defaults(entity.get('project_id'),
+										   entity['entity_type'],
+										   self._columnName)
+		existing_values = gig.get_columnvalues(entity['entity_type'],
+											   self._columnName,
+											   entity.get('project_id')) # bah. different argument order
 		all_values = sorted(set(defaults or [] + existing_values))
 		return all_values
 
@@ -57,7 +58,7 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 	def __init__(self, view, dataFormat='entity', displayKey=None, saveKey=None,
 				 columnName='', data=None, showAddAction=True):
 		"""
-		* ``dataFormat``: Format of each data entry. Defailt is `entity`
+		* ``dataFormat``: Format of each data entry. Default is `entity`
 		* ``displayKey``: if data is list or dict, which list index/dict key to use for gui display
 		* ``saveKey``: if data is list or dict, which list index/dict key to use when saving
 		"""
@@ -92,6 +93,42 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 			qth.makeAction(self, 'Add New Value', self.addValue, ima.icon2('plus'))
 			qth.makeAction(self, 'Clear', lambda x: self.emitSave(''), ima.icon2('minus'))
 
+import qshot.qt.qthelpers as qth
+class SimpleCellValueMenu(QtGui.QMenu):
+	# Similar to the above, but only display values passed to it.
+	# Will eventually be merged with CellValueMenu
+	REFACTOR_MENUS_2022 = True
+	signal_command = QtCore.pyqtSignal(str, dict)
+
+	def __init__(self, parent, column, entities, values,
+	             addNew=False, addNewLabel='Add...', **kwargs):
+		super(SimpleCellValueMenu, self).__init__(parent)
+		self._column = column
+		self._entities = entities
+		self._addNewLabel = addNewLabel
+
+		for val in values:
+			qth.makeAction(self, val['code'],
+						   lambda x, v=val['code']: self.emitSave(v),
+						   icon = val['icon'])
+
+		self.addSeparator()
+		if addNew:
+			qth.makeAction(self, addNewLabel, self.addValue)
+
+	def addValue(self):
+		text, ok = QtGui.QInputDialog.getText(self, self._addNewLabel,
+											  'Enter text:')
+		if ok:
+			self.emitSave(text)
+
+	def emitSave(self, value):
+		args = {
+			'colname': self._column.code,
+			'ids': [e['id'] for e in self._entities],
+			'value': value
+		}
+		self.signal_command.emit('save_multiple', args)
 
 class AddValueDialog(QtGui.QDialog):
 	addedValue = QtCore.Signal(str)

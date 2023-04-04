@@ -1,12 +1,13 @@
 from __future__ import print_function
 import sys, time
 import socket
-from qshot.qsix import raw_input
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import MySQLdb
 import MySQLdb.cursors
+
 import qshot
 import qshot.sql.helpers as sqh
+from qshot.qsix import raw_input
 
 def get_connections(hosts=None):
 	processes = sqh._sq_exe('SHOW PROCESSLIST')

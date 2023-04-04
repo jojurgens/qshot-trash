@@ -1,4 +1,4 @@
-__all__ = ['find']
+r__all__ = ['find']
 import time
 from sqlalchemy import or_
 import qshot
@@ -59,17 +59,13 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 			filters['text_search'] = filters.pop('search_text')
 		if filters.get('text_search'):# and len(filters['search_text'])>2:
 			clauses, text = [], filters['text_search'].replace('*', '%')
-			searchcolumns = ('name', 'brand', 'path_root')
+			searchcolumns = ('name', 'brand', 'path_root', 'code') # dbconfig
 			if len(text)<3:
 				clauses.append(m.Project.name.like('{0}%'.format(text)))
 			else:
 				for k in searchcolumns:
 					clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
 			expressions.append(or_(*clauses))
-			'''Search the database. Searches for given text in the following fields:
-		Name, Product/Client, Agency, Description, Tags, Director, Art Director,
-		and path to Root, Online, and Movie.
-		Press Esc to clear the search field.'''
 
 	func = api._fnd if map_entity else api._gui_find
 	projects = func('Project', query_name=query_name,

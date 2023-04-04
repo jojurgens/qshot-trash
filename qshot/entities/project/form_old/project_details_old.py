@@ -2,11 +2,14 @@ import datetime as dt
 
 from qshot import Path
 import qshot.application
+import qshot.icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.thumbnail
+import qshot.config.projects as pconfig
+
 from . import project_details_old_scratch as scratch
 from .ui import project_details_old_ui
 
@@ -125,6 +128,12 @@ class ProjectDetails(QtGui.QWidget):
 		self.thumbnail.received_drop.connect(
 	        self._on_received_thumbnail)
 		#self.thumbnail.setMaximumSize(290, 166)
+
+		ptypeMenu = self.gui.f_project_type
+		ptypeMenu.clear()
+		ptypeMenu.addItem('')
+		for typ in pconfig.project_types():
+			ptypeMenu.addItem(qicons.Icon(typ['icon']).QIcon, typ['code'])
 
 		self._setup_thumbnail_menu()
 

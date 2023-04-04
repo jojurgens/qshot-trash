@@ -34,7 +34,7 @@ if __name__ == '__main__':
 	module = imp.find_module('startup', [_x])
 	imp.load_module('startup', *module).startup()  # type: ignore
 	import qshot
-	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but work fine on Windows
+	import qshot.apps.qclock_beta # type: ignore # pyw files can't be imported on Linux, but works fine on Windows
 	_x = qshot.apps.qclock_beta._showSplashScreen()
 	qshot.apps.qclock_beta.run()
 	sys.exit(1)
