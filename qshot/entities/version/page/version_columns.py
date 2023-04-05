@@ -1,14 +1,15 @@
-import time
 import qshot
 from qshot import qgrid
 import qshot.gui.columns.status
-import qshot.icons2 as qicons
-import qshot.config as CONFIG
-from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
+from qshot.entities.version.page.version_cell import (EntityCell,
                                                       VersionMasterDelegate)
-import qshot.entities.version.page.version_cell as version_cell
+##import qshot.entities.version.page.version_cell as version_cell
+import qshot.entities.version.page.version_metadata as vcell
+##import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
+
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.qt.color import Color2
+import qshot.qt.style as qtstyle
 import qshot.config.layers as cnf_layers
 import qshot.gui.widgets.tagEditor as tagEditor
 
@@ -32,9 +33,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._log.debug('')
-		_audit_column = {'hidden': True,
-		                 'textColor': Color2('grey'),
-		                 'columnGroup': 'Auditing'}
+		_audit_column = {
+			'hidden': True,
+			'textColor': Color2('grey'),
+			'columnGroup': 'Auditing'
+		}
+		_editorialColumn = {
+			'columnGroup': 'Editorial',
+			'colorRefactor2023': True,
+			'backgroundColor': qtstyle.colors.editSummary.gridBackground
+		}
+
 
 		_columns_config = [
 		    # code              name      type       edit    config
@@ -79,32 +88,34 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': True,
 					                                                   'lineBreaks': True}),
-		    ##version_cell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files', hidden=True),
+		    ##vcell.VersionErrorsColumn('errors', 'Errors', columnGroup='Files', hidden=True),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
 
-		    ('source_in',       '',              'int',     True,     {'columnGroup': 'Editorial'}),
-		    ('source_out',      '',              'int',     True,     {'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
-		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
-		    ('head',            '',             'int',      True,     {'columnGroup': 'Editorial'}),
-		    ('tail',            '',             'int',      True,     {'columnGroup': 'Editorial'}),
+		    ('source_in',       '',              'int',     True,     _editorialColumn),
+		    ('source_out',      '',              'int',     True,     _editorialColumn),
+		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, **_editorialColumn),
+		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, **_editorialColumn),
+		    ('head',            '',             'int',      True,     _editorialColumn),
+		    ('tail',            '',             'int',      True,     _editorialColumn),
 
 		    ('length',          '',             'int',      False,    {'hidden': True,
-		                                                              'columnGroup': 'Editorial'}),
+																	   'columnGroup': 'Editorial',
+																	   'colorRefactor2023': True,
+																	   'backgroundColor': qtstyle.colors.editSummary.gridBackground}),
 		    ('rotate',          '',             'int',      True,     {'hidden': True}),
 
 			('_metadata',      'MetaData',      'str',      _EDIT,    {'hidden': True,
 																	   'html': True,
-																	   'dataSetter': version_cell.dataSetter_versionMetaData,
+																	   'dataSetter': vcell.dataSetter_versionMetaData,
 																	   'textColor': Color2('lightgrey')}),
 
 		    ('oldest',         'Oldest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',  'datetime', DEV,      {'hidden': False, 'columnGroup': 'Files'}),
 
 		    ('size',           'Size',          'int',      False,    {'hidden': True,
-																	   'dataSetter': version_cell.dataSetter_versionSize,
+																	   'dataSetter': vcell.dataSetter_versionSize,
 																	   'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes', 'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',    'str',      False,    {'hidden': True, 'columnGroup': 'Files'}),
@@ -118,13 +129,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('path_movie',      'Movie',        'str',      True,     {'wordwrap': True,  'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
 
 		    ('movie_date',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': version_cell.dataSetter_date}),
+																	   'dataSetter': vcell.dataSetter_date}),
 		    ('date_proxy',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': version_cell.dataSetter_date}),
+																	   'dataSetter': vcell.dataSetter_date}),
 		    ('date_dnxhd',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': version_cell.dataSetter_date}),
+																	   'dataSetter': vcell.dataSetter_date}),
 		    ('date_h264',       '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': version_cell.dataSetter_date}),
+																	   'dataSetter': vcell.dataSetter_date}),
 		    ('has_fullres',     '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_proxy',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_dnxhd',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
@@ -167,8 +178,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			if isinstance(col, tuple) and col[-1].get('columnGroup')=='Playblast':
 				col[-1].update({
 					'hidden': True,
-					'dataSetter': version_cell.dataSetter_playblast,
-					'yet_another_color_config': Color2((49, 55, 58))})
+					'dataSetter': vcell.dataSetter_playblast,
+					'backgroundColor': Color2((49, 55, 58))})
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,
@@ -217,7 +228,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		no_grouping = ['_html_summary_dates','_html_summary_frames','missing_frameranges']
 		self.columns = []
-		columnconfig = []
+
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry

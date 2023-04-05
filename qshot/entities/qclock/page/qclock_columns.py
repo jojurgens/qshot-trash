@@ -1,6 +1,5 @@
-import datetime as dt
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt # type: ignore
 from qshot import qgrid
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
 from qshot.entities.task.page.task_columns import TaskStepColumn
@@ -11,7 +10,7 @@ from qshot.entities.qclock.page import qclock_columns_scratch
 
 
 if qshot.TYPE_CHECKING:
-	from qclock.api.mega_shitball_query import TaskWorkEntry
+	from qshot.apps.qclock.datatypes import TaskWorkEntry
 
 
 _QCLOCK_3_QSHOT_TASK_TITLE = u"""

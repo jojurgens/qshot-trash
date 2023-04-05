@@ -3,7 +3,7 @@
 # leave it for now.
 
 import qshot as _qshot
-from qshot.qt.color import ColorName, ColorList
+from qshot.qt.color import Color2, ColorName, ColorList
 from qshot import odict as _odict
 _NOISY = False
 
@@ -144,6 +144,7 @@ class taskSummary:
 
 class versionSummary:
 	gridBackground = (54, 62, 67) #363E43
+	text = '#BAA793'
 
 class editSummary:
 	gridBackground = (72, 63, 77)
@@ -158,3 +159,20 @@ class slateColumns(ColorList):
 		codeSingle     = ColorName('lightblue')
 		codeMultiple   = ColorName('yellow')
 		codeZero       = ColorName('darkGrey')
+
+
+# new 2023 way. Been trying this so many different ways it's silly
+class BackgroundForegroundColors(object):
+	def __init__(self, bg, fg):
+		self.bg = Color2(bg) if bg else None
+		self.fg = Color2(fg) if fg else None
+_bgfg = BackgroundForegroundColors
+
+class QClockRows(object):
+	error      = _bgfg('red', 'black')
+	ended      = _bgfg('#383f45', (127, 127, 127))
+	endedToday = _bgfg(ended.bg, '#6eaa86')
+	past       = _bgfg('#3a637c', None)
+	today      = _bgfg('#3d7051', None)
+	future     = _bgfg('#2e3e4e', None)
+	default    = _bgfg('#214365', None)

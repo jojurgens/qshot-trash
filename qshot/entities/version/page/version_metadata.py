@@ -160,3 +160,32 @@ def dataSetter_versionMetaData(x, xx, colConfigX, rowDataX):
 		'display': '\n\n'.join(htmls)
 	}
 	return entry
+
+
+
+from qshot.lib.qpath import pathstr
+def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	entry = {'value': value,
+	         'sort': value,
+	         'display': '',
+	         'edit': value}
+	if value:
+		sizestr = pathstr.size_pretty(None, value)
+		entry['display'] = sizestr
+		if value < 1048576:
+			entry['group'] = 'Less than 1 mb'
+		elif value < 10485760:
+			entry['group'] = '10-100 mb'
+		elif value < 104857600:
+			entry['group'] = '10-100 mb'
+		elif value < 524288000:
+			entry['group'] = '100-500 mb'
+		elif value < 524288000:
+			entry['group'] = '100-500 mb'
+		elif value < 1073741824:
+			entry['group'] = '500 mb-1 gb'
+		else:
+			entry['group'] = sizestr.split('.')[0]+' gb'
+		entry['groupSort'] = value
+	return entry

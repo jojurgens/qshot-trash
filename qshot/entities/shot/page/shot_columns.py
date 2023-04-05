@@ -1,7 +1,6 @@
 from __future__ import division
 import qshot
 from qshot import qgrid
-from qshot import constants as c
 from qshot.qt.color import Color2
 import qshot.qt.style as qtstyle
 import qshot.config as CONFIG
@@ -13,10 +12,9 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
-import qshot.gui.columns.misc_columns as misc_columns
 import qshot.gui.tooltips as tooltips
 import qshot.gui.columns.entity_columns as entity_columns
-from qshot.api import ColumnSchemaCache
+
 
 _EDIT = qshot.USERNAME.lower() in ('arnfinn.moseng','jo.jurgens')
 _MAYA = False#'maya' in sys.executable
@@ -133,91 +131,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
-			grey = Color2('#BAA793')
-
-			versionColumns = [
-			    ('Version>id',              'v Id',               'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>code',            'v Name',             'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>step',            'v Step',             'str',     False,   {'textColor': grey}),
-			    ('Version>layer',           'v Layer',            'str',     False,   {'textColor': grey}),
-			    ('Version>status',          'v Status',           'str',     False,   {'textColor': grey}),
-			    #('Version>version_number', 'v Number',           'int',     False,   {'textColor': grey}),
-			    ('Version>source_in',       'v In',               'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>source_out',      'v Out',              'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>head',            'v Head',             'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>tail',            'v Tail',             'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>length',          'v Length',           'int',     False,   {'textColor': grey}),
-			    ('Version>rotate',          'v Rotate',           'int',     False,   {'textColor': grey}),
-			    ('Version>blast_version',   'v BlastVersion',     'int',     False,   {'textColor': grey}),
-			    ('Version>_metadata',       'v MetaData',         'int',     False,   {'textColor': grey,
-																					   'html': True,
-																					   'dataSetter': version_cell.dataSetter_versionMetaData,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>width',           'v Width',            'int',     False,   {'textColor': grey}),
-			    ('Version>height',          'v Height',           'int',     False,   {'textColor': grey}),
-			    ('Version>oldest',          'v Oldest Frame',     'datetime',False,   {'textColor': grey}),
-			    ('Version>newest',          'v Newest Frame',     'datetime',False,   {'textColor': grey}),
-			    ('Version>_filetypes',      'v FileTypes',        'str',     False,   {'textColor': grey}),
-			    ('Version>size',            'v Size',             'int',     False,   {'textColor': grey, 'grouping': False}),
-			    ('Version>path_root',       'v Path Root',        'str',     False,   {'textColor': grey,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>path_base',       'v Path',             'str',     False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>path_movie',      'v Movie',            'str',     False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>movie_date',      'v Movie Date',       'datetime',False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True}),
-			    ('Version>date_proxy',      'v Jpg Date',         'datetime',False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True}),
-			    ('Version>date_dnxhd',      'v DNxHD Date',       'datetime',False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True}),
-			    ('Version>movie_outdated',  'v Movie Outdated',   'bool',    False,   {'textColor': grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True}),
-			    ('Version>path_proxy',      'v Path Proxy',       'str',     False,   {'textColor':grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>audio',          'v Audio',             'str',     False,   {'textColor':grey,
-																					   'wordwrap': True,
-																					   'showCellTooltip': True,
-																					   'grouping': False}),
-			    ('Version>audio_offset',    'v Audio Offset',     'int',     False,   {'textColor':grey,
-																					   'wordwrap': True})
-				]
-			for col in versionColumns:
-				col[4]['hidden'] = True
-				col[4]['columnGroup'] = 'Version'
+			versionColumns = self._getVersionColumns()
 			self._columns_config.extend(versionColumns)
 
 		if SM:
 			# Add a whole lot of stop motion specific columns
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
-
-		# from api branch. Guess this is done elsewhere...
-		"""
-		else:
-			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
-
-			self._columns_config.insert(index, ('priority', '', 'int', True,
-				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
-
-			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
-		"""
 
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
 		self._addEditorialColumns(insertAfter='slate_count')
@@ -227,7 +147,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
 	                         cut=True, edit=True, play=False, source=False, audio=True,
 	                         visible=None):
-		SM = self.project['technique']=='Stop Motion'
 		visible = visible or []
 		columns = [
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
@@ -288,17 +207,85 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		#if not dconf.grid_shot__show_description.getbool(self.project['code']):
 		#	columns.append(('description', 'Edl', 'str', False, {'hidden': True}))
 
+
+		columnConfigExtras = {
+			'columnGroup': 'Editorial',
+			'colorRefactor2023': True,
+			'backgroundColor': qtstyle.colors.editSummary.gridBackground
+		}
+
 		for c in columns:
 			if isinstance(c, (list, tuple)):
 				if c[0] in visible:
 					c[-1]['hidden'] = False
-				c[-1]['columnGroup'] = 'Editorial'
+				c[-1].update(columnConfigExtras)
 			else:
-				c.columnGroup = 'Editorial'
+				c.update(columnConfigExtras)
 
 		if insertBefore or insertAfter:
 			self.insertColumns(columns, insertBefore, insertAfter)
 		return columns
+
+	def _getVersionColumns(self):
+		from qshot.entities.version.page.version_metadata import dataSetter_versionMetaData
+
+		versionColumns = [
+			('Version>id',              'v Id',               'int',     False,   {'grouping': False}),
+			('Version>code',            'v Name',             'int',     False,   {'grouping': False}),
+			('Version>step',            'v Step',             'str',     False,   {}),
+			('Version>layer',           'v Layer',            'str',     False,   {}),
+			('Version>status',          'v Status',           'str',     False,   {}),
+			#('Version>version_number', 'v Number',           'int',     False,   {}),
+			('Version>source_in',       'v In',               'int',     False,   {'grouping': False}),
+			('Version>source_out',      'v Out',              'int',     False,   {'grouping': False}),
+			('Version>head',            'v Head',             'int',     False,   {'grouping': False}),
+			('Version>tail',            'v Tail',             'int',     False,   {'grouping': False}),
+			('Version>length',          'v Length',           'int',     False,   {}),
+			('Version>rotate',          'v Rotate',           'int',     False,   {}),
+			('Version>blast_version',   'v BlastVersion',     'int',     False,   {}),
+			('Version>_metadata',       'v MetaData',         'int',     False,   {'html': True,
+																				   'dataSetter': dataSetter_versionMetaData,
+																				   'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>width',           'v Width',            'int',     False,   {}),
+			('Version>height',          'v Height',           'int',     False,   {}),
+			('Version>oldest',          'v Oldest Frame',     'datetime',False,   {}),
+			('Version>newest',          'v Newest Frame',     'datetime',False,   {}),
+			('Version>_filetypes',      'v FileTypes',        'str',     False,   {}),
+			('Version>size',            'v Size',             'int',     False,   {'grouping': False}),
+			('Version>path_root',       'v Path Root',        'str',     False,   {'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>path_base',       'v Path',             'str',     False,   {'wordwrap': True,
+																				   'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>path_movie',      'v Movie',            'str',     False,   {'wordwrap': True,
+																				   'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>movie_date',      'v Movie Date',       'datetime',False,   {'wordwrap': True,
+																				   'showCellTooltip': True}),
+			('Version>date_proxy',      'v Jpg Date',         'datetime',False,   {'wordwrap': True,
+																				   'showCellTooltip': True}),
+			('Version>date_dnxhd',      'v DNxHD Date',       'datetime',False,   {'wordwrap': True,
+																				   'showCellTooltip': True}),
+			('Version>movie_outdated',  'v Movie Outdated',   'bool',    False,   {'wordwrap': True,
+																				   'showCellTooltip': True}),
+			('Version>path_proxy',      'v Path Proxy',       'str',     False,   {'wordwrap': True,
+																				   'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>audio',          'v Audio',             'str',     False,   {'wordwrap': True,
+																				   'showCellTooltip': True,
+																				   'grouping': False}),
+			('Version>audio_offset',    'v Audio Offset',     'int',     False,   {'wordwrap': True})
+			]
+		for col in versionColumns:
+			col[4].update({
+				'hidden': True,
+				'columnGroup': 'Version',
+				'backgroundColor': qtstyle.colors.versionSummary.gridBackground,
+				'foregroundColor': qtstyle.colors.versionSummary.text,
+				'colorRefactor2023': True
+			})
+		return versionColumns
 
 	def addExtraStuff(self):
 		if self.project['code'] == 'elias':

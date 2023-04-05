@@ -1,16 +1,13 @@
 from __future__ import division, absolute_import
 
 import time
-import datetime as dt
-import pprint
-import json
-from copy import deepcopy
-
 import qshot
 from qshot import qgrid
-from qshot import Path, constants as c
+from qshot import constants as c
 from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
+import qshot.qt.style as qtstyle
+
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary
 from .version_metadata import _extract_metadata, dataSetter_playblast, dataSetter_date, dataSetter_versionMetaData
@@ -84,7 +81,9 @@ class VersionColumn(qgrid.columns.Column):
 	    'editable':   False,
 	    'copyText':   False,
 	    'width':      230,
-	    'showCellTooltip':True
+	    'showCellTooltip':True,
+		'backgroundColor': qtstyle.colors.versionSummary.gridBackground,
+		'colorRefactor2023': True
 	}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -213,34 +212,6 @@ class VersionMasterDelegate(qgrid.delegates.CheckBoxDelegate):
 		else:
 			icon = qicons.gui.checkbox_12_grey
 		return icon
-
-
-def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
-	value = rowDataX[colConfigX.code]
-	entry = {'value': value,
-	         'sort': value,
-	         'display': '',
-	         'edit': value}
-	if value:
-		sizestr = pathstr.size_pretty(None, value)
-		entry['display'] = sizestr
-		if value < 1048576:
-			entry['group'] = 'Less than 1 mb'
-		elif value < 10485760:
-			entry['group'] = '10-100 mb'
-		elif value < 104857600:
-			entry['group'] = '10-100 mb'
-		elif value < 524288000:
-			entry['group'] = '100-500 mb'
-		elif value < 524288000:
-			entry['group'] = '100-500 mb'
-		elif value < 1073741824:
-			entry['group'] = '500 mb-1 gb'
-		else:
-			entry['group'] = sizestr.split('.')[0]+' gb'
-		entry['groupSort'] = value
-	return entry
-
 
 
 class VersionErrorCell(qgrid.data.Cell):

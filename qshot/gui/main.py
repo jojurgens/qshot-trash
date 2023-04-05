@@ -142,7 +142,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self._hotkeyActions = None
 
 		self.config_global = main_config.GuiConfig(self, app=app,
-		                                           clear_settings=False,
+												   clear_settings=False,
 												   projectname=projectname,
 												   page=page)
 
@@ -153,15 +153,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# dialogs/windows should be stored under each page, so that we can hide
 		# them when the parent page is hidden
 		self._dialogs = {
-		    c.DLG_TASKHISTORY:[],
-		    c.DLG_TASKSTATUS: [],
-		    c.DLG_QTAKE: [],
-		    'imageViewers': {
-		        'gallery':None,
-		        'gallery_windows': None,
-		        'note': None,
-		        'explorer': None
-		    }
+			c.DLG_TASKHISTORY:[],
+			c.DLG_TASKSTATUS: [],
+			c.DLG_QTAKE: [],
+			'imageViewers': {
+				'gallery':None,
+				'gallery_windows': None,
+				'note': None,
+				'explorer': None
+			}
 		}
 		self.BUILDING_WINDOW = True
 		"""
@@ -245,20 +245,20 @@ class QshotWindow(qtwindow.FunkyWindow):
 		pm.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 
 		pm.signal_data_loaded.connect(
-		    lambda *x: self._afterLoad)
+			lambda *x: self._afterLoad)
 
 		pm.signal_go_to_project.connect(
-		    lambda *x: self.setProject(*x))
+			lambda *x: self.setProject(*x))
 		pm.signal_command.connect(
-		    lambda *x: self._command_delegator(*x))
+			lambda *x: self._command_delegator(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
 
 		self.pageManager.signal_beforeSwitchPage.connect(
-		    lambda *x: self.dialogManager.setDialogVisibility(*x))
+			lambda *x: self.dialogManager.setDialogVisibility(*x))
 		self.pageManager.signal_showDialog.connect(
-		    lambda *x: self.dialogManager.showPanel(*x))
+			lambda *x: self.dialogManager.showPanel(*x))
 
 	# ==========================================================================
 
@@ -282,15 +282,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint
 			self.move(self.pos().x() + randint(1, 200),
-			          self.pos().y() + randint(1, 100))
+					  self.pos().y() + randint(1, 100))
 			self._log.debug('OVERRIDE_offset_window hack')
 
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEBUGMODE:
 			windowTitle = ('{title} (startup: {startup:.1f})'
-		                   .format(title = self._windowTitle,
-		                           startup = self.app.gui._timing['startup']))
+						   .format(title = self._windowTitle,
+								   startup = self.app.gui._timing['startup']))
 			self.setWindowTitle(windowTitle)
 			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
@@ -327,10 +327,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 				   ' visible in standard Qshot, so go crazy and test things!')
 			if qshot.database_config().sqlite_path:
 				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
-				        % qshot.database_config().sqlite_path)
+						% qshot.database_config().sqlite_path)
 			else:
 				msg += ('\nData is only held in memory while Qshot is running and'
-				        ' will not be saved when Qshot quits.')
+						' will not be saved when Qshot quits.')
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
 		if ARGS.database:
@@ -510,7 +510,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				('Ctrl+F',         self.focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
 				('Ctrl+O',         self.openDir, 'Open folder'),
 
-			    ('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
+				('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
 				('-','-','-'),
 				('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
 				('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
@@ -579,8 +579,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.pageLoader._setProject(project, setPage)
 
 	def setPage(self, pageType, project=None, setProject=True,
-	            after_switch_args=None, add_to_history=True, clear=False,
-	            select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
+				after_switch_args=None, add_to_history=True, clear=False,
+				select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
 		project = project or self.project
 		# Hacks for library projects that should only have a single page
@@ -675,7 +675,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
-		                                         gridSelectionData[qgconst.SL_ROWDATA])
+												 gridSelectionData[qgconst.SL_ROWDATA])
 
 	# ==========================================================================
 	def __commands(self): pass
@@ -743,7 +743,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 							  ['status', 'is', statuses],
 							  ['link_type','is', entity_type]]
 				page.load({'conditions': {'conditions': conditions,
-							              'operator': 'and'},
+										  'operator': 'and'},
 						   'operator': 'and'})
 
 		elif what=='page_selected':
@@ -768,9 +768,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.setFontSize(args)
 
 		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
-		              c.EXPORT_FREDSFUNKYFLYER):
+					  c.EXPORT_FREDSFUNKYFLYER):
 			entities = (page._pageSelectedEntities()
-			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+						if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
 			import qshot.commands
 			qshot.commands.export_webpage(what, entities, **args)
 
@@ -896,7 +896,7 @@ class PageLoader(object):
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
 			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-			                               'Note', 'User', 'Help', 'Ticket'):
+										   'Note', 'User', 'Help', 'Ticket'):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
@@ -906,8 +906,8 @@ class PageLoader(object):
 				self._setPage(currentPage.page_type, project)
 
 	def _setPage(self, pageType, project=None, setProject=True,
-	             caller='PageLoader', addToHistory=True,
-	             newStyleCustomPage2017=False, **kwargs):
+				 caller='PageLoader', addToHistory=True,
+				 newStyleCustomPage2017=False, **kwargs):
 		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
 
 		if qshot._QPROJECT:
@@ -941,8 +941,8 @@ class PageLoader(object):
 			self.w.gui._updateProjectButton(None, icon=qicons.launcher.clock)
 
 		page = self.pm.setPage(project, pageType, caller=caller+'/PageLoader._setPage',
-		                       newStyleCustomPage2017=newStyleCustomPage2017,
-		                       **kwargs)
+							   newStyleCustomPage2017=newStyleCustomPage2017,
+							   **kwargs)
 
 		if page not in (None, False) and addToHistory and hasattr(self, 'history'):
 			self.history.add(pageType, project)

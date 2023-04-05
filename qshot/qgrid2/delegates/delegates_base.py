@@ -476,17 +476,12 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		TODO: Callables, rules
 		'''
-		if TIMING:
-			tm_total = time.time()
 		if self.gridColors2016['colors_updated_by_gui']: # Some kind of hack that works with the Color Editor. That is currently dead. But leavbing this here as a reminder...
 			self.cachedColors()
 		if not self._cachedColors:
 			# the contents of this is lost when running qdebug.refresh()
 			self.cachedColors()
 		COLORS = self._cachedColors
-		##COLORS2 = self._cachedColors2 - dict with color names, but dom't think it's used much
-
-		self.__colorWhere = 0
 
 		cellBgColorConfig = False
 		cellFgColorConfig = False
@@ -517,31 +512,12 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				fontColor = columnConfig.textColor_qcolor
 			else:
 				fontColor = COLORS['cachedColors_fontColor']
-		# moved entity_type specific things to qgrid\_deprecated\deprecated_2018_delegates.py
 
-# Well, this was a surprise: Checking hover and selected is actually a bit heavy.
-# 200 000 calls: 2.3 seconds
-# But checking if mouse is over grid is even more expensive. We could cache
-# mousePos and viewPort rect on View, I guess
-##		tm1 = time.time()
-##		viewRect = self._viewport.rect()
-##		mousePos = self._parent.mapFromGlobal(QtGui.QCursor().pos())
-##		mouseHovering = viewRect.contains(mousePos)
-##		TIMING_COLOR['mouseHovering'][1] += time.time()-tm1
-##		TIMING_COLOR['mouseHovering'][0] += 1
-##		tm1 = time.time()
-
-		if TIMING or TIMING_COLOR:
-			tm1 = time.time()
 		HOVER = self.delegateConfig['hoverRows']\
 			and (option.state & QtGui.QStyle.State_MouseOver)
 		self._hover2020 = HOVER
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
-		if TIMING_COLOR:
-			TIMING_COLOR['option.state'][1] += time.time()-tm1
-			TIMING_COLOR['option.state'][0] += 1
-			tm1 = time.time()
 
 		if SELECTED and self.delegateConfig['highlightSelectedRow']:
 			if index.row() % 2==0:
@@ -553,22 +529,12 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				if HOVER:
 					backgroundColor = COLORS['cachedColors_rowSelected_hover']
 
-			self.__colorWhere = 2
-			if TIMING_COLOR:
-				TIMING_COLOR['highlightSelectedRow'][0] += 1
-				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
-
-
 		elif HOVER:
 			if index.row() % 2==0:
 				backgroundColor = COLORS['cachedColors_rowHover']
 			else:
 				backgroundColor = COLORS['cachedColors_rowHover']
 			self.__colorWhere = 8
-
-			if TIMING_COLOR:
-				TIMING_COLOR['hover'][1] += time.time()-tm1
-				TIMING_COLOR['hover'][0] += 1
 
 		else:
 			# default colors
@@ -589,12 +555,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				backgroundColor = COLORS['cachedColors_rowLightRefactor']
 				self.__colorWhere = 11
-
-		if TIMING:
-			TIMING['BaseDelegate.getColors'][0] += 1
-			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
-			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
-			TIMING['BaseDelegate.getColors-total'][0] += 1
 		if cellDataX and cellDataX['display'] == 'col not in rowDataX':
 			return fontColor, QtGui.QBrush(QtGui.QColor('pink'))
 		return fontColor, backgroundColor.qbrush

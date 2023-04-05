@@ -22,7 +22,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		sortColumn = 'defaultSortColumn' if qshot._QGRID_SORTING else 'SORT_FIELD'
 		columnConfig = [
 			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
-			(sortColumn,     '',        'int',        False,   {'hidden':True, 'private':True}),
+			(sortColumn,     '',             'int',        False,   {'hidden':True, 'private':True}),
 			('thumbnail',    '',             'filmstrip',  False,   {}),
 			('id',           '',             'id',         False,   {'hidden': True}),
 			TaskProjectColumn(),

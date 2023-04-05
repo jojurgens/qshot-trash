@@ -552,7 +552,7 @@ class Column(DictMixin):
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 	    'fontConfig': {},          # dict                  qfont, bold
 	    'setters': {},             # dict                  Only used once?
-	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when dovle clicking cell
+	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when double clicking cell
 
 	    'colorOverrides2019': None, # dict                 not in use?
 	    'auditing': None,           # bool?     False?     Put in auditing columnGroup. Why do we need an arg for this?
@@ -597,13 +597,13 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
-		for k in kwargs:
-			if (k not in self._global_defaults
-			    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'toolTipSetter2019',
-			                  'validateColumn', 'forceVisible', 'visible',
-			                  'cellContextMenu_args', 'showTooltip', 'customColumn',
-			                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):
-				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
+		#for k in kwargs:
+		#	if (k not in self._global_defaults
+		#	    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'toolTipSetter2019',
+		#	                  'validateColumn', 'forceVisible', 'visible', 'colorRefactor2023'
+		#	                  'cellContextMenu_args', 'showTooltip', 'customColumn',
+		#	                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):
+		#		qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')
 			datatype = 'thumbnail'
