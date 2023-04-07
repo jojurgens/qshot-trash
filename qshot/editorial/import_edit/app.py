@@ -543,7 +543,7 @@ class Importer(object):
 			                newest        = paths['movie_date'],
 			                master        = True,
 			                _metadata = { # version._metadata
-		                        'user': qshot.LoggedInUser.name,
+		                        'user': qshot.LoggedInUser.shortname,
 		                        'qshot_version': qshot.__version__
 		                    })
 

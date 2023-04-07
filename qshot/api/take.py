@@ -120,7 +120,7 @@ def update_take(take, commit=True, **kwargs):
 	return take
 
 def _take_created_activity(hostname, layer, takenum, kwargs, code, project, take, shots, commit=True):
-	username = qshot.LoggedInUser.name
+	username = qshot.LoggedInUser.shortname
 	if not username:
 		activity.created_by_str = hostname
 		username = hostname

@@ -317,7 +317,7 @@ def _sceneName():
 				entity_id     = scene['id'],
 				sequence_id   = None,
 				sequence_code = None,
-				#user_name     = qshot.LoggedInUser.name,
+				#user_name     = qshot.LoggedInUser.shortname,
 				created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
 				data = data)
 	ac = Activity(**ARGS)

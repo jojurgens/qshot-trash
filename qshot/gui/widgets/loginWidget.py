@@ -63,7 +63,7 @@ class SelectUserButton(QtGui.QPushButton):
 
 class LoginButton(SelectUserButton):
 	def setup(self, selectUser=None):
-		selectUser = selectUser or qshot.LoggedInUser.name.lower()
+		selectUser = selectUser or qshot.LoggedInUser.shortname.lower()
 		super(LoginButton, self).setup(selectUser)
 
 	def userSelected(self, user, blockSignals=False):
@@ -72,7 +72,7 @@ class LoginButton(SelectUserButton):
 			self.setStyleSheet('''QPushButton{color:rgb(50,50,50);
 			                                  background-color: transparent;}
 			                      QPushButton:hover{color:orange;}''')
-			self.setText(qshot.LoggedInUser.name.capitalize())
+			self.setText(qshot.LoggedInUser.shortname.capitalize())
 
 			# Ask daddy to change page that depends on which user is selected
 			# TODO: Use signal

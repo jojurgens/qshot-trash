@@ -95,7 +95,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		if isinstance(filters[k], basestring) and '*' in filters[k]:
 			filters[k] = filters[k].replace('*','%')
 
-	user = qshot.LoggedInUser.name
+	user = qshot.LoggedInUser.shortname
 
 	if not scoped_session:
 		LOG.debug('LOAD NOTES (vanilla sql)')

@@ -113,7 +113,7 @@ UPDATE activity SET hide=1  WHERE `entity_code` LIKE "%animatic%"
 """
 
 def create_batch_update_activity(changes, result, what, uuid='', entities=None):
-	u = username = qshot.LoggedInUser.name.capitalize()
+	u = username = qshot.LoggedInUser.shortname.capitalize()
 	p = project = entities[0]['projectname'].capitalize()
 	count = len(set([x['id'] for x in changes]))
 	s = ['','s'][len(entities)>1]

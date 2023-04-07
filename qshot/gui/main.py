@@ -81,7 +81,7 @@ del _parser, _
 
 import qshot
 qshot._QGRID_ENTITY = False
-
+import qshot.api
 from qshot import TYPE_CHECKING
 import _qshot_bootstrap
 from qshot.qsix import basestring, map2
@@ -181,7 +181,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		"""
 
 	def _build(self):
-		if qshot.LoggedInUser.name == 'Unknown User':
+		if qshot.LoggedInUser.shortname == 'Unknown User':
 			from qshot.gui.widgets.loginWidget import LoginDialog
 			dlg = LoginDialog(self)
 			dlg.userSelectedSignal.connect(qshot.LoggedInUser.set_user)
@@ -861,7 +861,9 @@ class PageLoader(object):
 		except ImportError:
 			pass # Doesn't matter at all if it fails
 
-	def _setProject(self, project=None, setPage=True):
+	def _setProject(self,
+		 			project=None,  # type: str | dict
+					setPage=True):
 		w = self.w
 		if not project:
 			# Should use sys.argv, but not supported yyet by QLaunch

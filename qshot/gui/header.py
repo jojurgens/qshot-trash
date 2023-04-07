@@ -237,7 +237,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	"""
 
 	def _setupLoginButton(self):
-		selectUser = qshot.LoggedInUser.name.lower()
+		selectUser = qshot.LoggedInUser.shortname.lower()
 		LOG.nag('Set user to %s' % selectUser)
 		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)

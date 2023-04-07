@@ -50,7 +50,7 @@ def APP_save(self,
 
 		reply = Reply(code = str(dt.datetime.now()),
 			          content = kwargs['content'],
-			          author = qshot.LoggedInUser.name.capitalize())
+			          author = qshot.LoggedInUser.shortname.capitalize())
 
 		NOTE = self.find_one(id, joinedload=['replies'])
 		NOTE.replies.append(reply)

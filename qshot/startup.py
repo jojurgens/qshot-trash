@@ -12,6 +12,7 @@ opd = os.path.dirname
 sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
 sys.path.pop(0) # sys.path hack allowed
+from qshot.core.login import LoggedInUser
 
 def startup():
 	if not _qshot_bootstrap.__started__:
@@ -19,193 +20,10 @@ def startup():
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
 # ------------------------------------------------------------------------------
-_USER_REST_TEST = False # 'dev' in __file__
-class LoggedInUser(object):
-	if _qshot_bootstrap.HOSTNAME=='adnoctum':
-		_USERNAME = 'eva' # qvisten hack
-	else:
-		_USERNAME = _qshot_bootstrap.USERNAME
-	_USER = None
-
-	@classmethod
-	def _rest_hack(cls, filters):
-		from qshot import _api_request
-		users = _api_request('qshot/find',
-		                     filters=filters,
-		                     entity_type='User',
-		                     columns = ['id', 'fm', 'code', 'name', 'active', 'shortname',
-		                                'email', 'assign_tasks', 'login'])
-		return users
-
-	def _get_user(cls):
-		import qshot, qshot.constants, qshot.startup
-		if cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
-			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
-				from qshot.sql.model import User
-				user = User.find_one(User.code=='qshot',
-				                     precommit=False) # this causes some problems with events.py, it seems
-				return cls._set_user_properties(user)
-			return cls._USER
-
-		if not cls._USER:
-			if qshot.REST or _USER_REST_TEST:
-				users = cls._rest_hack([['login', 'is', cls._USERNAME]])
-			else:
-				# Do not precommit this query - User may be fetched by an SqlAlchemy
-				# event in the middle of another commit!
-				from qshot.sql.model import User
-				users = User.find(User.login==cls._USERNAME,
-					              precommit=False)
-
-			if not users:
-				# Once more, with feeling
-				if qshot.REST or _USER_REST_TEST:
-					users = cls._rest_hack([['email', 'is', cls._USERNAME]])
-				else:
-					from qshot.sql.model import User
-					users = User.find(User.email==cls._USERNAME+'@qvisten.no',
-						              precommit=False)
-
-			if len(users)==1:
-				return cls._set_user_properties(users[0])
-			else:
-				if qshot.REST or _USER_REST_TEST:
-					users = cls._rest_hack([['shortname', 'is', "Unknown User"]])
-				else:
-					from qshot.sql.model import User
-					users = User.find(User.shortname=='Unknown User',
-						              precommit=False)
-				if users:
-					return cls._set_user_properties(users[0])
-				elif os.getenv('QSHOT_SQLITE'):
-					demo_user = qshot.startup.create_default_user('Demo User')
-					return cls._set_user_properties(demo_user)
-				else:
-					# Do we have any users at all
-					users = User.find()
-					if len(users)==1:
-						# Probably a brand new Qshot installation
-						return cls._set_user_properties(users[0])
-					elif not users:
-						default_user = create_default_user(name='qshot')
-						return cls._set_user_properties(default_user)
-
-		try:
-			return cls._USER
-		except Exception as err:
-			# SQA sometimes raises exc.InvalidRequestError(Can't reconnect until invalid transaction is rolled back"
-			if 'until invalid transaction is rolled back' in str(err):
-				from qshot.sql.helpers import replace_sessions
-				replace_sessions()
-				return cls._get_user()
-
-	_get_user = classmethod(_get_user)
-
-	def _set_user_properties(cls, user):
-		from qshot.core.support import _entity_hash
-		cls._USER = user
-		if hasattr(user, 'extract'):
-			cls._userdata = user.extract()
-		else:
-			if isinstance(user, dict):
-				cls._userdata = user
-			else:
-				cls._userdata = user.__dict__
-		cls._userhash = _entity_hash(user)
-		return user
-	_set_user_properties = classmethod(_set_user_properties)
-
-	class _ClassProperty(property):
-		def __get__(self, cls, owner):
-			return self.fget.__get__(None, owner)()
-
-	def _get_username(cls):
-		import qshot
-		qshot.RAISE_HELL('username')
-		return cls._get_user()['shortname']
-	_get_username = classmethod(_get_username)
-
-	def _get_user_shortname(cls):
-		return cls._get_user()['shortname']
-	_get_user_shortname = classmethod(_get_user_shortname)
-
-	def _get_user_id(cls):
-		return cls._get_user()['id']
-	_get_user_id = classmethod(_get_user_id)
-
-	def _get_userdata(cls):
-		cls._get_user()
-		return cls._userdata
-	_get_userdata = classmethod(_get_userdata)
-
-	name       = _ClassProperty(_get_user_shortname, None)
-	user       = _ClassProperty(_get_user, None)
-	id         = _ClassProperty(_get_user_id, None)
-	shortname  = _ClassProperty(_get_user_shortname, None)
-	data       = _ClassProperty(_get_userdata, None)
-
-	class LoggedInUserData(object):
-		def __init__(self, data):
-			self.__dict__ = data.copy()
-		def __getitem__(self, key):
-			return self.__dict__[key]
-
-	@classmethod
-	def set_user(cls, user):
-		if isinstance(user, dict):
-			class LoggedInUser(object):
-				def __init__(self, data):
-					self.__dict__ = data.copy()
-				def __getitem__(self, key):
-					return self.__dict__[key]
-			user = LoggedInUser(user)
-		cls.clear()
-		cls._USER = None
-		if isinstance(user, basestring):
-			cls._USERNAME = user
-		else:
-			if isinstance(user, dict):
-				user = cls.LoggedInUserData(user)
-
-			cls._USERNAME = user['login']
-			cls._USER = user
-		return cls._get_user()
-
-	@classmethod
-	def clear(cls, refetch=True):
-		# Used by replace_sessions, since user instance on this will belong to
-		# an expired session. Though seriously, why would we need cls._USER to
-		# be an SqlAlchemy instance?
-		import qshot
-		if qshot.REST or _USER_REST_TEST:
-			return
-		cls._USER = None
-		if hasattr(cls, '_userdata'):
-			del cls._userdata, cls._userhash
-
-		if refetch:
-			# Get user again immediately. Up until now, we've done this lazily when
-			# it's needed, but there are some edge cases where a new Sqlalchemy
-			# record gets created and THEN the user is fetched during record
-			# creation in order to set the created_by property. This may lead to
-			# problems with the new sqa instance not being committed yet
-			cls._get_user()
-
-	@classmethod
-	def _refetch_from_db(cls):
-		"""Fetch SqlAlchemy record for currently logged in user"""
-		# The _USER property on this class is an SqlAlchemy instance, which causes
-		# some problems every now and then when session is replaced and the user
-		# record belongs to a closed session. There are ways to deal with this,
-		# but really, this ought to just be boring dict data in any case. So we
-		# will gradually switch to using _userdata dict everywhere and then just
-		# fetch the user from db when we need it
-		usr = User.find_one(User.id==cls.id, precommit=False)
-		cls._set_user_properties(cls)
-		return usr
 
 
-def create_default_user(name='', commit=False):
+
+def create_default_user(name=''):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
@@ -224,17 +42,17 @@ def create_default_user(name='', commit=False):
 	import qshot.startup as startup
 	import qshot.sql.model as m
 
-	USERNAME = name
-	qshot.USERNAME = name
+##	USERNAME = name
+##	qshot.USERNAME = name
 
 	user = m.User.find(m.User.login==name, precommit=False)
 	if not user:
 		user = m.User(code=name, name=name, shortname=name,
 			          email= name+'@qvisten.no', login=name)
-		user.add_to_session(commit=commit)
+		user.add_to_session(commit=True)
 	else:
 		user = user[0]
-	startup.LoggedInUser._USER = user
+	startup.LoggedInUser.set_user(user)
 	del os.environ['DONT_SET_USER']
 	return user
 
@@ -244,7 +62,6 @@ def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
-	from qshot.sql.session import SESSION
 	import sqlalchemy
 	import datetime as dt
 
@@ -492,6 +309,6 @@ def create_demo_project(name='demo_project'):
 if __name__=='__main__':
 	get_environment()
 	usr = LoggedInUser
-	print('usr.name          ', LoggedInUser.name)
+	print('usr.name          ', LoggedInUser.shortname)
 	print('usr.id            ', LoggedInUser.id)
 	print('usr.user.shortname', LoggedInUser.user.shortname)

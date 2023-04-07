@@ -221,8 +221,6 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	else:
 		_LOG.nag(msg)
 
-	# Remove saved user from LoggedInUser, since it belongs to an expired session?
-	qshot.LoggedInUser.clear()
 	return session.SESSION
 
 def setup_many_to_many(First, Second,
