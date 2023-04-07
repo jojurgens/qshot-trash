@@ -70,23 +70,29 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 			tasks_by_linktype.setdefault(ltyp, [])
 			tasks_by_linktype[ltyp].append(t)
 
-		for ltyp, tasks_of_type in tasks_by_linktype.items():
-			if ltyp in ('stupid_tasknote_hack',):
-				taskworks = {}
-			else:
-				taskworks, seqs_shots = twread.get_taskworks(ltyp, tasks_of_type, use_seq_id)
-		if taskworks:
-			for id, yw in taskworks.items():
-				hours = [x['hours'] for x in yw if x['hours']]
-				#print(id, sum(hours)/7.5, hours, )
+		if tasks_by_linktype:
+			for ltyp, tasks_of_type in tasks_by_linktype.items():
+				if ltyp in ('stupid_tasknote_hack',):
+					taskworks = {}
+				else:
+					taskworks, seqs_shots = twread.get_taskworks(ltyp, tasks_of_type, use_seq_id)
+			if taskworks:
+				if all([isinstance(k, (int, long)) for k in taskworks.keys()])\
+				   and all([isinstance(k, (int, long)) for k in taskworks.keys()]):
+					print('TaskWorks error on shot tasks')
+					t.update(_NO_TASKWORKS)
+				else:
+					for id, yw in taskworks.items():
+						hours = [x['hours'] for x in yw if x['hours']]
+						#print(id, sum(hours)/7.5, hours, )
 
-				for t in tasks_of_type:
-					taskworks_for_this_task = taskworks.get(t['id'], [])
-					merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
-															  delete_none_asset_entries=use_seq_id)
-					t.update(merged)
-		else:
-			t.update(_NO_TASKWORKS)
+						for t in tasks_of_type:
+							taskworks_for_this_task = taskworks.get(t['id'], [])
+							merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
+																	  delete_none_asset_entries=use_seq_id)
+							t.update(merged)
+			else:
+				t.update(_NO_TASKWORKS)
 
 	return tasks
 

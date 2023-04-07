@@ -1,10 +1,9 @@
 from qshot.qsix import long
-import os, pprint, time
+import time
 from sqlalchemy.sql.expression import func
 
 import qshot
 from qshot import constants as c
-import qshot.config as CONFIG
 import qshot.api as api
 import qshot.sql.model as m
 try:
@@ -15,7 +14,7 @@ except Exception as err:
 			BOX_HASHES = False
 			TASK_DATEFILTERS = False
 
-from qshot.entities.task.page import BOXNAMES, HIDE_STEPS, NOT_WORK_STATUSES
+from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
 PROJECTCACHE = api.cache.ProjectCache()
 
 import qshot._timing
@@ -73,7 +72,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	 'text_search': u''}
 	"""
 	logger.debug('BuildBoxQuery__FIND/%s' % what)
-	tm = time.time()
+
 	taskSidebarGuiValues = taskSidebarGuiValues.copy()
 	taskSidebarGuiValues.pop(what,'')
 
@@ -120,6 +119,9 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 		else:
 			conditions.append(
 			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
+
+	# only show tasks for QShot projects - not general QClock/TaskWork crap
+	conditions.append(['link_type', 'is_not', 'Qore'])
 
 	args = {
 		'conditions':  filters['conditions'],
@@ -289,8 +291,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
 
 	if f[c.t_user_tasks_only]:
-		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])
-		f[c.t_users] = [qshot.LoggedInUser.name]
+		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.shortname]])
 		has_filters = True
 	elif f[c.t_users]:
 		conditions['conditions'].append(['usernames', 'is', f[c.t_users]])
@@ -302,20 +303,3 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	if conditions:
 		f['conditions'] = conditions
 	return f
-
-
-
-if __name__=='__main__':
-	args = {u'asset_only': False,
-	        u'dates': {},
-	        u'default_projects': True,
-	        u'helloooo': u'getSidebarFilters-3023u',
-	        u'other_only': False,
-	        u'project': [],
-	        u'shot_only': False,
-	        u'status_work_only': True,
-	        u'steps_asset': [],
-	        u'steps_shot': [],
-	        u'text_search': u'',
-	        u'user_tasks_only': True,
-	        u'users': [u'Jo']}

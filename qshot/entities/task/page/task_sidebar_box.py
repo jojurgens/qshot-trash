@@ -80,7 +80,6 @@ class TaskFilterBox(QtGui.QFrame):
 		assert APPX is not None
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'TaskFilterBox')
 
-##		assert parent.objectName()
 		self.setObjectName(parent.objectName()+'/gridFilterBox:'+what)
 
 		self.DICT = self.__dict__
