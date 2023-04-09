@@ -16,7 +16,7 @@ from qshot.qt.widgets.separator import Separator
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
-	from ...config import constants as const
+	from ...config import constants as const, QCLOCK_DEV
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const
@@ -26,7 +26,7 @@ from . import listwidgets
 if 0:# type checking helper hack
 	from. import ActivityApp
 
-SHOW_DEBUGPANEL = 'dev' in __file__.lower()
+SHOW_DEBUGPANEL = QCLOCK_DEV
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
@@ -118,10 +118,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 				size = (60, 20),
 				clicked=self.toggleDebugPanel)
 
-		self.debugBaby = DebugText(self, self.app)
-		self.debugPanel = DebugPanel(self)
-		self.debugPanel.hide()
-		self.debugBaby.hide()
+			self.debugBaby = DebugText(self, self.app)
+			self.debugPanel = DebugPanel(self)
+			self.debugPanel.hide()
+			self.debugBaby.hide()
 
 		self.megaButton = qtw.PushButton(
 			self, 'Add Row',

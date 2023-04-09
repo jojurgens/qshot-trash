@@ -6,7 +6,7 @@ from qshot.qt import pyqode
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.qclock.form.qclock_form as form
 import qshot.entities.qclock.page.qclock_menu as menu
-
+import qshot.apps.qclock.config as qclock_config
 
 
 from qshot.qt import QtGui
@@ -73,15 +73,6 @@ class Page(entity_page.EntityPage):
 					'name': 'Details',
 					'icon': 'qicons.actions.edit_document'
 					}
-				),(
-				'Debug', {
-					'class': DebigWidget,
-					'trf_pageType': 'piss',
-					'trf_hello': 'f3fqf',
-					'code': 'version',
-					'name': 'Debug',
-					'icon': 'qicons.actions.edit_document'
-					}
 				)
 			]
 	    },
@@ -89,6 +80,17 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
+
+	if qclock_config.QCLOCK_DEV:
+		_config_overrides['pageConfig2017']['side_tabs']['Debug'] = {
+			'class': DebigWidget,
+			'trf_pageType': 'piss',
+			'trf_hello': 'f3fqf',
+			'code': 'version',
+			'name': 'Debug',
+			'icon': 'qicons.actions.edit_document'
+		}
+
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)
 

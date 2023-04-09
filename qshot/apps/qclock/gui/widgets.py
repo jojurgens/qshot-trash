@@ -2,7 +2,7 @@
 # pyright: reportGeneralTypeIssues=false
 
 import datetime as dt
-import qshot
+import qshot.config
 from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qthelpers as qth
@@ -10,6 +10,8 @@ from qshot.qt.window import FunkyDialog
 from qshot.qt import qtwidgets2 as qtw
 
 from . import header_ui
+if qshot.TYPE_CHECKING:
+	from .. import app
 
 class Header(QtGui.QWidget):
 	submitClicked = QtCore.Signal()
@@ -28,11 +30,16 @@ class Header(QtGui.QWidget):
 		self.ui.label.setText(u'QClock 3')
 		self.ui.logoButton.setIcon(qicons.launcher.clockmelt.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
-
-		self.ui.userCombo.setup(user['login'])
-		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
+
+		if qshot.config._GDPR:
+			self.ui.userCombo.setup(user['login'])
+			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+		else:
+			self.ui.userLabel = UserLabel(self)
+			self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
+			self.ui.userCombo.hide()
 
 	def propsChanged(self, props):
 		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
@@ -42,6 +49,16 @@ class Header(QtGui.QWidget):
 	def showEvent(self, e):
 		self.ui.widget.setAutoFillBackground(True) # just Qt being silly
 		super(Header, self).showEvent(e)
+
+class UserLabel(QtGui.QLabel):
+	def __init__(self, parent):
+		super(UserLabel, self).__init__(parent)
+		app = qshot.get_app(parent) # type: app.QClock
+		app.subscribe(self, ['user'])
+
+	def propsChanged(self, props):
+		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		self.setText(props['user']['name'])
 
 class BatchSetValue(FunkyDialog):
 	goForItBaby = QtCore.Signal(str, float)
