@@ -77,7 +77,7 @@ class Email(object):
 		subject = self.subject(data)
 		body_text, body_html = self.body(data)
 
-		user = qshot.LoggedInUser.user
+		user = qshot.LoggedInUser._USER
 
 		if QAPI:
 			mail = {
@@ -88,8 +88,8 @@ class Email(object):
 		else:
 			mail.update({
 				'to':         ', '.join(self.recipient_addresses),
-				'sender':     '%s/Qshot <%s>' % (user.name, SENDER),
-				'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
+				'sender':     '%s/Qshot <%s>' % (user['name'], SENDER),
+				'reply_to':   '%s <%s>' % (user['name'], user['email']),#, qshot.config.MAIL[0]),
 				'subject':    subject,
 				'text':       body_text,
 				'html':       body_html,

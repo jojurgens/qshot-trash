@@ -105,7 +105,7 @@ class QClock(app_core.App):
 			user_record = qshot.api.resolve_user(user)
 		else:
 			try:
-				user_record = qshot.LoggedInUser.data
+				user_record = qshot.LoggedInUser._get_user()
 			except:
 				user_record = {}
 		self.user = qshot._entity_hash(user_record) # type: dict # type: ignore

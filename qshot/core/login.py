@@ -17,6 +17,8 @@ class LoggedInUser(object):
 		#return users
 		from qshot.api import find
 		users = find('User', filters, map_entity=True)
+		users.execute() # Call execute() to avoid problems with __len__ in Wing IDE
+
 		if assert_one and len(users) > 1:# and not os.getenv('RUNNING_UNITTEST'):
 			# Raise an errotr igf we find more than one user matching filters, but NOT
 			# if no user is found - in which case we'll fall back to the unknown user
@@ -37,21 +39,21 @@ class LoggedInUser(object):
 		elif not cls._USER:
 			users = cls._fetch_user([['login', 'is', cls._USERNAME]])
 
-			if not users:
+			if not users._raw:
 				# Once more, with feeling
 				users = cls._fetch_user([['email', 'is', cls._USERNAME+'@qvisten.no']])
 
-			if users:
+			if users._raw:
 				user = users[0]
 			else:
 				#if os.getenv('QSHOT_SQLITE'):
 				#	user = qshot.startup.create_default_user('Demo User')
 				#else:
-				users = cls._fetch_user([['shortname', 'is', 'Unknown User']])[0]
+				users = cls._fetch_user([['shortname', 'is', 'Unknown User']])
 				if users:
 					user = users[0]
 
-			if not users:
+			if not users._raw:
 				#os.getenv('RUNNING_UNITTEST'):
 				#	# test user not created yet
 

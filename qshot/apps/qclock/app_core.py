@@ -51,7 +51,7 @@ class App(object):
 		if report_exceptions and self.reporter:
 			self.reporter.attach_rollbar(raise_exceptions=True)
 
-		self.logged_in_user = qshot.startup.LoggedInUser.user
+		#self.logged_in_user = qshot.startup.LoggedInUser.user
 		#self.report_message('Started {} {}'.format(*self._id))
 
 		self.context = None # type: Context # type: ignore

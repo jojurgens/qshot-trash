@@ -284,7 +284,7 @@ class CreateTask(CreateEntity):
 				note = api._create_note(subject = entity.code,
 										content = note,
 										tasks   = [entity],
-										author  = qshot.LoggedInUser.user['shortname'],
+										author  = qshot.LoggedInUser.shortname,
 										type    = 'sticky',
 										step    = values['step'])
 				self.showInfoPopup('Task and Note saved')

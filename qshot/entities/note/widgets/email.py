@@ -48,8 +48,8 @@ class EmailForm(QtGui.QWidget):
 		names = [usr.shortname for usr in recipients if usr.email]
 
 		# Add current user to list of recipients
-		if qshot.LoggedInUser.user.shortname not in names:
-			names.append(qshot.LoggedInUser.user.shortname)
+		if qshot.LoggedInUser.shortname not in names:
+			names.append(qshot.LoggedInUser.shortname)
 
 		if SG_TAG_WIDGET:
 			[self.ui.email_recipients.add_tag(x) for x in names]

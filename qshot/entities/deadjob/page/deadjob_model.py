@@ -102,7 +102,7 @@ class DeadJobStore(qgrid.store.GroupingStore):
 		if isinstance(deadpage.EGO_SORTING_HACK, basestring):
 			currentUser = deadpage.EGO_SORTING_HACK.lower()
 		else:
-			currentUser = qshot.LoggedInUser.user.login
+			currentUser = qshot.LoggedInUser.login
 		egocentricGroups = []
 		otherGroups = []
 		for group in sortKeys:

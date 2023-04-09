@@ -221,9 +221,9 @@ class CreateNoteDialog(QtGui.QDialog):
 	def accept(self):
 		self._log.debug('')
 		try:
-			user = qshot.LoggedInUser.user
+			user = qshot.LoggedInUser._userdata
 		except Exception as err:
-			print('USERNAME ERROR:',repr(err))
+			print('USERNAME ERROR:', repr(err))
 			user = None
 		import qshot.api.note as api_note
 		subject, content = self.gui.f_subject.text(), self.gui.f_content.toPlainText()
