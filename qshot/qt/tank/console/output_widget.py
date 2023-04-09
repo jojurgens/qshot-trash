@@ -117,7 +117,7 @@ class OutputStreamWidget(QtGui.QTextBrowser):
 
         """
 
-        if six:
+        if six and hasattr(six, 'ensure_str'):
             # if six can be imported sanitize the string.
             # This may lead to unicode errors if not imported in python 2
             text = six.ensure_str(text)

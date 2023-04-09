@@ -1,9 +1,10 @@
 from __future__ import division
 
 import datetime as dt
+import pprint
 
 import qshot
-from qshot import qgrid, TYPE_CHECKING
+from qshot import TYPE_CHECKING
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit
 import qshot.gui.columns.icon_columns as icon_columns
@@ -137,7 +138,6 @@ if 1:
 			html += '<br><b>Activity not started</b>'
 
 		if 'dev' in __file__.lower():
-			import pprint
 			if day.get('placeholder'):
 				html += '<pre>%s</pre>' % pprint.pformat(day)
 			else:

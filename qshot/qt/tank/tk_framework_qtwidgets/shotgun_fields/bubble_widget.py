@@ -406,7 +406,7 @@ class BubbleEditWidget(QtGui.QTextEdit):
             return
 
 
-class _BubbleTextObject(QtGui.QPyTextObject):
+class _BubbleTextObject(QtGui.QPyTextObject): # PyQt5 error
     """
     Handles the display of bubble widgets within text documents.
     """

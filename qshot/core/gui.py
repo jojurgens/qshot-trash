@@ -1,4 +1,5 @@
 from __future__ import print_function, division
+from qshot.qsix import unicode
 import six
 import sys
 import warnings
@@ -117,7 +118,7 @@ class Gui(object):
 	def show_error(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self._show_messagebox('critical', message.message,
+				self._show_messagebox('critical', unicode(message),
 				                      message.__class__.__name__)
 			else:
 				self._show_messagebox('critical', repr(message), title)

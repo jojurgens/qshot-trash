@@ -384,9 +384,13 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index, colConfigX)
 
 
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-	                  fontColor, marginLeft=0, marginRight=0,
-	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
+	def paintText2019(self, painter, option, index,
+	                  colConfigX, rowDataX, cellDataX,
+	                  fontColor,
+	                  marginLeft=0,
+	                  marginRight=0,
+	                  horizontalAlign=None,
+	                  verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
 			tm = time.time()

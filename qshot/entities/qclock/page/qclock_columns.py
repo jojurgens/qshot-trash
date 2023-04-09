@@ -133,7 +133,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'group': data.qr_project_name
 		}
 
-
 	def _activityDataSetter(self, x, xx, colConfigX, rowDataX):
 		import pprint
 		text = pprint.pformat(rowDataX[colConfigX.code])

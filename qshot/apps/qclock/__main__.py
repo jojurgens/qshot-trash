@@ -22,10 +22,7 @@ if __name__=='__main__':
 		'-logwindow'
 	])
 	if not os.path.exists(__file__) and os.curdir=='.':
-		print('* __file__', __file__)
-		print('* curdir:', os.curdir)
 		rootdir = os.path.abspath('.')
-		print('* abspath:', os.curdir)
 	else:
 		rootdir = os.path.dirname(__file__)
 
@@ -40,7 +37,6 @@ else:
 	_SPLASHSCREEN = None
 	DEV = False
 
-import qshot
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
@@ -49,9 +45,12 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 if not DEV:
 	now = datetime.datetime.now()
 	try:
+		# Add logging handlers to write log messages tothe console, and to broadcast
+		# them on the network (for use in LogWindow)
 		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 		loggers.addSocketHandler(qslog)
 
+		# Also write log to a text file
 		import _qshot_bootstrap
 		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
 							  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
@@ -69,11 +68,11 @@ if not DEV:
 		loggers.addFileHandler(None, log_file,
 							   format_template=LOG_FORMAT_TEMPLATE)
 
+		# Connect to RollBar so all exceptions are logged there
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter('qclock')
 		rollbar.attach_rollbar()
 	except:
-		print('basj')
 		pass
 
 def run(splashscreen=_SPLASHSCREEN):

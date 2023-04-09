@@ -23,7 +23,7 @@ import qshot.qt.gpl.message as msg
 from qshot.lib.qdebug.widgets import showTracebackDialog
 
 from .. import app as qclock_app
-from .. import config
+from ..config import constants as const
 from . import panels, widgets
 
 
@@ -184,7 +184,6 @@ class QClockWindow(window.FunkyWindow):
 			tabPanelWidth = tabWidget.widget.width() - 50
 			self.resize(self.width()+tabPanelWidth, self.height())
 
-from ..config import constants as const
 
 class HotKeys(object):
 	# FixMe: this class accesses too much on window

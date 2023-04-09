@@ -196,7 +196,7 @@ class TaskCodeColumn(TaskStepColumn):
 
 	def _getNoteCountIcon(self, rowDataX):
 		if rowDataX['_note_count']:
-			noteCount = sqh.json_decode(rowDataX['note_count'], force_json=True)
+			noteCount = sqh.json_decode(rowDataX['_note_count'], force_json=True)
 			if noteCount.get('open'):
 				if noteCount['open_todo']:
 					return qicons.qshot.note_yellow_10.getQPixmap()
