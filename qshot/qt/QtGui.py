@@ -7,22 +7,27 @@ import _init_qt
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
 if _init_qt._PYQT4:
-	from PyQt4.QtGui import *  
+	from PyQt4.QtGui import *
 
 elif _init_qt._PYQT5:
-	from PyQt5.QtGui import * 
-	from PyQt5.QtWidgets import * 
-	from PyQt5 import QtCore  
-
-elif _init_qt._PYSIDE1:
-	from PySide.QtGui import *  
-
+	from PyQt5.QtGui import *
+	from PyQt5.QtWidgets import *
+	from PyQt5 import QtCore
 elif _init_qt._PYSIDE2:
-	from PySide2.QtGui import * 
-	from PySide2.QtWidgets import * 
-	from PySide2 import QtCore      
+	from PySide2.QtGui import *
+	from PySide2.QtWidgets import *
+	from PySide2 import QtCore
 
-if _init_qt._QT5:
+elif _init_qt._PYQT6 \
+     or _init_qt._PYSIDE6:
+	from qtpy.QtGui import *
+	from qtpy.QtWidgets import *
+	from qtpy import QtCore
+
+	QApplication = QGuiApplication
+
+
+if not _init_qt._PYQT4:
 	QAbstractProxyModel = QtCore.QAbstractProxyModel
 	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
 	QItemSelection = QtCore.QItemSelection
@@ -31,6 +36,9 @@ if _init_qt._QT5:
 	if _init_qt.QT_VERSION=='PyQt5':
 		QStringListModel = QtCore.QStringListModel
 	del(QtCore)
+
+	#QPyTextObject = QTextObject # PySide2?
+
 
 if not _init_qt._PYQT4:
 	def _setMargin(self, value):

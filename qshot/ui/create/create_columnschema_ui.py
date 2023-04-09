@@ -363,7 +363,7 @@ class Ui_MainWindow(object):
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.retranslateUi(MainWindow)
-		QtCore.QObject.connect(self.f_gui_hidden, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.f_default_visible.setDisabled)
+		self.f_gui_hidden.clicked[bool].connect(self.f_default_visible.setDisabled)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 		MainWindow.setTabOrder(self.f_name, self.f_code)
 

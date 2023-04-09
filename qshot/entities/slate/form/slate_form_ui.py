@@ -665,7 +665,7 @@ class Ui_Frame(object):
 		self.verticalLayout_12.addLayout(self.horizontalLayout)
 
 		self.retranslateUi(Frame)
-		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.buttonBox.setVisible)
+		self.checkBox.clicked[bool].connect(self.buttonBox.setVisible)
 		QtCore.QMetaObject.connectSlotsByName(Frame)
 
 	def retranslateUi(self, Frame):

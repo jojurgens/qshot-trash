@@ -9,16 +9,20 @@ import _init_qt
 if _init_qt._PYQT4:
 	from PyQt4.QtCore import *
 
-if _init_qt._PYQT5:
+elif _init_qt._PYQT5:
 	from PyQt5.QtCore import *
 
-if _init_qt._PYSIDE1:
-	from PySide.QtCore import *
+elif _init_qt._PYQT6:
+	from qtpy.QtCore import *
+	from PyQt6.QtCore import pyqtSignal, pyqtSlot, pyqtProperty
 
-if _init_qt._PYSIDE2:
+elif _init_qt._PYSIDE2:
 	from PySide2.QtCore import *
 
-if _init_qt._PYQT4 or _init_qt._PYQT5:
+elif _init_qt._PYSIDE6:
+	from qtpy.QtCore import *
+
+if _init_qt._PYQT:
 	Signal = pyqtSignal
 	Slot = pyqtSlot
 	Property = pyqtProperty
@@ -28,18 +32,17 @@ else:
 	pyqtProperty = Property
 	QDate.toPyDate = QDate.toPython
 
-del _init_qt
 
 ##from qshot import loggers as _loggers
 ##_LOG = _loggers.getLogger('qshot.qt.Signal')
 ##class Signal(Signal):
 ##	def emit(self, args):
-##		argstrs = []
-##		for arg in argstrs:
-##			try:
-##				argstrs.append(unicode(args)[:50])
-##			except:
-##				argstrs.append('<...>')
-##		_LOG.debug('emit %s' % '\n'.join(argstrs))
-##		print('emit %s' % '\n'.join(argstrs))
-##		super(Signal, self).emit(*args)
+##    	argstrs = []
+##    	for arg in argstrs:
+##        	try:
+##            	argstrs.append(unicode(args)[:50])
+##        	except:
+##            	argstrs.append('<...>')
+##    	_LOG.debug('emit %s' % '\n'.join(argstrs))
+##    	print('emit %s' % '\n'.join(argstrs))
+##    	super(Signal, self).emit(*args)

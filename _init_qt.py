@@ -30,13 +30,13 @@ _SPLASHSCREEN_PATH = 'qshot_3.10-beta.jpg'
 
 import _qshot_bootstrap
 _args = _qshot_bootstrap.simple_argparse()
-
-if (_args.get('-qt')=='pyside2'
+_qt_arg = _args.get('qt', '').lower()
+if (_qt_arg=='pyside2'
     or any([x in sys.executable.lower()
             for x in ('maya', 'nuke', 'houdini', 'rv')])):
 	QT_VERSION = 'PySide2'
-elif _args.get('-qt')=='pyqt5':
-	QT_VERSION = 'PyQt5'
+elif _qt_arg:
+	QT_VERSION = (_qt_arg[:2].capitalize() + _qt_arg[2:].capitalize())
 elif sys.version_info.major==3:
 	QT_VERSION = 'PySide2'
 else:
@@ -45,55 +45,136 @@ del _args, _qshot_bootstrap
 
 tm = time.time()
 
-try:
-	if QT_VERSION=='PyQt4':
-		try:
-			import sip                                                         # type: ignore
-			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
-				          'QTime', 'QUrl', 'QVariant'):
-				sip.setapi(thing, 2)
-		except:
-			# Let's just assume this has already been done -
-			# Qt will fail soon enough otherwise
-			pass
 
-	if QT_VERSION=='PyQt4':
-		try:
-			import PyQt4                                                       # type: ignore
-			from PyQt4 import QtCore, QtGui                                    # type: ignore
-		except ImportError:
-			QT_VERSION = 'PySide2'
+binding, QtCore, QtGui, QtWidgets = None, None, None, None
 
-	if QT_VERSION=='PySide2':
-		try:
-			import PySide2                                                     # type: ignore
-			from PySide2 import QtCore, QtGui, QtWidgets                       # type: ignore
-		except:
-			QT_VERSION = 'PyQt5'
+def _import_pyqt4():
+	try:
+		import sip                                                                      # type: ignore
+		for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
+					  'QTime', 'QUrl', 'QVariant'):
+			sip.setapi(thing, 2)
+	except:
+		# Let's just assume this has already been done -
+		# Qt will fail soon enough otherwise
+		pass
 
-	if QT_VERSION=='PyQt5':
-		try:
-			import PyQt5                                                       # type: ignore
-			from PyQt5 import QtCore, QtGui, QtWidgets                         # type: ignore
-		except:
-			QT_VERSION = 'PySide2'
-			import PySide2                                                     # type: ignore
-			from PySide2 import QtCore, QtGui, QtWidgets                       # type: ignore
+	import PyQt4 as binding
+	from PyQt4 import QtCore, QtGui
+	return binding, QtCore, QtGui, QtGui
 
-except:
-	# All attempts at importing Qt have failed miserably. We won't raise any
+def _import(name):
+	try:
+		binding = __import__(name)
+		QtCore = __import__(name+'.QtCore', fromlist=[None])
+		QtGui =  __import__(name+'.QtGui', fromlist=[None])
+		QtWidgets = __import__(name+'.QtWidgets', fromlist=[None])
+		return binding, QtCore, QtGui, QtWidgets
+	except:
+		return None, None, None, None
+
+_tried_pyside6 = False
+if QT_VERSION=='PySide6':
+	binding, QtCore, QtGui, QtWidgets = _import('PySide6')
+	if not binding:
+		print('Failed to import PyQt6. Falling back to PyQt6...')
+		QT_VERSION = 'PyQt6'
+		_tried_pyside6 = True
+
+if QT_VERSION=='PyQt6':
+	binding, QtCore, QtGui, QtWidgets = _import('PyQt6')
+	if not binding:
+		if not _tried_pyside6:
+			print('Failed to import PyQt6. Falling back to PySide6...')
+			binding, QtCore, QtGui, QtWidgets = _import('PySide6')
+			if binding:
+				print('Using PySide6')
+				QT_VERSION = 'PySide6'
+			else:
+				print('Failed to import PySide6. Falling back to PyQt5...')
+				QT_VERSION = 'PyQt5'
+
+if QT_VERSION=='PyQt4':
+	try:
+		binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
+		QtWidgets = QtGui
+	except ImportError:
+		print('Failed to import PyQt4. Falling back to PySide2...')
+		QT_VERSION = 'PySide2'
+
+if QT_VERSION=='PySide2':
+	binding, QtCore, QtGui, QtWidgets = _import('PySide2')
+	if not binding:
+		print('Failed to import PySide2. Falling back to PyQt5...')
+		QT_VERSION = 'PyQt5'
+		_happyQt = False
+
+if QT_VERSION=='PyQt5':
+	binding, QtCore, QtGui, QtWidgets = _import('PyQt5')
+	if not binding:
+		print('Failed to import PyQt5. Falling back to PySide2...')
+		QT_VERSION = 'PySide2'
+		binding, QtCore, QtGui, QtWidgets = _import('PySide2')
+		if binding:
+			print('Managed to import PySide2, praise the Lord!')
+		else:
+			if sys.version_info.major==3:
+				print('Failed to import PySide2.')
+				QT_VERSION = ''
+			else:
+				print('Failed to import PySide2.')
+				try:
+					binding, QtCore, QtGui, QtWidgets = _import_pyqt4()
+					QT_VERSION = 'PyQt4'
+					print('Managed to import PyQt4, praise the Lord!')
+				except:
+					print('Failed to import PyQt4. Giving up now...')
+
+if not binding:
+	# If all attempts at importing Qt failed miserably, we won't raise any
 	# exception here, since we want to avoid errors when running scripts that
 	# don't necessarily require any gui, but still attempt to import this
-	# module for some reason. If the user is trying to run qa gui, they'll
+	# module for some reason. If the user is trying to run a gui, they'll
 	# notice that Qt is missing soon enough
-	print('Miserably failed to import any Qt binding')
+	print('Failed to import any Qt binding. All hope is lost. Check your Python installation!')
+	QT_VERSIONDATA = {}
+else:
+	if QT_VERSION.startswith('PySide'):
+		QT_VERSIONDATA	= {
+			'binding': QT_VERSION,
+			'binding_version': binding.__version__,
+			'qt_version': QtCore.__version__
+		}
+	else:
+		#from PyQt6.QtCore import QT_VERSION_STR, PYQT_VERSION_STR
+
+		QT_VERSIONDATA = {
+			'binding': QT_VERSION,
+			'binding_version': QtCore.PYQT_VERSION_STR,
+			'qt_version': QtCore.QT_VERSION_STR
+		}
+
+	QT_VERSIONDATA.update({
+		'binding': QT_VERSION,
+		'binding_path': os.path.dirname(binding.__file__)
+	})
+	QT_VERSION_STR = '{binding} {binding_version} (Qt {qt_version})'.format(**QT_VERSIONDATA)
+	# Set environment variable required by qtpy
+	os.environ['QT_API'] = QT_VERSION.lower()
+
+import pprint
+pprint.pprint(QT_VERSIONDATA)
+
 
 _PYQT4   = QT_VERSION=='PyQt4'
 _PYQT5   = QT_VERSION=='PyQt5'
-_PYSIDE1 = False
+_PYQT6   = QT_VERSION=='PyQt6'
+_PYQT = any([_PYQT4, _PYQT5, _PYQT6])
 _PYSIDE2 = QT_VERSION=='PySide2'
-_PYSIDE  = _PYSIDE2
+_PYSIDE6 = QT_VERSION=='PySide6'
+_PYSIDE  = _PYSIDE2 or _PYSIDE6
 _QT5     = _PYQT5 or _PYSIDE2
+_QT6     = _PYQT6 or _PYSIDE6
 
 def startup(applyStyle='dark', getQtModules=False):
 	if hasattr(QtCore.Qt, 'AA_EnableHighDpiScaling'):
@@ -106,8 +187,10 @@ def startup(applyStyle='dark', getQtModules=False):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
 			setattr(QtGui, x, getattr(QtWidgets, x))
 
-
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	if _QT6:
+		qapp = QtGui.QGuiApplication.instance() or QtGui.QGuiApplication([])
+	else:
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	if QT_VERSION=='PySide2':
 		import qshot.ui.icons.qrc_pyside2
@@ -165,7 +248,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
          'fontSize':     11
          }
 
-	class Splash(QtGui.QSplashScreen):
+	class Splash(QtWidgets.QSplashScreen):
 		VISIBLE = None
 		def __init__(self, parent, filename=filename):
 			assert parent is not None
@@ -244,10 +327,12 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	screenGeometry = QtGui.QDesktopWidget().screenGeometry()
-	if screenGeometry.width() < 2000:
-		splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
-		                               Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if not _QT6:
+		# figure out later
+		screenGeometry = QtGui.QDesktopWidget().screenGeometry()
+		if screenGeometry.width() < 2000:
+			splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
+										   Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
