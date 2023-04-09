@@ -78,7 +78,8 @@ if not DEV:
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
-	from qshot.qt import QtGui
+	from qshot.qt import QtGui, _patch_qt_logging
+	_patch_qt_logging()
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)

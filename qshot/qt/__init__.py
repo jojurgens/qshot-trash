@@ -52,58 +52,23 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
            'setStrictObjectName', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
-           'QT_VERSION', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
+           'QT_VERSION', '_PYQT4', '_PYQT5', '_QT5']
 
 import os as _os, sys as _sys
 
 import qshot as _qshot
 from qshot import loggers as _loggers
 import _qshot_bootstrap
-from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
-                      _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
+from _init_qt import (QT_VERSION,
+					  _QT5, _QT6,
+					  _PYQT, _PYQT4, _PYQT5, _PYQT6,
+                      _PYSIDE, _PYSIDE2, _PYSIDE6,
+					  QT_VERSIONDATA as __versiondata__,
+					  QT_VERSION_STR as __version__) # type: ignore
 from qshot.qsix import long
-_LOG = _loggers.getLogger('qshot.qt')
+_LOG = _loggers.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
-
-def _choose_qt_version():
-	if QT_VERSION == 'PyQt4':
-		try:
-			import sip
-			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
-				          'QTime', 'QUrl', 'QVariant'):
-				sip.setapi(thing, 2)
-		except:
-			# Let's just asume this has already been done - Qt will fail soon enough otherwise
-			pass
-
-	if QT_VERSION.startswith('PySide'):
-		if QT_VERSION=='PySide':
-			import PySide as _binding
-			__versiondata__ = {'binding_version': _binding.__version__,
-			                   'qt_version': _binding.QtCore.__version__}
-		else:
-			import PySide2 as _binding
-			from PySide2 import QtCore # type: ignore
-			__versiondata__ = {'binding_version': _binding.__version__,
-			                   'qt_version': QtCore.__version__}
-	else:
-		if QT_VERSION=='PyQt5':
-			import PyQt5 as _binding
-			from PyQt5 import QtCore # type: ignore
-		else:
-			import PyQt4 as _binding
-			from PyQt4 import QtCore # type: ignore
-
-		__versiondata__ = {'binding_version': QtCore.PYQT_VERSION_STR,
-			               'qt_version': QtCore.QT_VERSION_STR}
-
-	__versiondata__.update({'binding': QT_VERSION,
-		                    'binding_path': _os.path.dirname(_binding.__file__)})
-
-	__version__ = '{binding} {binding_version} (Qt {qt_version})'.format(**__versiondata__)
-	return __versiondata__, __version__
-__versiondata__, __version__ = _choose_qt_version()
 
 from . import QtGui
 from . import QtCore
@@ -165,7 +130,7 @@ def set_windows_app_id(name):
 			pass
 
 def setPasteBuffer(command, force=False):
-	if force or _qshot.USERNAME in ('jo','jo.jurgens'):
+	if force or _qshot.USERNAME == 'jo.jurgens':
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
@@ -219,9 +184,11 @@ class BlockAppSignals():
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
-			print('BlockAppSignals exit: _state already set to %s' % BlockAppSignals._state)
+			if _qshot.DEBUGMODE:
+				print('BlockAppSignals exit: _state already set to %s' % BlockAppSignals._state)
 		if not self.qapp.signalsBlocked():
-			print('BlockAppSignals exit: Signals not blocked %s')
+			if _qshot.DEBUGMODE:
+				print('BlockAppSignals exit: Signals not blocked %s')
 
 		self.qapp.blockSignals(False)
 		BlockAppSignals._state = False
@@ -336,7 +303,7 @@ def setStrictObjectName(widget, name):
 	"""
 	if not name:
 		_qshot.RAISE_HELL('objectName2018 missing')
-	if name in _OBJECTNAMES:
+	if name in _OBJECTNAMES and _qshot.DEBUGMODE:
 		print("Duplicate objectName: '%s'" % name)
 	_OBJECTNAMES.append(name)
 
@@ -368,32 +335,58 @@ class NoCrashThread(QtCore.QThread):
 
 		from qshot.qt import QtCore
 
-def installMessageHandler():
-	"""Qt logging - so that we can set breakpoints on Qt warnings"""
-	def messy(mode, context, message):
-		if message.startswith('QLayout: Attempting to add QLayout'):
-			return
-		if mode == QtCore.QtInfoMsg:
-			mode = 'Info'
-		elif mode == QtCore.QtWarningMsg:
-			mode = 'Warning'
-		elif mode == QtCore.QtCoreriticalMsg:
-			mode = 'critical'
-		elif mode == QtCore.QtFatalMsg:
-			mode = 'fatal'
-		else:
-			mode = 'Debug'
-		print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
-										  context.line, context.file))
+_DISPLAYED_WARNINGS = {}
+def _patch_qt_logging():
+	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
 
-	if hasattr(QtCore, 'qInstallMessageHandler'):
-		try:
-			print('qshot.qt.installMessageHandler()')
+	def installMessageHandler():
+		"""Qt logging - so that we can set breakpoints on Qt warnings"""
+		def messy(mode, context, message):
+			#if message.startswith('QLayout: Attempting to add QLayout'):
+			#	return
+			if mode == QtCore.QtInfoMsg:
+				mode = 'Info'
+			elif mode == QtCore.QtWarningMsg:
+				mode = 'Warning'
+			elif mode == QtCore.QtCriticalMsg:
+				mode = 'critical'
+			elif mode == QtCore.QtFatalMsg:
+				mode = 'fatal'
+			else:
+				mode = 'Debug'
+			if mode=='Warning':
+				key = (message, context.file, context.line)
+				if key in _DISPLAYED_WARNINGS:
+					_DISPLAYED_WARNINGS[key] += 1
+					return
+				else:
+					_DISPLAYED_WARNINGS[key] = 1
+
+			if _qshot.DEBUGMODE or _qshot.EXECUTABLE != 'python':
+				print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
+												  context.line, context.file))
+
+		if hasattr(QtCore, 'qInstallMessageHandler'):
 			QtCore.qInstallMessageHandler(messy)
-			print('qshot.qt.installMessageHandler() done')
-		except Exception as err:
-			print('qshot.qt.installMessageHandler() failed: %s' % repr(err))
+		#elif hasattr(QtCore, 'qInstallMsgHandler'): # pyqt4 - different function name and signature
+		#	QtCore.qInstallMsgHandler(messy)
 
+	try:
+		installMessageHandler()
+		def _showAllWarning(*args):
+			if _DISPLAYED_WARNINGS and _qshot.DEBUGMODE:
+				print('\nSwallowed %i different types of warnings while app was running:'
+					  % len(_DISPLAYED_WARNINGS))
+				for w in sorted(_DISPLAYED_WARNINGS):
+					message, filepath, linenum = w
+					count = _DISPLAYED_WARNINGS[w]
+					print('   {count:>4} warnings: {message} ({filepath}, {linenum})'
+						  .format(**locals()))
+				print('\n')
+		if QtGui.QApplication.instance():
+			QtGui.QApplication.instance().aboutToQuit.connect(_showAllWarning)
+	except:
+		pass
 
 if __name__=='__main__':
 	_globs = []

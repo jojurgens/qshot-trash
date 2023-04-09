@@ -17,7 +17,7 @@ _total_time = time.time()
 
 import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, set_windows_app_id, window, installMessageHandler
+from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib.qdebug.widgets import showTracebackDialog
@@ -29,7 +29,6 @@ from . import panels, widgets
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
-installMessageHandler()
 
 class QClockWindow(window.FunkyWindow):
 	dateChangedSignal = QtCore.Signal(object)
