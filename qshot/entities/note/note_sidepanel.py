@@ -206,15 +206,18 @@ class NoteWidget(crap_widgets._NoteWidget):
 										parentLayout=splitterTopLayout) as checkBoxesBelowGrid:
 
 						self.show_closed_notes_checkBox = \
-							note_widgets.ClosedNotesCheckBox(self, text = 'Show Closed Notes',
-															 objectName = objName+'/show_closed_notes_checkBox-292n',
-															 clicked = lambda *x: self.note_signal.emit(c.TOGGLE_SHOW_CLOSED,{}),
-															 focusPolicy = Qt.NoFocus,
-															 parentLayout = checkBoxesBelowGrid)
+							note_widgets.ClosedNotesCheckBox(
+								self, text = 'Show Closed Notes',
+								objectName = objName+'/show_closed_notes_checkBox-292n',
+								clicked = lambda x: self.note_signal.emit(c.TOGGLE_SHOW_CLOSED,
+																		  {'state': x}),
+								focusPolicy = Qt.NoFocus,
+								parentLayout = checkBoxesBelowGrid
+							)
 						self.show_closed_notes_checkBox._alwaysHide = pageType == 'Note' # redundant!
 
 						checkBoxesBelowGrid.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-																		QtGui.QSizePolicy.Minimum))
+																	  QtGui.QSizePolicy.Minimum))
 
 						if pageType in ('Sequence', 'Version', 'PlayItem', 'DeadJob'):
 							##cb = self.show_shotnotes_checkBox = \
@@ -224,13 +227,16 @@ class NoteWidget(crap_widgets._NoteWidget):
 								   if pageType=='Sequence'
 								   else 'Show all notes on the shot this version belongs to')
 
-							self.show_shotnotes_checkBox = \
-								qtw.CheckBox(self, text = 'Show Shot Notes',
-											 toolTip = tip,
-											 objectName = objName+'/show_shotnotes_checkBox-292n',
-											 clicked = lambda *x: self.note_signal.emit(c.TOGGLE_SHOW_SHOTNOTES,{}),
-											 focusPolicy = Qt.NoFocus,
-											 parentLayout = checkBoxesBelowGrid)
+							self.show_shotnotes_checkBox = qtw.CheckBox(
+								self,
+								text = 'Show Shot Notes',
+								toolTip = tip,
+								objectName = objName+'/show_shotnotes_checkBox-292n',
+								clicked = lambda x: self.note_signal.emit(c.TOGGLE_SHOW_SHOTNOTES,
+																		  {'state': x}),
+								focusPolicy = Qt.NoFocus,
+								parentLayout = checkBoxesBelowGrid
+							)
 
 		self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area

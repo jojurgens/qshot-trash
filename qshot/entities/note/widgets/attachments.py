@@ -789,6 +789,10 @@ class LinkedVersionButton(LinkedImageButton):
 						 '%i frames' % (self.entity['length']))
 
 class AttachedFilesWidget(QtGui.QWidget):
+	"""
+	Widget for showing attachments below the main note area.
+	This is NOT the same as the attcachment drop target widget
+	"""
 	openAttachedFile = QtCore.Signal(dict)
 
 	def __init__(self, parent):
@@ -799,7 +803,8 @@ class AttachedFilesWidget(QtGui.QWidget):
 		self.setStyleSheet('')
 
 	def setStuff(self, note):
-		self.setStyleSheet('')
+		if qshot.DEBUGMODE:
+			self.setStyleSheet('background-color:green')
 		if note.get('attached_files'):
 			files = sqh.json_decode(note['attached_files'])
 		else:

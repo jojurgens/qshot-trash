@@ -580,7 +580,7 @@ class Ui_Form(object):
 
 		self.attachedFilesWidget = AttachedFilesWidget(self._scrollAreaWidgetContents)
 		self.attachedFilesWidget.setMinimumSize(QtCore.QSize(0, 0))
-		self.attachedFilesWidget.setStyleSheet(_fromUtf8("background-color: rgb(255, 75, 255);"))
+		self.attachedFilesWidget.setStyleSheet(_fromUtf8("background-color: green;"))
 		self.attachedFilesWidget.setObjectName(_fromUtf8("attachedFilesWidget"))
 		self._verticalLayout_7.addWidget(self.attachedFilesWidget)
 

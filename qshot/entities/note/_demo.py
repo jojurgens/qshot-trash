@@ -11,7 +11,7 @@ import qshot.entities.note.note_application as note_app
 
 class _NoteDemoDialog(QtGui.QDialog):
 	def __init__(self, parent=None):
-		super(NoteDemoDialog, self).__init__(parent)
+		super(_NoteDemoDialog, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
 		self.gui = _NoteDemoWindow(self)
 		lay.addWidget(self.gui)
@@ -93,18 +93,20 @@ def demoWindow():
 	demoWidget.show()
 	qapp.exec_()
 
-
+COVERAGE = False
 if __name__=='__main__':
-	import coverage
-	from qshot import Path
-	cov_dir = Path(r'C:\qvisten_pipeline\qshot_dump\coverage\notes')
-	cov_dir.mkdir()
-	cov = coverage.coverage()
-	cov.start()
+	if COVERAGE:
+		import coverage
+		from qshot import Path
+		cov_dir = Path(r'C:\qvisten_pipeline\qshot_dump\coverage\notes')
+		cov_dir.mkdir()
+		cov = coverage.coverage()
+		cov.start()
 	demoWindow()
-	cov.stop()
-	cov.html_report(directory=cov_dir)
-	(cov_dir / '_qvisten_pipeline_qshot-dev_qshot_lib_qpath_qpath_backslash_py.html').startfile()
+	if COVERAGE:
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		(cov_dir / '_qvisten_pipeline_qshot-dev_qshot_lib_qpath_qpath_backslash_py.html').startfile()
 
 
 

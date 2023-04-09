@@ -6,16 +6,14 @@ import warnings
 import six
 
 import qshot
-from qshot import Path
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.config as CONFIG
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.api.note as api_note
-import qshot.entities.note.notepanel_vis as vis
+import qshot.entities.note.note_gui_visibility as vis
 import qshot.entities.note._base_classes as _base_classes
 import qshot.entities.note.widgets as note_widgets
 import qshot.entities.note.widgets.email as email_widget
@@ -25,7 +23,6 @@ import qshot.entities.note.widgets.new_note as new_note
 
 from qshot import loggers
 import qshot.entities.note.__init__ as note_init
-from qshot.qsix import basestring
 from qshot.qsix import range2
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
@@ -33,6 +30,10 @@ _NOTES_LOGNAME = note_init._getLogName(__file__)
 class NoteFormController(object):
 	# Exposes methods to panel widget and app. This should be the only class
 	# that calls form class, but lots of cleaning remains.
+
+	# FixMe: This probably just makes things even more confusing. Perhaps
+	# merge NoteFormController and NoteEditArea back together
+
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteFormController')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
@@ -139,7 +140,8 @@ class NoteFormController(object):
 		self._nag('')
 		self._form.saveReply(caller=caller)
 
-	def __attachments(self): pass
+if qshot.TYPE_CHECKING:
+	from qshot.entities.note.note_application import NoteApplication, NoteGuiApp
 
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
@@ -153,9 +155,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		self.setObjectName('NoteEditArea')
 
-		self.NoteApp = qshot.core.connect_to_app2(self, APPX, 'NoteEditArea')
-		import qshot.entities.note.note_application as napp
-		isinstance(self.NoteApp, napp.NoteApplication)
+		self.NoteApp = qshot.core.connect_to_app2(
+			self, APPX, 'NoteEditArea'
+		) # type: NoteGuiApp
 
 		self.config_page = config_page
 		self.DICT = self.__dict__
@@ -163,13 +165,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.widgets = {}
 		del(config_page, parent, daddy)
 
-		self.popups = {'step': None,
-				       'subject_length_warning': None}
+		self.popups = {
+			'step': None,
+			'subject_length_warning': None
+		}
 
-		import qshot.entities.note.note_application as note_application
 		import qshot.entities.note.note_sidepanel as note_sidepanel
-		isinstance(self.NoteApp, note_application.NoteGuiApp)
-
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
 
 		self.editing_something = None
@@ -178,20 +179,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.buildPanel()
 		self._connectSignals()
-
-	def _connectSignals(self):
-		gui = self.gui
-		gui.button_save_edited_note.clicked.connect(
-			lambda *x: self.saveNote()) # set_focus_to_grid=True))
-		gui.button_save_new_note.clicked.connect(lambda *x: self.saveNote())
-		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
-		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
-		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
-		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-
-		emit = self.note_signal.emit
-		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
-		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
 
 	def buildPanel(self):
 		self._log.debug('')
@@ -273,6 +260,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.attachedFilesWidget.openAttachedFile.connect(
 			self.NoteApp.open_attached_file)
 
+	def _connectSignals(self):
+		gui = self.gui
+		gui.button_save_edited_note.clicked.connect(
+			lambda *x: self.saveNote()) # set_focus_to_grid=True))
+		gui.button_save_new_note.clicked.connect(lambda *x: self.saveNote())
+		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
+		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
+		gui.button_reply_save.clicked[bool].connect(lambda: self.saveReply())
+		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
+
+		emit = self.note_signal.emit
+		gui.button_reopen_note.clicked[bool].connect(lambda: emit('openNote', {}))
+		gui.button_close_note.clicked[bool].connect(lambda: emit('closeNote', {}))
+
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		if isinstance(caller, bool):
 			raise TypeError('caller')
@@ -319,6 +320,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._nag('')
 		butt = attachment_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
+		self.gui.noteAttachmentsWidget.setStyleSheet('background-color:yellow')
 		self.picture_boxes.append(butt)
 
 		butt.thumbnailButtonSignal.connect(self.note_signal)
@@ -415,7 +417,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._loadAttachmentPreviews(note)
 		self._loadVersionGalleryLinkButtons(note)
 
-		# Load atached files, if any
+		# Load attached files, if any
 		self.gui.attachedFilesWidget.setStuff(note)
 
 	def _loadVersionGalleryLinkButtons(self, note):

@@ -16,6 +16,21 @@ from qshot.qsix import basestring
 ##	EDIT_NOTE = 'edit_note'
 ##	ADD_REPLY = 'add_reply'
 
+class GuiState(object):
+	def __init__(self, state):
+		self.current_state = state
+		self.show_email_form = state=='email'
+		self.show_new_note_box = None
+		self.no_notes    = state == 'no_notes'
+		self.no_entity   = state == 'no_entity'
+		self.no_visible  = state == 'no_visible'
+		self.create_note = state == 'create_note'
+		self.read_note   = state == 'read_note'
+		self.edit_note   = state == 'edit_note'
+		self.add_reply   = state == 'add_reply'
+
+
+
 if 1:
 	def setFormDisabled(self, state):
 		self._nag('setFormDisabled %s' % state)
@@ -41,35 +56,44 @@ if 1:
 		Controls visibility of note gui widgets depending on what state the
 		panel is in - showing notes, empty, editing notes etc
 		"""
+		if isinstance(state, bool):
+			raise TypeError('state')
+
+		if not isinstance(state, basestring):
+			qshot.RAISE_HELL('state no str')
+			return
+
+		guiState = self.state = self._noteGuiState = GuiState(state)
+
 		self._nag("set_create_note_mode - state='%s'" % state)
 
 		panel, gui = self.DADDY, self.gui
 		isNotePage = self.config_page['page_type']=='Note'
 
 		if state == 'saving_note':
+			guiState.enableMainPanel = False
 			panel.setEnabled(False)
 			self.STATE = state
 			return
 		else:
+			guiState.enableMainPanel = True
 			panel.setEnabled(True)
 
 		if state=='email':
+			guiState.show_email_form = True
 			self.emailForm.showMailWidget()
 			return
-		elif self.emailForm.isVisible():
-			self.emailForm.hide()
-
-		# validate state and set combo
-		if isinstance(state, bool):
-			raise TypeError('state')
-
-		if not isinstance(state, basestring):
-			return
+		else:
+			assert guiState.show_email_form is not True
+			if self.emailForm.isVisible():
+				guiState.show_email_form = False
+				self.emailForm.hide()
 
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
 		                 'edit_note', 'add_reply', 'no_visible'):
 			raise qshot.exc.ArgumentError('state=%s' % state)
 
+		guiState.showNewNoteBox = state!='no_entity' and not isNotePage
 		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
 		# no entity loaded, or entity has no notes
@@ -80,8 +104,11 @@ if 1:
 			          '_row6_toolsEditClose',      '_row8_writeReply',):
 				getattr(self.gui, k).setVisible(False)
 
-		self.gui._row6b_toolsEditClose.setVisible(state in ('no_visible','no_notes')
-		                                          and self.NoteApp._i_haz_paste_lol() is not None)
+		guiState.showToolsEditClose = (
+			state in ('no_visible','no_notes')
+			and self.NoteApp._i_haz_paste_lol() is not None
+		)
+		self.gui._row6b_toolsEditClose.setVisible(guiState.showToolsEditClose)
 
 		# scroll bar visibility
 		if state in ('no_notes', 'no_entity', 'create_note', 'no_visible'):
@@ -178,6 +205,9 @@ if 1:
 			self.gui.combo_state.setStyleSheet('color:yellow')
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
+
 		self.STATE = state
+		if self.STATE != self._noteGuiState.current_state:
+			qshot.RAISE_HELL('state')
 
 		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)
