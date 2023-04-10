@@ -534,20 +534,9 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 			'new_value': new_value
 		})
 
-	if event_type=='update':
-		old_value_str = ("'%s'" % old_value) if isinstance(old_value, basestring) else old_value
-		new_value_str = ("'%s'" % new_value) if isinstance(new_value, basestring) else new_value
-		description = (u"%(username)s changed '%(attribute_name)s' on %(entity_type)s "
-				       "'%(ent_name)s' from %(old_value_str)s to %(new_value_str)s") % locals()
-	else:
-		description = (u"%(username)s created %(entity_type)s 'ENTITY_NAME'") % locals()
-
-
 	args = dict(
 		created_at = dt.datetime.now(),
-	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 		user = username,
-		description = description,
 		event_type = event_type,
 		entity_type = entity_type,
 		entity_name = entity.code[:127] if entity.code else '',
@@ -613,6 +602,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		username, user = get_user()
 
+		# @2023-04-10 deprecating description
 		if child is None:
 			description1 = (u"%(username)s unlinked %(parent)s.%(key)s "
 						    "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
@@ -626,13 +616,14 @@ class ChildrenAttributeExtension(AttributeExtension):
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(2)
 
+
 		args1 = dict(
 			created_at = dt.datetime.now(),
 			#created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 			user = user,
-			description = description1,
 			event_type = what+'_one2many',
 			entity_type = parent.__tablename__,
+			description = description2,
 			#entity_name = parent.code[:127],
 			#entity_id = parent.id,
 			#projectname = getattr(parent, 'projectname', None),

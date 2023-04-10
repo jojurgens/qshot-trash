@@ -18,6 +18,8 @@ class EventLog(DeclarativeBase):
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user           = sq.Column(sq.String(128), nullable=True)
+
+	# @2023-04-10 deprecating description
 	description    = sq.Column(sq.VARCHAR(2048), nullable=True)
 
 	event_type     = sq.Column(sq.String(64), nullable=True)
@@ -109,7 +111,10 @@ class EventLog(DeclarativeBase):
 
 	@sq.orm.validates('description')
 	def validate_description(self, key, value):
+		# @2023-04-10 deprecating description
 		# Deprecated column - takes up way too much disk space
+		import qshot
+		qshot.RAISE_HELL('EventLog.description')
 		return ''
 
 	@sq.orm.validates('old_value', 'new_value', 'meta')
