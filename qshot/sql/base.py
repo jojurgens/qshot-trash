@@ -70,7 +70,6 @@ class Base(object):
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
-	_force_project = None # maya backwards compatibility hack
 
 	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
@@ -637,7 +636,6 @@ class Base(object):
 
 class EntityBase(Base):
 	_auto_set_code = True
-	_force_project = False
 
 	# The default columns - code, created_by, retired, etc shouldnt really be on
 	# this class - as we have some tables, such as Renderjob, that don't need
@@ -765,7 +763,6 @@ class ProjectLink_mixin(object):
 	the project itself is renamed, the ``projectname`` values must be updated manually.
 	'''
 	__tablename__ = '' # stupid PyLance, shut up
-	_force_project = True
 
 	projectname = sq.Column(sq.Unicode(64), default=u'')
 

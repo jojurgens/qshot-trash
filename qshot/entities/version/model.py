@@ -25,7 +25,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.Thumbnail_mixin):
 	__tablename__ = cap('Version')
 	_auto_set_code = False
-	_force_project = False
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))

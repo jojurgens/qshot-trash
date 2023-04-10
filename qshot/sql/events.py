@@ -63,8 +63,6 @@ else:
 	NO_EVENTS2 = False
 
 _COUNT_NOTES = False
-_RAISE_HELL = True
-_FORCE_PROJECT = False
 _FUCKING_USERNAME_HACKSHIT = ''
 _INSTALLED_EVENTS = False
 EVENTLOG_LOGGING = False
@@ -240,19 +238,6 @@ def before_insert(mapper,
 		raise RequiredFieldMissing("%s: 'code' not set" % target)
 	if not isinstance(target, qshot.sql.base.EntityBase):
 		return
-
-	# If ``project_id`` is not set on the target, and a project is required,
-	# ``RequiredFieldMissing`` is raised.
-# 2016-12-20:
-##	if 'project_id' in columnnames and not target.__tablename__=='Project'\
-##	   and not target.project \
-##	   and target._force_project and _FORCE_PROJECT:
-##		raise RequiredFieldMissing("%s: 'project' not set" % target)
-
-	if target._force_project and _FORCE_PROJECT and not target.project: # type: ignore # reportGeneralTypeIssues
-		# Deprecate... _FORCE_PROJECT has been False since 2017
-		raise RequiredFieldMissing("%s: 'project' not set" % target)
-
 
 	if target.__tablename__=='Task':
 		log.nag('_set_usernames', classname='events')

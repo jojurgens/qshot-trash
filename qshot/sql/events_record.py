@@ -16,7 +16,6 @@ class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
 	_SESSION = None
 	_ENTITIES = []
-	_force_project = None # maya backwards compatibility hack
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user           = sq.Column(sq.String(128), nullable=True)

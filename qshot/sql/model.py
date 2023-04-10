@@ -141,7 +141,6 @@ class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
 	__tablename__ =  cap('Asset')
-	_force_project = True
 
 	shortname   = sq.Column(sq.String(16))
 	type        = sq.Column(sq.Unicode(64), default=u'',
@@ -384,7 +383,6 @@ class Sequence(_b.EntityBase, DeclarativeBase,
                _b.ProjectLink_mixin,
                _b.Thumbnail_mixin):
 	__tablename__ =  cap('Sequence')
-	_force_project = True
 
 	title       = sq.Column(sq.Unicode(256))
 	description = sq.Column(sq.Unicode(4000))
@@ -463,7 +461,6 @@ class Shot(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('Shot')
-	_force_project = True
 
 	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key",
 	               info={'no_events': True})
