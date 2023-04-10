@@ -9,6 +9,8 @@ DISABLE_META_COLUMN = True
 from .config import ATTRIBUTE_KEYS, TABLE_IDS
 
 RAW = False
+if qshot.TYPE_CHECKING:
+	import sqlalchemy.orm.session
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
@@ -72,13 +74,13 @@ class EventLog(DeclarativeBase):
 			cls._SESSION = session.EVENTLOG_SESSION
 		return cls._SESSION
 
-	_get_session=classmethod(_get_session)
+	_get_session = classmethod(_get_session)  # type: ignore # reportGeneralTypeIssues
 
 	class _ClassProperty(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _ClassProperty(_get_session,None)
+	session = _ClassProperty(_get_session, None) # type: sqlalchemy.orm.session.Session # type: ignore
 
 
 	@classmethod
@@ -99,7 +101,7 @@ class EventLog(DeclarativeBase):
 		return value
 
 	@sq.orm.validates('entity_name')
-	def validate_attribute_name(self, key, value):
+	def validate_entity_name(self, key, value):
 		if value:
 			return value[:127]
 		return value
@@ -117,8 +119,8 @@ class EventLog(DeclarativeBase):
 		qshot.RAISE_HELL('EventLog.description')
 		return ''
 
-	@sq.orm.validates('old_value', 'new_value', 'meta')
-	def validate_attribute_name(self, key, value):
+	@sq.orm.validates('old_value', 'new_value')
+	def validate_value(self, key, value):
 		if isinstance(value, basestring) and len(value)>2047:
 			value = value[:2047]
 		return value

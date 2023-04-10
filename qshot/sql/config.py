@@ -4,10 +4,8 @@ TABLES_JOIN = {}
 FLASK_SQA_HACK = False
 
 EXCEPTION_CALLBACK = None
-"""
-Very hacky way of showing sessions errors in Qshot gui.
-This is set to a callable by Qshot's gui
-"""
+"""Very hacky way of showing sessions errors in Qshot gui.
+This is set to a callable by Qshot's gui."""
 
 USE_SESSION_ERROR_CALLBACK = True
 
@@ -104,7 +102,11 @@ TABLE_IDS = {
     'TaskGroupDefault':    48,
     'TaskWork':            49,
     'UserService':         50,
+
+    'BaseRole':            51,
+    'Skattefunn':          52,
 }
+
 
 ATTRIBUTE_KEYS = {
     'asset_id':           1,
@@ -146,7 +148,6 @@ ATTRIBUTE_KEYS = {
     'sequence':          37,
     'sequence_id':       38,
     'shot_id':           39,
-    'shotname':          30,
     'shots':             40,
     'size_bytes':        41,
     'source_in':         42,
@@ -157,5 +158,9 @@ ATTRIBUTE_KEYS = {
     'tasks':             47,
     'type':              48,
     'usernames':         49,
-    'users':             50
+    'users':             50,
+	'movie_date':        51,
+	'shot_id':           52,
+	'size':              53,
+    'shotname':          54,
 }
