@@ -7,14 +7,13 @@ import os, time
 from copy import deepcopy
 
 import sqlalchemy
-from sqlalchemy import or_
+from sqlalchemy import or_ as OR
 import qshot
 from qshot import ArgumentError, constants as c
 from qshot import loggers
 from qshot.config.debug2 import PRINT_CALLS
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-from qshot.sql.model import AND, OR, NOT
 from . import query_debug
 from . import scratch as api_scratch
 from . import query_helpers

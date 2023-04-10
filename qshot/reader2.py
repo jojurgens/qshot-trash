@@ -2,6 +2,7 @@ from __future__ import print_function, division
 from qshot.qsix import basestring, unicode, reload
 import time
 import datetime as dt
+from sqlalchemy import or_ as OR
 
 import qshot
 from qshot import api
@@ -198,7 +199,7 @@ def get_seqnames(project, task_status='',
 
 	seq_shot_query = Q.query(*columns).filter(Q.project_id==project_id)
 	if not show_omit:
-		seq_shot_query = seq_shot_query.filter(m.or_(Q.status!='omt', Q.status==None))
+		seq_shot_query = seq_shot_query.filter(OR(Q.status!='omt', Q.status==None))
 
 	seqs = api.execute_query(sqh.format_query(seq_shot_query),
 	                         query_name = 'q::reader.get_seqnames')

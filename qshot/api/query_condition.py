@@ -8,6 +8,7 @@ __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like'
 import datetime as dt
 import sqlalchemy
 from sqlalchemy.sql.expression import BooleanClauseList
+from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 import warnings
 
 import qshot
@@ -15,7 +16,6 @@ from qshot import constants as c
 from qshot.core.exceptions import ArgumentError, FilterError
 import qshot.lib
 import qshot.sql.model as m
-from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
 from ._base import Keywords as kw
 from . import query as api_query
@@ -555,10 +555,10 @@ def _on_date(attr, value):
 			value = dt.datetime.strptime(value, '%Y-%m-%d')
 	start = dt.datetime(value.year, value.month, value.day, 0, 0, 0)
 	end = start + dt.timedelta(days=1)
-	#clause = m.and_(attr >= start, attr < end)
+	#clause = AND(attr >= start, attr < end)
 	start_str = start.strftime('%Y-%m-%d %H:%M:%S')
 	end_str   = end.strftime('%Y-%m-%d %H:%M:%S')
-	clause = m.and_(attr >= start_str, attr < end_str)
+	clause = AND(attr >= start_str, attr < end_str)
 	return clause
 
 def tag_hack(field, comparison, value):
@@ -573,7 +573,7 @@ def tag_hack(field, comparison, value):
 
 	eq     = field.__eq__ if comparison=='is' else field.__ne__
 	like   = field.like   if comparison=='is' else field.notlike
-	and_or = m.OR         if comparison=='is' else m.AND
+	and_or = OR           if comparison=='is' else AND
 	sep = c.TAG_SEPARATOR
 
 	x = '%'

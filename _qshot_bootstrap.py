@@ -531,25 +531,32 @@ def setup_test_environment(username=''):
 	return user
 
 def bootstrap_sqalchemy():
-	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
+	import warnings
+	##if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
+	##	# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+	##	# So for now, we'll use 0.9.8
+	if sys.version_info.major==3:
+		try:
+			import pymysql
+		except:
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+			import pymysql
+		pymysql.install_as_MySQLdb()
+
+	try:
+		import sqlalchemy
+	except ImportError:
 		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 		# So for now, we'll use 0.9.8
-		try:
-			import MySQLdb
-		except ImportError:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-			import MySQLdb
-		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
-		if sqla_path not in sys.path and sys.version_info.major==2:
-			sys.path.insert(1, sqla_path)
-
-	import sqlalchemy
+		warnings.warn('Using SqlAlchemy 0.9.8 (this warning is not important)')
+		sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlALchemy')
+		import sqlalchemy
 
 	# Swallow annoying SqlAlchemy unicode warning
-	import warnings
 	annoying_warning = 'Unicode type received non-unicode bind param value'
 	if not ('SRE_Pattern' in str(warnings.filters[0][1])
-		        and warnings.filters[0][1].pattern == annoying_warning):
+				and warnings.filters[0][1].pattern == annoying_warning):
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 

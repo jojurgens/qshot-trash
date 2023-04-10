@@ -4,6 +4,7 @@ import os, sys, time
 from fnmatch import fnmatch
 import unittest
 os.environ['RUNNING_UNITTEST'] = 'True'
+from sqlalchemy import or_ as OR, and_ as AND
 
 import qshot
 # BUG: Cant get this to work with SqLite - just get
@@ -13,11 +14,10 @@ import qshot
 #dbconf = qshot.database_config.init(sqlite=True, sqlite_events=True)
 
 import qshot.sql.model as m
-from qshot.sql.session import SESSION
 from qshot.sql.events import EventLog
-from qshot.lib.helpers import assert_raises, run_test
+from qshot.lib.helpers import run_test
 
-if not qshot.database_config.test_db:
+if not qshot.database_config().test_db:
 	qshot.RAISE_HELL('These test can only be run with the test database')
 
 class test_Model_Events(unittest.TestCase):
@@ -133,12 +133,13 @@ class test_Model_Events(unittest.TestCase):
 		events_project
 
 		all_events = EventLog.query().filter(
-			m.or_(m.and_(EventLog.entity_type=='Project', EventLog.entity_id==project.id),
-			      m.and_(EventLog.entity_type=='Sequence', EventLog.entity_id==seq.id),
-			      m.and_(EventLog.entity_type=='Scene', EventLog.entity_id==scene.id),
-			      m.and_(EventLog.entity_type=='Shot', EventLog.entity_id.in_([shot1.id, shot2.id, shot3.id])),
-
-			      ))
+			OR(
+				AND(EventLog.entity_type=='Project',  EventLog.entity_id==project.id),
+				AND(EventLog.entity_type=='Sequence', EventLog.entity_id==seq.id),
+				AND(EventLog.entity_type=='Scene',    EventLog.entity_id==scene.id),
+				AND(EventLog.entity_type=='Shot',     EventLog.entity_id.in_([shot1.id, shot2.id, shot3.id])),
+			)
+		)
 		for e in all_events.all():
 			EventLog.session.delete(e)
 		EventLog.session.commit()

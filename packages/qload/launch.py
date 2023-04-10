@@ -1,11 +1,6 @@
 from __future__ import print_function
 import os, sys
 
-try:
-	import sqlalchemy # type: ignore
-except ImportError:
-	from qshot.sql._sqlalchemy_imports import sqlalchemy # type: ignore
-
 def _setup_logging():
 	from qshot import loggers
 

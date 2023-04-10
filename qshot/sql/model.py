@@ -19,23 +19,34 @@ import warnings
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
-from sqlalchemy import DECIMAL, Date, TIMESTAMP
-from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
-from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
+from sqlalchemy.orm import deferred as _DEFERRED
+if 'dev' not in __file__:
+	from sqlalchemy import not_, and_, or_ # type: ignore # possibly used by other modules
+	from sqlalchemy import not_ as NOT, and_ as AND, or_ as OR # type: ignore # used by other modules
+
 
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
-from qshot.lib.helpers import str_safe as _str_safe
-import qshot.lib.qpath as _qpath
 
 from qshot.entities.version.model import Version
 
 from . import config
 from .users_projects import Project, User
-if qshot._QPROJECT:
-	from .users_projects import Department, Role, Position, \
-		 Client, Computer, ProjectCost, Software, Service, UserService, ProjectService
+from .users_projects import (
+    Project,
+    User,
+    Department,
+    Role,
+    Position,
+    Client,
+    Computer,
+    ProjectCost,
+    Software,
+    Service,
+    UserService,
+    ProjectService
+)
 
 from .helpers import _capitalize as cap
 from .helpers import _lowercase as low
@@ -1128,7 +1139,7 @@ class Qa_activities(Base, DeclarativeBase):
 	__tablename__ = 'Qa_activities'
 	id                  = sq.Column(sq.Integer, primary_key=True)
 	fm                  = sq.Column(sq.Integer)
-	created             = sq.Column(TIMESTAMP, nullable=False)
+	created             = sq.Column(sq.TIMESTAMP, nullable=False)
 	project_id          = sq.Column(sq.Integer)
 	code                = sq.Column(sq.String(1000))
 	Name                = sq.Column(sq.String(1000))
@@ -1136,7 +1147,7 @@ class Qa_activities(Base, DeclarativeBase):
 	Billable            = sq.Column(sq.Integer)
 	ended_task          = sq.Column(sq.Integer)
 	Hours               = sq.Column(sq.Integer)
-	imported_hours      = sq.Column(DECIMAL(11, 2))
+	imported_hours      = sq.Column(sq.DECIMAL(11, 2))
 	activitiesstudio_id = sq.Column(sq.Integer)
 	description         = sq.Column(sq.String(64))
 	category_label      = sq.Column(sq.String(24))
@@ -1589,7 +1600,7 @@ class Work(_b.EntityBase, DeclarativeBase):
 
 for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
-	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
+	column = sq.Column('sheet_day %i' % i, sq.DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
 
 if qshot._STOPWATCH_DB:
@@ -2234,14 +2245,14 @@ class Qa_hours(Base, DeclarativeBase):
 	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
 	fm                = sq.Column(sq.Integer, info=_noevents)
 	code              = sq.Column(sq.Unicode(256), info=_noevents)
-	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)
+	created           = sq.Column(sq.TIMESTAMP, nullable=False, info=_noevents)
 	sheet_month       = sq.Column(sq.Integer, info=_noevents)
 	sheet_activity_id = sq.Column(sq.Integer, info=_noevents)
 	sheet_employee_id = sq.Column(sq.Integer, info=_noevents)
 	sheet_year        = sq.Column(sq.Integer, info=_noevents)
 	activity_name     = sq.Column(sq.Text, info=_noevents)
 	project_name      = sq.Column(sq.Text, info=_noevents)
-	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
+	imported_hours    = sq.Column(sq.DECIMAL(11, 2), info=_noevents)
 	approve_hr        = sq.Column(sq.Integer, info=_noevents)
 	approve_pm        = sq.Column(sq.Integer, info=_noevents)
 	days_locked       = sq.Column(sq.String(1000), info=_noevents)
@@ -2258,7 +2269,7 @@ class Qa_hours(Base, DeclarativeBase):
 
 
 for i in range2(1, 32):
-	column = sq.Column('sheet_day_%i' % i, DECIMAL(11, 2))
+	column = sq.Column('sheet_day_%i' % i, sq.DECIMAL(11, 2))
 	setattr(Qa_hours, 'sheet_day_%i'%i, column)
 
 	column = sq.Column('sheet_day_%i_text' % i, sq.Text)

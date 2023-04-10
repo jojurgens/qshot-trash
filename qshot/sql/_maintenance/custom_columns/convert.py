@@ -7,7 +7,7 @@ sys.path.pop(0)
 
 import qshot
 from qshot import api
-from qshot.sql.model import TABLES, Project, CustomColumn, ColumnSchema, and_
+from qshot.sql.model import TABLES, CustomColumn
 qshot.sql.events.NO_EVENTS2 = True
 
 ##def create_column(project, link_type, code, name, datatype,
