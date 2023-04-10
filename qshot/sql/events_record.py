@@ -2,19 +2,20 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 import time
+import qshot
 from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase
+from .config import EVENTLOG_RAW_INSERTS
 from qshot.qsix import basestring
 from .config import ATTRIBUTE_KEYS, TABLE_IDS
 
-RAW = False
 if qshot.TYPE_CHECKING:
 	import sqlalchemy.orm.session
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
 	_SESSION = None
-	_ENTITIES = []
+	_INSERTS = []
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user           = sq.Column(sq.String(128), nullable=True)
@@ -38,29 +39,33 @@ class EventLog(DeclarativeBase):
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)
 
 	def add_to_session(self):
-		self._ENTITIES.append(self)
-		if not RAW:
+		self._INSERTS.append(self)
+		if not EVENTLOG_RAW_INSERTS:
 			self.session.add(self)
 
 	@classmethod
 	def commit(cls):
-		if not cls._ENTITIES:
+		if not cls._INSERTS:
 			return
-		if not RAW:
-			tm = time.time()
-			cls._SESSION.commit()
-		else:
-			entries = []
-			for x in cls._ENTITIES:
-				data = x.__dict__.copy()
-				for k in data.keys():
-					if k not in cls.columns():
-						data.pop(k)
-				entries.append(data)
-			tm = time.time()
-			inserts = cls.__table__.insert(entries)
-			cls._SESSION._ENGINE.execute(inserts)
-		del(cls._ENTITIES[:])
+		if EVENTLOG_RAW_INSERTS:
+			qshot.RAISE_HELL('EVENTLOG_RAW_INSERTS')
+
+		cls._SESSION.commit()
+		del cls._INSERTS[:]
+
+	@classmethod
+	def raw_insert(cls):
+		entries = []
+		for x in cls._INSERTS:
+			data = x.__dict__.copy()
+			for k in data.keys():
+				if k not in cls.columns():
+					data.pop(k)
+			entries.append(data)
+
+		inserts = cls.__table__.insert(entries)
+		cls._SESSION._ENGINE.execute(inserts)  # type: ignore # reportGeneralTypeIssues
+		del cls._INSERTS[:]
 
 	# ---------------------------------------------
 

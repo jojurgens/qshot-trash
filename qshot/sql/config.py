@@ -7,6 +7,14 @@ EXCEPTION_CALLBACK = None
 """Very hacky way of showing sessions errors in Qshot gui.
 This is set to a callable by Qshot's gui."""
 
+EVENTLOG_RAW_INSERTS = 'dev' in __file__
+"""Experimental: Use raw SQL inserts for EventLog records, rather than SqlAlchemy commmit.
+This ought to be a lot faster when dealin with lots of records."""
+
+EVENTLOG_RAW_INSERTS = 'dev' in __file__
+"""Experimental: Use raw SQL inserts for EventLog records, rather than SqlAlchemy commmit.
+This ought to be a lot faster when dealin with lots of records."""
+
 USE_SESSION_ERROR_CALLBACK = True
 
 CATCH_SQL_COMMIT_ERRORS = False

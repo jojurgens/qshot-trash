@@ -275,6 +275,8 @@ class Base(object):
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
+		from . import events as _events_module
+
 		if qshot.REST_NO_SQLA:
 			qshot.RAISE_HELL('rest')
 		cls._auto_replace_session()
@@ -286,7 +288,6 @@ class Base(object):
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
-			from . import events as _events_module
 			current_event_state = _events_module.NO_EVENTS2
 			events.NO_EVENTS2 = not events
 
@@ -316,8 +317,14 @@ class Base(object):
 				if auto_reconnect:
 					sqh.replace_sessions(caller='commit', exception=err, print_=True)
 
+		if not _events_module.NO_EVENTS2 and config.EVENTLOG_RAW_INSERTS:
+			from .events_record import EventLog
+			if EventLog._INSERTS:
+				EventLog.raw_insert()
+
 		if events is not None:
 			_events_module.NO_EVENTS2 = current_event_state
+
 
 	def add_to_session(self, commit=False):
 		"""Equivalent to doing ``self.session.add(self)``"""
