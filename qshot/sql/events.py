@@ -20,7 +20,6 @@ The following events are used:
    * TODO: Save project_id for tasks
    * TODO: New/old value: str value not in quotes
    * TODO: Screw old/new value fields - we need datatypes
-   * TODO: Use pickle for meta (faster than eval, less searchable)
 
 Maybe use formatted string for text: less space; allows html formatting.
 ::
@@ -50,7 +49,7 @@ import qshot
 
 from . import _sqlalchemy_imports as sq
 from .base import RequiredFieldMissing
-from .events_record import EventLog, DISABLE_META_COLUMN
+from .events_record import EventLog
 
 if qshot.TYPE_CHECKING:
 	from datetime import datetime, date
@@ -64,9 +63,8 @@ else:
 
 _COUNT_NOTES = False
 _FUCKING_USERNAME_HACKSHIT = ''
-_INSTALLED_EVENTS = False
 EVENTLOG_LOGGING = False
-CRAZY_LOGGING = EVENTLOG_LOGGING or False
+CRAZY_LOGGING = False
 
 if EVENTLOG_LOGGING:
 	from qshot import loggers
@@ -511,7 +509,6 @@ def eventlog_entry(entity, # type: qshot.sql.base.Base
                    event_type, # type: str
                    old_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
                    new_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
-                   meta=None # DEPRECATED
                    ):
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
 	                       % locals())
@@ -532,10 +529,6 @@ def eventlog_entry(entity, # type: qshot.sql.base.Base
 	else:
 		username = get_user2()
 
-	if meta and DISABLE_META_COLUMN:
-		qshot.RAISE_HELL('meta')
-	meta = meta or {}
-	#old_value = getattr(entity, attribute_name)
 	if isinstance(old_value, str) and not qshot._PY3:
 		old_value = unicode(old_value, 'latin1')
 
@@ -544,15 +537,6 @@ def eventlog_entry(entity, # type: qshot.sql.base.Base
 		ent_name = '%s/%s' % (projectname, entity.code)
 	else:
 		ent_name = entity.code
-
-	if not DISABLE_META_COLUMN:
-		# 2019-05-14: Don't store meta on EventLog record- it just takes up a lot
-		# of db space If we want to implement undo or something in the future, casting
-		# old/new_value back to proper type should work just fine ho hey
-		meta.update({
-		    'old_value': old_value,
-		    'new_value': new_value
-		})
 
 	args = dict(
 	    created_at = dt.datetime.now(),
@@ -567,8 +551,6 @@ def eventlog_entry(entity, # type: qshot.sql.base.Base
 	    old_value = old_value,
 	    new_value = new_value
 	)
-	if not DISABLE_META_COLUMN:
-		args['meta'] = unicode(meta)
 
 	event =  EventLog(**args)
 	event.ENTITY = entity
@@ -648,10 +630,9 @@ class ChildrenAttributeExtension(AttributeExtension):
 		    #entity_id = parent.id,
 		    #projectname = getattr(parent, 'projectname', None),
 		    attribute_name = back_populates,
-		    # todo: restore; pickle meta
+		    # todo: restore;
 		    #old_value = 'old_value',
 		    #new_value = str(child),
-		    #meta = unicode(meta)
 		)
 
 		args2 = args1.copy()
