@@ -54,83 +54,87 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		if PROPTS:
 			qshot.RAISE_HELL('ShotAssetPropertyPanel')
 
-		statusColumn = stepstatus_columns.StatusColumn(gridConfig=gridConfig)
-		columns = [
-			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',          'thumbnail',False, {}),
-			('id',            '',          'id',       False, {'hidden': True}),
-			('projectname',   'Project',   'str',      False, {'wordwrap': True, 'hidden':
-		                                                       projectname not in ('All', 'qvisten_assets')}),
-		    entity_columns.AssetCodeColumn(),
-			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
-		    statusColumn,
-
-		    {'code': 'type',
-		     'editable': True,
-		     'cellDelegateClass': qgrid.delegates.CompleterDelegate,
-		     'html': True, 'wordwrap': True,
-		     'cellDelegateArgs': {
+		typeColumn = {
+		    'code': 'type',
+		    'editable': True,
+		    'cellDelegateClass': qgrid.delegates.CompleterDelegate,
+		    'html': True, 'wordwrap': True,
+		    'cellDelegateArgs': {
 		        'listGetter': lambda *x: getAssetInfo('type', self.project['id']),
 		        'allow_custom': True,
 		        'whatsThisThing': 'Asset Type',
 		        'after_delegate_setvalue': lambda *x: self._stuffChanged('type', *x),
 		        'listWidth': 80
-		     }
-		    },{'code': 'subtype',
-		       'nicename': 'SubType', 'editable': True,
-		       'cellDelegateClass': qgrid.delegates.CompleterDelegate,
-		       'html': True, 'wordwrap': True,
-		       'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
-		       'cellDelegateArgs': {
-		           'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
-		           'allow_custom': True,
-		           'whatsThisThing': 'Asset SubType',
-		           'after_delegate_setvalue': lambda *x: self._stuffChanged('subtype', *x),
-		           'listWidth': 150
-		       }
-		    },
-			('description',   '',           'str',      True,  {'hidden': not SM}),
+		    }
+		}
+		subTypeColumn = {
+		    'code': 'subtype',
+		    'nicename': 'SubType', 'editable': True,
+		    'cellDelegateClass': qgrid.delegates.CompleterDelegate,
+		    'html': True, 'wordwrap': True,
+		    'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
+		    'cellDelegateArgs': {
+		        'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
+		        'allow_custom': True,
+		        'whatsThisThing': 'Asset SubType',
+		        'after_delegate_setvalue': lambda *x: self._stuffChanged('subtype', *x),
+		        'listWidth': 150
+		    }
+		}
+
+		columns = [
+		    ('hack',          '.',            'str',       False, {'width':15, 'hidden':True, 'private':True}),
+		    ('thumbnail',     '',             'thumbnail', False, {}),
+		    ('id',            '',             'id',        False, {'hidden': True}),
+		    ('projectname',   'Project',      'str',       False, {'wordwrap': True, 'hidden':
+		                                                           projectname not in ('All', 'qvisten_assets')}),
+		    entity_columns.AssetCodeColumn(),
+		    ('shortname',     'Short Name',   'str',        True,  {'hidden':not SM}),
+		    stepstatus_columns.StatusColumn(gridConfig=self.gridConfig),
+		    typeColumn,
+		    subTypeColumn,
+		    ('description',   '',             'str',        True,  {}),
 
 		    tagEditor.TagColumn1(),
 
-		    ('shot_info',      'Shots',             'str',    False, {'hidden': False, 'align':'right',
-																	  'dataSetter': self.dataSetter_shotCount,
-																	  'toolTipSetter2019': self._toolTipSetter2019}),
-			('screen_time',    'Shot Length',       'float',  True,  {'hidden': True,  'dataSetter': self.dataSetter_screenTime}),
-			('shot_count',     'Shot Count',        'int',    True,  {'hidden': True}),
-			#('path_root',      '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
-			#('path_ref',       '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
-			('_path_meta',     '',                  'str',    True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+		    ('shot_info',     'Shots',        'str',        False, {'hidden': False, 'align':'right',
+		                                                            'dataSetter': self.dataSetter_shotCount,
+		                                                            'toolTipSetter2019': self._toolTipSetter2019}),
+		    ('screen_time',   'Shot Length',  'float',      True,  {'hidden': True,  'dataSetter': self.dataSetter_screenTime}),
+		    ('shot_count',    'Shot Count',   'int',        True,  {'hidden': True}),
+		    #('path_root',    '',              'str',       True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+		    #('path_ref',     '',              'str',       True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
+		    #('_path_meta',    '',             'str',       True,  {'columnGroup': 'Paths', 'hidden': True, 'private': True}),
 
-			('tooltip_data',   '',                  'int',    True,  {'hidden': True, 'private': True, 'columnGroup': 'Debug'}),
-			#('url',           'Url',    'str',        True,  {'wordwrap': True,
-		    #                                                  'html':True,
-		    #                                                  'hidden': True}),
+		    ('tooltip_data', '',               'int',       True,  {'hidden': True, 'private': True, 'columnGroup': 'Debug'}),
+		    #('url',         'Url',            'str',       True,  {'wordwrap': True,
+		    #                                                       'html':True,
+		    #                                                       'hidden': True}),
 		]
 
 		return columns
 
 	def getSettingsData(self):
 		settings = {
-			'no_grouping':  ['code', 'thumbnail','id','hack','path_ref'],
-			'defaultColumnWidths': {'code': 126,
-			                        'description': 196,
-			                        'hack': 0,
-			                        'id': 30,
-			                        'scenes': 70,
-			                        'scenes': 50,
-			                        'sequences': 56,
-			                        'shots': 50,
-			                        'subtype': 50,
-			                        'screen_time': 60,
-			                        'tag_str': 72,
-			                        'url': 72,
-			                        'technique': 50,
-									'shot_info': 70,
-			                        'thumbnail': 25 if self.gridConfig.get('ShotAssetPropertyPanel') else 50,
-			                        'type': 50},
-			'columns_hide': {},
-			'tooltips': self._tooltips()}
+		    'no_grouping':  ['code', 'thumbnail','id','hack','path_ref'],
+		    'defaultColumnWidths': {'code': 126,
+		                            'description': 196,
+		                            'hack': 0,
+		                            'id': 30,
+		                            'scenes': 70,
+		                            'scenes': 50,
+		                            'sequences': 56,
+		                            'shots': 50,
+		                            'subtype': 50,
+		                            'screen_time': 60,
+		                            'tag_str': 72,
+		                            'url': 72,
+		                            'technique': 50,
+		                            'shot_info': 70,
+		                            'thumbnail': 25 if self.gridConfig.get('ShotAssetPropertyPanel') else 50,
+		                            'type': 50},
+		    'columns_hide': {},
+		    'tooltips': self._tooltips()}
 		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
@@ -143,46 +147,47 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			elif conf['code'] == insert_after:
 				break
 
+		# Hide certain task columns.
+		# FixMe: Make dbconfig for this!
+		## if projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
+		## if projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
+		## if projectname=='elias' and step.code=='fur':
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
 				continue # dbconfig
 			i += 1
-			width = 25 if step in ('xsheet','convert','editorial') else 66
 
-			task_column = task_summary.TaskSummaryColumn(step, width = 30)
-			#if projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
-			#	task_column.hidden = True
-			if projectname=='solan2' and step not in ('shoot','editorial','comp','cleanup'):
+			width = 25 if step in ('xsheet','convert','editorial') else 30
+			task_column = task_summary.TaskSummaryColumn(step, width=width)
+
+			if projectname=='solan2' and step not in ('shoot', 'editorial', 'comp', 'cleanup'):
 				task_column.hidden = True
-			#if projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
-			#	task_column.hidden = True
-			if projectname=='elias' and step.code=='fur':
-				task_column.hidden = True
+
 			self._columns_config.insert(i, task_column)
 
 
 	def _tooltips(self):
 		tips = {
 		    'path_root': ("""The Asset's root folder. <br><br>If the path is shown in
-		                     grey, that means the asset folder couldn't be found on disk, and the path
-		                     shown is simply the default one. <br><br>
+                             grey, that means the asset folder couldn't be found on disk, and the path
+                             shown is simply the default one. <br><br>
 
-		                     If the path is red, that means the folder is supposed to exist, but is
-		                     missing. <br><br>
+                             If the path is red, that means the folder is supposed to exist, but is
+                             missing. <br><br>
 
-		                     To refresh the list of which folders that exist, shake your fist in the
-		                     air"""),
+                             To refresh the list of which folders that exist, shake your fist in the
+                             air"""),
 
 		    'path_ref': ("""The main Asset file that is used for referencing into animation scenes.
 
-		                     <br><br>If the path is shown in grey, that means the file couldn't be
-		                     found on disk, and the path shown is simply the default one. <br><br>
+                             <br><br>If the path is shown in grey, that means the file couldn't be
+                             found on disk, and the path shown is simply the default one. <br><br>
 
-		                     If the path is red, that means the file is supposed to exist, but is
-		                     missing. <br><br>
+                             If the path is red, that means the file is supposed to exist, but is
+                             missing. <br><br>
 
-		                     To refresh the list of which files that exist, shake your fist in the
-		                     air""")}
+                             To refresh the list of which files that exist, shake your fist in the
+                             air""")}
 
 		for k, v in tips.items():
 			v = v.replace('\n',' ').replace('\t', ' ')
@@ -228,7 +233,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			#			shots.extend(['\n', s])
 			#		else:
 			#			shots.append(s)
-            #
+			#
 			#	return ' '.join(shots)
 
 	def _serializePathMeta(self, rowData):

@@ -82,14 +82,16 @@ class Page(entity_page.EntityPage):
 	}
 
 	if qclock_config.QCLOCK_DEV:
-		_config_overrides['pageConfig2017']['side_tabs']['Debug'] = {
-			'class': DebigWidget,
-			'trf_pageType': 'piss',
-			'trf_hello': 'f3fqf',
-			'code': 'version',
-			'name': 'Debug',
-			'icon': 'qicons.actions.edit_document'
-		}
+		_config_overrides['pageConfig2017']['side_tabs'].append(
+			('Debug', {
+				'class': DebigWidget,
+				'trf_pageType': 'piss',
+				'trf_hello': 'f3fqf',
+				'code': 'version',
+				'name': 'Debug',
+				'icon': 'qicons.actions.edit_document'
+			}
+		))
 
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)
@@ -99,15 +101,3 @@ class Page(entity_page.EntityPage):
 			self.pageGrid.hidePopups()
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-
-
-
-
-if __name__=='__main__':
-	import qshot
-	import qshot.application
-	qshot.application.EntityWindow.launch(
-		Page,
-	    auto_load=True,
-	)
-

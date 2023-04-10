@@ -1603,12 +1603,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
-			# why are we doing this?
-			# Probably some old cheap CompleterDelegate thing or something *- dont remember
-			print('onClicked DELEGATE_WITH_EDITOR %s %s %s'
-			      % (self.DELEGATE_WITH_EDITOR[:2],  [row, col],
-			         self.DELEGATE_WITH_EDITOR[:2] == [row, col]))
-			qshot.RAISE_HELL('DELEGATE_WITH_EDITOR')
+			# Old hack from 2016. Not entirely sure about this, but I think we end
+			# up here when view is showing one of those cheap old CompleterDelegate
+			# widgets or something, and then the user clicks somewhere else in the
+			# grid. When that happens, I assume user is trying to make the editor
+			# go away and doesn'\t want to change any value, so just hide the
+			# editor and hope for the best.
+			self._log.debug('DELEGATE_WITH_EDITOR - clicked somewhere else; hiding row')
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
 
