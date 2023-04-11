@@ -19,7 +19,7 @@ class ChangeList(object):
 
 		self.data.update({
 			'qshot_version': qshot.__version__,
-			'qshot_user':    qshot.LoggedInUser.shortname,
+			'qshot_user':    qshot.LoggedInUser.name,
 			'shots_after':   _extract_shotdata(importer.shots),
 			'shots_new':     [{'code':x.code,
 				               'id': x.id} for x in importer.shots_new],

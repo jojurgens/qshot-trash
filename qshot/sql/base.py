@@ -98,7 +98,7 @@ class Base(object):
 		if ('created_by_str' in columns
 			and not self.created_by_str
 			and not os.getenv('DONT_SET_USER')):
-			self.created_by_str = qshot.LoggedInUser.shortname
+			self.created_by_str = qshot.LoggedInUser.name
 
 		for k, v in kwargs.items():
 			if k not in columns:

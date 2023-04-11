@@ -76,7 +76,7 @@ from . import SQA_1_4
 def get_user():
 	if _FUCKING_USERNAME_HACKSHIT:
 		return _FUCKING_USERNAME_HACKSHIT, None
-	username = user = qshot.LoggedInUser.shortname
+	username = user = qshot.LoggedInUser.name
 	return username, user
 
 def get_user2():
@@ -86,7 +86,7 @@ def get_user2():
 		# hack, fix soon, promise
 		username = 'qapi'
 	else:
-		username = qshot.LoggedInUser.shortname
+		username = qshot.LoggedInUser.name
 	return username
 
 def _is_admin(username):

@@ -569,7 +569,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 
 			data = {
-				'author':    qshot.LoggedInUser.shortname.capitalize(),
+				'author':    qshot.LoggedInUser.name.capitalize(),
 				'subject':   self.DADDY.newNoteBox.f_subject.text(),
 				'content':   self.DADDY.newNoteBox.f_content.toPlainText()
 			}

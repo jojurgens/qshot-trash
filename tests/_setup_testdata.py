@@ -7,8 +7,8 @@ def create_current_user(username='unittest-user'):
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
-	# fixme: this overlaps with qshot.startup.create_unittest_user
-	"""
+	# fixme: this overlaps with _qshot_bootstrap.create_unittest_user
+
 	os.environ['DONT_SET_USER'] = '1'
 	if os.name=='nt':
 		os.environ['USER'] = username
@@ -27,11 +27,9 @@ def create_current_user(username='unittest-user'):
 			          email=username+'@qvisten.no',
 			          login=username)
 		user.add_to_session()
-		startup.LoggedInUser.set_user(user)
+		startup.LoggedInUser._USER = user
 	del os.environ['DONT_SET_USER']
-	"""
-	from qshot import startup
-	return startup.create_default_user(username)
+
 
 def two_projects_with_assets(commit=True):
 	##print 'setupData1', m.Project.session
