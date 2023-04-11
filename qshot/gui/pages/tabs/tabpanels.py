@@ -331,7 +331,6 @@ class LinkedTasksTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedTasks')
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# todo: move these queries to reader, and use new style api.find
 		self._log.debug(self.objectName())
 		from qshot.sql.model import Task
@@ -399,7 +398,7 @@ class LinkedTasksTab(PagePanel):
 				result = rd.find_tasks([['asset_id','is',asset_ids]])
 
 			elif shot_ids:
-				result = rd.find_tasks([['asset_id','is',shot_ids]])
+				result = rd.find_tasks([['shot_id','is',shot_ids]])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
@@ -436,9 +435,15 @@ class TaskWorkTab(PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		match_column = 'task_id'
 		ids = parentPageData[0]['id']
+
 		if parentPageData[0]['entity_type']=='User':
 			match_column = 'user_id'
-		elif parentPageData[0]['entity_type']!='Task':
+			ids = [x['id'] for x in parentPageData]
+		elif parentPageData[0]['entity_type']=='Task':
+			# FixMe: This doesnt work with shot tasks, since it's the seq task that we're after
+			match_column = 'task_id'
+			ids = [x['id'] for x in parentPageData]
+		else:
 			# Need relational filter here
 			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
 
