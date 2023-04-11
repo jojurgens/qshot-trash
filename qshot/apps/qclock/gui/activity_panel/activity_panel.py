@@ -66,7 +66,7 @@ class ActivityApp(app_core.App):
 	def refresh_context(self,
 						refresh_projects = False,
 						refresh_activities = False,
-                        refresh_tasks = False,
+						refresh_tasks = False,
 						projects = None,  # type: list[ActivityPanelProject] | None
 						activities = None, # type: list[ActivityPanelTaskGroup] | None
 						tasks = None, # type: list[ActivityPanelTask] | None
@@ -281,7 +281,7 @@ class Context(qshot.sdict):
 				 projects, # type: list[ActivityPanelProject]
 				 activities, # type: list[ActivityPanelTaskGroup]
 				 tasks,
-                 active_project=None,
+				 active_project=None,
 				 active_activity=None,
 				 active_tasks=None
 				 ):

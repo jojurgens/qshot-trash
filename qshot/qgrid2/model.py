@@ -61,7 +61,7 @@ class TreeItem(object):
 	def rowInfo(self, returnWhat='',
 	            colConfigX=None,
 	            colName='',
-	            index2017=None,
+	            index2017=None, # type: QModelIndex
 	            caller=''):
 		if self._COUNT_CALLS: self._countCalls('rowInfo')
 		# FIXME: Perhaps need a better name for this method. But it should be as unique as possible
@@ -70,9 +70,13 @@ class TreeItem(object):
 		# FIXME: This is very similar to getRowData
 		#        getRowData() is in RowData() and also returns item
 		#        rowInfo() is on TreeItem, so it just passes the item
-		_rowObject = {k: v for k, v in self.rowObject.__dict__.items()
-					   if not k.startswith('_')} # keep local reference for debug
+		_rowObject = {
+			k: v for k, v in self.rowObject.__dict__.items()
+			if not k.startswith('_')
+		} # type: ignore # keep local reference for debug
 		_isGroupingRow = self.isGroupingRow
+		if _isGroupingRow:
+			raise RuntimeError('Cannot get row data for Grouping rows')
 
 		itemX, colConfigX, rowDataX, cellDataX = \
 		    self.rowObject.getRowData(index2017, self, colConfigX, caller=caller)

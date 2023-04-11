@@ -103,6 +103,7 @@ if __name__=='__main__':
 		Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
 
 	print("Saved '{}' in {:.02f} seconds".format(filepath, time.time()-tm))
+	time.sleep(1)
 
 if __name__=='__main__':
 	run()

@@ -230,7 +230,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	# Replace SqlAlchemy sessions. We always do this before any write, just to
 	# be on the safe side, since things will go spectacularly wrong if database
 	# connection has been broken since last read/write - plus doing this is faster
-	# than SqlAlchemy suddenly decising to re-fetch hundreds of previously fetchd records.
+	# than SqlAlchemy suddenly deciding to re-fetch hundreds of previously fetchd records.
 	sqh.replace_sessions(caller='api._update_declarative')
 
 	kwargs = locals().copy()
@@ -431,9 +431,9 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 		        qc.api_customcolumn: custcol
 		        }
 		else:
+			qshot.RAISE_HELL("'%s' is not a column on %s" %
+			                (column, record.__tablename__))
 			return
-			#raise qshot.exc.SchemaError("'%s' is not a column on %s" %
-			#                        (column, record.__tablename__))
 	else:
 		current_value = getattr(record, column)
 		if current_value == value:
