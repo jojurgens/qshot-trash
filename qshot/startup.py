@@ -299,7 +299,7 @@ def get_environment(sys_path=True, minimal=False):
 		data.update({
 		    'qt_binding': qshot.qt.__version__,
 		    'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
-		usr = LoggedInUser._userdata
+		usr = LoggedInUser.user
 		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
 	except:
 		pass
@@ -493,5 +493,5 @@ if __name__=='__main__':
 	get_environment()
 	usr = LoggedInUser
 	print('usr.name          ', LoggedInUser.shortname)
-	print('usr.id          ', LoggedInUser.id)
-	print('usr.shortname...', LoggedInUser.shortname)
+	print('usr.id            ', LoggedInUser.id)
+	print('usr.user.shortname', LoggedInUser.user.shortname)

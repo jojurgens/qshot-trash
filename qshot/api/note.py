@@ -98,7 +98,7 @@ def create(subject        = '',
 		raise qshot.exc.ArgumentError('Subject and content fields are empty')
 
 	if not author:
-		author = qshot.LoggedInUser.shortname
+		author = qshot.LoggedInUser.user.shortname
 
 	# Subject, content, author etc are handled by _update_note(), which is called
 	# at the end of this function, so just store it in a dict. This function
@@ -311,7 +311,7 @@ def update(note,
 		note.author = d['author']['shortname']
 	elif d['author']==qshot.NULL:
 		# damnit - this only happened a few times, but still...
-		note.author = qshot.LoggedInUser.shortname
+		note.author = qshot.LoggedInUser.user.shortname
 	else:
 		note.author = d['author']
 
@@ -438,7 +438,7 @@ def update_note(note,
 		note.author = author['shortname']
 	elif author==qshot.NULL:
 		# damnit - this only happened a few times, but still...
-		note.author = qshot.LoggedInUser.shortname
+		note.author = qshot.LoggedInUser.user.shortname
 	else:
 		note.author = author
 

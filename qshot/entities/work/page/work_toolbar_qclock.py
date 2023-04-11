@@ -38,7 +38,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 		super(MegaNiceToolbar, self).__init__(parent)
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT
-		self._user = user or qshot.LoggedInUser._userdata
+		self._user = user or qshot.LoggedInUser.user
 		self._date = datetime.date.today()
 		self.gui = MegaNiceGui(self)
 

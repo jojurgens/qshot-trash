@@ -658,13 +658,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'] = None
 
 		if some_obscure_bug:
-			if qshot.LoggedInUser.shortname.lower() in ('bjarfe', 'jo.jurgens'):
+			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo.jurgens'):
 				self.NoteApp.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
 			raise Exception("note_data['id'] == note.id")
 
 		if some_obscure_bug:
-			if qshot.LoggedInUser.shortname.lower() in ('bjarfe', 'jo.jurgens'):
+			if qshot.LoggedInUser.user.shortname.lower() in ('bjarfe', 'jo.jurgens'):
 				# Goddamn #3446
 				self.NoteApp.gui.show_warning(
 				    'Some obscure bug happened. Please tell Jo EXACTLY what you were doing', 'Stupid debug')
