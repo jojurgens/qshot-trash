@@ -491,7 +491,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 				s['_custom_columns'][colname] = col
 				# Convert datatype to correct value and add to entity s
 				_convert_datatype(col['schema']['datatype'], col)['value']
-				s[colname] = col['value']
+				s[str(colname)] = col['value']
 
 			else:
 				if col_schema.datatype=='list':
@@ -501,7 +501,7 @@ def fetch(entitylist, inject=True, all_entities=False):
 				#else:
 				# No value exists for current column on this entity.
 				# Use default value, as defined in ColumnSchema
-				s[colname] = col_schema['default_value']
+				s[str(colname)] = col_schema['default_value']
 			# Add column schema to the entity s
 			try:
 				s._KoLuMnS[colname] = col_schema # Different in QShot 4!

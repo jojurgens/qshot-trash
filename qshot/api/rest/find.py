@@ -3,6 +3,19 @@ __all__ = ['find', 'find_user', 'baked_query']
 import time, datetime as dt
 from qshot.qsix import reload
 
+if __name__=='__main__':
+    from qshot.api import rest # <- this file
+    fekk = rest.find({
+        "add_custom_columns": True,
+        "filters": [["year", "larger_or_equal", 2022]],
+        "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
+        "debug": True,
+        "entity_type": 'Project'
+    })
+    fekk
+    import sys
+    sys.exit(0)
+
 import qshot
 from ..find import find as api_find
 from . import util
@@ -35,14 +48,30 @@ def find(args):# dict):
     if isinstance(filters, dict):
         entities = api_find(entity_type,
                             columns = columns,
+                            add_custom_columns = args.get('add_custom_columns'),
                             map_entity=False,
                             **args['filters'])
     else:
         entities = api_find(entity_type,
                             filters,
                             columns = columns,
+                            add_custom_columns = args.get('add_custom_columns'),
                             map_entity=False)
-    entities.execute()
+    if args.get('add_custom_columns'):
+        entities2 = []
+        # hack: we're only looking for as few counts columns at the moment
+        for i, ent in enumerate(entities):
+            ent2 = {}
+            for k, v in ent.items():
+                if k in columns:
+                    ent2[k] = v
+                elif k.startswith('count_') and v != 0:
+                    ent2[k] = v
+            entities2.append(ent2)
+        entities._raw = entities2
+
+    else:
+        entities.execute() # cust cols disappear when executing, should move it down to execute, I guess
     fetched = dt.datetime.now()
 
     entity_data = util.cleanup_entities(entities)
