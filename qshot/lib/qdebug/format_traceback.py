@@ -8,8 +8,11 @@ from fnmatch import fnmatch
 from qshot.qsix import basestring
 from qshot.qsix import unicode
 
-def format_traceback(err=None, stack=None, show_locals=True,
-                     exclude_unittest_package=True):
+def format_traceback(err=None, 
+					 stack=None, 
+					 show_locals=True,
+					 exclude_unittest_package=True,
+					 ignore_site_packages=False):
 	r"""
 	Big and dirty old function - this may be deprecated in the future.
 
@@ -93,7 +96,11 @@ def format_traceback(err=None, stack=None, show_locals=True,
 
 			# From there we step backwards in the stack, with each frame
 			# representing the state at that point.
-			while f:
+			while f:			
+				if ignore_site_packages:
+					ignore = ['site-packages', '/multiprocessing/', '/asyncio/']
+					if any([x in f.f_code.co_filename for x in ignore]):
+						continue
 				if not (exclude_unittest_package
 				        and fnmatch(f.f_code.co_filename, '*Python*lib*unittest*')):
 					stack.append(f)
