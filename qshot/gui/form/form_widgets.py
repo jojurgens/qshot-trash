@@ -126,8 +126,8 @@ class FormLineEdit(QtGui.QLineEdit):
 			if reply == QtGui.QMessageBox.No:
 				self.setText(self._defaultValue)
 				return
-
-		print(u"Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
+		# unicode buggeri print(u"Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
+		
 		if text != self._defaultValue:
 			print('Emkt value changed')
 			self.formValueChanged.emit(self, text)

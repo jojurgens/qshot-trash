@@ -62,7 +62,10 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 				   else (user['shortname'] if user else 'NA'))
 		).replace('\n', ' ')
 	)
-	print(msg)
+	try:
+		print(msg)
+	except:
+		pass
 	LOG.info(msg)
 	# ................................................................
 
