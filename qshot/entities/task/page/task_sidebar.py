@@ -101,7 +101,6 @@ class SideBarGui(sidebar.SideBarGui):
 
 	def _addClearFilterButton(self):
 		self._log.nag('')
-		DADDY = self.DADDY
 		self.clearFiltersButton = \
 		    qtw.PushButton(self, 'Clear Filters',
 		                   objectName = self.objectName()+'/clearFiltersButton',

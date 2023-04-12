@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+3.9.1
+* Task Page: 
+   Fixed LinkedTasksTab, TaskWorkTab 
+   Don't show approved tasks when "Work Statuses Only" is checked
+* Api REST custom columns hack
+* Revert "LoggedInUser fixes" - This reverts commit 446a4bd40444d55c257a1cb93f170e86b67fa673.
+* QClock: Hide UserCombo & debug panels by default
+* Notes: Renamed files, some cleaning
+* QT logging
+* Cleanup QT imports; start testing QT 6
+Survive json decode errors
+Start implementing SQL parametric queries
+Test REST query speed - slower in Py27. Don't care
+
+
+
 3.9.0
 ------------------
 *February-March 2023*

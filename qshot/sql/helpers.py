@@ -732,9 +732,13 @@ def json_decode(data, force_json=False): # type: ignore
 		if isinstance(data, basestring):
 			data = _json.loads(data)
 		return data or {}
-	except:
-		qshot.report_exception()
-		return {}
+	except ValueError:
+		try:
+			data = _json.loads(data.replace("'", '"'))
+			return data or {}
+		except:
+			qshot.report_exception()
+			return {}
 
 def json_serialize(obj):
 	if isinstance(obj, dt.datetime):

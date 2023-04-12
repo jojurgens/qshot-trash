@@ -5,12 +5,50 @@ AUTO GENERATED CODE, DO NOT EDIT!
 Created by `pissparser` 0.0.0.01.31z.z.666 alpha beta gamma
 May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 """
-
-##task 309925
-##taskwork 85181 spermageddon / oarbone_model - Kjetil  B. (2023-04-01) FALSE
-##taskgroup 1875
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
+
+
+
+"""
+NEW: arctic_aqua_screen/PRODUSENT* -  (2023-04-03)
+NEW: arctic_aqua_screen/PROSJEKTLEDER/LINE PRODUCER* - UTVIKLING: LINE PROD (2023-04-03)
+NEW: arctic_aqua_screen/ANIMATØR 1* -  (2023-04-03)
+NEW: arctic_aqua_screen/DESIGN* -  (2023-04-03)
+NEW: sykehusbarn/DESIGN* - Plakater In-House (2023-04-11)
+NEW: newposes/ANIMATØR 1* -  (2023-04-11)
+NEW: newposes/COMP* -  (2023-04-11)
+NEW: newposes/LIGHT* -  (2023-04-11)
+NEW: newposes/PRODUKSJONSLEDER* -  (2023-04-11)
+NEW: frode/ANDRE KOSTNADER* -  (2023-04-11)
+NEW: 2023_sovgodt/PRODUKSJONSLEDER* -  (2023-04-11)
+NEW: 2023_sovgodt/ANIMASJONSREGI* -  (2023-04-11)
+NEW: 2023_sovgodt/MANUSKRIPT* -  (2023-04-11)
+NEW: 2023_sovgodt/STORYBOARD* -  (2023-04-11)
+NEW: newposes/ANIMASJONSREGI* -  (2023-04-11)
+NEW: newposes/DESIGN* -  (2023-04-11)
+NEW: lindgren_lystiggjok/LAYOUT* -  (2023-04-12)
+
+
+[(tg.code, int(tg.id)) for tg in NEW]
+[(u'PRODUSENT*', 1876),
+ (u'PROSJEKTLEDER/LINE PRODUCER*', 1877),
+ (u'ANIMAT\xd8R 1*', 1878),
+ (u'DESIGN*', 1879),
+ (u'DESIGN*', 1880),
+ (u'ANIMAT\xd8R 1*', 1881),
+ (u'COMP*', 1882),
+ (u'LIGHT*', 1883),
+ (u'PRODUKSJONSLEDER*', 1884),
+ (u'ANDRE KOSTNADER*', 1885),
+ (u'PRODUKSJONSLEDER*', 1886),
+ (u'ANIMASJONSREGI*', 1887),
+ (u'MANUSKRIPT*', 1888),
+ (u'STORYBOARD*', 1889),
+ (u'ANIMASJONSREGI*', 1890),
+ (u'DESIGN*', 1891),
+ (u'LAYOUT*', 1892)]
+ """
 
 if __name__=='__main__':
     # Add this version of Qshot to top of sys.path when running this file directly
@@ -150,7 +188,10 @@ class SyncParty(object):
             if prettify('', ac['label'])==tgd.label:
                 tg.label = ''
             else:
-                SET_VALUE(tg, 'label', ac['label'])
+                if tg.id==1290 and tg.projectname=='spermageddon' and tg.qshot_type=='Sequence':
+                    print('Skip stupid anim hack')
+                else:
+                    SET_VALUE(tg, 'label', ac['label'])
 
             # qshot_type step asset_type
             for ac_col, tgd_col in [
@@ -189,14 +230,18 @@ def SET_VALUE(taskgroup, column, new_value):
             and not taskgroup.NEW:
             # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
             try:
-                print("setattr %s/%s %s: '%s'>'%s'"
+                print(u"setattr %s/%s %s: '%s'>'%s'"
                       % (taskgroup._nfi_category,
-                         taskgroup.nfi_name,
+                         taskgroup._nfi_name,
                          column,
                          old_value,
                          new_value))
             except:
-                taskgroup
+                print("setattr %s/%s %s (unicode fail)"
+                      % (taskgroup._nfi_category,
+                         taskgroup._nfi_name,
+                         column))
+            taskgroup
         taskgroup[column] = new_value
 
 

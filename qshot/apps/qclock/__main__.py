@@ -45,7 +45,7 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 if not DEV:
 	now = datetime.datetime.now()
 	try:
-		# Add logging handlers to write log messages tothe console, and to broadcast
+		# Add logging handlers to write log messages to the console, and to broadcast
 		# them on the network (for use in LogWindow)
 		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 		loggers.addSocketHandler(qslog)

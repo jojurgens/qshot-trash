@@ -343,7 +343,7 @@ class QClock(app_core.App):
 		for task in tasks:
 			params = {
 				'user': qshot._entity_hash(self.context.user),
-				'task': task,
+				'task': qshot._entity_hash(task),
 				'date': date.strftime('%Y-%m-%d')
 			}
 			# Fetch or create TaskWork entries for given tasks

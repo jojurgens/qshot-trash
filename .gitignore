@@ -67,3 +67,4 @@ credentials.py
 /qshot/lib/qpath/_py3path.py
 qshot/.DS_Store
 *.db
+daniels_funky_credentials.py

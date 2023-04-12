@@ -111,7 +111,7 @@ class ActivityApp(app_core.App):
 			self._log.debug('context: Refresh activities')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
-			assert active_project
+			#assert active_project
 			activities = api.taskgroups.get_taskgroups(
 			    project = active_project,
 			    week = self._parent_app.context.week,

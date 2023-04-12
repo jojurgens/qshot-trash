@@ -410,11 +410,11 @@ class ProjectDetails(QtGui.QWidget):
 			self.thumbnail.setImage(None)
 		elif rows[0]['_thumbnail']:
 			thumbnail = qshot.thumbnail.extract_thumbnail(rows[0])
-			if '%' in thumbnail['thumbnail_path']:
+			if thumbnail.get('thumbnail_path') and '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \
 				    % thumbnail['thumbnail_sizes'][0][0]
 			else:
-				thumbpath =  thumbnail['thumbnail_path']
+				thumbpath =  thumbnail.get('thumbnail_path')
 			self.thumbnail.setImage(thumbpath)
 
 	def get_values(self):

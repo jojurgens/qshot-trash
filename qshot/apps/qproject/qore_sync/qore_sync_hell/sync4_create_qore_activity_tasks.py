@@ -52,7 +52,7 @@ def sync4_create_qore_activity_tasks():
 
     users = {usr.id: usr for usr in User.find()}
 
-    tasks = Task.query(
+    taskquery = Task.query(
         joined_load=['users']
         ).filter(
             Task.asset_id==None,
@@ -61,8 +61,8 @@ def sync4_create_qore_activity_tasks():
             Task.project_id.notin_([213, 66, 1001]), # ignore bunch of very old tasks
             #Task.custom_task==False
         ) # type: list[Task]
-    print_query(tasks, skip_columns=False)
-    task = tasks.all()
+    print_query(taskquery, skip_columns=False)
+    tasks = taskquery.all()
 
     taskdict = {}
     for t in tasks:

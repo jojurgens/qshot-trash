@@ -29,6 +29,9 @@ from qshot.sql.session import get_engine
 from qshot.sql.model import Task
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import FUCK_THIS, chunks
 
+from qshot.sql import events
+events.NO_EVENTS2 = False
+
 FAEN_I_HELVETE = ''
 
 TASKWORK_TASK_QUERY = """
