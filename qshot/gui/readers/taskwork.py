@@ -1,19 +1,11 @@
 from __future__ import print_function, division
 from qshot.qsix import map2
-import time
 import datetime as dt
 
 import qshot
 from qshot import api, constants as c
-##import qshot.config as CONFIG
-##import qshot.sql.model as m
-##import qshot.sql.helpers as sqh
-##import qshot.config.tasks as config_tasks
 from qshot import loggers
 PRTIME= loggers.print_timing
-
-##_NO_VALUE = qshot._NO_VALUE
-##import qshot.config.dbconfig as dconf
 
 HRS_PER_DAY = 7.5 # dbconfig
 
@@ -40,9 +32,15 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 				# The timelogs are linked to sequence tasks, while here we're dealing
 				# with tasks linked to shots. We need to find all corresponding shot
 				# tasks for shots in each sequence
-				if t['shot_id'] not in shots_seqs:
-					print('inject_taskwork_data: Missing shot id %i (task %s)' % (t['shot_id'], t['code']))
-					continue
+				# 3.10.1 - oh i dont know...
+				"""
+				## if t['shot_id'] not in shots_seqs:
+				## 	print('inject_taskwork_data: Missing shot id %i (task %s)' % (t['shot_id'], t['code']))
+				## 	continue # (t['entity']['sequence_id'], t['step']) in shots_seqs
+				#sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
+				sequence_id = t['entity']['sequence_id'] # did this change in qshot 3.10?
+				"""
+				#sequence_id = t['entity']['sequence_id'] # did this change in qshot 3.10?
 				sequence_id = shots_seqs[t['shot_id']] # dict saved above of shots/seqs
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
@@ -117,7 +115,7 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 def get_taskworks(link_type, tasks, use_seq_id=True):
 	if not tasks:
 		return {}, None
-	if link_type in ('Sequence', 'Asset', 'Qore'):
+	if link_type in ('Sequence', 'Asset', 'Qore'): # 3.10.1 - added Qore
 		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
 		                  ' FROM TaskWork WHERE task_id IN (%s)'
 		                  % ', '.join([ str(t['id']) for t in tasks]))
@@ -127,11 +125,20 @@ def get_taskworks(link_type, tasks, use_seq_id=True):
 			taskworks.setdefault(tw['task_id'], [])
 			taskworks[tw['task_id']].append(tw)
 		return taskworks, None
+
 	elif link_type=='Shot':
-		shots_seqs, taskworks = get_seqshot_taskworks(tasks)
+		# 3.10.1
+		taskworks, shots_seqs = get_seqshot_taskworks(tasks, use_seq_id)
 		return (taskworks, shots_seqs)
 	else:
 		raise ValueError("Unknown task type: '%s'" % link_type)
+
+	## pre 3.10.1
+	#else:
+	#	if link_type!='Shot':
+	#		link_type
+	#	taskworks, shots_seqs = get_seqshot_taskworks(tasks, use_seq_id)
+	#	return (taskworks, shots_seqs)
 
 def get_seqshot_taskworks(tasks, use_seq_id=True):
 	# This is isnanely confusing, but it works and I'm too scared to refactor
@@ -141,9 +148,13 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 	# hook up the seq taskworks to the corresponding shot tasks.
 
 	steps = list(set(t['step'] for t in tasks))
+	"""
 	shot_ids = list(set(t['shot_id'] for t in tasks if t['shot_id']))
 	if not shot_ids:
 		return {}, {}
+	"""
+
+	shot_ids = list(set(t['shot_id'] for t in tasks))
 
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots
@@ -238,10 +249,12 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 		# Qore tracks hours, not days - whereas that idiot Jurgens decided to
 		# track work by days when he implemented tasks back on Knutsen 1
 		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
+		
 		if t['link_type']=='Qore':
 			remain2_hours = 0
 		else:
 			remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
+		
 	else:
 		worked2_hours = remain2_hours = 0
 
