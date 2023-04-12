@@ -933,14 +933,55 @@ class EntityList(_List_BaseClass, _basebase):
 		"""
 		Execute query without any funky magic - just return dicts,
 		not entity instances, and don't add any custom data to result."""
-		querystring = _sqh.format_query(self._queryset.query, pretty=False)
+		query = self._queryset.query
+
+		querystring = _sqh.format_query(query, pretty=False)
 
 		connection = _db.ConnectionWrapper(connection = connection,
-		                                   session = session,
-		                                   _timing=self._timing)
+										   session = session,
+										   _timing=self._timing)
 
 		result = connection._execute_query(querystring,
-		                                   query_name = query_name or self._queryset._query_name)
+										   query_name = query_name or self._queryset._query_name)
+
+		if _qshot._SQLA_PARAMETRIC:
+			# One big scary experiment
+
+			from sqlalchemy.dialects import mysql
+			from qshot.sql.helpers import _sq_exe
+
+			# compile the SQLAlchemy query.statement into an SQL string # using the MySQL dialect
+			statement = query.statement.compile() # (dialect=mysql.dialect())
+
+			# the parameters used in the compiled SQL statement, if any
+			params = statement.params
+
+			# hack
+			querystr = str(statement).replace('"', '')
+
+			if params:
+				for key in params:
+					# Replace the placeholder [POSTCOMPILE_key] in the SQL statement with
+					# the actual parameter name preceded by a colon, which is the syntax
+					# for parameterized queries in SQLAlchemy.
+					postcompile_str = '([POSTCOMPILE_%s])' % key
+					querystr = querystr.replace(postcompile_str, ':'+key)
+
+			if 'JOIN Asset ON Assetfile.asset_id = Asset.id' in querystr:
+				# This query, from qshot.reader4.find_2018() is known to not work
+				pass
+			else:
+				try:
+					result2 = _sq_exe(querystr, params=params)
+					if result:
+						key = 'id' if 'id' in result[0] else list(result[0].keys())[0]
+						assert sorted([x[key] for x in result]) \
+							   == sorted([x[key] for x in result2])
+					print("HAPPY FUCKBUNNIES")
+				except:
+					print('FAIL', str(querystr))
+
+
 		if return_result_only:
 			return result
 		return querystring, connection, result
@@ -1257,3 +1298,10 @@ class EntityList(_List_BaseClass, _basebase):
 				raise qshot.exc.QueryRefactorError(RELX+key)
 			setattr(self, RELX+key, func())
 		return getattr(self, RELX+key)
+
+##if _qshot._SQLA_PARAMETRIC:
+##	from sqlalchemy import event
+##	@event.listens_for(Query, 'post_compile')
+##	def modify_sql(query):
+##		# Access the compiled SQL statement and modify it
+##		query.statement = query.statement + " /* Custom Comment */"
