@@ -60,10 +60,14 @@ def get_credentials():
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
 		sys.path.pop(0)
+	if os.getenv('QAPI_URL'):
+		API_URLS = [os.getenv('QAPI_URL')]
 	return API_URLS, API_NAME, API_KEY
 
 API_URLS, API_NAME, API_KEY = get_credentials()
-##API_URLS = ['http://localhost/qapi/v1']
+
+# Uncomment this to replace with debug credentials
+## from qshot.lib.daniels_funky_credentials import API_URLS, API_NAME, API_KEY
 
 
 class DanielsFunkyWrapper(object):
@@ -79,7 +83,8 @@ class DanielsFunkyWrapper(object):
 			decoder=self._json_decoder if decode_json else None
 		)
 
-	def post(self, url, data, content_type='application/json', encode_json=True, decode_json=True):
+	def post(self, url, data, content_type='application/json',
+			 encode_json=True, decode_json=True):
 		if encode_json:
 			data = json.dumps(data)
 			##				  default=_json_serialize,
@@ -144,6 +149,7 @@ class DanielsFunkyWrapper(object):
 
 		return r
 
+
 def request(endpoint, *args, **kwargs):
 	return_data = kwargs.pop('return_data', True)
 	url = kwargs.pop('url', API_URLS[0])
@@ -156,7 +162,10 @@ def request(endpoint, *args, **kwargs):
 		params = kwargs
 
 	tm = time.time()
+
 	client = DanielsFunkyWrapper()
+
+	tm = time.time()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 	print('INFO: %s %s' % (url, params))
 	if params:
@@ -171,6 +180,7 @@ def request(endpoint, *args, **kwargs):
 		return result # type: dict | list
 _api_request = request
 
+
 ##if __name__=='__main__':
 ##	data = {
 ##		'subject': 'QPublish Nagging',
@@ -182,5 +192,5 @@ _api_request = request
 
 if __name__=='__main__':
 	import pprint
-	kuk = request('qshot/qshot_info')
+	kuk = request('qclock/qshot/info')
 	pprint.pprint(kuk)

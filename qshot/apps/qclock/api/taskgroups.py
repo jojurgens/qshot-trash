@@ -30,8 +30,9 @@ def get_projects(state='active'):
 
 	if qshot.REST_NO_SQLA:
 		qs_projects = qshot._api_request(
-			'qshot/find', {
+			'qclock/qshot/projects', {
 				'entity_type': 'Project',
+				'add_custom_columns': True,
 				'columns': ["id", "code", "name", "year",
 							"project_type", "status", "qshot"],
 				'filters': filters

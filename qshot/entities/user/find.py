@@ -22,7 +22,8 @@ class CachedQueries(object):
 		if extra_columns:
 			columns += extra_columns
 		if qshot.REST:
-			users = qshot._api_request('qshot/find', type='User', columns=columns, filters=[])
+			users = qshot._api_request('qclock/qshot/users',
+									   columns=columns, filters=[])
 		else:
 			querystr = ("SELECT %s"
 						" FROM User WHERE retired=0 ORDER BY code"
