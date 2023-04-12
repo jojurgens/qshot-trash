@@ -219,6 +219,9 @@ class OmniPlanWriter(CsvWriter):
 				  project_subfolder=False,
 				  projectname=''):
 		args = {k:v for k, v in locals().copy().items() if k!='self'}
+		if '__class__' in args:
+			# Completely bizarre py 3 behaviour. I really have NO idea
+			args.pop('__class__')
 		fp = super(OmniPlanWriter, self)._filepath(**args)
 		fp = fp.parent / 'omniplan-' + fp.name
 		return fp

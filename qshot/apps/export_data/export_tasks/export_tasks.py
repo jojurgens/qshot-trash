@@ -390,8 +390,7 @@ class TaskEntry(qshot.sdict):
 					print("user not set, using usernames '%s' on %s" % (t.usernames, t))
 				data['assignee'] = t.usernames.replace(',', ';')
 				data['assignee_id'] = ''
-		"""
-		if t.users:
+		elif t.users:
 			# There's quite a bunch of ways that names are stored in the
 			# database. `shortname` is what the users see in Qshot, but
 			# usually the most correct one is `ms_project_name`, which matches
@@ -406,7 +405,7 @@ class TaskEntry(qshot.sdict):
 		else:
 			data['assignee'] = ''
 			data['assignee_id'] = ''
-		"""
+
 		if self._link_type=='Asset':
 			data['asset_type'] = t.asset.type  # shots not implemented here yet
 		else:
@@ -539,3 +538,4 @@ if __name__=="__main__":
 
 
 #  omniplan Asset kardemommeby \\qfile02\pipeline\Schedule\qshot_dump
+# -format omniplan -entity_type Asset -project sabeltann2 -output_dir C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
