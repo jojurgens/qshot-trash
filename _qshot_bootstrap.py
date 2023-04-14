@@ -561,6 +561,39 @@ def locate_imagemagick():
 	else:
 		return server_dir
 
+def validate_install():
+	"""
+	Helper functions that checks if the most important packages required
+	by Qshot are available, and prints various Python path info.
+	"""
+	print('QShot version is {}'.format(__version__))
+	print('\nRunning %s' % sys.executable)
+	print(sys.version)
+	print('-'*80)
+	# test various imports
+	errors = []
+	try:
+		import _init_qt
+		if not _init_qt.QT_VERSION:
+			errors.append('Failed to import any version of Qt')
+	except:
+		errors.append('Failed to import _init_qt.py')
+	try:
+		import pymysql
+	except:
+		errors.append('Failed to import any version of pymysql')
+	try:
+		import sqlalchemy
+	except:
+		errors.append('Failed to import any version of sqlalchemy')
+
+	if errors:
+		print('Disastrous errors were encountered:\n\t%s' % '\n\t'.join(errors))
+
+	print("\nPYTHONPATH='%s'" % os.getenv('PYTHONPATH'))
+	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
+	print('-'*80)
+
 
 if __name__ == '__main__':
-	print('QShot version is {}'.format(__version__))
+	validate_install()
