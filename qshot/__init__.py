@@ -81,7 +81,7 @@ _SQLA_PARAMETRIC = 'dev' in __file__ and USERNAME=='jo.jurgens'
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
 _PROJECT_DETAILS = False
-_PROJECT_FORM = False
+_PROJECT_FORM = True
 
 _SHOTS_USE_VERSION_AUDIO = False
 

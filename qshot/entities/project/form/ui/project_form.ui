@@ -220,7 +220,7 @@
                      </size>
                     </property>
                     <property name="text">
-                     <string>Agency</string>
+                     <string>Campaign</string>
                     </property>
                     <property name="alignment">
                      <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -228,7 +228,7 @@
                    </widget>
                   </item>
                   <item row="1" column="1">
-                   <widget class="FormLineEdit" name="w_agency">
+                   <widget class="FormLineEdit" name="w_campaign">
                     <property name="minimumSize">
                      <size>
                       <width>0</width>
@@ -379,7 +379,7 @@
                    </widget>
                   </item>
                   <item row="0" column="1">
-                   <widget class="FormLineEdit" name="w_client">
+                   <widget class="FormLineEdit" name="w_brand">
                     <property name="minimumSize">
                      <size>
                       <width>0</width>
@@ -947,11 +947,21 @@
                       <property name="alignment">
                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                       </property>
+                      <property name="dateTime">
+                       <datetime>
+                        <hour>0</hour>
+                        <minute>0</minute>
+                        <second>0</second>
+                        <year>1945</year>
+                        <month>5</month>
+                        <day>8</day>
+                       </datetime>
+                      </property>
                       <property name="date">
                        <date>
                         <year>1945</year>
                         <month>5</month>
-                        <day>10</day>
+                        <day>8</day>
                        </date>
                       </property>
                       <property name="displayFormat">
@@ -1414,8 +1424,8 @@
   </customwidget>
  </customwidgets>
  <tabstops>
-  <tabstop>w_client</tabstop>
-  <tabstop>w_agency</tabstop>
+  <tabstop>w_brand</tabstop>
+  <tabstop>w_campaign</tabstop>
   <tabstop>w_name</tabstop>
   <tabstop>w_code</tabstop>
   <tabstop>w_year</tabstop>

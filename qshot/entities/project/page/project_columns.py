@@ -34,7 +34,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('brand',            '',               'str',      True,     cellValueMenu),
 		    ('campaign',          '',              'str',      True,     cellValueMenu),
 		    ('client',            'Client (old)',  'str',      True,     {'hidden': True, 'private': True}),
-		    ('agency',            '',              'str',      True,     cellValueMenu),
+		    #('agency',            '',              'str',      True,     cellValueMenu),
 		    ('name',              'Name',          'str',      True,     {'textColor': color.Color2('lightblue')}),
 		    ('code',              'Code',          'str',      True,     {'alwaysVisible': True}),
 		    ProjectTechniqueColumn(gridConfig=self.gridConfig),
@@ -46,7 +46,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('department',        '',              'int',      False,     {'hidden': True,
 		                                                                   'dataSetter': departmentDataSetter,
 		                                                                   'cellContextMenu': departmentMenuFactory,
-		                                                                                                                               'showMenuOnDoubleClick': True,}),
+																		   'showMenuOnDoubleClick': True,}),
 
 		    ('resolution',        '',              'str',      True,     cellValueMenu),
 		    ('fps',               '',              'int',      True,     {'hidden': False}),

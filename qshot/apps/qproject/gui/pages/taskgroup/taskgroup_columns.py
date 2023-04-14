@@ -29,27 +29,48 @@ class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
 
 	_default_columns_settings = {
 		'order': [
-			'projectname', 'code', '_qore_activity_name',
-			'id', 'fm', 'tb',
-			'_nfi_number', '_nfi_category', '_nfi_name',
+			'projectname',
+			'_nfi_category', '_nfi_name', '_nfi_number', 'label',
 			'start_date', 'end_date', 'ended',
 			'qshot_type', 'asset_type', 'step',
+			'billable',
 		],
 		'labels': {
 			'_qore_activity_name': 'Qore Label',
 			'projectname': 'Project'
 		},
 		'widths': {
-			'_qore_activity_name': 99,
+			'_fm_number': 61,
+			'_nfi_category': 148,
+			'_nfi_name': 94,
+			'_nfi_number': 64,
 			'asset_type': 53,
+			'billable': 60,
+			'category': 63,
 			'code': 124,
 			'created_at': 86,
+			'created_by_id': 81,
+			'created_by_str': 84,
 			'end_date': 87,
-			'entity_type': 70,
-			'projectname': 95,
+			'ended': 60,
+			'errors': 196,
+			'fm': 35,
+			'id': 35,
+			'label': 93,
+			'order': 60,
+			'project_id': 61,
+			'projectname': 96,
+			'qshot_type': 75,
 			'start_date': 87,
-			'step': 60
-		},
+			'step': 49,
+			'sync_date': 75,
+			'sync_status': 89,
+			'taskgroupdefault_id': 116,
+			'tb': 35,
+			'updated_at': 103,
+			'updated_by_id': 90,
+			'updated_by_str': 103
+			},
 		'delegates': {
 			'code': CodeDelegate
 		},

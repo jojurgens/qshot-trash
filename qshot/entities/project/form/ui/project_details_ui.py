@@ -1,3 +1,4 @@
+
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
@@ -643,7 +644,7 @@ class Ui_FormDriteBolle(object):
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
 
 		self.retranslateUi(FormDriteBolle)
-		self.singleShot.clicked[bool].connect(self.button_create_take.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.button_create_take.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(FormDriteBolle)
 
 	def retranslateUi(self, FormDriteBolle):
