@@ -103,14 +103,19 @@ def get_settings():
 
 	else:
 		if os.name=="posix":
+			DATABASE_SETTINGS = {}
 			if os.path.exists('/Volumes/pipeline/pipeline/qscripts/studio/database_settings.py'):
-				try:
-					sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
-					from database_settings import DATABASE_SETTINGS # type: ignore
-					sys.path.pop(0)
-					assert 'hostname' in DATABASE_SETTINGS.keys()
-				except:
-					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+				sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
+				from database_settings import DATABASE_SETTINGS # type: ignore
+				sys.path.pop(0)
+				assert 'hostname' in DATABASE_SETTINGS.keys()
+			else:
+				sys.path.pop(0)
+				# Hack - This doesnt work on Jos Mac yet
+				sys.path.insert(0, os.path.expandvars("$HOME"))
+				from database_settings import DATABASE_SETTINGS # type: ignore
+				sys.path.pop(0)
+				assert 'hostname' in DATABASE_SETTINGS.keys()
 		elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 			try:
 				sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')

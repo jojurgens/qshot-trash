@@ -51,22 +51,25 @@ def get_credentials():
 			sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
 			from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
 			sys.path.pop(-1)
-		else:
-			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-			# /Users/jojurgens/Documents/super_secret_password.py
-			from super_secret_password import API_URLS, API_NAME, API_KEY # type: ignore
-			sys.path.pop(-1)
+	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+		try:
+			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+			from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
+			sys.path.pop(0)
+		except:
+			print("Something is wrong with your QMenu installation. Please tell pipeline/IT")
 	else:
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
 		sys.path.pop(0)
+
 	if os.getenv('QAPI_URL'):
 		API_URLS = [os.getenv('QAPI_URL')]
 	return API_URLS, API_NAME, API_KEY
 
 API_URLS, API_NAME, API_KEY = get_credentials()
 
-# Uncomment this to replace with debug credentials
+# Uncomment this to replace with debug credentials (if the file actually exists)
 ## from qshot.lib.daniels_funky_credentials import API_URLS, API_NAME, API_KEY
 
 
