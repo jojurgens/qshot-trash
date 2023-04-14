@@ -77,11 +77,14 @@ class Page(entity_page.EntityPage,
 				bottomBar.hide()
 	"""
 
-	def _after_self_selected(self, previous_page, **kwargs):
+	# Always reload when going to Task page # dbconfig
+	"""
+	def _after_page_selected(self, previous_page, **kwargs):
 		if hasattr(self, 'ENTITY_LIST2'):
 			# always reload when going to Task page # dbconfig
 			self.reloadGridFromPage('_after_page_selected')
 		super(Page, self)._after_page_selected(previous_page, **kwargs)
+	"""
 
 
 	def _after_grid_selection_changed(self, view, rows):

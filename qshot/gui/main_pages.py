@@ -273,8 +273,10 @@ class PageManager(QtGui.QWidget):
 			if after_switch_args:
 				headerWidget = self.parent().parent().gui#.widget
 				headerWidget.setActive(False)
-				# breakpoint 2017-11-01
-				previous_page._after_page_selected('unused_argument', **after_switch_args)
+
+				# If a page is supposed to load data after having been built, do that now.
+				previous_page._after_page_selected(**after_switch_args)
+
 				headerWidget.setActive(True)
 			return previous_page
 
@@ -291,7 +293,7 @@ class PageManager(QtGui.QWidget):
 				except:
 					# fails in Nuke
 					pass
-			# dont try to load page if it is already selected
+			# Don't try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				##self._log.debug('same page 0')
 				return previous_page

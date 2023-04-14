@@ -5,7 +5,6 @@ import qshot
 from .projects import default_projects
 
 
-MAIL = ['qshotmail@gmail.com', 'Qvisten123']
 
 _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',
@@ -16,6 +15,16 @@ _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 
 QPROJECT_HEADER = False # show link to qproject pages in top navbar
 QPROJECT_MENU = True # show link to qproject pages in top navbar
+
+VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
+
+# **************************************************************************************
+
+# A whole bunch of the below might be redundant. Will clean it all up eventually.
+# Anything shown above should be okay as of 2023
+
+MAIL = ['qshotmail@gmail.com', 'Qvisten123']
+
 # This has been moved to `studio`
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile02\feature'
@@ -42,7 +51,6 @@ class drives(object):
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 
-VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 
 SHOW_GRID_FOCUS = qshot.DEBUGMODE
 

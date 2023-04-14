@@ -776,7 +776,6 @@ class EntityPage(object):
 
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':
-				#print 'HACK: self.loadManager.loadSubtabs(rows)'
 				return
 			self.loadManager.loadSubtabs(rows)
 
@@ -805,7 +804,7 @@ class EntityPage(object):
 
 	def __pages(self): pass
 
-	def _after_page_selected(self, setUrl=None, **kwargs):
+	def _after_page_selected(self, **kwargs):
 		"""
 		Called by PageManager.setPageXXX(). Page has already been switched to and built when this is called.
 
@@ -821,9 +820,6 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
-		##if setUrl not in  (None, '', 'setUrl'):
-		##	self.setUrl(setUrl)
-		##else:
 		initial_load_ok = True
 		if kwargs.get('cancel_initial_load'):
 			initial_load_ok = False
@@ -851,9 +847,7 @@ class EntityPage(object):
 
 			self._initialLoad()
 
-		# Emitting `page_selected` will make Qshot save preferences. This made Qshot
-		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
-		# Let's see how it goes.
+		# Emitting `page_selected` will make Qshot save preferences.
 		self.widget.signal_command.emit('page_selected', {})
 
 		# ----------------------------------------------------------------------
@@ -1161,6 +1155,7 @@ class EntityPage(object):
 		elif operation==c.PASTE_IMAGE:
 			paths = []
 			mimedata = QtGui.QApplication.clipboard().mimeData()
+			qshot._PY3_ERRORS.append('Internal C++ object (PySide2.QtCore.QMimeData) already deleted')
 			if mimedata.hasImage():
 				paths = Path(Path().tempdir(),
 				             'qshot_pasted_images/img.png').append_date(now=True) # type: Path

@@ -46,6 +46,10 @@ def get_projects(state='active'):
 
 	projects = []
 	for prj in qs_projects:
+		if 'bukkene' in prj['code'].lower():
+			print(prj['code'])
+		if prj['code'].lower()=='lansering':
+			print(prj['code'])
 		prj.pop('__custom_columns', None)
 		if not prj['count_taskgroups']:
 			continue

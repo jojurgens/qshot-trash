@@ -22,7 +22,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.10-beta.jpg'
+_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -147,7 +147,6 @@ else:
 		}
 	else:
 		#from PyQt6.QtCore import QT_VERSION_STR, PYQT_VERSION_STR
-
 		QT_VERSIONDATA = {
 			'binding': QT_VERSION,
 			'binding_version': QtCore.PYQT_VERSION_STR,
@@ -226,7 +225,7 @@ class _SplashScreenDummy(object):
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = True
 _TEXT_COLOR = 'black'
-_MAX_DIMENSIONS = (700, 700) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (600, 600) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
@@ -330,7 +329,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 	if not _QT6:
 		# figure out later
 		screenGeometry = QtGui.QDesktopWidget().screenGeometry()
-		if screenGeometry.width() < 2000:
+		if screenGeometry.width() < 2000 and max_dimensions!=(None, None):
 			splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
 										   Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)

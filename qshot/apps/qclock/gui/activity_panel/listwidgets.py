@@ -295,7 +295,7 @@ class ProjectList(ItemList):
 	def _displayValue(self,
 					  data # type: ActivityPanelProject
 					  ):
-		return data.pp_code
+		return data.pp_name
 
 	def _getIcon(self,
 				 data # type: ActivityPanelProject

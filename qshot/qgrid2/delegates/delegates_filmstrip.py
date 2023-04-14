@@ -483,7 +483,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				                    320: 180,
 				                    #512: 288, # deprecated thumbnail size+
 				                    720: 405
-				                    }[thumbOrigWidth]
+				                    }.get(thumbOrigWidth, 111)
 			else:
 				thumbOrigHeight = 111
 		if not thumbOrigWidth:

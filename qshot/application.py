@@ -36,7 +36,7 @@ class QshotApp(qshot.core.Application):
 
 
 	def thumbnail_command(self, operation, entities, callback=None):
-		qshot.RAISE_HELL('old app thumbnail_command()')
+		print('old app thumbnail_command()')
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
@@ -67,7 +67,7 @@ class QshotApp(qshot.core.Application):
 		return self.page().projectname
 
 	def get_entity_type(self, entities):
-		qshot.RAISE_HELL('old app get_entity_type()')
+		print('old app get_entity_type()')
 		if not entities:
 			raise qshot.exc.ArgumentError('No entities specified')
 		typ = [e['entity_type'] for e in entities]
