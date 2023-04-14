@@ -13,6 +13,9 @@ _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'randi.vedeld', 'morten.overlie', 'yaprak.morali', 'kristian.karijord',
 		 'henrik.linnes', 'juilja.scura', 'nimesh.zala', 'ase.royset')
 
+
+QPROJECT_HEADER = False # show link to qproject pages in top navbar
+QPROJECT_MENU = True # show link to qproject pages in top navbar
 # This has been moved to `studio`
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile02\feature'

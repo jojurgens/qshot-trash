@@ -163,11 +163,14 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 				""")
 
 	def toggleBar(self, qproject=False):
-		qprojectCurrent = self.subTopBar_qproject.isVisible()
-		self.subTopBar.setVisible(not qproject)
-		self.subTopBar_qproject.setVisible(qproject)
-		if not qproject and qprojectCurrent:
-			QtGui.QApplication.processEvents()
+		if qsconfig.QPROJECT_HEADER is False:
+			self.subTopBar_qproject.hide()
+		else:
+			qprojectCurrent = self.subTopBar_qproject.isVisible()
+			self.subTopBar.setVisible(not qproject)
+			self.subTopBar_qproject.setVisible(qproject)
+			if not qproject and qprojectCurrent:
+				QtGui.QApplication.processEvents()
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -518,7 +521,6 @@ class ProjectNavBar(object):
 	class _ProjectMenuHackbang(projectmenu.ProjectMenu):
 		headerProjectMenuChanged = QtCore.pyqtSignal(object, str)
 		def _projectSelected(self, project, icon):
-			name = project['name'].replace('&','&&')
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
 	def __init__(self, header):
