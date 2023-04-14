@@ -49,6 +49,7 @@ MAPPING = {
 }
 
 DRY_RUN = False
+ILLEGAL_CHARS = (u'æ', u'ø', u'å', ' ', '-')
 
 def match_projects(connection=None):
 
@@ -105,21 +106,30 @@ def match_projects(connection=None):
 		if prjchanges:
 			changes.append([(qprj['code'], fprj['id']), prjchanges])
 
+	changes2 = []
 	if changes:
 		for (code, fm), columns in changes:
 			print(u'\n%s (%i)' % (code, fm))
 			for (fmcol, fm_value), (qscol, qs_value) in columns:
-				print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
+				if fmcol=='state' and qs_value=='Done' and fm_value!='Done':
+					print(u"   SKIP %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
+				else:
+					if any([x in fm_value.lower() for x in ILLEGAL_CHARS]):
+						print('No føkking way!')
+					print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
+					changes2.append(((code, fm), columns))
 	# raw_input do you wanna do shit
 	print('-'*80)
-	if changes and not DRY_RUN:
-		for (code, fm), columns in changes:
+	if changes2 and not DRY_RUN:
+		for (code, fm), columns in changes2:
 			qs_entity = qs_synced_projects[fm]
 			for (fmcol, fmval), (qscol, qsval) in columns:
-				if (fmcol=='state' and fmval=='Done') or fmcol!='state':
-					print(code, fmval)
-					qs_entity.setattr(qscol, fmval)
-					qs_entity.commit()
+				if qscol in ('code', 'path_root', 'path_unc'):
+					if any([x in fmval.lower() for x in ILLEGAL_CHARS]):
+						raise RuntimeError('No føkking way!')
+				print('set', code, fmval)
+				qs_entity.setattr(qscol, fmval)
+				qs_entity.commit()
 	return changes, fm_orphans
 
 
@@ -161,7 +171,7 @@ def _fetch_fm_projects():
 				   "  FROM qa_projects AS p, qa_projects_join_services AS services"
 				   "  WHERE services.projects_id=p.id"
 				   "    AND services.services_id=17")
-	
+
 	#			   "    AND services.status != 'disabled'"
 	fm_projects = execute_fm_query(querystr)
 
