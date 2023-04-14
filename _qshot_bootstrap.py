@@ -16,11 +16,16 @@ __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
 _STARTED = datetime.datetime.now()
-if os.name!='nt':
-	# fixme: look for a user file...
-	USERNAME = 'jo.jurgens'
+
+if os.name=='posix':
+	auth_file = os.getenv("HOME") + "/qnameset.txt"
+	if os.path.exists(auth_file):
+		with open(os.getenv("HOME") + "/qnameset.txt", "r") as f:
+			USERNAME = f.read()
+	else:
+		USERNAME = ''
 else:
-	USERNAME = os.getenv('USER', os.getenv('USERNAME', '')).lower() # huh - no username some times when called from Deadline
+	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
@@ -35,7 +40,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 
 
 # =============================================================================
