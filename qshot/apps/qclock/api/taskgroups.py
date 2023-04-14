@@ -51,7 +51,7 @@ def get_projects(state='active'):
 		if prj['code'].lower()=='lansering':
 			print(prj['code'])
 		prj.pop('__custom_columns', None)
-		if not prj['count_taskgroups']:
+		if not prj.get('count_taskgroups', 1): # missing on mac, deal with later
 			continue
 		prj['_is_qshot'] = prj['qshot']
 

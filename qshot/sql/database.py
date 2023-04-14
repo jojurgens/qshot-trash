@@ -102,30 +102,38 @@ def get_settings():
 		}
 
 	else:
+		#if 'dev' in __file__:
+		#W	DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 		if os.name=="posix":
-			DATABASE_SETTINGS = {}
-			if os.path.exists('/Volumes/pipeline/pipeline/qscripts/studio/database_settings.py'):
-				sys.path.insert(0, '/Volumes/pipeline/pipeline/qscripts/studio')
-				from database_settings import DATABASE_SETTINGS # type: ignore
-				sys.path.pop(0)
-				assert 'hostname' in DATABASE_SETTINGS.keys()
-			else:
-				sys.path.pop(0)
-				# Hack - This doesnt work on Jos Mac yet
-				sys.path.insert(0, os.path.expandvars("$HOME"))
-				from database_settings import DATABASE_SETTINGS # type: ignore
-				sys.path.pop(0)
-				assert 'hostname' in DATABASE_SETTINGS.keys()
-		elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+			# Mac credentials must be saved on the actual machine
 			try:
-				sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+				sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
 				from database_settings import DATABASE_SETTINGS # type: ignore
-				sys.path.pop(0)
-				assert 'hostname' in DATABASE_SETTINGS.keys()
-			except:
-				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+			except Exception as err:
+				print(repr(err))
+				try:
+					# temp hack for machines missing proper Joseph
+					sys.path.append(os.getenv("HOME"))
+					from database_settings import DATABASE_SETTINGS # type: ignore
+				except Exception as err:
+					print(repr(err))
+					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+
+			sys.path.pop(-1)
+
 		else:
-			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+			# Windows credentials are read from the server. Maybe have a local copy
+			# for cases where the server is down, so people NOT using the server can still do their thing
+			if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+				try:
+					sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+					from database_settings import DATABASE_SETTINGS # type: ignore
+					sys.path.pop(0)
+					assert 'hostname' in DATABASE_SETTINGS.keys()
+				except:
+					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+			else:
+				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 		if _TEST_DB:
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'

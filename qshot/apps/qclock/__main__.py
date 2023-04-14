@@ -37,6 +37,12 @@ else:
 	_SPLASHSCREEN = None
 	DEV = False
 
+import qshot
+
+if os.name=="posix":
+	qshot.REST = True
+	qshot.REST_NO_SQLA = True
+	
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
