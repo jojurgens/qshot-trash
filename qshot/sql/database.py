@@ -28,13 +28,14 @@ import os, sys
 
 import _qshot_bootstrap
 import qshot
+import qshot.core.credentials
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
 	'user': 'qshot_user',
-	'password': '',
+	'password': 'Wouldnt YOU like to know',
 	'port': 3306,
 	'db_name': 'qshot4'
 }
@@ -82,7 +83,14 @@ def get_settings():
 		if not _SQLITE:
 			_SQLITE = True
 
-	if _DATABASE_URL:
+	if _SQLITE:
+		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+
+	elif qshot.REST_NO_SQLA:
+		print('Database access disabled')
+		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+
+	elif _DATABASE_URL:
 		# Use specific url to database
 		# fixme: fails on hostnames without . in name ('localhost', will probably work with '127.0.0.1')
 		import re
@@ -102,42 +110,11 @@ def get_settings():
 		}
 
 	else:
-		#if 'dev' in __file__:
-		#W	DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
-		if os.name=="posix":
-			# Mac credentials must be saved on the actual machine
-			try:
-				sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-				from database_settings import DATABASE_SETTINGS # type: ignore
-			except Exception as err:
-				print(repr(err))
-				try:
-					# temp hack for machines missing proper Joseph
-					sys.path.append(os.getenv("HOME"))
-					from database_settings import DATABASE_SETTINGS # type: ignore
-				except Exception as err:
-					print(repr(err))
-					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
-
-			sys.path.pop(-1)
-
-		else:
-			# Windows credentials are read from the server. Maybe have a local copy
-			# for cases where the server is down, so people NOT using the server can still do their thing
-			if os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-				try:
-					sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-					from database_settings import DATABASE_SETTINGS # type: ignore
-					sys.path.pop(0)
-					assert 'hostname' in DATABASE_SETTINGS.keys()
-				except:
-					DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
-			else:
-				DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
+nqshot.core.credentials.import_credentials()
+		DATABASE_SETTINGS = credentials.DATABASE_SETTINGS
 
 		if _TEST_DB:
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
-
 
 	return {
 		'database_settings': DATABASE_SETTINGS,
