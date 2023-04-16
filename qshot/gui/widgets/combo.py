@@ -34,7 +34,7 @@ class EntityCombo3(QtGui.QComboBox):
 			self.setObjectName(objectName)
 
 		self.key = key
-		self.displayKey = displayKey
+		self._displayKey = displayKey
 		self._firstEmpty = firstEmpty
 
 		self.currentIndexChanged.connect(self._selectionChanged)
@@ -68,7 +68,7 @@ class EntityCombo3(QtGui.QComboBox):
 		if isinstance(entry, (basestring, int, long, float)):
 			entry = {self._displayKey: str(entry)}
 
-		item = QtGui.QStandardItem(entry.get(self.displayKey,
+		item = QtGui.QStandardItem(entry.get(self._displayKey,
 											 entry.get('code', 'error-32610')))
 		item.setData(entry, Qt.UserRole)
 
@@ -105,7 +105,7 @@ class EntityCombo3(QtGui.QComboBox):
 					actualValue = x
 			if not actualValue:
 				for x in self.allData():
-					if x[self.displayKey] == value:
+					if x[self._displayKey] == value:
 						actualValue = x
 			if actualValue:
 				value = actualValue
@@ -150,11 +150,18 @@ class EntityCombo3(QtGui.QComboBox):
 		self.blockSignals(blocked)
 	_comboSetValue = lambda slf, *x, **xx: slf.setValue(*x, **xx)
 
-	def selectedData(self):
+	def selectedItem(self):
 		model = self.model()
 		current = self.currentIndex()
-		data = model.index(current, 0).data(Qt.UserRole)
-		return data
+		return model.index(current, 0)
+
+	def selectedData(self):
+		item = self.selectedItem()
+		if item:
+			return item.data(Qt.UserRole)
+		else:
+			return {}
+
 	_comboSelectedData = lambda slf: slf.selectedData()
 
 	def allData(self):

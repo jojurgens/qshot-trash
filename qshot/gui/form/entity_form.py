@@ -174,7 +174,6 @@ class Form(object):
 				self.loadForm(self.current_entity)
 			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(changed_columns)))
 
-
 	def show(self):
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(self.widget)
@@ -235,7 +234,7 @@ class FormWidget(qg.QFrame):
 		self._popupMessageWidget = None
 		self._loadingForm = False
 		self.entity_type = entity_type
-		self.schema = schema
+		self.schema = schema or SCHEMA.get(self.entity_type)
 		self._initialValues = None
 
 		self.build(uiClass)
@@ -364,7 +363,7 @@ class FormWidget(qg.QFrame):
 	# --------------------------------------------------------------------------
 	# SAVE FORM
 
-	def values(self, changed=False, changedDetailed=False):
+	def values(self, changed=False, changedDetailed=False, force=False):
 		"""
 		Get dict of values in form. Get only changed values if ``changed``,
 		or both new and original value if ``changeDetailed``.
@@ -386,7 +385,10 @@ class FormWidget(qg.QFrame):
 					values[name] = qth.getValue(widget)
 			elif (isinstance(widget, qg.QComboBox)
 				  and self.schema[name]['type'] in ('Integer', 'Float')):
-				comboValue = qth.getComboValue(widget)
+				if hasattr(widget, 'getValue'):
+					comboValue = widget.getValue()
+				else:
+					comboValue = qth.getComboValue(widget)
 				if comboValue:
 					if self.schema[name]['type'] == 'Float':
 						values[name] = float(comboValue)
@@ -402,18 +404,22 @@ class FormWidget(qg.QFrame):
 				except Exception as err:
 					print('Error on widget w_%s: %s' % (name, repr(err)))
 
-		if not self._initialValues:
+		if not self._initialValues and not force:
 			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
 			return
 
-		for k,v in values.items():
-			if k not in self._initialValues:
-				warnings.warn('key not found in _initialValues: %s' % k)
-				continue
-			if v != self._initialValues[k]:
-				if not (self._initialValues[k] is None and v==''):
-					changedValues[k] = v
-					changedValuesDetailed[k] = [self._initialValues[k], v]
+		for k, v in values.items():
+			if force:
+				changedValues[k] = v
+				changedValuesDetailed[k] = [None, v]
+			else:
+				if k not in self._initialValues:
+					warnings.warn('key not found in _initialValues: %s' % k)
+					continue
+				if v != self._initialValues[k] or force:
+					if not (self._initialValues[k] is None and v==''):
+						changedValues[k] = v
+						changedValuesDetailed[k] = [self._initialValues[k], v]
 		if changed:
 			return changedValues
 		elif changedDetailed:
@@ -456,7 +462,10 @@ class FormWidget(qg.QFrame):
 
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
-		import qshot.gui.form.form_widgets as form_widgets
+		# Very similar
+		#   qshot.gui.form.entity_form.FormWidget._connectWidgetsToSave
+		from qshot.gui.form import form_widgets
+		from qshot.gui.widgets import value_widgets2
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 
@@ -473,7 +482,10 @@ class FormWidget(qg.QFrame):
 				continue
 
 			if isinstance(widget, (form_widgets.FormComboBox,
-								   form_widgets.FormLineEdit)):
+								   form_widgets.FormLineEdit,
+								   value_widgets2.SmartComboBox,
+								   value_widgets2.SmartLineEdit)
+						  ):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				widget.formValueChanged.connect(lambda *x: self.emitChangedWithValue(*x))
