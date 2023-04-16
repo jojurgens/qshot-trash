@@ -1,5 +1,5 @@
 from __future__ import print_function
-import os
+import os, sys
 import _qshot_bootstrap
 
 _CREDENITIALS_MODULE = None
@@ -28,24 +28,24 @@ def import_credentials():
 
 		try:
 			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-			import database_settings
+			import database_settings # type: ignore
 		except:
 			# temp hack for machines missing proper Joseph
 			sys.path.append(os.getenv("HOME"))
-			import database_settings
+			import database_settings # type: ignore
 		sys.path.pop(-1)
 
 	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		try:
 			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-			import database_settings
+			import database_settings # type: ignore
 			sys.path.pop(0)
 		except:
 			database_settings = None
 			print("Something is wrong with your QMenu installation. Please tell pipeline/IT")
 	else:
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-		import database_settings
+		import database_settings # type: ignore
 		sys.path.pop(0)
 
 	_CREDENITIALS_MODULE = database_settings
@@ -72,5 +72,5 @@ if __name__=='__main__':
 	import pprint
 	dbsettings = import_credentials()
 	pprint.pprint(dbsettings.DATABASE_SETTINGS)
-	print(dbsettings.API_URLS)
+	print(dbsettings.API_URLS[0])
 	print((dbsettings.API_NAME, dbsettings.API_URLS))

@@ -24,11 +24,11 @@ properly with SqLite unless you do this.
 #| sqlite_file| QSHOT_SQLITE_FILE|   Path to SQLite database
 
 from __future__ import print_function, absolute_import
-import os, sys
+import os
 
 import _qshot_bootstrap
 import qshot
-import qshot.core.credentials
+from qshot.core.credentials import import_credentials
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 
@@ -54,29 +54,15 @@ def get_settings():
 	SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 	# Database settings can be passed as commandline arguments or environment variables.
-	# Commandline arguments takes  precedence over variables.
+	# Commandline arguments takes precedence over variables.
 	_SQLITE           = SIMPLE_ARGS.get('sqlite')      or os.getenv('QSHOT_SQLITE') in ('True','1')
 	_SQLITE_FILE      = SIMPLE_ARGS.get('sqlite_file') or os.getenv('QSHOT_SQLITE_FILE')
 	_DATABASE_URL     = SIMPLE_ARGS.get('database')    or os.getenv('QSHOT_MYSQL_URL')
 	_TEST_DB          = SIMPLE_ARGS.get('testdb')      or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
 
-	if (qshot.USERNAME in ('jo.jurgens',)
-		and '-dev' in __file__.lower()
-		and qshot.HOSTNAME in ['stasjon70', 'stasjon109']
-		and os.path.exists(os.path.dirname(__file__)+'/_test_database.py')):
-		# Overrides may be added to a file named _test_database.py in the same
-		# folder as this file. Settings in that file override any other overrides
-		# passed as command line arguments or set as environment variables. Do NOT
-		# add _test_database.py to Git!
-		from . import _test_database
-		if hasattr(_test_database, 'TEST_DB'):
-			_TEST_DB  = _test_database.TEST_DB # type: ignore | bool
-		elif hasattr(_test_database, 'DATABASE_URL'):
-			_DATABASE_URL = _test_database.DATABASE_URL # type: ignore | str
-		if hasattr(_test_database, 'SQLITE'):
-			_SQLITE = _test_database.SQLITE # type: ignore | str
-		if hasattr(_test_database, 'SQLITE_FILE'):
-			_SQLITE_FILE = _test_database.SQLITE_FILE # type: ignore | str
+	if '-dev' in __file__.lower():
+		_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE = \
+			_stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE)
 
 	if _SQLITE_FILE:
 		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')
@@ -110,7 +96,7 @@ def get_settings():
 		}
 
 	else:
-nqshot.core.credentials.import_credentials()
+		credentials = import_credentials()
 		DATABASE_SETTINGS = credentials.DATABASE_SETTINGS
 
 		if _TEST_DB:
@@ -207,30 +193,29 @@ class DatabaseConfig(object):
 		self._inited = True
 	_init_database = lambda slf, *x, **xx: slf.init(*x, **xx)
 
-	# This doesn't work yet:
-	##def set_password(self, password):
-	##	self.password = password
-	##	self.database_url = (
-	##		'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
-	##		.format(**self.__dict__))
-
 	def url(self, show_password=False): # silly name, `database_url` was taken
 		pw = self.password if show_password else '<password>'
 		return ('mysql://{user}:{pw}'
 				'{hostname}:{port}/{db_name}'
 				).format(pw=pw, **self.__dict__)
 
-	def get_config(self):
-		qshot.RAISE_HELL('Database.get_config')
-		return {
-	        'database':            self.database,
-	        'in_memory':           not self.sqlite_path,
-	        'test_db':             self.test_db,
-	        'sqlite_path':         self.sqlite_path,
-	        'db_name':             self.db_name,
-	        'hostname':            self.hostname,
-	        'password':            self.password,
-	        'port':                self.port,
-	        'database_url':           self.database_url,
-	        'user':                self.user
-		}
+
+def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):
+	if (qshot.USERNAME in ('jo.jurgens',)
+		and '-dev' in __file__.lower()
+		and qshot.HOSTNAME in ['stasjon70', 'stasjon109']
+		and os.path.exists(os.path.dirname(__file__)+'/_test_database.py')):
+		# Overrides may be added to a file named _test_database.py in the same
+		# folder as this file. Settings in that file override any other overrides
+		# passed as command line arguments or set as environment variables. Do NOT
+		# add _test_database.py to Git!
+		from . import _test_database
+		if hasattr(_test_database, 'TEST_DB'):
+			_TEST_DB  = _test_database.TEST_DB # type: ignore | bool
+		elif hasattr(_test_database, 'DATABASE_URL'):
+			_DATABASE_URL = _test_database.DATABASE_URL # type: ignore | str
+		if hasattr(_test_database, 'SQLITE'):
+			_SQLITE = _test_database.SQLITE # type: ignore | str
+		if hasattr(_test_database, 'SQLITE_FILE'):
+			_SQLITE_FILE = _test_database.SQLITE_FILE # type: ignore | str
+	return _TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE
