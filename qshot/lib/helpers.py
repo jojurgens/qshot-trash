@@ -648,6 +648,19 @@ def address(obj, address_only=True):
 	return "<%s @ %s>" % (obj.__class__.__name__,
 		                  hex(id(obj)).upper().replace('X', 'x'))
 
+
+def import_file(module_name, path):
+	if sys.version_info.major==2:
+		import imp
+		foo = imp.load_source(module_name, path)
+	else:
+		import importlib.util
+		spec = importlib.util.spec_from_file_location(module_name, path)
+		foo = importlib.util.module_from_spec(spec)
+		sys.modules[module_name] = foo
+		spec.loader.exec_module(foo)
+	return foo
+
 if __name__=='__main__':
 	for val in (0.000019, 0.00019, 3653.516):
 		print('\nvalue: %s' % val)

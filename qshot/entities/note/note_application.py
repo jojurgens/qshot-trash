@@ -32,7 +32,7 @@ import qshot.api.note as api_note
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import Constants as c
 import qshot.entities.note.note_sidepanel as note_sidepanel
-import qshot.entities.note.note_readers as note_readers
+import qshot.entities.note.note_save as note_save
 
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
@@ -317,7 +317,7 @@ class NoteApplication(qshot.core.Application):
 	         commit=True):
 		self._log.info("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
 		#loc = dict((k,v) for k,v in locals().copy().items() if v is not NULL and k!='self')
-		result = note_readers.APP_save(**locals())
+		result = note_save.APP_save(**locals())
 		return result
 
 	def _get_step_from_text(self, text, steps):
