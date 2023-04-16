@@ -1,7 +1,7 @@
 import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
 import qshot.apps.qproject.gui.pages.taskgroup.form.taskgroup_form as form
-import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_datatree as datatree
+import qshot.apps.qproject.gui.pages.taskgroup.form.taskgroup_datatree as datatree
 
 from qshot import loggers
 
