@@ -535,7 +535,11 @@ def setup_test_environment(username=''):
 	e.NO_EVENTS2 = True
 	return user
 
+_BOOTSTRAPPED_SQL = False
 def bootstrap_sqalchemy():
+	global _BOOTSTRAPPED_SQL
+	if _BOOTSTRAPPED_SQL:
+		return
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
 		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 		# So for now, we'll use 0.9.8
@@ -547,8 +551,22 @@ def bootstrap_sqalchemy():
 		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
 		if sqla_path not in sys.path and sys.version_info.major==2:
 			sys.path.insert(1, sqla_path)
+	try:
+		import MySQLdb
+	except:
+		try:
+			import pymysql
+		except:
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+			import pymysql
+		pymysql.install_as_MySQLdb()
+		import MySQLdb
 
 	import sqlalchemy
+	import sqlalchemy.dialects.mysql
+	import sqlalchemy.orm
+	import sqlalchemy.sql
 
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings
@@ -556,7 +574,7 @@ def bootstrap_sqalchemy():
 	if not ('SRE_Pattern' in str(warnings.filters[0][1])
 		        and warnings.filters[0][1].pattern == annoying_warning):
 		warnings.filterwarnings("ignore", message=annoying_warning)
-	return sqlalchemy
+	_BOOTSTRAPPED_SQL = True
 
 def locate_imagemagick():
 	local_dir = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'
