@@ -31,5 +31,9 @@ if __name__=='__main__':
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen('qclock',
 														  max_dimensions = [500, 600])
 
+	if sys.platform=='darwin':
+		import qshot.icons2 as qicons
+		qapp.setWindowIcon(qicons.launcher.clock.QIcon)
+
 	from qshot.apps.qclock.__main__ import run
 	run(splashscreen)

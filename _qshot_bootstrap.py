@@ -267,7 +267,7 @@ try:
 			__deploy__ = _k
 			break
 	del _k
-except ImportError:
+except:
 	deploy_config = None
 
 

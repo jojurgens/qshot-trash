@@ -3,13 +3,13 @@
 
 from __future__ import print_function, absolute_import, division
 from qshot.qsix import unicode, reload
+import sys
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
 	import qshot
 	from qshot.apps.qclock import app
 	app.window_factory()
-	import sys
 	sys.exit(0)
 
 import time
@@ -46,8 +46,8 @@ class QClockWindow(window.FunkyWindow):
 		self._activitiesDialog = None
 
 		self._buildGui()
-
-		self.setWindowIcon(qicons.launcher.clock.QIcon)
+		if sys.platform!='darwin':
+			self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
 		from qshot.lib.daniels_funky_wrapper import API_URLS
 		url = ' - %s' % API_URLS[0] if qshot.REST else ''

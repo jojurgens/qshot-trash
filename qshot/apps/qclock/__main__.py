@@ -11,6 +11,9 @@ def _showSplashScreen():
 	_qapp, _SPLASHSCREEN = blarggh('qclock_beta',
 								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 								   max_dimensions = [500, 600])
+	if sys.platform=='darwin':
+		import qshot.icons2 as qicons
+		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)	
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -101,8 +104,24 @@ def run(splashscreen=_SPLASHSCREEN):
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-
+	
 	qapp.exec_()
+	
+	# Crash on shutdown happening here on stupid Macs - need to delete window
+	window.deleteLater()
+	
+	# Also tried these things:
+	"""
+	qclock_app.__dict__ = {}
+	window.deleteLater()
+	window = None
+	for c in qapp.children():
+		c.deleteLater()	
+	qapp.exit()
+	qapp.quit()	
+	"""
+	sys.exit(0)
+
 
 if __name__ == '__main__':
 	run()
@@ -111,7 +130,7 @@ if __name__ == '__main__':
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow
 
-	# run withlogging enabled and print to StdOut
+	# run with logging enabled and print to StdOut
 	# -log_print -loglevel DEBUG
 
 	#import qshot

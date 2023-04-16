@@ -290,7 +290,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 
 			path = __file__.replace('\\','/')
 			if (qshot_deploy
-				and qshot_deploy.QSHOT3_MASTER not in path
+				and getattr(qshot_deploy, 'QSHOT3_MASTER', 'foo') not in path
 				and 'clock' not in self.filename):
 				dev_version = os.path.split(os.path.dirname(__file__))[-1]
 				if _TEXT_TOP:
@@ -316,14 +316,16 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 	else:
 		if filename.lower()[-3:] not in ('jpg', 'png'):
 			filename += '.jpg'
-		if qshot_deploy:
+		if qshot_deploy and hasattr(qshot_deploy, 'SPLASHSCREENS'):
 			splashdir = qshot_deploy.SPLASHSCREENS + '/'
 		else:
-			splashdir = os.path.dirname(__file__) + '/splashscreens/'
+			splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
 		if os.path.exists(splashdir + filename):
 			splash_pix = QtGui.QPixmap(splashdir + filename)
-		else:
+		elif os.name=='nt':
 			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
+		else:
+			return qapp, None
 
 	# Resize the image if needed
 	if not _QT6:
