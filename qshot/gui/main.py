@@ -164,21 +164,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			}
 		}
 		self.BUILDING_WINDOW = True
-		"""
-		# ---------------------------------------------------------------------
-		# Deprecated but still needed:
-		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
-		self.project = None
-		self.projectname = ''
-
-		# Used by self._hideThings(); keeps track of whether gui elements
-		# have been temporarily hidden
-		self.parts_of_gui_hidden = False
-
-		# Popup info-widget. This is stored all over the place app wide -
-		# should just be in App
-		self.popup = None
-		"""
 
 	def _build(self):
 		if qshot.LoggedInUser.name == 'Unknown User':

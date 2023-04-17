@@ -1,5 +1,5 @@
 import sys
-sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
+sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 import time
 from qshot.sql import events
 from qshot.sql.helpers import replace_sessions, _sq_exe

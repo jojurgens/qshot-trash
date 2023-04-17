@@ -340,7 +340,6 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 	"""
 	LOG.info('')
 	tm = time.time()
-	from qshot.sql.helpers import execute
 
 	if not assets:
 		SHOT = m.Shot.find_one(m.Shot.id==shot_id)

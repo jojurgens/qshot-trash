@@ -232,7 +232,7 @@ class Base(object):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _Session(_get_session,None)
+	session = _Session(_get_session, None) # type: sqlalchemy.orm.session.Session
 
 	#@classmethod
 	#def scoped_session(cls):
@@ -264,9 +264,12 @@ class Base(object):
 				sqh.replace_sessions(caller='Base._auto_replace_session 1', print_=True)
 
 	@classmethod
-	def commit(cls, auto_reconnect=True, quiet=False,
-	           catch_errors=config.CATCH_SQL_COMMIT_ERRORS,
-	           events=None, is_precommit=False):
+	def commit(cls,
+	           auto_reconnect = True,
+	           quiet = False,
+	           catch_errors = config.CATCH_SQL_COMMIT_ERRORS,
+	           events = None,
+	           is_precommit = False):
 		"""
 		Shortcut to ``session.commit`` - with some basic error handling that
 		will create a new session if the commit fails. This is pretty important
