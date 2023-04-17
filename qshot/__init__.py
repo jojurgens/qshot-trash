@@ -28,12 +28,16 @@ from .core.support import (STORAGE, storage, PRINT, _entity_hash,
 from .lib.qpath import Path, PathStr                                           # type: ignore
 from .lib.qdebug import (wing, refresh, report_message, report_exception,
 						 RAISE_HELL, catch_errors)                             # type: ignore
-try:
+
+if DEBUGMODE:
 	from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
-except:
-	# This fails on QAPi server. Deal with it later
-	import socket
-	print('Failed to import daniels_funky_wrapper. HostName: %s' % socket.gethostname())
+else:
+	try:
+		from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
+	except:
+		# This fails on QAPi server. Deal with it later
+		import socket
+		print('Failed to import daniels_funky_wrapper. HostName: %s' % socket.gethostname())
 
 _database_config = None
 def database_config():

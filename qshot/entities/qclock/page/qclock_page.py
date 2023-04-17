@@ -101,15 +101,3 @@ class Page(entity_page.EntityPage):
 			self.pageGrid.hidePopups()
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-
-
-
-
-if __name__=='__main__':
-	import qshot
-	import qshot.application
-	qshot.application.EntityWindow.launch(
-		Page,
-	    auto_load=True,
-	)
-

@@ -8,10 +8,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 def _showSplashScreen():
 	import _qshot_bootstrap
-	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock_beta',
-												   applyStyle=None,#_qshot_bootstrap.GUI_STYLE,
-												   max_dimensions = [500, 600])
+	from _init_qt import show_qshot_splashscreen as blarggh
+	_qapp, _SPLASHSCREEN = blarggh('qclock_beta',
+								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
+								   max_dimensions = [500, 600])
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -42,7 +42,7 @@ import qshot
 if os.name=="posix":
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
-	
+
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)

@@ -4,8 +4,6 @@ from qshot.qsix import basestring
 __all__ = ['QuerySet','validate_fancyfilters']
 
 import os, time
-import datetime as dt
-from datetime import date, timedelta
 from copy import deepcopy
 
 import sqlalchemy
@@ -14,15 +12,9 @@ import qshot
 from qshot import ArgumentError, constants as c
 from qshot import loggers
 from qshot.config.debug2 import PRINT_CALLS
-import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
-from qshot.sql import SQA_1_4
 from qshot.sql.model import AND, OR, NOT
-from qshot.sql.schema import SCHEMA
-from qshot.sql.session import SESSION
-from qshot.config import default_projects as _default_projects
-from . import _base as api_base
 from . import query_debug
 from . import scratch as api_scratch
 from . import query_helpers

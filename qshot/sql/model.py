@@ -1319,10 +1319,7 @@ class TaskGroup(EntityBase,
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
 """
-ALTER TABLE `task` ADD COLUMN `taskgroup_id` INT(11) NULL AFTER `slate_id`;
-ALTER TABLE `task` ADD CONSTRAINT `Task_TaskGroup` FOREIGN KEY (`taskgroup_id`) REFERENCES `qshot4_dev`.`taskgroup`(`id`);
-ALTER TABLE `taskwork` CHANGE `hours` `hours` FLOAT DEFAULT 0 NULL, CHANGE `comment` `comment` VARCHAR(2048) CHARSET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT '' NULL;
-
+DELETE FROM eventlog WHERE attribute_name='bid_days' AND `user` IN ('jo', 'qshot', 'Unknown User') AND entity_name LIKE 'q%' LIMIT 100000;
 """
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
@@ -1532,10 +1529,11 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	step      = sq.Column(sq.String(32), info={'no_events': True})
 	hours     = sq.Column(sq.Float) # type: float # type: ignore
 	comment   = sq.Column(sq.Unicode(1024))
-	fm        = sq.Column(sq.Integer)
-	status    = sq.Column(sq.String(32))
+	fm        = sq.Column(sq.Integer, info={'no_events': True})
+	status    = sq.Column(sq.String(32), info={'no_events': True})
 	groupname = sq.Column(sq.String(128), info={'no_events': True})
 	_metadata = sq.Column(sq.Text) # TaskWork._metadata
+	## DELETE FROM eventlog where  entity_type='TaskWork'  and attribute_name IN ('_metadata', 'projectname', 'project_id', 'STATUS', 'taskgroup_id', 'task_id', 'user_id', '_metadata')
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:
