@@ -145,10 +145,12 @@ class FunkyComboBox(value_widgets2.ValueWidgetBase,
 	def selectedData(self):
 		data = {}
 		item = self.selectedItem()
-		if item:
+		if not item is None:
 			data = item.data(Qt.UserRole)
 			if not data:
 				data = item.data(Qt.DisplayRole)
+			if not isinstance(data, dict):
+				data = {'value': data}
 		return data
 	_comboSelectedData = lambda slf: slf.selectedData()
 

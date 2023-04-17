@@ -387,6 +387,8 @@ class FormWidget(qg.QFrame):
 				  and self.schema[name]['type'] in ('Integer', 'Float')):
 				if hasattr(widget, 'getValue'):
 					comboValue = widget.getValue()
+				elif hasattr(widget, '_comboSelectedData'): # funkyCombo
+					comboValue = widget._comboSelectedData().get('value')
 				else:
 					comboValue = qth.getComboValue(widget)
 				if comboValue:
@@ -394,6 +396,7 @@ class FormWidget(qg.QFrame):
 						values[name] = float(comboValue)
 					else:
 						values[name] = int(comboValue)
+
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
 			elif hasattr(widget, 'getValue'):

@@ -41,7 +41,7 @@ class CreateProjectApp(app_core.App):
 			result.append({'column': 'code', 'level': 'error'})
 			messages.append("Missing required value 'Code'.")
 
-		if not values['year']:
+		if not values.get('year'):
 			result.append({'column': 'year', 'level': 'error'})
 			messages.append("Missing required value 'Year'.")
 
@@ -72,6 +72,10 @@ class CreateProjectApp(app_core.App):
 							   brand = str_safe(brand).lower() if brand else '{brand}',
 							   year = year or '{year}',
 							   code = code or '{code}')
+
+	def save(self, data):
+		from qshot.api.project import create_project
+		project = create_project(**data)
 
 
 
@@ -113,6 +117,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
 
+		self.ui.buttonBox.accepted.connect(self.save)
 		if hasattr(self.ui, 'messageBox'):
 			self.gui.messageBox.hide()
 ##		for w in self.ui.__dict__.values():
@@ -184,6 +189,10 @@ class CreateProjectWidget(entity_form.FormWidget):
 		qth.setValue2(self.ui.w_path_root, projectdir)
 		qth.setValue2(self.ui.w_path_unc, uncpath)
 
+	def save(self):
+		data = self._getFormWidgetValues(force=True)
+		self.app.save(data)
+
 class CreateProjectDialog(FunkyDialog):
 	def __init__(self, parent, app):
 		super(CreateProjectDialog, self).__init__(parent, app)
@@ -196,6 +205,7 @@ class CreateProjectDialog(FunkyDialog):
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.mainLayout.addWidget(self.widget)
 		self.setLayout(self.mainLayout)
+		self.widget.ui.buttonBox.rejected.connect(self.close)
 
 def dialog_factory(parent = None,
 				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
