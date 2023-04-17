@@ -3,6 +3,8 @@ import qshot.icons2 as qicons
 import qshot.gui.toolbar3
 import qshot.config as CONFIG
 from qshot import loggers
+import qshot.qt.style as qtstyle
+
 
 class ToolBar(qshot.gui.toolbar3.ToolBar):
 	__name__ = 'ProjectToolbar'
@@ -17,9 +19,10 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 	def _addToolBarItems(self):
 		self._log.debug('')
 
-		##self.button_create = QtGui.QPushButton(self)
-		##self.button_create.setText('Create')
-		###self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
+		self.button_create = QtGui.QPushButton(self)
+		self.button_create.setText('Create Project')
+		self.button_create.clicked[bool].connect(lambda: self.signal_command.emit('showCreateProject', {}))
+		self.button_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'],)
         ##
 		##self.button_create.setEnabled(False)
 		##self.button_create.setMaximumSize(QtCore.QSize(61, 16777215))
@@ -50,6 +53,9 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.button_open.setIcon(qicons.actions.nounproject_folder_open.getQIcon())
 		self.button_open.setIconSize(QtCore.QSize(16, 16))
 		self.button_open.setFlat(True)
+
+		self.mainLayout.addWidget(self.button_create)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.button_open)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 

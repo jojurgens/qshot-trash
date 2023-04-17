@@ -49,6 +49,8 @@ import qshot.icons2 as _qicons
 _icons = _qicons._ROOT
 
 def _return_values(values, as_dict):
+	for i, x in enumerate(values):
+		x['order'] = i # do we care?
 	if as_dict:
 		for i, x in enumerate(values):
 			x['weight'] = i # backw compatibility
@@ -56,7 +58,7 @@ def _return_values(values, as_dict):
 	return values
 
 
-def statuses(as_dict=False):
+def project_statuses(as_dict=False):
 	# This will eventually be moved to the database
 	values =  [
 		{'code': 'Pitch',        'icon': _icons + "icons/silly/if_Smile_SH_131553.png"},
@@ -68,7 +70,11 @@ def statuses(as_dict=False):
 		{'code': 'Test',         'icon': _icons + "icons/firebug_16.png"}
 	]
 	return _return_values(values, as_dict)
-_project_statuses = statuses
+
+def statuses(as_dict=False):
+	#_qshot.RAISE_HELL('statuses > project_statuses')
+	return project_statuses(as_dict)
+
 
 def project_stage(as_dict=False):
 	# This will eventually be moved to the database
@@ -122,8 +128,16 @@ def techniques(as_dict=False):
 	]
 	return _return_values(values, as_dict)
 
+
+def project_departments():
+	from qshot.api.cache import GigaCache
+	return GigaCache.get_column_defaults(None, 'Project', 'department')
+
 def years():
 	"""What years to show in project page combo and sidebar"""
+	# similar but not:
+	#   qshot.config.projects.years()
+	#   qshot.gui.widgets.value_widget_getters.years()
 	import datetime as _dt
 	years = [str(y) for y in range2(1993, _dt.datetime.now().year+2)]
 	years.reverse()
