@@ -33,7 +33,40 @@ WHERE prj.id=:project_id
 ORDER BY tgdef.category, tgdef.label
 """.strip()
 
+TASKGROUP_QUERY2 = """
+SELECT /* hello: 2ee21 */
+	tgdef.version AS "version",
+	tgdef.number as number,
 
+	tgdef.category as default_category,
+	tgdef.category_label as default_category_label,
+	tg.category,
+	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "merged_category",
+
+	tgdef.code as default_name,
+	tgdef.label as default_label,
+	tg.label as label,
+	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "merged_label",
+
+	tgdef.code as default_name,
+	tg.code,
+	tgdef.qshot_type AS default_qshot_type,
+	tg.qshot_type,
+	tgdef.asset_type AS default_asset_type,
+	tg.asset_type,
+	tgdef.step       AS default_step,
+	tg.step,
+	tg.ended,
+	tg.id,
+	prj.code AS project_code,
+	prj.name AS project_name,
+	tg.fm , tg.start_date , tg.end_date , tg.ended , tg.errors , tg.billable , tg.errors ,
+	tg.project_id , tg.tb , tg.created_at , tg.updated_at , tg.created_by_str , tg.updated_by_str
+FROM
+	taskgroup AS tg
+	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
+	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
+"""
 
 
 TASKWORK_QUERY = """
@@ -242,6 +275,31 @@ def get_activity_taskgroups(project_id):
 	data = _sq_exe(TASKGROUP_QUERY, {'project_id': project_id})
 	for row in data:
 		row['project_id'] = project_id
+	return data
+
+def get_taskgroups_with_filters(filters):
+	"""
+	Get list of taskgroups for display in Qshot gui. This is a duplicate of
+	``get_taskgroups()`` with added ability to use qshot.api filters.
+	"""
+	from qshot.api import find
+	query = find('TaskGroup', filters)
+	where = query._queryset.format_query().split('WHERE ')[1]
+	where = where.replace('`TaskGroup`', 'tg')
+	combined_query = TASKGROUP_QUERY2 + ' WHERE ' + where
+	data = _sq_exe(combined_query)
+
+	for x in data:
+		x['entity_type'] = 'TaskGroup'
+		x['project'] = {
+			'entity_type': 'Project',
+			'name': x['project_name'],
+			'code': x['project_code'],
+			'id': x['project_id'],
+		}
+		if '*' in x['code']:
+			x['code'] = ''
+
 	return data
 
 def get_activity_tasks(project_id, # type: int

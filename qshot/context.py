@@ -168,7 +168,7 @@ class Context(object):
 	        'entity':  [self.entity_type, self.entity['code'],
 	                    int(self.entity['id']) if self.entity['id'] else None]}
 		if self.project and self.entity_type != 'Project':
-			self._ID['project'] = ['Project', self.project['code'], int(self.project['id'])]
+			self._ID['project'] = ['Project', self.project['code'], int(self.project['id'] or -1)]
 		else:
 			self._ID['project'] = None
 

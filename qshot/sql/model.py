@@ -1202,6 +1202,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	code                = _column('code',           sq.String(128)) # type: str # type: ignore
 	label               = _column('label',          sq.String(128)) # type: str # type: ignore
 	category            = _column('category',       sq.String(128)) # type: str # type: ignore
+	category_number     = _column('category_number',sq.Integer)     # type: int # type: ignore
 	category_label      = _column('category_label', sq.String(128)) # type: str # type: ignore
 	number              = _column('number',         sq.Integer)     # type: int # type: ignore
 	version             = _column('version',        sq.Integer)     # type: int # type: ignore
@@ -1212,6 +1213,8 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
 	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
+	important           = sq.Column(sq.Boolean)       # type: bool # type: ignore
+	taskgroup_count     = sq.Column(sq.Integer)       # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 

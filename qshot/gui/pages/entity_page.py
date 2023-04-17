@@ -307,7 +307,7 @@ class EntityPage(object):
 		else:
 			try:
 				self._doBuildPage(subtabNameHack)
-			except:
+			except Exception as err:
 				qshot.report_exception()
 				if qshot.DEV2022:
 					import six
@@ -601,7 +601,7 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'Work',
+			if entities and self.page_type not in ('Skattefunn', 'Work', 'TaskGroupDefault',
 			                                       'QoreEntry', 'TaskWork', 'DeadTask',
 			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
 				from qshot.context import Context

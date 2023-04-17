@@ -134,6 +134,10 @@ if 1:
 			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
 
+		elif entity_type=='TaskGroup':
+			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
+			return get_taskgroups_with_filters(filters)
+
 		# OTHERS
 		else:
 			if entity_type=='Render':

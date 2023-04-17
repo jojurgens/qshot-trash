@@ -68,11 +68,35 @@ def set_entity_count(entity_types=ENTITY_TYPES, project_ids=None):
 
 	print('Updated %i projects in %i seconds' % (len(qshot_project_ids), time.time()-total_time))
 
+def set_taskgroup_count(entity_types=ENTITY_TYPES, project_ids=None):
+	"""
+	Set the count of entities of the specified types in each project.
 
+	Args:
+	    entity_types (list of str): The types of entities to count.
+	    project_ids (list of int): The IDs of the projects to update. Default is None, in which case ALL projects will be updated
+	"""
+	countquery = """SELECT /* hello: 2ee21 */
+	tgdef.version AS code,
+	tgdef.id as id,
+	tgdef.code as code,
+	count(tg.id) as count
+FROM
+	taskgroup AS tg
+	left outer JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
+group by tgdef.id"""
+	count = execute_query(countquery)
+
+	execute_query('UPDATE TaskGroupDefault SET taskgroup_count=0')
+	for c in count:
+		update_stmnt = ('UPDATE TaskGroupDefault SET taskgroup_count=%i WHERE id=%i'
+						% (c['count'], c['id']))
+		execute_query(update_stmnt)
 
 
 if __name__=='__main__':
 	while 1:
 		replace_sessions()
-		set_entity_count() # project_ids=[1008]
+		set_taskgroup_count()
+		set_entity_count()
 		time.sleep(600)

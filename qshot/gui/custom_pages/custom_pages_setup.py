@@ -53,6 +53,9 @@ class CustomPagesMenu(QtGui.QMenu):
 			qth.makeAction(self, '    QClock Activities',
 				lambda: self._setPageHack('TaskGroup', None),
 				qicons.launcher.clock.QIcon)
+			qth.makeAction(self, '    Nfi Accounts',
+				lambda: self._setPageHack('TaskGroupDefault', None),
+				qicons.launcher.clock.QIcon)
 			if 'dev' in __file__:
 				qth.makeAction(self, '    Qore Timelogs',
 					lambda: self._setPageHack('Work', None),
