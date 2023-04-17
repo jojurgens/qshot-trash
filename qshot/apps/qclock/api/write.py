@@ -113,8 +113,6 @@ def save_taskworks(what, # type: str
 		work.comment = value # type: ignore
 	work.commit()
 
-##	result['work'] = work
-##	return result
 	work.task
 	work.taskgroup
 	work.project

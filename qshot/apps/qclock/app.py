@@ -580,9 +580,22 @@ class CallbackHell(object):
 			#'data_type': row.qr_data_type
 		}
 		if qshot.REST:
-			result = qshot.request('qclock/save_taskworks', params)
+			work = qshot.request('qclock/save_taskworks', params)
 		else:
-			result = write.save_taskworks(**params)
+			work = write.save_taskworks(**params)
+
+		from qshot import _api_request
+		sync = _api_request('qsync/trigger-tidsbanken-sync')
+		LOG.info('Initiated tb sync. Response: %s' % sync)
+		"""
+		user = work['user_id'],
+		taskwork = work['id'],
+		column = params['what'],
+		value = params['value'],
+		qshot_version = qshot.__version__
+		"""
+		import pprint
+		pprint.pprint(sync)
 
 		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
 			message = (u"Saved '{qr_projectname} / {qr_task[code]}'"

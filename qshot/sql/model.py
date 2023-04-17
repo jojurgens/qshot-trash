@@ -1546,11 +1546,52 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
+	def _add_sync_records(self, column, value):
+		TidsBiffen(
+		    code = u'{projectname}/{code}/{username}/{date}/hours'.format(**self.__dict__),
+		    column = 'hours',
+		    value = value,
+		    taskwork_id = self.id,
+		    user_id = self.user_id,
+		    add_to_session=True
+		)
 
-# do it for real...
+	@sq.orm.validates('hours')
+	def _validate_hours(self, key, value):
+		if value != self.hours:
+			self._add_sync_records('hours', value)
+		return value
+
+	@sq.orm.validates('comment')
+	def _validate_comment(self, key, value):
+		if value != self.comment:
+			self._add_sync_records('comment', value)
+		return value
+
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
+
+
+class TidsBiffen(_b.Base, DeclarativeBase):
+	__tablename__ = 'TidsBiffen'
+
+	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
+
+	code        = sq.Column(sq.String(512),         info={'no_events': True})
+	taskwork_id = sq.Column(sq.Integer,      info={'no_events': True})
+	user_id     = sq.Column(sq.Integer,      info={'no_events': True})
+	column      = sq.Column(sq.String(16),   info={'no_events': True})
+	value       = sq.Column(sq.String(1234), info={'no_events': True})
+	sync_status = sq.Column(sq.String(16),   default='', server_default='', info={'no_events': True})
+	sync_date   = sq.Column(sq.DateTime,     info={'no_events': True})
+
+	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
+	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+#sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
+
 
 
 class Work(_b.EntityBase, DeclarativeBase):
