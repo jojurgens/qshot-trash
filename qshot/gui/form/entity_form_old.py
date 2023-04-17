@@ -366,7 +366,7 @@ class FormWidget(qg.QFrame):
 
 	def _connectWidgetsToSave(self):
 		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
-		import qshot.gui.form.form_widgets as form_widgets
+		from qshot.gui.form import form_widgets
 ##		from qshot.gui.widgets.tagEditor import TagEditor3
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit

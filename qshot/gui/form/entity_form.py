@@ -465,6 +465,7 @@ class FormWidget(qg.QFrame):
 		# Very similar
 		#   qshot.gui.form.entity_form.FormWidget._connectWidgetsToSave
 		from qshot.gui.form import form_widgets
+		from qshot.gui.widgets import combo2
 		from qshot.gui.widgets import value_widgets2
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
@@ -483,7 +484,7 @@ class FormWidget(qg.QFrame):
 
 			if isinstance(widget, (form_widgets.FormComboBox,
 								   form_widgets.FormLineEdit,
-								   value_widgets2.SmartComboBox,
+								   combo2.FunkyComboBox,
 								   value_widgets2.SmartLineEdit)
 						  ):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.

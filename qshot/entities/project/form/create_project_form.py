@@ -75,8 +75,8 @@ class CreateProjectApp(app_core.App):
 
 
 
-class CreateProjectDialog(entity_form.FormWidget):
-	def __init__(self, parent, app, **kwargs):
+class CreateProjectWidget(entity_form.FormWidget):
+	def __init__(self, parent, app, build=True, **kwargs):
 		qg.QFrame.__init__(self, parent)
 		self._widgets = {}
 		self.app = app # type: CreateProjectApp
@@ -93,13 +93,8 @@ class CreateProjectDialog(entity_form.FormWidget):
 		self._initialValues = None
 		self._editedCode = False
 
-		self.build()
-
-		if hasattr(self.ui, 'messageBox'):
-			self.gui.messageBox.hide()
-##		for w in self.ui.__dict__.values():
-##			if isinstance(w, AutoResizingTextEdit):
-##				w.setMaximumHeight(100)
+		if build:
+			self.build()
 
 	def build(self, *x):
 		self.mainLayout = qw.QHBoxLayout(self)
@@ -117,6 +112,12 @@ class CreateProjectDialog(entity_form.FormWidget):
 		self.ui.w_brand.textChanged.connect(self._autoSetPaths)
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
+
+		if hasattr(self.ui, 'messageBox'):
+			self.gui.messageBox.hide()
+##		for w in self.ui.__dict__.values():
+##			if isinstance(w, AutoResizingTextEdit):
+##				w.setMaximumHeight(100)
 
 	def _setWidgetProperties(self):
 		for w in self.ui.__dict__.values():
@@ -183,7 +184,18 @@ class CreateProjectDialog(entity_form.FormWidget):
 		qth.setValue2(self.ui.w_path_root, projectdir)
 		qth.setValue2(self.ui.w_path_unc, uncpath)
 
+class CreateProjectDialog(FunkyDialog):
+	def __init__(self, parent, app):
+		super(CreateProjectDialog, self).__init__(parent, app)
+		self.buildWindow()
+		self.setMinimumHeight(750)
 
+	def buildWindow(self):
+		self.widget = CreateProjectWidget(self.parent(), self.app)
+		#self.widget.resize(750, 750)
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.mainLayout.addWidget(self.widget)
+		self.setLayout(self.mainLayout)
 
 def dialog_factory(parent = None,
 				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
