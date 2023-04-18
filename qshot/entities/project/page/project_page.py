@@ -164,6 +164,18 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
+	def _command_delegator(self, what, args):
+		if what=='showCreateProject':
+			from qshot.entities.project.form import create_project_form
+			app, gui = create_project_form.dialog_factory(self.widget)
+
+			def onCreatedProject(project):
+				self.reloadGridFromPage(include_ids=[project['id']])
+
+			gui.widget.createdProject.connect(onCreatedProject)
+		else:
+			super(Page, self)._command_delegator(what, args)
+
 
 def pretty_number(n):
 	"""Converts a number to a nicely formatted string.

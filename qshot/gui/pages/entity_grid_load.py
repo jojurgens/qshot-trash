@@ -778,9 +778,14 @@ class GridLoader(object):
 		# @2022_shotdetails_assetsave_fail
 		filters2 = deepcopy(filters or self._currentFilters)
 
-		if (not filters2
-			or filters2 == qshot._NO_VALUE
-			and getattr(self, 'entityList', None)):
+		if (
+			include_ids or force_load
+			or (
+				not filters2
+				or filters2 == qshot._NO_VALUE
+				and getattr(self, 'entityList', None)
+			)
+		):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 

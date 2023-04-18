@@ -76,10 +76,13 @@ class CreateProjectApp(app_core.App):
 	def save(self, data):
 		from qshot.api.project import create_project
 		project = create_project(**data)
+		return project
 
 
 
 class CreateProjectWidget(entity_form.FormWidget):
+	createdProject = QtCore.Signal(object)
+
 	def __init__(self, parent, app, build=True, **kwargs):
 		qg.QFrame.__init__(self, parent)
 		self._widgets = {}
@@ -191,7 +194,10 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	def save(self):
 		data = self._getFormWidgetValues(force=True)
-		self.app.save(data)
+		project = self.app.save(data)
+		QtGui.QMessageBox.information(self, 'Happy', 'Created Project')
+		self.ui.buttonBox.setEnabled(False)
+		self.createdProject.emit(project)
 
 class CreateProjectDialog(FunkyDialog):
 	def __init__(self, parent, app):
