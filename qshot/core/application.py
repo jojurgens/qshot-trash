@@ -488,32 +488,16 @@ class Application(object):
 		pass
 
 	def shutdown(self, _savePreferencesOnShitdonw2020=False):
-		# Reset self.__dict__ to remove any references to Qt objects,
-		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		if _savePreferencesOnShitdonw2020 and self.preferences2018:
 			self.preferences2018.save_preferences()
-		self.gui.__dict__ = {}
-		self.registry.__dict__ = {}
-		self.__dict__  = {}
 		try:
 			import qshot.sql.session as session
 			session.SESSION.close()
 			if session.EVENTLOG_SESSION:
 				session.EVENTLOG_SESSION.close()
 		except Exception as err:
-			if 'Lost connection to MySQL server during query' not in str(err):
-				six.reraise(*sys.exc_info())
-
-		#from qshot.qt import QtGui, QtCore
-##		def remove_qt_refs(data):
-##			if isinstance(data, list):
-##				for i, x in enumerate(data):
-##					if isinstance(x, (QtGui.QWidget, QtCore.QObject)):
-
-##		for k in ('APPS', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
-##		          'window'):
-##			self.__dict__[k] = None
+			print('Failed to disconnect SQL sessions during shutdown: %s' % repr(err))
 
 class DemoApplication(Application):
 	"""
@@ -528,13 +512,7 @@ class Api(object):
 		self.app = app # app ok
 		self.registry_find = []
 		self.registry_set_column_value = []
-		##import qshot.api as api
-        ##
-		##self._api = api
 		self._db = None
-		##self._requests = api.requests
-		##from qshot.api.find import _fnd
-		##self._find = _fnd
 
 	@property
 	def db(self):
