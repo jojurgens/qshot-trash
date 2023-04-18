@@ -12,8 +12,6 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-_dbconfig = qshot.database_config()
-from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
@@ -26,7 +24,6 @@ else:
 	from qshot.sql.model import Activity as FEEDTABLE
 
 from qshot import loggers
-import qshot._timing as _timing
 LOG = loggers.getLogger('qshot.api.update')
 
 class constants: # hack, haha
@@ -347,7 +344,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	return result
 
 
-def set_column_value(entity_type, ids, column, value, return_type='dict', secret=''):
+def set_column_value(entity_type, ids, column, value, return_type='dict', **swallow):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -363,8 +360,6 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	#if getattr(qshot, '_RUNNING_GUI', None) and not secret:
-	#	qshot.RAISE_HELL('but HELLO there!')
 
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')

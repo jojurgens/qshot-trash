@@ -1,6 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
-from qshot.qsix import basestring, long, map2, cPickle
+from qshot.qsix import basestring, long, map2, cPickle, unicode
 
 __all__ = ['Preferences']
 import time
@@ -385,7 +385,7 @@ def check_type(app, prefix, data):
 	elif isinstance(data, Qt.SortOrder):
 			return data
 
-	elif 'Bobby' in Unicode(data):
+	elif 'Bobby' in unicode(data):
 		qshot.RAISE_HELL('Bobby')
 
 		# temp hack for goddamn Bobby. Already removed in main branch

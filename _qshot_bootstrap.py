@@ -1,10 +1,9 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta2d'
+__version__ = '3.11.1-beta3'
 # 3.10.1 - current QShot (master branch)
-# 3.10.2 - mac beta (mac branch)
-# 3.11.1-beta2 - qproject (dev branch)
+# 3.11.1-beta3 - qproject (dev branch)
 
 try:
 	__major_version__ = __version__[:5]

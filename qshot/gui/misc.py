@@ -654,14 +654,15 @@ def show_about_qshot(parent):
 			print(self.width(), self.height())
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.PACKAGE_ROOT, 'CHANGELOG.md').read()
+	release_log = Path(qshot.PACKAGE_ROOT, 'README.md').read()
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
-	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
+	fontSize = 'font: 12pt' if os.name=='posix' else 'font: 10pt'
+	dialog.plainTextEdit1.setStyleSheet(fontSize)
 	dialog.plainTextEdit2.setPlainText(release_log)
-	dialog.plainTextEdit2.setStyleSheet('font: 10pt')
+	dialog.plainTextEdit2.setStyleSheet(fontSize)
 	dialog.resize(800, 700)
-	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
+	dialog.plainTextEdit1.setStyleSheet(fontSize)
 	dialog.show()
 
 

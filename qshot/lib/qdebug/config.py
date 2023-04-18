@@ -12,7 +12,7 @@ ROLLBAR_TOKENS = {
 	'qclock': '2022ac7ea2f34071a723a18bd1839c62',
 	'qpublish': 'deada200aafc4c5aac146427ff33a2ce'
 }
-RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower()
+RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower() or os.getenv('RAISE_CAUGHT_EXCEPTIONS')=='1'
 REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True
 
