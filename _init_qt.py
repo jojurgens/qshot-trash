@@ -311,21 +311,27 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	if ':' in  filename:
-		splash_pix = QtGui.QPixmap(filename)
+	if os.name=='posix':
+		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
+		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'
+		print('Does Jo hate Macs?', os.path.exists(splashfile))
+		splash_pix = QtGui.QPixmap(splashfile)
 	else:
-		if filename.lower()[-3:] not in ('jpg', 'png'):
-			filename += '.jpg'
-		if qshot_deploy and hasattr(qshot_deploy, 'SPLASHSCREENS'):
-			splashdir = qshot_deploy.SPLASHSCREENS + '/'
+		if ':' in  filename:
+			splash_pix = QtGui.QPixmap(filename)
 		else:
-			splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
-		if os.path.exists(splashdir + filename):
-			splash_pix = QtGui.QPixmap(splashdir + filename)
-		elif os.name=='nt':
-			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
-		else:
-			return qapp, None
+			if filename.lower()[-3:] not in ('jpg', 'png'):
+				filename += '.jpg'
+			if qshot_deploy and hasattr(qshot_deploy, 'SPLASHSCREENS'):
+				splashdir = qshot_deploy.SPLASHSCREENS + '/'
+			else:
+				splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
+			if os.path.exists(splashdir + filename):
+				splash_pix = QtGui.QPixmap(splashdir + filename)
+			elif os.name=='nt':
+				splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
+			else:
+				return qapp, None
 
 	# Resize the image if needed
 	if not _QT6:
@@ -398,5 +404,6 @@ def _showSplashScreenMessage(msg, really_show=False):
 	if SPLASHSCREEN:
 		SPLASHSCREEN.showMessage(msg, really_show)
 
-##if QT_VERSION=='PySide2':
-##	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\Python27-PySide2-Jupyter\Library\plugins\platforms'
+if __name__=='__main__':
+	qapp, SPLASH = show_qshot_splashscreen()
+	qapp.exec_()
