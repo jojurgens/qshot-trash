@@ -1,0 +1,83 @@
+from __future__ import print_function
+import os, sys
+import _qshot_bootstrap
+
+_CREDENITIALS_MODULE = None
+
+def import_credentials():
+	global _CREDENITIALS_MODULE
+	if _CREDENITIALS_MODULE:
+		return _CREDENITIALS_MODULE
+
+	args = _qshot_bootstrap.simple_argparse()
+	if args.get('credentials'):
+		CREDENTIALS = args['credentials']
+	else:
+		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
+
+	if CREDENTIALS:
+		from qshot.lib.helpers import import_file
+		database_settings = import_file('database_settings', CREDENTIALS)
+		print('Using api/db login details from custom credentials file')
+		print('Imported %s #1' % database_settings)
+
+	elif os.name=="posix":
+		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
+
+		print('Using api/db login details from default qmenu credentials file')		
+		print('qmenu folder:', qmenudir)
+		print('qmenu folder exists:', os.path.exists(qmenudir))
+
+		try:
+			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
+			import database_settings # type: ignore
+			print('Imported %s #2' % database_settings)
+		except:
+			# temp hack for machines missing proper Joseph
+			sys.path.append(os.getenv("HOME"))
+			import database_settings # type: ignore
+			print('Imported %s #3' % database_settings)
+		sys.path.pop(-1)
+
+	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
+		try:
+			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+			import database_settings # type: ignore
+			print('Imported %s #4' % database_settings)
+			sys.path.pop(0)
+		except:
+			database_settings = None
+			print(r"Could not import database credentials. Did someone steal \\storage.qvisten.no?."
+				  " Please tell pipeline/IT")
+	else:
+		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
+		import database_settings # type: ignore
+		print('Imported %s #5' % database_settings)
+		sys.path.pop(0)
+
+	_CREDENITIALS_MODULE = database_settings
+	return database_settings
+
+def rest_credentials():
+	urls = os.getenv('QAPI_URL')
+	if urls:
+		urls = [urls]
+	name = os.getenv('QAPI_API_NAME')
+	key = os.getenv('QAPI_API_KEY')
+
+	if all([urls, name, key]):
+		print('Using QApi credentials specified in environment variables QAPI_URL, QAPI_API_NAME, QAPI_API_KEY')
+	else:
+		foo = import_credentials()
+		urls, name, key = foo.API_URLS,  foo.API_NAME,  foo.API_KEY
+
+		if os.getenv('QAPI_URL'):
+			urls = [os.getenv('QAPI_URL')]
+	return urls[:], name, key
+
+if __name__=='__main__':
+	import pprint
+	dbsettings = import_credentials()
+	pprint.pprint(dbsettings.DATABASE_SETTINGS)
+	print(dbsettings.API_URLS[0])
+	print((dbsettings.API_NAME, dbsettings.API_URLS))

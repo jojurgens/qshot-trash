@@ -7,9 +7,7 @@ __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 import os, time
 import datetime as dt
 import warnings
-if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
-	import MySQLdb
-	import MySQLdb.cursors
+import MySQLdb
 
 import qshot
 _dbconfig = qshot.database_config()

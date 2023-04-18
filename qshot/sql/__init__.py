@@ -1,6 +1,9 @@
 from __future__ import absolute_import
 import os, sys
 
+import _qshot_bootstrap
+_qshot_bootstrap.bootstrap_sqalchemy()
+
 from ._sqlalchemy_imports import SQA_1_4
 from . import config
 from .helpers import (format_query, print_query, replace_sessions,

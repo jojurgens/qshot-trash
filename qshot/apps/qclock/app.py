@@ -754,7 +754,9 @@ def window_factory(parent = None,
 	from .gui import window as win
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
+		if sys.platform=='darwin':
+			import qshot.icons2 as qicons
+			qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 	args = _argparser().parse_args().__dict__ # experimental
 	args.update({'user': user, 'date': date, 'week': week})
 

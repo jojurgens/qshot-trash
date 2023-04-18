@@ -9,6 +9,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
+import _qshot_bootstrap
+_qshot_bootstrap.bootstrap_sqalchemy()
+
 qshot._CREATING_TABLES = True # quickfix for some onscure new bug - don't init events while creating tables
 import sqlalchemy
 import qshot.sql.base as base

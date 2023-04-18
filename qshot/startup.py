@@ -444,8 +444,15 @@ def create_empty_project(code, name='', commit=True, **kwargs):
 
 
 def create_demo_project(name='demo_project'):
+	if os.getenv('QSHOT_SQLITE'):
+		# When creating an SqLite session, the model must be imported BEFORE the
+		# session, or tables won't be created correctly
+		# 2023-04: Not sure if this is still true, at least it isnt in qshot 4
+		import qshot.sql.model_sqlite as m
+	else:
+		import qshot.sql.model as m
+
 	import qshot
-	import qshot.sql.model as m
 	from random import randint
 	#if not m.Project.find(m.Project.code=='bi2g_project'):
 	#	project = m.Project('big_project', name='Big Project', status='Active')

@@ -84,15 +84,15 @@ def init(database  = _dbconfig.database,
          create    = False,
          event_logging = True
 		 ):
-	if qshot.REST_NO_SQLA:
+	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
+	if qshot.REST_NO_SQLA and not sqlite:
 		qshot.RAISE_HELL('rest')
 
-	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
-		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
+	if sqlite and database.lower()=='mysql':
+		raise EnvironmentError('MySql specified, but supposed to use SqLite')
 
-	engine = get_engine(database,
-						sqlite_in_memory, sqlite_path, sqlite_overwrite,
-						echo, create)
+	engine = get_engine(database, sqlite_in_memory, sqlite_path,
+						sqlite_overwrite, echo, create)
 
 	if create:
 		# todo: check if table exists
@@ -160,7 +160,7 @@ def _init_events(): # huh?
 SESSION, EVENTLOG_SESSION = None, None
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
-	if qshot.REST_NO_SQLA:
+	if qshot.REST_NO_SQLA and not _dbconfig.sqlite:
 		return
 	if _dbconfig.sqlite:
 		SESSION = init(database = 'sqlite',

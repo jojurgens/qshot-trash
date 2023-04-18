@@ -17,25 +17,30 @@ REFACTOR = {
      'fix_un_nested_filters': True
 }
 
-__prnt__ = True
+__prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'
 if __prnt__:
-	tm_TOTAL = time.time()
+	_tm_total = time.time()
 	def _print_time(x, tm):
-		print(('{0:<5} ({1:<5}): {2}'.format(str(round(time.time()-tm,3)).rjust(5),
-			                                round(time.time()-tm_TOTAL,3),
-			                                x)))
+		print(
+			'    api imports: {time:<5} ({total:<5}): {module}'
+			.format(
+				time = str(round(time.time()-tm,3)).rjust(5),
+				total = round(time.time()-_tm_total,3),
+				module = x
+			)
+		)
 		return time.time()
 
 	tm = time.time()
 
-
-import qshot.sql._sqlalchemy_imports as _sqa
-##if __prnt__: tm = _print_time('sqlalchemy all', tm)
-del _sqa
+import _qshot_bootstrap
+_qshot_bootstrap.bootstrap_sqalchemy()
+if __prnt__: tm = _print_time('import sqlalchemy', tm)
 
 if os.getenv('QSHOT_SQLITE'):
 	# When creating an SqLite session, the model must be imported BEFORE the
 	# session, or tables won't be created correctly
+	# 2023-04: Not sure if this is still true, at least it isnt in qshot 4
 	import qshot.sql.model_sqlite as m
 	import qshot.sql.model_sqlite as model
 
@@ -43,54 +48,54 @@ import qshot.sql.session as _session
 ##if __prnt__: tm = _print_time('sql.session', tm)
 
 import qshot.sql.events as events
-##if __prnt__: tm = _print_time('sql.events', tm)
+if __prnt__: tm = _print_time('sql.events', tm)
 
-##if __prnt__: import qshot.sql.base as _base
-##if __prnt__: tm = _print_time('sql.base', tm)
+if __prnt__: import qshot.sql.base as _base
+if __prnt__: tm = _print_time('sql.base', tm)
 
 if not os.getenv('QSHOT_SQLITE'):
 	import qshot.sql.model as m
 	import qshot.sql.model as model
 	from qshot.sql.helpers import print_query, format_query
-	##if __prnt__: tm = _print_time('sql.model', tm)
+if __prnt__: tm = _print_time('sql.model', tm)
 
 from ._base import *
-##if __prnt__: tm = _print_time('api._base', tm)
+if __prnt__: tm = _print_time('api._base', tm)
 
 from . import db
 from .db import *
-##if __prnt__: tm = _print_time('db', tm)
+if __prnt__: tm = _print_time('db', tm)
 
 from .query import *
 from . import query
-##if __prnt__: tm = _print_time('query', tm)
+if __prnt__: tm = _print_time('query', tm)
 
 from . import query_condition
-##if __prnt__: tm = _print_time('query_condition', tm)
+if __prnt__: tm = _print_time('query_condition', tm)
 
 import qshot.config.tasks as config_tasks
-##if __prnt__: tm = _print_time('qshot.config.tasks', tm)
+if __prnt__: tm = _print_time('qshot.config.tasks', tm)
 
 
 from .find import *
 from .find import _gui_find, _gui_find_one, _fnd
-##if __prnt__: tm = _print_time('find', tm)
+if __prnt__: tm = _print_time('find', tm)
 
 from .entitylist_base import Entity, EntityList
 from . import entitylist
 from .entitylist import *
-##if __prnt__: tm = _print_time('entitylist', tm)
+if __prnt__: tm = _print_time('entitylist', tm)
 
 from .cache import *
 import qshot
 from .custom_columns import *
 from . import custom_columns
 
-##if __prnt__: tm = _print_time('cache', tm)
+if __prnt__: tm = _print_time('cache', tm)
 
 from . import requests
 #from requests import *
-##if __prnt__: tm = _print_time('requests', tm)
+if __prnt__: tm = _print_time('requests', tm)
 
 from .update import set_column_value, batch_update2, _set_record_value
 
@@ -126,8 +131,8 @@ from .task import _create_task
 from .note import _create_note
 
 
-##if __prnt__: _print_time('Rest of the stuff', tm)
-##if __prnt__: print(('Imported api in %s seconds' % round(time.time()-tm_TOTAL, 3)))
+if __prnt__: _print_time('Rest of the stuff', tm)
+if __prnt__: print(('Imported api in %s seconds' % round(time.time()-_tm_total, 3)))
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)

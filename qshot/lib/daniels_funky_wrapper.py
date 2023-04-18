@@ -23,6 +23,11 @@ except ImportError:
 
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
+
+from qshot.core import credentials
+DANIELS_FUCKING_WRAPPER = True
+
+
 TIMEOUT = 30
 if 'dev' in __file__:
 	# avoid having the connection die in the middle of debugging
@@ -44,43 +49,8 @@ def _json_serialize(obj):
 	return obj
 """
 
-def get_credentials():
-	API_URLS, API_NAME, API_KEY = None, None, None
-	if os.name=="posix":
-		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
-		
-		print(qmenudir)
-		print(os.path.exists(qmenudir))
-		
-		try:
-			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-			from database_settings import API_URLS, API_NAME, API_KEY
-		except:
-			# temp hack for machines missing proper Joseph
-			sys.path.append(os.getenv("HOME"))
-			from database_settings import API_URLS, API_NAME, API_KEY
-		sys.path.pop(-1)	
-		
-	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-		try:
-			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-			from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
-			sys.path.pop(0)
-		except:
-			print("Something is wrong with your QMenu installation. Please tell pipeline/IT")
-	else:
-		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
-		sys.path.pop(0)
-
-	if os.getenv('QAPI_URL'):
-		API_URLS = [os.getenv('QAPI_URL')]
-	return API_URLS, API_NAME, API_KEY
-
-API_URLS, API_NAME, API_KEY = get_credentials()
-API_URLS.reverse() # DONT FORGET TO CHANGE THIS!
-# Uncomment this to replace with debug credentials (if the file actually exists)
-## from qshot.lib.daniels_funky_credentials import API_URLS, API_NAME, API_KEY
+API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
+API_URLS.reverse()
 
 
 class DanielsFunkyWrapper(object):
