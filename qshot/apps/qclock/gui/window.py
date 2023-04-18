@@ -51,8 +51,8 @@ class QClockWindow(window.FunkyWindow):
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
 		from qshot.lib.daniels_funky_wrapper import API_URLS
 		url = ' - %s' % API_URLS[0] if qshot.REST else ''
-		self.setWindowTitle(u'QClock %s.%s %s %s'
-							% (app._version, app._minor_version, py3, url))
+		self.setWindowTitle(u'QClock %s %s %s'
+							% (qshot.__version__, py3, url)) # app._version, app._minor_version
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)

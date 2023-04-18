@@ -225,7 +225,7 @@ class _SplashScreenDummy(object):
 SPLASHSCREEN = _SplashScreenDummy()
 _TEXT_TOP = True
 _TEXT_COLOR = 'black'
-_MAX_DIMENSIONS = (600, 600) # should be opposite if splash has portrait orientation
+_MAX_DIMENSIONS = (700, 700) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
