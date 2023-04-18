@@ -30,14 +30,14 @@ from .lib.qdebug import (wing, refresh, report_message, report_exception,
 						 RAISE_HELL, catch_errors)                             # type: ignore
 
 if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
+	from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER              # type: ignore
 else:
 	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
-	except:
-		# This fails on QAPi server. Deal with it later
+		from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER              # type: ignore
+	except Exception as err:
 		import socket
-		print('Failed to import daniels_funky_wrapper. HostName: %s' % socket.gethostname())
+		print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
+			  % (socket.gethostname(), repr(err)))
 
 _database_config = None
 def database_config():

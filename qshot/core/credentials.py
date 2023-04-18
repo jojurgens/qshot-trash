@@ -19,33 +19,40 @@ def import_credentials():
 		from qshot.lib.helpers import import_file
 		database_settings = import_file('database_settings', CREDENTIALS)
 		print('Using api/db login details from custom credentials file')
+		print('Imported %s #1' % database_settings)
 
 	elif os.name=="posix":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
 
+		print('Using api/db login details from default qmenu credentials file')		
 		print('qmenu folder:', qmenudir)
 		print('qmenu folder exists:', os.path.exists(qmenudir))
 
 		try:
 			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
 			import database_settings # type: ignore
+			print('Imported %s #2' % database_settings)
 		except:
 			# temp hack for machines missing proper Joseph
 			sys.path.append(os.getenv("HOME"))
 			import database_settings # type: ignore
+			print('Imported %s #3' % database_settings)
 		sys.path.pop(-1)
 
 	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		try:
 			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 			import database_settings # type: ignore
+			print('Imported %s #4' % database_settings)
 			sys.path.pop(0)
 		except:
 			database_settings = None
-			print("Something is wrong with your QMenu installation. Please tell pipeline/IT")
+			print(r"Could not import database credentials. Did someone steal \\storage.qvisten.no?."
+				  " Please tell pipeline/IT")
 	else:
 		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
 		import database_settings # type: ignore
+		print('Imported %s #5' % database_settings)
 		sys.path.pop(0)
 
 	_CREDENITIALS_MODULE = database_settings

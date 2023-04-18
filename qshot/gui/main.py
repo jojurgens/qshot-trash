@@ -125,7 +125,6 @@ if TYPE_CHECKING:
 
 
 class QshotWindow(qtwindow.FunkyWindow):
-	#class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 

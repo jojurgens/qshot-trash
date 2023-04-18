@@ -25,6 +25,7 @@ LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
 
 from qshot.core import credentials
+DANIELS_FUCKING_WRAPPER = True
 
 
 TIMEOUT = 30
