@@ -702,7 +702,6 @@ class PageSet(QtGui.QTabWidget):
 				qshot.RAISE_HELL('Shouldnt have made it here')
 			index = prefs.get('selectedTabIndex')
 			if index is not None:
-				print('PISSEKUK setCurrentIndex')
 				self.setCurrentIndex(index)
 
 	def tabTitle(self, index=None):
@@ -714,6 +713,8 @@ class PageSet(QtGui.QTabWidget):
 		return title.replace('Assetfiles', 'Gallery')\
 		            .replace('Mytaskss', 'Tasks')\
 		            .replace('Taskworks', 'TimeLogs')\
+		            .replace('Taskgroups', 'Activities')\
+		            .replace('Taskgroupdefaults', 'Nfi Accounts')\
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\

@@ -94,6 +94,24 @@ def get_taskgroups(project, # type: ActivityPanelProject
 						 for key in sorted(taskgroups_dict)]
 	return taskgroups_sorted # type: dict[str, ActivityPanelTask]
 
+def get_taskgroups_with_filters(filters):
+	"""
+	Get list of taskgroups for display in Qshot gui. This is a duplicate of
+	``get_taskgroups()`` with added ability to use qshot.api filters.
+	"""
+	#LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
+	#		  .format(**project)) # type: ignore
+
+	endpoint = 'qclock/get_taskgroups_with_filters' #% project['id']
+	##print(qclock_config.URL+'/'+endpoint)
+	if qshot.REST:
+		taskgroups = qshot._api_request(endpoint)
+	else:
+		taskgroups = queries.get_taskgroups_with_filters(filters)
+
+	for tg in taskgroups:
+		tg['icon'] = _get_activity_type_icon(tg)
+	return taskgroups
 
 
 def get_tasks(project, # type: ActivityPanelProject | None

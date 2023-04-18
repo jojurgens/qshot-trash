@@ -50,17 +50,22 @@ class CustomPagesMenu(QtGui.QMenu):
 			qth.makeAction(self, '    QClock TimeLogs',
 				lambda: self._setPageHack('TaskWork', None),
 				qicons.launcher.clock.QIcon)
-			qth.makeAction(self, '    Qore Timelogs',
-				lambda: self._setPageHack('Work', None),
-				qicons.logos.filemaker.QIcon)
-			self.addSeparator()
 
-			qth.makeAction(self, '    Qore TimeSheet Test',
-				lambda: self._setPageHack('Qa_hours', None),
-				qicons.icons.calendar.QIcon)
-			qth.makeAction(self, '    Qore Activities Test',
-				lambda: self._setPageHack('Qa_activities', None),
-				qicons.logos.filemaker.QIcon)
+			qth.makeAction(self, '    Nfi Accounts',
+				lambda: self._setPageHack('TaskGroupDefault', None),
+				qicons.launcher.clock.QIcon)
+
+			if 'dev' in __file__:
+				self.addSeparator()
+				qth.makeAction(self, '    Qore Timelogs',
+					lambda: self._setPageHack('Work', None),
+					qicons.logos.filemaker.QIcon)
+				qth.makeAction(self, '    Qore TimeSheet Test',
+					lambda: self._setPageHack('Qa_hours', None),
+					qicons.icons.calendar.QIcon)
+				qth.makeAction(self, '    Qore Activities Test',
+					lambda: self._setPageHack('Qa_activities', None),
+					qicons.logos.filemaker.QIcon)
 			self.addSeparator()
 
 		qth.makeAction(self, '    ShittyFun',

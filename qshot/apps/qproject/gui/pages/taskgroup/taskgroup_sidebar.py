@@ -18,6 +18,7 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
+
 		bx18['projectname'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Projects',
@@ -33,14 +34,6 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox',
 		    'maximumHeight': 200
 		}
-
-##		bx18['_qore_activity_name'] = {
-##		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-##		    'boxTitle': 'Qore Name',
-##			'dataGetter': lambda **xx: funky_sqla_select('TaskGroup', ['_qore_activity_name'], **xx),
-##		    'boxSuper': 'ListFilterBox',
-##		    'maximumHeight': 200
-##		}
 
 		bx18['qshot_type'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,

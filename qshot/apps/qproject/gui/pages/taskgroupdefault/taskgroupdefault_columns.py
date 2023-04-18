@@ -25,24 +25,52 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	_default_columns_settings = {
 	    'order': [
-			'version', 'category', 'category_label',
-			'code', 'label', 'number',
-			'description', 'qshot_type', 'asset_type', 'step'
+			'important',
+			'version',
+			'category_number',
+			'category_label',
+			'label',
+			'number',
+			'qshot_type',
+			'asset_type',
+			'step',
+			'description',
+
 		],
 	    'labels': {
+			'important': 'Main',
+			'category_number': 'Category\nNumber',
+			'category_label': 'Category\nLabel',
+			'number': 'Nfi\nNumber',
+			'qshot_type': 'Qshot\nType',
+			'asset_type': 'Asset\nType',
+			'qvisten_custom': 'Qvisten\nCustom',
+			'taskgroup_count': 'Activity\nCount',
 	    },
+		#'hidden':
 
 	    'widths': {
 			'asset_type': 138,
 			'category': 156,
-			'category_label': 156,
+			'category_label': 95,
 			'code': 233,
+			'created_at': 89,
+			u'created_by_id': 69,
+			'created_by_str': 81,
 			'description': 242,
+			u'fm': 60,
+			'id': 60,
 			'label': 233,
-			'number': 60,
+			'number': 62,
 			'qshot_type': 100,
+			u'qvisten_custom': 94,
 			'step': 60,
-			},
+			'taskgroup_count': 60,
+			'updated_at': 83,
+			u'updated_by_id': 68,
+			'updated_by_str': 60,
+			'version': 60
+		},
 		#'delegates': {
 		#	'code': CodeDelegate
 		#},
