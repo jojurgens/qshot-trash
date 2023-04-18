@@ -24,7 +24,7 @@ def import_credentials():
 	elif os.name=="posix":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
 
-		print('Using api/db login details from default qmenu credentials file')		
+		print('Using api/db login details from default qmenu credentials file')
 		print('qmenu folder:', qmenudir)
 		print('qmenu folder exists:', os.path.exists(qmenudir))
 

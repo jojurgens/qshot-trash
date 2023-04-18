@@ -31,9 +31,12 @@ class Header(QtGui.QWidget):
 		self.ui.logoButton.setIcon(qicons.launcher.clockmelt.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
-		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
+		self.ui.logoButton.clicked.connect(self.logoButtonCLicked)
 
-		if qshot.config._GDPR:
+		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
+		import webbrowser
+		self.ui.helpButton.clicked.connect(lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
+		if 0:#and qshot.config._GDPR:
 			self.ui.userCombo.setup(user['login'])
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		else:
@@ -50,11 +53,17 @@ class Header(QtGui.QWidget):
 		self.ui.widget.setAutoFillBackground(True) # just Qt being silly
 		super(Header, self).showEvent(e)
 
-class UserLabel(QtGui.QLabel):
+	def logoButtonCLicked(self, *x):
+		from qshot.gui.misc import show_about_qshot
+		show_about_qshot(self)
+
+class UserLabel(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(UserLabel, self).__init__(parent)
 		app = qshot.get_app(parent) # type: app.QClock
 		app.subscribe(self, ['user'])
+		self.setIcon(qicons.shotgun.entity_user_grey.QIcon)
+		self.setFlat(True)
 
 	def propsChanged(self, props):
 		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))

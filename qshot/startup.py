@@ -278,7 +278,7 @@ def get_environment(sys_path=True, minimal=False):
 	            qshot_path            = os.path.dirname(str(qshot).split("'")[3]),
 	            mysqldb_path          = '',
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
-	            syspath               = syspath,
+	            syspath               = '    ' + '\n    '.join(sys.path),
 	            syspath2              = syspath2,
 	            mysql_host            = qshot.database_config().url(),
 	            hostname              = _qshot_bootstrap.HOSTNAME,
@@ -290,6 +290,15 @@ def get_environment(sys_path=True, minimal=False):
 	if 'qshot_deploy' in __file__:
 		import qshot_deploy
 		data['qshot_deploy'] = qshot_deploy.__version__
+	try:
+		from qshot.core.credentials import import_credentials
+		database_settings = import_credentials()
+		database_settings_str = str(database_settings).split("'")[3]
+		data['database_settings'] =  database_settings_str
+	except Exception as err:
+		data['database_settings'] = repr(err)
+
+
 
 	if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 		import MySQLdb
@@ -304,27 +313,30 @@ def get_environment(sys_path=True, minimal=False):
 	except:
 		pass
 
-	message = (u'Qshot {qshot_version})\n'
-	           u'{qshot_path}\n'
-	           u'Qshot Deploy: {qshot_deploy}\n'
-	           u'\n'
-	           u'Host Name: {hostname}\n'
-	           u'User Name: {username}\n'
-	           u'Logged in User: {user}\n'
-	           u'Started: {started}\n'
-	           u'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
-	           u'\n'
-	           u'Database: {mysql_host}'
-	           u'\n'
-	           u'SqlAlchemy {sqlalchemy_version}\n'
-	           u'\nQt Binding: {qt_binding}\n'
-	           u'Python {python_version}\n'
-	           u'\nPATHS:\n'
-	           u'{qshot_path}\n'
-	           u'{qt_binding_path})\n'
-	           u'{mysqldb_path}\n'
-	           u'{sqlalchemy_path}\n\n'
-	           ).format(**data)
+	message = '\n'.join((
+	    u'Qshot {qshot_version})',
+	    u'{qshot_path}',
+	    u'Qshot Deploy: {qshot_deploy}',
+	    u'',
+	    u'Host Name: {hostname}',
+	    u'User Name: {username}',
+	    u'Logged in User: {user}',
+	    u'Started: {started}',
+	    u'Uptime: {uptime_pretty} ({uptime_seconds} seconds)',
+	    u'',
+	    u'Database: {mysql_host}',
+	    u'Database Settings: {database_settings}',
+	    u'',
+	    u'Python {python_version}',
+	    u'Qt Binding: {qt_binding}',
+	    u'SqlAlchemy {sqlalchemy_version}',
+	    u'',
+	    u'PATHS:',
+	    u'  Qshot: {qshot_path}',
+	    u'  Qt: {qt_binding_path})',
+	    u'  MySQLdb: {mysqldb_path}',
+	    u'  SqlAlchemy: {sqlalchemy_path}',
+	    )).format(**data)
 
 	def tr(k,v):
 		return '\n'.join(['    <tr>',
@@ -355,7 +367,7 @@ def get_environment(sys_path=True, minimal=False):
 	        tr('', data['sqlalchemy_path'])]
 
 	if sys_path:
-		message += 'SYS.PATH:\n{syspath}'.format(**data)
+		message += '\n\nSYS.PATH:\n{syspath}'.format(**data)
 		html.append(tr('sys.path:', sys.path[0]))
 		for p in sys.path[1:]:
 			html.append(tr('', p))

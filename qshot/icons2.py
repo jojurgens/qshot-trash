@@ -128,7 +128,7 @@ gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + r'\qshot\ui\icons_gui\ch
 
 class Shotgun(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/'):
-		for subdir in ('entities', 'status'):
+		for subdir in ('', 'entities', 'status', 'status'):
 			path = rootpath+subdir
 			if _os.path.exists(path):
 				for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:

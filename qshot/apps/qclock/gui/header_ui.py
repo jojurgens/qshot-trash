@@ -99,11 +99,6 @@ class Ui_Form(object):
 
 		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_3.addItem(spacerItem4)
-
-		self.label_2 = QtGui.QLabel(self.widget)
-		self.label_2.setStyleSheet(_fromUtf8("color: orange"))
-		self.label_2.setObjectName(_fromUtf8("label_2"))
-		self.verticalLayout_3.addWidget(self.label_2)
 		self.horizontalLayout.addLayout(self.verticalLayout_3)
 
 		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -117,6 +112,17 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setContentsMargins(-1, 9, -1, -1)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
+		self.helpButton = QtGui.QPushButton(self.widget)
+		self.helpButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.helpButton.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
+
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../qshot/resources/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.helpButton.setIcon(icon1)
+		self.helpButton.setFlat(True)
+		self.helpButton.setObjectName(_fromUtf8("helpButton"))
+		self.horizontalLayout_2.addWidget(self.helpButton)
+
 		self.userCombo = SelectUserButton(self.widget)
 		self.userCombo.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.userCombo.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
@@ -127,9 +133,9 @@ class Ui_Form(object):
 		self.reloadButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.reloadButton.setStyleSheet(_fromUtf8("QToolTip {color: black; background-color: rgb(255,255,225)}"))
 
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/actions/reload_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.reloadButton.setIcon(icon1)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/actions/reload_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.reloadButton.setIcon(icon2)
 		self.reloadButton.setFlat(True)
 		self.reloadButton.setObjectName(_fromUtf8("reloadButton"))
 		self.horizontalLayout_2.addWidget(self.reloadButton)
@@ -147,11 +153,9 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.logoButton.setStatusTip(_translate("Form", "Have  you ever tried to eat a clock? It\'s very time consuming!", None))
 		self.label.setText(_translate("Form", "QClock", None))
-		self.label_2.setText(_translate("Form", "THIS IS A TEST VERSION\n"
-"Changes are NOT saved to normal QClock or Qore,\n"
-" and hours shown here may not match reality\n"
-"", None))
-		self.label_2.hide()
+		self.helpButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
+		self.helpButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
+		self.helpButton.setText(_translate("Form", "Help", None))
 		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
