@@ -181,8 +181,8 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	if getattr(qshot, '_RUNNING_GUI', None) and secret_debug_arguments.get('secret'):
-		qshot._BREAKPOINT # huh? qshot.RAISE_HELL('but HELLO there!')
+	#if getattr(qshot, '_RUNNING_GUI', None) and secret_debug_arguments.get('secret'):
+	#	qshot._BREAKPOINT # huh? qshot.RAISE_HELL('but HELLO there!')
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
@@ -253,6 +253,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	elif entity_type=='Columnschema':
 		# Same problem
 		entity_type = 'ColumnSchema'
+	elif entity_type=='Taskgroupdefault':
+		# Damnit
+		entity_type = 'TaskGroupDefault'
 
 	table = m.TABLES[entity_type]
 

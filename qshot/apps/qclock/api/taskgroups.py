@@ -9,10 +9,16 @@ from . import queries
 
 try:
 	from .. import config as qclock_config
-	from ..datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
+	from ..datatypes import (
+		ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
+		TaskGroupDefaultCategory, TaskGroupDefault
+	)
 except:
 	from qshot.apps.qclock import config as qclock_config
-	from qshot.apps.qclock.datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
+	from qshot.apps.qclock.datatypes import (
+		ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
+		TaskGroupDefaultCategory, TaskGroupDefault
+	)
 
 try:
 	from qshot.qt import qtawesome
@@ -65,6 +71,20 @@ def get_projects(state='active'):
 		projects.append(prj)
 	return map2(ActivityPanelProject, projects)
 
+from qshot.sql.helpers import execute_query
+def get_taskgroup_categories(*x, **xx):
+	querystr = ('SELECT id, category_number, category_label, version'
+				' FROM TaskGroupDefault'
+				' GROUP BY category_number'
+				' ORDER BY category_number')
+	ballz = execute_query(querystr)
+	return map2(TaskGroupDefaultCategory, ballz)
+
+def get_taskgroupdefaults(number):
+	querystr = 'SELECT * FROM TaskGroupDefault WHERE category_number=%i ORDER BY label' % number
+	ballz = execute_query(querystr)
+	return map2(TaskGroupDefault, ballz)
+
 
 def get_taskgroups(project, # type: ActivityPanelProject
 				   active_only=False,
@@ -112,7 +132,6 @@ def get_taskgroups_with_filters(filters):
 	for tg in taskgroups:
 		tg['icon'] = _get_activity_type_icon(tg)
 	return taskgroups
-
 
 def get_tasks(project, # type: ActivityPanelProject | None
 			  taskgroup # type: ActivityPanelTaskGroup | None

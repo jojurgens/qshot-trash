@@ -19,12 +19,12 @@ try:
 	from ...config import constants as const, QCLOCK_DEV
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
-	from qshot.apps.qclock.config import constants as const
+	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
 
 from . import listwidgets
 
 if 0:# type checking helper hack
-	from. import ActivityApp
+	from . import ActivityApp
 
 SHOW_DEBUGPANEL = QCLOCK_DEV
 

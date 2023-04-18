@@ -120,6 +120,10 @@ class QClockRow(sdict): # qr
 ##		self.ent_code = data['code'] # type: str
 ##		self.ent_entity_type = data['entity_type'] # type: str
 
+class TaskGroupDefault(sdict):
+	def __init__(self, data):
+		self.__dict__ = data
+
 class ActivityPanelProject(sdict):
 	"""Dict-like class that holds data for project entitity fetched from
 	database. All keys are prefixed with `pp_` for debug purposes. This will
@@ -200,6 +204,14 @@ class ActivityPanelTaskGroup(sdict):
 		text = (u'<ActivityPanelTaskGroup {projectname}: {_nfi_category} / {_nfi_name}'
 				u' ({_nfi_number})'.format(**self._data))
 		return text
+
+class TaskGroupDefaultCategory(sdict):
+	pass
+
+class TaskGroupDefault(sdict):
+	pass
+
+
 
 
 class ActivityPanelTask(sdict):

@@ -30,6 +30,7 @@ class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
 	_defaultValues = {}
 	_singleSelect = True
+	_columns = ['', 'Name']
 
 	def __init__(self, parent, what, columnName, guiState=None):
 		super(ItemList, self).__init__(parent)
@@ -72,7 +73,7 @@ class ItemList(QtGui.QWidget):
 
 	def _buildListWidget(self):
 		self.listWidget = xtreewidget.XTreeWidget2(self)
-		header = xtreewidget.XTreeWidgetItem(['',"Name"])
+		header = xtreewidget.XTreeWidgetItem(self._columns)
 		self.listWidget.setHeaderItem(header)
 
 		self.listWidget.setColumnWidth(0, 40)
