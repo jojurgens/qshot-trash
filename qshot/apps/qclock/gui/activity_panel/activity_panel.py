@@ -50,6 +50,7 @@ class ActivityApp(app_core.App):
             parent_app = parent_app,
             running_gui = running_gui
         )
+		self._fuckYourFace = None
 
 	def set_context(self, context=None):
 		if context:
@@ -212,6 +213,29 @@ class ActivityApp(app_core.App):
 
 		elif what==const.ADD_ACTIVITY:
 			self.add_activity()
+
+		elif what==const.SHOW_CREATE_ACTIVITIES_DIALOG:
+			#self._parent_app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG)
+
+			if not self._fuckYourFace or 'dev' in __file__.lower():
+				from qshot.apps.qclock.gui.create_activity_panel import create_activity_panel
+				self._fuckYourFace = create_activity_panel.make_dialog(self.window, self,
+				                                                       dont_close=True)
+			self._fuckYourFace.show()
+				##self._activitiesDialog._restoreSelectionOnLoad()
+                #
+				## Move dialog away from main QClock window, so that we can see it
+				## behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
+				## when doing it in ActivityDialog
+				#x, y = self.pos().x() + 200, self.pos().y() + 200
+				#resolution = QtGui.QDesktopWidget().screenGeometry()
+				#if resolution.width() < (x + self._activitiesDialog.width()):
+				#	x = resolution.width() - self._activitiesDialog.width() - 50
+				#if resolution.height() < y + self._activitiesDialog.height():
+				#	y = resolution.height() - self._activitiesDialog.height() - 50
+				#self._activitiesDialog.move(x, y)
+
+
 
 		elif what in (const.ADD_RECENT_TASK,
                       const.ADD_USER_TASK):

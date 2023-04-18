@@ -84,6 +84,16 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
 			enabled = True
 		)
+		import qshot.config
+		self.createFUCKPISSWindow = qtw.PushButton(
+			self, '  Add Activities to Projects',
+			tip=('Dijng dang dong'),
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+			clicked = lambda: self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {}),
+			enabled = True,
+			visible = qshot.LoggedInUser._userdata['login'] in qshot.config._GDPR
+		)
+
 
 		self.projectList = listwidgets.ProjectList(
 			parent = self,
@@ -144,6 +154,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			toolbarWidgets = [spacer,
 							  self.recentTasksButton,
 							  self.userTasksButton,
+							  self.createFUCKPISSWindow,
 							  self.copyButton]
 			if qshot.DEV2022:
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)

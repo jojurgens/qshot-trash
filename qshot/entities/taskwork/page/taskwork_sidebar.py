@@ -25,11 +25,19 @@ class SideBar(sidebar.SideBar):
 			'boxHeight': 150
 		}
 
-		bx18['date'] = {
-		    'boxClass': TaskWorkDateBox,
-		    'boxTitle': 'Date',
-		    'what': 'date'
+		bx18['activity'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Users',
+			'dataGetter': lambda **xx: self._getUsers(),
+		    'boxSuper': 'ListFilterBox',
+			'boxHeight': 150
 		}
+
+##		bx18['date'] = {
+##		    'boxClass': TaskWorkDateBox,
+##		    'boxTitle': 'Date',
+##		    'what': 'date'
+##		}
 
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
@@ -72,6 +80,11 @@ class SideBar(sidebar.SideBar):
 		users = api.execute_query('SELECT username FROM TaskWork'
 								  ' WHERE retired=0')
 		return sorted(set([x['username'] for x in users if x['username']]))
+
+##	def _getActivities(self):
+##		piss = api.execute_query('SELECT id, label FROM TaskGroup'
+##								  ' WHERE retired=0')
+##		return sorted(set([x['label'] for x in piss if x['label']]))
 
 	def _getProjects(self):
 		projects = api.execute_query('SELECT projectname FROM TaskWork'

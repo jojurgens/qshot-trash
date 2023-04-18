@@ -166,6 +166,26 @@ class QClockWindow(window.FunkyWindow):
 
 		self._activitiesDialog.show()
 
+	def showCreateActivitiesDialog(self):
+		if not self._activitiesDialog or 'dev' in __file__.lower():
+			from . activity_panel import activity_panel
+			self._activitiesDialog = activity_panel.make_dialog(self, self.app,
+																dont_close=True)
+			#self._activitiesDialog._restoreSelectionOnLoad()
+
+			# Move dialog away from main QClock window, so that we can see it
+			# behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
+			# when doing it in ActivityDialog
+			x, y = self.pos().x() + 200, self.pos().y() + 200
+			resolution = QtGui.QDesktopWidget().screenGeometry()
+			if resolution.width() < (x + self._activitiesDialog.width()):
+				x = resolution.width() - self._activitiesDialog.width() - 50
+			if resolution.height() < y + self._activitiesDialog.height():
+				y = resolution.height() - self._activitiesDialog.height() - 50
+			self._activitiesDialog.move(x, y)
+
+		self._activitiesDialog.show()
+
 	def _command_delegator(self, what, args):
 		#self.app.message_from_child(what, args)
 		pop = self.newGui.editorPopup
@@ -235,6 +255,9 @@ class HotKeys(object):
 
 	def showActivityWindow(self):
 		self.app.message_from_child(const.SHOW_ADD_ACTIVITIES_DIALOG, {})
+
+	def showCreateActivityWindow(self):
+		self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {})
 
 	def showHelp(self, *x):
 		LOG.debug('')
