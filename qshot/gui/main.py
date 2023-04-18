@@ -777,6 +777,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 			qttests.runGalleryTest(self)
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
+		elif what=='showCreateProject':
+			from qshot.entities.project.form import create_project_form
+			doShitBalls = create_project_form.dialog_factory(self)
 		else:
 			self.app.execute_command(what, args)
 
