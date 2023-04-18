@@ -126,7 +126,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'code':         task.code.replace('_'+task.step, ''),
 			'name':         name,
 			'task':         task,
-			'user':         user,
+			'user_id':      user.id, # Must set user_id, not just user, for this to work
 			'username':     user['shortname'], # lazy ass helper column - not to be used in production
 			'project':      task.project,
 			'date':         date,

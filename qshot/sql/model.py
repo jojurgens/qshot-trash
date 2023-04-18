@@ -1550,7 +1550,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		return (value or '').capitalize()
 
 	def _add_sync_records(self, column, value):
-		TidsBiffen(
+		tb = TidsBiffen(
 		    code = u'{projectname}/{code}/{username}/{date}/hours'.format(**self.__dict__),
 		    column = 'hours',
 		    value = value,
@@ -1558,6 +1558,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		    user_id = self.user_id,
 		    add_to_session=True
 		)
+		return tb
 
 	@sq.orm.validates('hours')
 	def _validate_hours(self, key, value):

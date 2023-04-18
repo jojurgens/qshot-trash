@@ -363,8 +363,8 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	if getattr(qshot, '_RUNNING_GUI', None) and not secret:
-		qshot.RAISE_HELL('but HELLO there!')
+	#if getattr(qshot, '_RUNNING_GUI', None) and not secret:
+	#	qshot.RAISE_HELL('but HELLO there!')
 
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
