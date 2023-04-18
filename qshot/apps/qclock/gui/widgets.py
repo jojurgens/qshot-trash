@@ -36,7 +36,7 @@ class Header(QtGui.QWidget):
 		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		import webbrowser
 		self.ui.helpButton.clicked.connect(lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
-		if 0:#and qshot.config._GDPR:
+		if qshot.config._GDPR:
 			self.ui.userCombo.setup(user['login'])
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		else:
