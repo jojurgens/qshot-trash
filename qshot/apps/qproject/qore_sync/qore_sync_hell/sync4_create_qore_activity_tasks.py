@@ -103,8 +103,11 @@ def sync4_create_qore_activity_tasks():
             '_NAME_': tw['name'],
             '_TASK_': task
         })
-    for i, t in enumerate(new_tasks):
-        print(u'new task: {i} - {projectname}: {code}'.format(i=i, **t.DATA))
+    if not new_tasks:
+        print('No new tasks')
+    else:
+        for i, t in enumerate(new_tasks):
+            print(u'new task: {i} - {projectname}: {code}'.format(i=i, **t.DATA))
 
     Task.commit()
 

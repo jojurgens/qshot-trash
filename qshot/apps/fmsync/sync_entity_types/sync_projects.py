@@ -115,7 +115,7 @@ def match_projects(connection=None):
 					print(u"   SKIP %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
 				else:
 					if any([x in fm_value.lower() for x in ILLEGAL_CHARS]):
-						print('No føkking way!')
+						print(u'No føkking way!')
 					print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
 					changes2.append(((code, fm), columns))
 	# raw_input do you wanna do shit

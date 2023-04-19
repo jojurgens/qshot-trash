@@ -105,6 +105,7 @@ class SyncParty(object):
             #('label',          'label'),
             ('Number',         '_fm_number'),
             ('ended_task',     'ended'),
+            ('start_date',     'start_date'),
             ('ending_date',    'end_date'),
             ('Billable',  'billable'),
         }
@@ -147,7 +148,7 @@ class SyncParty(object):
 
         for tg in NEW:
             print(u'NEW: %s/%s - %s (%s)'
-                  % (tg.projectname, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
+                  % (tg.project, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
 
         TaskGroup.commit()
 
@@ -230,15 +231,17 @@ def SET_VALUE(taskgroup, column, new_value):
             and not taskgroup.NEW:
             # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
             try:
-                print(u"setattr %s/%s %s: '%s'>'%s'"
-                      % (taskgroup._nfi_category,
+                print(u"setattr %s %s/%s %s: '%s'>'%s'"
+                      % (taskgroup.projectname,
+                         taskgroup._nfi_category,
                          taskgroup._nfi_name,
                          column,
                          old_value,
                          new_value))
             except:
-                print("setattr %s/%s %s (unicode fail)"
-                      % (taskgroup._nfi_category,
+                print("setattr %s %s/%s %s (unicode fail)"
+                      % (taskgroup.projectname,
+                         taskgroup._nfi_category,
                          taskgroup._nfi_name,
                          column))
             taskgroup

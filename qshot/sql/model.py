@@ -2303,6 +2303,7 @@ class Qa_hours(Base, DeclarativeBase):
 	updated_at        = sq.Column(sq.DateTime, info=_noevents)
 	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
+	activity_number       = sq.Column(sq.Integer, info=_noevents)
 
 
 for i in range2(1, 32):
