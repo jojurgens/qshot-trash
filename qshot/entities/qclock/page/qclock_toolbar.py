@@ -78,6 +78,30 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
 
+		if qshot.USERNAME in ('jo.jurgens', 'raymond.kreppene', 'daniel.skovli'):
+			import qshot.icons2 as qicons
+			b = qtw.PushButton(self, ' Fix this Stupid Mess ',
+							   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+							   visible = True,
+							   icon = qicons.stupid.clown.QIcon,
+							   parentLayout=self.mainLayout)
+			b.clicked.connect(lambda: self.fixThisStupidMess())
+
+	def fixThisStupidMess(self, *x):
+		app = qshot.get_app(self)
+
+		cmd  = (
+			'%s %s %s'
+			% (
+				qshot.PACKAGE_ROOT + r'/qshot/apps/qproject/qore_sync/qore_sync_hell/resync.py',
+				app.week,
+				app.user['id'],
+
+			)
+		)
+		print('start python ' + cmd)
+		os.system('start python ' + cmd)
+
 	def add_spacer(self, *x, **xx):
 		pass
 

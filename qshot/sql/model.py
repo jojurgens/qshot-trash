@@ -1545,6 +1545,18 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	user         = None # type: User | None
 	taskgroup_id = task_id = user_id = 0
 
+	def __repr__(self, columns=None):
+			return (
+			    '<{cls} {name} ({id}) at {address}>'
+			    .format(
+			        cls = self.__class__.__name__,
+			        name = (self.name or self.code or '').encode(errors='replace'),
+			        id = self.id,
+			        address = hex(id(self))
+			    )
+			)
+
+
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
