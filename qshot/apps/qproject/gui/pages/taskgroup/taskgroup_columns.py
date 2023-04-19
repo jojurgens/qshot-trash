@@ -59,10 +59,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('step',               '\nStep',                  'str',   True,     {}),
 
 
-			('billable',           '\nBillable',              'bool',  True,     {}),
+			#('billable',           '\nBillable',              'bool',  True,     {}),
+			('ended',              '\nEnded',                 'bool',  True,     {}),
 			('start_date',         'Start\nDate',             'date',  True,     {}),
 			('end_date',           'End\nDate',               'date',  True,     {}),
-			('ended',              '\nEnded',                 'bool',  True,     {}),
 
 			('project_id',        'Project\nId',              'int',   False,    auditing),
 			('errors',             '\nComment',               'str',   True,     {}),

@@ -15,7 +15,7 @@ class TaskWorkEntry(sdict): # tw
 	def __init__(self,
 				 data # type: sqlalchemy.engine.row.LegacyRow
 				 ):
-		self._db_row = data
+		self._db_row = data.copy()
 
 		# Using butt ugly column names here, to make it easier to locate usages
 		self.tw_asset = {}
@@ -36,29 +36,31 @@ class TaskWorkEntry(sdict): # tw
 
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
-		self.tw_created_by_str     = data['created_by_str'] # type: str
-		self.tw_id                 = data['id'] # type: int
-		self.tw_code               = data['code'] # type: int
-		self.tw_name               = data['name'] or '' # type: str
+		self.tw_created_by_str     = data.pop('created_by_str') # type: str
+		self.tw_id                 = data.pop('id') # type: int
+		self.tw_code               = data.pop('code') # type: int
+		self.tw_name               = data.pop('name') or '' # type: str
 
 		if qshot.database_config().sqlite and isinstance(data['date'], str):
 			self.tw_date = dt.datetime.strptime(data['date'], '%Y-%m-%d')
 		else:
-			self.tw_date           = data['date'] # type: dt.datetime
+			self.tw_date           = data.pop('date') # type: dt.datetime
 
-		self.tw_step               = data['step'] or '' # type: str
-		self.tw_hours              = data['hours'] or 0.0 # type.float
-		self.tw_comment            = data['comment'] or '' # type: str
+		self.tw_step               = data.pop('step') or '' # type: str
+		self.tw_hours              = data.pop('hours') or 0.0 # type.float
+		self.tw_comment            = data.pop('comment') or '' # type: str
 		self.projectname           = data['project.code'] # type: str
 		self.tw_project_code       = data['project.code'] # type: str
 		self.tw_project_name       = data['project.name'] # type: str
 		self.tw_task_id            = data['task.id'] # type: int
 		self.tw_status             = data['task.status'] # type: str
 		self.tw_task_retired       = data['task.retired'] # type: bool
-		self.tw_data_type          = data['data_type'] # type: bool
-		self.tw_day_name           = data['day_name'] # type: str
-		self.tw_week               = data['week'] # type: int
-		self.tw_fetched            = data['fetched']
+		self.tw_data_type          = data.pop('data_type') # type: bool
+		self.tw_day_name           = data.pop('day_name') # type: str
+		self.tw_week               = data.pop('week') # type: int
+		self.tw_fetched            = data.pop('fetched')
+		self.tw_asset_type         = data['asset.type']
+		self.tw_number         = data['taskgroup.number']
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
 			u' / {tw_taskgroup_label} / {task}'
@@ -101,6 +103,8 @@ class QClockRow(sdict): # qr
 		self.qr_project             = data['tw_project'] # type: dt.datetime
 		self.qr_sequence            = data['tw_sequence'] # type: dt.datetime
 		self.qr_taskgroup           = data['tw_taskgroup'] # type: dict
+		self.qr_asset_type          = data['tw_asset_type'] # type: dict
+		self.qr_number              = data['tw_number'] # type: dict
 		self.qr_days = {} # type: dict[str, TaskWorkEntry]
 
 	def __repr__(self):

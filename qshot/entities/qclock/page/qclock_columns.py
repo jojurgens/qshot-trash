@@ -62,16 +62,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			('id',                 '',                     'id',    False,  {'hidden': True}),
 			('source',             ' ',                    'str',   False,  {'hidden': True}),
-			('tw_project_name',    'Project',              'str',   False,  {'hidden': False}),
-			('tw_taskgroup_category', 'Task\nCategory',    'str',  False,   {'hidden': True}),
-			('tw_taskgroup_label',    'Task\nGroup',       'str',  False,   {'hidden': True}),
+			('qr_project_name',    'FM Project',              'str',   False,  debug),
+			('qr_projectname',     'QS Project',              'str',   False,  debug),
+			('qr_taskgroup_category', 'Task\nCategory',    'str',  False,   {'hidden': True}),
+			('qr_taskgroup_label',    'Task\nGroup',       'str',  False,   debug),
+			('qr_name',    'Name',       'str',  False,   debug),
+			('qr_code',    'Code',       'str',  False,   debug),
+			('qr_week',    'Week',       'int',  False,   debug),
+			('qr_fetched',    'Fetched',       'datetime',  False,   debug),
+			('qr_asset_type',    'Asset Type',       'str',  False, {'hidden': True}),
 
 
-			('qr_taskwork_ids',    '',                    'int',   False,  debug),
-			('code',               'Code',                'str',   False,  debug),
-			('qr_data_type',       'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-
+			('qr_number',    'Nfi Number',                    'int',   False,  {'hidden': True}),
+			#('qr_taskwork_ids',    '',                    'str',   False,  debug),
+			('qr_data_type',       'Type',                'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
 		]
+
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
 			self._columns_config.append(('qr_'+boogie,
 										 boogie.capitalize() + '\nData',
