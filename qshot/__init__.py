@@ -82,7 +82,7 @@ _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _ENTITY_FORM = 2
-_SQLA_PARAMETRIC = 'dev' in __file__ and USERNAME=='jo.jurgens'
+_SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
 _PROJECT_DETAILS = False

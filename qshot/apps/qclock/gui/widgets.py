@@ -35,15 +35,19 @@ class Header(QtGui.QWidget):
 
 		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		import webbrowser
-		self.ui.helpButton.clicked.connect(lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
-		if qshot.config._GDPR:
-			self.ui.userCombo.setup(user['login'])
-			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
-		else:
-			self.ui.userLabel = UserLabel(self)
-			self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
-			self.ui.userCombo.hide()
+		self.ui.helpButton.clicked.connect(
+			lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
 
+		self.ui.userCombo.setup(user['login'])
+		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+		#if qshot.config._GDPR:
+		#	self.ui.userCombo.setup(user['login'])
+		#	self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+		#else:
+		#	self.ui.userLabel = UserLabel(self)
+		#	self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
+		#	self.ui.userCombo.hide()
+       #
 	def propsChanged(self, props):
 		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self.props = props
