@@ -21,6 +21,7 @@ from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib.qdebug.widgets import showTracebackDialog
+from qshot.lib.daniels_funky_wrapper import API_URLS
 
 from .. import app as qclock_app
 from ..config import constants as const
@@ -49,8 +50,15 @@ class QClockWindow(window.FunkyWindow):
 		if sys.platform!='darwin':
 			self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
-		from qshot.lib.daniels_funky_wrapper import API_URLS
-		url = ' - %s' % API_URLS[0] if qshot.REST else ''
+
+
+		if qshot.REST:
+			url = API_URLS[0]
+		elif qshot.database_config().test_db:
+			url = ' TEST DATABASE '
+		else:
+			url = ''
+
 		self.setWindowTitle(u'QClock %s %s %s'
 							% (qshot.__version__, py3, url)) # app._version, app._minor_version
 

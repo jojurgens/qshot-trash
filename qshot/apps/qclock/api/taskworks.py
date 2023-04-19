@@ -254,7 +254,12 @@ def get_project_icon(qs_project, fm_project=None, activity=''):
 	icon = None
 	fm_project = fm_project or {}
 	if qs_project:
-		icon = api_project.get_project_icon(qs_project)
+		try:
+			icon = api_project.get_project_icon(qs_project)
+		except Exception as err:
+			print(repr(err) + ' # 233y732')
+			icon = None
+
 	if not icon and fm_project:
 		icon = api_project.get_project_logo(fm_project['name'] or fm_project['code'])
 	if not icon and activity:

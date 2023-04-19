@@ -374,7 +374,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', **swal
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = batch_update2(changes, precommit=False, secret=secret)
+	result = batch_update2(changes, precommit=False)
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 		result = [r['record'].extract() for r in result[constants.CHANGED2]]

@@ -82,7 +82,7 @@ class GridLoader(object):
 
 		self._TIMING = _TIMING() if _TIMING else None
 		if any([select_rows, injectDataIntoRows]):
-			qshot.RAISE_HELL('okay, it IS used')
+			print('okay, it IS used - injectDataIntoRows')
 
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
