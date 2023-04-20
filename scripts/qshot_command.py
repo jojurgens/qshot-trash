@@ -166,11 +166,11 @@ def main():
 		snapshot()
 		return
 
-	if sys.argv[1] == 'snapshot_history':
+	elif sys.argv[1] == 'snapshot_history':
 		snapshot_history()
 		return
 
-	if sys.argv[1] == 'resolve_path':
+	elif sys.argv[1] == 'resolve_path':
 		from qshot.projectpaths.resolve import cmd
 		cmd.main(*sys.argv[2:])
 		return

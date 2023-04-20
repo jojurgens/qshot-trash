@@ -17,36 +17,27 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
+		bx18['misc'] = {
+		    'boxClass': MiscBox,
+		    'boxTitle': 'Misc',
+		    'what': 'misc',
+		    'APPX': self.app18
+		}
+
 		bx18['category'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Category',
 			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['category'], **xx),
 		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 300
-		}
-
-		bx18['code'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'Code',
-			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['code'], **xx),
-		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 300
+		    'maximumHeight': 400
 		}
 
 		bx18['qshot_type'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'number',
+		    'boxTitle': 'Qshot Type',
 			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['qshot_type'], **xx),
 		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 100
-		}
-
-		bx18['step'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'number',
-			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['step'], **xx),
-		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 100
+		    'maximumHeight': 200
 		}
 		return bx18
 
@@ -116,3 +107,95 @@ def funky_sqla_select(table='TaskGroup', columns=None, **filters):
 				entry['icon'] = icon.QIcon
 		result.append(entry)
 	return result
+
+
+class MiscBox(sidebar_box2.Box2):
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
+	signal_box_changed_2015 = QtCore.pyqtSignal()
+
+	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+
+	def buildBox(self):
+		self._log.debug('')
+		from qshot.qt import qtwidgets2 as qtw
+		from qshot.qt.widgets import lineEdit2 as lineEdit
+
+		with qtw.VBoxLayout(self) as self.mainLayout:
+			self.w_name = lineEdit.FunkyLineEdit()
+			self.w_name.setPlaceholderText('Name')
+			self.w_name.funkyTextEditDone.connect(self.onChanged)
+			self.mainLayout.addWidget(self.w_name)
+
+			self.w_number = lineEdit.FunkyLineEdit()
+			self.w_number.setPlaceholderText('NFI Number')
+			self.w_number.funkyTextEditDone.connect(self.onChanged)
+			self.mainLayout.addWidget(self.w_number)
+
+			self.w_version = qtw.CheckBox('Version 2 Only',
+										  clicked=self.onChanged)
+			self.w_important = qtw.CheckBox('Main Only',
+										  clicked=self.onChanged)
+			self.w_used = qtw.CheckBox('Only Show Used',
+									   clicked=self.onChanged)
+
+
+	def onChanged(self, *x):
+		self._log.info('')
+		if not self.signalsBlocked():
+			self.signal_box_changed_2015.emit()
+
+	def getGuiValues(self):
+		values = {}
+		if self.w_name.text():
+			values['name'] = self.w_name.text()
+		if self.w_number.text():
+			values['number'] = self.w_number.text()
+		if self.w_important.isChecked():
+			values['important'] = True
+		if self.w_version.isChecked():
+			values['version'] = True
+		if self.w_used.isChecked():
+			values['used'] = True
+		return values
+
+	def getCondition(self, caller='?'):
+		values = self.getGuiValues()
+		filters = []
+		if values.get('name'):
+			filters.append(['label', 'contains', values['name']])
+		if values.get('number'):
+			filters.append(['number', 'startswith', values['number']])
+		if values.get('important'):
+			filters.append(['important', 'is', True])
+		if values.get('version'):
+			filters.append(['version', 'is', 2])
+		if values.get('used'):
+			filters.append(['taskgroup_count', 'larger', 0])
+		if filters:
+			return {
+				'operator': 'all',
+				'conditions': filters
+			}
+		else:
+			return {}
+
+	def hasFilters(self):
+		return self.getGuiValues() != {}
+
+	def clearSelection(self, *x):
+		self.blockSignals(True)
+		self.w_name.setText('')
+		self.w_numbers.setText('')
+		self.w_important.setChecked(False)
+		self.w_version.setChecked(False)
+		self.blockSignals(False)
+		self._emitSignal(force=True)
+
+	def _emitSignal(self, caller='?', force=False):
+		if hasattr(self, '_blockingSignal') \
+		   or (not force and not self.gui.enableFilters.isChecked()):
+			return
+		if hasattr(self, '_blockingSignal'):
+			return
+		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
+		self.signal_box_changed_2015.emit()

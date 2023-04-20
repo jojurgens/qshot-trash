@@ -24,61 +24,83 @@ class CodeDelegate(qgrid.delegates.BaseDelegate):
 ####		else:
 ##		return fontColor, bgColor
 
-class ColumnConfig(taskgroupdefault_columns.ColumnConfig):
-	table = TaskGroup
+class ColumnConfig(qgrid.columns.ColumnConfig2):
+	def getColumnsData(self):
+		hidden = {'hidden': True}
+		auditing = {'columnGroup': 'Auditing', 'hidden': True}
+		columns = [
+		    # code                name           type          Editable  config
+			('project_name',       'Project',                 'str',   False,   {}),
+			('project_code',       'Project Code',            'str',   False,   hidden),
+			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),
+			('number',            'NFI\nNumber',              'int',   False,   {}),
+			('id',                'Database\nId',             'int',   False,   hidden),
+			('fm',                'FileMaker\nId',            'int',   False,   auditing),
+			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
+			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
-	_default_columns_settings = {
-		'order': [
-			'projectname',
-			'_nfi_category', '_nfi_name', '_nfi_number', 'label',
-			'start_date', 'end_date', 'ended',
-			'qshot_type', 'asset_type', 'step',
-			'billable',
-		],
-		'labels': {
-			'_qore_activity_name': 'Qore Label',
-			'projectname': 'Project'
-		},
-		'widths': {
-			'_fm_number': 61,
-			'_nfi_category': 148,
-			'_nfi_name': 94,
-			'_nfi_number': 64,
-			'asset_type': 53,
-			'billable': 60,
-			'category': 63,
-			'code': 124,
-			'created_at': 86,
-			'created_by_id': 81,
-			'created_by_str': 84,
-			'end_date': 87,
-			'ended': 60,
-			'errors': 196,
-			'fm': 35,
-			'id': 35,
-			'label': 93,
-			'order': 60,
-			'project_id': 61,
-			'projectname': 96,
-			'qshot_type': 75,
-			'start_date': 87,
-			'step': 49,
-			'sync_date': 75,
-			'sync_status': 89,
-			'taskgroupdefault_id': 116,
-			'tb': 35,
-			'updated_at': 103,
-			'updated_by_id': 90,
-			'updated_by_str': 103
-			},
-		'delegates': {
-			'code': CodeDelegate
-		},
-		'audit': (
-			'project_id',
-			'id', 'fm', 'tb',
-			'sync_date',
-			'sync_status',
-			'taskgroupdefault_id'
-		)
-	}
+			('default_category',  'NFI\nCategory',            'str',   False,    hidden),
+			('default_category_label','NFI Category\nLabel',  'str',   False,    hidden),
+			('category',           'Qshot\nCategory',         'str',   True,     hidden),
+			('merged_category',    '\nCategory',              'str',   True,     {}),
+
+			('default_name',      'NFI\nName',                'str',   False,    hidden),
+			('default_label',      'NFI\nLabel',                'str',   False,  hidden),
+			('label',             'Qshot\nName',              'str',   True,     hidden),
+			('merged_label',      'Name',                     'str',   True,     {}),
+
+			('default_qshot_type', 'Default\nQShot Type',     'str',   False,    hidden),
+			('qshot_type',         'Qshot\nType',             'str',   True,     {}),
+
+			('default_asset_type', 'Default\nAsset Type',     'str',   False,    hidden),
+			('asset_type',         'Asset\nType',             'str',   True,     {}),
+
+			('default_step',       'Default\nStep',           'str',   False,    hidden),
+			('step',               '\nStep',                  'str',   True,     {}),
+
+
+			#('billable',           '\nBillable',              'bool',  True,     {}),
+			('ended',              '\nEnded',                 'bool',  True,     {}),
+			('start_date',         'Start\nDate',             'date',  True,     {}),
+			('end_date',           'End\nDate',               'date',  True,     {}),
+
+			('project_id',        'Project\nId',              'int',   False,    auditing),
+			('errors',             '\nComment',               'str',   True,     {}),
+
+		]
+		return columns
+
+	def getSettingsData(self):
+		return {
+		    'no_grouping': [],
+		    'defaultColumnWidths':  {
+				'asset_type': 75,
+				'billable': 35,
+				'category': 84,
+				'code': 185,
+				'created_at': 82,
+				'created_by_str': 67,
+				'default_asset_type': 65,
+				'default_category': 151,
+				'default_category_label': 134,
+				'default_name': 163,
+				'default_qshot_type': 87,
+				'default_step': 55,
+				'end_date': 87,
+				'ended': 60,
+				'errors': 222,
+				'fm': 52,
+				'id': 59,
+				'label': 154,
+				'number': 74,
+				'project_code': 114,
+				'project_name': 194,
+				'qshot_type': 75,
+				'start_date': 87,
+				'updated_at': 85,
+				'updated_by_str': 72,
+				'version': 52
+				},
+		    'columns_hide': {},
+		    'tooltips': {}
+		}
