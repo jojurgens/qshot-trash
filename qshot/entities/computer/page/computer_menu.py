@@ -27,10 +27,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()]),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("qshot update",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], r'C:\qvisten_pipeline\qshot\qshot.bat update'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
+											  r'C:\qvisten_pipeline\qshot\qshot.bat update'),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("git cleanup",
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
+											  r'C:\qvisten_pipeline\qshot\qshot.bat deletelocal'),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("rv update",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], r'C:\qvisten_pipeline\qshot\qshot.bat rvupdate'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
+											  r'C:\qvisten_pipeline\qshot\qshot.bat rvupdate'),
 		                icon = qicons.icons.command_prompt_16)
 ##		self.makeAction("qshot swith master",
 ##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], r'C:\qvisten_pipeline\qshot\qshot.bat update'),
@@ -38,6 +44,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		self.makeAction("qshot swith beta",
 ##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
 ##		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("git log",
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git pull'),
+		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("git pull",
 		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git pull'),
 		                icon = qicons.icons.command_prompt_16)
