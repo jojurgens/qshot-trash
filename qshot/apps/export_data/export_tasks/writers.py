@@ -152,7 +152,7 @@ class ExcelWriter(Writer):
 
 	def save(self, folderpath='', filename='',
 			 append_date=False, project_subfolder=False, projectname=''):
-		args = {k:v for k, v in locals.copy() if k!='self'}
+		args = {k:v for k, v in locals().copy().items() if k!='self'}
 		self.filepath = self._filepath(**args)
 
 		self.filepath.parent.mkdir()

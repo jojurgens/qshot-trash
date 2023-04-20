@@ -102,6 +102,7 @@ class SideBar(sidebar.SideBar):
 
 
 class TaskWorkDateBox(sidebar_datebox.DateBox):
+	_filterColumn = 'date'
 	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
 	def buildBox(self):
 		super(TaskWorkDateBox, self).buildBox()
