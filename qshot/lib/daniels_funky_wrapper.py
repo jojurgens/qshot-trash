@@ -48,10 +48,10 @@ def get_credentials():
 	API_URLS, API_NAME, API_KEY = None, None, None
 	if os.name=="posix":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
-		
+
 		print(qmenudir)
 		print(os.path.exists(qmenudir))
-		
+
 		try:
 			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
 			from database_settings import API_URLS, API_NAME, API_KEY
@@ -59,8 +59,8 @@ def get_credentials():
 			# temp hack for machines missing proper Joseph
 			sys.path.append(os.getenv("HOME"))
 			from database_settings import API_URLS, API_NAME, API_KEY
-		sys.path.pop(-1)	
-		
+		sys.path.pop(-1)
+
 	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		try:
 			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
@@ -78,9 +78,6 @@ def get_credentials():
 	return API_URLS, API_NAME, API_KEY
 
 API_URLS, API_NAME, API_KEY = get_credentials()
-API_URLS.reverse() # DONT FORGET TO CHANGE THIS!
-# Uncomment this to replace with debug credentials (if the file actually exists)
-## from qshot.lib.daniels_funky_credentials import API_URLS, API_NAME, API_KEY
 
 
 class DanielsFunkyWrapper(object):
