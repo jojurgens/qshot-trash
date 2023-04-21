@@ -88,7 +88,7 @@ class ProjectMenu(QtGui.QMenu):
 			self.addMenu(subMenu)
 			self._addProjectActions(subMenu, sortProjects(projects), showYear)
 
-		makeMenu('Short Form', withCustomSubmenu.pop('Short Form', []))
+		makeMenu('Xtnd', withCustomSubmenu.pop('Short Form', []))
 		makeMenu('%s-%s' % (thisYear-1, thisYear),
 		         sortProjects(lastYear))
 

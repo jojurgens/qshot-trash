@@ -35,9 +35,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Zero All",
 							lambda: app.zero_rows(self.selectedEntities()),
 							qicons.actions.kill)
-			self.makeAction("Delete Row",
-							lambda: app.delete_qclock_rows(self.selectedEntities()),
-							qicons.actions.kill)
+
+			#self.makeAction("Delete Row",
+			#				lambda: app.delete_qclock_rows(self.selectedEntities()),
+			#				qicons.actions.kill)
 
 	def add_items_last(self, *x, **xx):
 		pass

@@ -33,7 +33,7 @@ if DEBUGMODE:
 	from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER              # type: ignore
 else:
 	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER              # type: ignore
+		from qshot.lib.daniels_funky_wrapper import request, _api_request              # type: ignore
 	except Exception as err:
 		#import socket
 		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'

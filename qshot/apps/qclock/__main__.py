@@ -13,7 +13,7 @@ def _showSplashScreen():
 								   max_dimensions = [500, 600])
 	if sys.platform=='darwin':
 		import qshot.icons2 as qicons
-		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)	
+		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -40,9 +40,10 @@ else:
 	DEV = False
 
 import qshot
+import _qshot_bootstrap
+from _qshot_bootstrap import MAC, FAKE_MAC
 
-MAC = sys.platform=="darwin"
-if sys.platform=="darwin":
+if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
 	DEV = False
@@ -61,8 +62,7 @@ if not DEV:
 		loggers.addSocketHandler(qslog)
 
 		# Also write log to a text file
-		import _qshot_bootstrap
-		if MAC:
+		if _qshot_bootstrap.MAC:
 			LOGDIR = os.path.join(os.getenv("HOME"),
 								  'logs', 'qclock-3',
 								  now.strftime('%Y-%m-%d'),
@@ -110,29 +110,29 @@ def run(splashscreen=_SPLASHSCREEN):
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											attach_errorlogger = rollbar,
-											report_exceptions = not DEV)
+											attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+											report_exceptions = _qshot_bootstrap.ERRORLOGGER,)
 
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-	
+
 	qapp.exec_()
-	
+
 	# Crash on shutdown happening here on stupid Macs - need to delete window
 	window.deleteLater()
-	
+
 	# Also tried these things:
 	"""
 	qclock_app.__dict__ = {}
 	window.deleteLater()
 	window = None
 	for c in qapp.children():
-		c.deleteLater()	
+		c.deleteLater()
 	qapp.exit()
-	qapp.quit()	
+	qapp.quit()
 	"""
 	sys.exit(0)
 
