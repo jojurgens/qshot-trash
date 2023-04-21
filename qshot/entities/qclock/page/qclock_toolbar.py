@@ -79,6 +79,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 					   parentLayout=self.mainLayout)
 
 		if qshot.USERNAME in ('jo.jurgens', 'raymond.kreppene', 'daniel.skovli'):
+			qtw2.Widget(width=10, parentLayout=self.mainLayout)
 			import qshot.icons2 as qicons
 			b = qtw.PushButton(self, ' Fix this Stupid Mess ',
 							   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],

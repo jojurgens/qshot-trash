@@ -25,8 +25,6 @@ class Header(QtGui.QWidget):
 		self.ui = self.ui = header_ui.Ui_Form()
 
 		self.ui.setupUi(self)
-		#if not qshot._PY3:
-		#	self.ui.py.warning.hide()
 		self.ui.label.setText(u'QClock 3')
 		self.ui.logoButton.setIcon(qicons.launcher.clockmelt.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
@@ -47,9 +45,9 @@ class Header(QtGui.QWidget):
 		#	self.ui.userLabel = UserLabel(self)
 		#	self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
 		#	self.ui.userCombo.hide()
-       #
+
 	def propsChanged(self, props):
-		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self.props = props
 		qth.setValue(self.ui.dateEdit, props['date'], blockSignals=True)
 

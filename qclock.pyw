@@ -1,10 +1,12 @@
 import os, sys, time
 
-if os.name == 'posix':
+
+import _qshot_bootstrap
+
+if __name__=='__main__' and (_qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC):
 	os.environ['QSHOT_REST'] = '1'
 	os.environ['QSHOT_REST_NO_SQLA'] = '1'
 
-import _qshot_bootstrap
 import _init_qt
 
 if __name__=='__main__':
