@@ -10,8 +10,8 @@ if __name__=='__main__':
 	if _qshot_bootstrap.MAC:
 		import qshot.icons2 as qicons
 		qapp.setWindowIcon(qicons.qshot_logo.QIcon)
-		qapp.setApplicationDisplayName('QShot')
-		qapp.setApplicationName('QShot!!')
+		qapp.setApplicationDisplayName('QShat')
+		qapp.setApplicationName('QShit!!')
 
 	_qshot_bootstrap.validate_install()
 	import qshot.gui.manage

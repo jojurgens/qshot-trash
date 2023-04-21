@@ -1,4 +1,9 @@
+import sys
 import collections
+if sys.version_info.major==2:
+    from collections import Mapping, Sequence
+else:
+    from collections.abc import Mapping, Sequence
 import logging
 
 from rollbar.lib import binary_type, iteritems, string_types, circular_reference_label
@@ -59,7 +64,7 @@ def get_type(obj):
     if isinstance(obj, (string_types, binary_type)):
         return STRING
 
-    if isinstance(obj, collections.Mapping):
+    if isinstance(obj, Mapping):
         return MAPPING
 
     if isinstance(obj, tuple):
@@ -71,7 +76,7 @@ def get_type(obj):
     if isinstance(obj, set):
         return SET
 
-    if isinstance(obj, collections.Sequence):
+    if isinstance(obj, Sequence):
         return LIST
 
     return DEFAULT

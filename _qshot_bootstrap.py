@@ -1,7 +1,10 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta5'
+# master: 3.10
+# mac: 3.11.0
+# beta: 3.11.1
+__version__ = '3.11.0-beta6'
 # 3.10.1 - current QShot (master branch)
 # 3.11.1-beta3 - qproject (dev branch)
 
@@ -436,7 +439,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = USERNAME != 'jo.jurgens' or sys.platform=='darwin'
+ERRORLOGGER = True # USERNAME != 'jo.jurgens' or sys.platform=='darwin'
 del _executable
 
 # =============================================================================

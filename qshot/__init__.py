@@ -17,7 +17,8 @@ from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)           # type: ignore
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
+							  MAC as _MAC, FAKE_MAC as _FAKE_MAC)           # type: ignore
 __detailed_version__ = __version__ # backwards compatibility hack
 
 from . import startup as _startup                                              # type: ignore

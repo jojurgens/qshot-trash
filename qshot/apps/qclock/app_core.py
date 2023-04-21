@@ -40,6 +40,7 @@ class App(object):
 
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter
+
 		# Setup logging to RollBar
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:

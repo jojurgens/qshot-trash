@@ -1,11 +1,17 @@
 from __future__ import print_function, absolute_import
 import six
-from .qsix import reload, basestring
-
+try:
+	from .qsix import reload, basestring
+	from . import config
+except:
+	import sys
+	sys.path.append('/Users/jojurgens/Documents/GitHub/qshot')
+	from qshot.qsix import reload, basestring
+	from qshot.lib.qdebug import config
+	
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
-from . import config
 
 _PRINT_ERRORS = True
 
@@ -27,7 +33,6 @@ else:
 		ENABLE = ERRORLOGGER
 	except:
 		ENABLE = sys.platform != 'darwin'
-
 
 class Reporter(object):
 	"""
@@ -242,24 +247,30 @@ def report_exception(exc_info=None, project='', extra_data=None,
 def import_rollbar(reload_module=False):
 	try:
 		try:
-			import six, requests
+			import six
+			import requests
 		except ImportError:
 			if os.name=='nt':
 				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
-			else:
-				sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
 			import six, requests
-
-		rootdir = os.path.dirname(os.path.dirname(__file__))
-		rollbar_dir = os.path.normpath(rootdir + '/vendor')
-		if rollbar_dir not in sys.path:
-			sys.path.append(rollbar_dir)
+			
+		if 'qshot' not in __file__:
+			# Import RollBar from vendor dir. QDebug only. It is imported from
+			# qshot/external/rollbar when running inside QShot. The external folder is
+			# added to sys.path by _qshot_bootstrap:
+			rootdir = os.path.dirname(os.path.dirname(__file__))
+			rollbar_dir = os.path.normpath(rootdir + '/vendor')
+			if rollbar_dir not in sys.path:
+				sys.path.append(rollbar_dir)
+				
 		import rollbar
 		if reload_module:
 			reload(rollbar)
 		return rollbar
 	except Exception as err:
 		print('Importing Rollbar failed: %s' % repr(err))
+		global ENABLE
+		ENABLE = False
 		return FakeRollbar()
 
 _printed_rollbar_disabled_message = None
@@ -296,3 +307,8 @@ class FakeRollbar(object):
 
 	def __getattr__(self, key):
 		return self.fake_function
+	
+	
+if __name__=='__main__':
+	ENABLE = True
+	Reporter().report_message('mac sucks')

@@ -82,8 +82,8 @@ class QClock(app_core.App):
 				 user  = None, # type: qshot.api.UserEntity | dict | int | str | None
 				 date  = None, # type: dt.datetime | None
 				 week  = None, # type: int | None
-	             attach_errorlogger = 'dev' not in __file__.lower(),
-				 report_exceptions = 'dev' not in __file__.lower(),
+	             attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+				 report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	             parent_app = None,
 				 running_gui = False,
 				 **swallow):
@@ -761,7 +761,7 @@ def window_factory(parent = None,
 	from .gui import window as win
 	if not parent:
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-		if sys.platform=='darwin':
+		if qshot._MAC:
 			import qshot.icons2 as qicons
 			qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 	args = _argparser().parse_args().__dict__ # experimental

@@ -8,7 +8,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 def _showSplashScreen():
 	from _init_qt import show_qshot_splashscreen as blarggh
-	_qapp, _SPLASHSCREEN = blarggh('qclock_beta',
+	_qapp, _SPLASHSCREEN = blarggh('qclock.jpg',
 								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 								   max_dimensions = [500, 600])
 	if sys.platform=='darwin':
