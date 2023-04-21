@@ -1,0 +1,347 @@
+
+from qshot.qsix import unicode
+from qshot import PACKAGE_ROOT
+from qshot.qt import QtCore, QtGui
+def tr(x, text, *xxx):
+	return text
+
+_translate = tr
+
+utf8 = unicode
+
+utf = unicode
+
+_fromUtf8 = unicode
+
+class Ui_Form(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def setupUi(self, Form):
+		Form.setObjectName(_fromUtf8("Form"))
+		Form.resize(618, 924)
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		Form.setFont(font)
+
+		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.titleLabel = QtGui.QLabel(Form)
+		self.titleLabel.setMaximumSize(QtCore.QSize(16777215, 19))
+
+		font = QtGui.QFont()
+		font.setPointSize(11)
+		font.setBold(True)
+		font.setWeight(75)
+		self.titleLabel.setFont(font)
+		self.titleLabel.setObjectName(_fromUtf8("titleLabel"))
+		self.verticalLayout_2.addWidget(self.titleLabel)
+
+		self.groupBox_4 = QtGui.QGroupBox(Form)
+		self.groupBox_4.setObjectName(_fromUtf8("groupBox_4"))
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.groupBox_4)
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.formLayout = QtGui.QFormLayout()
+		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+		self.formLayout.setObjectName(_fromUtf8("formLayout"))
+
+		self.codeLabel = QtGui.QLabel(self.groupBox_4)
+		self.codeLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.codeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.codeLabel.setObjectName(_fromUtf8("codeLabel"))
+		self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.codeLabel)
+
+		self.w_merged_category = QtGui.QLineEdit(self.groupBox_4)
+		self.w_merged_category.setObjectName(_fromUtf8("w_merged_category"))
+		self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_merged_category)
+
+		self._nfi_name = QtGui.QLabel(self.groupBox_4)
+		self._nfi_name.setMinimumSize(QtCore.QSize(100, 0))
+		self._nfi_name.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self._nfi_name.setObjectName(_fromUtf8("_nfi_name"))
+		self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self._nfi_name)
+
+		self.w_merged_label = QtGui.QLineEdit(self.groupBox_4)
+		self.w_merged_label.setObjectName(_fromUtf8("w_merged_label"))
+		self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_merged_label)
+
+		self._departmentnameLabel = QtGui.QLabel(self.groupBox_4)
+		self._departmentnameLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self._departmentnameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self._departmentnameLabel.setObjectName(_fromUtf8("_departmentnameLabel"))
+		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self._departmentnameLabel)
+
+		self.w_qshot_type = QtGui.QLineEdit(self.groupBox_4)
+		self.w_qshot_type.setObjectName(_fromUtf8("w_qshot_type"))
+		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_qshot_type)
+
+		self._usernameLabel = QtGui.QLabel(self.groupBox_4)
+		self._usernameLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self._usernameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self._usernameLabel.setObjectName(_fromUtf8("_usernameLabel"))
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self._usernameLabel)
+
+		self.w_asset_type = QtGui.QLineEdit(self.groupBox_4)
+		self.w_asset_type.setObjectName(_fromUtf8("w_asset_type"))
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_asset_type)
+
+		self.taskStepLabel = QtGui.QLabel(self.groupBox_4)
+		self.taskStepLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.taskStepLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.taskStepLabel.setObjectName(_fromUtf8("taskStepLabel"))
+		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.taskStepLabel)
+
+		self.w_step = QtGui.QLineEdit(self.groupBox_4)
+		self.w_step.setObjectName(_fromUtf8("w_step"))
+		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_step)
+		self.horizontalLayout_3.addLayout(self.formLayout)
+		self.verticalLayout_2.addWidget(self.groupBox_4)
+
+		self.groupBox_3 = QtGui.QGroupBox(Form)
+		self.groupBox_3.setObjectName(_fromUtf8("groupBox_3"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.groupBox_3)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.formLayout_2 = QtGui.QFormLayout()
+		self.formLayout_2.setObjectName(_fromUtf8("formLayout_2"))
+
+		self.start_dateLabel = QtGui.QLabel(self.groupBox_3)
+		self.start_dateLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.start_dateLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.start_dateLabel.setObjectName(_fromUtf8("start_dateLabel"))
+		self.formLayout_2.setWidget(0, QtGui.QFormLayout.LabelRole, self.start_dateLabel)
+
+		self.end_dateLabel = QtGui.QLabel(self.groupBox_3)
+		self.end_dateLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.end_dateLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.end_dateLabel.setObjectName(_fromUtf8("end_dateLabel"))
+		self.formLayout_2.setWidget(1, QtGui.QFormLayout.LabelRole, self.end_dateLabel)
+
+		self.w_end_date = QtGui.QDateEdit(self.groupBox_3)
+		self.w_end_date.setObjectName(_fromUtf8("w_end_date"))
+		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_end_date)
+
+		self.w_start_date = QtGui.QDateEdit(self.groupBox_3)
+		self.w_start_date.setObjectName(_fromUtf8("w_start_date"))
+		self.formLayout_2.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_start_date)
+
+		self.endedLabel = QtGui.QLabel(self.groupBox_3)
+		self.endedLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.endedLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.endedLabel.setObjectName(_fromUtf8("endedLabel"))
+		self.formLayout_2.setWidget(2, QtGui.QFormLayout.LabelRole, self.endedLabel)
+
+		self.w_ended = QtGui.QCheckBox(self.groupBox_3)
+		self.w_ended.setObjectName(_fromUtf8("w_ended"))
+		self.formLayout_2.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_ended)
+		self.horizontalLayout_2.addLayout(self.formLayout_2)
+		self.verticalLayout_2.addWidget(self.groupBox_3)
+
+		self.groupBox = QtGui.QGroupBox(Form)
+		self.groupBox.setObjectName(_fromUtf8("groupBox"))
+
+		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self.label = QtGui.QLabel(self.groupBox)
+		self.label.setStyleSheet(_fromUtf8("color:grey"))
+		self.label.setObjectName(_fromUtf8("label"))
+		self.verticalLayout.addWidget(self.label)
+
+		self.formLayout_5 = QtGui.QFormLayout()
+		self.formLayout_5.setObjectName(_fromUtf8("formLayout_5"))
+
+		self.numberLabel = QtGui.QLabel(self.groupBox)
+		self.numberLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.numberLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.numberLabel.setObjectName(_fromUtf8("numberLabel"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.numberLabel)
+
+		self.categoryLabel = QtGui.QLabel(self.groupBox)
+		self.categoryLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.categoryLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.categoryLabel.setObjectName(_fromUtf8("categoryLabel"))
+		self.formLayout_5.setWidget(1, QtGui.QFormLayout.LabelRole, self.categoryLabel)
+
+		self.w_default_category = QtGui.QLineEdit(self.groupBox)
+		self.w_default_category.setReadOnly(True)
+		self.w_default_category.setObjectName(_fromUtf8("w_default_category"))
+		self.formLayout_5.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_default_category)
+
+		self.categoryLabelLabel = QtGui.QLabel(self.groupBox)
+		self.categoryLabelLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.categoryLabelLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.categoryLabelLabel.setObjectName(_fromUtf8("categoryLabelLabel"))
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.categoryLabelLabel)
+
+		self.w_default_category_label = QtGui.QLineEdit(self.groupBox)
+		self.w_default_category_label.setReadOnly(True)
+		self.w_default_category_label.setObjectName(_fromUtf8("w_default_category_label"))
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_default_category_label)
+
+		self.nameLabel = QtGui.QLabel(self.groupBox)
+		self.nameLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.nameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.nameLabel.setObjectName(_fromUtf8("nameLabel"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.nameLabel)
+
+		self.w_default_name = QtGui.QLineEdit(self.groupBox)
+		self.w_default_name.setReadOnly(True)
+		self.w_default_name.setObjectName(_fromUtf8("w_default_name"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_default_name)
+
+		self.labelLabel = QtGui.QLabel(self.groupBox)
+		self.labelLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.labelLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.labelLabel.setObjectName(_fromUtf8("labelLabel"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.labelLabel)
+
+		self.w_default_label = QtGui.QLineEdit(self.groupBox)
+		self.w_default_label.setReadOnly(True)
+		self.w_default_label.setObjectName(_fromUtf8("w_default_label"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_default_label)
+
+		self.qshotTypeLabel = QtGui.QLabel(self.groupBox)
+		self.qshotTypeLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.qshotTypeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.qshotTypeLabel.setObjectName(_fromUtf8("qshotTypeLabel"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.qshotTypeLabel)
+
+		self.w_default_qshot_type = QtGui.QLineEdit(self.groupBox)
+		self.w_default_qshot_type.setReadOnly(True)
+		self.w_default_qshot_type.setObjectName(_fromUtf8("w_default_qshot_type"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_default_qshot_type)
+
+		self.assetTypeLabel = QtGui.QLabel(self.groupBox)
+		self.assetTypeLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.assetTypeLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.assetTypeLabel.setObjectName(_fromUtf8("assetTypeLabel"))
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.LabelRole, self.assetTypeLabel)
+
+		self.w_default_asset_type = QtGui.QLineEdit(self.groupBox)
+		self.w_default_asset_type.setReadOnly(True)
+		self.w_default_asset_type.setObjectName(_fromUtf8("w_default_asset_type"))
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.FieldRole, self.w_default_asset_type)
+
+		self.stepLabel = QtGui.QLabel(self.groupBox)
+		self.stepLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.stepLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.stepLabel.setObjectName(_fromUtf8("stepLabel"))
+		self.formLayout_5.setWidget(7, QtGui.QFormLayout.LabelRole, self.stepLabel)
+
+		self.w_default_step = QtGui.QLineEdit(self.groupBox)
+		self.w_default_step.setReadOnly(True)
+		self.w_default_step.setObjectName(_fromUtf8("w_default_step"))
+		self.formLayout_5.setWidget(7, QtGui.QFormLayout.FieldRole, self.w_default_step)
+
+		self.w_number = QtGui.QLineEdit(self.groupBox)
+		self.w_number.setObjectName(_fromUtf8("w_number"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_number)
+		self.verticalLayout.addLayout(self.formLayout_5)
+		self.verticalLayout_2.addWidget(self.groupBox)
+
+		self.groupBox_2 = QtGui.QGroupBox(Form)
+		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.groupBox_2)
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		self.formLayout_4 = QtGui.QFormLayout()
+		self.formLayout_4.setObjectName(_fromUtf8("formLayout_4"))
+
+		self.createdOnLabel = QtGui.QLabel(self.groupBox_2)
+		self.createdOnLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.createdOnLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.createdOnLabel.setObjectName(_fromUtf8("createdOnLabel"))
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.createdOnLabel)
+
+		self.w_created_at = QtGui.QDateTimeEdit(self.groupBox_2)
+		self.w_created_at.setObjectName(_fromUtf8("w_created_at"))
+		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_created_at)
+
+		self.createdByLabel = QtGui.QLabel(self.groupBox_2)
+		self.createdByLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.createdByLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.createdByLabel.setObjectName(_fromUtf8("createdByLabel"))
+		self.formLayout_4.setWidget(1, QtGui.QFormLayout.LabelRole, self.createdByLabel)
+
+		self.w_created_by_str = QtGui.QLineEdit(self.groupBox_2)
+		self.w_created_by_str.setObjectName(_fromUtf8("w_created_by_str"))
+		self.formLayout_4.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_created_by_str)
+
+		self.updatedOnLabel = QtGui.QLabel(self.groupBox_2)
+		self.updatedOnLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.updatedOnLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.updatedOnLabel.setObjectName(_fromUtf8("updatedOnLabel"))
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.LabelRole, self.updatedOnLabel)
+
+		self.w_updated_at = QtGui.QDateTimeEdit(self.groupBox_2)
+		self.w_updated_at.setObjectName(_fromUtf8("w_updated_at"))
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_updated_at)
+
+		self.updatedByLabel = QtGui.QLabel(self.groupBox_2)
+		self.updatedByLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.updatedByLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.updatedByLabel.setObjectName(_fromUtf8("updatedByLabel"))
+		self.formLayout_4.setWidget(3, QtGui.QFormLayout.LabelRole, self.updatedByLabel)
+
+		self.w_updated_by_str = QtGui.QLineEdit(self.groupBox_2)
+		self.w_updated_by_str.setObjectName(_fromUtf8("w_updated_by_str"))
+		self.formLayout_4.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_updated_by_str)
+		self.horizontalLayout.addLayout(self.formLayout_4)
+		self.verticalLayout_2.addWidget(self.groupBox_2)
+
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem)
+
+		self.retranslateUi(Form)
+		QtCore.QMetaObject.connectSlotsByName(Form)
+
+	def retranslateUi(self, Form):
+		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.titleLabel.setText(_translate("Form", "TaskGroup", None))
+		self.groupBox_4.setTitle(_translate("Form", "Main", None))
+		self.codeLabel.setText(_translate("Form", "Category", None))
+		self._nfi_name.setText(_translate("Form", "Name", None))
+		self._departmentnameLabel.setText(_translate("Form", "Qshot Type", None))
+		self._usernameLabel.setText(_translate("Form", "Asset Type", None))
+		self.taskStepLabel.setText(_translate("Form", "Task Step", None))
+		self.groupBox_3.setTitle(_translate("Form", "Status", None))
+		self.start_dateLabel.setText(_translate("Form", "Start Date", None))
+		self.end_dateLabel.setText(_translate("Form", "End Date", None))
+		self.endedLabel.setText(_translate("Form", "Ended", None))
+		self.groupBox.setTitle(_translate("Form", "NFI", None))
+		self.label.setText(_translate("Form", "Original values from the list of NFI Accounts", None))
+		self.numberLabel.setText(_translate("Form", "Number", None))
+		self.categoryLabel.setText(_translate("Form", "Category", None))
+		self.categoryLabelLabel.setText(_translate("Form", "Category Label", None))
+		self.nameLabel.setText(_translate("Form", "Name", None))
+		self.labelLabel.setText(_translate("Form", "Label", None))
+		self.qshotTypeLabel.setText(_translate("Form", "Qshot Type", None))
+		self.assetTypeLabel.setText(_translate("Form", "Asset Type", None))
+		self.stepLabel.setText(_translate("Form", "Step", None))
+		self.groupBox_2.setTitle(_translate("Form", "Auditing", None))
+		self.createdOnLabel.setText(_translate("Form", "Created on", None))
+		self.createdByLabel.setText(_translate("Form", "Created By", None))
+		self.updatedOnLabel.setText(_translate("Form", "Updated on", None))
+		self.updatedByLabel.setText(_translate("Form", "Updated By", None))
+
+
+if __name__ == "__main__":
+	import sys
+
+	app = QtGui.QApplication(sys.argv)
+
+	Form = QtGui.QWidget()
+
+	ui = Ui_Form()
+	ui.setupUi(Form)
+	Form.show()
+	sys.exit(app.exec_())
+
