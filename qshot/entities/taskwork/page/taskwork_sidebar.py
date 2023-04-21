@@ -25,19 +25,11 @@ class SideBar(sidebar.SideBar):
 			'boxHeight': 150
 		}
 
-		bx18['activity'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'Users',
-			'dataGetter': lambda **xx: self._getUsers(),
-		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
+		bx18['date'] = {
+		    'boxClass': TaskWorkDateBox,
+		    'boxTitle': 'Date',
+		    'what': 'date'
 		}
-
-##		bx18['date'] = {
-##		    'boxClass': TaskWorkDateBox,
-##		    'boxTitle': 'Date',
-##		    'what': 'date'
-##		}
 
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
@@ -62,6 +54,13 @@ class SideBar(sidebar.SideBar):
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
 		self.gui.mainLayout.insertWidget(0, self.hideZero)
+
+
+		self.noActivity = QtGui.QCheckBox('Missing Activity')
+		self.noActivity.setChecked(False)
+		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(1, self.noActivity)
+
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
 				box._populateXListFilterBox()
@@ -93,10 +92,15 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)
+		#if not cond and self.hideZero.isChecked() or
 		if cond and self.hideZero.isChecked():
 			cond['conditions']['conditions'].append(
 				{'conditions':  [['hours', 'larger', 0],
 								 ['hours', 'is_not', None]],
+				 'operator': 'all'})
+		if cond and self.noActivity.isChecked():
+			cond['conditions']['conditions'].append(
+				{'conditions':  [['taskgroup_id', 'is', None]],
 				 'operator': 'all'})
 		return cond
 

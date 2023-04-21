@@ -5,6 +5,89 @@ from qshot.entities.task.page import task_columns
 import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
 from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
+from qshot.gui.widgets import value_widgets
+
+def getFuckadoodle(x):
+	x
+
+TASKWORK_QUERY = """SELECT IF (LENGTH(TaskGroup.category) > 0,
+		TaskGroup.category,
+		TaskGroupDefault.category_label
+	) AS "taskgroup.category",
+	IF (LENGTH(TaskGroup.label) > 0,
+		TaskGroup.label,
+		TaskGroupDefault.label
+	) AS "taskgroup.label",
+	TaskGroupDefault.number AS "tdef.number",
+	TaskGroup.id            AS "taskgroup.id"
+
+	FROM TaskGroup
+		LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+
+	WHERE TaskGroup.retired = 0
+	AND TaskGroup.project_id=%i
+"""
+def getFuckadoodle2(taskworks):
+	project_id = taskworks[0]['project_id']
+	query = TASKWORK_QUERY % project_id
+	from qshot.sql.helpers import execute_query
+	taskgroups = execute_query(query)
+	entries = {}
+	for tg in taskgroups:
+		taskgroup_name = '%s / %s (%s)' % (tg['taskgroup.category'], tg['taskgroup.label'], tg['tdef.number'])
+		taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]
+		if taskgroup_name not in entries:
+			entries[taskgroup_name] = {
+				'id': tg['taskgroup.id'],
+				'code': taskgroup_name
+			}
+	entries2 = sorted(entries.values(), key=lambda e: e['code'])
+	return entries2
+
+import qshot.qt.qthelpers as qth
+from qshot.qt import QtGui
+class ActivityMenu(value_widgets.SimpleCellValueMenu):
+
+	def __init__(self, parent, column, entities, values, **swallow):
+		QtGui.QMenu.__init__(self, parent)
+		self._column = column
+		self._entities = entities
+		self._addNewLabel = False
+		if callable(values):
+			values = values(entities)
+		for val in values:
+			qth.makeAction(self, val['code'],
+						   lambda x, v=val: self.emitSave(v),
+						   )
+
+
+	def emitSave(self, value):
+		import qshot.entities.taskwork.page.taskwork_columns as piss
+		reload(piss)
+		piss.save_activity_fuck(self, value)
+
+
+def save_activity_fuck(self, value):
+	args = {
+		'colname': 'taskgroup_id',
+		'ids': [e['id'] for e in self._entities],
+		'value': value['id']
+	}
+	self.signal_command.emit('save_multiple', args)
+
+	args2 = {
+		'colname': 'taskgroup_name',
+		'ids': [e['id'] for e in self._entities],
+		'value': value['code']
+	}
+	self.signal_command.emit('save_multiple', args2)
+
+	args3 = {
+		'colname': 'status',
+		'ids': [e['id'] for e in self._entities],
+		'value': 'taskgroupfix'
+	}
+	self.signal_command.emit('save_multiple', args2)
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 
@@ -17,17 +100,28 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			task_columns.TaskProjectColumn(),
 			task_columns.TaskStepColumn(gridConfig=gridConfig),
 			#task_columns.TaskLinkColumn('link', ),
-			('groupname','Group',    'str',      False,   {'hidden': True}),
+			('groupname','Group',    'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('taskgroup_name','Activity',    'str',      False,   {
+
+
+	            'listValues':         getFuckadoodle,
+	            'cellContextMenu':    ActivityMenu,
+	            'cellContextMenuArgs': {
+	                'addNew': False,
+	                'addNewLabel': 'Add new type...',
+	                    'values':  getFuckadoodle2
+	                    },
+
+
+
+				}),
 			('code',         '',     'str',      False,   {'wordwrap': True}),
 			('name',         '',     'str',      False,   {'wordwrap': True, 'hidden': True}),
 		    ('date',         '',     'date',     False,    {'dataSetter': self.date_dataSetter}),
 		    ('username',     '',     'str',      False,   qclock),
 		    ('hours',        '',     'float',    True,    {'singleClick': True,
 														   'cellDelegateClass': HoursDelegate}),
-		    ('project_id',   '',     'int',      False,   {'hidden': True}),
-		    ('task_id',      '',     'int',      False,   {'hidden': True}),
 		    ('fm',           '',     'int',      False,   {'hidden': True}),
-			('asset_id',     '',     'int',      False,   {'hidden': True}),
 			('asset_type',   '',     'str',      False,   {'hidden': True}),
 			('task_status',  '',     'str',      False,   {'hidden': True}),
 		    ('status', 'Sync Status','str',      True,    qclock),
@@ -37,6 +131,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 														   'html': True,
 														   'showCellTooltip': True, # broken?
 														   'dataSetter': self.metadata_dataSetter}),
+			('taskgroup_id',     '',     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('task_id',          '',     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('user_id',          '',     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('project_id',       '',     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('asset_id',         '',     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+
 		]
 
 		self.args = {
