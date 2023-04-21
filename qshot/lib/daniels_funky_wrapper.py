@@ -50,7 +50,6 @@ def _json_serialize(obj):
 """
 
 API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
-API_URLS.reverse()
 
 
 class DanielsFunkyWrapper(object):

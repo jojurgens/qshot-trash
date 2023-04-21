@@ -22,7 +22,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.9.0.jpg'
+_SPLASHSCREEN_PATH = 'ç'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -329,6 +329,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 					splashdir = qshot_deploy.SPLASHSCREENS + '/'
 				else:
 					splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
+
 		if os.path.exists(splashdir + filename):
 			splash_pix = QtGui.QPixmap(splashdir + filename)
 		elif os.name=='nt':

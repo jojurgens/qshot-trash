@@ -8,19 +8,19 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 def _showSplashScreen():
 	from _init_qt import show_qshot_splashscreen as blarggh
-	_qapp, _SPLASHSCREEN = blarggh('qclock_beta',
+	_qapp, _SPLASHSCREEN = blarggh('qclock.jpg',
 								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
 								   max_dimensions = [500, 600])
 	if sys.platform=='darwin':
 		import qshot.icons2 as qicons
-		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)	
+		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
 	DEV = True
 	sys.argv.extend([
 		'-log_broadcast',
-		'-loglevel', 'DEBUG',
+		'-loglevel', 'INFO',
 		'-logwindow'
 	])
 	if not os.path.exists(__file__) and os.curdir=='.':
@@ -40,10 +40,13 @@ else:
 	DEV = False
 
 import qshot
+import _qshot_bootstrap
+from _qshot_bootstrap import MAC, FAKE_MAC
 
-if os.name=="posix":
+if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
+	DEV = False
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
@@ -52,16 +55,22 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 
 if not DEV:
 	now = datetime.datetime.now()
-	try:
+	if 1:
 		# Add logging handlers to write log messages to the console, and to broadcast
 		# them on the network (for use in LogWindow)
 		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 		loggers.addSocketHandler(qslog)
 
 		# Also write log to a text file
-		import _qshot_bootstrap
-		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
-							  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
+		if _qshot_bootstrap.MAC:
+			LOGDIR = os.path.join(os.getenv("HOME"),
+								  'logs', 'qclock-3',
+								  now.strftime('%Y-%m-%d'),
+								  now.strftime('%H-%M-%S'),
+								  )
+		else:
+			LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
+								  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
 		if not os.path.exists(LOGDIR):
 			os.makedirs(LOGDIR)
 
@@ -76,49 +85,54 @@ if not DEV:
 		loggers.addFileHandler(None, log_file,
 							   format_template=LOG_FORMAT_TEMPLATE)
 
-		# Connect to RollBar so all exceptions are logged there
-		from qshot.lib.qdebug import Reporter
-		rollbar = Reporter('qclock')
-		rollbar.attach_rollbar()
-	except:
-		pass
+		if not MAC:
+			# Connect to RollBar so all exceptions are logged there
+			from qshot.lib.qdebug import Reporter
+			rollbar = Reporter('qclock')
+			rollbar.attach_rollbar()
+	#except Exception as err:
+	#	pass
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
 	from qshot.qt import QtGui, _patch_qt_logging
 	_patch_qt_logging()
+	if MAC:
+		# Make sure these actually work
+		from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER
+		from qshot import _api_request
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
-
+	rollbar = not DEV and sys.platform != "darwin"
 	from qshot.apps.qclock import app
 	qclock_app, window = app.window_factory(None,
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											attach_errorlogger = not DEV,
-											report_exceptions = not DEV)
+											attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+											report_exceptions = _qshot_bootstrap.ERRORLOGGER,)
 
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()
 		_SPLASHSCREEN.deleteLater()
 	window.show()
-	
+
 	qapp.exec_()
-	
+
 	# Crash on shutdown happening here on stupid Macs - need to delete window
 	window.deleteLater()
-	
+
 	# Also tried these things:
 	"""
 	qclock_app.__dict__ = {}
 	window.deleteLater()
 	window = None
 	for c in qapp.children():
-		c.deleteLater()	
+		c.deleteLater()
 	qapp.exit()
-	qapp.quit()	
+	qapp.quit()
 	"""
 	sys.exit(0)
 

@@ -1,7 +1,8 @@
 from __future__ import print_function
 import os, sys
 import _qshot_bootstrap
-
+import logging
+LOG = logging.getLogger('qshot.daniels_funky_wrapper')
 _CREDENITIALS_MODULE = None
 
 def import_credentials():

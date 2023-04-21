@@ -17,7 +17,7 @@ from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)           # type: ignore
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
 __detailed_version__ = __version__ # backwards compatibility hack
 
 from . import startup as _startup                                              # type: ignore
@@ -30,15 +30,14 @@ from .lib.qdebug import (wing, refresh, report_message, report_exception,
 						 RAISE_HELL, catch_errors)                             # type: ignore
 
 if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER              # type: ignore
+	from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
 else:
 	try:
 		from qshot.lib.daniels_funky_wrapper import request, _api_request      # type: ignore
-	except:
-		# This fails on QAPi server. Deal with it later
-		if _os.name=='posix':
-			import socket
-			print('Failed to import rest wrapper. HostName: %s' % socket.gethostname())
+	except Exception as err:
+		#import socket
+		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
+		#	  % (socket.gethostname(), repr(err)))
 		pass
 
 _database_config = None

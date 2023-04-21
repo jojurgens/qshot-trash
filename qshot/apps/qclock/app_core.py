@@ -1,6 +1,7 @@
 import datetime as dt
 
 import qshot
+import _qshot_bootstrap
 import qshot.startup
 from qshot.qsix import basestring
 from qshot.lib import qdebug
@@ -17,8 +18,8 @@ class App(object):
 	_log = None # type: qshot.loggers.QshotLogger # type: ignore
 
 	def __init__(self,
-                 attach_errorlogger = True, #'dev' not in __file__.lower(),
-                 report_exceptions = 'dev' not in __file__.lower(),
+                 attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+                 report_exceptions = _qshot_bootstrap.ERRORLOGGER,
                  parent_app = None,
                  running_gui = False,
                  **swallow):
@@ -39,6 +40,7 @@ class App(object):
 
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter
+
 		# Setup logging to RollBar
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:

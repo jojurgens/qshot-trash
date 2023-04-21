@@ -18,16 +18,27 @@ __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
 _STARTED = datetime.datetime.now()
+MAC = sys.platform == 'darwin'
+FAKE_MAC = True
 
-if os.name=='posix':
+if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
 	if os.path.exists(auth_file):
-		with open(os.getenv("HOME") + "/qnameset.txt", "r") as f:
+		with open(auth_file, "r") as f:
 			USERNAME = f.read()
 	else:
 		USERNAME = ''
+elif FAKE_MAC:
+	auth_file = r"c:\qvisten_pipeline\qnameset.txt"
+	if os.path.exists(auth_file):
+		with open(auth_file, "r") as f:
+			USERNAME = f.read()
+	else:
+		USERNAME = ''
+
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
@@ -44,7 +55,8 @@ DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'bet
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 
-
+MAC = sys.platform=='darwin'
+FAKE_MAC = MAC or USERNAME == 'jo.jurgens'
 # =============================================================================
 
 def global_argparse(groups='all', name='', experimental=False):
@@ -424,8 +436,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = 'rollbar' if sys.platform!='darwin' else ''
-
+ERRORLOGGER = True # USERNAME != 'jo.jurgens' or sys.platform=='darwin'
 del _executable
 
 # =============================================================================

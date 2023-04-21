@@ -68,3 +68,4 @@ credentials.py
 qshot/.DS_Store
 *.db
 daniels_funky_credentials.py
+*.DS_Store

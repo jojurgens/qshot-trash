@@ -59,7 +59,6 @@ def launch(parent=None, splashscreen=None, show=True,
 	if _qshot_bootstrap._IS_NUKE and panel:
 		return _showInNuke()
 
-
 	qshot.qt._patch_qt_logging()
 	qshot.qt._patch_qsettings()
 

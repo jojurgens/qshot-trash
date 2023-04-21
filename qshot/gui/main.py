@@ -4,10 +4,6 @@ from __future__ import print_function
 __all__ = ['main','QshotWindow']
 
 """
-current testers:
-sylvia, martin, randi, karl, adrian
-maya: frode martin randi karl daniel mads
-
 QClock
   FunkyFloat broken
   py3: Row deselectd after form update

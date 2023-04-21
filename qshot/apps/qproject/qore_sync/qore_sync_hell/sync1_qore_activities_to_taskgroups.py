@@ -105,7 +105,7 @@ class SyncParty(object):
             #('label',          'label'),
             ('Number',         '_fm_number'),
             ('ended_task',     'ended'),
-            ('start_date',     'start_date'),
+            ('starting_date',   'start_date'),
             ('ending_date',    'end_date'),
             ('Billable',  'billable'),
         }

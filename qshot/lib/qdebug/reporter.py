@@ -1,14 +1,19 @@
 from __future__ import print_function, absolute_import
 import six
-from .qsix import reload, basestring
-
+try:
+	from .qsix import reload, basestring
+	from . import config
+except:
+	import sys
+	sys.path.append('/Users/jojurgens/Documents/GitHub/qshot')
+	from qshot.qsix import reload, basestring
+	from qshot.lib.qdebug import config
+	
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
-from . import config
 
 _PRINT_ERRORS = True
-_IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
 
 
 # Store the last part of traceback in REPORTED, so that we can avoid
@@ -19,6 +24,15 @@ REPORTED = {}
 # Stop reporting when this number has been reached for an error
 MAX_REPORTS = 10
 
+_IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
+if _IS_NUKE:
+	ENABLE = False
+else:
+	try:
+		from _qshot_bootstrap import ERRORLOGGER
+		ENABLE = ERRORLOGGER
+	except:
+		ENABLE = sys.platform != 'darwin'
 
 class Reporter(object):
 	"""
@@ -65,6 +79,8 @@ class Reporter(object):
 		return self._rollbar_module
 
 	def attach_rollbar(self, raise_exceptions=False):
+		if not ENABLE:
+			print('Rollbar disabled, abort attaching')
 		sys.excepthook = lambda *x: self.report_exception(x, print_=True,
 														  raise_exception=raise_exceptions)
 
@@ -103,7 +119,7 @@ class Reporter(object):
 		"""
 		if os.getenv('RUNNING_UNITTEST'):
 			return
-		if _IS_NUKE:
+		if not ENABLE:
 			_no_rollbar_fallback(exc_info)
 			return
 		if ignore_if_attached and self._original_sys_stderr is not None:
@@ -170,7 +186,7 @@ class Reporter(object):
 
 		if os.getenv('RUNNING_UNITTEST'):
 			return
-		if _IS_NUKE:
+		if not ENABLE:
 			_no_rollbar_fallback(message)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
@@ -207,7 +223,7 @@ def report_message(message, level='info', project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	if _IS_NUKE:
+	if not ENABLE:
 		_no_rollbar_fallback(message)
 	else:
 		args = locals().copy(); del args['project']
@@ -221,7 +237,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
-	if _IS_NUKE:
+	if not ENABLE:
 		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
 		args = locals().copy(); del args['project']
@@ -231,35 +247,46 @@ def report_exception(exc_info=None, project='', extra_data=None,
 def import_rollbar(reload_module=False):
 	try:
 		try:
-			import six, requests
+			import six
+			import requests
 		except ImportError:
 			if os.name=='nt':
 				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
-			else:
-				sys.path.append(r'/storage.qvisten.no/pipeline/pipeline/qscripts/vendor/python')
 			import six, requests
-
-		rootdir = os.path.dirname(os.path.dirname(__file__))
-		rollbar_dir = os.path.normpath(rootdir + '/vendor')
-		if rollbar_dir not in sys.path:
-			sys.path.append(rollbar_dir)
+			
+		if 'qshot' not in __file__:
+			# Import RollBar from vendor dir. QDebug only. It is imported from
+			# qshot/external/rollbar when running inside QShot. The external folder is
+			# added to sys.path by _qshot_bootstrap:
+			rootdir = os.path.dirname(os.path.dirname(__file__))
+			rollbar_dir = os.path.normpath(rootdir + '/vendor')
+			if rollbar_dir not in sys.path:
+				sys.path.append(rollbar_dir)
+				
 		import rollbar
 		if reload_module:
 			reload(rollbar)
 		return rollbar
 	except Exception as err:
 		print('Importing Rollbar failed: %s' % repr(err))
+		global ENABLE
+		ENABLE = False
 		return FakeRollbar()
 
+_printed_rollbar_disabled_message = None
 def _no_rollbar_fallback(thing=None):
 	"""
 	Alternative to calls to Reporter.report_exception() and
 	Reporter.report_message() when RollBar isn't available."""
+	global _printed_rollbar_disabled_message
+	if not _printed_rollbar_disabled_message:
+		print("ERROR REPORTING DISABLED")
+		_printed_rollbar_disabled_message = True
 	if isinstance(thing, basestring):
 		print('RollBar message: %s' % thing)
-	else:
-		import six
-		six.reraise(*sys.exc_info())
+	#else:
+	#	#import six
+	#	#six.reraise(*sys.exc_info())
 
 class FakeRollbar(object):
 	"""
@@ -280,3 +307,8 @@ class FakeRollbar(object):
 
 	def __getattr__(self, key):
 		return self.fake_function
+
+
+if __name__=='__main__':
+	ENABLE = True
+	Reporter().report_message('mac sucks')

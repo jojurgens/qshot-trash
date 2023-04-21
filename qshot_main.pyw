@@ -7,14 +7,15 @@ if __name__=='__main__':
 	if _init_qt.QT_VERSION:
 		qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=_qshot_bootstrap.__version__)
 
-	if sys.platform=='darwin':
+	if _qshot_bootstrap.MAC:
 		import qshot.icons2 as qicons
 		qapp.setWindowIcon(qicons.qshot_logo.QIcon)
-		qapp.setApplicationDisplayName('QShot')
-		qapp.setApplicationName('QShot!!')
+		qapp.setApplicationDisplayName('QShat')
+		qapp.setApplicationName('QShit!!')
 
 	_qshot_bootstrap.validate_install()
 	import qshot.gui.manage
+	
 	app, gui = qshot.gui.manage.launch(parent=None,
 	                                   splashscreen=splashscreen,
 	                                   errorlogger=_qshot_bootstrap.ERRORLOGGER)
