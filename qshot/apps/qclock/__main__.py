@@ -38,6 +38,7 @@ else:
 	DEV = False
 
 import qshot
+import _qshot_bootstrap
 
 if os.name=="posix":
 	qshot.REST = True
@@ -94,8 +95,8 @@ def run(splashscreen=_SPLASHSCREEN):
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											attach_errorlogger = not DEV,
-											report_exceptions = not DEV)
+											attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+											report_exceptions = _qshot_bootstrap.ERRORLOGGER,)
 
 
 	if _SPLASHSCREEN:

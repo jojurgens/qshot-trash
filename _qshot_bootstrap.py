@@ -422,8 +422,7 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = 'rollbar'
-
+ERRORLOGGER = USERNAME != 'jo.jurgens' or sys.platform=='darwin'
 del _executable
 
 # =============================================================================

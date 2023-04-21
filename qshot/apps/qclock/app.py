@@ -42,6 +42,7 @@ if __name__ == '__main__':
 _total_time = time.time()
 
 import qshot
+import _qshot_bootstrap
 qshot._RUNNING_QCLOCK = True
 
 from qshot.qsix import basestring, range2
@@ -584,18 +585,7 @@ class CallbackHell(object):
 		else:
 			work = write.save_taskworks(**params)
 
-		from qshot import _api_request
-		sync = _api_request('qsync/trigger-tidsbanken-sync')
-		LOG.info('Initiated tb sync. Response: %s' % sync)
-		"""
-		user = work['user_id'],
-		taskwork = work['id'],
-		column = params['what'],
-		value = params['value'],
-		qshot_version = qshot.__version__
-		"""
-		import pprint
-		pprint.pprint(sync)
+		self._trigger_tidsbanken_sync(params)
 
 		if rows[0].qr_data_type in ('Asset Tasks', 'Sequence Tasks'):
 			message = (u"Saved '{qr_projectname} / {qr_task[code]}'"
@@ -607,6 +597,23 @@ class CallbackHell(object):
 		self.window.showPopup(message, timeout=3000,
 							  parent=self.window.header)
 		self._refresh_grid_after_save(what, daystr, value, rows)
+
+	def _trigger_tidsbanken_sync(self, params):
+		import pprint
+
+		try:
+			from qshot import _api_request
+			sync = _api_request('qsync/trigger-tidsbanken-sync')
+			LOG.info('Initiated tb sync. Response: %s' % sync)
+		except Exception as err:
+			qshot.report_exception()
+			print('CRITICAL ERROR: Sending data to QApi failed: %s' % repr(err))
+
+			pprint.pprint({
+				'url': 'qsync/trigger-tidsbanken-sync',
+				'params': params
+			})
+			qshot.report_exception()
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
@@ -745,8 +752,8 @@ def window_factory(parent = None,
 				   week  = None, # type: int | None
 				   filters = None,
 				   splashscreen = True,
-				   attach_errorlogger = 'dev' not in __file__.lower(),
-				   report_exceptions = 'dev' not in __file__.lower(),
+				   attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+				   report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 				   exec_ = True,
 				   show = True):
 	from qshot.qt import QtGui, QtCore, Qt
