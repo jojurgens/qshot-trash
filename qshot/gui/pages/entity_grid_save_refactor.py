@@ -5,6 +5,7 @@ functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
 """
 from __future__ import print_function
+from qshot.qsix import long
 import time
 import datetime as dt
 
@@ -89,7 +90,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	assert isinstance(entities, (list, tuple)), TypeError("'entities' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
 	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
-	assert isinstance(value, (basestring,int,float,bool, dt.date, dt.datetime)), TypeError("value")
+	assert isinstance(value, (basestring, int, float, bool, long, dt.date, dt.datetime)), TypeError("value")
 
 	entity_type = entities[0]['entity_type']
 	ids = [x['id'] for x in entities]

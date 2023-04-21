@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta5'
+__version__ = '3.11.1-beta6'
 # 3.10.1 - current QShot (master branch)
 # 3.11.1-beta3 - qproject (dev branch)
 

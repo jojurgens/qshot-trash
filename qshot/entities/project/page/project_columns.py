@@ -30,8 +30,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    # code                name           type          Editable  config
 		    ('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',             'thumbnail', False,    {'width':30}),
-		    ('id',                'Database id',  'id',        False,    {'hidden': True}),
-		    ('fm',                'Filemaker id', 'int',       True,     {'hidden': True}),
+		    ('id',                'Database id',  'id',        False,    {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('fm',                'Filemaker id', 'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('tb',                'Tidbanken id', 'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
 		    ('retired',           '',             'bool',      True,     {'hidden': True, 'private': True}),
 
 		    ProjectTypeColumn(gridConfig=self.gridConfig),

@@ -39,7 +39,8 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	fm           = sq.Column(sq.Integer,        nullable=True,
 							 doc='ID of corresponding entry in FileMaker')
-	tb           = sq.Column(sq.Integer, doc = 'Tidsbanken id')
+	tb           = sq.Column(sq.Integer,
+							 doc='ID of corresponding entry in TidsBanken')
 	qshot        = sq.Column(sq.Boolean, default=True)
 
 	# production info

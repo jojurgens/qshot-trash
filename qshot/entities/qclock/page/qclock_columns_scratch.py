@@ -79,7 +79,6 @@ if 1:
 					bgColor = bgColor.hsvChange(0, -35, 10)
 				else:
 					bgColor = bgColor.hsvChange(0, -70, -50)
-				print(bgColor)
 
 		else:
 			bgColor =  Color2('#214365')
