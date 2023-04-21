@@ -20,7 +20,7 @@ if __name__=='__main__':
 	DEV = True
 	sys.argv.extend([
 		'-log_broadcast',
-		'-loglevel', 'DEBUG',
+		'-loglevel', 'INFO',
 		'-logwindow'
 	])
 	if not os.path.exists(__file__) and os.curdir=='.':
@@ -41,9 +41,11 @@ else:
 
 import qshot
 
-if os.name=="posix":
+MAC = sys.platform=="darwin"
+if sys.platform=="darwin":
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
+	DEV = False
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
@@ -52,7 +54,7 @@ LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(
 
 if not DEV:
 	now = datetime.datetime.now()
-	try:
+	if 1:
 		# Add logging handlers to write log messages to the console, and to broadcast
 		# them on the network (for use in LogWindow)
 		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
@@ -60,8 +62,15 @@ if not DEV:
 
 		# Also write log to a text file
 		import _qshot_bootstrap
-		LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
-							  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
+		if MAC:
+			LOGDIR = os.path.join(os.getenv("HOME"),
+								  'logs', 'qclock-3',
+								  now.strftime('%Y-%m-%d'),
+								  now.strftime('%H-%M-%S'),
+								  )
+		else:
+			LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
+								  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
 		if not os.path.exists(LOGDIR):
 			os.makedirs(LOGDIR)
 
@@ -76,27 +85,32 @@ if not DEV:
 		loggers.addFileHandler(None, log_file,
 							   format_template=LOG_FORMAT_TEMPLATE)
 
-		# Connect to RollBar so all exceptions are logged there
-		from qshot.lib.qdebug import Reporter
-		rollbar = Reporter('qclock')
-		rollbar.attach_rollbar()
-	except:
-		pass
+		if not MAC:
+			# Connect to RollBar so all exceptions are logged there
+			from qshot.lib.qdebug import Reporter
+			rollbar = Reporter('qclock')
+			rollbar.attach_rollbar()
+	#except Exception as err:
+	#	pass
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
 	from qshot.qt import QtGui, _patch_qt_logging
 	_patch_qt_logging()
+	if MAC:
+		# Make sure these actually work
+		from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER
+		from qshot import _api_request
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
-
+	rollbar = not DEV and sys.platform != "darwin"
 	from qshot.apps.qclock import app
 	qclock_app, window = app.window_factory(None,
 											splashscreen = None,
 											exec_ = False,
 											show = False,
-											attach_errorlogger = not DEV,
+											attach_errorlogger = rollbar,
 											report_exceptions = not DEV)
 
 

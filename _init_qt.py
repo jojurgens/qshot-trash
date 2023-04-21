@@ -311,27 +311,30 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	if os.name=='posix':
+	if os.name=='MAC SUcKS':
 		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
 		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'
 		print('Does Jo hate Macs?', os.path.exists(splashfile))
 		splash_pix = QtGui.QPixmap(splashfile)
 	else:
-		if ':' in  filename:
-			splash_pix = QtGui.QPixmap(filename)
+		if sys.platform=='darwin':
+			splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens/'
 		else:
-			if filename.lower()[-3:] not in ('jpg', 'png'):
-				filename += '.jpg'
-			if qshot_deploy and hasattr(qshot_deploy, 'SPLASHSCREENS'):
-				splashdir = qshot_deploy.SPLASHSCREENS + '/'
+			if ':' in  filename:
+				splash_pix = QtGui.QPixmap(filename)
 			else:
-				splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
-			if os.path.exists(splashdir + filename):
-				splash_pix = QtGui.QPixmap(splashdir + filename)
-			elif os.name=='nt':
-				splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
-			else:
-				return qapp, None
+				if filename.lower()[-3:] not in ('jpg', 'png'):
+					filename += '.jpg'
+				if qshot_deploy and hasattr(qshot_deploy, 'SPLASHSCREENS'):
+					splashdir = qshot_deploy.SPLASHSCREENS + '/'
+				else:
+					splashdir = os.path.dirname(__file__) + '/resources/splashscreens/'
+		if os.path.exists(splashdir + filename):
+			splash_pix = QtGui.QPixmap(splashdir + filename)
+		elif os.name=='nt':
+			splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\shared\splashscreens\\"+filename)
+		else:
+			return qapp, None
 
 	# Resize the image if needed
 	if not _QT6:

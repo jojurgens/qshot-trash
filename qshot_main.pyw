@@ -9,10 +9,13 @@ if __name__=='__main__':
 
 	if sys.platform=='darwin':
 		import qshot.icons2 as qicons
-		qapp.setWindowIcon(qicons.launcher.clock.QIcon)
+		qapp.setWindowIcon(qicons.qshot_logo.QIcon)
+		qapp.setApplicationDisplayName('QShot')
+		qapp.setApplicationName('QShot!!')
 
 	_qshot_bootstrap.validate_install()
 	import qshot.gui.manage
+	
 	app, gui = qshot.gui.manage.launch(parent=None,
 	                                   splashscreen=splashscreen,
 	                                   errorlogger=_qshot_bootstrap.ERRORLOGGER)
