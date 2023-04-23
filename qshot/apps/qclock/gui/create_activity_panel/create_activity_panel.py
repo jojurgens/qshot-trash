@@ -77,17 +77,17 @@ class CreateActivityApp(app_core.App):
 						refresh_tasks = False,
 						categories = None,  # type: list[ActivityPanelProject] | None
 						activities = None, # type: list[ActivityPanelTaskGroup] | None
-						project_activities = None, # type: list[ActivityPanelTask] | None
+						project_taskgroups = None, # type: list[ActivityPanelTask] | None
 						active_category = None, # type: ActivityPanelProject | None
 						active_activity = None, # type: ActivityPanelTaskGroup | None
 						active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
-						clear_tasks = False
+						active_project = None, # type: ProjectEntity | None
 						):
 		"""Update or refetch data for an existing context. """
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
-		force_clear_tasks = False
+
 		if activities:
 			qshot.RAISE_HELL('aciviyeis')
 
@@ -95,15 +95,13 @@ class CreateActivityApp(app_core.App):
 			self._log.debug('Context: Refresh categories')
 			active_category = curr_ctx.active_category
 			categories = api.taskgroups.get_projects()
-			force_clear_tasks = True
 
 		if active_category and active_category != curr_ctx.active_category:
 			# Project has changed, so clear the data that belonged to
 			# previously selected project
 			self._log.debug('Context: active_category has changed - clear context data for previous project')
-			curr_ctx.activities, curr_ctx.project_activities = [], []
-			curr_ctx.active_activity, curr_ctx.active_tasks = None, None
-			force_clear_tasks = True
+			curr_ctx.activities = []
+			curr_ctx.active_activity = None
 
 		if refresh_activities:
 			# When the user clicks a project in the ProjectList widget in the gui,
@@ -117,12 +115,11 @@ class CreateActivityApp(app_core.App):
 			# it should remain selected in the ActivityList. Makes life easier for
 			# the user
 			self._log.debug('context: Refresh activities')
-			curr_ctx.activities, curr_ctx.project_activities = [], []
-			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
+			curr_ctx.activities = []
+			curr_ctx.active_activity = None
 			#assert active_category
 			activities = api.taskgroups.get_taskgroupdefaults(active_category.category_number)
 			self._log.debug('context: Fetched %i activities' % len(activities))
-##			refresh_tasks = True
 
 		if refresh_tasks:
 			# FixMe: When switching between activities, maybe we should try to
@@ -130,49 +127,44 @@ class CreateActivityApp(app_core.App):
 			# we're on the `char:model `activity and the `bobby_model` task is
 			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
-			self._log.debug('context: Refresh project_activities')
-			curr_ctx.project_activities = []
-			project  = active_category  or curr_ctx.active_category
-			activity = active_activity or curr_ctx.active_activity
-			if activity:
-				project_activities = api.taskgroups.get_tasks(project, activity)
-			else:
-				project_activities = []
-			self._log.debug('context: Fetched %i project_activities' % len(project_activities))
+			self._log.debug('context: Refresh project_taskgroups')
+			curr_ctx.project_taskgroups = []
+			project  = active_project or curr_ctx.active_project
+			project_taskgroups = api.taskgroups.get_taskgroups(project)
+			self._log.debug('context: Fetched %i project_taskgroups' % len(project_taskgroups))
 
 		args = {}
 		data = (
-            ('categories',      categories     , curr_ctx.categories),
-			('activities',      activities     , curr_ctx.activities),
-			('project_activities',           project_activities          , curr_ctx.project_activities),
-			('active_category',  active_category , curr_ctx.active_category),
-			('active_activity', active_activity, curr_ctx.active_activity),
-			('active_tasks',    active_tasks   , curr_ctx.active_tasks)
+            ('categories',          categories,          curr_ctx.categories),
+			('activities',          activities,          curr_ctx.activities),
+			('project_taskgroups',  project_taskgroups,  curr_ctx.project_taskgroups),
+			('active_category',     active_category,     curr_ctx.active_category),
+			('active_activity',     active_activity,     curr_ctx.active_activity),
+			('active_tasks',        active_tasks,        curr_ctx.active_tasks),
+			('active_project',      active_project,      curr_ctx.active_project)
 		)
 		for key, passed, previous in data:
 			if passed is None:
 				args[key] = previous
 			else:
 				args[key] = passed
-		if clear_tasks:
-			args['project_activities'] = []
 
 		self.context = Context(**args)
-		self.push_context(force_clear_tasks)
+		self.push_context()
 		return self.context
 
-	def push_context(self, force_clear_tasks=False):
-		if force_clear_tasks:
-			# I admit defeat
-			tasklist = [x for x in self._subscribers if 'TaskList' in str(x)][0][0]
-			tasklist.blockSignals(True)
-			data = {
-				'_pushed': dt.datetime.now(),
-				'project_activities': []
-			}
-			tasklist.propsChanged(data)
-			tasklist.blockSignals(False)
-		super(CreateActivityApp, self).push_context()
+	##def push_context(self):
+	##	if force_clear_tasks:
+	##		# I admit defeat
+	##		tasklist = [x for x in self._subscribers if 'TaskList' in str(x)][0][0]
+	##		tasklist.blockSignals(True)
+	##		data = {
+	##			'_pushed': dt.datetime.now(),
+	##			'project_taskgroups': []
+	##		}
+	##		tasklist.propsChanged(data)
+	##		tasklist.blockSignals(False)
+	##	super(CreateActivityApp, self).push_context()
 
 	if _ACTIVITY_PAGE:
 		def register_widget(self, objectName, widget, *x, **xx):
@@ -199,18 +191,19 @@ class CreateActivityApp(app_core.App):
 				self.refresh_context(
 					active_category = args['value'],
 					refresh_activities = True,
-					clear_tasks = True
 				)
 			elif args['what'] == 'activities':
 				self.refresh_context(
-					active_activity = args['value'][0],
+					active_activity = args['value'][0] if args['value'] else [],
 				)
-			elif args['what'] == 'project_activities':
+			elif args['what'] == 'project_taskgroups':
 				self.refresh_context(active_tasks=args['value'])
 
 			else:
 				raise RuntimeError('You must have done something silly')
 
+		elif what=='projectSelEcTed':
+			self.refresh_context(refresh_tasks=True, active_project=args['project'])
 
 		else:
 			raise RuntimeError('No idea what to do about this')
@@ -223,7 +216,7 @@ class CreateActivityApp(app_core.App):
 			return
 		args = {
 			'taskgroup': activity,
-			'project_activities': self.context.active_tasks,
+			'project_taskgroups': self.context.active_tasks,
 			#'create_missing_tasks': not activity.get('_is_qshot')
 		}
 
@@ -262,24 +255,26 @@ class Context(qshot.sdict):
 	def __init__(self,
 				 categories, # type: list[ActivityPanelProject]
 				 activities, # type: list[ActivityPanelTaskGroup]
-				 project_activities,
+				 project_taskgroups,
 				 active_category=None,
 				 active_activity=None,
-				 active_tasks=None
+				 active_tasks=None,
+				 active_project=None
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.categories         = categories or []
 		self.activities         = activities or [] # type: list[ActivityPanelTaskGroup]
-		self.project_activities = project_activities or []
+		self.project_taskgroups = project_taskgroups or []
 		self.active_category    = active_category
 		self.active_activity    = active_activity # type: ActivityPanelTaskGroup | None
 		self.active_tasks       = active_tasks or []
+		self.active_project     = active_project or []
 		assert isinstance(self.active_tasks, list)
 		self._log.debug(str(self))
 
 	def __str__(self):
-		text = (u'Context (%i categories, %i activities, %i project_activities)'
-                % (len(self.categories), len(self.activities), len(self.project_activities)))
+		text = (u'Context (%i categories, %i activities, %i project_taskgroups)'
+                % (len(self.categories), len(self.activities), len(self.project_taskgroups)))
 		return text
 
 	def __repr__(self):

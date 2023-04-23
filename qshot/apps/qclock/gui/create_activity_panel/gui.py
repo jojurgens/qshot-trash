@@ -89,7 +89,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		else:
 			self.taskList = listwidgets.TaskList(
 				parent = self,
-				what = 'project_activities',
+				what = 'project_taskgroups',
 				columnName = 'tt_code',
 				guiState = settings.get('taskList')
 			)

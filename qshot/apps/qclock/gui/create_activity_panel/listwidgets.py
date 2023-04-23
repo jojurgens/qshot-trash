@@ -404,70 +404,82 @@ class ActivityList(CategoryList):
 
 
 class TaskList(ItemList):
-	_checkBoxConfigs = [
-		('activeTasksOnly', 'Active tasks only'),
-		('hideFinal', 'Hide final'),
-	]
-	_defaultValues = {
-		'hideFinal': True
-	}
-	_singleSelect = False
+	_checkBoxConfigs = []
+	#	('activeTasksOnly', 'Active tasks only'),
+	#	('hideFinal', 'Hide final'),
+	#]
+	#_defaultValues = {
+	#	'hideFinal': True
+	#}
+	#_singleSelect = False
 
-	def __init__(self, *args, **kwargs):
-		super(TaskList, self).__init__(*args, **kwargs)
-		from qshot.icons2 import shotgun
-		from qshot.config.tasks import get_all_statuses
-
-		statuses = get_all_statuses()
-		self._iconCache = {x.code: x.icon.QIcon for x in statuses}
-		self._iconCache['default'] = shotgun.Task.QIcon
+	##def __init__(self, *args, **kwargs):
+	##	super(TaskList, self).__init__(*args, **kwargs)
+	##	from qshot.icons2 import shotgun
+	##	from qshot.config.tasks import get_all_statuses
+    ##
+	##	#statuses = get_all_statuses()
+	##	#self._iconCache = {x.code: x.icon.QIcon for x in statuses}
+	##	#self._iconCache['default'] = shotgun.Task.QIcon
 
 	def build(self):
 		super(TaskList, self).build()
 		self.searchLine.hide()
 		self.projectButton = ProjectMenuButton(self)
+		self.projectButton.changed.connect(self._projectSelected)
 		self.mainLayout.insertWidget(1, self.projectButton)
 
-	def setGuiState(self, *args, **kwargs):
-		super(TaskList, self).setGuiState(*args, **kwargs)
-		enableHideFinal = not self.guiState.get('activeTasksOnly')
-		self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
-		self.refreshGui()
+	##def setGuiState(self, *args, **kwargs):
+	##	super(TaskList, self).setGuiState(*args, **kwargs)
+	##	#enableHideFinal = not self.guiState.get('activeTasksOnly')
+	##	#self.checkBoxes['hideFinal'].setEnabled(enableHideFinal)
+	##	#self.refreshGui()
 
 	def _displayValue(self,
 					  task # type: ActivityPanelTask
 					  ):
-		return task.tt_link_name # type: str
+		return task.tgrp_label # type: str
 
 	def _getIcon(self,
 				 task # type: ActivityPanelTaskGroup
 				 ):
-		return self._iconCache.get(task.tt_status)\
-			   or self._iconCache['default']
+		if task.tgrp_icon:
+			if isinstance(task.tgrp_icon, basestring):
+				return  qicons.Icon(task.tgrp_icon).QIcon
+			else:
+				return task.tgrp_icon
+		##return self._iconCache.get(task.tgrp_icon)\
+		##	   or self._iconCache['default']
 
 	def _applyFilters(self,
 					  rows # type: list[ActivityPanelTask]
 					  ):
-		rows = super(TaskList, self)._applyFilters(rows)
-		if self.guiState.get('hideFinal'):
-			rows2 = []
-			for row in rows:
-				if row.tt_status not in ('apr', 'wish', 'fin'):
-					rows2.append(row)
-			rows = rows2
-
-		if self.guiState.get('activeTasksOnly'):
-			rows2 = []
-			for row in rows:
-				if row.tt_status not in ('wtg', 'apr', 'wish', 'fin'):
-					rows2.append(row)
-			rows = rows2
-		self.refreshGui()
 		return rows
+		##rows = super(TaskList, self)._applyFilters(rows)
+		##if self.guiState.get('hideFinal'):
+		##	rows2 = []
+		##	for row in rows:
+		##		if row.tgrp_is_active:
+		##			rows2.append(row)
+		##	rows = rows2
+        ##
+		##if self.guiState.get('activeTasksOnly'):
+		##	rows2 = []
+		##	for row in rows:
+		##		if row.tt_status not in ('wtg', 'apr', 'wish', 'fin'):
+		##			rows2.append(row)
+		##	rows = rows2
+		##self.refreshGui()
+		##return rows
 
-	def refreshGui(self):
-		self.checkBoxes['hideFinal'].setEnabled(
-			not self.guiState.get('activeTasksOnly'))
+	##def refreshGui(self):
+	##	pass
+	##	#self.checkBoxes['hideFinal'].setEnabled(
+	##	#	not self.guiState.get('activeTasksOnly'))
+
+	def _projectSelected(self, project):
+		app = qshot.get_app(self) # type: CreateActivityApp
+		app.message_from_child('projectSelEcTed', {'project': project})
 
 
 

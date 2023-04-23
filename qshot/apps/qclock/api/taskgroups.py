@@ -92,15 +92,17 @@ def get_taskgroups(project, # type: ActivityPanelProject
 				   user=None
 				   ):
 	"""Get list of taskgroups for display in Activity window"""
-	LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
-			  .format(**project)) # type: ignore
+	project_code = project.get('pp_code', project.get('code'))
+	project_id   = project.get('pp_id', project.get('id'))
+	LOG.debug('Fetch taskgroups for project {project_code} ({project_id})'
+			  .format(**locals().copy())) # type: ignore
 
-	endpoint = 'qclock/taskgroups?project_id=%i' % project['id']
+	endpoint = 'qclock/taskgroups?project_id=%i' % project_id
 	##print(qclock_config.URL+'/'+endpoint)
 	if qshot.REST:
 		taskgroups = qshot._api_request(endpoint)
 	else:
-		taskgroups = queries.get_activity_taskgroups(project.pp_id)
+		taskgroups = queries.get_activity_taskgroups(project_id)
 
 	for tg in taskgroups:
 		tg['icon'] = _get_activity_type_icon(tg)
