@@ -533,11 +533,13 @@ def setup_logging(level=0,
 	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
-def setup_test_environment(username=''):
+def setup_test_environment(username='', sqlite=True):
 	from qshot.sql.database import DatabaseConfig
-	#os.environ['QSHOT_SQLITE'] = 'True'
+	if sqlite:
+		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig(sqlite=True).init()
+
 	import qshot.startup
 	user = qshot.startup.create_default_user(name=username)
 

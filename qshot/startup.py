@@ -32,7 +32,7 @@ class LoggedInUser(object):
 		from qshot import _api_request
 		_api_request('qclock/qshot/info')
 		users = _api_request('qclock/qshot/users',
-		                     filters=filters,
+		                     filters = filters,
 		                     columns = ["id", "fm", "code", "name", "active", "shortname",
 		                                "email", "assign_tasks", "login"])
 		return users
@@ -144,32 +144,25 @@ class LoggedInUser(object):
 	shortname  = _ClassProperty(_get_user_shortname, None)
 	data       = _ClassProperty(_get_userdata, None)
 
-	class LoggedInUserData(object):
-		def __init__(self, data):
-			self.__dict__ = data.copy()
-		def __getitem__(self, key):
-			return self.__dict__[key]
-
 	@classmethod
 	def set_user(cls, user):
 		if isinstance(user, dict):
-			class LoggedInUser(object):
-				def __init__(self, data):
-					self.__dict__ = data.copy()
-				def __getitem__(self, key):
-					return self.__dict__[key]
-			user = LoggedInUser(user)
-		cls.clear()
-		cls._USER = None
+			user = _LoggedInUserData(user)
+		cls.clear(refetch=False)
+
 		if isinstance(user, basestring):
 			cls._USERNAME = user
+			return cls._get_user()
 		else:
 			if isinstance(user, dict):
-				user = cls.LoggedInUserData(user)
+				user = _LoggedInUserData(user)
 
 			cls._USERNAME = user['login']
 			cls._USER = user
-		return cls._get_user()
+
+		cls._set_user_properties(user)
+		return user
+
 
 	@classmethod
 	def clear(cls, refetch=True):
@@ -204,6 +197,14 @@ class LoggedInUser(object):
 		cls._set_user_properties(cls)
 		return usr
 
+class _LoggedInUserData(object):
+	def __init__(self, data):
+		self.__dict__ = data.copy()
+	def __getitem__(self, key):
+		return self.__dict__[key]
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
 
 def create_default_user(name='', commit=False):
 	"""
@@ -231,10 +232,11 @@ def create_default_user(name='', commit=False):
 	if not user:
 		user = m.User(code=name, name=name, shortname=name,
 			          email= name+'@qvisten.no', login=name)
-		user.add_to_session(commit=commit)
+		user.add_to_session()
+		user.commit()
 	else:
 		user = user[0]
-	startup.LoggedInUser._USER = user
+	startup.LoggedInUser.set_user(user)
 	del os.environ['DONT_SET_USER']
 	return user
 
@@ -309,7 +311,7 @@ def get_environment(sys_path=True, minimal=False):
 		    'qt_binding': qshot.qt.__version__,
 		    'qt_binding_path': qshot.qt.__versiondata__['binding_path']})
 		usr = LoggedInUser.user
-		data['user'] = u'%s (%s/%s)' % (usr.name_os, usr.shortname, usr.id)
+		data['user'] = u'%s (%s/%s)' % (usr.login, usr.shortname, usr.id)
 	except:
 		pass
 
