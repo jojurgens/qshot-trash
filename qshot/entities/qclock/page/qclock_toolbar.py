@@ -66,6 +66,17 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
 
+		if qshot.USERNAME in ('jo.jurgens', 'raymond.kreppene', 'daniel.skovli'):
+			qtw2.Widget(width=10, parentLayout=self.mainLayout)
+			import qshot.icons2 as qicons
+			b = qtw.PushButton(self, ' Sync Qore ',
+							   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
+							   visible = True,
+							   icon = qicons.stupid.clown.QIcon,
+							   parentLayout=self.mainLayout)
+			b.clicked.connect(lambda: self.fixThisStupidMess())
+			qtw2.Widget(width=10, parentLayout=self.mainLayout)
+
 		qtw.PushButton(self, 'Copy Previous',
 					   clicked = self.copyPrevious,
 					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
@@ -77,16 +88,6 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 					   clicked = self.addActivities,
 					   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 					   parentLayout=self.mainLayout)
-
-		if qshot.USERNAME in ('jo.jurgens', 'raymond.kreppene', 'daniel.skovli'):
-			qtw2.Widget(width=10, parentLayout=self.mainLayout)
-			import qshot.icons2 as qicons
-			b = qtw.PushButton(self, ' Fix this Stupid Mess ',
-							   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-							   visible = True,
-							   icon = qicons.stupid.clown.QIcon,
-							   parentLayout=self.mainLayout)
-			b.clicked.connect(lambda: self.fixThisStupidMess())
 
 	def fixThisStupidMess(self, *x):
 		app = qshot.get_app(self)
