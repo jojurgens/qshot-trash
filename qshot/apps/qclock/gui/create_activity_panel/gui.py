@@ -103,13 +103,23 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.activityList.build()
 		self.categoryList.setMaximumWidth(300)
 
-		self.taskList = listwidgets.TaskList(
-			parent = self,
-			what = 'project_activities',
-			columnName = 'tt_code',
-			guiState = settings.get('taskList')
-		)
-		self.taskList.build()
+		if _ACTIVITY_PAGE:
+			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
+			from qshot.config.projects import default_projects
+			#self.taskPage =
+			self.taskList = taskgroup_page.Page(self, self.app,
+												objectName2018 = 'fuckDolly',
+												project = default_projects['NO_PROJECT'],
+												has_sidebar = False)
+			self.taskList.buildPage()
+		else:
+			self.taskList = listwidgets.TaskList(
+				parent = self,
+				what = 'project_activities',
+				columnName = 'tt_code',
+				guiState = settings.get('taskList')
+			)
+			self.taskList.build()
 
 		if SHOW_DEBUGPANEL:
 			self.toggleDebugPanelButton = qtw.PushButton(
@@ -164,7 +174,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			with qtw.Widget() as projectActivityWidget:
 				with qtw.VBoxLayout() as lay:
 					qtw.Label('Project Activities', styleSheet='font-size:14px;font-weight:bold')
-					lay.addWidget(self.taskList)
+					if _ACTIVITY_PAGE:
+						lay.addWidget(self.taskList.widget)
+					else:
+						lay.addWidget(self.taskList)
 
 			with qtw.HBoxLayout(children=[categoryWidget,
 										  activityWidget,
@@ -201,7 +214,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		data = {
 			'categoryList':  self.categoryList.guiState,
 			'activityList': self.activityList.guiState,
-			'taskList':     self.taskList.guiState
+			'taskList':     self.taskList.guiState if _ACTIVITY_PAGE else None
 		}
 		return data
 

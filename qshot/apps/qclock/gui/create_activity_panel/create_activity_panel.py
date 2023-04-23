@@ -28,7 +28,7 @@ except:
 	from qshot.apps.qclock import app_core
 	from qshot.apps.qclock import api
 
-
+_ACTIVITY_PAGE = False
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
@@ -50,6 +50,14 @@ class ActivityApp(app_core.App):
             parent_app = parent_app,
             running_gui = running_gui
         )
+
+		if _ACTIVITY_PAGE:
+			# Compatibility hacks
+			self.app_id = self._id
+			self.preferences2018 = {}
+			self.global_config = qshot.sdict(app_id=self._id,
+											 preferences2018 = None,
+											 savedQsettings = {'qgrid': {}})
 
 	def set_context(self, context=None):
 		if context:
@@ -165,6 +173,13 @@ class ActivityApp(app_core.App):
 			tasklist.propsChanged(data)
 			tasklist.blockSignals(False)
 		super(ActivityApp, self).push_context()
+
+	if _ACTIVITY_PAGE:
+		def register_widget(self, objectName, widget, *x, **xx):
+			"""
+			Same as ``App.connect()``. Provided for backwards compatibility with
+			widgets that also need to work with the Qshot version of this class"""
+			self._app_connect(widget)
 
 	def message_from_child(self, what, args):
 		"""
