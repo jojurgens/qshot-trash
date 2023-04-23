@@ -17,14 +17,14 @@ BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
 	from ...config import constants as const, QCLOCK_DEV
+	from .create_activity_panel import CreateActivityApp, _ACTIVITY_PAGE
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
+	from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel \
+		 import CreateActivityApp, _ACTIVITY_PAGE
 
 from . import listwidgets
-
-if 0:# type checking helper hack
-	from. import ActivityApp
 
 SHOW_DEBUGPANEL = QCLOCK_DEV
 
@@ -43,7 +43,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self._dont_close = dont_close
 
 		self.app = app
-		self.app._app_connect(self) #  type: ActivityApp
+		self.app._app_connect(self) #  type: CreateActivityApp
 
 		self._dialogs = {
 			'recentTasks': None,
@@ -190,7 +190,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			                         ])
 
 	def accept(self):
-		app = qshot.get_app(self) # type: ActivityApp
+		app = qshot.get_app(self) # type: CreateActivityApp
 		app.message_from_child(const.ADD_ACTIVITY, {})
 
 	def reject(self):
@@ -333,7 +333,7 @@ class RecentTasksDialog(qtwindow.FunkyDialog):
 				item.setIcon(0, icon)
 
 	def getData(self):
-		app = qshot.get_app(self) # type: ActivityApp
+		app = qshot.get_app(self) # type: CreateActivityApp
 		return app.api.get_recent_tasks(qshot.LoggedInUser.id)
 
 	def getIcon(self, entry):
@@ -345,7 +345,7 @@ class RecentTasksDialog(qtwindow.FunkyDialog):
 		return '{projectname}: {code} {step}'.format(**data)
 
 	def heyHoLetsGo(self):
-		app = qshot.get_app(self) # type: ActivityApp
+		app = qshot.get_app(self) # type: CreateActivityApp
 		selected = self.tree.selectedData()
 		app.message_from_child(self.what,
 							   {'tasks': [x['task_id'] for x in selected]})
@@ -354,14 +354,14 @@ class UserTasksDialog(RecentTasksDialog):
 	what = const.ADD_USER_TASK
 
 	def getData(self):
-		app = qshot.get_app(self) # type: ActivityApp
+		app = qshot.get_app(self) # type: CreateActivityApp
 		return app.api.get_user_tasks(qshot.LoggedInUser.id)
 
 	def _label(self, data):
 		return '{projectname}: {code}'.format(**data)
 
 	def heyHoLetsGo(self):
-		app = qshot.get_app(self) # type: ActivityApp
+		app = qshot.get_app(self) # type: CreateActivityApp
 		selected = self.tree.selectedData()
 		app.message_from_child(self.what,
 							   {'tasks': [x['id'] for x in selected]})
@@ -406,7 +406,7 @@ class DebugPanel(qtw.Widget):
 	def __init__(self, parent):
 		super(DebugPanel, self).__init__(parent)
 		from .create_activity_panel import get_app
-		self.app = get_app(self) # type: ActivityApp
+		self.app = get_app(self) # type: CreateActivityApp
 		self.app.connect(self)
 		self.setMinimumWidth(300)
 

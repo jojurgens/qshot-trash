@@ -32,11 +32,11 @@ _ACTIVITY_PAGE = False
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
-class ActivityApp(app_core.App):
-	_name = 'ActivityApp'
+class CreateActivityApp(app_core.App):
+	_name = 'CreateActivityApp'
 	_version = 0.1
 	_minor_version = 'a'
-	_log = loggers.getLogger(_LOGNAME + '.ActivityApp')
+	_log = loggers.getLogger(_LOGNAME + '.CreateActivityApp')
 
 	def __init__(self,
                  attach_errorlogger = False,
@@ -44,7 +44,7 @@ class ActivityApp(app_core.App):
                  parent_app = None,
                  running_gui = False,
                  **swallow):
-		super(ActivityApp, self).__init__(
+		super(CreateActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
             parent_app = parent_app,
@@ -172,7 +172,7 @@ class ActivityApp(app_core.App):
 			}
 			tasklist.propsChanged(data)
 			tasklist.blockSignals(False)
-		super(ActivityApp, self).push_context()
+		super(CreateActivityApp, self).push_context()
 
 	if _ACTIVITY_PAGE:
 		def register_widget(self, objectName, widget, *x, **xx):
@@ -331,7 +331,7 @@ class Context(qshot.sdict):
 
 def get_app(widget, require_app=True):
 	i = 0
-	app = None # type: ActivityApp # type: ignore
+	app = None # type: CreateActivityApp # type: ignore
 	while 1:
 		i += 1
 		app = getattr(widget, 'app', None) # type: ignore
@@ -344,12 +344,12 @@ def get_app(widget, require_app=True):
 			break
 	if not app and require_app:
 		raise RuntimeError('Could not get app from parent')
-	return app # type: ActivityApp
+	return app # type: CreateActivityApp
 
 def make_dialog(parent, parent_app, dont_close=False):
 	from .gui import ActivityDialog
 
-	app = ActivityApp(parent_app=parent_app, running_gui=True)
+	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
 	dialog.resize(650, 500)
 	app.window = dialog # type: ActivityDialog # type: ignore

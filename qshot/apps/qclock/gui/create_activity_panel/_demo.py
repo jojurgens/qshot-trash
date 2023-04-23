@@ -35,8 +35,12 @@ def run():
 		reload(activity_panel)
 		reload(gui) # this is for testing, okay?
 
-		activity_app = activity_panel.ActivityApp(parent_app=DemoApp())
+		activity_app = activity_panel.CreateActivityApp(parent_app=DemoApp())
 		dialog = gui.ActivityDialog(parent, activity_app)
+		dialog.app = activity_app
+		activity_app.window = dialog
+		activity_app.gui = dialog
+
 		if gui.SHOW_DEBUGPANEL:
 			dialog.resize(900, 500)
 		else:
