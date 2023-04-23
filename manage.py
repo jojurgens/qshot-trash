@@ -88,8 +88,8 @@ if __name__=='__main__':
 				" on existing tables must be added manually")
 	)
 
-	gr.add_argument('-add_default_data',
-					action = 'store_true')
+	#gr.add_argument('-add_default_data',
+	#				action = 'store_true')
 
 	gr.add_argument('-database',
 					default = '',
@@ -137,16 +137,16 @@ if __name__=='__main__':
 		args.add_default_data = True
 		args.create_default_user = True
 
-	if args.add_default_data: # not tested!
-		from qshot.api import execute_query
-		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
-					  " VALUES ('project_statuses', 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test', 'list', '0')")
-		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
-					  " VALUES ('project_types', 'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App', 'list', '0')")
-		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
-					  " VALUES ('asset_types', 'Char,Prop,Set', 'list', '0')")
-		execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
-					  " VALUES ('project_techniques', '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion', 'list', '0')")
+	#if args.add_default_data: # not tested!
+	#	from qshot.api import execute_query
+	#	execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+	#				  " VALUES ('project_statuses', 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test', 'list', '0')")
+	#	execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+	#				  " VALUES ('project_types', 'Commercial,Design,Feature Film,Illustration,Misc,Music Video,Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App', 'list', '0')")
+	#	execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+	#				  " VALUES ('asset_types', 'Char,Prop,Set', 'list', '0')")
+	#	execute_query("INSERT INTO Config (`code`, `value`, `datatype`, `retired`)"
+	#				  " VALUES ('project_techniques', '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion', 'list', '0')")
 
 	if args.create_default_user:
 		qshot.startup.create_default_user(os.getenv('USERNAME', os.getenv('USER')))

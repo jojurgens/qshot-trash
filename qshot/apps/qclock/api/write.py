@@ -1,3 +1,4 @@
+import os
 import datetime as dt
 import qshot
 from qshot.qsix import long
@@ -92,10 +93,10 @@ def save_taskworks(what, # type: str
 				   #data_type, # type: str
 				   callback=None
 				   ):
-	# only supporting single rows for now
-##	result = {'work': None}
-##	row = rows[0]
 	replace_sessions()
+	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
+		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
+
 	work = api_taskwork.find_or_create(user = user,
 									   task = task,
 									   date = date,
@@ -106,7 +107,6 @@ def save_taskworks(what, # type: str
 
 	if what=='hours':
 		LOG.info('Set hours=%s on %s' % (value, work))
-		# Callback is usually app._weekview_edited_callback
 		work.hours = value  # type: ignore
 	else:
 		LOG.info('Set comment on %s' % work)

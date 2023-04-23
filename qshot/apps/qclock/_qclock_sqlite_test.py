@@ -2,17 +2,20 @@ import os, os.path as op
 import datetime as dt
 os.environ['RUNNING_UNITTEST'] = 'True'
 os.environ['QSHOT_SQLITE'] = '1'
-os.environ['QSHOT_SQLITE_FILE'] = sqlitefile = op.join(op.dirname(__file__), '_qclock_sqlite_test.db')
 
+# Cangt use in-memory SqLite, so persisting database during this session.
+# Previous sqlite file is removed on startup
+sqlitefile = op.join(op.dirname(__file__), '_qclock_sqlite_test.db')
 if os.path.exists(sqlitefile):
 	os.remove(sqlitefile)
+os.environ['QSHOT_SQLITE_FILE'] = sqlitefile
 
 def _showSplashScreen():
 	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock_beta',
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen('qclock',
 												   applyStyle=_qshot_bootstrap.GUI_STYLE,
-												   max_dimensions = [500, 600])
+												   max_dimensions = [600, 700])
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
@@ -51,7 +54,8 @@ if not project:
 		'pr1_char_rig':   TaskGroup(code='CHAR RIG',   project=project_pr1, taskgroupdefault=tg_defaults['char_rig'],   qshot_type='Asset',    asset_type='Char', step='rig'),
 		'pr1_seq_anim':   TaskGroup(code='SEQ ANIM',   project=project_pr1, taskgroupdefault=tg_defaults['seq_anim'],   qshot_type='Sequence', asset_type='',     step='anim'),
 		'pr1_carpentry':  TaskGroup(code='Carpentry',  project=project_pr1, taskgroupdefault=tg_defaults['admin']),
-		'pr1_ended':      TaskGroup(code='Ended Activity',  project=project_pr1, taskgroupdefault=tg_defaults['admin'], ended=True)
+
+		'pr1_ended':      TaskGroup(code='Ended Activity',  project=project_pr1, taskgroupdefault=tg_defaults['admin'], ended=True),
 	}
 
 	assets = {
@@ -76,17 +80,17 @@ if not project:
 
 	today = dt.date.today()
 	yday = today - dt.timedelta(days=1)
-	_taskwork_args = {'user': user, 'hours': 1, 'project': project}
+	_taskwork_args = {'user': user, 'hours': 1, 'project': project_pr1, 'projectname': project_pr1.code}
 	taskworks = [
-		TaskWork('pr1x',  task=tasks['pr1_bobby_char_rig'],   taskgroup=taskgroups['pr1_char_rig'],   date=yday,  user=user, hours=1, project=project_pr1),
-		TaskWork('pr11',  task=tasks['pr1_bobby_char_model'], taskgroup=taskgroups['pr1_char_model'], date=yday,  user=user, hours=1, project=project_pr1),
-		TaskWork('pr12',  task=tasks['pr1_bobby_char_model'], taskgroup=taskgroups['pr1_char_model'], date=today, user=user, hours=2, project=project_pr1),
-		TaskWork('anim1', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=yday,  user=user, hours=3, project=project_pr1),
-		TaskWork('anim2', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=today, user=user, hours=4, project=project_pr1),
-		TaskWork('anim2', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=today, user=user, hours=4, project=project_pr1),
+		TaskWork('pr1x',  task=tasks['pr1_bobby_char_rig'],   taskgroup=taskgroups['pr1_char_rig'],   date=yday,  **_taskwork_args),
+		TaskWork('pr11',  task=tasks['pr1_bobby_char_model'], taskgroup=taskgroups['pr1_char_model'], date=yday,  **_taskwork_args),
+		TaskWork('pr12',  task=tasks['pr1_bobby_char_model'], taskgroup=taskgroups['pr1_char_model'], date=today, **_taskwork_args),
+		TaskWork('anim1', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=yday,  **_taskwork_args),
+		TaskWork('anim2', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=today, **_taskwork_args),
+		TaskWork('anim2', task=tasks['pr1_seq_anim'],         taskgroup=taskgroups['pr1_seq_anim'],   date=today, **_taskwork_args),
 
-		TaskWork('ended', task=tasks['pr1_ended_activity'],   taskgroup=taskgroups['pr1_ended'],      date=yday,  user=user, hours=3, project=project_pr1),
-		TaskWork('ended', task=tasks['pr1_ended_activity'],   taskgroup=taskgroups['pr1_ended'],      date=today, user=user, hours=4, project=project_pr1),
+		TaskWork('ended', task=tasks['pr1_ended_activity'],   taskgroup=taskgroups['pr1_ended'],      date=yday,  **_taskwork_args),
+		TaskWork('ended', task=tasks['pr1_ended_activity'],   taskgroup=taskgroups['pr1_ended'],      date=today, **_taskwork_args),
 	]
 	Project.commit()
 
