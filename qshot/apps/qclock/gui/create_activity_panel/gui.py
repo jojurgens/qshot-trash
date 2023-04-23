@@ -107,12 +107,13 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.debugPanel.hide()
 			self.debugBaby.hide()
 
-		#self.megaButton = qtw.PushButton(
-		#	self, 'Add Row',
-		#	styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-		#	minimumWidth =100,
-		#	minimumHeight = 30,
-		#	clicked = self.accept)
+		self.addButton = AddButton(
+			self, text='>',
+			tip = 'Add selected NFI Activities to current project',
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+			width = 30,
+			clicked = self.addActivity
+		)
 
 		self.closeButton = qtw.PushButton(
 			self, 'Close',
@@ -135,18 +136,19 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
 
-			with qtw.Widget() as categoryWidget:
-				with qtw.VBoxLayout() as lay:
+			margins = {'contentsMargins': (0,0,0,0)}
+			with qtw.Widget(**margins) as categoryWidget:
+				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('NFI Categories', styleSheet='font-size:14px;font-weight:bold')
 					lay.addWidget(self.categoryList)
 
-			with qtw.Widget() as activityWidget:
-				with qtw.VBoxLayout() as lay:
+			with qtw.Widget(**margins) as activityWidget:
+				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('NFI Activities', styleSheet='font-size:14px;font-weight:bold')
 					lay.addWidget(self.activityList)
 
-			with qtw.Widget() as projectActivityWidget:
-				with qtw.VBoxLayout() as lay:
+			with qtw.Widget(**margins) as projectActivityWidget:
+				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('Project Activities', styleSheet='font-size:14px;font-weight:bold')
 					if _ACTIVITY_PAGE:
 						lay.addWidget(self.taskList.widget)
@@ -155,6 +157,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 			with qtw.HBoxLayout(children=[categoryWidget,
 										  activityWidget,
+										  self.addButton,
 										  projectActivityWidget]):
 				if SHOW_DEBUGPANEL:
 					qtw.VBoxLayout(children=[self.debugBaby,
@@ -163,7 +166,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 									 #self.megaButton
 			                         ])
 
-	def accept(self):
+	def addActivity(self):
 		app = qshot.get_app(self) # type: CreateActivityApp
 		app.message_from_child(const.ADD_ACTIVITY, {})
 
@@ -259,6 +262,25 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.resize(self.width() - self.debugPanel.width(), self.height())
 			self.debugPanel.hide()
 			self.debugBaby.hide()
+
+
+class AddButton(qtw.PushButton):
+	def __init__(self, parent, **kwargs):
+		super(AddButton, self).__init__(parent, **kwargs)
+		self.setObjectName('CreateActivityPanel/AddButton')
+		app = qshot.get_app(self) # type: CreateActivityApp
+		app._app_connect(self)
+
+	def contextChanged(self, context):
+		enable = all([context.active_activity
+					  and context.active_activity
+					  and context.active_project])
+		self.setEnabled(enable)
+		if enable:
+			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
+		else:
+			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['disabled'])
+
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):

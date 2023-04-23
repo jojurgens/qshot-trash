@@ -17,8 +17,9 @@ __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
 _STARTED = datetime.datetime.now()
-MAC = sys.platform == 'darwin'
-FAKE_MAC = True
+
+MAC = sys.platform=='darwin'
+FAKE_MAC = MAC or os.getenv('USERNAME') == 'jo.jurgens BALLE'
 
 if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
@@ -47,15 +48,12 @@ HOSTNAME = socket.gethostname().lower()
 # All occurences of qshot.DEV will be replaced with the stuff below
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
-
 # Enable stuff that may fail
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
 
-MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or USERNAME == 'jo.jurgens'
 # =============================================================================
 
 def global_argparse(groups='all', name='', experimental=False):

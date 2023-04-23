@@ -30,9 +30,10 @@ class CachedEntity(BasicDict):
 		self._HASH = qshot._entity_hash(self)
 
 	def __repr__(self):
-		return "<%s (%s/%s/%s) at %s>" \
-               % (self.__class__.__name__, self.entity_type,
-				  self.code, self.id, hex(int(id(self))))
+		return ("<{cls} ({entity_type}/{code}/{id}) at {address}>" \
+				.format(cls = self.__class__.__name__,
+						address = hex(int(id(self))),
+						**self.__dict__))
 
 	def __getitem__(self, key):
 		return self.__dict__[key]

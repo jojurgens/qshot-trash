@@ -220,14 +220,14 @@ class ItemList(QtGui.QWidget):
 
 class CategoryList(ItemList):
 	_columns = ['Name']
-	_checkBoxConfigs = [
-		('activeOnly', 'Foo'),
-		('qshotOnly', 'Bar'),
-	]
-	_defaultValues = {
-		'activeOnly': True,
-		'qshotOnly': False
-	}
+	#_checkBoxConfigs = [
+	#	('activeOnly', 'Foo'),
+	#	('qshotOnly', 'Bar'),
+	#]
+	#_defaultValues = {
+	#	'activeOnly': True,
+	#	'qshotOnly': False
+	#}
 	def __init__(self, *args, **kwargs):
 		super(CategoryList, self).__init__(*args, **kwargs)
 		self._rootItems = {}
@@ -323,14 +323,14 @@ class CategoryList(ItemList):
 
 
 class ActivityList(CategoryList):
-	_checkBoxConfigs = [
-		('activeOnly', 'a'),
-		('qshotOnly', 'b'),
-		('qshotNada', 'c'),
-	]
-	_defaultValues = {
-		'activeOnly': True
-	}
+	#_checkBoxConfigs = [
+	#	('activeOnly', 'a'),
+	#	('qshotOnly', 'b'),
+	#	('qshotNada', 'c'),
+	#]
+	#_defaultValues = {
+	#	'activeOnly': True
+	#}
 	_singleSelect = False
 
 	def __init__(self, parent, what, columnName, guiState):

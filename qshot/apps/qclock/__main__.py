@@ -58,8 +58,10 @@ if not DEV:
 	if 1:
 		# Add logging handlers to write log messages to the console, and to broadcast
 		# them on the network (for use in LogWindow)
-		loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
-		loggers.addSocketHandler(qslog)
+		if '-log_broadcast' in sys.argv:
+			loggers.addSocketHandler(qslog)
+		else:
+			loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
 
 		# Also write log to a text file
 		if _qshot_bootstrap.MAC:

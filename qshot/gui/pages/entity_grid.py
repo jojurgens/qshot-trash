@@ -51,9 +51,11 @@ class PageGrid(qgrid.Controller):
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
-		assert (isinstance(APPX, qshot.core.application.Application)
-		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp',
-												 'QshotApp', 'QClock', 'QloadApp')]))
+		assert (
+			isinstance(APPX, qshot.core.application.Application)
+			or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'CreateActivityApp',
+											 'QshotApp', 'QClock', 'QloadApp')])
+		)
 
 		# The methods in GridUpdater really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
