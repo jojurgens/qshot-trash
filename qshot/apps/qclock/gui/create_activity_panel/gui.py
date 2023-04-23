@@ -1,12 +1,11 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import reload
 
 import pprint
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.projexui.widgets import xtreewidget
@@ -60,31 +59,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 	def buildWidgets(self):
 		settings = self.settings()
 
-		#self.recentTasksButton = qtw.PushButton(
-		#	self, '  Recent Tasks ',
-		#	tip=("Add Qshot tasks you've logged hours on recently"),
-		#	#styleSheet = BUTTON_CSS['grey'],
-		#	clicked = self.showRecentTasksDialog,
-		#	enabled = False
-		#)
-        #
-		#self.userTasksButton = qtw.PushButton(
-		#	self, '  My Tasks ',
-		#	tip=('Add tasks that have been assigned to you'),
-		#	#styleSheet = BUTTON_CSS['grey'],
-		#	clicked = self.showUserTasksDialog,
-		#	enabled = False
-		#)
-
-		#self.copyButton = qtw.PushButton(
-		#	self, '  Copy Previous Tasks',
-		#	tip=('Copy Qshot tasks from previous week.'
-		#		 ' Not implemented for Qore activities yet'),
-		#	styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-		#	clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
-		#	enabled = True
-		#)
-        #
 		self.categoryList = listwidgets.CategoryList(
 			parent = self,
 			what = 'categories',
@@ -213,8 +187,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 	def guiState(self):
 		data = {
 			'categoryList':  self.categoryList.guiState,
-			'activityList': self.activityList.guiState,
-			'taskList':     self.taskList.guiState if _ACTIVITY_PAGE else None
+			'activityList':  self.activityList.guiState,
+			'taskList':      self.taskList.guiState if _ACTIVITY_PAGE else None
 		}
 		return data
 
@@ -285,86 +259,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.resize(self.width() - self.debugPanel.width(), self.height())
 			self.debugPanel.hide()
 			self.debugBaby.hide()
-
-	def showRecentTasksDialog(self):
-		if not self._dialogs['recentTasks']:
-			self._dialogs['recentTasks'] = RecentTasksDialog(self)
-		self._dialogs['recentTasks'].moveToMouse()
-		self._dialogs['recentTasks'].show()
-
-	def showUserTasksDialog(self):
-		if not self._dialogs['userTasks']:
-			self._dialogs['userTasks'] = UserTasksDialog(self)
-		self._dialogs['userTasks'].show()
-
-
-class RecentTasksDialog(qtwindow.FunkyDialog):
-	what = const.ADD_RECENT_TASK
-	taskSelectedSignal = QtCore.Signal(object)
-
-	def __init__(self, parent):
-		super(RecentTasksDialog, self).__init__(parent)
-		with qtw.VBoxLayout(self) as self.mainLayout:
-			self.tree = xtreewidget.XTreeWidget2(self)
-			self.mainLayout.addWidget(self.tree)
-
-			header = xtreewidget.XTreeWidgetItem(['Name'])
-			self.tree.setHeaderItem(header)
-			self.tree.header().hide()
-			self.tree.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
-
-			qtw.PushButton(self, 'Do it!',
-						   styleSheet=BUTTON_CSS['blue'],
-						   clicked = self.heyHoLetsGo)
-		self.populate()
-		self.resize(300, 400)
-		self.setWindowTitle('Recent Tasks'
-							if self.what==const.ADD_RECENT_TASK else 'My Tasks')
-
-	def populate(self):
-		entries = self.getData()
-
-		for entry in entries:
-			item = xtreewidget.XTreeWidgetItem(self.tree, [self._label(entry)])
-			item.setData(xtreewidget.XTreeWidget2._dataColumn,
-			             Qt.UserRole, entry)
-			icon =  self.getIcon(entry)
-			if icon:
-				item.setIcon(0, icon)
-
-	def getData(self):
-		app = qshot.get_app(self) # type: CreateActivityApp
-		return app.api.get_recent_tasks(qshot.LoggedInUser.id)
-
-	def getIcon(self, entry):
-		return qshot.api.project.get_project_icon(
-			{'id': entry['project_id'],
-			 'code': entry['projectname']}).QIcon
-
-	def _label(self, data):
-		return '{projectname}: {code} {step}'.format(**data)
-
-	def heyHoLetsGo(self):
-		app = qshot.get_app(self) # type: CreateActivityApp
-		selected = self.tree.selectedData()
-		app.message_from_child(self.what,
-							   {'tasks': [x['task_id'] for x in selected]})
-
-class UserTasksDialog(RecentTasksDialog):
-	what = const.ADD_USER_TASK
-
-	def getData(self):
-		app = qshot.get_app(self) # type: CreateActivityApp
-		return app.api.get_user_tasks(qshot.LoggedInUser.id)
-
-	def _label(self, data):
-		return '{projectname}: {code}'.format(**data)
-
-	def heyHoLetsGo(self):
-		app = qshot.get_app(self) # type: CreateActivityApp
-		selected = self.tree.selectedData()
-		app.message_from_child(self.what,
-							   {'tasks': [x['id'] for x in selected]})
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):

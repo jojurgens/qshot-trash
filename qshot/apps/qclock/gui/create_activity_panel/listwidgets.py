@@ -14,6 +14,7 @@ from qshot.qt import qtawesome
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 
 if qshot.TYPE_CHECKING:
+	from .create_activity_panel import CreateActivityApp
 	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup, TaskGroupDefaultCategory
 
 SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
@@ -23,9 +24,6 @@ try:
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
-
-if 0:# type checking helper hack
-	from. import ActivityApp
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -206,10 +204,7 @@ class ItemList(QtGui.QWidget):
 
 		if data:
 			data = data[0] if self._singleSelect else data
-		#if isinstance(data, basestring):
-		#	return
-		#if data[0][0] in self._rootItems:
-		#	pass
+
 		self.app.message_from_child(
 			const.ITEM_CLICKED,
 			{
@@ -217,7 +212,6 @@ class ItemList(QtGui.QWidget):
 				'value': data,
 				'called_from': self.__class__.__name__ + '._selectionChanged()'
 			})
-		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _itemsExpandedCollapsed(self, indexes):
 		self.guiState['expanded'], self.guiState['collapsed'] = \

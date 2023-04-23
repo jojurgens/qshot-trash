@@ -18,8 +18,8 @@ except ValueError:
 
 
 if qshot.TYPE_CHECKING:
-    import qshot.api
-    from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
+	import qshot.api
+	from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
 
 try:
 	from ... import app_core
@@ -202,44 +202,14 @@ class CreateActivityApp(app_core.App):
 					clear_tasks = True
 				)
 			elif args['what'] == 'activities':
-				return
-				#activity = args['value'] # type: ActivityPanelTaskGroup
-				#if not activity:
-				#	self.refresh_context(clear_tasks=True)
-				#else:
-				#	self.refresh_context(
-				#		active_activity = activity,
-				#		refresh_tasks = activity.tgrp_is_qshot,
-				#		clear_tasks = not activity.tgrp_is_qshot
-				#	)
+				self.refresh_context(
+					active_activity = args['value'][0],
+				)
 			elif args['what'] == 'project_activities':
 				self.refresh_context(active_tasks=args['value'])
 
 			else:
 				raise RuntimeError('You must have done something silly')
-
-		elif what==const.REFRESH_PROJECTLIST:
-			self._log.info(msg + ' - call refresh_context()')
-			self.refresh_context(refresh_projects=True)
-
-		elif what==const.ADD_ACTIVITY:
-			self.add_activity()
-
-		elif what in (const.ADD_RECENT_TASK,
-                      const.ADD_USER_TASK):
-			self._log.debug(msg + ' - pass up to parent')
-			self._parent_app.message_from_child(what, project_activities=args['project_activities'])
-
-		elif what==const.COPY_PREVIOUS_WEEK:
-			self._log.debug(msg + ' - pass up to parent')
-			self._parent_app.message_from_child(what)
-
-		elif what=='set_project_is_qshot':
-			# hackballz
-			prj = qshot.api.find_one('Project', id=args['project'].pp_id)
-			prj.setattr('qshot', args['yeah'])
-			prj.commit()
-			self.refresh_context(refresh_projects=True)
 
 
 		else:
