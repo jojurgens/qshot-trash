@@ -47,12 +47,13 @@ if 1:
 		foregroundColor = None
 		if columnConfig.code in rowDataX.qr_days:
 			day = rowDataX.qr_days[columnConfig.code] # type: TaskWorkEntry | DayPlaceHolder | dict
+			date = _to_date(day.tw_date)
+			daystr = date.strftime('%a')
+
 			if 'ERROR' in getattr(day, 'tw_data_type', 'FITTE'):
 				foregroundColor = Color2('black')
-				bgColor = Color2('red')
+				bgColor = Color2((255, 1, 1))
 			else:
-				date = _to_date(day.tw_date)
-				daystr = date.strftime('%a')
 
 				if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
 					# activity has ended
@@ -75,11 +76,13 @@ if 1:
 					bgColor = Color2('#3a637c')
 
 			if daystr in ('Sat', 'Sun'):
-				bgColor = bgColor.hsvChange(0, -70, -50)
+				if rowDataX.qr_taskgroup['ended']:
+					bgColor = bgColor.hsvChange(0, -35, 10)
+				else:
+					bgColor = bgColor.hsvChange(0, -70, -50)
 
 		else:
 			bgColor =  Color2('#214365')
-
 
 
 		if not day:
