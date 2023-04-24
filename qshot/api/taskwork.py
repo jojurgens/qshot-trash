@@ -155,6 +155,16 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
 def _get_taskwork_name(task, entity, user, date):
+	##if task.link_type=='':
+	##	# This is a big bad bug, but let's assume it is a Qore task, so that we avoid problems in QCLock at the moment
+	##	import os
+	##	if not os.getenv('QSHOT_SQLITE'):
+	##		try:
+	##			task_missing_linktype_error()
+	##		except:
+	##			qshot.report_exception()
+	##	return 'PISS', "PUNK"
+
 	if task.link_type == c.QORE_TASK_LINKTYPE:
 		groupname = (
 			'{user[shortname]}/{task[projectname]}'
@@ -265,7 +275,7 @@ def copy_previous_week(user, week=None):
 
 	for entry in last_week_work:
 		if entry.qr_taskgroup['ended']:
-			result['ended'].append()
+			result['ended'].append(entry)
 		else:
 			record = find_or_create(user, entry.qr_task, date, commit=False)
 			if hasattr(record, '__NEW'):

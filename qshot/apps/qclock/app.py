@@ -417,7 +417,7 @@ class QClock(app_core.App):
 		if self._running_gui:
 			message_text = ''
 			if result['ended']:
-				ended = ['%s/%s' % tw.qr_taskgroup['label'] for tw in result['ended']]
+				ended = ['{category}/{label}'.format(**tw.qr_taskgroup) for tw in result['ended']]
 				message_text = (
 					'Could not copy some tasks. The corresponding\n'
 					'Activit{ies} {has} been locked:\n   {activities}'
