@@ -192,6 +192,15 @@ class ActivityApp(app_core.App):
 				)
 			elif args['what'] == 'activities':
 				activity = args['value'] # type: ActivityPanelTaskGroup
+
+				if isinstance(activity, list):
+					try:
+						raise qshot.exc.DebugError('Activity is list')
+					except:
+						qshot.report_exception()
+					if activity:
+						activity = activity[0]
+
 				if not activity:
 					self.refresh_context(clear_tasks=True)
 				else:
