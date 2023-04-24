@@ -216,7 +216,7 @@ def create_default_user(name='', commit=False):
 	if not name:
 		name = os.getenv('USER', os.getenv('USERNAME', '')).lower()
 	else:
-		if os.name=='nt':
+		if os.name=='nt': # windows/posix hack - probably redundant
 			os.environ['USER'] = name
 		else:
 			os.environ['USERNAME'] = name
@@ -491,7 +491,10 @@ def create_demo_project(name='demo_project'):
 	if existing_project:
 		return existing_project[0]
 
-	if not m.Project.find(m.Project.code==code):
+	existing = m.Project.find(m.Project.code==code)
+	if existing:
+		return existing[0]
+	else:
 		sys.path.append(os.path.join(qshot.PACKAGE_ROOT, 'tests'))
 		import _setup_testdata
 		projectdata = {
@@ -507,7 +510,7 @@ def create_demo_project(name='demo_project'):
 		_setup_testdata.takes_with_versions(data, commit=True)
 		_setup_testdata.assign_assets_to_shots(data)
 		_setup_testdata.assign_assets_to_shots(data)
-		return data
+		return data['project']
 
 
 if __name__=='__main__':

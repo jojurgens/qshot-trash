@@ -34,9 +34,15 @@ if ARGS.create_demo_project:
 
 SINGLE_INSTANCE = not qshot.DEV2022 # allow mutiple instances while debugging in Maya and Nuke
 QSHOT_APP_WINDOW = None
-def launch(parent=None, splashscreen=None, show=True,
-		   projectname='', page='',
-		   errorlogger='', panel=False):
+
+def launch(parent = None,
+		   splashscreen = None,
+		   show = True,
+		   projectname = '',
+		   page = '',
+		   errorlogger = '',
+		   panel = False
+		   ):
 	if splashscreen is None and 'python' in qshot.EXECUTABLE:
 		x = _showSplashScreen() # must bind QApp or Qt croaks
 
@@ -84,8 +90,10 @@ def launch(parent=None, splashscreen=None, show=True,
 		from _init_qt import _SplashScreenDummy
 		main._SPLASHSCREEN = _SplashScreenDummy()
 
-	gui = main.QshotWindow(parent=parent, app=app,
-						   projectname=projectname, page=page)
+	gui = main.QshotWindow(parent=parent,
+						   app=app,
+						   projectname=projectname,
+						   page=page)
 	app.global_config = gui.config_global
 
 	app.window = gui
