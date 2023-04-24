@@ -1202,6 +1202,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	code                = _column('code',           sq.String(128)) # type: str # type: ignore
 	label               = _column('label',          sq.String(128)) # type: str # type: ignore
 	category            = _column('category',       sq.String(128)) # type: str # type: ignore
+	category_number     = _column('category_number',sq.Integer)     # type: int # type: ignore
 	category_label      = _column('category_label', sq.String(128)) # type: str # type: ignore
 	number              = _column('number',         sq.Integer)     # type: int # type: ignore
 	version             = _column('version',        sq.Integer)     # type: int # type: ignore
@@ -1212,6 +1213,8 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
 	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
+	important           = sq.Column(sq.Boolean)       # type: bool # type: ignore
+	taskgroup_count     = sq.Column(sq.Integer)       # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
@@ -1532,6 +1535,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	fm        = sq.Column(sq.Integer, info={'no_events': True})
 	status    = sq.Column(sq.String(32), info={'no_events': True})
 	groupname = sq.Column(sq.String(128), info={'no_events': True})
+	taskgroup_name = sq.Column(sq.String(256), info={'no_events': True})
 	_metadata = sq.Column(sq.Text) # TaskWork._metadata
 	## DELETE FROM eventlog where  entity_type='TaskWork'  and attribute_name IN ('_metadata', 'projectname', 'project_id', 'STATUS', 'taskgroup_id', 'task_id', 'user_id', '_metadata')
 
@@ -1542,13 +1546,27 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	user         = None # type: User | None
 	taskgroup_id = task_id = user_id = 0
 
+	def __repr__(self, columns=None):
+			return (
+			    '<{cls} {name} ({id}) at {address}>'
+			    .format(
+			        cls = self.__class__.__name__,
+			        name = (self.name or self.code or '').encode(errors='replace'),
+			        id = self.id,
+			        address = hex(id(self))
+			    )
+			)
+
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
 	def _add_sync_records(self, column, value):
 		tb = TidsBiffen(
-		    code = u'{projectname}/{code}/{username}/{date}/hours'.format(**self.__dict__),
+		    code = (u'{pname}/{code}/{uname}/{date}/hours'
+		            .format(pname = self.projectname or  '<unknown project>',
+		                    uname = self.username or  '<unknown user>',
+		                    **self.__dict__)),
 		    column = 'hours',
 		    value = value,
 		    taskwork_id = self.id,
