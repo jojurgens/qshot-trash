@@ -1,4 +1,5 @@
 import datetime as dt
+from qshot.qsix import range2
 import qshot.config.projects as projconfig
 
 
@@ -7,7 +8,7 @@ def years():
 	#   qshot.config.projects.years()
 	#   qshot.gui.widgets.value_widget_getters.years()
 	this_year = dt.datetime.now().year
-	years = range(this_year - 5, this_year + 1)
+	years = range2(this_year - 5, this_year + 1)
 	years.reverse()
 	years.append(1938)
 	return {

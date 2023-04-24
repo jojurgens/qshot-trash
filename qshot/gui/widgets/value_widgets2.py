@@ -91,7 +91,7 @@ class ValueWidgetBase(object):
 				default = values.get('default')
 				values = values['values']
 			else:
-				default = None
+				default = {}
 
 		return values, default # type: list, int
 

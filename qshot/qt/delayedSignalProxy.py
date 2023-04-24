@@ -43,7 +43,7 @@ class SignalProxy(QtCore.QObject):
             return
         self.args = args
         self.timer.stop()
-        self.timer.start((self.delay*1000)+1) # py3 float/int
+        self.timer.start(int((self.delay*1000)+1))
 
     def flush(self):
         """If there is a signal queued up, send it now."""

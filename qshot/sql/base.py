@@ -84,12 +84,14 @@ class Base(object):
 				qshot.RAISE_HELL('code already set')
 			self.code = kwargs['code']
 		else:
-			raise qshot.RAISE_HELL('Code not set')
+			raise qshot.exc.ArgumentError('Code not set')
 
 		# auto set auditing columns
 		# maybe move this to insert event?
 		if 'created_at' in columns and not self.created_at:
 			self.created_at = dt.datetime.now()
+			#if os.getenv('QSHOT_SQLITE'):
+			#	self.created_at = str(self.created_at)
 
 		if 'retired' in columns and self.retired is None:
 			# Why? Are we missing default column value in some places maybe?

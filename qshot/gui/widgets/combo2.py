@@ -1,4 +1,5 @@
 import qshot
+from qshot.qsix import unicode, basestring, long
 from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth

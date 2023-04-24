@@ -146,7 +146,7 @@ else:
 			'qt_version': QtCore.__version__
 		}
 	else:
-		#from PyQt6.QtCore import QT_VERSION_STR, PYQT_VERSION_STR
+
 		QT_VERSIONDATA = {
 			'binding': QT_VERSION,
 			'binding_version': QtCore.PYQT_VERSION_STR,

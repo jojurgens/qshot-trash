@@ -1563,7 +1563,10 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	def _add_sync_records(self, column, value):
 		tb = TidsBiffen(
-		    code = u'{projectname}/{code}/{username}/{date}/hours'.format(**self.__dict__),
+		    code = (u'{pname}/{code}/{uname}/{date}/hours'
+		            .format(pname = self.projectname or  '<unknown project>',
+		                    uname = self.username or  '<unknown user>',
+		                    **self.__dict__)),
 		    column = 'hours',
 		    value = value,
 		    taskwork_id = self.id,

@@ -167,9 +167,6 @@ def _get_qs_hours(user_id, # type int | long
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
-##	default_row = {day: 0 for day in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun')}
-	#default_row.update({k: None for k in ('activity_label', 'activity_name',
-    #
 
 	params = {
 	    'start_date': dates[0],
@@ -210,7 +207,7 @@ def _get_qs_hours(user_id, # type int | long
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':
 			if not data['taskgroup.category']:
-				data['data_type'] = 'ERROR 238327623'
+				data['data_type'] = 'ERROR NO CATEGORY 15744'
 			elif (data['taskgroup.category'].lower()
 			      in ('administrasjon', 'administrasjon', 'it')):
 				data['data_type'] = 'Studio Activities'
@@ -223,9 +220,7 @@ def _get_qs_hours(user_id, # type int | long
 		if isinstance(entry['date'], basestring):
 			entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
 		data['day_name'] = entry['date'].strftime('%a'),
-		data['week']     = entry['date'].isocalendar()[1],
-			#'qr_is_qshot': self.tg_qshot_type in TASK_TYPES['qshot']
-##		})
+		data['week']     = entry['date'].isocalendar()[1]
 		rows.append(entry)
 
 	# Return the result in raw format if requested, otherwise convert each row to a
