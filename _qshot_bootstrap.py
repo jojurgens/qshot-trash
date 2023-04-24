@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.10.1d'
+__version__ = '3.10.1g'
 
 try:
 	__major_version__ = __version__[:5]
@@ -34,7 +34,6 @@ HOSTNAME = socket.gethostname().lower()
 # avoid unintended side effects due to changes that have been made since.
 # All occurences of qshot.DEV will be replaced with the stuff below
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
-
 
 # Enable stuff that may fail
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
