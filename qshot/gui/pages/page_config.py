@@ -80,7 +80,7 @@ subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
                     c.DEADLINE_PAGETYPE)
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task', c.DEADLINE_PAGETYPE,
-					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE, 'Element')
+					'Movie', 'Slate',  c.PLAYLIST_PAGETYPE, 'Element') # 'TaskWork',
 if qshot.USERNAME in qshot.config._GDPR:
 	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 else:
@@ -154,9 +154,15 @@ class PageConfig(qshot.sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-		if not self.has_right_sidebar:
-			self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
-										  self.side_tabs, self.subtabs_info])
+		self.has_right_sidebar = any([
+			self.has_details,
+			self.has_notes,
+			self.has_movie,
+			self.side_tabs,
+			getattr(self, 'rightTabs2023', None),
+			self.subtabs_info,
+			self.has_right_sidebar
+		])
 
 	def __repr__(self):
 		return '<PageConfig (%s/%s) at %s>' % (self.page_type, self.projectname,
@@ -234,6 +240,24 @@ class PageConfig(qshot.sdict):
 			if key=='thumbnailRatio' and not value:
 				value = 1
 			self.gridConfig[key] = value
+
+class DefaultPageConfig(qshot.sdict):
+	def __init__(self,
+				 has_sidebar       = False,
+				 side_tabs         = None,
+				 has_right_sidebar = False,
+				 sidebar_width     = 300,
+				 auto_load         = False,
+				 rightTabs2023     = None
+				 ):
+		self.has_sidebar       = has_sidebar
+		self.has_right_sidebar = has_right_sidebar
+		self.sidebar_width     = sidebar_width
+		self.auto_load         = auto_load
+		self.rightTabs2023     = rightTabs2023 or []
+		self.side_tabs         = side_tabs or []
+
+
 ##
 ##def reactionaryRefactorFactory(view, schema, **kwargs):
 ##	# We're going to reactor how contextmenus are called, so this is a temp solution

@@ -1,7 +1,7 @@
 from __future__ import absolute_import
+from qshot.qsix import basestring
 from qshot import constants as c
 import qshot.icons2 as qicons
-import qshot.config as CONFIG
 import qshot.config.projects as config_projects
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.splitTabManager as splitTabManager
@@ -10,7 +10,6 @@ from .circlejerk import *
 from .circlejerk import _GALLERY
 from . import tabpanels as panels
 
-from qshot import loggers
 
 class TabConfig(splitTabManager.SplitTabManager):
 	def __init__(self, daddy):
@@ -132,14 +131,16 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	# SidebarRight tabs
 	def _addGitLogTab(self):
-		tabs = self.tabs['bottom']
-		tabs.append(['GitLogTab',
-		             {'class': qshot.gui.pages.tabs.tabpanels.GitLogTab,
-		              'trf_pageType': 'GitLog',
-		              'code': 'GitLogTab',
-		              'title': 'Git Log',
-		              'icon': ima.icon2('fa.github'),
-		              'trf_hello': '1e2e2ew1'}])
+		self.tabs['bottom'].append(
+			['GitLogTab',
+			 {'class': qshot.gui.pages.tabs.tabpanels.GitLogTab,
+			  'trf_pageType': 'GitLog',
+			  'code': 'GitLogTab',
+			  'title': 'Git Log',
+			  'icon': ima.icon2('fa.github'),
+			  'trf_hello': '1e2e2ew1'
+		}])
+
 
 	def _addLinkedAssetSeqShot(self):
 		TABS = self.tabs['bottom']
@@ -335,9 +336,19 @@ class TabConfig(splitTabManager.SplitTabManager):
 					         {'class': sidetabConfig['class'],
 					          'trf_pageType': 'fuckIfIKnow',
 					          'code': sidetabConfig['code'],
-					          'title': sidetabConfig['name'],
+					          'title': sidetabConfig.get('name',
+														 sidetabConfig.get('title', 'error-79875')),
 					          'icon': sidetabConfig['icon'],
 					          'trf_hello': '253axc'}])
+
+		if hasattr(pageConfig, 'rightTabs2023'):
+			if (len(pageConfig.rightTabs2023) == 2
+				and isinstance(pageConfig.rightTabs2023[0], basestring)):
+				entries = [pageConfig.rightTabs2023]
+			else:
+				entries = pageConfig.rightTabs2023
+			for name, tabConfig in entries:
+				TABS.append([name, tabConfig])
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):
