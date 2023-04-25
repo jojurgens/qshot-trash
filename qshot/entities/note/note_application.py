@@ -639,12 +639,14 @@ class NoteGuiApp(NoteApplication):
 
 	def SAVE(self, *args, **kwargs):
 		result = super(NoteGuiApp, self).SAVE(*args, **kwargs)
-		if kwargs.get('save_reply'):
-			self.signals.note_updated.emit('save_reply', [result])
-		elif not kwargs.get('id'):
-			self.signals.note_updated.emit('create_note', [result])
-		else:
-			self.signals.note_updated.emit('update_note', [result])
+		if self.signals:
+			if kwargs.get('save_reply'):
+				self.signals.note_updated.emit('save_reply', [result])
+			elif not kwargs.get('id'):
+				self.signals.note_updated.emit('create_note', [result])
+			else:
+				self.signals.note_updated.emit('update_note', [result])
+		return result
 
 	def copy_note(self):
 		self._log.info('')
