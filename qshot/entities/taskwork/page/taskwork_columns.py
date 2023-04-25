@@ -63,7 +63,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 	def emitSave(self, value):
 		import qshot.entities.taskwork.page.taskwork_columns as piss
-		reload(piss)
 		piss.save_activity_fuck(self, value)
 
 
