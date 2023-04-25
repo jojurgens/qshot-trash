@@ -148,9 +148,6 @@ class ShotCommandsMenu(QtGui.QMenu):
                        lambda *x: self.runCommandSignal.emit(
 						   qshot.actions.show_shot_editor.__name__, {}),
                        qicons.actions.new.getQIcon())
-		#qth.makeAction(self, 'Create Shots (old)',
-        #               lambda *x: parent.signal_create.emit(),
-        #               qicons.actions.new.getQIcon())
 
 		self.addSeparator()
 

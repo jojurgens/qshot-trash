@@ -338,8 +338,8 @@ class PageManager(QtGui.QWidget):
 				if not os.getenv('QSHOT_SQLITE'):
 					try:
 						defaultProject = qshot.config.projects.default_projects['default']
-						testProject = self.app18.cache.projects.get(defaultProject)
-						self.window().gui._updateProjectButton(testProject)
+						defaultProject = self.app18.cache.projects.get(defaultProject['id'])
+						self.window().gui._updateProjectButton(defaultProject)
 					except Exception as err:
 						# Probably default project project found - possibly because
 						# we're running with a clean new Qshot

@@ -12,10 +12,10 @@ class ToolBar(toolbar3.ToolBar):
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
-		b = qtw.PushButton(self, '  Sync with Filemaker  ', clicked=self.sync)
-		self.mainLayout.addWidget(b)
+		#b = qtw.PushButton(self, '  Sync with Filemaker  ', clicked=self.sync)
+		#self.mainLayout.addWidget(b)
 
-		l = qtw.Label("  This page shows Qshot's cached copy of Filemaker's data")#. It is safe to edit stuff here")
+		l = qtw.Label("  This page shows Qshot's cached copy of Qore's data")#. It is safe to edit stuff here")
 		self.mainLayout.addWidget(l)
 
 	def sync(self):

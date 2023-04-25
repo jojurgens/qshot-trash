@@ -8,6 +8,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
+import qshot.qt.spyder.icon_manager as ima
 
 from .circlejerk import *
 
@@ -257,8 +258,11 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			import importlib
 			module = importlib.import_module(modulename)
 			class_ = getattr(module, classname)
+
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
+		if icon is None:
+			icon = ima.icon2('info-circle')
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget

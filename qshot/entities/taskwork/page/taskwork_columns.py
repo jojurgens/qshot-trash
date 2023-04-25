@@ -6,6 +6,7 @@ import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
 from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.gui.widgets import value_widgets
+from qshot.apps.qclock.config import QCLOCK_DEV
 
 def getFuckadoodle(x):
 	x
@@ -55,11 +56,10 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		self._addNewLabel = False
 		if callable(values):
 			values = values(entities)
+		self.setDisabled(not QCLOCK_DEV)
 		for val in values:
 			qth.makeAction(self, val['code'],
-						   lambda x, v=val: self.emitSave(v),
-						   )
-
+						   lambda x, v=val: self.emitSave(v))
 
 	def emitSave(self, value):
 		import qshot.entities.taskwork.page.taskwork_columns as piss
@@ -145,6 +145,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'defaultColumnWidths': {'code': 150,
 									'name': 150,
 									'date': 89,
+									'_thumbnail': 30,
 									'hours': 57,
 									'id': 50,
 									'project_id': 52,

@@ -59,8 +59,8 @@ class ColumnConfig(object):
 		check_dupes = []
 		default_widths = self.args.get('defaultColumnWidths', {})
 		width_overrides = None
-
-		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
+		gridConfig = getattr(self, 'gridConfig', {}) or {}
+		if gridConfig.get(const.CUSTOM_COLUMNS_GRIDCONFIG):
 			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
 
 		for entry in self._columns_config:

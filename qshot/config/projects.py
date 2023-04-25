@@ -40,8 +40,6 @@ def show_activity_panel(pagetype, project_id):
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']
 
 
-
-
 # Values and icons for various project columns used in gui
 # Should probably put this in the database
 import qshot as _qshot
@@ -161,8 +159,8 @@ default_projects = {
         'technique': 'NO_PROJECT',
         'config': {},
         'project_type': '3d',
-        'hello238': 'qshot.config.default_projects'},
-
+        'hello238': 'qshot.config.default_projects'
+	},
     'qshot_test_project': {
         'code': 'qshot_test_project',
         'id': 943,
@@ -170,8 +168,8 @@ default_projects = {
         'technique': '3d',
         'project_type': 'Commercial',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
-
+        'status': 'Active'
+	},
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
         'id': 98,
@@ -180,163 +178,46 @@ default_projects = {
         'project_type': 'Commercial',
         'status': 'Active',
         'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'kutoppen3': {
-        'code': 'kutoppen2',
-        'id': 1415,
-        'name': 'Kutoppen 3',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'status': 'Active',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'kutoppen2': {
-        'code': 'kutoppen2',
-        'id': 1202,
-        'name': 'Kutoppen 2',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'knutsen2': {
-        'code': 'knutsen2',
-        'id': 1005,
-        'name': 'Knutsen & Ludvigsen 2',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'kardemomme': {
-        'code': 'kardemomme',
-        'id': 1008,
-		'fm': 138,
-        'name': 'Kardemommeby',
-        'project_type': 'Feature Film',
-        'technique': 'Stop Motion',
-        'status': 'Active',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'reven': {
-        'code': 'reven',
-        'id': 1005,
-        'name': 'Reven og Nissen',
-        'project_type': 'Short Film',
-        'technique': '3d',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'solan3': {
-        'code': 'solan3',
-        'id': 1000,
-        'name': 'Solan og Ludvig 3',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'hakkebakke': {
-        'code': 'hakkebakke',
-        'id': 958,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'status': 'Done',
-        'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Done'},
-
-    'olsenbanden_2016': {
-        'code': 'olsenbanden_2016',
-        'id': 1160,
-        'name': 'Olsenbanden 2016',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Done'},
-
-    'elias': {
-        'code': 'elias',
-        'id': 1001,
-        'name': 'Elias',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Done'},
-
-    'kutoppen': {
-        'code': 'kutoppen',
-        'id': 999,
-        'name': 'Kutoppen',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Done'},
-
-    'sabeltann': {
-        'code': 'sabeltann',
-        'id': 1003,
-        'name': 'Sabeltann',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Done'},
-
-    'heltsuper': {
-        'code': 'heltsuper',
-        'id': 1007,
-		'fm': 191,
-        'name': 'Helt Super',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
-
-    'kardemommeby': {
+        'hello238': 'qshot.config.default_projects'
+	},
+	'kardemommeby': {
         'code': 'kardemommeby',
         'id': 1008,
         'name': 'Kardemommeby',
         'technique': 'Stop Motion',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
-        'status': 'Active'},
-
+        'status': 'Active'
+        },
+    'bukkene': {
+        'code': 'bukkene',
+        'id': 1439,
+		'fm': 191,
+        'name': 'Bukkene Bruse',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'
+	},
+    'spermageddon': {
+        'code': 'bukkene',
+        'id': 1439,
+		'fm': 191,
+        'name': 'Bukkene Bruse',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'
+	},
+	'sabeltann2': {
+        'code': 'sanbeltann2',
+        'id': 1008,
+        'name': 'Sabeltann 2',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'
+	},
     'qvisten_assets': {
         'code':'qvisten_assets',
         'name':'Qvisten',
@@ -344,8 +225,8 @@ default_projects = {
         'project_type': 'Library',
         'technique': '3d',
         'status': 'Done',
-        'HELLO': 'qshot.config.default_projects', },
-
+        'HELLO': 'qshot.config.default_projects'
+	},
     'all_versions': {
         'code':'all_versions',
         'name': 'All Versions',
@@ -353,8 +234,8 @@ default_projects = {
         'project_type': 'Library',
         'technique': '3d',
         'status': 'Done',
-        'HELLO': 'qshot.config.default_projects', },
-
+        'HELLO': 'qshot.config.default_projects'
+	},
     'qvisten_characters': {
         'code':'qvisten_characters',
         'name':'Qvisten Characters',
@@ -362,8 +243,8 @@ default_projects = {
         'project_type': 'Library',
         'technique': '3d',
         'status': 'Done',
-        'HELLO': 'qshot.config.default_projects', },
-
+        'HELLO': 'qshot.config.default_projects'
+	},
     'qvisten_stopmotion': {
         'code':'qvisten_stopmotion',
         'name':'Qvisten Stop Motion',
@@ -371,8 +252,8 @@ default_projects = {
         'project_type': 'Library',
         'technique': 'Stop Motion',
         'status': 'Done',
-        'HELLO': 'qshot.config.default_projects', },
-
+        'HELLO': 'qshot.config.default_projects'
+	},
     'mayarigs': {
         'code':'mayarigs',
         'name':'Maya Rigs',
@@ -380,8 +261,8 @@ default_projects = {
         'project_type': 'Library',
         'technique': '3d',
         'status': 'Done',
-        'HELLO': 'qshot.config.default_projects', },
-
+        'HELLO': 'qshot.config.default_projects'
+	},
     'assetlib_demo': {
         'code': 'assetlib_demo',
         'name': 'Blender Assets',
@@ -391,8 +272,8 @@ default_projects = {
         'project_type': 'Library',
         'status': 'Done',
         'config': {},
-        'hello238': 'qshot.config.default_projects'},
-
+        'hello238': 'qshot.config.default_projects'
+	},
 	'demo_project': {
 		'code': 'demo_project',
 		'name': 'Demo Project',
@@ -403,7 +284,8 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'
-	}
+	},
+
 }
 
 for x in list(default_projects.values()):
@@ -415,8 +297,8 @@ import _qshot_bootstrap
 if _qshot_bootstrap.simple_argparse().get('sqlite'):
 	default_projects['default'] = default_projects['demo_project']
 else:
-	default_projects['default'] = default_projects['kutoppen3']
-	default_projects['alternate'] = default_projects['kardemommeby']
+	default_projects['default'] = default_projects['bukkene']
+	default_projects['alternate'] = default_projects['spermageddon']
 
 
 ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',

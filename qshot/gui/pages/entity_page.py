@@ -1098,7 +1098,9 @@ class EntityPage(object):
 					has_sidebar=True,
 					auto_load=True,
 					hideOnClose=True,
-					width=900, height=1000,
+					width=900,
+				    height=1000,
+				    dark=False,
 					exec_=False)
 				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])

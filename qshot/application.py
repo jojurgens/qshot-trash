@@ -325,7 +325,7 @@ class EntityWindow(QtGui.QDialog):
 		super(EntityWindow, self).close()
 
 	@classmethod
-	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', **kwargs):
+	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', dark=True, **kwargs):
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 		qshot._RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK = True # auto map entity
 		try:
@@ -333,7 +333,7 @@ class EntityWindow(QtGui.QDialog):
 		except ImportError:
 			from qshot.qt.window import launch
 
-		instance = launch(cls, dark=True, pageClass=pageClass,
+		instance = launch(cls, dark=dark, pageClass=pageClass,
 						  exec_=False, **kwargs)
 		if kwargs.get('QCLOCK_OVERRIDE_APP'):
 			return instance

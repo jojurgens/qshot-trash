@@ -53,6 +53,7 @@ QLoad PublishFile columnconfig
 __project_gallery_add_remove
 edit_in_photoshop
 """
+# bukkene 1010, sperm 1439, sabel2 1476
 
 import os, sys, time
 import warnings
@@ -950,7 +951,7 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		try:
+		def do_it():
 			page = self.w.config_global.get('initial_page')
 			self._log.debug(page)
 			# go straight to note page if any new ones
@@ -974,14 +975,20 @@ class PageLoader(object):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
 			self._setPage(page)
-		except Exception as err:
-			# Something went wrong, so just show the default page This method
-			# cannot be allowed to fail, as the entire gui will fail to load then
-			self._log.exception(err)
-			self._setPage('Help')
 
-			if qshot.DEBUGMODE:
-				six.reraise(*sys.exc_info())
+		if qshot.USERNAME=='jo.jurgens':
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				# Something went wrong, so just show the default page This method
+				# cannot be allowed to fail, as the entire gui will fail to load then
+				self._log.exception(err)
+				self._setPage('Help')
+
+				if qshot.DEBUGMODE:
+					six.reraise(*sys.exc_info())
 
 	def toggleProject(self, *x):
 		self._log.debug('')

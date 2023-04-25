@@ -231,9 +231,10 @@ def dialog_factory(parent = None,
 	#args.update({'user': user, 'date': date, 'week': week})
 
 	app = CreateProjectApp(report_exceptions=report_exceptions,
-								   attach_errorlogger=attach_errorlogger,
-								   running_gui=True)
-	style.applyQshotStyle()
+						   attach_errorlogger=attach_errorlogger,
+						   running_gui=True)
+	if not parent:
+		style.applyQshotStyle()
 
 	window = CreateProjectDialog(parent, app)
 	window.app = app

@@ -17,26 +17,34 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
-		bx18['projectname'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: self._getProjects(),
-		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
-		}
 
 		bx18['date'] = {
 		    'boxClass': TaskWorkDateBox,
 		    'boxTitle': 'Date',
 		    'what': 'date'
 		}
-
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
 			'dataGetter': lambda **xx: self._getUsers(),
 		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
+			'height': 200
+		}
+
+		bx18['projectname'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Project',
+			'dataGetter': lambda **xx: self._getProjects(),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+
+		bx18['taskgroup_name'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Activities',
+			'dataGetter': lambda **xx: self._getTaskgroupNames(),
+		    'boxSuper': 'ListFilterBox',
+			'height': 250
 		}
 
 		bx18['step'] = {
@@ -44,7 +52,8 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Steps',
 			'dataGetter': lambda **xx: self._getSteps(),
 		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
+			'boxCollapse': True,
+			'height': 150
 		}
 		return bx18
 
@@ -80,10 +89,13 @@ class SideBar(sidebar.SideBar):
 								  ' WHERE retired=0')
 		return sorted(set([x['username'] for x in users if x['username']]))
 
-##	def _getActivities(self):
-##		piss = api.execute_query('SELECT id, label FROM TaskGroup'
-##								  ' WHERE retired=0')
-##		return sorted(set([x['label'] for x in piss if x['label']]))
+	def _getTaskgroupNames(self):
+		from qshot.sql.helpers import _sq_exe
+		foo = _sq_exe('SELECT taskgroup_name FROM TaskWork'
+					  ' WHERE retired=0 AND taskgroup_name > ""'
+					  ' GROUP BY taskgroup_name'
+					  ' ORDER BY taskgroup_name')
+		return [x['taskgroup_name'] for x in foo]
 
 	def _getProjects(self):
 		projects = api.execute_query('SELECT projectname FROM TaskWork'
