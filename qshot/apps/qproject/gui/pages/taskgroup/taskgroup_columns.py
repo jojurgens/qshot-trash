@@ -63,6 +63,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('ended',              '\nEnded',                 'bool',  True,     {}),
 			('start_date',         'Start\nDate',             'date',  True,     {}),
 			('end_date',           'End\nDate',               'date',  True,     {}),
+			('taskwork_count',     'Qclock\nEntries',         'int',   False,    {}),
+			('taskwork_total',     'Total\nHours',            'float', False,    {}),
 
 			('project_id',        'Project\nId',              'int',   False,    auditing),
 			('errors',             '\nComment',               'str',   True,     {}),

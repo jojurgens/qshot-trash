@@ -58,6 +58,8 @@ SELECT /* hello: 2ee21 */
 	tg.step,
 	tg.ended,
 	tg.id,
+	tg.taskwork_count,
+	tg.taskwork_total,
 	prj.code AS project_code,
 	prj.name AS project_name,
 	tg.fm , tg.start_date , tg.end_date , tg.ended , tg.errors , tg.billable , tg.errors ,

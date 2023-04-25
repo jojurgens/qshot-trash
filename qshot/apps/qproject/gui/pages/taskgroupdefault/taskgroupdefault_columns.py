@@ -26,7 +26,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	_default_columns_settings = {
 	    'order': [
 			'important',
-			'version',
+			#'version',
 			'category_number',
 			'category_label',
 			'label',
@@ -34,17 +34,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'qshot_type',
 			'asset_type',
 			'step',
+			'taskgroup_count',
 			'description',
 
 		],
 	    'labels': {
-			'important': 'Main',
+			'important':       'Main',
 			'category_number': 'Category\nNumber',
-			'category_label': 'Category\nLabel',
-			'number': 'Nfi\nNumber',
-			'qshot_type': 'Qshot\nType',
-			'asset_type': 'Asset\nType',
-			'qvisten_custom': 'Qvisten\nCustom',
+			'category_label':  'Category\nLabel',
+			'number':          'Nfi\nNumber',
+			'qshot_type':      'Qshot\nType',
+			'asset_type':      'Asset\nType',
+			'qvisten_custom':  'Qvisten\nCustom',
 			'taskgroup_count': 'Activity\nCount',
 	    },
 		#'hidden':

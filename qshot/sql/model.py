@@ -1230,13 +1230,28 @@ del TaskGroupDefault._column
 
 
 class _Col(sq.Column):
-	def __init__(self, coltype, doc='', **kwargs):
+	def __init__(self, coltype, doc='', default=None, **kwargs):
 		# Trying a different way than on TaskGroupDefault
 		if not sqlalchemy.__version__.startswith('0'):
 			kwargs['comment'] = doc
-		if isinstance(coltype, sq.String):
-			kwargs['default'] = ''
-			kwargs['server_default'] = ''
+
+		if isinstance(coltype, (sq.String, sq.VARCHAR, sq.Unicode)):
+			if not default:
+				kwargs['default'] = ''
+			if not kwargs.get('server_default'):
+				kwargs['server_default'] = kwargs['default']
+		else:
+			if default is not None and kwargs.get('server_default') is None:
+				if default is True:
+					kwargs['server_default'] = '1'
+				elif default is False:
+					kwargs['server_default'] = '0'
+				else:
+					kwargs['server_default'] = str(default)
+
+		#if isinstance(coltype, (sq.Integer, sq.Float)):
+		#	kwargs['default'] = ''
+		#	kwargs['server_default'] = ''
 		super(_Col, self).__init__(coltype, doc=doc, **kwargs)
 
 class TaskGroup(EntityBase,
@@ -1292,6 +1307,12 @@ class TaskGroup(EntityBase,
 	step            = _Col(sq.String(16),
 	                       'Required on TaskGroups where related'
 	                       ' TaskWorks are connected to Qshot tasks')          # type: str # type: ignore
+	taskwork_count  = _Col(sq.Integer,
+	                       default = 0,
+	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: int # type: ignore
+	taskwork_total  = _Col(sq.Float,
+	                       default = 0,
+	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: float # type: ignore
 
 	created_by_str  = _Col(sq.String(64),
 	                       'Cached username')                                  # type: str # type: ignore
