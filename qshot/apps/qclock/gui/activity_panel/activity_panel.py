@@ -195,7 +195,7 @@ class ActivityApp(app_core.App):
 
 				if isinstance(activity, list):
 					try:
-						raise qshot.exc.DebugError('Activity is list')
+						raise qshot.exc.HandledError('Activity is list')
 					except:
 						qshot.report_exception()
 					if activity:
