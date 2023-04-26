@@ -7,7 +7,6 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 def _showSplashScreen():
-	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen as blarggh
 	_qapp, _SPLASHSCREEN = blarggh('qclock_beta',
 								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,

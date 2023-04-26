@@ -264,8 +264,8 @@ class NoteApplication(qshot.core.Application):
 	def refresh_context(self, current_note=None):
 		self._log.debug('Refresh Context')
 		note_id = current_note['id'] if current_note else None
-		ctx = self.set_context(self.context.entity,
-		                       current_note = note_id)
+		self.set_context(self.context.entity,
+		                 current_note = note_id)
 
 	def find_one(self, note_id, joinedload=None):
 		self._log.debug('Find one note (id: %i)' % note_id)

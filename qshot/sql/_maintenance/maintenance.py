@@ -172,7 +172,6 @@ class MaintenanceApp(qshot.core.Application):
 
 def cleanup_projectname(events=False, commit=True):
 	def clean(table):
-		changed = 0
 		if table.__tablename__ == 'media':
 			return
 		print(' cleanup_projectname: '+table.__tablename__)
@@ -678,4 +677,4 @@ def _commit():
 if __name__=='__main__':
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
 	#find_dupe_tasks()
-	cleanup_task_users()
+	cleanup_projectname()

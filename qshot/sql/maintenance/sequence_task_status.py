@@ -15,18 +15,13 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot.qsix import unicode
 import qshot.api as api
-import qshot.api.task as api_task
-import qshot.api.shot as api_shot
-from qshot.sql.helpers import print_query
 from qshot.config.tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 import qshot.sql.model as m
 import qshot.lib.prettytable as pretty
 
 
 def find_tasks(projectname, seqname=None):
-	TM = tm = time.time()
 	seqs = api._fnd('Sequence',
 					projectname=projectname)
 

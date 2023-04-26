@@ -658,14 +658,17 @@ class ProjectCache2(object):
 		"""Get a single project using its id or code as argument"""
 		if not cls._all:
 			cls._fetch()
+
 		if isinstance(arg, dict):
-			args = arg['id']
+			arg = arg['id']
+
 		if isinstance(arg, (int, long)):
 			if arg not in cls._by_id:
 				# Refetch, in case project has just been created
 				# FixMe: Fetch only missing project. Improve cache update when creating actual projects
 				cls._fetch()
 			return cls._by_id[arg]
+
 		elif not isinstance(arg, basestring):
 			try:
 				if arg not in cls._by_id:
@@ -697,22 +700,27 @@ class ProjectCache2(object):
 	def all(cls):
 		if not cls._all: cls._fetch()
 		return cls._all
+
 	@classmethod
 	def by_code(cls):
 		if not cls._all: cls._fetch()
 		return cls._by_code
+
 	@classmethod
 	def by_id(cls):
 		if not cls._all: cls._fetch()
 		return cls._by_id
+
 	@classmethod
 	def by_fm(cls):
 		if not cls._all: cls._fetch()
 		return cls._by_fm
+
 	@classmethod
 	def by_projectdir(cls):
 		if not cls._all: cls._fetch()
 		return cls._by_projectdir
+
 	@classmethod
 	def by_pathunc(cls):
 		if not cls._all: cls._fetch()
