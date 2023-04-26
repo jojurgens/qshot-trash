@@ -160,7 +160,7 @@ def copy_seq_to_shot(projectname, commit=True):
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
-	seqs = api._fnd('Sequence', projectname=projectname, precommit=False)
+	seqs = api._fnd('Sequence', projectname=projectname)#, precommit=False)
 
 	if not seqs:
 		LOG.warn('API: Found no sequences')

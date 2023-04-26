@@ -2724,11 +2724,12 @@ def _make_tables_dicts():
 		if getattr(v, '__tablename__', ''):
 			TABLES[k] = v
 
-	_PROJECTABLE = [t for t in TABLES.values()
-					if issubclass(t, _b.ProjectLink_mixin)]
+	_PROJECTABLE = sorted([t for t in TABLES.values()
+	                       if issubclass(t, _b.ProjectLink_mixin)],
+	                      key = lambda t: t.__tablename__)
 
 	if qshot._QPROJECT:
-		for table in (Department, Role, Position, Client, ProjectCost, Software):
+		for table in (Position, ProjectCost): # Department, Role, Client, Software
 			_PROJECTABLE.append(table)
 		del table
 	return TABLES, _PROJECTABLE

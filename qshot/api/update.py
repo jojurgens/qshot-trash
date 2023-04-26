@@ -253,6 +253,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	elif entity_type=='Taskgroupdefault':
 		# Damnit
 		entity_type = 'TaskGroupDefault'
+	elif entity_type=='Taskgroup':
+		# You stuppid twat
+		entity_type = 'TaskGroup'
 
 	table = m.TABLES[entity_type]
 

@@ -10,14 +10,14 @@ from . import queries
 try:
 	from .. import config as qclock_config
 	from ..datatypes import (
-		ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
-		TaskGroupDefaultCategory, TaskGroupDefault
+	    ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
+	    TaskGroupDefaultCategory, TaskGroupDefault
 	)
 except:
 	from qshot.apps.qclock import config as qclock_config
 	from qshot.apps.qclock.datatypes import (
-		ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
-		TaskGroupDefaultCategory, TaskGroupDefault
+	    ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup,
+	    TaskGroupDefaultCategory, TaskGroupDefault
 	)
 
 try:
@@ -32,23 +32,23 @@ def get_projects(state='active'):
 
 	filters = [["year", "larger_or_equal", dt.datetime.now().year - 1]]
 	#if state=='active':
-	#	filters.append(["status", "is", "active"])
+	#    filters.append(["status", "is", "active"])
 
 	if qshot.REST_NO_SQLA:
 		qs_projects = qshot._api_request(
-			'qclock/qshot/projects', {
-				'entity_type': 'Project',
-				'add_custom_columns': True,
-				'columns': ["id", "code", "name", "year",
-							"project_type", "status", "qshot"],
-				'filters': filters
-			})
+		    'qclock/qshot/projects', {
+		        'entity_type': 'Project',
+		                'add_custom_columns': True,
+		                    'columns': ["id", "code", "name", "year",
+		                                    "project_type", "status", "qshot"],
+		                        'filters': filters
+		    })
 		print('REST: Found %i projects' % len(qs_projects))
 	else:
 		qs_projects = qshot.api._fnd('Project',
-									 filters,
-									 add_custom_columns=True,
-									 map_entity=False)
+		                             filters,
+		                             add_custom_columns=True,
+		                                     map_entity=False)
 
 	projects = []
 	for prj in qs_projects:
@@ -74,9 +74,9 @@ def get_projects(state='active'):
 from qshot.sql.helpers import execute_query
 def get_taskgroup_categories(*x, **xx):
 	querystr = ('SELECT id, category_number, category_label, version'
-				' FROM TaskGroupDefault'
-				' GROUP BY category_number'
-				' ORDER BY category_number')
+	            ' FROM TaskGroupDefault'
+	            ' GROUP BY category_number'
+	                ' ORDER BY category_number')
 	ballz = execute_query(querystr)
 	return map2(TaskGroupDefaultCategory, ballz)
 
@@ -87,15 +87,15 @@ def get_taskgroupdefaults(number):
 
 
 def get_taskgroups(project, # type: ActivityPanelProject
-				   active_only=False,
-				   week=None,
-				   user=None
-				   ):
+                   active_only=False,
+                   week=None,
+                   user=None
+                                   ):
 	"""Get list of taskgroups for display in Activity window"""
 	project_code = project.get('pp_code', project.get('code'))
 	project_id   = project.get('pp_id', project.get('id'))
 	LOG.debug('Fetch taskgroups for project {project_code} ({project_id})'
-			  .format(**locals().copy())) # type: ignore
+	          .format(**locals().copy())) # type: ignore
 
 	endpoint = 'qclock/taskgroups?project_id=%i' % project_id
 	##print(qclock_config.URL+'/'+endpoint)
@@ -113,7 +113,7 @@ def get_taskgroups(project, # type: ActivityPanelProject
 		taskgroups_dict[tg._sortkey] = tg
 
 	taskgroups_sorted = [taskgroups_dict[key]
-						 for key in sorted(taskgroups_dict)]
+	                     for key in sorted(taskgroups_dict)]
 	return taskgroups_sorted # type: dict[str, ActivityPanelTask]
 
 def get_taskgroups_with_filters(filters):
@@ -122,7 +122,7 @@ def get_taskgroups_with_filters(filters):
 	``get_taskgroups()`` with added ability to use qshot.api filters.
 	"""
 	#LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
-	#		  .format(**project)) # type: ignore
+	#          .format(**project)) # type: ignore
 
 	endpoint = 'qclock/get_taskgroups_with_filters' #% project['id']
 	##print(qclock_config.URL+'/'+endpoint)
@@ -136,8 +136,8 @@ def get_taskgroups_with_filters(filters):
 	return taskgroups
 
 def get_tasks(project, # type: ActivityPanelProject | None
-			  taskgroup # type: ActivityPanelTaskGroup | None
-			  ):
+              taskgroup # type: ActivityPanelTaskGroup | None
+              ):
 	"""Get list of tasks for display in Activity window"""
 	tm = time.time()
 	args = {
@@ -147,12 +147,12 @@ def get_tasks(project, # type: ActivityPanelProject | None
 	    'asset_type': taskgroup.tgrp_asset_type
 	}
 	endpoint = (
-		'qclock/tasks'
-		'?project_id={project_id}'
-		'&link_type={link_type}'
-		'&step={step}'
-		'&asset_type={asset_type}'
-	).format(**args)
+	    'qclock/tasks'
+	    '?project_id={project_id}'
+	        '&link_type={link_type}'
+	        '&step={step}'
+	        '&asset_type={asset_type}'
+	        ).format(**args)
 	##print(qclock_config.URL+'/'+endpoint)
 
 	if qshot.REST:
@@ -170,7 +170,7 @@ def get_recent_tasks(user_id):
 	#LOG.debug(str(user_id))
 	from qshot.apps.qclock.api.old import qshot_readers
 	return qshot_readers.recent_tasks(user_id,
-									  query_name='App.api.get_recent_tasks')
+	                                  query_name='App.api.get_recent_tasks')
 
 def get_user_tasks(user_id):
 	#LOG.debug(str(user_id))

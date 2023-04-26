@@ -737,7 +737,7 @@ def json_decode(data, force_json=False): # type: ignore
 			data = _json.loads(data.replace("'", '"'))
 			return data or {}
 		except:
-			qshot.report_exception()
+			qshot.report_exception(level='warn')
 			return {}
 
 def json_serialize(obj):

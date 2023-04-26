@@ -35,7 +35,7 @@ SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
 	'user': 'qshot_user',
-	'password': 'Wouldnt YOU like to know',
+	'password': 'brusen-dyrket-Qvisten-99', # fuckit - too much hassle otherwise
 	'port': 3306,
 	'db_name': 'qshot4'
 }

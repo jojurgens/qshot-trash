@@ -158,8 +158,12 @@ def icon(*names, **kwargs):
     the glyph specified for the ``Normal`` mode will be used.
 
     """
-    return _instance().icon(*names, **kwargs)
-
+    try:
+        return _instance().icon(*names, **kwargs)
+    except:
+        import qshot
+        qshot.report_exception()
+        return None
 
 def load_font(prefix, ttf_filename, charmap_filename, directory=None):
     """

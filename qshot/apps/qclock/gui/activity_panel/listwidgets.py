@@ -205,10 +205,11 @@ class ItemList(QtGui.QWidget):
 
 		if data:
 			data = data[0] if self._singleSelect else data
-		#if isinstance(data, basestring):
-		#	return
-		#if data[0][0] in self._rootItems:
-		#	pass
+
+		if (isinstance(data, (list, tuple)) 
+			and data[0] in ('Qshot Asset Tasks', 'Qshot Seq Tasks', 'Qore Activities')):
+			return
+
 		self.app.message_from_child(
 			const.ITEM_CLICKED,
 			{

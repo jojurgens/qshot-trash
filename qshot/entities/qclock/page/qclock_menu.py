@@ -1,7 +1,7 @@
 import qshot.icons2 as qicons
 import qshot.gui.menus
 import qshot.apps.qclock.app as qclock_app
-from qshot.apps.qclock.config import constants
+from qshot.apps.qclock.config import constants, QCLOCK_DEV
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -35,10 +35,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.makeAction("Zero All",
 							lambda: app.zero_rows(self.selectedEntities()),
 							qicons.actions.kill)
-
-			#self.makeAction("Delete Row",
-			#				lambda: app.delete_qclock_rows(self.selectedEntities()),
-			#				qicons.actions.kill)
+			if QCLOCK_DEV:
+				self.makeAction("Delete Row (beta)" ,
+								lambda: app.delete_qclock_rows(self.selectedEntities()),
+								qicons.actions.kill)
 
 	def add_items_last(self, *x, **xx):
 		pass

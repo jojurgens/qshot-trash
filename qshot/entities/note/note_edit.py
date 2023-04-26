@@ -423,7 +423,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _loadVersionGalleryLinkButtons(self, note):
 		self._versionButton.clear()
 		self._assetfileButton.clear()
-		linkType = note['linked_entity_type']
+
 		# show hide buttons for linked entities (Version, Assetfile)
 		if self.NoteApp.context.entity_type in ('Version', 'PlayItem'):
 			# No point showing the button on versions, since that version is what is selected?
@@ -434,7 +434,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		elif self.NoteApp.context.entity_type in ('Shot', 'PlayItem'):
 			if 'versions' not in note:
 				try:
-					raise qshot.exc.DebugError('that pesky note/versions bug just happened')
+					raise qshot.exc.HandledError('that pesky note/versions bug just happened')
 				except:
 					qshot.RAISE_HELL('that pesky/note versions bug just happened')
 					qshot.report_exception()

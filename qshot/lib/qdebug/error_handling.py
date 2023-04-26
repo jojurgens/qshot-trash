@@ -68,7 +68,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	if config.DIE_ON_RAISE_HELL or force: #  config.REPORT_RAISED_HELL?
 		if exception_class is None:
-			exception_class = DebugError
+			from qshot.core.exceptions import HandledError
+			exception_class = HandledError
 		raise exception_class(message)
 	else:
 		if config.REPORT_RAISED_HELL:
