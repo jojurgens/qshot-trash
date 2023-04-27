@@ -111,6 +111,8 @@ class SyncParty(object):
         }
         NEW = []
         for ac in activities:
+            #if ac['project_id']==395: # sperm
+
             if ac['Number'] not in taskgroupsdefaults_num:
                 #ac['label']!='Eva\r\rAdministrasjon':
                 if not ac['Number']:
@@ -147,8 +149,8 @@ class SyncParty(object):
             tg.updated_by_str = 'Qshot'
 
         for tg in NEW:
-            print(u'NEW: %s/%s - %s (%s)'
-                  % (tg.project, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
+            print(u'NEW: %s %s/%s - %s (%s)'
+                  % (tg.fm, tg.project.code, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
 
         TaskGroup.commit()
 
@@ -225,13 +227,14 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
+    if column in ('start_date', 'end_date') and old_value:
+        old_value = old_value.date()
     if old_value != new_value:
         if column not in ('start_date', 'end_date', 'code') \
-           and (column, old_value, new_value)!=('ended', False, 1)\
             and not taskgroup.NEW:
             # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
             try:
-                print(u"setattr %s %s/%s %s: '%s'>'%s'"
+                print(u"setattr %s %s/%s %s: %s > %s"
                       % (taskgroup.projectname,
                          taskgroup._nfi_category,
                          taskgroup._nfi_name,
@@ -248,6 +251,7 @@ def SET_VALUE(taskgroup, column, new_value):
         taskgroup[column] = new_value
 
 
+        #and (column, old_value, new_value)!=('ended', False, 1)\
 if __name__=='__main__':
     buttfucker = SyncParty()
     buttfucker.main()

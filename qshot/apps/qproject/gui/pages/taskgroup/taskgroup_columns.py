@@ -52,24 +52,24 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('merged_label',      'Name',                     'str',   DEV,     {}),
 
 			('default_qshot_type', 'Default\nQShot Type',     'str',   False,    hidden),
-			('qshot_type',         'Qshot\nType',             'str',   True,     {}),
+			('qshot_type',         'Qshot\nType',             'str',   DEV,     {}),
 
 			('default_asset_type', 'Default\nAsset Type',     'str',   False,    hidden),
-			('asset_type',         'Asset\nType',             'str',   True,     {}),
+			('asset_type',         'Asset\nType',             'str',   DEV,     {}),
 
 			('default_step',       'Default\nStep',           'str',   False,    hidden),
-			('step',               '\nStep',                  'str',   True,     {}),
+			('step',               '\nStep',                  'str',   DEV,     {}),
 
 
-			#('billable',           '\nBillable',              'bool',  True,     {}),
-			('ended',              '\nEnded',                 'bool',  True,     {}),
+			('billable',           '\nBillable',              'bool',  DEV,     {}),
+			('ended',              '\nEnded',                 'bool',  DEV,     {}),
 			('start_date',         'Start\nDate',             'date',  DEV,     {}),
 			('end_date',           'End\nDate',               'date',  DEV,     {}),
 			('taskwork_count',     'Qclock\nEntries',         'int',   False,    {}),
 			('taskwork_total',     'Total\nHours',            'float', False,    {}),
 
 			('project_id',        'Project\nId',              'int',   False,    auditing),
-			('errors',             '\nComment',               'str',   True,     {}),
+			('errors',             '\nComment',               'str',   DEV,     {}),
 
 		]
 		return columns

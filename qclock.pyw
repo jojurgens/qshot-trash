@@ -1,4 +1,4 @@
-import os, sys, time
+import os, sys
 
 
 import _qshot_bootstrap

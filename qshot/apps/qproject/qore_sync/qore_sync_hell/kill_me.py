@@ -1,6 +1,6 @@
 
-from qshot.sql import events
-events.NO_EVENTS2 = True
+##from qshot.sql import events
+##events.NO_EVENTS2 = True
 
 def prettify(what, value):
     if value is None:
