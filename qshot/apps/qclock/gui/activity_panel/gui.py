@@ -91,9 +91,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = lambda: self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {}),
 			enabled = True,
-			visible = qshot.LoggedInUser._userdata['login'] in qshot.config._GDPR
+			visible = QCLOCK_DEV #qshot.LoggedInUser._userdata['login'] in qshot.config._GDPR
 		)
-
 
 		self.projectList = listwidgets.ProjectList(
 			parent = self,

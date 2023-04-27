@@ -85,12 +85,11 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	def __init__(self, parent, app, build=True, **kwargs):
 		qg.QFrame.__init__(self, parent)
-		self._widgets = {}
-		self.app = app # type: CreateProjectApp
-
-		qg.QFrame.__init__(self, parent)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
+		self._widgets = {}
+
+		self.app = app # type: CreateProjectApp
 
 		self._widgets = {}
 		self._popupMessageWidget = None

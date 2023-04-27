@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(618, 924)
+		Form.resize(612, 846)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -29,7 +29,7 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.titleLabel = QtGui.QLabel(Form)
+		self.titleLabel = EllideLabel(Form)
 		self.titleLabel.setMaximumSize(QtCore.QSize(16777215, 19))
 
 		font = QtGui.QFont()
@@ -43,8 +43,17 @@ class Ui_Form(object):
 		self.groupBox_4 = QtGui.QGroupBox(Form)
 		self.groupBox_4.setObjectName(_fromUtf8("groupBox_4"))
 
-		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.groupBox_4)
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+		self.verticalLayout_3 = QtGui.QVBoxLayout(self.groupBox_4)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.label_2 = EllideLabel(self.groupBox_4)
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.label_2.setFont(font)
+		self.label_2.setStyleSheet(_fromUtf8("color:grey"))
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.verticalLayout_3.addWidget(self.label_2)
 
 		self.formLayout = QtGui.QFormLayout()
 		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
@@ -99,7 +108,7 @@ class Ui_Form(object):
 		self.w_step = QtGui.QLineEdit(self.groupBox_4)
 		self.w_step.setObjectName(_fromUtf8("w_step"))
 		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_step)
-		self.horizontalLayout_3.addLayout(self.formLayout)
+		self.verticalLayout_3.addLayout(self.formLayout)
 		self.verticalLayout_2.addWidget(self.groupBox_4)
 
 		self.groupBox_3 = QtGui.QGroupBox(Form)
@@ -149,7 +158,7 @@ class Ui_Form(object):
 		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.label = QtGui.QLabel(self.groupBox)
+		self.label = EllideLabel(self.groupBox)
 		self.label.setStyleSheet(_fromUtf8("color:grey"))
 		self.label.setObjectName(_fromUtf8("label"))
 		self.verticalLayout.addWidget(self.label)
@@ -307,6 +316,7 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.titleLabel.setText(_translate("Form", "TaskGroup", None))
 		self.groupBox_4.setTitle(_translate("Form", "Main", None))
+		self.label_2.setText(_translate("Form", "Qvisten Activity name. These are are inherited from the original NFI account, but may be modified here", None))
 		self.codeLabel.setText(_translate("Form", "Category", None))
 		self._nfi_name.setText(_translate("Form", "Name", None))
 		self._departmentnameLabel.setText(_translate("Form", "Qshot Type", None))
@@ -332,6 +342,7 @@ class Ui_Form(object):
 		self.updatedOnLabel.setText(_translate("Form", "Updated on", None))
 		self.updatedByLabel.setText(_translate("Form", "Updated By", None))
 
+from qshot.qt.qtwidgets import EllideLabel
 
 if __name__ == "__main__":
 	import sys

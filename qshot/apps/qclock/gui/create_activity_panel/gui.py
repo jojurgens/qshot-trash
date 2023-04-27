@@ -8,10 +8,10 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
-from qshot.qt.projexui.widgets import xtreewidget
 import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
+from qshot.apps.qproject.gui.pages.taskgroup.form import taskgroup_form
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
@@ -75,7 +75,6 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			guiState = settings.get('activityList')
 		)
 		self.activityList.build()
-		self.categoryList.setMaximumWidth(300)
 
 		if _ACTIVITY_PAGE:
 			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
@@ -87,13 +86,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 												has_sidebar = False)
 			self.taskList.buildPage()
 		else:
-			self.taskList = listwidgets.TaskList(
-				parent = self,
-				what = 'project_taskgroups',
-				columnName = 'tt_code',
-				guiState = settings.get('taskList')
-			)
-			self.taskList.build()
+			self.taskList = ActivityForm(self, self.app)
 
 		if SHOW_DEBUGPANEL:
 			self.toggleDebugPanelButton = qtw.PushButton(
@@ -108,19 +101,12 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.debugBaby.hide()
 
 		self.addButton = AddButton(
-			self, text='>',
+			self, text='Add Activity to Project',
 			tip = 'Add selected NFI Activities to current project',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-			width = 30,
+			#width = 30,
 			clicked = self.addActivity
 		)
-
-		self.closeButton = qtw.PushButton(
-			self, 'Close',
-			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
-			minimumWidth =100,
-			minimumHeight = 30,
-			clicked = self.close)
 
 	def buildLayout(self):
 		with qtw.VBoxLayout(self) as self.mainLayout:
@@ -137,34 +123,34 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.mainLayout.addWidget(Separator(self))
 
 			margins = {'contentsMargins': (0,0,0,0)}
-			with qtw.Widget(**margins) as categoryWidget:
+			with qtw.Widget(maximumWidth=200, **margins) as categoryWidget:
 				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('NFI Categories', styleSheet='font-size:14px;font-weight:bold')
 					lay.addWidget(self.categoryList)
 
-			with qtw.Widget(**margins) as activityWidget:
+			with qtw.Widget(maximumWidth=300, **margins) as activityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('NFI Activities', styleSheet='font-size:14px;font-weight:bold')
 					lay.addWidget(self.activityList)
 
 			with qtw.Widget(**margins) as projectActivityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
-					qtw.Label('Project Activities', styleSheet='font-size:14px;font-weight:bold')
+					qtw.Label('Project Activity', styleSheet='font-size:14px;font-weight:bold')
 					if _ACTIVITY_PAGE:
 						lay.addWidget(self.taskList.widget)
 					else:
-						lay.addWidget(self.taskList)
+						lay.addWidget(self.taskList.widget)
+					lay.addWidget(self.addButton)
 
 			with qtw.HBoxLayout(children=[categoryWidget,
 										  activityWidget,
-										  self.addButton,
 										  projectActivityWidget]):
 				if SHOW_DEBUGPANEL:
 					qtw.VBoxLayout(children=[self.debugBaby,
 											 self.debugPanel])
-			qtw.HBoxLayout(children=[self.closeButton,
-									 #self.megaButton
-			                         ])
+##			qtw.HBoxLayout(children=[self.closeButton,
+##									 #self.megaButton
+##			                         ])
 
 	def addActivity(self):
 		app = qshot.get_app(self) # type: CreateActivityApp
@@ -273,8 +259,7 @@ class AddButton(qtw.PushButton):
 
 	def contextChanged(self, context):
 		enable = all([context.active_activity
-					  and context.active_activity
-					  and context.active_project])
+					  and context.active_activity])
 		self.setEnabled(enable)
 		if enable:
 			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
@@ -332,3 +317,71 @@ class DebugPanel(qtw.Widget):
 						   clicked = lambda *x: callback(const.REFRESH_PROJECTLIST, {}))
 			qtw.PushButton(self, 'Select Activity',
 						   clicked = lambda *x: callback(const.ADD_ACTIVITY, {}))
+
+
+class ActivityForm(taskgroup_form.Form):
+	def __init__(self, *args, **kwargs):
+		super(ActivityForm, self).__init__(*args, **kwargs)
+		app = qshot.get_app(self) # type: CreateActivityApp
+		app._app_connect(self)
+		app.subscribe(self, 'active_activity')
+
+	def propsChanged(self, props):
+		if not props['active_activity']:
+			self.clearForm()
+			return
+
+		## Do this properly later. Quedrying api directly from gui is bad
+		tgdef =  qshot.api.find_one('TaskGroupDefault',
+										  [['id', 'is', props['active_activity']['id']]])
+		BALLE = {
+			#'_HASH': {'code': 'avspasering', 'entity_type': 'TaskGroup', 'id': 1674},
+			 'asset_type': tgdef.asset_type,
+			 #'billable': tgdef.bill,
+			 'category': tgdef.category_label,
+			 'code': 'CODE',
+			 #'created_at': datetime.datetime(2023, 4, 2, 21, 39, 7),
+			 #'created_by_str': 'Jo',
+			 'default_asset_type': tgdef.asset_type,
+			 'default_category': tgdef.category,
+			 'default_category_label': tgdef.category_label,
+			 'default_label': tgdef.label,
+			 #'default_name': tgdef.NAME,
+			 'default_qshot_type': tgdef.qshot_type,
+			 'default_step': tgdef.step,
+			 #'end_date': None,
+			 #'ended': 0,
+			 'entity_type': 'TaskGroup',
+			 #'errors': '',
+			 #'fm': tgdef.fm,
+			 # 'icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/shotgun/entities/icon_Task.png'),
+			 #'id': 1674,
+			 'label': tgdef.label,
+
+			 'merged_category': tgdef.category,
+			 'merged_label': tgdef.label,
+
+			 'number': tgdef.number,
+			 #'project': {'_HASH': {'code': 'ferie_fravaer',
+			 #					   'entity_type': 'Project',
+			 #					   'fm': None,
+			 #					   'id': 1630,
+			 #					   'name': 'Ferie, frav23r, ammefri, etc'},
+			 #			 'code': 'ferie_fravaer',
+			 #			 'entity_type': 'Project',
+			 #			 'id': 1630,
+			 #			 'name': 'Ferie, frav23, ammefri, etc'},
+			 #'project_code': 'ferie_fravaer',
+			 #'project_id': 1630,
+			 #'project_name': 'Ferie, fra3qwdfri, etc',
+			 'qshot_type': tgdef.qshot_type,
+			 #'start_date': None,
+			 'step': tgdef.step,
+			 #'taskwork_count': 153,
+			 #'taskwork_total': 969.0,
+			 #'tb': 666,
+			 #'updated_at': None,
+			 #'updated_by_str': '',
+			 'version': tgdef.version
+			 }
+		self.loadForm([BALLE])

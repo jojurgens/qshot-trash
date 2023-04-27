@@ -121,17 +121,20 @@ class CreateActivityApp(app_core.App):
 			activities = api.taskgroups.get_taskgroupdefaults(active_category.category_number)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 
-		if refresh_tasks:
-			# FixMe: When switching between activities, maybe we should try to
-			# preserve which asset/seq is selected in the task panel, so that if
-			# we're on the `char:model `activity and the `bobby_model` task is
-			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
-			# task is selected if available
-			self._log.debug('context: Refresh project_taskgroups')
-			curr_ctx.project_taskgroups = []
-			project  = active_project or curr_ctx.active_project
-			project_taskgroups = api.taskgroups.get_taskgroups(project)
-			self._log.debug('context: Fetched %i project_taskgroups' % len(project_taskgroups))
+		#if active_activity != curr_ctx.active_activity:
+		#
+		#
+		#if refresh_tasks:
+		#	# FixMe: When switching between activities, maybe we should try to
+		#	# preserve which asset/seq is selected in the task panel, so that if
+		#	# we're on the `char:model `activity and the `bobby_model` task is
+		#	# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
+		#	# task is selected if available
+		#	self._log.debug('context: Refresh project_taskgroups')
+		#	curr_ctx.project_taskgroups = []
+		#	project  = active_project or curr_ctx.active_project
+		#	project_taskgroups = api.taskgroups.get_taskgroups(project)
+		#	self._log.debug('context: Fetched %i project_taskgroups' % len(project_taskgroups))
 
 		args = {}
 		data = (

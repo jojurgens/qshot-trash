@@ -87,6 +87,31 @@ class Form(object):
 		#
 		# When user edits data in parent grid, pageGrid emits `_dataSavedSignalFromPageGrid`,
 		# which is hooked up to this method
+		"""
+		{u'asset_type': u'',
+		u'category': u'34 REKVISITTER',
+		u'category_label': u'Rekvisitter',
+		u'category_number': 34L,
+		u'code': u'LEIE PERSONLIG UTSTYR',
+		u'created_at': datetime.datetime(2023, 2, 25, 19, 33, 6),
+		u'created_by_id': None,
+		u'created_by_str': None,
+		u'description': u'',
+		u'fm': None,
+		u'id': 445L,
+		u'important': 0,
+		u'label': u'Leie personlig utstyr',
+		u'number': 349064L,
+		u'qshot_type': u'',
+		u'qvisten_custom': 0,
+		u'retired': 0,
+		u'step': u'',
+		u'taskgroup_count': 0L,
+		u'updated_at': datetime.datetime(2023, 2, 27, 22, 26),
+		u'updated_by_id': None,
+		u'updated_by_str': u'Jo',
+		u'version': 2L}
+		"""
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]
 		if rows:
