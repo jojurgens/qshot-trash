@@ -75,7 +75,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		#'delegates': {
 		#	'code': CodeDelegate
 		#},
-		'audit': ['id', 'fm']
+		'audit': ['id', 'fm'],
+		'editable': ['description']
 	}
 
 
@@ -89,7 +90,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		settings = self._default_columns_settings
 		labels   = settings.get('labels', {})
-		editable = settings.get('editable', {})
+		editable = settings.get('editable', [])
 		order    = settings.get('order', [])[:]
 		widths   = settings.get('widths', {})
 		hidden   = settings.get('hidden', [])
@@ -129,7 +130,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				hidden = colname in hidden or audit,
 				width = widths.get(colname, 60),
 				datatype = datatypes[colschema['type']],
-				editable = editable.get(colname),
+				editable = editable==[] or colname in editable, # stupid
 				headerToolTip = docstrings.get(colname, ''),
 				columnGroup = 'Auditing' if audit else None,
 				cellDelegateClass = settings.get('delegates', {}).get(colname)

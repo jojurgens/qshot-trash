@@ -1,7 +1,8 @@
+import qshot
 from qshot import qgrid
-from qshot.sql.schema import SCHEMA
-from qshot.sql.model import TaskGroup
-import qshot.apps.qproject.gui.pages.taskgroupdefault.taskgroupdefault_columns as taskgroupdefault_columns
+##from qshot.sql.schema import SCHEMA
+##from qshot.sql.model import TaskGroup
+##import qshot.apps.qproject.gui.pages.taskgroupdefault.taskgroupdefault_columns as taskgroupdefault_columns
 
 
 from qshot.qt import QtGui
@@ -28,8 +29,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
+		DEV = False # qshot.DEBUGMODE
 		columns = [
-		    # code                name           type          Editable  config
+		    # code                name                         type    editable  config
 			('project_name',       'Project',                 'str',   False,   {}),
 			('project_code',       'Project Code',            'str',   False,   hidden),
 			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),
@@ -41,13 +43,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('default_category',  'NFI\nCategory',            'str',   False,    hidden),
 			('default_category_label','NFI Category\nLabel',  'str',   False,    hidden),
-			('category',           'Qshot\nCategory',         'str',   True,     hidden),
-			('merged_category',    '\nCategory',              'str',   True,     {}),
+			('category',           'Qshot\nCategory',         'str',   DEV,     hidden),
+			('merged_category',    '\nCategory',              'str',   DEV,     {}),
 
 			('default_name',      'NFI\nName',                'str',   False,    hidden),
-			('default_label',      'NFI\nLabel',                'str',   False,  hidden),
-			('label',             'Qshot\nName',              'str',   True,     hidden),
-			('merged_label',      'Name',                     'str',   True,     {}),
+			('default_label',      'NFI\nLabel',                'str',  False,  hidden),
+			('label',             'Qshot\nName',              'str',   DEV,     hidden),
+			('merged_label',      'Name',                     'str',   DEV,     {}),
 
 			('default_qshot_type', 'Default\nQShot Type',     'str',   False,    hidden),
 			('qshot_type',         'Qshot\nType',             'str',   True,     {}),
@@ -61,8 +63,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			#('billable',           '\nBillable',              'bool',  True,     {}),
 			('ended',              '\nEnded',                 'bool',  True,     {}),
-			('start_date',         'Start\nDate',             'date',  True,     {}),
-			('end_date',           'End\nDate',               'date',  True,     {}),
+			('start_date',         'Start\nDate',             'date',  DEV,     {}),
+			('end_date',           'End\nDate',               'date',  DEV,     {}),
 			('taskwork_count',     'Qclock\nEntries',         'int',   False,    {}),
 			('taskwork_total',     'Total\nHours',            'float', False,    {}),
 
