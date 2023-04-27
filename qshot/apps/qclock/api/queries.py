@@ -1,4 +1,9 @@
 import time
+if __name__=='__main__':
+	from qshot.apps.qclock.api.queries import get_taskworks
+	tw = get_taskworks(start_date='2023-03-03', end_date='2023-03-03', user_id=945)
+	sys.exit(0)
+
 import qshot
 from qshot.qsix import map2
 from qshot import loggers
@@ -12,7 +17,7 @@ LOG = loggers.getLogger(__name__)
 
 TASKGROUP_QUERY = """
 SELECT /* hello: 23djk028 */
-	tgdef.version AS "version",
+	tgdef.version AS "version",2
 	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
 	tgdef.code AS tdef_code,
 	tg.code AS tg_code,
@@ -141,7 +146,6 @@ FROM TaskWork
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
 	TaskWork.retired = FALSE
-	AND Task.retired = FALSE
 	AND TaskWork.date >= :start_date
 	AND TaskWork.date <= :end_date
 	AND User.id = :user_id
@@ -226,6 +230,9 @@ def get_taskworks(start_date = None, # type: dt.date | dt.datetime | str | None
 				  connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
 				  close=True,        # Close the database connection after the query is executed
 				  ):
+	LOG.debug("get_taskworks(start_date='{start_date}', end_date='{end_date}',"
+			 " user_id={user_id})".format(**locals().copy()))
+
 	# FixMe: Do some cleaning so that we only return the data we may actually have
 	# some use for in QClock. The queries above will be optimized so that we
 	# don't fetch so much redundant data that we're just throwing away here
