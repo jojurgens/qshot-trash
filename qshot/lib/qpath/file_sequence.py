@@ -31,7 +31,12 @@ class FileSequence(object):
 	  # expand a path template to FileSequence object -- NOT IMPLEMENTED, but close
 	  imseq1 = FileSequence('/server/shot1.%02d.exr', 1, 100)
 	'''
-	def __init__(self, files, start=None, end=None):
+	def __init__(self,
+				 files, # type: list[str | Path ]
+				 start = None,  # type: int | None
+				 end = None,   # type: int | None
+				 get_stats = True
+				 ):
 		from . import pathstr
 		if not files:
 			raise ValueError('No files')
@@ -89,39 +94,31 @@ class FileSequence(object):
 		self.stats = {
 			'filename': filename,
 			'ext': ext,
-			'stats': []}
-		for f in files:
-			f = Path(f)
-			filestats = f.stat()
-			#self.stats[f.path] = {'filename': f.name,
-			#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
-			#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
-			#                      'modified': filestats.st_mtime,
-			#                      'size': filestats.st_size}
-			name = f.name.replace(filename, '%s').replace(ext, '%s')
-			self.stats['stats'].append([name, filestats.st_mtime, filestats.st_size])
+			'stats': []
+		}
+		if get_stats:
+			for f in files:
+				f = Path(f)
+				filestats = f.stat()
+				#self.stats[f.path] = {'filename': f.name,
+				#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
+				#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
+				#                      'modified': filestats.st_mtime,
+				#                      'size': filestats.st_size}
+				name = f.name.replace(filename, '%s').replace(ext, '%s')
+				self.stats['stats'].append([name, filestats.st_mtime, filestats.st_size])
 
-		self.size = sum([x[2] for x in self.stats['stats']])
-		self.dates = self.get_dates()
+			self.size = sum([x[2] for x in self.stats['stats']])
+			self.dates = self.get_dates()
+		else:
+			self.size = None
+			self.dates = None
 
-		# this is just shot - should pass projecct root and such
+		# this is just shot - should pass project root and such
 		# wait til after hakke
+		# 2023: Funny, Hakkebakke is very much done, and this remains unchanged 7 years later
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-
-		# original version
-		"""
-		import qshot.projectpaths.resolve_path_old as resolve_path
-		self.path_root, self.path_base = resolve_path_old.split_project(path_full)
-		self.path_full = resolve_path_old._normpath(path_full)
-		"""
-
-		# Attempt at fixing, from Aug 30 2022. Fails on unc paths
-		"""
-		import qshot.projectpaths.resolve_path2 as resolve_path2
-		self.path_root, self.path_base = resolve_path2.split_project(path_full)
-		self.path_full = resolve_path2._normpath(path_full)
-		"""
 
 		# now let's try with the funky new path resolver and actually make it work!
 		self.path_root, self.path_base = respath.split_projectdir(path_full)
@@ -293,10 +290,8 @@ def extract_frameranges(files, start=None, end=None):
 def extract_sequences(files,
                       minimum_length = MINIMUM_LENGTH,
                       return_split = False,
-                      get_size = False,
-                      get_date = False,
+                      get_stats = True,
                       class_ = FileSequence,
-                      exclude_filetypes = None):
 	'''Finds image sequences in a list of files.
 
 	Returns a :class:`qshot.lib.qpath.imseq.FileSequence` object unless a different
@@ -307,7 +302,8 @@ def extract_sequences(files,
 	#LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
-	_remove_imagemagick_trash(files)
+	if get_stats:
+		_remove_imagemagick_trash(files)
 
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
@@ -356,7 +352,7 @@ def extract_sequences(files,
 	imseqs = []
 	for seq in seqs.values():
 		if len(seq) >= minimum_length:
-			imseq = FileSequence(seq)
+			imseq = FileSequence(seq, get_stats=get_stats)
 			imseqs.append(imseq)
 
 	LOG.debug('Extraced %i file sequences from list of %i files'

@@ -118,8 +118,6 @@ def	find_filesystem_versions(step,
                           render_subdirs,
                           metadata=None,
                           minimum_length = 1, # dbconfig
-                          get_dates=True,
-                          get_size=True,
                           exclude_filetypes=None):
 	""" For example: ::
 
@@ -136,6 +134,7 @@ def	find_filesystem_versions(step,
 		                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001'),
 		                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
 	   'step': 'comp'}
+							 get_stats = True,
 	"""
 	if not render_subdirs:
 		raise TypeError('render_subdirs')
@@ -167,11 +166,12 @@ def	find_filesystem_versions(step,
 		files = sorted(files, key=lambda f: unicode(f))
 
 		# extract image sequences from list of files
-		imseqs = file_sequence.extract_sequences(files,
-												 minimum_length = minimum_length,
-												 get_size = get_size,
-												 get_date = get_dates,
-												 exclude_filetypes = exclude_filetypes)
+		imseqs = file_sequence.extract_sequences(
+			files,
+			minimum_length = minimum_length,
+			get_stats= get_stats,
+			exclude_filetypes = exclude_filetypes
+		)
 
 		if not imseqs:
 			LOG.info('no imseqs found (%i files)'  % len(files))
