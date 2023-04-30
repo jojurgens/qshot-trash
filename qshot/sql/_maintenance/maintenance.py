@@ -322,91 +322,117 @@ def task_set_thumbnail_shot(projectname = '',
                             events = None,
                             printt = False,
                             return_records = False):
-	qshot.sql.events.NO_EVENTS2 = not events
-	# old style: only gets projects that have tasks
-	##projects_query, projects, project_ids = _project_tasks_query(projectname)
+	"""
+	Sets the thumbnail of a task to the corresponding thumbnail of its latest version, if the task and the version have different thumbnail_created_at timestamps.
+	Args:
+	    ``projectname`` (str):
+		    The name of the project to set the task thumbnail. Defaults to an empty string,
+			in which case the function is run on all active projects
+	    ``skip_projects`` (list):
+		    A list of project names to skip. Defaults to None.
+	    ``declarative`` (bool):
+		    Whether to execute the SQL command declaratively. Defaults to False.
+	       execute_raw_sql (bool): Whether to execute the SQL command directly. Defaults to True.
+	    ``commit`` (bool):
+		    Whether to commit the changes. Defaults to True.
+	    ``events`` (bool):
+		    Whether to log events. Defaults to None.
+	    ``printt`` (bool):
+		     Whether to print debug information. Defaults to False.
+	    ``return_records`` (bool):
+		    Whether to return the modified tasks. Defaults to False.
 
-	# new style, just get specified or active minus skip_projects
+	Returns:
+	    list: A list of tuples, each containing the modified task and its new thumbnail,
+		if any changes have been made. Empty list otherwise.
+	"""
+	tm = time.time()
+	qshot.sql.events.NO_EVENTS2 = not events
+
+	# Get the IDs of the projects
 	project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 
-	tm = time.time()
+	# Get the shots, tasks and versions from the API
 	shots = api._fnd('Shot', project_id=project_ids)
 	shots.tasks
 	shots.versions
+
+	# Measure the time elapsed for the API query and print it if it exceeds 0.5 seconds
 	tm = time.time() - tm
 	if tm > 0.5:
 		print('API query: %02f' % tm)
-		#tm = time.time()
-		#m.Shot.find(m.Shot.project_id==project_ids[0],
-		#            joined_load=['tasks', 'versions'])
-		#print('SQL query: %02f' % (time.time() - tm))
-		"""
-SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.audio, `Shot`.audio_offset, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.sec_per_day, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_framing, `Shot`.sm_focuspull, `Shot`.sm_focallength, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.slatenames, `Shot`.slate_count, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id, `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.projectname, `Version_1`._thumbnail, `Version_1`._thumbnail2, `Version_1`.name, `Version_1`.shotname, `Version_1`.seqname, `Version_1`.step, `Version_1`.version_number, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.head, `Version_1`.tail, `Version_1`.length, `Version_1`.rotate, `Version_1`.path_root, `Version_1`.path_base, `Version_1`.path_movie, `Version_1`.movie_path, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.size, `Version_1`.comment, `Version_1`.tagstr, `Version_1`._filetypes, `Version_1`._render_passes, `Version_1`._errors,
-       `Version_1`._meta"""+"""data, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id, `Task_1`.id, `Task_1`.created_by_str, `Task_1`.updated_by_str, `Task_1`.created_at, `Task_1`.updated_at, `Task_1`.retired, `Task_1`.projectname, `Task_1`._thumbnail, `Task_1`._thumbnail2, `Task_1`.code, `Task_1`.step, `Task_1`.status, `Task_1`.status_changed, `Task_1`.status_changed_by, `Task_1`.usernames, `Task_1`.start_date, `Task_1`.due_date, `Task_1`.bid_days, `Task_1`.days_adjust, `Task_1`.worked, `Task_1`.remaining, `Task_1`.priority, `Task_1`.link_type, `Task_1`.asset_type, `Task_1`.custom_task, `Task_1`.master_task, `Task_1`._note_count, `Task_1`._metadata, `Task_1`.updated_by_id, `Task_1`.created_by_id, `Task_1`.project_id, `Task_1`.sequence_id, `Task_1`.scene_id, `Task_1`.shot_id, `Task_1`.asset_id, `Task_1`.slate_id
-FROM `Shot`
-	LEFT OUTER JOIN `Version` AS `Version_1` ON `Shot`.id = `Version_1`.shot_id
-	LEFT OUTER JOIN `Task` AS `Task_1` ON `Shot`.id = `Task_1`.shot_id
-WHERE `Shot`.retired = FALSE
-	AND `Shot`.project_id = 1008		"""
 
-	# --------------------------------------------------------------------------
-	CHANGES = []
+	changes = []
 
+	# Iterate over the shots and their tasks
 	for shot in shots:
 		if not shot['tasks']:
 			continue
-		tasks_by_step = dict(((t['id'],t['step']), t) for t in shot._tasks)
+
+		# Create a dict of tasks by step
+		tasks_by_step = dict(((t['id'], t['step']), t) for t in shot._tasks)
+
+		# Create a dict of versions by step
 		version_by_step = dict((v['step'], v) for v in shot._versions if v['master'])
 
+		# Iterate over each task and its step in the shot
 		for (task_id, step), task in tasks_by_step.items():
-			if step=='block' and 'block' not in version_by_step\
-			   or step=='setup' and 'setup' not in version_by_step\
-			   or step=='layout' and 'layout' not in version_by_step:
-				step = 'anim'
-			if step=='vfx' and 'vfx' not in version_by_step:
+			# Replace missing steps with 'anim'
+			missing_steps = ('layout', 'block', 'previz', 'setup')
+			for st in missing_steps:
+				if step == st and step not in version_by_step:
+					step = 'anim'
+					break
+
+			# Adjust the step if necessary
+			if step == 'vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail']) # thumb-json-2021
+			# Fixme: Fallback to earlier step if no version  exists for a step
 
+			# Extract the thumbnails for the task and its corresponding version
+			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail'])
 			version_thumb = None
 			if step in version_by_step:
-				version_thumb = qshot.thumbnail.extract_thumbnail(version_by_step[step]['_thumbnail']) # thumb-json-2021
-			else:# no version for current task step exist, so use an older one
-				if shot['projectname'] == 'solan3':
-					previous_versions = version_by_step.get('cleanup',
-					                        version_by_step.get('denoise',
-					                            version_by_step.get('shoot',
-					                                    version_by_step.get('animatic'))))
-				else:
-					# hahahah:
-					previous_versions = version_by_step.get('light',
-					                        version_by_step.get('anim',
-					                            version_by_step.get('block',
-					                                    version_by_step.get('layout',
-					                                        version_by_step.get('animatic')))))
+				version_thumb = qshot.thumbnail.extract_thumbnail(
+				    version_by_step[step]['_thumbnail']
+				)
+			else:
+				# If there is no version for the current task step, find an older version
+				# based on step name priority
+				previous_versions = version_by_step.get('light',
+				                                        version_by_step.get('anim',
+				                                            version_by_step.get('block',
+				                                                version_by_step.get('layout',
+				                                                        version_by_step.get('animatic')))))
 				if previous_versions:
-					version_thumb = qshot.thumbnail.extract_thumbnail(previous_versions['_thumbnail']) # thumb-json-2021
+					version_thumb = qshot.thumbnail.extract_thumbnail(
+					    previous_versions['_thumbnail']
+					)
 
-			if task_thumb in (None, '')  and version_thumb not in (None, ''):
-				task
-			if task_thumb not in (None, '')  and version_thumb in (None, '') :
-				task
-			thumb_date_task = task_thumb.get('thumbnail_created_at') if task_thumb else None
-			thumb_date_vers = version_thumb.get('thumbnail_created_at') if version_thumb else None
+			##if task_thumb in (None, '') and version_thumb not in (None, ''):
+			##	qshot._BREAKPOINT
+			##if task_thumb not in (None, '') and version_thumb in (None, ''):
+			##	qshot._BREAKPOINT
+
+			# Compare the creation dates of the task and version thumbnails
+			thumb_date_task = \
+				task_thumb.get('thumbnail_created_at') if task_thumb else None
+			thumb_date_vers = \
+				version_thumb.get('thumbnail_created_at') if version_thumb else None
+
+			# Set the version thumbnail on the task if the thumbnails differ
 			if thumb_date_task != thumb_date_vers:
 				task.setattr('_thumbnail', str(version_thumb))
-				CHANGES.append((task, version_thumb))
+				changes.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on', api.repr_(task))
-	PRINT('LEN CHANGES 2 %s' %len(CHANGES))
 
-	if CHANGES:
+	if changes:
 		api.TaskEntity.commit()
 
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('task_set_thumbnail_shot')
 	qshot.sql.events.NO_EVENTS2 = False
-	return CHANGES
+	return changes
 
 
 def note_set_thumbnail(notes=None,
@@ -697,5 +723,5 @@ def _commit():
 if __name__=='__main__':
 	task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
-	find_dupe_tasks()
-	cleanup_projectname()
+	#find_dupe_tasks()
+	#cleanup_projectname()
