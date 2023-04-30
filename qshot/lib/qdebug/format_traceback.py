@@ -5,8 +5,7 @@ import os, sys, time
 import warnings
 import traceback
 from fnmatch import fnmatch
-from qshot.qsix import basestring
-from qshot.qsix import unicode
+from .qsix import basestring, unicode
 
 def format_traceback(err=None, 
 					 stack=None, 

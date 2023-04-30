@@ -12,8 +12,15 @@ from . import helpers
 from . import reporter
 _log = logging.getLogger('qdebug')
 
-class DebugError(Exception):
-	pass
+if 'qshot' in __file__:
+	# Vendorized QDebug version used by QShot
+	from qshot.core.exceptions import HandledError, DebugError
+except:
+	# Standalone QDebug version
+	class DebugError(Exception):
+		pass
+	class HandledError(Exception):
+		pass
 
 _REPORTED_MESSAGES = {}
 def catch_errors(func):
@@ -68,7 +75,6 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	if config.DIE_ON_RAISE_HELL or force: #  config.REPORT_RAISED_HELL?
 		if exception_class is None:
-			from qshot.core.exceptions import HandledError
 			exception_class = HandledError
 		raise exception_class(message)
 	else:
