@@ -72,116 +72,215 @@ IGNORE = [
 
 ]
 
-
-def create_missing_thumbnails(projectname, check_exists=False): # create_missing_thumbnails_and_fiomstrips() is kind\a long, right?
+_DATE_ERRORS = []
+def create_missing_thumbnails(projectname, check_exists=False):
+	"""
+	Checks all versions in a project and attempts to create missing or
+	outdated thumbnails and filmstrips for each version in those lists where
+	either is missing - or the existing ones are older than the current
+	version.
+	"""
+	# Should have been named create_missing_thumbnails_and_filmstrips(), bit that's kind'a long, right?
+	# Print information about the project that the function is currently working on
 	print("create_missing_thumbnails('%s')" % projectname)
-	# We don't have link_type on Version?
-	versions = api._fnd('Version',
-						[#['take_id', 'is', None],
-						 ['projectname', 'is', projectname],
-						 #['id', 'is', 191317L]
-						 ],
-						order_by=('id', 'desc'))
 
+	# Query the API to find all versions for the given project, ordered by ID in descending order
+	versions = api._fnd(
+		'Version',
+		[  # ['take_id', 'is', None],
+			['projectname', 'is', projectname],
+			# ['id', 'is', 191317L]
+		],
+		order_by=('id', 'desc'),
+	)
+
+	# Initialize dictionaries to store versions that are missing a thumbnail
+	# or a filmstrip, or where the existing ones are older than the current
+	# version
 	missing = {k: [] for k in ('both', 'thumb', 'strip')}
 	outdated = {k: [] for k in ('both', 'thumb', 'strip')}
 
+	# Loop through each version in the list of versions
 	for v in versions:
+		# If the version ID is in the list of ignored versions defined above,
+		# skip to the next one
 		if v.id in IGNORE:
 			continue
-		if v._filetypes=='exr':
+		# If the file type is 'exr', skip to the next version
+		if v._filetypes == 'exr':
 			continue
-		#if v.length == 1: # huh, not thumbnail?
-		#	continue # FIXME: Generate single frame thumb here
+
+		# If the version has a length of 1, it is not a thumbnail, so skip to the next version
+		##if v.length == 1: # huh, not thumbnail?
+		##	continue # FIXME: Generate single frame thumb here
+
 		thumb = v.thumbnail
 
+		# If the thumbnail is missing
 		if not thumb:
+			# If the version's _thumbnail attribute is empty, it is missing both a thumbnail and a filmstrip
 			if not v['_thumbnail']:
 				print('Empty: ' + _hash(v))
 				missing['both'].append(v)
 
+		# If the thumbnail is present, but is missing a 'source_in' attribute
 		elif 'source_in' not in thumb:
 			print('Missing source_in on ' + _hash(v))
 			missing['strip'].append(v)
 			missing['thumb'].append(v)
 
 		else:
+			# Get the paths to the thumbnail and filmstrip files
 			thumb_path = _thumb_path(thumb)
 			strip_path = _filmstrip_path(thumb)
+
 			if check_exists:
-				# First check if files exist on disk - no ppoint checking other tings otherwise
+				# Check if the thumbnail and filmstrip files exist on disk
 				thumb_exists = thumb_path.exists() if thumb_path else False
 				strip_exists = strip_path.exists() if strip_path else False
+
+				# If both files are missing, add the version to the list of missing both
 				if not thumb_exists and not strip_exists:
 					missing['both'].append(v)
 					continue
+
+				# If only the thumbnail is missing, add the version to the list of missing thumbnails
 				elif not thumb_exists:
 					print('Missing thumbnail %s on %s' % (thumb_path, _hash(v)))
 					missing['thumb'].append(v)
-					#print v, thumb_path
+
+				# If the filmstrip is missing and the version has a length greater than 3,
+				# add the version to the list of missing filmstrips
 				elif not strip_exists and (v['length'] or 0) > 3:
 					missing['strip'].append(v)
 				continue
 
+			# If the thumbnail's 'source_in' and 'source_out' attributes do not
+			# match the version's source in and source out, add the version to the
+			# list of outdated versions
 			if thumb['source_in'] != v.source_in or thumb['source_out'] != v.source_out:
-				print('thumb.source_out != v.source_out - %s - thmb: %s, v: %s'
-					  % (_hash(v), (thumb['source_out']-thumb['source_in']+1),  (v.source_out-v.source_in+1)))
 				outdated['strip'].append(v)
 
+			# Create a dictionary containing version hash and date, and flags for
+			# thumbnail and filmstrip updates
 			thumb_dates = {
-				'v_hash': _hash(v),
-				'v_date': v['newest'].strftime('%Y-%m-%d %H:%M:%S'),
-				'thumb_old': False, 'thumb_date': None, 'thumb_datestr': '',
-				'strip_old': False, 'strip_date': None, 'strip_datestr': ''}
+				'v_hash':        _hash(v),  # Get version hash
+				'v_date':        v['newest'].strftime('%Y-%m-%d %H:%M:%S'),  # Get version date
+				'thumb_old':     False,
+				'thumb_date':    None,
+				'thumb_datestr': '',  # Initialize thumbnail flags and dates
+				'strip_old':     False,
+				'strip_date':    None,
+				'strip_datestr': '',
+			}  # Initialize filmstrip flags and dates
 
+			# Check if thumbnail or filmstrip creation date exists and update the
+			# corresponding flags and dates
 			for what in ('thumb', 'strip'):
-				key = 'thumbnail_created_at' if what=='thumb' else 'filmstrip_created_at'
+				key = (
+					'thumbnail_created_at'
+					if what == 'thumb'
+					else 'filmstrip_created_at'
+				)
 				if thumb.get(key):
-					thumb_dates[what+'_date'] = date = thumb[key]
+					thumb_dates[what + '_date'] = date = thumb[key]
 					if isinstance(date, basestring):
-						date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
-					thumb_dates[what+'_old'] = v['newest'] > date
-					thumb_dates[what+'_date'] = date
-					thumb_dates[what+'_datestr'] = date.strftime('%Y-%m-%d %H:%M:%S')
-					#print('%s\n%s\n' % (v['newest'].strftime('%Y-%m-%d %H:%M:%S'),
-					#					date.strftime('%Y-%m-%d %H:%M:%S')))
+						# Parse date string if it is not already a datetime object
+						try:
+							date = dt.datetime.strptime(
+								date.split('.')[0], '%Y-%m-%d %H:%M:%S'
+							)
+						except:
+							try:
+								date = dt.datetime.strptime(
+									date.split('.')[0], '%Y-%m-%d%H:%M:%S'
+								)
+								_DATE_ERRORS.append((v, key, date))
+							except:
+								date = dt.datetime(1940, 4, 9, 8, 0, 0)  # Use a default date if parsing fails
 
+					thumb_dates[what + '_old'] = (
+						v['newest'] > date
+					)
+					# Check if the thumbnail/filmstrip needs updating
+					thumb_dates[what + '_date'] = date
+					thumb_dates[what + '_datestr'] = date.strftime(
+						'%Y-%m-%d %H:%M:%S'
+					)  # Format date as string
+
+			# Add version to the outdated list if both the thumbnail and filmstrip are
+			#  outdated, otherwise add separately
 			if thumb_dates['thumb_old'] and thumb_dates['strip_old']:
-				#print('old both: %s' % _hash(v))
 				print('\nold both: {v_hash}'
 					  '\n\tv: {v_date}'
 					  '\n\tt: {thumb_datestr}'
-					  '\n\ts: {strip_datestr}, {thumb_old}'
-					  .format(**thumb_dates))
+					  '\n\ts: {strip_datestr}, {thumb_old}'.format(**thumb_dates))
 				outdated['both'].append(v)
 			else:
 				for what in ('thumb', 'strip'):
-					if thumb_dates[what+'_old']:
+					if thumb_dates[what + '_old']:
 						print(('\nold %s: {v_hash}'
-							  '\n\tv: {v_date}'
-							  '\n\tt: {%s_datestr}, {thumb_old}' % (what, what)).format(**thumb_dates))
-						#rint('old {what}: {v}\n'
-						#	  '\n\t{v_newest}\n\t{thumb_date}, {is_old}'
-						#	  .format(what=what, v=_hash(v),
-						#			  v_newest = v['newest'].strftime('%Y-%m-%d %H:%M:%S'),
-						#			  thumb_date = thumb_dates[what+'_datestr'],
-						#			  is_old = v['newest'] > thumb_dates[what+'_date']))
+							   '\n\tv: {v_date}'
+							   '\n\tt: {%s_datestr}, {thumb_old}' % (what, what)
+							   ).format(**thumb_dates))
+						# rint('old {what}: {v}\n'
+						# 	  '\n\t{v_newest}\n\t{thumb_date}, {is_old}'
+						# 	  .format(what=what, v=_hash(v),
+						# 			  v_newest = v['newest'].strftime('%Y-%m-%d %H:%M:%S'),
+						# 			  thumb_date = thumb_dates[what+'_datestr'],
+						# 			  is_old = v['newest'] > thumb_dates[what+'_date']))
 						outdated[what].append(v)
 
+	# If the version is missing both thumb and strip lists, we refresh both
+	# at the same time
 	for listofthings in (missing, outdated):
-		for v in listofthings['both']:
-			modify_thumbnail.refresh_thumbnails2('Version', v,
-												 thumbnail_callback = thumbnail_callback,
-												 refresh_thumbnail=True,
-												 refresh_filmstrip=True)
+		for i, v in enumerate(listofthings['both']):
+			print(
+				'{num} of {count}: {version} (thumb + strip)'.format(
+					num = i,
+					count = len(listofthings['both']),
+					version = v
+				)
+			)
+			# Call the refresh_thumbnails2 function to refresh both the thumbnail
+			# and the filmstrip for this version
+			modify_thumbnail.refresh_thumbnails2(
+				'Version',
+				v,
+				thumbnail_callback = thumbnail_callback,
+				refresh_thumbnail = True,
+				refresh_filmstrip = True,
+			)
+
+		# If the version is either missing or outdated, we only refresh the
+		# specified thumbnail or filmstrip
 		for what in ('strip', 'thumb'):
-			for v in listofthings[what]:
+			for i, v in enumerate(listofthings[what]):
+				# We only print the status message if this version is not already in the 'both' list
 				if v not in listofthings['both']:
-					modify_thumbnail.refresh_thumbnails2('Version', v,
-														  refresh_thumbnail=what=='thumb',
-														  refresh_filmstrip=what=='strip')
-	[x['id'] for x in missing['both']+missing['thumb']+missing['strip']]
+					print(
+						'{num} of {count}: {version} ({what})'.format(
+							num = i,
+							count = len(listofthings[what]),
+							version = v,
+							what = what
+						)
+					)
+					# Call the refresh_thumbnails2 function to refresh either the
+					# thumbnail or the filmstrip for this version
+					modify_thumbnail.refresh_thumbnails2(
+						'Version',
+						v,
+						refresh_thumbnail = what == 'thumb',
+						refresh_filmstrip = what == 'strip',
+					)
+
+	# FixMe: Not sure why the above is done separately for both and strip/thumb.
+	# A bit faster maybe, since wed don't have to do twice the amount of
+	# db lookups, but maybe not wortth making the code more complex
+	# [x['id'] for x in missing['both']+missing['thumb']+missing['strip']]
 	return missing
+
 
 def _thumb_path(thumb):
 	thumb_path = thumb.get('thumbnail_path', '')
@@ -194,20 +293,21 @@ def _thumb_path(thumb):
 		thumb_path = thumb_path % size
 	return Path(thumb_path)
 
+
 def _filmstrip_path(thumb):
 	filmstrip = thumb.get('filmstrip_path', '')
 	if filmstrip:
 		if '%' not in filmstrip:
-			filmstrip # breakpoint
+			filmstrip  # breakpoint
 		else:
 			filmstrip = Path(filmstrip % 320)
 	return Path(filmstrip)
 
+
 def update_thumbdata(projectname):
 	print("update_thumbdata('%s')" % projectname)
 	# We don't have link_type on Version?
-	versions = api._fnd('Version',
-						[['projectname', 'is', projectname]])
+	versions = api._fnd('Version', [['projectname', 'is', projectname]])
 	missing = {k: [] for k in ('both', 'thumb', 'strip')}
 
 	for v in versions:
@@ -244,7 +344,9 @@ def update_thumbdata(projectname):
 					v.setattr('_thumbnail', None)
 				else:
 					if isinstance(thumb['thumbnail_sizes'], list):
-						thumb['thumbnail_sizes'] = ','.join(map2(str, thumb['thumbnail_sizes']))
+						thumb['thumbnail_sizes'] = ','.join(
+							map2(str, thumb['thumbnail_sizes'])
+						)
 					v.setattr('_thumbnail', unicode(thumb))
 					v.set_thumbnail(thumb)
 
@@ -261,8 +363,11 @@ def main(projectname, check_exists=False):
 	LOG.write(' - %s' % round(time.time()-tm, 3), append=True)
 
 	import qshot.thumbnail
+
 	ERRORS = qshot.thumbnail._ERRORS
-	ERRORS
+	if ERRORS:
+		qshot._BREAKPOINT
+
 
 def _argparse():
 	import argparse
@@ -270,17 +375,23 @@ def _argparse():
 	parser.add_argument('-p', '--projects',
 						type=lambda x: x.split(','),
 						help='Check thumbnails on specific projects (comma separated list)')
-	parser.add_argument('-kmb', '--kardemommeby', action='store_true',
+	parser.add_argument('-kmb', '--kardemommeby',
+						action='store_true',
 						help='Check thumbnails on Kardemommeby')
-	parser.add_argument('-hes', '--heltsuper', action='store_true',
+	parser.add_argument('-hes', '--heltsuper',
+						action='store_true',
 						help='Check thumbnails on Helt Super')
-	parser.add_argument('-a', '--all', action='store_true',
+	parser.add_argument('-a', '--all',
+						action='store_true',
 						help='Check all active projects')
-	parser.add_argument('-a2', '--all2', action='store_true',
+	parser.add_argument('-a2', '--all2',
+						action='store_true',
 						help='Check all active projects except Kardemommeby and Heltsuper')
-	parser.add_argument('-ex', '--check_exists', action='store_true',
+	parser.add_argument('-ex', '--check_exists',
+						action='store_true',
 						help='Check if thumbnail files exist on disk (slow)')
-	parser.add_argument('-sl', '--sleep', type=int, default=0,
+	parser.add_argument('-sl', '--sleep',
+						type=int, default=0,
 						help='Sleep n seconds before running again')
 	return parser
 
