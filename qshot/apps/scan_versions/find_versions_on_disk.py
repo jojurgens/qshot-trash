@@ -9,16 +9,15 @@ from __future__ import print_function, absolute_import, division
 from qshot.qsix	import basestring, map2, unicode
 
 SAVED_NEW = []
-import os, time
+import os
 
-import qshot
 from qshot import Path
 from qshot.lib.qpath import scandir
 import qshot.thumbnail
 import qshot.lib.qpath.file_sequence as file_sequence
 from qshot.projectpaths.version_path import get_path_template
 from . filesystem_version import FileSystemVersion
-from .helpers import handle_error, _timing, EMPTY_DIRS
+from .helpers import handle_error, EMPTY_DIRS
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -26,115 +25,159 @@ LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
 # -----------------------------------------------------------------------------
-if 1:
-	# sorry about this silly indentation here, but we want to preserve Git Blame,
-	# since a lot of this code is up to 8 years old
-	def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
-	                       path_template='', check_exists=True):
-		self = qshot.sdict(**locals()) # Please forgive me. Anything for preserving Blame
-		self.metadata = {}
 
-		if 1:
-			if not self.path_template:
-				# Use template system to get the render output path -
-				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
-				step = 'render' if self.step=='preview' else self.step # cheap ugly hack
-				tpl = get_path_template(self.projectname,
-										self.seqname,
-										self.shotname,
-										step,
-										projectdir=projectdir)
+def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
+					   path_template='', check_exists=True):
+	"""
+	Returns the render root directory based on the given projectname, seqname,
+	shotname, projectdir, step, and path_template.
 
-				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
-				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
-				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
-					LOG.nag2('Cheap vfx/assetsim hack')
-					tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
+	If path_template is not given, then the function uses ``get_path_template()``
+	to get the render output path.
 
-				if self.step=='preview':
-					# cheap hack, fix soon! (January 19, 2018)
-					tpl = tpl.fslash.replace('\\','/').replace('/render/','/preview/')
-				self.path_template = tpl
+	If ``check_exists`` is True, then it checks whether the parent of version dir
+	exists and returns None if it does not exist.
+	"""
+	metadata = {}
+	if not path_template:
+		# Use template system to get the render output path -
+		# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+		step = 'render' if step == 'preview' else step  # cheap ugly hack
+		tpl = get_path_template(
+			projectname, seqname, shotname, step, projectdir=projectdir
+		)
 
-			renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
-			self.metadata['path_template'] = self.path_template
+		# "N:\knutsen2\output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
+		# NEWSTRUCTURE Here we start switching over to the new system.
+		# # This is gonna be a mess
+		if step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
+			LOG.nag2('Cheap vfx/assetsim hack')
+			tpl = tpl.replace('\\', '/').split('/{layer}-VERSION')[0]  # KILL ME!
 
-		LOG.debug('Renderdir: %s' % renderdir)
+		if step == 'preview':
+			# cheap hack, fix soon! (January 19, 2018)
+			tpl = tpl.fslash.replace('\\', '/').replace('/render/', '/preview/')
+		path_template = tpl
 
-		if check_exists and not renderdir.exists():
-			# parent of version dir doesn't exist, abort
-			return None
-		else:
-			return renderdir
+	renderdir = Path(path_template.replace('\\', '/').split('/VERSION/')[0])
+	metadata['path_template'] = path_template
 
-	def get_subdirs(step, renderdir, dirname_match):
-		# Splitting find_filesystem_versions() into several functions but doing it in
-		# this ugly way to preserve diffing until refactor is done
-		if 1:
-			if step in ('cache_anim', 'assetsim'):
-				# This was changed on Kardemomme and is now the new default:
-				# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
-				# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
+	LOG.debug('Renderdir: %s' % renderdir)
 
-				render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
-				if not render_subdirs[0].exists():
-					# old style - can probably skip this, but keeping it just so that
-					# we can still find very old versions
-					render_subdirs = [Path(renderdir, 'v001/preview')]
+	if check_exists and not renderdir.exists():
+		# parent of version dir doesn't exist, abort
+		return None
+	else:
+		return renderdir
 
-				# Also add Raymond's new spline thing (kardemomme 2021)
-				if 'kardemommeby' in renderdir:
-					render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+def get_subdirs(step, renderdir, dirname_match):
+	"""
+	Returns the subdirectories of the render directory based on the given step,
+	renderdir, and dirname_match.
 
-			else:
-				render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+	If ``step`` is in ('cache_anim', 'assetsim'), it returns the directories
+	according to the old or new style. Otherwise, it returns the
+	subdirectories of the render directory. If ``dirname_match`` is given,
+	it only returns the subdirectories that match the pattern.
+	"""
+	# Splitting find_filesystem_versions() into several functions but doing it in
+	# this ugly way to preserve diffing until refactor is done
+	if step in ('cache_anim', 'assetsim'):
+		# This was changed on Kardemomme and is now the new default:
+		# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
+		# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
 
-				# NEWSTRUCTURE
-				if step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
-					subdirs2 = []
-					for subdir in render_subdirs:
-						if (subdir / 'preview').exists():
-							subdirs2.append(subdir / 'preview')
-						else:
-							subdirs2.append(subdir)
-					render_subdirs = subdirs2
-					LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
+		render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
+		if not render_subdirs[0].exists():
+			# old style - can probably skip this, but keeping it just so that
+			# we can still find very old versions
+			render_subdirs = [Path(renderdir, 'v001/preview')]
 
-		if dirname_match:
-			if '*' not in dirname_match:
-				LOG.warn('dirname_match argument has no wildcards')
-			from fnmatch import fnmatch
-			matched_dirs = []
+		# Also add Raymond's new spline thing (kardemomme 2021)
+		if 'kardemommeby' in renderdir:
+			render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
+
+	else:
+		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
+
+		# NEWSTRUCTURE
+		if step in ('vfx', 'assetsim', 'clothsim', 'hairsim'): # dammit, need a config for this!
+			subdirs2 = []
 			for subdir in render_subdirs:
-				if fnmatch(subdir, dirname_match):
-					LOG.debug('Matched render folder by name: %s' % subdir.name)
-					matched_dirs.append(subdir)
-			render_subdirs = matched_dirs
-		LOG.debug('Found %i render subdirs to scan' % len(render_subdirs))
-		return render_subdirs
+				if (subdir / 'preview').exists():
+					subdirs2.append(subdir / 'preview')
+				else:
+					subdirs2.append(subdir)
+			render_subdirs = subdirs2
+			LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
+
+	if dirname_match:
+		if '*' not in dirname_match:
+			LOG.warn('dirname_match argument has no wildcards')
+		from fnmatch import fnmatch
+		matched_dirs = []
+		for subdir in render_subdirs:
+			if fnmatch(subdir, dirname_match):
+				LOG.debug('Matched render folder by name: %s' % subdir.name)
+				matched_dirs.append(subdir)
+		render_subdirs = matched_dirs
+	LOG.debug('Found %i render subdirs to scan' % len(render_subdirs))
+	return render_subdirs
 
 #@_timing
 def	find_filesystem_versions(step,
-                          render_subdirs,
-                          metadata=None,
-                          minimum_length = 1, # dbconfig
-                          exclude_filetypes=None):
-	""" For example: ::
-
-	  {'exclude_filetypes': None,
-	   'get_dates': True,
-	   'get_size': True,
-	   'metadata': {'path_template': '',
-		            'projectname': u'hakkebakke',
-		            'seqname': u'q001.0',
-		            'shotname': u'q001.0_s004.0',
-		            'step': 'comp'},
-		'minimum_length': 1,
-		'render_subdirs': [Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup'),
-		                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001'),
-		                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
-	   'step': 'comp'}
+							 render_subdirs,
+							 metadata = None,
+							 minimum_length  =  1, # dbconfig
 							 get_stats = True,
+							 exclude_filetypes = None):
+	"""
+	Find filesystem versions of files in the given directories.
+
+	For example: ::
+
+	find_filesystem_versions(
+		exclude_filetypes = None,
+		get_stats = True,
+		metadata = {
+			'path_template': '',
+			'projectname': u'hakkebakke',
+			'seqname': u'q001.0',
+			'shotname': u'q001.0_s004.0',
+			'step': 'comp'
+		},
+		minimum_length = 1,
+		render_subdirs = [
+			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup',
+			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001',
+			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy'
+		],
+		step = 'comp'
+	)
+
+
+	Args:
+		step (str): The step of the production pipeline (e.g. 'comp', 'anim', 'lighting').
+		render_subdirs (list of str or Path): The directories to scan for files.
+		metadata (dict, optional): The metadata associated with the files (default: None).
+			The metadata may contain the following keys:
+			- 'path_template' (str): The template for the path of the files.
+			- 'projectname' (str): The name of the project.
+			- 'seqname' (str): The name of the sequence.
+			- 'shotname' (str): The name of the shot.
+		minimum_length (int, optional): The minimum length of a file sequence (default: 1).
+		get_dates (bool, optional): Whether to get the creation date of the files (default: True).
+		get_size (bool, optional): Whether to get the size of the files (default: True).
+		exclude_filetypes (list of str, optional): The file types to exclude (default: None).
+
+	Returns:
+		A tuple (fileversions, files) containing:
+		- fileversions (list of ``FilesystemVersion``): The filesystem versions found in the directories.
+		- files (list of ``DirEntry``): The files found in the directories.
+
+	Raises:
+		TypeError: If render_subdirs is empty or not a list of strings or Path objects.
+
 	"""
 	if not render_subdirs:
 		raise TypeError('render_subdirs')
@@ -181,12 +224,16 @@ def	find_filesystem_versions(step,
 		if fileversion:
 			##_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
-			LOG.info(('Found %i files - fullres: %i, proxy: %i' \
-			          % (len(files),
-			             fileversion._fullres and len(fileversion._fullres[0].files) or 0,
-			             fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)))
-	LOG.info('Found %i fileversions: %s'
-	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
+			LOG.info(
+				'Found %i files - fullres: %i, proxy: %i' \
+				% (len(files),
+				   fileversion._fullres and len(fileversion._fullres[0].files) or 0,
+				   fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)
+			)
+	LOG.info(
+		'Found %i fileversions: %s'
+		% (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions]))
+	)
 	return fileversions, files
 
 def extract_filesystem_version(imseqs, step='', metadata=None,
@@ -302,6 +349,7 @@ def extract_render_passes(imseqs):
 			return handle_error('Total Fail 3469', locals())
 	return aovs, beauty
 
+"""
 def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 	assert len(EXR.files) == len(JPG.files)
 	assert EXR.frameranges['existing']  == JPG.frameranges['existing']
@@ -338,3 +386,4 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				print(old, '\n', repr(err))
 				return
 	print('-'*100)
+"""

@@ -7,7 +7,7 @@ import json
 # -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
 
 # from dline:
-if __name__=='__main__':
+if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -16,13 +16,10 @@ if __name__=='__main__':
 	startup.startup()
 
 import qshot
-from qshot.qsix import unicode, map2, reload
+from qshot.qsix import unicode, map2
 from qshot import loggers
+
 LOG = loggers.getLogger(__name__)
-
-
-if sys.version_info.major==3:
-	raise qshot.exc.Python3error("This requires studio, which doesnt work with Python 3 yet")
 
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
@@ -40,7 +37,9 @@ except:
 	sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 import studio
 import studio.path_mapping as paths
+
 LOG.debug('Imported studio: %s' % studio)
+
 
 def arseparse():
 	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
@@ -57,6 +56,7 @@ def arseparse():
 	parser.add_argument('-wing', action='store_true')
 	return parser
 
+
 def str_to_list(value):
 	if value:
 		if value.endswith(','):
@@ -65,31 +65,86 @@ def str_to_list(value):
 			return int(value)
 	return value
 
+
 ERRORS = []
 
-def run(project, shots, steps, render_rootdir='', render_dirs=None,
-		set_version_status='', set_task_status='', thumbnails_only=False,
-		manifest='', skip_thumbnails = None, **swallow):
+
+def run(
+    project,  # type: int | str | dict | ProjectEntity | Project
+    shots,  # type: list[int | str | dict | ShotEntity | Shot]
+    steps,  # type: list[str]
+    render_rootdir='',  # type: str
+    render_dirs=None,  # type: list[str]
+    set_version_status='',  # type: list
+    set_task_status='',
+    thumbnails_only=False,
+    manifest='',
+    skip_thumbnails=None,
+    **swallow
+):
+	"""
+	Run a scanner for the specified project and shots.
+
+	Args:
+	``project``:
+		The project to scan. Can be specified by either its id, code - or a qshot
+		project engtity or record.
+	``shots``:
+		A list of shots to scan. Can be specified by either an ids, a codes - or qshot
+		 project entities or records.
+	``steps``:
+		A list of steps to scan for, e.g. ["comp", "fx"].
+	``render_rootdir``:
+		The root directory to scan for renderings. Defaults to '', in which case the
+		directory will be decided by qtemplates.
+	``render_dirs``:
+		A list of directories to scan for renderings. Defaults to None, in which case
+		the scanner will simply look for subdirs to the root folder.
+	``set_version_status``:
+		The status to set the VersionEntity to. Defaults to an empty string.
+	``set_task_status``:
+		The status to set the TaskEntity to. Defaults to an empty string.
+	``thumbnails_only``:
+		If True, only scans for thumbnails. Defaults to False.
+	``manifest``:
+		The path to a manifest file to use. Defaults to an empty string.
+	``skip_thumbnails``:
+		A list of thumbnail versions to skip. Defaults to None.
+
+	Returns:
+	A list of ``Version`` records found during the scan.
+
+	Raises:
+	RuntimeError: If scanning versions failed.
+	"""
+	# Resolve project to an SqlAlchemy record
 	project = api.resolve('Project', args.project)
 
-	if len(steps)==1 and ',' in steps[0]:
-		steps = steps[0].split(',') # fuckit
+	# Check if steps is a comma separated string and convert to list
+	if len(steps) == 1 and ',' in steps[0]:
+		steps = steps[0].split(',')  # fuckit
 
 	# -------------------------------------------------------------------------
+	# If specific shots are provided, resolve them to SqlAlchemy records
 	if args.shots:
 		shots = api.resolve_entities('Shot', args.shots, project=project,
-									 joinedload=['versions','sequence'])
+                                     joinedload=['versions', 'sequence'])
 		LOG.debug('Resolved shots: %s' % shots)
-	else: # fixme: This will run on all shots in movie. Maybe too agressive?
+	else:
+		# If no shots are provided, scan all non-retired shots in the project
 		shots = [s.id for s in project.shots if not s.retired]
 		LOG.debug('Using shot ids: %s' % shots)
 
 	# Trow away the SqlAlchemy instances, as we will reconnect session for each shot
 	project_id = project.id
 	shot_ids = [s.id for s in shots]
+
+	# If render_rootdir is provided, convert any unc paths to driveletter paths
 	if render_rootdir:
 		render_rootdir = paths.driveletter(render_rootdir)
 		LOG.debug('render_rootdir: %s' % render_rootdir)
+
+	# If render_dirs is provided, convert any unc paths to driveletter paths
 	if render_dirs:
 		render_dirs = map2(paths.driveletter, render_dirs)
 		LOG.debug('render_dirs: %s' % render_dirs)
@@ -97,34 +152,40 @@ def run(project, shots, steps, render_rootdir='', render_dirs=None,
 	found_versions = []
 	for shot_id in shot_ids:
 		for step in steps:
+			scan_args = {
+                'project': project_id,
+                'shot': shot_id,
+                'step': step,
+                'render_rootdir': render_rootdir,
+                'render_dirs': render_dirs,
+                'set_version_status': set_version_status,
+                'set_task_status': set_task_status,
+                'thumbnails_only': thumbnails_only,
+                'skip_thumbnails': skip_thumbnails,
+                'manifest': manifest,
+            }
 			try:
-				scan_args = dict(project = project_id,
-								 shot = shot_id,
-								 step = step,
-								 render_rootdir = render_rootdir,
-								 render_dirs = render_dirs,
-								 set_version_status = set_version_status,
-								 set_task_status = set_task_status,
-								 thumbnails_only = thumbnails_only,
-								 skip_thumbnails = skip_thumbnails,
-								 manifest = manifest)
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
 			except ExtractAovError as err:
-				ERRORS.append(err)
+				ERRORS.append((err, scan_args))
 			except qshot.exc.NothingFoundError as err:
-				ERRORS.append(unicode(err))
-		qshot.sql.helpers.replace_sessions() # This may run for so long that db connection is disconnected
+				ERRORS.append((unicode(err), scan_args))
 
+		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time
+		qshot.sql.helpers.replace_sessions()
+
+	# If there were any errors during scanning, print them and raise a `RuntimeError`
 	if ERRORS:
 		for err in ERRORS:
-			print(err)
+			print(err[0])
 		raise RuntimeError('Scanning versions failed')
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
 	if '-wing' in sys.argv or 'dev' in __file__:
 		import qshot
+
 		qshot.wing()
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -132,37 +193,30 @@ if __name__=='__main__':
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
-	import qshot # QShot must be imported AFTER running qshot.startup!
+	import qshot  # QShot must be imported AFTER running qshot.startup!
 	import _qshot_bootstrap
 	from qshot import loggers
 
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
-	_qshot_bootstrap.setup_logging(level=_SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
-	                               add_socket_handler = True,
-	                               add_stdout_handler = True,
-	                               format_template='%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s')
+	_qshot_bootstrap.setup_logging(
+        level=_SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
+        add_socket_handler=True,
+        add_stdout_handler=True,
+        format_template='%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
+    )
 	LOG.debug('Imported Qshot: %s' % qshot)
 
 	from qshot import api
 	import qshot.apps.scan_versions.scan_versions as scan
 	from qshot.apps.scan_versions.helpers import ExtractAovError
-	#--------------------------------------------------------------------------
+
+	# --------------------------------------------------------------------------
 
 	args = arseparse().parse_args()
 	run(**args.__dict__)
 
 """
--project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -set_version_status rev -set_task_status view
-
-
-
--project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -skip_thumbnails -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview"
--project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -skip_thumbnails -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview" -set_version_status rev -set_task_status view
--project kutoppen3 -steps assetsim -shots q005.0_s004.0 -loglevel DEBUG -thumbnail_only -manifest "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview/_submitdata_2022-11-01_19.10.39.json" -render_dirs "N:/kutoppen3/feature/output/assetsim/q005.0/shots/q005.0_s004.0/main/v001/preview"
-
--project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview"
--project heltsuper -steps cache_anim -shots q901.0_s001.0 -loglevel DEBUG -skip_thumbnails -manifest "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview/_submitdata_2022-04-07_21.19.57.json" -render_dirs "//qfile02.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s001.0/main/v001/preview" -set_version_status rev -set_task_status view
--project kutoppen3 -steps preview -shots q002.0_s001.0 q002.0_s002.0 q002.0_s003.0 q002.0_s004.0 q002.0_s005.0 q002.0_s006.0 q002.0_s007.0 q002.0_s008.0 -loglevel DEBUG
+-project pusling -steps assetsim -shots q005.0_s005.0 -loglevel DEBUG -skip_thumbnails -manifest "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview/_submitdata_2023-04-26_08.49.01.json" -render_dirs "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview"
+-project pusling -steps assetsim -shots q005.0_s005.0 -loglevel DEBUG -skip_thumbnails -manifest "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview/_submitdata_2023-04-26_08.49.01.json" -render_dirs "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview" -set_version_status rev -set_task_status view
 
 """
-

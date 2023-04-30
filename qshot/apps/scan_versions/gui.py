@@ -390,8 +390,9 @@ def main(parent, project, shots):
 	app = BatchGuiApp(None, parent, project=project, shots=shots,
 					  what='scan_versions_gui')
 	app.build_gui()
-	from qshot.qt.style import applyQshotStyle
-	applyQshotStyle(app.window)
+	if not parent:
+		from qshot.qt.style import applyQshotStyle
+		applyQshotStyle(app.window)
 	app.window.show()
 	return app
 
