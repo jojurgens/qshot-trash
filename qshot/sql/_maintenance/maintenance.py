@@ -240,19 +240,33 @@ def set_task_code(projectname):
 	return mismatch
 
 def _project_tasks_query(projectname, precommit=True):
-	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
-		              '\nCOUNT(Task.id) AS task_count, Project.status'
-		              '\nFROM Task'
-		              '\nINNER JOIN Project ON Task.project_id = Project.id'
-		              '\nGROUP BY Project.name ORDER BY Project.name')
+	projects_query = (
+		'SELECT Project.project_type, Project.name, Project.code, Project.id,'
+		'\nCOUNT(Task.id) AS task_count, Project.status'
+		'\nFROM Task'
+		'\nINNER JOIN Project ON Task.project_id = Project.id'
+		'\nINNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id'
+		'\nGROUP BY Project.name ORDER BY Project.name'
+	)
 	if projectname:
-		projects_query = projects_query.replace('GROUP BY',
-				                                "WHERE projectname='%s'\n\tGROUP BY"%projectname)
+		projects_query = projects_query.replace(
+			'GROUP BY',
+			(
+				"WHERE projectname='%s'"
+				#" AND TaskGroup.qshot_type IN ('sequence', 'asset')"
+				"\n\tGROUP BY" % projectname
+			),
+		)
 	else:
-		projects_query = projects_query.replace('GROUP BY',
-				                                ("WHERE Project.status='Active'"
-		                                         " AND Task.project_id NOT IN (%s)\n\tGROUP BY"
-		                                        % str(SKIP_PROJECT_IDS)[1:-1]))
+		projects_query = projects_query.replace(
+			'GROUP BY',
+			(
+				"WHERE Project.status='Active'"
+				#" AND TaskGroup.qshot_type IN ('sequence', 'asset')"
+				" AND Task.project_id NOT IN (%s)\n\tGROUP BY"
+				% str(SKIP_PROJECT_IDS)[1:-1]
+			),
+		)
 
 	projects = api.execute_query(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
@@ -602,55 +616,61 @@ def find_dupe_tasks(app=None, project_ids=None):
 	dupes = []
 	dupe_names = []
 	dupes_dict = {}
+	all_taskgroup = {tg.id: tg for tg in api.find('TaskGroup')} # refactor this to use proper joins!
 
 	for project in projects:
 		tm = time.time()
-		all_tasks = api._fnd('Task',
-			                 project_id=project['id']).execute()
+		all_tasks = api._fnd('Task', project_id=project['id']).execute()
 		print('Fetched %i tasks on project %s in %02f sec'
-		      % (len(all_tasks), project['code'], time.time()-tm))
+			  % (len(all_tasks), project['code'], time.time() - tm))
 		tasks = {}
 		for t in all_tasks:
-			if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+			##if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+			##	continue
+			tg = all_taskgroup.get(t.taskgroup_id)
+			if tg and tg.qshot_type.lower() not in ('sequence', 'asset'):
 				continue
+
 			if not t.custom_task:
 				key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
 				tasks.setdefault(key, [])
 				tasks[key].append(t)
 
 		for key, tt in tasks.items():
-			if len(tt)>1:
-				if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
-					dupes.append(tt)
-					for x in tt:
-						dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
-					dupes_dict[key] = tt
+			if len(tt) > 1:
+				##if tt[0].code not in ('vase_texture', 'sewer_texture', 'office_ext_texture', ):
+				dupes.append(tt)
+				for x in tt:
+					dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
+				dupes_dict[key] = tt
 
 	dupe_ids = {}
 	if dupes:
-		#_delete_dupe_tasks(dupes)
+		# _delete_dupe_tasks(dupes)
 		PRINT('Found duplicate tasks')
-		for dupe_set in dupes:
-			PRINT(dupe_set)
+		#for dupe_set in dupes:
+		#	print(sorted(set(['%s/%s/%s' % (x.projectname, x.code, x.taskgroup_id) for x in dupe_set])))
+		#	PRINT(dupe_set)
 		PRINT('')
 		all_ids = []
 		for dupe_set in dupes:
-			PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
-		          % ','.join(map2(str, [x['id'] for x in dupe_set])))
+			PRINT("SELECT id, projectname, code, link_type, status, usernames,"
+				  " retired, updated_at from Task WHERE id IN (%s);"
+				  % ','.join(map2(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
 				all_ids.append(t['id'])
 		PRINT('')
-		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
-	          % ','.join(map2(str, all_ids)))
+		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired,"
+			  " updated_at from Task WHERE id IN (%s)"
+			  % ','.join(map2(str, all_ids)))
 
 		raise MaintenanceError('Duplicate tasks: %s' % all_ids)
 	else:
 		PRINT('Found no dupe tasks')
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('find_dupe_tasks')
+
 """
 def _delete_dupe_tasks(taskgroups):
 	mismatch = []
@@ -675,6 +695,7 @@ def _commit():
 
 
 if __name__=='__main__':
+	task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
-	#find_dupe_tasks()
+	find_dupe_tasks()
 	cleanup_projectname()
