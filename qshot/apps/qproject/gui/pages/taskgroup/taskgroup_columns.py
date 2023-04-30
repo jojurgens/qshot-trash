@@ -29,7 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
-		DEV = False # qshot.DEBUGMODE
+		DEV = qshot.DEBUGMODE
 		columns = [
 		    # code                name                         type    editable  config
 			('project_name',       'Project',                 'str',   False,   {}),

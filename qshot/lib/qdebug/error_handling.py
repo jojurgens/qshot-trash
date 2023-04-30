@@ -1,7 +1,7 @@
 from __future__ import print_function, absolute_import
 import six
 
-__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError']
+__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError', 'HandledError']
 
 import sys
 import traceback
@@ -15,7 +15,7 @@ _log = logging.getLogger('qdebug')
 if 'qshot' in __file__:
 	# Vendorized QDebug version used by QShot
 	from qshot.core.exceptions import HandledError, DebugError
-except:
+else:
 	# Standalone QDebug version
 	class DebugError(Exception):
 		pass

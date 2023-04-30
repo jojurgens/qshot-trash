@@ -133,6 +133,9 @@ def main():
 		PRINT('version_set_sizes')
 		APP.version_set_sizes()
 
+	if 'hello':
+		qshot.report_message('hello from maintenance')
+
 	#if 'taskwork_metadata' in what or what==['all']:
 	#	PRINT('taskwork_metadata')
 	#	APP.taskwork_metadata()

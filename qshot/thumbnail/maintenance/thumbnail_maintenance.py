@@ -78,13 +78,14 @@ def create_missing_thumbnails(projectname, check_exists=False):
 	Checks all versions in a project and attempts to create missing or
 	outdated thumbnails and filmstrips for each version in those lists where
 	either is missing - or the existing ones are older than the current
-	version.
-	"""
-	# Should have been named create_missing_thumbnails_and_filmstrips(), bit that's kind'a long, right?
-	# Print information about the project that the function is currently working on
+	version.""" # chatgpt comments
+
+	# Should have been named create_missing_thumbnails_and_filmstrips(),
+	# but that's kind'a long, right?
+
 	print("create_missing_thumbnails('%s')" % projectname)
 
-	# Query the API to find all versions for the given project, ordered by ID in descending order
+	# Get all versions for the given project, ordered by ID in descending order
 	versions = api._fnd(
 		'Version',
 		[  # ['take_id', 'is', None],

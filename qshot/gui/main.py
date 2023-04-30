@@ -4,6 +4,9 @@ from __future__ import print_function
 __all__ = ['main','QshotWindow']
 
 """
+# Split files:
+C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\_maintenance\maintenance.py
+
 QClock
   FunkyFloat broken
   py3: Row deselectd after form update

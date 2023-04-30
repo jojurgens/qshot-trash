@@ -345,7 +345,7 @@ def task_set_thumbnail_shot(projectname = '',
 	Returns:
 	    list: A list of tuples, each containing the modified task and its new thumbnail,
 		if any changes have been made. Empty list otherwise.
-	"""
+	""" # chatgpt comments/doc
 	tm = time.time()
 	qshot.sql.events.NO_EVENTS2 = not events
 
@@ -721,7 +721,7 @@ def _commit():
 
 
 if __name__=='__main__':
-	task_set_thumbnail_shot()
+	#task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
-	#find_dupe_tasks()
+	find_dupe_tasks()
 	#cleanup_projectname()

@@ -719,8 +719,14 @@ class EntityBase(Base):
 
 	def __repr__(self, columns=None):
 		try:
-			text = u"%s(code='%s', id=%s"\
-				   % (self.__class__.__name__, self.code, self.id)
+			text = (
+				"<{cls}(code='{code}', id={id}"
+				.format(
+					cls = self.__class__.__name__,
+					code = self.code.encode(errors='replace'),
+					id  = self.id
+				)
+			)
 			if columns:
 				columns_str = []
 				for col in columns:
@@ -728,12 +734,12 @@ class EntityBase(Base):
 					if isinstance(v, basestring):
 						v = "'%s'" % v
 					columns_str.append('%s=%s' % (col, v))
-				text += ', %s)' % ', '.join(columns_str)
-			else:
-				text += ')'
+					text += ', %s)' % (', '.join(columns_str)).encode(errors='replace')
+				else:
+					text += ')'
+			return text
 		except:
-			text = super(EntityBase, self).__repr__()
-		return text
+			return super(EntityBase, self).__repr__()
 	__str__ = lambda slf: slf.__repr__()
 
 def _set_id(entity_type, data):
