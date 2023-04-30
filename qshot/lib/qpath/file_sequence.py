@@ -1,12 +1,22 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import unicode, long, map2, range2
+import sys
 
-import os, sys
-import logging
+if __name__=='__main__':
+	import qshot.lib.qpath.file_sequence as fs
+	files = [
+		'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
+		'N:/lystiggjok/seq1.0001.exr', 'N:/lystiggjok/seq1.0002.exr', 'N:/lystiggjok/seq1.0003.exr',
+		'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr',
+	]
+	imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
+	sys.exit(0)
+import os
 
 import qshot
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
+from qshot import loggers
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
@@ -14,7 +24,7 @@ import qshot.projectpaths.resolve as respath
 
 
 MINIMUM_LENGTH = 12
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 class FileSequence(object):
 	'''::
@@ -292,14 +302,28 @@ def extract_sequences(files,
                       return_split = False,
                       get_stats = True,
                       class_ = FileSequence,
-	'''Finds image sequences in a list of files.
+                      exclude_filetypes = None,
+					  ):
+	'''
+	Given a list of files, extracts image sequences from it. ::
+
+       >>> import qshot.lib.qpath.file_sequence as fs
+       >>> files = [
+       ...     'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
+       ...     'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr', 'N:/lystiggjok/seq2.0004.exr'
+       ... ]
+       ...
+       >>> imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
+       >>> imseqs
+       [<FileSequence N:/lystiggjok/seq1.%04d.jpg 1-3>,
+        <FileSequence N:/lystiggjok/seq2.%04d.exr 1-4>]
 
 	Returns a :class:`qshot.lib.qpath.imseq.FileSequence` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
-	#LOG.nag('Extracting file sequences from list of %i files' % len(files))
+	LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
 	if get_stats:
@@ -312,10 +336,10 @@ def extract_sequences(files,
 		raise TypeError('files must be list')
 
 	# Only include files that are of type defined in FILETYPES_IMAGE
-	# These are defined in qpath and are currently:
-	# jpg jpeg png psd gif tif tiff tga dpx exr iff bmp dib cr2 nef dng jp2 jpx tx
+	# These are defined in qpath and are currently # bmp, cr2, dib, dng, dpx, exr, gif,
+	# iff, jp2, jpeg, jpg, jpx, nef, png, psd, tga, tif, tiff, tx
 	#
-	# Could it be useful to only exclude filetypes, so that we don't miss out on
+	# FixMe: Would it be useful to only exclude filetypes, so that we don't miss out on
 	# file types we haven't thought of? And what about cache files?
 	# Exclude files would need to include...
 	# db rv nk; mov mp4 avi etc; .tmp and sooooo on
@@ -359,10 +383,13 @@ def extract_sequences(files,
 			  % (len(imseqs), len(files)))
 	return sorted(imseqs, key=lambda x: x.path.lower())
 
+@qshot.catch_errors
 def _remove_imagemagick_trash(files):
 	for f in files:
+		if not isinstance(f, Path):
+			f = Path(f)
 		if f.name.endswith('+4+300'):
 			try:
 				Path(f.path).remove()
 			except Exception as err:
-				print('Failed to remove '+f)
+				print('Failed to remove %s - %s' % (f, repr(f)))
