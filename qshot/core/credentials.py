@@ -6,6 +6,7 @@ LOG = logging.getLogger('qshot.daniels_funky_wrapper')
 _CREDENITIALS_MODULE = None
 
 def import_credentials():
+	from qshot.lib.helpers import import_file
 	global _CREDENITIALS_MODULE
 	if _CREDENITIALS_MODULE:
 		return _CREDENITIALS_MODULE
@@ -16,6 +17,7 @@ def import_credentials():
 	else:
 		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
+	database_settings = None
 	if CREDENTIALS:
 		from qshot.lib.helpers import import_file
 		database_settings = import_file('database_settings', CREDENTIALS)
@@ -40,21 +42,26 @@ def import_credentials():
 			print('Imported %s #3' % database_settings)
 		sys.path.pop(-1)
 
-	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-		try:
-			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-			import database_settings # type: ignore
-			print('Imported %s #4' % database_settings)
-			sys.path.pop(0)
-		except:
-			database_settings = None
-			print(r"Could not import database credentials. Did someone steal \\storage.qvisten.no?."
-				  " Please tell pipeline/IT")
 	else:
-		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-		import database_settings # type: ignore
-		print('Imported %s #5' % database_settings)
-		sys.path.pop(0)
+		attempts = [
+			os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
+			r'C:\qvisten_pipeline\qshot\database_settings.py',
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
+		]
+
+		for maybe_this in attempts:
+			if os.path.exists(maybe_this):
+				print('try', maybe_this)
+				try:
+					database_settings = import_file('database_settings', maybe_this)
+					if 'DATABASE_SETTINGS' in dir(database_settings):
+						print('Imported %s #4' % maybe_this)
+						break
+				except:
+					print('Failed to import ' + maybe_this)
+
+	if not database_settings:
+		print(r"Could not import database credentials. Please tell Pipe/IT")
 
 	_CREDENITIALS_MODULE = database_settings
 	return database_settings
