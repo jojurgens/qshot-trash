@@ -139,6 +139,7 @@ def get_column_metadata(class_, colname, detailed=True):
 
 			relationship_data = get_relationship_type(class_, name, True)
 			relationship = {
+				'other_side': relationship_data['other_side'].__tablename__,
 				'primaryjoin': [primary_join_first, primary_join_second],
 				'primaryjoin_str': str(primaryjoin_str),
 				'backref': None,
