@@ -645,7 +645,6 @@ def find_notes_by_linked_entity(link_type,
 		_log.debug(link_type)
 
 	Note, Shot = m.Note, m.Shot
-
 	##if link_type=='Cut':
 	##	# Cut page displays Shot notes
 	##	link_type = 'Shot'
@@ -763,13 +762,14 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 		if Path(attach[0]['thumbnail_origin']).exists():
 			if Path(filepath).same(attach[0]['thumbnail_origin']):
 				msg = ('Image already added: %s' % filepath)
+				_log.debug(msg)
 				if error_callback:
 					error_callback(msg)
 					return
 				else:
 					raise RuntimeError(msg)
 
-	# So far, the actual attachments data is simply the thumbnail dict.
+	# TODO: the actual attachments data is simply the thumbnail dict.
 	# This needs to be changed in order to support video files, Rv sessions
 	# and other file types
 	entry = thumbnail_party.create_note_thumbnail(note, filepath)
@@ -778,7 +778,7 @@ def attach_image(note, filepath, error_callback=None, photoshop_annotated=False,
 
 	attachments.append([entry])
 	# sqa attachment validator is called AFTER EventLog creator, wtf?
-	note.attachment = sqh.json_encode(attachments)
+	note.attachment = attachments
 	note.commit()
 	return note, entry
 
@@ -854,7 +854,7 @@ def save_annotated_image(note, attachment, imagefile,
 		thumb['photoshop_annotated'] = True
 
 	attachment.append(thumb)
-	note.attachment = str(all_attachments)
+	note.attachment = all_attachments
 	note.commit()
 
 
@@ -884,12 +884,16 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 			to_keep.append(entry)
 
 	if to_keep:
-		note.attachment = str(to_keep)
+		note.attachment = to_keep
 	else:
 		note.attachment = ''
 
 	if commit:
 		note.commit()
+
+	## Hack: Ensure that thumbnail is switched to existing attachments
+	## Don't think it gets cleared
+	#note.set_thumbnail()
 	return note
 
 ##class Attachment(qshot.sdict):
