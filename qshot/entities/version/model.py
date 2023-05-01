@@ -182,15 +182,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		return {}
 	_version_get_metadata = get_metadata
 
-	@sq.orm.validates('shots') # huh?
-	def _validate_shots(self, key, value):
-		if not self.project and value:
-			if isinstance(value, Shot):
-				self.project = value.project
-			else:
-				self.project = value[0].project
-		return value
-
 	@sq.orm.validates('shot')
 	def _validate_shot(self, key, value):
 		if value:

@@ -69,6 +69,60 @@ def set_entity_count(entity_types=ENTITY_TYPES, project_ids=None):
 	print('Updated %i projects in %i seconds' % (len(qshot_project_ids), time.time()-total_time))
 
 
+def set_taskgroup_count(entity_types=ENTITY_TYPES, project_ids=None):
+	"""
+	Set ``taskgroup_count`` on ``TaskGroupDefault``.
+	"""
+	countquery = """SELECT /* hello: 2ee21 */
+	tgdef.version AS code,
+	tgdef.id as id,
+	tgdef.code as code,
+	count(tg.id) as count
+FROM
+	taskgroup AS tg
+	left outer JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
+group by tgdef.id"""
+	count = execute_query(countquery)
+
+	execute_query('UPDATE TaskGroupDefault SET taskgroup_count=0')
+	for c in count:
+		update_stmnt = ('UPDATE TaskGroupDefault SET taskgroup_count=%i WHERE id=%i'
+						% (c['count'], c['id']))
+		execute_query(update_stmnt)
+
+def set_taskwork_count(entity_types=ENTITY_TYPES, project_ids=None):
+	"""
+	Set ``taskwork_count`` on ``TaskGroup``.
+	"""
+	tm = time.time()
+
+	countquery = (
+		'SELECT taskgroup_id, count(*) AS count, sum(hours) as total'
+		' FROM TaskWork'
+		' WHERE retired=0 AND taskgroup_id IS NOT NULL'
+		' GROUP BY taskgroup_id'
+	)
+	count = execute_query(countquery)
+	print('Fetched {} taskgroups in {:.1f} seconds'.format(len(count), time.time()-tm))
+
+	tm = time.time()
+	execute_query('UPDATE TaskGroup SET taskwork_count=0, taskwork_total=0')
+	print('Reset taskgroups in {:.1f} seconds'.format(time.time()-tm))
+
+	tm = time.time()
+	for c in count:
+		c['total'] = c['total'] or 0
+		c['count'] = c['count'] or 0
+		update_stmnt = (
+			'UPDATE TaskGroup'
+			' SET taskwork_count={count}, taskwork_total={total:.3f}'
+			' WHERE id={taskgroup_id}'
+		).format(**c)
+		execute_query(update_stmnt)
+
+	print('Updated {} taskgroups in {:.1f} seconds'
+		  .format(len(count), time.time()-tm))
+
 
 
 if __name__=='__main__':

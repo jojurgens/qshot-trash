@@ -63,7 +63,7 @@ if 1:
 			qshot.RAISE_HELL('state no str')
 			return
 
-		guiState = self.state = self._noteGuiState = GuiState(state)
+		guiStateObjectTest = GuiState(state)
 
 		self._nag("set_create_note_mode - state='%s'" % state)
 
@@ -71,29 +71,29 @@ if 1:
 		isNotePage = self.config_page['page_type']=='Note'
 
 		if state == 'saving_note':
-			guiState.enableMainPanel = False
+			guiStateObjectTest.enableMainPanel = False
 			panel.setEnabled(False)
 			self.STATE = state
 			return
 		else:
-			guiState.enableMainPanel = True
+			guiStateObjectTest.enableMainPanel = True
 			panel.setEnabled(True)
 
 		if state=='email':
-			guiState.show_email_form = True
+			guiStateObjectTest.show_email_form = True
 			self.emailForm.showMailWidget()
 			return
 		else:
-			assert guiState.show_email_form is not True
+			assert guiStateObjectTest.show_email_form is not True
 			if self.emailForm.isVisible():
-				guiState.show_email_form = False
+				guiStateObjectTest.show_email_form = False
 				self.emailForm.hide()
 
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
 		                 'edit_note', 'add_reply', 'no_visible'):
 			raise qshot.exc.ArgumentError('state=%s' % state)
 
-		guiState.showNewNoteBox = state!='no_entity' and not isNotePage
+		guiStateObjectTest.showNewNoteBox = state!='no_entity' and not isNotePage
 		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
 		# no entity loaded, or entity has no notes
@@ -104,11 +104,11 @@ if 1:
 			          '_row6_toolsEditClose',      '_row8_writeReply',):
 				getattr(self.gui, k).setVisible(False)
 
-		guiState.showToolsEditClose = (
+		guiStateObjectTest.showToolsEditClose = (
 			state in ('no_visible','no_notes')
 			and self.NoteApp._i_haz_paste_lol() is not None
 		)
-		self.gui._row6b_toolsEditClose.setVisible(guiState.showToolsEditClose)
+		self.gui._row6b_toolsEditClose.setVisible(guiStateObjectTest.showToolsEditClose)
 
 		# scroll bar visibility
 		if state in ('no_notes', 'no_entity', 'create_note', 'no_visible'):
@@ -206,8 +206,9 @@ if 1:
 		else:
 			self.gui.combo_state.setStyleSheet('color:grey')
 
-		self.STATE = state
-		if self.STATE != self._noteGuiState.current_state:
-			qshot.RAISE_HELL('state')
 
 		self.gui.attachedFilesWidget.setVisible(not hide_attached_files)
+
+		self.STATE = state #read_note
+		#if self.STATE != guiStateObjectTest:
+		#	qshot.RAISE_HELL('state')
