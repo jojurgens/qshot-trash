@@ -43,7 +43,9 @@ from .base import DeclarativeBase, Base, EntityBase
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh
+from . import validators
 from .config import LAZYLOAD as _LAZYLOAD
+from .schema import SCHEMA
 
 if qshot.TYPE_CHECKING:
     import qshot.thumbnail
@@ -406,6 +408,34 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	current_step = sq.Column(sq.String(32))
 
+	#@sq.orm.validates('code')
+	def _validate_code2(self, key, value):
+		'''Update ``seqname`` value on all entitities that are linked to this Sequence and have a seqname column'''
+		old_value = self.code
+		seq_schema = SCHEMA['Sequence']
+		relationship_attrs = [x for x in seq_schema.values()
+		                      if x['relationship']
+		                      and x['name'] not in ('created_by', 'updated_by')]
+		for rel in relationship_attrs: # rel = seq_schema['shots']
+			other_side = SCHEMA[rel['relationship']['other_side']]
+			if 'seqname' in other_side.keys():
+				for seq_schema in relationship_attrs: # rel = seq_schema['shots']
+					other_side_records = self[rel['name']]
+					for rec in other_side_records:
+						if rec.seqname != value:
+							rec.seqname = value
+
+		for t in self.tasks:
+			if t.code.startswith(old_value+'_'):
+				t.code = t.code.replace(old_value+'_', value+'_')
+		return value
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		""" Update ``seqname`` value on all entitities that are linked to this Sequence
+		and have a seqname column"""
+		validators.set_cached_name_attrs(self, 'seqname', value)
+		return value
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_audio(self, key, value):
@@ -591,6 +621,13 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		audio_created      = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		""" Update ``seqname`` value on all entitities that are linked to this Sequence
+		and have a seqname column"""
+		validators.set_cached_name_attrs(self, 'shotname', value)
+		return value
 
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
@@ -1356,6 +1393,11 @@ class Task(_b.EntityBase, DeclarativeBase,
 			# Looks like default value isnt being set
 			self.usernames = ''
 			self._usernames_debug = 'before_insert 0'
+
+		if not self.link_type:
+			# Let's just assume this is a project activity task - so that we avoid
+			# errors in QCLock. Need to clean this up later
+			self.link_type = 'Qore'
 
 	code        = sq.Column(sq.Unicode(2048))
 	step        = sq.Column(sq.String(32), default='')
