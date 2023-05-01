@@ -177,28 +177,28 @@ def _test_versiondata():
 					raise AssertionError(r"%s: Expected '%s, got '%s' (%s)"
 										 % (k, v, data[k], path))
 
-	_do_test(r'\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+	_do_test(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 			 projectname='kutoppen3', step='preview', seq='q002.0', shot='q002.0_s002.0', layer='main', version_number='v003')
 
 	_do_test(r'N:\kutoppen3\feature\output\layout\q001.5\shots\q001.5_s001.0\v001\preview',
 			 projectname='kutoppen3', step='layout', seq='q001.5', shot='q001.5_s001.0', layer='main', version_number='v001')
 
-	_do_test(r'\\storage\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
+	_do_test(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
 			 step='layout', seq='q001.5', shot='q001.5_s001.0', layer='bolle', version_number='v001')
 
-	_do_test(r'\\storage\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
+	_do_test(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
 			 step='layout', seq='q001.5', shot='q001.5_s001.0', layer='balle', version_number='v123')
 
 	try:
-		get_versiondata(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+		get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
 	except ResolvePathError as err:
 		assert str(err).startswith('Incomplete version path')
 	try:
-		get_versiondata(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+		get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
 	except ResolvePathError as err:
 		assert str(err).startswith('Incomplete version path')
 
-	_do_test(r'\\storage.qvisten.no/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
+	_do_test(r'\\storage.qvisten.no/film/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
 			 projectname='kutoppen3', step='preview', seq='q901', shot='q901_s003', layer='bikkjeburger', version_number='v123')
 
 	_do_test(r'N:\heltsuper\feature\output\render\q046.0\shots\q046.0_s004.0\bg-v003',
@@ -221,7 +221,7 @@ def _test_versiondata():
 	_do_test(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png",
 			 step='cache_anim', shot='q007.0_s003.0', layer='main', version_number='v001',
 			 tail='preview/q007.0_s003.0_cache_anim_v001.03021.png')
-	_do_test(r'\\storage\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+	_do_test(r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 			 step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 			 tail='preview')
 
@@ -234,9 +234,9 @@ def _test_resolve_version():
 	# database as of August 2022, and will eventually start failing when we
 	# archive projects to different servers
 
-	vrs_api = resolve_version(r'\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003')
+	vrs_api = resolve_version(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003')
 
-	vrs_sqa = resolve_version(r'\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+	vrs_sqa = resolve_version(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
 							  sqlalchemy=True)
 	assert str(vrs_api).startswith('<VersionEntity')
 	assert str(vrs_sqa).startswith('Version(')
@@ -244,8 +244,8 @@ def _test_resolve_version():
 	resolve_version(r'N:\kutoppen3\feature\output\layout\q001.5\shots\q001.5_s001.0\v001\preview',
 			 projectname='kutoppen3', step='layout', seq='q001.5', shot='q001.5_s001.0', layer='main', version_number='v001')
 
-	assert resolve_version(r'\\storage\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview') is None
-	assert resolve_version(r'\\storage\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview') is None
+	assert resolve_version(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview') is None
+	assert resolve_version(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview') is None
 
 
 	resolve_version(r'N:\heltsuper\feature\output\render\q046.0\shots\q046.0_s004.0\bg-v003',
@@ -267,7 +267,7 @@ def _test_resolve_version():
 	resolve_version(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png",
 					step='cache_anim', shot='q007.0_s003.0', layer='main', version_number='v001',
 					tail='preview/q007.0_s003.0_cache_anim_v001.03021.png')
-	resolve_version(r'\\storage\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+	resolve_version(r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
 					step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
 					tail='preview')
 

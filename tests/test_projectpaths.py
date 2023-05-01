@@ -4,9 +4,14 @@ Most of these tests work against the production database, not a fake SqLite db,
 so care should be taken not to change or add any data with these tests.
 Several tests also require the Qvisten file server to be avilable
 """
-import os
+import os, sys
 import unittest
 os.environ['RUNNING_UNITTEST'] = 'True'
+
+sys.path.insert(0, os.path.dirname(__file__))
+import _bootstrap
+_bootstrap.unittesting_bootstrap(sqlite=False)
+sys.path.pop(0)
 
 import qshot.projectpaths.assetpath2 as asp2
 import qshot.projectpaths.resolve_path_old as r1

@@ -200,8 +200,8 @@ def _test_resolve_project():
 
 	# hm, passing ONLY projectdir as unc wiythout domain,  and getting
 	# correct unc root back WITH domain
-	assert split_projectdir(r'\\stOrage.qviSten.NO/kutoppen3\\feature///\\\/') \
-		   == ('//storage.qvisten.no/kutoppen3/feature', '')
+	assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
 
 def _test_split_projectdir():
 	split_projectdir(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png") \
@@ -227,15 +227,15 @@ def _test_split_projectdir():
 		   == ('K:/aukrust/2021_tidende', 'asset')
 	assert split_projectdir(r'K:\aukrust\2021_tidende/') \
 		   == ('K:/aukrust/2021_tidende', '')
-	assert split_projectdir(r'\\stOrage.qviSten.NO/kutoppen3\\feature///\\\/') \
-		   == ('//storage.qvisten.no/kutoppen3/feature', '')
+	assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
 
 	# and NOW the tricky part
 	assert split_projectdir(r'k:\aukrUst\/2021_TIDENDE/asset/caseSensitivitySucks.ma') \
 		   == ('K:/aukrust/2021_tidende', 'asset/caseSensitivitySucks.ma')
-	assert split_projectdir(r'\\storage.qvisten.no/kutoppen3\\feature\output\layout'
+	assert split_projectdir(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout'
 							r'\q001.5\shots\q001.5_s001.0\Bolle-v001\preview') \
-		   == ('//storage.qvisten.no/kutoppen3/feature',
+		   == ('//storage.qvisten.no/film/kutoppen3/feature',
 			   'output/layout/q001.5/shots/q001.5_s001.0/Bolle-v001/preview')
 
 if __name__=='__main__':
