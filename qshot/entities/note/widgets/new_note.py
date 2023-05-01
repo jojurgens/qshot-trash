@@ -193,7 +193,6 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 				noteWidget.edit_area.popups['subject_length_warning'].hide()
 
 	def keyPressEvent(self, event):
-		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress \
 		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.enterKeyPressed.emit()
@@ -220,7 +219,6 @@ class ReplyWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(ReplyWidget, self).__init__(parent)
-		self.log.debug('')
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
@@ -231,7 +229,6 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui.f_id.hide()
 
 	def loadReply(self, reply):
-		box = self
 		gui = self.gui
 		gui.f_author.setText(reply['author']+'   ')
 		gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
@@ -241,8 +238,12 @@ class ReplyWidget(QtGui.QWidget):
 
 		self.show()
 		size = gui.f_content.sizeHint()
-		self.setMinimumHeight(size.height() + 50)
-		#print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
+		gui.f_content.setMinimumHeight(size.height()+20)
+		self.setMinimumHeight(size.height() + 30)
+		self.setMaximumHeight(size.height() + 30)
+		if qshot.DEBUGMODE:
+			self.setToolTip('height: %i' % self.height())
+			print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
 
 
 """
