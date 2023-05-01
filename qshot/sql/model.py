@@ -1004,6 +1004,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('attachment')
 	def _validate_attachment(self, key, value):
+		# FixMe: Thumbnail remains when clearinvg thumbnail (I think)
 		self._set_note_thumbnail(value)
 		text = sqh.json_encode(value)
 		return text

@@ -15,13 +15,14 @@ For testing with SqLite, pass ``-sqlite`` or set ``QSHOT_SQLITE=1``. To
 persist the SqLite database to disk, also pass -sqllite_file <path> or set
 ``QSHOT_SQLITE_FILE=<path>``. Note that not all of Qshot will work
 properly with SqLite unless you do this.
+
+| Cmd arg     | Env var          | Info                        |
+| ----------- | ---------------- | ----------------------------|
+| database    | QSHOT_DATABASE   | MySQL URL                   |
+| testdb      | QSHOT_TEST_DB    | Use test database           |
+| sqlite      | QSHOT_SQLITE     | Use SQLite                  |
+| sqlite_file | QSHOT_SQLITE_FILE| Path to SQLite db file      |
 """
-#|Cmd arg   | Env var |  Info
-#|--|--|--|
-#| database | QSHOT_DATABASE|   booger
-#| testdb| QSHOT_TESTDB|   fuckface
-#| sqlite| QSHOT_SQLITE|   Make a wild guess
-#| sqlite_file| QSHOT_SQLITE_FILE|   Path to SQLite database
 
 from __future__ import print_function, absolute_import
 import os
@@ -35,7 +36,7 @@ SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
 	'user': 'qshot_user',
-	'password': 'brusen-dyrket-Qvisten-99', # fuckit - too much hassle otherwise
+	'password': 'brusen-dyrket-Qvisten-99', # too much hassle to hide this at the moment
 	'port': 3306,
 	'db_name': 'qshot4'
 }

@@ -17,7 +17,7 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True):
 		sys.path.insert(2, root)
 
 	import _qshot_bootstrap
-	_qshot_bootstrap.setup_test_environment()
+	_qshot_bootstrap.setup_test_environment(sqlite=sqlite)
 
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True

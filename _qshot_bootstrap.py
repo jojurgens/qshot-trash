@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta9'
+__version__ = '3.11.1-beta10'
 
 
 try:
@@ -538,7 +538,7 @@ def setup_test_environment(username='', sqlite=True):
 	if sqlite:
 		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
-	DatabaseConfig(sqlite=True).init()
+	DatabaseConfig(sqlite=sqlite).init()
 
 	import qshot.startup
 	user = qshot.startup.create_default_user(name=username)

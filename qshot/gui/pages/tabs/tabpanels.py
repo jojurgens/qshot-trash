@@ -61,7 +61,7 @@ class NoteTab(PagePanel):
 
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		#if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# BUG 2022: Seems note panel may be loaded by both
 		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
 		if not parentPageData:

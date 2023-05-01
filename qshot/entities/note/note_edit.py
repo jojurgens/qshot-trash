@@ -185,6 +185,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
+
+		# Remove some debug colors used in ui file
+		for w in (
+			gui.noteAttachmentsWidget_placeholder,
+			gui._replyBoxes_placeholder,
+			gui.attachedFilesWidget
+		):
+			w.setStyleSheet('')
+
 		self.setContentsMargins(0,0,0,0)
 		self.gui.combo_step.view().setMinimumWidth(100)
 		# Hide this for now. Have a fix for it in another branch...
@@ -320,7 +329,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._nag('')
 		butt = attachment_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
-		self.gui.noteAttachmentsWidget.setStyleSheet('background-color:yellow')
 		self.picture_boxes.append(butt)
 
 		butt.thumbnailButtonSignal.connect(self.note_signal)
@@ -342,7 +350,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if step and stepCombo.currentText().lower() != step['code']:
 			stepCombo.set_value(step['code'], blockSignals=True)
-			originalPalette = stepCombo.palette()
 
 			self.gui._label_step.setStyleSheet('color:yellow')
 			stepCombo.setStyleSheet('color:yellow')

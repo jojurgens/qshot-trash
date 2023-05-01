@@ -149,7 +149,6 @@ WHERE
 	AND TaskWork.date >= :start_date
 	AND TaskWork.date <= :end_date
 	AND User.id = :user_id
-	AND project_id != :exclude_project
 GROUP BY taskwork.id
 ORDER BY TaskWork.code DESC
 
@@ -230,7 +229,7 @@ def get_taskworks(start_date = None, # type: dt.date | dt.datetime | str | None
 				  engine=None,       # type: sqlalchemy.engine.base.Engine | None
 				  connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
 				  close=True,        # Close the database connection after the query is executed
-				  exclude_ammefri = True
+				  exclude_ammefri = False
 				  ):
 	LOG.debug("get_taskworks(start_date='{start_date}', end_date='{end_date}',"
 			 " user_id={user_id})".format(**locals().copy()))
@@ -242,13 +241,18 @@ def get_taskworks(start_date = None, # type: dt.date | dt.datetime | str | None
 		# Raise if sqlite version is < 3.32.0
 		_sqlite_check()
 
+	querystr = TASKWORK_QUERY
 	params = {
 	    'start_date': start_date,
 	    'end_date': end_date,
 	    'user_id': user_id
 	}
 	if exclude_ammefri:
-		params['exclude_project'] = 1630
+		querystr = querystr.replace(
+			'AND User.id = :user_id',
+			'AND User.id = :user_id AND TaskWork.project_id != 1630'
+		)
+
 	# If no connection is specified, get one from SqlAlchemy
 	if connection is None:
 		if engine is None:

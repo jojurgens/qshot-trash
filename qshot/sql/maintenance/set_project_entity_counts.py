@@ -103,8 +103,13 @@ def set_taskwork_count(entity_types=ENTITY_TYPES, project_ids=None):
 		' GROUP BY taskgroup_id'
 	)
 	count = execute_query(countquery)
+	print('Fetched {} taskgroups in {:.1f} seconds'.format(len(count), time.time()-tm))
 
+	tm = time.time()
 	execute_query('UPDATE TaskGroup SET taskwork_count=0, taskwork_total=0')
+	print('Reset taskgroups in {:.1f} seconds'.format(time.time()-tm))
+
+	tm = time.time()
 	for c in count:
 		c['total'] = c['total'] or 0
 		c['count'] = c['count'] or 0
@@ -115,7 +120,8 @@ def set_taskwork_count(entity_types=ENTITY_TYPES, project_ids=None):
 		).format(**c)
 		execute_query(update_stmnt)
 
-	print('Updated %i taskgroups in %i seconds' % (len(count), time.time()-tm))
+	print('Updated {} taskgroups in {:.1f} seconds'
+		  .format(len(count), time.time()-tm))
 
 
 

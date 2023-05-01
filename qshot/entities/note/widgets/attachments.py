@@ -16,6 +16,7 @@ import qshot.entities.note as note_init
 from qshot.lib import helpers as h
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
+import qshot.qt.qtwidgets2 as qtw
 import qshot.sql.helpers as sqh
 
 _COLORS = qshot.qt.style.colors.accordion
@@ -138,20 +139,25 @@ class _ThumbnailMenu(QtGui.QMenu):
 	def showAttachment(self, original=True):
 		self._log.debug('')
 		thm = self.parent().THUMBNAIL[0]
-		from qshot import Path
-		orig, cache = (stupidPathFailFix(thm['thumbnail_origin']),
-					   stupidPathFailFix(thm['thumbnail_source']))
+		orig, cache = (
+			stupidPathFailFix(thm['thumbnail_origin']),
+			stupidPathFailFix(thm['thumbnail_source'])
+		)
 		if original:
 			if orig.exists():
 				orig.selectfile()
 			else:
 				if cache:
-					QtGui.QMessageBox.warning(self, 'File not found',
-			                          "Could not find %s. Showing QShot's cached copy o the file" % orig)
+					QtGui.QMessageBox.warning(
+						self, 'File not found',
+						"Could not find %s. Showing QShot's cached copy o the file" % orig
+					)
 					cache.selectfile()
 				else:
-					QtGui.QMessageBox.warning(self, 'File not found',
-			                          "Could not find %s" % orig)
+					QtGui.QMessageBox.warning(
+						self, 'File not found',
+						"Could not find %s" % orig
+					)
 		else:
 			cache.selectfile()
 
@@ -178,7 +184,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.mouseIsOver = False
 		#self.menu = _ThumbnailMenu(self)
 		#self.setMenu
-		here = os.path.dirname(__file__)
 
 		self._icons = {
 		    'brush': QtGui.QPixmap(qshot.ROOT+r'\entities\note\ui\icons\Paintbrush.png'),
@@ -794,6 +799,7 @@ class AttachedFilesWidget(QtGui.QWidget):
 	This is NOT the same as the attcachment drop target widget
 	"""
 	openAttachedFile = QtCore.Signal(dict)
+	revealAttachedFile = QtCore.Signal(dict)
 
 	def __init__(self, parent):
 		super(AttachedFilesWidget, self).__init__(parent)
@@ -803,8 +809,6 @@ class AttachedFilesWidget(QtGui.QWidget):
 		self.setStyleSheet('')
 
 	def setStuff(self, note):
-		if qshot.DEBUGMODE:
-			self.setStyleSheet('background-color:green')
 		if note.get('attached_files'):
 			files = sqh.json_decode(note['attached_files'])
 		else:
@@ -828,15 +832,25 @@ class AttachedFilesWidget(QtGui.QWidget):
 			label.clicked.connect(self.openAttachedFile)
 			self._labels.append(label)
 			self.mainLayout.addWidget(label)
+			# we need an open button, but that will have to wait
+			##with qtw.HBoxLayout(margins=0) as lay:
+			##	label = AttachedFileLabel(self,
+			##							  clicked=self.openAttachedFile)
+			##	self._labels.append(label)
+			##	qtw.PushButton(self,
+			##				   text='o',
+			##				   maximumWidth=25,
+			##				   clicked=self.revealAttachedFile)
+			##self.mainLayout.addLayout(lay)
 		return self._labels[i]
 
 
-class AttachedFileLabel(QtGui.QLabel):
+class AttachedFileLabel(qtw.Label):
 	clicked = QtCore.Signal(dict)
 
-	def __init__(self, parent):
-		super(AttachedFileLabel, self).__init__(parent)
-		#self.setStyleSheet('color:lightblue; font-size:13px')
+	def __init__(self, parent, **kwargs):
+		super(AttachedFileLabel, self).__init__(parent, **kwargs)
+		self.setStyleSheet('color:lightblue; font-size:13px')
 		self._fileData = None
 		self.setTextInteractionFlags(Qt.TextBrowserInteraction)
 		self.setOpenExternalLinks(True)
@@ -845,7 +859,9 @@ class AttachedFileLabel(QtGui.QLabel):
 	def setFileData(self, fileData):
 		self._fileData = fileData
 		if fileData:
-			self.setText('<img src=":/stuff/attach.png"><span style="color:lightblue; font-size:13px">%s</span>' % Path(fileData['source_path']).name)
+			self.setText('<img src=":/stuff/attach.png">'
+						 '<span style="color:lightblue; font-size:13px">%s</span>'
+						 % Path(fileData['source_path']).name)
 			#self.setText(Path(fileData['source_path']).name)
 		else:
 			self.setText('')
@@ -856,7 +872,9 @@ class AttachedFileLabel(QtGui.QLabel):
 		self.setStyleSheet('color:lightgreen; font-size:12px')
 		self.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
-		QtCore.QTimer.singleShot(2000, lambda: self.setCursor(Qt.ArrowCursor))
-		QtCore.QTimer.singleShot(2000, lambda: self.setStyleSheet('color:lightblue; font-size:12px'))
+		QtCore.QTimer.singleShot(
+			2000, lambda: self.setCursor(Qt.ArrowCursor))
+		QtCore.QTimer.singleShot(
+			2000, lambda: self.setStyleSheet('color:lightblue; font-size:12px'))
 
 

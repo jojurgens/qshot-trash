@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import absolute_import
-from qshot.qsix import basestring, reload, long
+from qshot.qsix import basestring, reload, long, unicode
 
 import six
 import datetime as dt
@@ -725,7 +725,7 @@ def json_encode(data, force_json=False): # type: ignore
 	return text
 
 
-def json_decode(data, force_json=False): # type: ignore
+def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	import datetime # type: ignore
 	from qshot import Path # type: ignore
 	try:
@@ -737,12 +737,16 @@ def json_decode(data, force_json=False): # type: ignore
 			data = _json.loads(data.replace("'", '"'))
 			return data or {}
 		except:
-			qshot.report_exception(level='warn')
-			return {}
+			if errors=='warn':
+				qshot.report_exception(level='warn')
+				return {}
+			elif errors=='strict':
+				# Once more, in anger
+				_json.loads(data.replace("'", '"'))
 
 def json_serialize(obj):
 	if isinstance(obj, dt.datetime):
-		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+		return obj.strftime('%Y-%m-%d %H:%M:%S.%f')
 	elif isinstance(obj, qshot.Path):
 		return unicode(obj).replace('\\', '/')
 	return obj
