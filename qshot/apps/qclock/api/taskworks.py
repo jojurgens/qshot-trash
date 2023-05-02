@@ -100,6 +100,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		        'tw_date': d,
 		        'tw_hours': 0,
 		        'placeholder': True,
+				'tw_status': '',
 		        'hello': '320292j'
 		    })
 		    for d in week_dates

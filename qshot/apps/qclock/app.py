@@ -70,6 +70,7 @@ if TYPE_CHECKING:
 	from . import datatypes
 	from .api.taskworks import QClockRow
 	from .api.mega_shitball_query import TaskWorkEntry
+	from .gui import window as win
 
 
 class QClock(app_core.App):
@@ -544,7 +545,10 @@ class CallbackHell(object):
 	removed once we're done with Qore"""
 	_log = loggers.getLogger(__name__ + '.CallbackHell')
 
-	def __init__(self, app, window):
+	def __init__(self,
+				 app, # type: QClock
+				 window # type: win.QClockWindow
+				 ):
 		self.app, self.window = app, window
 
 	def _weekview_edited(self,
@@ -558,19 +562,19 @@ class CallbackHell(object):
 		row = rows[0]
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
-		dayEntry = row.qr_days[daystr]
-		currentValue = dayEntry.tw_hours
+		dayEntry = row.qr_days[daystr] # type: TaskWorkEntry
+		_debug_day = dayEntry.__dict__ # type: ignore
+		#currentValue = dayEntry.tw_hours
 
 		if not dayEntry['activity']:
-			qshot.RAISE_HELL('wsk2-2-e')
-			try:
-				self.sync_tasks(force_error='Unknown or closed activity')
-			except:
-				# The above should always fail, but we need to refresh before
-				# we can raise the error, in order to avoid an infinite save/fail
-				# loop when call to save comes from form
-				self.refresh_context(qclock_entries=True)
-				six.reraise(*sys.exc_info())
+			self.app.show_error('This timelog entry has no connected activity.'
+								' Please tell pipe')
+			return
+
+		if dayEntry.tw_status=='locked':
+			self.app.show_warning('This timelog entry has been locked.'
+								  ' Please talk to your line producer if you need to edit it')
+			return
 
 		params = {
 			'what': what,
@@ -578,12 +582,12 @@ class CallbackHell(object):
 			'value': value,
 			'task': qshot._entity_hash(rows[0].qr_task),
 			'date': rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
-			#'data_type': row.qr_data_type
 		}
 		if qshot.REST:
 			work = qshot.request('qclock/save_taskworks', params)
 		else:
 			work = write.save_taskworks(**params)
+		LOG.debug('Saved TaskWork %i' % work['id'])
 
 		self._trigger_tidsbanken_sync(params)
 
@@ -633,6 +637,7 @@ class CallbackHell(object):
 				'params': params
 			})
 			qshot.report_exception()
+
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
@@ -795,7 +800,6 @@ def window_factory(parent = None,
 	qclock_app.window = window
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
-	window.submitSignal.connect(lambda x: qclock_app.sync_tasks())
 	window.resize(900, 700)
 
 	if filters:
