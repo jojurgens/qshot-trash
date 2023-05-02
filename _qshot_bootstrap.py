@@ -424,14 +424,14 @@ _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
-ERRORLOGGER = True #USERNAME != 'jo.jurgens' or sys.platform=='darwin'
+ERRORLOGGER = USERNAME != 'jo.jurgens' or 'master' in __file__
 del _executable
 
 # =============================================================================
 
 _BACKGROUND_IMPORTS = False
 
-def background_import():
+def background_import(no_thread=False):
 	"""
 	Connect to the database and import Qshot and Qload in a QThread,
 	for slightly faster loading in Maya. ::
@@ -450,6 +450,13 @@ def background_import():
            time.sleep(1)
        qapp.exec_()
 	"""
+	#if __name__ == '__main__':
+	#	background_import(no_thread=False)
+	#	while 1:
+	#		tm = time.time()
+	#		time.sleep(0.1)
+	#		print(round(time.time()-tm, 2))
+
 	from qshot.qt import QtGui, Qt, QtCore
 	class BackgroundImportThread(QtCore.QThread):
 		def run(self):
@@ -481,11 +488,14 @@ def background_import():
 			                                         x))
 			#time.sleep(5)
 			self.tm = time.time()
-
 	global _BACKGROUND_IMPORTS
 	if not _BACKGROUND_IMPORTS:
 		thread = BackgroundImportThread()
-		thread.start()
+
+		if no_thread:
+			thread.run()
+		else:
+			thread.start()
 		_BACKGROUND_IMPORTS = True
 		return thread
 

@@ -13,6 +13,7 @@ import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock import config as clockconfig
+qshot.RAISE_HELL("Totally deprecated")
 
 if qshot._RUNNING_QCLOCK:
 	from qshot.apps.qclock import app
@@ -149,6 +150,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceToolbar, self).__init__(parent)
+		qshot.RAISE_HELL("Totally deprecated")
 		self.setObjectName('Qclock-MegaNiceToolbar')
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT
@@ -319,7 +321,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 				'step': values['step'],
 				'date': self._date
 			}
-			work, new = create_taskwork_entry(**args)
+			work, new = create_taskwork_entry(**args) # probably very deprecated
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
@@ -350,7 +352,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 				                                       pprint.pformat(args), '.'*100))
 			_log1(msg, LOG)
 
-			work, new = create_taskwork_entry(**args)
+			work, new = create_taskwork_entry(**args) # probably very deprecated
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
@@ -475,7 +477,7 @@ class UserTasksCombo(RecentTasksCombo):
 		else:
 			return clockread.user_tasks(user_id)
 
-def create_taskwork_entry(user, entity, step, date):
+def create_taskwork_entry(user, entity, step, date):  # probably very deprecated
 	import qshot.api.taskwork
 	reload(qshot.api.taskwork)
 	args = {

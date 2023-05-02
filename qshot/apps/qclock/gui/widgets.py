@@ -31,7 +31,9 @@ class Header(QtGui.QWidget):
 		self.ui.logoButton.setIcon(qicons.launcher.clockmelt.QIcon)
 		self.ui.reloadButton.setIcon(qicons.actions.reload.QIcon)
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
-		self.ui.logoButton.clicked.connect(lambda: logoButtonCLicked)
+		def logoButtonCLicked(*x):
+			raise Exception('foo barf')
+		self.ui.logoButton.clicked.connect(logoButtonCLicked)
 
 		if qshot.config._GDPR:
 			self.ui.userCombo.setup(user['login'])

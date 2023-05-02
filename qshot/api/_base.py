@@ -315,26 +315,33 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
       Try to find entity in a previously fetched list of entities.
       This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
+	# check input types
 	_typecheck(**locals())
 
-	from . import entitylist # avoid circular
-	from . import cache # avoid circular
+	# import locally to avoid circular imports
+	from . import entitylist, cache
+
 	table = m.TABLES[entity_type]
+
+	# If no pattern, return an empty list
 	if patterns is None:
+		#if patterns in (None, '', [], (), {}):
 		return []
 
+	# Ensure `pattern` is a list
+	if not isinstance(patterns, (list, tuple)):
+		patterns = [patterns]
+
+	# If pattern is a qshot.api.EntityList, fetch the corresponding SqlA records
 	if isinstance(patterns, entitylist.EntityList):
 		return table.find(table.id.in_([x['id'] for x in patterns]),
 		                  joinedload=joinedload)
 
-	if not isinstance(patterns, (list, tuple)):
-		patterns = [patterns]
 	resolved = []
 
 	if all([isinstance(x, entitylist.Entity) for x in patterns]):
 		return table.find(table.id.in_([x['id'] for x in patterns]),
 		                  joinedload=joinedload)
-
 
 	project_id = None
 	if project:
@@ -346,21 +353,20 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			                         connection=connection)
 			project_id = project['id']
 
-	# todo: do one query to get everything, not for each pattern
 	for pattern in patterns:
 		if isinstance(pattern, _base.Base):
-			# argument already is record
-			# ToDo: This fails if object belongs to an expired/closed session
+			# The pattern is an SQLAlchemy record
 			if pattern.__tablename__ != entity_type:
 				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
 
 			if instance_state(pattern).session:
+				# Use given SqlA object if it has has an associated session
 				resolved.append(pattern)
 			else:
 				if pattern.__dict__.get('id') is None:
-					# We're going to assume that this is a newly created record
-					# that hasn't been added to session yet. This can sometimes
-					# happen when batch creating and linking multiple records
+					# The SqlA record has no id, so we're going to assume that it is a
+					# newly created record that hasn't been committed yet. This can
+					# sometimes happen when batch creating and linking multiple records
 					resolved.append(pattern)
 				else:
 					# sqa record unbound from session, so need to fetch it over
@@ -368,8 +374,9 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 					# been emptied, except for the ID attr that is added by
 					# qshot.sql.base.init_on_load
 					try:
-						record_id = pattern.ID['id']
+						record_id = pattern.ID['id'] # get the id of the object
 					except:
+						# Shit got sick
 						from sqlalchemy.orm.exc import DetachedInstanceError
 						raise DetachedInstanceError("Record instance <%s %s> is not bound"
 							                        " to a Session. Failed to re-fetch the data."

@@ -93,8 +93,6 @@ def save_taskworks(what, # type: str
 				   callback=None
 				   ):
 	# only supporting single rows for now
-##	result = {'work': None}
-##	row = rows[0]
 	replace_sessions()
 	work = api_taskwork.find_or_create(user = user,
 									   task = task,
@@ -113,10 +111,16 @@ def save_taskworks(what, # type: str
 		work.comment = value # type: ignore
 	work.commit()
 
-	work.task
-	work.taskgroup
-	work.project
+	# Prefetch
+	#work.task
+	#work.taskgroup
+	#work.project
 	data = rest_util.cleanup_entities([work])[0]
-	data['task'] = qshot._entity_hash(data['task'])
-	data['taskgroup'] = qshot._entity_hash(data['taskgroup'])
+	data.update({
+		'task':qshot._entity_hash(work.task),
+		'taskgroup': qshot._entity_hash(work.taskgroup),
+		'project': qshot._entity_hash(work.project),
+		'user': qshot._entity_hash(work.user)
+	})
+	#data['taskgroup'] = qshot._entity_hash(work.taskgroup)
 	return data

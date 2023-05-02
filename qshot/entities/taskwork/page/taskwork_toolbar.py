@@ -3,12 +3,14 @@ from qshot import loggers2 as loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 from qshot.entities.taskwork.page.taskwork_create import MegaNiceToolbar
+qshot.RAISE_HELL("Totally deprecated")
 
 class ToolBar(toolbar3.ToolBar):
 	page_type = 'TaskWork'
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def addItemsFirst(self):
+		qshot.RAISE_HELL("Totally deprecated")
 		if ('EntityWindowApp' in str(self.app18)
 			or 'QClockOld' in str(self.app18)
 			or qshot._RUNNING_QCLOCK):
