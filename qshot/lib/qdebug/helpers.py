@@ -1,7 +1,9 @@
 from __future__ import print_function, absolute_import
 import os, sys
 from fnmatch import fnmatch
-from .qsix import basestring
+
+if sys.version_info.major==3:
+	basestring = str
 
 __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
