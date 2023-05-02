@@ -1599,7 +1599,7 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 
 	code        = sq.Column(sq.String(512),         info={'no_events': True})
-	taskwork_id = sq.Column(sq.Integer,      info={'no_events': True})
+	#taskwork_id = sq.Column(sq.Integer,      info={'no_events': True})
 	user_id     = sq.Column(sq.Integer,      info={'no_events': True})
 	column      = sq.Column(sq.String(16),   info={'no_events': True})
 	value       = sq.Column(sq.String(1234), info={'no_events': True})
@@ -1610,7 +1610,7 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-#sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
+sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
 
 
 
