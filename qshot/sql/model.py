@@ -1651,6 +1651,20 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			self._add_sync_records('comment', value)
 		return value
 
+	@sq.orm.validates('taskgroup')
+	def _validate_taskgroup(self, key, taskgroup):
+		if taskgroup:
+			name = '%s / %s' % (taskgroup.category, taskgroup.label)
+		else:
+			name = ''
+		self.taskgroup_name = name
+		if (not taskgroup and self.taskgroup_id) or self.taskgroup_id != taskgroup.id:
+			# add tiffbiff here
+			pass
+		return taskgroup
+
+	# FixMe: Add tiffbiff for user,
+
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
@@ -1662,7 +1676,7 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 
 	code        = sq.Column(sq.String(512),         info={'no_events': True})
-	taskwork_id = sq.Column(sq.Integer,      info={'no_events': True})
+	#taskwork_id = sq.Column(sq.Integer,      info={'no_events': True})
 	user_id     = sq.Column(sq.Integer,      info={'no_events': True})
 	column      = sq.Column(sq.String(16),   info={'no_events': True})
 	value       = sq.Column(sq.String(1234), info={'no_events': True})
@@ -1673,7 +1687,7 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-#sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
+sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
 
 
 

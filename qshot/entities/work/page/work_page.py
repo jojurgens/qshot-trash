@@ -23,6 +23,10 @@ class Page(entity_page.EntityPage):
 
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
+		qshot.RAISE_HELL("Totally deprecated")
+
 	def _command_delegator(self, what, args):
 		if what=='created_taskwork':
 			ids = [x['id'] for x in args['work']]

@@ -20,7 +20,7 @@ SELECT
 		LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id         = TaskGroup.id
 		LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
-	WHERE taskgroup_name=''
+	WHERE taskgroup_name='' OR taskgroup_name IS NULL
 	ORDER BY TaskWork.date
 """
 

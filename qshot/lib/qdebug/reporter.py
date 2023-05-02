@@ -173,7 +173,7 @@ class Reporter(object):
 		return data
 
 	def report_message(self, message, level='info', extra_data=None,
-                       request=None, payload_data=None):
+                       request=None, payload_data=None, force=False):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
@@ -186,7 +186,7 @@ class Reporter(object):
 
 		if os.getenv('RUNNING_UNITTEST'):
 			return
-		if not ENABLE:
+		if not ENABLE and not force:
 			_no_rollbar_fallback(message)
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
@@ -217,17 +217,22 @@ class Reporter(object):
 		return extra_data
 
 def report_message(message, level='info', project='', extra_data=None,
-                   request=None, payload_data=None):
+                   request=None, payload_data=None, force=False, project_for_REALZ=None):
 	"""
 	Reports an arbitrary string message to Rollbar.
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
-	if not ENABLE:
+	if not ENABLE and not force:
 		_no_rollbar_fallback(message)
 	else:
-		args = locals().copy(); del args['project']
-		return Reporter(project).report_message(**args)
+		args = locals().copy()
+		# We've been deleting the project argument here. I think this is
+		# probably in order to have Qshot messages go to `qshot` project even if project
+		# is `qscripts`, `qnuke` or something. But it clashes with QClock reporter.
+		# Deal with it later
+		del args['project'], args['project_for_REALZ']
+		return Reporter(project=project_for_REALZ).report_message(**args)
 
 def report_exception(exc_info=None, project='', extra_data=None,
                      request=None, payload_data=None, level=None,

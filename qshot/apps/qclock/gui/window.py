@@ -94,65 +94,17 @@ class QClockWindow(window.FunkyWindow):
 		return widget
 
 	def contextChanged(self, context):
+		qshot.RAISE_HELL('Yeah okay, this IS used')
 		self.context = context
 
 	def showPopupMessage(self, text, timeout=1500):
+		qshot.RAISE_HELL('Yeah okay, this IS used')
 		if self._popup:
 			self._popup.hide()
 			self._popup.deleteLater()
 		self._popup = msg.PopupMessageWidget(self)
 		self._popup.showMessage(text, timeout=1500)
 		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
-
-	def submit(self):
-		LOG.debug('Submit Qshot tasks to Qore')
-		all_work = list(self.context.tasks) + self.context.activities
-		total = sum([float(t['hours'] or 0) for t in all_work])
-
-		if total >= 9:
-			reply = QtGui.QMessageBox.question(self,
-				'Working too hard?',
-				("You have logged %.1f hours today."
-				 "\nAre you sure this number is correct?" % total),
-				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				return
-
-		self.submitSignal.emit({
-		    'success': self._submitSuccessCallback,
-		    'warn': self._submitWarningCallback,
-		    'error': self._submitErrorCallback
-		})
-
-	def _submitSuccessCallback(self, message=''):
-		self.showPopupMessage('Synced hours')
-
-		from qshot.qt.widgets.dialogs import TextDialog
-		reply = TextDialog(self, 'Synced to Qore',
-						   headerText = '',
-						   text = '<pre>%s</pre>' % message,
-						   html=True)
-		reply.resize(666, 330)
-		reply.exec_()
-
-	def _submitWarningCallback(self, message):
-		from qshot.qt.widgets.dialogs import TextDialog
-		dlg = TextDialog(self, 'Sync to Qore',
-		                 headerText = 'Syncing at least some of the tasks failed',
-		                 text='<pre>%s</pre>' % message,
-		                 html=True)
-		dlg.resize(1000, 300)
-		dlg.exec_()
-
-	def _submitErrorCallback(self, exception):
-		if exception.message=='Duplicate rows error':
-			msg = ("Failed to sync hours. This might be because you have duplicate"
-		           " rows for the same activity in Qore. Please go to the"
-		           " Qore web page and delete any extra rows there.")
-			QtGui.QMessageBox.critical(self, 'Sync Error', msg)
-		else:
-			showTracebackDialog(self, exception, True)
 
 	def showAddActivitiesDialog(self):
 		if not self._activitiesDialog or 'dev' in __file__.lower():
@@ -195,6 +147,7 @@ class QClockWindow(window.FunkyWindow):
 		self._activitiesDialog.show()
 
 	def _command_delegator(self, what, args):
+		qshot.RAISE_HELL('Yeah okay, this IS used')
 		#self.app.message_from_child(what, args)
 		pop = self.newGui.editorPopup
 		day = args['entry']['qr_days'][args['day']]

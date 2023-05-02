@@ -66,7 +66,6 @@ class App(object):
 		self.context = context
 		self.push_context()
 
-
 	def refresh_context(self, activities=False, tasks=False, qclock_entries=False,
                         user_tasks=False, recent_tasks=False):
 		raise Exception('Must be implemented on child class')
