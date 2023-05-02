@@ -600,11 +600,30 @@ class CallbackHell(object):
 
 	def _trigger_tidsbanken_sync(self, params):
 		import pprint
-
 		try:
 			from qshot import _api_request
-			sync = _api_request('qsync/trigger-tidsbanken-sync')
-			LOG.info('Initiated tb sync. Response: %s' % sync)
+			response = _api_request('qsync/trigger-tidsbanken-sync')
+			if response != 'Task scheduled':
+				try:
+					class QSyncError(Exception):
+						pass
+					raise QSyncError('trigger-tidsbanken-sync response: ' + str(sync))
+				except:
+					LOG.critical('trigger-tidsbanken-sync: ' + str(response))
+					qshot.report_message('trigger-tidsbanken-sync', 'debug')
+			else:
+				import socket
+				data = params.copy()
+				data.update({
+					'qshot': qshot.__version__,
+					'response': response,
+					'user': data.get('user', {}).get('name'),
+					'hostname': socket.gethostname()
+				})
+				data.get('task', {}).pop('entity_type')
+				qshot.report_message('trigger-tidsbanken-sync3', payload_data=data)
+			LOG.info('Initiated tb sync. Response: %s' % response)
+
 		except Exception as err:
 			qshot.report_exception()
 			print('CRITICAL ERROR: Sending data to QApi failed: %s' % repr(err))
