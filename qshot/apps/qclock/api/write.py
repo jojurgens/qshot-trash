@@ -89,6 +89,7 @@ def save_taskworks(what, # type: str
 				   #rows, # type: list[QClockRow]
 				   task, # type: dict
 				   date, # type: dt.date
+				   taskgroup, # type: dict | int
 				   #data_type, # type: str
 				   callback=None
 				   ):
@@ -96,6 +97,7 @@ def save_taskworks(what, # type: str
 	replace_sessions()
 	work = api_taskwork.find_or_create(user = user,
 									   task = task,
+									   taskgroup = taskgroup,
 									   date = date,
 									   add_to_session = True,
 									   return_type = 'declarative',

@@ -1588,6 +1588,20 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			self._add_sync_records('comment', value)
 		return value
 
+	@sq.orm.validates('taskgroup')
+	def _validate_taskgroup(self, key, taskgroup):
+		if taskgroup:
+			name = '%s / %s' % (taskgroup.category, taskgroup.label)
+		else:
+			name = ''
+		self.taskgroup_name = name
+		if (not taskgroup and self.taskgroup_id) or self.taskgroup_id != taskgroup.id:
+			# add tiffbiff here
+			pass
+		return taskgroup
+
+	# FixMe: Add tiffbiff for user,
+
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id

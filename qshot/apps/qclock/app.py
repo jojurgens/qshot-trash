@@ -582,6 +582,7 @@ class CallbackHell(object):
 			'value': value,
 			'task': qshot._entity_hash(rows[0].qr_task),
 			'date': rows[0].qr_days[daystr].tw_date.strftime('%Y-%m-%d'),
+			'taskgroup': row.qr_taskgroup['id']
 		}
 		if qshot.REST:
 			work = qshot.request('qclock/save_taskworks', params)

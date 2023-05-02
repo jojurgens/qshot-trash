@@ -26,6 +26,7 @@ LOG = loggers.getLogger(__name__)
 
 def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
 				   task = None,  # type: dict | Task # type: ignore
+				   taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
 				   date = None, # type: str | date | datetime | None
 				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
 				   step = '',
@@ -100,11 +101,20 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	else:
 		LOG.debug('Use existing task %s' % task)
 
-
 	if not step:
 		step = task.step
 
 	user = _base.resolve('User', user)
+	taskgroup = _base.resolve('TaskGroup', taskgroup)
+
+	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
+	if not task.taskgroup_id:
+		task.taskgroup = taskgroup
+	elif task.taskgroup_id != taskgroup.id:
+		try:
+			raise qshot.exc.HandledError('Task/TaskGroup mismatch')
+		except:
+			qshot.report_exception()
 
 	if not date:
 		date = datetime.now().date()
@@ -132,7 +142,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'date':         date,
 			'step':         task.step,
 			'groupname':    groupname,
-			'taskgroup_id': task.taskgroup_id,
+			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
 		work = TaskWork(**data)
