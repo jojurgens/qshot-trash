@@ -11,7 +11,8 @@ from qshot.apps.qclock.config import QCLOCK_DEV
 def getFuckadoodle(x):
 	x
 
-TASKWORK_QUERY = """SELECT IF (LENGTH(TaskGroup.category) > 0,
+TASKWORK_QUERY = """
+SELECT IF (LENGTH(TaskGroup.category) > 0,
 		TaskGroup.category,
 		TaskGroupDefault.category_label
 	) AS "taskgroup.category",
@@ -19,6 +20,7 @@ TASKWORK_QUERY = """SELECT IF (LENGTH(TaskGroup.category) > 0,
 		TaskGroup.label,
 		TaskGroupDefault.label
 	) AS "taskgroup.label",
+	TaskGroupDefault.category AS "tdef.category",
 	TaskGroupDefault.number AS "tdef.number",
 	TaskGroup.id            AS "taskgroup.id"
 
@@ -35,7 +37,13 @@ def getFuckadoodle2(taskworks):
 	taskgroups = execute_query(query)
 	entries = {}
 	for tg in taskgroups:
-		taskgroup_name = '%s / %s (%s)' % (tg['taskgroup.category'], tg['taskgroup.label'], tg['tdef.number'])
+
+		taskgroup_name = (
+			'%s %s / %s (%s)'
+			% (tg['tdef.category'].split(' ')[0],
+			   tg['taskgroup.category'],
+			   tg['taskgroup.label'],
+			   tg['tdef.number']))
 		taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]
 		if taskgroup_name not in entries:
 			entries[taskgroup_name] = {
@@ -87,6 +95,19 @@ def save_activity_fuck(self, value):
 		'value': 'taskgroupfix'
 	}
 	self.signal_command.emit('save_multiple', args2)
+
+	from qshot.sql.model import TidsBiffen
+	for e in self._entities:
+		tb_args = dict(
+			code = 'Change Activity on TaskWork %s' % e['id'],
+		    column = 'taskgroup_id',
+		    value = value.get('id'),
+		    taskwork_id = e['id'],
+		    user_id = e['user_id'],
+		)
+		tbrecord = TidsBiffen(**tb_args)
+		tbrecord.add_to_session(commit=True)
+
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 
