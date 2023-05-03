@@ -64,7 +64,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		self._addNewLabel = False
 		if callable(values):
 			values = values(entities)
-		self.setDisabled(not QCLOCK_DEV)
 		for val in values:
 			qth.makeAction(self, val['code'],
 						   lambda x, v=val: self.emitSave(v))

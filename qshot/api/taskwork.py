@@ -181,10 +181,13 @@ def _get_taskwork_name(task, entity, user, date):
 	##	return 'PISS', "PUNK"
 
 	if task.link_type == c.QORE_TASK_LINKTYPE:
-		groupname = (
-			'{user[shortname]}/{task[projectname]}'
-			'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
-		)
+		try:
+			groupname = (
+				u'{user[shortname]}/{task[projectname]}'
+				u'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
+			)
+		except:
+			groupname = "unicode jesus christ"
 		tw_name = (
 			u'{task[projectname]} / '
 			u'{category} / {task[taskgroup][label]}'

@@ -9,18 +9,20 @@ SELECT
 			TaskGroupDefault.label
 		) AS "taskgroup.label",
 		TaskGroupDefault.number AS "tdef.number",
+		TaskGroupDefault.category AS "tdef.category",
 		TaskGroup.id            AS "taskgroup.id",
+
 
 		TaskWork.id,
 		TaskWork.code,
-		TaskWork.name
+		TaskWork.name,
+		TaskWork.taskgroup_name
 
 	FROM TaskWork
 		LEFT OUTER JOIN Task             ON TaskWork.task_id              = Task.id
 		LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id         = TaskGroup.id
 		LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 
-	WHERE taskgroup_name='' OR taskgroup_name IS NULL
 	ORDER BY TaskWork.date
 """
 
@@ -29,15 +31,16 @@ taskworks = execute_query(QUERY)
 statements = []
 
 for tw in taskworks:
-	taskgroup_name = '%s / %s' % (tw['taskgroup.category'], tw['taskgroup.label'])
+	#taskgroup_name = '%s %s / %s' % (tw['taskgroup.category'], tw['taskgroup.label'])
+	taskgroup_name = (
+			'%s %s / %s (%s)'
+			% ((tw['tdef.category'] or '').split(' ')[0],
+			   (tw['taskgroup.category'] or '?'),
+			   (tw['taskgroup.label'] or '?'),
+			   (tw['tdef.number'] or '?')))
+
 	taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]
-	stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i;"
-			 % (taskgroup_name, tw['id']))
-	print(stmnt)
-
-
-"""
-UPDATE taskwork
-SET projectname='ferie_fravaer', project_id=1630, taskgroup_name=''
-WHERE project_id IS NULL AND retired=0 AND CODE LIKE 'Ferie, syk%'
-"""
+	stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i; # old: %s"
+			 % (taskgroup_name, tw['id'], tw['taskgroup_name']))
+	if tw['taskgroup_name'] != taskgroup_name:
+		print(stmnt)

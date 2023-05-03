@@ -98,7 +98,7 @@ class QClockWindow(window.FunkyWindow):
 		self.context = context
 
 	def showPopupMessage(self, text, timeout=1500):
-		qshot.RAISE_HELL('Yeah okay, this IS used')
+		#qshot.RAISE_HELL('Yeah okay, this IS used') # qclock CopyPrevious uses it at least
 		if self._popup:
 			self._popup.hide()
 			self._popup.deleteLater()
