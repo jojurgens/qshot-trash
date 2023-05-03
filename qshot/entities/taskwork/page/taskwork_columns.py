@@ -162,6 +162,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	def date_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		cellData = frm.date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
 		cellData['display'] = cellData['display'].replace(', 00:00', '')
+		cellData['group'] = cellData['display'].split('\n')[0]
 		return cellData
 
 	def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
