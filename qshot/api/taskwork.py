@@ -109,6 +109,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		taskgroup = _base.resolve('TaskGroup', taskgroup)
 	except:
 		qshot.report_exception()
+		taskgroup = None
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:
@@ -291,7 +292,11 @@ def copy_previous_week(user, week=None):
 		if entry.qr_taskgroup['ended']:
 			result['ended'].append(entry)
 		else:
-			record = find_or_create(user, entry.qr_task, date, commit=False)
+			record = find_or_create(user=user,
+									task=entry.qr_task,
+									date=date,
+									taskgroup=(entry.qr_taskgroup or {}).get('id'),
+									commit=False)
 			if hasattr(record, '__NEW'):
 				result['new'].append(record)
 				del record.__NEW
