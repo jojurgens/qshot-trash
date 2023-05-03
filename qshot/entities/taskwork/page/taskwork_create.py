@@ -150,7 +150,6 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceToolbar, self).__init__(parent)
-		qshot.RAISE_HELL("Totally deprecated")
 		self.setObjectName('Qclock-MegaNiceToolbar')
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT

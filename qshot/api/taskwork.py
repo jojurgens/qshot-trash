@@ -105,16 +105,20 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		step = task.step
 
 	user = _base.resolve('User', user)
-	taskgroup = _base.resolve('TaskGroup', taskgroup)
+	try:
+		taskgroup = _base.resolve('TaskGroup', taskgroup)
+	except:
+		qshot.report_exception()
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
-	if not task.taskgroup_id:
-		task.taskgroup = taskgroup
-	elif task.taskgroup_id != taskgroup.id:
-		try:
-			raise qshot.exc.HandledError('Task/TaskGroup mismatch')
-		except:
-			qshot.report_exception()
+	if taskgroup:
+		if not task.taskgroup_id:
+			task.taskgroup = taskgroup
+		elif task.taskgroup_id != taskgroup.id:
+			try:
+				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
+			except:
+				qshot.report_exception()
 
 	if not date:
 		date = datetime.now().date()

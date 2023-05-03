@@ -346,7 +346,8 @@ class QClock(app_core.App):
 			params = {
 				'user': qshot._entity_hash(self.context.user),
 				'task': qshot._entity_hash(task),
-				'date': date.strftime('%Y-%m-%d')
+				'date': date.strftime('%Y-%m-%d'),
+				'taskgroup': taskgroup.tgrp_id
 			}
 			# Fetch or create TaskWork entries for given tasks
 			if qshot.REST: # use the intewebz

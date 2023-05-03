@@ -76,11 +76,13 @@ def create_missing_studio_tasks(user_id, # type: int
 	return taskdata
 
 def find_or_create_taskwork(user, # type: int
-							task, # type: dict
+							task, # type: dict | int
 							date, # type: dt.date
+							taskgroup, # type: dict | int
 							return_type = 'dict'
 							):
-	result = api_taskwork.find_or_create(user=user, task=task, date=date)
+	result = api_taskwork.find_or_create(user=user, task=task,
+										 date=date, taskgroup=taskgroup)
 	return rest_util.cleanup_entities([result])[0]
 
 def save_taskworks(what, # type: str
