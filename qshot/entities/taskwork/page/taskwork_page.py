@@ -6,6 +6,7 @@ import qshot.entities.taskwork.page.taskwork_menu as menu
 import qshot
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
+from qshot.gui.info import taskworkSummaryJallaballa
 
 class Page(entity_page.EntityPage):
 	page_type = 'TaskWork'
@@ -21,6 +22,16 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
+	def _init_slots_after_build(self):
+		super(Page, self)._init_slots_after_build()
+
+		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
+		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
+
+	def gridSelectionChanged(self, selectionData):
+		text = taskworkSummaryJallaballa(self.entities(), self.selectedEntities())
+		self.toolBar.summaryLabel.setText(text)
+
 	def _command_delegator(self, what, args):
 		if what=='submit_to_qore':
 			from qshot.apps.qclock_old.qclock_gui import submit_to_core
@@ -67,6 +78,8 @@ class Page(entity_page.EntityPage):
 				##self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+
 
 
 if __name__=='__main__':
