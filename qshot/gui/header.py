@@ -671,6 +671,9 @@ class StatusBarContents(object):
 		elif page:
 			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page._pageSelectedEntities())
 			text = text.text()
+			if page.page_type=='TaskWork':
+				page.toolBar.summaryLabel.setText(text)
+
 		self.infoLabel.setText(text+'  ')
 
 

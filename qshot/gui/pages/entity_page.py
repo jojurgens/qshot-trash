@@ -391,6 +391,10 @@ class EntityPage(object):
 			grid.signal_afterGridSelectionChanged.connect(
 			    lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
+##			if self.page_type=='TaskWork':
+##				from qshot.gui.info import taskworkSummaryJallaballa
+##				taskworkSummaryJallaballa(self.entities(), self.selectedEntities())
+
 			# Connect signals to corresponding methods on this page
 			grid.signal_afterGridSelectionChanged.connect(lambda x: self.afterGridSelectionChangedSlot(x))
 
