@@ -62,15 +62,20 @@ class SideBar(sidebar.SideBar):
 		self.year2023.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
 		self.gui.mainLayout.insertWidget(0, self.year2023)
 
+		self.april = QtGui.QCheckBox('April')
+		#self.april.setChecked(True)
+		self.april.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(1, self.april)
+
 		self.hideZero = QtGui.QCheckBox('Hide empty entries')
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(1, self.hideZero)
+		self.gui.mainLayout.insertWidget(2, self.hideZero)
 
 		self.noActivity = QtGui.QCheckBox('Missing Activity')
 		self.noActivity.setChecked(False)
 		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(2, self.noActivity)
+		self.gui.mainLayout.insertWidget(3, self.noActivity)
 
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
@@ -110,7 +115,15 @@ class SideBar(sidebar.SideBar):
 		if not cond:
 			cond = {'conditions': {op.conditions: [], op.operator: op.all_ }} # stoopid
 
-		if self.year2023.isChecked():
+		if self.april.isChecked():
+			cond['conditions']['conditions'].append({
+					op.conditions: [
+						['date', op.larger_or_equal, '2023-04-01'],
+						['date', op.smaller, '2023-05-01']
+					],
+					op.operator: op.all_,
+				})
+		elif self.year2023.isChecked():
 			cond['conditions']['conditions'].append({
 					op.conditions: [
 						['date', op.larger_or_equal, '2023-01-01'],
