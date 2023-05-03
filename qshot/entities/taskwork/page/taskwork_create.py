@@ -13,7 +13,7 @@ import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock import config as clockconfig
-qshot.RAISE_HELL("Totally deprecated")
+#qshot.RAISE_HELL("Totally deprecated")
 
 if qshot._RUNNING_QCLOCK:
 	from qshot.apps.qclock import app
@@ -150,7 +150,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceToolbar, self).__init__(parent)
-		qshot.RAISE_HELL("Totally deprecated")
+		#qshot.RAISE_HELL("Totally deprecated")
 		self.setObjectName('Qclock-MegaNiceToolbar')
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT

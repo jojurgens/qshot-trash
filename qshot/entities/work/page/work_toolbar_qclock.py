@@ -36,7 +36,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 
 	def __init__(self, parent, project=None, user=None):
 		super(MegaNiceToolbar, self).__init__(parent)
-		qshot.RAISE_HELL("Totally deprecated")
+		#qshot.RAISE_HELL("Totally deprecated")
 		self.entityBarWidgets = {} # hack - too much hassle to switch entitybars
 		self._project = project or DEFAULT_PROJECT
 		self._user = user or qshot.LoggedInUser.user
@@ -122,7 +122,7 @@ class MegaNiceToolbar(QtGui.QWidget):
 				'step': values['step'],
 				'date': self._date
 			}
-			work, new = create_taskwork_entry_THIS_IS_DEPRECATED(**args)
+			work, new = create_taskwork_entry(**args)
 
 			# Inject new entry into grid. This is usually passed on from
 			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
