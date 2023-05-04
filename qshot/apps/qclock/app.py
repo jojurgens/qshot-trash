@@ -560,6 +560,14 @@ class CallbackHell(object):
 						 ):
 		self.context = self.app.context # hack
 		user = self.context.user
+		if not user or user['code'] == 'unknown_user':
+			self.window.showError(
+				message=('You are not logged in. Please select your name from the menu'
+						 ' in the upper right'),
+				title='Unknown User',
+				report_exception=True
+			)
+			return
 		row = rows[0]
 		self._log.debug(u'%s %s %s' % (what, value, daystr))
 		# The activity/day we're actually syncing
