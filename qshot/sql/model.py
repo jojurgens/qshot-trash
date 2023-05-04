@@ -1633,7 +1633,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		                    **self.__dict__)),
 		    column = 'hours',
 		    value = value,
-		    taskwork_id = self.id,
+		    taskwork = self,
 		    user_id = self.user_id,
 		    add_to_session=True
 		)
