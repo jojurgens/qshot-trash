@@ -388,7 +388,7 @@ class FormWidget(qg.QFrame):
 	# --------------------------------------------------------------------------
 	# SAVE FORM
 
-	def values(self, changed=False, changedDetailed=False, force=False):
+	def values(self, changed=False, changedDetailed=False, force=False, schemaShitOnly=True):
 		"""
 		Get dict of values in form. Get only changed values if ``changed``,
 		or both new and original value if ``changeDetailed``.
@@ -398,7 +398,7 @@ class FormWidget(qg.QFrame):
 		changedValuesDetailed = {}
 		for name, widget in self.widgets.items():
 			columnSchema = self.schema.get(name)
-			if not columnSchema:
+			if not columnSchema and schemaShitOnly:
 				#print('Unknown column: ' + name)
 				continue
 			#if isinstance(widget, lineEdit2.FunkyLineEdit):

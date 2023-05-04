@@ -12,12 +12,14 @@ import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
 from qshot.apps.qproject.gui.pages.taskgroup.form import taskgroup_form
+from qshot.gui.widgets.projectmenu import ProjectMenuButton
+
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
 try:
 	from ...config import constants as const, QCLOCK_DEV
 	from .create_activity_panel import CreateActivityApp, _ACTIVITY_PAGE
-except ValueError:
+except:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
 	from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel \
@@ -100,6 +102,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.debugPanel.hide()
 			self.debugBaby.hide()
 
+		self.projectButton = ProjectMenuButton(self)
+		self.projectButton.changed.connect(self.projectSelected)
+
 		self.addButton = AddButton(
 			self, text='Add Activity to Project',
 			tip = 'Add selected NFI Activities to current project',
@@ -135,6 +140,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 			with qtw.Widget(**margins) as projectActivityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
+					lay.addWidget(self.projectButton)
 					qtw.Label('Project Activity', styleSheet='font-size:14px;font-weight:bold')
 					if _ACTIVITY_PAGE:
 						lay.addWidget(self.taskList.widget)
@@ -155,6 +161,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 	def addActivity(self):
 		app = qshot.get_app(self) # type: CreateActivityApp
 		app.message_from_child(const.ADD_ACTIVITY, {})
+
+	def projectSelected(self, project):
+		app = qshot.get_app(self) # type: CreateActivityApp
+		app.message_from_child('projectSelEcTed', {'project': project})
 
 	def reject(self):
 		pass
@@ -324,16 +334,28 @@ class ActivityForm(taskgroup_form.Form):
 		super(ActivityForm, self).__init__(*args, **kwargs)
 		app = qshot.get_app(self) # type: CreateActivityApp
 		app._app_connect(self)
-		app.subscribe(self, 'active_activity')
+		self._currentActivity = None
+		self._currentProject = None
+		#app.subscribe(self, ['active_activity', 'active_project'])
 
-	def propsChanged(self, props):
-		if not props['active_activity']:
+	def contextChanged(self, context):
+		if not context.active_activity or not context.active_project:
 			self.clearForm()
+			self.widget.setDisabled(True)
 			return
+
+		if (self._currentActivity==context.active_activity
+			and self._currentProject==context.active_project):
+			return
+
+		self._currentActivity = context.active_activity
+		self._currentProject = context.active_project
+
+		self.widget.setEnabled(True)
 
 		## Do this properly later. Quedrying api directly from gui is bad
 		tgdef =  qshot.api.find_one('TaskGroupDefault',
-										  [['id', 'is', props['active_activity']['id']]])
+									[['id', 'is', context.active_activity['id']]])
 		BALLE = {
 			#'_HASH': {'code': 'avspasering', 'entity_type': 'TaskGroup', 'id': 1674},
 			 'asset_type': tgdef.asset_type,

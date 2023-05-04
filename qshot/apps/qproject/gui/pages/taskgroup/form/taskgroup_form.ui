@@ -437,6 +437,25 @@ the original NFI account, but may be modified here</string>
           </property>
          </widget>
         </item>
+        <item row="8" column="0">
+         <widget class="QLabel" name="idLabel">
+          <property name="minimumSize">
+           <size>
+            <width>105</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Database id</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item row="8" column="1">
+         <widget class="QLineEdit" name="w_taskgroupdefault_id"/>
+        </item>
        </layout>
       </item>
      </layout>
@@ -525,6 +544,25 @@ the original NFI account, but may be modified here</string>
         </item>
         <item row="3" column="1">
          <widget class="QLineEdit" name="w_updated_by_str"/>
+        </item>
+        <item row="4" column="0">
+         <widget class="QLabel" name="idLabel_2">
+          <property name="minimumSize">
+           <size>
+            <width>105</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Database id</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="1">
+         <widget class="QLineEdit" name="w_id"/>
         </item>
        </layout>
       </item>

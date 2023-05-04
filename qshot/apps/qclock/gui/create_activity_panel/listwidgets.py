@@ -21,7 +21,7 @@ SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
 
 try:
 	from ...config import constants as const
-except ValueError:
+except:
 	# This error usually occurs when running app directly, rather than from QClock
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
@@ -340,6 +340,7 @@ class ActivityList(CategoryList):
 	def _applyFilters(self,
 					  rows # type: list[ActivityPanelTaskGroup]
 					  ):
+		return rows
 		#rows = super(ActivityList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
@@ -395,11 +396,12 @@ class ActivityList(CategoryList):
 	def _displayValue(self,
 					  data # type: ActivityPanelTaskGroup
 					  ):
-		return data.label
+		return '%s (%s)' % (data.label, data.number)
 
 	def _getIcon(self,
 				 data # type: ActivityPanelTaskGroup
 				):
+		asdadfadfadf
 		return ItemList._getIcon(self, data, 'tgrp_icon')
 
 

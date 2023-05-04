@@ -11,22 +11,19 @@ import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 
 try:
+	from ... import app_core
+	from ... import api
 	from ...config import constants as const
-except ValueError:
+except:
 	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock import app_core
+	from qshot.apps.qclock import api
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
 
 if qshot.TYPE_CHECKING:
 	import qshot.api
 	from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
-
-try:
-	from ... import app_core
-	from ... import api
-except:
-	from qshot.apps.qclock import app_core
-	from qshot.apps.qclock import api
 
 _ACTIVITY_PAGE = False
 _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
@@ -209,6 +206,21 @@ class CreateActivityApp(app_core.App):
 			self.refresh_context(refresh_tasks=True, active_project=args['project'])
 
 		else:
+			# hacky schmacky
+			values = self.window.taskList.widget._getFormWidgetValues(schemaShitOnly=False)
+			from qshot.api.taskgroup import _find_or_create_taskgroup
+			shitfuck = _find_or_create_taskgroup(
+				taskgroupdefault_id = self.context.active_category.id,
+				project_id = self.context.active_project.id,
+				category =  values['merged_category'],
+				label = values['merged_label'],
+				qshot_type = values['qshot_type'],
+				asset_type = values['asset_type'],
+				step = values['step'],
+				start_date = values['start_date'],
+				end_date = values['end_date'],
+			)
+
 			raise RuntimeError('No idea what to do about this')
 
 	def add_activity(self):

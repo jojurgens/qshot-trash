@@ -84,6 +84,7 @@ def get_taskgroup_categories(*x, **xx):
 	querystr = (
 	    'SELECT id, category_number, category_label, version'
 	    ' FROM TaskGroupDefault'
+		' WHERE version=2'
 	    ' GROUP BY category_number'
 	    ' ORDER BY category_number'
 	)

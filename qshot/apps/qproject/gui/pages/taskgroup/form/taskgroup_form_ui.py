@@ -164,6 +164,7 @@ class Ui_Form(object):
 		self.verticalLayout.addWidget(self.label)
 
 		self.formLayout_5 = QtGui.QFormLayout()
+		self.formLayout_5.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_5.setObjectName(_fromUtf8("formLayout_5"))
 
 		self.numberLabel = QtGui.QLabel(self.groupBox)
@@ -171,6 +172,10 @@ class Ui_Form(object):
 		self.numberLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.numberLabel.setObjectName(_fromUtf8("numberLabel"))
 		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.numberLabel)
+
+		self.w_number = QtGui.QLineEdit(self.groupBox)
+		self.w_number.setObjectName(_fromUtf8("w_number"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_number)
 
 		self.categoryLabel = QtGui.QLabel(self.groupBox)
 		self.categoryLabel.setMinimumSize(QtCore.QSize(100, 0))
@@ -193,17 +198,6 @@ class Ui_Form(object):
 		self.w_default_category_label.setReadOnly(True)
 		self.w_default_category_label.setObjectName(_fromUtf8("w_default_category_label"))
 		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_default_category_label)
-
-		self.nameLabel = QtGui.QLabel(self.groupBox)
-		self.nameLabel.setMinimumSize(QtCore.QSize(100, 0))
-		self.nameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.nameLabel.setObjectName(_fromUtf8("nameLabel"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.nameLabel)
-
-		self.w_default_name = QtGui.QLineEdit(self.groupBox)
-		self.w_default_name.setReadOnly(True)
-		self.w_default_name.setObjectName(_fromUtf8("w_default_name"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_default_name)
 
 		self.labelLabel = QtGui.QLabel(self.groupBox)
 		self.labelLabel.setMinimumSize(QtCore.QSize(100, 0))
@@ -249,9 +243,26 @@ class Ui_Form(object):
 		self.w_default_step.setObjectName(_fromUtf8("w_default_step"))
 		self.formLayout_5.setWidget(7, QtGui.QFormLayout.FieldRole, self.w_default_step)
 
-		self.w_number = QtGui.QLineEdit(self.groupBox)
-		self.w_number.setObjectName(_fromUtf8("w_number"))
-		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_number)
+		self.w_default_name = QtGui.QLineEdit(self.groupBox)
+		self.w_default_name.setReadOnly(True)
+		self.w_default_name.setObjectName(_fromUtf8("w_default_name"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_default_name)
+
+		self.nameLabel = QtGui.QLabel(self.groupBox)
+		self.nameLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.nameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.nameLabel.setObjectName(_fromUtf8("nameLabel"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.nameLabel)
+
+		self.idLabel = QtGui.QLabel(self.groupBox)
+		self.idLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.idLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.idLabel.setObjectName(_fromUtf8("idLabel"))
+		self.formLayout_5.setWidget(8, QtGui.QFormLayout.LabelRole, self.idLabel)
+
+		self.w_taskgroupdefault_id = QtGui.QLineEdit(self.groupBox)
+		self.w_taskgroupdefault_id.setObjectName(_fromUtf8("w_taskgroupdefault_id"))
+		self.formLayout_5.setWidget(8, QtGui.QFormLayout.FieldRole, self.w_taskgroupdefault_id)
 		self.verticalLayout.addLayout(self.formLayout_5)
 		self.verticalLayout_2.addWidget(self.groupBox)
 
@@ -303,6 +314,16 @@ class Ui_Form(object):
 		self.w_updated_by_str = QtGui.QLineEdit(self.groupBox_2)
 		self.w_updated_by_str.setObjectName(_fromUtf8("w_updated_by_str"))
 		self.formLayout_4.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_updated_by_str)
+
+		self.idLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.idLabel_2.setMinimumSize(QtCore.QSize(105, 0))
+		self.idLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.idLabel_2.setObjectName(_fromUtf8("idLabel_2"))
+		self.formLayout_4.setWidget(4, QtGui.QFormLayout.LabelRole, self.idLabel_2)
+
+		self.w_id = QtGui.QLineEdit(self.groupBox_2)
+		self.w_id.setObjectName(_fromUtf8("w_id"))
+		self.formLayout_4.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_id)
 		self.horizontalLayout.addLayout(self.formLayout_4)
 		self.verticalLayout_2.addWidget(self.groupBox_2)
 
@@ -316,7 +337,8 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.titleLabel.setText(_translate("Form", "TaskGroup", None))
 		self.groupBox_4.setTitle(_translate("Form", "Main", None))
-		self.label_2.setText(_translate("Form", "Qvisten Activity name. These are are inherited from the original NFI account, but may be modified here", None))
+		self.label_2.setText(_translate("Form", "Qvisten Activity name/category. These are are inherited from\n"
+"the original NFI account, but may be modified here", None))
 		self.codeLabel.setText(_translate("Form", "Category", None))
 		self._nfi_name.setText(_translate("Form", "Name", None))
 		self._departmentnameLabel.setText(_translate("Form", "Qshot Type", None))
@@ -331,16 +353,18 @@ class Ui_Form(object):
 		self.numberLabel.setText(_translate("Form", "Number", None))
 		self.categoryLabel.setText(_translate("Form", "Category", None))
 		self.categoryLabelLabel.setText(_translate("Form", "Category Label", None))
-		self.nameLabel.setText(_translate("Form", "Name", None))
 		self.labelLabel.setText(_translate("Form", "Label", None))
 		self.qshotTypeLabel.setText(_translate("Form", "Qshot Type", None))
 		self.assetTypeLabel.setText(_translate("Form", "Asset Type", None))
 		self.stepLabel.setText(_translate("Form", "Step", None))
+		self.nameLabel.setText(_translate("Form", "Name", None))
+		self.idLabel.setText(_translate("Form", "Database id", None))
 		self.groupBox_2.setTitle(_translate("Form", "Auditing", None))
 		self.createdOnLabel.setText(_translate("Form", "Created on", None))
 		self.createdByLabel.setText(_translate("Form", "Created By", None))
 		self.updatedOnLabel.setText(_translate("Form", "Updated on", None))
 		self.updatedByLabel.setText(_translate("Form", "Updated By", None))
+		self.idLabel_2.setText(_translate("Form", "Database id", None))
 
 from qshot.qt.qtwidgets import EllideLabel
 
