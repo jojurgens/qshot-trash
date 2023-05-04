@@ -6,6 +6,9 @@ __all__ = ['main','QshotWindow']
 """
 # Split files:
 C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\_maintenance\maintenance.py
+model > tasks stuff
+main_pages > PageSet
+
 
 QClock
   FunkyFloat broken

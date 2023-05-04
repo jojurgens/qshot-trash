@@ -57,10 +57,6 @@ def get_projects(state='active'):
 
 	projects = []
 	for prj in qs_projects:
-		if 'bukkene' in prj['code'].lower():
-			print(prj['code'])
-		if prj['code'].lower() == 'lansering':
-			print(prj['code'])
 		prj.pop('__custom_columns', None)
 		if not prj.get('count_taskgroups', 1):  # missing on mac, deal with later
 			continue
@@ -93,7 +89,11 @@ def get_taskgroup_categories(*x, **xx):
 
 
 def get_taskgroupdefaults(number):
-	querystr = 'SELECT * FROM TaskGroupDefault WHERE category_number=%i ORDER BY label' % number
+	querystr = (
+		'SELECT * FROM TaskGroupDefault'
+		' WHERE category_number=%i AND version=2'
+		' ORDER BY label' % number
+	)
 	ballz = execute_query(querystr)
 	return map2(TaskGroupDefault, ballz)
 

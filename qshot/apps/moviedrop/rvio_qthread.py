@@ -9,6 +9,9 @@ STDOUT = False
 
 
 class RvioThread(QtCore.QThread):
+	"""A Qt thread that runs Rvio commands."""
+
+	# Signals
 	progressUpdate = QtCore.pyqtSignal(int)
 	progressMessage = QtCore.pyqtSignal(str)
 	stdoutUpdate = QtCore.pyqtSignal(str)
@@ -36,7 +39,7 @@ class RvioThread(QtCore.QThread):
 		self.DIE = False
 
 	def run(self):
-		print('RUN THREAD')
+		"""Run the thread."""
 		self.__critical('running thread')
 		for i, cmd in enumerate(self.commands):
 			if self.DIE:
@@ -46,8 +49,9 @@ class RvioThread(QtCore.QThread):
 			self.job = i
 			#if self.cancelled:
 			#	return
-			self.progressMessage.emit('Creating %i of %i movies' \
-			                          % (i+1, len(self.commands)))
+			self.progressMessage.emit(
+				'Creating %i of %i movies' % (i + 1, len(self.commands))
+			)
 			if len(self.commands)>1:
 				# emit progressBar value. If only converting one movie, this is
 				# emitted by self.doshit
@@ -75,6 +79,16 @@ class RvioThread(QtCore.QThread):
 		self.exit(1)
 
 	def doshit(self, i, cmd):
+		"""
+		Execute a shell command with subprocess.Popen and monitor its output.
+
+		Parameters:
+		i (int): the index of the current command being executed.
+		cmd (str): the command to execute.
+
+		Returns:
+		True if the command completed successfully, False otherwise.
+		"""
 		self.__debug('')
 		lines = []
 		movie = cmd.split('/')[-1].split('\\')[-1].replace('"','')
@@ -82,10 +96,13 @@ class RvioThread(QtCore.QThread):
 		print('\nExporting %s\n' % movie)
 		print(cmd)
 		self.__debug(cmd)
-		self.process = subprocess.Popen(cmd.strip(), shell=False,
-		                                stdout=subprocess.PIPE,
-		                                stderr=subprocess.STDOUT,
-		                                creationflags=0x08000000)
+		self.process = subprocess.Popen(
+			cmd.strip(),
+			shell=False,
+			stdout=subprocess.PIPE,
+			stderr=subprocess.STDOUT,
+			creationflags=0x08000000,
+		)
 		no_response = 0
 		fuck_this = 0
 		while 1:
@@ -107,10 +124,12 @@ class RvioThread(QtCore.QThread):
 			if errors:
 				return
 
-
-			message = ("Converting %s failed for some reason.\n\n"
-                       "This could be because Quicktime isn't working properly\n"
-			           "on your machine. Submitting the job to Qube may work better.") % movie
+			# Print stdout and emit signal
+			message = (
+				"Converting %s failed for some reason.\n\n"
+				"This could be because Quicktime isn't working properly\n"
+				"on your machine. Submitting the job to Qube may work better."
+				) % movie
 
 			if stdout:
 				print(stdout)
@@ -135,7 +154,8 @@ class RvioThread(QtCore.QThread):
 						if errormessages:
 							errormessages = '\n'.join(errormessages)
 							self.errorMessage.emit(
-							    message+'\n\nRvio error message:\n'+errormessages)
+								message + '\n\nRvio error message:\n' + errormessages
+							)
 						self.jobFailed.emit(i)
 						return False
 					no_response = 0
@@ -169,7 +189,8 @@ class RvioThread(QtCore.QThread):
 		return True
 
 	def handle_errors(self, stdout, i, movie, cmd):
-		if LOG_ALL: self.__debug('')
+		if LOG_ALL:
+			self.__debug('')
 		# If license error
 		if "Out of memory" in stdout:
 			self.stdoutUpdate.emit(stdout)
@@ -183,25 +204,33 @@ class RvioThread(QtCore.QThread):
 		elif 'Cannot access file' in stdout:
 			self.jobFailed.emit(i)
 			self.stdoutUpdate.emit(stdout)
-			self.errorMessage.emit('Could not access %s - it may be in use in another application' % movie)
+			self.errorMessage.emit(
+				'Could not access %s - it may be in use in another application' % movie
+			)
 			return True
 
 		elif 'CreateMovieStorage failed' in stdout:
 			self.jobFailed.emit(i)
 			movie = stdout.split('Make sure ')[-1].split(" isn't write")[0]
-			self.errorMessage.emit('Could not access %s - it may be in use in another application' % movie)
+			self.errorMessage.emit(
+				'Could not access %s - it may be in use in another application' % movie
+			)
 			return True
 
-		elif 'MovieAudiofile: input does not have audio' in stdout \
-	       and cmd.replace('"','').strip().endswith('.wav'):
+		elif 'MovieAudiofile: input does not have audio' in stdout and cmd.replace(
+			'"', ''
+			).strip().endswith('.wav'):
 			self.jobFailed.emit(i)
-			self.errorMessage.emit(('Could not export audio. Source footage has no sound'))
+			self.errorMessage.emit(
+				('Could not export audio. Source footage has no sound')
+			)
 			return True
 
 		return False
 
 	def license_error_wait(self, i, bat):
-		if LOG_ALL: self.__debug('')
+		if LOG_ALL:
+			self.__debug('')
 		# kill all running rvios, then try again
 		self.licenseError.emit(i)
 		os.system("taskkill /im rvio.exe /f")
@@ -216,8 +245,10 @@ class RvioThread(QtCore.QThread):
 				self.__critical('die')
 				self.quit()
 				return
-			if y in (30,21,11,6):
-				self.stdoutUpdate.emit('No license available. Retry in %i seconds' % (wait+1-y))
+			if y in (30, 21, 11, 6):
+				self.stdoutUpdate.emit(
+					'No license available. Retry in %i seconds' % (wait + 1 - y)
+				)
 			time.sleep(1)
 			y +=1
 

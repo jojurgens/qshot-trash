@@ -105,21 +105,24 @@ class App(object):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				try:
-					self._log.debug('Call {}.{}()'.format(
-						str(func).split('of <')[-1].split(' ()')[0],
-						func.__name__
-					))
+				self._log.debug('Call {}.{}()'.format(
+					str(func).split('of <')[-1].split(' ()')[0],
+					func.__name__
+				))
+				if 'dev' in __file__:
 					func(self.context)
-				except Exception as err:
-					if 'dev' in __file__:
-						# Set a breakpoint here if you wanna try again on fails.
-						# It will still fail, but at least you can try to figure
-						# stuff out, if you're the breakpoint kind'a guy
-						qshot._BREAKPOINT
+				else:
+					try:
 						func(self.context)
-					# fixme: handle errors better here
-					print('CONTEXT FAIL: ' + repr(err))
+					except Exception as err:
+						if 'dev' in __file__:
+							# Set a breakpoint here if you wanna try again on fails.
+							# It will still fail, but at least you can try to figure
+							# stuff out, if you're the breakpoint kind'a guy
+							qshot._BREAKPOINT
+							func(self.context)
+						# fixme: handle errors better here
+						print('CONTEXT FAIL: ' + repr(err))
 
 				if blocked is not None:
 					# Restore signals where applicable

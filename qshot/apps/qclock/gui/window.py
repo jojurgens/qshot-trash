@@ -94,7 +94,7 @@ class QClockWindow(window.FunkyWindow):
 		return widget
 
 	def contextChanged(self, context):
-		qshot.RAISE_HELL('Yeah okay, this IS used')
+		#qshot.RAISE_HELL('Yeah okay, this IS used') # yep!
 		self.context = context
 
 	def showPopupMessage(self, text, timeout=1500):
