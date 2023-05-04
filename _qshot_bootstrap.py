@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta13'
+__version__ = '3.11.1-beta14'
 
 
 try:
@@ -38,7 +38,6 @@ elif FAKE_MAC:
 
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
@@ -308,7 +307,7 @@ def set_sys_path():
 	if __started__:
 		return
 
-	if 'qshot-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
+	if 'qshot'+'-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
 		# Don't do anything here. All paths should have been set by main QShot already
 		import _qshot_bootstrap
 		if not _qshot_bootstrap._STARTED:
@@ -354,6 +353,11 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	as we're completely refactoring how QShot is loaded in Maya
 	"""
 	# daniel gonna loooove this when he sees it!
+	if any([p is None for p in sys.path]):
+		import warnings
+		warnings.warn('sys.path contains None')
+		sys.path = [p for p in sys.path if p] # fuckit, something goes wrong in houdini
+
 	syspath = [p for p in sys.path if 'qshot' not in p.lower()]
 	if os.getenv('QSHOT_DEV')=='1':
 		poopers = [

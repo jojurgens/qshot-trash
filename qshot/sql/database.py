@@ -181,10 +181,10 @@ class DatabaseConfig(object):
 				'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
 				.format(**self.__dict__))
 
-			if self.test_db:
-				print(('Using test database -  mysql://{user}:<password>'
-					   '{hostname}:{port}/{db_name}'
-					   ).format(**self.__dict__))
+		if self.test_db or 'localhost' in self.hostname:
+			print(('Using test database -  mysql://{user}:<password>'
+				   '{hostname}:{port}/{db_name}'
+				   ).format(**self.__dict__))
 
 		# I have no idea why I named the mysql attrs with underscore, should
 		# change that everywhere, but for now, allow both

@@ -149,6 +149,10 @@ if __name__ == '__main__':
 	# run with logging enabled and print to StdOut
 	# -log_print -loglevel DEBUG
 
+	# Override which database to connect to by providing a different MySQL url
+	# -database mysql://qshot_user:password@10.1.0.42:3306/qshot5_dev
+	# -database mysql://root:a@localhost:3306/qshot4
+
 	#import qshot
 	#if 1:#'-coverage' in sys.argv:
 	#	from coverage import Coverage

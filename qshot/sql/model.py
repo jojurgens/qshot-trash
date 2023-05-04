@@ -1355,7 +1355,7 @@ class TaskGroup(EntityBase,
 	created_by_str  = _Col(sq.String(64),
 	                       'Cached username')                                  # type: str # type: ignore
 	updated_by_str  = _Col(sq.String(64),
-	                      'Cached username')                                   # type: str # type: ignore
+	                       'Cached username')                                  # type: str # type: ignore
 	created_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 	updated_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 
@@ -1367,7 +1367,9 @@ class TaskGroup(EntityBase,
 	                       doc='Some Qore thing. Not sure...')                 # type: int # type: ignore
 	errors          = _Col(sq.String(2222),
 	                       'Various Qore sync errors')                         # type: str # type: ignore
-
+	#comments        = _Col(sq.String(2222),
+	#                       'Various Qore sync errors')                         # type: str # type: ignore
+    #
 	# auto completion hacks -
 	# these will be set after class has been declared:
 	taskwork               = []                                                # type: list[TaskWork]
