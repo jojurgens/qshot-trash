@@ -153,7 +153,7 @@ def batch_update2(changes,
                   callback = None,
                   commit_for_real = True,
                   batch_update_activity = None,
-                  secret = ''):
+                  **swallow):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different
 	types in one go, rather than requiring entity type to be specified, as
@@ -178,8 +178,6 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	#if getattr(qshot, '_RUNNING_GUI', None) and secret_debug_arguments.get('secret'):
-	#	qshot._BREAKPOINT # huh? qshot.RAISE_HELL('but HELLO there!')
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
