@@ -8,7 +8,7 @@ except:
 	sys.path.append('/Users/jojurgens/Documents/GitHub/qshot')
 	from qshot.qsix import reload, basestring
 	from qshot.lib.qdebug import config
-	
+
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
 import os, sys
@@ -23,11 +23,12 @@ REPORTED = {}
 
 # Stop reporting when this number has been reached for an error
 MAX_REPORTS = 10
-
-_IS_NUKE = 'nuke' in sys.executable.lower() or 'houdini' in sys.executable.lower()
+ENABLE = True
+_IS_NUKE = 'nuke' in sys.executable.lower()
 if _IS_NUKE:
 	ENABLE = False
-else:
+elif 'qshot' in __file__:
+	# Let qshot decide when running the qdebug versionb that's embedded in QShot
 	try:
 		from _qshot_bootstrap import ERRORLOGGER
 		ENABLE = ERRORLOGGER
@@ -60,19 +61,22 @@ class Reporter(object):
 		self.access_token = config.ROLLBAR_TOKENS[self.project]
 		self._rollbar_module = None
 
+	def __repr__(self):
+		return '<%s `%s/%s` at %s>' % (
+			self.__class__.__name__,
+			self.project,
+			self.environment,
+			hex(id(self)),
+		)
+
 	@property
 	def rollbar(self):
 		if not self._rollbar_module:
-			# Import rollbar from the qdebug/vendor folder.
-			# This is a slightly customized version of the default RollBar package
+			# Import rollbar from the qdebug/vendor folder. This is a slightly
+			# customized version of the default RollBar package. We're using a
+			# fairly old version of RollBar actually - probably doesn't matter
 			reload_rollbar = Reporter._inited > 0
-			#if reload_rollbar:
-			#	self.
 			rollbar = import_rollbar(reload_rollbar)
-
-			#project = config.get_project()
-			#environment = config.get_environment()
-			#access_token = config.ROLLBAR_TOKENS[project]
 			rollbar.init(self.access_token, self.environment)
 			self._rollbar_module = rollbar
 			Reporter._inited += 1
@@ -216,8 +220,15 @@ class Reporter(object):
 		##extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
 		return extra_data
 
-def report_message(message, level='info', project='', extra_data=None,
-                   request=None, payload_data=None, force=False, project_for_REALZ=None):
+def report_message(message, # type: str
+				   level = 'info',
+				   project = '',
+				   extra_data = None, # type: dict | None
+				   request = None, # type: dict | None
+				   payload_data = None, # type: dict | None
+				   force = False,
+				   project_for_REALZ = ''
+			   ):
 	"""
 	Reports an arbitrary string message to Rollbar.
 
@@ -229,10 +240,11 @@ def report_message(message, level='info', project='', extra_data=None,
 		args = locals().copy()
 		# We've been deleting the project argument here. I think this is
 		# probably in order to have Qshot messages go to `qshot` project even if project
-		# is `qscripts`, `qnuke` or something. But it clashes with QClock reporter.
+		# is `qscripts`, `qnuke` or something. But it clashes with QCLock, QApi, QSync reporters.
 		# Deal with it later
-		del args['project'], args['project_for_REALZ']
-		return Reporter(project=project_for_REALZ).report_message(**args)
+		return Reporter(project=project).report_message(
+			message, level, extra_data, request, payload_data, force
+		)
 
 def report_exception(exc_info=None, project='', extra_data=None,
                      request=None, payload_data=None, level=None,
@@ -245,7 +257,7 @@ def report_exception(exc_info=None, project='', extra_data=None,
 	if not ENABLE:
 		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
-		args = locals().copy(); del args['project']
+		args = {k: v for k, v in locals().copy().items() if k!='project'}
 		return Reporter(project).report_exception(**args)
 
 
@@ -258,7 +270,7 @@ def import_rollbar(reload_module=False):
 			if os.name=='nt':
 				sys.path.append(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python')
 			import six, requests
-			
+
 		if 'qshot' not in __file__:
 			# Import RollBar from vendor dir. QDebug only. It is imported from
 			# qshot/external/rollbar when running inside QShot. The external folder is
@@ -267,7 +279,7 @@ def import_rollbar(reload_module=False):
 			rollbar_dir = os.path.normpath(rootdir + '/vendor')
 			if rollbar_dir not in sys.path:
 				sys.path.append(rollbar_dir)
-				
+
 		import rollbar
 		if reload_module:
 			reload(rollbar)

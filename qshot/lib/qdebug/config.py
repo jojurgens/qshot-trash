@@ -10,7 +10,10 @@ ROLLBAR_TOKENS = {
 	'test': '45193e65873447efb55c26fe7bd3ce8f',
 	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
 	'qclock': '2022ac7ea2f34071a723a18bd1839c62',
-	'qpublish': 'deada200aafc4c5aac146427ff33a2ce'
+	'qpublish': 'deada200aafc4c5aac146427ff33a2ce',
+	'qudini': 'e8c12bcd5e7a40ffae69d4a60c324687',
+	'qapi': 'a07d6cc92abc4c2ba98a23c72aae43d5',
+	'qsync': 'd6200a5f293e434ba65151eb0329d4c9'
 }
 RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower() or os.getenv('RAISE_CAUGHT_EXCEPTIONS')=='1'
 REPORT_CAUGHT_EXCEPTIONS = False
@@ -24,6 +27,8 @@ if os.getenv('ROLLBAR_PROJECT'):
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT')
 elif 'maya' in sys.executable.lower():
 	ROLLBAR_PROJECT = 'qscripts'
+elif 'houdini' in sys.executable.lower():
+	ROLLBAR_PROJECT = 'qudini'
 elif 'qshot' in __file__:
 	# Running the version of QDebug that ships with Qshot
 	ROLLBAR_PROJECT = os.getenv('ROLLBAR_PROJECT', 'qshot')
