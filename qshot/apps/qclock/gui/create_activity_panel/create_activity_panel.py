@@ -207,25 +207,50 @@ class CreateActivityApp(app_core.App):
 
 		else:
 			# hacky schmacky
-			values = self.window.taskList.widget._getFormWidgetValues(schemaShitOnly=False)
-			from qshot.api.taskgroup import _find_or_create_taskgroup
-			shitfuck = _find_or_create_taskgroup(
-				taskgroupdefault_id = self.context.active_category.id,
-				project_id = self.context.active_project.id,
-				category =  values['merged_category'],
-				label = values['merged_label'],
-				qshot_type = values['qshot_type'],
-				asset_type = values['asset_type'],
-				step = values['step'],
-				start_date = values['start_date'],
-				end_date = values['end_date'],
+			values = self.window.taskList.widget._getFormWidgetValues(
+				schemaShitOnly=False
 			)
 
-			raise RuntimeError('No idea what to do about this')
+			self.create_taskgroup(**values)
+			self.window.showPopup(
+				'Created Activity. Please reload the Activity list in QShot'
+			)
 
+	def create_taskgroup(
+		self,
+		merged_category, # type: str
+		merged_label, # type: str
+		qshot_type, # type: str
+		asset_type, # type: str
+		step, # type: str
+		start_date, # type: datetime.date
+		end_date, # type: datetime.date
+		ended, # type: bool
+		billable, # type: bool
+		**swallow,
+		):
+		self._log.debug('create_taskgroup() called')
+
+		from qshot.api.taskgroup import _create_taskgroup
+
+		shitfuck = _create_taskgroup(
+			taskgroupdefault_id = self.context.active_taskgroup_default.id,
+			project_id = self.context.active_project.id,
+			category = merged_category,
+			label = merged_label,
+			qshot_type = qshot_type,
+			asset_type = asset_type,
+			step = step,
+			start_date = start_date,
+			end_date = end_date,
+			ended = ended,
+			billable = billable,
+		)
+		return shitfuck
+	"""
 	def add_activity(self):
 		# kick message upstairs to parent app
-		activity = self.context.active_activity or {} # type: ActivityPanelTaskGroup # type: ignore
+		activity = self.context.active_taskgroup_default or {} # type: ActivityPanelTaskGroup # type: ignore
 		if not activity:
 			self.show_warning('Nothing selected', 'Please select an activity')
 			return
