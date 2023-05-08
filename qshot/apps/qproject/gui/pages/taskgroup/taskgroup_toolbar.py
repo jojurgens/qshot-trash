@@ -5,6 +5,7 @@ import qshot
 import qshot.qt.qtwidgets as qtw
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
+import qshot.qt.style as qtstyle
 
 class ToolBar(toolbar3.ToolBar):
 	##page_type = 'whatevva'
@@ -13,13 +14,13 @@ class ToolBar(toolbar3.ToolBar):
 
 	def _addToolBarItems(self):
 		qtw.PushButton(
-			self, '  Create Activities ',
+			self, '  Dangerous Beta, Stay Away! ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = self.doDingDongDang,
 			parentLayout = self.mainLayout
 		)
 
-		l = qtw.Label("  This panel is still in beta. Saving is disabled.")
+		l = qtw.Label("  This panel is still in beta. Saving is disabled, unless your name is Arnfinn")
 		self.mainLayout.addWidget(l)
 
 	def doDingDongDang(self):

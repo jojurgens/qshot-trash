@@ -39,8 +39,8 @@ for tw in taskworks:
 			   (tw['taskgroup.label'] or '?'),
 			   (tw['tdef.number'] or '?')))
 
-	taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]
-	stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i; # old: %s"
-			 % (taskgroup_name, tw['id'], tw['taskgroup_name']))
+	taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]  # old: %s" , tw['taskgroup_name'].replace('\r', ' --- '))
+	stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i;"
+			 % (taskgroup_name, tw['id']))
 	if tw['taskgroup_name'] != taskgroup_name:
 		print(stmnt)

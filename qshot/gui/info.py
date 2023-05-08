@@ -622,7 +622,7 @@ def taskworkSummaryJallaballa(entities, selected, html=True):
 		"""
 	else:
 		sum_text = (
-		    ' - Selected: {selected_hours} hours'
-		    ' ({selected_days} days) / Total: {total_hours} days, {total_days} days'
+		    ' - Selected: {selected_hours} h'
+		    ' ({selected_days} d) / Total: {total_hours} h, {total_days} d'
 		)
 	return sum_text.format(**locals()).replace('.0', '')

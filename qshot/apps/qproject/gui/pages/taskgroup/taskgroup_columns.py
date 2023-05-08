@@ -29,7 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
-		DEV = qshot.USERNAME in ('jo.jurgens', 'arnfinn.moseng', 'raymond.kreppene')
+		DEV = qshot.USERNAME in ('jo.jurgens', 'arnfinn.moseng')
 		columns = [
 		    # code                name                         type    editable  config
 			('project_name',      'Project',                 'str',    False,   {}),
@@ -72,7 +72,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('taskwork_count',     'Qclock\nEntries',         'int',   False,    {}),
 			('taskwork_total',     'Total\nHours',            'float', False,    {}),
 
-			('project_id',        'Project\nId',              'int',   False,    auditing),
+			('project_id',        'Project\nId',              'int',   DEV,    auditing),
 			('errors',             '\nComment',               'str',   DEV,     {}),
 
 		]

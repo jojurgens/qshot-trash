@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.1-beta15c'
+__version__ = '3.11.1-beta1'
 
 
 try:
@@ -51,7 +51,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 # =============================================================================
 

@@ -22,6 +22,7 @@ except:
 
 
 if qshot.TYPE_CHECKING:
+	import datetime
 	import qshot.api
 	from ...datatypes import ActivityPanelTaskGroup, ActivityPanelProject, ActivityPanelTask
 
@@ -173,7 +174,10 @@ class CreateActivityApp(app_core.App):
 			widgets that also need to work with the Qshot version of this class"""
 			self._app_connect(widget)
 
-	def message_from_child(self, what, args):
+	def message_from_child(
+			self, what, # type: str
+			args # type: dict
+			):
 		"""
 		Lazy ass alternative to passing signals from an widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
@@ -216,8 +220,7 @@ class CreateActivityApp(app_core.App):
 				'Created Activity. Please reload the Activity list in QShot'
 			)
 
-	def create_taskgroup(
-		self,
+	def create_taskgroup(self,
 		merged_category, # type: str
 		merged_label, # type: str
 		qshot_type, # type: str
@@ -227,7 +230,7 @@ class CreateActivityApp(app_core.App):
 		end_date, # type: datetime.date
 		ended, # type: bool
 		billable, # type: bool
-		**swallow,
+		**swallow
 		):
 		self._log.debug('create_taskgroup() called')
 
@@ -287,7 +290,7 @@ class CreateActivityApp(app_core.App):
 			##self.refresh_context(
 			##	active_category = self.context.active_category,
 			##	refresh_activities = True)
-
+	"""
 
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')
@@ -356,7 +359,7 @@ def make_dialog(parent, parent_app, dont_close=False):
 
 	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
 	dialog = ActivityDialog(parent, app, dont_close=dont_close)
-	dialog.resize(650, 500)
+	dialog.resize(1000, 900)
 	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()

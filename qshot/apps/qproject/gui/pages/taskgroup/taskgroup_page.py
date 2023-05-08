@@ -1,10 +1,10 @@
-import qshot.icons2 as qicons
+import qshot.constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.apps.qproject.gui.pages.taskgroup.form.taskgroup_form as form
 import qshot.apps.qproject.gui.pages.taskgroup.form.taskgroup_datatree as datatree
 from qshot.gui.pages.page_config import DefaultPageConfig
 import qshot.gui.pages.tabs.tabpanel as tabpanel
-
+from qshot.gui import menus
 from qshot import loggers
 
 
@@ -32,7 +32,7 @@ class Page(entity_page.EntityPage):
     _config_overrides = {
         'pageConfig2017': DefaultPageConfig(
             has_sidebar=True,
-            sidebar_width=300,
+            sidebar_width=350,
             auto_load=True,
             rightTabs2023=[
                 (
@@ -70,6 +70,9 @@ class Page(entity_page.EntityPage):
                 ),
             ],
         ),
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menus.ViewContextMenu
+	    },
     }
 
 
