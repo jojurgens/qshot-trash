@@ -8,7 +8,7 @@ from .projects import default_projects
 
 _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',
-		 'daniel.skovli', 'kenneth.bonde', 'karl.erlandsen',
+		 'daniel.skovli', 'kenneth.bonde', 'karl.erlandsen', 'nikoline.bangen',
 		 'randi.vedeld', 'morten.overlie', 'yaprak.morali', 'kristian.karijord',
 		 'henrik.linnes', 'juilja.scura', 'nimesh.zala', 'ase.royset')
 

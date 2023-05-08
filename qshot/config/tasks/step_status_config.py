@@ -389,7 +389,8 @@ def get_step_icon(step):
 	    'vfx_3d':        qicons2.shotgun.Asset,
 	    'vfx_sim':       qicons2.tasks.fx_12,
 	    'geotrack':      qicons2.qshot.model,
-	    'ftp':           qicons2.shotgun.dlvr
+	    'ftp':           qicons2.shotgun.dlvr,
+		'assembly':      qicons2.actions.jigsaw
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
