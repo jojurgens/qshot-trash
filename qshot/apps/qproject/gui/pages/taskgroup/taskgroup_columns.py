@@ -29,36 +29,40 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
-		DEV = qshot.DEBUGMODE
+		DEV = qshot.USERNAME in ('jo.jurgens', 'arnfinn.moseng', 'raymond.kreppene')
 		columns = [
 		    # code                name                         type    editable  config
-			('project_name',       'Project',                 'str',   False,   {}),
-			('project_code',       'Project Code',            'str',   False,   hidden),
+			('project_name',      'Project',                 'str',    False,   {}),
+			('project_code',      'Project Code',            'str',    False,   hidden),
 			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),
 			('number',            'NFI\nNumber',              'int',   False,   {}),
 			('id',                'Database\nId',             'int',   False,   hidden),
-			('fm',                'FileMaker\nId',            'int',   False,   auditing),
+			#('fm',                'FileMaker\nId',            'int',   False,   auditing),
 			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
 			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
-			('default_category',  'NFI\nCategory',            'str',   False,    hidden),
-			('default_category_label','NFI Category\nLabel',  'str',   False,    hidden),
-			('category',           'Qshot\nCategory',         'str',   DEV,     hidden),
-			('merged_category',    '\nCategory',              'str',   DEV,     {}),
+			('default_category',  'NFI\nCategory',            'str',   False,   {'treeGroup': 'Category', 'hidden': True}),
+			('default_category_label','NFI Category\nLabel',  'str',   False,   {'treeGroup': 'Category', 'hidden': True}),
+			('category',           'OVERRIDE\nCATEGORY',      'str',   DEV,     {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('merged_category',    '\nCategory',              'str',   False,   {'treeGroup': 'Category', 'hidden': False}),
+			('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('custom1',            'Category\nSync',          'str',   DEV,     {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 
-			('default_name',      'NFI\nName',                'str',   False,    hidden),
-			('default_label',      'NFI\nLabel',                'str',  False,  hidden),
-			('label',             'Qshot\nName',              'str',   DEV,     hidden),
-			('merged_label',      'Name',                     'str',   DEV,     {}),
+			('default_name',      'NFI\nName',                'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
+			('default_label',     'NFI\nLabel',               'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
+			('label',             'OVERRIDE\nNAME',           'str',   DEV,     {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			('merged_label',      'Name',                     'str',   False,   {'treeGroup': 'Label', 'hidden': False}),
+			('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			('custom2',           'Name\nSync',               'str',   DEV,     {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 
-			('default_qshot_type', 'Default\nQShot Type',     'str',   False,    hidden),
-			('qshot_type',         'Qshot\nType',             'str',   DEV,     {}),
+			('default_qshot_type', 'Default\nQShot Type',     'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
+			('qshot_type',         'Qshot\nType',             'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': True}),
 
-			('default_asset_type', 'Default\nAsset Type',     'str',   False,    hidden),
-			('asset_type',         'Asset\nType',             'str',   DEV,     {}),
+			('default_asset_type', 'Default\nAsset Type',     'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
+			('asset_type',         'Asset\nType',             'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': False}),
 
-			('default_step',       'Default\nStep',           'str',   False,    hidden),
-			('step',               '\nStep',                  'str',   DEV,     {}),
+			('default_step',       'Default\nStep',           'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
+			('step',               '\nStep',                  'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': False}),
 
 
 			('billable',           '\nBillable',              'bool',  DEV,     {}),

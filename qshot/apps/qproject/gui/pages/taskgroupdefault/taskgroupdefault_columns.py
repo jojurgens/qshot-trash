@@ -76,7 +76,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		#	'code': CodeDelegate
 		#},
 		'audit': ['id', 'fm'],
-		'editable': ['description']
+		#'editable': ['description']
 	}
 
 

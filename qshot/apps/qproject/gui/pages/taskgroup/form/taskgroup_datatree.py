@@ -1,3 +1,4 @@
+import qshot
 from qshot.qsix import unicode
 from qshot import loggers, Path as QPath
 from qshot.qt import QtGui, QtCore, Qt
@@ -35,24 +36,34 @@ class SearchListWidget(QtGui.QWidget):
 		assert secretArg=='strutsetryne'
 		self.listWidget.load(parentPageData)
 
+_VALUE_COLUMN = 2 if qshot.DEBUGMODE else 1
 
 class JobListWidget(xtreewidget.XTreeWidget):
 	def __init__(self, parent, APPX):
 		super(JobListWidget, self).__init__(parent)
-		header = self.header()
-
-		headerItem = QtGui.QTreeWidgetItem(['Property','Value'])
+		if qshot.DEBUGMODE:
+			headerItem = QtGui.QTreeWidgetItem(['Name', 'Code', 'Value'])
+		else:
+			headerItem = QtGui.QTreeWidgetItem(['Property','Value'])
 		self.setHeaderItem(headerItem)
 
 		self.setMouseTracking(True)
-		self.setColumnEditingEnabled(1, True)
-		self.setFilteredColumns([0, 1])
+		if qshot.DEBUGMODE:
+			self.setColumnEditingEnabled(0, True)
+			self.setColumnEditingEnabled(1, True)
+			self.setColumnEditingEnabled(2, True)
+			self.setFilteredColumns([0, 1, 2])
+		else:
+			self.setColumnEditingEnabled(1, True)
+			self.setFilteredColumns([0, 1])
+
 		self.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverRows)
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setShowGrid(True)
 		self.setColumnWidth(0, 135)
 		self.setMouseTracking(True)
+		self._defaultItemHeight = 23
 
 		#self.setContextMenuPolicy(Qt.CustomContextMenu)
 		#self.customContextMenuRequested.connect(self.contextMenu)
@@ -66,20 +77,25 @@ class JobListWidget(xtreewidget.XTreeWidget):
 		data = data[0]
 		self.clear()
 		groups = {}
-		columnsByLabel = {c['nicename']: c for c in self.gridColumns.columns}
+		nameColumn = 'code' if qshot.DEBUGMODE else 'nicename'
+		columnsByLabel = {c[nameColumn]: c for c in self.gridColumns.columns}
 		for col in self.gridColumns.columns:
-			code, name, private, columnGroup = \
-				(col['code'], col['nicename'], col['private'], col.get('columnGroup'))
-			if private:
-				continue
+			code, name, private, columnGroup = (
+				col['code'],
+				col['nicename'],
+				col['private'],
+				(col.get('treeGroup') or col.get('columnGroup')),
+			)
+			#if private:
+			#	continue
 			if columnGroup:
 				if columnGroup in groups:
 					parentItem = groups[columnGroup]
 				else:
 					parentItem = QtGui.QTreeWidgetItem(self)
 					parentItem.setText(0, columnGroup)
-					if columnGroup=='Auditing':
-						parentItem.setExpanded(True)
+					#if columnGroup in ('Auditing', 'Debug'):
+					parentItem.setExpanded(True)
 					#parentItem.setExpanded(True) # expand all for now
 					if columnGroup in columnsByLabel:
 						# Column with same name as group exists. Show it as value on group item
@@ -90,7 +106,6 @@ class JobListWidget(xtreewidget.XTreeWidget):
 				parentItem = self
 
 			name = name.replace('\n', ' ')
-			print(name)
 			if name==columnGroup:
 				continue
 			if columnGroup:
@@ -98,13 +113,19 @@ class JobListWidget(xtreewidget.XTreeWidget):
 
 			item = QtGui.QTreeWidgetItem(parentItem)
 			item.setText(0, name)
+			if qshot.DEBUGMODE:
+				item.setText(1, code)
+				valueColumn = 2
+			else:
+				valueColumn = 1
+
 			if code in data:
 				value = data[code]
 				if value is None:
 					value = ''
-				item.setText(1, unicode(value))
+				item.setText(valueColumn, unicode(value))
 			else:
-				item.setText(1, 'Fuck no')
+				item.setText(valueColumn, '???')
 ##
 ##
 ##
