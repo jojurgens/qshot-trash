@@ -76,7 +76,7 @@ class CreateActivityApp(app_core.App):
 						activities = None, # type: list[ActivityPanelTaskGroup] | None
 						project_taskgroups = None, # type: list[ActivityPanelTask] | None
 						active_category = None, # type: ActivityPanelProject | None
-						active_activity = None, # type: ActivityPanelTaskGroup | None
+						active_taskgroup_default = None, # type: ActivityPanelTaskGroup | None
 						active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
 						active_project = None, # type: ProjectEntity | None
 						):
@@ -98,7 +98,7 @@ class CreateActivityApp(app_core.App):
 			# previously selected project
 			self._log.debug('Context: active_category has changed - clear context data for previous project')
 			curr_ctx.activities = []
-			curr_ctx.active_activity = None
+			curr_ctx.active_taskgroup_default = None
 
 		if refresh_activities:
 			# When the user clicks a project in the ProjectList widget in the gui,
@@ -109,16 +109,16 @@ class CreateActivityApp(app_core.App):
 
 			# FixMe: Try to preserve Activity selection when jumping between
 			# categories. If project1 and project2 both have an activity named 'foo',
-			# it should remain selected in the ActivityList. Makes life easier for
+			# it should remain selected in the TaskGroupDefaultList. Makes life easier for
 			# the user
 			self._log.debug('context: Refresh activities')
 			curr_ctx.activities = []
-			curr_ctx.active_activity = None
+			curr_ctx.active_taskgroup_default = None
 			#assert active_category
 			activities = api.taskgroups.get_taskgroupdefaults(active_category.category_number)
 			self._log.debug('context: Fetched %i activities' % len(activities))
 
-		#if active_activity != curr_ctx.active_activity:
+		#if active_taskgroup_default != curr_ctx.active_taskgroup_default:
 		#
 		#
 		#if refresh_tasks:
@@ -139,9 +139,9 @@ class CreateActivityApp(app_core.App):
 			('activities',          activities,          curr_ctx.activities),
 			('project_taskgroups',  project_taskgroups,  curr_ctx.project_taskgroups),
 			('active_category',     active_category,     curr_ctx.active_category),
-			('active_activity',     active_activity,     curr_ctx.active_activity),
 			('active_tasks',        active_tasks,        curr_ctx.active_tasks),
-			('active_project',      active_project,      curr_ctx.active_project)
+			('active_project',      active_project,      curr_ctx.active_project),
+			('active_taskgroup_default', active_taskgroup_default, curr_ctx.active_taskgroup_default),
 		)
 		for key, passed, previous in data:
 			if passed is None:
@@ -194,7 +194,7 @@ class CreateActivityApp(app_core.App):
 				)
 			elif args['what'] == 'activities':
 				self.refresh_context(
-					active_activity = args['value'][0] if args['value'] else [],
+					active_taskgroup_default = args['value'][0] if args['value'] else [],
 				)
 			elif args['what'] == 'project_taskgroups':
 				self.refresh_context(active_tasks=args['value'])
@@ -297,7 +297,7 @@ class Context(qshot.sdict):
 				 activities, # type: list[ActivityPanelTaskGroup]
 				 project_taskgroups,
 				 active_category=None,
-				 active_activity=None,
+				 active_taskgroup_default=None,
 				 active_tasks=None,
 				 active_project=None
 				 ):
@@ -306,7 +306,7 @@ class Context(qshot.sdict):
 		self.activities         = activities or [] # type: list[ActivityPanelTaskGroup]
 		self.project_taskgroups = project_taskgroups or []
 		self.active_category    = active_category
-		self.active_activity    = active_activity # type: ActivityPanelTaskGroup | None
+		self.active_taskgroup_default    = active_taskgroup_default # type: ActivityPanelTaskGroup | None
 		self.active_tasks       = active_tasks or []
 		self.active_project     = active_project or []
 		assert isinstance(self.active_tasks, list)

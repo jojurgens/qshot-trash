@@ -70,13 +70,13 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.categoryList.build()
 		self.categoryList.setMaximumWidth(300)
 
-		self.activityList = listwidgets.ActivityList(
+		self.taskGroupDefaultList = listwidgets.TaskGroupDefaultList(
 			parent = self,
 			what = 'activities',
 			columnName = 'tgrp_code',
-			guiState = settings.get('activityList')
+			guiState = settings.get('taskGroupDefaultList')
 		)
-		self.activityList.build()
+		self.taskGroupDefaultList.build()
 
 		if _ACTIVITY_PAGE:
 			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
@@ -136,7 +136,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			with qtw.Widget(maximumWidth=300, **margins) as activityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
 					qtw.Label('NFI Activities', styleSheet='font-size:14px;font-weight:bold')
-					lay.addWidget(self.activityList)
+					lay.addWidget(self.taskGroupDefaultList)
 
 			with qtw.Widget(**margins) as projectActivityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
@@ -186,7 +186,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 	def guiState(self):
 		data = {
 			'categoryList':  self.categoryList.guiState,
-			'activityList':  self.activityList.guiState,
+			'taskGroupDefaultList':  self.taskGroupDefaultList.guiState,
 			'taskList':      self.taskList.guiState if _ACTIVITY_PAGE else None
 		}
 		return data
@@ -216,11 +216,11 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		Runs when dialog is opened. This must happen AFTER context has been
 		set. This is a very inelegant hack, but it works, so hey
 		"""
-		categoryList, activityList, taskList \
-			= self.categoryList, self.activityList, self.taskList
+		categoryList, taskGroupDefaultList, taskList \
+			= self.categoryList, self.taskGroupDefaultList, self.taskList
 		selectedProjects = categoryList.guiState.get('selected')
-		selectedActivities = self.activityList.guiState.get('selected')
-		selectedTasks = self.taskList.guiState.get('selected')
+		selectedActivities = self.taskGroupDefaultList.guiState.get('selected')
+##		selectedTasks = self.taskList.guiState.get('selected')
 
 		if selectedProjects:
 			categoryList.listWidget.selectByValue(selectedProjects)
@@ -232,22 +232,22 @@ class ActivityDialog(qtwindow.FunkyDialog):
 				 'value': actuallySelected[0]})
 
 				if selectedActivities:
-					activityList.listWidget.selectByValue(selectedActivities)
-					actuallySelected = activityList.listWidget.selectedData()
+					taskGroupDefaultList.listWidget.selectByValue(selectedActivities)
+					actuallySelected = taskGroupDefaultList.listWidget.selectedData()
 					if actuallySelected:
 						self.app.message_from_child(
 							const.ITEM_CLICKED,
-							{'what': activityList._what,
-							 'value': actuallySelected[0]})
+							{'what': taskGroupDefaultList._what,
+							 'value': actuallySelected})
 
-						if selectedTasks:
-							taskList.listWidget.selectByValue(selectedTasks)
-							actuallySelected = taskList.listWidget.selectedData()
-							if actuallySelected:
-								self.app.message_from_child(
-									const.ITEM_CLICKED,
-									{'what': taskList._what,
-									 'value': actuallySelected})
+##						if selectedTasks:
+##							taskList.listWidget.selectByValue(selectedTasks)
+##							actuallySelected = taskList.listWidget.selectedData()
+##							if actuallySelected:
+##								self.app.message_from_child(
+##									const.ITEM_CLICKED,
+##									{'what': taskList._what,
+##									 'value': actuallySelected})
 
 	def toggleDebugPanel(self):
 		if self.debugPanel.isHidden():
@@ -268,8 +268,8 @@ class AddButton(qtw.PushButton):
 		app._app_connect(self)
 
 	def contextChanged(self, context):
-		enable = all([context.active_activity
-					  and context.active_activity])
+		enable = all([context.active_taskgroup_default
+					  and context.active_taskgroup_default])
 		self.setEnabled(enable)
 		if enable:
 			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
@@ -293,14 +293,14 @@ class DebugText(QtGui.QTextEdit):
 						' <b>id:</b> {id}, <b>name:</b> {category_label}, <b>number:</b> {category_number}'
 						'\n\n'
 						.format(**context.active_category))
-		if isinstance(context.active_activity, dict):
+		if isinstance(context.active_taskgroup_default, dict):
 			text.append(u'ACTIVITY:\nid: {id}, label: {_qore_activity_name},'
 						' ended_task: {ended}'
-						.format(**context.active_activity))
+						.format(**context.active_taskgroup_default))
 			html.append(u'<br>ACTIVITY:<br>\n'
 						' <b>id:</b> {id}, <b>label:</b> {_qore_activity_name},'
 						' <b>ended_task:</b> {ended}\n\n'
-						.format(**context.active_activity))
+						.format(**context.active_taskgroup_default))
 		if context.active_tasks:
 			text.append(u'TASKS:\n')
 			html.append(u'<br>TASKS:\n')
@@ -336,26 +336,26 @@ class ActivityForm(taskgroup_form.Form):
 		app._app_connect(self)
 		self._currentActivity = None
 		self._currentProject = None
-		#app.subscribe(self, ['active_activity', 'active_project'])
+		#app.subscribe(self, ['active_taskgroup_default', 'active_project'])
 
 	def contextChanged(self, context):
-		if not context.active_activity or not context.active_project:
+		if not context.active_taskgroup_default or not context.active_project:
 			self.clearForm()
 			self.widget.setDisabled(True)
 			return
 
-		if (self._currentActivity==context.active_activity
+		if (self._currentActivity==context.active_taskgroup_default
 			and self._currentProject==context.active_project):
 			return
 
-		self._currentActivity = context.active_activity
+		self._currentActivity = context.active_taskgroup_default
 		self._currentProject = context.active_project
 
 		self.widget.setEnabled(True)
 
 		## Do this properly later. Quedrying api directly from gui is bad
 		tgdef =  qshot.api.find_one('TaskGroupDefault',
-									[['id', 'is', context.active_activity['id']]])
+									[['id', 'is', context.active_taskgroup_default['id']]])
 		BALLE = {
 			#'_HASH': {'code': 'avspasering', 'entity_type': 'TaskGroup', 'id': 1674},
 			 'asset_type': tgdef.asset_type,

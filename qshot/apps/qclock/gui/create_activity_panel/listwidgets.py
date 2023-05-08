@@ -322,7 +322,7 @@ class CategoryList(ItemList):
 ##		)
 
 
-class ActivityList(CategoryList):
+class TaskGroupDefaultList(CategoryList):
 	#_checkBoxConfigs = [
 	#	('activeOnly', 'a'),
 	#	('qshotOnly', 'b'),
@@ -334,14 +334,14 @@ class ActivityList(CategoryList):
 	_singleSelect = False
 
 	def __init__(self, parent, what, columnName, guiState):
-		super(ActivityList, self).__init__(parent, what, columnName, guiState)
+		super(TaskGroupDefaultList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
 	def _applyFilters(self,
 					  rows # type: list[ActivityPanelTaskGroup]
 					  ):
 		return rows
-		#rows = super(ActivityList, self)._applyFilters(rows)
+		#rows = super(TaskGroupDefaultList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
 			#if self.guiState['qshotOnly'] and not row.tgrp_is_qshot:
@@ -373,7 +373,7 @@ class ActivityList(CategoryList):
 		return item
 
 	def clear(self):
-		super(ActivityList, self).clear()
+		super(TaskGroupDefaultList, self).clear()
 		self._rootItems = {}
 
 	def _getRootItem(self, what):
