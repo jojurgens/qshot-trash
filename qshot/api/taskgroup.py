@@ -6,296 +6,109 @@ from qshot.qsix import long
 __all__ = ['find_or_create']
 
 
-from datetime import datetime, date, timedelta
+from datetime import date
 
 import qshot
 import qshot.constants as c
-from qshot.sql.model import TaskGroup, TaskGroupDefault
-from . find import find
+from qshot.sql.model import TaskGroup
 from . import _base
-from . import task as api_task
 from .find import _gui_find_one
+
+
 if qshot.TYPE_CHECKING:
-	from qshot.sql.model import *
+    from qshot.sql.model import *
 
 
 from qshot import loggers
+
 LOG = loggers.getLogger(__name__)
 
-def find_or_create(
+def create(
     taskgroupdefault_id,  # type: int
-	project_id, # type: int
+    project_id,  # type: int
     category = '',
     label = '',
     qshot_type = '',
     asset_type = '',
     step = '',
-    start_date = None, # type: date
-    end_date = None, # type: date
-	):
-	tdef = _base.resolve('TaskGroupDefault', taskgroupdefault_id, precommit=False)
-	if all([x in list('01234567890 ') for x in category[:3]]):
-		category = category[3:]
-	if category.lower() == tdef.category_label.lower():
-		category = ''
+    start_date = None,  # type: date
+    end_date = None,  # type: date
+    ended = False,
+    billable = True,
+    add_to_session = True,
+    commit = True,
+    return_type = 'entity',
+):
+    tdef = _base.resolve('TaskGroupDefault', taskgroupdefault_id, precommit=False)
+    project = _base.resolve('Project', project_id, precommit=False)
 
-	label
+    if all([x in list('01234567890 ') for x in category[:3]]):
+        # hack: Category names MAY have the NFI number in front of them, which we don't need
+        category = category[3:]
+    if category.lower() == tdef.category_label.lower():
+        # Don't set category if it's the same as the NFI default
+        category = ''
 
+    if label.lower() == tdef.label.lower():
+        # Don't set label if it's the same as the NFI default
+        label = ''
 
-	msg = (
-		u"Find or create TaskWork entry on {date}, with task='{task}',"
-		u" entity='{entity}', user='{user}'".format(
-		   date = date,
-		   task = (task if isinstance(task, (int, long))
-				   else (task['code'] if task else 'NA')),
-		   entity = entity['code'] if entity else 'NA',
-		   user = (user if isinstance(user, (int, long))
-				   else (user['shortname'] if user else 'NA'))
-		).replace('\n', ' ')
-	)
-	try:
-		print(msg)
-	except:
-		pass
-	LOG.info(msg)
-	# ................................................................
+    formatting_values = {
+        'pname':  project.code,
+        'catnum': tdef.category.split(' ')[0],
+        'cat':    (category or tdef.category_label).capitalize(),
+        'label':  (label or tdef.label).capitalize(),
+        'number': tdef.number,
+    }
+    code = '{catnum}: {cat} / {label} ({number}))'.format(**formatting_values)
+    #code ='{catnum} {cat} / {label} ({number}))'.format(**formatting_values)
+    #taskgroup_name = (
+    #    '%s %s / %s (%s)'
+    #    % ((tw['tdef.category'] or '').split(' ')[0],
+    #       (tw['taskgroup.category'] or '?'),
+    #       (tw['taskgroup.label'] or '?'),
+    #       (tw['tdef.number'] or '?')))
 
-	debug = debug or {}
-	task_is_new = True
+    # Check if a taskgroup with this name already exists
+    # Find the taskgroup with the given code.
+    #taskgroup = _gui_find_one('TaskGroup',
+    #                          [['code', 'is', code],
+    #                           ['project_id', 'is', project.id]])
 
-	# Resolve the given task or entity to their corresponding object types
-	if task or (entity and entity['entity_type']=='Task') \
-	   or (entity is None and task):
-		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
-		if task.link_type==c.QORE_TASK_LINKTYPE:
-			assert entity is None
-		else:
-			entity = api_task.linked_entity(task) # type: Asset | Sequence  # type: ignore
-			LOG.debug(u'Resolved entity %s' % entity)
-		task_is_new = False
+    taskgroup  =  TaskGroup(
+        code = code,
+        category = category,
+        label = label,
+        _nfi_name = tdef.code,
+        _nfi_category = tdef.category,
+        _nfi_number = tdef.number,
+        qshot_type = qshot_type,
+        asset_type = asset_type,
+        step = step,
+        start_date = start_date,
+        end_date = end_date,
+        ended = ended,
+        billable = billable,
+        taskgroupdefault = tdef,
+        project = project
+    )
+    new = True
 
-	elif task.link_type != c.QORE_TASK_LINKTYPE:
-		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
-		if task:
-			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
-			task_is_new = False
+    if add_to_session or commit:
+        taskgroup.add_to_session(commit)
 
-	if not task:
-		# Fetch existing task for this entity/step, or create it
-		assert step
-		task = api_task.find_or_create(entity, step, debug=debug)
-		if debug.get('return_new'):
-			task, task_is_new = task
-			LOG.debug('Created new task %s' % task)
-	else:
-		LOG.debug('Use existing task %s' % task)
+    # We have multiple return types, this will be lifted to a utility function
+    if return_type == 'declarative' or commit is False:
+        return taskgroup
+    elif return_type == 'entity/new':
+        return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
+    elif return_type == 'entity':
+        return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
+    elif return_type == 'dict/new':
+        return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=False), new
+    elif return_type == 'dict':
+        return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=False)
+    else:
+        raise qshot.exc.ArgumentError("Unknown return type '%s'" % return_type)
 
-	if not step:
-		step = task.step
-
-	user = _base.resolve('User', user)
-	try:
-		taskgroup = _base.resolve('TaskGroup', taskgroup)
-	except:
-		qshot.report_exception()
-		taskgroup = None
-
-	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
-	if taskgroup:
-		if not task.taskgroup_id:
-			task.taskgroup = taskgroup
-		elif task.taskgroup_id != taskgroup.id:
-			try:
-				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
-			except:
-				qshot.report_exception()
-
-	if not date:
-		date = datetime.now().date()
-
-	# See if a TaskWork entry exists for given task/user/day
-	work = TaskWork.find(TaskWork.task_id==task['id'],
-						 TaskWork.user_id==user['id'],
-						 TaskWork.date==date) # type: TaskWork
-	if work:
-		work = work[0]
-		new = False
-		assert work.step==task.step
-		LOG.debug('Found existing entry: %s' % work)
-	else:
-		# Nah, it didn't. Create it
-		groupname, name = _get_taskwork_name(task, entity, user, date)
-
-		data = {
-			'code':         task.code.replace('_'+task.step, ''),
-			'name':         name,
-			'task':         task,
-			'user_id':      user.id, # Must set user_id, not just user, for this to work
-			'username':     user['shortname'], # lazy ass helper column - not to be used in production
-			'project':      task.project,
-			'date':         date,
-			'step':         task.step,
-			'groupname':    groupname,
-			'taskgroup':    taskgroup,
-			'_thumbnail':   task._thumbnail,
-		}
-		work = TaskWork(**data)
-		work.__NEW = True
-
-		if task.link_type != 'Qore':
-			assert work.step == task.step==step
-
-		if add_to_session or commit:
-			work.add_to_session(commit)
-		new = True
-		LOG.debug('Created %s' % work)
-
-	if return_type=='declarative' or commit is False:
-		return work
-	else:
-		if debug.get('return_new'):
-			return _gui_find_one('TaskWork', id=work.id), new
-		else:
-			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
-
-_find_or_create_taskgroup = find_or_create
-
-def _get_taskwork_name(task, entity, user, date):
-	##if task.link_type=='':
-	##	# This is a big bad bug, but let's assume it is a Qore task, so that we avoid problems in QCLock at the moment
-	##	import os
-	##	if not os.getenv('QSHOT_SQLITE'):
-	##		try:
-	##			task_missing_linktype_error()
-	##		except:
-	##			qshot.report_exception()
-	##	return 'PISS', "PUNK"
-
-	if task.link_type == c.QORE_TASK_LINKTYPE:
-		try:
-			groupname = (
-				u'{user[shortname]}/{task[projectname]}'
-				u'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
-			)
-		except:
-			groupname = "unicode jesus christ"
-		tw_name = (
-			u'{task[projectname]} / '
-			u'{category} / {task[taskgroup][label]}'
-			u' - {user[shortname]} ({date})'
-			).format(
-				category = (task.taskgroup.category
-							or task.taskgroup.taskgroupdefault.label),
-				**locals()
-			).replace('\r', ' ')
-	else:
-		tw_name = (
-			'{task[projectname]} / {task[code]}'
-			' - {user[shortname]} ({date})'
-		).format(**locals())
-
-		if entity.entity_type=='Asset':
-			assettype = entity['type'].lower()
-			if assettype not in ('char', 'prop', 'set'):
-				assettype = 'prop'
-			groupname = (
-				'{user[shortname]}/{entity[projectname]}'
-				'/{assettype}-{task[step]}'.format(**locals())
-			)
-		else:
-			groupname = (
-				'{user[shortname]}/{entity[projectname]}'
-				'/seq-{task[step]}'.format(**locals())
-			)
-	return groupname, tw_name
-
-"""
-def copy_previous_day(user, target_date=None, max_previous_days=30):
-	target_date = target_date or date.today()
-	messages = {'created': [], 'exists': [], 'ended': []}
-
-	# Fetch all activities from Qore, so we can be sure we don't copy
-	# any activities that have ended
-	##if qshot._DEPRECATE_QORE:
-	##	from qshot.apps.qclock.api.old import qore_readers
-	##else:
-	##	from qshot.apps.qclock_old import qore_readers
-	ended = []
-	for ac in qore_readers.get_ended_activities():
-		ended.append((ac['project_id'], ac['qs_step']))
-
-	# step backwards in database to find last day with entries
-	prev_day = target_date
-	i = 0
-	while 1:
-		i += 1
-		if i > max_previous_days:
-			return [None, {'nothing_found': 'Found no entries in the past %i days' % max_previous_days}]
-		prev_day = prev_day - timedelta(days=1)
-		# NotImplementedError: Don't know how to literal-quote value datetime.date(2021, 6, 8)
-		rows = find('TaskWork',
-					date=prev_day.strftime('%Y-%m-%d'),
-					user_id=user['id']) # type: list[TaskWork]
-		if rows:
-			break
-	assert prev_day != target_date
-
-	new_entries = []
-	for row in rows:
-		if not row['task_id']:
-			continue
-		# FixMe: Copying asset tasks where som asset types have ended
-		# Since we have different activities for asset char, set and model one
-		# activity may have ended, while others are open. For example, if we're
-		# trying to copy a prop-model task, and the char-model activity has
-		# ended, QShot will think all model tasks have ended
-		activity_key = (row['project']['fm'], row['step'])
-		if activity_key in ended:
-			messages['ended'].append((row['projectname'], row['step']))
-		else:
-			entry = {
-				'user': user,
-				'task': {'id': row['task_id']},
-				'step': row['step'],
-				'date': target_date
-			}
-			record, is_new = find_or_create(debug = {'return_new': True}, **entry)
-			if is_new:
-				messages['created'].append((row['projectname'], row['step']))
-				new_entries.append(record)
-			else:
-				messages['exists'].append((row['projectname'], row['step']))
-	return new_entries, messages
-"""
-
-import datetime as dt
-import qshot.lib.helpers as h
-def copy_previous_week(user, week=None):
-	from qshot.apps.qclock.api.taskworks import get_taskworks
-	if week:
-		last_week = week - 1
-		date = h.days_in_week(2023, week)[0]
-	else:
-		date = dt.datetime.now()
-		last_week = date.isocalendar()[1] - 1
-
-	last_week_work = get_taskworks(user, last_week)
-	result = {'ended': [], 'new': [], 'exist': []}
-
-	for entry in last_week_work:
-		if entry.qr_taskgroup['ended']:
-			result['ended'].append(entry)
-		else:
-			record = find_or_create(user=user,
-									task=entry.qr_task,
-									date=date,
-									taskgroup=(entry.qr_taskgroup or {}).get('id'),
-									commit=False)
-			if hasattr(record, '__NEW'):
-				result['new'].append(record)
-				del record.__NEW
-			else:
-				result['exist'].append(record)
-	TaskWork.commit()
-	return result
+_create_taskgroup = create # type: ignore
