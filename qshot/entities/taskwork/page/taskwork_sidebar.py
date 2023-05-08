@@ -5,6 +5,7 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
 
 
 class SideBar(sidebar.SideBar):
@@ -29,7 +30,7 @@ class SideBar(sidebar.SideBar):
 		}
 
 		bx18['projectname'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxClass': taskgroup_sidebar.ProkofievBox,
 		    'boxTitle': 'Project',
 			'dataGetter': lambda **xx: self._getProjects(),
 		    'boxSuper': 'ListFilterBox',
