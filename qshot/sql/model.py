@@ -1367,9 +1367,23 @@ class TaskGroup(EntityBase,
 	                       doc='Some Qore thing. Not sure...')                 # type: int # type: ignore
 	errors          = _Col(sq.String(2222),
 	                       'Various Qore sync errors')                         # type: str # type: ignore
-	#comments        = _Col(sq.String(2222),
-	#                       'Various Qore sync errors')                         # type: str # type: ignore
-    #
+	comment        = _Col(sq.String(2222),
+	                      'Various Qore sync errors')                          # type: str # type: ignore
+
+	category_override = _Col(sq.Boolean,
+	                         default=False, server_default='0')                # type: bool # type: ignore
+	label_override    = _Col(sq.Boolean,
+	                         default=False, server_default='0')                # type: bool # type: ignore
+	ended           = _Col(sq.Boolean,
+	                       default=False, server_default='0')                  # type: bool # type: ignore
+	custom1        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+	custom2        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+	custom3        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+
+
 	# auto completion hacks -
 	# these will be set after class has been declared:
 	taskwork               = []                                                # type: list[TaskWork]
@@ -1379,6 +1393,33 @@ class TaskGroup(EntityBase,
 		return u"%s(code='%s', id=%s, tb=%s)"\
 			   % (self.__class__.__name__, self.code, self.id, self.tb)
 	__str__ = __repr__
+
+
+	@sq.orm.validates('category')
+	def _validate_category(self, key, value):
+		if not self.id:
+			# record not created yet
+			return value
+		if value in (None, '') or value == self.taskgroupdefault.category:
+			self.category_override = False
+			self.custom1 = 'reset_category' if self.category != '' else ''
+		else:
+			self.category_override = True
+			self.custom1 = 'override_category'
+		return value
+
+	@sq.orm.validates('label')
+	def _validate_label(self, key, value):
+		if not self.id:
+			# record not created yet
+			return value
+		if value in (None, '') or value == self.taskgroupdefault.label:
+			self.label_override = False
+			self.custom2 = 'reset_label' if self.label != '' else ''
+		else:
+			self.label_override = True
+			self.custom2 = 'override_label'
+		return value
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
