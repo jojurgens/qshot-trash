@@ -720,7 +720,7 @@ class EntityBase(Base):
 	def __repr__(self, columns=None):
 		try:
 			text = (
-				"<{cls}(code='{code}', id={id}"
+				"{cls}(code='{code}', id={id}"
 				.format(
 					cls = self.__class__.__name__,
 					code = self.code.encode(errors='replace'),

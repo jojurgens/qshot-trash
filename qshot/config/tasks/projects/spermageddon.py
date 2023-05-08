@@ -33,6 +33,7 @@ PIPELINE_STEPS = _(
                           'anim2d',
                           'cache_anim',
                           'assetsim',
+                          'assembly',
                           'crowdsim',
                           'vfx',
                           'light',
