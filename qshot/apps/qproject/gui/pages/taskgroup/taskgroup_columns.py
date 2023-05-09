@@ -29,11 +29,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
-		DEV = qshot.USERNAME in ('jo.jurgens', 'arnfinn.moseng')
+		DEV = qshot.USERNAME == 'jo.jurgens!'
+		ARNF = qshot.USERNAME in ('jo.jurgens', 'arnfinn.moseng')
 		columns = [
 		    # code                name                         type    editable  config
-			('project_name',      'Project',                 'str',    False,   {}),
-			('project_code',      'Project Code',            'str',    False,   hidden),
+			('project_name',      'Project Name',             'str',   False,   {}),
+			('project_code',      'Project Code',             'str',   False,   hidden),
 			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),
 			('number',            'NFI\nNumber',              'int',   False,   {}),
 			('id',                'Database\nId',             'int',   False,   hidden),
@@ -41,39 +42,43 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
 			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
-			('default_category',  'NFI\nCategory',            'str',   False,   {'treeGroup': 'Category', 'hidden': True}),
-			('default_category_label','NFI Category\nLabel',  'str',   False,   {'treeGroup': 'Category', 'hidden': True}),
-			('category',           'OVERRIDE\nCATEGORY',      'str',   DEV,     {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
-			('merged_category',    '\nCategory',              'str',   False,   {'treeGroup': 'Category', 'hidden': False}),
-			('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
-			('custom1',            'Category\nSync',          'str',   DEV,     {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('default_category',  'NFI\nCategory',            'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
+			('default_category_label','NFI Category\nLabel',  'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
+			('category',           'OVERRIDE\nCATEGORY',      'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
+			('merged_category',    '\nCategory',              'str',   ARNF,   {'treeGroup': 'Category', 'hidden': False}),
+			#MergedLabelColumn(code='merged_category_label',
+			#				  nicename='Category\nLabel',
+			#				  datatype='str', editable=True,
+			#				  treeGroup='Category'),
+			#('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			#('custom1',            'Category\nSync',          'str',   ARNF,    {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 
 			('default_name',      'NFI\nName',                'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
 			('default_label',     'NFI\nLabel',               'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
-			('label',             'OVERRIDE\nNAME',           'str',   DEV,     {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
-			('merged_label',      'Name',                     'str',   False,   {'treeGroup': 'Label', 'hidden': False}),
-			('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
-			('custom2',           'Name\nSync',               'str',   DEV,     {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			('label',             'OVERRIDE\nNAME',           'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
+			('merged_label',      'Name',                     'str',   ARNF,    {'treeGroup': 'Label', 'hidden': False}),
+			#('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			#('custom2',           'Name\nSync',               'str',   ARNF,    {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 
 			('default_qshot_type', 'Default\nQShot Type',     'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
-			('qshot_type',         'Qshot\nType',             'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': True}),
+			('qshot_type',         'Qshot\nType',             'str',   ARNF,    {'treeGroup': 'Qshot Types', 'hidden': True}),
 
 			('default_asset_type', 'Default\nAsset Type',     'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
-			('asset_type',         'Asset\nType',             'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': False}),
+			('asset_type',         'Asset\nType',             'str',   ARNF,    {'treeGroup': 'Qshot Types', 'hidden': False}),
 
 			('default_step',       'Default\nStep',           'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),
-			('step',               '\nStep',                  'str',   DEV,     {'treeGroup': 'Qshot Types', 'hidden': False}),
+			('step',               '\nStep',                  'str',   ARNF,    {'treeGroup': 'Qshot Types', 'hidden': False}),
 
 
-			('billable',           '\nBillable',              'bool',  DEV,     {}),
-			('ended',              '\nEnded',                 'bool',  DEV,     {}),
-			('start_date',         'Start\nDate',             'date',  DEV,     {}),
-			('end_date',           'End\nDate',               'date',  DEV,     {}),
+			('billable',           '\nBillable',              'bool',  ARNF,    {}),
+			('ended',              '\nEnded',                 'bool',  ARNF,    {}),
+			('start_date',         'Start\nDate',             'date',  ARNF,    {}),
+			('end_date',           'End\nDate',               'date',  ARNF,    {}),
 			('taskwork_count',     'Qclock\nEntries',         'int',   False,    {}),
 			('taskwork_total',     'Total\nHours',            'float', False,    {}),
 
-			('project_id',        'Project\nId',              'int',   DEV,    auditing),
-			('errors',             '\nComment',               'str',   DEV,     {}),
+			('project_id',        'Project\nId',              'int',   ARNF,   auditing),
+			('errors',             '\nComment',               'str',   ARNF,    {}),
 
 		]
 		return columns
