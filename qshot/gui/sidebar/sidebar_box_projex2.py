@@ -46,7 +46,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 				 appPrefsPassToBox = None, # type: dict
 				 config_page = None, # type: PageConfig
 				 showFilterBar = True,
-				 **kwargs,
+				 **kwargs
 				 ):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__

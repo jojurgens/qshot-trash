@@ -42,6 +42,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
 		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
+		self.setWindowTitle('Create Activity BETA')
 
 		self.app = app
 		self.app._app_connect(self) #  type: CreateActivityApp

@@ -217,7 +217,8 @@ class CreateActivityApp(app_core.App):
 
 			self.create_taskgroup(**values)
 			self.window.showPopup(
-				'Created Activity. Please reload the Activity list in QShot'
+				"Created Activity '%s'. Please reload the Activity list in QShot"
+				% values['merged_label']
 			)
 
 	def create_taskgroup(self,

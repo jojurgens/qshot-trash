@@ -3,6 +3,7 @@ from __future__ import print_function
 import os
 import qshot
 import qshot.qt.qtwidgets as qtw
+from qshot import icons2 as qicons
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
 import qshot.qt.style as qtstyle
@@ -14,9 +15,10 @@ class ToolBar(toolbar3.ToolBar):
 
 	def _addToolBarItems(self):
 		qtw.PushButton(
-			self, '  Dangerous Beta, Stay Away! ',
+			self, '  Create Activities Beta ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = self.doDingDongDang,
+			icon = qicons.icons.bug.QIcon,
 			parentLayout = self.mainLayout
 		)
 
