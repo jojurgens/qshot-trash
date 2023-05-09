@@ -80,9 +80,9 @@ def get_taskgroup_categories(*x, **xx):
 	querystr = (
 	    'SELECT id, category_number, category_label, version'
 	    ' FROM TaskGroupDefault'
-		' WHERE version=2'
+		' WHERE version > 0'
 	    ' GROUP BY category_number'
-	    ' ORDER BY category_number'
+	    ' ORDER BY category_number /*@03hdo*/'
 	)
 	ballz = execute_query(querystr)
 	return map2(TaskGroupDefaultCategory, ballz)
@@ -91,8 +91,9 @@ def get_taskgroup_categories(*x, **xx):
 def get_taskgroupdefaults(number):
 	querystr = (
 		'SELECT * FROM TaskGroupDefault'
-		' WHERE category_number=%i AND version=2'
-		' ORDER BY label' % number
+		' WHERE category_number=%i AND version > 0'
+		' ORDER BY label  /*@83hd*/' % number
+
 	)
 	ballz = execute_query(querystr)
 	return map2(TaskGroupDefault, ballz)
