@@ -299,8 +299,8 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		self._doBuildPage(subtabNameHack)
-		return
+		#self._doBuildPage(subtabNameHack)
+		#return
 		if 'dev' in __file__ \
 		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)

@@ -1,26 +1,26 @@
 """
 _color (Unicode)
-  SELECT projectname, id, code, _color FROM Shot WHERE _color IS NOT NULL AND _color!=''
+  SELECT projectname, id, code, _color FROM Shot WHeRE _color IS NOT NULL AND _color!=''
 	solan2_animatic4...........138
 	solan2.....................891
 	solan2_animatic35.........1082
 	solan2_animatic2..........1096
 
 comp_week (Integer)
-  SELECT projectname, id, code, comp_week FROM Shot WHERE comp_week IS NOT NULL
+  SELECT projectname, id, code, comp_week FROM Shot WHeRE comp_week IS NOT NULL
 	solan2.....................567
 
 lut (Unicode)
-  SELECT projectname, id, code, lut FROM Shot WHERE lut IS NOT NULL AND lut!=''
+  SELECT projectname, id, code, lut FROM Shot WHeRE lut IS NOT NULL AND lut!=''
 	solan2.....................317
 
 old_name (Unicode)
-  SELECT projectname, id, code, old_name FROM Shot WHERE old_name IS NOT NULL AND old_name!=''
+  SELECT projectname, id, code, old_name FROM Shot WHeRE old_name IS NOT NULL AND old_name!=''
 	solan2_animatic4...........155
 	solan2.....................965
 
 path_root (Unicode)
-  SELECT projectname, id, code, path_root FROM Shot WHERE path_root IS NOT NULL AND path_root!=''
+  SELECT projectname, id, code, path_root FROM Shot WHeRE path_root IS NOT NULL AND path_root!=''
 	fjordland_alver..............3
 	hunderfossen_rollercoaster....7
 	kongsberg...................17
@@ -30,11 +30,11 @@ path_root (Unicode)
 	knerten_03................1065
 
 published (Date)
-  SELECT projectname, id, code, published FROM Shot WHERE published IS NOT NULL
+  SELECT projectname, id, code, published FROM Shot WHeRE published IS NOT NULL
 	rulletrappen...............112
 
 ##sched_anim (Unicode)
-##  SELECT projectname, id, code, sched_anim FROM Shot WHERE sched_anim IS NOT NULL AND sched_anim!=''
+##  SELECT projectname, id, code, sched_anim FROM Shot WHeRE sched_anim IS NOT NULL AND sched_anim!=''
 ##	solan2_animatic4.............1
 ##	solan3_purgatory.............2
 ##	hakkebakke_purgatory.........3
@@ -43,7 +43,7 @@ published (Date)
 ##	solan3....................1057
 
 sched_date (Date)
-  SELECT projectname, id, code, sched_date FROM Shot WHERE sched_date IS NOT NULL
+  SELECT projectname, id, code, sched_date FROM Shot WHeRE sched_date IS NOT NULL
 	solan3_purgatory.............2
 	solan2_animatic4............11
 	solan3......................11
@@ -52,7 +52,7 @@ sched_date (Date)
 	hakkebakke.................889
 
 sched_unit (Integer)
-  SELECT projectname, id, code, sched_unit FROM Shot WHERE sched_unit IS NOT NULL
+  SELECT projectname, id, code, sched_unit FROM Shot WHeRE sched_unit IS NOT NULL
 	solan3_purgatory.............1
 	solan2_animatic4............11
 	solan3......................12
@@ -61,21 +61,21 @@ sched_unit (Integer)
 	hakkebakke.................889
 
 shoot_finished (Date)
-  SELECT projectname, id, code, shoot_finished FROM Shot WHERE shoot_finished IS NOT NULL
+  SELECT projectname, id, code, shoot_finished FROM Shot WHeRE shoot_finished IS NOT NULL
 	.............................1
 	solan3.....................727
 	hakkebakke.................954
 	solan2.....................955
 
 shoot_started (Date)
-  SELECT projectname, id, code, shoot_started FROM Shot WHERE shoot_started IS NOT NULL
+  SELECT projectname, id, code, shoot_started FROM Shot WHeRE shoot_started IS NOT NULL
 	.............................2
 	solan3.....................759
 	solan2.....................956
 	hakkebakke.................966
 
 shortname (Unicode)
-  SELECT projectname, id, code, shortname FROM Shot WHERE shortname IS NOT NULL AND shortname!=''
+  SELECT projectname, id, code, shortname FROM Shot WHeRE shortname IS NOT NULL AND shortname!=''
 	test_project.................9
 	solan3.......................9
 	solan2_animatic4...........155
@@ -84,7 +84,7 @@ shortname (Unicode)
 	solan2_animatic2..........1096
 
 sm_anim (Unicode)
-  SELECT projectname, id, code, sm_anim FROM Shot WHERE sm_anim IS NOT NULL AND sm_anim!=''
+  SELECT projectname, id, code, sm_anim FROM Shot WHeRE sm_anim IS NOT NULL AND sm_anim!=''
 	qshot_test_project...........1
 	elias........................1
 	solan1_textless2.............1
@@ -107,12 +107,12 @@ sm_anim (Unicode)
 	solan......................245
 
 sm_anm_cuts (Unicode)
-  SELECT projectname, id, code, sm_anm_cuts FROM Shot WHERE sm_anm_cuts IS NOT NULL AND sm_anm_cuts!=''
+  SELECT projectname, id, code, sm_anm_cuts FROM Shot WHeRE sm_anm_cuts IS NOT NULL AND sm_anm_cuts!=''
 	solan2_animatic3...........444
 	solan2_animatic2...........444
 
 sm_anm_source (Unicode)
-  SELECT projectname, id, code, sm_anm_source FROM Shot WHERE sm_anm_source IS NOT NULL AND sm_anm_source!=''
+  SELECT projectname, id, code, sm_anm_source FROM Shot WHeRE sm_anm_source IS NOT NULL AND sm_anm_source!=''
 	solan3.......................7
 	test_project.................9
 	solan2_animatic4...........362
@@ -122,7 +122,7 @@ sm_anm_source (Unicode)
 	solan2_animatic35.........1083
 
 sm_breakdown_status (Unicode)
-  SELECT projectname, id, code, sm_breakdown_status FROM Shot WHERE sm_breakdown_status IS NOT NULL AND sm_breakdown_status!=''
+  SELECT projectname, id, code, sm_breakdown_status FROM Shot WHeRE sm_breakdown_status IS NOT NULL AND sm_breakdown_status!=''
 	solan3.......................7
 	solan2_animatic3............10
 	knutsen.....................68
@@ -131,7 +131,7 @@ sm_breakdown_status (Unicode)
 	solan2_animatic35.........1086
 
 sm_camera (Unicode)
-  SELECT projectname, id, code, sm_camera FROM Shot WHERE sm_camera IS NOT NULL AND sm_camera!=''
+  SELECT projectname, id, code, sm_camera FROM Shot WHeRE sm_camera IS NOT NULL AND sm_camera!=''
 	sabeltann....................1
 	solan2_animatic3.............2
 	solan3_purgatory.............2
@@ -151,7 +151,7 @@ sm_camera (Unicode)
 	solan......................239
 
 sm_cheese (Unicode)
-  SELECT projectname, id, code, sm_cheese FROM Shot WHERE sm_cheese IS NOT NULL AND sm_cheese!=''
+  SELECT projectname, id, code, sm_cheese FROM Shot WHeRE sm_cheese IS NOT NULL AND sm_cheese!=''
 	solan2_animatic3.............4
 	solan2_animatic4............36
 	solan2_animatic35..........101
@@ -159,11 +159,11 @@ sm_cheese (Unicode)
 	solan2.....................110
 
 sm_custom_light (Unicode)
-  SELECT projectname, id, code, sm_custom_light FROM Shot WHERE sm_custom_light IS NOT NULL AND sm_custom_light!=''
+  SELECT projectname, id, code, sm_custom_light FROM Shot WHeRE sm_custom_light IS NOT NULL AND sm_custom_light!=''
 	solan3.......................5
 
 sm_mattepaint (Unicode)
-  SELECT projectname, id, code, sm_mattepaint FROM Shot WHERE sm_mattepaint IS NOT NULL AND sm_mattepaint!=''
+  SELECT projectname, id, code, sm_mattepaint FROM Shot WHeRE sm_mattepaint IS NOT NULL AND sm_mattepaint!=''
 	sabeltann....................1
 	rekorden.....................1
 	kardemommeby.................2
@@ -180,7 +180,7 @@ sm_mattepaint (Unicode)
 	knerten4...................956
 
 sm_moco (Unicode)
-  SELECT projectname, id, code, sm_moco FROM Shot WHERE sm_moco IS NOT NULL AND sm_moco!=''
+  SELECT projectname, id, code, sm_moco FROM Shot WHeRE sm_moco IS NOT NULL AND sm_moco!=''
 	elias........................1
 	solan2_animatic3.............3
 	solan3_purgatory.............5
@@ -198,7 +198,7 @@ sm_moco (Unicode)
 	momme.....................1219
 
 sm_notes (Unicode)
-  SELECT projectname, id, code, sm_notes FROM Shot WHERE sm_notes IS NOT NULL AND sm_notes!=''
+  SELECT projectname, id, code, sm_notes FROM Shot WHeRE sm_notes IS NOT NULL AND sm_notes!=''
 	aukrust_cg_assets............1
 	knutsen2.....................2
 	heltsuper....................2
@@ -224,7 +224,7 @@ sm_notes (Unicode)
 	solan2_animatic2...........985
 
 sm_passes (Unicode)
-  SELECT projectname, id, code, sm_passes FROM Shot WHERE sm_passes IS NOT NULL AND sm_passes!=''
+  SELECT projectname, id, code, sm_passes FROM Shot WHeRE sm_passes IS NOT NULL AND sm_passes!=''
 	solan2_animatic3.............3
 	test_project.................4
 	hakkebakke_purgatory.........9
@@ -241,7 +241,7 @@ sm_passes (Unicode)
 	knerten4...................381
 
 sm_prop_anim (Unicode)
-  SELECT projectname, id, code, sm_prop_anim FROM Shot WHERE sm_prop_anim IS NOT NULL AND sm_prop_anim!=''
+  SELECT projectname, id, code, sm_prop_anim FROM Shot WHeRE sm_prop_anim IS NOT NULL AND sm_prop_anim!=''
 	solan1_textless2.............1
 	hakkebakke_purgatory.........5
 	solan2_animatic3............13
@@ -252,12 +252,12 @@ sm_prop_anim (Unicode)
 	solan2.....................720
 
 sm_prop_special (Unicode)
-  SELECT projectname, id, code, sm_prop_special FROM Shot WHERE sm_prop_special IS NOT NULL AND sm_prop_special!=''
+  SELECT projectname, id, code, sm_prop_special FROM Shot WHeRE sm_prop_special IS NOT NULL AND sm_prop_special!=''
 	solan1_textless2............10
 	solan......................187
 
 sm_puppet (Unicode)
-  SELECT projectname, id, code, sm_puppet FROM Shot WHERE sm_puppet IS NOT NULL AND sm_puppet!=''
+  SELECT projectname, id, code, sm_puppet FROM Shot WHeRE sm_puppet IS NOT NULL AND sm_puppet!=''
 	hakkebakke_purgatory.........3
 	hakkebakke...................4
 	test_project.................6
@@ -270,7 +270,7 @@ sm_puppet (Unicode)
 	solan2_animatic2..........1028
 
 sm_puppet_count (Integer)
-  SELECT projectname, id, code, sm_puppet_count FROM Shot WHERE sm_puppet_count IS NOT NULL
+  SELECT projectname, id, code, sm_puppet_count FROM Shot WHeRE sm_puppet_count IS NOT NULL
 	knerten5.....................1
 	2020_partnertrailer..........1
 	z-test.......................2
@@ -303,7 +303,7 @@ sm_puppet_count (Integer)
 	solan.....................1479
 
 sm_rig (Unicode)
-  SELECT projectname, id, code, sm_rig FROM Shot WHERE sm_rig IS NOT NULL AND sm_rig!=''
+  SELECT projectname, id, code, sm_rig FROM Shot WHeRE sm_rig IS NOT NULL AND sm_rig!=''
 	.............................1
 	sabeltann....................1
 	solan2_animatic3.............5
@@ -320,7 +320,7 @@ sm_rig (Unicode)
 	knerten4..................1016
 
 sm_set (Unicode)
-  SELECT projectname, id, code, sm_set FROM Shot WHERE sm_set IS NOT NULL AND sm_set!=''
+  SELECT projectname, id, code, sm_set FROM Shot WHeRE sm_set IS NOT NULL AND sm_set!=''
 	.............................1
 	solan3_purgatory.............4
 	test_project.................6
@@ -335,10 +335,10 @@ sm_set (Unicode)
 	hakkebakke.................390
 
 ##sm_shoot_comment (Unicode)
-##  SELECT projectname, id, code, sm_shoot_comment FROM Shot WHERE sm_shoot_comment IS NOT NULL AND sm_shoot_comment!=''
+##  SELECT projectname, id, code, sm_shoot_comment FROM Shot WHeRE sm_shoot_comment IS NOT NULL AND sm_shoot_comment!=''
 
 sm_vfx (Unicode)
-  SELECT projectname, id, code, sm_vfx FROM Shot WHERE sm_vfx IS NOT NULL AND sm_vfx!=''
+  SELECT projectname, id, code, sm_vfx FROM Shot WHeRE sm_vfx IS NOT NULL AND sm_vfx!=''
 	sabeltann....................1
 	kardemommeby.................1
 	test_project.................4
@@ -356,24 +356,24 @@ sm_vfx (Unicode)
 	solan......................403
 
 splitscreen (Unicode)
-  SELECT projectname, id, code, splitscreen FROM Shot WHERE splitscreen IS NOT NULL AND splitscreen!=''
+  SELECT projectname, id, code, splitscreen FROM Shot WHeRE splitscreen IS NOT NULL AND splitscreen!=''
 	solan2......................54
 
 vfx_5k (Boolean)
-  SELECT projectname, id, code, vfx_5k FROM Shot WHERE vfx_5k IS NOT NULL AND vfx_5k!=0
+  SELECT projectname, id, code, vfx_5k FROM Shot WHeRE vfx_5k IS NOT NULL AND vfx_5k!=0
 	solan2.......................1
 	solan3.......................3
 	hakkebakke..................39
 
 vfx_backdrop (Boolean)
-  SELECT projectname, id, code, vfx_backdrop FROM Shot WHERE vfx_backdrop IS NOT NULL AND vfx_backdrop!=0
+  SELECT projectname, id, code, vfx_backdrop FROM Shot WHeRE vfx_backdrop IS NOT NULL AND vfx_backdrop!=0
 	sabeltann....................1
 	solan3.......................4
 	hakkebakke_purgatory........45
 	hakkebakke.................376
 
 vfx_cg (Boolean)
-  SELECT projectname, id, code, vfx_cg FROM Shot WHERE vfx_cg IS NOT NULL AND vfx_cg!=0
+  SELECT projectname, id, code, vfx_cg FROM Shot WHeRE vfx_cg IS NOT NULL AND vfx_cg!=0
 	.............................1
 	solan2_animatic3.............1
 	sabeltann....................1
@@ -388,7 +388,7 @@ vfx_cg (Boolean)
 	solan3.....................596
 
 vfx_chromakey (Boolean)
-  SELECT projectname, id, code, vfx_chromakey FROM Shot WHERE vfx_chromakey IS NOT NULL AND vfx_chromakey!=0
+  SELECT projectname, id, code, vfx_chromakey FROM Shot WHeRE vfx_chromakey IS NOT NULL AND vfx_chromakey!=0
 	sabeltann....................1
 	rekorden.....................1
 	.............................3
@@ -405,7 +405,7 @@ vfx_chromakey (Boolean)
 	solan3.....................622
 
 vfx_comp (Boolean)
-  SELECT projectname, id, code, vfx_comp FROM Shot WHERE vfx_comp IS NOT NULL AND vfx_comp!=0
+  SELECT projectname, id, code, vfx_comp FROM Shot WHeRE vfx_comp IS NOT NULL AND vfx_comp!=0
 	.............................3
 	solan2_animatic3............15
 	hakkebakke_purgatory........31
@@ -418,14 +418,14 @@ vfx_comp (Boolean)
 	solan3....................1012
 
 vfx_deflicker (Boolean)
-  SELECT projectname, id, code, vfx_deflicker FROM Shot WHERE vfx_deflicker IS NOT NULL AND vfx_deflicker!=0
+  SELECT projectname, id, code, vfx_deflicker FROM Shot WHeRE vfx_deflicker IS NOT NULL AND vfx_deflicker!=0
 	sabeltann....................1
 	solan3......................63
 	solan2......................95
 	hakkebakke.................354
 
 vfx_mattepainting (Boolean)
-  SELECT projectname, id, code, vfx_mattepainting FROM Shot WHERE vfx_mattepainting IS NOT NULL AND vfx_mattepainting!=0
+  SELECT projectname, id, code, vfx_mattepainting FROM Shot WHeRE vfx_mattepainting IS NOT NULL AND vfx_mattepainting!=0
 	elias........................1
 	kardemommeby.................1
 	solan3_purgatory.............1
@@ -443,7 +443,7 @@ vfx_mattepainting (Boolean)
 	knerten4..................1014
 
 vfx_prep (Boolean)
-  SELECT projectname, id, code, vfx_prep FROM Shot WHERE vfx_prep IS NOT NULL AND vfx_prep!=0
+  SELECT projectname, id, code, vfx_prep FROM Shot WHeRE vfx_prep IS NOT NULL AND vfx_prep!=0
 	hakkebakke...................2
 	solan3.......................3
 	solan2_animatic3.............9
@@ -453,7 +453,7 @@ vfx_prep (Boolean)
 	solan2.....................391
 
 vfx_rigremoval (Boolean)
-  SELECT projectname, id, code, vfx_rigremoval FROM Shot WHERE vfx_rigremoval IS NOT NULL AND vfx_rigremoval!=0
+  SELECT projectname, id, code, vfx_rigremoval FROM Shot WHeRE vfx_rigremoval IS NOT NULL AND vfx_rigremoval!=0
 	sabeltann....................1
 	solan3_purgatory.............1
 	solan3......................11
@@ -467,7 +467,7 @@ vfx_rigremoval (Boolean)
 	hakkebakke.................282
 
 vfx_roto (Boolean)
-  SELECT projectname, id, code, vfx_roto FROM Shot WHERE vfx_roto IS NOT NULL AND vfx_roto!=0
+  SELECT projectname, id, code, vfx_roto FROM Shot WHeRE vfx_roto IS NOT NULL AND vfx_roto!=0
 	None.........................1
 	solan2_animatic3.............2
 	solan3.......................2
@@ -479,7 +479,7 @@ vfx_roto (Boolean)
 	solan2_animatic35...........92
 
 vfx_setextension (Boolean)
-  SELECT projectname, id, code, vfx_setextension FROM Shot WHERE vfx_setextension IS NOT NULL AND vfx_setextension!=0
+  SELECT projectname, id, code, vfx_setextension FROM Shot WHeRE vfx_setextension IS NOT NULL AND vfx_setextension!=0
 	.............................1
 	solan2_animatic3.............2
 	solan........................5
@@ -494,7 +494,7 @@ vfx_setextension (Boolean)
 	kardemommeby...............185
 
 vfx_tracking (Boolean)
-  SELECT projectname, id, code, vfx_tracking FROM Shot WHERE vfx_tracking IS NOT NULL AND vfx_tracking!=0
+  SELECT projectname, id, code, vfx_tracking FROM Shot WHeRE vfx_tracking IS NOT NULL AND vfx_tracking!=0
 	solan2_animatic3.............1
 	solan2_animatic4.............1
 	sabeltann....................1
@@ -507,11 +507,11 @@ vfx_tracking (Boolean)
 	hakkebakke..................22
 
 xsheet_audio_offset (Integer)
-  SELECT projectname, id, code, xsheet_audio_offset FROM Shot WHERE xsheet_audio_offset IS NOT NULL
+  SELECT projectname, id, code, xsheet_audio_offset FROM Shot WHeRE xsheet_audio_offset IS NOT NULL
 	solan2.....................971
 
 xsheet_created (Date)
-  SELECT projectname, id, code, xsheet_created FROM Shot WHERE xsheet_created IS NOT NULL
+  SELECT projectname, id, code, xsheet_created FROM Shot WHeRE xsheet_created IS NOT NULL
 	kardemommeby.................1
 	.............................3
 	hakkebakke_purgatory........49

@@ -362,15 +362,15 @@ def do_single_clause(E, condition):
 					   SELECT count(*) AS count_1
 					   FROM (SELECT Shot.id AS Shot_id, Shot.code AS Shot_code, [...] Shot.scene_id AS Shot_scene_id
 					   FROM Shot
-					   WHERE (Shot.retired != 1 OR Shot.retired IS NULL) AND (EXISTS (SELECT 1
+					   WHeRE (Shot.retired != 1 OR Shot.retired IS NULL) AND (EXISTS (SELECT 1
 					   FROM x_Shot_Take, Take
-					   WHERE Shot.id = x_Shot_Take.Shot_id AND Take.id = x_Shot_Take.Take_id AND Take.id IN (4548, 4691, 4520))) ORDER BY Shot.code) AS anon_1;
+					   WHeRE Shot.id = x_Shot_Take.Shot_id AND Take.id = x_Shot_Take.Take_id AND Take.id IN (4548, 4691, 4520))) ORDER BY Shot.code) AS anon_1;
 					   SELECT `Shot`.*
 					   FROM `Shot`
-					   WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
+					   WHeRE (`Shot`.retired != 1 OR `Shot`.retired IS NULL)
 						   AND (EXISTS (SELECT 1
 						   FROM `x_Shot_Take`, `Take`
-						   WHERE `Shot`.id = `x_Shot_Take`.`Shot_id`
+						   WHeRE `Shot`.id = `x_Shot_Take`.`Shot_id`
 							   AND `Take`.id = `x_Shot_Take`.`Take_id`
 						   AND `Take`.id IN (4548, 4691, 4520)))
 							   ORDER BY `Shot`.code

@@ -104,6 +104,12 @@ GROUP BY prj.id"""
 
 
 def funky_sqla_select(table='TaskGroup', columns=None, **filters):
+	"""
+	:param table: Table name or sqlalchemy Table object
+	:param columns: List of columns to select. Default is ['id', 'projectname']
+	:param filters: Filter dict. Key is column name, value is filter value
+	:return: List of dicts
+	"""
 	if isinstance(table, basestring):
 		table = m.TABLES[table]
 

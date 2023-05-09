@@ -58,6 +58,7 @@ class Ui_Form(object):
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.label_2 = EllideLabel(self.groupBox_4)
+		self.label_2.setMaximumSize(QtCore.QSize(16777215, 30))
 
 		font = QtGui.QFont()
 		font.setPointSize(9)

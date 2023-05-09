@@ -60,7 +60,7 @@ def create(
         'label':  (label or tdef.label).capitalize(),
         'number': tdef.number,
     }
-    code = '{catnum}: {cat} / {label} ({number}))'.format(**formatting_values)
+    code = u'{catnum}: {cat} / {label} ({number}))'.format(**formatting_values)
     #code ='{catnum} {cat} / {label} ({number}))'.format(**formatting_values)
     #taskgroup_name = (
     #    '%s %s / %s (%s)'

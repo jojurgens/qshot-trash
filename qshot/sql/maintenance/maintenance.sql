@@ -1,46 +1,46 @@
 # VERSION NUMBERS
 /*
-UPDATE VERSION SET version_number=2  WHERE version_number = 0 AND CODE LIKE '%v002';
-UPDATE VERSION SET version_number=3  WHERE version_number = 0 AND CODE LIKE '%v003';
-UPDATE VERSION SET version_number=4  WHERE version_number = 0 AND CODE LIKE '%v004';
-UPDATE VERSION SET version_number=5  WHERE version_number = 0 AND CODE LIKE '%v005';
-UPDATE VERSION SET version_number=6  WHERE version_number = 0 AND CODE LIKE '%v006';
-UPDATE VERSION SET version_number=7  WHERE version_number = 0 AND CODE LIKE '%v007';
-UPDATE VERSION SET version_number=8  WHERE version_number = 0 AND CODE LIKE '%v008';
-UPDATE VERSION SET version_number=9  WHERE version_number = 0 AND CODE LIKE '%v009';
-UPDATE VERSION SET version_number=10 WHERE version_number = 0 AND CODE LIKE '%v010';
-UPDATE VERSION SET version_number=11 WHERE version_number = 0 AND CODE LIKE '%v011';
-UPDATE VERSION SET version_number=12 WHERE version_number = 0 AND CODE LIKE '%v012';
-UPDATE VERSION SET version_number=13 WHERE version_number = 0 AND CODE LIKE '%v013';
-UPDATE VERSION SET version_number=14 WHERE version_number = 0 AND CODE LIKE '%v014';
-UPDATE VERSION SET version_number=15 WHERE version_number = 0 AND CODE LIKE '%v015';
-UPDATE VERSION SET version_number=16 WHERE version_number = 0 AND CODE LIKE '%v016';
-UPDATE VERSION SET version_number=17 WHERE version_number = 0 AND CODE LIKE '%v017';
-UPDATE VERSION SET version_number=18 WHERE version_number = 0 AND CODE LIKE '%v018';
-UPDATE VERSION SET version_number=19 WHERE version_number = 0 AND CODE LIKE '%v019';
-UPDATE VERSION SET version_number=20 WHERE version_number = 0 AND CODE LIKE '%v020';
-UPDATE VERSION SET version_number=21 WHERE version_number = 0 AND CODE LIKE '%v021';
-UPDATE VERSION SET version_number=22 WHERE version_number = 0 AND CODE LIKE '%v022';
-UPDATE VERSION SET version_number=23 WHERE version_number = 0 AND CODE LIKE '%v023';
-UPDATE VERSION SET version_number=24 WHERE version_number = 0 AND CODE LIKE '%v024';
-UPDATE VERSION SET version_number=25 WHERE version_number = 0 AND CODE LIKE '%v025';
-UPDATE VERSION SET version_number=26 WHERE version_number = 0 AND CODE LIKE '%v026';
-UPDATE VERSION SET version_number=27 WHERE version_number = 0 AND CODE LIKE '%v027';
-UPDATE VERSION SET version_number=28 WHERE version_number = 0 AND CODE LIKE '%v028';
-UPDATE VERSION SET version_number=29 WHERE version_number = 0 AND CODE LIKE '%v029';
-UPDATE VERSION SET version_number=30 WHERE version_number = 0 AND CODE LIKE '%v030';
-UPDATE VERSION SET version_number=31 WHERE version_number = 0 AND CODE LIKE '%v031';
-UPDATE VERSION SET version_number=32 WHERE version_number = 0 AND CODE LIKE '%v032';
-UPDATE VERSION SET version_number=33 WHERE version_number = 0 AND CODE LIKE '%v033';
-UPDATE VERSION SET version_number=34 WHERE version_number = 0 AND CODE LIKE '%v034';
-UPDATE VERSION SET version_number=35 WHERE version_number = 0 AND CODE LIKE '%v035';
-UPDATE VERSION SET version_number=36 WHERE version_number = 0 AND CODE LIKE '%v036';
-UPDATE VERSION SET version_number=37 WHERE version_number = 0 AND CODE LIKE '%v037';
-UPDATE VERSION SET version_number=38 WHERE version_number = 0 AND CODE LIKE '%v038';
-UPDATE VERSION SET version_number=39 WHERE version_number = 0 AND CODE LIKE '%v039';
+UPDATE VERSION SET version_number=2  WHeRE version_number = 0 AND CODE LIKE '%v002';
+UPDATE VERSION SET version_number=3  WHeRE version_number = 0 AND CODE LIKE '%v003';
+UPDATE VERSION SET version_number=4  WHeRE version_number = 0 AND CODE LIKE '%v004';
+UPDATE VERSION SET version_number=5  WHeRE version_number = 0 AND CODE LIKE '%v005';
+UPDATE VERSION SET version_number=6  WHeRE version_number = 0 AND CODE LIKE '%v006';
+UPDATE VERSION SET version_number=7  WHeRE version_number = 0 AND CODE LIKE '%v007';
+UPDATE VERSION SET version_number=8  WHeRE version_number = 0 AND CODE LIKE '%v008';
+UPDATE VERSION SET version_number=9  WHeRE version_number = 0 AND CODE LIKE '%v009';
+UPDATE VERSION SET version_number=10 WHeRE version_number = 0 AND CODE LIKE '%v010';
+UPDATE VERSION SET version_number=11 WHeRE version_number = 0 AND CODE LIKE '%v011';
+UPDATE VERSION SET version_number=12 WHeRE version_number = 0 AND CODE LIKE '%v012';
+UPDATE VERSION SET version_number=13 WHeRE version_number = 0 AND CODE LIKE '%v013';
+UPDATE VERSION SET version_number=14 WHeRE version_number = 0 AND CODE LIKE '%v014';
+UPDATE VERSION SET version_number=15 WHeRE version_number = 0 AND CODE LIKE '%v015';
+UPDATE VERSION SET version_number=16 WHeRE version_number = 0 AND CODE LIKE '%v016';
+UPDATE VERSION SET version_number=17 WHeRE version_number = 0 AND CODE LIKE '%v017';
+UPDATE VERSION SET version_number=18 WHeRE version_number = 0 AND CODE LIKE '%v018';
+UPDATE VERSION SET version_number=19 WHeRE version_number = 0 AND CODE LIKE '%v019';
+UPDATE VERSION SET version_number=20 WHeRE version_number = 0 AND CODE LIKE '%v020';
+UPDATE VERSION SET version_number=21 WHeRE version_number = 0 AND CODE LIKE '%v021';
+UPDATE VERSION SET version_number=22 WHeRE version_number = 0 AND CODE LIKE '%v022';
+UPDATE VERSION SET version_number=23 WHeRE version_number = 0 AND CODE LIKE '%v023';
+UPDATE VERSION SET version_number=24 WHeRE version_number = 0 AND CODE LIKE '%v024';
+UPDATE VERSION SET version_number=25 WHeRE version_number = 0 AND CODE LIKE '%v025';
+UPDATE VERSION SET version_number=26 WHeRE version_number = 0 AND CODE LIKE '%v026';
+UPDATE VERSION SET version_number=27 WHeRE version_number = 0 AND CODE LIKE '%v027';
+UPDATE VERSION SET version_number=28 WHeRE version_number = 0 AND CODE LIKE '%v028';
+UPDATE VERSION SET version_number=29 WHeRE version_number = 0 AND CODE LIKE '%v029';
+UPDATE VERSION SET version_number=30 WHeRE version_number = 0 AND CODE LIKE '%v030';
+UPDATE VERSION SET version_number=31 WHeRE version_number = 0 AND CODE LIKE '%v031';
+UPDATE VERSION SET version_number=32 WHeRE version_number = 0 AND CODE LIKE '%v032';
+UPDATE VERSION SET version_number=33 WHeRE version_number = 0 AND CODE LIKE '%v033';
+UPDATE VERSION SET version_number=34 WHeRE version_number = 0 AND CODE LIKE '%v034';
+UPDATE VERSION SET version_number=35 WHeRE version_number = 0 AND CODE LIKE '%v035';
+UPDATE VERSION SET version_number=36 WHeRE version_number = 0 AND CODE LIKE '%v036';
+UPDATE VERSION SET version_number=37 WHeRE version_number = 0 AND CODE LIKE '%v037';
+UPDATE VERSION SET version_number=38 WHeRE version_number = 0 AND CODE LIKE '%v038';
+UPDATE VERSION SET version_number=39 WHeRE version_number = 0 AND CODE LIKE '%v039';
 */
 
-update  Project set STATUS='Active' WHERE id IN (1552, 1533, 1535, 1536, 1528, 1538, 1537, 1539, 1541, 1540, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1534, 1549, 1550, 1524, 1551, 1527) ORDER BY code
+update  Project set STATUS='Active' WHeRE id IN (1552, 1533, 1535, 1536, 1528, 1538, 1537, 1539, 1541, 1540, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1534, 1549, 1550, 1524, 1551, 1527) ORDER BY code
 
 
 
