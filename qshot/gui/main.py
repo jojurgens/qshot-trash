@@ -566,8 +566,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.pageLoader._setProject(project, setPage)
 
 	def setPage(self, pageType, project=None, setProject=True,
-				after_switch_args=None, add_to_history=True, clear=False,
-				select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
+				after_switch_args=None, clear=False,
+				caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
 		project = project or self.project
 		# Hacks for library projects that should only have a single page
