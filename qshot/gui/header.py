@@ -1,33 +1,37 @@
-from __future__ import print_function, absolute_import, division
+from __future__ import division
 
-import os, time, sys
-import qshot
+import os
+import sys
+import time
+
 import _qshot_bootstrap
-from qshot import Path
-from qshot import loggers
-from qshot.lib import qdebug
-from qshot.lib.qdebug import widgets as qdebug_widgets
+import qshot
 import qshot.application
-import qshot.qt.qthelpers as qth
-import qshot.qt.style as qtstyle
-import qshot.qt.widgets
+import qshot.config as qsconfig
+import qshot.core
+import qshot.filesys.stuff as fsstuff
+import qshot.gui.custom_pages as custom_pages
+import qshot.gui.info as info
+import qshot.gui.menus as menus
+import qshot.gui.misc as misc
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.config as qsconfig
-import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.filesys.stuff as fsstuff
-import qshot.gui.misc as misc
-import qshot.gui.info as info
-import qshot.gui.custom_pages as custom_pages
-import qshot.core
-import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
-import qshot.gui.menus as menus
-
+import qshot.qt.style as qtstyle
+import qshot.qt.widgets
+from qshot import Path
+from qshot import loggers
+from qshot.lib.qdebug import widgets as qdebug_widgets
+from qshot.qsix import unicode, basestring
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
-from qshot.qsix import unicode
-from qshot.qsix import basestring
+
+if qsconfig.QPROJECT_HEADER:
+	import qshot.ui.qshot_header3_ui as qshot_header_ui
+else:
+	import qshot.ui.qshot_header2_ui as qshot_header_ui
+
 LOG = loggers.getLogger(__name__)
 
 _debugButtons = qshot.DEBUGMODE
@@ -47,7 +51,7 @@ _OPTIONS = {
     'note_count_thread': False
 }
 
-class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, parent, APPX):
@@ -67,6 +71,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.projectBar = ProjectNavBar(self)
 		# Hide bunch'a buttons
 		self.projectBar.projectChanged(None)
+		self.projectBar.toggleAdminBar(False)
 
 	def parent(self):
 		return self._parent
@@ -133,7 +138,6 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
 		#self._setup_noteCountLabel()
-		self.toggleBar(qproject=False)
 		self.widget.setMaximumHeight(100)
 
 		def qt5_being_stupid(event):
@@ -142,8 +146,11 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.widget.showEvent = lambda event: qt5_being_stupid(event)
 
 	def _stupidButtonStyleSheetFix(self):
-		for butt in (self.pageLink_Project, self.pageLink_User,
-					 self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages):
+		mainHeaderButtons = [self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages]
+		if not qsconfig.QPROJECT_HEADER:
+			mainHeaderButtons.append([self.pageLink_Project, self.pageLink_User])
+
+		for butt in mainHeaderButtons:
 			butt.setAutoFillBackground(True)
 			butt.setStyleSheet("""
                      QPushButton{
@@ -161,16 +168,6 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
                            color:orange;
                       }
 				""")
-
-	def toggleBar(self, qproject=False):
-		if qsconfig.QPROJECT_HEADER is False:
-			self.subTopBar_qproject.hide()
-		else:
-			qprojectCurrent = self.subTopBar_qproject.isVisible()
-			self.subTopBar.setVisible(not qproject)
-			self.subTopBar_qproject.setVisible(qproject)
-			if not qproject and qprojectCurrent:
-				QtGui.QApplication.processEvents()
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -523,7 +520,9 @@ class ProjectNavBar(object):
 		def _projectSelected(self, project, icon):
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
-	def __init__(self, header):
+	def __init__(self,
+				 header # type: qshot.gui.header.Header
+				 ):
 		self._header = header
 		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
 		self._buttons = {}
@@ -536,6 +535,14 @@ class ProjectNavBar(object):
 					                         self._mainWindow.setPage(t))
 				widget.contextMenuEvent = lambda event, et=pageType,  b=widget: \
 					self.contextMenuEvent(et, event, widget)
+
+		if hasattr(self._header, 'adminButton'):
+			self._header.adminButton.clicked[bool].connect(self._mainWindow.showAdmin)
+			def getMeOutaHere():
+				self._mainWindow.showAdmin(False)
+				self._header.adminButton.setChecked(False)
+			self._header.closeAdminButton.clicked[bool].connect(getMeOutaHere)
+
 		self.__dict__.update(self._buttons)
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
@@ -624,9 +631,23 @@ class ProjectNavBar(object):
 					v.setChecked(k==name)
 					v.blockSignals(False)
 
-	def toggleAdminBar(self, *x, **xx):
-		pass
-
+	def toggleAdminBar(self, show=False):
+		if not hasattr(self._header, 'adminButton'):
+			return
+		if show and not qsconfig.QPROJECT_HEADER:
+			self.toggleAdminBar(False)
+			return
+		ui = self._header
+		ui.adminButton.setChecked(show)
+		ui.adminButton.setVisible(qsconfig.QPROJECT_HEADER)
+		ui.closeAdminButton.setVisible(show)
+		if show:
+			ui.widget.setFixedHeight(129)
+		else:
+			QtGui.QApplication.processEvents()
+			ui.widget.setFixedHeight(100)
+		#ui.subTopBar.setVisible(not show)
+		ui.subTopBar_qproject.setVisible(show)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
