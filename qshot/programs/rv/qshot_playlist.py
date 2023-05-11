@@ -389,11 +389,18 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		if NO_MORE_STUPID_MAYAMOVS:
 			source, cut_in, cut_out = fuck._replace_stupid_mayamovs(e, version)
 		else:
+			# FUCK YOU MOV PLAYBACK FUCK FUCK FUCK
+			"""
 			mov_newer = ((version['newest'] and version['movie_date'])
 				         and (version['movie_date'] >= version['newest']))
 			prio_mov = OPTIONS['prioritize_mov'] and mov_newer
 			fucking_mov_after_all = (version['path_base'].endswith('mov')
 				                     or version['path_proxy'].endswith('mov'))
+			"""
+			fucking_mov_after_all = False
+			prio_mov = False
+			# / FUCK YOU MOV PLAYBACK FUCK FUCK FUCK
+
 			if (fucking_mov_after_all
 				or (version['path_movie']
 				    and (prio_mov or not version['path_proxy']))):
