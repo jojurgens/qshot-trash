@@ -50,12 +50,12 @@ class SyncRoles(MegaSyncer):
 	qs_table = Role
 
 	fm_query = """
-            SELECT  qa_roles.Name AS `category`,
-                    qa_locations.name AS location,
-                    qa_positionsstudio.*
-               FROM qa_positionsstudio
-                   LEFT JOIN `qa_roles` ON  qa_roles.id = qa_positionsstudio.role_id
-                   LEFT JOIN `qa_locations` ON  qa_locations.id = qa_positionsstudio.location_id"""
+	    SELECT  qa_roles.Name AS `category`,
+	            qa_locations.name AS location,
+	            qa_positionsstudio.*
+	       FROM qa_positionsstudio
+	           LEFT JOIN `qa_roles` ON  qa_roles.id = qa_positionsstudio.role_id
+	           LEFT JOIN `qa_locations` ON  qa_locations.id = qa_positionsstudio.location_id"""
 
 	mapping = [
 		('id', 'id'),
@@ -150,18 +150,18 @@ class SyncServices(MegaSyncer):
 	]
 
 if __name__=='__main__':
-	#dept = SyncDepartments()
-	#dept.main()
-    #
-	#roles = SyncRoles()
-	#roles.main()
-    #
-	#pos = SyncPositions()
-	#pos.main()
-    #
-	#dept = SyncClients()
-	#dept.main()
-    #
+	dept = SyncDepartments()
+	dept.main()
+
+	roles = SyncRoles()
+	roles.main()
+
+	pos = SyncPositions()
+	pos.main()
+
+	dept = SyncClients()
+	dept.main()
+
 	soft = SyncSoftware()
 	soft.main()
     #

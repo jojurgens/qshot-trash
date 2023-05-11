@@ -17,6 +17,7 @@ class CustomPagesMenu(QtGui.QMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
 
 		self._header = header
 		#if 'dev' in __file__.lower():
@@ -42,50 +43,12 @@ class CustomPagesMenu(QtGui.QMenu):
 		#qth.makeAction(self, 'KMB Light Setup/HDRI',
 	    #               lambda: self._setPageHack('SmLightSetup', None))
 
-		if qshot._QPROJECT:
-			qth.makeAction(self, 'Roles (beta)',
-						   lambda: self._setPageHack('Role', None))
-
 
 		if qshot.USERNAME in qshot.config._GDPR:
-			qth.makeAction(self, '    QClock TimeLogs',
-			               lambda: self._setPageHack('TaskWork', None),
-			               qicons.launcher.clock.QIcon)
-			qth.makeAction(self, '    QClock Activities',
-			               lambda: self._setPageHack('TaskGroup', None),
-			               qicons.launcher.clock.QIcon)
-			qth.makeAction(self, '    Nfi Accounts',
-			               lambda: self._setPageHack('TaskGroupDefault', None),
-			               qicons.launcher.clock.QIcon)
+			self._addQCLockPages()
 
 		if qshot.apps.qclock.config.QCLOCK_DEV:
-			self.addSeparator()
-			qth.makeAction(self, '    Services',
-			               lambda: self._setPageHack('Service', None),
-			               qicons._stupidIcon().QIcon)
-			qth.makeAction(self, '    User Services',
-			               lambda: self._setPageHack('UserService', None),
-			               qicons._stupidIcon().QIcon)
-			qth.makeAction(self, '    Project Services',
-			               lambda: self._setPageHack('ProjectService', None),
-			               qicons._stupidIcon().QIcon)
-
-
-			self.addSeparator()
-			##qth.makeAction(self, '    Qore Timelogs (deprecated)',
-			##               lambda: self._setPageHack('Work', None),
-			##               qicons.logos.filemaker.QIcon)
-            ##
-			#qth.makeAction(self, '    Qore TimeSheet (deprecated)',
-			#               lambda: self._setPageHack('Qa_hours', None),
-			#               qicons.icons.calendar.QIcon)
-            #
-			#qth.makeAction(self, '    Qore Activities (deprecated)',
-			#               lambda: self._setPageHack('Qa_activities', None),
-			#               qicons.logos.filemaker.QIcon)
-            #
-			#self.addSeparator()
-
+			self._addQProjectPages()
 
 		qth.makeAction(self, '    ShittyFun',
 					   lambda: self._setPageHack('Skattefunn', None),
@@ -106,6 +69,31 @@ class CustomPagesMenu(QtGui.QMenu):
 				       lambda: self._setPageHack('Help', None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
+
+	def _addQCLockPages(self):
+		qth.makeAction(self, '    QClock TimeLogs',
+	                   lambda: self._setPageHack('TaskWork', None),
+	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    QClock Activities',
+	                   lambda: self._setPageHack('TaskGroup', None),
+	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    Nfi Accounts',
+	                   lambda: self._setPageHack('TaskGroupDefault', None),
+	                   qicons.launcher.clock.QIcon)
+
+	def _addQProjectPages(self):
+		self.addSeparator()
+		from qshot.apps.qproject import SIMPLE_PAGES_CONFIG
+		for entry in SIMPLE_PAGES_CONFIG:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(
+			        self, '    ' + entry['name'],
+			        lambda x, typ=entry['entity_type']:  self._setPageHack(typ, None),
+			        entry['icon'].QIcon
+			    )
+		self.addSeparator()
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages

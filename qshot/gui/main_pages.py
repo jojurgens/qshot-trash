@@ -51,11 +51,7 @@ class PageManager(QtGui.QWidget):
 	        'TaskWork',
 	        'Work',
 	        'Qa_hours',
-	        'Skattefunn',
-	        'TaskGroupDefault',
-			'Service',
-			'ProjectService',
-			'UserService'
+	        'Skattefunn'
 	        ],
 	    'Note': {},
 	    'Cut': {},
@@ -792,7 +788,8 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmLightSetups', 'Light Setup')
+		            .replace('SmLightSetups', 'Light Setup')\
+		            .replace('Departments', 'Teams')
 
 	def tabObjectName(self, index):
 		return '{project[code]}/{pageType}/tab[{i}]'.format(i=index, **self.__dict__)

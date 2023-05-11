@@ -1,38 +1,31 @@
+import qshot
 from qshot import qgrid
+from qshot.sql.model import Role
 
-class ColumnConfig(qgrid.columns.ColumnConfig):
-	def __init__(self, project, gridConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
+	table = Role
+	_autoSchema = qshot.constants.QGRID_AUTO_SCHEMA
 
-		self._columns_config = [
-			# code,             name  datatype  editable,  hidden  config
-			('id',             '',    'int',       False,  False,  {}),
-			('order',          '',    'int',       True,   False,  {}),
-			('code',           '',    'str',       True,   False,  {}),
-			('label_no',       '',    'str',       True,   False,  {}),
-			('label_en',       '',    'str',       True,   False,  {}),
-			('location',       '',    'str',       True,   False,  {}),
-			('category',       '',    'str',       True,   False,  {}),
-			('cost_day',       '',    'int',       True,   False,  {}),
-			('description',    '',    'str',       True,   False,  {}),
-			('responsibility', '',    'str',       True,   False,  {}),
-			('requirements',   '',    'str',       True,   False,  {}),
-			('bonus',          '',    'str',       True,   False,  {}),
-		]
-
-		self.args = {
-		    'gridConfig': gridConfig or {},
-		    'no_grouping': [],
-		    'defaultColumnWidths': {' ': 35,
-									'bonus': 286,
-									'code': 160,
-									'cost_day': 63,
-									'description': 72,
-									'label_en': 129,
-									'label_no': 119,
-									'location': 114,
-									'requirements': 49,
-									'responsibility': 137},
-		    'columns_hide': [],
-		    'tooltips': {}
+	_default_columns_settings = {
+		'width': {
+			'bonus': 213,
+			'category': 60,
+			'code': 60,
+			'cost_day': 61,
+			'created_at': 81,
+			'created_by_str': 60,
+			'description': 60,
+			'fm': 60,
+			'id': 60,
+			'label_en': 125,
+			'location': 123,
+			'order': 60,
+			'requirements': 98,
+			'responsibility': 181,
+			'retired': 60,
+			'sync_date': 60,
+			'sync_status': 60,
+			'updated_at': 82,
+			'updated_by_str': 35
 		}
-		self.do_that_thing()
+	}
