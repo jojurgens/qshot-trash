@@ -32,6 +32,7 @@ from qshot.lib.dicts import DictMixin
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
 from .stuff import data_setters
+from qshot.sql.schema import SCHEMA
 
 
 from qshot import loggers
@@ -325,6 +326,72 @@ class ColumnConfig(object):
 											 dataSetter = _dataSetter_thumbnailData,
 											 html = True, auditing = True)
 		return conf
+
+	def _makeColumnsFromSchema(self, project, gridConfig):
+		self._columns_config = []
+		self.schema = SCHEMA[self.table.__tablename__]
+
+		docstrings = {}
+		for colname, col in self.table.columns().items():
+			docstrings[colname] = col.doc
+
+		settings = self._default_columns_settings
+		labels   = settings.get('labels', {})
+		editable = settings.get('editable', [])
+		order    = settings.get('order', [])[:]
+		widths   = settings.get('widths', {})
+		hidden   = settings.get('hidden', [])
+
+		# Add the rest of the columns
+		# If `order` has actually been defined, we'll hide any columns that are not
+		# listed there. Otherwise, we'll show everything
+		# FIXME: This is totally confusing!
+		ordnung_muss_sein = order != [] and hidden == []
+		for k in sorted(self.schema.keys()):
+			if k not in order:
+				order.append(k)
+				if ordnung_muss_sein:
+					hidden.append(k)
+
+		# SqlAlchemy column types to QGrid datatypes
+		datatypes = {
+			'Boolean':  'bool',
+			'DateTime': 'datetime',
+			'Date':     'date',
+			'Integer':  'int',
+			'String':   'str',
+			'Unicode':  'str'
+		}
+		for colname in order:
+			if colname not in self.schema:
+				# The column has probably been deleted since last time prefs were saved
+				continue
+			if colname=='retired' and not qshot.DEBUGMODE:
+				continue
+			colschema = self.schema[colname]
+			if colschema['type']=='RelationshipProperty':
+				continue
+			label = labels.get(colname)
+			if not label:
+				label = self.get_nicename(colname)
+			audit = colname in settings.get('audit', {}) \
+				or colname in  ('created_by_str', 'updated_by_str',
+								'created_by_id', 'updated_by_id',
+								'created_at', 'updated_at')
+			entry = self._create_column_entry(
+				code = colname,
+				name = label,
+				hidden = colname in hidden or audit,
+				width = widths.get(colname, 60),
+				datatype = datatypes[colschema['type']],
+				editable = editable==[] or colname in editable, # stupid
+				headerToolTip = docstrings.get(colname, ''),
+				columnGroup = 'Auditing' if audit else None,
+				cellDelegateClass = settings.get('delegates', {}).get(colname)
+			)
+			self._columns_config.append(entry)
+		self.args = {}
+		self.do_that_thing()
 
 
 class ColumnConfig2(ColumnConfig):
