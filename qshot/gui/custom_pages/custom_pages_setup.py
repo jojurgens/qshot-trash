@@ -9,6 +9,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qsix import basestring
+import qshot.apps.qclock.config
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 
@@ -57,20 +58,34 @@ class CustomPagesMenu(QtGui.QMenu):
 			               lambda: self._setPageHack('TaskGroupDefault', None),
 			               qicons.launcher.clock.QIcon)
 
+		if qshot.apps.qclock.config.QCLOCK_DEV:
 			self.addSeparator()
-			#qth.makeAction(self, '    Qore Timelogs (deprecated)',
-			#               lambda: self._setPageHack('Work', None),
+			qth.makeAction(self, '    Services',
+			               lambda: self._setPageHack('Service', None),
+			               qicons._stupidIcon().QIcon)
+			qth.makeAction(self, '    User Services',
+			               lambda: self._setPageHack('UserService', None),
+			               qicons._stupidIcon().QIcon)
+			qth.makeAction(self, '    Project Services',
+			               lambda: self._setPageHack('ProjectService', None),
+			               qicons._stupidIcon().QIcon)
+
+
+			self.addSeparator()
+			##qth.makeAction(self, '    Qore Timelogs (deprecated)',
+			##               lambda: self._setPageHack('Work', None),
+			##               qicons.logos.filemaker.QIcon)
+            ##
+			#qth.makeAction(self, '    Qore TimeSheet (deprecated)',
+			#               lambda: self._setPageHack('Qa_hours', None),
+			#               qicons.icons.calendar.QIcon)
+            #
+			#qth.makeAction(self, '    Qore Activities (deprecated)',
+			#               lambda: self._setPageHack('Qa_activities', None),
 			#               qicons.logos.filemaker.QIcon)
             #
-			qth.makeAction(self, '    Qore TimeSheet (deprecated)',
-			               lambda: self._setPageHack('Qa_hours', None),
-			               qicons.icons.calendar.QIcon)
+			#self.addSeparator()
 
-			qth.makeAction(self, '    Qore Activities (deprecated)',
-			               lambda: self._setPageHack('Qa_activities', None),
-			               qicons.logos.filemaker.QIcon)
-
-			self.addSeparator()
 
 		qth.makeAction(self, '    ShittyFun',
 					   lambda: self._setPageHack('Skattefunn', None),

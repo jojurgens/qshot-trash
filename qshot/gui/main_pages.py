@@ -35,6 +35,8 @@ if qshot.TYPE_CHECKING:
 
 
 class PageManager(QtGui.QWidget):
+	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
+	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
 	pages = {
 	    'standalone_pages': [
 	        'Help',
@@ -51,6 +53,9 @@ class PageManager(QtGui.QWidget):
 	        'Qa_hours',
 	        'Skattefunn',
 	        'TaskGroupDefault',
+			'Service',
+			'ProjectService',
+			'UserService'
 	        ],
 	    'Note': {},
 	    'Cut': {},
@@ -232,7 +237,7 @@ class PageManager(QtGui.QWidget):
 			if qshot.DEBUGMODE:
 				# Put on of them breakpoints here
 				get_page_module(entity_type, project['code'], 'page')
-				
+
 			qshot.RAISE_HELL(
 			    'Unknown page module: %s/%s' % (entity_type, project['code'])
 			)
@@ -790,13 +795,14 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('SmLightSetups', 'Light Setup')
 
 	def tabObjectName(self, index):
-		return '{project[code]}/{pageType}/tab[{i}]'.format(i=index, **self.__dict)
+		return '{project[code]}/{pageType}/tab[{i}]'.format(i=index, **self.__dict__)
 	# % (self.project['code'], self.pageType, index)
 
 	def currentPage(self):
 		return self.currentWidget().daddy
 
 	def connectPageSignals(self, page):
+		# For some reason, this needs to be done for each page
 		page.widget.signal_go_to_project.connect(self.subPage_go_to_project)
 		page.widget.signal_command.connect(self.subPage_command)
 		page.widget.signal_showDialog.connect(self.subPage_showDialog)

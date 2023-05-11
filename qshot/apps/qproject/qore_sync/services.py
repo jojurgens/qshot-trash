@@ -124,7 +124,7 @@ class SyncProjectServices(MegaSyncer):
 
 	def __init__(self, dry_run=DRY_RUN):
 		super(SyncProjectServices, self).__init__(dry_run)
-		self.projects     = {x['fm']: x for x in Project.find(precommit=False)}
+		self.projects    = {x['fm']: x for x in Project.find(precommit=False)}
 		self.services    = {x['fm']: x for x in Service.find(precommit=False)}
 		self.qsrecords = self.qsrecords
 		self.fmrows = self.fmrows
@@ -168,7 +168,11 @@ class SyncProjectServices(MegaSyncer):
 	def _skip(self, fmrow):
 		return fmrow['services_id'] is None or fmrow['projects_id'] is None
 
-	def set_relation(self, entity_type, fmrow, qs_record):
+	def set_relation(self,
+					 entity_type,  # type: str # eg service
+					 fmrow,  # type: dict
+					 qs_record # type: ProjectService
+					 ):
 		if entity_type=='Project':
 			records               = self.projects
 			record                = records.get(fmrow['projects_id'])
@@ -193,7 +197,7 @@ class SyncProjectServices(MegaSyncer):
 
 
 if __name__=='__main__':
-##	syncer1 = SyncUserServices()
-##	syncer1.main()
+	syncer1 = SyncUserServices()
+	syncer1.main()
 	syncer2 = SyncProjectServices()
 	syncer2.main()

@@ -1,6 +1,6 @@
 import datetime as dt
 from qshot import api
-from qshot.apps.qclock.api import filemaker as fm
+from qshot.apps.fmsync import filemaker as fm
 from qshot.sql.model import Project, User, Department, Role, Position
 
 DRY_RUN = False
@@ -20,7 +20,7 @@ class MegaSyncer(object):
 
 	def __init__(self, dry_run=DRY_RUN):
 		self.qsrecords = self._fetch_qsrecords()#{x['id']: x for x in Department.find()}
-		self.fmrows = self._fetch_fmrows()
+		self.fmrows = self._fetch_fmrows() # type: list[dict]
 		self.now = dt.datetime.now()
 		self.dry_run = dry_run
 		self.changes = []
@@ -49,6 +49,7 @@ class MegaSyncer(object):
 			else:
 				qs_record = self.qsrecords[fmrow['id']]
 		else:
+			# Create a new record of type
 			qs_record = self.qs_table(code=self.get_code(fmrow))
 			qs_record.add_to_session()
 			self.qsrecords[fmrow['id']] = qs_record
@@ -124,7 +125,11 @@ class MegaSyncer(object):
 			qs_record.updated_at = fmrow[0]['modified']
 
 
-	def set_project(self, fmrow, qs_record, set_value=False):
+	def set_project(self,
+					fmrow,
+					qs_record,
+					set_value=False
+					):
 		records               = self.projects
 		record                = records.get(fmrow['project_id'])
 		qs_entity_column      = 'project'
@@ -143,15 +148,16 @@ class MegaSyncer(object):
 		                             qs_placeholder_column, sync_error_message,
 		                             placeholder_name, set_value)
 	def _do_set_relation(self,
-	                     qs_record,
+	                     qs_record, # type: m.DeclarativeBase
 	                     records,
 	                     record,
-	                     qs_entity_column,
-	                     qs_cachename_column,
-	                     qs_placeholder_column,
-	                     sync_error_message,
-	                     placeholder_name,
-						 set_value):
+	                     qs_entity_column, # type: str # eg service
+	                     qs_cachename_column, # type: str # eg servicename
+	                     qs_placeholder_column, # type: str # eg PISS
+	                     sync_error_message, # type: str # eg No service with Filemaker id (123)
+	                     placeholder_name, # type: str # 17
+						 set_value # type: bool
+						 ):
 		if record:
 			fuck = {
                 qs_entity_column: record,
@@ -160,12 +166,11 @@ class MegaSyncer(object):
 		else:
 			print(sync_error_message)
 			fuck = {
-                qs_entity_column: self._get_placeholder(records),
-                qs_cachename_column: placeholder_name,
+                qs_entity_column:      self._get_placeholder(records),
+                qs_cachename_column:   placeholder_name,
 			    qs_placeholder_column: True,
-                'sync_status': sync_error_message
+                'sync_status':         sync_error_message
             }
-
 
 		changes = []
 		for column, value in fuck.items():

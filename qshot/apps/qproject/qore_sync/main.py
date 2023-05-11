@@ -149,61 +149,27 @@ class SyncServices(MegaSyncer):
 		('ccmail', 'mail_cc'),
 	]
 
-def sync_acivities_taskwork():
-	from qshot.apps.qclock_old.qore_readers import get_activities
-
-	activities = get_activities()
-	taskgroups = {t.fm: t for t in TaskGroup.find()}
-	projects   = {p.fm: p for p in Project.find(Project.fm!=None)}
-
-	MAPPING = {
-		('id',             'fm'),
-		('id',             'id'),
-		('Name',           '_qore_activity_name'),
-		('label',          'code'),
-		('Number',         'nfi'),
-		('ended_task',     'ended_task'),
-		('ending_date',    'end_date'),
-		('qs_entity_type', 'entity_type'),
-		('qs_step',        'step'),
-		('qs_asset_type',  'asset_type')
-	}
-	for ac in activities:
-		if ac['id'] in taskgroups:
-			tg = taskgroups[ac['id']]
-		else:
-			tg = TaskGroup(code = ac['Name'],
-						   project = projects.get(ac['project_id']),
-						   add_to_session=None)
-		for fm, qs in MAPPING:
-			tg[qs] = ac[fm]
-		tg.created_at = ac['created']
-		#tg.updated_at = ac['modified']
-	TaskGroup.commit()
-
 if __name__=='__main__':
-	dept = SyncDepartments()
-	dept.main()
-
-	roles = SyncRoles()
-	roles.main()
-
-	pos = SyncPositions()
-	pos.main()
-
-	dept = SyncClients()
-	dept.main()
-
+	#dept = SyncDepartments()
+	#dept.main()
+    #
+	#roles = SyncRoles()
+	#roles.main()
+    #
+	#pos = SyncPositions()
+	#pos.main()
+    #
+	#dept = SyncClients()
+	#dept.main()
+    #
 	soft = SyncSoftware()
 	soft.main()
-
+    #
 	cost = SyncProjectCosts()
 	cost.main()
 
 	serv = SyncServices()
 	serv.main()
-
-	sync_acivities_taskwork()
 
 	if len(sys.argv)>1:
 		print('Done. This window will close pretty soon (press Control-C to close it now)')

@@ -10,27 +10,29 @@ def get_page_module(page_type, projectname, what, default=None):
 	"""Dynamically import page modules"""
 	import qshot
 	page_type, what = page_type.lower(), what.lower()
-
-	if page_type=='mytasks':
-		page_type = 'task'
-	elif page_type=='playitem':
-		# Some tricky hacking here - the PlayList and CutList pages display
-		# Play/CutLists in sidebar, but the grid contents are Play/CutItems.
-		# All very silly, I\m afraid
-		page_type = 'playlist'
-	elif page_type=='cutitem':
-		page_type = 'cutlist'
-	elif page_type=='overview':
-		import qshot.entities.project.page.overview as module
-		return module
-	elif page_type.lower() in _DEPRECATED_PAGES:
-		deprecated = _get_deprecated_page(page_type, projectname, what)
-		if deprecated:
-			return deprecated
+	if 1: # stupid hacks
+		if 1:
+			if page_type=='mytasks':
+				page_type = 'task'
+			elif page_type=='playitem':
+				# Some tricky hacking here - the PlayList and CutList pages display
+				# Play/CutLists in sidebar, but the grid contents are Play/CutItems.
+				# All very silly, I'm afraid
+				page_type = 'playlist'
+			elif page_type=='cutitem':
+				page_type = 'cutlist'
+			elif page_type=='overview':
+				import qshot.entities.project.page.overview as module
+				return module
+			elif page_type.lower() in _DEPRECATED_PAGES:
+				deprecated = _get_deprecated_page(page_type, projectname, what)
+				if deprecated:
+					return deprecated
+	# ..................................................................................
 
 	# Look in qshot/projects/gui for an override module.
 	# This is only on a page by page basis at this point; for example, we can
-	# have a file named asset_entitytab in order to override the EntityTabs on
+	# have a file named `asset_entitytab` in order to override the EntityTabs on
 	# the asset page; but we can't override the EntityTabs for every page in the
 	# current project
 	project_override_dir = (qshot.ROOT + '/projects/%s/gui' % projectname)
@@ -43,16 +45,32 @@ def get_page_module(page_type, projectname, what, default=None):
 		                         *imp.find_module(module_name, [project_override_dir]))
 		_MODULES['%s-%s' % (projectname, module_name)] = module
 		return module
+	# ..................................................................................
 
 	module = None
 	package_dir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (package_dir, page_type, what)
 
-	if page_type in map2(str.lower, qproject.ENTITY_TYPES) and page_type not in ('project', ):
+	# ..................................................................................
+
+	# QProject:
+	# Most QProject pages are located in `qshot.apps.qproject.gui.pages`, and are listed
+	# in `qproject.ENTITY_TYPES`.
+	#
+	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
+	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
+	#
+	# For example, in order to load the `service_page` module, we need to import from
+	# `qshot.apps.qproject.gui.pages.service.service_page`
+	if (page_type in map2(str.lower, qproject.ENTITY_TYPES)
+		and page_type not in ('project', )):
 		qproject_page = qshot.ROOT + '/apps/qproject/gui/pages/%s' % page_type
 		if os.path.exists(qproject_page):
 			package_dir = qproject_page
 			module_path = '%s/%s_%s.py' % (qproject_page, page_type, what)
+			# NO:
+			##if not os.path.exists(module_path):
+			##	raise OSError('Cannot find %s' % module_path)
 		# Look for single-page modules in qproject/pages
 		# too much hassle at this point, but could be useful
 		##qproject_pages = qshot.ROOT + '/apps/qproject/gui/pages'
@@ -60,6 +78,7 @@ def get_page_module(page_type, projectname, what, default=None):
 		##	found_module = imp.find_module(page_type, [qproject_pages])
 		##	module = imp.load_module(page_type, *found_module)
 		##	return module
+	# ..................................................................................
 
 	# Module name must use '/' instead of '.' - otherwise we get some strange
 	# errors when importing the same modules with standard Python `import`
