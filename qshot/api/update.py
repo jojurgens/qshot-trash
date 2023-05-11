@@ -345,7 +345,13 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	return result
 
 
-def set_column_value(entity_type, ids, column, value, return_type='dict', **swallow):
+def set_column_value(entity_type, # type: str
+					 ids, # type: int | list[int]
+					 column, # type: str
+					 value, # type: str | int | float | datetime | Any
+					 return_type='dict',
+					 **swallow
+					 ):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -361,7 +367,8 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', **swal
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-
+	if swallow:
+		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')

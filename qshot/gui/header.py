@@ -624,6 +624,10 @@ class ProjectNavBar(object):
 					v.setChecked(k==name)
 					v.blockSignals(False)
 
+	def toggleAdminBar(self, *x, **xx):
+		pass
+
+
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
 		self.daddy = daddy

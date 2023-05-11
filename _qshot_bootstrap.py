@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.2-beta1b'
+__version__ = '3.11.2-beta2'
 
 
 try:

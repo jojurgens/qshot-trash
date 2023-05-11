@@ -681,7 +681,7 @@ class EntityPage(object):
 		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm'].clear()
-		if self.sub_tabs:
+		if getattr(self, 'sub_tabs', None):
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09

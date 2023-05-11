@@ -298,22 +298,27 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	return values
 
 def _extract_taskwork_metadata(row, inject=True):
-	import json
-	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
-	if row['_metadata']:
-		metadata = json.loads(row['_metadata'])
-		for k in data.keys():
-			data[k] = metadata.pop(k, None)
-		if inject:
-			row['metadata'] = metadata
-			row.update(data)
-	if row['date']:
-		row['year'] = row['date'].year
-		row['month'] = row['date'].month
-		row['week'] = row['date'].isocalendar()[1]
-	else:
-		row['year'] = 1940
-		row['month'] = 13
-		row['week'] = 53
+	data = {}
+
+	try:
+		import json
+		data = {'asset_id': None, 'asset_type': None, 'task_status': None}
+		if row['_metadata']:
+			metadata = json.loads(row['_metadata'])
+			for k in data.keys():
+				data[k] = metadata.pop(k, None)
+			if inject:
+				row['metadata'] = metadata
+				row.update(data)
+		if row['date']:
+			row['year'] = row['date'].year
+			row['month'] = row['date'].month
+			row['week'] = row['date'].isocalendar()[1]
+		else:
+			row['year'] = 1940
+			row['month'] = 13
+			row['week'] = 53
+	except:
+		qshot.report_exception()
 
 	return data

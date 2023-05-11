@@ -44,7 +44,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('default_category',  'NFI\nCategory',            'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
 			('default_category_label','NFI Category\nLabel',  'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
-			('category',           'OVERRIDE\nCATEGORY',      'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
+			('category',           'OVERRIDE\nCATEGORY',      'str',   False,  {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 			('merged_category',    '\nCategory',              'str',   ARNF,   {'treeGroup': 'Category', 'hidden': False}),
 			#MergedLabelColumn(code='merged_category_label',
 			#				  nicename='Category\nLabel',
@@ -55,7 +55,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('default_name',      'NFI\nName',                'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
 			('default_label',     'NFI\nLabel',               'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
-			('label',             'OVERRIDE\nNAME',           'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
+			('label',             'OVERRIDE\nNAME',           'str',   False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 			('merged_label',      'Name',                     'str',   ARNF,    {'treeGroup': 'Label', 'hidden': False}),
 			#('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 			#('custom2',           'Name\nSync',               'str',   ARNF,    {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),

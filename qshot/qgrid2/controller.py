@@ -532,6 +532,8 @@ class Controller(QtCore.QObject):
 		if _qgrid_config.VERY_BIG_TOOLTIP:
 			self.viewManager._setDebugToolTip()
 
+	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
+
 	def updateRows(self, rowData, insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
@@ -603,7 +605,6 @@ class Controller(QtCore.QObject):
 				self.viewManager.scrollToById(ids)
 		#if not newRows
 
-	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 	assert qshot.constants.QGRID_UPDATEROWS
 
 	'''

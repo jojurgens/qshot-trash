@@ -129,7 +129,14 @@ def set_taskwork_count(entity_types=ENTITY_TYPES, project_ids=None):
 if __name__=='__main__':
 	while 1:
 		replace_sessions()
-		set_taskwork_count()
-		set_taskgroup_count()
-		set_entity_count()
+		try:
+			set_taskwork_count()
+			set_taskgroup_count()
+			set_entity_count()
+		except:
+			print('FUCKFAIL')
+			time.sleep(30)
+			set_taskwork_count()
+			set_taskgroup_count()
+			set_entity_count()
 		time.sleep(600)

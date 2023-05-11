@@ -23,9 +23,11 @@ def sync_computers():
 								 charset="utf8",
 								 **cr.very_secret_login)
 	cursor = connection.cursor()
-	querystr = ("SELECT empl.shortname as employee_name, empl.id AS employee_id, ws.*"
-				" FROM `qa_workstations` AS ws"
-				" LEFT JOIN `qa_employees` AS empl ON  empl.workspace_id = ws.workspace_id")
+	querystr = (
+		"SELECT empl.shortname as employee_name, empl.id AS employee_id, ws.*"
+		" FROM `qa_workstations` AS ws"
+		" LEFT JOIN `qa_employees` AS empl ON  empl.workspace_id = ws.workspace_id"
+	)
 	cursor.execute(querystr)
 	fm_result = {x['id']: x for x in cursor.fetchall()}
 	qshot_users = {usr['fm']: usr for usr in api.find('User')}
