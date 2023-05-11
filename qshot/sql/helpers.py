@@ -5,6 +5,7 @@ from qshot.qsix import basestring, reload, long, unicode
 import six
 import datetime as dt
 import time, sys, os
+import re
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
@@ -724,7 +725,6 @@ def json_encode(data, force_json=False): # type: ignore
 	_json.loads(text) # make sure it can be re-encoded. Quick hack until change to _json is done
 	return text
 
-
 def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	import datetime # type: ignore
 	from qshot import Path # type: ignore
@@ -734,6 +734,11 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 		return data or {}
 	except ValueError:
 		try:
+			# Regex that strips the L from strings where there
+			# is a number followed by 'L', followed by ',' or ']'
+			# For example '[1, 2L, 3]' > '[1, 2, 3]' or '[1, 2, 3L]' > '[1, 2, 3]'
+			data = re.sub(r'(\d+)L([,\]])', r'\1\2', data)
+
 			data = _json.loads(data.replace("'", '"'))
 			return data or {}
 		except:
