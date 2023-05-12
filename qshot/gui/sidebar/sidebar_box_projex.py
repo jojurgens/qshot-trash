@@ -331,7 +331,12 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 
 			selectedIndexes = self.selectedIndexes()
 			selectedText = sorted([x.text(MAIN_COLUMN) for x in self.selectedItems()])
-			selectedData = sorted([x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()])
+			selectedData = [x.data(MAIN_COLUMN, Qt.UserRole)
+			                for x in self.selectedItems()]
+			try:
+				selectedData = sorted(selectedData)
+			except:
+				print('XTreeFilterWidget.selectionChanged sort error')
 
 			if len(selectedText)==1 and selectedText!=self.previous_selection:
 				self.clearSelection()

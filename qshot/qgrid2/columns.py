@@ -410,10 +410,15 @@ class ColumnConfig2(ColumnConfig):
 		#ordnung_muss_sein = order != [] and hidden == []
 		actualOrder = (order or [])[:]
 		for k in sorted(self.schema.keys()):
-			if k not in order:
-				order.append(k)
-				#if ordnung_muss_sein:
-				#	hidden.append(k)
+			if k=='_thumbnail':
+				order.insert(0, '_thumbnail')
+			elif k=='_thumbnail2':
+				continue
+			else:
+				if k not in order:
+					order.append(k)
+					#if ordnung_muss_sein:
+					#	hidden.append(k)
 
 		# SqlAlchemy column types to QGrid datatypes
 		datatypes = {
@@ -423,7 +428,8 @@ class ColumnConfig2(ColumnConfig):
 			'Integer':  'int',
 			'String':   'str',
 			'Text':     'str',
-			'Unicode':  'str'
+			'Unicode':  'str',
+			'VARCHAR':  'str'
 		}
 		defaultHide = (
 			'id',
@@ -445,6 +451,8 @@ class ColumnConfig2(ColumnConfig):
 		middleColumns = []
 		lastColumns = []
 		for colname in order:
+			if colname=='_thumbnail2':
+				continue
 			if colname not in self.schema:
 				# The column has probably been deleted since last time prefs were saved
 				continue
@@ -473,8 +481,15 @@ class ColumnConfig2(ColumnConfig):
 				columnGroup       = 'Auditing' if audit else None,
 				cellDelegateClass = settings.get('delegates', {}).get(colname)
 			)
+			if colname == '_thumbnail':
+				entry['code']     = 'thumbnail'
+				entry['datatype'] = 'thumbnail'
+				entry['name'] = 'Thumbnail'
+
 			if colname in ('code', 'name', 'id') or colname in actualOrder:
 				firstColumns.append(entry)
+			elif colname=='_thumbnail':
+				firstColumns.insert(0, entry)
 			elif audit:
 				lastColumns.append(entry)
 			else:

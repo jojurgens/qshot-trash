@@ -387,7 +387,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def paintText2019(self, painter, option, index,
 	                  colConfigX, rowDataX, cellDataX,
 	                  fontColor,
-	                  marginLeft=0,
+	                  marginLeft=3,
 	                  marginRight=0,
 	                  horizontalAlign=None,
 	                  verticalAlign=Qt.AlignTop):

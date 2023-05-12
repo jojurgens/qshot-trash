@@ -544,7 +544,8 @@ class _DragDropMixin(QtCore.QObject):
 			pageType = self.CONTROLLER.page_type
 		except:
 			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
-		if str(event.mimeData().data('dragSource')) == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
+		if (str(event.mimeData().data('dragSource')) == str(id(self))
+			and (draggedType, pageType) != ('Slate', 'Slate')):
 			# Mouse is over view that drag originated from.
 			return False
 		elif event.mimeData().hasUrls():
@@ -614,24 +615,30 @@ class _DragDropMixin(QtCore.QObject):
 	        'droppedEntities': droppedEntities,
 	        'entity_type': str(event.mimeData().data('entity_type')),
 	    }
-		self._log.debug('Received %i files, %i files'
-		                % (len(dropData['droppedFiles']), len(dropData['droppedEntities'])))
+		self._log.debug(
+			'Received %i files, %i files'
+			% (len(dropData['droppedFiles']), len(dropData['droppedEntities']))
+		)
 		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
 
 	def _downloadImage(self, url):
-		message = ("Couldn't figure out image url.\n\n"
-                   "Try to right click the image in the browser\n"
-                   "and select 'Open image in new tab', then\n"
-                   "drag that image into Qshot. If that doesn't\n"
-                   "work, save it to disk first")
+		message = (
+			"Couldn't figure out image url.\n\n"
+			"Try to right click the image in the browser and select"
+			" 'Open image in new tab', then drag that image into Qshot."
+			" If that doesn't work, save it to disk first. Or, simply take"
+			" a screengrab of the image, right click and select 'Paste Thumbnail'"
+		)
 
 		ext = url.lower().split('.')[-1]
 		if ext not in ('png','jpg','jpeg','gif'):
 			QtGui.QMessageBox.information(self,
 		        'Error', message, QtGui.QMessageBox.Ok)
 			return
-
-		from urllib import urlretrieve
+		if qshot._PY3:
+			from urllib.request import urlretrieve
+		else:
+			from urllib import urlretrieve
 		import tempfile
 		tempdir = tempfile.gettempdir()
 		filename = url.split('/')[-1]

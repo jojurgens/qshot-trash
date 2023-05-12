@@ -177,7 +177,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		for code, function_or_config in tabs:
 			if isinstance(function_or_config, dict):
 				config = function_or_config
-				config = config
+				config = config.copy()
 				self.addLazyTab(class_ = config.pop('class'),
 				                tabname = config['code'],
 				                label = config.get('title',

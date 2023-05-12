@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.2-beta2'
+__version__ = '3.11.2-beta3'
 
 
 try:
@@ -25,14 +25,14 @@ if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
 	if os.path.exists(auth_file):
 		with open(auth_file, "r") as f:
-			USERNAME = f.read()
+			USERNAME = f.read().strip()
 	else:
 		USERNAME = ''
 elif FAKE_MAC:
 	auth_file = r"c:\qvisten_pipeline\qnameset.txt"
 	if os.path.exists(auth_file):
 		with open(auth_file, "r") as f:
-			USERNAME = f.read()
+			USERNAME = f.read().strip()
 	else:
 		USERNAME = ''
 
