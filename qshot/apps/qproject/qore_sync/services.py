@@ -31,7 +31,8 @@ class SyncUserServices(MegaSyncer):
 	}
 
 
-	def __init__(self, dry_run=DRY_RUN):
+	def __init__(self, dry_run=DRY_RUN
+	):
 		super(SyncUserServices, self).__init__(dry_run)
 		self.users       = {x['fm']: x for x in User.find(precommit=False)}
 		self.services    = {x['fm']: x for x in Service.find(precommit=False)}

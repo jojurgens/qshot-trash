@@ -77,3 +77,84 @@ def get_userservices(filters=None):
 		#if '*' in x['code']:
 		#	x['code'] = ''
 	return data
+
+
+PROJECT_SERVICE_QUERY = """
+SELECT
+  psrv.code,
+  psrv.fm,
+  psrv.project_id,
+  psrv._projectname,
+  prj.code AS "project.code",
+  prj.name AS "project.name",
+  prj.project_type AS "project.type",
+  prj.status AS "project.status",
+  prj.department AS "project.department",
+  prj.fm AS "project.fm",
+
+  psrv._servicename,
+  psrv.service_id,
+  psrv.service_fm,
+  srv.code AS "service.code",
+  srv.fm   AS "service.fm",
+
+  psrv.status,
+  psrv.note,
+  psrv.id              ,
+  psrv.created_by_str  ,
+  psrv.updated_by_str  ,
+  psrv.created_at      ,
+  psrv.updated_at      ,
+  #psrv.retired         ,
+  psrv.fm              ,
+  #psrv.code            ,
+  #psrv.user_id         ,
+  #psrv.username        ,
+  #psrv.service_id      ,
+  #psrv.servicename     ,
+  psrv.status          ,
+  psrv.note            ,
+  #psrv.data            ,
+  #psrv.start_date      ,
+  #psrv.end_date        ,
+  psrv.mail_support    ,
+  psrv.mail_cc         ,
+  psrv.mail_subject    ,
+  psrv.mail_body       ,
+  #psrv.meta            ,
+  psrv.sync_date       ,
+  psrv.sync_status     ,
+  psrv.updated_by_id   ,
+  psrv.created_by_id
+FROM ProjectService AS psrv
+LEFT OUTER JOIN `Project` AS prj ON psrv.project_id = prj.id
+LEFT OUTER JOIN `Service` AS srv ON psrv.service_id = srv.id
+"""
+
+
+def get_projectservices(filters=None):
+	from qshot.api import find
+	from qshot.sql.helpers import _sq_exe
+	if filters:
+		query = find('ProjectService', filters)
+		where = query._queryset.format_query().split('WHERE ')[1]
+		where = where.replace('`ProjectService`', 'psrv')\
+			         .replace('`Project`', 'prj')\
+			         .replace('`Service`', 'srv')
+		combined_query = PROJECT_SERVICE_QUERY + ' WHERE ' + where
+		data = _sq_exe(combined_query)
+	else:
+		data = _sq_exe(PROJECT_SERVICE_QUERY)
+
+
+	for x in data:
+		x['entity_type'] = 'ProjectService'
+		#x['project'] = {
+		#	'entity_type': 'Project',
+		#	'name': x['project_name'],
+		#	'code': x['project_code'],
+		#	'id': x['project_id'],
+		#}
+		#if '*' in x['code']:
+		#	x['code'] = ''
+	return data

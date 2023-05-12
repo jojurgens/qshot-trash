@@ -142,6 +142,10 @@ if 1:
 			from qshot.apps.qproject.queries import get_userservices
 			return get_userservices(filters)
 
+		elif entity_type=='ProjectService':
+			from qshot.apps.qproject.queries import get_projectservices
+			return get_projectservices(filters)
+
 		# OTHERS
 		else:
 			if entity_type=='Render':

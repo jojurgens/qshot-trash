@@ -6,7 +6,7 @@ from qshot.gui.pages.page_config import DefaultPageConfig
 import qshot.gui.pages.tabs.tabpanel as tabpanel
 from qshot.gui import menus
 from qshot import loggers
-
+import sqlalchemy as sqa
 
 class LinkedTaskWorksTab(tabpanel.PagePanel):
     _log = loggers.getLogger(__name__ + '.LinkedActivitiesTab')

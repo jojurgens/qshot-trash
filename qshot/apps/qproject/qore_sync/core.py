@@ -132,31 +132,36 @@ class MegaSyncer(object):
 		self,
 		fmrow, # type: dict
 		qs_record, # type: EntityBase
-		set_value=False
+		set_value=False,
+		qs_cachename_column = 'projectname',
 		):
 		#records               = self.projects
 		#record                = records.get(fmrow['project_id'])
 		#qs_entity_column      = 'project'
 		#qs_cachename_column   = 'projectname'
 		#qs_placeholder_column = 'project_placeholder'
+		fm_project_id = fmrow.get('project_id', fmrow.get('projects_id'))
 		try:
 			sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
 			placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
 		except:
-			sync_error_message    = u"No project with id ({project_id})".format(**fmrow)
-			placeholder_name      = u'Lost project (fm {project_id})'.format(**fmrow)
-
+			try:
+				sync_error_message    = u"No project with id ({project_id})".format(**fmrow)
+				placeholder_name      = u'Lost project (fm {project_id})'.format(**fmrow)
+			except:
+				sync_error_message    = 'No fm project with id %s' % fm_project_id
+				placeholder_name      = 'No fm project with id %s' % fm_project_id
 
 		return self._do_set_relation(
 			qs_record,
-			records = self.projects,
-			record = self.projects.get(fmrow['project_id']),
-			qs_entity_column = 'project',
-			qs_cachename_column = 'projectname',
+			records               = self.projects,
+			record                = self.projects.get(fm_project_id),
+			qs_entity_column      = 'project',
+			qs_cachename_column   = qs_cachename_column,
 			qs_placeholder_column = 'project_placeholder',
-			sync_error_message =sync_error_message,
-			placeholder_name = placeholder_name,
-			set_value = set_value
+			sync_error_message    = sync_error_message,
+			placeholder_name      = placeholder_name,
+			set_value             = set_value
 		)
 
 	def _do_set_relation(
