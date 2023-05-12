@@ -83,7 +83,11 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 	                    primaryjoin='UserService.user_id==User.id')
 	user_id = Column('user_id', Integer,
 					 ForeignKey('User.id'))
-	username = Column(String(256), default='')
+	_username = Column(String(256), default='') # depr
+
+	user_fm = Column('user_fm', Integer,
+					 ForeignKey('User.fm')) # depr
+	user_fm_name = Column(String(256), default='')
 
 	service = relationship('Service',
 						   lazy = False,
@@ -91,7 +95,10 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='UserService.service_id==Service.id')
 	service_id = Column('service_id', Integer,
 						ForeignKey('Service.id'))
-	servicename = Column(String(256), default='')
+	_servicename = Column(String(256), default='') # depr
+	service_fm = Column('service_fm', Integer,
+					 ForeignKey('Service.fm')) # depr
+	service_fm_name = Column(String(256), default='')
 
 
 	status        = Column(String(128))

@@ -126,8 +126,8 @@ class SyncProjectServices(MegaSyncer):
 		super(SyncProjectServices, self).__init__(dry_run)
 		self.projects    = {x['fm']: x for x in Project.find(precommit=False)}
 		self.services    = {x['fm']: x for x in Service.find(precommit=False)}
-		self.qsrecords = self.qsrecords
-		self.fmrows = self.fmrows
+		#self.qsrecords = self.qsrecords
+		#self.fmrows = self.fmrows
 
 	def main(self, update_existing=True, commit=True):
 		for fmrow in self.fmrows:
@@ -200,4 +200,6 @@ if __name__=='__main__':
 	syncer1 = SyncUserServices()
 	syncer1.main()
 	syncer2 = SyncProjectServices()
+	syncer2.main()
+	syncer2 = SyncProjectCost()
 	syncer2.main()

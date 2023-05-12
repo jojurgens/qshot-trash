@@ -138,6 +138,10 @@ if 1:
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
 			return get_taskgroups_with_filters(filters)
 
+		elif entity_type=='UserService':
+			from qshot.apps.qproject.queries import get_userservices
+			return get_userservices(filters)
+
 		# OTHERS
 		else:
 			if entity_type=='Render':

@@ -19,8 +19,8 @@ if __name__=='__main__':
 	del(x,imp)
 
 from qshot.sql.model import (
-	Project, User, Department, Role, Position, Client, Computer,
-	ProjectCost, Software, Service, TaskGroup
+	Project, User, Department, Role, Client,
+	ProjectCost, Software, Service, UserService
 )
 from qshot.apps.qproject.qore_sync.core import MegaSyncer
 from qshot.apps.qproject.qore_sync.position import SyncPositions
@@ -149,27 +149,111 @@ class SyncServices(MegaSyncer):
 		('ccmail', 'mail_cc'),
 	]
 
+class SyncUserServices(MegaSyncer):
+	qs_table = UserService
+	fm_query = """
+        SELECT  qa_services.name AS qa_servicename,
+                qa_employees.shortname AS qa_shortname,
+                qa_employees_join_services.*
+           FROM qa_employees_join_services
+               LEFT JOIN `qa_employees` ON  qa_employees.id = qa_employees_join_services.employees_id
+               LEFT JOIN `qa_services` ON  qa_services.id = qa_employees_join_services.employees_id
+	           """
+	mapping = {
+	    ("id",          'id'),
+	    ("id",          'fm'),
+	    ("employees_id", 'user_fm'),
+		('username',    'user_fm_name'),
+	    ("services_id", 'service_fm'),
+	    ("modified",    'updated_at'),
+	    ('startdate',   'start_date'),
+	    ('enddate',     'end_date'),
+	    ('status',      'status', ''),
+	    ('supportmail', 'mail_support'),
+	    #('emailwork',  'mail'), User.mail
+	    ('ccmail',      'mail_cc'),
+	    ('mailsubject', 'mail_subject'),
+	    ('mailbody',    'mail_body'),
+	    ('note',        'note'),
+	    ('meta',        'meta'),
+	}
+
+	def __init__(self):
+		super(SyncUserServices, self).__init__()
+		self.users       = {x['fm']: x for x in User.find(precommit=False)}
+		self.services    = {x['fm']: x for x in Service.find(precommit=False)}
+
+	def _skip(self, fmrow):
+		return (fmrow['services_id'], fmrow['employees_id']) == (None, None)
+
+	def set_more_stuff(self, fmrow, qs_record):
+		self.set_relation('User', fmrow, qs_record)
+		self.set_relation('Service', fmrow, qs_record)
+
+		if qs_record.user:
+			qs_record._username = qs_record.user.name
+		else:
+			qs_record._username = 'None'
+
+		if qs_record.service:
+			qs_record._servicename = qs_record.service.code
+		else:
+			qs_record._servicename = 'None'
+
+		qs_record.user_fm_name    = self.users.get(fmrow['employees_id'], {}).get('fm_shortname')
+		qs_record.service_fm_name = self.services.get(fmrow['services_id'], {}).get('code')
+
+		qs_record.code = u'{_servicename}/{_username}'.format(**qs_record.__dict__)
+
+		#if qs_record.service is None and
+
+	def set_relation(self, entity_type, fmrow, qs_record):
+		if entity_type=='User':
+			records               = self.users
+			record                = records.get(fmrow['employees_id'])
+			qs_entity_column      = 'user'
+			qs_cachename_column   = '_username'
+			qs_placeholder_column = 'user_placeholder'
+			sync_error_message    = u"No qa employee '{qa_shortname}' with fm {employees_id}".format(**fmrow)
+			placeholder_name      = u'{qa_shortname} ({employees_id})'.format(**fmrow)
+		elif entity_type=='Service':
+			records               = self.services
+			record                = records.get(fmrow['services_id'])
+			qs_entity_column      = 'service'
+			qs_cachename_column   = '_servicename'
+			qs_placeholder_column = 'PISS'
+			sync_error_message    = u"No qa service with fm {services_id}".format(**fmrow)
+			placeholder_name      = u'{services_id}'.format(**fmrow)
+
+		return self._do_set_relation(qs_record, records, record,
+		                             qs_entity_column, qs_cachename_column,
+		                             qs_placeholder_column, sync_error_message,
+		                             placeholder_name, set_value=True)
+
+
 if __name__=='__main__':
-	dept = SyncDepartments()
-	dept.main()
-
-	roles = SyncRoles()
-	roles.main()
-
-	pos = SyncPositions()
-	pos.main()
-
-	dept = SyncClients()
-	dept.main()
-
-	soft = SyncSoftware()
-	soft.main()
-    #
-	cost = SyncProjectCosts()
-	cost.main()
-
-	serv = SyncServices()
-	serv.main()
+##	dept = SyncDepartments()
+##	dept.main()
+##
+##	roles = SyncRoles()
+##	roles.main()
+##
+##	pos = SyncPositions()
+##	pos.main()
+##
+##	dept = SyncClients()
+##	dept.main()
+##
+##	soft = SyncSoftware()
+##	soft.main()
+##    #
+##	cost = SyncProjectCosts()
+##	cost.main()
+##
+##	serv = SyncServices()
+##	serv.main()
+	usrserv = SyncUserServices()
+	usrserv.main()
 
 	if len(sys.argv)>1:
 		print('Done. This window will close pretty soon (press Control-C to close it now)')
