@@ -1,0 +1,59 @@
+import qshot.gui.menus
+import qshot.gui.pages.entity_page as entity_page
+from qshot import loggers
+from qshot import constants as c
+import qshot.gui.pages.tabs.tabpanel as tabpanel
+from qshot.gui import menus
+from qshot.gui.pages.page_config import DefaultPageConfig
+import qshot.apps.qproject.gui.pages.userservice.userservice_datatree as datatree
+
+
+class Page(entity_page.EntityPage):
+    page_type = 'SoftwareAssignment'
+    _log = loggers.getLogger(__name__ + '.Page')
+
+    _config_overrides = {
+        'pageConfig2017': DefaultPageConfig(
+            has_sidebar=True,
+            sidebar_width=250,
+            auto_load=True,
+            rightTabs2023=[
+                #(
+                #    'Form',
+                #    {
+                #        'class': form.Form,
+                #        'trf_pageType': 'TaskGroup',
+                #        'trf_hello': 'f3fqf',
+                #        'code': 'version',
+                #        'name': 'Form',
+                #        'icon': 'qicons.actions.edit_document',
+                #    },
+                #),
+                (
+                    'Data',
+                    {
+                        'class': datatree.SearchListWidget,
+                        'trf_pageType': 'Position',
+                        'trf_hello': 'f3fqf',
+                        'code': 'version',
+                        'name': 'Data',
+                        'icon': "qicons.actions.edit_document",
+                    },
+                ),
+                #(
+                #    'QClock Entries',
+                #    {
+                #        'class': LinkedTaskWorksTab,
+                #        'trf_pageType': 'TaskWork',
+                #        'code': 'taskworks',
+                #        'name': 'Work',
+                #        'icon': 'qicons.launcher.clock',
+                #        'trf_hello': '2dk23939',
+                #    },
+                #),
+            ],
+        ),
+	    c.PAGE_CLASSES: {
+	        c.QGRID_MENU: menus.ViewContextMenu
+	    },
+    }

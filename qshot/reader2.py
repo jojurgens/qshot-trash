@@ -146,6 +146,10 @@ if 1:
 			from qshot.apps.qproject.queries import get_projectservices
 			return get_projectservices(filters)
 
+		elif entity_type=='SoftwareAssignment':
+			from qshot.apps.qproject.queries import get_software_assignments
+			return get_software_assignments(filters)
+
 		# OTHERS
 		else:
 			if entity_type=='Render':

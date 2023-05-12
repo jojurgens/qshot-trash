@@ -299,8 +299,8 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		#self._doBuildPage(subtabNameHack)
-		#return
+		self._doBuildPage(subtabNameHack)
+		return
 		if 'dev' in __file__ \
 		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
@@ -601,9 +601,11 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'Work', 'TaskGroupDefault',
-			                                       'QoreEntry', 'TaskWork', 'DeadTask',
-			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
+			if entities and self.page_type not in (
+			    'Skattefunn', 'Work', 'TaskGroupDefault', 'QoreEntry', 'TaskWork',
+			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
+			    'SoftwareAssignment'
+			    ):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:

@@ -33,12 +33,12 @@ from qshot.entities.version.model import Version
 
 from . import config
 from .users_projects import Project, User
-if qshot._QPROJECT:
-	from .users_projects import Department, Role, Position, \
-		 Client, Computer, ProjectCost, Software, Service, UserService, ProjectService
+from .users_projects import (
+        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
+        Software, SoftwareAssignment, Service, UserService, ProjectService
+    ) # type: ignore
 
 from .helpers import _capitalize as cap
-from .helpers import _lowercase as low
 from .base import DeclarativeBase, Base, EntityBase
 from . import base as _b
 from . import events as _events

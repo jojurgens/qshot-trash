@@ -69,3 +69,4 @@ qshot/.DS_Store
 *.db
 daniels_funky_credentials.py
 *.DS_Store
+/qshot/apps/qproject/qore_sync/software_data.py

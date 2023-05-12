@@ -146,7 +146,9 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='ProjectService.project_id==Project.id')
 	project_id = Column('project_id', Integer,
 						ForeignKey('Project.id'))
-	projectname = Column(String(256), default='')
+	_projectname = Column(String(256), default='')
+	project_fm = Column(Integer,
+					 ForeignKey('Project.fm')) # depr
 
 	service = relationship('Service',
 						   lazy = False,
@@ -154,7 +156,7 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='ProjectService.service_id==Service.id')
 	service_id = Column('service_id', Integer,
 						ForeignKey('Service.id'))
-	servicename = Column(String(256), default='')
+	_servicename = Column(String(256), default='')
 
 
 	status        = Column(String(128))
@@ -164,9 +166,9 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 	#start_date    = Column(Date)
 	#end_date      = Column(Date)
 	mail_support  = Column(String(256))
-	#mail_cc       = Column(String(256))
+	mail_cc       = Column(String(256))
 	mail_subject  = Column(String(256))
-	mail_body     = Column(String(2000))
-	#meta          = Column(String(256))
+	mail_body     = Column(Text)
+	meta          = Column(Text)
 	sync_date  = Column(DateTime)
 	sync_status = Column(String(128))

@@ -110,7 +110,6 @@ class SyncProjectCosts(MegaSyncer):
 	qs_table = ProjectCost
 	fm_query = 'SELECT * FROM qa_projectcost'
 
-
 	mapping = [
 		('id', 'id'),
 		('id', 'fm'),

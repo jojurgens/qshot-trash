@@ -63,7 +63,7 @@ def get_userservices(filters=None):
 		combined_query = USER_SERVICE_QUERY + ' WHERE ' + where
 		data = _sq_exe(combined_query)
 	else:
-		data = _sq_exe(USER_SERVICE_QUERY)
+		data = _sq_exe(USER_SERVICE_QUERY + ' WHERE usrv.retired=0')
 
 
 	for x in data:
@@ -144,7 +144,56 @@ def get_projectservices(filters=None):
 		combined_query = PROJECT_SERVICE_QUERY + ' WHERE ' + where
 		data = _sq_exe(combined_query)
 	else:
-		data = _sq_exe(PROJECT_SERVICE_QUERY)
+		data = _sq_exe(PROJECT_SERVICE_QUERY + ' WHERE psrv.retired=0')
+
+
+	for x in data:
+		x['entity_type'] = 'ProjectService'
+		#x['project'] = {
+		#	'entity_type': 'Project',
+		#	'name': x['project_name'],
+		#	'code': x['project_code'],
+		#	'id': x['project_id'],
+		#}
+		#if '*' in x['code']:
+		#	x['code'] = ''
+	return data
+
+
+SOFTWARE_ASSIGNMENT_QUERY = """
+SELECT
+  swa.id,
+  swa.code,
+  swa.status,
+
+  swa.user_id,
+  swa._username,
+  usr.shortname AS "user.shortname",
+  usr.fm AS "user.fm",
+
+  #swa._softwarename,
+  swa.software_id,
+  sw.code AS '_sw)code',
+  swa.*
+
+FROM SoftwareAssignment AS swa
+LEFT OUTER JOIN `User` AS usr ON swa.user_id = usr.id
+LEFT OUTER JOIN Software AS sw ON swa.software_id = sw.id
+"""
+
+def get_software_assignments(filters=None):
+	from qshot.api import find
+	from qshot.sql.helpers import _sq_exe
+	if filters:
+		query = find('SoftwareAssignment', filters)
+		where = query._queryset.format_query().split('WHERE ')[1]
+		where = where.replace('`SoftwareAssignment`', 'swa')\
+			         .replace('`User`', 'usr')\
+			         .replace('`Software`', 'sw')
+		combined_query = SOFTWARE_ASSIGNMENT_QUERY + ' WHERE ' + where
+		data = _sq_exe(combined_query)
+	else:
+		data = _sq_exe(SOFTWARE_ASSIGNMENT_QUERY + ' WHERE swa.retired=0')
 
 
 	for x in data:

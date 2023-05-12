@@ -25,7 +25,9 @@ CREATE TABLE `qa_software_pricing` (
 
 """
 
-class Software(base.EntityBase, base.DeclarativeBase):
+class Software(base.EntityBase,
+			   base.DeclarativeBase,
+			   base.Thumbnail_mixin):
 	__tablename__ = "Software"
 
 	fm          = Column(Integer)
@@ -37,3 +39,28 @@ class Software(base.EntityBase, base.DeclarativeBase):
 	url         = Column(String(128))
 	sync_date  = Column(DateTime)
 	sync_status = Column(String(128))
+	_thumbnail  = Column(String(2048))
+
+
+
+class SoftwareAssignment(base.EntityBase,
+						 base.DeclarativeBase):
+	__tablename__ = "SoftwareAssignment"
+
+	user = relationship('User',
+						lazy = False,
+	                    backref='software',
+	                    primaryjoin='SoftwareAssignment.user_id==User.id')
+	user_id = Column(Integer,
+					 ForeignKey('User.id'))
+	_username = Column(String(256), default='')
+
+	software = relationship('Software',
+							lazy = False,
+							backref='software',
+							primaryjoin='SoftwareAssignment.software_id==Software.id')
+	software_id = Column(Integer,
+						 ForeignKey('Software.id'))
+	_softwarename = Column(String(256), default='')
+
+	status = Column(String(256), default='')
