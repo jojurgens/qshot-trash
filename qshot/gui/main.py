@@ -512,6 +512,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 			    ('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
 			    ('-','-','-'),
+			    ('Alt+D',          lambda: window.setPage('Admin'    , window.project), 'Go to Admin pages'),
 			    ('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
 			    ('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
 			    ('Alt+S',          lambda: window.setPage('Shot'     , window.project), 'Go to Shot page'),

@@ -111,15 +111,17 @@ class CustomPagesMenu(QtGui.QMenu):
 
 class QProjectPagesMenu(CustomPagesMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
-	def __init__(self, parent, header):
+	def __init__(self, parent, header, what):
 		QtGui.QMenu.__init__(self, parent)
 		self._header = header
-
-		qth.makeAction(self, 'Departments',
-	                   lambda: self._setPageHack('Department', None))
-
-		qth.makeAction(self, 'TaskGroup Defaults',
-	                   lambda: self._setPageHack('TaskGroupDefault', None))
+		if what=='services':
+			for k in ('Service', 'ProjectService', 'UserService'):
+				qth.makeAction(self, k+'s',
+				               lambda x, k=k: self._setPageHack(k, None))
+		else:
+			for k in ('Department', 'Role', 'Client'):
+				qth.makeAction(self, k+'s',
+				               lambda x, k=k: self._setPageHack(k, None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
@@ -133,7 +135,7 @@ class QProjectPagesMenu(CustomPagesMenu):
 		# Yeah, I know. Use signals for this
 		self._header._parent.setPage(pageType, project,
 		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
-		self._header.pageLink_Pages.setChecked(True)
+##		self._header.pageLink_Pages.setChecked(True)
 
 
 _MODULES = {}

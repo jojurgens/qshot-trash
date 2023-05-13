@@ -21,6 +21,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.style as qtstyle
 import qshot.qt.widgets
+from qshot.apps import qproject
 from qshot import Path
 from qshot import loggers
 from qshot.lib.qdebug import widgets as qdebug_widgets
@@ -508,6 +509,40 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			_qt_tests.clickGridTest(self.parent(), 9999999)
 
 
+# FixMe: SHow admin or project menu depending on whats clicked
+"""
+class _AdminMenu(QtGui.QMenu):
+	def __init__(self, parent, header):
+		super(_AdminMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		self._header = header
+
+		from qshot.apps.qproject import SIMPLE_PAGES_CONFIG
+		for entry in SIMPLE_PAGES_CONFIG:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(
+			        self, '    ' + entry['name'],
+			        lambda x, typ=entry['entity_type']:  self._setPageHack(typ, None),
+			        entry['icon'].QIcon
+			    )
+		self.addSeparator()
+
+	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
+		from  qshot.gui import main_pages
+		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
+		   and project and project['code'] not in ('qvisten_assets', 'all_versions'):
+			qshot.RAISE_HELL('Not a standalone page')
+			return
+
+		# Yeah, I know. Use signals for this
+		self._header._parent.setPage(pageType, project,
+		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header.pageLink_Pages.setChecked(True)
+"""
+
 class ProjectNavBar(object):
 	"""
 	HACK! The navbar contents are built along with Header,
@@ -520,17 +555,37 @@ class ProjectNavBar(object):
 		def _projectSelected(self, project, icon):
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
+		headerProjectMenuChanged = QtCore.pyqtSignal(object, str)
+		def _projectSelected(self, project, icon):
+			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
+
 	def __init__(self,
 				 header # type: qshot.gui.header.Header
 				 ):
 		self._header = header
 		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
-		self._buttons = {}
+
+		self._mainHeaderButtons = {
+			'Task': self._header.pageLink_MyTasks,
+			'Note': self._header.pageLink_Note,
+			'pages': self._header.pageLink_Pages,
+		}
+		if qsconfig.QPROJECT_HEADER:
+			self._mainHeaderButtons['admin'] = self._header.adminButton
+		else:
+			self._mainHeaderButtons['Project'] = self._header.pageLink_Project
+			self._mainHeaderButtons['User'] = self._header.pageLink_User
+
+		self._entityButtons   = {}
+		self._qprojectButtons = {}
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				self._buttons[pageType] = widget
+				if qsconfig.QPROJECT_HEADER and pageType in qproject.ENTITY_TYPES:
+					self._qprojectButtons[pageType] = widget
+				else:
+					self._entityButtons[pageType] = widget
 				widget.clicked[bool].connect(lambda x, t=pageType: \
 					                         self._mainWindow.setPage(t))
 				widget.contextMenuEvent = lambda event, et=pageType,  b=widget: \
@@ -538,30 +593,47 @@ class ProjectNavBar(object):
 
 		if hasattr(self._header, 'adminButton'):
 			self._header.adminButton.clicked[bool].connect(self._mainWindow.showAdmin)
-			def getMeOutaHere():
-				self._mainWindow.showAdmin(False)
-				self._header.adminButton.setChecked(False)
-			self._header.closeAdminButton.clicked[bool].connect(getMeOutaHere)
 
-		self.__dict__.update(self._buttons)
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
 
+##		def qt5_being_stupid(event):
+##			self._stupidStyleSheetFix()
+##			QtGui.QWidget.showEvent(self._header.widget, event)
+##		self._header.widget.showEvent = lambda event: qt5_being_stupid(event)
+
+
 	def _setupProjectMenu(self):
-		self._projectMenu = self._ProjectMenuHackbang(self._header.centralwidget, None)
+		self._projectMenu = self._ProjectMenuHackbang(self._header.subTopBar, None)
 		self._projectMenu.headerProjectMenuChanged.connect(self.switchSHIT)
 
+	#def _setupAdminMenu(self):
+	#	for w in (self._header.adminButton, self._header.subTopBar_qproject):
+	#		menu = _AdminMenu(w, None)
+
 	def _setupPageButtonMenu(self):
-		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
-		                                    self._header)
+		menu = custom_pages.CustomPagesMenu(
+			self._header.pageLink_Pages,
+			self._header
+		)
 		self._header.pageLink_Pages.setMenu(menu)
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
 
 		if qshot._QPROJECT:
-			menu = custom_pages.QProjectPagesMenu(self._header.pageButtonMenu,
-												  self._header)
-			self._header.pageLink_qprojectPages.setMenu(menu)
+			menu = custom_pages.QProjectPagesMenu(
+				self._header.pageLink_qprojectPagesMore,
+				self._header,
+				'more'
+			)
+			self._header.pageLink_qprojectPagesMore.setMenu(menu)
+
+			menu = custom_pages.QProjectPagesMenu(
+				self._header.pageLink_qprojectServicePages,
+				self._header,
+				'services'
+			)
+			self._header.pageLink_qprojectServicePages.setMenu(menu)
 
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)
@@ -640,14 +712,13 @@ class ProjectNavBar(object):
 		ui = self._header
 		ui.adminButton.setChecked(show)
 		ui.adminButton.setVisible(qsconfig.QPROJECT_HEADER)
-		ui.closeAdminButton.setVisible(show)
+		ui.subTopBar_qproject.setVisible(show)
 		if show:
 			ui.widget.setFixedHeight(129)
 		else:
-			QtGui.QApplication.processEvents()
+			self._mainWindow.setUpdatesEnabled(False)
 			ui.widget.setFixedHeight(100)
-		#ui.subTopBar.setVisible(not show)
-		ui.subTopBar_qproject.setVisible(show)
+			self._mainWindow.setUpdatesEnabled(True)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):

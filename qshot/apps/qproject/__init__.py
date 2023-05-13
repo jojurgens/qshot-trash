@@ -16,13 +16,24 @@ SIMPLE_PAGES = [
 
 ENTITY_TYPES = [
 	'Project',
+	'User',
 	'ProjectsMain',
 	'Computer',
 	'TaskGroup',
-	'TaskGroupDefault'
+	'TaskGroupDefault',
+	'TaskWork'
 ] + SIMPLE_PAGES
-# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
-# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
+
+
+AUTO_SWITCH_PROJECT = [
+	'Position',
+	'Software',
+	'ProjectService',
+	'Project',
+	'ProjectsMain',
+	'TaskGroup',
+	'TaskWork;'
+]
 
 SIMPLE_PAGES_CONFIG = [
 	{'entity_type': 'Department',     'name': 'Teams (qa_departments)',         'icon': qicons._stupidIcon()},
