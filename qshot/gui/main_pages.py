@@ -33,50 +33,59 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.entity_page import EntityPage
 	from qshot.api import CachedEntity
 
+PAGES = {
+	'standalone_pages': [
+		'Help',
+		'MyTasks',
+		'Tasks',
+		'ColumnSchema',
+		'User',
+		'Note',
+		'Ticket',
+		'Candidate',
+		'SmLightSetup',
+		'TaskWork',
+		'Work',
+		'Qa_hours',
+		'Skattefunn'
+		],
+	'autoSwitchProject': [
+		'MyTasks',
+		'ColumnSchema',
+		'Note',
+		'TaskWork',
+	],
+	'qproject': qproject.ENTITY_TYPES,
+	'Note': {},
+	'Cut': {},
+	'Task': {},
+	'Overview': {},
+	'Asset': {},
+	'Element': {},
+	'Slate': {},
+	'Sequence': {},
+	'Scene': {},
+	'Shot': {},
+	'Take': {},
+	'Version': {},
+	'Movie': {},
+	'Deadline': {},
+	'Qube': {},
+	'Playlist': {},
+	'Cutlist': {},
+	qshot.constants.GALLERY:{}
+}
+PAGES['standalone_pages'].extend(qproject.ENTITY_TYPES)
+PAGES['autoSwitchProject'].extend(qproject.AUTO_SWITCH_PROJECT)
+for _p in PAGES['standalone_pages']:
+	PAGES[_p] = None # backw comp
 
 class PageManager(QtGui.QWidget):
 	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
 	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
-	pages = {
-	    'standalone_pages': [
-	        'Help',
-	        'MyTasks',
-	        'Tasks',
-	        'ColumnSchema',
-	        'User',
-	        'Note',
-	        'Ticket',
-	        'Candidate',
-	        'SmLightSetup',
-	        'TaskWork',
-	        'Work',
-	        'Qa_hours',
-	        'Skattefunn'
-	        ],
-	    'Note': {},
-	    'Cut': {},
-	    'Task': {},
-	    'Overview': {},
-	    'Asset': {},
-	    'Element': {},
-	    'Slate': {},
-	    'Sequence': {},
-	    'Scene': {},
-	    'Shot': {},
-	    'Take': {},
-	    'Version': {},
-	    'Movie': {},
-	    'Deadline': {},
-	    'Qube': {},
-	    'Playlist': {},
-	    'Cutlist': {},
-	    qshot.constants.GALLERY:{}
-	}
-	pages['standalone_pages'].extend(qproject.ENTITY_TYPES)
-	for p in pages['standalone_pages']:
-		pages[p] = None # backw comp
-	del p
-	pageSets = dict((x, []) for x in pages.keys())
+
+	pages = PAGES
+	pageSets = dict((x, []) for x in PAGES.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
 	signal_switchedPage              = QtCore.Signal(object)
@@ -296,6 +305,7 @@ class PageManager(QtGui.QWidget):
 			return baffa
 		else:
 			return self._setPage_3(previous_page=previous_page, **args)
+	_mainPagesSetPage = setPage
 
 	def _setPage2__pageAlreadySelected(self,
 	                                   project,           # type: CachedEntity

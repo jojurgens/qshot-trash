@@ -347,9 +347,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 				'project': self.project['name']
 			}
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = 'Qshot {version} - {pageType}s'.format(**formatArgs)
+				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 			else:
-				title = 'Qshot {version} -{project}- {pageType}s'.format(**formatArgs)
+				title = u'Qshot {version} -{project}- {pageType}s'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
@@ -576,8 +576,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def __pages(self): pass
 
-	def setProject(self, project=None, setPage=True):
-		self.pageLoader._setProject(project, setPage)
+	def setProject(self, project=None, setPage=True, figureItOut=False):
+		self.pageLoader._setProject(project, setPage, figureItOut)
 
 	def setPage(self, pageType, project=None, setProject=True,
 	            after_switch_args=None, clear=False,
@@ -791,15 +791,24 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		elif what=='runClickTest':
 			self.gui._toggleClickTestWidget(True)
+
 		elif what=='runGalleryTest':
 			import qshot.gui._qt_tests as qttests
 			qttests.runGalleryTest(self)
+
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
+
 		elif what=='showCreateProject':
 			from qshot.entities.project.form import create_project_form
-			doShitBalls = create_project_form.dialog_factory(self)
+			create_project_form.dialog_factory(self)
+
+		elif what=='setProjectFromSelection':
+			if args['selected']:
+				ent = args['selected'][0]
+				self.setProject(ent, setPage=False, figureItOut=True)
 		else:
+
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
@@ -873,12 +882,11 @@ class PageLoader(object):
 		else:
 			self._setPage('Overview')
 
-	def _setProject(self, project=None, setPage=True):
+	def _setProject(self, project=None, setPage=True, figureItOut=False):
 		w = self.w
 		if not project:
 			# Should use sys.argv, but not supported yyet by QLaunch
-			project = os.getenv('PROJECTNAME',
-			                    w.config_global['initial_project'])
+			project = os.getenv('PROJECTNAME', w.config_global['initial_project'])
 
 		if isinstance(project, basestring):
 			try:
@@ -886,53 +894,86 @@ class PageLoader(object):
 			except:
 				# Requested project doesn't actually exist. Maybe user spelled it wrong.
 				project = qshot.config.projects.default_projects['default']
+
+		elif figureItOut:
+			selected =  project
+			project = None
+			#if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
+			# Switch  project based on which entity is selected
+			if 'project' in selected:
+				project = qshot.api.ProjectCache.get(selected['project'])
+			elif selected['entity_type']=='Project':
+				project = selected
+			elif selected['entity_type'] in self.pm.pages['autoSwitchProject']:
+				project = (
+					selected.get('project_id')
+					or selected.get('projectname')
+					or selected.get('project_id')
+				)
+				if project:
+					project = qshot.api.ProjectCache.get(project)
+			if not project:
+				return
+
 		self._log.debug('Set project: %s' % project['code'])
 
-		if  'config' not in project:
+		if 'config' not in project:
 			# Happens to qshot_testproject, for example. 2019-05-27
 			self._log.warn("BUG SHITBANG 2015-04-12 - project['config'] MISSING!!")
-			project['config'] = {} #
+			project['config'] = {}  #
 		w.projectname = project['code']
 		w.project = project
 
-		w.gui._updateProjectButton(project)
+		if not figureItOut:
+			w.gui._updateProjectButton(project)
 		w.gui.projectBar.projectChanged(project)
 		if hasattr(w, 'qlaunch'):
 			w.qlaunch.gui.projectMenuButton.setProject(project)
 
 		if setPage:
-			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
+			# self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
 			currentPage = self.pm.currentPage()
 
 			if currentPage is None:
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
 			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-			                               'Note', 'User', 'Help', 'Ticket'):
+			                               'Note', 'User', 'Help'):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
-				self._log.nag("Don't set project specific page") # single page (use setting)
+				self._log.nag(
+					"Don't set project specific page"
+				)  # single page (use setting)
 			else:
 				self._log.nag("Set project specific page")
 				self._setPage(currentPage.page_type, project)
 
-	def _setPage(self, pageType, project=None, setProject=True,
-	             caller='PageLoader', addToHistory=True,
-	             newStyleCustomPage2017=False, **kwargs):
-		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
+
+	def _setPage(self,
+				 pageType, # type: str
+				 project = None, # type: str | int | dict | CahcedProject | projectEntity
+				 setProject = True,
+				 caller = 'PageLoader',
+				 addToHistory = True,
+				 newStyleCustomPage2017 = False,
+				 **kwargs
+				 ):
+		self._log.debug(
+			'Set page: %s/%s' % (pageType, project['code'] if project else None)
+		)
 
 		if qshot._QPROJECT:
 			if pageType in ('ProjectsMain', 'Admin'):
 				pageType = 'Project'
-			if pageType=='activities':
+			if pageType == 'activities':
 				pageType = 'Qa_activities'
 			self.w.gui.projectBar.toggleAdminBar(pageType in qproject.ENTITY_TYPES)
 
-		if pageType=='PlayItem':
-			pageType = 'Playlist' # PlayList/PlayItem hack #93810
+		if pageType == 'PlayItem':
+			pageType = 'Playlist'  # PlayList/PlayItem hack #93810
 
-		if caller=='PagesMenu':
+		if caller == 'PagesMenu':
 			self.w.gui.projectBar.setCheckedLink('Pages', True)
 		else:
 			self.w.gui.projectBar.setCheckedLink(pageType, True)
@@ -941,20 +982,36 @@ class PageLoader(object):
 			# TODO: When adding standalone pages, project should be set to False
 			project = self.w.project
 
-		if isinstance(project, basestring) and project!='Help':
+		if isinstance(project, basestring) and project != 'Help':
 			project = CONFIG.default_projects['NO_PROJECT']
 
 		if setProject:
 			self._setProject(project, setPage=False)
 
-		if pageType=='Skattefunn':
-			self.w.gui._updateProjectButton(None, icon=qicons._stupidIcon())
-		elif pageType in ('QClock', 'TaskWork', 'Work', 'Qa_activities', 'Qa_hours'):
-			self.w.gui._updateProjectButton(None, icon=qicons.launcher.clock)
+		qprojectIcons = {
+			'QClock': qicons.launcher.clock,
+			'TaskWork': qicons.launcher.clock,
+			'User': qicons.stupid.clown,
+			'Position': qicons.stupid.santa,
+			'Role': qicons.stupid.mime,
+			'UserService': qicons.stupid.snowman,
+			'Department': qicons.stupid.worm,
+			'Software': qicons.launcher.computer,
+			'Computer': qicons.launcher.computer,
+			'SoftwareAssignment': qicons.launcher.computer,
+			'TaskGroupDefault': qicons.logos.nfi,
+			'Client': qicons.qvisten.olsenbanden,
+			'Project': qicons.logos.project,
+		}
 
-		page = self.pm.setPage(project, pageType, caller=caller+'/PageLoader._setPage',
-		                       newStyleCustomPage2017=newStyleCustomPage2017,
-		                       **kwargs)
+		if pageType in qprojectIcons:
+			self.w.gui._updateProjectButton(
+				project=None, icon=qprojectIcons[pageType]
+			)
+
+		page = self.pm._mainPagesSetPage(
+			project, pageType, newStyleCustomPage2017=newStyleCustomPage2017, **kwargs
+		)
 
 		if page not in (None, False) and addToHistory and hasattr(self, 'history'):
 			self.history.add(pageType, project)

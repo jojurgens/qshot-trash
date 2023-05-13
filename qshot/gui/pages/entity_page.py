@@ -768,7 +768,14 @@ class EntityPage(object):
 		   ]
 
 		"""
+		from qshot.gui import main_pages
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
+		if self.page_type in main_pages.PAGES:
+			self.widget.signal_command.emit(
+			    'setProjectFromSelection', {
+			        'selected': self.selectedEntities()[:1]
+			    })
+
 		if isinstance(gridSelectionData, list):
 			# stupid bugfix for Shot Details page 3i93jd
 			gridSelectionData = gridSelectionData[0]
