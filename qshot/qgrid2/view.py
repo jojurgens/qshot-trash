@@ -29,6 +29,7 @@ from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
+from .delegates import delegates_base
 from . config import LOGLEVELS
 
 
@@ -213,6 +214,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This is pointless until we know for sure if file exists
 		self.__class__._last_under_mouse = [self]
+		previousUnderCursor = self._underCursor
 
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
@@ -251,6 +253,7 @@ class _DragDropMixin(QtCore.QObject):
 					self.setCursor(Qt.ArrowCursor)
 
 				if not itemAt or itemAt.isGroupingRow:
+					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = None
 					self._underCursor['rowData'] = None
@@ -262,6 +265,7 @@ class _DragDropMixin(QtCore.QObject):
 							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 						else:
 							self.model().dataChanged.emit(indexAt, indexAt)
+					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = cellDataX
 					self._underCursor['rowData'] = rowDataX
@@ -269,8 +273,17 @@ class _DragDropMixin(QtCore.QObject):
 		if self._resizingColumns:
 			self._updateThumbnailSize()
 
-##		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
-##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
+		if _qgrid_config.HTML_HEADERS and hasattr(self, 'header'):
+			#cellUncerCursorChanged =  (
+			#   previousUnderCursor
+			#    and self._underCursor
+			#    and previousUnderCursor['column'].code != self._underCursor['column'].code
+			#)
+			#if cellUncerCursorChanged:
+			self.header().repaint()
+
+		if _qgrid_config.PAINT_GRIDLINE_CELL_UNDERCURSOR:
+			self.repaint()
 
 	def _startDragging(self, event):
 		indexAt = self._drag['indexAt']
@@ -818,7 +831,7 @@ class _ViewBase(_DragDropMixin):
 		from . import controller
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
-		self._underCursor = {'index': None, 'data': None, 'rowData': None}
+		self._underCursor = {'index': None, 'data': None, 'rowData': None, 'column': None}
 		self._classes = classes or {}
 		self.isEditing = False
 
@@ -1090,17 +1103,23 @@ class _ViewBase(_DragDropMixin):
 		# 2023-03: Actually, this fails quite a lot with QClock rightclick
 		pos = QtGui.QCursor.pos()
 		localPos = self.mapFromGlobal(pos)
-		print('Cursor pos: %s' % pos)
-		print('Cursor mapped to view: %s' % localPos)
+		# print('Cursor pos: %s' % pos)
+		# print('Cursor mapped to view: %s' % localPos)
 
 		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
-		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt,
-		                                                 caller='_ViewBase.cellUnderMouse')
-		return {'index': indexAt, 'item': itemAt, 'columnConfig': colConfigX,
-		        'rowData': rowDataX, 'cellData':cellDataX}
+		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
+			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
+		)
+		return {
+			'index': indexAt,
+			'item': itemAt,
+			'columnConfig': colConfigX,
+			'rowData': rowDataX,
+			'cellData': cellDataX,
+		}
 
 	def getIndexes(self, caller=''):
 		return qgrid_methods.getViewIndexes(self, caller='')
@@ -1368,6 +1387,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
+		self._defaultFont = self.font()
+		self._underMouse = None
+		self._fuckHack = {}
 
 	def setDisabledStyleSHeet(self, state):
 		if self._styleSheet is None:
@@ -1393,13 +1415,22 @@ class _TreeViewHeader(QtGui.QHeaderView):
 	def paintSection(self, painter, rect, logicalIndex):
 		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
 		v = self.parent()
-		if v.gridConfig['htmlHeaders']:
+		if _qgrid_config.HTML_HEADERS or v.gridConfig['htmlHeaders']:
 			# Paint icon in header. Original version of this method with some
-			# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
+			# alternative attempts can be found in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
 			# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
-			model = self.parent().model()
-			text = model.headerData(logicalIndex, Qt.DisplayRole)
-			icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+			fuckHack = False
+			try:
+				self._underMouse = v.cellUnderMouse()
+			except:
+				fuckHack = True
+			if fuckHack:
+				text, icon = self._fuckHack[logicalIndex]
+			else:
+				model = self.parent().model()
+				text = model.headerData(logicalIndex, Qt.DisplayRole)
+				icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+				self._fuckHack[logicalIndex] = text, icon
 
 			if not rect.isValid():
 				return
@@ -1410,7 +1441,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 			opt.rect = rect
 			opt.section = logicalIndex
-			opt.text = ""
+			#opt.text = "BASJ"
 
 			#---- mouse over highlight ----
 			mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
@@ -1422,21 +1453,52 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
 
 			doc = QtGui.QTextDocument(self)
-			doc.setTextWidth(rect.width())
-
-			if icon:
-				doc.addResource(QtGui.QTextDocument.ImageResource,
-								icon.QUrl, icon.QPixmap)
-				html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+			#doc.setStyleSheet('font-size:9px')
+			if v.gridConfig['htmlHeaders']:
+				doc.setTextWidth(rect.width())
 			else:
-				html = text.replace('\n', ' ')
+				doc.setTextWidth(rect.width()+200)
+
+			iconHtml = ''
+			if icon:
+				doc.addResource(
+					QtGui.QTextDocument.ImageResource,
+					icon.QUrl,
+					icon.QPixmap
+				)
+				iconHtml = '<img src="file:///%s"> ' % icon.fslash
+
+			highlight = ''
+			if (self._underMouse
+				and self._underMouse['index']
+				and self._underMouse['index'].column() == logicalIndex):
+				highlight = 'color:orange;'
+
+			html = (
+				'<p style="'
+				'margin-left:2px; margin-right: 2px;'
+				'{highlight}'
+				' font-size:{size}pt;'
+				' font-family: {family}">'
+				'{iconHtml}'
+				'{html}'
+				'</font> </p>'
+				.format(
+					size = 9, #self._defaultFont.family(),
+					family = self._defaultFont.family(),
+					html = text.replace('\n', ' '),
+					highlight = highlight,
+					iconHtml = iconHtml
+				)
+			)
+
 			doc.setHtml(html)
 
 			painter.translate(rect.topLeft())
 			doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
 			painter.restore()
 		else:
-			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+			return super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
 
 	if _DOUBLE_HEADER:
 		def sizeHint(self):
@@ -1562,6 +1624,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			self.setEditTriggers(QtGui.QAbstractItemView.CurrentChanged)
 		else:
 			self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
+
+	def header(self):
+		return super(TreeView, self).header() # type: _TreeViewHeader
 
 	def _setupHeader(self):
 		header = _TreeViewHeader(Qt.Horizontal, self)
