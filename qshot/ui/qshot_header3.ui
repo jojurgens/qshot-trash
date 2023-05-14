@@ -265,33 +265,33 @@
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>false</bool>
+                  <bool>true</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
-		        color: rgb(40,40,40);
-		        background-color: transparent;
-			    border-color: transparent;
-			}
-			QPushButton:hover{
-		        color: rgb(110,110,110);
-		        background-color: transparent;
-			}
-		    QPushButton:checked{
-		        color: blue;
-		        background-color: transparent;
-		        background-color: transparent;
-			}
-		    QPushButton:focus:pressed {
-		        color:lightblue;
-		        background-color: transparent;
-			}</string>
+    color: rgb(40,40,40);
+    background-color: transparent;
+    border-color: transparent;
+}
+QPushButton:hover{
+    color: rgb(110,110,110);
+    background-color: transparent;
+}
+QPushButton:checked{
+    color: blue;
+    background-color: transparent;
+    background-color: transparent;
+}
+QPushButton:focus:pressed {
+    color:lightblue;
+    background-color: transparent;
+}</string>
                  </property>
                  <property name="text">
                   <string>Admin</string>
                  </property>
                  <property name="checkable">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="checked">
                   <bool>false</bool>
@@ -299,6 +299,9 @@
                  <property name="flat">
                   <bool>true</bool>
                  </property>
+                 <attribute name="buttonGroup">
+                  <string notr="true">buttonGroup</string>
+                 </attribute>
                 </widget>
                </item>
                <item>
@@ -330,7 +333,7 @@
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>false</bool>
+                  <bool>true</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -397,7 +400,7 @@
                     <string>top</string>
                    </property>
                    <property name="autoFillBackground">
-                    <bool>false</bool>
+                    <bool>true</bool>
                    </property>
                    <property name="styleSheet">
                     <string notr="true">QPushButton{
@@ -502,7 +505,7 @@ color: rgb(88,88,88,222);
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>false</bool>
+                  <bool>true</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -834,7 +837,7 @@ QPushButton:hover{color:orange;}</string>
         </widget>
        </item>
        <item>
-        <widget class="QWidget" name="subTopBar_qproject" native="true">
+        <widget class="QFrame" name="subTopBar_qproject">
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -842,7 +845,7 @@ QPushButton:hover{color:orange;}</string>
           </size>
          </property>
          <property name="autoFillBackground">
-          <bool>true</bool>
+          <bool>false</bool>
          </property>
          <property name="styleSheet">
           <string notr="true">background-color: rgb(56, 57, 122);</string>
@@ -879,7 +882,7 @@ QPushButton:hover{color:orange;}</string>
           <item>
            <widget class="QScrollArea" name="subTopBar_qproject_scrollArea">
             <property name="autoFillBackground">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton{color: rgb(180,180,180);
@@ -951,6 +954,9 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
                 </property>
                 <property name="statusTip">
                  <string/>
+                </property>
+                <property name="autoFillBackground">
+                 <bool>true</bool>
                 </property>
                 <property name="text">
                  <string>Projects</string>
@@ -1041,6 +1047,9 @@ background-color: transparent</string>
                 <property name="flat">
                  <bool>true</bool>
                 </property>
+                <attribute name="buttonGroup">
+                 <string notr="true">buttonGroup</string>
+                </attribute>
                </widget>
               </item>
               <item>
@@ -1103,6 +1112,9 @@ background-color: transparent</string>
                 <property name="statusTip">
                  <string/>
                 </property>
+                <property name="autoFillBackground">
+                 <bool>true</bool>
+                </property>
                 <property name="text">
                  <string>Positions</string>
                 </property>
@@ -1115,6 +1127,9 @@ background-color: transparent</string>
                 <property name="flat">
                  <bool>true</bool>
                 </property>
+                <attribute name="buttonGroup">
+                 <string notr="true">buttonGroup</string>
+                </attribute>
                </widget>
               </item>
               <item>
@@ -1247,6 +1262,9 @@ background-color: transparent</string>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="autoFillBackground">
+                 <bool>true</bool>
                 </property>
                 <property name="text">
                  <string>Activities</string>
@@ -1392,6 +1410,9 @@ background-color: transparent</string>
                 </property>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="autoFillBackground">
+                 <bool>true</bool>
                 </property>
                 <property name="text">
                  <string>Machines</string>
@@ -1541,6 +1562,9 @@ background-color: transparent</string>
                 <property name="focusPolicy">
                  <enum>Qt::NoFocus</enum>
                 </property>
+                <property name="autoFillBackground">
+                 <bool>true</bool>
+                </property>
                 <property name="text">
                  <string>Services</string>
                 </property>
@@ -1553,6 +1577,9 @@ background-color: transparent</string>
                 <property name="flat">
                  <bool>true</bool>
                 </property>
+                <attribute name="buttonGroup">
+                 <string notr="true">buttonGroup</string>
+                </attribute>
                </widget>
               </item>
               <item>
@@ -1595,6 +1622,9 @@ background-color: transparent</string>
                 <property name="flat">
                  <bool>true</bool>
                 </property>
+                <attribute name="buttonGroup">
+                 <string notr="true">buttonGroup</string>
+                </attribute>
                </widget>
               </item>
               <item>
@@ -1935,6 +1965,9 @@ background-color: transparent</string>
                 <property name="flat">
                  <bool>true</bool>
                 </property>
+                <attribute name="buttonGroup">
+                 <string notr="true">buttonGroup</string>
+                </attribute>
                </widget>
               </item>
               <item>

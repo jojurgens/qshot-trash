@@ -144,13 +144,6 @@ class LoadManager(object):
 				self._log.debug('Clear NoteApp context')
 				self.page.noteApp().clear_context()
 
-	def loadWhatever(self, sourcedata):
-		"""
-		Generic loader method that can be used to load custom subtabs, without
-		having to add overridden Page.afterGridSelectionChangedSlot() methods.
-		"""
-		pass
-
 	def loadMoviePanel(self, sourcedata):
 		if sourcedata is None:
 			self.page.infoPanel.clear()
@@ -769,12 +762,15 @@ class EntityPage(object):
 
 		"""
 		from qshot.gui import main_pages
+
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
-		if self.page_type in main_pages.PAGES:
+
+		# Auto switch project (just updating header.entityBar and projectMenu
+		# when changing selection on supported pages)
+		if self.page_type in main_pages.PAGES['autoSwitchProject']:
 			self.widget.signal_command.emit(
-			    'setProjectFromSelection', {
-			        'selected': self.selectedEntities()[:1]
-			    })
+				'setProjectFromSelection', {'selected': self.selectedEntities()[:1]}
+			)
 
 		if isinstance(gridSelectionData, list):
 			# stupid bugfix for Shot Details page 3i93jd
@@ -784,21 +780,21 @@ class EntityPage(object):
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 
 		if self.GUI.sub_tabs or self.rightPane:
-			if self.page_type=='PublishFile':
+			if self.page_type == 'PublishFile':
 				return
 			self.loadManager.loadSubtabs(rows)
 
+		# Populate note and info panels in the right panel. This should be done somewhere else
+		notePanel, infoPanel = self.notePanel(), self.infoPanel()
+		notesVisible = notePanel and notePanel.isVisible() and notePanel.width() > 30
+		infoVisible = infoPanel and infoPanel.isVisible() and infoPanel.width() > 30
 		firstrow = rows[0] if rows else {}
 
-		notePanel, infoPanel = self.notePanel(), self.infoPanel()
-		if ((notePanel and notePanel.isVisible() and notePanel.width() > 30)
-		    or (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30)):
+		if notesVisible or infoVisible:
 			self.loadManager.loadNotes(firstrow)
-
-		self.loadManager.loadWhatever(firstrow)
-
-		if (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30):
+		if infoVisible:
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
+
 
 	def receivedDrop(self, view, rowData, dropped):
 		"""

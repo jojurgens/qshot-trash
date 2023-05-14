@@ -122,6 +122,7 @@ qvisten = _Icons(ICONS + 'icons/qvisten')
 stupid  = _Icons(ICONS + 'icons/stupid')
 silly   = _Icons(ICONS + 'icons/silly')
 projects= _Icons(ICONS + 'projects')
+icons2  = _Icons(ICONS + 'icons2')
 gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
 # ------------------------------------------------------------------------------
@@ -216,7 +217,23 @@ qRender =     actions.render
 healthCheck = ICONS + 'icons/medicine.png'
 sg_project =  ICONS + 'shotgun/entities/icon_Project.png'
 
-
+qproject = {
+	'QClock':       launcher.clock,
+	'TaskWork':     launcher.clock,
+	'User':         stupid.clown,
+	'Position':     stupid.santa,
+	'Role':         stupid.mime,
+	'UserService':  stupid.snowman,
+	'Department':   stupid.worm,
+	'Software':     launcher.computer,
+	'Computer':     launcher.computer,
+	'Client':       qvisten.olsenbanden,
+	'Project':      icons2.construction,
+	'Task':         icons2.task,
+	'MyTasks':      icons2.task,
+	'TaskGroupDefault': logos.nfi,
+	'SoftwareAssignment': launcher.computer,
+}
 
 def icon(pth):
 	from qshot.qt.QtGui import QIcon, QPixmap
@@ -471,8 +488,6 @@ def randomIcon():
 	from random import randint
 	rand = randint(0, len(_RANDOM_ICONS)-1)
 	return _RANDOM_ICONS.pop(randint(0, rand))
-
-
 
 
 _STUPID_ICONS = []

@@ -50,6 +50,7 @@ PAGES = {
 		'Skattefunn'
 		],
 	'autoSwitchProject': [
+		'Task',
 		'MyTasks',
 		'ColumnSchema',
 		'Note',

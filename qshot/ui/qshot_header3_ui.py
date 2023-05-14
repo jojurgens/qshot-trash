@@ -121,29 +121,33 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.adminButton.setFont(font)
 		self.adminButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.adminButton.setAutoFillBackground(False)
+		self.adminButton.setAutoFillBackground(True)
 		self.adminButton.setStyleSheet(_fromUtf8("QPushButton{\n"
-"		        color: rgb(40,40,40);\n"
-"		        background-color: transparent;\n"
-"			    border-color: transparent;\n"
-"			}\n"
-"			QPushButton:hover{\n"
-"		        color: rgb(110,110,110);\n"
-"		        background-color: transparent;\n"
-"			}\n"
-"		    QPushButton:checked{\n"
-"		        color: blue;\n"
-"		        background-color: transparent;\n"
-"		        background-color: transparent;\n"
-"			}\n"
-"		    QPushButton:focus:pressed {\n"
-"		        color:lightblue;\n"
-"		        background-color: transparent;\n"
-"			}"))
-		self.adminButton.setCheckable(True)
+"    color: rgb(40,40,40);\n"
+"    background-color: transparent;\n"
+"    border-color: transparent;\n"
+"}\n"
+"QPushButton:hover{\n"
+"    color: rgb(110,110,110);\n"
+"    background-color: transparent;\n"
+"}\n"
+"QPushButton:checked{\n"
+"    color: blue;\n"
+"    background-color: transparent;\n"
+"    background-color: transparent;\n"
+"}\n"
+"QPushButton:focus:pressed {\n"
+"    color:lightblue;\n"
+"    background-color: transparent;\n"
+"}"))
+		self.adminButton.setCheckable(False)
 		self.adminButton.setChecked(False)
 		self.adminButton.setFlat(True)
 		self.adminButton.setObjectName(_fromUtf8("adminButton"))
+
+		self.buttonGroup = QtGui.QButtonGroup(MainWindow)
+		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
+		self.buttonGroup.addButton(self.adminButton)
 		self.horizontalLayout_2.addWidget(self.adminButton)
 
 		self.pageLink_MyTasks = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
@@ -157,7 +161,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_MyTasks.setFont(font)
 		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_MyTasks.setAutoFillBackground(False)
+		self.pageLink_MyTasks.setAutoFillBackground(True)
 		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -180,9 +184,6 @@ class Ui_MainWindow(object):
 		self.pageLink_MyTasks.setChecked(False)
 		self.pageLink_MyTasks.setFlat(True)
 		self.pageLink_MyTasks.setObjectName(_fromUtf8("pageLink_MyTasks"))
-
-		self.buttonGroup = QtGui.QButtonGroup(MainWindow)
-		self.buttonGroup.setObjectName(_fromUtf8("buttonGroup"))
 		self.buttonGroup.addButton(self.pageLink_MyTasks)
 		self.horizontalLayout_2.addWidget(self.pageLink_MyTasks)
 
@@ -200,7 +201,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Note.setFont(font)
 		self.pageLink_Note.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Note.setAutoFillBackground(False)
+		self.pageLink_Note.setAutoFillBackground(True)
 		self.pageLink_Note.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -258,7 +259,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Pages.setFont(font)
 		self.pageLink_Pages.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Pages.setAutoFillBackground(False)
+		self.pageLink_Pages.setAutoFillBackground(True)
 		self.pageLink_Pages.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -415,9 +416,9 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setWidget(self.top_navBar_scrollAreaWidgetContents)
 		self.verticalLayout_3.addWidget(self.top_navBar_scrollArea)
 
-		self.subTopBar_qproject = QtGui.QWidget(self.widget)
+		self.subTopBar_qproject = QtGui.QFrame(self.widget)
 		self.subTopBar_qproject.setMaximumSize(QtCore.QSize(16777215, 29))
-		self.subTopBar_qproject.setAutoFillBackground(True)
+		self.subTopBar_qproject.setAutoFillBackground(False)
 		self.subTopBar_qproject.setStyleSheet(_fromUtf8("background-color: rgb(56, 57, 122);"))
 		self.subTopBar_qproject.setObjectName(_fromUtf8("subTopBar_qproject"))
 
@@ -429,7 +430,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_12.addItem(spacerItem10)
 
 		self.subTopBar_qproject_scrollArea = QtGui.QScrollArea(self.subTopBar_qproject)
-		self.subTopBar_qproject_scrollArea.setAutoFillBackground(True)
+		self.subTopBar_qproject_scrollArea.setAutoFillBackground(False)
 		self.subTopBar_qproject_scrollArea.setStyleSheet(_fromUtf8("QPushButton{color: rgb(180,180,180);\n"
 "            background-color: transparent;}\n"
 "QPushButton:hover{color:orange}\n"
@@ -499,6 +500,7 @@ class Ui_MainWindow(object):
 		self.pageLink_User.setChecked(False)
 		self.pageLink_User.setFlat(True)
 		self.pageLink_User.setObjectName(_fromUtf8("pageLink_User"))
+		self.buttonGroup.addButton(self.pageLink_User)
 		self.horizontalLayout_14.addWidget(self.pageLink_User)
 
 		self.pageLinkSep_Overview_5 = QtGui.QPushButton(self.subTopBar_qproject_widgetContents)
@@ -532,6 +534,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Position.setChecked(False)
 		self.pageLink_Position.setFlat(True)
 		self.pageLink_Position.setObjectName(_fromUtf8("pageLink_Position"))
+		self.buttonGroup.addButton(self.pageLink_Position)
 		self.horizontalLayout_14.addWidget(self.pageLink_Position)
 
 		self.pageLinkSep_Overview_6 = QtGui.QPushButton(self.subTopBar_qproject_widgetContents)
@@ -728,6 +731,7 @@ class Ui_MainWindow(object):
 		self.pageLink_qprojectServicePages.setChecked(False)
 		self.pageLink_qprojectServicePages.setFlat(True)
 		self.pageLink_qprojectServicePages.setObjectName(_fromUtf8("pageLink_qprojectServicePages"))
+		self.buttonGroup.addButton(self.pageLink_qprojectServicePages)
 		self.horizontalLayout_14.addWidget(self.pageLink_qprojectServicePages)
 
 		self.pageLink_qprojectPagesMore = QtGui.QPushButton(self.subTopBar_qproject_widgetContents)
@@ -746,6 +750,7 @@ class Ui_MainWindow(object):
 		self.pageLink_qprojectPagesMore.setChecked(False)
 		self.pageLink_qprojectPagesMore.setFlat(True)
 		self.pageLink_qprojectPagesMore.setObjectName(_fromUtf8("pageLink_qprojectPagesMore"))
+		self.buttonGroup.addButton(self.pageLink_qprojectPagesMore)
 		self.horizontalLayout_14.addWidget(self.pageLink_qprojectPagesMore)
 
 		spacerItem11 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -892,6 +897,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Element.setChecked(False)
 		self.pageLink_Element.setFlat(True)
 		self.pageLink_Element.setObjectName(_fromUtf8("pageLink_Element"))
+		self.buttonGroup.addButton(self.pageLink_Element)
 		self.horizontalLayout_9.addWidget(self.pageLink_Element)
 
 		self.pageLinkSep_Element = QtGui.QPushButton(self.subTopBar_widgetContents)

@@ -473,12 +473,20 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
 					           .format(*qtstyle.Colors.window))
 
-	def _updateProjectButton(self, project, icon=None, showCow=True):
+
+	def _updateProjectButton(self, project, icon=None, showCow=True, setIcon=True):
+		if project:
+			self.projectMenu.setProject(project, blockSignals=True)
+		if not setIcon:
+			return
+
 		if project:
 			LOG.nag(project['code'])
 			if project['code'] in ('qshot_test_project', 'momme'):
 				if not hasattr(self, 'movieLabel'):
-					self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
+					self.movieLabel = QTextMovieLabel(
+						'', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64
+					)
 					self.verticalLayout_4.insertWidget(0, self.movieLabel)
 				self.movieLabel.show()
 				self.logoButton.hide()
@@ -490,10 +498,9 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 					self.movieLabel.hide()
 					self.logoButton.show()
 
-			self.projectMenu.setProject(project, blockSignals=True)
-
 		if not icon:
 			import qshot.api.project as api_project
+
 			icon = api_project.get_project_logo(project['code'])
 		if icon:
 			if isinstance(icon, qicons.Icon):
@@ -550,6 +557,10 @@ class _AdminMenu(QtGui.QMenu):
 		self._header.pageLink_Pages.setChecked(True)
 """
 
+class ProjectNavBarWidget(QtGui.QFrame):
+	pass
+
+
 class ProjectNavBar(object):
 	"""
 	HACK! The navbar contents are built along with Header,
@@ -593,13 +604,19 @@ class ProjectNavBar(object):
 					self._qprojectButtons[pageType] = widget
 				else:
 					self._entityButtons[pageType] = widget
-				widget.clicked[bool].connect(lambda x, t=pageType: \
-					                         self._mainWindow.setPage(t))
-				widget.contextMenuEvent = lambda event, et=pageType,  b=widget: \
+
+				widget.clicked[bool].connect(
+					lambda x, t=pageType: self._mainWindow.setPage(t)
+				)
+				widget.contextMenuEvent = (
+					lambda event, et=pageType, b=widget:
 					self.contextMenuEvent(et, event, widget)
+				)
 
 		if hasattr(self._header, 'adminButton'):
-			self._header.adminButton.clicked[bool].connect(self._mainWindow.showAdmin)
+			self._header.adminButton.clicked.connect(
+				lambda: self._mainWindow.showAdmin()
+			)
 
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()

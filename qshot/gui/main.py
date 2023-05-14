@@ -138,6 +138,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
+		self._admin = False
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
@@ -614,8 +615,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
 
-	def showAdmin(self, onOff):
-		self.pageLoader._showAdmin(onOff)
+	def showAdmin(self, onOff=None):
+		if onOff is None:
+			self._admin = not self._admin
+		self.pageLoader._showAdmin(self._admin)
 
 	# ==========================================================================
 
@@ -806,7 +809,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what=='setProjectFromSelection':
 			if args['selected']:
 				ent = args['selected'][0]
-				self.setProject(ent, setPage=False, figureItOut=True)
+				self.pageLoader._setProject(ent, setPage=False, figureItOut=True)
 		else:
 
 			self.app.execute_command(what, args)
@@ -876,11 +879,18 @@ class PageLoader(object):
 		except ImportError:
 			pass # Doesn't matter at all if it fails
 
+	def toggleAdmin(self, onOff):
+		if onOff:
+			self._setPage('Project')
+		else:
+			self._setPage('Overview')
+
 	def _showAdmin(self, onOff):
 		if onOff:
 			self._setPage('Project')
 		else:
 			self._setPage('Overview')
+
 
 	def _setProject(self, project=None, setPage=True, figureItOut=False):
 		w = self.w
@@ -896,13 +906,13 @@ class PageLoader(object):
 				project = qshot.config.projects.default_projects['default']
 
 		elif figureItOut:
-			selected =  project
+			selected = project
 			project = None
-			#if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
+			# if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
 			# Switch  project based on which entity is selected
 			if 'project' in selected:
 				project = qshot.api.ProjectCache.get(selected['project'])
-			elif selected['entity_type']=='Project':
+			elif selected['entity_type'] == 'Project':
 				project = selected
 			elif selected['entity_type'] in self.pm.pages['autoSwitchProject']:
 				project = (
@@ -924,8 +934,7 @@ class PageLoader(object):
 		w.projectname = project['code']
 		w.project = project
 
-		if not figureItOut:
-			w.gui._updateProjectButton(project)
+		w.gui._updateProjectButton(project, setIcon=not figureItOut)
 		w.gui.projectBar.projectChanged(project)
 		if hasattr(w, 'qlaunch'):
 			w.qlaunch.gui.projectMenuButton.setProject(project)
@@ -962,13 +971,13 @@ class PageLoader(object):
 		self._log.debug(
 			'Set page: %s/%s' % (pageType, project['code'] if project else None)
 		)
-
 		if qshot._QPROJECT:
 			if pageType in ('ProjectsMain', 'Admin'):
 				pageType = 'Project'
-			if pageType == 'activities':
-				pageType = 'Qa_activities'
-			self.w.gui.projectBar.toggleAdminBar(pageType in qproject.ENTITY_TYPES)
+##			if pageType == 'activities':
+##				pageType = 'Qa_activities'
+			self.w._admin = pageType in qproject.ENTITY_TYPES
+			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
 
 		if pageType == 'PlayItem':
 			pageType = 'Playlist'  # PlayList/PlayItem hack #93810
@@ -988,29 +997,13 @@ class PageLoader(object):
 		if setProject:
 			self._setProject(project, setPage=False)
 
-		qprojectIcons = {
-			'QClock': qicons.launcher.clock,
-			'TaskWork': qicons.launcher.clock,
-			'User': qicons.stupid.clown,
-			'Position': qicons.stupid.santa,
-			'Role': qicons.stupid.mime,
-			'UserService': qicons.stupid.snowman,
-			'Department': qicons.stupid.worm,
-			'Software': qicons.launcher.computer,
-			'Computer': qicons.launcher.computer,
-			'SoftwareAssignment': qicons.launcher.computer,
-			'TaskGroupDefault': qicons.logos.nfi,
-			'Client': qicons.qvisten.olsenbanden,
-			'Project': qicons.logos.project,
-		}
-
-		if pageType in qprojectIcons:
+		if pageType in qicons.qproject:
 			self.w.gui._updateProjectButton(
-				project=None, icon=qprojectIcons[pageType]
+				project=None, icon=qicons.qproject[pageType]
 			)
 
 		page = self.pm._mainPagesSetPage(
-			project, pageType, newStyleCustomPage2017=newStyleCustomPage2017, **kwargs
+			project, pageType, newStyleCustomPage2017 = newStyleCustomPage2017, **kwargs
 		)
 
 		if page not in (None, False) and addToHistory and hasattr(self, 'history'):
