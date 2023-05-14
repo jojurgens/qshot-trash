@@ -94,12 +94,12 @@ class _GroupingMixin(object):
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
-			model = self.model()
+			model = self.model() # type: qgrid_model.TreeModel
 			rowCount = model.rowCount(parentIndex)
 			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
-				childItem = childIndex.internalPointer()
+				childItem = childIndex.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 				childCount = childItem.childCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
@@ -110,20 +110,20 @@ class _GroupingMixin(object):
 		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
-			item_g1  = g1_index.internalPointer()
+			item_g1  = g1_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
 				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
-					item_g2  = g2_index.internalPointer()
+					item_g2  = g2_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
 					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
-						item_g3  = g3_index.internalPointer()
+						item_g3  = g3_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 						if item_g3.isGroupingRow:
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
@@ -226,7 +226,7 @@ class _DragDropMixin(QtCore.QObject):
 			if not indexAt:
 				return
 
-			itemAt = indexAt.internalPointer()
+			itemAt = indexAt.internalPointer() # type: qgrid_model.TreeItem
 			if itemAt and not itemAt.isGroupingRow:
 				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(['col','cell','row'],
 				                                                 index2017=indexAt,
@@ -298,7 +298,7 @@ class _DragDropMixin(QtCore.QObject):
 		drag = QtGui.QDrag(self)
 		drag.setMimeData(mimeData)
 		drag.setPixmap(pixmap)
-		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
+		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
 		"""Mostly Qshot specific code"""
@@ -735,15 +735,19 @@ class _ResizeImage_mixin(object):
 		thumbSize = self.getThumbnailSize(column, rowHeight)
 		return displayWidth, rowHeight, thumbSize
 
-	def getThumbnailSize(self, column, rowHeight=None):
+	def getThumbnailSize(self,
+						 column, # type: qgrid_columns.Column
+						 rowHeight # type: int
+						 ):
 		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('getThumbnailSize')
 
 		sizes = _qgrid_config.THUMBNAIL_SIZES[:]
-		sizes = column.get('thumbnail_sizes', sizes)[:]
+		sizes = column.get('thumbnail_sizes', sizes)[:] # type: list # type: ignore
 		sizes.reverse()
 
-		rowHeight = rowHeight or self.getRowHeight()
+		assert rowHeight is not None
+		#rowHeight = rowHeight or self.getRowHeight()
 
 		for i, (width, height) in enumerate(sizes):
 			if rowHeight >= height:
@@ -932,7 +936,7 @@ class _ViewBase(_DragDropMixin):
 
 	def eventFilter(self, widget, event):
 		if widget is self\
-		   and event.type() == QEvent.MouseButtonRelease \
+		   and event.type() == QtCore.QEvent.MouseButtonRelease \
 		   and event.button() == Qt.MidButton:
 			if self._popupMessage and self._popupMessage.showWhileMouseDown:
 				self._popupMessage.hide()
@@ -1367,10 +1371,6 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			self.signal_clickedSection.emit(indexAt,
 			                                self.model().headerData(indexAt, Qt.Horizontal))
 
-		if _DOUBLE_HEADER:
-			def sizeHint(self):
-				return QtCore.QSize(1, 37)
-
 	def paintSection(self, painter, rect, logicalIndex):
 		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
 		v = self.parent()
@@ -1419,6 +1419,10 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		else:
 			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
 
+	if _DOUBLE_HEADER:
+		def sizeHint(self):
+			return QtCore.QSize(1, 37)
+
 # ==============================================================================
 
 
@@ -1460,7 +1464,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		QtGui.QTreeView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
-						   groupBy, sortBy, objectName2018)
+						  groupBy, sortBy, objectName2018)
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1594,7 +1598,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'clicked cell': columnConfig.code,
 				'clicked cell data': qshot._entity_hash(item.itemData),
 				'page': self.CONTROLLER.appGrid.page()
-			}
+			} # type: ignore
 		except:
 			pass
 
@@ -1972,6 +1976,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
+	# A few helper methods to stop PyLance from being such a pain in the butt
+	def model(self):
+		model = super(TreeView, self).model() # type: qgrid_model.TreeModel
+		return model # type: qgrid_model.TreeModel
+
+
 
 # Various slots that exist on both views. Most of these are implemented on
 # _ViewBase or DragDrop_mixin, but we still have to override the actual slots
@@ -2016,7 +2026,6 @@ class ListView(QtGui.QListView, _ViewBase):
 	             gridConfig = None,
 	             columnConfig = None,
 	             objectName2018 = ''):
-		import qshot.core
 		assert parent is None or isinstance(parent, QtGui.QWidget)
 		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
@@ -2076,8 +2085,8 @@ class ListView(QtGui.QListView, _ViewBase):
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
 			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 				self.signal_requestResize.emit(size)
-			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
-			#self.model().layoutChanged.emit()
+			self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
+			self.model().layoutChanged.emit()
 		else:
 			super(ListView, self).wheelEvent(event)
 
@@ -2141,7 +2150,6 @@ def _paintEvent(self, class_, event):
 	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEBUGMODE:
 		return
 
-	tm = time.time()
 	painter = QtGui.QPainter()
 	painter.begin(self.viewport())
 
