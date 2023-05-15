@@ -81,12 +81,13 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 						 ['projectname', 'is', projectname],
 						 #['id', 'is', 191317L]
 						 ],
-						order_by=('id', 'desc'))
+						order_by=('id', 'desc')) # type: listEntity
 
 	missing = {k: [] for k in ('both', 'thumb', 'strip')}
 	outdated = {k: [] for k in ('both', 'thumb', 'strip')}
 
 	for v in versions:
+		v = v # type api.Entity
 		if v.id in IGNORE:
 			continue
 		if v._filetypes=='exr':
@@ -139,7 +140,13 @@ def create_missing_thumbnails(projectname, check_exists=False): # create_missing
 				if thumb.get(key):
 					thumb_dates[what+'_date'] = date = thumb[key]
 					if isinstance(date, basestring):
-						date = dt.datetime.strptime(date.split('.')[0], '%Y-%m-%d %H:%M:%S')
+						try:
+							date = dt.datetime.strptime(date.split('.')[0],
+														'%Y-%m-%d %H:%M:%S')
+						except ValueError:
+							date = dt.datetime.strptime(date.split('.')[0],
+														'%Y-%m-%d%H:%M:%S')
+
 					thumb_dates[what+'_old'] = v['newest'] > date
 					thumb_dates[what+'_date'] = date
 					thumb_dates[what+'_datestr'] = date.strftime('%Y-%m-%d %H:%M:%S')
