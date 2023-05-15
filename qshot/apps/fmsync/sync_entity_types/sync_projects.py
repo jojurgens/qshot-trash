@@ -116,8 +116,9 @@ def match_projects(connection=None):
 				else:
 					if any([x in fm_value.lower() for x in ILLEGAL_CHARS]):
 						print(u'No føkking way!')
-					print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
-					changes2.append(((code, fm), columns))
+					else:
+						print(u"   %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
+						changes2.append(((code, fm), columns))
 	# raw_input do you wanna do shit
 	print('-'*80)
 	if changes2 and not DRY_RUN:
@@ -129,7 +130,7 @@ def match_projects(connection=None):
 						raise RuntimeError('No føkking way!')
 				print('set', code, fmval)
 				qs_entity.setattr(qscol, fmval)
-				qs_entity.commit()
+		qs_entity.commit()
 	return changes, fm_orphans
 
 

@@ -52,7 +52,8 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	os                  = Column(String(100),   default='')
 	gpu                 = Column(String(200),   default='')
 	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
-
+	workspace_id        = Column(Integer)
+	monthly_price       = Column(Integer)
 
 	user_id = Column('user_id',
 					 Integer,

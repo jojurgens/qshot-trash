@@ -19,9 +19,11 @@ def sync_computers():
 	import pymysql
 	import qshot.apps.qclock.api.credentials as cr
 
-	connection = pymysql.connect(cursorclass=pymysql.cursors.DictCursor,
-								 charset="utf8",
-								 **cr.very_secret_login)
+	connection = pymysql.connect(
+		cursorclass=pymysql.cursors.DictCursor,
+		charset="utf8",
+		**cr.very_secret_login
+	)
 	cursor = connection.cursor()
 	querystr = (
 		"SELECT empl.shortname as employee_name, empl.id AS employee_id, ws.*"
@@ -29,25 +31,36 @@ def sync_computers():
 		" LEFT JOIN `qa_employees` AS empl ON  empl.workspace_id = ws.workspace_id"
 	)
 	cursor.execute(querystr)
-	fm_result = {x['id']: x for x in cursor.fetchall()}
+	fm_puters = {x['id']: x for x in cursor.fetchall()}
 	qshot_users = {usr['fm']: usr for usr in api.find('User')}
 
 
 	from qshot.sql.model import Computer
-	pooters = Computer.find()
-	for puter in pooters:
+	qs_puters = Computer.find()
+	for puter in qs_puters:
 		puter.user = None
 		puter.username = ''
 		if puter.fm:
-			fm_puter = fm_result.get(puter.fm)
+			fm_puter = fm_puters.get(puter.fm)
+			if fm_puter:
+				fm_puter
 			if fm_puter['employee_id']:
 				qs_user = qshot_users.get(fm_puter['employee_id'])
 				if qs_user:
 					puter.user_id = qs_user.id
 					puter.username = qs_user.shortname
+		else:
+			print('qshot orphan:', puter)
+
 	puter.commit()
 
+	qs_puters_by_fm = {puter.fm: puter for puter in qs_puters}
+	for fm, fm_puter in fm_puters.items():
+		if fm not in qs_puters_by_fm:
+			print('fm orphan:', fm_puter['name'])
+
 if __name__=='__main__':
+	sync_computers()
 	try:
 		sync_computers()
 		if len(sys.argv)>1:

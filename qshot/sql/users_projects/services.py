@@ -85,8 +85,7 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 					 ForeignKey('User.id'))
 	_username = Column(String(256), default='') # depr
 
-	user_fm = Column('user_fm', Integer,
-					 ForeignKey('User.fm')) # depr
+	user_fm = Column('user_fm', Integer)
 	user_fm_name = Column(String(256), default='')
 
 	service = relationship('Service',
@@ -95,9 +94,8 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='UserService.service_id==Service.id')
 	service_id = Column('service_id', Integer,
 						ForeignKey('Service.id'))
-	_servicename = Column(String(256), default='') # depr
-	service_fm = Column('service_fm', Integer,
-					 ForeignKey('Service.fm')) # depr
+	_servicename = Column(String(256), default='')
+	service_fm = Column('service_fm', Integer)
 	service_fm_name = Column(String(256), default='')
 
 
@@ -147,8 +145,7 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 	project_id = Column('project_id', Integer,
 						ForeignKey('Project.id'))
 	_projectname = Column(String(256), default='')
-	project_fm = Column(Integer,
-					 ForeignKey('Project.fm')) # depr
+	project_fm = Column(Integer) # depr
 
 	service = relationship('Service',
 						   lazy = False,
@@ -169,6 +166,6 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 	mail_cc       = Column(String(256))
 	mail_subject  = Column(String(256))
 	mail_body     = Column(Text)
-	meta          = Column(Text)
+	#meta          = Column(Text)
 	sync_date  = Column(DateTime)
 	sync_status = Column(String(128))

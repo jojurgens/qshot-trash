@@ -153,7 +153,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		def _stupidButtonStyleSheetFix(self):
 			mainHeaderButtons = [self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages]
 			if not qsconfig.QPROJECT_HEADER:
-				mainHeaderButtons.append([self.pageLink_Project, self.pageLink_User])
+				mainHeaderButtons.extend([self.pageLink_Project,
+										  self.pageLink_User])
 
 			for butt in mainHeaderButtons:
 				butt.setAutoFillBackground(True)
@@ -644,7 +645,7 @@ class ProjectNavBar(object):
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
 
-		if qshot._QPROJECT:
+		if qsconfig.QPROJECT_HEADER:
 			menu = custom_pages.QProjectPagesMenu(
 				self._header.pageLink_qprojectPagesMore,
 				self._header,
@@ -732,12 +733,15 @@ class ProjectNavBar(object):
 					v.blockSignals(False)
 
 	def toggleAdminBar(self, show=False):
-		if not hasattr(self._header, 'adminButton'):
-			return
 		if show and not qsconfig.QPROJECT_HEADER:
 			self.toggleAdminBar(False)
 			return
 		ui = self._header
+
+		if not hasattr(self._header, 'adminButton'):
+			ui.subTopBar_qproject.setVisible(False)
+			return
+
 		ui.adminButton.setChecked(show)
 		ui.adminButton.setVisible(qsconfig.QPROJECT_HEADER)
 		ui.subTopBar_qproject.setVisible(show)

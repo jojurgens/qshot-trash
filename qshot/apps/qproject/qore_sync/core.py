@@ -218,6 +218,8 @@ class MegaSyncer(object):
 		# relations to the deleted row
 		if -666 in records.keys():
 			return records[-666]
+		elif 'placeholder' in records.keys() and records['placeholder'].id==-666:
+			return records['placeholder']
 		else:
 			table = list(records.values())[0].__class__
 			record = table(code='placeholder', id=-666, fm=-666)

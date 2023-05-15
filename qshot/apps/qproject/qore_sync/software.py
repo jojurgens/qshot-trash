@@ -51,5 +51,5 @@ for software_code, data in DATA.items():
 			else:
 				ass = software[key]
 			ass.code = '%s/%s' % (software.code, user.shortname)
-			ass._username = '%s/%s' % user['name']
+			ass._username = user['name']
 	SoftwareAssignment.commit()

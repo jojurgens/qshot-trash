@@ -8,7 +8,7 @@ if __name__ == '__main__':
 	_x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup() # type: ignore
 
 from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
