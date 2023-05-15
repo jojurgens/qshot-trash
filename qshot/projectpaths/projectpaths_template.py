@@ -125,6 +125,7 @@ tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSIO
 tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_crowdsim_dir'] = Entry('self.output/crowdsim/SEQ/shots/SHOT/main/VERSION/preview', 'output')
 tpl['output_slap_dir'] = Entry('self.output/slap/SEQ/shots/SHOT', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
@@ -168,6 +169,7 @@ tpl['image_sequence_vfx']      = Entry('self.output_vfx_dir / SHOT_vfx_VERSION[s
 tpl['image_sequence_assetsim'] = Entry('self.output_assetsim_dir / SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
 tpl['image_sequence_clothsim'] = Entry('self.output_clothsim_dir / SHOT_clothsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
 tpl['image_sequence_hairsim'] = Entry('self.output_hairsim_dir / SHOT_hairsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
+tpl['image_sequence_crowdsim'] = Entry('self.output_crowdsim_dir / SHOT_VERSION.[framenum].png', 'footage')
 
 tpl['IMSEQ_NAME_RENDER']  = Entry('SHOT-RENDER--{layer}-{rpass}---VERSION-{quality}.[framenum].[imformat_render]', 'output')
 tpl['IMSEQ_NAME_VFX']     = Entry('SHOT-VFX--{layer}---VERSION[sep][framenum].[imformat_blast]', 'output')
