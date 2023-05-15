@@ -22,7 +22,7 @@ if __name__=='__main__':
 	startup.startup()
 
 import qshot
-from qshot.qsix import unicode, map2, reload
+from qshot.qsix import unicode, map2
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 

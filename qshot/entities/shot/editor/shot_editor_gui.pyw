@@ -373,7 +373,8 @@ def run(parent, project, sequence):
 
 	dialog.move(1000, 100)
 	dialog.resize(800, 500)
-	dialog.app.gui.apply_dark_scheme()
+	if not parent:
+		dialog.app.gui.apply_dark_scheme()
 	dialog.show()
 	print( 'Show window in {0:.2f} sec'.format(time.time() - tm))
 	if not parent:
