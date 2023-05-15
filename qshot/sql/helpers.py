@@ -57,7 +57,7 @@ def execute_query(query_str,
 
 	tm = time.time()
 	if session and precommit:
-		raise exception('session and precommit')
+		raise Exception('session and precommit')
 
 	if scoped_session:
 		tm = time.time()
@@ -74,7 +74,7 @@ def execute_query(query_str,
 			try:
 				session.commit()
 			except Exception as err:
-				_LOG.warn(err.message)
+				_LOG.warn(repr(err))
 				if scoped_session:
 					six.reraise(*sys.exc_info())
 				else:
@@ -83,13 +83,6 @@ def execute_query(query_str,
 	result = session.execute(query_str, params)
 	if commit:
 		session.commit()
-##	except Exception as err:
-##		print repr(err)
-##		if not scoped_session:
-##			session = reconnect_session(#)
-##			result = session.execute(query_str)
-##		else:
-##			six.reraise(*sys.exc_info())
 
 	query_start = query_str.lower().strip().split(' ')[0]
 
@@ -124,7 +117,7 @@ def execute_query(query_str,
 
 	if print_timing:
 		print('executed query in %s seconds; found %i records' \
-		      % (round(time.time()-tm, 3), len(result)))
+		      % (round(time.time()-tm, 3), len(result))) # type: ignore
 
 	if scoped_session:
 		session.commit()
@@ -582,14 +575,9 @@ def format_query(statement, bind=None, pretty=True):
 		           .replace(' ORDER BY ', '\n\tORDER BY ')\
 		           .replace(' GROUP BY ', '\n\tGROUP BY ')
 
-		#text = text.replace('retired = 0\n\tOR', 'retired = 0 OR')
-		#text = text.replace("status != 'omt'\n\tOR", "status != 'omt' OR")
-
 		lines = text.split('\n')
 
 		bracket = False
-		#prinxt '\n'.join(lines)
-
 		for i, l in enumerate(lines):
 
 			if '(' in l and ')' in l:
@@ -730,18 +718,23 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	from qshot import Path # type: ignore
 	try:
 		if isinstance(data, basestring):
-			data = _json.loads(data)
-		return data or {}
-	except ValueError:
+			data2 = _json.loads(data)
+			#data2 = data.replace("'", '"')
+			#data3 = _json.loads(data2.replace("'", '"'), strict=False)
+			return data2 or {}
+		else:
+			return data
+	except ValueError as fuck:
 		try:
-			# Regex that strips the L from strings where there
-			# is a number followed by 'L', followed by ',' or ']'
-			# For example '[1, 2L, 3]' > '[1, 2, 3]' or '[1, 2, 3L]' > '[1, 2, 3]'
-			data = re.sub(r'(\d+)L([,\]])', r'\1\2', data)
-
-			data = _json.loads(data.replace("'", '"'))
+			text = data.replace("\\", '/')
+			text = re.sub(r'(\d+)L([,\]])', r'\1\2', text)
+			data = _json.loads(text)
 			return data or {}
-		except:
+		except Exception as faen:
+			if 'dev' in __file__.lower():
+				data = _json.loads(text) # force new error
+
+			print(repr(faen), text)
 			if errors=='warn':
 				qshot.report_exception(level='warn')
 				return {}

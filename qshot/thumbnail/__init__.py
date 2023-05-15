@@ -25,21 +25,34 @@ ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
 
 
 def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-json-2021
+	"""
+	Extracts thumbnail information from an entity or a json string.
+	:param entity: A json string, thumbnail dict or an entity to extract thumbnail information from.
+	:param sql: Silly argument name. Splits thumbnail_sizes and filmstrip_sizes into lists of ints, 
+	            and adds separate `thumbnail` and `filmstrip` dicts to the reyturne thumbnail data.
+	:param inject: Set the thumbnail dict as an attribute on the entity.
+	:param minimal: Only return the thumbnail_path and filmstrip_path.
+	"""
 	if entity is None:
 		return None
 	if entity=='deferred_load':
 		return {}
 	if isinstance(entity, basestring):
-		thumbnail = entity # type: dict
+		thumbnail_str = entity # type: str
 	else:
-		thumbnail = entity.get('_thumbnail', {}) # type: dict
+		thumbnail_str = entity.get('_thumbnail', {}) # type: str
 
-	if thumbnail in (None, {}, 'deferred', ''):
+	if thumbnail_str in (None, {}, 'deferred', ''):
 		return {}
 	try:
-		thumbnail = _json.loads(thumbnail) # type: dict
+		thumbnail = _json.loads(thumbnail_str) # type: dict
 	except:
-		thumbnail = {}
+		# Once more, with feeling. Setting `strict=False` is a bad idea, but whatevva
+		try:
+			thumbnail = _json.loads(thumbnail_str, strict=False) # type: dict
+		except Exception as err:
+			print('Thumbnail decode error: %s - %s' % (err, thumbnail_str))
+			thumbnail = {}
 
 	if minimal:
 		minithumb = {}
@@ -58,13 +71,20 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 		thumbnail = minithumb
 
 	if sql:
+		# Split thumbnail_sizes and filmstrip_sizes into lists of ints
 		if ',' in thumbnail.get('thumbnail_sizes', ''):
 			thumbnail['thumbnail_sizes'] = map2(int, thumbnail['thumbnail_sizes'].split(','))
 
-		thumbnail['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('filmstrip_'))
-		thumbnail['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-		                              for k,v in thumbnail.items() if k.startswith('thumbnail_'))
+		filmstrip_dict = {}
+		thumbnail_dict  = {}
+		for k, v in thumbnail.items():
+			if k.startswith('filmstrip_'):
+				filmstrip_dict[k.replace('filmstrip_','')] = v
+			elif k.startswith('thumbnail_'):
+				thumbnail_dict[k.replace('thumbnail_','')] = v
+		thumbnail['filmstrip'] = filmstrip_dict
+		thumbnail['thumbnail'] = thumbnail_dict
+
 	if inject:
 		from qshot.api import Entity
 		if isinstance(entity, Entity):
@@ -75,6 +95,9 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 
 
 def copy_attachment_to_storage(entity_type, projectname, entity_id, source):
+	"""
+	Copies an attachment to the qshot storage folder, and returns the new path.
+	"""
 	LOG.debug('')
 	thumbpaths = get_thumbnail_paths(entity_type, projectname, entity_id, source)
 	#LOG('%s, %s, %s' % (entity_type, id, source))
@@ -85,8 +108,6 @@ def copy_attachment_to_storage(entity_type, projectname, entity_id, source):
 
 	if source_exists and not source_backup.exists():
 		source.copy(source_backup)
-		#except:
-		#	print 'FAIL', ent, source
 	elif not source_exists:
 		print('MISSING ' + source)
 	return source_backup

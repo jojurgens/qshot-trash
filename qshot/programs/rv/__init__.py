@@ -60,6 +60,8 @@ class _MyFloat(float, MuFynkyClass):
 	def __repr__(self):
 		return '<%s %s (%s)>' % (self.__class__.__name__,
 								 float.__repr__(self), self._hello)
+	def __str__(self):
+		return super(_MyInt, self).__repr__()
 
 class _MyInt(int, MuFynkyClass):
 	def __new__(cls, value, hello, **kwargs):
@@ -71,6 +73,8 @@ class _MyInt(int, MuFynkyClass):
 	def __repr__(self):
 		return '<%s %s (%s)>' % (self.__class__.__name__,
 								 int.__repr__(self), self._hello)
+	def __str__(self):
+		return super(_MyInt, self).__repr__()
 
 class _AudioOffset(_MyFloat):
 	pass

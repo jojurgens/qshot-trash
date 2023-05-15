@@ -550,8 +550,7 @@ class Ui_Form(object):
 		self.positionLabel_6.setText(_translate("Form", "PATH", None))
 		self.positionLabel_7.setText(_translate("Form", "PATH\n"
 "main", None))
-
-from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
+#from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.gui.form.form_widgets import LineEdit

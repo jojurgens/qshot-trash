@@ -423,7 +423,7 @@ def task_set_thumbnail_shot(projectname = '',
 
 			# Set the version thumbnail on the task if the thumbnails differ
 			if thumb_date_task != thumb_date_vers:
-				task.setattr('_thumbnail', str(version_thumb))
+				task.setattr('_thumbnail', version_thumb)
 				changes.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on', api.repr_(task))
@@ -721,7 +721,7 @@ def _commit():
 
 
 if __name__=='__main__':
-	#task_set_thumbnail_shot()
+	task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
 	find_dupe_tasks()
 	#cleanup_projectname()
