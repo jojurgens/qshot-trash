@@ -668,7 +668,12 @@ class ProjectCache2(object):
 				# Refetch, in case project has just been created
 				# FixMe: Fetch only missing project. Improve cache update when creating actual projects
 				cls._fetch()
-			return cls._by_id[arg]
+			if arg in cls._by_id:
+				return cls._by_id[arg]
+			elif default is not cls._memo:
+				return default
+			else:
+				raise qshot.exc.NothingFoundError('No project with id %s' % arg)
 
 		elif not isinstance(arg, basestring):
 			try:
@@ -681,10 +686,11 @@ class ProjectCache2(object):
 		if arg in cls._by_code:
 			return cls._by_code[arg]
 		elif default is not cls._memo:
-				return default
+			return default
 		else:
-			raise qshot.exc.NothingFoundError("Could not find any project"
-											  " with id or code '%s'" % arg)
+			raise qshot.exc.NothingFoundError(
+				"Could not find any project  with code '%s'" % arg
+			)
 
 	@classmethod
 	def filter(cls, key, value):

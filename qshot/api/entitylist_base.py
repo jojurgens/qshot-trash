@@ -998,7 +998,6 @@ class EntityList(_List_BaseClass, _basebase):
 			map_entity = self._config['map_entity']
 
 		if self._raw:
-			from . import cache as _api_cache
 			tm = time.time()
 			for row in self._raw:
 				# dbconfig - whether to inject projects
@@ -1007,7 +1006,7 @@ class EntityList(_List_BaseClass, _basebase):
 											'CustomColumn')\
 				   and 'project_id' in row:
 					if row['project_id']:
-						row['project'] = self.projectcache.get(row['project_id'])
+						row['project'] = self.projectcache.get(row['project_id'], default=None)
 					else:
 						row['project'] = None
 					if 'projectname' not in row and row['project']:
