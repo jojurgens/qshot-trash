@@ -310,8 +310,13 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
-		qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray')
-		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
+		try:
+			mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
+		except:
+			# Py3/PySide2 bugfix. Not thoroughly tested
+			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray str')
+			mimeData.setData('application/qgrid_dragdrop',
+							 bytes(qshot.__version__.encode()))
 
 		# Store selection data as pickle
 		selectionData = []
@@ -325,16 +330,28 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					cleaned[k] = unicode(v)
 			selectionData.append(cleaned)
-
-		mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
+		try:
+			mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
+		except:
+			# Py3/PySide2 bugfix. Not thoroughly tested
+			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray pickle')
+			mimeData.setData('droppedEntities', cPickle.dumps(selectionData))
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
-		mimeData.setData('dragSource', str(id(self)))
+		try:
+			mimeData.setData('dragSource', str(id(self)))
+		except:
+			# zzzzzzz
+			mimeData.setData('dragSource', bytes(str(id(self)).encode()))
+
 
 		# Bit redundant, but hey...
 		entity_type = slected[0]['entity_type']
-		mimeData.setData('entity_type', entity_type)
+		try:
+			mimeData.setData('entity_type', entity_type)
+		except:
+			mimeData.setData('entity_type', bytes(entity_type.encode()))
 
 		##if not (entity_type in ('Shot', 'Take', 'Version')
 		##        and dragOptions['Shot']=='nukeReadNode'):

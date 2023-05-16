@@ -53,7 +53,8 @@ def get_projects(state='active'):
 		qs_projects = qshot.api._fnd('Project',
 									 filters,
 									 add_custom_columns=True,
-									 map_entity=False)
+									 map_entity=False,
+									 order_by = 'project_type')
 
 	projects = []
 	for prj in qs_projects:

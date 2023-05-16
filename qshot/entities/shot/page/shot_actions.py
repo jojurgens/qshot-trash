@@ -400,6 +400,11 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 			updateRowData.append({
 				'id': target['id'],
 				qshot.RELX+'assets': [x.extract() for x in target.assets]})
+
+	elif targetEntities[0]['entity_type']=='Asset' and addEntities[0]['entity_type']=='Shot':
+		for target in targetEntities:
+			target.shots.extend(addEntities)
+
 	elif targetEntities[0]['entity_type']=='Slate':
 		for target in targetEntities:
 			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
@@ -412,6 +417,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 
 	targetEntities[0].commit()
 
+	# FixMe: This maybe belongs on page class
 	# FixMe: Put updateRows and other imnportant update things on Page, so that
 	# it's done simultaneously on main grid and form grid?
 	assert C.QGRID_UPDATEROWS
@@ -433,7 +439,9 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 		# No point reloading unless the target we added addEntities to is actually selected
 		if not isinstance(tab, LazyWidget):
 			if any([s['id']==target.id for s in page._pageSelectedEntities()]):
-				tab.loadPanel(page._pageSelectedEntities())
+				tab.loadPanel(page._pageSelectedEntities(), secretArg='strutsetryne')
+	else:
+		page.reloadGridFromPage(emit_selection_changed=True)
 
 
 ##def addAssets(page, targetRow, selectedRows, assets):

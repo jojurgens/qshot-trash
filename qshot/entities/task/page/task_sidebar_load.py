@@ -115,7 +115,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	if not filters['project']:
 		# If user hasn't selected project, restrict results to currently active projects
 		if tsb_debug.BOX_HASHES:
-			conditions.append(['project_id','is', restrict_to_active_projects()])
+			conditions.append(['project_id', 'is', restrict_to_active_projects()])
 		else:
 			conditions.append(
 			    ['project_id','is', [x['id'] for x in restrict_to_active_projects()]])
@@ -289,9 +289,9 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	else:
 		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
 		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
-
 	if f[c.t_user_tasks_only]:
-		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.shortname]])
+		username = qshot.LoggedInUser._userdata['name']
+		conditions['conditions'].append(['usernames', 'is', [username]])
 		has_filters = True
 	elif f[c.t_users]:
 		conditions['conditions'].append(['usernames', 'is', f[c.t_users]])

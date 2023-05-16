@@ -409,18 +409,14 @@ class DoubleSpinBox(QtGui.QDoubleSpinBox, Base):
 class CheckBox(QtGui.QCheckBox, Base):
 	def __init__(self, parent, text='', checked=False, **kwargs):
 		if isinstance(parent, basestring):
-			x = text
-			text = parent
-			parent = x
+			parent, text = text, parent
 		QtGui.QCheckBox.__init__(self, parent)
 		Base.__init__(self, text=text, checked=checked, **kwargs)
 
 class RadioButton(QtGui.QRadioButton, Base):
 	def __init__(self, parent, text='', checked=None, **kwargs):
 		if isinstance(parent, basestring):
-			x = text
-			text = parent
-			parent = x
+			parent, text = text, parent
 		QtGui.QRadioButton.__init__(self, parent)
 		Base.__init__(self, text=text, checked=checked, **kwargs)
 

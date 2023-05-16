@@ -292,8 +292,8 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		self._doBuildPage(subtabNameHack)
-		return
+		#self._doBuildPage(subtabNameHack)
+		#return
 		if 'dev' in __file__ \
 		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
@@ -1136,11 +1136,17 @@ class EntityPage(object):
 				                 {'level':what, 'title':title, 'message':message})
 
 	def addImage(self, operation, paths=None): # perhaps move to app
+		"""
+		Handles various ways of adding images - by displaying a screengrab
+		dialog or when pasting an image. Both will save the image as a thumbnail
+		to selected entity.
+		"""
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
 		if self.config_page.is_subtab:
 			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None] # type: ignore
 		else:
 			selected = self.pageGrid.view3().getSelected() or [None]
+
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):

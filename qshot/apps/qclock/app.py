@@ -482,12 +482,10 @@ class QClock(app_core.App):
 		for row in rows:
 			for daystr, daydata in row.qr_days.items():
 				if not daydata.get('placeholder'):
-					self.syncer._weekview_edited(
-						what = 'hours',
-						daystr = daystr,
-						value = 0,
-						rows = [row]
-					)
+					self.syncer._weekview_edited(what = 'hours',
+												 daystr = daystr,
+												 value = 0,
+												 rows = [row])
 					self.window.newGui.grid.VIEW.repaint()
 
 	def batch_set_value(self, rows, day, gui=False):
@@ -562,10 +560,10 @@ class CallbackHell(object):
 		user = self.context.user
 		if not user or user['code'] == 'unknown_user':
 			self.window.showError(
-				message=('You are not logged in. Please select your name from the menu'
+				message = ('You are not logged in. Please select your name from the menu'
 						 ' in the upper right'),
-				title='Unknown User',
-				report_exception=True
+				title = 'Unknown User',
+				report_exception = True
 			)
 			return
 		row = rows[0]
@@ -577,12 +575,12 @@ class CallbackHell(object):
 
 		if not dayEntry['activity']:
 			self.app.show_error('This timelog entry has no connected activity.'
-								' Please tell pipe')
+			                    ' Please tell pipe')
 			return
 
 		if dayEntry.tw_status=='locked':
 			self.app.show_warning('This timelog entry has been locked.'
-								  ' Please talk to your line producer if you need to edit it')
+			                      ' Please talk to your line producer if you need to edit it')
 			return
 
 		params = {
@@ -780,17 +778,18 @@ def _assert_running_gui(app):
 		raise RuntimeError('Not running in gui')
 	return True
 
-def window_factory(parent = None,
-				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
-				   date  = None, # type: dt.datetime | None
-				   week  = None, # type: int | None
-				   filters = None,
-				   splashscreen = True,
-				   attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-				   report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-				   exec_ = True,
-				   show = True):
-	from qshot.qt import QtGui, QtCore, Qt
+def show_qclock_window(parent = None,
+					   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
+					   date  = None, # type: dt.datetime | None
+					   week  = None, # type: int | None
+					   filters = None,
+					   splashscreen = True,
+					   attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+					   report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+					   exec_ = True,
+					   show = True
+					   ):
+	from qshot.qt import QtGui
 	from qshot.qt import style
 	from .gui import window as win
 	if not parent:
@@ -801,9 +800,9 @@ def window_factory(parent = None,
 	args = _argparser().parse_args().__dict__ # experimental
 	args.update({'user': user, 'date': date, 'week': week})
 
-	qclock_app = QClock(report_exceptions=report_exceptions,
-						attach_errorlogger=attach_errorlogger,
-						running_gui=True,
+	qclock_app = QClock(report_exceptions = report_exceptions,
+						attach_errorlogger = attach_errorlogger,
+						running_gui = True,
 						**args) # type: QClock
 	style.applyQshotStyle()
 
@@ -827,10 +826,12 @@ def window_factory(parent = None,
 	if 'dev' not in __file__.lower():
 		qshot.report_message('Started QClock',
 							 'info',
-							 extra_data={'user': qshot.USERNAME,
-										 'qshot': qshot.__version__,
-										 'qclock': '%s.%s' % (__version__, __minor_version__),
-										 'python': sys.version.split(' ')[0]})
+							 extra_data={
+								 'user': qshot.USERNAME,
+								 'qshot': qshot.__version__,
+								 'qclock': '%s.%s' % (__version__, __minor_version__),
+								 'python': sys.version.split(' ')[0]}
+							 )
 
 	if not parent and exec_:
 		qapp.exec_() # type: ignore

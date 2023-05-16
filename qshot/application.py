@@ -102,7 +102,7 @@ class QshotApp(qshot.core.Application):
 		return page._pageSelectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
-		#qshot.RAISE_HELL('old app restart()')
+		print('old app restart()')
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents()
@@ -124,7 +124,7 @@ class QshotApp(qshot.core.Application):
 	# Not completely sure if we want this directly on app - we'll see
 
 	def open_dir(self, entities, selected_task_step=''):
-		#qshot.RAISE_HELL('old app open_dir()')
+		qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return

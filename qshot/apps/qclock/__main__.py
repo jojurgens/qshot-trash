@@ -65,11 +65,8 @@ if not DEV:
 
 		# Also write log to a text file
 		if _qshot_bootstrap.MAC:
-			LOGDIR = os.path.join(os.getenv("HOME"),
-								  'logs', 'qclock-3',
-								  now.strftime('%Y-%m-%d'),
-								  now.strftime('%H-%M-%S'),
-								  )
+			LOGDIR = os.path.join(os.getenv("HOME"), 'logs', 'qclock-3',
+								  now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'))
 		else:
 			LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
 								  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
@@ -92,8 +89,6 @@ if not DEV:
 			from qshot.lib.qdebug import Reporter
 			rollbar = Reporter('qclock')
 			rollbar.attach_rollbar()
-	#except Exception as err:
-	#	pass
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
@@ -106,15 +101,16 @@ def run(splashscreen=_SPLASHSCREEN):
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	print('qshot %s' % qshot.__version__)
-	rollbar = not DEV and sys.platform != "darwin"
-	from qshot.apps.qclock import app
-	qclock_app, window = app.window_factory(None,
-											splashscreen = None,
-											exec_ = False,
-											show = False,
-											attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-											report_exceptions = _qshot_bootstrap.ERRORLOGGER,)
 
+	from qshot.apps.qclock import app
+	qclock_app, window = app.show_qclock_window(
+		parent = None,
+		splashscreen = None,
+		exec_ = False,
+		show = False,
+		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+		report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+	)
 
 	if _SPLASHSCREEN:
 		_SPLASHSCREEN.hide()

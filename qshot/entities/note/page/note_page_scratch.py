@@ -229,11 +229,11 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		from qshot.api.cache import ProjectCache
 		projects = ProjectCache()
 		for x in result:
-			if x['project_id']:
+			if x['Note_project_id']:
 				try:
-					x['project'] = projects.get(x['project_id'])
+					x['project'] = projects.get(x['Note_project_id'])
 				except Exception as err:
-					warnings.warn('injectg project in note error: '+repr(err))
+					warnings.warn('injecting project in note error: '+repr(err))
 
 	#if not scoped_session and not result and filters['project']=='solan':
 	return result

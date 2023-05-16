@@ -22,10 +22,15 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
 			 c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE]
 
-auto_load = ['Asset', 'Candidate', 'Computer', 'Config', 'Note', 'Project',
-             'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours', 'Render',
-             'Sequence', 'Task', 'TaskWork', 'User', 'Work', 'Department', 'Role',
-			 'TaskGroup']
+
+auto_load = [
+	'Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours',
+	'Render', 'Sequence', 'Task', 'Work',
+]
+from qshot.apps.qproject import ENTITY_TYPES as _admin_types
+auto_load.extend([x for x in _admin_types if x not in auto_load])
+del _admin_types
+
 show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']

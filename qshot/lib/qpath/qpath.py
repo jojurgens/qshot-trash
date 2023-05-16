@@ -933,7 +933,10 @@ class Path(PathStr):
 			return os.access(self, mode)
 
 	def stat(self):
-		"""``os.stat`` - Perform a stat() system call on this path. """
+		"""
+		`os.stat` - Perform a `stat()` system call on this path.
+		Returns a `os.stat_result` object. https://docs.python.org/3/library/stat.html
+		"""
 		return os.stat(self)
 
 	def lstat(self):

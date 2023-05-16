@@ -211,8 +211,8 @@ APPLICATION_STYLESHEET = """
     }
     QToolTip{
         color: black;
-        background-color: yellow;
-        border: 1px solid green;
+        background-color: ffffdc;
+        border: 1px solid black;
     }
 """
 

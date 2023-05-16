@@ -721,8 +721,6 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	try:
 		if isinstance(data, basestring):
 			data2 = _json.loads(data)
-			#data2 = data.replace("'", '"')
-			#data3 = _json.loads(data2.replace("'", '"'), strict=False)
 			return data2 or {}
 		else:
 			return data

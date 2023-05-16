@@ -105,7 +105,7 @@ class App(object):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				self._log.debug('Call {}.{}()'.format(
+				self._log.nag('Call {}.{}()'.format(
 					str(func).split('of <')[-1].split(' ()')[0],
 					func.__name__
 				))

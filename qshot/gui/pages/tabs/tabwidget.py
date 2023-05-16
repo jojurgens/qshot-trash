@@ -321,7 +321,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			qshot.RAISE_HELL('SubTabs found no mainShitWidget')
 
 	def clearTabs(self):
-		self._log.debug('Clear subtabs on %s' % self.objectName())
+		self._log.nag('Clear subtabs on %s' % self.objectName())
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				# _lastLoadArgs helps us avoid fetching the same data over and over

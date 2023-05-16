@@ -1,14 +1,5 @@
 # -*- coding: utf-8-*-
 
-"""
-| Qore term              |  Qore db table         | Qshot              | Tidsbanken      |
-|------------------------|----------------------  |--------------------|-----------------|
-| NFI konto              | qa_activities_studio   | TaskGroupDefalt(?) |                 |
-| Activity               | qa_activities          | TaskGroup          | Prosjektlinje   |
-| Timeføring             | qa_hours               | TaskWork           | Activity        |
-"""
-
-
 
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
@@ -24,6 +15,9 @@ from qshot.sql.model import (
 )
 from qshot.apps.qproject.qore_sync.core import MegaSyncer
 from qshot.apps.qproject.qore_sync.position import SyncPositions
+
+from qshot.sql import events
+events.NO_EVENTS2 = True
 
 class SyncDepartments(MegaSyncer):
 	qs_table = Department
@@ -256,7 +250,7 @@ class SyncProjectServices(MegaSyncer):
 	    ('mailsubject', 'mail_subject'),
 	    ('mailbody',    'mail_body'),
 	    ('note',        'note'),
-	    ('meta',        'meta'),
+	    #('meta',        'meta'),
 	}
 
 	def __init__(self):
@@ -313,7 +307,20 @@ class SyncProjectServices(MegaSyncer):
 		                             placeholder_name, set_value=True)
 
 
-
+"""
+DROP TABLE `qshot4_dev`.`computer`;
+DROP TABLE `qshot4_dev`.`position`;
+DROP TABLE `qshot4_dev`.`role`;
+DROP TABLE `qshot4_dev`.`client`;
+DROP TABLE `qshot4_dev`.`softwareassignment`;
+#DROP TABLE `qshot4_dev`.`software`;
+DROP TABLE `qshot4_dev`.`softwareassignment`;
+DROP TABLE `qshot4_dev`.`software`;
+DROP TABLE `qshot4_dev`.`projectcost`;
+DROP TABLE `qshot4_dev`.`projectservice`;
+DROP TABLE `qshot4_dev`.`userservice`;
+DROP TABLE `qshot4_dev`.`service`;
+"""
 if __name__=='__main__':
 ##	dept = SyncDepartments()
 ##	dept.main()
@@ -327,17 +334,17 @@ if __name__=='__main__':
 ##	dept = SyncClients()
 ##	dept.main()
 ##
-##	soft = SyncSoftware()
-##	soft.main()
-##    #
+##	#soft = SyncSoftware()
+##	#soft.main()
+##
 ##	cost = SyncProjectCosts()
 ##	cost.main()
 ##
 ##	serv = SyncServices()
 ##	serv.main()
-
-	#usrserv = SyncUserServices()
-	#usrserv.main()
+##
+##	usrserv = SyncUserServices()
+##	usrserv.main()
 
 	prjserv = SyncProjectServices()
 	prjserv.main()

@@ -47,8 +47,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			IconColumn('qr_icon'),
 			FuckStepColumn('qr_step', gridConfig=gridConfig),
 
-			('title', 'Project/Activity',  'str', True,
-			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True, 'saveWidthMinimum': 211}),
+			('title',                 'Project/Activity',  'str',    True,     {'html': True,
+		                                                                        'dataSetter': self.titleDataSetter,
+		                                                                        'saveWidthMinimum': 211,
+		                                                                        'wordwrap': True}),x
 			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
@@ -59,24 +61,25 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			DayColumn('fri', columnGroup='Days'),
 			DayColumn('sat', columnGroup='Days'),
 			DayColumn('sun', columnGroup='Days'),
-			('total',                 'Total',                'funkyfloat', False,  {'dataSetter': self._sumRow,
-																					 'cellDelegateClass': DayDelegate}),
 
-			('id',                    '',                'id',    False,  audit),
-			('source',                ' ',               'str',   False,  {'hidden': True}),
-			('qr_project_name',       'FM Project',      'str',   False,  debug),
-			('qr_projectname',        'QS Project',      'str',   False,  debug),
-			('qr_taskgroup_category', 'Task\nCategory',  'str',  False,   {'hidden': True}),
-			('qr_taskgroup_label',    'Task\nGroup',     'str',  False,   debug),
-			('qr_name',               'Name',            'str',  False,   debug),
-			('qr_week',               'Week',            'int',  False,   debug),
+			('total',                 'Total',          'funkyfloat', False,   {'dataSetter': self._sumRow,
+		                                                                       'cellDelegateClass': DayDelegate}),
+
+			('id',                    '',                'id',        False,    audit),
+			('source',                ' ',               'str',       False,   {'hidden': True}),
+			('qr_project_name',       'FM Project',      'str',       False,   debug),
+			('qr_projectname',        'QS Project',      'str',       False,   debug),
+			('qr_taskgroup_category', 'Task\nCategory',  'str',       False,   {'hidden': True}),
+			('qr_taskgroup_label',    'Task\nGroup',     'str',       False,   debug),
+			('qr_name',               'Name',            'str',       False,   debug),
+			('qr_week',               'Week',            'int',       False,   debug),
 			('qr_fetched',            'Fetched',         'datetime',  False,   debug),
-			('qr_asset_type',         'Asset Type',     'str',  False, {'hidden': True}),
+			('qr_asset_type',         'Asset Type',      'str',       False,    {'hidden': True}),
 
 
-			('qr_number',             'Nfi Number',          'int',   False,  {'hidden': True}),
-			('qr_data_type',          'Type',                'int',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-			('code',                  'SortColumn',          'str',   False,  {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
+			('qr_number',             'Nfi Number',          'int',   False,   {'hidden': True}),
+			('qr_data_type',          'Type',                'str',   False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('code',                  'SortColumn',          'str',   False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 		]
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
@@ -206,17 +209,6 @@ class DayColumn(qgrid.columns.Column):
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
-
-##class ShitColumn(qgrid.columns.Column):
-##	def __init__(self, *args, **kwargs):
-##		self._defaults = {
-##			'html': True,
-##			'wordwrap': True,
-##		}
-##		super(ShitColumn, self).__init__(*args, **kwargs)
-##	#if 'dev' in __file__.lower():
-##	#	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-##	#		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

@@ -311,6 +311,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
+	splash_pix = None	
 	if os.name=='MAC SUcKS':
 		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
 		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'
@@ -344,6 +345,8 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 		if screenGeometry.width() < 2000 and max_dimensions!=(None, None):
 			splash_pix = splash_pix.scaled(max_dimensions[0], max_dimensions[1],
 										   Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	if not splash_pix:
+		return qapp, None
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
