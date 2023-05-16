@@ -712,10 +712,11 @@ def json_encode(data, force_json=False): # type: ignore
 	_json.loads(text) # make sure it can be re-encoded. Quick hack until change to _json is done
 	return text
 
-
+import re
 def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	import datetime # type: ignore
 	from qshot import Path # type: ignore
+	fuckfails = []
 	try:
 		if isinstance(data, basestring):
 			data2 = _json.loads(data)
@@ -725,21 +726,35 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 		else:
 			return data
 	except ValueError as fuck:
+		fuckfails.append(repr(fuck))
 		try:
 			text = data.replace("\\", '/')
+			text = re.sub(r'(\d+)L([,\]])', r'\1\2', text)
 			data = _json.loads(text)
 			return data or {}
 		except Exception as faen:
-			if 'dev' in __file__.lower():
-				data = _json.loads(text) # force new error
+			fuckfails.append(repr(faen))
+			if "'" in text:
+				# FUCK ME
+				try:
+					text = text.replace("'", '"')
+					data = _json.loads(text)
+					return data or {}
+				except Exception as go_to_hell:
+					fuckfails.append(repr(go_to_hell))
+					pass
+					#if 'dev' in __file__.lower():
+					#	data = _json.loads(text) # force new error
 
-			print(repr(faen), text)
-			if errors=='warn':
-				qshot.report_exception(level='warn')
-				return {}
-			elif errors=='strict':
-				# Once more, in anger
-				_json.loads(data.replace("'", '"'))
+	# If we made it here, it means we've failed miserably
+	print('\n'.join(fuckfails))
+	print(data)
+	if errors=='warn':
+		qshot.report_exception(level='warn')
+		return {}
+	elif errors=='strict':
+		# Once more, in anger
+		_json.loads(data)
 
 def json_serialize(obj):
 	if isinstance(obj, dt.datetime):

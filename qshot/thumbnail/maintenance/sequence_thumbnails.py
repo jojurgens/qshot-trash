@@ -19,6 +19,7 @@ import qshot.api as api
 import qshot.sql.events
 import qshot.gui.readers as rd
 import qshot.thumbnail as thumbnail
+import qshot.sql.helpers as sqh
 
 def update_thumbnails(projectname, overwrite=True):
 	no_events = qshot.sql.events.NO_EVENTS2
@@ -69,7 +70,9 @@ def update_thumbnails(projectname, overwrite=True):
 			print('No changes on %s' % seq.code)
 			continue
 		elif len(shot_thumbnails)==1:
-			seq.setattr('_thumbnail', str(shot_thumbnails[0]))
+			thumbnail_json = sqh.json_encode(seq_thumbnail)
+			seq.setattr('_thumbnail', thumbnail_json)
+			seq.commit()
 		else:
 			print('Updating %s' % seq.code)
 			thumbpath = qshot.thumbnail.get_thumbnail_paths('Sequence', seq.projectname, seq.id)
@@ -91,7 +94,8 @@ def update_thumbnails(projectname, overwrite=True):
 			seq_thumbnail.pop('filmstrip', None)
 			seq_thumbnail.pop('thumbnail', None)
 
-			seq.setattr('_thumbnail', str(seq_thumbnail))
+			thumbnail_json = sqh.json_encode(seq_thumbnail)
+			seq.setattr('_thumbnail', thumbnail_json)
 			seq.commit()
 	if seqs:
 		seqs[0].commit()
