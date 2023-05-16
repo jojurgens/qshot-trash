@@ -24,6 +24,7 @@ import sys
 
 import qshot
 import qshot.icons2 as qicons
+from qshot import loggers
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QTimer
 # FixMe: --qt-system-tray=0
@@ -31,7 +32,7 @@ import qshot.qt.spyder.icon_manager as ima
 from qshot.qt.mediaviewer.vlc.player_widgets import FullScreenWidget, SettingsMenu
 from qshot import loggers
 from qshot.qsix import unicode
-
+LOG = loggers.getLogger(__name__)
 
 # https://wiki.videolan.org/VLC_command-line_help/
 # https://www.olivieraubert.net/vlc/python-ctypes/doc/vlc.MediaPlayer-class.html
@@ -204,7 +205,6 @@ class PlayerWidget(QtGui.QWidget):
 			if self._embedded:
 				self.destroyInstance()
 
-
 	def openFile(self, filename):
 		"""Open a media file in a MediaPlayer
 		"""
@@ -259,6 +259,7 @@ class PlayerWidget(QtGui.QWidget):
 	def setPosition(self, position):
 		"""Set the positiona
 		"""
+		LOG.debug('Set slider position to %s' % position)
 		# setting the position to where the slider was dragged
 		self.mediaPlayer.set_position(position / 1000.0)
 		# the vlc MediaPlayer needs a float value between 0 and 1, Qt
@@ -273,7 +274,9 @@ class PlayerWidget(QtGui.QWidget):
 			self.timer.stop()
 			self.gui.timeSlider.setValue(0)
 		else:
-			self.gui.timeSlider.setValue(self.mediaPlayer.get_position() * 1000)
+			position = self.mediaPlayer.get_position()
+			if position:
+				self.gui.timeSlider.setValue(position * 1000)
 
 		# This is buggy, just let the timer keep running for now
 		##if not self.mediaPlayer.is_playing():
@@ -287,6 +290,7 @@ class PlayerWidget(QtGui.QWidget):
 		##	##	self.stop()
 
 	def toggleFullScreen(self):
+		LOG.debug('')
 		if self.parent() is None:
 			if self.isFullScreen():
 				#if hasattr(self,'_defaultLayout'):
@@ -309,6 +313,7 @@ class PlayerWidget(QtGui.QWidget):
 			self._fullScreenWidget.showFullScreen()
 
 	def restoreFullscreen(self):
+		LOG.debug('')
 		self._fullScreenWidget.showNormal()
 		self._fullScreenWidget.hide()
 		self.layout().addWidget(self.gui.mainWidget)
@@ -330,20 +335,18 @@ class PlayerWidget(QtGui.QWidget):
 def _sliderMousePress(parent, slider, event):
 	# Make handle jump right to mouse position. Doesnt work perfectly, but better than nothing
 	sl = slider
-	"""if parent.mediaPlayer is not None:
-		if parent.mediaPlayer.is_playing():
-			parent.pause()
-			sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
-			QtGui.QApplication.processEvents()
-			##sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
-		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
-	"""
+	minimum = sl.minimum()
+	maximum = sl.maximum()
+	event_x = event.x()
+	newPos = minimum + ((maximum - minimum) * event_x) / sl.width()
+	LOG.debug("Slider mouse press: %s" % newPos)
 	if parent.mediaPlayer.is_playing():
 		parent.pause()
-		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+		sl.setValue(newPos)
 		QtGui.QApplication.processEvents()
-##		sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
-	sl.setValue(sl.minimum() + ((sl.maximum()-sl.minimum()) * event.x()) / sl.width() ) ;
+		#parent.play()
+	else:
+		sl.setValue(minimum + ((maximum - minimum) * event_x) / sl.width() ) ;
 	QtGui.QSlider.mousePressEvent(slider, event)
 
 

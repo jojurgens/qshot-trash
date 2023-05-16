@@ -1,6 +1,6 @@
 from __future__ import print_function
 from __future__ import absolute_import
-from qshot.qsix import basestring, long, map2, cPickle
+from qshot.qsix import basestring, long, cPickle
 
 __all__ = ['Preferences']
 import time
@@ -385,20 +385,12 @@ def check_type(app, prefix, data):
 	elif isinstance(data, Qt.SortOrder):
 			return data
 
-	elif 'Bobby' in Unicode(data):
-		qshot.RAISE_HELL('Bobby')
-
-		# temp hack for goddamn Bobby. Already removed in main branch
-		return {
-	        'code': data.code,
-	        'id': data.id
-	    }
 	else:
 		try:
-			pickle.dumps(data)
-		except Exception as err:
+			cPickle.dumps(data)
+		except:
 			msg = 'PrefsPickleFuck: %s' % prefix
-			app.report_message(msg, level='critical')
+			qshot.report_exception()
 			qshot.RAISE_HELL(msg)
 			return None
 		print("data %s = '%s'" % (prefix, data))

@@ -5,13 +5,16 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config.tasks as config_tasks
 
 
-
 STEP_PROGRESS = {
+    'animatic': 5,
     'layout': 10,
     'block':  30,
     'anim':   50,
+    'assetsim': 55,
     'sim':    55,
+    'vfx':    57,
     'light':  70,
+    'preview': 785,
     'render': 85,
     'comp':	  90
 }
