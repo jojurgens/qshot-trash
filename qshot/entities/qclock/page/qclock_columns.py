@@ -48,8 +48,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			FuckStepColumn('qr_step', gridConfig=gridConfig),
 
 			('title', 'Project/Activity',  'str', True,
-			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True}),
-			ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
+			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True, 'saveWidthMinimum': 211}),
+			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
 			DayColumn('mon', columnGroup='Days'),
@@ -106,7 +106,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				'fm_category_label': 51,
 				'hrs_activity_label': 67,
 				'hrs_activity_name': 67,
-				'title': 188},
+				'title': 211
+				},
 		    'columns_hide': [],
 		    'tooltips': {}
 		}
@@ -206,16 +207,16 @@ class DayColumn(qgrid.columns.Column):
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
 
-class ShitColumn(qgrid.columns.Column):
-	def __init__(self, *args, **kwargs):
-		self._defaults = {
-			'html': True,
-			'wordwrap': True,
-		}
-		super(ShitColumn, self).__init__(*args, **kwargs)
-	#if 'dev' in __file__.lower():
-	#	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-	#		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
+##class ShitColumn(qgrid.columns.Column):
+##	def __init__(self, *args, **kwargs):
+##		self._defaults = {
+##			'html': True,
+##			'wordwrap': True,
+##		}
+##		super(ShitColumn, self).__init__(*args, **kwargs)
+##	#if 'dev' in __file__.lower():
+##	#	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+##	#		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

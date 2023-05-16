@@ -19,6 +19,7 @@ import qshot.api as api
 import qshot.sql.events
 import qshot.gui.readers as rd
 import qshot.thumbnail as qsthumbs
+import qshot.sql.helpers as sqh
 
 
 def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
@@ -87,7 +88,9 @@ def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
 
 		# If there is only one shot thumbnail, set the sequence thumbnail to that thumbnail
 		elif len(shot_thumbnails) == 1:
-			seq.setattr('_thumbnail', shot_thumbnails[0])
+			#thumbnail_json = sqh.json_encode(seq_thumbnail)
+			seq.setattr('_thumbnail', seq_thumbnail)
+			seq.commit()
 		else:
 			# If there are multiple shot thumbnails, create a filmstrip montage
 			print('Updating %s' % seq.code)
@@ -122,9 +125,9 @@ def update_thumbnails(projectname, overwrite=True):  # chatgpt comments
 			seq_thumbnail.pop('filmstrip', None)
 			seq_thumbnail.pop('thumbnail', None)
 
-			# Update the sequence thumbnail with the new data
+			#thumbnail_json = sqh.json_encode(seq_thumbnail)
 			seq.setattr('_thumbnail', seq_thumbnail)
-
+			seq.commit()
 	if seqs:
 		seqs[0].commit()
 
