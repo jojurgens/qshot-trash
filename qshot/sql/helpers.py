@@ -716,7 +716,7 @@ import re
 def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	import datetime # type: ignore
 	from qshot import Path # type: ignore
-	fuckfails = []
+	wrongnesses = []
 	try:
 		if isinstance(data, basestring):
 			data2 = _json.loads(data)
@@ -725,29 +725,40 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 			return data2 or {}
 		else:
 			return data
-	except ValueError as fuck:
-		fuckfails.append(repr(fuck))
+	except ValueError as GodDamnIt:
+		wrongnesses.append('1: ' + repr(GodDamnIt))
+
+	try:
+		# Avoid "Invalid \uXXXX escape: line "
+		return _json.loads(data, cls=LazyDecoder)
+	except Exception as GodDamnIt:
+		wrongnesses.append('2: ' + repr(GodDamnIt))
+
+	try:
+		# Avoid Invalid control character at: line...
+		# eg 'c:\\usersfrodeu0007ppdata' should'a been c:\\users\\frode\\appdata
+		return _json.loads(data, cls=LazyDecoder, strict=False)
+	except Exception as bloodyAmateur:
+		wrongnesses.append('3: ' + repr(bloodyAmateur))
+
+	try:
+		#text = data.replace("\\", '/')
+		text = re.sub(r'(\d+)L([,\]])', r'\1\2', data)
+		return _json.loads(text)
+	except Exception as faen:
+		wrongnesses.append('4: ' + repr(faen))
+
+	if "'" in text:
+		# FUCK ME
 		try:
-			text = data.replace("\\", '/')
-			text = re.sub(r'(\d+)L([,\]])', r'\1\2', text)
+			text = text.replace("'", '"')
 			data = _json.loads(text)
 			return data or {}
-		except Exception as faen:
-			fuckfails.append(repr(faen))
-			if "'" in text:
-				# FUCK ME
-				try:
-					text = text.replace("'", '"')
-					data = _json.loads(text)
-					return data or {}
-				except Exception as go_to_hell:
-					fuckfails.append(repr(go_to_hell))
-					pass
-					#if 'dev' in __file__.lower():
-					#	data = _json.loads(text) # force new error
+		except Exception as go_to_hell:
+			wrongnesses.append('5: ' + repr(go_to_hell))
 
 	# If we made it here, it means we've failed miserably
-	print('\n'.join(fuckfails))
+	print('\n'.join(wrongnesses))
 	print(data)
 	if errors=='warn':
 		qshot.report_exception(level='warn')
@@ -762,3 +773,13 @@ def json_serialize(obj):
 	elif isinstance(obj, qshot.Path):
 		return unicode(obj).replace('\\', '/')
 	return obj
+
+class LazyDecoder(_json.JSONDecoder):
+	def decode(self, s, **kwargs):
+		regex_replacements = [
+		    (re.compile(r'([^\\])\\([^\\])'), r'\1\\\\\2'),
+		    (re.compile(r',(\s*])'), r'\1'),
+		]
+		for regex, replacement in regex_replacements:
+			s = regex.sub(replacement, s)
+			return super(LazyDecoder, self).decode(s, **kwargs)
