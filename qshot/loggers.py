@@ -393,13 +393,18 @@ def logLevelMenu(parent):
 			super(LogLevelMenu, self).showEvent(e)
 			self.populate()
 
+		def showWindow(self):
+			try:
+				self.parent().app.execute_command(c.CMD_SHOW_LOGWINDOW)
+			except:
+				from qshot.lib.qdebug import widgets
+				widgets.show_logwindow(addSocketHandler=True, setLevel=DEBUG)
+
 		def populate(self):
-			#settings = QtCore.QSettings('qlog', 'logLevels')
-			#settings = dict((k, settings.value(k) for k in settings.allKeys()))
 			self.clear()
 			qshotLogger = getLogger('qshot')
-			qth.makeAction(self, 'Show LogWindow',
-					       lambda: self.parent().app.execute_command(c.CMD_SHOW_LOGWINDOW))
+			qth.makeAction(self, 'Show LogWindow', self.showWindow)
+
 			qth.makeAction(self, 'Broadcast Log',
 					       lambda: addSocketHandler(),
 					       enabled = not getattr(qshotLogger, '_socketHandler', False),
@@ -415,8 +420,9 @@ def logLevelMenu(parent):
 						       checked=name==currentLevelName)
 
 			self.addSeparator()
-			allLevels = sorted([(k,v) for k, v in list(_levelNames.items())
-			                     if isinstance(k, int)])[1:]
+			allLevels = sorted(
+				[(k, v) for k, v in list(_levelNames.items()) if isinstance(k, int)]
+			)[1:]
 
 			loggers = ['', 'qshot'] + ['qshot.'+x for x in _EXTRA_LOGGERS]
 			for logName in loggers:
