@@ -24,6 +24,8 @@ except ImportError:
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
 
+import qshot
+from qshot import report_exception
 from qshot.core import credentials
 DANIELS_FUCKING_WRAPPER = True
 
@@ -134,7 +136,14 @@ class DanielsFunkyWrapper(object):
 
 def request(endpoint, *args, **kwargs):
 	return_data = kwargs.pop('return_data', True)
-	url = kwargs.pop('url', API_URLS[0])
+	if 'url' in kwargs:
+		url = kwargs.pop('url')
+		LOG.debug('Using url passed to function: ' + url)
+	elif qshot.REST_URL:
+		url = qshot.REST_URL
+		LOG.debug('Using url specified in qshot.REST_URL override')
+	else:
+		url = API_URLS[0]
 
 	if args:
 		assert len(args)==1
@@ -150,11 +159,26 @@ def request(endpoint, *args, **kwargs):
 	tm = time.time()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 	print('INFO: %s %s' % (url, params))
+	LOG.debug('INFO: %s %s' % (url, params))
 	if params:
 		result = client.post(url, params)
 	else:
 		result = client.get(url)
-	print('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+	LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+
+	if isinstance(result, dict) and result.get('QAPI_ERROR'):
+		# FixMe: Return actual error and stuff from QAPi, handle higher up
+		msg = 'QAPI Error - {exception}: {message}'.format(**result['data'])
+		try:
+			raise Exception(msg)
+		except:
+			report_exception()
+			print(msg)
+			for x in result['data']['traceback']:
+				print(x)
+
+			LOG.error(msg)
+			return {}
 
 	if return_data and isinstance(result, dict):
 		return result['data'] # type: dict | list

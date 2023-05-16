@@ -3,21 +3,50 @@
 
 import datetime as dt
 import qshot.config
+import qshot
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt
+
+from qshot.qt import QtGui as qtg, QtCore as qtc, QtWidgets as qtw, Qt # type: ignore # just an experiment
 from qshot.qt import qthelpers as qth
+from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
-from qshot.qt import qtwidgets2 as qtw
 
 from . import header_ui
 if qshot.TYPE_CHECKING:
 	from .. import app
 
-class Header(QtGui.QWidget):
-	submitClicked = QtCore.Signal()
-	reloadClicked = QtCore.Signal()
-	dateChanged = QtCore.Signal(object)
-	userChanged = QtCore.Signal(object)
+class DebugMenu(qtw.QMenu):
+	_api_prod = 'https://api.qvisten.no/qapi/v1'
+	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
+	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
+	_api_local= 'localhost/qapi/v1'
+
+	def __init__(self, parent):
+		super(DebugMenu, self).__init__(parent)
+		actions = [
+		    qth.makeAction(self, 'Database Connection',  self.useDb,  checkable=True, checked=not qshot.REST),
+		    qth.makeAction(self, 'Api Prod',  lambda *x: self.useapi(self._api_prod),      checkable=True, checked=qshot.REST_URL==self._api_prod),
+		    qth.makeAction(self, 'Api Dev',   lambda *x: self.useapi(self._api_dev),       checkable=True, checked=qshot.REST_URL==self._api_dev),
+		    qth.makeAction(self, 'Api Live',  lambda *x: self.useapi(self._api_live),      checkable=True, checked=qshot.REST_URL==self._api_live),
+		    qth.makeAction(self, 'LocalHost', lambda *x: self.useapi(self._api_local), checkable=True, checked=qshot.REST_URL==self._api_local)
+		]
+		grp = qtw.QActionGroup(self)
+		for ac in actions:
+			grp.addAction(ac)
+
+	def useDb(self, *x):
+		qshot.REST = False
+		qshot.REST_URL = None
+
+	def useapi(self, url):
+		qshot.REST = True
+		qshot.REST_URL = url
+
+class Header(qtw.QWidget):
+	submitClicked = qtc.Signal()
+	reloadClicked = qtc.Signal()
+	dateChanged = qtc.Signal(object)
+	userChanged = qtc.Signal(object)
 
 	def __init__(self, parent, user, date):
 		super(Header, self).__init__(parent)
@@ -31,20 +60,26 @@ class Header(QtGui.QWidget):
 		self.ui.reloadButton.clicked.connect(self.reloadClicked)
 		self.ui.logoButton.clicked.connect(self.logoButtonCLicked)
 
+		# add DebugMenu as context menu om logoButton
+		self.ui.logoButton.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.ui.logoButton.customContextMenuRequested.connect(self.showDebugMenu)
+		self.debugMenu = DebugMenu(self)
+
+
 		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		import webbrowser
 		self.ui.helpButton.clicked.connect(
-			lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
+		    lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
 
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		#if qshot.config._GDPR:
-		#	self.ui.userCombo.setup(user['login'])
-		#	self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+		#    self.ui.userCombo.setup(user['login'])
+		#    self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		#else:
-		#	self.ui.userLabel = UserLabel(self)
-		#	self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
-		#	self.ui.userCombo.hide()
+		#    self.ui.userLabel = UserLabel(self)
+		#    self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
+		#    self.ui.userCombo.hide()
 
 	def propsChanged(self, props):
 		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
@@ -59,7 +94,10 @@ class Header(QtGui.QWidget):
 		from qshot.gui.misc import show_about_qshot
 		show_about_qshot(self)
 
-class UserLabel(QtGui.QPushButton):
+	def showDebugMenu(self, position):
+		self.debugMenu.exec_(self.ui.logoButton.mapToGlobal(position))
+
+class UserLabel(qtw.QPushButton):
 	def __init__(self, parent):
 		super(UserLabel, self).__init__(parent)
 		app = qshot.get_app(parent) # type: app.QClock
@@ -72,27 +110,28 @@ class UserLabel(QtGui.QPushButton):
 		self.setText(props['user']['name'])
 
 class BatchSetValue(FunkyDialog):
-	goForItBaby = QtCore.Signal(str, float)
+	goForItBaby = qtc.Signal(str, float)
+
 	def __init__(self, parent, app, rows, day):
 		super(BatchSetValue, self).__init__(parent)
-		with qtw.VBoxLayout(self) as lay:
+		with qwd.VBoxLayout(self) as lay:
 			self.setLayout(lay)
 			date = day.tw_date
-			qtw.Label(self,
-					  'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows)))
-			qtw.Label(self, '')
-			self.rbSame = qtw.RadioButton(self, 'Set same value on all selected',
-										  checkable=True, checked=True)
-			self.rbDivide = qtw.RadioButton(self, 'Divide value across all on all selected',
-							checkable=True, checked=False)
-			self.value = qtw.DoubleSpinBox(self, 0)
+			qwd.Label(self,
+			          'Edit %s on %s tasks' % (date.strftime('%A, %B %d'), len(rows)))
+			qwd.Label(self, '')
+			self.rbSame = qwd.RadioButton(self, 'Set same value on all selected',
+			                              checkable=True, checked=True)
+			self.rbDivide = qwd.RadioButton(self, 'Divide value across all on all selected',
+			                                checkable=True, checked=False)
+			self.value = qwd.DoubleSpinBox(self, 0)
 			self.value.setFocus()
 
-			qtw.PushButton(self, 'Save', clicked=self.accept)
+			qwd.PushButton(self, 'Save', clicked=self.accept)
 
 	def accept(self):
 		self.goForItBaby.emit(
-			'same' if self.rbSame.isChecked() else 'divide',
-			self.value.value()
+		    'same' if self.rbSame.isChecked() else 'divide',
+		    self.value.value()
 		)
 		self.close()

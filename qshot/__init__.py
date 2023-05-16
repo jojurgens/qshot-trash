@@ -9,6 +9,7 @@ if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
 REST         = _os.getenv('QSHOT_REST')=='1'
+REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
 from _qshot_bootstrap import (__version__, __doc_version__,
