@@ -146,6 +146,8 @@ class TreeItem(object):
 	@property
 	def childItems(self):
 		if self._COUNT_CALLS: self._countCalls('childItems')
+		if hasattr(self, 'subChildren'):
+			return self.subChildren
 		if self._store:
 			return self._store.items
 		return []
@@ -348,6 +350,9 @@ class GroupItem(TreeItem):
 			return rowList
 		return recurseChildren(self, rowList)
 
+if qgrid_config.SUBCHILDREN_TEST:
+	class SubItemTest(TreeItem):
+		pass
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
 
@@ -622,7 +627,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		childItem = self.getItem(index, 'parent')
 
-		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+		if childItem.__class__.__name__ not in ('TreeItem','RootItem','GroupItem','SubItemTest'):
 			"""
 			Maya fail - https://github.com/qvistenanimation/qshot/issues/93
 
@@ -692,7 +697,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if item is None:
 			return self.rootItem
 		else:
-			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem','SubItemTest'):
 				"""
 				FUCK - got...
 				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>

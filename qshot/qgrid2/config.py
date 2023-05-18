@@ -22,6 +22,8 @@ class REFACTOR_2024:
 
 DEFAULT_COLUMN_WIDTH = 50
 HEADER_DEBUG_TOOLTIPS = False
+SUBCHILDREN_TEST = True
+
 HTML_HEADERS = {
 	'default': False,
 	'fontSize': 9,
