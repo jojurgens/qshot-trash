@@ -69,11 +69,9 @@ class QClockWindow(window.FunkyWindow):
 		self._hotkeys.setup()
 
 	def _buildGui(self):
-		with qtw.Widget(self,
-						styleSheet = "QToolTip {color: black}",
-						contentsMargins = (0,0,0,0)) as w:
+		with qtw.Widget(self, contentsMargins=(0,0,0,0)) as w:
 			self.setCentralWidget(w)
-			with qtw.VBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
+			with qtw.VBoxLayout(contentsMargins=(0, 0, 0, 0)) as self.mainLayout:
 				self.header = self._buildHeader()
 				self.mainLayout.addWidget(self.header)
 				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,

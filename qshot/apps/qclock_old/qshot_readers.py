@@ -5,7 +5,7 @@ Queries to Qore/Filemaker can be found in apps/fmsync/filemaker.py, and sync_hou
 from __future__ import division
 import qshot
 from qshot import api
-from qclock_old import qore_readers
+from . import qore_readers
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -101,8 +101,6 @@ WHERE  usr.id = %i
 	return sorted(active_recent, key = lambda t: t['code'])
 
 def get_fmhours_normalized(filters, query_name=''):
-	if qshot._RUNNING_QCLOCK2 and not query_name:
-		qshot.RAISE_HELL('query name')
 
 	LOG.debug('Filemaker loading hack')
 	for clause in filters.get('conditions', {}).get('conditions', []):

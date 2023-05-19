@@ -241,9 +241,6 @@ viewButtons = \
     }"""
 
 '''
-toolTip = ('QToolTip { color: black; '
-           'background-color: yellow; '
-           ' border: 1px solid g; }')
 
 tagListWidget = (
 	"QListWidget::item{"

@@ -211,7 +211,7 @@ APPLICATION_STYLESHEET = """
     }
     QToolTip{
         color: black;
-        background-color: ffffdc;
+        background-color: #ffffdc;
         border: 1px solid black;
     }
 """
@@ -343,10 +343,6 @@ viewButtons = \
         background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                           stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
     }"""
-
-toolTip = ('QToolTip { color: black; '
-           'background-color: rgb(245,234,178); '
-           ' border: 1px solid black; }')
 
 
 tagListWidget = (

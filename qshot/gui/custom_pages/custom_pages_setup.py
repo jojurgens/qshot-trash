@@ -20,9 +20,6 @@ class CustomPagesMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 
 		self._header = header
-		#if 'dev' in __file__.lower():
-		#	qth.makeAction(self, 'QClock',
-		#				   lambda: self._setPageHack('QClock', None))
 
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
@@ -47,7 +44,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		if qshot.USERNAME in qshot.config._GDPR:
 			self._addQCLockPages()
 
-		if qshot.apps.qclock.config.QCLOCK_DEV:
+		if qshot.config.QPROJECT_HEADER:
 			self._addQProjectPages()
 
 		qth.makeAction(self, '    ShittyFun',
@@ -94,6 +91,20 @@ class CustomPagesMenu(QtGui.QMenu):
 			        entry['icon'].QIcon
 			    )
 		self.addSeparator()
+
+		if 'dev' in __file__.lower():
+			qth.makeAction(self, '    Qore Timelogs (deprecated)',
+			               lambda: self._setPageHack('Work', None),
+			               qicons.logos.filemaker.QIcon)
+
+			qth.makeAction(self, '    Qore TimeSheet (deprecated)',
+			               lambda: self._setPageHack('Qa_hours', None),
+			               qicons.icons.calendar.QIcon)
+
+			qth.makeAction(self, '    Qore Activities (deprecated)',
+			               lambda: self._setPageHack('Qa_activities', None),
+			               qicons.logos.filemaker.QIcon)
+
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages
