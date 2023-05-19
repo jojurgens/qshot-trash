@@ -294,9 +294,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
 
-		if self._pageType == 'Project':
-			TABS.append(['Project Details', self._addProjectDetailsTab])
-
 		if pageConfig.has_notes:
 			TABS.append(['Note', self._addNoteTab])
 
@@ -374,13 +371,3 @@ class TabConfig(splitTabManager.SplitTabManager):
 		        'icon': 'actions.save_grey',
 		        'trf_hello': '6g2a'}
 		self.tabs['bottom'].append(['PublishEvent', cnf])
-
-	def _addProjectDetailsTab(self):
-		import qshot.entities.project.form_old.project_details_old as old
-
-		self.daddy.addLazyTab(class_ = old.ProjectDetails,
-		                      trf_pageType = 'Project',
-		                      tabname = 'ProjectDetails',
-		                      label = 'Project Details',
-		                      icon = qicons.actions.edit_document.QIcon,
-		                      trf_hello = 'f3442')

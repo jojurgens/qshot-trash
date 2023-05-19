@@ -24,18 +24,17 @@ class Page(entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_details': True,
-	        'siderbar_width': 200
-	    }
-	}
-	if qshot._PROJECT_FORM:
-		_config_overrides['pageConfig2017']['side_tabs'] = [
+	        'siderbar_width': 200,
+			'side_tabs': [
 	            ('Form', {'class': project_form.VeryNewForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
-	                      'name': 'Project Details Beta',
-	                      'icon': 'shotgun.User'}),
-	]
+	                      'name': 'Project Details',
+	                      'icon': 'shotgun.User'})
+			]
+	    }
+	}
 
 	_log = loggers.getLogger(__name__ + '.Page')
 

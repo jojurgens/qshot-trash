@@ -41,8 +41,6 @@ class VeryNewForm(entity_form.Form):
 			tabWidget.addTab(self.taskgroupPage.widget, icon, ' Activities ')
 
 	def loadForm(self, rows, **xx):
-		if not qshot._PROJECT_FORM:
-			return
 		super(VeryNewForm, self).loadForm(rows)
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]

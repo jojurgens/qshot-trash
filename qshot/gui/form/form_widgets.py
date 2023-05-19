@@ -120,9 +120,14 @@ class FormLineEdit(QtGui.QLineEdit):
 		if (self.objectName()=='w_code'
 			and self._defaultValue
 			and text!=self._defaultValue):
+			project_code_warning = (
+				"Are you sure you want to change the project code?"
+				" This may cause a boatload of problems."
+				"\nIf you just created this project and no folders have been created"
+				" on the server yet, it should be safe. If in doubt, ask Pipe!"
+			)
 			reply = QtGui.QMessageBox.question(
-			    self.parent(), 'Careful!',
-			    "Are you sure you want to change code? This may cause various problems.",
+			    self.parent(), 'Careful!', project_code_warning,
 			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 			    QtGui.QMessageBox.Yes)
 			if reply == QtGui.QMessageBox.No:
