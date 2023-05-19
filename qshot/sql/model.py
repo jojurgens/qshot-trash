@@ -1701,7 +1701,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		else:
 			name = ''
 		self.taskgroup_name = name
-		if (not taskgroup and self.taskgroup_id) or self.taskgroup_id != taskgroup.id:
+		if ((not taskgroup and self.taskgroup_id)
+		    or (taskgroup and self.taskgroup_id != taskgroup.id)):
 			# add tiffbiff here
 			pass
 		return taskgroup

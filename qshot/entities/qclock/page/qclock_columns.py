@@ -50,7 +50,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('title',                 'Project/Activity',  'str',    True,     {'html': True,
 		                                                                        'dataSetter': self.titleDataSetter,
 		                                                                        'saveWidthMinimum': 211,
-		                                                                        'wordwrap': True}),x
+		                                                                        'wordwrap': True}),
 			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 

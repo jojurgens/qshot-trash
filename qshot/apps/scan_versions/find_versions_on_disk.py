@@ -25,7 +25,6 @@ LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
 
 # -----------------------------------------------------------------------------
-
 def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 					   path_template='', check_exists=True):
 	"""
@@ -37,35 +36,37 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 
 	If ``check_exists`` is True, then it checks whether the parent of version dir
 	exists and returns None if it does not exist.
-		if 1:
-	metadata = {}
-			if not self.path_template:
-				# Use template system to get the render output path -
-				# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
-				step = 'render' if self.step=='preview' else self.step # cheap ugly hack
-				tpl = get_path_template(self.projectname,
-										self.seqname,
-										self.shotname,
-										step,
-										projectdir=projectdir)
+	"""
+	self = qshot.sdict(**locals()) # Please forgive me. Anything for preserving Blame
+	self.metadata = {}
 
-				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
-				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
+	if not self.path_template:
+		# Use template system to get the render output path -
+		# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+		step = 'render' if self.step=='preview' else self.step # cheap ugly hack
+		tpl = get_path_template(self.projectname,
+								self.seqname,
+								self.shotname,
+								step,
+								projectdir=projectdir)
+
+		#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
+		# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
 		# # This is gonna be a mess
-				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
-					LOG.nag2('Cheap vfx/assetsim hack')
-					tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
+		if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
+			LOG.nag2('Cheap vfx/assetsim hack')
+			tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
 
-				if self.step=='preview':
-					# cheap hack, fix soon! (January 19, 2018)
-					tpl = tpl.fslash.replace('\\','/').replace('/render/','/preview/')
-				self.path_template = tpl
+		if self.step=='preview':
+			# cheap hack, fix soon! (January 19, 2018)
+			tpl = tpl.fslash.replace('\\','/').replace('/render/','/preview/')
+		self.path_template = tpl
 
-			renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
-		# N:/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main
-		#N :/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main/v001/preview
+	renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
+	# N:/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main
+	#N :/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main/v001/preview
 
-			self.metadata['path_template'] = self.path_template
+	self.metadata['path_template'] = self.path_template
 
 	LOG.debug('Renderdir: %s' % renderdir)
 

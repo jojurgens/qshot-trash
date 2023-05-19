@@ -322,29 +322,29 @@ DROP TABLE `qshot4_dev`.`userservice`;
 DROP TABLE `qshot4_dev`.`service`;
 """
 if __name__=='__main__':
-##	dept = SyncDepartments()
-##	dept.main()
-##
-##	roles = SyncRoles()
-##	roles.main()
-##
-##	pos = SyncPositions()
-##	pos.main()
-##
-##	dept = SyncClients()
-##	dept.main()
-##
-##	#soft = SyncSoftware()
-##	#soft.main()
-##
-##	cost = SyncProjectCosts()
-##	cost.main()
-##
-##	serv = SyncServices()
-##	serv.main()
-##
-##	usrserv = SyncUserServices()
-##	usrserv.main()
+	dept = SyncDepartments()
+	dept.main()
+
+	roles = SyncRoles()
+	roles.main()
+
+	pos = SyncPositions()
+	pos.main()
+
+	dept = SyncClients()
+	dept.main()
+
+	#soft = SyncSoftware()
+	#soft.main()
+
+	cost = SyncProjectCosts()
+	cost.main()
+
+	serv = SyncServices()
+	serv.main()
+
+	usrserv = SyncUserServices()
+	usrserv.main()
 
 	prjserv = SyncProjectServices()
 	prjserv.main()

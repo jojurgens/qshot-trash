@@ -745,8 +745,8 @@ class GigaCache(object):
 			project_clause = 'AND project_id=%s' % project_id if project_id else ''
 			querystr = (
 			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 {project_clause}"
-			            " AND entity_type='{entity_type}' AND column_name='{column_name}'"
-			            ).format(**locals())
+				" AND entity_type='{entity_type}' AND column_name='{column_name}'"
+				).format(**locals())
 			result = sqh._sq_exe(querystr)
 			if result:
 				if result[0]['datatype']=='json':
@@ -787,11 +787,12 @@ class GigaCache(object):
 				project_clause = ' AND project_id=%i' % project_id
 			else:
 				project_clause = ''
-			querystr = ("SELECT {c} FROM {table} WHERE retired!=1 AND {c}!=''"
-			            " AND {c} IS NOT NULL"
-			            "{project_clause}"
-			            " GROUP BY {c} ORDER BY {c} "
-			            ).format(c=column, table=entity_type, project_clause=project_clause)
+			querystr = (
+				"SELECT {c} FROM {table} WHERE retired!=1 AND {c}!=''"
+				" AND {c} IS NOT NULL"
+				"{project_clause}"
+				" GROUP BY {c} ORDER BY {c} "
+				).format(c=column, table=entity_type, project_clause=project_clause)
 
 			result = sqh._sq_exe(querystr)
 
@@ -813,9 +814,11 @@ class GigaCache(object):
 				result = [x for x in result if x.istitle() or x.title() not in result]
 				result = sorted(result, key=lambda x: x.lower())
 
-			cls._data[key] = {'data': result,
-			                  'querystr': querystr,
-			                  'time_query': round(time.time()-tm, 3)}
+			cls._data[key] = {
+				'data': result,
+				'querystr': querystr,
+				'time_query': round(time.time()-tm, 3)
+			}
 		return cls._data[key]['data']
 
 	@classmethod
@@ -870,7 +873,7 @@ def _test_thread():
 	qapp.exec_()
 
 def _test2():
-	shebang = {
+	poof = {
 	    'position': GigaCache.get_columnvalues('Candidate', 'position'),
 	    'tags': {
 	        'elias_assets':  GigaCache.get_columnvalues('Asset', 'tagstr', 1001),
@@ -888,9 +891,9 @@ def _test2():
 	                                                   'PED1', 'REF', 'teaser1']
 
 	assert sorted(data.keys()) == [('Asset', 'tagstr', 1001),
-	                               ('Asset', 'type', None),
+	                               ('Asset', 'type', 0),
 	                               ('Asset', 'type', 999),
 	                               ('Asset', 'type', 1000),
-	                               ('Candidate', 'position', None),
-	                               ('Candidate', 'tagstr', None),
+	                               ('Candidate', 'position', 0),
+	                               ('Candidate', 'tagstr', 0),
 	                               ('Shot', 'tagstr', 1001)]

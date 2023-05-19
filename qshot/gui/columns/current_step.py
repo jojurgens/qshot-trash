@@ -136,8 +136,8 @@ class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 
 		if progress:
 			opac = 100
-			rect_dimensions = x, y, (w // 100.0 * progress), h
-			rect = QtCore.QRect(*rect_dimensions) # PyQt5 error
+			rectDimensions = x, y, int(w / 100 * progress), h
+			rect = QtCore.QRect(*rectDimensions) # PyQt5 error
 			colors = self._progressColors
 			if status in ('wtg', 'rdy'):
 				color = colors['wtg'] # QtGui.QColor(105,105,105, opac) # grey
