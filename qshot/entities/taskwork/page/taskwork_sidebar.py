@@ -3,7 +3,7 @@ from qshot.qt import QtGui
 from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
+import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
 
@@ -57,17 +57,6 @@ class SideBar(sidebar.SideBar):
 
 	def _afterSideBarBuild(self):
 		# Projex boxes will be populated lazily, but not ready for that yet
-
-		self.year2023 = QtGui.QCheckBox('2023')
-		self.year2023.setChecked(True)
-		self.year2023.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(0, self.year2023)
-
-		self.april = QtGui.QCheckBox('April')
-		#self.april.setChecked(True)
-		self.april.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(1, self.april)
-
 		self.hideZero = QtGui.QCheckBox('Hide empty entries')
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
@@ -116,22 +105,6 @@ class SideBar(sidebar.SideBar):
 		if not cond:
 			cond = {'conditions': {op.conditions: [], op.operator: op.all_ }} # stoopid
 
-		if self.april.isChecked():
-			cond['conditions']['conditions'].append({
-					op.conditions: [
-						['date', op.larger_or_equal, '2023-04-01'],
-						['date', op.smaller, '2023-05-01']
-					],
-					op.operator: op.all_,
-				})
-		elif self.year2023.isChecked():
-			cond['conditions']['conditions'].append({
-					op.conditions: [
-						['date', op.larger_or_equal, '2023-01-01'],
-					],
-					op.operator: op.all_,
-				})
-
 		if self.hideZero.isChecked():
 			cond['conditions']['conditions'].append({
 					op.conditions: [
@@ -148,10 +121,8 @@ class SideBar(sidebar.SideBar):
 		return cond
 
 
-class TaskWorkDateBox(sidebar_datebox.DateBox):
+class TaskWorkDateBox(sidebar_datebox2.DateBox2):
 	_filterColumn = 'date'
-	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
 	def buildBox(self):
 		super(TaskWorkDateBox, self).buildBox()
-		self.gui.w_end_date_enable.hide()
-		self.gui.w_end_date.hide()
+		self.gui.w_before_after.setMaximumWidth(70)

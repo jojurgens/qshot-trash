@@ -23,8 +23,12 @@ class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	_filterWidgets = [
-		'enableFilters', 'before_after', 'filter_column',
-		'start_date', 'end_date', 'end_date_enable',
+		'enableFilters',
+		'before_after',
+		'filter_column',
+		'start_date',
+		'end_date',
+		'end_date_enable',
 	]
 	_filterColumn = None
 
