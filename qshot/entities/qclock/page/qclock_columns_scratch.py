@@ -139,9 +139,9 @@ if 1:
 
 		if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id'] == 1172:
 			html += '<br><b>Activity ended</b>'
-		elif (rowDataX.qr_taskgroup['start_date']
-			  and _to_date(rowDataX.qr_taskgroup['start_date']) > today):
-			html += '<br><b>Activity not started</b>'
+		#+elif (rowDataX.qr_taskgroup['start_date']
+		#+	  and _to_date(rowDataX.qr_taskgroup['start_date']) > today):
+		#+	html += '<br><b>Activity not started</b>'
 
 		if 'dev' in __file__.lower():
 			if day.get('placeholder'):

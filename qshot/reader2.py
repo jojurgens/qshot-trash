@@ -122,7 +122,7 @@ if 1:
 			result = computer_load.load(filters, query_name=query_name)
 
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
-			from qshot.apps.qclock_qore.api.qshot_readers import get_fmhours_normalized
+			from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
@@ -133,6 +133,24 @@ if 1:
 			#week_start = qshot.helpers.days_in_week(2022, this_week)[0]
 			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
+
+		elif entity_type=='TaskWork':
+			#ARGS = {
+			#	'dates': ['2023-03-20', '2023-03-26'],
+			#	'raw_data': True,
+			#	'user_id': 82
+			#}
+			#titsJerk = api.find('TaskWork', filters)
+			from qshot.apps.qclock.api.taskworks import _fetch_qs_hours
+			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True)
+			for row in twhack:
+				row['entity_type'] = 'TaskWork'
+				row['projectname'] = row['project.code']
+				row['project'] = {
+					k.split('.')[1]: v
+					for k, v in row.items() if k.startswith('project.')
+				}
+			return twhack
 
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
