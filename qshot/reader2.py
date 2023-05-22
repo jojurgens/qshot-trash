@@ -26,7 +26,7 @@ if 1:
 
 		caller += 'reader.GET_FUCKSHIT > '
 		LOG.debug('%s %s' % (entity_type, filters))
-		sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
+		sqh.replace_sessions(caller='GET_FUCKSHIT') # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)

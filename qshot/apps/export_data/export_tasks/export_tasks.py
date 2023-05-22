@@ -116,7 +116,7 @@ class TaskExporter(object):
 		# by a long running process - like QApi or Qshot gui - this can be quite
 		# important. The HK database breaks connections after half an hour, so the
 		# current session may be stale. Also, replacing the sssions, we ensure that there is no outdated data in memory that has been changed by someone else after it was fetched by the cirrent session.
-		sqh.replace_sessions()
+		sqh.replace_sessions(caller='export_tasks')
 
 		entities, tasks = [], []
 		link_type = self.link_type

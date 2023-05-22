@@ -95,8 +95,8 @@ class LoggedInUser(object):
 		except Exception as err:
 			# SQA sometimes raises exc.InvalidRequestError(Can't reconnect until invalid transaction is rolled back"
 			if 'until invalid transaction is rolled back' in str(err):
-				from qshot.sql.helpers import replace_sessions
-				replace_sessions()
+				from qshot.sql.helpers import disaster_recovery
+				disaster_recovery('LoggedInUser InvalidRequestError')
 				return cls._get_user()
 
 	_get_user = classmethod(_get_user)

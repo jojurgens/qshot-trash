@@ -21,7 +21,7 @@ def create_missing_studio_tasks(user_id, # type: int
 	aren't linked to any production entities (Asset, Sequence, Shot). This
 	is equuivalent to what we used to call Activities in Qore. Still haven't
 	decided on the naming conventions here."""
-	replace_sessions()
+	replace_sessions('create_missing_studio_tasks')
 
 	task_query = (
 		Task.query(
@@ -96,7 +96,7 @@ def save_taskworks(what, # type: str
 				   #data_type, # type: str
 				   callback=None
 				   ):
-	replace_sessions()
+	replace_sessions('save_taskworks')
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
