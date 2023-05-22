@@ -60,6 +60,7 @@ from . import app_core
 from . import api as api
 from .api import write
 from .config import constants as const
+from .api.query_thread import RequestThread
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -77,6 +78,7 @@ class QClock(app_core.App):
 	_name = 'QClock'
 	_version = __version__
 	_minor_version = __minor_version__
+	_request_thread = None # type: RequestThread | None
 	_log = loggers.getLogger(__name__ + '.QClock')
 
 	def __init__(self,
@@ -119,9 +121,15 @@ class QClock(app_core.App):
 										 preferences2018 = None,
 										 savedQsettings = {'qgrid': {}})
 
-		self.report_message('Started QClock %s-alpha%s' % (self._version, self._minor_version),
-							level = 'debug',
-							payload_data={'file': __file__})
+		msg = 'Started QClock %s' % qshot.__version__
+		if sys.platform!='win32':
+			msg += ' (%s)' % sys.platform
+
+		self.report_message(msg, level='debug',
+							extra_data={
+								'user': qshot.USERNAME,
+								'version': qshot.__version__,
+								'python': sys.version.split(' ')[0]})
 
 	def set_context(self,
 					week = None,           # type: int # type: ignore
@@ -285,6 +293,12 @@ class QClock(app_core.App):
 
 		elif action==const.SET_TASK_STATUS:
 			self.set_task_status(**kwargs)
+
+		elif action=='sentRequest':
+			print('sentRequest', kwargs)
+
+		elif action=='failRequest':
+			print('failRequest', kwargs)
 
 		else:
 			raise Exception('Unknown operation: %s' % action)
@@ -611,6 +625,9 @@ class CallbackHell(object):
 		self._refresh_grid_after_save(what, daystr, value, rows)
 
 	def _trigger_tidsbanken_sync(self, params):
+		if self.app._request_thread:
+			self.app._request_thread.add_request(params.copy())
+		"""
 		import pprint
 		try:
 			from qshot import _api_request
@@ -645,6 +662,7 @@ class CallbackHell(object):
 				'params': params
 			})
 			qshot.report_exception()
+		"""
 
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
@@ -812,6 +830,16 @@ def show_qclock_window(parent = None,
 	window.dateChangedSignal.connect(lambda x: qclock_app.set_context(date=x))
 	window.userChangedSignal.connect(lambda x: qclock_app.set_context(user=x))
 	window.resize(900, 700)
+
+	# Create a thread for sending requests. Parent it to window and make it accessible to app
+	qclock_app._request_thread = RequestThread(window)
+	qclock_app._request_thread.sentRequest.connect(
+		lambda x, y, z: qclock_app.message_from_child('sentRequest', {'x':x, 'y':y, 'z':z})
+		)
+	qclock_app._request_thread.failRequest.connect(
+		lambda x, y, z: qclock_app.message_from_child('failRequest', {'x':x, 'y':y, 'z':z})
+		)
+	qclock_app._request_thread.start()
 
 	if filters:
 		window.load(filters)
