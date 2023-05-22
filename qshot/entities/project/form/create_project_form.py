@@ -1,5 +1,9 @@
+from qshot.qsix import reload
+
+import re
 import qshot
 from qshot import api
+from qshot.api import project as api_project
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore
 
@@ -23,40 +27,8 @@ from qshot.lib.helpers import str_safe
 
 class CreateProjectApp(app_core.App):
 	def validate(self, values):
-		import pprint
-		pprint.pprint(values)
-		result = []
-		messages = []
-		not_so_important = [k for k, v in values.items()
-							if k not in ('code', 'name', 'year', 'project_type')]
-		#if not values['code'] and values['name']:
-		#	validated['code'] = str_safe(values['name']).lower()
-		feature_film = values['project_type'] in ('Feature Film', 'Short Film')
-
-		if not values['name']:
-			result.append({'column': 'name', 'level': 'error'})
-			messages.append("Missing required value 'Name'.")
-
-		if not values['code']:
-			result.append({'column': 'code', 'level': 'error'})
-			messages.append("Missing required value 'Code'.")
-
-		if not values.get('year'):
-			result.append({'column': 'year', 'level': 'error'})
-			messages.append("Missing required value 'Year'.")
-
-		if not feature_film: # values['project_type'] not in ('Commercial', 'Design', 'Illustration'):
-			if not values['brand']:
-				result.append({'column': 'brand', 'level': 'error'})
-				messages.append("Missing required value 'Brand'.")
-				not_so_important.pop(not_so_important.index('brand'))
-
-		missing = [k for k in not_so_important if values[k] in (None, '')]
-		if missing:
-			messages.append('Missing values for %s.\nThese can be set later, but you will'
-							' not be allowed to start the project until this has been done'
-							% ', '.join(missing))
-		return result, messages
+		reload(api_project)
+		return api_project._validate_project(values)
 
 	def _get_code(self, name):
 		return str_safe(name).lower()
@@ -165,12 +137,6 @@ class CreateProjectWidget(entity_form.FormWidget):
 		if values:
 			self.validate(values)
 
-	def validate(self, values=None):
-		validated, messages = self.app.validate(values)
-		self.ui.plainTextEdit.setPlainText('\n\n'.join(messages))
-		if validated:
-			validated
-
 	def _autoSetCode(self, name):
 		if not self._editedCode:
 			import qshot.qt.qthelpers as qth
@@ -184,12 +150,19 @@ class CreateProjectWidget(entity_form.FormWidget):
 		else:
 			self._editedCode = True
 		self._autoSetPaths()
+		values = self._getFormWidgetValues(force=True)
 
 	def _autoSetPaths(self, *x):
 		projectdir = self.app._get_projectdir(unc=False, **self.values(force=True))
 		uncpath    = self.app._get_projectdir(unc=True, **self.values(force=True))
 		qth.setValue2(self.ui.w_path_root, projectdir)
 		qth.setValue2(self.ui.w_path_unc, uncpath)
+
+	def validate(self, values):
+		validated = self.app.validate(values)
+		if validated['text']:
+			self.ui.plainTextEdit.setPlainText(validated['text'])
+		self.ui.buttonBox.setEnabled(validated['valid'])
 
 	def save(self):
 		data = self._getFormWidgetValues(force=True)
