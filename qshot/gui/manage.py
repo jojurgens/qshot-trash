@@ -107,12 +107,17 @@ def launch(parent = None,
 	QSHOT_APP_WINDOW = [app, gui]
 	if show:
 		gui.show()
-	if qshot.HOSTNAME != 'stasjon109':
-		qshot.report_message('Started Qshot',
-							 'info',
-							 extra_data={'user': qshot.USERNAME,
-										 'version': qshot.__version__,
-										 'python': sys.version.split(' ')[0]})
+
+	if qshot.HOSTNAME != 'stAsjon109':
+		msg = 'Started QShot %s' % qshot.__version__
+		if sys.platform!='win32':
+			msg += (' (mac)')
+		qshot.report_message(msg, 'debug',
+							 extra_data={
+								 'user': qshot.USERNAME,
+								 'version': qshot.__version__,
+								 'python': sys.version.split(' ')[0]})
+
 	return app, gui
 
 def _run_with_coverage():

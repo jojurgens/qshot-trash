@@ -17,7 +17,7 @@ class GalleryViewer(mediaviewer.MediaViewer):
 	# Use __log, not _log - to have logger separate from MediaViewer
 	__log = loggers.getLogger(__name__+'.GalleryViewer')
 	_parentWindow = None
-	signal_command = qtc.Signal(str, object)
+	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, *args, **kwargs):
 		self.__log.debug('')
@@ -94,9 +94,9 @@ class GalleryViewer(mediaviewer.MediaViewer):
 
 
 class ToolBar(mediaviewer.ToolBar):
-	signal_setStatus = qtc.Signal(str, int)
-	signal_viewerSetTaskStatus = qtc.Signal(dict)
-	signal_command = qtc.Signal(str, dict)
+	signal_setStatus = QtCore.Signal(str, int)
+	signal_viewerSetTaskStatus = QtCore.Signal(dict)
+	signal_command = QtCore.Signal(str, dict)
 	__log = loggers.getLogger(__name__+'.ToolBar')
 
 	def build(self, separateWindow=False):
@@ -205,8 +205,8 @@ def showFloaters(parent, mediaItems):
 		viewer = mediaviewer.FloatersWindow(None, fuckLayout=False)
 		viewer._parent = parent
 		viewer.setAttribute(Qt.WA_TranslucentBackground, True);
-		viewer.setWindowFlags(qtc.Qt.CustomizeWindowHint)
-		viewer.setWindowFlags(qtc.Qt.FramelessWindowHint)
+		viewer.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+		viewer.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		parent.floaterWindow = viewer
 	else:
 		viewer = parent.floaterWindow
@@ -319,7 +319,7 @@ def loadSeparateWindow(parent, mediaItems, startAt=0, app=None, newWindow=None,
 	return viewer
 
 class GalleryWindow(QtGui.QDialog):
-	signal_command = qtc.Signal(str, dict)
+	signal_command = QtCore.Signal(str, dict)
 	def __init__(self, parent, **kwargs):
 		super(GalleryWindow, self).__init__(parent)
 		#self.setWindowFlags(Qt.WindowMaximizeButtonHint|Qt.WindowMinimizeButtonHint)

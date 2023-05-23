@@ -128,6 +128,10 @@ class SearchListWidget(QtGui.QWidget):
 	def onSelectionChanged(self, *x):
 		self
 
+	def clear(self):
+		self.listWidget.clear()
+	clearForm = clear
+
 
 class FolderTreeWidget(xtree.XTreeWidget):
 	_log = loggers.getLogger(__name__+'.FolderTreeWidget')

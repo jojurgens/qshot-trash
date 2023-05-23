@@ -514,7 +514,7 @@ class QClock(app_core.App):
 	def _do__batch_set_value(self, rows, day, operation, value):
 		"""Batch apply value to multiple rows. Usually called when user saves in the Batch Edit dialog"""
 		# FixMe: Warning when updating locked activities
-		if wat=='divide':
+		if operation=='divide':
 			value = value / len(rows)
 		self.syncer._weekview_edited(
 					what = 'hours',

@@ -134,7 +134,7 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 
 		if (v.path_movie and 'maya' in v.path_movie) \
 		   or (v.path_base and v.path_base.endswith('mov')):
-			# Old style crap. Fucked up, deprecating
+			# Old style crap. Deprecating
 			skipped['mayamov'].append(v)
 			continue
 
@@ -240,7 +240,7 @@ def submit_version_movs(
 	# If the version path contains 'maya' or ends with '.mov', return
 	if (v.path_movie and 'maya' in v.path_movie) \
 	   or (v.path_base and v.path_base.endswith('mov')):
-		# Old style crap. Fucked up, deprecating
+		# Old style crap. Deprecating
 		return
 
 	# Get the image sequence path

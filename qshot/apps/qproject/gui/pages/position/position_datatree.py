@@ -35,6 +35,10 @@ class SearchListWidget(QtGui.QWidget):
 		assert secretArg=='strutsetryne'
 		self.listWidget.load(parentPageData)
 
+	def clear(self):
+		self.listWidget.clear()
+	clearForm = clear
+
 
 class JobListWidget(xtreewidget.XTreeWidget):
 	def __init__(self, parent, APPX):

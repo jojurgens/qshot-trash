@@ -12,8 +12,6 @@ import _init_qt
 if __name__=='__main__':
 	sys.argv.extend(['-log_broadcast',
 					 '-loglevel', 'DEBUG'])
-	if 'dev' in __file__.lower():
-		sys.argv.append('-testdb')
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen('qclock',
 														  max_dimensions = [500, 600])
 

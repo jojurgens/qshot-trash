@@ -45,20 +45,20 @@ def import_credentials():
 	else:
 		attempts = [
 			os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
+			r'C:\qvisten_pipeline\database_settings.py',
 			r'C:\qvisten_pipeline\qshot\database_settings.py',
 			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
 		for maybe_this in attempts:
 			if os.path.exists(maybe_this):
-				print('try', maybe_this)
 				try:
 					database_settings = import_file('database_settings', maybe_this)
 					if 'DATABASE_SETTINGS' in dir(database_settings):
-						print('Imported %s #4' % maybe_this)
+						print('Reading database settings from %s' % maybe_this)
 						break
 				except:
-					print('Failed to import ' + maybe_this)
+					print('ERROR: Failed to import database settings from' + maybe_this)
 
 	if not database_settings:
 		print(r"Could not import database credentials. Please tell Pipe/IT")

@@ -71,7 +71,7 @@ else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
 
-_QGRID = 2 # if 'dev' in __file__ else 2
+_QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
@@ -95,9 +95,6 @@ _SHOTS_USE_VERSION_AUDIO = False
 _RUNNING_QCLOCK = False
 
 _SHOW_OLD_QCLOCK_PAGE = False
-#_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',
-#				'kardemommeby', 'heltsuper',
-#				'bukkene', 'all_versions')
 
 
 # Some tables have a column named 'entity_type', which tells us what

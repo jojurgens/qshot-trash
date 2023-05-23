@@ -407,19 +407,25 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.makeAction('m-6328')
 
 		self.addSeparator()
-		if qshot.DEBUGMODE:
-			self.makeAction('Show Info Message',
-				            partial(self.showAppMessage,'info', 'Hey!',
-				                    'A pregnant goldfish is called a twit'))
-			self.makeAction('Show Warning Message',
-				            partial(self.showAppMessage, 'warn', 'Oh Noes!',
-				                    'Look behind you!'))
-			self.makeAction('Show Error Message',
-				            partial(self.showAppMessage, 'error', 'Wrongness',
-				                    'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
+		if 'beta' in __file__:
+			self.makeAction(
+				'Show Info Message',
+				lambda: self.showAppMessage(
+					'info', 'Hey!', 'A pregnant goldfish is called a twit'
+				),
+			)
+			self.makeAction(
+				'Show Warning Message',
+				lambda: self.showAppMessage('warn', 'Warny warn', 'Look behind you!'),
+			)
+			self.makeAction(
+				'Show Error Message',
+				lambda: self.showAppMessage(
+					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
+				),
+			)
 
 	def parent_is_subtab(self):
-		page = self.parentPage
 		return self.parentPage.config_page['is_subtab']
 
 	def showAppMessage(self, level, title, message):

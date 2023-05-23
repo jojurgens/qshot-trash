@@ -238,7 +238,7 @@ def get_seqnames(project, task_status='',
 		for q in seqs:
 			status = config_tasks.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
-		seqs = [x[1] for x in sorted(ordered)]
+		seqs = [x[1] for x in sorted(ordered, key=lambda x: x[0])]
 	elif order_by not in ('code','name','',None):
 		seqs = sorted(seqs, key=lambda x: x[order_by])
 	#   FIXME: Human sort seqs by name

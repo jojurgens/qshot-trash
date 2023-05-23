@@ -57,7 +57,9 @@ class FunkyComboBox(value_widgets2.ValueWidgetBase,
 	def populate(self, displayKey='', valueKey='', firstEmpty=None):
 		values, defaultValue = self._getData()
 		self._values = values
-
+		if not values:
+			print('Failed to get values for %s' % self)
+			return
 		self.blockSignals(True)
 		self.clear()
 		if firstEmpty:

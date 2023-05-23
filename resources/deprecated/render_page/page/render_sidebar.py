@@ -1,13 +1,17 @@
 import qshot
-import qshot.config as CONFIG
+from qshot import constants as c
+from qshot.lib.dicts import odict
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-from qshot.entities.shot.page.shot_sidebar import *
+if not qshot.DEBUGMODE:
+	from qshot.entities.shot.page.shot_sidebar import *
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.config.tasks as config_tasks
-import qshot.sql.helpers as sqh
 from . import shot_sidebar_qube as qubebox
 from . import scratch as render_scratch
+if qshot.DEBUGMODE:
+	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+else:
+	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 
 from qshot import loggers
 
@@ -53,7 +57,7 @@ class SideBar(shot_sidebar.SideBar):
 		return bx18
 
 	def _addItems2018(self):
-		super(SideBarGui, self)._addItems2018()
+		super(SideBar, self)._addItems2018()
 		listWidget = self.boxes['rendertype'].listWidget
 		listWidget.selectByValue(None, [x for x in listWidget.values
 		                                if x.startswith('render')],

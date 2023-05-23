@@ -107,7 +107,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
-		qclock = gridConfig.get('showingInQClock', False)
 		self._columns_config = [
 			# code           name    dtype       editable  hidden/config
 			('thumbnail',    '',     'filmstrip',False,   {'width':32}),
@@ -136,13 +135,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('year',         '',     'year',     False,    {'hidden': True}),
 		    ('month',         '',     'year',    False,    {'hidden': True}),
 		    ('week',         '',     'year',     False,    {}),
-		    ('username',     '',     'str',      False,   qclock),
+		    ('username',     '',     'str',      False,   {}),
 		    ('hours',        '',     'float',    True,    {'singleClick': True,
 														   'cellDelegateClass': HoursDelegate}),
 		    ('fm',           '',     'int',      False,   {'hidden': True}),
 			('asset_type',   '',     'str',      False,   {'hidden': True}),
 			('task_status',  '',     'str',      False,   {'hidden': True}),
-		    ('status', 'Sync Status','str',      True,    qclock),
+		    ('status', 'Sync Status','str',      True,    {'hidden': True}),
 		    ('comment',      'Comment (optional)',
 									 'str',      True,    {'singleClick': True}),
 		    ('_metadata',    '',     'str',      False,   {'hidden': True,

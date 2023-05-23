@@ -385,8 +385,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 		self.addSeparator()
 
-		#if self.project['code'] in qshot._RV_MOV_BETA:
-
 
 		self.createAction(
 		    'Play Movie version (beta)', 'play_mov_2022',
@@ -463,7 +461,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		play_in_rv = options['play_with'] == 'rv'
 		play_mov = options['play_mov_2022']
 
-		#if self.project['code'] in qshot._RV_MOV_BETA:
 		play_mov = options['play_mov_2022']
 		for option in ('play_audio', 'proxy', 'fullres',
 	                   'audio_offset', 'play_handles', 'setAudioOffset'):

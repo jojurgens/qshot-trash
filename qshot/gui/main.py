@@ -895,7 +895,7 @@ class PageLoader(object):
 	def _setProject(self, project=None, setPage=True, figureItOut=False):
 		w = self.w
 		if not project:
-			# Should use sys.argv, but not supported yyet by QLaunch
+			# Should use sys.argv, but not supported yet by QLaunch
 			project = os.getenv('PROJECTNAME', w.config_global['initial_project'])
 
 		if isinstance(project, basestring):
@@ -974,8 +974,6 @@ class PageLoader(object):
 		if qshot._QPROJECT:
 			if pageType in ('ProjectsMain', 'Admin'):
 				pageType = 'Project'
-##			if pageType == 'activities':
-##				pageType = 'Qa_activities'
 			self.w._admin = pageType in qproject.ENTITY_TYPES
 			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
 
