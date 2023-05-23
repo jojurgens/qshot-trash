@@ -852,6 +852,13 @@ class EntityList(_List_BaseClass, _basebase):
 			raise Exception('Query has not been executed')
 		return len(self._iter_or_len_or_fuck())
 
+	def _listcount(self):
+		if self._raw == []:
+			return 0
+		if self._raw is None:
+			self.execute()
+		return len(self._raw)
+
 	def __iter__(self):
 		# executes lazy queries automatically when called
 		raw = self._iter_or_len_or_fuck(True)
