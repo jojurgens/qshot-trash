@@ -62,14 +62,15 @@ class SideBarGui(_SideBarGui_base):
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
 		if self.showClearButton:
-			with qtw2.HBoxLayout(self,
-			                     contentsMargins=(15, 10, 45, 0), # l t r b
+			with qtw2.HBoxLayout(contentsMargins=(15, 10, 45, 0), # l t r b
 			                     parentLayout = self.mainLayout):
-				self.clearButton = qtw2.PushButton(self,
-												   objectName = self.objectName()+'/clearFiltersButton',
-				                                   text = 'Clear Filters',
-				                                   clicked = self.clearGuiFilters,
-				                                   styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['blue'])
+				self.clearButton = qtw2.PushButton(
+					self,
+					objectName = self.objectName()+'/clearFiltersButton',
+					text = 'Clear Filters',
+					clicked = self.clearGuiFilters,
+					styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['blue']
+				)
 				self.clearButton.hide()
 
 	def _addItems2018(self):

@@ -5,7 +5,7 @@ EXCEPTIONS = {'api': False}
 
 class PRINTING(object):
 	enabled = False
-	Box_ShotData_applyPrefs = enabled
+	applyPrefs = 'dev' in __file__.lower()
 	qgrid_data_inited_rows = enabled
 	settings_save = enabled
 

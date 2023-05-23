@@ -193,13 +193,15 @@ class ComboFilterBox(Box2):
 	def _applyRowDefaults(self, filterRowConfigs):
 		if isinstance(filterRowConfigs, dict):
 			filterRowConfigs = [filterRowConfigs]
-		defaults = {'widgetType': 'combo',
-	                'checkableCombo': True,
-	                'editableCombo': False,
-	                'anyNoneClauses': False,
-	                'showClearButton': True,
-	                'operator': ['is','is_not'],
-	                'showOperatorButton': True}
+		defaults = {
+			'widgetType': 'combo',
+			'checkableCombo': True,
+			'editableCombo': False,
+			'anyNoneClauses': False,
+			'showClearButton': True,
+			'operator': ['is','is_not'],
+			'showOperatorButton': True
+		}
 		for entry in filterRowConfigs:
 			for k, v in defaults.items():
 				if k not in entry:
@@ -271,11 +273,13 @@ class ComboFilterBox(Box2):
 					k, operator, value = widgetValue
 				else:
 					k, operator, value = k, None, None
-				values[k] = {'code': k,
-				             'enabled': True,
-				             #'negate': False,
-				             'operator': operator,
-				             'value': value}
+				values[k] = {
+					'code': k,
+					'enabled': True,
+					#'negate': False,
+					'operator': operator,
+					'value': value
+				}
 			else:
 				if hasattr(widget, 'operator'):
 					operator = widget.operator
@@ -286,11 +290,13 @@ class ComboFilterBox(Box2):
 					value = True
 				elif value == 'no':
 					value = False
-				values[k] = {'code': k,
-				             'enabled': True,
-				             #'negate': False,
-				             'operator': operator,
-				             'value': value}
+				values[k] = {
+					'code': k,
+					'enabled': True,
+					#'negate': False,
+					'operator': operator,
+					'value': value
+				}
 		return values
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
@@ -301,16 +307,18 @@ class ComboFilterBox(Box2):
 	def _buildComboWidget(self, entry):
 		"""Build a ``sidebar_comborow.ClearableComboWidget()``"""
 		self._log.nag2("_buildComboWidget '%s' '%s'" % (entry['code'], entry['label']))
-		comboWidget = comborow.ClearableComboWidget(self,
-		                                            labelText = entry['label'],
-		                                            comboValues = entry['values'],
-		                                            comboWidth = entry['width'],
-		                                            showClearButton = entry['showClearButton'],
-		                                            showOperatorButton = entry['showOperatorButton'],
-		                                            operator = entry['operator'],
-		                                            parentName = self.objectName(),
-		                                            checkableCombo = entry['checkableCombo'],
-		                                            editableCombo = entry['editableCombo'])
+		comboWidget = comborow.ClearableComboWidget(
+			self,
+			labelText = entry['label'],
+			comboValues = entry['values'],
+			comboWidth = entry['width'],
+			showClearButton = entry['showClearButton'],
+			showOperatorButton = entry['showOperatorButton'],
+			operator = entry['operator'],
+			parentName = self.objectName(),
+			checkableCombo = entry['checkableCombo'],
+			editableCombo = entry['editableCombo']
+		)
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 
@@ -345,8 +353,21 @@ class ComboFilterBox(Box2):
 
 	@qshot.catch_errors
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''):  # ComboFilterBox
+		if qshot.debug.PRINTING.applyPrefs:
+			if self._appPrefsPassToBox:
+				print('-'*100)
+				print('\nApply preferences to ComboFilterBox <%s> # 3fc32a' % self.objectName())
+				for k, v in self._appPrefsPassToBox.items():
+					if isinstance(v, dict):
+						print('   {:.<15}{}'.format(k, v['value']))
+				print('.'*100)
+			else:
+				print('\nNo preferences for ComboFilterBox <%s> # 3fc32a' % self.objectName())
+
 		# fixme: settings argument redundant?
 		assert isinstance(settings, (type(None), dict))
+		if settings:
+			qshot.RAISE_HELL('settings passed')
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		self._log.nag('')
@@ -370,6 +391,10 @@ class ComboFilterBox(Box2):
 		if not blockSignals:
 			qshot.RAISE_HELL('Well, hello there')
 			self.onChanged()
+
+	def _getSettingsData(self):
+		# breakpoint helper
+		return super(ComboFilterBox, self)._getSettingsData()
 
 
 class ListFilterBox(Box2):
