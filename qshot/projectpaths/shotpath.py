@@ -4,9 +4,7 @@ from qshot.qsix import basestring, unicode, long, map2
 import os
 from qshot import Path, odict
 import qshot.config.tasks as cnft
-from qshot.projectpaths.projectpaths import ProjectPaths
-from qshot.lib.qpath import FILETYPES_IMAGE
-from qshot.config import FEATURE, COMMERCIAL
+from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
 from qshot.programs.maya.scene import MayaScene
 from qshot.qsix import map2
 
@@ -16,7 +14,7 @@ BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 
 class SeqPath(Path):
 	def __new__(class_, projectname, code):
-		pth = ProjectPaths(projectname, code)._ppget('seqdir', seqname=code)
+		pth = ProjectPaths(projectname, code)._ppget(ppk.SEQDIR, seqname=code)
 		return unicode.__new__(class_, unicode(pth))
 
 	def __init__(self, projectname, code):
@@ -37,7 +35,7 @@ class SeqPath(Path):
 
 	def animdir(self, **kw):
 		"""The animdir and lightdir may exist on the sequence or shot level - sometime both"""
-		return self.projectpaths._ppget('animdir')
+		return self.projectpaths._ppget(ppk.ANIMDIR)
 
 	def anim(self, **kw):
 		"""Return default path to anim file"""
@@ -51,7 +49,7 @@ class SeqPath(Path):
 		return map2(MayaScene, parentdir.files(['*.ma','*.mb']))
 
 	def lightdir(self, **kw):
-		return self.projectpaths._ppget('lightdir')
+		return self.projectpaths._ppget(ppk.LIGHTDIR)
 
 	def light(self, **kw):
 		"""Return default path to light file"""
@@ -77,7 +75,7 @@ class ShotPath(Path):
 			seqname = seqname.split('_')[0]
 
 		projectpaths = ProjectPaths(projectname, seqname, code)
-		path = projectpaths._ppget('shotdir', seqname, code)
+		path = projectpaths._ppget(ppk.SHOTDIR, seqname, code)
 		backslash = False
 
 		if relative:
@@ -117,7 +115,7 @@ class ShotPath(Path):
 		return path
 
 	def moviepath(self, step):
-		pth = self.projectpaths._ppget('movie_shot', step=step)
+		pth = self.projectpaths._ppget(ppk.MOVIE_SHOT, step=step)
 		return self._resolve_path(pth)
 
 	def outdir(self, step, layer='', version=None, resolve=True,
@@ -160,7 +158,7 @@ class ShotPath(Path):
 		    'shot': self.code,
 		}
 		if '{output}' in tpl:
-			args['output'] = self.projectpaths._ppget('output')
+			args['output'] = self.projectpaths._ppget(ppk.OUTPUT)
 
 		if include_versiondir:
 			if version in (None, ''):

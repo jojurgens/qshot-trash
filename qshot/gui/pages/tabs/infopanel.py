@@ -161,11 +161,11 @@ def getMovie(entity):
 			return path if path.exists() else None
 		except:
 			# Probably an older project. Deal with later
-			ppaths = prp.ProjectPaths(entity['projectname'],
+			prpaths = prp.ProjectPaths(entity['projectname'],
 									  entity['code'][:6],
 									  entity['code'][:13], # ok
 									  step=entity['version_latest']['step'])
-		return ppaths.movie_shot
+		return prpaths.movie_shot
 
 class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 	_log = loggers.getLogger(__name__+'.InfoTabs')

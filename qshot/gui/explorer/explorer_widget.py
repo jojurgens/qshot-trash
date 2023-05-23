@@ -21,9 +21,9 @@ from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.projectpaths
+from qshot.projectpaths import projectpaths_template_keys as ppk
 import qshot.qt.widgets.stateful as stateful
 
 import qshot.gui.explorer as ex
@@ -281,15 +281,15 @@ class ExplorerWidget(QtGui.QWidget):
 				if what in ('block','anim','light'):
 					self._log.debug('setChecked animdir button')
 					self.toolbar.buttons['animdir'].setChecked(True)
-					self.what = 'animdir'
+					self.what = ppk.ANIMDIR
 				elif what == 'render':
 					self._log.debug('setChecked output_render button')
 					self.toolbar.buttons['output_render'].setChecked(True)
-					self.what = 'output_render'
+					self.what = ppk.OUTPUT_RENDER
 				elif what=='comp':
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
-					self.what = 'compdir'
+					self.what = ppk.COMPDIR
 
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
@@ -667,7 +667,6 @@ class ToolBar(QtGui.QToolBar):
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
-		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
 		steps = config_tasks.get_steps('Asset', projectname)
 		names_codes.extend([(x.name, x.code) for x in steps

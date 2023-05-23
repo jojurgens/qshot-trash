@@ -7,15 +7,13 @@ C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\paths.py
 We're gradually phasing out this old joke
 """
 from qshot.qsix import unicode, basestring
-import os
-import socket
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
 from qshot import Path
+from .projectpaths_template_keys import *
 
 TEMPLATE = odict()
 tpl = TEMPLATE
-
 
 defaults = {
     'edit_app_ext': 'prmr',
@@ -61,12 +59,12 @@ tpl['documents']      = Entry('self.projectdir/documents', 'project')
 tpl['dailies']        = Entry('self.projectdir/dailies', 'project')
 
 #
-tpl['editorial']      = Entry('self.projectdir/editorial', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
+tpl[EDITORIAL]        = Entry('self.projectdir/editorial', 'project', 'The main folder for the editorial work. Contains FinalCut/Avid/Premiere project etc')
 tpl['animatic']       = Entry('self.editorial/animatic', 'project')
 tpl['storyboard']     = Entry('self.animatic/storyboard', 'project')
 tpl['element']        = Entry('self.projectdir/element', 'project')
 tpl['footage']        = Entry('self.projectdir/footage', 'project')
-tpl['output']         = Entry('self.projectdir/output', 'project')
+tpl[OUTPUT]           = Entry('self.projectdir/output', 'project')
 tpl['online']         = Entry('self.projectdir/online', 'project')
 tpl['preproduction']  = Entry('self.projectdir/preproduction', 'project')
 tpl['promotion']      = Entry('self.projectdir/promotion_presentation', 'project')
@@ -77,14 +75,14 @@ tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
 
 # -----------------------------------------------------------------------------
 # seq/shot
-tpl['seqdir']    = Entry('self.footage/SEQ', 'sequence')
-tpl['shot_root'] = Entry('self.seqdir/shots')
-tpl['shotdir']   = Entry('self.shot_root/SHOT', 'shot')
-tpl['animdir']   = Entry('self.seqdir/anim', 'shot') # feature film
-tpl['lightdir']  = Entry('self.seqdir/light', 'shot') # feature film
-tpl['compdir']   = Entry('self.shotdir/comp', 'shot')
-tpl['compfile']  = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
-tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
+tpl[SEQDIR] = Entry('self.footage/SEQ', 'sequence')
+tpl['shot_root']  = Entry('self.seqdir/shots')
+tpl[SHOTDIR]    = Entry('self.shot_root/SHOT', 'shot')
+tpl[ANIMDIR]    = Entry('self.seqdir/anim', 'shot') # feature film
+tpl[LIGHTDIR]   = Entry('self.seqdir/light', 'shot') # feature film
+tpl[COMPDIR]    = Entry('self.shotdir/comp', 'shot')
+tpl['compfile']   = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
+tpl['platedir']   = Entry('self.shotdir/plate', 'shot')
 
 
 
@@ -104,13 +102,13 @@ tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequ
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-# older template - pre kardemomme or something like that
-##tpl['output_layout']      = Entry('self.shotdir / output_layout', 'footage')
-##tpl['output_block']       = Entry('self.shotdir / output_block', 'footage')
-##tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
+# Completely outdated!
+##tpl[OUTPUT_LAYOUT]      = Entry('self.shotdir / output_layout', 'footage')
+##tpl[OUTPUT_BLOCK]       = Entry('self.shotdir / output_block', 'footage')
+##tpl[OUTPUT_ANIM]        = Entry('self.shotdir / output_anim', 'footage')
 
 # The new Kutoppen/Sabeltann folder structure
-tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
+tpl[OUTPUT_RENDER]      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
 
 #old version with comp output to footage folder
 ##tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')

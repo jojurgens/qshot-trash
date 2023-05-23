@@ -22,6 +22,7 @@ import qshot.gui.menus
 import qshot.filesys.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
+from qshot.projectpaths import projectpaths_template_keys as ppk
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok
 
@@ -259,7 +260,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
-		shotfolder = d['path_root'] or self.projectpaths._ppget('shotdir')
+		shotfolder = d['path_root'] or self.projectpaths._ppget(ppk.SHOTDIR)
 		return ff(self, 'Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
@@ -539,10 +540,10 @@ class SmFolderButtonMenu(FolderButtonMenu):
 
 def _projectpaths_from_selected(entity):
 	import qshot.projectpaths.projectpaths as projectpaths
-	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
-	                                         entity['seqname'],
-	                                         entity['code'])
-	return projectpaths
+	prpaths = projectpaths.ProjectPaths(entity['projectname'],
+										entity['seqname'],
+										entity['code'])
+	return prpaths
 
 def _shotpaths_from_selected(entity):
 	import qshot.projectpaths.shotpath as shotpath

@@ -21,8 +21,6 @@ PATH = Path
 LOGGING = True
 
 
-
-
 class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 	if LOGGING:
 		_log = loggers.getLogger('qshot.projectpaths.ProjectPaths')
