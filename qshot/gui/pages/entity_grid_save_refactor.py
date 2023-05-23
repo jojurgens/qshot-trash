@@ -114,12 +114,9 @@ def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
 	self._log.debug('%s - Tell app to save stuff on %s/%s'
 	                % (self._logName, entity_type, ids))
 
-	columnConfig = self.COLUMNS.get(column)
-
 	if entity_type=='TaskGroup' and column in ('merged_label', 'merged_category'):
 		# Really havent figured this out yet, so just doing it here
 		# All the saving stuff needs an absolutely total refactor anyway
-		multiSaveMegaRefactorOhNo = True
 		result = api.set_column_value(entity_type = 'TaskGroup',
 		                              ids = ids,
 		                              column = 'label' if column=='merged_label' else 'category',

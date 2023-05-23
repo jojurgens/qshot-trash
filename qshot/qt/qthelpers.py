@@ -90,7 +90,7 @@ def makeColor(arg):
 		return arg.color()
 
 def makeBrush(arg):
-	return QtGui.QBrush(makColor(arg))
+	return QtGui.QBrush(makeColor(arg))
 
 def setTextColor(widget, color):# helpers
 	'''Set text color (QPalette) on widget.
@@ -299,12 +299,17 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 				widget.setCurrentIndex(i)
 				sat_value = True
 				break
-		if not sat_value and addMissing is not False:
+		if not sat_value:
+			if addMissing is False:
+				raise ValueError('Unknown combo value: %s' % value)
+			elif addMissing is None:
+				qshot.RAISE_HELL('Unknown combo value: %s' % value)
+
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.
 			if addMissing is None:
 				LOG.info('qth.setComboValue - adding new value to %s: %s'
-				         % ( widget.objectName(), value))
+						 % ( widget.objectName(), value))
 			if not comboItems:
 				widget.insertItem(0, '')
 				widget.insertItem(1, value)
@@ -312,6 +317,7 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 			else:
 				widget.insertItem(len(comboItems), value)
 				widget.setCurrentIndex(len(comboItems))
+
 	if blockSignals:
 		widget.blockSignals(signalsBlocked)
 

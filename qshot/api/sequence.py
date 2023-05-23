@@ -39,10 +39,14 @@ def create_sequence(code        = '',
 
 	if assert_unique and project.id is not None:
 		assets_w_same_code = db.execute_query(
-		    "SELECT id, code from Sequence where code='%s' and project_id=%s" % (code, project.id))
+		    "SELECT id, code from Sequence where code='%s' and project_id=%s"
+			% (code, project.id)
+		)
 		if assets_w_same_code:
-			raise base.UniqueNameError("A Sequence named '%s' already exists on project '%s'"
-			                           % (code, project.code))
+			raise base.UniqueNameError(
+				"A Sequence named '%s' already exists on project '%s'"
+				% (code, project.code)
+			)
 
 	ARGS = {}
 	columns = m.Sequence.columns()
@@ -73,9 +77,11 @@ def set_length(projectname, seqs=None, commit=True,
 
 	changes = []
 	if not seqs:
-		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-			                   joinedload=['shots'],
-							   precommit=precommit)
+		seqs = m.Sequence.find(
+			m.Sequence.projectname==projectname,
+			joinedload=['shots'],
+			precommit=precommit
+		)
 
 	for seq in seqs:
 		if randomize:

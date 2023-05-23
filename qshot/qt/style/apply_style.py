@@ -25,11 +25,12 @@ def applyQshotStyle(widget = None,
 	as possible in the application's life cycle. If you run this after having
 	built the gui, it may take a very long time.
 	"""
-	if widget is None \
-	   and not ('python' in _qshot_bootstrap.EXECUTABLE
-			or _qshot_bootstrap.EXECUTABLE=='rv'
-			or force):
-		# Nornmally, we apply style directly to QApllication, since that is
+	if widget is None and not (
+		'python' in _qshot_bootstrap.EXECUTABLE
+		or _qshot_bootstrap.EXECUTABLE == 'rv'
+		or force
+		):
+		# Normally, we apply style directly to QApllication, since that is
 		# faster than applying to a window with lots of children. But when
 		# running inside Maya, we need to apply directly to the window
 		return
@@ -50,9 +51,10 @@ def applyQshotStyle(widget = None,
 	    'total': 0
 	}
 	if _OTHER_STYLE:
-		# Trying out alternmative stylesheets
+		# Trying out alternative stylesheets
 		with open(_OTHER_STYLE, 'r') as f:
 			qss = f.read()
+			qapp = QtGui.QApplication.instance()
 			qapp.setStyleSheet(qss)
 			setPlastiqueFusion(qapp)
 			return
@@ -120,7 +122,7 @@ def applyQDarkStyleSheet(qt_version=QT_VERSION):
 	Apply QDarkStyleSheet (https://github.com/ColinDuquesnoy/QDarkStyleSheet).
 	This is completely incompatible with Qshot, so seriously, don't bother!
 	"""
-	import qdarkstyle
+	import qdarkstyle # type: ignore
 
 	if qt_version == 'PyQt4':
 		# using PyQt4 wrapper
@@ -128,7 +130,7 @@ def applyQDarkStyleSheet(qt_version=QT_VERSION):
 		style = qdarkstyle.load_stylesheet_pyqt()
 
 	elif qt_version == 'PySide2':
-		from PySide2.QtWidgets import QApplication
+		from PySide2.QtWidgets import QApplication # type: ignore
 		style = qdarkstyle.load_stylesheet_pyside2()
 
 	tm = time.time()
@@ -140,7 +142,7 @@ def setPlastiqueFusion(qapp):
 	if _QT5:
 		qapp.setStyle('Fusion')
 	elif '-motif' in sys.argv:
-		qapp.setStyle('Motif')
+		qapp.setStyle('Motif') # Qt4 only!
 	else:
 		qapp.setStyle('Plastique')
 

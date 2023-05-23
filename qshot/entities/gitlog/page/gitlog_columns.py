@@ -1,8 +1,5 @@
 # coding: utf-8
 
-import json, pprint
-from datetime import date, timedelta
-import qshot
 from qshot import qgrid
 from qshot.qt import QtGui, Qt
 import qshot.icons2 as qicons
@@ -10,7 +7,6 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.entities.gitlog.page.gitlog_config as conf
 
 
-import qshot.icons2 as QIcons
 TT_ICON = qicons.logos.tripletex_16.QPixmap
 FM_ICON = qicons.logos.filemaker_16.QPixmap
 

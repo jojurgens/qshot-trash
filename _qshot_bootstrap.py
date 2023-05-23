@@ -446,8 +446,7 @@ _BACKGROUND_IMPORTS = False
 
 def background_import(no_thread=False):
 	"""
-	Connect to the database and import Qshot and Qload in a QThread,
-	for slightly faster loading in Maya. ::
+	Import Qshot and Qload in a QThread, for slightly faster loading in Maya. ::
 
 	   from qshot.qt import QtGui
        qapp = QtGui.QApplication([])
@@ -475,22 +474,30 @@ def background_import(no_thread=False):
 		def run(self):
 			self.tm_total = time.time()
 			self.tm = time.time()
-			import qshot
-			self._print_time(qshot)
-			import qshot.api
-			self._print_time(qshot.api)
 			import qshot.application
 			self._print_time(qshot.application)
 			import qshot.gui.main
 			self._print_time(qshot.gui.main)
-			import qload.gui.window as pub
-			self._print_time(pub)
+			import qshot.gui.pages.entity_page
+			self._print_time(qshot.gui.pages.entity_page)
+			import qshot.entities.shot.page.shot_page
+			self._print_time(qshot.entities.shot.page.shot_page)
+			import qshot.entities.asset.page.asset_page
+			self._print_time(qshot.entities.asset.page.asset_page)
+			import qshot.entities.task.page.task_page
+			self._print_time(qshot.entities.asset.page.asset_page)
+			import qshot.entities.version.page.version_page
+			self._print_time(qshot.entities.version.page.version_page)
+			import qshot.apps.qclock.app
+			self._print_time(qshot.apps.qclock.app)
+			import qload.launch
+			self._print_time(qload.launch)
 
-			qshot.api.execute_query('SHOW PROCESSLIST')
-			print('Qshot background import - API CONNECT: {0:<5} {1:<5}'
-			       .format(str(round(time.time()-self.tm,3)).rjust(5),
-			               '(%s)'%round(time.time()-self.tm_total,3)))
-
+			#qshot.api.execute_query('SHOW PROCESSLIST')
+			#print('Qshot background import - API CONNECT: {0:<5} {1:<5}'
+			#       .format(str(round(time.time()-self.tm,3)).rjust(5),
+			#               '(%s)'%round(time.time()-self.tm_total,3)))
+            #
 			print('Qshot background import - TOTAL TIME: {1:<5}'
 			       .format(str(round(time.time()-self.tm,3)).rjust(5),
 			               '(%s)'%round(time.time()-self.tm_total,3)))
@@ -501,6 +508,7 @@ def background_import(no_thread=False):
 			                                         x))
 			#time.sleep(5)
 			self.tm = time.time()
+
 	global _BACKGROUND_IMPORTS
 	if not _BACKGROUND_IMPORTS:
 		thread = BackgroundImportThread()
@@ -508,7 +516,7 @@ def background_import(no_thread=False):
 		if no_thread:
 			thread.run()
 		else:
-			thread.start()
+			thread.run()
 		_BACKGROUND_IMPORTS = True
 		return thread
 
@@ -646,3 +654,7 @@ def validate_install():
 
 if __name__ == '__main__':
 	validate_install()
+	background_import()
+	from qshot.qt.QtGui import QApplication
+	qapp = QApplication([])
+	qapp.exec_()
