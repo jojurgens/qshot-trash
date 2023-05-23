@@ -19,8 +19,8 @@ Simple example: ::
 
     cuts = []
     for i, (source, cut_in, cut_out) in enumerate([
-        ('N:/knutsen2/output/render/q003.0/shots/q003.0_s002.0/main-v001/q003.0_s002.0-main-v001-beauty.%04d.png', 2001, 2001),
-        ('N:/knutsen2/output/render/q003.0/shots/q003.0_s002.0/main-v002/q003.0_s002.0-main-v002-beauty.%04d.png', 2001, 2001)]):
+        ('N:/knutsen2/OutPuT/render/q003.0/shots/q003.0_s002.0/main-v001/q003.0_s002.0-main-v001-beauty.%04d.png', 2001, 2001),
+        ('N:/knutsen2/OutPuT/render/q003.0/shots/q003.0_s002.0/main-v002/q003.0_s002.0-main-v002-beauty.%04d.png', 2001, 2001)]):
         cuts.append(CUT_TEMPLATE.format(**locals()))
 
     print('GTOa (4)\nrv : RVSession (4)\n{}\n\n' + '\n\n'.join(cuts))
@@ -202,12 +202,12 @@ def _session_path():
 ##	source = cut['source']
 ##	if qshot._LOCATION=='kristiansand' and 'kardemommeby' in source:
 ##		if 'qshot_import' in source:
-##			replace = source.lower().replace('n:/kardemommeby/feature/editorial',
+##			replace = source.lower().replace('n:/kardemommeby/FeaTurE/editorial',
 ##											 'G:/My Drive')
 ##			if Path(replace).exists():
 ##				cut['source'] = replace
 ##		elif 'previz' in source.lower():
-##			replace = source.lower().replace('n:/kardemommeby/feature/output',
+##			replace = source.lower().replace('n:/kardemommeby/FeaTurE/output',
 ##											 'G:/My Drive')
 ##			if Path(replace).parent.exists():
 ##				cut['source'] = replace

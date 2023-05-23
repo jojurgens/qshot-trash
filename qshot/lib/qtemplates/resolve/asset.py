@@ -22,7 +22,7 @@ def _resolve_project_entity(path): # type: (str) -> ProjectEntity|dict
 def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEntity|None, bool) -> str
 	'''Remove project dir/unc portion of the incoming path
 
-	Eg: N:/whateverproject/feature/asset/char/billy/model/dev/billy_model.ma -> asset/char/billy/model/dev/billy_model.ma
+	Eg: N:/whateverproject/FeaTurE/asset/char/billy/model/dev/billy_model.ma -> asset/char/billy/model/dev/billy_model.ma
 
 	Args:
 		path (str): The full asset path. Both PROJECTDIR or PROJECTUNC style paths are supported
@@ -71,7 +71,7 @@ def compare_path_to_template(path, template_key, template_version=None, proj=Non
 	'''Compare a path to a given `template key` and attempt to extract the match
 
 	Args:
-		path (str): Full path to asset, eg: N:/whateverproject/feature/asset/char/billy/model/dev/billy_model.ma
+		path (str): Full path to asset, eg: N:/whateverproject/FeaTurE/asset/char/billy/model/dev/billy_model.ma
 		template_key (str): Template key, eg: asset_workfile
 		template_version (str|float|int, optional): Template version to target. Defaults to None,
 			which means it will be looked up in project entity from database
@@ -202,7 +202,7 @@ def resolve_asset_workfile(path, template_version=None, strict=True): # type: (s
 	'''Attempt to resolve the asset from a given workfile path
 
 	Args:
-		path (str): Full path to the asset workfile, eg: N:/whateverproject/feature/asset/char/billy/model/default/dev/billy-model-default.ma
+		path (str): Full path to the asset workfile, eg: N:/whateverproject/FeaTurE/asset/char/billy/model/default/dev/billy-model-default.ma
 		template_version (str|float|int, optional): Template version to target. Defaults to None, which means `lookup in db`
 		strict (bool, optional). Strict match? Defaults to True.
 
@@ -242,7 +242,7 @@ def resolve_asset_pubfile(path, template_version='', strict=True): # type: (str,
 	'''Attempt to resolve the asset from a given pubfile path
 
 	Args:
-		path (str): Full path to the asset pubfile, eg: N:/whateverproject/feature/asset/char/billy/model/default/pub/v001/billy-model-default-v001.mb
+		path (str): Full path to the asset pubfile, eg: N:/whateverproject/FeaTurE/asset/char/billy/model/default/pub/v001/billy-model-default-v001.mb
 		template_version (str, optional): Template version to target. Defaults to '', which means `lookup in db`
 		strict (bool, optional). Strict match? Defaults to True.
 

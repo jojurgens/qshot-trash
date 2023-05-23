@@ -1,14 +1,11 @@
 from __future__ import print_function
 from __future__ import division
-import os, time
+from qshot.qsix import unicode, basestring, map2
+import os
 from UserList import UserList
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.pathstr import splitnum
 from qshot.lib.dicts import sdict
-import qshot.config as CONFIG
-from qshot.qsix import unicode
-from qshot.qsix import basestring
-from qshot.qsix import map2
 
 FILETYPES = ['jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff'] # make this a global config
 
@@ -259,7 +256,7 @@ class GetImSeqs(UserList):
 
 if __name__=='__main__':
 
-	start = r'N:\kardemommeby\feature\output\comp'
+	start = '/foo'
 	walker = GetImSeqs(start)
 	for f in walker.scan():
 		print(f.name, f.cut_in, f.cut_out, f.thumbnail)

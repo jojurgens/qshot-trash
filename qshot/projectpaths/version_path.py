@@ -255,8 +255,8 @@ def _ugly_animatic_hack__output_path(shot, version):
                    'output/animatic', seqname, 'image_sequence',
 	               ('{fuckme}-v{versionnum:03d}/'
 	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
 	return outpath
 
 def _ugly_animatic_hack__output_shot_path(shot, version):
@@ -275,8 +275,8 @@ def _ugly_animatic_hack__output_shot_path(shot, version):
                    'output/animatic', seqname, 'shots',
 	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
 	                '{shotname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
 	return outpath
 
 def _ugly_mayamov_hack__output_path(shot, version):

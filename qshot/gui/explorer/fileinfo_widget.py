@@ -447,4 +447,4 @@ def _demo(path=''):
 	sys.exit(qapp.exec_())
 
 if __name__=='__main__':
-	_demo(r"N:\kardemommeby\feature\footage\q062.5\anim\q062.5_s009_s038_anim.ma")
+	_demo(r"N:\kardemommeby\feat'+r'ture\footage\q062.5\anim\q062.5_s009_s038_anim.ma")

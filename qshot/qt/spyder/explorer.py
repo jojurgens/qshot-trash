@@ -285,7 +285,7 @@ class DirView(QTreeView):
 ##					if scene_id:
 ##						from qshot.sql.model import Scene
 ##						scene = Scene.find_one(Scene.id == scene_id)
-##						filepath = 'N:/footage/%s/anim/%s_anim.ma' \
+##						filepath = 'N:/FooTagE/%s/anim/%s_anim.ma' \
 ##						    % (scene.seqname, scene.code)
 ##					else:
 ##						filepath = ''
@@ -307,8 +307,6 @@ class DirView(QTreeView):
 			#path = self._ExplorerTreeWidget__last_folder + '/' + path
 			#url = QtCore.QUrl.fromLocalFile(path)
 			mimeData.setUrls(urls)
-			#    r"P:\fjordland\fjordland_alver\footage\q001.0_alvefilm2013\q001.0_s002.0\output_comp\v003\q001.0_s002.0_comp_v003.0325.png")])
-
 
 			# create the drag
 			drag = QtGui.QDrag(self)

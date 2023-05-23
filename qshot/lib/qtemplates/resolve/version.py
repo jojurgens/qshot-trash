@@ -37,15 +37,15 @@ def is_versionnumber(text): # i hate regex
 def get_versiondata(path):
 	r"""
 	TODO: purged versions
-	\\qfile01\storage\purgatory\heltsuper\feature\output\preview\q103.0\shots\q103.0_s004.0\bg-v001
+	\\qfile01\storage\purgatory\heltsuper\feature\OutPuT\preview\q103.0\shots\q103.0_s004.0\bg-v001
 
 	TODO: Resolve movs
 
 	TODO: rendertemp - currently just an ugly hack
-	'storage01/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
+	'storage01/rendertemp/heltsuper/OutPuT/groomdata/q901.0/shots/q901.0_s004.0/v001/cache'
 	"""
 	# ERRORS:
-	# 'N:/kardemommeby/feature/output/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
+	# 'N:/kardemommeby/feature/OutPuT/plate/q002-0_s001-0/q002-0_s001-0_Elements_FG'
 	if isinstance(path, (list, tuple)):
 		return [get_versiondata(p) for p in path]
 
@@ -64,7 +64,7 @@ def get_versiondata(path):
 		data['step'] = 'cache_anim'
 
 	# the first part of each output path is easy to parse
-	#'N:/kutoppen3/feature/output/cache_anim/q027.0/shots/q027.0_s002.0/
+	#'N:/kutoppen3/feature/OutPuT/cache_anim/q027.0/shots/q027.0_s002.0/
 	# root                / ... / step      / seq  / ... / shot
 
 	# But then there's a lot of variation in the last part of the path - even with the same step

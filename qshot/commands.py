@@ -26,7 +26,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 	Returns the path to an asset's Qshot thumbnail.::
 
 	  >>> get_asset_thumbnail('knutsen', 'amanda')
-	  'S:/pipeline/qshot_storage2/thumbnails/knutsen/Asset/4217/thumbnail_320.png'
+	  'S:/pipeline/qshot_storage2/thumbnails/knutsen/asset/4217/thumbnail_320.png'
 	"""
 	from qshot.sql.model import Asset
 

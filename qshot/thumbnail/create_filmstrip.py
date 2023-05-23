@@ -405,8 +405,6 @@ class CreateThumbnailFilmstrip(object):
 					gapsize, frames, framenums = 1, [], []
 				else:
 					try:
-						# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
-						# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
 						frames = [self.path % i
 							      for i in range2(ent.source_in, ent.source_out+1)[0::gapsize]]
 						framenums = range2(ent.source_in, ent.source_out+1)[0::gapsize]
@@ -480,8 +478,6 @@ class CreateThumbnailFilmstrip(object):
 					break
 		if not source:
 			qshot.thumbnail._ERRORS['filmstrip source missing'].append(self)
-			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
-			# folder contains v001 png but v002 exr
 			if self.error_handling == 'report':
 				try:
 					qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')

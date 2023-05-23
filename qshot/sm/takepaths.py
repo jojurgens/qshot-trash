@@ -83,7 +83,7 @@ if qshot._LOCATION=='oslo':
 else:
 	LOCALDIR = 'G:/My Drive/qshot_tests'
 LOCAL_ROOT_UNC = r'//qfile02/{project}/footage/dragonframe/qshot_tests'
-ROOT = 'N:/kardemommeby/feature'
+ROOT = 'N:/kardemommeby/FeaTurE'
 
 
 

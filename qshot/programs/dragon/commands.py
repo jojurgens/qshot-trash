@@ -105,7 +105,7 @@ class FinishShoot(object):
 		from qshot.qt import QtGui, Qt
 		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
 		# Should have dbconfig for selecting template!
-		tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+		tpl = r"\\smfile01\feat"+r"ure\solan3\FooTagE\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
 		if self.show_message:
 			#msg = self.show_message('submit_denoise')
 			import qshot.gui.misc

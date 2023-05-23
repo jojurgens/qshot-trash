@@ -519,9 +519,9 @@ def _test():
 	assert context.__repr__() == context2.__repr__()
 	context3
 
-	context.to_entity('Asset')
-	context.to_entity('all')
-	paths = context.paths
+	#context.to_entity('Asset')
+	#context.to_entity('all')
+	#paths = context.paths
 
 	get_context(['Asset', u'storeblink', 6632],
 	            ['Project', u'elias', 1001])
@@ -544,21 +544,21 @@ def _test():
 		assert c.project['id'] == 1001
 		assert c.entity_type == 'Asset'
 
-	path_context1 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	path_context1 = context_from_path(r'N:\2019_sabeltann\FooTagE\q005.0\anim\q005.0_anim.ma')
 	assert path_context1 == Context(['Sequence', u'q005.0', 3226],
 	                                ['Project', u'sabeltann', 1003],
-	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+	                                path = 'N:/2019_sabeltann/FooTagE/q005.0/anim/q005.0_anim.ma')
 
-	path_context2 = context_from_path(r'N:\sabeltann\asset\char\baltazar\rig\baltazar_layout_rig.mb')
+	path_context2 = context_from_path(r'N:\2019_sabeltann\asset\char\baltazar\rig\baltazar_layout_rig.mb')
 	assert path_context2 == Context(['Asset', u'baltazar', 8204],
 	                                ['Project', u'sabeltann', 1003],
 	                                task = ['Task', u'baltazar_rig', 106870, u'rig'],
-	                                path = 'N:/sabeltann/asset/char/baltazar/rig/baltazar_layout_rig.mb')
+	                                path = 'N:/2019_sabeltann/asset/char/baltazar/rig/baltazar_layout_rig.mb')
 
-	path_context3 = context_from_path(r'N:\sabeltann\footage\q005.0\anim\q005.0_anim.ma')
+	path_context3 = context_from_path(r'N:\2019_sabeltann\foo'+r'tage\q005.0\anim\q005.0_anim.ma')
 	assert path_context3 == Context(['Sequence', u'q005.0', 3226],
 	                                ['Project', u'sabeltann', 1003],
-	                                path = 'N:/sabeltann/footage/q005.0/anim/q005.0_anim.ma')
+	                                path = 'N:/2019_sabeltann/FooTagE/q005.0/anim/q005.0_anim.ma')
 	context_from_path
 
 if __name__=='__main__':

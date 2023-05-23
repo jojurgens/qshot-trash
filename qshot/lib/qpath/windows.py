@@ -58,12 +58,12 @@ def hardlink(this, other):
 ##	win32file.CreateHardLink(filename2, filename1, None)
 ##	print(filename1 +' '+ filename2 +'\n' + samefile(filename1, filename2))
 ##
-##	filename1 = r"N:\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-##	filename2 = r"E:\_sync\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	filename1 = r"N:\knutsen2\OutPuT\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	filename2 = r"E:\_sync\N\knutsen2\OutPuT\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
 ##	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
 ##
-##	#filename2 = r"\\joju\N\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
-##	filename2 = r"\\qfile02\knutsen2\output\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	#filename2 = r"\\joju\N\knutsen2\OutPuT\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
+##	filename2 = r"\\qfile02\knutsen2\OutPuT\comp\q008.0\shots\q008.0_s003.0\v001\q008.0_s003.0_comp_v001.03001.jpg"
 ##	print(filename1+' '+filename2 + '\n' + samefile(filename1, filename2))
 ##
 ##def test_hardlink():

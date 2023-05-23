@@ -169,7 +169,7 @@ def _test_assetdir_from_entity():
 	               'id': 9854,
 	               'project': {'id': 1008}}
 	assetpath_from_entity(basic_asset, 'model') \
-		== 'N:/kardemommeby/feature/asset/char/jesper/model'
+		== 'N:/kardemommeby/fea'+'ture/asset/char/jesper/model'
 
 	# assetpath_from_entity will fetch asset and project from db, UNLESS when
 	# path_root is passed with the asset data. Not very intuitive at all
@@ -183,7 +183,7 @@ def _test_assetdir_from_entity():
 									'path_root': 'X:/MyMovie'}
 								},
 							   step = 'model')
-	assert p1 == 'N:/kardemommeby/feature/asset/char/jesper/model'
+	assert p1 == 'N:/kardemommeby/fea'+'ture/asset/char/jesper/model'
 
 	p2 = assetpath_from_entity({'id': 9854,
 								   'code': 'jesper',

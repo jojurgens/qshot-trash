@@ -10,7 +10,7 @@ __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo
 if __name__=='__main__':
 	import time
 	from qshot.programs.maya.scene import MayaScene
-	mf = MayaScene(r"N:\kardemommeby\feature\footage\q004.0\anim\q004.0_anim.ma")
+	mf = MayaScene(r"N:\kardemommeby\FeaTurE\footage\q004.0\anim\q004.0_anim.ma")
 	requires = mf.getRequires()
 
 	##shots = mf.getShots()
@@ -139,7 +139,7 @@ class _ProjectFile(Path):
 class MayaScene(Path):
 	'''Represents a Maya scene file. ::
 
-	  mf = pf.MayaScene('N:/knerten_03/footage/q003.0/s015.0/anim/q003.0_s015.0_anim.ma')
+	  mf = pf.MayaScene('N:/knerten_03/FooTagE/q003.0/s015.0/anim/q003.0_s015.0_anim.ma')
 	  mf.all(False)
 	  mf.isOpen()
 	  mf.getRange()

@@ -75,7 +75,7 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 
 	if not self.path_template:
 		# Use template system to get the render output path -
-		# eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
+		# eg G:/hakkebakke/FeaTurE/q001.0/shots/q001.0_s004.0/OutPuT_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 		step = 'render' if self.step=='preview' else self.step # cheap ugly hack
 		tpl = get_path_template(self.projectname,
 								self.seqname,
@@ -83,7 +83,7 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 								step,
 								projectdir=projectdir)
 
-		#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
+		#"N:\knutsen2\OutPuT\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 		# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
 		# # This is gonna be a mess
 		if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d',
@@ -97,8 +97,8 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 		self.path_template = tpl
 
 	renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
-	# N:/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main
-	#N :/spermageddon/feature/output/crowdsim/q020.0/shots/q020.0_s002.0/main/v001/preview
+	# N:/spermageddon/FeaTurE/OutPuT/crowdsim/q020.0/shots/q020.0_s002.0/main
+	#N :/spermageddon/FeaTurE/OutPuT/crowdsim/q020.0/shots/q020.0_s002.0/main/v001/preview
 
 	self.metadata['path_template'] = self.path_template
 
@@ -124,8 +124,8 @@ def get_subdirs(step, renderdir, dirname_match):
 	# this ugly way to preserve diffing until refactor is done
 	if step in ('cache_anim', 'assetsim'):
 		# This was changed on Kardemomme and is now the new default:
-		# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
-		# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
+		# OLD: N:/kutoppen3/FeaTurE/OutPuT/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
+		# NEW: N:/kutoppen3/FeaTurE/OutPuT/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
 
 		render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
 		if not render_subdirs[0].exists():
@@ -190,9 +190,9 @@ def	find_filesystem_versions(step, # type: str
 		},
 		minimum_length = 1,
 		render_subdirs = [
-			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup',
-			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001',
-			'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy'
+			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/backup',
+			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001',
+			'G:/hakkebakke/FooTagE/q001.0/shots/q001.0_s004.0/OutPuT_comp/v001 - Copy'
 		],
 		step = 'comp'
 	)

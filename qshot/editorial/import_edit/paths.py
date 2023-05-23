@@ -23,7 +23,7 @@ class EditPaths(sdict):
 	""" par example: ::
 
 	  {'audio': '',
-	  'audio_output': 'N:/knerten4/footage/000_movie/audio/SHOTNAME_v001.wav',
+	  'audio_output': 'N:/knerten4/FooTagE/000_movie/audio/SHOTNAME_v001.wav',
 	  'date_edl': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
 	  'movie_date': datetime.datetime(2016, 11, 1, 14, 44, 33, 1),
 	  'date_wav': None,

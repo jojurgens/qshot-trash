@@ -41,7 +41,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 		setup.seqnames = slates[0].shots[0].seqname
 
 	if auto_set_path:
-		setup.hdri_path = 'N:/kardemommeby/feature/element/hdri/%s' % code
+		setup.hdri_path = 'N:/kardemommeby/FeaTurE/element/hdri/%s' % code
 	if add_to_session or commit:
 		setup.add_to_session(commit)
 

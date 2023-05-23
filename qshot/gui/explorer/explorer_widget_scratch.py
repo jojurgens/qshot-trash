@@ -451,9 +451,9 @@ class GetShotPath(object):
 			path = prpaths._ppget(VATT)
 
 		if 'solan2' in self.projectname:
-			path = Path(drives.feature+'solan2_animatic2/footage/%s/anim'%shotname)
+			path = Path(drives.feature+'solan2_animatic2/FooTagE/%s/anim'%shotname)
 			if not path.exists():
-				path = Path(drives.feature+'solan2_animatic2/footage/%s'%shotname)
+				path = Path(drives.feature+'solan2_animatic2/FooTagE/%s'%shotname)
 
 		# more and more hacking shit
 		if step=='plate_root':

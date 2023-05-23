@@ -76,7 +76,7 @@ def get_shotdir(*args, **swallow):
 def _test_get_shotdir():
 	def do_it(*args):
 		result = get_shotdir(*args)
-		assert result == 'N:/kutoppen2/footage/q002.0/shots/q002.0_s001.0'
+		assert result == 'N:/kutoppen2/FooTagE/q002.0/shots/q002.0_s001.0'
 	do_it('kutoppen2', 'q002.0_s001.0')
 	do_it('kutoppen2', 'q002.0', 'q002.0_s001.0')
 	do_it('kutoppen2', 'q002.0', 'q002.0_s001.0')

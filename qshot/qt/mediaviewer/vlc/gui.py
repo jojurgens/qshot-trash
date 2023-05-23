@@ -464,8 +464,7 @@ if __name__ == "__main__":
 	                 'filmstrip_framenums': [1501, 1504, 1507, 1510, 1513, 1516, 1519, 1522, 1525, 1528, 1531, 1534, 1537, 1540, 1543, 1546],
 	                 'filmstrip_created_at': datetime.datetime(2017, 12, 28, 13, 0, 20, 891000),
 	                 'thumbnail_path': (qshot.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_thumbnail_%i.jpg'),
-	                 'source_out': 1546L, 't-rev': '2.6.10g', 'filmstrip_path': (qshot.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
-	                 'source_in': 1501L, 'thumbnail_sourceframe': 1525, 'source': (u'N:/kutoppen/footage/q032.0/shots/q032.0_s003.0/output_comp/v001/q032.0_s003.0_comp_v001.%04d.jpg'),
+	                 'filmstrip_path': (qshot.STORAGE + '/thumbnails/kutoppen/Version/83009/q032.0_s003.0_filmstrip_%i.jpg'),
 	                 'ext': u'jpg', 'filmstrip_gapsize': 3L, 'filmstrip_frames': 16}"""
 
 	player.gui.filmStripWidget.setThumbnail({'_thumbnail':_thumbnail})

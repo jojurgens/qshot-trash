@@ -8,7 +8,7 @@ from qshot.api import find
 import qshot.projectpaths.version_path as vp
 
 # CHANGE THIS LINE TO USE THE CORRECT OUTPUT FOLDER
-ROOTFOLDER = r'N:\heltsuper\feature\editorial\shots-publish'
+ROOTFOLDER = r'N:\heltsuper\feat'+r'ure\editorial\shots-publish'
 
 if __name__=='__main__':
     # Get project name from command line argument

@@ -1,5 +1,35 @@
 from __future__ import print_function
 
+
+
+if __name__=='__main__':
+	import sys, time
+	tm = time.time()
+	from qshot.lib.gmail import GMail, Message
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	# (self,subject,to,cc=None,bcc=None,text=None,html=None,
+	#             attachments=None, sender=None, reply_to=None):
+	from email.mime.image import MIMEImage
+	attachment = r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png"
+	fp = open(attachment, 'rb')
+	img = MIMEImage(fp.read())
+	fp.close()
+
+	msg = Message(to = 'Jo Jurgens <jojurgens@gmail.com',
+		          cc = 'FuckFace <jo@qvisten.no',
+		          subject = 'Qshot says hello',
+		          text = 'This is a test of sending email with Python. Please reply to see if it works.',
+		          html = '<h2>Shitface</h2><pre>Cockface ugly sucker</pre>',
+		          attachments = [img],
+		          sender = 'Qshot <qshotmail@gmail.com>',
+		          reply_to = 'HeyHo <thefrogflip@gmail.com',
+		          )
+
+	gmail.send(msg)
+	print('Done', round(time.time()-tm, 3))
+	sys.exit(1)
+
+
 import logging
 import multiprocessing
 import multiprocessing.queues
@@ -267,28 +297,3 @@ class GMailHandler(logging.Handler):
 
 	def __del__(self):
 		self.close()
-
-if __name__=='__main__':
-	import time
-	tm = time.time()
-	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-	# (self,subject,to,cc=None,bcc=None,text=None,html=None,
-	#             attachments=None, sender=None, reply_to=None):
-	from email.mime.image import MIMEImage
-	attachment = r"C:\QVISTEN\solan2\footage\q040.0\shots\q040.0_s003.0\take\q040-0_s003-0.dgn\q040-0_s003-0_Take_anim1-t1\q040-0_s003-0_anim1-t1_feed\hq\q040-0_s003-0_anim1-t1_X1_0001.jpg"
-	fp = open(attachment, 'rb')
-	img = MIMEImage(fp.read())
-	fp.close()
-
-	msg = Message(to = 'Jo Jurgens <jojurgens@gmail.com',
-		          cc = 'FuckFace <jo@qvisten.no',
-		          subject = 'Qshot says hello',
-		          text = 'This is a test of sending email with Python. Please reply to see if it works.',
-		          html = '<h2>Shitface</h2><pre>Cockface ugly sucker</pre>',
-		          attachments = [img],
-		          sender = 'Qshot <qshotmail@gmail.com>',
-		          reply_to = 'Homo <thefrogflip@gmail.com',
-		          )
-
-	gmail.send(msg)
-	print('Done', round(time.time()-tm, 3))
