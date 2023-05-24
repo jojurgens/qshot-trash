@@ -498,8 +498,8 @@ def test_database_connection(parent):
 	##	    'Something went wrong. Please enter the database password'
 	##	)
 	##	qshot.database_config().set_password(pw)
-	if qshot._PY3:
-		return True
+	#if qshot._PY3:
+	#	return Tru
 	from qshot.sql.helpers import _sq_exe
 	if qshot.database_config().sqlite:
 		return True
@@ -524,10 +524,12 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	import qshot.qt.widgets.dialogs as dialogs
 
 	if what=='commit':
-		message = message or ('Qshot lost connection to the database. If you were in the middle '
-		                      'of writing something, this has probably not been saved.\n\n'
-		                      'Qshot will now try to reconnect to the database. '
-		                      'If the problem continues, please restart.')
+		message = message or (
+			'Qshot lost connection to the database. If you were in the middle '
+			'of writing something, this has probably not been saved.\n\n'
+			'Qshot will now try to reconnect to the database. '
+			'If the problem continues, please restart.'
+		)
 	elif what=='connection':
 		if os.name=='posix' or 'dev' in __file__:
 			message = (
@@ -540,7 +542,8 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 			)
 
 			if trace:
-				message += ' <br><br>Please send a screengrab of this to pipe:<br><i>%s</i>' % trace[-1]
+				message += (' <br><br>Please send a screengrab of this to pipe:'
+							'<br><i>%s</i>' % trace[-1])
 
 			message = message
 
@@ -558,13 +561,13 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 		message = repr(message)
 
 	win = dialogs.MegaDialog(parent,
-	                          title = 'Database Error',
-	                          message = message,
-	                          height = 200,
-	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          showOk = True,
-	                          showCancel = False,
-	                          offerRestart = False)
+							 title = 'Database Error',
+							 message = message,
+							 height = 200,
+							 text = 'Original error message:\n' + '\n'.join(trace),
+							 showOk = True,
+							 showCancel = False,
+							 offerRestart = False)
 	win.exec_()
 
 

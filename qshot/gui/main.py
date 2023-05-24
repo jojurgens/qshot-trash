@@ -178,15 +178,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		tm = time.time()
 
-		# make sure database connection works. If not, an error message will be
-		# shown, and the mainWindow won't be built
-		if qshot.qt.QT_VERSION != 'PyQt5':
-			check_db = misc.test_database_connection(self)
-			if not check_db:
-				_SPLASHSCREEN.hide()
-				self.DATABASE_ERROR = True
-				return
-
 		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
@@ -277,9 +268,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEBUGMODE:
-			windowTitle = ('{title} (startup: {startup:.1f})'
-			               .format(title = self._windowTitle,
-			                       startup = self.app.gui._timing['startup']))
+			windowTitle = (
+				'{title} (startup: {startup:.1f})'
+				.format(
+					title = self._windowTitle,
+					startup = self.app.gui._timing['startup']
+				)
+			)
 			self.setWindowTitle(windowTitle)
 			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
@@ -288,7 +283,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		if not qshot.qt.isdeleted(_SPLASHSCREEN):
+		if not (getattr(self, '_splashsScreenDeleted', False)
+				and not qshot.qt.isdeleted(_SPLASHSCREEN)):
 			_SPLASHSCREEN.hide()
 
 		# Repaint the window in order to show it before load starts -
@@ -632,7 +628,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			qshot.startup.check_drive_mapping(self)
+			if 1:#not qshot.startup.check_drive_mapping(self, _SPLASHSCREEN):
+				self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
 		self._log.debug('')

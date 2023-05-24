@@ -1,7 +1,4 @@
 from __future__ import print_function, division
-__all__ = ['LoggedInUser',
-           'get_environment',
-          '_set_session_data']
 
 import os, sys
 import datetime as dt
@@ -389,7 +386,7 @@ def get_environment(sys_path=True, minimal=False):
 				data.pop(k)
 	return data
 
-def check_drive_mapping(mainWindow): # qvisten specific
+def check_drive_mapping(mainWindow, splashscreen=None): # qvisten specific
 	import qshot
 	if os.name != 'nt' or qshot._LOCATION == 'jo_at_home':
 		return
@@ -400,7 +397,9 @@ def check_drive_mapping(mainWindow): # qvisten specific
 		if not os.path.exists(drive):
 			missing.append(drive)
 
-	if missing:
+	if 1 or missing:
+		if splashscreen:
+			splashscreen.hide()
 		what_fails = []
 		if 'P:/' in missing:
 			what_fails.append('Rv playback of commercials')
@@ -409,15 +408,21 @@ def check_drive_mapping(mainWindow): # qvisten specific
 		if 'N:/' in missing:
 			what_fails.append('Rv playback of feature films')
 
-		message = (('Could not connect to some drives (%s). This will make parts of '
-		           'Qshot fail, including %s.\n\n'
-		           'Please go to My Computer in Windows Explorer and double click '
-		           'all drives that have a red cross on them.\n\n'
-		           'If you can\'t connect to the drives, try to restart your computer -  '
-		           'then send a mail to support@hovedkvarteret.no if it still doesn\'t work.')\
-		           % (' '.join(missing), ', '.join(what_fails)))
+		message = (
+		    'Could not connect to some drives ({missing}). This will make parts of '
+		    'Qshot fail, including {what}.\n\n'
+		    "Please go to 'This PC' in Windows Explorer and double click "
+		    'all drives that have a red cross on them.\n\n'
+		    'If you can\'t connect to the drives, try to restart your computer -  '
+		    'then send a mail to support@hovedkvarteret.no if it still doesn\'t work.'
+		    .format(
+		        missing = ' '.join(missing),
+		        what = ', '.join(what_fails))
+		)
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(mainWindow, 'Error', message, QtGui.QMessageBox.Ok)
+		return False
+	return True
 
 
 def setup_ipython():
