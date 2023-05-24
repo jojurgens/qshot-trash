@@ -15,15 +15,12 @@ class ToolBar(toolbar3.ToolBar):
 
 	def _addToolBarItems(self):
 		qtw.PushButton(
-			self, '  Create Activities Beta ',
+			self, '  Create Activities ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = self.doDingDongDang,
 			icon = qicons.icons.bug.QIcon,
 			parentLayout = self.mainLayout
 		)
-
-		l = qtw.Label("  This panel is still in beta. Saving is disabled, unless your name is Arnfinn")
-		self.mainLayout.addWidget(l)
 
 	def doDingDongDang(self):
 		from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import make_dialog

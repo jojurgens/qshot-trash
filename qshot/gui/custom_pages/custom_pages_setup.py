@@ -44,8 +44,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		if qshot.USERNAME in qshot.config._GDPR:
 			self._addQCLockPages()
 
-		if qshot.config.QPROJECT_HEADER:
-			self._addQProjectPages()
+		#if qshot.config.QPROJECT_HEADER:
+		#	self._addQProjectPages()
 
 		qth.makeAction(self, '    ShittyFun',
 					   lambda: self._setPageHack('Skattefunn', None),
