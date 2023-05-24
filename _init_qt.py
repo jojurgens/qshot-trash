@@ -339,7 +339,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 					return qapp, None
 
 	# Resize the image if needed
-	if not _QT6:
+	if not _QT6 and splash_pix:
 		# figure out later
 		screenGeometry = QtGui.QDesktopWidget().screenGeometry()
 		if screenGeometry.width() < 2000 and max_dimensions!=(None, None):

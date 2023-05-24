@@ -224,7 +224,7 @@ def _get_qs_hours(user_id, # type int | long
 			except:
 				qshot.report_exception()
 				entry['date'] = dt.date(1975, 1, 3)
-			data['day_name'] = entry['date'].strftime('%a'),
+		data['day_name'] = entry['date'].strftime('%a')
 		data['week']     = entry['date'].isocalendar()[1]
 		rows.append(entry)
 

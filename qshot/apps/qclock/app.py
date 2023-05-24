@@ -609,7 +609,15 @@ class CallbackHell(object):
 			work = qshot.request('qclock/save_taskworks', params)
 		else:
 			work = write.save_taskworks(**params)
-		LOG.debug('Saved TaskWork %i' % work['id'])
+
+		if work:
+			LOG.debug('Saved TaskWork %i' % work['id'])
+		else:
+			LOG.critical('Not happy... NOT happy at ALL!')
+			self.window.showPopup('Something went wrong...',
+								  timeout=3000,
+								  parent=self.window.header)
+			self.refresh_context(tasks=True)
 
 		self._trigger_tidsbanken_sync(params)
 

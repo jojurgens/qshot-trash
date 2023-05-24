@@ -26,6 +26,9 @@ from .helpers import _capitalize as cap
 from . import helpers as sqh
 from . import config
 
+if qshot.TYPE_CHECKING:
+	import sqlalchemy.orm.decl_api
+
 
 if config.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -47,7 +50,7 @@ if config.FLASK_SQA_HACK:
 	DeclarativeBase = FLASK_SQA.Model
 	print('setup flask_sqlalchemy', round(time.time()-tm, 3))
 else:
-	DeclarativeBase = sq.declarative_base()
+	DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base
 
 
 class RequiredFieldMissing(Exception):
