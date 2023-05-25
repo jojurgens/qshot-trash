@@ -65,8 +65,7 @@ class TaskWorkFrame(QtGui.QFrame):
 	def buildPage(self, app):
 		"""Build a Qshot page for the panel's entity type"""
 		# Note: while most of QClock is designed to be a standalone as
-		# possible,  this part digs deep into Qshot's internal spaghetti.
-		# So wait for Jo to wake up if you get stuck here...
+		# possible, this part digs deep into Qshot's internal spaghetti.
 		args = {
 		    'auto_load': False,
 		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
@@ -323,12 +322,6 @@ class SummaryWidget(qtw.Widget):
 			self.mainLayout.setContentsMargins(0,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			#if qshot.DEBUGMODE:
-			#	from qshot.lib.qdebug.widgets import build_debugbar
-			#	self.debugBar = build_debugbar(self)
-			#	self.debugBar.setFixedWidth(145)
-			#	self.mainLayout.addWidget(self.debugBar)
-			#else:
 			qtw.Label('', width=380)
 
 			self.dayLabels = {}
@@ -342,8 +335,8 @@ class SummaryWidget(qtw.Widget):
 													width=50,
 													alignment = QtCore.Qt.AlignRight)
 			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
-											  QtGui.QSizePolicy.Expanding,
-											  QtGui.QSizePolicy.Fixed))
+													  QtGui.QSizePolicy.Expanding,
+													  QtGui.QSizePolicy.Fixed))
 
 	def contextChanged(self,
 					   context # type: Context

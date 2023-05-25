@@ -60,7 +60,7 @@ class QClockWindow(window.FunkyWindow):
 			url = ''
 
 		self.setWindowTitle(u'QClock %s %s %s'
-							% (qshot.__version__, py3, url)) # app._version, app._minor_version
+							% (qshot.__version__, py3, url))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
@@ -89,7 +89,7 @@ class QClockWindow(window.FunkyWindow):
 	def _setupQshotFrame(self, cls, layout):
 		widget = cls(self, self.app, self.app.user, self.app.date)
 		layout.addWidget(widget)
-		return widget
+		return widget # type: qshot.apps.qclock.gui.panels.ShinyNewGui
 
 	def contextChanged(self, context):
 		#qshot.RAISE_HELL('Yeah okay, this IS used') # yep!

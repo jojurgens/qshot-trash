@@ -202,11 +202,13 @@ class ItemList(QtGui.QWidget):
 
 	def _selectionChanged(self, data):
 		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
+		if not data:
+			return
 
 		if data:
 			data = data[0] if self._singleSelect else data
 
-		if (isinstance(data, (list, tuple)) 
+		if (isinstance(data, (list, tuple))
 			and data[0] in ('Qshot Asset Tasks', 'Qshot Seq Tasks', 'Qore Activities')):
 			return
 
@@ -217,7 +219,6 @@ class ItemList(QtGui.QWidget):
 				'value': data,
 				'called_from': self.__class__.__name__ + '._selectionChanged()'
 			})
-		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _itemsExpandedCollapsed(self, indexes):
 		self.guiState['expanded'], self.guiState['collapsed'] = \

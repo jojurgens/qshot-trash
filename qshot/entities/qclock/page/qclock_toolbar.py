@@ -46,13 +46,16 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		#	self.mainLayout.addWidget(QtGui.QLabel('   '))
 
 		# Stupid Qt not expanding enough with just one spacer
-		qtw2.Widget(self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum], parentLayout=self.mainLayout)
+		qtw2.Widget(
+			self, sizePolicy=[QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum],
+			parentLayout=self.mainLayout
+		)
 
 		buttColor = 'grey'
 		b = qtw.PushButton(self, '  Recent ',
 						   tip=("Add Qshot tasks you've logged hours on recently"),
 						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   visible = False,
+						   visible = qshot.DEBUGMODE,
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showRecentTasksDialog(b))
 
@@ -61,7 +64,7 @@ class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
 		b = qtw.PushButton(self, '  My Tasks ',
 						   tip=('Add tasks that have been assigned to you'),
 						   styleSheet = qtstyle.STYLESHEET.BUTTON_CSS[buttColor],
-						   visible = False,
+						   visible = qshot.DEBUGMODE,
 						   parentLayout=self.mainLayout)
 		b.clicked.connect(lambda: self.showUserTasksDialog(b))
 		qtw2.Widget(width=10, parentLayout=self.mainLayout)
