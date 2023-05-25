@@ -4,6 +4,8 @@ import qshot
 from qshot import api
 from qshot import loggers
 from qshot.qsix import unicode
+from qshot.api._base import DEFAULT_USER_COLUMNS
+assert isinstance(DEFAULT_USER_COLUMNS, tuple)
 _debug = loggers.getLogger(__name__).debug
 
 
@@ -16,11 +18,11 @@ class CachedQueries(object):
 			self.get_users()
 
 	def get_users(self, extra_columns=None):
-		columns = ['id', 'fm', 'code', 'name',
-				   'active', 'location', 'shortname',
-				   'email', 'assign_tasks', 'login']
+
+		columns = list(DEFAULT_USER_COLUMNS)
 		if extra_columns:
 			columns += extra_columns
+
 		if qshot.REST:
 			users = qshot._api_request('qclock/qshot/users',
 									   columns=columns, filters=[])

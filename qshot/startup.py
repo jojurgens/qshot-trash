@@ -29,12 +29,12 @@ class LoggedInUser(object):
 
 	@classmethod
 	def _rest_hack(cls, filters):
+		from qshot.api._base import DEFAULT_USER_COLUMNS
 		from qshot import _api_request
 		_api_request('qclock/qshot/info')
 		users = _api_request('qclock/qshot/users',
 		                     filters = filters,
-		                     columns = ["id", "fm", "code", "name", "active", "shortname",
-		                                "email", "assign_tasks", "login"])
+		                     columns = DEFAULT_USER_COLUMNS)
 		return users
 
 	def _get_user(cls):
