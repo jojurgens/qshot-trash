@@ -18,5 +18,9 @@ LOG = qshot.loggers.getLogger(__name__)
 
 class ToolBar(toolbar3.ToolBar):
 	def _addToolBarItems(self):
-		self.mainLayout.addWidget(QtGui.QLabel("This is a read only view of Qore's data, for testing only at this point."
-											   "\nRoles/positions on projects must be set in Qore"))
+		self.mainLayout.addWidget(
+			QtGui.QLabel(
+				"This is a read only view of Qore's data, for testing only at this point."
+				"\nPlease make changes in QOrem then ask Jo to sync it"
+			)
+		)

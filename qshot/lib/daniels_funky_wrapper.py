@@ -158,13 +158,19 @@ def request(endpoint, *args, **kwargs):
 
 	tm = time.time()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
-	print('INFO: %s %s' % (url, params))
-	LOG.debug('INFO: %s %s' % (url, params))
+
+	if params:
+		print('%s\n%s' % (url, json.dumps(params, indent=4)))
+		LOG.debug('INFO: %s %s' % (url, json.dumps(params)))
+	else:
+		print('INFO: %s' % url)
+		LOG.debug('INFO: %s' % url)
+
 	if params:
 		result = client.post(url, params)
 	else:
 		result = client.get(url)
-	LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
 
 	if isinstance(result, dict) and result.get('QAPI_ERROR'):
 		# FixMe: Return actual error and stuff from QAPi, handle higher up
@@ -186,15 +192,6 @@ def request(endpoint, *args, **kwargs):
 		return result # type: dict | list
 _api_request = request
 
-
-##if __name__=='__main__':
-##	data = {
-##		'subject': 'QPublish Nagging',
-##		'body': 'blablabla',
-##		'to': 'jo@qvisten.no'
-##	}
-##	from qshot.lib.daniels_funky_wrapper import request
-##	request('email/send', **data)
 
 if __name__=='__main__':
 	import pprint

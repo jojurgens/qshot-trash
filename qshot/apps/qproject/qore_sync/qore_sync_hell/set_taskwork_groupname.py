@@ -27,20 +27,28 @@ SELECT
 """
 
 from qshot.sql.helpers import execute_query
-taskworks = execute_query(QUERY)
-statements = []
+def main():
+	taskworks = execute_query(QUERY)
 
-for tw in taskworks:
-	#taskgroup_name = '%s %s / %s' % (tw['taskgroup.category'], tw['taskgroup.label'])
-	taskgroup_name = (
-			'%s %s / %s (%s)'
-			% ((tw['tdef.category'] or '').split(' ')[0],
-			   (tw['taskgroup.category'] or '?'),
-			   (tw['taskgroup.label'] or '?'),
-			   (tw['tdef.number'] or '?')))
+	for tw in taskworks:
+		#taskgroup_name = '%s %s / %s' % (tw['taskgroup.category'], tw['taskgroup.label'])
+		taskgroup_name = (
+				'%s %s / %s (%s)'
+				% ((tw['tdef.category'] or '').split(' ')[0],
+				   (tw['taskgroup.category'] or '?'),
+				   (tw['taskgroup.label'] or '?'),
+				   (tw['tdef.number'] or '?')))
 
-	taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]  # old: %s" , tw['taskgroup_name'].replace('\r', ' --- '))
-	stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i;"
-			 % (taskgroup_name, tw['id']))
-	if tw['taskgroup_name'] != taskgroup_name:
-		print(stmnt)
+		taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]  # old: %s" , tw['taskgroup_name'].replace('\r', ' --- '))
+		stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i;"
+				 % (taskgroup_name, tw['id']))
+		if tw['taskgroup_name'] != taskgroup_name:
+			print(stmnt)
+			execute_query(stmnt)
+
+if __name__=='__main__':
+	import time
+	while True:
+		main()
+		print('Done, sleeping')
+		time.sleep(600)

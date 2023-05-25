@@ -152,7 +152,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		# not working, fix later
 		merged_rows2 = []
 		for row in merged_rows.values():
-			if any([d.get('tw_hours') for d in row.days.values()]): # type: ignore
+			if any([d.get('tw_hours') for d in row.qr_days.values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
@@ -226,6 +226,7 @@ def _fetch_qs_hours(user_id = None, # type int | long
 			except:
 				qshot.report_exception()
 				entry['date'] = dt.date(1975, 1, 3)
+
 		if entry['date']:
 			data['day_name'] = entry['date'].strftime('%a')
 			data['week']     = entry['date'].isocalendar()[1]

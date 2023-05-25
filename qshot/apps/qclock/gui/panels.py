@@ -11,7 +11,7 @@ from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
 from .. import config
-from ..config import constants as const, SHOW_COMMENT_POPUP
+from ..config import constants as const, SHOW_COMMENT_POPUP, QCLOCK_DEV
 
 from qshot import loggers
 from qshot.qsix import unicode
@@ -65,8 +65,7 @@ class TaskWorkFrame(QtGui.QFrame):
 	def buildPage(self, app):
 		"""Build a Qshot page for the panel's entity type"""
 		# Note: while most of QClock is designed to be a standalone as
-		# possible,  this part digs deep into Qshot's internal spaghetti.
-		# So wait for Jo to wake up if you get stuck here...
+		# possible, this part digs deep into Qshot's internal spaghetti.
 		args = {
 		    'auto_load': False,
 		    'gridConfig': {'showSwitchWidget': False, 'showingInQClock': True},
@@ -320,16 +319,10 @@ class SummaryWidget(qtw.Widget):
 		self.setMaximumHeight(40)
 		with qtw.HBoxLayout(self) as self.mainLayout:
 			self.setLayout(self.mainLayout)
-			self.mainLayout.setContentsMargins(0,0,0,0)
+			self.mainLayout.setContentsMargins(30,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			#if qshot.DEBUGMODE:
-			#	from qshot.lib.qdebug.widgets import build_debugbar
-			#	self.debugBar = build_debugbar(self)
-			#	self.debugBar.setFixedWidth(145)
-			#	self.mainLayout.addWidget(self.debugBar)
-			#else:
-			qtw.Label('', width=380)
+			self.flexHoursLabel = qtw.Label('', width=360, visible=QCLOCK_DEV)
 
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',
@@ -342,8 +335,8 @@ class SummaryWidget(qtw.Widget):
 													width=50,
 													alignment = QtCore.Qt.AlignRight)
 			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
-											  QtGui.QSizePolicy.Expanding,
-											  QtGui.QSizePolicy.Fixed))
+													  QtGui.QSizePolicy.Expanding,
+													  QtGui.QSizePolicy.Fixed))
 
 	def contextChanged(self,
 					   context # type: Context
@@ -372,3 +365,28 @@ class SummaryWidget(qtw.Widget):
 			self.dayLabels['total'].setStyleSheet('color:orange')
 		elif total:
 			self.dayLabels['total'].setStyleSheet('color:yellow')
+
+		if context.flex_hours is None:
+			hoursStr = (
+				'<font color=grey>{username}<br>'
+			)
+		elif context.flex_hours:
+			hoursStr = (
+				'<font color=grey>{user}<br>'
+				'<b>Flexi Hours: </b></font>'
+				'<font color=yellow>{flex:.1f}</font>'
+
+			)
+		else:
+			hoursStr = (
+				'<font color=grey>{user}<br>'
+				'<font color=grey>'
+				'<b>Flexi Hours:</b> 0'
+				'</font>'
+			)
+		self.flexHoursLabel.setText(
+			hoursStr.format(
+				user = '', #context.user['shortname'],
+				flex = context.flex_hours
+			)
+		)

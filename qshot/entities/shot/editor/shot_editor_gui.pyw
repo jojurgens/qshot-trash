@@ -2,11 +2,8 @@
 Demonstrates use of ``dataSetter`` methods to control how data is displayed in the grid.
 """
 from __future__ import print_function
-import os, sys, time
+import os, time
 import imp
-import datetime as dt
-import uuid
-from random import randint
 
 tm = time.time()
 
@@ -17,13 +14,12 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
-from qshot.qsix import reload
+from qshot.qsix import reload, basestring
+
 from qshot import api
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
-from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
-import qshot.qt.qthelpers as qth
 import qshot.core
 from qshot.qgrid3.controller import Controller
 import qshot.qt.qtwidgets2 as qtw
