@@ -152,6 +152,24 @@ if 1:
 				}
 			return twhack
 
+		elif entity_type=='TaskWorkPivot':
+			#ARGS = {
+			#	'dates': ['2023-03-20', '2023-03-26'],
+			#	'raw_data': True,
+			#	'user_id': 82
+			#}
+			#titsJerk = api.find('TaskWork', filters)
+			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
+			twhack = fetch_taskworks_pivot(year=2023, month=3)
+			for row in twhack:
+				row['entity_type'] = 'TaskWork'
+				row['projectname'] = row['project.code']
+				row['project'] = {
+					k.split('.')[1]: v
+					for k, v in row.items() if k.startswith('project.')
+				}
+			return twhack
+
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
 			return get_taskgroups_with_filters(filters)

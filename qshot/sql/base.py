@@ -34,11 +34,6 @@ if config.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
 	# Still only testing this. Events not supported
 	tm = time.time()
-	##if USE_FLASK:
-	##	import flask
-	##	FLASK_APP = flask.Flask('qshot')
-	##	print('DB FLASK', round(time.time()-tm, 3))
-
 	import _flask_sqlalchemy as flsqa # type: ignore
 	FLASK_APP = flsqa.App()
 	# http://flask-sqlalchemy.pocoo.org/2.3/config/

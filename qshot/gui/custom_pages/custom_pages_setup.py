@@ -71,6 +71,9 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, '    QClock TimeLogs',
 	                   lambda: self._setPageHack('TaskWork', None),
 	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    QClock TimeLogs Month',
+	                   lambda: self._setPageHack('TaskWorkPivot', None),
+	                   qicons.launcher.clock.QIcon)
 		qth.makeAction(self, '    QClock Activities',
 	                   lambda: self._setPageHack('TaskGroup', None),
 	                   qicons.launcher.clock.QIcon)

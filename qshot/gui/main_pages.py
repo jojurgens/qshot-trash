@@ -44,7 +44,6 @@ PAGES = {
 		'Ticket',
 		'Candidate',
 		'SmLightSetup',
-		'TaskWork',
 		'Work',
 		'Qa_hours',
 		'Skattefunn'

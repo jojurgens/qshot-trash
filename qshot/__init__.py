@@ -88,7 +88,7 @@ _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
-_PROJECT_DETAILS = False
+_PROJECT_DETAILS = DEBUGMODE
 
 _SHOTS_USE_VERSION_AUDIO = False
 
