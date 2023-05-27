@@ -82,7 +82,7 @@ class QClockWindow(window.FunkyWindow):
 		header = widgets.Header(self, self.app.user, self.app.date)
 		header.userChanged.connect(self.userChangedSignal)
 		header.reloadClicked.connect(
-			lambda *x: self.app.set_context(force=True))
+			lambda *x: self.app.set_context(why='reloadClicked', force=True))
 		header.ui.widget.setFixedHeight(70)
 		return header
 
@@ -201,9 +201,9 @@ class HotKeys(object):
 		# hackety
 		currentWeek = app.week
 		if direction=='previous':
-			app.set_context(week=currentWeek-1)
+			app.set_context(why='prev week', week=currentWeek-1)
 		else:
-			app.set_context(week=currentWeek+1)
+			app.set_context(why='next week', week=currentWeek+1)
 
 	def setUser(self, direction):
 		combo = self.window.header.ui.userCombo

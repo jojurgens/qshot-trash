@@ -110,10 +110,10 @@ def save_taskworks(what, # type: str
 								   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
-		LOG.info('Set hours=%s on %s' % (value, work))
+		LOG.info('*TaskWork save* Set hours=%s on %s' % (value, work))
 		work.hours = value  # type: ignore
 	else:
-		LOG.info('Set comment on %s' % work)
+		LOG.info('*TaskWork save* Set comment on %s' % work)
 		work.comment = value # type: ignore
 	work.commit()
 

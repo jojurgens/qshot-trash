@@ -53,7 +53,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
         Returns TaskWork entry for given task, user, and date.
 	"""
 	msg = (
-		u"Find or create TaskWork entry on {date}, with task='{task}',"
+		u"TaskWork save* Find or create TaskWork entry on {date}, with task='{task}',"
 		u" entity='{entity}', user='{user}'".format(
 		   date = date,
 		   task = (task if isinstance(task, (int, long))
