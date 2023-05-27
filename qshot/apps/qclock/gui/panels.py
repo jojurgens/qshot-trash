@@ -220,7 +220,7 @@ class ShinyNewGui(TaskWorkFrame):
 	#									   selectRowsAfterLoad=False)
 
 	def propsChanged(self, props):
-		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("*context* propsChanged: '%s' (%s)" % (self.objectName(), self))
 		self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props],
 										   selectRowsAfterLoad=False)
 
@@ -298,7 +298,7 @@ class Grid(gr.PageGrid):
 		self.SHITBALL_PARTY.emit(data)
 
 	def propsChanged(self, props):
-		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("*context* propsChanged: '%s' (%s)" % (self.objectName(), self))
 		today = dt.date.today()
 		columnConfigs = {col.code: col for col in self.COLUMNS._columns_}
 		if 'mon' in columnConfigs:

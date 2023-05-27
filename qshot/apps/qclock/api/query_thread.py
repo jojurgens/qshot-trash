@@ -50,7 +50,7 @@ class RequestThread(QThread):
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
 				print('Got response: %s' % response)
-				LOG.debug('Got response: %s' % response)
+				LOG.debug('*Request thread* Got response: %s' % response)
 ##				except Exception as e:
 ##					self.failRequest.emit(e, operation, params, time.time()-tm)
 ##					qshot.report_exception()

@@ -25,7 +25,8 @@ SELECT
 
 	ORDER BY TaskWork.date
 """
-
+import sys
+sys.path.append(r'C:\qvisten_pipeline\QSHOT\qshot-beta')
 from qshot.sql.helpers import execute_query
 def main():
 	taskworks = execute_query(QUERY)

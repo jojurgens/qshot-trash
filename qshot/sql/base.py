@@ -286,9 +286,9 @@ class Base(object):
 		cls._auto_replace_session()
 
 		if is_precommit:
-			cls._log.nag('commit %s' %  cls.__name__)
+			cls._log.nag('TaskWork save* commit %s' %  cls.__name__)
 		else:
-			cls._log.debug('commit %s' %  cls.__name__)
+			cls._log.nag('TaskWork save* commit %s' %  cls.__name__)
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?

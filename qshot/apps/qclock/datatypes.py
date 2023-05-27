@@ -12,6 +12,16 @@ if TYPE_CHECKING:
 
 
 class TaskWorkEntry(sdict): # tw
+	"""::
+
+	   _db_row, _name, projectname, tw_asset, tw_asset_type, tw_code,
+	    tw_comment, tw_created_by_str, tw_data_type, tw_date, tw_day_name,
+	    tw_fetched, tw_hours, tw_id, tw_name, tw_number, tw_project,
+	    tw_project_code, tw_project_name, tw_sequence, tw_status, tw_step,
+	    tw_task, tw_task_id, tw_task_retired, tw_taskgroup, tw_taskgroup_category,
+	    tw_taskgroup_label, tw_user, tw_week
+
+	"""
 	def __init__(self,
 				 data # type: sqlalchemy.engine.row.LegacyRow
 				 ):
