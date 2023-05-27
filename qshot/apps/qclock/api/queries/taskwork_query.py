@@ -5,6 +5,7 @@ if __name__=='__main__':
 	sys.exit(0)
 
 import qshot
+from qshot import Path
 from qshot.qsix import map2
 from qshot import loggers
 from qshot.sql.helpers import _sq_exe
@@ -14,80 +15,7 @@ from ...api import _sqlite_check
 
 LOG = loggers.getLogger(__name__)
 
-
-TASKWORK_QUERY = """
-SELECT
-    IF ( LENGTH(TaskGroup.category) > 0,
-	     TaskGroup.category,
-		 TaskGroupDefault.category_label ) AS "taskgroup.category",
-
-	IF ( LENGTH(TaskGroup.label) > 0,
-	     TaskGroup.label,
-		 TaskGroupDefault.label ) AS "taskgroup.label",
-
-	TaskGroupDefault.number AS "taskgroup.number",
-	TaskGroup.id            AS "taskgroup.id",
-	TaskGroup.ended         AS "taskgroup.ended",
-	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
-
-	TaskWork.created_by_str,
-	TaskWork.taskgroup_id,
-	TaskWork.taskgroup_name,
-	TaskWork.id,
-	TaskWork.code,
-	TaskWork.name,
-	TaskWork.date,
-	TaskWork.username,
-	TaskWork.step,
-	TaskWork.hours,
-	TaskWork.comment,
-	TaskWork._metadata,
-
-	Project.id         AS "project.id",
-	Project.code       AS "project.code",
-	Project.name       AS "project.name",
-	Project.fm         AS "project.fm",
-	Project.project_type AS "project.type",
-	Project.brand      AS "project.brand",
-
-	User.id            AS "user.id",
-	User.tb            AS "user.tb",
-	User.shortname     AS "user.shortname",
-
-	Task.id            AS "task.id",
-	Task._thumbnail    AS "task.thumbnail",
-	Task.code          AS "task.code",
-	Task.step          AS "task.step",
-	Task.retired       AS "task.retired",
-	Task.status        AS "task.status",
-	Task.link_type     AS "task.link_type",
-	Task.usernames     AS "task.usernames",
-
-	Sequence.id        AS "sequence.id",
-	Sequence.code      AS "sequence.code",
-	Sequence.title     AS "sequence.title",
-
-	Asset.id           AS "asset.id",
-	Asset.code         AS "asset.code",
-	Asset.type         AS "asset.type"
-
-FROM TaskWork
-	LEFT OUTER JOIN Project          ON TaskWork.project_id = Project.id
-	LEFT OUTER JOIN User             ON TaskWork.user_id    = User.id
-	LEFT OUTER JOIN Task             ON TaskWork.task_id    = Task.id
-	LEFT OUTER JOIN Sequence         ON Task.sequence_id    = Sequence.id
-	LEFT OUTER JOIN Asset            ON Task.asset_id       = Asset.id
-	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
-	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
-WHERE
-	TaskWork.retired = FALSE
-	AND TaskWork.date >= :start_date
-	AND TaskWork.date <= :end_date
-	AND User.id = :user_id
-GROUP BY taskwork.id
-ORDER BY TaskWork.code DESC
-
-""".strip()
+TASKWORK_QUERY = Path(Path(__file__).parent, 'taskwork_query.sql').read().strip()
 
 def _megaquery_sqla_test():
 	from sqlalchemy import func
