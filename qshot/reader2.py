@@ -160,7 +160,7 @@ if 1:
 			#}
 			#titsJerk = api.find('TaskWork', filters)
 			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
-			twhack = fetch_taskworks_pivot(year=2023, month=3)
+			twhack = fetch_taskworks_pivot(filters)
 			for row in twhack:
 				row['entity_type'] = 'TaskWork'
 				row['projectname'] = row['project.code']

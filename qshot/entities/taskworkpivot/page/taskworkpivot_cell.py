@@ -141,34 +141,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			})
 		return entries
 
-
-
-def taskCellData(_, __, colConfig, rowData): # dataGetter
-	if rowData['asset.id']:
-		html = (
-		    ''
-			'<b>{assetname}</b>'
-		    ' <font color=grey>({assettype}) </font>'
-		)
-	elif rowData['sequence.id']:
-		html = (
-			'<b><font color=lightblue>{seqname}</b></font>'
-		)
-	else:
-		html = ''
-	html = html.format(
-	    seqname = rowData['sequence.code'] or rowData['asset.code'],
-	    assetname = rowData['asset.code'] or rowData['asset.code'],
-	    assettype = rowData['asset.type'],
-	    username = rowData['username'],
-	)
-	# <><font color=grey>({nfi_number})</font>'
-	return {
-	    'value': rowData['taskgroup_name'],
-	    'display': html
-    }
-
-
 def activityCellData(_, __, colConfig, rowData): # dataGetter
 	html = (
 	    u'<b><font color=lightgreen>{label}</b></font>'
@@ -187,17 +159,6 @@ def activityCellData(_, __, colConfig, rowData): # dataGetter
 	# <><font color=grey>({nfi_number})</font>'
 
 	return {
-	    'value': rowData['task.code'],
+	    'value': '%s/%s' % (rowData['taskgroup.category'], rowData['taskgroup.label']),
 	    'display': html
     }
-
-def dateCellData(_, __, colConfig, rowData): # dataGetter
-	cellData = frm.date_dataSetter(_, __, colConfig, rowData)
-	text = cellData['display'].replace(', 00:00', '')
-	if '\n' in text:
-		html = '{}<br><font color=grey>{}<br></font>'.format(*text.split('\n'))
-	else:
-		html = text + '<br>'
-	cellData['display'] = html
-	cellData['group'] = cellData['display'].split('\n')[0]
-	return cellData

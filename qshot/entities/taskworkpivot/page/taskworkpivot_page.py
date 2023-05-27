@@ -16,33 +16,33 @@ class Page(entity_page.EntityPage):
 
 	_config_overrides = {
 	    'pageConfig2017': {
-	        'has_sidebar': False,
-	        'sidebar_width': 300,
+	        'has_sidebar': True,
+	        'sidebar_width': 280,
 
-            'rightTabs2023': [
-                #(
-                #    'Form',
-                #    {
-                #        'class': form.Form,
-                #        'trf_pageType': 'TaskGroup',
-                #        'trf_hello': 'f3fqf',
-                #        'code': 'version',
-                #        'name': 'Form',
-                #        'icon': 'qicons.actions.edit_document',
-                #    },
-                #),
-                (
-                    'Data',
-                    {
-                        'class': datatree.SearchListWidget,
-                        'trf_pageType': 'Position',
-                        'trf_hello': 'f3fqf',
-                        'code': 'version',
-                        'name': 'Data',
-                        'icon': "qicons.actions.edit_document",
-                    },
-                ),
-            ],
+            #rightTabs2023': [
+            #   #(
+            #   #    'Form',
+            #   #    {
+            #   #        'class': form.Form,
+            #   #        'trf_pageType': 'TaskGroup',
+            #   #        'trf_hello': 'f3fqf',
+            #   #        'code': 'version',
+            #   #        'name': 'Form',
+            #   #        'icon': 'qicons.actions.edit_document',
+            #   #    },
+            #   #),
+            #   (
+            #       'Data',
+            #       {
+            #           'class': datatree.SearchListWidget,
+            #           'trf_pageType': 'Position',
+            #           'trf_hello': 'f3fqf',
+            #           'code': 'version',
+            #           'name': 'Data',
+            #           'icon': "qicons.actions.edit_document",
+            #       },
+            #   ),
+            #],
 	    },
 
 	    c.PAGE_CLASSES: {

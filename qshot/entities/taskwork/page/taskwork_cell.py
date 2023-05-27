@@ -171,10 +171,10 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
 
 def activityCellData(_, __, colConfig, rowData): # dataGetter
 	html = (
-	    '<b><font color=lightgreen>{label}</b></font>'
-	    '<br>'
-	    '<font color=grey>{catg_num}: </font>'
-	    '<font color=lightblue>{category}:</font>'
+	    u'<b><font color=lightgreen>{label}</b></font>'
+	    u'<br>'
+	    u'<font color=grey>{catg_num}: </font>'
+	    u'<font color=lightblue>{category}:</font>'
 	    .format(
 	        catg_num = rowData['taskgroup.category_number'],
 	        category = rowData['taskgroup.category'],
