@@ -194,6 +194,21 @@ _api_request = request
 
 
 if __name__=='__main__':
+	params = {
+		"what": "hours",
+		"task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
+		"taskgroup": 1774, "value": 12,
+		"user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
+		"date": "2023-05-24"
+	}
+
 	import pprint
-	kuk = request('qclock/qshot/info')
-	pprint.pprint(kuk)
+	kuk = request('qclock/save_taskworks', params)
+	pprint.pprint({
+		"what": "hours",
+		"task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
+		"taskgroup": 1774, "value": 12,
+		"user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
+		"date": "2023-05-24"
+	}
+)

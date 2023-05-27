@@ -82,22 +82,27 @@ class SideBar(sidebar.SideBar):
 		return steps
 
 	def _getUsers(self):
-		users = api.execute_query('SELECT username FROM TaskWork'
-								  ' WHERE retired=0')
+		users = api.execute_query(
+			'SELECT username FROM TaskWork'
+			' WHERE retired=0'
+		)
 		return sorted(set([x['username'] for x in users if x['username']]))
 
 	def _getTaskgroupNames(self):
 		from qshot.sql.helpers import _sq_exe
-		foo = _sq_exe('SELECT taskgroup_name FROM TaskWork'
-					  ' WHERE retired=0 AND taskgroup_name > ""'
-					  ' GROUP BY taskgroup_name'
-					  ' ORDER BY taskgroup_name'
-					  )
+		foo = _sq_exe(
+			'SELECT taskgroup_name FROM TaskWork'
+			' WHERE retired=0 AND taskgroup_name > ""'
+			' GROUP BY taskgroup_name'
+			' ORDER BY taskgroup_name'
+		)
 		return [x['taskgroup_name'] for x in foo]
 
 	def _getProjects(self):
-		projects = api.execute_query('SELECT projectname FROM TaskWork'
-									 ' WHERE retired=0')
+		projects = api.execute_query(
+			'SELECT projectname FROM TaskWork'
+			' WHERE retired=0'
+		)
 		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
 
 	def getSidebarFilters(self, caller=''):

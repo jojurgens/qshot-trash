@@ -140,9 +140,9 @@ def disaster_recovery(message):
 	except:
 		qshot.report_exception()
 
-def recycle_session(message):
+def recycle_session(caller='', print_=False, _log_warning=False):
 	"""Replace sessions after they have reached a certain age"""
-	replace_sessions(message)
+	replace_sessions(caller, print_, _log_warning)
 
 def replace_sessions(caller='', print_=False, _log_warning=False):
 	"""

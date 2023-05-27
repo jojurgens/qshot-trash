@@ -253,7 +253,7 @@ class Base(object):
 			session = cls._SESSION[0]
 
 			if not session.is_active:
-				sqh.recycle_session(caller='Base._auto_replace_session 2', print_=True)
+				sqh.recycle_session('Base._auto_replace_session 2', print_=True)
 
 			# How long has the session been open?
 			session_age = (dt.datetime.now() - session._OPENED).seconds
@@ -261,7 +261,7 @@ class Base(object):
 				# Database connection has been open longer than what is allowed.
 				# Replace with a new one
 				print('_auto_replace_session() - session age: %i sec', session_age)
-				sqh.recycle_session(caller='Base._auto_replace_session 1', print_=True)
+				sqh.recycle_session('Base._auto_replace_session 1', print_=True)
 
 	@classmethod
 	def commit(cls,
