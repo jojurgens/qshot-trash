@@ -32,7 +32,7 @@ class RequestThread(QThread):
 		print('requests thread', len(self._requests))
 		if len(self._requests) > 0:
 			tm = time.time()
-			if 1:
+			try:
 				operation, params = self._requests[0]
 				if operation=='trigger-tidsbanken-sync':
 					response = _api_request('qsync/trigger-tidsbanken-sync')
@@ -49,11 +49,11 @@ class RequestThread(QThread):
 
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
-				print('Got response: %s' % response)
+
 				LOG.debug('*Request thread* Got response: %s' % response)
-##				except Exception as e:
-##					self.failRequest.emit(e, operation, params, time.time()-tm)
-##					qshot.report_exception()
+				except Exception as e:
+					self.failRequest.emit(e, operation, params, time.time()-tm)
+					qshot.report_exception()
 		else:
 			#self.sleep(self._secondsSleep) QThread.sleep doesnt work?
 			time.sleep(self._secondsSleep)

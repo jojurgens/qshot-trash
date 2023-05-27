@@ -50,6 +50,9 @@ if TYPE_CHECKING:
 	from .gui import window as win
 
 
+FLEXHOURS = 'inject_context'  # refresh_context
+FLEXHOURS_DEBUG = qshot.DEBUGMODE
+
 class QClock(app_core.App):
 	_name = 'QClock'
 	_version = __version__
@@ -114,7 +117,8 @@ class QClock(app_core.App):
 					user = None,           # type: dict | qshot.api.UserEntity # type: ignore
 					qclock_entries = None, # type: list[QClockRow] # type: ignore
 					tasks = None,          # type: list # type: ignore
-					force = False
+					force = False,
+					flex_hours = None,      # type: float | None
 					):
 		"""
 		Sets the context for the QClock object, including the current date,
@@ -125,6 +129,8 @@ class QClock(app_core.App):
 		fields and will be used instead of fetching the data from other sources
 		if they are provided.
 		""" # ai doc
+		if FLEXHOURS_DEBUG:
+			print('refresh context', why)
 		assert isinstance(why, basestring)
 		assert isinstance(week, int) or week is None
 		tm = time.time()
@@ -147,6 +153,22 @@ class QClock(app_core.App):
 		self.user = user or self.user
 		self.syncer = CallbackHell(self, self.window)
 
+		if FLEXHOURS: # fetch flex if new user
+			def flex1():
+				update_flex = False
+				previous_user = (
+					self._previous_context.user if self._previous_context else None
+				)
+				if self.user and (not previous_user or self.user != previous_user):
+					update_flex = True
+
+				if self.user and (not previous_user or self.user != previous_user):
+					update_flex = True
+				if update_flex:
+					self.syncer._refresh_user_flex_hours(self.user)
+				return update_flex
+			update_flex = flex1()
+
 		data = {
 		    'date': self.date,
 		    'user': self.user,
@@ -154,6 +176,12 @@ class QClock(app_core.App):
 			'qclock_entries': qclock_entries,
 		    'tasks': tasks
 		}
+		if self._previous_context and FLEXHOURS_DEBUG:
+			if self._previous_context.qclock_entries:
+				if self._previous_context and self._previous_context.qclock_entries:
+					print('OLD CONTEXT', [self._previous_context.qclock_entries[0].qr_days[d]['tw_hours'] for d in ('mon', 'tue')])
+				if qclock_entries:
+					print('NEW CONTEXT', [qclock_entries[0].qr_days[d]['tw_hours'] for d in ('mon', 'tue')])
 
 		# Fetch data from QCore and/or Qshot database if the relevant context
 		# values have changed. These are expensive operations, so we can't do
@@ -162,12 +190,34 @@ class QClock(app_core.App):
 						  or self.context.date != self.date
 						  or self.context.user != self.user):
 			force = True
+
+		if FLEXHOURS: # Set flex hours value
+			def flex2(updating):
+				if updating:
+					data['flex_hours'] = None
+				elif FLEXHOURS=='refresh_context': # add flex_hours to context data
+					if force or flex_hours is not None:
+						data['flex_hours'] = flex_hours
+					elif self._previous_context:
+						data['flex_hours'] = self._previous_context.flex_hours
+				elif FLEXHOURS=='inject_context' and self._previous_context:
+					# Flex hours are fetched by a separate thread, and are carried over between each new context
+					# fixme, clear on user change
+					data['flex_hours'] = self._previous_context.flex_hours
+				else:
+					data['flex_hours'] = None
+			flex2(update_flex)
+
+
 		if force or qclock_entries is None:
 			data['qclock_entries'] = \
 				api.taskworks.get_taskworks(self.user, self.week, self.hide_empty)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
-		wrongness = [k for k,v in data.items() if v is None]
+		wrongness = []
+		for k, v in data.items():
+			if k!='flex_hours' and v is None:
+				wrongness.append(k)
 		if wrongness:
 			raise Exception('Missing data for %s' % ', '.join(wrongness))
 
@@ -177,7 +227,21 @@ class QClock(app_core.App):
 							   qclock_entries = data['qclock_entries'], # type: ignore
 							   tasks          = data['tasks'],
 							   user_tasks     = data['user_tasks'],
-							   recent_tasks   = data['recent_tasks'])
+							   recent_tasks   = data['recent_tasks'],
+							   flex_hours     = data['flex_hours'])
+		if FLEXHOURS_DEBUG:
+			basj = dict(
+				week           = data.pop('week'),
+				date           = data.pop('date'),
+				user           = data.pop('user'),
+				qclock_entries = data.pop('qclock_entries'), # type: ignore
+				tasks          = data.pop('tasks'),
+				user_tasks     = data.pop('user_tasks'),
+				recent_tasks   = data.pop('recent_tasks'),
+				flex_hours     = data.pop('flex_hours')
+			)
+			assert not data
+
 		self.ctx = self.context
 		msg = (u'*context* Set Context `{}` in {:.1f} seconds'
 			   .format(self.context, time.time()-tm))
@@ -189,6 +253,7 @@ class QClock(app_core.App):
 						qclock_entries = False,
 						user_tasks = False,
 						recent_tasks = False,
+						flex_hours = 0.0,
 						why = ''
 						):
 		LOG.debug('*context* Refresh Context - tasks: {tasks}, qclock: {qclock_entries},'
@@ -202,9 +267,16 @@ class QClock(app_core.App):
 			'qclock_entries' : None if qclock_entries else self.context.qclock_entries,
 			'tasks'          : None if tasks          else self.context.tasks,
 		}
+		if FLEXHOURS=='refresh_context':
+			data['flex_hours'] = flex_hours
 		self.set_context(**data)
 		self._log.debug('*context* Refreshed context in {:.1f} seconds'.format(time.time()-tm))
 
+
+	if FLEXHOURS=='inject_context':
+		def update_context(self, what, value):
+			self.context[what] = value
+			self.push_context()
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -280,7 +352,14 @@ class QClock(app_core.App):
 			self.set_task_status(**kwargs)
 
 		elif action=='sentRequest':
-			print('sentRequest', kwargs)
+			#if 0 and FLEXHOURS: # request done, update context
+			if kwargs['operation']=='refresh_user_flexi_hours':
+				if FLEXHOURS=='refresh_context':
+					self.refresh_context(why='refresh_user_flexi_hours',
+										 flex_hours=kwargs['response']['balance'])
+				elif FLEXHOURS=='inject_context':
+					self.update_context('flex_hours',
+										kwargs['response']['balance'])
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
@@ -644,6 +723,19 @@ class CallbackHell(object):
 		if self.app._request_thread:
 			self.app._request_thread.add_request('trigger-tidsbanken-sync', params.copy())
 
+	def _refresh_user_flex_hours(self, user):
+		if not FLEXHOURS: # ballz
+			qshot.RAISE_HELL('flex hours no no')
+			return
+		if self.app._request_thread:
+			if not user['tb']:
+				print('No tb set on user', user)
+				self.app.update_context('flex_hours', -1)
+			else:
+				self.app._request_thread.add_request('refresh_user_flexi_hours',
+													 {'user_tb': user['tb']})
+
+
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
 		if config.RELOAD_AFTER_SAVE:
@@ -693,7 +785,8 @@ class Context(object):
 				 qclock_entries = None, # type: list[QClockRow] | None
 				 tasks = None,          # type: list[datatypes.ActivityPanelTask] | None
 				 user_tasks = None,     # type: list[dict] | None
-				 recent_tasks = None    # type: list[dict] | None
+				 recent_tasks = None,    # type: list[dict] | None
+				 flex_hours = None
 				 ):
 		#self._context_created = dt.datetime.now()
 		self.date = date
@@ -705,6 +798,7 @@ class Context(object):
 		self.user_tasks = user_tasks
 		self.recent_tasks = recent_tasks
 		self.week = week
+		self.flex_hours = flex_hours
 		self.__class__._count += 1
 		week_start = h.days_in_week(config.YEAR, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
@@ -819,6 +913,15 @@ def show_qclock_window(parent = None,
 
 	# Create a thread for sending requests. Parent it to window and make it accessible to app
 	qclock_app._request_thread = RequestThread(window)
+	def _sent_request(operation, response, params, time):
+		global DILDO
+		DILDO += 1
+		if FLEXHOURS: # sentRequest
+			if qshot.DEBUGMODE:
+				response['balance'] = response['balance'] + DILDO
+			qclock_app.message_from_child('sentRequest', locals())
+	qclock_app._request_thread.sentRequest.connect(_sent_request)
+
 	qclock_app._request_thread.failRequest.connect(
 		lambda x, y, z: qclock_app.message_from_child('failRequest', {'x':x, 'y':y, 'z':z})
 		)
