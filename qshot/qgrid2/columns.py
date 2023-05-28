@@ -38,6 +38,7 @@ from qshot.sql.schema import SCHEMA
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
+_SHOW_PRIVATE_COLUMNS = False #qshot.DEBUGMODE
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -86,6 +87,7 @@ class ColumnConfig(object):
 				check_dupes.append(code)
 
 				config = config or {}
+
 				entry = self._create_column_entry(code, name, datatype,
 												  default_widths,
 				                                  editable=editable,
@@ -111,7 +113,7 @@ class ColumnConfig(object):
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
-					and not entry['private']):
+					and not entry[PRIVATE_COLUMN]):
 					entry['width'] = _COLWIDTH
 
 			self.applyOverrides(entry)
@@ -811,6 +813,8 @@ class ColumnList(DictMixin):
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
+			if c.private and not _SHOW_PRIVATE_COLUMNS:
+				continue
 			c.num = i
 			self._columns_.append(c)
 

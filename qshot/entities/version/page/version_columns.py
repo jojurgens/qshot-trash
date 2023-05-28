@@ -31,6 +31,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 	_insertCustomColumnsAfter = 'tagstr'
 
+	def _stupidMovColumn(self, datatype='str', **kwargs):
+		if datatype=='datetime':
+			kwargs.setdefault('dataSetter', vcell.dataSetter_date)
+		elif datatype=='str':
+			kwargs.setdefault('wordwrap', True)
+		kwargs.setdefault('hidden', True)
+		kwargs.setdefault('columnGroup', 'Mov')
+		kwargs['private'] = True
+		return kwargs
+
 	def __init__(self, project, gridConfig):
 		self._log.debug('')
 		_audit_column = {
@@ -44,7 +54,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'backgroundColor': qtstyle.colors.editSummary.gridBackground
 		}
 
-
 		_columns_config = [
 		    # code              name      type       edit    config
 		    ('thumbnail',       '',       'filmstrip', False,  {'width':20}),
@@ -56,7 +65,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			('projectname',    'Project', 'str',        _EDIT,  ({'alwaysVisible': True}
 																 if project['code']=='all_versions'
 																 else _audit_column)),
-			('project_id',     '',        'int',        _EDIT,  _audit_column),
 		    ##('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ##('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
             ##
@@ -126,30 +134,21 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('missing_frameranges', 'Missing',  'str',      DEV,      {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
 		    ('path_root',      '',              'str',      True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('path_base',      'Path',          'str',      True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('path_movie',      'Movie',        'str',      True,     {'wordwrap': True,  'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('path_movie',     'Movie',         'str',      True,     self._stupidMovColumn(showCellToolTip=True)),
 
-		    ('movie_date',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': vcell.dataSetter_date}),
-		    ('date_proxy',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': vcell.dataSetter_date}),
-		    ('date_dnxhd',      '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': vcell.dataSetter_date}),
-		    ('date_h264',       '',             'datetime', True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files',
-																	   'dataSetter': vcell.dataSetter_date}),
-		    ('has_fullres',     '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
-		    ('has_proxy',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
-		    ('has_dnxhd',       '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
-		    ('has_h264',        '',             'bool',     True,     {'wordwrap': True,  'hidden': True, 'columnGroup': 'Files'}),
+		    ('movie_date',      '',             'datetime', True,     self._stupidMovColumn('datetime')),
+		    ('date_proxy',      '',             'datetime', True,     self._stupidMovColumn('datetime')),
+		    ('date_dnxhd',      '',             'datetime', True,     self._stupidMovColumn('datetime')),
+		    ('date_h264',       '',             'datetime', True,     self._stupidMovColumn('datetime')),
+		    ('has_dnxhd',       '',             'bool',     True,     self._stupidMovColumn('bool')),
+		    ('has_h264',        '',             'bool',     True,     self._stupidMovColumn('bool')),
 
 		    #('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
-		    ('has_movie',       'Has Movie (old)','bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_movie',       'Has Movie (old)','bool',    False,   self._stupidMovColumn('bool')),
 
-		##v['has_movie'] = v['path_movie'] not in (None, '')
-		##v['has_fullres'] = v['path_movie'] != ''
-		##v['has_proxy'] = v['path_proxy'] != ''
 
-		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    self._stupidMovColumn('bool')),
+		    ('has_fullres',     'Has Exr',        'bool',    False,    self._stupidMovColumn('bool')),
 		    ('audio_offset',   '',                'int',    True,     {'hidden': True, 'columnGroup': 'Editorial'}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True, 'columnGroup': 'Editorial'}),
 		   #('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
@@ -233,6 +232,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				config = config or {}
+
+				if config.get('private') and not qgrid.columns._SHOW_PRIVATE_COLUMNS:
+					continue
 
 				col = {
 				    'code':     code,

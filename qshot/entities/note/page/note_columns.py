@@ -22,7 +22,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,
 		                                                                     'dataSetter': self._get_author_date}),
 		    ('summary',         'Summary',          'str',      False,      {'cellDelegateClass': note_delegates.NoteSummaryDelegate}),
-		    ('author',          '',                 'str',      False,      {}),
 			('created_at',      'Date',             'datetime', False,      {}),
 		    ('projectname',     'Project',          'str',      False,      {}),
 			('link_code',       'Link',             'str',      False,      {'dataSetter': self._get_entity,

@@ -188,9 +188,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('taskgroup.category_number','Category\nNumber', 'int',     False,  {'columnGroup': 'Activity', 'wordwrap': False, 'hidden': True}),
 
             task_columns.TaskStepColumn(gridConfig=gridConfig),
-##            ('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
-##            ('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
-##            ('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'hidden': False, 'alwaysVisible': True}),
+			('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': True}),
+			('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': True}),
+			('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': False, 'alwaysVisible': True}),
 ##
 ##            ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
 ##            ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
