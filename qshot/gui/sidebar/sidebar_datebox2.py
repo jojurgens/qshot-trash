@@ -199,7 +199,7 @@ class DateBox2(sidebar_box2.Box2):
 	    	(ui.debug_applyStateButton, 'apply'),
 		    (ui.debug_saveStateButton, 'save')
 		    ):
-			widget.clicked.connect(lambda x, w=what: self._saveApplyState(w))
+			widget.clicked.connect(lambda *x, w=what: self._saveApplyState(w))
 
 		ui.w_end_date_enable.clicked[bool].connect(self.gui.w_end_date.setEnabled)
 
@@ -288,7 +288,7 @@ class DateBox2(sidebar_box2.Box2):
 			    'conditions': clauses,
 			    'operator': 'all'
 			}
-		pprint.pprint(conditions)
+##		pprint.pprint(conditions)
 		return conditions
 
 	def _fromDateClause(self, start_date, end_date, before_after,

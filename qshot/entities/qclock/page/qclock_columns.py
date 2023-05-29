@@ -54,16 +54,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
-			DayColumn('mon', columnGroup='Days'),
-			DayColumn('tue', columnGroup='Days'),
-			DayColumn('wed', columnGroup='Days'),
-			DayColumn('thu', columnGroup='Days'),
-			DayColumn('fri', columnGroup='Days'),
-			DayColumn('sat', columnGroup='Days'),
-			DayColumn('sun', columnGroup='Days'),
+			DayColumn('mon'),
+			DayColumn('tue'),
+			DayColumn('wed'),
+			DayColumn('thu'),
+			DayColumn('fri'),
+			DayColumn('sat'),
+			DayColumn('sun'),
 
 			('total',                 'Total',          'funkyfloat', False,   {'dataSetter': self._sumRow,
-		                                                                       'cellDelegateClass': DayDelegate}),
+		                                                                       	'cellDelegateClass': DayDelegate}),
 
 			('id',                    '',                'id',        False,    audit),
 			('source',                ' ',               'str',       False,   {'hidden': True}),
@@ -202,7 +202,8 @@ class DayColumn(qgrid.columns.Column):
 			editable = True,
 			cellDelegateClass = DayDelegate,
 			singleClick = True,
-			**kwargs)
+		    columnGroup = 'Days'
+		)
 
 	def dataSetter(self, x, xx, colConfigX, rowDataX):
 		return qclock_columns_scratch.dayColumn_dataSetter(self, x, xx, colConfigX, rowDataX)

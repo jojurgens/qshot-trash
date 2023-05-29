@@ -336,9 +336,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
-			self.signal_debugMenuCommand.emit('showPopupThing',
-			                                  {'message': popupText,
-			                                   'timeout': 1000})
+			self.signal_debugMenuCommand.emit(
+				'showPopupThing', {'message': popupText, 'timeout': 1000}
+			)
 		self.appx.gui.setBusyCursor(restore=1000)
 		func(*args)
 

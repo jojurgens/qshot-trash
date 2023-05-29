@@ -29,7 +29,6 @@ class RequestThread(QThread):
 			time.sleep(self._secondsSleep)
 
 	def doIt(self):
-		print('requests thread', len(self._requests))
 		if len(self._requests) > 0:
 			tm = time.time()
 			try:

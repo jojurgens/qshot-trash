@@ -1638,9 +1638,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		header = self.header()
 		header.sectionResized.connect(self.onColumnResized)
 
-		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
-		header.setClickable(True) # pyqt5 deprecated
+		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
 	def __click(): pass

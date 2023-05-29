@@ -554,7 +554,7 @@ def days_in_week(year=None, week=None, offset=0):
 	from datetime import date, timedelta
 
 	def get_week_days(year, week):
-		d = date(year,1,1)
+		d = date(year, 1, 1)
 		if(d.weekday()>3):
 			d = d+timedelta(7-d.weekday())
 		else:

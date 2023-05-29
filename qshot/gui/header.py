@@ -301,8 +301,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		lay = self.horizontalLayout_3
 
 		if _OPTIONS['button_help']:
-			helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
-								lambda x: self._parent.setPage('Help', None))
+			button(qicons.icons.kukmerke.QIcon, 'Show Help',
+				   lambda x: self._parent.setPage('Help', None))
 
 		if qshot._PY3:
 			butt = button(qicons.logos.python.QIcon,
@@ -317,16 +317,16 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			self.qlaunchButton.clicked.connect(lambda: toggleQlaunch(self.appx, self.qlaunchButton))
 
 		if _OPTIONS['button_save']:
-			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-						        lambda *x: self._parent.saveWindowSettings())
+			button(qicons.actions.save_grey.QIcon, 'Save Preferences',
+				   lambda *x: self._parent.saveWindowSettings())
 
 		if _OPTIONS['button_reload']:
 			qdebug_widgets.makeReloadButton(self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
-			b = button(qicons.icons.info_12.QIcon,
-			                       'Add widget tooltips',
-			                       lambda: qth.addWidgetToolTips(self.appx.window))
+			button(qicons.icons.info_12.QIcon,
+				   'Add widget tooltips',
+				   lambda: qth.addWidgetToolTips(self.appx.window))
 
 		if _OPTIONS['button_wing']:
 			qdebug_widgets.makeWingButton(self.widget, lay)
@@ -339,7 +339,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			def printTiming():
 				import qshot._timing as qst
 				qst.printTiming2016(clear=True)
-			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
+			button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
 
 		if _OPTIONS['button_logwindow']:
 			logButton = button(qicons.icons.log.QIcon, 'Logging', None)

@@ -122,6 +122,7 @@ _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if TYPE_CHECKING:
+	import qshot.gui.pages.entity_page
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
 # ==============================================================================
@@ -598,9 +599,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def page(self):
 		page = self.pageManager.currentPage()
-		import qshot.gui.pages.entity_page as mod
-		isinstance(page, mod.EntityPage)
-		return page
+		return page # type: qshot.gui.pages.entity_page.EntityPage
 
 	def currentPage(self): # duplicate, hoho
 		page = self.pageManager.currentPage()
@@ -785,7 +784,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 				warnings.warn('set_dirty not implemented on hidden pages')
 
 		elif what in ('after_take_edited',
-		              'after_shoot_finished','after_shoot_approved'):
+					  'after_shoot_finished',
+					  'after_shoot_approved'):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 

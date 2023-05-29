@@ -115,18 +115,22 @@ def find_dates(dictionary):
 		except ValueError:
 			return False
 
-	def _find_dates(dictionary):
+	def _find_dates(data):
 		dates = []
+		dictionary = data if isinstance(data, dict) else None
+		list_      = data if isinstance(data, (list, tuple)) else None
 
-		if isinstance(dictionary, dict):
+		if dictionary:
 			for key, value in dictionary.items():
 				if isinstance(value, str) and is_valid_date(value):
 					dates.append(value)
 				elif isinstance(value, (dict, list)):
 					dates.extend(_find_dates(value))
 
-		elif isinstance(dictionary, list):
-			for item in dictionary:
+		elif list_:
+			for item in list_:
+				if isinstance(item, (dt.date, dt.datetime)):
+					dates.append(item.strftime('%Y-%m-%d %H:%M:%S'))
 				if isinstance(item, str) and is_valid_date(item):
 					dates.append(item)
 				elif isinstance(item, (dict, list)):

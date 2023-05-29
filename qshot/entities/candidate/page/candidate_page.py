@@ -3,11 +3,8 @@ import time
 import qshot
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
-import qshot.sql.helpers as sqh
 from qshot import loggers
-from qshot.qgrid.columns import Column
 import qshot.entities.candidate.page.candidate_menu as menu
 import qshot.entities.candidate.form.candidate_form as form
 

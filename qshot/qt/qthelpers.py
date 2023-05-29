@@ -302,8 +302,8 @@ def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT
 		if not sat_value:
 			if addMissing is False:
 				raise ValueError('Unknown combo value: %s' % value)
-			elif addMissing is None:
-				qshot.RAISE_HELL('Unknown combo value: %s' % value)
+			#elif addMissing is None:
+			#	qshot.RAISE_HELL('Unknown combo value: %s' % value)
 
 			# Add given values to combo. This is really stupid and ought to be
 			# removed. Just print a warning for now.

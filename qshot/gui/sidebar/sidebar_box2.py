@@ -359,7 +359,12 @@ class ComboFilterBox(Box2):
 				print('\nApply preferences to ComboFilterBox <%s> # 3fc32a' % self.objectName())
 				for k, v in self._appPrefsPassToBox.items():
 					if isinstance(v, dict):
-						print('   {:.<15}{}'.format(k, v['value']))
+						if 'value' in v:
+							#print('appPrefs_boxApplyState: Missing value key')
+							#else:
+							print('   {:.<15}{}'.format(k, v['value']))
+						else:
+							print('   {:.<15} NO VALUE ENTRY'.format(k))
 				print('.'*100)
 			else:
 				print('\nNo preferences for ComboFilterBox <%s> # 3fc32a' % self.objectName())

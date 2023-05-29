@@ -155,7 +155,6 @@ if 1:
 				).format(**day)
 		return html
 
-	import pprint
 
 	def FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX):
 		data = rowDataX.__dict__.copy()

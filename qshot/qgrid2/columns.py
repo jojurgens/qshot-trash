@@ -19,10 +19,12 @@ out iin detail. These include:
 """
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, unicode
-__all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
-		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
+__all__ = [
+	'ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
+	'_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL',
+	'_SHOW_PRIVATE_COLUMNS'
+]
 
-import warnings
 import qshot
 from qshot import constants as const
 from qshot.qt import QtGui, QtCore, Qt
@@ -687,7 +689,6 @@ class Column(DictMixin):
 	    'step': None,               # ?                    Task columns only. Not sure if we need it
 	    'offsetLeft': None,         # int                  Delegate offset value. Hardly used
 	    'offsetTop': None,          # int                  Delegate offset value. Hardly used
-	    'grouping': True,           # bool      True       Enable grouping
 	    'cellDelegateArgs': None,   # bool                 Additional args passed to custom delegates
 	    'isFileName': False,        # bool      False      PathCell only - but might wanna use it
 	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
