@@ -265,7 +265,7 @@
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -333,7 +333,7 @@ QPushButton:focus:pressed {
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -400,7 +400,7 @@ QPushButton:focus:pressed {
                     <string>top</string>
                    </property>
                    <property name="autoFillBackground">
-                    <bool>true</bool>
+                    <bool>false</bool>
                    </property>
                    <property name="styleSheet">
                     <string notr="true">QPushButton{
@@ -505,7 +505,7 @@ color: rgb(88,88,88,222);
                   <string>top</string>
                  </property>
                  <property name="autoFillBackground">
-                  <bool>true</bool>
+                  <bool>false</bool>
                  </property>
                  <property name="styleSheet">
                   <string notr="true">QPushButton{
@@ -545,33 +545,31 @@ color: rgb(88,88,88,222);
                 </widget>
                </item>
                <item>
-                <widget class="QWidget" name="clickAlotWidget" native="true">
+                <widget class="QWidget" name="testRunningWIdget" native="true">
+                 <property name="minimumSize">
+                  <size>
+                   <width>420</width>
+                   <height>0</height>
+                  </size>
+                 </property>
                  <layout class="QHBoxLayout" name="horizontalLayout_10">
                   <property name="margin">
                    <number>0</number>
                   </property>
                   <item>
-                   <widget class="QPushButton" name="pushButton_5">
+                   <widget class="QLabel" name="clickalotLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>110</width>
+                      <height>0</height>
+                     </size>
+                    </property>
                     <property name="maximumSize">
                      <size>
-                      <width>20</width>
+                      <width>110</width>
                       <height>16777215</height>
                      </size>
                     </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                    <property name="icon">
-                     <iconset>
-                      <normaloff>../../../icons/icons/firebug_16.png</normaloff>../../../icons/icons/firebug_16.png</iconset>
-                    </property>
-                    <property name="flat">
-                     <bool>true</bool>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QLabel" name="label_4">
                     <property name="styleSheet">
                      <string notr="true">color:red;font-size:15px;font-weight:bold</string>
                     </property>
@@ -581,7 +579,7 @@ color: rgb(88,88,88,222);
                    </widget>
                   </item>
                   <item>
-                   <widget class="QPushButton" name="clickTestStopButton">
+                   <widget class="QPushButton" name="testStopButton">
                     <property name="styleSheet">
                      <string notr="true">QPushButton {
 	padding: 7px;
@@ -606,6 +604,22 @@ QPushButton::disabled {
                     </property>
                     <property name="text">
                      <string>  Please Make it Stop  </string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="testInfoLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>130</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="styleSheet">
+                     <string notr="true">color: rgb(40,40,40)</string>
+                    </property>
+                    <property name="text">
+                     <string/>
                     </property>
                    </widget>
                   </item>
@@ -956,7 +970,7 @@ QPushButton:checked{color: rgb(230,230,230);}</string>
                  <string/>
                 </property>
                 <property name="autoFillBackground">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Projects</string>
@@ -1113,7 +1127,7 @@ background-color: transparent</string>
                  <string/>
                 </property>
                 <property name="autoFillBackground">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Positions</string>
@@ -1264,7 +1278,7 @@ background-color: transparent</string>
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="autoFillBackground">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Activities</string>
@@ -1412,7 +1426,7 @@ background-color: transparent</string>
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="autoFillBackground">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Machines</string>
@@ -1563,7 +1577,7 @@ background-color: transparent</string>
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="autoFillBackground">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Services</string>

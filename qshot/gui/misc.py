@@ -248,27 +248,35 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 					   tooltip = _TIPS.reloadScripts)
 		menu.addSeparator()
 
-		qth.makeAction(menu, 'Page Test',
-		               lambda: self._runCommand('Run Tests', runTest, 'main', self.mainWindow),
+
+		qth.makeAction(menu, 'Run Page Tests',
+		               lambda: self.signal_debugMenuCommand.emit('runPageTests', {}),
+		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
+		               shortcut = 'Ctrl+Shift+P',
+					   tooltip = _TIPS.pageTest)
+		qth.makeAction(menu, 'Run All Page Tests',
+		               lambda: self.signal_debugMenuCommand.emit('runAllPageTests', {}),
 		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
 		               shortcut = 'Ctrl+Alt+P',
 					   tooltip = _TIPS.pageTest)
 
-		testingMenu = QtGui.QMenu(menu)
-		testingMenu.setTitle('Gui Testing')
-		testingMenu.setTearOffEnabled(True)
-		menu.addMenu(testingMenu)
+		if qshot.DEBUGMODE:
+			# Old click tests. Kind'a broken
+			testingMenu = QtGui.QMenu(menu)
+			testingMenu.setTitle('Gui Testing')
+			testingMenu.setTearOffEnabled(True)
+			menu.addMenu(testingMenu)
 
-		qth.makeAction(testingMenu, 'Edit Test',
-					   lambda: runTest('edit', self.mainWindow))
-		qth.makeAction(testingMenu, 'Click Test',
-					   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
-		               shortcut = 'Ctrl+Alt+K',
-					   tooltip = _TIPS.clickTest)
-		qth.makeAction(testingMenu, 'Gallery Test',
-					   lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
-		               shortcut = 'Ctrl+Alt+G',
-					   tooltip = _TIPS.clickTest)
+			qth.makeAction(testingMenu, 'Edit Test',
+						   lambda: self.signal_debugMenuCommand.emit('runEditTest', {}))
+			qth.makeAction(testingMenu, 'Click Test',
+						   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
+						   shortcut = 'Ctrl+Alt+K',
+						   tooltip = _TIPS.clickTest)
+			qth.makeAction(testingMenu, 'Gallery Test',
+						   lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
+						   shortcut = 'Ctrl+Alt+G',
+						   tooltip = _TIPS.clickTest)
 
 		from .pages.entity_page_gui import PageDebugMenu
 		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
@@ -304,8 +312,8 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
-	                lambda x: show_database_connections(self.mainWindow),
-	                qicons.icons.database)
+					   lambda x: show_database_connections(self.mainWindow),
+					   qicons.icons.database)
 
 		menu.addSeparator()
 

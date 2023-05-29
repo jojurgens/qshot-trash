@@ -1,6 +1,6 @@
 import qshot
 from qshot import constants as c
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, _import_qtest
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.asset.page.asset_menu as asset_menu
 
@@ -21,6 +21,15 @@ class Page(entity_page.EntityPage):
 	}
 	_log = loggers.getLogger(__name__)
 
+
+	def _qtTest(self):
+		QTest = _import_qtest()
+
+		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
+		QTest.mouseClick(self.toolBar.createButton, Qt.LeftButton)
+		QtGui.QApplication.processEvents() # ok
+		assert 'createEntity' in self._pageWindows
+		self._pageWindows['createEntity'][-1].close()
 
 if __name__=='__main__':
 	import qshot.application

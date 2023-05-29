@@ -175,6 +175,13 @@ class Page(entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+	def _qtTest(self):
+		#from qshot.qt import _import_qtest
+		#QTest = _import_qtest()
+		box = self.sidebar.boxes['status']
+		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
+		QtGui.QApplication.processEvents()
+
 
 def pretty_number(n):
 	"""Converts a number to a nicely formatted string.

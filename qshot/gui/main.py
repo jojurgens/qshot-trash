@@ -462,7 +462,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self._log.debug('')
 			window = self.window
 			if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
-				window.gui._toggleClickTestWidget(False)
+				window.gui.runClickTest(False)
 
 			elif hasattr(self, 'qlaunch') and window.qlaunch.gui.isVisible():
 				window.qlaunch.gui.hide()
@@ -792,12 +792,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 
-		elif what=='runClickTest':
-			self.gui._toggleClickTestWidget(True)
+		elif what in ('runAllPageTests',
+		              'runPageTests',
+		              'runClickTest',
+		              'runGalleryTest',
+		              'runEditTest'):
+			self.runTest(what, True)
 
-		elif what=='runGalleryTest':
-			import qshot.gui._qt_tests as qttests
-			qttests.runGalleryTest(self)
+		elif what=='stopRunningTests':
+			self.runTest('', False)
 
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
@@ -858,6 +861,45 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		player.setEntities(entities, selected, force=True)
 		player.show()
+
+	def runTest(self, what, state=None):
+		from qshot.gui import _qt_tests
+		#reload(_qt_tests)
+		what = what.lower()
+		self.gui.testRunningWIdget.setVisible(state)
+		self.gui.testInfoLabel.setText('')
+		self.gui.clickalotLabel.setText("Running Tests")
+		if state:
+			if 'allpage' in what:
+				def cb(text):
+					self.gui.testInfoLabel.setText(text)
+				QtGui.qApp.RUNNING_QTEST = 'page'
+				_qt_tests.cycleAllPages(self, callback=cb)
+
+			elif 'page' in what:
+				QtGui.qApp.RUNNING_QTEST = 'singlePage'
+				_qt_tests.doPageTest(self.page())
+
+			elif 'edit' in what: # old and broken
+				QtGui.qApp.RUNNING_QTEST = 'edit'
+				self.gui.clickalotLabel.setText('Running Edit Tests')
+				_qt_tests.editColumnTest(self)
+
+			elif 'click' in what: # hidden from user
+				QtGui.qApp.RUNNING_QTEST = 'click'
+				self.gui.clickalotLabel.setText("Sir Click'a Lot")
+				_qt_tests.clickGridTest(self, 9999999)
+
+			elif 'gallery' in what: # hidden from user
+				QtGui.qApp.RUNNING_QTEST = 'click'
+				self.gui.clickalotLabel.setText("Gallery Test")
+				_qt_tests.runGalleryTest(self)
+
+
+			# Call this method again to remove test gui
+			self.runTest('', False)
+		else:
+			QtGui.qApp.RUNNING_QTEST = False
 
 
 class PageLoader(object):

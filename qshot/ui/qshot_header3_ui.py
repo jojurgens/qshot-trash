@@ -121,7 +121,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.adminButton.setFont(font)
 		self.adminButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.adminButton.setAutoFillBackground(True)
+		self.adminButton.setAutoFillBackground(False)
 		self.adminButton.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color: rgb(40,40,40);\n"
 "    background-color: transparent;\n"
@@ -161,7 +161,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_MyTasks.setFont(font)
 		self.pageLink_MyTasks.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_MyTasks.setAutoFillBackground(True)
+		self.pageLink_MyTasks.setAutoFillBackground(False)
 		self.pageLink_MyTasks.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -201,7 +201,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Note.setFont(font)
 		self.pageLink_Note.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Note.setAutoFillBackground(True)
+		self.pageLink_Note.setAutoFillBackground(False)
 		self.pageLink_Note.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -259,7 +259,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Pages.setFont(font)
 		self.pageLink_Pages.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Pages.setAutoFillBackground(True)
+		self.pageLink_Pages.setAutoFillBackground(False)
 		self.pageLink_Pages.setStyleSheet(_fromUtf8("QPushButton{\n"
 "		        color: rgb(40,40,40);\n"
 "		        background-color: transparent;\n"
@@ -285,31 +285,23 @@ class Ui_MainWindow(object):
 		self.buttonGroup.addButton(self.pageLink_Pages)
 		self.horizontalLayout_2.addWidget(self.pageLink_Pages)
 
-		self.clickAlotWidget = QtGui.QWidget(self.top_navBar_scrollAreaWidgetContents)
-		self.clickAlotWidget.setObjectName(_fromUtf8("clickAlotWidget"))
+		self.testRunningWIdget = QtGui.QWidget(self.top_navBar_scrollAreaWidgetContents)
+		self.testRunningWIdget.setMinimumSize(QtCore.QSize(420, 0))
+		self.testRunningWIdget.setObjectName(_fromUtf8("testRunningWIdget"))
 
-		self.horizontalLayout_10 = QtGui.QHBoxLayout(self.clickAlotWidget)
+		self.horizontalLayout_10 = QtGui.QHBoxLayout(self.testRunningWIdget)
 		self.horizontalLayout_10.setMargin(0)
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
-		self.pushButton_5 = QtGui.QPushButton(self.clickAlotWidget)
-		self.pushButton_5.setMaximumSize(QtCore.QSize(20, 16777215))
-		self.pushButton_5.setText(_fromUtf8(""))
+		self.clickalotLabel = QtGui.QLabel(self.testRunningWIdget)
+		self.clickalotLabel.setMinimumSize(QtCore.QSize(110, 0))
+		self.clickalotLabel.setMaximumSize(QtCore.QSize(110, 16777215))
+		self.clickalotLabel.setStyleSheet(_fromUtf8("color:red;font-size:15px;font-weight:bold"))
+		self.clickalotLabel.setObjectName(_fromUtf8("clickalotLabel"))
+		self.horizontalLayout_10.addWidget(self.clickalotLabel)
 
-		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsicons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.pushButton_5.setIcon(icon2)
-		self.pushButton_5.setFlat(True)
-		self.pushButton_5.setObjectName(_fromUtf8("pushButton_5"))
-		self.horizontalLayout_10.addWidget(self.pushButton_5)
-
-		self.label_4 = QtGui.QLabel(self.clickAlotWidget)
-		self.label_4.setStyleSheet(_fromUtf8("color:red;font-size:15px;font-weight:bold"))
-		self.label_4.setObjectName(_fromUtf8("label_4"))
-		self.horizontalLayout_10.addWidget(self.label_4)
-
-		self.clickTestStopButton = QtGui.QPushButton(self.clickAlotWidget)
-		self.clickTestStopButton.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.testStopButton = QtGui.QPushButton(self.testRunningWIdget)
+		self.testStopButton.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: #4479BA;\n"
@@ -329,9 +321,16 @@ class Ui_MainWindow(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.clickTestStopButton.setObjectName(_fromUtf8("clickTestStopButton"))
-		self.horizontalLayout_10.addWidget(self.clickTestStopButton)
-		self.horizontalLayout_2.addWidget(self.clickAlotWidget)
+		self.testStopButton.setObjectName(_fromUtf8("testStopButton"))
+		self.horizontalLayout_10.addWidget(self.testStopButton)
+
+		self.testInfoLabel = QtGui.QLabel(self.testRunningWIdget)
+		self.testInfoLabel.setMinimumSize(QtCore.QSize(130, 0))
+		self.testInfoLabel.setStyleSheet(_fromUtf8("color: rgb(40,40,40)"))
+		self.testInfoLabel.setText(_fromUtf8(""))
+		self.testInfoLabel.setObjectName(_fromUtf8("testInfoLabel"))
+		self.horizontalLayout_10.addWidget(self.testInfoLabel)
+		self.horizontalLayout_2.addWidget(self.testRunningWIdget)
 
 		spacerItem3 = QtGui.QSpacerItem(346, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem3)
@@ -384,9 +383,9 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.login_button.setIcon(icon3)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.login_button.setIcon(icon2)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
 		self.login_button.setObjectName(_fromUtf8("login_button"))
@@ -401,9 +400,9 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 
-		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.toolButton.setIcon(icon4)
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.toolButton.setIcon(icon3)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
 		self.toolButton.setObjectName(_fromUtf8("toolButton"))
@@ -462,6 +461,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Project.setFont(font)
 		self.pageLink_Project.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Project.setStatusTip(_fromUtf8(""))
+		self.pageLink_Project.setAutoFillBackground(False)
 		self.pageLink_Project.setCheckable(True)
 		self.pageLink_Project.setChecked(False)
 		self.pageLink_Project.setFlat(True)
@@ -530,6 +530,7 @@ class Ui_MainWindow(object):
 		self.pageLink_Position.setFont(font)
 		self.pageLink_Position.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.pageLink_Position.setStatusTip(_fromUtf8(""))
+		self.pageLink_Position.setAutoFillBackground(False)
 		self.pageLink_Position.setCheckable(True)
 		self.pageLink_Position.setChecked(False)
 		self.pageLink_Position.setFlat(True)
@@ -596,6 +597,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_TaskGroup.setFont(font)
 		self.pageLink_TaskGroup.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_TaskGroup.setAutoFillBackground(False)
 		self.pageLink_TaskGroup.setCheckable(True)
 		self.pageLink_TaskGroup.setChecked(False)
 		self.pageLink_TaskGroup.setFlat(True)
@@ -661,6 +663,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_Computer.setFont(font)
 		self.pageLink_Computer.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Computer.setAutoFillBackground(False)
 		self.pageLink_Computer.setCheckable(True)
 		self.pageLink_Computer.setChecked(False)
 		self.pageLink_Computer.setFlat(True)
@@ -727,6 +730,7 @@ class Ui_MainWindow(object):
 		font.setKerning(True)
 		self.pageLink_qprojectServicePages.setFont(font)
 		self.pageLink_qprojectServicePages.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_qprojectServicePages.setAutoFillBackground(False)
 		self.pageLink_qprojectServicePages.setCheckable(True)
 		self.pageLink_qprojectServicePages.setChecked(False)
 		self.pageLink_qprojectServicePages.setFlat(True)
@@ -776,9 +780,9 @@ class Ui_MainWindow(object):
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.previousButton.setIcon(icon5)
+		icon4 = QtGui.QIcon()
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.previousButton.setIcon(icon4)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
 		self.horizontalLayout_4.addWidget(self.previousButton)
@@ -789,9 +793,9 @@ class Ui_MainWindow(object):
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.nextButton.setIcon(icon6)
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.nextButton.setIcon(icon5)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
 		self.horizontalLayout_4.addWidget(self.nextButton)
@@ -1306,9 +1310,9 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_open_projectdir.setText(_fromUtf8(""))
 
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_open_projectdir.setIcon(icon7)
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_projectdir.setIcon(icon6)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
@@ -1341,9 +1345,9 @@ class Ui_MainWindow(object):
 		self.restartButton_2.setMaximumSize(QtCore.QSize(66, 25))
 		self.restartButton_2.setStyleSheet(_fromUtf8("color:black"))
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.restartButton_2.setIcon(icon8)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.restartButton_2.setIcon(icon7)
 		self.restartButton_2.setFlat(True)
 		self.restartButton_2.setObjectName(_fromUtf8("restartButton_2"))
 		self.horizontalLayout_11.addWidget(self.restartButton_2)
@@ -1450,8 +1454,8 @@ class Ui_MainWindow(object):
 		self.noteCountLabel.setText(_translate("MainWindow", "1", None))
 		self.pageLink_Pages.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Pages.setText(_translate("MainWindow", "Pages", None))
-		self.label_4.setText(_translate("MainWindow", "Sir Click\'a Lot   ", None))
-		self.clickTestStopButton.setText(_translate("MainWindow", "  Please Make it Stop  ", None))
+		self.clickalotLabel.setText(_translate("MainWindow", "Sir Click\'a Lot   ", None))
+		self.testStopButton.setText(_translate("MainWindow", "  Please Make it Stop  ", None))
 		self.login_button.setText(_translate("MainWindow", "Not Logged In", None))
 		self.toolButton.setText(_translate("MainWindow", "Tools", None))
 		self.pageLink_Project.setText(_translate("MainWindow", "Projects", None))

@@ -62,17 +62,20 @@ class EditColumnTest(object):
 		#item.rowInfo(index2017=index)
 		QtGui.QApplication.processEvents()
 
-def editColumnTest(window):
+def editColumnTest(window):# old and broken
 	tester = EditColumnTest(window)
 	tester.editAssetDescription()
 
-def cycleAllPages(window):
-	isinstance(window, main.QshotWindow)
-
-	def setPage(typ):
-		if typ=='Help':
+if 1:
+	def doPageTest(page):
+		if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
 			return
-		page = window.setPage(typ)
+
+		if hasattr(page, '_qtTest'):
+			page._qtTest()
+
+		if page.page_type in ('Overview', 'Help'):
+			return
 		view = page.pageGrid.view3()
 		import qshot.qgrid as qg
 		isinstance(view, qg.TreeView)
@@ -100,37 +103,27 @@ def cycleAllPages(window):
 
 			# todo: Fix load when tab is first shown
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
+				if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
+					return
 				page.sub_tabs.setCurrentWidget(tab)
-				QtGui.QApplication.processEvents() # ok
+				QtGui.QApplication.processEvents()
 				view.clearSelection()
 				view.selectRows(0)
 
-	def testProject():
-		page = window.setPage('Project')
-		#if hasattr(box, 'sidebar'):
-		box = page.sidebar.boxes['status']
-		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
-		QtGui.QApplication.processEvents() # ok
-		setPage('Project')
 
-	testProject()
-	setPage('User')
-	setPage('Task')
-	try:
-		setPage('Note')
-	except Exception as err:
-		print('QTEST NOTE PAGE FAIL')
-		print(repr(err))
+def runAllPageTests(window, callback=None, noJusthisPage=None):
+	currentProject = window.project
+	currentPage = window.page().page_type
 
-	#page = window.setPage('Asset')
-	def testAsset():
-		QTest.mouseClick(window.gui.pageLink_Asset, Qt.LeftButton)
-		page = window.currentPage()
-		page.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
-		setPage('Asset')
-		QTest.mouseClick(page.toolBar.createButton, Qt.LeftButton)
-		QtGui.QApplication.processEvents() # ok
-		page._pageWindows['createEntity'][-1].close()
+	isinstance(window, main.QshotWindow)
+	QtGui.qApp.RUNNING_QTEST = 'pages'
+
+	def callbackMessage(text):
+		if callable(callback):
+			callback(text)
+
+	def restore():
+		window.setPage(currentPage, currentProject)
 
 	if qshot.database_config().sqlite:
 		project = qshot.api.find('Project')[0]
@@ -138,24 +131,44 @@ def cycleAllPages(window):
 		project = CONFIG.default_projects['kardemommeby']
 	window.setProject(project)
 
-	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
-	testAsset()
-	setPage('Sequence')
-	setPage('Slate')
-	setPage('Shot')
-	setPage('Take')
-	setPage('Version')
-	setPage(qshot.constants.GALLERY)
-	setPage('Playlist')
-	setPage('Render')
-
+	pages = [
+		'Overview',
+		'Asset',
+		'Sequence',
+		'Slate',
+		'Shot',
+		'Take',
+		'Version',
+		qshot.constants.GALLERY,
+		'Playlist',
+		'Render',
+		'Project',
+		'User',
+		'Task',
+		'Note',
+		'Overview',
+		'ColumnSchema',
+		'Help',
+	]
 	if qshot.USERNAME in qshot.config._GDPR:
-		setPage('TaskWork')
-	setPage('GitLog')
-	setPage('SmLightSetup')
-	setPage('ColumnSchema')
-	setPage('Computer')
-	setPage('Help')
+		pages.append('TaskWork')
+		pages.append('TaskWorkPivot')
+
+	from qshot.apps.qproject import ENTITY_TYPES
+	pages.extend([
+		etyp for etyp in ENTITY_TYPES
+		if etyp not in ('TaskWork', 'TaskWorkPivot')
+	])
+	for i, etyp in enumerate(pages):
+		if not hasattr(QtGui.qApp, 'RUNNING_QTEST'):
+			return
+		callbackMessage('%i of %i: %s' % (i+1, len(pages), etyp))
+		page = window.setPage(etyp)
+		doPageTest(page)
+
+	restore()
+	callbackMessage('Done')
+
 
 def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
 	from random import randint
@@ -211,7 +224,7 @@ def runGalleryTest(window):
 	import qshot
 	from qshot.qt import QtGui
 
-	#window.setProject('accellerator')
+	window.setProject('kardemommeby')
 	window.setPage('Asset')
 	page = window.page()
 	pageGui = page.gui
@@ -244,13 +257,13 @@ def selectGalleryItem(window, view, *swallow, **andIgnore):
 	galleryPage = window.currentPage().gui.sub_tabs.tabs['gallery'].content
 	galleryView = galleryPage.pageGrid.view3()
 	clickGridTest(galleryView, clicks=5)
-	QtGui.qApp.RUNNING_CLICKTEST = True
+	QtGui.qApp.RUNNING_QTEST = 'clickTest'
 
 def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	"""
 	Just click the main grid in currently visible page lots of times.
 	This is to test for a crash that would happen with PyQt5"""
-	QtGui.qApp.RUNNING_CLICKTEST = True
+	QtGui.qApp.RUNNING_QTEST = 'clickTest'
 	if hasattr(windowOrGrid, 'model'):
 		view = windowOrGrid
 		window = view.CONTROLLER.appGrid.window
@@ -260,15 +273,15 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 		view = grid.view3()
 	w, h  = view.width(), view.height()
 	##if view.columns().get('thumbnail'):##	view.setColumnWidths({'thumbnail': 20})
-	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth', 35)
-
+	rowHeight = view.gridConfig['delegates'].get('thumbnailWidth') \
+		or view.gridConfig['delegates']['delegateRowHeight']
 	rows_y = [0]
 	for x in range2(int(h//rowHeight)):
 		rows_y.append(int(rows_y[-1]+rowHeight-5))
 
 	y = 0
 	for i in range2(clicks):
-		if not hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
+		if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
 			break
 		if doubleClick:
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))
@@ -281,9 +294,6 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 		else:
 			y += 1
 		QtGui.QApplication.processEvents() # ok
-		#print(i, view.selectedIndexes())
-	if hasattr(QtGui.qApp, 'RUNNING_CLICKTEST'):
-		del QtGui.qApp.RUNNING_CLICKTEST
 
 def processEvents():
 	QtGui.QApplication.processEvents()
