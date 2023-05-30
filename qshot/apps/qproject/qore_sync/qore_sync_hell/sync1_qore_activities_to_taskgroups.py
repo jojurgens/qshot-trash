@@ -87,6 +87,14 @@ class SyncParty(object):
                 tg = taskgroups[ac['id']]
                 tg.__dict__['NEW'] = False
             else:
+                if (
+                    ac['label'] == 'Barnefilmfestivalen Kristiansand'
+                    or (ac['project_id']== 786 and ac['label']=='VFX')
+                    or (ac['project_id']== 799 and ac['activitiesstudio_id']==263)
+                ):
+                    print('SKIP %s' % ac['label'])
+                    continue
+
                 tg = TaskGroup(code = ac['Name'],
                                project = projects.get(ac['project_id']),
                                created_by_str = 'Qore',
@@ -186,7 +194,7 @@ class SyncParty(object):
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
     if isinstance(old_value, basestring):
-        old_value = old_value.replace('\r', '*#*')
+        old_value = old_value.replace('\r', '*#*').strip()
     if isinstance(new_value, basestring):
         old_value = new_value.replace('\r', '').strip()
     if column in ('start_date', 'end_date') and old_value:
@@ -221,7 +229,7 @@ def SET_VALUE(taskgroup, column, new_value):
                .format(**formatting_args)
             )
             taskgroup
-##        taskgroup[column] = new_value
+        taskgroup[column] = new_value
 if __name__=='__main__':
     buttfucker = SyncParty()
     buttfucker.main()
