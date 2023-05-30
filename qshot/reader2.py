@@ -135,12 +135,6 @@ if 1:
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
 
 		elif entity_type=='TaskWork':
-			#ARGS = {
-			#	'dates': ['2023-03-20', '2023-03-26'],
-			#	'raw_data': True,
-			#	'user_id': 82
-			#}
-			#titsJerk = api.find('TaskWork', filters)
 			from qshot.apps.qclock.api.taskworks import _fetch_qs_hours
 			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True)
 			for row in twhack:
@@ -153,12 +147,6 @@ if 1:
 			return twhack
 
 		elif entity_type=='TaskWorkPivot':
-			#ARGS = {
-			#	'dates': ['2023-03-20', '2023-03-26'],
-			#	'raw_data': True,
-			#	'user_id': 82
-			#}
-			#titsJerk = api.find('TaskWork', filters)
 			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
 			twhack = fetch_taskworks_pivot(filters)
 			for row in twhack:
@@ -169,7 +157,6 @@ if 1:
 					for k, v in row.items() if k.startswith('project.')
 				}
 			return twhack
-
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
 			return get_taskgroups_with_filters(filters)

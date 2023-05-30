@@ -223,7 +223,8 @@ class Base(object):
 
 		if config.PRINT_SESSION_ID:
 			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
-
+		if len(cls._SESSION)>1:
+			qshot.RAISE_HELL('Tpoo many sessions')
 		return cls._SESSION[0]
 
 	_get_session = classmethod(_get_session)

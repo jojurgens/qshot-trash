@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from qshot.qsix import range2, basestring
+from qshot.qsix import range2, basestring, long
 import logging
 import datetime as dt
 
@@ -11,6 +11,12 @@ from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
+
+# Python you so stupid
+if qshot.__version__.startswith("3.11.2"):
+	if qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').exists():
+		qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').remove()
+
 from . import queries
 ##from . import mega_shitball_query
 
@@ -70,6 +76,8 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	# Get the start of the week based on year and week number
 	week_start = h.days_in_week(qclock_config.YEAR, week)[0]   # type: dt.datetime # type: ignore
 
+	if isinstance(user, (int, long)):
+		user = qshot.api.find_one('User', [['id', 'is', user]])
 	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start

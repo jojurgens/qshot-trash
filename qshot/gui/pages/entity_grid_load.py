@@ -89,7 +89,7 @@ class GridLoader(object):
 
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
-			SPLASHSCREEN.showMessage('Loading data', True)
+			SPLASHSCREEN._showSplashMessage('Loading data')
 
 		# get filters ----------------------------------------------------------
 		if filters in (None, qshot._NO_VALUE, qshot.NULL):
@@ -978,7 +978,7 @@ class GridLoader(object):
 		_printtime_3832(self, entities, tm)
 
 		if SPLASHSCREEN.VISIBLE:
-			SPLASHSCREEN.showMessage('Loaded data', True)
+			SPLASHSCREEN._showSplashMessage('Loaded data')
 
 	def _selectRowsAfterLoad(self, selectRows=None, emit_selection_changed=None,
 							 highlight=None, highlightColor=None):

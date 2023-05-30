@@ -16,7 +16,6 @@ import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
 from qshot.apps import qproject
 
-SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages
 from qshot.gui.pages import get_page_module
@@ -249,8 +248,6 @@ class PageManager(QtGui.QWidget):
 			return self.addPage(
 			    'Project', CONFIG.default_projects['NO_PROJECT'], pageNumber, **kwargs
 			)
-
-		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
 		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 		args2 = dict(parent     = self.gui.centralwidget,

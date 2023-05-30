@@ -115,8 +115,10 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		# Disabled release notes popup. Need to figure out a better way
 		self.releaseNotesWidget.hide()
 
-		self.clickAlotWidget.hide()
-		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))
+		self.testRunningWIdget.hide()
+		self.testStopButton.clicked.connect(
+			lambda: self.signal_command.emit('stopRunningTests', {})
+		)
 
 		self._setupLoginButton()
 		self._addProjectMenu()
@@ -511,17 +513,6 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 
-	def _toggleClickTestWidget(self, state=None):
-		if state is None:
-			state = self.clickAlotWidget.isVisible()
-
-		self.clickAlotWidget.setVisible(state)
-		QtGui.QApplication.processEvents()
-		if not state:
-			del QtGui.qApp.RUNNING_CLICKTEST
-		else:
-			from qshot.gui import _qt_tests
-			_qt_tests.clickGridTest(self.parent(), 9999999)
 
 
 # FixMe: SHow admin or project menu depending on whats clicked

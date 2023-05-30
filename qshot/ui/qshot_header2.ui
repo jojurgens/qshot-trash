@@ -2686,43 +2686,35 @@ QPushButton:focus:pressed {
                 </widget>
                </item>
                <item>
-                <widget class="QWidget" name="clickAlotWidget" native="true">
+                <widget class="QWidget" name="testRunningWIdget" native="true">
+                 <property name="minimumSize">
+                  <size>
+                   <width>420</width>
+                   <height>0</height>
+                  </size>
+                 </property>
                  <layout class="QHBoxLayout" name="horizontalLayout_10">
                   <property name="margin">
                    <number>0</number>
                   </property>
                   <item>
-                   <widget class="QPushButton" name="pushButton_5">
-                    <property name="maximumSize">
+                   <widget class="QLabel" name="clickalotLabel">
+                    <property name="minimumSize">
                      <size>
-                      <width>20</width>
-                      <height>16777215</height>
+                      <width>140</width>
+                      <height>0</height>
                      </size>
                     </property>
-                    <property name="text">
-                     <string/>
-                    </property>
-                    <property name="icon">
-                     <iconset>
-                      <normaloff>../../../icons/icons/firebug_16.png</normaloff>../../../icons/icons/firebug_16.png</iconset>
-                    </property>
-                    <property name="flat">
-                     <bool>true</bool>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QLabel" name="label_4">
                     <property name="styleSheet">
                      <string notr="true">color:red;font-size:15px;font-weight:bold</string>
                     </property>
                     <property name="text">
-                     <string>Sir Click'a Lot   </string>
+                     <string>Running Page Test</string>
                     </property>
                    </widget>
                   </item>
                   <item>
-                   <widget class="QPushButton" name="clickTestStopButton">
+                   <widget class="QPushButton" name="testStopButton">
                     <property name="styleSheet">
                      <string notr="true">QPushButton {
 	padding: 7px;
@@ -2747,6 +2739,22 @@ QPushButton::disabled {
                     </property>
                     <property name="text">
                      <string>  Please Make it Stop  </string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="testInfoLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>130</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="styleSheet">
+                     <string notr="true">color: rgb(40,40,40)</string>
+                    </property>
+                    <property name="text">
+                     <string/>
                     </property>
                    </widget>
                   </item>

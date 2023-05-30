@@ -489,8 +489,14 @@ class QClock(app_core.App):
 	def copy_previous_week(self):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
 		import qshot.api.taskwork as tw
-
-		result = tw.copy_previous_week(self.context.user, self.context.week)
+		params = {
+			'user': self.context.user['id'],
+			'week': self.context.week
+		}
+		if qshot.REST:
+			result = qshot._api_request('qclock/copy_previous_week', params)
+		else:
+			result = tw.copy_previous_week(**params)
 
 		if result['new']:
 			self.refresh_context(qclock_entries=True)
@@ -918,8 +924,7 @@ def show_qclock_window(parent = None,
 	# Create a thread for sending requests. Parent it to window and make it accessible to app
 	qclock_app._request_thread = RequestThread(window)
 	def _sent_request(operation, response, params, time):
-		if FLEXHOURS: # sentRequest
-			qclock_app.message_from_child('sentRequest', locals())
+		qclock_app.message_from_child('sentRequest', locals())
 	qclock_app._request_thread.sentRequest.connect(_sent_request)
 
 	qclock_app._request_thread.failRequest.connect(

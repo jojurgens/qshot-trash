@@ -19,28 +19,52 @@ class DebugMenu(qtw.QMenu):
 	_api_prod = 'https://api.qvisten.no/qapi/v1'
 	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
 	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
-	_api_local= 'localhost/qapi/v1'
+	_api_local= 'http://localhost/qapi/v1'
 
 	def __init__(self, parent):
 		super(DebugMenu, self).__init__(parent)
+		usingRest = not qshot.REST
 		actions = [
-		    qth.makeAction(self, 'Database Connection',  self.useDb,  checkable=True, checked=not qshot.REST),
-		    qth.makeAction(self, 'Api Prod',  lambda *x: self.useapi(self._api_prod),      checkable=True, checked=qshot.REST_URL==self._api_prod),
-		    qth.makeAction(self, 'Api Dev',   lambda *x: self.useapi(self._api_dev),       checkable=True, checked=qshot.REST_URL==self._api_dev),
-		    qth.makeAction(self, 'Api Live',  lambda *x: self.useapi(self._api_live),      checkable=True, checked=qshot.REST_URL==self._api_live),
-		    qth.makeAction(self, 'LocalHost', lambda *x: self.useapi(self._api_local), checkable=True, checked=qshot.REST_URL==self._api_local)
+		    qth.makeAction(self, 'Database Connection',
+						   self.useDb,
+						   checkable=True,
+						   checked=not qshot.REST,
+						   enabled=not qshot.REST),
+		    qth.makeAction(self, 'Api Prod',
+						   lambda *x: self.useapi(self._api_prod),
+						   checkable=True,
+						   checked=qshot.REST and qshot.REST_URL in (self._api_prod, '')),
+		    qth.makeAction(self, 'Api Dev',
+						   lambda *x: self.useapi(self._api_dev),
+						   checkable=True,
+						   checked=qshot.REST and qshot.REST_URL==self._api_dev),
+		    qth.makeAction(self, 'Api Live',
+						   lambda *x: self.useapi(self._api_live),
+						   checkable=True,
+						   checked=qshot.REST and  qshot.REST_URL==self._api_live),
+		    qth.makeAction(self, 'LocalHost',
+						   lambda *x: self.useapi(self._api_local),
+						   checkable=True,
+						   checked=qshot.REST and qshot.REST_URL==self._api_local)
 		]
 		grp = qtw.QActionGroup(self)
 		for ac in actions:
 			grp.addAction(ac)
 
 	def useDb(self, *x):
+		import qshot
 		qshot.REST = False
-		qshot.REST_URL = None
+		qshot.REST_URL = ''
+		qshot.REST_NO_SQLA = False
+		from qshot.sql import session, base
+		if not session.SESSION:
+			session.setup_session()
+			base.EntityBase._SESSION = [session.SESSION]
 
 	def useapi(self, url):
 		qshot.REST = True
 		qshot.REST_URL = url
+		qshot.REST_NO_SQLA = True
 
 class Header(qtw.QWidget):
 	submitClicked = qtc.Signal()

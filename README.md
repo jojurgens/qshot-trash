@@ -3,6 +3,17 @@ qshot
 
 Now with new and better bugs
 
+
+##3.10.1n-3.10.1w
+* Seq Bid Days fixes, cleaning
+* Json bugfixes, error catching
+* 3.10.1v - Thumbnail/json Fixes & maintenance
+* Search for/play crowdsim
+* 3.10.1t - Disable some stupid mov playback magic
+* SQL: Add m2o relationship TaskWork > TidsBiffen
+* QCLock: Log all trigger-tidsbanken-sync requests to RollBar
+
+
 ##3.10.1m
 * Trying to fix stupid Note replies widget
 * Fixed Note attach image
@@ -18,7 +29,7 @@ Now with new and better bugs
 ------------------
 *April 2023*
 
-Too much stuff to lisyt all changes
+Too much stuff to list all changes
 * QClock 3.0
 * QOre almost deprecated
 * Mac support
@@ -76,8 +87,8 @@ Too much stuff to lisyt all changes
 
 
 3.9.1
-* Task Page: 
-   Fixed LinkedTasksTab, TaskWorkTab 
+* Task Page:
+   Fixed LinkedTasksTab, TaskWorkTab
    Don't show approved tasks when "Work Statuses Only" is checked
 * Api REST custom columns hack
 * Revert "LoggedInUser fixes" - This reverts commit 446a4bd40444d55c257a1cb93f170e86b67fa673.
