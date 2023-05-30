@@ -84,6 +84,8 @@ del _parser, _
 
 import qshot
 import qshot.api
+
+
 qshot._QGRID_ENTITY = False
 
 from qshot import TYPE_CHECKING
@@ -187,6 +189,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.DATABASE_ERROR = True
 				return
 
+		_SPLASHSCREEN._showSplashMessage('Building window')
 		self._log.debug('Execute ui file')
 
 		self.gui = header.Header(self, self.app)
@@ -1094,6 +1097,7 @@ class PageLoader(object):
 			if page in ('emptyWidget', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
+			_SPLASHSCREEN._showSplashMessage('Build %s page' % page)
 			self._setPage(page)
 
 		if qshot.USERNAME=='jo.jurgens':
