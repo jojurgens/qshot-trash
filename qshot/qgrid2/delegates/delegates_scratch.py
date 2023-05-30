@@ -62,7 +62,7 @@ def getCardHtml(self, data, doc=None):
 		for task in config_tasks.sort_tasks_by_step(data['tasks']):
 			if task['step'] in ('xsheet','editorial','edit','focus'):
 				continue
-			tasks_html.append(info.task_row(task))
+			tasks_html.append(info.task_row(self, task, doc))
 		try:
 			sortweight = x[0].weight if x[0] else 666
 			tasks_html = sorted(tasks_html, key=lambda x: sortweight)

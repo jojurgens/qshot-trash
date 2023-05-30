@@ -444,14 +444,15 @@ class TaskWorkTab(PagePanel):
 			match_column = 'task_id'
 			ids = [x['id'] for x in parentPageData]
 		else:
-			# Need relational filter here
 			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
 
 		if ids:
-			data = api._gui_find('TaskWork',
-			                     [[match_column, 'is', ids],
-			                      ['hours', 'larger', 0],
-			                      ['hours', 'is_not', None]])
+			from qshot.reader2 import GET_FUCKSHIT
+			data = GET_FUCKSHIT('TaskWork',
+			                    project = None,
+			                    filters = [[match_column, 'is', ids],
+			                               ['hours', 'larger', 0],
+			                               ['hours', 'is_not', None]])
 			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
 		else:
 			self.content._clearPage()

@@ -389,7 +389,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		item = index.internalPointer()
 		if not item.__dict__:
 			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail("Item dict is empty")
+				raise ModelFuckFail("Item dict is empty") # 2023-05-30 85712a5320786902817b3674e9827ec1dc2e980e
 
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:
@@ -478,7 +478,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			elif columnConfig.get('headerIcon'):
 				return columnConfig['headerIcon']
 			elif columnConfig.get('icon'):
-				return columnConfig['icon'].QIcon
+				return columnConfig['icon']#.QIcon
 
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
 			return self.COLUMNS._columns_[section]['headerToolTip']

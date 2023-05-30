@@ -872,7 +872,6 @@ def _assert_running_gui(app):
 		raise RuntimeError('Not running in gui')
 	return True
 
-DILDO = 0
 
 def show_qclock_window(parent = None,
 					   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
@@ -914,12 +913,7 @@ def show_qclock_window(parent = None,
 	# Create a thread for sending requests. Parent it to window and make it accessible to app
 	qclock_app._request_thread = RequestThread(window)
 	def _sent_request(operation, response, params, time):
-		global DILDO
-		DILDO += 1
-		if FLEXHOURS: # sentRequest
-			if qshot.DEBUGMODE:
-				response['balance'] = response['balance'] + DILDO
-			qclock_app.message_from_child('sentRequest', locals())
+		qclock_app.message_from_child('sentRequest', locals())
 	qclock_app._request_thread.sentRequest.connect(_sent_request)
 
 	qclock_app._request_thread.failRequest.connect(

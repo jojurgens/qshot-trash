@@ -187,7 +187,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.DATABASE_ERROR = True
 				return
 
-		_SPLASHSCREEN.showMessage('Building GUI', True)
 		self._log.debug('Execute ui file')
 
 		self.gui = header.Header(self, self.app)
@@ -206,7 +205,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# select what to show initially
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
-		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		# Qt options:
 		# Show tooltips when hovering, even if window doesn't have focus
@@ -874,7 +872,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				def cb(text):
 					self.gui.testInfoLabel.setText(text)
 				QtGui.qApp.RUNNING_QTEST = 'page'
-				_qt_tests.cycleAllPages(self, callback=cb)
+				_qt_tests.runAllPageTests(self, callback=cb)
 
 			elif 'page' in what:
 				QtGui.qApp.RUNNING_QTEST = 'singlePage'

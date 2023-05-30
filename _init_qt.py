@@ -22,7 +22,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = r"S:\pipeline\qscripts\qshot\qsdwesdwdw2w212.png"
+_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\weegee.jpg"
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -223,9 +223,9 @@ class _SplashScreenDummy(object):
 	def deleteLater(self): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_TEXT_TOP = True
-_TEXT_COLOR = 'black'
-_MAX_DIMENSIONS = (600, 600) # should be opposite if splash has portrait orientation
+_TEXT_TOP = False
+_TEXT_COLOR = 'white'
+_MAX_DIMENSIONS = (600, 650) # should be opposite if splash has portrait orientation
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 							applyStyle='qshot', max_dimensions=_MAX_DIMENSIONS):
@@ -256,9 +256,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			self.filename = filename
 
 		def showMessage(self, message, really_show=False):
-			if really_show and self.VISIBLE:
-				super(Splash, self).showMessage(message, X['messageAlign'],
-                                                QtGui.QColor(*X['messageColor']))
+			# oh never mind
+			qshot.RAISE_HELL('Splashscreen message')
+			super(Splash, self).showMessage('', X['messageAlign'],
+			                                QtGui.QColor(*X['messageColor']))
 
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
@@ -311,7 +312,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	splash_pix = None	
+	splash_pix = None
 	if os.name=='MAC SUcKS':
 		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
 		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'

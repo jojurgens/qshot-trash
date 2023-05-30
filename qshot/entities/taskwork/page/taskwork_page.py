@@ -56,8 +56,9 @@ class Page(entity_page.EntityPage):
 		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
 
 	def gridSelectionChanged(self, selectionData):
-		text = taskworkSummaryJallaballa(self.entities(), self.selectedEntities())
-		self.toolBar.summaryLabel.setText(text)
+		if not self.config_page.is_subtab:
+			text = taskworkSummaryJallaballa(self.entities(), self.selectedEntities())
+			self.toolBar.summaryLabel.setText(text)
 
 	def _command_delegator(self, what, args):
 		if what=='submit_to_qore':

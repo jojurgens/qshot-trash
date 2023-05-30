@@ -29,7 +29,6 @@ class RequestThread(QThread):
 			time.sleep(self._secondsSleep)
 
 	def doIt(self):
-		print('requests thread', len(self._requests))
 		if len(self._requests) > 0:
 			tm = time.time()
 			try:
@@ -51,9 +50,9 @@ class RequestThread(QThread):
 				self._requests.pop(0)
 
 				LOG.debug('*Request thread* Got response: %s' % response)
-				except Exception as e:
-					self.failRequest.emit(e, operation, params, time.time()-tm)
-					qshot.report_exception()
+			except Exception as e:
+				self.failRequest.emit(e, operation, params, time.time()-tm)
+				qshot.report_exception()
 		else:
 			#self.sleep(self._secondsSleep) QThread.sleep doesnt work?
 			time.sleep(self._secondsSleep)
