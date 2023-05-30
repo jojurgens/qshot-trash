@@ -11,6 +11,12 @@ from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
+
+# Python you so stupid
+if qshot.__version__.startswith("3.11.2"):
+	if qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').exists():
+		qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').remove()
+
 from . import queries
 ##from . import mega_shitball_query
 
