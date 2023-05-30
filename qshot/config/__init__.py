@@ -16,7 +16,8 @@ _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 QPROJECT_HEADER = qshot.USERNAME in (
 	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
-	'marte.brekken', 'nikoline.bangen', 'ase.royset'
+	'marte.brekken', 'nikoline.bangen', 'ase.royset',
+	'karl.erlandsen', 'randi.vedeld', 'martin.aaberge',
 )
 QPROJECT_MENU = True # show link to qproject pages in top navbar
 
