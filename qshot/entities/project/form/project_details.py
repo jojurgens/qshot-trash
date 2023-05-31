@@ -253,7 +253,7 @@ class DetailsPanel(_project_details_base.DetailsPanelBase):
 
 	# @2022_shotdetails_assetsave_fail
 	# 2022: renamed from `_load_shot_grid`
-	def _shotFormLoadSameAsMainGrid(self, parentRows, parentSelection,
+	def _loadSameAsMainPanel(self, parentRows, parentSelection,
 	                                parentFilters=-1,
 	                                caller='', force=True):
 		"""Called from Details.__init__() and EntityPage.finishedLoadingGrid() (when Controller emits

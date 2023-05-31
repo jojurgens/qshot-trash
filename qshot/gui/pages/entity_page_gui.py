@@ -83,13 +83,27 @@ class PanelManager(object):
 		tabs = _()
 		gui = self.gui
 		for code, widget in gui.rightPane.tabs.items():
-			tabs[code] = _({'tab': widget, 'location': 'right', 'tabWidget': gui.rightPane})
+			tabs[code] = _(
+				{'tab': widget, 'location': 'right', 'tabWidget': gui.rightPane}
+			)
 		for code, widget in gui.sub_tabs.tabs.items():
-			tabs[code] = _({'tab': widget, 'location': 'right', 'tabWidget': gui.sub_tabs})
+			tabs[code] = _(
+				{'tab': widget, 'location': 'right', 'tabWidget': gui.sub_tabs}
+			)
 		if gui.hasMainTabs():
 			tabWidget = gui.page_layout.centerTabWidget
-			tabs['main'] = _({'tab': tabWidget.children()[0], 'location': 'center', 'tabWidget': tabWidget})
-			tabs['details'] = _({'tab': tabWidget.children()[1], 'location': 'center', 'tabWidget': tabWidget})
+			tabs['main'] = _({
+					'tab': tabWidget.children()[0],
+					'location': 'center',
+					'tabWidget': tabWidget,
+				}
+			)
+			tabs['details'] = _({
+					'tab': tabWidget.children()[1],
+					'location': 'center',
+					'tabWidget': tabWidget,
+				}
+			)
 		return tabs
 	tabs = _allPageTabs
 
@@ -126,9 +140,10 @@ class PanelManager(object):
 	def _mainGrid(self): # oh what the hell to call all this
 		widget = self._mainPage().pageGrid # type: entity_grid.PageGrid
 		return widget
-	mainGrid = property(_mainGrid)
+	mainGrid = property(_mainGrid) # type: entity_grid.PageGrid
 
 	def _detailsTab(self):
+		qshot._debughelpers.DETAIL_PANEL = 'getDetailsTab'
 		page = self._mainPage()
 		widget = page.GUI.panels.get('entityMainForm')
 		# Help Wing with syntax completion. Note that older movies use the old
@@ -137,12 +152,14 @@ class PanelManager(object):
 	detailsTab = property(_detailsTab) # type: qshot.entities.shot.form.shotform.DetailsPanel
 
 	def _detailsPage(self):
+		qshot._debughelpers.DETAIL_PANEL = 'getDetailsPage'
 		tab = self._detailsTab()
 		if tab:
 			return tab.entity_page
 	detailsPage = property(_detailsPage)
 
 	def _detailsGrid(self):
+		qshot._debughelpers.DETAIL_PANEL = 'getDetailsGrid'
 		detailsPage = self._detailsPage()
 		#widget = None
 		if detailsPage:
@@ -393,10 +410,12 @@ class EntityPage_Gui(object):
 		                            page_type      = pageConfig['page_type'],
 		                            sidebar_width  = pageConfig['sidebar_width'],
 		                            hasMainTabs    = self.hasMainTabs(),
-		                            has_text_search = pageConfig['has_text_search'],)
+		                            has_text_search = pageConfig['has_text_search'],
+		                            mainTabs2023   = pageConfig.get('mainTabs2023'))
 		self.page_layout = pg
 
 		if self.hasMainTabs() and not self.isSubTab():
+			qshot._debughelpers.DETAIL_PANEL = 'connect currentChanged > _onSwitchMainTab'
 			#qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			with BlockAppSignals():
 				self.page_layout.centerTabWidget.currentChanged.connect(
@@ -576,17 +595,19 @@ class EntityPage_Gui(object):
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
 			import qshot # stupid python
-
-			# Big time hacking while we implement Project Details
-			if self.page.page_type=='Shot':
-				from qshot.entities.shot.form import DetailsPanel # Kardemomme (2020) only for now - soon more
-			elif self.page.page_type=='Project':
-				assert qshot._PROJECT_DETAILS
-				from qshot.entities.project.form.project_details import DetailsPanel # oh lord
-			elif self.page.page_type=='TaskWork':
-				from qshot.entities.taskwork.page.taskwork_details_temp import DetailsPanel # oh lord
+			conf = self.config_page
+			if conf.get('mainTabs2023'):
+				qshot._debughelpers.DETAIL_PANEL = 'BUILD DETAILS TAB'
+				DetailsPanel = conf.mainTabs2023[1]['class']
 			else:
-				raise Exception('no details here')
+				# Big time hacking while we implement Project Details
+				if self.page.page_type=='Shot':
+					from qshot.entities.shot.form import DetailsPanel # Kardemomme (2020) only for now - soon more
+				elif self.page.page_type=='Project':
+					assert qshot._PROJECT_DETAILS
+					from qshot.entities.project.form.project_details import DetailsPanel # oh lord
+				else:
+					raise Exception('no details here')
 
 			tab_details = DetailsPanel(self.widget, self.app2018,
 			                           self.project, self.page)
@@ -621,14 +642,24 @@ class EntityPage_Gui(object):
 				tab_details._clearShotPanel()
 
 			self._log.debug('/END _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
+
+			self.panels
 			return tab_details
+		# ------------------------------------------------------------------------------
+		qshot._debughelpers.DETAIL_PANEL = 'Add details tab'
+		if self.config_page.get('mainTabs2023'):
+			tabLabel = self.config_page['mainTabs2023'][1]['label']
+		else:
+			tabLabel =  self.page_type+' Details'
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
 		self.lazyWidgets['entityForm'] = self.tab_details
 		self.mainTabs['entityForm'] = None
-		self.page_layout.insertDetailsTab(self.tab_details,
-		                                  self.page_type+' Details',
-		                                  qicons.gui.form.QIcon)
+
+		# Add the Details tab to self.page_layout.centerTabWidget
+		self.page_layout.insertDetailsTab(widget = self.tab_details,
+		                                  label = tabLabel,
+		                                  icon = qicons.gui.form.QIcon)
 
 		if 'maya' in sys.executable.lower():
 			self.tab_details.hide()
@@ -895,7 +926,12 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		pageTypes = ['Shot', 'TaskWork']
+		qshot._debughelpers.DETAIL_PANEL = 'hasMainTabs'
+		conf = self.config_page
+		if conf.get('mainTabs2023'):
+			if not self.config_page['is_subtab']:
+				return True
+		pageTypes = ['Shot', ]
 		if qshot._PROJECT_DETAILS:
 			pageTypes.append('Project')
 		return self.page_type in pageTypes and not self.config_page['is_subtab']
@@ -1010,7 +1046,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 	@property
 	def pageGui(self):
-		return self.window.page().GUI
+		return self.window.page().GUI # type:
 
 	@property
 	def pageLayout(self):

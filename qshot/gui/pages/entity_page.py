@@ -448,24 +448,23 @@ class EntityPage(object):
 			qshot.RAISE_HELL('self.pageGrid.sourceData() != self.ENTITY_LIST2')
 		slected = self.pageGrid.selectedData()
 
-		loadChildGrid = None # @2022_shotdetails_assetsave_fail
+		# Load the same content into details panels/forms as in the main tab
+		loadDetailsPanel = None
 		if self.GUI.mainTabs.get('entityForm'):
-			loadChildGrid = self.GUI.mainTabs['entityForm']._shotFormLoadSameAsMainGrid
-			#	    currentRows = self.ENTITY_LIST2,
-			#	    currentSelection = self.selectedEntities(),
-			#	    daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters,
-			#	    caller = 'Page.finishedLoadingGrid')
+			loadDetailsPanel = self.GUI.mainTabs['entityForm']._loadSameAsMainPanel
 
-		if self.GUI.hasMainTabs() and hasattr(self.GUI.tab_details, '_shotFormLoadSameAsMainGrid'):
-			loadChildGrid = self.GUI.tab_details._shotFormLoadSameAsMainGrid
-			#        currentRows = self.ENTITY_LIST2,
-			#        currentSelection = self.selectedEntities(),
-			#        daddyGrid_currentFilters = self.pageGrid.LOADER._currentFilters)
-		if loadChildGrid:
-			loadChildGrid(parentRows = self.ENTITY_LIST2,
-			              parentSelection = self.selectedEntities(),
-			              parentFilters = self.pageGrid.LOADER._currentFilters,
-			              caller = 'Page.finishedLoadingGrid')
+		elif (
+		    self.GUI.hasMainTabs()
+		    and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
+		    ):
+			qshot._debughelpers.DETAIL_PANEL = 'finishedLoadingGrid > _loadSameAsMainPanel'
+			loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
+
+		if loadDetailsPanel:
+			loadDetailsPanel(parentRows = self.ENTITY_LIST2,
+			                 parentSelection = self.selectedEntities(),
+			                 parentFilters = self.pageGrid.LOADER._currentFilters,
+			                 caller = 'Page.finishedLoadingGrid')
 
 		if self.toolBar:
 			self.toolBar._refreshAfterGridLoaded(self.ENTITY_LIST2, slected)

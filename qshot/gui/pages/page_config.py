@@ -160,7 +160,7 @@ class PageConfig(qshot.sdict):
 		del(pageArguments_novalue)
 
 		self.has_right_sidebar = any([
-			self.has_details,
+			#self.has_details,
 			self.has_notes,
 			self.has_movie,
 			self.side_tabs,

@@ -23,7 +23,7 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: project_menu.ViewContextMenu
 	    },
 	    'pageConfig2017': {
-	        'has_details': True,
+	        'has_right_sidebar': True,
 	        'siderbar_width': 200,
 			'side_tabs': [
 	            ('Form', {'class': project_form.VeryNewForm,
@@ -205,7 +205,7 @@ if __name__=='__main__':
 	import qshot.application
 	qshot.application.EntityWindow.project(
 		has_sidebar = True,
-		has_details = True,
+		has_right_sidebar = True,
 	    has_movie = False,
 	    auto_load = False,
 	    has_subtabs = False
@@ -218,7 +218,7 @@ class ProjectWindow(QtGui.QMainWindow):
 		super(ProjectWindow, self).__init__()
 		self._dialog = qshot.application.EntityWindow.project(
 			has_sidebar = True,
-			has_details = True,
+			has_right_sidebar = True,
 			has_movie = False,
 			auto_load = True,
 			has_subtabs = True,

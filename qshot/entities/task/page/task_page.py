@@ -21,7 +21,7 @@ class Page(entity_page.EntityPage,
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 240,
-	        'has_details': True,
+	        'has_right_sidebar': True,
 	        'hello': 'sldkslkd30iw3 (%s)' % __file__,
 	    },
 	    'gridConfig2017': {
