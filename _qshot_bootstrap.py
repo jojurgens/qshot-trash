@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.2-beta7c'
+__version__ = '3.11.2-beta8'
 
 
 try:
@@ -39,6 +39,7 @@ elif FAKE_MAC:
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 HOSTNAME = socket.gethostname().lower()
+#USERNAME = 'aase.royset'
 
 # The DEV property enables some experimental functionality, and avoids
 # error catching is some areas, so that bugs are easier to discover. It
