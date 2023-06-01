@@ -368,21 +368,21 @@ class SummaryWidget(qtw.Widget):
 
 		if context.flex_hours is None:
 			hoursStr = (
-				'<font color=grey>{username}<br>'
+				u'<font color=grey>{username}<br>'
 			)
 		elif context.flex_hours:
 			hoursStr = (
-				'<font color=grey>{username}<br>'
-				'<b>Flexi Hours: </b></font>'
-				'<font color=yellow>{flex:.1f}</font>'
+				u'<font color=grey>{username}<br>'
+				u'<b>Flexi Hours: </b></font>'
+				u'<font color=yellow>{flex:.1f}</font>'
 
 			)
 		else:
 			hoursStr = (
-				'<font color=grey>{username}<br>'
-				'<font color=grey>'
-				'<b>Flexi Hours:</b> 0'
-				'</font>'
+				u'<font color=grey>{username}<br>'
+				u'<font color=grey>'
+				u'<b>Flexi Hours:</b> 0'
+				u'</font>'
 			)
 		self.flexHoursLabel.setText(
 			hoursStr.format(

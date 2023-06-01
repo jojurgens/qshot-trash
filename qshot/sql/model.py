@@ -1390,8 +1390,9 @@ class TaskGroup(EntityBase,
 	taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', id=%s, tb=%s)"\
-			   % (self.__class__.__name__, self.code, self.id, self.tb)
+		return "%s(code='%s', id=%s, tb=%s)"\
+			   % (self.__class__.__name__, self.code.encode(errors='replace'),
+		          self.id, self.tb)
 	__str__ = __repr__
 
 
