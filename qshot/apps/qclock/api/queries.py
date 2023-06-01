@@ -75,7 +75,6 @@ FROM
 	taskgroup AS tg
 	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id
 	LEFT JOIN project AS prj  ON  tg.project_id = prj.id
-	WHERE tg.retired = 0
 """
 
 

@@ -126,12 +126,21 @@ def save_taskworks(what, # type: str
 				   #data_type, # type: str
 				   callback=None
 				   ):
-	msg = ('create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-		   ' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-		   .format(**locals()))
-	LOG.info(msg)
-
 	replace_sessions()
+
+	try:
+		msg = (
+			"save_taskworks(what='{what}', user={usr},"
+			" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
+				usr={'id': user['id'], 'login': user['login']} if user else None,
+				tsk={'id': task['id'], 'login': user['login']} if task else None,
+				**locals(),
+			)
+		)
+		LOG.info(msg)
+	except Exception as err:
+		qshot.report_exception()
+
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
@@ -142,7 +151,7 @@ def save_taskworks(what, # type: str
 									   add_to_session = True,
 									   return_type = 'declarative',
 									   commit = False
-								   ) # type: qshot.sql.model.TaskWork
+									   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
 		LOG.info('*TaskWork save* Set hours=%s on %s' % (value, work))
@@ -153,9 +162,6 @@ def save_taskworks(what, # type: str
 	work.commit()
 
 	# Prefetch
-	#work.task
-	#work.taskgroup
-	#work.project
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
 		'task':qshot._entity_hash(work.task),
@@ -163,7 +169,6 @@ def save_taskworks(what, # type: str
 		'project': qshot._entity_hash(work.project),
 		'user': qshot._entity_hash(work.user)
 	})
-	#data['taskgroup'] = qshot._entity_hash(work.taskgroup)
 	return data
 
 if __name__=='__main__':

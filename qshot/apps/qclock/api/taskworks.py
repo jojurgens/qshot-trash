@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from qshot.qsix import range2, basestring
+from qshot.qsix import range2, basestring, long
 import logging
 import datetime as dt
 

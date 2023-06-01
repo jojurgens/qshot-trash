@@ -195,13 +195,16 @@ class ActivityPanelTaskGroup(sdict):
 				self.tgrp_listwidget_group = 'asset'
 			step = STEPS3._all.get(self.tgrp_step) # type: ignore
 			if step:
-				self._sortkey = (self.tgrp_qshot_type,
-								(self.tgrp_asset_type or ''),
-								step.weight, step.code)
+				self._sortkey = (
+					self.tgrp_qshot_type or '',
+					self.tgrp_asset_type or '',
+					step.weight or 666,
+					step.code or ''
+				)
 			else:
-				self._sortkey = ('zzz', self.tgrp_step)
+				self._sortkey = ('zzz', self.tgrp_step or '')
 		else:
-			self._sortkey = ('zzz', self.tgrp_label)
+			self._sortkey = ('zzz', self.tgrp_label or '')
 			self.tgrp_listwidget_group = 'qore'
 
 ##		self.tgrp_icon = _get_activity_type_icon(data) # type: qicons.Icon
