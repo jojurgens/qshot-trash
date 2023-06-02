@@ -13,10 +13,7 @@ import qshot.qt.style as qtstyle
 from qshot.qt.omnibar import entitybar
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 from qshot.apps.qclock import config as clockconfig
-#qshot.RAISE_HELL("Totally deprecated")
-
-if qshot._RUNNING_QCLOCK:
-	from qshot.apps.qclock import app
+qshot.RAISE_HELL("Totally deprecated")
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

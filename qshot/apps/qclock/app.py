@@ -910,7 +910,8 @@ def show_qclock_window(parent = None,
 						attach_errorlogger = attach_errorlogger,
 						running_gui = True,
 						**args) # type: QClock
-	style.applyQshotStyle()
+	if not parent:
+		style.applyQshotStyle()
 
 	window = win.QClockWindow(parent, qclock_app)
 	window.app = qclock_app
