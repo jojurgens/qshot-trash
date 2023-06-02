@@ -22,10 +22,13 @@ def create_missing_studio_tasks(user_id, # type: int
 	aren't linked to any production entities (Asset, Sequence, Shot). This
 	is equuivalent to what we used to call Activities in Qore. Still haven't
 	decided on the naming conventions here."""
-	msg = ('create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-		 ' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-		.format(**locals()))
-	LOG.info(msg)
+	try:
+		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
+			   ' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+			.format(**locals()))
+		LOG.info(msg)
+	except:
+		qshot.report_exception()
 
 	replace_sessions()
 
