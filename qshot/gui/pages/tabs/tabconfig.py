@@ -108,6 +108,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': 'qd2fr'}])
 
+		if pageType == 'TaskWorkPivot': # dbconfig
+			self._addTaskWorkTab(tabConfig={'TaskWorkPivot': True})
+
 
 	def addExplorerTab(self, TABS):
 		className = 'qshot.gui.explorer.explorer_tab.ExploreTab'
@@ -263,7 +266,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      trf_defaultGrouping='',
 		                      trf_hello = '24rta')
 
-	def _addTaskWorkTab(self):
+	def _addTaskWorkTab(self, tabConfig=None):
 		self.daddy.addLazyTab(panels.TaskWorkTab,
 							  tabname = TABNAMES.taskWork,
 							  trf_pageType = 'TaskWork',
@@ -271,6 +274,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      icon = ima.icon2('clock-o'),
 		                      trf_initialView = 'initialView',
 		                      trf_defaultGrouping='',
+							  trf_tabConfig = tabConfig,
 		                      trf_hello = 'eeiq')
 
 	def _addLinkedTakesTab(self):

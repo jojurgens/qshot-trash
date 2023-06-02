@@ -9,7 +9,7 @@ import qshot
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
 from qshot.gui.info import taskworkSummaryJallaballa
-from qshot.entities.taskwork.page import taskwork_details_temp
+from qshot.entities.taskwork.page import taskwork_pivotpanel
 import qshot.qt.spyder.icon_manager as ima
 
 
@@ -33,7 +33,7 @@ class Page(entity_page.EntityPage):
 				},
 				{
 						'label': 'Month View',
-						'class': taskwork_details_temp.TaskWorkPivotPanel,
+						'class': taskwork_pivotpanel.TaskWorkPivotPanel,
 						#'trf_pageType': 'TaskWorkPivot',
 						'icon': "qicons.actions.edit_document",
 					},

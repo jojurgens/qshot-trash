@@ -100,6 +100,8 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 	for row in result:
 		# Add extra data required by gui
 		row['entity_type'] = 'TaskWorkPivot'
+		row['month'] = month
+		row['year'] = year
 
 	return result
 
