@@ -24,8 +24,8 @@ def create_missing_studio_tasks(user_id, # type: int
 	decided on the naming conventions here."""
 	try:
 		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-			   ' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-			.format(**locals()))
+			   u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+			   .format(**locals()))
 		LOG.info(msg)
 	except:
 		qshot.report_exception()
@@ -133,11 +133,11 @@ def save_taskworks(what, # type: str
 
 	try:
 		msg = (
-			"save_taskworks(what='{what}', user={usr},"
-			" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
+			u"save_taskworks(what='{what}', user={usr},"
+			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
 				usr={'id': user['id'], 'login': user['login']} if user else None,
 				tsk={'id': task['id'], 'login': user['login']} if task else None,
-				**locals(),
+				**locals()
 			)
 		)
 		LOG.info(msg)
