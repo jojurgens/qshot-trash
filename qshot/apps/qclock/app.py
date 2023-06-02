@@ -817,7 +817,7 @@ class Context(object):
 
 	def __str__(self):
 		text = '%s - %s - %i tasks' % (
-			str(self.user['shortname']).encode(errors='replace'),
+			self.user['shortname'].encode(errors='replace'),
 			self.date.strftime('%A, %b %d'),
 			len(self.tasks)
 		)

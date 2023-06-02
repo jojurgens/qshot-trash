@@ -1,3 +1,11 @@
+"""
+:: The C:/qvisten_pipeline/qshot folder is on PATH on all machines. 
+:: When the user runs a `qshot` command, this laucnhes `qshot.bat`, which then calls 
+:: `C:/qvisten_pipeline/qshot/scripts/qshot_command.py`. THAT script finally  
+:: calls C:\qvisten_pipeline\qshot\qshot-master\scripts\qshot_command.py,
+:: which does all the heavy lifting. Confused yet?
+"""
+
 from __future__ import print_function
 import os, sys, time
 from os.path import dirname
@@ -185,6 +193,9 @@ def main():
 
 	if arg =='killgit':
 		os.system("taskkill /im tortoisegitproc.exe /f")
+
+	if arg=='save_hostinfo':
+		os.system(r'C:/python27/python.exe C:/qvisten_pipeline/qshot/scripts/save_hostinfo.py')
 
 	elif arg in COMMANDS:
 		if callable(COMMANDS[arg]):

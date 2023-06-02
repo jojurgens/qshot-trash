@@ -1,6 +1,7 @@
 import os
 import datetime as dt
 import qshot
+from qshot.api import resolve
 from qshot.qsix import long
 from qshot import loggers
 from qshot.sql.model import Task, TaskGroup, User
@@ -21,7 +22,20 @@ def create_missing_studio_tasks(user_id, # type: int
 	aren't linked to any production entities (Asset, Sequence, Shot). This
 	is equuivalent to what we used to call Activities in Qore. Still haven't
 	decided on the naming conventions here."""
+	try:
+		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
+			   u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+			   .format(**locals()))
+		LOG.info(msg)
+	except:
+		qshot.report_exception()
+
 	replace_sessions('create_missing_studio_tasks')
+
+	_debug_ballz = {
+		'user':      qshot._entity_hash(resolve('User', user_id, precommit=False)),
+		'taskgroup': qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
+	}
 
 	task_query = (
 		Task.query(
@@ -40,8 +54,27 @@ def create_missing_studio_tasks(user_id, # type: int
 	# Little Bobby Tables!
 	#ball = format_query(task_query); execute_query(ball)
 	tasks = task_query.all()
+	_taskrecords = Task.find(Task.id.in_([t.id for t in tasks]))
+	_debug_ballz['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False) # type: ignore
 
 	if tasks:
+		if len(tasks) > 1:
+			# Debug stuff
+
+			#[Task(code='Animasjon - Shot TD', id=314117,
+			# Task(code='starspunk_model', id=313800]
+			# _taskrecords[0].taskwork
+			#Task.find_one(Task.id==313800).taskwork
+
+
+			#_taskgroup = TaskGroup.find(TaskGroup.id==taskgroup_id)
+			#[1153]
+			#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1290)
+			##print(correct_taskgroup)
+			#_taskrecords[1].taskgroup = correct_taskgroup
+			#_taskrecords[1].commit()
+			raise Exception('More than one task found for user %s, taskgroup %s'
+							% (user_id, taskgroup_id))
 		assert len(tasks)==1
 		taskdata = {
 			'entity_type': 'Task',
@@ -96,7 +129,22 @@ def save_taskworks(what, # type: str
 				   #data_type, # type: str
 				   callback=None
 				   ):
+
+	try:
+		msg = (
+			u"save_taskworks(what='{what}', user={usr},"
+			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
+				usr={'id': user['id'], 'login': user['login']} if user else None,
+				tsk={'id': task['id'], 'login': user['login']} if task else None,
+				**locals()
+			)
+		)
+		LOG.info(msg)
+	except Exception as err:
+		qshot.report_exception()
+
 	replace_sessions('save_taskworks')
+
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
@@ -107,7 +155,7 @@ def save_taskworks(what, # type: str
 									   add_to_session = True,
 									   return_type = 'declarative',
 									   commit = False
-								   ) # type: qshot.sql.model.TaskWork
+									   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
 		LOG.info('*TaskWork save* Set hours=%s on %s' % (value, work))
@@ -118,9 +166,6 @@ def save_taskworks(what, # type: str
 	work.commit()
 
 	# Prefetch
-	#work.task
-	#work.taskgroup
-	#work.project
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
 		'task':qshot._entity_hash(work.task),
@@ -128,5 +173,24 @@ def save_taskworks(what, # type: str
 		'project': qshot._entity_hash(work.project),
 		'user': qshot._entity_hash(work.user)
 	})
-	#data['taskgroup'] = qshot._entity_hash(work.taskgroup)
 	return data
+
+if __name__=='__main__':
+	##create_missing_studio_tasks(1072, 1915, 1439, 'spermageddon', 1439, 'Shot TD')
+	#user_id, # type: int
+	#taskgroup_id, # type: int
+	#project_id, # type: int
+	#project_code, # type: str
+	#category, # type: str
+	#label
+
+
+	# martin fatnes, [Task(code='Animasjon - Shot TD', id=314117, Task(code='starspunk_model', id=313800]
+	#create_missing_studio_tasks(user_id=1072, taskgroup_id=1915, project_id=1439, project_code='spermageddon', category='Animasjon', label='Shot TD')
+	#correct_taskgroup = TaskGroup.find(TaskGroup.projectname=='spermageddon',
+	#									TaskGroup.qshot_type=='Asset',
+	#									TaskGroup.asset_type=='prop',
+	#									TaskGroup.step=='model')
+
+	# kristina.a [Task(code='Animasjon - Tech issues (with comment)', id=316504, Task(code='q047.0_anim', id=284964]
+	create_missing_studio_tasks(user_id=1130, taskgroup_id=1381, project_id=1439, project_code='spermageddon', category='Animasjon', label='Tech issues (with comment)')
