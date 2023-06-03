@@ -1,27 +1,39 @@
 """
-There are several ways of forcing which MySQL database Qshot should use
+There are several ways of controlling which MySQL database Qshot should use
 
-* Call Qshot with ``-database mysql://user:password@hostname:port/database_name``
+Use a credentials file. By default, Qshot will read database credentials from
+*\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py*
+on Windows, and from *$HOME/Library/Application Support/qvisten/qmenu on Mac*.
+
+You can also save local copy of this file as %USERPROFILE%\_qshot\database_settings.py
+- or specify an override by calling Qshot with `-credentials <path>`, OR by setting a
+`QSHOT_CREDENTIALS_FILE` environent variable.
+
+You can also change what database is used with environment varables or commandline arguments:
+
+* Call Qshot with `-database mysql://user:password@hostname:port/database_name``
   or put the database url in an env var: ``QSHOT_MYSQL_URL``.
-* Call Qshot with ``-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
+
+* Call Qshot with `-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
   This will make Qshot switch to using the standard test database (currently
   qshot4_dev)  on the same server as the main database.
-* Add a file `qshot/sql/_test_database.py` containing the text ``USE_TEST_DB = True``.
-  This is for dev only, so do NOT add this file to Git
 
-Note that the database must be selected on startup - it can not be changed during a Qshot session.
+Note that the database must be selected on startup - it can NOT be changed during a
+Qshot session.
 
-For testing with SqLite, pass ``-sqlite`` or set ``QSHOT_SQLITE=1``. To
+For testing with SqLite, pass `-sqlite`` or set ``QSHOT_SQLITE=1``. To
 persist the SqLite database to disk, also pass -sqllite_file <path> or set
-``QSHOT_SQLITE_FILE=<path>``. Note that not all of Qshot will work
+``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
 properly with SqLite unless you do this.
 
-| Cmd arg     | Env var          | Info                        |
-| ----------- | ---------------- | ----------------------------|
-| database    | QSHOT_DATABASE   | MySQL URL                   |
-| testdb      | QSHOT_TEST_DB    | Use test database           |
-| sqlite      | QSHOT_SQLITE     | Use SQLite                  |
-| sqlite_file | QSHOT_SQLITE_FILE| Path to SQLite db file      |
+
+| Cmd arg      | Env var           | Info                        |
+| ------------ | ----------------- | ----------------------------|
+| -database    | QSHOT_DATABASE    | MySql URL                   |
+|              | QSHOT_MYSQL_URL   | MySql URL                   |
+| -testdb      | QSHOT_TEST_DB     | Use test database           |
+| -sqlite      | QSHOT_SQLITE      | Use SQLite                  |
+| -sqlite_file | QSHOT_SQLITE_FILE | Path to SQLite db file      |
 """
 
 from __future__ import print_function, absolute_import
@@ -31,7 +43,6 @@ import _qshot_bootstrap
 import qshot
 from qshot.core.credentials import import_credentials
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
-
 
 DATABASE_DEFAULT_SETTINGS = {
 	'hostname': '10.1.0.42',
@@ -43,7 +54,8 @@ DATABASE_DEFAULT_SETTINGS = {
 
 def get_settings():
 	"""
-	Resolve order:
+	Resolves the database settings based on the following order:
+
 	1. _test_database.py
 	2. database_url passed as commandline argument or set as envirinment variable
 	3. database config file on the server
@@ -54,39 +66,42 @@ def get_settings():
 
 	SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
-	# Database settings can be passed as commandline arguments or environment variables.
-	# Commandline arguments takes precedence over variables.
-	_SQLITE           = SIMPLE_ARGS.get('sqlite')      or os.getenv('QSHOT_SQLITE') in ('True','1')
-	_SQLITE_FILE      = SIMPLE_ARGS.get('sqlite_file') or os.getenv('QSHOT_SQLITE_FILE')
-	_DATABASE_URL     = SIMPLE_ARGS.get('database')    or os.getenv('QSHOT_MYSQL_URL')
-	_TEST_DB          = SIMPLE_ARGS.get('testdb')      or os.getenv('QSHOT_TEST_DB') in ('true', 'True','1')
+	# Database settings can be passed as command-line arguments or environment variables.
+	# Command-line arguments take precedence over variables.
+	_SQLITE       = SIMPLE_ARGS.get('sqlite')       or os.getenv('QSHOT_SQLITE') in ('True', '1')
+	_SQLITE_FILE  = SIMPLE_ARGS.get('sqlite_file')  or os.getenv('QSHOT_SQLITE_FILE')
+	_DATABASE_URL = SIMPLE_ARGS.get('database')     or os.getenv('QSHOT_MYSQL_URL', os.getenv('QSHOT_DATABASE'))
+	_TEST_DB      = SIMPLE_ARGS.get('testdb')       or os.getenv('QSHOT_TEST_DB') in ('true', 'True', '1')
 
 	if '-dev' in __file__.lower():
+		# Dev hack for overriding settings
 		_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE = \
 			_stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE)
 
 	if _SQLITE_FILE:
 		_SQLITE_FILE = _SQLITE_FILE.replace('\\', '/')
 		if not _SQLITE:
+			# If SQLite is not explicitly set, enable it since a file path is provided
 			_SQLITE = True
 
 	if _SQLITE:
 		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 	elif qshot.REST_NO_SQLA:
+		# Database access is disabled - only using REST
 		print('Database access disabled')
 		DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 	elif _DATABASE_URL:
-		# Use specific url to database
-		# fixme: fails on hostnames without . in name ('localhost', will probably work with '127.0.0.1')
+		# Use specific URL to the MySQL database
+		# FIXME: May fail on hostnames without '.' in name (e.g., 'localhost', might work with '127.0.0.1')
 		import re
 		m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', _DATABASE_URL)
 		user, password, server, db = m.groups()
 		if ':' in server:
 			server, port = server.split(':')
 		else:
-			port = 3306 # let's just assume...
+			port = 3306  # Let's just assume the default MySQL port is 3306
 
 		DATABASE_SETTINGS = {
 			'hostname': server,
@@ -95,12 +110,13 @@ def get_settings():
 			'port': int(port),
 			'db_name': db
 		}
-
 	else:
+		# Load database settings from credentials file
 		credentials = import_credentials()
 		DATABASE_SETTINGS = credentials.DATABASE_SETTINGS
 
 		if _TEST_DB:
+			# Override the database name with a test database name
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
 
 	return {
@@ -125,18 +141,17 @@ class DatabaseConfig(object):
 			self._inited = False
 			self.settings = get_settings()
 			self.sqlite_events = False
-			self.sqlite = sqlite      if sqlite is not None      else self.settings['sqlite']
+			self.sqlite = sqlite	  if sqlite is not None	  else self.settings['sqlite']
 			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
 			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
 			self.test_db = self.settings['test_db']
 
 	def __repr__(self):
 		if hasattr(self, 'user'):
-			return (('<DatabaseConfig mysql://{user}:{password}'
-			       ' {hostname}:{port}/{db_name})'
-		           ' at {address}>'
-			       ).format(address = hex(id(self)).upper().replace('X', 'x'),
-		                    **self.__dict__))
+			return (
+				'<DatabaseConfig mysql://{user}:{password}'
+				' {hostname}:{port}/{db_name}) at {address}>'
+			).format(address=hex(id(self)).upper().replace('X', 'x'), **self.__dict__)
 		else:
 			return super(DatabaseConfig, self).__repr__()
 
@@ -161,7 +176,7 @@ class DatabaseConfig(object):
 				self.database_url = 'sqlite:///'+self.sqlite_path
 
 			self.hostname, self.user, self.password, = '', '', ''
-			self.port =  -1
+			self.port = -1
 			print(self.database_url)
 			self.test_db = True
 		else:
@@ -172,9 +187,9 @@ class DatabaseConfig(object):
 			db_settings = self.settings['database_settings']
 
 			self.hostname = db_settings['hostname']
-			self.user     = db_settings['user']
+			self.user	  = db_settings['user']
 			self.password = db_settings['password']
-			self.port     = db_settings['port']
+			self.port	  = db_settings['port']
 			self.db_name  = db_settings['db_name']
 
 			self.database_url = (
@@ -189,16 +204,15 @@ class DatabaseConfig(object):
 		# I have no idea why I named the mysql attrs with underscore, should
 		# change that everywhere, but for now, allow both
 		for k in ('hostname', 'user', 'password',
-		          'port', 'database_url'):
+				  'port', 'database_url'):
 			setattr(self, k, getattr(self, k))
 		self._inited = True
 	_init_database = lambda slf, *x, **xx: slf.init(*x, **xx)
 
 	def url(self, show_password=False): # silly name, `database_url` was taken
 		pw = self.password if show_password else '<password>'
-		return ('mysql://{user}:{pw}'
-				'{hostname}:{port}/{db_name}'
-				).format(pw=pw, **self.__dict__)
+		return ('mysql://{user}:{pw} {hostname}:{port}/{db_name}'
+				.format(pw=pw, **self.__dict__))
 
 
 def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):

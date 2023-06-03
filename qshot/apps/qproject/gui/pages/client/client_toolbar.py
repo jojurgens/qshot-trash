@@ -11,7 +11,6 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers2 as loggers
 from qshot.gui import toolbar3
-import qshot.entities.work.page.work_toolbar
 import qshot.apps.qclock.config as qcl
 
 LOG = qshot.loggers.getLogger(__name__)

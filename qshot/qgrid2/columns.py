@@ -922,8 +922,9 @@ class ColumnList(DictMixin):
 
 	def hide(self, name):
 		self._log.nag('')
-		col = self.get(name)
-		col['hidden'] = True # emit
+		col = self.get(name, None)
+		if col:
+			col['hidden'] = True # emit
 		return col
 
 	def show(self, name):
@@ -969,7 +970,7 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
-	def get(self, x, default=qshot.NULL):#, default=-1):
+	def get(self, x, default=qshot.NULL):
 		#if _CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()

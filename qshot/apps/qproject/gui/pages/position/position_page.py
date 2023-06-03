@@ -44,12 +44,6 @@ class Page(entity_page.EntityPage):
 	def __init__(self, *x, **xx):
 		super(Page, self).__init__(*x, **xx)
 
-	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Escape','Esc','esc') and qshot._RUNNING_QCLOCK:
-			self.pageGrid.hidePopups()
-		else:
-			super(Page, self)._on_hotkey_pressed(hotkey)
-
 if __name__=='__main__':
 	import qshot
 	import qshot.application

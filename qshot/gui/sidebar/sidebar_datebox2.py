@@ -171,9 +171,9 @@ class DateBox2(sidebar_box2.Box2):
 		ui.w_before_after.currentIndexChanged.connect(
 			lambda *x: func('before_after', ui.w_before_after.currentText())
 		)
-		ui.w_dateRange.currentIndexChanged.connect(
-			lambda *x: func('date_range', ui.w_dateRange.currentText())
-		)
+		#ui.w_dateRange.currentIndexChanged.connect(
+		#	lambda *x: func('date_range', ui.w_dateRange.currentText())
+		#)
 		ui.w_end_date_enable.clicked.connect(
 			lambda *x: func('end_date_enable', ui.w_end_date_enable.isChecked())
 		)
@@ -199,7 +199,7 @@ class DateBox2(sidebar_box2.Box2):
 	    	(ui.debug_applyStateButton, 'apply'),
 		    (ui.debug_saveStateButton, 'save')
 		    ):
-			widget.clicked.connect(lambda *x, w=what: self._saveApplyState(w))
+			widget.clicked[bool].connect(lambda x, w=what: self._saveApplyState(w))
 
 		ui.w_end_date_enable.clicked[bool].connect(self.gui.w_end_date.setEnabled)
 

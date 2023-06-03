@@ -108,6 +108,7 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
+
 		self._columns_config = [
             # code                  name                    dtype     editable  config
 ##            ('thumbnail',           '',                     'filmstrip',False,  {'width':32}),

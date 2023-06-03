@@ -374,13 +374,6 @@ class QClock(app_core.App):
 							  tasks, # type: list[datatypes.ActivityPanelTask]
 							  create_missing_tasks = False
 							  ):
-		"""Create row for given taskgroup in qa_hours table on current user/month
-
-		TODO:
-
-		* Assert that current user is allowed to add given taskgroup.
-		  I don't think this supported in Qore, so we'll need to roll our own.
-		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
 
 		# Abort if the taskgroup has ended
@@ -895,6 +888,8 @@ def show_qclock_window(parent = None,
 					   exec_ = True,
 					   show = True
 					   ):
+	print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
+	tm = time.time()
 	from qshot.qt import QtGui
 	from qshot.qt import style
 	from .gui import window as win
@@ -953,6 +948,8 @@ def show_qclock_window(parent = None,
 								 'python': sys.version.split(' ')[0]}
 							 )
 
+	print('Started QClock in {:.1f} seconds'.format(time.time() - tm))
+	print('Total time: {:.1f} seconds'.format(time.time() - _total_time))
 	if not parent and exec_:
 		qapp.exec_() # type: ignore
 	return qclock_app, window

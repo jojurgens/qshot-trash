@@ -203,14 +203,6 @@ if 1:
 		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.widget
 
-def setValueBlocked(widget, func, *args):
-	widget.blockSignals(True)
-	func(*args)
-	widget.blockSignals(False)
-
-def move_to_server(menu):
-	pass
-
 def rv_play(input_string):
 	"""Play command executed inside Rv"""
 	from rv import rvtypes, extra_commands, commands
@@ -248,34 +240,6 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		print THUMBS
 	return dest
 """
-
-def rotate_shots(shots):
-	import qshot.api._base as api
-	import qshot.thumbnail as thumbnail_party
-	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
-
-	versions = []
-	rotate = 180
-	if shots[0].rotate not in (0, None):
-		rotate = 0
-	for s in shots:
-		s.rotate = rotate
-		for t in s.takes:
-			t.rotate = rotate
-			for v in t.versions:
-				if v.step in ('shoot', 'resize'):
-					v.rotate = rotate
-					versions.append(v)
-					try:
-						from qshot import Path
-						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
-						for f in thumbfiles:
-							f.remove(errors='warn')
-					except:
-						pass
-
-	thumbnail_party.refresh_thumbnails('Version', versions, rotate=rotate)
-	shots[0].commit()
 
 
 def show_multi_edit_gui(parent_menu):
@@ -333,43 +297,3 @@ def show_multi_edit_gui(parent_menu):
 				                         'value':value['value'],
 		                                 'hello': 'show_multi_edit_gui-32313'})
 	dialog.goBaby.connect(save)
-
-
-RELOAD_STATUS_PAINT = False
-def StatusDelegate__paint(self, painter, option, index):
-	cell = self.getData(index, True)
-
-	if cell['isGroupingRow']:
-		return self.paintGroupRow(painter, option, index)
-
-	self.paintBackground(painter, option, index, cell._columnConfig)
-	r = option.rect
-	x, y, w, h  = r.x(), r.y(), r.width(), r.height()
-
-	DRAW_CENTERED = True
-
-	painter.setPen(self.cachedColors('cachedColors_fontColor'))
-
-	if cell['pixmap']:
-		if w > 30:
-			painter.drawPixmap(x+3, y+2, cell['pixmap'])
-			painter.drawText(x + 20,
-			                 y + 2,
-			                 w - 6,
-			                 h - 2,
-			                 Qt.AlignLeft | Qt.AlignTop,
-			                 cell.value_display)
-		elif DRAW_CENTERED:
-			# narrow column; draw icon centered
-			painter.drawPixmap((w - cell['pixmap'].rect().width()) // 2 + x,
-			                   y + 3,
-			                   cell['pixmap'])
-		else:
-			painter.drawPixmap(x+2, y+2, cell['pixmap'])
-	else:
-		painter.drawText(x + 2,
-		                 y + 2,
-		                 w - 6,
-		                 h - 2,
-		                 Qt.AlignLeft | Qt.AlignTop,
-		                 cell.value_display)

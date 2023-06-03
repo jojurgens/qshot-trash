@@ -897,7 +897,7 @@ class GridLoader(object):
 
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
 					% (self.__class__.__name__, len(entities), caller))
-		self._loadlog.debug(_msg); del _msg
+		self._loadlog.debug(_msg)
 
 		if hasattr(entities, '_listcount') and _WINGDB_ACTIVE:
 			# Avoid grief with Wing debugger when calling len on EntityList

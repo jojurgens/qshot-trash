@@ -130,8 +130,46 @@ def execute_query(query_str,
 	return result
 _sq_exe = execute_query
 
+
+# MySQL features an automatic connection close behavior, for connections that
+# have been idle for a fixed period of time, defaulting to eight hours.
+# To circumvent having this issue, use
+# the :paramref:`.create_engine.pool_recycle` option which ensures that
+# a connection will be discarded and replaced with a new one if it has been
+# present in the pool for a fixed number of seconds::
+#
+#     engine = create_engine('mysql+mysqldb://...', pool_recycle=3600)
+#
+# For more comprehensive disconnect detection of pooled connections, including
+# accommodation of  server restarts and network issues, a pre-ping approach may
+# be employed.  See :ref:`pool_disconnects` for current approaches.
+#
+# .. seealso::
+#
+#     :ref:`pool_disconnects` - Background on several techniques for dealing
+#     with timed out connections as well as database restarts.
+
+
 class GoddamnSqlAlchemyError(Exception):
 	pass
+
+# MySQL features an automatic connection close behavior, for connections that
+# have been idle for a fixed period of time, defaulting to eight hours.
+# To circumvent having this issue, use
+# the :paramref:`.create_engine.pool_recycle` option which ensures that
+# a connection will be discarded and replaced with a new one if it has been
+# present in the pool for a fixed number of seconds::
+#
+#     engine = create_engine('mysql+mysqldb://...', pool_recycle=3600)
+#
+# For more comprehensive disconnect detection of pooled connections, including
+# accommodation of  server restarts and network issues, a pre-ping approach may
+# be employed.  See :ref:`pool_disconnects` for current approaches.
+#
+# .. seealso::
+#
+#     :ref:`pool_disconnects` - Background on several techniques for dealing
+#     with timed out connections as well as database restarts.
 
 def disaster_recovery(message):
 	try:

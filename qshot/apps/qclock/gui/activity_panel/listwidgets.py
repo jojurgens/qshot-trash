@@ -309,8 +309,9 @@ class ProjectList(ItemList):
 class ProjectListMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ProjectListMenu, self).__init__(parent)
-		qth.makeAction(self, 'QPiss')
+		qth.makeAction(self, 'Stuff')
 
+	"""
 	def showEvent(self, event):
 		app = qshot.get_app(self)
 		self.clear()
@@ -325,7 +326,7 @@ class ProjectListMenu(QtGui.QMenu):
 			checkable=True,
 			checked=is_qshot
 		)
-
+	"""
 
 class ActivityList(ProjectList):
 	_checkBoxConfigs = [

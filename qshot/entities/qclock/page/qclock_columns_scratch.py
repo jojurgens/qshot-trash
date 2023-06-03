@@ -142,7 +142,7 @@ if 1:
 			u'{commentstr}'
 		).format(day=daystr, commentstr=commentstr, **rowDataX)
 
-		start_date = rowDataX.qr_taskgroup['start_date']
+		start_date = rowDataX.qr_taskgroup.get('start_date')
 		ended = rowDataX.qr_taskgroup['ended']
 
 		if ended or rowDataX.qr_taskgroup['id'] == 1172:

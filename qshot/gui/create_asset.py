@@ -25,9 +25,9 @@ class CreateAsset(create_entities.CreateEntity):
 
 	def __init__(self, parent, APPX, project, standalone=False, app=None,
 	             entityData=None, closeWhenDone=False):
-		super(CreateAsset, self).__init__(parent, APPX, project,
-		                                  entityData=entityData,
-		                                  closeWhenDone=closeWhenDone)
+		super(CreateAsset, self).__init__(
+		    parent, APPX, project, entityData=entityData, closeWhenDone=closeWhenDone
+		)
 
 		# Don't store SqlA record here, as the session may be replaced so
 		# that the instance becomes invalid. Only fixing this on CreateAssset
