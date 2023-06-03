@@ -876,6 +876,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 					self.gui.testInfoLabel.setText(text)
 				QtGui.qApp.RUNNING_QTEST = 'page'
 				_qt_tests.runAllPageTests(self, callback=cb)
+				self.showInfo('Finished page tests')
 
 			elif 'page' in what:
 				QtGui.qApp.RUNNING_QTEST = 'singlePage'

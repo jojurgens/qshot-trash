@@ -210,6 +210,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	result = sqh._sq_exe(query, scoped_session=scoped_session)
 
+
 ##	print('-'*80)
 ##	print(query)
 ##	print('filters:', filters)
@@ -221,7 +222,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	# Rename columns, so that it's 'id', not 'Note_id'
 	for rec in result:
-		for k,v in rec.items():
+		for k, v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 
@@ -229,9 +230,10 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		from qshot.api.cache import ProjectCache
 		projects = ProjectCache()
 		for x in result:
-			if x['Note_project_id']:
+			project_id = x.get('project_id', x.get('Note_project_id'))
+			if project_id:
 				try:
-					x['project'] = projects.get(x['Note_project_id'])
+					x['project'] = projects.get(project_id)
 				except Exception as err:
 					warnings.warn('injecting project in note error: '+repr(err))
 
