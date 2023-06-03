@@ -694,6 +694,7 @@ class Column(DictMixin):
 	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
 	    'includeInExport': True,    # bool      True       Include columns when exporting to Excel
 		'customColumnSchema': None, # dict
+		'htmlHeaders': None, # dict
 	}
 	# Undocumented:
 	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
@@ -756,6 +757,7 @@ class Column(DictMixin):
 		self._CODE = self.code
 		self.code = self.code or self.name
 		self.name = self.code # idiot
+		self.htmlHeaders = self.htmlHeaders or {}
 
 		if not self.nicename:
 			self.nicename = self._get_nicename(self.code)

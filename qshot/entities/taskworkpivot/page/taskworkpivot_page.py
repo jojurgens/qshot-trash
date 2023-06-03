@@ -15,4 +15,7 @@ class Page(entity_page.EntityPage):
 	    c.PAGE_CLASSES: {
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
+	    'gridConfig2017': {
+	        'htmlHeaders': {'enabled': True, 'highlight': True}
+	    }
 	}

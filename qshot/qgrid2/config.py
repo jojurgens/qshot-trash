@@ -10,7 +10,11 @@ firstColNameDeprecated = 'hack'
 
 DEFAULT_COLUMN_WIDTH = 50
 HEADER_DEBUG_TOOLTIPS = False
-HTML_HEADERS = 1
+HTML_HEADERS = {
+	'default': False,
+	'fontSize': 9,
+	'highlight': False
+}
 PAINT_GRIDLINE_CELL_UNDERCURSOR = False
 
 
