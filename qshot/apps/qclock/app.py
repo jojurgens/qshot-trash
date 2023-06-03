@@ -540,16 +540,16 @@ class QClock(app_core.App):
 				if not day.get('placeholder'):
 					ids.append(day.tw_id)
 					if day.tw_hours:
-						none_zero.append(day)
+						none_zero.append(row.qr_taskgroup['id'])
 		if none_zero:
-			count = len(none_zero)
-			if not self.window.showQuestion(
-				"{count} {entries} {has} hours added. Do you want to continue?"
+			count = len(set(none_zero))
+			self.window.showWarning(
+				"{count} {entries} {has} hours added. Please remove any hours first."
 				 .format(count = count,
-			             entries = 'entries' if count > 1 else 'entry',
+			             entries = 'row' if count == 1 else 'rows',
 			             has = 'has' if count == 1 else 'have')
-			    ):
-				return
+			    )
+			return
 		else:
 			if not self.window.showQuestion('You sure about this?'):
 				return

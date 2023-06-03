@@ -460,9 +460,13 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		slected = self._menuSelectedEntities()
 		entity_type = slected[0]['entity_type']
 
-		message = retire.retire_message(entity_type,
-		                        [x['code'] for x in slected],
-		                        operation)
+		if entity_type=='Taskwork':
+			entity_type = 'TaskWork' # damnit!
+
+		message = retire.retire_message(
+		    entity_type, [x['code'] for x in slected], operation
+		)
+
 		title =  '<h1>Danger!</h1>'
 		if len(self.selected)==1:
 			title += '<b>This is your only warning:</b><br>'
@@ -473,7 +477,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		                 QtGui.QMessageBox.Yes)
 
 		if reply==QtGui.QMessageBox.Yes:
-			if len(self.selected)>1:
+			if len(self.selected)>10:
 				message2 = (('Are you really absolutely sure that<br>'
 				            'you want to %s <b><font size=5>%i</font></b> items?')\
 				            % (operation, len(self.selected)))

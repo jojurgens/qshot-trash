@@ -32,13 +32,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# Call qclock app directly. Signals are boring
 		self.makeAction("Batch Set Value...", faen,
 						enabled = daySelected)
+
 		self.makeAction("Zero All",
 						lambda: app.zero_rows(self.selectedEntities()),
 						qicons.actions.kill)
-		if QCLOCK_DEV:
-			self.makeAction("Delete Row (beta)" ,
-							lambda: app.delete_qclock_rows(self.selectedEntities()),
-							qicons.actions.kill)
+
+		self.makeAction("Delete Row%s" % ('s' if len(self.selectedEntities()) > 1 else ''),
+						lambda: app.delete_qclock_rows(self.selectedEntities()),
+						qicons.actions.kill)
 
 	def add_items_last(self, *x, **xx):
 		pass
