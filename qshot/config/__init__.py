@@ -20,7 +20,11 @@ QPROJECT_HEADER = qshot.USERNAME in (
 	'karl.erlandsen', 'randi.vedeld', 'martin.aaberge',
 )
 QPROJECT_MENU = True # show link to qproject pages in top navbar
-
+CREATE_ACTIVITIES = (
+	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
+	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
+	'marte.brekken', 'nikoline.bangen', 'ase.royset',
+)
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
 
 # **************************************************************************************
