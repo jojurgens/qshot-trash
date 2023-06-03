@@ -95,19 +95,6 @@ class CustomPagesMenu(QtGui.QMenu):
 			    )
 		self.addSeparator()
 
-		if 'dev' in __file__.lower():
-			qth.makeAction(self, '    Qore Timelogs (deprecated)',
-			               lambda: self._setPageHack('Work', None),
-			               qicons.logos.filemaker.QIcon)
-
-			qth.makeAction(self, '    Qore TimeSheet (deprecated)',
-			               lambda: self._setPageHack('Qa_hours', None),
-			               qicons.icons.calendar.QIcon)
-
-			qth.makeAction(self, '    Qore Activities (deprecated)',
-			               lambda: self._setPageHack('Qa_activities', None),
-			               qicons.logos.filemaker.QIcon)
-
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages

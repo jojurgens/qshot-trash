@@ -81,8 +81,6 @@ _RELX = '_' # backwards compatibility stupidity
 _FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
-_STOPWATCH_GUI = 'dev' in __file__.lower()
-_STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'

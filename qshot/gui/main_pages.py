@@ -44,7 +44,6 @@ PAGES = {
 		'Candidate',
 		'SmLightSetup',
 		'Work',
-		'Qa_hours',
 		'Skattefunn'
 		],
 	'autoSwitchProject': [

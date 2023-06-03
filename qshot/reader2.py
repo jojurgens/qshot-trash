@@ -188,18 +188,13 @@ if 1:
 			args = {'query_name': query_name}
 			from qshot.sql.schema import SCHEMA
 			if ('projectname' in SCHEMA[entity_type]
-				and entity_type not in ('TaskWork', 'Qa_activities', 'Qa_hours')):
+				and entity_type not in ('TaskWork',)):
 				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
-			elif entity_type=='Qa_hours':
-				for row in result:
-					for k in ('activity_label', 'activity_name'):
-						if row[k]:
-							row[k] = row[k].capitalize()
 		return result
 
 

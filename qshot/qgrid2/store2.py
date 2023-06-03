@@ -827,7 +827,7 @@ def _groupHeader_entity_type(items):
 	if entity_types==[qshot.constants.DEADLINE_ENTITY_TYPE]:
 		return 'job' + s
 	if len(entity_types)==1:
-		if entity_types[0] in ('Skattefunn', 'Qa_hours', 'TaskWork', 'QClock'):
+		if entity_types[0] in ('Skattefunn', 'TaskWork', 'QClock', 'TaskWorkPivot'):
 			return [' entry', ' entries'][len(items)>1]
 		return entity_types[0].lower() + s
 	return 'item' + s

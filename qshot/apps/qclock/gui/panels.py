@@ -144,42 +144,6 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.toogleToolbarButton.setText('Hide')
 
 
-class WorkFrame(TaskWorkFrame):
-	_qshotClass = application.EntityWindow.work
-	from qshot.entities.work.page.work_page import Page as _pageClass
-
-	_title = 'Qore Activities'
-	_what = 'Activities'
-	_subscribe_props = 'activities'
-
-	showPopupMessageSignal = QtCore.Signal(unicode)
-
-	def __init__(self, *args, **kwargs):
-		super(WorkFrame, self).__init__(showSubmitButton=False, *args, **kwargs)
-		self._previousFilters = None
-		self.toogleToolbarButton.hide()
-
-	def buildPage(self, *args, **kwargs):
-		super(WorkFrame, self).buildPage(*args, **kwargs)
-		from qshot.entities.work.page import work_page, work_toolbar
-		isinstance(self.toolbar, work_toolbar.ToolBar)
-		isinstance(self.page, work_page.Page)
-		self.page.pageGrid._dataSavedSignalFromPageGrid.connect(self._onSave)
-
-
-	#if config.SUBSCRIBE:
-	#	def propsChanged(self, props):
-	#		self.page.pageGrid.LOADER.fillGrid(props[se])
-	#else:
-	#	def contextChanged(self, context):
-	#		self.page.pageGrid.LOADER.fillGrid(context.activities)
-
-	def _onSave(self, grid, args):
-		self.showPopupMessageSignal.emit('Data saved to Qore')
-
-	def _modelDataEdited(self, data):
-		self.app.update_fm_activities(data['rows'], data['column'], data['value'])
-
 
 class ShinyNewGui(TaskWorkFrame):
 	_hideToolBar = True

@@ -12,6 +12,7 @@ import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers2 as loggers
 import qshot.entities.work.page.work_toolbar
 import qshot.apps.qclock.config as clockconfig
+from qshot.gui import toolbar3
 
 if 0:
 	from qshot.apps.qclock.app import QClock # type hint helper
@@ -19,7 +20,9 @@ if 0:
 
 LOG = loggers.getLogger(__name__)
 
-class ToolBar(qshot.entities.work.page.work_toolbar.ToolBar):
+class ToolBar(toolbar3.ToolBar):
+	_log = loggers.getLogger(__name__)
+
 	def __init__(self, *args, **kwargs):
 		super(ToolBar, self).__init__(*args, **kwargs)
 		self._dialogs = {
