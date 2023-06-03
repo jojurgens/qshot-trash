@@ -165,10 +165,6 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			maintenance_files.set_shot_thumbnail(prj)
 
-	def taskwork_metadata(self):
-		import qshot.entities.taskwork.maintenance as maint
-		maint.inject_asset_data()
-
 
 def cleanup_projectname(events=False, commit=True):
 	def clean(table):

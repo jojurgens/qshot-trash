@@ -1,7 +1,7 @@
 """
-:: The C:/qvisten_pipeline/qshot folder is on PATH on all machines. 
-:: When the user runs a `qshot` command, this laucnhes `qshot.bat`, which then calls 
-:: `C:/qvisten_pipeline/qshot/scripts/qshot_command.py`. THAT script finally  
+:: The C:/qvisten_pipeline/qshot folder is on PATH on all machines.
+:: When the user runs a `qshot` command, this laucnhes `qshot.bat`, which then calls
+:: `C:/qvisten_pipeline/qshot/scripts/qshot_command.py`. THAT script finally
 :: calls C:\qvisten_pipeline\qshot\qshot-master\scripts\qshot_command.py,
 :: which does all the heavy lifting. Confused yet?
 """
@@ -119,8 +119,7 @@ def run_maintenance():
                 'task_set_thumbnail_shot',
                 'version_set_shotseqname',
                 'version_set_sizes',
-                'sequence_task_status',
-                'taskwork_metadata'
+                'sequence_task_status'
                 ):
 		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 	           .format(root=qshot.ROOT, cmd=cmd))

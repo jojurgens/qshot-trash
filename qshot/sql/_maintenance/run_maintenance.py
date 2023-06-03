@@ -139,10 +139,6 @@ def main():
 
 	if 'hello':
 		qshot.report_message('hello from maintenance')
-
-	#if 'taskwork_metadata' in what or what==['all']:
-	#	PRINT('taskwork_metadata')
-	#	APP.taskwork_metadata()
 ##
 ##	#if 'cleanup_files' in what or what==['all']:
 ##	#	PRINT('cleanup_files')
