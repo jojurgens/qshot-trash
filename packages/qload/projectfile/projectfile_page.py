@@ -7,13 +7,10 @@ from qshot import constants as c
 import qshot.gui.pages.entity_page
 from qshot.config import default_projects
 
-import qload
-import qload.load as load
 from . import projectfile_columns
 from . import projectfile_entity_tabs
 from . import projectfile_menu
 from . import projectfile_toolbar
-from . import projectfile_formatting as formatting
 
 
 class Page(qshot.gui.pages.entity_page.EntityPage):

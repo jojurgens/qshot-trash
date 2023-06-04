@@ -19,3 +19,6 @@ class Page(entity_page.EntityPage):
 	        'htmlHeaders': {'enabled': True, 'highlight': True}
 	    }
 	}
+	def __init__(self, *args, **kwargs):
+		# This serves no purpose except it's a good place to set breakpoints
+		super(Page, self).__init__(*args, **kwargs)

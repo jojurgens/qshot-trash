@@ -67,7 +67,6 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 			# viewLayout_box=True,
 			# viewLayout_card=False,
 			# has_toolbar=True,
-			# has_toolBar=False,
 			# sidebar_width=700,
 			# auto_load=None,
 			# has_details=None,

@@ -128,7 +128,8 @@ class QloadTab(PagePanel):
 		self.qloadWindow = window
 		self.content = window.fileList
 		window.sidebar.hide()
-		window.fileList.bottomPane.hide()
+		if window.fileList.bottomPane:
+			window.fileList.bottomPane.hide()
 		self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
 		self.addWidget(window.centralWidget())
 

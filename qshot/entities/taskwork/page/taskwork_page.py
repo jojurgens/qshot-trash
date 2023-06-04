@@ -67,6 +67,9 @@ class Page(entity_page.EntityPage):
 		},
 		c.PAGE_CLASSES: {c.QGRID_MENU: menu.ViewContextMenu},
 	}
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
+
 	def _init_slots_after_build(self):
 		super(Page, self)._init_slots_after_build()
 

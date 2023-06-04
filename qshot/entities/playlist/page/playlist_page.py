@@ -2,7 +2,6 @@ import qshot
 from qshot import constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback as playback
-import qshot.entities.playlist.page.playlist_menu as playlist_menu
 import qshot.entities.playlist.page.playlist_scratch as scratch
 import qshot.entities.playlist.page.playlist_version_form as version_form
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit

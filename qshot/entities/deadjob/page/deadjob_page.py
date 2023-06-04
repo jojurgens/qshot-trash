@@ -1,15 +1,11 @@
 import qshot
 from qshot.qt import QtGui, Qt
 from qshot import constants as c
-##from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.info as info
-##import qshot.gui.pages.playback as playback
 from qshot import loggers
-##from qshot.entities.version.page.form import version_form
-from qshot.entities.deadjob.page import deadjob_menu
+import qshot.entities.deadjob.page.deadjob_menu
 from qshot.entities.deadjob.page import deadjob_model
-##from qshot.entities.deadjob import deadjob_queries
 from qshot.entities.deadjob import deadjob_actions as render_actions
 import qshot.entities.note.create_task_status_notes as crnote
 

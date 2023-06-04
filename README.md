@@ -3,6 +3,117 @@ qshot
 
 Now with new and better bugs
 
+Summary of Changes Made to Software Release:
+
+* QClock: Retire TaskWorks
+* QClock: Deleted injecting asset data into TaskWork._metadata
+* QClock: Deleted old QOre pages & models - Qa_hours, Qa_activities, Work and other Qore crap
+* QGrid: html headers
+* QClock: Remove qshot._RUNNING_QCLOCK; show QClock as child of QShot window
+* QGrid: Highlight header when mouseOver on corresponding columns
+* QGrid: Columns: Fixed private columns; made all silly Version mov columns private; fixed some duplicate columns issues
+* QClock: Moved QClock SQL queries
+* QClock: Show flex hours
+* API: Central config for what user columns to fetch; leave out `fm`
+* SQL: Query thread: Support multiple endpoints (used for both flex hours and tidsbiff sync)
+* TaskWorkPivot filters
+* QClock: Moved QClock SQL queries
+* Cleanup disk and database checking during gui launch; hide splashscreen properly
+* Validate project data
+* SQL: Cleanup replace_sessions(); added extra disaster_recovery() and recycle_session() helpers functions
+* QClock: TaskWork page pretty colors, Activity menu
+* QClock: Cleanup TaskWork mega query; added TaskWork grid columns; use mega query on TaskWork page; renamed query functions
+* Gui: Shot SideBar save/apply prefs fixes
+* API: Avoid prolems with calling __len__ while Wing is active
+* QClock: Run tidsbanken trigger in QThread
+* Gui: Deleted old Project form
+* API: Allow returning default from ProjectCache.get()
+* Don't die if qtemplates/pyaml can't be imported
+* QCLock: Switch between db and various QAPi versions from secret menu
+* Gui: Show LogMenu hotkey, logging fixes
+* QProject/admin fixes, sync
+* Gui: Page switching
+* QGrid: Header css hassle
+* Gui: Page switching; auto set project from selection
+* QProject: navbar, page switching
+* QProject: Admin navigation
+* QProject: Software
+* QProject: Sync ProjectService
+* QProject: Sync UserServices
+* QProject: Added whole bunch of Qore tables/pages
+* Rv: Fixed bug where it would suddenly play movs instead of imseq
+* QGrid: makeColumnsFromSchema
+* Silly json hackfix
+* QProject: Adding Service, UserService, ProjectService
+* QGrid: TaskGroup save hack - edit one column but save another
+* Clean setPage(), start splitting up to multiple methods
+* Gui: xtree Project box
+* API: Fixed add custom columns
+* SQL: Schema: Add `other_side` to relationship data
+* SQL: When `code` is changed on `Project`, `Sequence` or `Shot` records, update corresponding `projectname`, `seqname` or `shotname` attrs on linked records.
+* Fixed ProjectPaths tests
+* SQL: Support multiple locations for database_settings.py
+* Maintenance scripts
+  - Cleanup sequence_thumbnails.py
+  - Cleanup thumbnail maintenance
+  - Task Maintenance: Fix and cleanup task_set_thumbnail_shot()
+  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks. This gonna need a major refactor and cleanup
+* Sync QDebug 1.2.1 and Qshot 3.11
+* Scan Versions
+  - Cleaning & docs
+  - Scan versions: Combined get_dates and get_size arguments into get_stats - and actually respect it
+* Start implementing new DefaultPageConfig class; added pageConfig args to specify right panelsl linked activities tab on TaskGroupDefault
+* Startup/install fixes
+* QGrid: SimpleCellValueMenu: take callable as `values` argument
+* Git deletelocal command
+* Mac: Avoid crash on shutdown
+* Mac: Splashscreen
+* Mac: Disable RollBar
+* QProject: Reload grid after creating project
+* fix/combo-createproject
+* fix/db-credentials
+* QClock: TaskGroup SQL: Added debug columns, label & category validators
+* QClock: TaskGroup page columns, editing
+* Create Activity app: Renamed things
+* QClock create activity command
+* QClock: API: Create TaskGroups
+* QClock: Show warning when editing hours and user not logged in
+* QClock: Fix setting taskwork on TidsBiffen records
+* QClock: Create Activity/TaskGroup panel, api
+* QClock: Show TaskWork selection summary in toolbar6
+* QClock: TaskWork summary label
+* QClock: Bugfix adding TaskGroup on taskWorks when copying
+* QClock: Change TaskGroup on TaskWorks in gui
+* QClock: TaskWork: Show hours summary in status info
+* QClock: TaskWork: Group by exact date
+* QClock: Set TaskGroup correctly on TaskWorks
+* QClock api: Do include taskworks with retired tasks
+* QClock: Make most TaskGroup columns not editable
+* QClock: Doing Create Activity panel
+* QClock: Hide old Qore pages; add Qclock pages to Pages menu; TaskWork sidebar fixes
+* QClock:  TaskGroup.taskwork_count/total
+* QClock: TaskWork page: Set Activity menu; filter by missing activity
+* QClock: Added TaskWork year, month, week
+* QClock: toolbar buttons, show database_settings path in QShot env info
+* QClock: Added Create Activity panel to gui
+* QCLock: Started Create Activity panel
+* QClock: CreateActivityApp: Populate Project Activities list
+* QClock: CreateActivityApp cleaning
+* QClock: Renamed CreateActivityApp
+* QClock: TRied using TaskGroup page in Create Activity panel. Not a great success
+* QClock: Create TaskGroup panel
+* QClock: TaskGroup & TaskGroupDefault pages
+
+
+
+
+
+
+
+
+
+------------------
+MAY
 
 ##3.10.1n-3.10.1w
 * Seq Bid Days fixes, cleaning
@@ -12,7 +123,6 @@ Now with new and better bugs
 * 3.10.1t - Disable some stupid mov playback magic
 * SQL: Add m2o relationship TaskWork > TidsBiffen
 * QCLock: Log all trigger-tidsbanken-sync requests to RollBar
-
 
 ##3.10.1m
 * Trying to fix stupid Note replies widget
@@ -25,65 +135,41 @@ Now with new and better bugs
 * Disable rollbar on mac
 * Disable retiring Tasks and TaskWorks
 * fix setting user_id on TidsBiffen records
-
-------------------
+* 
 *April 2023*
+# 3.10
 
 Too much stuff to list all changes
 * QClock 3.0
-* QOre almost deprecated
+* Qore almost deprecated
 * Mac support
+* Use database connection on Windows, REST only on Mac
 
 * validate_install() helper functions that just checks if the most important packages required by Qshot are available
-* Omni export fixes - bizarre py3 error (__class__), users on asset tasks
-* Fixed taskwork display on shot tasks in shotlist
-* REST fixes
 * Started implementing executing SQLa queries as parametric SQL queries
 * Task Page: Fixed LinkedTasksTab, TaskWorkTab
-* Task Page: Don't show approved tasks when "Work Statuses Only" is checked
-* QT logging
+* Fixed taskwork display on shot tasks in shotlist
 * Cleanup QT imports; start testing QT 6
 * Simplify LoggedInUser
+* LoginWidget/UserMenu: Added OmniBar for filtering users, methods for selecting previous and next user
 * Improve CellValueMenu; added SimpleCellValueMenu
 * Project columns cleanup; added menus
 * Set entity count on projects
-* Bugfix on Project custom columns
 * QGrid: Grouping int values; added data_setters.py
-* py3 sort fix
-* py3 fix: inspect.getargspec(func) > inspect.signature(func)
-* LoginWidget/UserMenu: Added OmniBar for filtering users, methods for selecting previous and next user
-* OmniBar: Optionally pass filter callable
-* qshot tasks sync happy
-* 3.9.0h - OmniPlan export bugfix; add date and subfolder to output
-* Qore sync
-* Added QProject tables to prod database; temp disable project code validator
-* mac fixes
-* MAC - Database & api credentials
-* 3.10-beta6 - Use database connection on Windows, REST only on Mac
-* Merge branch 'dev' of https://github.com/qvistenanimation/qshot into dev
-* Updates Dockerfile
-* QT> applyStyle taking very long
-* REST> LoggedInUser experiment - don't use SQLa record
-* Minimal thumbnail
-* Fallback to vendorized qtemplates if the real thing not available
-* Include worked on Seq hours in OmniPlan export
-* Sisabled old Tasks/TasklWorks refactor tests
 * PySide2 high DPI
-* Show taskwork hours on tasks
-* Don't try to be helpful by capitalizing entity_type in REST queries
-* QT: set colors in cellConfig
-* QClock colors temp debug file
-* Added project.department
-* QT high dpi scaling
+* QT colors fixes
 * Enable Qload tab on Asset page; fix loading
 * Clean mov submitting
 * QGrid: Preserve data type in rows (Qclock hours)
-* Qt: Fixed opacity on Popup widget with Qt 5
-* 3.9.0c - added Nuke 14
 * Removed Qpath mixin classes - all one giant class now
 * Ran py3 conversion scripts on QScripts
 * Qt BlockAppSignals: Only print warnings when app already blocked
-* Added Qore & QVisten projects to Project form & grid
+* OmniPlan
+  - bizarre py3 error (__class__), 
+  - users on asset tasks 
+  - add date and subfolder to output 
+* Include worked on Seq hours in OmniPlan export
+* Bugfix on Project custom columns
 
 
 3.9.1
