@@ -35,7 +35,7 @@ class RequestThread(QThread):
 				operation, params = self._requests[0]
 				if operation=='trigger-tidsbanken-sync':
 					response = _api_request('qsync/trigger-tidsbanken-sync')
-					qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
+					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
 					response = _api_request(
 						'qclock/fleskesaldo',
