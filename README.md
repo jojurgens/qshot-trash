@@ -115,6 +115,180 @@ Summary of Changes Made to Software Release:
 ------------------
 MAY
 
+3.11.2
+* QAdmin: New admin area in gui, with projects, user, QClock stuff and various Qore pages
+* Improved TaskWork page for linje
+* New and better Date filter box
+* Lots of Mac fixes
+* QGrid: Auto create columns based on db schema
+
+
+* QClock
+  - Create Activities
+  - Show flex hours
+  - Retire TaskWorks
+  - Group by exact date
+  - Change TaskGroup on TaskWorks in gui
+  - Switch between db and various QAPi versions from secret menu
+  - Show warning when editing hours and user not logged in
+  - Show TaskWork selection summary in toolbar6
+  - TaskGroup & TaskGroupDefault pages
+
+* QClock db & api
+  - Cleanup TaskWork mega query; added TaskWork grid columns; use mega query on TaskWork page; renamed query functions
+  - Moved QClock SQL queries
+  - TaskGroup SQL: Added debug columns, label & category validators
+  - Create TaskGroups
+  - Validate project data
+  - Fix setting taskwork on TidsBiffen records
+  - Bugfix adding TaskGroup on taskWorks when copying
+  - Set TaskGroup correctly on TaskWorks
+  - Do include taskworks with retired tasks
+  - Query thread: Support multiple endpoints (used for both flex hours and tidsbiff sync)
+
+* QClock Fixes
+  - Deleted old QOre pages & models - Qa_hours, Qa_activities, Work and other Qore crap
+  - Remove qshot._RUNNING_QCLOCK; show QClock as child of QShot window
+  - TaskWork page pretty colors, Activity menu
+  - Run tidsbanken trigger in QThread
+  - Deleted injecting asset data into TaskWork._metadata
+  - Doing Create Activity panel
+  - TaskWork page: Set Activity menu; filter by missing activity
+  - toolbar buttons, show database_settings path in QShot env info
+
+* QGrid
+  - Html headers, color highlight
+  - Fixed private columns; made all silly Version mov columns private; fixed some duplicate columns issues
+  - SimpleCellValueMenu: take callable as `values` argument
+* Maintenance scripts
+  - Cleanup sequence_thumbnails.py
+  - Cleanup thumbnail maintenance
+  - Task Maintenance: Fix and cleanup task_set_thumbnail_shot()
+  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks. 
+    This gonna need a major refactor and cleanup
+* Scan Versions
+  - Cleaning & docs
+  - Scan versions: Combined get_dates and get_size arguments into get_stats - and actually respect it
+* API 
+  - Allow returning default from ProjectCache.get()
+  - Avoid prolems with calling __len__ while Wing is active
+  - Central config for what user columns to fetch; leave out `fm`
+  - Fixed add custom columns
+* SQL
+  - Cleanup replace_sessions(); added extra `disaster_recovery()` and `recycle_session()` helpers functions
+  - Schema: Add `other_side` to relationship data
+  - Support multiple locations for database_settings.py
+  - When `code` is changed on `Project`, `Sequence` or `Shot` records, update corresponding
+    `projectname`, `seqname` or `shotname` attrs on linked records.
+  - Silly json column hackfix
+  - Db credentials fixes
+* Gui
+  - Clean setPage(), start splitting up to multiple methods
+  - Deleted old Project form
+  - Page switching
+  - Page switching; auto set project from selection
+  - Shot SideBar save/apply prefs fixes
+  - Show LogMenu hotkey, logging fixes
+  - xtree Project box
+* Fixes
+  - Rv: Fixed bug where it would suddenly play movs instead of imseq
+  - Cleanup disk and database checking during gui launch; hide splashscreen properly
+  - Git `deletelocal` command
+  - Don't die if qtemplates/pyaml can't be imported
+  - Fixed ProjectPaths tests
+  - Start implementing new DefaultPageConfig class; added pageConfig args to specify right panelsl linked activities tab on TaskGroupDefault
+  - Startup/install fixes
+  - Sync QDebug 1.2.1 and Qshot 3.11
+  - fix/combo-createproject
+
+
+3.11.2
+* QAdmin: New admin area in gui, with projects, user, QClock stuff and various Qore pages
+* Improved TaskWork page for linje
+* New and better Date filter box
+* Lots of Mac fixes
+* QGrid: Auto create columns based on db schema
+
+
+* QClock
+  - Create Activities
+  - Show flex hours
+  - Retire TaskWorks
+  - Group by exact date
+  - Change TaskGroup on TaskWorks in gui
+  - Switch between db and various QAPi versions from secret menu
+  - Show warning when editing hours and user not logged in
+  - Show TaskWork selection summary in toolbar6
+  - TaskGroup & TaskGroupDefault pages
+
+* QClock db & api
+  - Cleanup TaskWork mega query; added TaskWork grid columns; use mega query on TaskWork page; renamed query functions
+  - Moved QClock SQL queries
+  - TaskGroup SQL: Added debug columns, label & category validators
+  - Create TaskGroups
+  - Validate project data
+  - Fix setting taskwork on TidsBiffen records
+  - Bugfix adding TaskGroup on taskWorks when copying
+  - Set TaskGroup correctly on TaskWorks
+  - Do include taskworks with retired tasks
+  - Query thread: Support multiple endpoints (used for both flex hours and tidsbiff sync)
+
+* QClock Fixes
+  - Deleted old QOre pages & models - Qa_hours, Qa_activities, Work and other Qore crap
+  - Remove qshot._RUNNING_QCLOCK; show QClock as child of QShot window
+  - TaskWork page pretty colors, Activity menu
+  - Run tidsbanken trigger in QThread
+  - Deleted injecting asset data into TaskWork._metadata
+  - Doing Create Activity panel
+  - TaskWork page: Set Activity menu; filter by missing activity
+  - toolbar buttons, show database_settings path in QShot env info
+
+* QGrid
+  - Html headers, color highlight
+  - Fixed private columns; made all silly Version mov columns private; fixed some duplicate columns issues
+  - SimpleCellValueMenu: take callable as `values` argument
+* Maintenance scripts
+  - Cleanup sequence_thumbnails.py
+  - Cleanup thumbnail maintenance
+  - Task Maintenance: Fix and cleanup task_set_thumbnail_shot()
+  - Task Maintenance: Trying to deal with none-qshot tasks when detecting duplicate tasks. 
+    This gonna need a major refactor and cleanup
+* Scan Versions
+  - Cleaning & docs
+  - Scan versions: Combined get_dates and get_size arguments into get_stats - and actually respect it
+* API 
+  - Allow returning default from ProjectCache.get()
+  - Avoid prolems with calling __len__ while Wing is active
+  - Central config for what user columns to fetch; leave out `fm`
+  - Fixed add custom columns
+* SQL
+  - Cleanup replace_sessions(); added extra `disaster_recovery()` and `recycle_session()` helpers functions
+  - Schema: Add `other_side` to relationship data
+  - Support multiple locations for database_settings.py
+  - When `code` is changed on `Project`, `Sequence` or `Shot` records, update corresponding
+    `projectname`, `seqname` or `shotname` attrs on linked records.
+  - Silly json column hackfix
+  - Db credentials fixes
+* Gui
+  - Clean setPage(), start splitting up to multiple methods
+  - Deleted old Project form
+  - Page switching
+  - Page switching; auto set project from selection
+  - Shot SideBar save/apply prefs fixes
+  - Show LogMenu hotkey, logging fixes
+  - xtree Project box
+* Fixes
+  - Rv: Fixed bug where it would suddenly play movs instead of imseq
+  - Cleanup disk and database checking during gui launch; hide splashscreen properly
+  - Git `deletelocal` command
+  - Don't die if qtemplates/pyaml can't be imported
+  - Fixed ProjectPaths tests
+  - Start implementing new DefaultPageConfig class; added pageConfig args to specify right panelsl linked activities tab on TaskGroupDefault
+  - Startup/install fixes
+  - Sync QDebug 1.2.1 and Qshot 3.11
+  - fix/combo-createproject
+
+
 ##3.10.1n-3.10.1w
 * Seq Bid Days fixes, cleaning
 * Json bugfixes, error catching

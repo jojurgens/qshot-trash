@@ -6,6 +6,7 @@ from qshot.qsix import reload
 import pprint
 
 import qshot
+import qshot.config
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets2 as qtw
@@ -67,6 +68,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = self.showRecentTasksDialog,
 			enabled = False
 		)
+		self.recentTasksButton.hide()
 
 		self.userTasksButton = qtw.PushButton(
 			self, '  My Tasks ',
@@ -75,6 +77,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = self.showUserTasksDialog,
 			enabled = False
 		)
+		self.userTasksButton.hide()
 
 		self.copyButton = qtw.PushButton(
 			self, '  Copy Previous Tasks',
@@ -84,14 +87,16 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			clicked = lambda: self.app.message_from_child(const.COPY_PREVIOUS_WEEK, {}),
 			enabled = True
 		)
+		self.copyButton.hide()
+
 		import qshot.config
 		self.createFUCKPISSWindow = qtw.PushButton(
 			self, '  Add Activities to Projects',
 			tip=('Dijng dang dong'),
-			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 			clicked = lambda: self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {}),
 			enabled = True,
-			visible = QCLOCK_DEV #qshot.LoggedInUser._userdata['login'] in qshot.config._GDPR
+			visible = qshot.LoggedInUser._userdata['login'] in qshot.config.CREATE_ACTIVITIES
 		)
 
 		self.projectList = listwidgets.ProjectList(
