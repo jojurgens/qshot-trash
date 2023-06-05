@@ -8,6 +8,7 @@ from qshot.qt import QtCore, QtGui
 import qshot.qt.widgets.stateful2 as stateful2
 import qshot.icons2 as qicons
 from qshot.lib.qdebug import typecheck
+import qshot.qt.spyder.icon_manager as ima
 
 from .circlejerk import *
 
@@ -176,7 +177,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 		for code, function_or_config in tabs:
 			if isinstance(function_or_config, dict):
 				config = function_or_config
-				config = config
+				config = config.copy()
 				self.addLazyTab(class_ = config.pop('class'),
 				                tabname = config['code'],
 				                label = config.get('title',
@@ -257,8 +258,11 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			import importlib
 			module = importlib.import_module(modulename)
 			class_ = getattr(module, classname)
+
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
+		if icon is None:
+			icon = ima.icon2('info-circle')
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
@@ -317,7 +321,7 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			qshot.RAISE_HELL('SubTabs found no mainShitWidget')
 
 	def clearTabs(self):
-		self._log.debug('Clear subtabs on %s' % self.objectName())
+		self._log.nag('Clear subtabs on %s' % self.objectName())
 		for tab in self.tabs.values():
 			if not isinstance(tab, LazyWidget):
 				# _lastLoadArgs helps us avoid fetching the same data over and over

@@ -5,6 +5,11 @@ import os
 import sys
 from array import array
 
+if sys.version_info.major==2:
+    from collections import Mapping
+else:
+    from collections.abc import Mapping
+    
 import six
 from six.moves import urllib
 from qshot.qsix import map2
@@ -16,7 +21,7 @@ binary_type = six.binary_type
 integer_types = six.integer_types
 number_types = integer_types + (float, )
 string_types = six.string_types
-sequence_types = (collections.Mapping, list, tuple, set, frozenset, array, collections.deque)
+sequence_types = (Mapping, list, tuple, set, frozenset, array, collections.deque)
 
 urlparse = urllib.parse.urlparse
 urlsplit = urllib.parse.urlsplit

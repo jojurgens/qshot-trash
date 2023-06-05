@@ -26,6 +26,9 @@ from .helpers import _capitalize as cap
 from . import helpers as sqh
 from . import config
 
+if qshot.TYPE_CHECKING:
+	import sqlalchemy.orm.decl_api
+
 
 if config.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -47,7 +50,7 @@ if config.FLASK_SQA_HACK:
 	DeclarativeBase = FLASK_SQA.Model
 	print('setup flask_sqlalchemy', round(time.time()-tm, 3))
 else:
-	DeclarativeBase = sq.declarative_base()
+	DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base
 
 
 class RequiredFieldMissing(Exception):
@@ -84,12 +87,14 @@ class Base(object):
 				qshot.RAISE_HELL('code already set')
 			self.code = kwargs['code']
 		else:
-			raise qshot.RAISE_HELL('Code not set')
+			raise qshot.exc.ArgumentError('Code not set')
 
 		# auto set auditing columns
 		# maybe move this to insert event?
 		if 'created_at' in columns and not self.created_at:
 			self.created_at = dt.datetime.now()
+			#if os.getenv('QSHOT_SQLITE'):
+			#	self.created_at = str(self.created_at)
 
 		if 'retired' in columns and self.retired is None:
 			# Why? Are we missing default column value in some places maybe?
@@ -223,7 +228,8 @@ class Base(object):
 
 		if config.PRINT_SESSION_ID:
 			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
-
+		if len(cls._SESSION)>1:
+			qshot.RAISE_HELL('Tpoo many sessions')
 		return cls._SESSION[0]
 
 	_get_session = classmethod(_get_session)
@@ -281,9 +287,9 @@ class Base(object):
 		cls._auto_replace_session()
 
 		if is_precommit:
-			cls._log.nag('commit %s' %  cls.__name__)
+			cls._log.nag('TaskWork save* commit %s' %  cls.__name__)
 		else:
-			cls._log.debug('commit %s' %  cls.__name__)
+			cls._log.nag('TaskWork save* commit %s' %  cls.__name__)
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
@@ -717,8 +723,14 @@ class EntityBase(Base):
 
 	def __repr__(self, columns=None):
 		try:
-			text = u"%s(code='%s', id=%s"\
-				   % (self.__class__.__name__, self.code, self.id)
+			text = (
+				"{cls}(code='{code}', id={id}"
+				.format(
+					cls = self.__class__.__name__,
+					code = self.code.encode(errors='replace'),
+					id  = self.id
+				)
+			)
 			if columns:
 				columns_str = []
 				for col in columns:
@@ -726,12 +738,12 @@ class EntityBase(Base):
 					if isinstance(v, basestring):
 						v = "'%s'" % v
 					columns_str.append('%s=%s' % (col, v))
-				text += ', %s)' % ', '.join(columns_str)
-			else:
-				text += ')'
+					text += ', %s)' % (', '.join(columns_str)).encode(errors='replace')
+				else:
+					text += ')'
+			return text
 		except:
-			text = super(EntityBase, self).__repr__()
-		return text
+			return super(EntityBase, self).__repr__()
 	__str__ = lambda slf: slf.__repr__()
 
 def _set_id(entity_type, data):

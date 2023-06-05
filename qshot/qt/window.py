@@ -458,8 +458,11 @@ class FunkyCore(qtw.Base):
 
 		else:
 			from qshot.qt import QtGui, QtCore, Qt
-			# Fix later: this will only work with Qshot mainWindow
-			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
+			try:
+				# Fix later: this will only work with Qshot mainWindow
+				parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
+			except:
+				parent = parent or window
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
 			left_pos = (parent.width() // 2) - (popup.width() // 2)

@@ -10,7 +10,9 @@ import qshot
 import qshot.sql
 from qshot.sql.model import *
 import qshot.sql.events
+
 import qshot.sql.session as session
+session.init()
 
 ##session.SESSION = session.init(create=True, echo=False, database='sqlite')
 print('sqlite session:', str(session.SESSION).split(' ')[-1][:-1])

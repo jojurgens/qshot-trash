@@ -19,6 +19,8 @@ from qshot.qsix import reload, raw_input
 from qshot.api import find
 from qshot.sql.model import Qa_activities
 import qshot.apps.fmsync.filemaker as fm
+from qshot.sql import events
+events.NO_EVENTS2 = True
 
 DRY_RUN = False
 

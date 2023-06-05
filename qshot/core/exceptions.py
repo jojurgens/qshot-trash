@@ -1,4 +1,3 @@
-from qshot.lib.qdebug.error_handling import DebugError
 
 class Python3error(Exception):
 	pass
@@ -15,6 +14,9 @@ class HandledError(QshotError):
 	An error that has already been dealt with - meaning we can disregard
 	any occurrences in error logs and similar
 	"""
+	pass
+
+class DebugError(QshotError):
 	pass
 
 # Api/db errors

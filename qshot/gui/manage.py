@@ -34,9 +34,15 @@ if ARGS.create_demo_project:
 
 SINGLE_INSTANCE = not qshot.DEV2022 # allow mutiple instances while debugging in Maya and Nuke
 QSHOT_APP_WINDOW = None
-def launch(parent=None, splashscreen=None, show=True,
-		   projectname='', page='',
-		   errorlogger='', panel=False):
+
+def launch(parent = None,
+		   splashscreen = None,
+		   show = True,
+		   projectname = '',
+		   page = '',
+		   errorlogger = '',
+		   panel = False
+		   ):
 	if splashscreen is None and 'python' in qshot.EXECUTABLE:
 		x = _showSplashScreen() # must bind QApp or Qt croaks
 
@@ -58,7 +64,6 @@ def launch(parent=None, splashscreen=None, show=True,
 
 	if _qshot_bootstrap._IS_NUKE and panel:
 		return _showInNuke()
-
 
 	qshot.qt._patch_qt_logging()
 	qshot.qt._patch_qsettings()
@@ -85,8 +90,10 @@ def launch(parent=None, splashscreen=None, show=True,
 		from _init_qt import _SplashScreenDummy
 		main._SPLASHSCREEN = _SplashScreenDummy()
 
-	gui = main.QshotWindow(parent=parent, app=app,
-						   projectname=projectname, page=page)
+	gui = main.QshotWindow(parent=parent,
+						   app=app,
+						   projectname=projectname,
+						   page=page)
 	app.global_config = gui.config_global
 
 	app.window = gui
@@ -100,12 +107,17 @@ def launch(parent=None, splashscreen=None, show=True,
 	QSHOT_APP_WINDOW = [app, gui]
 	if show:
 		gui.show()
-	if qshot.HOSTNAME != 'stasjon109':
-		qshot.report_message('Started Qshot',
-							 'info',
-							 extra_data={'user': qshot.USERNAME,
-										 'version': qshot.__version__,
-										 'python': sys.version.split(' ')[0]})
+
+	if qshot.HOSTNAME != 'stAsjon109':
+		msg = 'Started QShot %s' % qshot.__version__
+		if sys.platform!='win32':
+			msg += (' (mac)')
+		qshot.report_message(msg, 'debug',
+							 extra_data={
+								 'user': qshot.USERNAME,
+								 'version': qshot.__version__,
+								 'python': sys.version.split(' ')[0]})
+
 	return app, gui
 
 def _run_with_coverage():

@@ -117,19 +117,26 @@ class FormLineEdit(QtGui.QLineEdit):
 
 	def _onEditingFinished(self):
 		text = self.text()
-		if self.objectName()=='w_code' and self._defaultValue and text!=self._defaultValue:
+		if (self.objectName()=='w_code'
+			and self._defaultValue
+			and text!=self._defaultValue):
+			project_code_warning = (
+				"Are you sure you want to change the project code?"
+				" This may cause a boatload of problems."
+				"\nIf you just created this project and no folders have been created"
+				" on the server yet, it should be safe. If in doubt, ask Pipe!"
+			)
 			reply = QtGui.QMessageBox.question(
-			    self.parent(), 'Careful!',
-			    "Are you sure you want to change code? This may cause various problems.",
+			    self.parent(), 'Careful!', project_code_warning,
 			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 			    QtGui.QMessageBox.Yes)
 			if reply == QtGui.QMessageBox.No:
 				self.setText(self._defaultValue)
 				return
 		# unicode buggeri print(u"Form lineEdit editing finished: '%s' > '%s'" % (self._defaultValue, text))
-		
+
 		if text != self._defaultValue:
-			print('Emkt value changed')
+			print('Emit value changed')
 			self.formValueChanged.emit(self, text)
 		highlightWidget(self, False)
 		self._defaultValue = text

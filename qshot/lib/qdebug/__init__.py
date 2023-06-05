@@ -34,13 +34,6 @@ from .config import set_error_levels
 
 # Don't add widgets.py to main namespace, so that we can import qdebug
 # without dragging all of Qt along
-"""
-try:
-	from . import widgets
-except:
-	# Should print a warning here, but it gets pretty annoying after a while
-	widgets = 'Failed to import qdebug.widgets - possibly because PyQt/PySide is missing'
-"""
 
 def _no_rollbar_fallback(x):
     from .reporter import _no_rollbar_fallback

@@ -38,7 +38,6 @@ class BoxLoader(QtCore.QObject):
 	def __init__(self, parent, what, taskSidebarGuiValues,
 	             restoringSettings, debug_printing):#, parent_sidebar, parent_box, _debug_printing=True):#, projectnames):
 		super(BoxLoader, self).__init__(parent)
-		assert '2' not in what
 		assert isinstance(what, str)
 		assert isinstance(taskSidebarGuiValues, dict)
 		assert isinstance(restoringSettings, bool)

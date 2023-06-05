@@ -13,11 +13,7 @@ from qshot import odict
 from qshot import loggers
 import qshot._timing
 import qshot.qt.QtGui as q
-import qshot.qt.qthelpers as qth
-import qshot.entities.shot.form.config.old as shotform_config_old
 from qshot import constants as c
-from qshot.qt import QtCore
-import qshot.config.projects as config_projects
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 if qshot.DEBUGMODE:
@@ -59,9 +55,9 @@ class SideBar(sidebar.SideBar):
 			if dconf.show_qube_page.getbool(self.config_page['project']['id']):
 				from  qshot.gui.pages import get_page_module
 				module = get_page_module('qube', '', 'shot_sidebar_qube')
-				import render_page.page.shot_sidebar_qube as module
+				import render_page.page.shot_sidebar_qube as module # type: ignore
 				bx18['qube']= {
-					'boxClass': module.Box_Qube,
+					'boxClass': module.Box_Qube, # type: ignore
 					'boxTitle': 'Qube'
 				}
 		except:
@@ -70,15 +66,17 @@ class SideBar(sidebar.SideBar):
 
 		bx18['version_date']= {
 		    'boxClass': sidebar_datebox.ShotVersionDateBox,
-		    'boxTitle': 'Version Date'}
+		    'boxTitle': 'Version Date'
+		}
 
-		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
-		                    'entity_type': self.page_type,
-		                    'projectname': self.projectname,
-		                    'objectName': self._WIDGETNAMEX+'/TaskBox',
-		                    'boxSuper': 'sidebar.Box',
-		                    'boxTitle': 'Tasks'}
-
+		bx18[c.sb_tasks] = {
+			'boxClass': sidebar_box2.TaskFilterBox,
+			'entity_type': self.page_type,
+			'projectname': self.projectname,
+			'objectName': self._WIDGETNAMEX+'/TaskBox',
+			'boxSuper': 'sidebar.Box',
+			'boxTitle': 'Tasks'
+		}
 		self.setBoxDefaults(bx18)
 		return bx18
 

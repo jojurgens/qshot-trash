@@ -13,7 +13,12 @@ _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'henrik.linnes', 'juilja.scura', 'nimesh.zala', 'ase.royset')
 
 
-QPROJECT_HEADER = False # show link to qproject pages in top navbar
+QPROJECT_HEADER = qshot.USERNAME in (
+	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
+	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
+	'marte.brekken', 'nikoline.bangen', 'ase.royset',
+	'karl.erlandsen', 'randi.vedeld', 'martin.aaberge',
+)
 QPROJECT_MENU = True # show link to qproject pages in top navbar
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate

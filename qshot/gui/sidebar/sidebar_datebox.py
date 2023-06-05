@@ -35,7 +35,7 @@ class DateBox(sidebar_box2.Box2):
 		self.gui = self._ui_file.Ui_Form()
 		self.gui.setupUi(self)
 
-		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.mainLayout = QtGui.QHBoxLayout()
 		self.setLayout(self.mainLayout)
 		self.gui.enableFilters.cbClicked.connect(self._enableFiltersClicked)
 

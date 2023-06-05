@@ -1,4 +1,7 @@
+import pprint
+
 import qshot
+from qshot.qsix import unicode
 from qshot.qt import QtGui, QtCore, Qt # type: ignore
 from qshot import qgrid
 from qshot.entities.qclock.page.qclock_delegates import DayDelegate, IconDelegate
@@ -39,13 +42,15 @@ _QCLOCK_3_QORE_TITLE = u"""
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 		debug = {'columnGroup': 'Debug', 'hidden': 'dev' not in __file__}
-
+		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
 			IconColumn('qr_icon'),
 			FuckStepColumn('qr_step', gridConfig=gridConfig),
 
-			('title', 'Project/Activity',  'str', True,
-			 {'html': True, 'dataSetter': self.titleDataSetter, 'wordwrap': True, 'saveWidthMinimum': 211}),
+			('title',                 'Project/Activity',  'str',    True,     {'html': True,
+		                                                                        'dataSetter': self.titleDataSetter,
+		                                                                        'saveWidthMinimum': 211,
+		                                                                        'wordwrap': True}),
 			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
 			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
@@ -56,31 +61,39 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			DayColumn('fri', columnGroup='Days'),
 			DayColumn('sat', columnGroup='Days'),
 			DayColumn('sun', columnGroup='Days'),
-			('total',              'Total',                'funkyfloat', False,  {'dataSetter': self._sumRow,
-																				  'cellDelegateClass': DayDelegate}),
-			#('empty_spacer_hack',  ' ',                    'float', True,   {'dataSetter': self._emptySpacerHack}),
 
-			('id',                 '',                     'id',    False,  {'hidden': True}),
-			('source',             ' ',                    'str',   False,  {'hidden': True}),
-			('tw_project_name',    'Project',              'str',   False,  {'hidden': False}),
-			('tw_taskgroup_category', 'Task\nCategory',    'str',  False,   {'hidden': True}),
-			('tw_taskgroup_label',    'Task\nGroup',       'str',  False,   {'hidden': True}),
+			('total',                 'Total',          'funkyfloat', False,   {'dataSetter': self._sumRow,
+		                                                                       'cellDelegateClass': DayDelegate}),
+
+			('id',                    '',                'id',        False,    audit),
+			('source',                ' ',               'str',       False,   {'hidden': True}),
+			('qr_project_name',       'FM Project',      'str',       False,   debug),
+			('qr_projectname',        'QS Project',      'str',       False,   debug),
+			('qr_taskgroup_category', 'Task\nCategory',  'str',       False,   {'hidden': True}),
+			('qr_taskgroup_label',    'Task\nGroup',     'str',       False,   debug),
+			('qr_name',               'Name',            'str',       False,   debug),
+			('qr_week',               'Week',            'int',       False,   debug),
+			('qr_fetched',            'Fetched',         'datetime',  False,   debug),
+			('qr_asset_type',         'Asset Type',      'str',       False,    {'hidden': True}),
 
 
-			('qr_taskwork_ids',    '',                    'int',   False,  debug),
-			('code',               'Code',                'str',   False,  debug),
-			('qr_data_type',       'Type',                'str',   False,  {'columnGroup': 'Auditing', 'hidden': True}),
-
+			('qr_number',             'Nfi Number',          'int',   False,   {'hidden': True}),
+			('qr_data_type',          'Type',                'str',   False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('code',                  'SortColumn',          'str',   False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 		]
+
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
-			self._columns_config.append(('qr_'+boogie,
-										 boogie.capitalize() + '\nData',
-										 'str',
-										 False,
-										 {'columnGroup': 'Debug',
-										  'hidden': True,
-										  'dataSetter': self._activityDataSetter,
-										  'showCellTooltip': True}))
+			self._columns_config.append({
+				'code': 'qr_'+boogie,
+				'nicename': boogie.capitalize() + '\nData',
+				'datatype': 'str',
+				'editable': False,
+				'columnGroup': 'Debug',
+				 'hidden': True,
+				 'html': True,
+				 'dataSetter': self._relationColumn,
+				 'showCellTooltip': True
+			})
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
 			    and col[0] not in ('shittyRowHeightHack', 'title', 'total',
@@ -133,15 +146,52 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'sort': data.code, # qr_code
 			'group': data.qr_project_name
 		}
-
-	def _activityDataSetter(self, x, xx, colConfigX, rowDataX):
-		import pprint
-		text = pprint.pformat(rowDataX[colConfigX.code])
-		text = text.replace(" u'",  " '")
+	def _sortColumnSetter(self, x, xx, xxx, data):
+		#import pprint
+		#value = '%s/%s' % (data.qr_project_name)
 		return {
-		    'value': text,
-		    'display': text
+			'value': data.code,
+			'display': data.code,
+			'sort': data.code, # qr_code
+			'group': data.code
 		}
+
+	def _relationColumn(self, x, xx, colConfig, data):
+		data = data[colConfig.code]
+		return {
+				'value': pprint.pformat(data),
+				'display': unicode(data),
+				'hello':'4jr03h'
+			}
+		#try:
+		#	import jinja2
+		#except:
+		#	import pprint
+		#	return {
+		#		'value': pprint.pformat(data),
+		#		'display': unicode(data),
+		#		'hello':'4jr03h'
+		#	}
+        #
+		#TEMPLATE = """<table style="width:100%" border=0>
+		#   {% for key, value in data.items() %}
+		#	<tr>
+		#		<th align={{ align }} valign=top width=15> {{ key }}: </th>
+		#		<td> {{ value }} </td>
+		#	</tr>
+		#   {% endfor %}
+		#</table>"""
+        #
+		#html = jinja2.Template(TEMPLATE).render(data=data)
+        #
+        #
+		#import pprint
+		#text = pprint.pformat(data)
+		#text = text.replace(" u'",  " '")
+		#return {
+		#    'value': text,
+		#    'display': html
+		#}
 
 
 class DayColumn(qgrid.columns.Column):
@@ -159,17 +209,6 @@ class DayColumn(qgrid.columns.Column):
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
 		return qclock_columns_scratch.toolTipSetter(self, item, colConfigX, rowDataX, cellDataX)
-
-##class ShitColumn(qgrid.columns.Column):
-##	def __init__(self, *args, **kwargs):
-##		self._defaults = {
-##			'html': True,
-##			'wordwrap': True,
-##		}
-##		super(ShitColumn, self).__init__(*args, **kwargs)
-##	#if 'dev' in __file__.lower():
-##	#	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
-##	#		return qclock_columns_scratch.FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX)
 
 class IconColumn(qgrid.columns.Column):
 	_pixmaps = {}

@@ -9,15 +9,19 @@ if not _qshot_bootstrap._SYS_PATH_ORIG:
 	_qshot_bootstrap.set_sys_path()
 
 REST         = _os.getenv('QSHOT_REST')=='1'
+REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
-from _qshot_bootstrap import (__version__, __doc_version__, __major_version__,
-                              __deploy__, deploy_config,
+from _qshot_bootstrap import (__version__, __doc_version__,
+							  __major_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
                               __id__,  __id2__,
                               ROOT, PACKAGE_ROOT, VENDOR_DIR,
-                              LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)           # type: ignore
+                              LOCATION as _LOCATION,
+							  GUI_STYLE as _GUI_STYLE,
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
+							  MAC as _MAC,
+							  FAKE_MAC as _FAKE_MAC)           # type: ignore
 __detailed_version__ = __version__ # backwards compatibility hack
 
 from . import startup as _startup                                              # type: ignore
@@ -34,10 +38,11 @@ if DEBUGMODE:
 else:
 	try:
 		from qshot.lib.daniels_funky_wrapper import request, _api_request      # type: ignore
-	except:
-		# This fails on QAPi server. Deal with it later
-		import socket
-		print('Failed to import rest wrapper. HostName: %s' % socket.gethostname())
+	except Exception as err:
+		#import socket
+		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
+		#	  % (socket.gethostname(), repr(err)))
+		pass
 
 _database_config = None
 def database_config():
@@ -66,7 +71,7 @@ else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
 
-_QGRID = 2 # if 'dev' in __file__ else 2
+_QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
@@ -80,21 +85,16 @@ _STOPWATCH_GUI = 'dev' in __file__.lower()
 _STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
-_ENTITY_FORM = 2
-_SQLA_PARAMETRIC = 'dev' in __file__ and USERNAME=='jo.jurgens'
+_SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
 _PROJECT_DETAILS = False
-_PROJECT_FORM = True
 
 _SHOTS_USE_VERSION_AUDIO = False
 
 _RUNNING_QCLOCK = False
 
 _SHOW_OLD_QCLOCK_PAGE = False
-#_RV_MOV_BETA = ('kajsakavat', 'kutoppen3',
-#				'kardemommeby', 'heltsuper',
-#				'bukkene', 'all_versions')
 
 
 # Some tables have a column named 'entity_type', which tells us what

@@ -1,7 +1,7 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import basestring, unicode, long, map2
 
-import time
+import os, time
 from copy import deepcopy
 from qshot import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -21,10 +21,12 @@ import qshot.reader2 as read2
 import qshot.gui.readers as rd
 import qshot.reader2
 from _init_qt import SPLASHSCREEN
-
 from qshot import loggers
 import qshot._timing as _timing
 from qshot.qsix import map2
+
+if qshot.TYPE_CHECKING:
+	from qshot.api import entitylist_base
 
 if _timing.OPTIONS['time_entity_grid_load']:
 	_PRINT_TIMING = _timing.OPTIONS['print_entity_grid_load']
@@ -39,6 +41,7 @@ SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
 BETA35 = qshot.__version__.startswith('3.9')
+_WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
 
 
 class GridLoader(object):
@@ -82,11 +85,11 @@ class GridLoader(object):
 
 		self._TIMING = _TIMING() if _TIMING else None
 		if any([select_rows, injectDataIntoRows]):
-			qshot.RAISE_HELL('okay, it IS used')
+			print('okay, it IS used - injectDataIntoRows')
 
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:
-			SPLASHSCREEN.showMessage('Loading data', True)
+			SPLASHSCREEN._showSplashMessage('Loading data')
 
 		# get filters ----------------------------------------------------------
 		if filters in (None, qshot._NO_VALUE, qshot.NULL):
@@ -778,9 +781,14 @@ class GridLoader(object):
 		# @2022_shotdetails_assetsave_fail
 		filters2 = deepcopy(filters or self._currentFilters)
 
-		if (not filters2
-			or filters2 == qshot._NO_VALUE
-			and getattr(self, 'entityList', None)):
+		if (
+			include_ids or force_load
+			or (
+				not filters2
+				or filters2 == qshot._NO_VALUE
+				and getattr(self, 'entityList', None)
+			)
+		):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 
@@ -869,7 +877,7 @@ class GridLoader(object):
 
 
 	def fillGrid(self,
-				 entities = None,                # type: list[dict]
+				 entities = None,                # type: list[dict] | entityList.EntityList | list[entitylist_base.Entity]
 				 inject = False,
 				 emit_selection_changed = None,  # type: bool | None
 				 caller = '?',
@@ -889,9 +897,14 @@ class GridLoader(object):
 
 		_msg =  ('%s.fillGrid() - %s entities; called from %s' \
 					% (self.__class__.__name__, len(entities), caller))
-		self._loadlog.debug(_msg); del _msg
+		self._loadlog.debug(_msg)
 
-		if not len(entities):
+		if hasattr(entities, '_listcount') and _WINGDB_ACTIVE:
+			# Avoid grief with Wing debugger when calling len on EntityList
+			entityCount = entities._listcount() # type: int # type: ignore
+		else:
+			entityCount = len(entities)
+		if not entityCount:
 			if inject or injectDataIntoRows:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
@@ -914,7 +927,7 @@ class GridLoader(object):
 				id_grid2 = id(self.entityList)
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
 				id_cont2 = id(grid.DATA.gridRows18)
-				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
+				if not (x is id_grid for x in [id_page, id_cont, id_grid2, id_page2, id_cont2]):
 					qshot.RAISE_HELL('data mismatch after clear')
 			else:
 				grid._clearGrid()
@@ -965,7 +978,7 @@ class GridLoader(object):
 		_printtime_3832(self, entities, tm)
 
 		if SPLASHSCREEN.VISIBLE:
-			SPLASHSCREEN.showMessage('Loaded data', True)
+			SPLASHSCREEN._showSplashMessage('Loaded data')
 
 	def _selectRowsAfterLoad(self, selectRows=None, emit_selection_changed=None,
 							 highlight=None, highlightColor=None):

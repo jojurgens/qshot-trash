@@ -193,19 +193,6 @@
             </property>
            </spacer>
           </item>
-          <item>
-           <widget class="QLabel" name="label_2">
-            <property name="styleSheet">
-             <string notr="true">color: orange</string>
-            </property>
-            <property name="text">
-             <string>THIS IS A TEST VERSION
-Changes are NOT saved to normal QClock or Qore,
- and hours shown here may not match reality
-</string>
-            </property>
-           </widget>
-          </item>
          </layout>
         </item>
         <item>
@@ -230,6 +217,32 @@ Changes are NOT saved to normal QClock or Qore,
           <property name="topMargin">
            <number>9</number>
           </property>
+          <item>
+           <widget class="QPushButton" name="helpButton">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="toolTip">
+             <string>Reload list of hour entries</string>
+            </property>
+            <property name="statusTip">
+             <string>Reload list of hour entries</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QToolTip {color: black; background-color: rgb(255,255,225)}</string>
+            </property>
+            <property name="text">
+             <string>Help</string>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../../../../qshot-dev/resources/icons/icons/kukmerke.png</normaloff>../../../../../qshot-dev/resources/icons/icons/kukmerke.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
           <item>
            <widget class="SelectUserButton" name="userCombo">
             <property name="focusPolicy">

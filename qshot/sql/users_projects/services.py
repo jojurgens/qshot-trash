@@ -83,7 +83,10 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 	                    primaryjoin='UserService.user_id==User.id')
 	user_id = Column('user_id', Integer,
 					 ForeignKey('User.id'))
-	username = Column(String(256), default='')
+	_username = Column(String(256), default='') # depr
+
+	user_fm = Column('user_fm', Integer)
+	user_fm_name = Column(String(256), default='')
 
 	service = relationship('Service',
 						   lazy = False,
@@ -91,7 +94,9 @@ class UserService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='UserService.service_id==Service.id')
 	service_id = Column('service_id', Integer,
 						ForeignKey('Service.id'))
-	servicename = Column(String(256), default='')
+	_servicename = Column(String(256), default='')
+	service_fm = Column('service_fm', Integer)
+	service_fm_name = Column(String(256), default='')
 
 
 	status        = Column(String(128))
@@ -139,7 +144,8 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='ProjectService.project_id==Project.id')
 	project_id = Column('project_id', Integer,
 						ForeignKey('Project.id'))
-	projectname = Column(String(256), default='')
+	_projectname = Column(String(256), default='')
+	project_fm = Column(Integer) # depr
 
 	service = relationship('Service',
 						   lazy = False,
@@ -147,7 +153,7 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 						   primaryjoin='ProjectService.service_id==Service.id')
 	service_id = Column('service_id', Integer,
 						ForeignKey('Service.id'))
-	servicename = Column(String(256), default='')
+	_servicename = Column(String(256), default='')
 
 
 	status        = Column(String(128))
@@ -157,9 +163,9 @@ class ProjectService(base.EntityBase, base.DeclarativeBase):
 	#start_date    = Column(Date)
 	#end_date      = Column(Date)
 	mail_support  = Column(String(256))
-	#mail_cc       = Column(String(256))
+	mail_cc       = Column(String(256))
 	mail_subject  = Column(String(256))
-	mail_body     = Column(String(2000))
-	#meta          = Column(String(256))
+	mail_body     = Column(Text)
+	#meta          = Column(Text)
 	sync_date  = Column(DateTime)
 	sync_status = Column(String(128))

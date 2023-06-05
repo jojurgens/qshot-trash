@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(618, 924)
+		Form.resize(919, 1000)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -29,7 +29,7 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.titleLabel = QtGui.QLabel(Form)
+		self.titleLabel = EllideLabel(Form)
 		self.titleLabel.setMaximumSize(QtCore.QSize(16777215, 19))
 
 		font = QtGui.QFont()
@@ -40,11 +40,32 @@ class Ui_Form(object):
 		self.titleLabel.setObjectName(_fromUtf8("titleLabel"))
 		self.verticalLayout_2.addWidget(self.titleLabel)
 
-		self.groupBox_4 = QtGui.QGroupBox(Form)
+		self.scrollArea = QtGui.QScrollArea(Form)
+		self.scrollArea.setWidgetResizable(True)
+		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
+
+		self.scrollAreaWidgetContents = QtGui.QWidget()
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 899, 956))
+		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
+
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		self.groupBox_4 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_4.setObjectName(_fromUtf8("groupBox_4"))
 
-		self.horizontalLayout_3 = QtGui.QHBoxLayout(self.groupBox_4)
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+		self.verticalLayout_3 = QtGui.QVBoxLayout(self.groupBox_4)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.label_2 = EllideLabel(self.groupBox_4)
+		self.label_2.setMaximumSize(QtCore.QSize(16777215, 30))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.label_2.setFont(font)
+		self.label_2.setStyleSheet(_fromUtf8("color:grey"))
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.verticalLayout_3.addWidget(self.label_2)
 
 		self.formLayout = QtGui.QFormLayout()
 		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
@@ -99,10 +120,10 @@ class Ui_Form(object):
 		self.w_step = QtGui.QLineEdit(self.groupBox_4)
 		self.w_step.setObjectName(_fromUtf8("w_step"))
 		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_step)
-		self.horizontalLayout_3.addLayout(self.formLayout)
-		self.verticalLayout_2.addWidget(self.groupBox_4)
+		self.verticalLayout_3.addLayout(self.formLayout)
+		self.verticalLayout_4.addWidget(self.groupBox_4)
 
-		self.groupBox_3 = QtGui.QGroupBox(Form)
+		self.groupBox_3 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
 		self.groupBox_3.setObjectName(_fromUtf8("groupBox_3"))
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.groupBox_3)
@@ -124,10 +145,20 @@ class Ui_Form(object):
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.LabelRole, self.end_dateLabel)
 
 		self.w_end_date = QtGui.QDateEdit(self.groupBox_3)
+		self.w_end_date.setDateTime(QtCore.QDateTime(QtCore.QDate(1945, 5, 10), QtCore.QTime(0, 0, 0)))
+		self.w_end_date.setDate(QtCore.QDate(1945, 5, 10))
+		self.w_end_date.setMaximumDateTime(QtCore.QDateTime(QtCore.QDate(2025, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.w_end_date.setMinimumDateTime(QtCore.QDateTime(QtCore.QDate(1900, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.w_end_date.setCalendarPopup(True)
 		self.w_end_date.setObjectName(_fromUtf8("w_end_date"))
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_end_date)
 
 		self.w_start_date = QtGui.QDateEdit(self.groupBox_3)
+		self.w_start_date.setDateTime(QtCore.QDateTime(QtCore.QDate(1940, 4, 9), QtCore.QTime(8, 0, 0)))
+		self.w_start_date.setDate(QtCore.QDate(1940, 4, 9))
+		self.w_start_date.setMaximumDateTime(QtCore.QDateTime(QtCore.QDate(2025, 1, 1), QtCore.QTime(23, 59, 59)))
+		self.w_start_date.setMinimumDateTime(QtCore.QDateTime(QtCore.QDate(1900, 1, 1), QtCore.QTime(0, 0, 0)))
+		self.w_start_date.setCalendarPopup(True)
 		self.w_start_date.setObjectName(_fromUtf8("w_start_date"))
 		self.formLayout_2.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_start_date)
 
@@ -140,21 +171,37 @@ class Ui_Form(object):
 		self.w_ended = QtGui.QCheckBox(self.groupBox_3)
 		self.w_ended.setObjectName(_fromUtf8("w_ended"))
 		self.formLayout_2.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_ended)
-		self.horizontalLayout_2.addLayout(self.formLayout_2)
-		self.verticalLayout_2.addWidget(self.groupBox_3)
 
-		self.groupBox = QtGui.QGroupBox(Form)
+		self.billableLabel = QtGui.QLabel(self.groupBox_3)
+		self.billableLabel.setMinimumSize(QtCore.QSize(100, 0))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.billableLabel.setFont(font)
+		self.billableLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.billableLabel.setObjectName(_fromUtf8("billableLabel"))
+		self.formLayout_2.setWidget(3, QtGui.QFormLayout.LabelRole, self.billableLabel)
+
+		self.w_billable = QtGui.QCheckBox(self.groupBox_3)
+		self.w_billable.setObjectName(_fromUtf8("w_billable"))
+		self.formLayout_2.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_billable)
+		self.horizontalLayout_2.addLayout(self.formLayout_2)
+		self.verticalLayout_4.addWidget(self.groupBox_3)
+
+		self.groupBox = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox.setStyleSheet(_fromUtf8("color: rgb(130,130,130)"))
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.label = QtGui.QLabel(self.groupBox)
+		self.label = EllideLabel(self.groupBox)
 		self.label.setStyleSheet(_fromUtf8("color:grey"))
 		self.label.setObjectName(_fromUtf8("label"))
 		self.verticalLayout.addWidget(self.label)
 
 		self.formLayout_5 = QtGui.QFormLayout()
+		self.formLayout_5.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_5.setObjectName(_fromUtf8("formLayout_5"))
 
 		self.numberLabel = QtGui.QLabel(self.groupBox)
@@ -162,6 +209,11 @@ class Ui_Form(object):
 		self.numberLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.numberLabel.setObjectName(_fromUtf8("numberLabel"))
 		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.numberLabel)
+
+		self.w_number = QtGui.QLineEdit(self.groupBox)
+		self.w_number.setReadOnly(True)
+		self.w_number.setObjectName(_fromUtf8("w_number"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_number)
 
 		self.categoryLabel = QtGui.QLabel(self.groupBox)
 		self.categoryLabel.setMinimumSize(QtCore.QSize(100, 0))
@@ -184,17 +236,6 @@ class Ui_Form(object):
 		self.w_default_category_label.setReadOnly(True)
 		self.w_default_category_label.setObjectName(_fromUtf8("w_default_category_label"))
 		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_default_category_label)
-
-		self.nameLabel = QtGui.QLabel(self.groupBox)
-		self.nameLabel.setMinimumSize(QtCore.QSize(100, 0))
-		self.nameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.nameLabel.setObjectName(_fromUtf8("nameLabel"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.nameLabel)
-
-		self.w_default_name = QtGui.QLineEdit(self.groupBox)
-		self.w_default_name.setReadOnly(True)
-		self.w_default_name.setObjectName(_fromUtf8("w_default_name"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_default_name)
 
 		self.labelLabel = QtGui.QLabel(self.groupBox)
 		self.labelLabel.setMinimumSize(QtCore.QSize(100, 0))
@@ -240,13 +281,32 @@ class Ui_Form(object):
 		self.w_default_step.setObjectName(_fromUtf8("w_default_step"))
 		self.formLayout_5.setWidget(7, QtGui.QFormLayout.FieldRole, self.w_default_step)
 
-		self.w_number = QtGui.QLineEdit(self.groupBox)
-		self.w_number.setObjectName(_fromUtf8("w_number"))
-		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_number)
-		self.verticalLayout.addLayout(self.formLayout_5)
-		self.verticalLayout_2.addWidget(self.groupBox)
+		self.w_default_name = QtGui.QLineEdit(self.groupBox)
+		self.w_default_name.setReadOnly(True)
+		self.w_default_name.setObjectName(_fromUtf8("w_default_name"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_default_name)
 
-		self.groupBox_2 = QtGui.QGroupBox(Form)
+		self.nameLabel = QtGui.QLabel(self.groupBox)
+		self.nameLabel.setMinimumSize(QtCore.QSize(100, 0))
+		self.nameLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.nameLabel.setObjectName(_fromUtf8("nameLabel"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.nameLabel)
+
+		self.idLabel = QtGui.QLabel(self.groupBox)
+		self.idLabel.setMinimumSize(QtCore.QSize(105, 0))
+		self.idLabel.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.idLabel.setObjectName(_fromUtf8("idLabel"))
+		self.formLayout_5.setWidget(8, QtGui.QFormLayout.LabelRole, self.idLabel)
+
+		self.w_taskgroupdefault_id = QtGui.QLineEdit(self.groupBox)
+		self.w_taskgroupdefault_id.setReadOnly(True)
+		self.w_taskgroupdefault_id.setObjectName(_fromUtf8("w_taskgroupdefault_id"))
+		self.formLayout_5.setWidget(8, QtGui.QFormLayout.FieldRole, self.w_taskgroupdefault_id)
+		self.verticalLayout.addLayout(self.formLayout_5)
+		self.verticalLayout_4.addWidget(self.groupBox)
+
+		self.groupBox_2 = QtGui.QGroupBox(self.scrollAreaWidgetContents)
+		self.groupBox_2.setStyleSheet(_fromUtf8("color: rgb(130,130,130)"))
 		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
 		self.horizontalLayout = QtGui.QHBoxLayout(self.groupBox_2)
@@ -272,6 +332,7 @@ class Ui_Form(object):
 		self.formLayout_4.setWidget(1, QtGui.QFormLayout.LabelRole, self.createdByLabel)
 
 		self.w_created_by_str = QtGui.QLineEdit(self.groupBox_2)
+		self.w_created_by_str.setReadOnly(True)
 		self.w_created_by_str.setObjectName(_fromUtf8("w_created_by_str"))
 		self.formLayout_4.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_created_by_str)
 
@@ -292,13 +353,31 @@ class Ui_Form(object):
 		self.formLayout_4.setWidget(3, QtGui.QFormLayout.LabelRole, self.updatedByLabel)
 
 		self.w_updated_by_str = QtGui.QLineEdit(self.groupBox_2)
+		self.w_updated_by_str.setReadOnly(True)
 		self.w_updated_by_str.setObjectName(_fromUtf8("w_updated_by_str"))
 		self.formLayout_4.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_updated_by_str)
+
+		self.idLabel_2 = QtGui.QLabel(self.groupBox_2)
+		self.idLabel_2.setMinimumSize(QtCore.QSize(105, 0))
+		self.idLabel_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.idLabel_2.setObjectName(_fromUtf8("idLabel_2"))
+		self.formLayout_4.setWidget(4, QtGui.QFormLayout.LabelRole, self.idLabel_2)
+
+		self.w_id = QtGui.QLineEdit(self.groupBox_2)
+		self.w_id.setReadOnly(True)
+		self.w_id.setObjectName(_fromUtf8("w_id"))
+		self.formLayout_4.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_id)
 		self.horizontalLayout.addLayout(self.formLayout_4)
-		self.verticalLayout_2.addWidget(self.groupBox_2)
+		self.verticalLayout_4.addWidget(self.groupBox_2)
 
 		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem)
+		self.verticalLayout_4.addItem(spacerItem)
+		self.groupBox_4.raise_()
+		self.groupBox_3.raise_()
+		self.groupBox.raise_()
+		self.groupBox_2.raise_()
+		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
+		self.verticalLayout_2.addWidget(self.scrollArea)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
@@ -307,6 +386,8 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.titleLabel.setText(_translate("Form", "TaskGroup", None))
 		self.groupBox_4.setTitle(_translate("Form", "Main", None))
+		self.label_2.setText(_translate("Form", "Qvisten Activity name/category. These are are inherited from\n"
+"the original NFI account, but may be modified here", None))
 		self.codeLabel.setText(_translate("Form", "Category", None))
 		self._nfi_name.setText(_translate("Form", "Name", None))
 		self._departmentnameLabel.setText(_translate("Form", "Qshot Type", None))
@@ -316,22 +397,26 @@ class Ui_Form(object):
 		self.start_dateLabel.setText(_translate("Form", "Start Date", None))
 		self.end_dateLabel.setText(_translate("Form", "End Date", None))
 		self.endedLabel.setText(_translate("Form", "Ended", None))
+		self.billableLabel.setText(_translate("Form", "Billable", None))
 		self.groupBox.setTitle(_translate("Form", "NFI", None))
 		self.label.setText(_translate("Form", "Original values from the list of NFI Accounts", None))
 		self.numberLabel.setText(_translate("Form", "Number", None))
 		self.categoryLabel.setText(_translate("Form", "Category", None))
 		self.categoryLabelLabel.setText(_translate("Form", "Category Label", None))
-		self.nameLabel.setText(_translate("Form", "Name", None))
 		self.labelLabel.setText(_translate("Form", "Label", None))
 		self.qshotTypeLabel.setText(_translate("Form", "Qshot Type", None))
 		self.assetTypeLabel.setText(_translate("Form", "Asset Type", None))
 		self.stepLabel.setText(_translate("Form", "Step", None))
+		self.nameLabel.setText(_translate("Form", "Name", None))
+		self.idLabel.setText(_translate("Form", "Database id", None))
 		self.groupBox_2.setTitle(_translate("Form", "Auditing", None))
 		self.createdOnLabel.setText(_translate("Form", "Created on", None))
 		self.createdByLabel.setText(_translate("Form", "Created By", None))
 		self.updatedOnLabel.setText(_translate("Form", "Updated on", None))
 		self.updatedByLabel.setText(_translate("Form", "Updated By", None))
+		self.idLabel_2.setText(_translate("Form", "Database id", None))
 
+from qshot.qt.qtwidgets import EllideLabel
 
 if __name__ == "__main__":
 	import sys

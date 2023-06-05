@@ -27,11 +27,10 @@ def get_thumbnail_paths(entity_type, projectname, id,
 
 	data = {'root': qshot.storage(projectname) / 'thumbnails'}
 	if entity_type in ('PublishEvent', 'Version'):
-		# March 2019: This had to be changed because some folders
-		# grew to 50 000 subfolders. We really don't want to touch this code
-		# in too many places, so we're only fixing this here. Will do it properly
-		# in Qshot 3.1 - and also implement subfolders for other entity types
-		# 14 000 version folders seem to work okay though
+		# This had to be changed because some folders grew to 50 000 subfolders.
+		# We really don't want to touch this code in too many places, so we're
+		# only fixing this here. Hopefully, other entity types won't have tens
+		# of thousands of thumbnail folders per project
 		id_folder = int(round(id, -3))
 		data['base'] = ('{projectname}/{entity_type}/{id_folder}/{id}/{thumbname}'
 		                .format(**locals()))

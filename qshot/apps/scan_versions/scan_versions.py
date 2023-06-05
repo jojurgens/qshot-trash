@@ -5,6 +5,7 @@ from qshot.qsix import unicode, basestring, map2
 
 SAVED_NEW = []
 import os, sys, time
+import datetime
 
 import qshot
 from qshot import Path
@@ -83,8 +84,8 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 def scan_shot(project,
               shot,
               step,
-              callback_before=None,
-              callback_after=None,
+              callback_before = None,
+              callback_after = None,
               metadata = None,
 			  dirname_match = '',
               render_rootdir = '',
@@ -92,7 +93,6 @@ def scan_shot(project,
               set_version_status = '',
               set_task_status = '',
               manifest = '',
-
               create_thumbnails = None,
               refresh_thumbnail = None,
               skip_thumbnails = False,
@@ -103,9 +103,9 @@ def scan_shot(project,
 
 	Args:
 		project (str):
-		    The name of the project to scan.
+		    The name or id of the project to scan.
 		shot (str):
-		    The name of the shot to scan.
+		    The name or id of the shot to scan.
 		step (str):
 		    The name of the step to scan, e.g. "anim", "render", or "comp".
 		callback_before (function, optional):
@@ -145,12 +145,13 @@ def scan_shot(project,
 	tm = time.time()
 
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
-	project = api.resolve('Project', project)
+	if project:
+		project = api.resolve('Project', project)
 	shot = api.resolve('Shot', shot,
-	                   project=project, joinedload=['versions'])
+	                   project=project,
+					   joinedload=['versions'])
 	if not project:
 		project = shot.project
-
 
 	if callable(callback_before):
 		callback_before(shot)
@@ -158,6 +159,10 @@ def scan_shot(project,
 	LOG.debug('Resolved shot: %s' % shot)
 
 	if not render_dirs:
+		# If render dirs not provided, figure out the paths by first decicing
+		# the render root dir based on Qvisten's file structure conventions,
+		# then scan that root folder for any folder that matches the expected
+		# name formatting of version folders
 		if not render_rootdir:
 			render_rootdir = get_render_rootdir(projectname = shot.project.code,
 				                                seqname = shot.sequence.code,
@@ -166,7 +171,7 @@ def scan_shot(project,
 				                                step = step)
 			if not render_rootdir: # doesn't exist
 				return []
-
+		# look for version folders in render_rootdir
 		render_dirs = get_subdirs(step, render_rootdir, dirname_match)
 
 	if not render_dirs:
@@ -180,9 +185,10 @@ def scan_shot(project,
 		'step':     step
 	}
 
-	filesystem_versions, files = find_filesystem_versions(step,
-	                                                      render_subdirs=render_dirs,
-	                                                      metadata=metadata)
+	filesystem_versions, files =\
+		find_filesystem_versions(step,
+								 render_subdirs=render_dirs,
+								 metadata=metadata)
 
 	sys.stdout.flush()
 
@@ -245,10 +251,15 @@ def _extract_data_from_manifest(versions, manifest):
 
 	for v in versions:
 		if v._metadata: # version._metadata
-			metadata = v._version_get_metadata() # version._metadata
+			try:
+				metadata = v._version_get_metadata() # version._metadata
+			except:
+				metadata = {'metadata_decode_error': True}
 			metadata.setdefault('rendersubmit', [])
-			if not any([x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job', qshot_info.get('arnjob'))
-			            for x in metadata['rendersubmit']]):
+			if not any([
+				x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job',
+																	 qshot_info.get('arnjob'))
+				for x in metadata['rendersubmit']]):
 				# Only store complete data for the last submit - metadata just gets too big otherwise
 				metadata['rendersubmit'] = [{'arnold_job': x.get('arnold_job'), 'date': x.get('date')} for x in metadata['rendersubmit']]
 				metadata['rendersubmit'].append(qshot_info)
@@ -291,13 +302,20 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			LOG.info('INFO: Finished updating %s' % task)
 
 
-def I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
-                      db_versions_new, db_versions_updated):
+def I_HATE_THUMBNAILS(
+	create_thumbnails,  # type: bool
+	refresh_thumbnail,  # type: bool
+	db_versions_new,	# type: list[Version]
+	db_versions_updated # type: list[Version
+	):
 	if create_thumbnails is not False and db_versions_new:
-		[create_refresh_thumbnails(v, 'New version') for v in db_versions_new]
+		for v in db_versions_new:
+			create_refresh_thumbnails(v, 'New version')
 
 	if refresh_thumbnail is True:
-		[create_refresh_thumbnails(v, 'Force refresh') for v in db_versions_updated]
+		for v in db_versions_updated:
+			create_refresh_thumbnails(v, 'Force refresh')
+
 	elif refresh_thumbnail is not False:
 		for v in db_versions_updated:
 			if hasattr(v, 'REFRESH_FUCKING_THUMBNAIL'):

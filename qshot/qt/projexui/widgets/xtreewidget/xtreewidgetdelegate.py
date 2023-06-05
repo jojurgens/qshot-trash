@@ -770,7 +770,7 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
         try:
             fixed_height = item.fixedHeight()
         except:
-            fixed_height = 0
+            fixed_height = tree._defaultItemHeight
 
         if fixed_height:
             size.setHeight(fixed_height)

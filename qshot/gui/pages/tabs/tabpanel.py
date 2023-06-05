@@ -73,7 +73,7 @@ class PagePanel(stateful2.StatefulSplitter):
 
 		self._built = False
 		self._trf_pageType = trf_pageType
-		self._trf_tabConfig = trf_tabConfig
+		self._trf_tabConfig = trf_tabConfig or {}
 
 		self.HACKSHIT_EntityTabWidget_Page = trf_parentPage
 		self.HACKSHIT_EntityTabWidget = parent

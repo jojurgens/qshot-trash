@@ -309,7 +309,7 @@ class EditorialHistory(TaskHistory):
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
 		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
-		self.f_date.setDate(QtCore.QDate(2018, 01, 01))
+		self.f_date.setDate(QtCore.QDate(2023, 1, 1))
 		self.f_date.setCalendarPopup(True)
 		self.f_date.dateChanged.connect(lambda *x: self.load())
 

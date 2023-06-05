@@ -4,6 +4,7 @@ __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
 
 import _qshot_bootstrap
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _QT5
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.STYLE')
@@ -145,6 +146,9 @@ def setPlastiqueFusion(qapp):
 		qapp.setStyle('Plastique')
 
 def applyStyle(name='dark', qt_version='', widget=None, **kwargs):
+	if not isinstance(name, str):
+		qshot.RAISE_HELL('applyStyle')
+		name = 'dark'
 	name = (name or '').lower()
 	if name=='none':
 		return

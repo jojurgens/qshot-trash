@@ -1,20 +1,39 @@
+import qshot
 from qshot import qgrid
+from qshot.sql.model import Department
 
-class ColumnConfig(qgrid.columns.ColumnConfig):
-	def __init__(self, project, gridConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig2):
+	table = Department
+	_autoSchema = qshot.constants.QGRID_AUTO_SCHEMA
 
-		self._columns_config = [
-			# code,                 name         datatype editable, hidden config
-			('id',                 '',          'int',       False,  False,  {}),
-			('order',             '',           'int',      True,  False, {}),
-			('code',             '',           'str',      True,  False, {}),
+	_default_columns_settings = {
+		'width': {
+			'code': 61,
+			'created_at': 84,
+			'created_by_str': 70,
+			'fm': 60,
+			'id': 60,
+			'order': 60,
+			'retired': 60,
+			'sync_date': 60,
+			'updated_at': 76,
+			'updated_by_str': 70
+		},
+		'hidden': [
+
+		],
+	    'order': [
+
+		],
+	    'labels': {
+
+	    },
+		'delegates': {
+
+		},
+		'audit': [
+
+		],
+		'editable': [
 		]
-
-		self.args = {
-		    'gridConfig': gridConfig or {},
-		    'no_grouping': [],
-		    'defaultColumnWidths': {},
-		    'columns_hide': [],
-		    'tooltips': {}
-		}
-		self.do_that_thing()
+	}

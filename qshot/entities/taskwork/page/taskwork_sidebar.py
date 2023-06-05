@@ -1,11 +1,11 @@
 from qshot import odict, loggers, api
 from qshot.qt import QtGui
+from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
 
 
 class SideBar(sidebar.SideBar):
@@ -13,30 +13,36 @@ class SideBar(sidebar.SideBar):
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskWork)')
 
 	def _boxConfig2018(self):
-		pageConf = self.config_page
-
 		bx18 = odict()
 
-		bx18['projectname'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
-		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: self._getProjects(),
-		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
-		}
 
 		bx18['date'] = {
 		    'boxClass': TaskWorkDateBox,
 		    'boxTitle': 'Date',
 		    'what': 'date'
 		}
-
 		bx18['username'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Users',
 			'dataGetter': lambda **xx: self._getUsers(),
 		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
+			'height': 200
+		}
+
+		bx18['projectname'] = {
+		    'boxClass': taskgroup_sidebar.ProkofievBox,
+		    'boxTitle': 'Project',
+			'dataGetter': lambda **xx: self._getProjects(),
+		    'boxSuper': 'ListFilterBox',
+			'height': 200
+		}
+
+		bx18['taskgroup_name'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Activities',
+			'dataGetter': lambda **xx: self._getTaskgroupNames(),
+		    'boxSuper': 'ListFilterBox',
+			'height': 250
 		}
 
 		bx18['step'] = {
@@ -44,16 +50,34 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Steps',
 			'dataGetter': lambda **xx: self._getSteps(),
 		    'boxSuper': 'ListFilterBox',
-			'boxHeight': 150
+			'boxCollapse': True,
+			'height': 150
 		}
 		return bx18
 
 	def _afterSideBarBuild(self):
 		# Projex boxes will be populated lazily, but not ready for that yet
+
+		self.year2023 = QtGui.QCheckBox('2023')
+		self.year2023.setChecked(True)
+		self.year2023.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(0, self.year2023)
+
+		self.april = QtGui.QCheckBox('April')
+		#self.april.setChecked(True)
+		self.april.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(1, self.april)
+
 		self.hideZero = QtGui.QCheckBox('Hide empty entries')
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(0, self.hideZero)
+		self.gui.mainLayout.insertWidget(2, self.hideZero)
+
+		self.noActivity = QtGui.QCheckBox('Missing Activity')
+		self.noActivity.setChecked(False)
+		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
+		self.gui.mainLayout.insertWidget(3, self.noActivity)
+
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
 				box._populateXListFilterBox()
@@ -73,6 +97,15 @@ class SideBar(sidebar.SideBar):
 								  ' WHERE retired=0')
 		return sorted(set([x['username'] for x in users if x['username']]))
 
+	def _getTaskgroupNames(self):
+		from qshot.sql.helpers import _sq_exe
+		foo = _sq_exe('SELECT taskgroup_name FROM TaskWork'
+					  ' WHERE retired=0 AND taskgroup_name > ""'
+					  ' GROUP BY taskgroup_name'
+					  ' ORDER BY taskgroup_name'
+					  )
+		return [x['taskgroup_name'] for x in foo]
+
 	def _getProjects(self):
 		projects = api.execute_query('SELECT projectname FROM TaskWork'
 									 ' WHERE retired=0')
@@ -80,11 +113,38 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)
-		if cond and self.hideZero.isChecked():
+		if not cond:
+			cond = {'conditions': {op.conditions: [], op.operator: op.all_ }} # stoopid
+
+		if self.april.isChecked():
+			cond['conditions']['conditions'].append({
+					op.conditions: [
+						['date', op.larger_or_equal, '2023-04-01'],
+						['date', op.smaller, '2023-05-01']
+					],
+					op.operator: op.all_,
+				})
+		elif self.year2023.isChecked():
+			cond['conditions']['conditions'].append({
+					op.conditions: [
+						['date', op.larger_or_equal, '2023-01-01'],
+					],
+					op.operator: op.all_,
+				})
+
+		if self.hideZero.isChecked():
+			cond['conditions']['conditions'].append({
+					op.conditions: [
+						['hours', 'larger', 0],
+						['hours', 'is_not', None],
+					],
+					'operator': op.all_,
+				})
+
+		if self.noActivity.isChecked():
 			cond['conditions']['conditions'].append(
-				{'conditions':  [['hours', 'larger', 0],
-								 ['hours', 'is_not', None]],
-				 'operator': 'all'})
+				{op.conditions: [['taskgroup_id', 'is', None]], op.operator: op.all_}
+			)
 		return cond
 
 

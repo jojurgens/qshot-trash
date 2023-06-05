@@ -323,10 +323,10 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		else:
 			filters = {}
 
-		if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-			print('Box_SmShotData.filters:')
-			import pprint
-			pprint.pprint(filters)
+		##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+		##	print('Box_SmShotData.filters:')
+		##	import pprint
+		##	pprint.pprint(filters)
 		return filters
 
 	def _getClearableComboFilters(self, caller=''):
@@ -389,13 +389,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		return asset_filters, other_filters
 
 	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
-		if qshot.debug.PRINTING.Box_ShotData_applyPrefs and self._appPrefsPassToBox:
-			print('\nBox_shotData: <%s> #9389202823' % self.objectName())
-			print('-hello/Box2._getSettingsData: %s'
-			      % self._appPrefsPassToBox.get('-hello/Box2._getSettingsData'))
-			for k, v in self._appPrefsPassToBox.items():
-				if isinstance(v, dict):
-					print('   {:.<15}{}'.format(k, v['value']))
 		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
 
 	def _getClearableComboFilters_tags(self, widget):

@@ -133,12 +133,12 @@ class ColumnSchemaCache(object):
 			# Return all schemas by project code and link type
 			return self._schemas[key]
 
-		@classmethod
-		def clear(cls):
-			"""Clear all schema caches"""
-			cls._schemas.clear()
-			cls._schemas_by_code.clear()
-			cls._schemas_by_project.clear()
+	@classmethod
+	def clear(cls):
+		"""Clear all schema caches"""
+		cls._schemas.clear()
+		cls._schemas_by_code.clear()
+		cls._schemas_by_project.clear()
 
 
 def get_schema(project, link_type, code, datatype='', name='', category='',
@@ -198,7 +198,7 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
 		schema = ColumnSchemaCache.get(link_type, project, code,
 		                               refresh=True, return_dict=False)
 
-	if len(schema) > 1:
+	if schema and len(schema) > 1:
 		qshot.RAISE_HELL('Found more than one ColumnSchema named '+code) # qshot.exc.FindOneError
 
 	if schema and sqla_record:

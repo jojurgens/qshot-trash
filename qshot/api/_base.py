@@ -1,8 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS',
-
+__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
@@ -12,7 +11,8 @@ import six
 import sqlalchemy
 from sqlalchemy.orm.base import instance_state
 
-from qshot import C
+import qshot
+import qshot.constants as c
 import qshot.sql
 from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    QueryError, QueryRefactorError, FindOneError,
@@ -21,12 +21,37 @@ from qshot.lib.qdebug import typecheck
 if qshot.TYPE_CHECKING:
     from qshot.sql.model import EntityBase
 
-DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
-                           'Project.path_root', 'Project.path_unc', 'Project.path_template',
-                           'Project.name', 'Project.project_type',
-                           'Project.technique', 'Project.fps',
-                           'Project.properties', 'Project.fm',
-                           'Project._thumbnail', 'Project.resolution')
+DEFAULT_PROJECT_COLUMNS = (
+    'Project.id', 'Project.code', 'Project.status',
+    'Project.path_root', 'Project.path_unc', 'Project.path_template',
+    'Project.name', 'Project.project_type',
+    'Project.technique', 'Project.fps',
+    'Project.properties', 'Project.fm', 'Project.tb',
+    'Project._thumbnail', 'Project.resolution'
+)
+
+DEFAULT_USER_COLUMNS = (
+    "id", "fm", "tb",
+    "code", "name", "shortname", "login", "email",
+    "active", "assign_tasks", "location"
+)
+if qshot.DEBUGMODE:
+	# Skip `fm`
+	DEFAULT_PROJECT_COLUMNS = (
+		'Project.id', 'Project.code', 'Project.status',
+		'Project.path_root', 'Project.path_unc', 'Project.path_template',
+		'Project.name', 'Project.project_type',
+		'Project.technique', 'Project.fps',
+		'Project.properties', 'Project.tb',
+		'Project._thumbnail', 'Project.resolution'
+	)
+
+	DEFAULT_USER_COLUMNS = (
+		"id", "tb",
+		"code", "name", "shortname", "login", "email",
+		"active", "assign_tasks", "location"
+	)
+
 
 class Keywords:
 	is_              = 'is'
@@ -189,7 +214,7 @@ def resolve(entity_type, patterns,
             records=None,
             errors='strict',
             joinedload=None,
-            precommit = C.precommit,
+            precommit = c.precommit,
             declarative=_RESOLVE_DECLARATIVE,
             connection = None,
             force_return_list=False):
@@ -223,7 +248,7 @@ def resolve(entity_type, patterns,
 resolve_db = resolve
 
 def resolve_one(entity_type, patterns, project=None, records=None, errors='strict',
-                joinedload=None, precommit=C.precommit, declarative=True,
+                joinedload=None, precommit=c.precommit, declarative=True,
                 connection=None):
 	"""
     Resolve a single entity.
@@ -264,7 +289,7 @@ def resolve_entity(*args, **kwargs):
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,
-                     errors='strict', joinedload=None, precommit=C.precommit,
+                     errors='strict', joinedload=None, precommit=c.precommit,
                      declarative=True, connection=None):
 	"""
     Get database records for a list of entities, by record instance, name, or id.
@@ -381,7 +406,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 						raise DetachedInstanceError("Record instance <%s %s> is not bound"
 							                        " to a Session. Failed to re-fetch the data."
 							                        % (pattern, hex(id(pattern))))
-					ent = table.find_one(table.id==record_id, precommit=C.precommit)
+					ent = table.find_one(table.id==record_id, precommit=c.precommit)
 					qshot.report_message('Re-fetched dead sqa record',
 						                 level = 'debug',
 						                 payload_data=pattern.ID)
@@ -397,7 +422,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			resolved.append(ent)
 
 		elif isinstance(pattern, (dict, qshot.odict, qshot.sdict)):
-			if pattern.get('entity_type') not in (None, entity_type):
+			if pattern.get('entity_type') not in (None, entity_type, 'Taskwork'):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle NothingFoundError, FindOneError
 			ent = _find_one(table, table.id, pattern['id'], project_id,
@@ -442,7 +467,7 @@ def _typecheck(entity_type=None, records=None, connection=None,  project_id=None
 
 
 def resolve_entities2(entity_type, patterns, project=None, records=None,
-                      errors='strict', joinedload=None, precommit=C.precommit,):
+                      errors='strict', joinedload=None, precommit=c.precommit,):
 	_typecheck(**locals())
 
 	table = m.TABLES[entity_type]
@@ -512,7 +537,7 @@ def resolve_entities2(entity_type, patterns, project=None, records=None,
 
 
 def _find_one(table, key, value, project_id=None,
-              errors=None, joinedload=None, precommit=C.precommit,
+              errors=None, joinedload=None, precommit=c.precommit,
 			  declarative=_RESOLVE_DECLARATIVE, connection=None):
 	if qshot.sql.SQA_1_4:
 		if key.__class__.__bases__[0] != sqlalchemy.orm.attributes.Mapped:

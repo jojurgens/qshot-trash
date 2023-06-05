@@ -149,6 +149,10 @@ class SearchListWidget(QtGui.QWidget):
 		if qsettings is not None:
 			self.listWidget.saveSettings(qsettings)
 
+	def clear(self):
+		self.listWidget.clear()
+	clearForm = clear
+
 
 class AssetTocMenu(QtGui.QMenu):
 	requestReload = QtCore.Signal()

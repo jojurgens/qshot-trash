@@ -5,6 +5,7 @@ sqlalchemy==1.4.*
 requests
 pyaml
 python-dateutil
-PySide2
 jinja2
 qtpy
+PySide2
+PyQt5

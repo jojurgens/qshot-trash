@@ -9,6 +9,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qsix import basestring
+import qshot.apps.qclock.config
 CUSTOM_PAGE_DIR = os.path.dirname(__file__)
 
 
@@ -16,11 +17,9 @@ class CustomPagesMenu(QtGui.QMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
 
 		self._header = header
-		#if 'dev' in __file__.lower():
-		#	qth.makeAction(self, 'QClock',
-		#				   lambda: self._setPageHack('QClock', None))
 
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
@@ -41,27 +40,12 @@ class CustomPagesMenu(QtGui.QMenu):
 		#qth.makeAction(self, 'KMB Light Setup/HDRI',
 	    #               lambda: self._setPageHack('SmLightSetup', None))
 
-		if qshot._QPROJECT:
-			qth.makeAction(self, 'Roles (beta)',
-						   lambda: self._setPageHack('Role', None))
-
 
 		if qshot.USERNAME in qshot.config._GDPR:
-			qth.makeAction(self, '    QClock TimeLogs',
-				lambda: self._setPageHack('TaskWork', None),
-				qicons.launcher.clock.QIcon)
-			qth.makeAction(self, '    Qore Timelogs',
-				lambda: self._setPageHack('Work', None),
-				qicons.logos.filemaker.QIcon)
-			self.addSeparator()
+			self._addQCLockPages()
 
-			qth.makeAction(self, '    Qore TimeSheet Test',
-				lambda: self._setPageHack('Qa_hours', None),
-				qicons.icons.calendar.QIcon)
-			qth.makeAction(self, '    Qore Activities Test',
-				lambda: self._setPageHack('Qa_activities', None),
-				qicons.logos.filemaker.QIcon)
-			self.addSeparator()
+		#if qshot.config.QPROJECT_HEADER:
+		#	self._addQProjectPages()
 
 		qth.makeAction(self, '    ShittyFun',
 					   lambda: self._setPageHack('Skattefunn', None),
@@ -83,6 +67,45 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
+	def _addQCLockPages(self):
+		qth.makeAction(self, '    QClock TimeLogs',
+	                   lambda: self._setPageHack('TaskWork', None),
+	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    QClock Activities',
+	                   lambda: self._setPageHack('TaskGroup', None),
+	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    Nfi Accounts',
+	                   lambda: self._setPageHack('TaskGroupDefault', None),
+	                   qicons.launcher.clock.QIcon)
+
+	def _addQProjectPages(self):
+		self.addSeparator()
+		from qshot.apps.qproject import SIMPLE_PAGES_CONFIG
+		for entry in SIMPLE_PAGES_CONFIG:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(
+			        self, '    ' + entry['name'],
+			        lambda x, typ=entry['entity_type']:  self._setPageHack(typ, None),
+			        entry['icon'].QIcon
+			    )
+		self.addSeparator()
+
+		if 'dev' in __file__.lower():
+			qth.makeAction(self, '    Qore Timelogs (deprecated)',
+			               lambda: self._setPageHack('Work', None),
+			               qicons.logos.filemaker.QIcon)
+
+			qth.makeAction(self, '    Qore TimeSheet (deprecated)',
+			               lambda: self._setPageHack('Qa_hours', None),
+			               qicons.icons.calendar.QIcon)
+
+			qth.makeAction(self, '    Qore Activities (deprecated)',
+			               lambda: self._setPageHack('Qa_activities', None),
+			               qicons.logos.filemaker.QIcon)
+
+
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages
 		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
@@ -99,15 +122,17 @@ class CustomPagesMenu(QtGui.QMenu):
 
 class QProjectPagesMenu(CustomPagesMenu):
 	# TODO: Auto discovery of page modules in this folder, and maybe in some plugin folders
-	def __init__(self, parent, header):
+	def __init__(self, parent, header, what):
 		QtGui.QMenu.__init__(self, parent)
 		self._header = header
-
-		qth.makeAction(self, 'Departments',
-	                   lambda: self._setPageHack('Department', None))
-
-		qth.makeAction(self, 'TaskGroup Defaults',
-	                   lambda: self._setPageHack('TaskGroupDefault', None))
+		if what=='services':
+			for k in ('Service', 'ProjectService', 'UserService'):
+				qth.makeAction(self, k+'s',
+				               lambda x, k=k: self._setPageHack(k, None))
+		else:
+			for k in ('Department', 'Role', 'Client'):
+				qth.makeAction(self, k+'s',
+				               lambda x, k=k: self._setPageHack(k, None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
@@ -121,7 +146,7 @@ class QProjectPagesMenu(CustomPagesMenu):
 		# Yeah, I know. Use signals for this
 		self._header._parent.setPage(pageType, project,
 		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
-		self._header.pageLink_Pages.setChecked(True)
+##		self._header.pageLink_Pages.setChecked(True)
 
 
 _MODULES = {}

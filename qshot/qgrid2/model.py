@@ -389,7 +389,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		item = index.internalPointer()
 		if not item.__dict__:
 			if _DIE_ON_EXCEPTIONS:
-				raise ModelFuckFail("Item dict is empty")
+				raise ModelFuckFail("Item dict is empty") # 2023-05-30 85712a5320786902817b3674e9827ec1dc2e980e
 
 		if item.isGroupingRow:
 			if _DIE_ON_EXCEPTIONS:

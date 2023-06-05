@@ -575,13 +575,6 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
-		for k in kwargs:
-			if (k not in self._global_defaults
-			    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'toolTipSetter2019',
-			                  'validateColumn', 'forceVisible', 'visible',
-			                  'cellContextMenu_args', 'showTooltip', 'customColumn',
-			                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):
-				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')
 			datatype = 'thumbnail'

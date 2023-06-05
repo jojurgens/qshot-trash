@@ -40,6 +40,7 @@ class App(object):
 
 		if self._parent_app and attach_errorlogger:
 			self.reporter = self._parent_app.reporter
+
 		# Setup logging to RollBar
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:
@@ -88,7 +89,7 @@ class App(object):
 		time it is changed, whereas objects that subscribe to specific data,
 		only receive it if the value has changed.
 		"""
-		self._log.debug('Push context `%s`' % self.context)
+		self._log.debug('*context* Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -104,21 +105,24 @@ class App(object):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				try:
-					self._log.debug('Call {}.{}()'.format(
-						str(func).split('of <')[-1].split(' ()')[0],
-						func.__name__
-					))
+				self._log.nag('Call {}.{}()'.format(
+					str(func).split('of <')[-1].split(' ()')[0],
+					func.__name__
+				))
+				if 'dev' in __file__:
 					func(self.context)
-				except Exception as err:
-					if 'dev' in __file__:
-						# Set a breakpoint here if you wanna try again on fails.
-						# It will still fail, but at least you can try to figure
-						# stuff out, if you're the breakpoint kind'a guy
-						qshot._BREAKPOINT
+				else:
+					try:
 						func(self.context)
-					# fixme: handle errors better here
-					print('CONTEXT FAIL: ' + repr(err))
+					except Exception as err:
+						if 'dev' in __file__.lower():
+							# Set a breakpoint here if you wanna try again on fails.
+							# It will still fail, but at least you can try to figure
+							# stuff out, if you're the breakpoint kind'a guy
+							qshot._BREAKPOINT
+							func(self.context)
+						# fixme: handle errors better here
+						print('CONTEXT FAIL: ' + repr(err))
 
 				if blocked is not None:
 					# Restore signals where applicable
@@ -145,7 +149,7 @@ class App(object):
 				else:
 					blocked = None
 
-				self._log.debug('Push data {} to {}'.format(
+				self._log.debug('*context* Push data {} to {}'.format(
 					list(data.keys()),
 					str(child).split('qshot.apps.qclock')[-1].split(' object')[0]
 				))

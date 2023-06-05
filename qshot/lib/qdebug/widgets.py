@@ -2,6 +2,7 @@
 from __future__ import print_function, absolute_import
 from .qsix import unicode
 import os, sys
+import logging
 
 from . import _USE_QSHOT4
 
@@ -98,14 +99,29 @@ makeLogWindowButton = build_logwindow_button
 def build_exception_button(parent, parentLayout=None):
 	return build_debug_button('exception', parent, parentLayout)
 
-def show_logwindow():
+def show_logwindow(addSocketHandler=False, setLevel=None):
+	from qshot import loggers
 	try:
 		import qshot_deploy
 	except ImportError:
 		sys.path.insert(0, r'C:\qvisten_pipeline\qshot') # fuck it
-		import qshot_deploy
+		import qshot_deploy # type: ignore
 		sys.path.pop(0)
-	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/__main__.pyw')
+
+	if addSocketHandler:
+		loggers.addSocketHandler()
+	if setLevel:
+		loggers.getLogger('qshot').setLevel(loggers.DEBUG)
+	script = os.path.normpath(qshot_deploy.SYS_PATH['logview'] + '/__main__.pyw')
+	print('Execute ' + script)
+	os.startfile(script)
+
+def show_logmenu(parent=None):
+	from  qshot import loggers
+	menu = loggers.logLevelMenu(parent)
+	pos= QtGui.QCursor.pos()
+	menu.move(QtCore.QPoint(pos.x()-130, pos.y()-10))
+	menu.exec_()
 
 def build_debugbar(parent, app=None):
 	class DebugBar(QtGui.QFrame):
@@ -247,7 +263,8 @@ def make_debug_hotkeys(parent):
 	from . import refresh, wing
 	from qshot.qt import QtGui
 	for hotkey, callback in [('Alt+R', refresh),
-	                         ('Alt+W', wing)]:
+	                         ('Alt+W', wing),
+	                         ('Alt+L', lambda *x: show_logmenu(parent))]:
 		action = QtGui.QAction(parent)
 		action.setShortcut(hotkey)
 		action.triggered.connect(callback)
@@ -255,19 +272,19 @@ def make_debug_hotkeys(parent):
 
 
 if __name__=='__main__':
-	def foo():
-		bar()
-	def bar():
-		abc()
-	def abc():
-		xyz()
-	def xyz():
+	def _foo():
+		_bar()
+	def _bar():
+		_abc()
+	def _abc():
+		_xyz()
+	def _xyz():
 		this_will_fail_miserably()
 
 	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	try:
-		foo()
+		_foo()
 	except Exception as err:
 		import traceback
 		tb = traceback.extract_stack()

@@ -1,12 +1,22 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import unicode, long, map2, range2
+import sys
 
-import os, sys
-import logging
+if __name__=='__main__':
+	import qshot.lib.qpath.file_sequence as fs
+	files = [
+		'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
+		'N:/lystiggjok/seq1.0001.exr', 'N:/lystiggjok/seq1.0002.exr', 'N:/lystiggjok/seq1.0003.exr',
+		'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr',
+	]
+	imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
+	sys.exit(0)
+import os
 
 import qshot
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
+from qshot import loggers
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
@@ -14,7 +24,7 @@ import qshot.projectpaths.resolve as respath
 
 
 MINIMUM_LENGTH = 12
-LOG = logging.getLogger(__name__)
+LOG = loggers.getLogger(__name__)
 
 class FileSequence(object):
 	'''::
@@ -31,7 +41,12 @@ class FileSequence(object):
 	  # expand a path template to FileSequence object -- NOT IMPLEMENTED, but close
 	  imseq1 = FileSequence('/server/shot1.%02d.exr', 1, 100)
 	'''
-	def __init__(self, files, start=None, end=None):
+	def __init__(self,
+				 files, # type: list[str | Path ]
+				 start = None,  # type: int | None
+				 end = None,   # type: int | None
+				 get_stats = True
+				 ):
 		from . import pathstr
 		if not files:
 			raise ValueError('No files')
@@ -89,39 +104,31 @@ class FileSequence(object):
 		self.stats = {
 			'filename': filename,
 			'ext': ext,
-			'stats': []}
-		for f in files:
-			f = Path(f)
-			filestats = f.stat()
-			#self.stats[f.path] = {'filename': f.name,
-			#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
-			#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
-			#                      'modified': filestats.st_mtime,
-			#                      'size': filestats.st_size}
-			name = f.name.replace(filename, '%s').replace(ext, '%s')
-			self.stats['stats'].append([name, filestats.st_mtime, filestats.st_size])
+			'stats': []
+		}
+		if get_stats:
+			for f in files:
+				f = Path(f)
+				filestats = f.stat()
+				#self.stats[f.path] = {'filename': f.name,
+				#                      'created_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
+				#                      'modified_datetime': dt.datetime.fromtimestamp(filestats.st_mtime),
+				#                      'modified': filestats.st_mtime,
+				#                      'size': filestats.st_size}
+				name = f.name.replace(filename, '%s').replace(ext, '%s')
+				self.stats['stats'].append([name, filestats.st_mtime, filestats.st_size])
 
-		self.size = sum([x[2] for x in self.stats['stats']])
-		self.dates = self.get_dates()
+			self.size = sum([x[2] for x in self.stats['stats']])
+			self.dates = self.get_dates()
+		else:
+			self.size = None
+			self.dates = None
 
-		# this is just shot - should pass projecct root and such
+		# this is just shot - should pass project root and such
 		# wait til after hakke
+		# 2023: Funny, Hakkebakke is very much done, and this remains unchanged 7 years later
 		base, num, ext = pathstr.splitnum(first_file, '%')
 		path_full = ''.join([base, num, ext])
-
-		# original version
-		"""
-		import qshot.projectpaths.resolve_path_old as resolve_path
-		self.path_root, self.path_base = resolve_path_old.split_project(path_full)
-		self.path_full = resolve_path_old._normpath(path_full)
-		"""
-
-		# Attempt at fixing, from Aug 30 2022. Fails on unc paths
-		"""
-		import qshot.projectpaths.resolve_path2 as resolve_path2
-		self.path_root, self.path_base = resolve_path2.split_project(path_full)
-		self.path_full = resolve_path2._normpath(path_full)
-		"""
 
 		# now let's try with the funky new path resolver and actually make it work!
 		self.path_root, self.path_base = respath.split_projectdir(path_full)
@@ -293,21 +300,34 @@ def extract_frameranges(files, start=None, end=None):
 def extract_sequences(files,
                       minimum_length = MINIMUM_LENGTH,
                       return_split = False,
-                      get_size = False,
-                      get_date = False,
+                      get_stats = True,
                       class_ = FileSequence,
-                      exclude_filetypes = None):
-	'''Finds image sequences in a list of files.
+                      exclude_filetypes = None,
+					  ):
+	'''
+	Given a list of files, extracts image sequences from it. ::
+
+       >>> import qshot.lib.qpath.file_sequence as fs
+       >>> files = [
+       ...     'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
+       ...     'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr', 'N:/lystiggjok/seq2.0004.exr'
+       ... ]
+       ...
+       >>> imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
+       >>> imseqs
+       [<FileSequence N:/lystiggjok/seq1.%04d.jpg 1-3>,
+        <FileSequence N:/lystiggjok/seq2.%04d.exr 1-4>]
 
 	Returns a :class:`qshot.lib.qpath.imseq.FileSequence` object unless a different
 	class is passed through ``class_``. Returns a dict if ``class_`` is None.
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
 	'''
-	#LOG.nag('Extracting file sequences from list of %i files' % len(files))
+	LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
-	_remove_imagemagick_trash(files)
+	if get_stats:
+		_remove_imagemagick_trash(files)
 
 	if exclude_filetypes and not isinstance(exclude_filetypes, (list, tuple)):
 		raise TypeError('exclude_filetypes must be list')
@@ -316,10 +336,10 @@ def extract_sequences(files,
 		raise TypeError('files must be list')
 
 	# Only include files that are of type defined in FILETYPES_IMAGE
-	# These are defined in qpath and are currently:
-	# jpg jpeg png psd gif tif tiff tga dpx exr iff bmp dib cr2 nef dng jp2 jpx tx
+	# These are defined in qpath and are currently # bmp, cr2, dib, dng, dpx, exr, gif,
+	# iff, jp2, jpeg, jpg, jpx, nef, png, psd, tga, tif, tiff, tx
 	#
-	# Could it be useful to only exclude filetypes, so that we don't miss out on
+	# FixMe: Would it be useful to only exclude filetypes, so that we don't miss out on
 	# file types we haven't thought of? And what about cache files?
 	# Exclude files would need to include...
 	# db rv nk; mov mp4 avi etc; .tmp and sooooo on
@@ -356,17 +376,20 @@ def extract_sequences(files,
 	imseqs = []
 	for seq in seqs.values():
 		if len(seq) >= minimum_length:
-			imseq = FileSequence(seq)
+			imseq = FileSequence(seq, get_stats=get_stats)
 			imseqs.append(imseq)
 
 	LOG.debug('Extraced %i file sequences from list of %i files'
 			  % (len(imseqs), len(files)))
 	return sorted(imseqs, key=lambda x: x.path.lower())
 
+@qshot.catch_errors
 def _remove_imagemagick_trash(files):
 	for f in files:
+		if not isinstance(f, Path):
+			f = Path(f)
 		if f.name.endswith('+4+300'):
 			try:
 				Path(f.path).remove()
 			except Exception as err:
-				print('Failed to remove '+f)
+				print('Failed to remove %s - %s' % (f, repr(f)))

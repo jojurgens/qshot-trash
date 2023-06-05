@@ -1,13 +1,10 @@
 import unittest
-import warnings
-import datetime as dt
 import os, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap(sqlite=False)
 from .test_api_note import THUMBNAIL
-from .test_api_task import _setupLotsOfTasks
 sys.path.pop(0)
 
 import qshot
@@ -25,7 +22,7 @@ class TestVariousStuff(unittest.TestCase):
 		# this no good with sqlite
 		qshot.api.cache._test2()
 
-		
+
 class test_Api_Note(unittest.TestCase):
 	def test_create_basic(self):
 		project = m.Project('prj')

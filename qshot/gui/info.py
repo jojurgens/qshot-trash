@@ -287,15 +287,19 @@ class StatusBarInfo(object):
 	def selectionInfoText(self, detailed=False):
 		if not self.entities:
 			return ['']
+
 		if self.pageType=='Shot':
 			text = [self.shotText().replace('/', ' of ').replace('shots ', 'shots selected')]
 			if detailed and len(self.entities) != len(self.selected):
 				text.append('Total: ' + self.shotText(show_total=True))
 			return text
+
 		elif self.pageType == 'Version':
 			return [self.versionText()]
+
 		elif self.pageType=='Take':
 			return [self.takeText()]
+
 		elif self.pageType=='Render':
 			return [self.renderText()]
 
@@ -315,6 +319,9 @@ class StatusBarInfo(object):
 			text = ['%i/%s %ss' % (count_selected, count_all, what)]
 		else:
 			text = ['%i %ss' % (count_all, what)]
+
+		if self.pageType=='TaskWork':
+			text[0] += taskworkSummaryJallaballa(self.entities, self.selected, html=False)
 
 		return text
 
@@ -579,3 +586,43 @@ class StatusBarInfo(object):
 
 # Removed projectText() - show file count/size in StatusBar on projects.
 # Last seen in 80bb4864638825f3bcf6a30c6f3844ac55c7471c
+
+
+def taskworkSummaryJallaballa(entities, selected, html=True):
+	selected_hours = sum([x['hours'] for x in selected if x['hours']])
+	if selected_hours and selected_hours < 37.5:
+		selected_hours = round(selected_hours, 1)
+	else:
+		selected_hours = int(selected_hours)
+
+	selected_days = selected_hours / 7.5
+	if selected_days and selected_days < 30:
+		selected_days = round(selected_days, 1)
+	else:
+		selected_days = int(selected_days)
+
+	total_hours = sum([x['hours'] for x in entities if x['hours']])
+	total_days = round(total_hours / 7.5, 1)
+	if total_hours > 45:
+		total_hours = int(total_hours)
+	if total_days > 30:
+		total_days = int(total_days)
+
+	if html:
+		sum_text = """
+			<table>
+				<tr>
+					<td> <b>Selected: </b></td>
+					<td> {selected_hours} hours, {selected_days} days</td>
+				<tr>
+					<td> <b>Total:</b></td>
+					<td>{total_hours} hours, {total_days} days</td>
+				</tr>
+			</table>
+		"""
+	else:
+		sum_text = (
+		    ' - Selected: {selected_hours} h'
+		    ' ({selected_days} d) / Total: {total_hours} h, {total_days} d'
+		)
+	return sum_text.format(**locals()).replace('.0', '')

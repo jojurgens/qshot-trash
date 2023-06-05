@@ -26,6 +26,7 @@ LOG = loggers.getLogger(__name__)
 
 def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
 				   task = None,  # type: dict | Task # type: ignore
+				   taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
 				   date = None, # type: str | date | datetime | None
 				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
 				   step = '',
@@ -52,7 +53,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
         Returns TaskWork entry for given task, user, and date.
 	"""
 	msg = (
-		u"Find or create TaskWork entry on {date}, with task='{task}',"
+		u"TaskWork save* Find or create TaskWork entry on {date}, with task='{task}',"
 		u" entity='{entity}', user='{user}'".format(
 		   date = date,
 		   task = (task if isinstance(task, (int, long))
@@ -100,11 +101,25 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	else:
 		LOG.debug('Use existing task %s' % task)
 
-
 	if not step:
 		step = task.step
 
 	user = _base.resolve('User', user)
+	try:
+		taskgroup = _base.resolve('TaskGroup', taskgroup)
+	except:
+		qshot.report_exception()
+		taskgroup = None
+
+	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
+	if taskgroup:
+		if not task.taskgroup_id:
+			task.taskgroup = taskgroup
+		elif task.taskgroup_id != taskgroup.id:
+			try:
+				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
+			except:
+				qshot.report_exception()
 
 	if not date:
 		date = datetime.now().date()
@@ -132,7 +147,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'date':         date,
 			'step':         task.step,
 			'groupname':    groupname,
-			'taskgroup_id': task.taskgroup_id,
+			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
 		work = TaskWork(**data)
@@ -166,10 +181,13 @@ def _get_taskwork_name(task, entity, user, date):
 	##	return 'PISS', "PUNK"
 
 	if task.link_type == c.QORE_TASK_LINKTYPE:
-		groupname = (
-			'{user[shortname]}/{task[projectname]}'
-			'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
-		)
+		try:
+			groupname = (
+				u'{user[shortname]}/{task[projectname]}'
+				u'/{task[taskgroup_id]}-#092hdo9'.format(**locals())
+			)
+		except:
+			groupname = "unicode jesus christ"
 		tw_name = (
 			u'{task[projectname]} / '
 			u'{category} / {task[taskgroup][label]}'
@@ -277,7 +295,11 @@ def copy_previous_week(user, week=None):
 		if entry.qr_taskgroup['ended']:
 			result['ended'].append(entry)
 		else:
-			record = find_or_create(user, entry.qr_task, date, commit=False)
+			record = find_or_create(user=user,
+									task=entry.qr_task,
+									date=date,
+									taskgroup=(entry.qr_taskgroup or {}).get('id'),
+									commit=False)
 			if hasattr(record, '__NEW'):
 				result['new'].append(record)
 				del record.__NEW

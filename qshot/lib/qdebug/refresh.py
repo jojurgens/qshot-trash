@@ -141,7 +141,7 @@ import sys
 import gc
 import logging
 import fnmatch
-from qshot.qsix import reload, long
+from .qsix import reload, long
 
 _PY3 = sys.version_info.major==3
 if _PY3:
@@ -191,7 +191,7 @@ def ignore_hack(module):
 # Public functions
 #############################################################################
 
-def refresh(logger=None):
+def refresh(logger=None, echo=True):
     """ Reload edited modules & update existing objects to new versions
 
         Check for edited python files for modules that are live in the
@@ -220,7 +220,8 @@ def refresh(logger=None):
         import qshot.gui.pages
         qshot.gui.pages._MODULES.clear()
 
-    print('QDebug: Refreshed code in {:2f}'.format(time.time()-tm))
+    if echo:
+        print('QDebug: Refreshed code in {:2f}'.format(time.time()-tm))
 
 #############################################################################
 # Public classes

@@ -249,12 +249,12 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 		# Qore tracks hours, not days - whereas that idiot Jurgens decided to
 		# track work by days when he implemented tasks back on Knutsen 1
 		worked2_hours = sum([tw['hours'] or 0 for tw in task_timelogs ])
-		
+
 		if t['link_type']=='Qore':
 			remain2_hours = 0
 		else:
 			remain2_hours = (total_bid * HRS_PER_DAY) - worked2_hours
-		
+
 	else:
 		worked2_hours = remain2_hours = 0
 
@@ -298,13 +298,27 @@ def _merge_qore_triptex_hours(t, task_timelogs, delete_none_asset_entries=True):
 	return values
 
 def _extract_taskwork_metadata(row, inject=True):
-	import json
-	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
-	if row['_metadata']:
-		metadata = json.loads(row['_metadata'])
-		for k in data.keys():
-			data[k] = metadata.pop(k, None)
-		if inject:
-			row['metadata'] = metadata
-			row.update(data)
+	data = {}
+
+	try:
+		import json
+		data = {'asset_id': None, 'asset_type': None, 'task_status': None}
+		if row['_metadata']:
+			metadata = json.loads(row['_metadata'])
+			for k in data.keys():
+				data[k] = metadata.pop(k, None)
+			if inject:
+				row['metadata'] = metadata
+				row.update(data)
+		if row['date']:
+			row['year'] = row['date'].year
+			row['month'] = row['date'].month
+			row['week'] = row['date'].isocalendar()[1]
+		else:
+			row['year'] = 1940
+			row['month'] = 13
+			row['week'] = 53
+	except:
+		qshot.report_exception()
+
 	return data

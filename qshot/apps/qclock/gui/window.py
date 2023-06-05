@@ -3,13 +3,13 @@
 
 from __future__ import print_function, absolute_import, division
 from qshot.qsix import unicode, reload
+import sys
 
 if __name__ == '__main__':
 	# Python 3 absolute imports go to hell
 	import qshot
 	from qshot.apps.qclock import app
 	app.window_factory()
-	import sys
 	sys.exit(0)
 
 import time
@@ -21,6 +21,7 @@ from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib.qdebug.widgets import showTracebackDialog
+from qshot.lib.daniels_funky_wrapper import API_URLS
 
 from .. import app as qclock_app
 from ..config import constants as const
@@ -46,13 +47,20 @@ class QClockWindow(window.FunkyWindow):
 		self._activitiesDialog = None
 
 		self._buildGui()
-
-		self.setWindowIcon(qicons.launcher.clock.QIcon)
+		if sys.platform!='darwin':
+			self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
-		from qshot.lib.daniels_funky_wrapper import API_URLS
-		url = ' - %s' % API_URLS[0] if qshot.REST else ''
+
+
+		if qshot.REST:
+			url = API_URLS[0]
+		elif qshot.database_config().test_db:
+			url = ' TEST DATABASE '
+		else:
+			url = ''
+
 		self.setWindowTitle(u'QClock %s %s %s'
-							% (qshot.__version__, py3, url)) # app._version, app._minor_version
+							% (qshot.__version__, py3, url))
 
 		self.statusBar = QtGui.QStatusBar(self)
 		self.setStatusBar(self.statusBar)
@@ -61,11 +69,9 @@ class QClockWindow(window.FunkyWindow):
 		self._hotkeys.setup()
 
 	def _buildGui(self):
-		with qtw.Widget(self,
-						styleSheet = "QToolTip {color: black}",
-						contentsMargins = (0,0,0,0)) as w:
+		with qtw.Widget(self, contentsMargins=(0,0,0,0)) as w:
 			self.setCentralWidget(w)
-			with qtw.VBoxLayout(contentsMargins=(0,0,0,0)) as self.mainLayout:
+			with qtw.VBoxLayout(contentsMargins=(0, 0, 0, 0)) as self.mainLayout:
 				self.header = self._buildHeader()
 				self.mainLayout.addWidget(self.header)
 				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
@@ -76,21 +82,21 @@ class QClockWindow(window.FunkyWindow):
 		header = widgets.Header(self, self.app.user, self.app.date)
 		header.userChanged.connect(self.userChangedSignal)
 		header.reloadClicked.connect(
-			lambda *x: self.app.set_context(force=True))
+			lambda *x: self.app.set_context(why='reloadClicked', force=True))
 		header.ui.widget.setFixedHeight(70)
 		return header
 
 	def _setupQshotFrame(self, cls, layout):
 		widget = cls(self, self.app, self.app.user, self.app.date)
 		layout.addWidget(widget)
-		return widget
+		return widget # type: qshot.apps.qclock.gui.panels.ShinyNewGui
 
 	def contextChanged(self, context):
-		qshot.RAISE_HELL('Yeah okay, this IS used')
+		#qshot.RAISE_HELL('Yeah okay, this IS used') # yep!
 		self.context = context
 
 	def showPopupMessage(self, text, timeout=1500):
-		qshot.RAISE_HELL('Yeah okay, this IS used')
+		#qshot.RAISE_HELL('Yeah okay, this IS used') # qclock CopyPrevious uses it at least
 		if self._popup:
 			self._popup.hide()
 			self._popup.deleteLater()
@@ -99,6 +105,26 @@ class QClockWindow(window.FunkyWindow):
 		self._popup.updatePosition(QtCore.QPoint((self.width()//2), 20))
 
 	def showAddActivitiesDialog(self):
+		if not self._activitiesDialog or 'dev' in __file__.lower():
+			from . activity_panel import activity_panel
+			self._activitiesDialog = activity_panel.make_dialog(self, self.app,
+																dont_close=True)
+			#self._activitiesDialog._restoreSelectionOnLoad()
+
+			# Move dialog away from main QClock window, so that we can see it
+			# behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
+			# when doing it in ActivityDialog
+			x, y = self.pos().x() + 200, self.pos().y() + 200
+			resolution = QtGui.QDesktopWidget().screenGeometry()
+			if resolution.width() < (x + self._activitiesDialog.width()):
+				x = resolution.width() - self._activitiesDialog.width() - 50
+			if resolution.height() < y + self._activitiesDialog.height():
+				y = resolution.height() - self._activitiesDialog.height() - 50
+			self._activitiesDialog.move(x, y)
+
+		self._activitiesDialog.show()
+
+	def showCreateActivitiesDialog(self):
 		if not self._activitiesDialog or 'dev' in __file__.lower():
 			from . activity_panel import activity_panel
 			self._activitiesDialog = activity_panel.make_dialog(self, self.app,
@@ -175,9 +201,9 @@ class HotKeys(object):
 		# hackety
 		currentWeek = app.week
 		if direction=='previous':
-			app.set_context(week=currentWeek-1)
+			app.set_context(why='prev week', week=currentWeek-1)
 		else:
-			app.set_context(week=currentWeek+1)
+			app.set_context(why='next week', week=currentWeek+1)
 
 	def setUser(self, direction):
 		combo = self.window.header.ui.userCombo
@@ -188,6 +214,9 @@ class HotKeys(object):
 
 	def showActivityWindow(self):
 		self.app.message_from_child(const.SHOW_ADD_ACTIVITIES_DIALOG, {})
+
+	def showCreateActivityWindow(self):
+		self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {})
 
 	def showHelp(self, *x):
 		LOG.debug('')

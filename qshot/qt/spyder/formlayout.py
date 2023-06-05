@@ -76,6 +76,7 @@ from qtpy.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox,
 ##from spyderlib.py3compat import is_string, is_text_string, to_text_string
 import sys, six
 from qshot.qsix import range2
+from qshot.qt.widgets.auto_resizing_text_edit import AutoSizeTextEdit2
 _ = str
 STDERR = sys.stderr
 DEBUG = 0
@@ -290,11 +291,12 @@ class FormWidget(QWidget):
             elif text_to_qcolor(value).isValid():
                 field = ColorLayout(QColor(value), self)
             elif is_text_string(value):
-                if '\n' in value:
+                if '\n' in value or len(value) > 100:
                     for linesep in (os.linesep, '\n'):
                         if linesep in value:
                             value = value.replace(linesep, u"\u2029")
-                    field = QTextEdit(value, self)
+                    field = AutoSizeTextEdit2(self)
+                    field.setPlainText(value)
                 else:
                     field = QLineEdit(value, self)
             elif isinstance(value, (list, tuple)):
@@ -566,8 +568,8 @@ def fedit(data, title="", comment="", icon=None, parent=None, apply=None):
 if __name__ == "__main__":
 
     def create_datalist_example():
-        return [('str', 'this is a string'),
-                ('str', """this is a
+        return [('foo', 'this is a string'),
+                ('boo', """this is a
                 MULTILINE
                 string"""),
                 ('list', [0, '1', '3', '4']),

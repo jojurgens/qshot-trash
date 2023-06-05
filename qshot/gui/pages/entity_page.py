@@ -144,13 +144,6 @@ class LoadManager(object):
 				self._log.debug('Clear NoteApp context')
 				self.page.noteApp().clear_context()
 
-	def loadWhatever(self, sourcedata):
-		"""
-		Generic loader method that can be used to load custom subtabs, without
-		having to add overridden Page.afterGridSelectionChangedSlot() methods.
-		"""
-		pass
-
 	def loadMoviePanel(self, sourcedata):
 		if sourcedata is None:
 			self.page.infoPanel.clear()
@@ -299,15 +292,15 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		##self._doBuildPage(subtabNameHack)
-		##return
+		#self._doBuildPage(subtabNameHack)
+		#return
 		if 'dev' in __file__ \
 		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
 		else:
 			try:
 				self._doBuildPage(subtabNameHack)
-			except:
+			except Exception as err:
 				qshot.report_exception()
 				if qshot.DEV2022:
 					import six
@@ -601,9 +594,11 @@ class EntityPage(object):
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
-			if entities and self.page_type not in ('Skattefunn', 'Work',
-			                                       'QoreEntry', 'TaskWork', 'DeadTask',
-			                                       c.QCLOCK_DATA, c.DEADLINE_PAGETYPE):
+			if entities and self.page_type not in (
+			    'Skattefunn', 'Work', 'TaskGroupDefault', 'QoreEntry', 'TaskWork',
+			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
+			    'SoftwareAssignment'
+			    ):
 				from qshot.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
@@ -681,7 +676,7 @@ class EntityPage(object):
 		# Clear all panels before loading new stuff
 		if self.GUI.mainTabs.get('entityForm'):
 			self.GUI.mainTabs['entityForm'].clear()
-		if self.sub_tabs:
+		if getattr(self, 'sub_tabs', None):
 			self.sub_tabs.clearTabs()
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09
@@ -766,7 +761,17 @@ class EntityPage(object):
 		   ]
 
 		"""
+		from qshot.gui import main_pages
+
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
+
+		# Auto switch project (just updating header.entityBar and projectMenu
+		# when changing selection on supported pages)
+		if self.page_type in main_pages.PAGES['autoSwitchProject']:
+			self.widget.signal_command.emit(
+				'setProjectFromSelection', {'selected': self.selectedEntities()[:1]}
+			)
+
 		if isinstance(gridSelectionData, list):
 			# stupid bugfix for Shot Details page 3i93jd
 			gridSelectionData = gridSelectionData[0]
@@ -775,21 +780,21 @@ class EntityPage(object):
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 
 		if self.GUI.sub_tabs or self.rightPane:
-			if self.page_type=='PublishFile':
+			if self.page_type == 'PublishFile':
 				return
 			self.loadManager.loadSubtabs(rows)
 
+		# Populate note and info panels in the right panel. This should be done somewhere else
+		notePanel, infoPanel = self.notePanel(), self.infoPanel()
+		notesVisible = notePanel and notePanel.isVisible() and notePanel.width() > 30
+		infoVisible = infoPanel and infoPanel.isVisible() and infoPanel.width() > 30
 		firstrow = rows[0] if rows else {}
 
-		notePanel, infoPanel = self.notePanel(), self.infoPanel()
-		if ((notePanel and notePanel.isVisible() and notePanel.width() > 30)
-		    or (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30)):
+		if notesVisible or infoVisible:
 			self.loadManager.loadNotes(firstrow)
-
-		self.loadManager.loadWhatever(firstrow)
-
-		if (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30):
+		if infoVisible:
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
+
 
 	def receivedDrop(self, view, rowData, dropped):
 		"""
@@ -1098,7 +1103,9 @@ class EntityPage(object):
 					has_sidebar=True,
 					auto_load=True,
 					hideOnClose=True,
-					width=900, height=1000,
+					width=900,
+				    height=1000,
+				    dark=False,
 					exec_=False)
 				if args.get('guiMessage'):
 					label = QtGui.QLabel(args['guiMessage'])
@@ -1129,11 +1136,17 @@ class EntityPage(object):
 				                 {'level':what, 'title':title, 'message':message})
 
 	def addImage(self, operation, paths=None): # perhaps move to app
+		"""
+		Handles various ways of adding images - by displaying a screengrab
+		dialog or when pasting an image. Both will save the image as a thumbnail
+		to selected entity.
+		"""
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))
 		if self.config_page.is_subtab:
 			selected = self.HACKSHIT_EntityTabWidget_Page.pageGrid.view3().getSelected() or [None] # type: ignore
 		else:
 			selected = self.pageGrid.view3().getSelected() or [None]
+
 		if operation in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB):
 			import qshot.qt.tank.screen_grab as tankthumb
 			if str(self.config_page.gridConfig.get('thumbnailRatio',0)).startswith('1.7'):

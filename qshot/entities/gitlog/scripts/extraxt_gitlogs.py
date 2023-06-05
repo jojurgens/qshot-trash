@@ -2,20 +2,20 @@
 import sys
 import datetime as dt
 """
-UPDATE gitlog SET year=2021 WHERE `date` like '2021%';
-UPDATE gitlog SET year=2022 WHERE `date` like '2022%';
-UPDATE gitlog SET month=1 WHERE `date` like '%-01-%';
-UPDATE gitlog SET month=2 WHERE `date` like '%-02-%';
-UPDATE gitlog SET month=3 WHERE `date` like '%-03-%';
-UPDATE gitlog SET month=4 WHERE `date` like '%-04-%';
-UPDATE gitlog SET month=5 WHERE `date` like '%-05-%';
-UPDATE gitlog SET month=6 WHERE `date` like '%-06-%';
-UPDATE gitlog SET month=7 WHERE `date` like '%-07-%';
-UPDATE gitlog SET month=8 WHERE `date` like '%-08-%';
-UPDATE gitlog SET month=9 WHERE `date` like '%-09-%';
-UPDATE gitlog SET month=10 WHERE `date` like '%-10-%';
-UPDATE gitlog SET month=11 WHERE `date` like '%-11-%';
-UPDATE gitlog SET month=12 WHERE `date` like '%-12-%';
+UPDATE gitlog SET year=2021 WHeRE `date` like '2021%';
+UPDATE gitlog SET year=2022 WHeRE `date` like '2022%';
+UPDATE gitlog SET month=1 WHeRE `date` like '%-01-%';
+UPDATE gitlog SET month=2 WHeRE `date` like '%-02-%';
+UPDATE gitlog SET month=3 WHeRE `date` like '%-03-%';
+UPDATE gitlog SET month=4 WHeRE `date` like '%-04-%';
+UPDATE gitlog SET month=5 WHeRE `date` like '%-05-%';
+UPDATE gitlog SET month=6 WHeRE `date` like '%-06-%';
+UPDATE gitlog SET month=7 WHeRE `date` like '%-07-%';
+UPDATE gitlog SET month=8 WHeRE `date` like '%-08-%';
+UPDATE gitlog SET month=9 WHeRE `date` like '%-09-%';
+UPDATE gitlog SET month=10 WHeRE `date` like '%-10-%';
+UPDATE gitlog SET month=11 WHeRE `date` like '%-11-%';
+UPDATE gitlog SET month=12 WHeRE `date` like '%-12-%';
 """
 REPOS = [
 

@@ -16,48 +16,76 @@ import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
 from qshot.apps import qproject
 
-SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
 import qshot.gui.pages
+from qshot.gui.pages import get_page_module
+
 import qshot.gui.pages.entity_page as entity_page
+
 tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
-RESTORE_TAB_SELECTION = False # crashy
+RESTORE_TAB_SELECTION = False  # crashy
+
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages.entity_page import EntityPage
+	from qshot.api import CachedEntity
+
+PAGES = {
+	'standalone_pages': [
+		'Help',
+		'MyTasks',
+		'Tasks',
+		'ColumnSchema',
+		'User',
+		'Note',
+		'Ticket',
+		'Candidate',
+		'SmLightSetup',
+		'TaskWork',
+		'Work',
+		'Qa_hours',
+		'Skattefunn'
+		],
+	'autoSwitchProject': [
+		'Task',
+		'MyTasks',
+		'ColumnSchema',
+		'Note',
+		'TaskWork',
+	],
+	'qproject': qproject.ENTITY_TYPES,
+	'Note': {},
+	'Cut': {},
+	'Task': {},
+	'Overview': {},
+	'Asset': {},
+	'Element': {},
+	'Slate': {},
+	'Sequence': {},
+	'Scene': {},
+	'Shot': {},
+	'Take': {},
+	'Version': {},
+	'Movie': {},
+	'Deadline': {},
+	'Qube': {},
+	'Playlist': {},
+	'Cutlist': {},
+	qshot.constants.GALLERY:{}
+}
+PAGES['standalone_pages'].extend(qproject.ENTITY_TYPES)
+PAGES['autoSwitchProject'].extend(qproject.AUTO_SWITCH_PROJECT)
+for _p in PAGES['standalone_pages']:
+	PAGES[_p] = None # backw comp
 
 class PageManager(QtGui.QWidget):
-	pages = {
-	    'standalone_pages': ['Help', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                         'User', 'Note', 'Ticket', 'Candidate',
-	                         'SmLightSetup', 'TaskWork', 'Work',
-	                         'Qa_hours', 'Skattefunn', 'TaskGroupDefault'
-	                         ],
+	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
+	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
 
-	    'Note': {},
-	    'Cut': {},
-	    'Task': {},
-	    'Overview': {},
-	    'Asset': {},
-	    'Element': {},
-	    'Slate': {},
-	    'Sequence': {},
-	    'Scene': {},
-	    'Shot': {},
-	    'Take': {},
-	    'Version': {},
-	    'Movie': {},
-	    'Deadline': {},
-	    'Qube': {},
-	    'Playlist': {},
-	    'Cutlist': {},
-	    qshot.constants.GALLERY:{}
-	}
-	pages['standalone_pages'].extend(qproject.ENTITY_TYPES)
-	for p in pages['standalone_pages']:
-		pages[p] = None # backw comp
-	del p
-	pageSets = dict((x, []) for x in pages.keys())
+	pages = PAGES
+	pageSets = dict((x, []) for x in PAGES.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
 	signal_switchedPage              = QtCore.Signal(object)
@@ -97,7 +125,7 @@ class PageManager(QtGui.QWidget):
 		self.centralwidget = self
 		self.widget = self
 
-	def _addPage(self, project, etype, select_initial_entity=True):
+	def _addPage(self, project, etype):
 		self._log.debug('Start creating page %s/%s' % (project['code'], etype))
 		if isinstance(project, basestring):
 			raise TypeError('project')
@@ -106,8 +134,9 @@ class PageManager(QtGui.QWidget):
 		# single pages (top bar, not project specific)
 		if etype in self.pages['standalone_pages']:
 			self._log.debug('Call addPage() to build standalone page')
-			page = self.pages[etype] = \
-			    self.addPage(etype, CONFIG.default_projects['NO_PROJECT'])
+			page = self.pages[etype] = self.addPage(
+			    etype, CONFIG.default_projects['NO_PROJECT']
+			)
 		else:
 			if etype=='emptyWidget':
 				self._log.debug('empty widget - abort')
@@ -122,8 +151,7 @@ class PageManager(QtGui.QWidget):
 				raise Exception('page already added')
 
 			self._log.debug('Call addPage() to build project page')
-			page = self.addPage(etype, project=project,
-			                    select_initial_entity=select_initial_entity)
+			page = self.addPage(etype, project=project)
 			self.pages[etype][project['code']] = page
 
 		if etype=='Help':
@@ -152,24 +180,27 @@ class PageManager(QtGui.QWidget):
 		w = page.widget
 
 		# `signal_command` will be passed on to `MainWindow._command_delegator()`
-		w.signal_command.connect(lambda *x: self.signal_command.emit(*x))
-
+		w.signal_command.connect(
+		    lambda *x: self.signal_command.emit(*x)
+		)
 		w.signal_go_to_project.connect(
-	        lambda *x: self.signal_go_to_project.emit(*x))
-
+		    lambda *x: self.signal_go_to_project.emit(*x)
+		)
 		w.signal_gridSelectionChanged.connect(
-		    lambda x: self.signal_gridSelectionChanged.emit(x))
+		    lambda x: self.signal_gridSelectionChanged.emit(x)
+		)
 		w.signal_afterGridSelectionChanged.connect(
-		    lambda x: self.signal_afterGridSelectionChanged.emit(x))
-
+		    lambda x: self.signal_afterGridSelectionChanged.emit(x)
+		)
 		w.signal_data_loaded.connect(
-		    lambda *x: self.signal_data_loaded.emit(*x))
-
+		    lambda *x: self.signal_data_loaded.emit(*x)
+		)
 		w.signal_showDialog.connect(
-		    lambda what, p=page: self.signal_showDialog.emit(what, p))
+		    lambda what, p=page: self.signal_showDialog.emit(what, p)
+		)
 
 	def _get_module(self, entity_type, projectname):
-		return qshot.gui.pages.get_page_module(entity_type, projectname, 'page')
+		return get_page_module(entity_type, projectname, 'page')
 
 	def _addPageTabThingy(self, pageSet, pageType, project, pageNumber, layout):
 		self._log.info('Add secondary tab (%s)' % pageType)
@@ -188,6 +219,7 @@ class PageManager(QtGui.QWidget):
 		self._connectSlots(page)
 
 		self.setCursor(Qt.ArrowCursor)
+
 	def addPage(self, entity_type, project=None, pageNumber=0, **kwargs):
 		import qshot
 		sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
@@ -197,78 +229,105 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		if entity_type=='Help':
 			import qshot.gui.misc
+
 			page = qshot.gui.misc.HelpPage(self)
 			self.pages['Help'] = page
 			return page
 
-		page_module = qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
+		pageModule = get_page_module(entity_type, project['code'], 'page')
 
-		if page_module is None:
+		if pageModule is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
 			# Just fall back to showing default page
 			if qshot.DEBUGMODE:
 				# Put on of them breakpoints here
-				qshot.gui.pages.get_page_module(entity_type, project['code'], 'page')
-			qshot.RAISE_HELL('Unknown page module: %s/%s'
-			                 % (entity_type, project['code']))
-			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'],
-			                    pageNumber, **kwargs)
+				get_page_module(entity_type, project['code'], 'page')
 
-		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
+			qshot.RAISE_HELL(
+			    'Unknown page module: %s/%s' % (entity_type, project['code'])
+			)
+			return self.addPage(
+			    'Project', CONFIG.default_projects['NO_PROJECT'], pageNumber, **kwargs
+			)
 
 		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
 		args2 = dict(parent     = self.gui.centralwidget,
-	                 APPX        = self.app18,
-	                 project     = project,
-	                 app_id      = self._app_id, # deprecating
-	                 config_page = kwargs.get('config_page', None),
-	                 gridConfig  = kwargs.get('gridConfig'),
-	                 subTab      = False,
-	                 initialView = 'card',
-	                 parentPage  = None,
-	                 objectName2018 = name)
-		page = page_module.Page(**args2)
+					 APPX        = self.app18,
+					 project     = project,
+					 app_id      = self._app_id, # deprecating
+					 config_page = kwargs.get('config_page', None),
+					 gridConfig  = kwargs.get('gridConfig'),
+					 subTab      = False,
+					 initialView = 'card',
+					 parentPage  = None,
+					 objectName2018 = name)
+		page = pageModule.Page(**args2)
 
-		self._log.debug('Added {0} page in {1:.2f}'.format(entity_type, time.time()-tm))
+		self._log.debug(
+		    'Added {0} page in {1:.2f}'.format(entity_type, time.time() - tm)
+		)
 		assert isinstance(page, entity_page.EntityPage)
 		return page
 
-	def setPage(self, project, page_type, after_switch_args=None,
-	            add_to_history=True, clear=False, select_initial_entity=None,
-	            caller='', newStyleCustomPage2017=False):
-		self._log.info('Set page %s/%s - caller: %s'
-		               % (project['code'] if project else None, page_type, caller))
+	def setPage(self,
+	            project, # type: CachedProject
+	            page_type, # type: str
+	            after_switch_args = None, # type: dict
+	            clear = False,
+	            caller = '',
+	            newStyleCustomPage2017 = False
+	            ):
+		self._log.info(
+		    'Set page %s/%s - caller: %s'
+		    % (project['code'] if project else None, page_type, caller)
+		)
 		if newStyleCustomPage2017:
 			# This method is an ugly mess, so as a start, we will try to implement a
 			# better way of doing standalone one-off pages that are shown in the
 			# Pages menu
-			args = locals().copy();del args['self']
+			args = locals().copy()
+			del args['self']
 			return self._setPage_newStyleCustomPage2017(**args)
 
-		if page_type=='Take' and project['code'] not in CONFIG.projects.has_takes:
+		if page_type == 'Take' and project['code'] not in CONFIG.projects.has_takes:
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
-		previous_page = self.currentPage()
-		standalone_pages = self.pages['standalone_pages']
-		previous_pagetype = getattr(previous_page, 'page_type', None)
+		previous_page     = self.currentPage()                       # type: EntityPage
+		standalone_pages  = self.pages['standalone_pages']           # type: list[EntityPage]
+		previous_pagetype = getattr(previous_page, 'page_type', '')  # type: str
 
-		def _pageAlreadySelected():
+		args = {k: v for k, v in locals().items() if k not in ('self', 'previous_page')}
+		baffa = self._setPage2__pageAlreadySelected(previous_page=previous_page, **args)
+		if baffa:
+			return baffa
+		else:
+			return self._setPage_3(previous_page=previous_page, **args)
+	_mainPagesSetPage = setPage
+
+	def _setPage2__pageAlreadySelected(self,
+	                                   project,           # type: CachedEntity
+	                                   page_type,         # type: str
+	                                   previous_page,     # type: EntityPage
+	                                   previous_pagetype, # type: str
+	                                   standalone_pages,  # type: list[EntityPage]
+	                                   after_switch_args, # type: dict | None
+	                                   **swallow):
+		def isALreadySelectedYo():
 			# dont try to load page if it is already selected
 			if previous_page:
-				if previous_pagetype=='Task' \
-				   and page_type=='MyTasks':# blahhrgggh - probably redundant
+				if (previous_pagetype, page_type) == ('Task', 'MyTasks'): # blahhrgggh - probably redundant
 					return True
-				if previous_pagetype in standalone_pages \
-				   and previous_pagetype == page_type:
+				elif (previous_pagetype in standalone_pages
+				      and previous_pagetype == page_type):
 					return True
-				elif page_type not in standalone_pages\
-				     and previous_pagetype == page_type\
-				     and previous_page.projectname == project['code']:
-						return True
+				elif (page_type not in standalone_pages
+				      and previous_pagetype == page_type
+				      and previous_page.projectname == project['code']):
+					return True
 			return False
 
-		if _pageAlreadySelected():
+		if isALreadySelectedYo():
 			self._log.debug('Page %s/%s already selected' %  (project['code'], page_type))
 			if after_switch_args:
 				headerWidget = self.parent().parent().gui#.widget
@@ -280,8 +339,21 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 			return previous_page
 
+	# Splitting setPage up into multiple methods while keeping blame
+	def _setPage_3(self,
+	               project,            # type: CachedEntity
+	               page_type,          # type: str
+	               after_switch_args,  # type: dict
+	               previous_page,      # type: EntityPage
+	               previous_pagetype,  # type: str
+	               standalone_pages,   # type: list[EntityPage]
+	               clear,              # type: bool
+	               **swallow
+	               ):
+		# If the page type is a standalone page, just emit a signal
 		if page_type in self.pages['standalone_pages']:
 			self.signal_beforeSwitchPage.emit(page_type, None)
+		# Otherwise, emit a signal with the project
 		else:
 			self.signal_beforeSwitchPage.emit(page_type, project)
 
@@ -301,12 +373,14 @@ class PageManager(QtGui.QWidget):
 				if previous_pagetype == page_type:
 					return previous_page
 			elif page_type not in standalone_pages\
-		         and (previous_pagetype, previous_page_project) == (page_type, project['code']):
+			     and (previous_pagetype, previous_page_project) == (page_type, project['code']):
 				return previous_page
 
-		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',
-		                                   'assetlib', 'assetlib_demo', 'mayarigs')\
-		   and page_type not in standalone_pages:
+		if (project
+		    and project['code']in ('All', 'qvisten_assets', 'qvisten_characters',
+		                           'assetlib', 'assetlib_demo', 'mayarigs')
+		    and page_type not in standalone_pages
+		    ):
 			self._log.debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 
@@ -317,8 +391,7 @@ class PageManager(QtGui.QWidget):
 				page = self.pages[page_type]
 		else:
 			if not self.pages.get(page_type, {}).get(project['code']):
-				page = self._addPage(project, page_type,
-				                     select_initial_entity=select_initial_entity)
+				page = self._addPage(project, page_type)
 				if not page:
 					return
 
@@ -337,12 +410,12 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(True)
 				if not os.getenv('QSHOT_SQLITE'):
 					try:
-						defaultProject = qshot.config.projects.default_projects['default']
-						testProject = self.app18.cache.projects.get(defaultProject)
-						self.window().gui._updateProjectButton(testProject)
+						defaultPrjDict = qshot.config.projects.default_projects['default']
+						defaultProject = self.app18.cache.projects.get(defaultPrjDict['id'])
+						self.window().gui._updateProjectButton(defaultProject)
 					except Exception as err:
-						# Probably default project project found - possibly because
-						# we're running with a clean new Qshot
+						# Probably default project project found - most likely because
+						# we're running with a clean new Qshot with an empoty database
 						qshot.report_exception()
 			return page
 		else:
@@ -352,8 +425,7 @@ class PageManager(QtGui.QWidget):
 			page._clearPage()
 		self.stackedLayout.currentWidget().show()
 
-		after_switch_args = after_switch_args or {}
-		page._after_page_selected(**after_switch_args)
+		page._after_page_selected(**after_switch_args or {})
 		if 'python' in qshot.EXECUTABLE:
 			headerWidget.setActive(True)
 
@@ -362,27 +434,15 @@ class PageManager(QtGui.QWidget):
 		except:
 			pass
 		self.signal_switchedPage.emit(page)
-
-		"""
-		try:
-			import datetime as dt
-			screenGrab = QtGui.QPixmap.grabWidget(self.parent())
-			outdir = qshot.Path(r'S:\pipeline\qscripts\deploy\old\qshot\%s'
-			                    % os.getenv('USERNAME', os.getenv('USER')))
-			outdir.mkdir()
-			outfile = outdir / '%s-%s--%s.png' % (page.projectname, page.page_type,
-			                                      dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
-			screenGrab.save(outfile)
-		except:
-			pass # don't care
-		"""
-
 		return page
 
 	_pages2017 = {}
-	def _setPage_newStyleCustomPage2017(self, project, page_type, after_switch_args=None,
-	             add_to_history=True, clear=False, select_initial_entity=None,
-	             caller='', newStyleCustomPage2017='why, obviously'):
+	def _setPage_newStyleCustomPage2017(self,
+	                                    project, # type: CachedEntity
+	                                    page_type, # type: str
+	                                    after_switch_args = None, # type: dict | None
+	                                    clear = False, # type: bool
+	                                    caller = ''):
 		"""
 		The current setPage method is a mess, so we're gradually changing the
 		page loading system. This method is a temporary solution for loading
@@ -415,9 +475,13 @@ class PageManager(QtGui.QWidget):
 			self._pages2017[pageId] = page
 			self.stackedLayout.addWidget(page)
 
+		if clear:
+			page._clearPage()
+
 		self.stackedLayout.currentWidget().hide()
 		self.stackedLayout.setCurrentWidget(page)
 		self.stackedLayout.currentWidget().show()
+		page._after_page_selected(**after_switch_args or {})
 		return page
 
 	def currentPage(self):
@@ -431,6 +495,7 @@ class PageManager(QtGui.QWidget):
 			except Exception as err:
 				page = self.stackedLayout.currentWidget()
 		import qshot.gui.pages.entity_page as x
+
 		isinstance(page, x.EntityPage)
 		self._log.nag(str(page))
 		return page
@@ -502,6 +567,7 @@ class PageSet(QtGui.QTabWidget):
 		class TabMenu(QtGui.QMenu):
 			renameTab = QtCore.Signal()
 			deleteTab = QtCore.Signal()
+
 			def __init__(self, parent):
 				super(TabMenu, self).__init__(parent)
 
@@ -576,8 +642,9 @@ class PageSet(QtGui.QTabWidget):
 		QtGui.QApplication.processEvents()
 
 		# Emit ``secondaryTabAdded``, which will make PageManager build it.
-		self.secondaryTabAdded.emit(self, self.pageType, self.project,
-		                            self._nextTabIndex, layout)
+		self.secondaryTabAdded.emit(
+		    self, self.pageType, self.project, self._nextTabIndex, layout
+		)
 
 		self._setStyleSheet()
 
@@ -594,7 +661,7 @@ class PageSet(QtGui.QTabWidget):
 		##                qicons.Icon(qicons._ROOT, 'applications/subversion/added12.png').QIcon)
 		##self.setTabIcon(self.count()-1,
 		##               qicons.Icon(qicons._ROOT, 'icons/actions/add-27107_640.png').QIcon)
-        ##
+		##
 		self.setTabIcon(self.count()-1, ima.icon2('plus'))
 
 	def _buildSavedTab(self, tabWidget, layout, index):
@@ -607,14 +674,15 @@ class PageSet(QtGui.QTabWidget):
 	def contextMenu(self, position):
 		self._log.debug('')
 		self._tabUnderMouse = self.tabBar().tabAt(position)
-		if self._tabUnderMouse>0 and self._tabUnderMouse < len(self._tabs):
+		if self._tabUnderMouse > 0 and self._tabUnderMouse < len(self._tabs):
 			globalPosition = self.mapToGlobal(position)
 			self._contextMenu.exec_(globalPosition)
 
 	def renameTab(self):
 		idx = self._tabUnderMouse
-		name, ok = QtGui.QInputDialog.getText(self, 'Tab Name',
-		                            "Rename tab '%s'" % self._tabs[idx]['title'])
+		name, ok = QtGui.QInputDialog.getText(
+		    self, 'Tab Name', "Rename tab '%s'" % self._tabs[idx]['title']
+		)
 		if ok:
 			print('Rename tab %i (%s>%s) ' % (idx, self._tabs[idx]['title'], name))
 			self.setTabText(idx, name)
@@ -622,45 +690,50 @@ class PageSet(QtGui.QTabWidget):
 
 	def deleteTab(self):
 		idx = self._tabUnderMouse
-		reply = QtGui.QMessageBox.question(self,
-		            'Remove tab',
-		            ("Are you sure you want to remove the tab '%s'"
-		             % self._tabs[idx]['title']),
-		            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		            QtGui.QMessageBox.Yes)
-		if reply==QtGui.QMessageBox.Yes:
+		reply = QtGui.QMessageBox.question(self, 'Remove tab',
+		    ("Are you sure you want to remove the tab '%s'" % self._tabs[idx]['title']),
+		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		    QtGui.QMessageBox.Yes
+		)
+		if reply == QtGui.QMessageBox.Yes:
 			self.removeTab(idx)
 			print('Delete tab %i (%s) ' % (idx, self._tabs[idx]['title']))
 			self._tabs.pop(idx)
 
 	def _setStyleSheet(self):
 		if qshot._GUI_STYLE != 'light':
-			qss = qtstyle.STYLESHEET.DARK_TABS.replace('/*xxx*/ border-bottom:',
-			                                           '/*xxx*/ border-right:')
+			qss = qtstyle.STYLESHEET.DARK_TABS.replace(
+			    '/*xxx*/ border-bottom:', '/*xxx*/ border-right:'
+			)
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):
 		prefs = self.app18.preferences2018.get(self.objectName(), None)
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
-		_PREFSLOG.debug('SAVED PREFS: %i/%s'
-		                 % (prefs['nextTabIndex'],
-		                    ','.join([t['title'] for t in prefs['tabs']])))
+		_PREFSLOG.debug(
+		    'SAVED PREFS: %i/%s'
+		    % (prefs['nextTabIndex'], ','.join([t['title'] for t in prefs['tabs']]))
+		)
 		return prefs
 
 	def mainPageGetPreferences(self):
+		tabs = []
+		for t in self._tabs:
+			tabs.append({
+			    'persistentIndex': t['persistentIndex'],
+			    'objectName': t['objectName'],
+			    'title': t['title'],
+			})
 		prefs = {
-		    'tabs': [{
-		        'persistentIndex': t['persistentIndex'],
-		        'objectName': t['objectName'],
-		        'title': t['title']
-		        } for t in self._tabs],
+		    'tabs': tabs,
 		    'nextTabIndex': self._nextTabIndex,
-		    'selectedTabIndex': self.currentIndex()
+		    'selectedTabIndex': self.currentIndex(),
 		}
-		_PREFSLOG.info('SAVED PREFS: %i/%s'
-		                 % (prefs['nextTabIndex'],
-		                    ','.join([t['title'] for t in prefs['tabs']])))
+		_PREFSLOG.info(
+		    'SAVED PREFS: %i/%s'
+		    % (prefs['nextTabIndex'], ','.join([t['title'] for t in prefs['tabs']]))
+		)
 		return prefs
 
 	def applyPreferences(self, restoreTabs=True, restoreTabSelection=False):
@@ -678,31 +751,35 @@ class PageSet(QtGui.QTabWidget):
 				# bloody important, as that will ensure that the correct set of
 				# preferences are saved and applied to the orrect tab
 				tab.secondaryTabShown.connect(
-				    lambda tabw, lay, idx=index: self._buildSavedTab(tabw, lay, idx))
+				    lambda tabw, lay, idx=index: self._buildSavedTab(tabw, lay, idx)
+				)
 
 				objectName = self.tabObjectName(index)
 				if objectName != tabEntry['objectName']:
 					qshot.RAISE_HELL('persistent objectName')
 
 				self._tabs.append({
-					'persistentIndex': index,
-					'title': tabEntry['title'],
-					'objectName': tabEntry['objectName'], # not need this, but debug
+				    'persistentIndex': index,
+				    'title': tabEntry['title'],
+				    'objectName': tabEntry['objectName'],  # debug only
 				})
 
 				super(PageSet, self).addTab(tab, tabEntry['title'])
+
 				tab.setObjectName(objectName)
-				self.setTabText(self.count()-1, self._fixStupidTabNames(tabEntry['title']))
-				self.setTabIcon(self.count()-1, QtGui.QIcon())
+				self.setTabText(
+				    self.count() - 1, self._fixStupidTabNames(tabEntry['title'])
+				)
+				self.setTabIcon(self.count() - 1, QtGui.QIcon())
 
 			self._setStyleSheet()
+
 		elif restoreTabSelection:
 			if not RESTORE_TAB_SELECTION:
 				# This has a lot of issues and may cause crashing, so not doing this yet...
 				qshot.RAISE_HELL('Shouldnt have made it here')
 			index = prefs.get('selectedTabIndex')
 			if index is not None:
-				print('PISSEKUK setCurrentIndex')
 				self.setCurrentIndex(index)
 
 	def tabTitle(self, index=None):
@@ -712,28 +789,35 @@ class PageSet(QtGui.QTabWidget):
 
 	def _fixStupidTabNames(self, title):
 		return title.replace('Assetfiles', 'Gallery')\
-		            .replace('Mytaskss', 'Tasks')\
+		       .replace('Mytaskss', 'Tasks')\
 		            .replace('Taskworks', 'TimeLogs')\
+		            .replace('Taskgroups', 'Activities')\
+		            .replace('Taskgroupdefaults', 'Nfi Accounts')\
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmLightSetups', 'Light Setup')
+		            .replace('SmLightSetups', 'Light Setup')\
+		            .replace('Departments', 'Teams')
 
 	def tabObjectName(self, index):
-		return '%s/%s/tab[%i]' % (self.project['code'],
-		                          self.pageType, index)
+		return '{project[code]}/{pageType}/tab[{i}]'.format(i=index, **self.__dict__)
+	# % (self.project['code'], self.pageType, index)
 
 	def currentPage(self):
 		return self.currentWidget().daddy
 
 	def connectPageSignals(self, page):
+		# For some reason, this needs to be done for each page
 		page.widget.signal_go_to_project.connect(self.subPage_go_to_project)
 		page.widget.signal_command.connect(self.subPage_command)
 		page.widget.signal_showDialog.connect(self.subPage_showDialog)
 		page.widget.signal_data_loaded.connect(self.subPage_data_loaded)
-		page.widget.signal_gridSelectionChanged.connect(self.subPage_gridSelectionChanged)
-		page.widget.signal_afterGridSelectionChanged.connect(self.subPage_afterGridSelectionChanged)
-
+		page.widget.signal_gridSelectionChanged.connect(
+		    self.subPage_gridSelectionChanged
+		)
+		page.widget.signal_afterGridSelectionChanged.connect(
+		    self.subPage_afterGridSelectionChanged
+		)
 
 
 class DialogManager(QtCore.QObject):
@@ -778,13 +862,14 @@ class DialogManager(QtCore.QObject):
 			for what, dialogs in self.dialogs.items():
 				for (projectId, x), entry in dialogs.items():
 					if isdeleted(entry['dialog']):
-						entry['dialog'] = None; continue
+						entry['dialog'] = None
+						continue
 					elif entry['dialog'] is None:
 						continue
 
-					if projectId==project['id'] and entry['visible']:
+					if projectId == project['id'] and entry['visible']:
 						perPageSetting = self._perPageVisibility.get(what, {})
-						#if perPageSetting:
+						# if perPageSetting:
 						hide = pageType not in perPageSetting
 						if hide:
 							# Store current visibility, so that dialogs are restored corrrectly
@@ -801,4 +886,5 @@ class DialogManager(QtCore.QObject):
 
 	def setSails(self, page):
 		import qshot.projects.sabeltann as sabeltann
+
 		return sabeltann.showSetSailsWindow(self.window, page.PAGESET_HACK)

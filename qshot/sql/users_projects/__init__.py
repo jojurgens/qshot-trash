@@ -8,7 +8,7 @@ if qshot._QPROJECT:
     from .client import Client
     from .computer import Computer
     from .projectcost import ProjectCost
-    from .software import Software
+    from .software import Software, SoftwareAssignment
     from .services import Service, UserService, ProjectService
 
 """

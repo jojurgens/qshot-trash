@@ -12,8 +12,6 @@ if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb.cursors
 
 import qshot
-_dbconfig = qshot.database_config()
-from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.qdebug import typecheck
 import qshot.sql.model as m
 import qshot.sql.events
@@ -26,7 +24,6 @@ else:
 	from qshot.sql.model import Activity as FEEDTABLE
 
 from qshot import loggers
-import qshot._timing as _timing
 LOG = loggers.getLogger('qshot.api.update')
 
 class constants: # hack, haha
@@ -156,7 +153,7 @@ def batch_update2(changes,
                   callback = None,
                   commit_for_real = True,
                   batch_update_activity = None,
-                  secret = ''):
+                  **swallow):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different
 	types in one go, rather than requiring entity type to be specified, as
@@ -181,8 +178,6 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
-	#if getattr(qshot, '_RUNNING_GUI', None) and secret_debug_arguments.get('secret'):
-	#	qshot._BREAKPOINT # huh? qshot.RAISE_HELL('but HELLO there!')
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
@@ -257,7 +252,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 		# Damnit
 		entity_type = 'TaskGroupDefault'
 	elif entity_type=='Taskgroup':
-		# You stuppid twat
+		# Kill me
 		entity_type = 'TaskGroup'
 
 	table = m.TABLES[entity_type]
@@ -350,7 +345,13 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	return result
 
 
-def set_column_value(entity_type, ids, column, value, return_type='dict', secret=''):
+def set_column_value(entity_type, # type: str
+					 ids, # type: int | list[int]
+					 column, # type: str
+					 value, # type: str | int | float | datetime | Any
+					 return_type='dict',
+					 **swallow
+					 ):
 	"""
 	Set a value on a record in the database. This is only for simple operations
 	- for more complex updates involving multiple columns and entities, use `batch_update2()`
@@ -366,9 +367,8 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
-	if getattr(qshot, '_RUNNING_GUI', None) and not secret:
-		qshot.RAISE_HELL('but HELLO there!')
-
+	if swallow:
+		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))
 	assert isinstance(entity_type, basestring), TypeError('entity_type: expected string')
 	assert isinstance(ids, (int, long, list, tuple)), TypeError('id: expected int, long, list or tuple')
@@ -382,7 +382,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict', secret
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = batch_update2(changes, precommit=False, secret=secret)
+	result = batch_update2(changes, precommit=False)
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':
 		result = [r['record'].extract() for r in result[constants.CHANGED2]]

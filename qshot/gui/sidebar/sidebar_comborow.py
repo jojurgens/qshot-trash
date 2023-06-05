@@ -13,6 +13,8 @@ LABEL_WIDTH = 65 # move to config
 from qshot import loggers
 LOG = loggers.getLogger('SIDEBAR.combo_row')
 NEW_COMBO = False # need more work on this
+# He wrote in a comment, 4 years ago... 
+
 
 class SecretClickLabel(QtGui.QLabel):
 	"""Label with mouseover. Not in use"""

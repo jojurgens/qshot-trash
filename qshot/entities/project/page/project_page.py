@@ -24,18 +24,17 @@ class Page(entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'has_details': True,
-	        'siderbar_width': 200
-	    }
-	}
-	if qshot._PROJECT_FORM:
-		_config_overrides['pageConfig2017']['side_tabs'] = [
+	        'siderbar_width': 200,
+			'side_tabs': [
 	            ('Form', {'class': project_form.VeryNewForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
-	                      'name': 'Project Details Beta',
-	                      'icon': 'shotgun.User'}),
-	]
+	                      'name': 'Project Details',
+	                      'icon': 'shotgun.User'})
+			]
+	    }
+	}
 
 	_log = loggers.getLogger(__name__ + '.Page')
 
@@ -163,6 +162,25 @@ class Page(entity_page.EntityPage):
 	def cmd_open_folder(self):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
+
+	def _command_delegator(self, what, args):
+		if what=='showCreateProject':
+			from qshot.entities.project.form import create_project_form
+			app, gui = create_project_form.dialog_factory(self.widget)
+
+			def onCreatedProject(project):
+				self.reloadGridFromPage(include_ids=[project['id']])
+
+			gui.widget.createdProject.connect(onCreatedProject)
+		else:
+			super(Page, self)._command_delegator(what, args)
+
+	def _qtTest(self):
+		#from qshot.qt import _import_qtest
+		#QTest = _import_qtest()
+		box = self.sidebar.boxes['status']
+		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
+		QtGui.QApplication.processEvents()
 
 
 def pretty_number(n):

@@ -22,10 +22,15 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
 			 c.PLAYLIST_PAGETYPE, 'Element', c.DEADLINE_PAGETYPE]
 
-auto_load = ['Asset', 'Candidate', 'Computer', 'Config', 'Note', 'Project',
-             'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours', 'Render',
-             'Sequence', 'Task', 'TaskWork', 'User', 'Work', 'Department', 'Role',
-			 'TaskGroup']
+
+auto_load = [
+	'Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours',
+	'Render', 'Sequence', 'Task', 'Work',
+]
+from qshot.apps.qproject import ENTITY_TYPES as _admin_types
+auto_load.extend([x for x in _admin_types if x not in auto_load])
+del _admin_types
+
 show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
 							' Qa_activities Qa_hours TaskWork Work').split(' ')
 page_without_filters = ['Sequence']
@@ -39,7 +44,7 @@ has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
                    c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
-has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'Sequence']  # 'TaskWork', 'Task',
+has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'Sequence', 'TaskWork']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
 ##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']
@@ -80,11 +85,11 @@ subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
                     c.DEADLINE_PAGETYPE)
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task', c.DEADLINE_PAGETYPE,
-					'Movie', 'Slate', 'TaskWork', c.PLAYLIST_PAGETYPE, 'Element')
-if qshot.USERNAME in qshot.config._GDPR:
-	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
-else:
-	subtabs_work = []
+					'Movie', 'Slate',  c.PLAYLIST_PAGETYPE, 'Element') # 'TaskWork',
+##if qshot.USERNAME in qshot.config._GDPR:
+##	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
+##else:
+subtabs_work = []
 
 
 CONFIGS = {}
@@ -154,9 +159,15 @@ class PageConfig(qshot.sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-		if not self.has_right_sidebar:
-			self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie,
-										  self.side_tabs, self.subtabs_info])
+		self.has_right_sidebar = any([
+			self.has_details,
+			self.has_notes,
+			self.has_movie,
+			self.side_tabs,
+			getattr(self, 'rightTabs2023', None),
+			self.subtabs_info,
+			self.has_right_sidebar
+		])
 
 	def __repr__(self):
 		return '<PageConfig (%s/%s) at %s>' % (self.page_type, self.projectname,
@@ -234,6 +245,24 @@ class PageConfig(qshot.sdict):
 			if key=='thumbnailRatio' and not value:
 				value = 1
 			self.gridConfig[key] = value
+
+class DefaultPageConfig(qshot.sdict):
+	def __init__(self,
+				 has_sidebar       = False,
+				 side_tabs         = None,
+				 has_right_sidebar = False,
+				 sidebar_width     = 300,
+				 auto_load         = False,
+				 rightTabs2023     = None
+				 ):
+		self.has_sidebar       = has_sidebar
+		self.has_right_sidebar = has_right_sidebar
+		self.sidebar_width     = sidebar_width
+		self.auto_load         = auto_load
+		self.rightTabs2023     = rightTabs2023 or []
+		self.side_tabs         = side_tabs or []
+
+
 ##
 ##def reactionaryRefactorFactory(view, schema, **kwargs):
 ##	# We're going to reactor how contextmenus are called, so this is a temp solution

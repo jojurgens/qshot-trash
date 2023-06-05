@@ -8,48 +8,6 @@ May 35, 1937, Git SHA1 12-f0u-9ck-518-4473-qo-9982re
 # -*- coding: utf-8-*-
 # pyright: reportGeneralTypeIssues=true
 
-
-
-"""
-NEW: arctic_aqua_screen/PRODUSENT* -  (2023-04-03)
-NEW: arctic_aqua_screen/PROSJEKTLEDER/LINE PRODUCER* - UTVIKLING: LINE PROD (2023-04-03)
-NEW: arctic_aqua_screen/ANIMATØR 1* -  (2023-04-03)
-NEW: arctic_aqua_screen/DESIGN* -  (2023-04-03)
-NEW: sykehusbarn/DESIGN* - Plakater In-House (2023-04-11)
-NEW: newposes/ANIMATØR 1* -  (2023-04-11)
-NEW: newposes/COMP* -  (2023-04-11)
-NEW: newposes/LIGHT* -  (2023-04-11)
-NEW: newposes/PRODUKSJONSLEDER* -  (2023-04-11)
-NEW: frode/ANDRE KOSTNADER* -  (2023-04-11)
-NEW: 2023_sovgodt/PRODUKSJONSLEDER* -  (2023-04-11)
-NEW: 2023_sovgodt/ANIMASJONSREGI* -  (2023-04-11)
-NEW: 2023_sovgodt/MANUSKRIPT* -  (2023-04-11)
-NEW: 2023_sovgodt/STORYBOARD* -  (2023-04-11)
-NEW: newposes/ANIMASJONSREGI* -  (2023-04-11)
-NEW: newposes/DESIGN* -  (2023-04-11)
-NEW: lindgren_lystiggjok/LAYOUT* -  (2023-04-12)
-
-
-[(tg.code, int(tg.id)) for tg in NEW]
-[(u'PRODUSENT*', 1876),
- (u'PROSJEKTLEDER/LINE PRODUCER*', 1877),
- (u'ANIMAT\xd8R 1*', 1878),
- (u'DESIGN*', 1879),
- (u'DESIGN*', 1880),
- (u'ANIMAT\xd8R 1*', 1881),
- (u'COMP*', 1882),
- (u'LIGHT*', 1883),
- (u'PRODUKSJONSLEDER*', 1884),
- (u'ANDRE KOSTNADER*', 1885),
- (u'PRODUKSJONSLEDER*', 1886),
- (u'ANIMASJONSREGI*', 1887),
- (u'MANUSKRIPT*', 1888),
- (u'STORYBOARD*', 1889),
- (u'ANIMASJONSREGI*', 1890),
- (u'DESIGN*', 1891),
- (u'LAYOUT*', 1892)]
- """
-
 if __name__=='__main__':
     # Add this version of Qshot to top of sys.path when running this file directly
     import os, sys, imp; x = os.path.dirname(__file__)
@@ -105,11 +63,14 @@ class SyncParty(object):
             #('label',          'label'),
             ('Number',         '_fm_number'),
             ('ended_task',     'ended'),
+            ('starting_date',   'start_date'),
             ('ending_date',    'end_date'),
             ('Billable',  'billable'),
         }
         NEW = []
         for ac in activities:
+            #if ac['project_id']==395: # sperm
+
             if ac['Number'] not in taskgroupsdefaults_num:
                 #ac['label']!='Eva\r\rAdministrasjon':
                 if not ac['Number']:
@@ -126,6 +87,14 @@ class SyncParty(object):
                 tg = taskgroups[ac['id']]
                 tg.__dict__['NEW'] = False
             else:
+                if (
+                    ac['label'] == 'Barnefilmfestivalen Kristiansand'
+                    or (ac['project_id']== 786 and ac['label']=='VFX')
+                    or (ac['project_id']== 799 and ac['activitiesstudio_id']==263)
+                ):
+                    print('SKIP %s' % ac['label'])
+                    continue
+
                 tg = TaskGroup(code = ac['Name'],
                                project = projects.get(ac['project_id']),
                                created_by_str = 'Qore',
@@ -146,8 +115,8 @@ class SyncParty(object):
             tg.updated_by_str = 'Qshot'
 
         for tg in NEW:
-            print(u'NEW: %s/%s - %s (%s)'
-                  % (tg.projectname, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
+            print(u'NEW: %s %s/%s - %s (%s)'
+                  % (tg.fm, tg.project.code, tg.code, tg.label, tg.created_at.strftime('%Y-%m-%d')))
 
         TaskGroup.commit()
 
@@ -224,27 +193,43 @@ class SyncParty(object):
 
 def SET_VALUE(taskgroup, column, new_value):
     old_value = taskgroup[column]
+    if isinstance(old_value, basestring):
+        old_value = old_value.replace('\r', '*#*').strip()
+    if isinstance(new_value, basestring):
+        old_value = new_value.replace('\r', '').strip()
+    if column in ('start_date', 'end_date') and old_value:
+        old_value = old_value.date()
+    if column=='project':# and old_value and old_value.code=='pipe_old':
+        return
     if old_value != new_value:
+        if column=='ended':
+            return
+##            #if (new_value==0 and old_value is False) or (new_value==1 and old_value is True):
+##            #    return
+##            #column
+
         if column not in ('start_date', 'end_date', 'code') \
-           and (column, old_value, new_value)!=('ended', False, 1)\
             and not taskgroup.NEW:
             # and new_value not in ('ANIM Ulrik Intern','ANIM Ulrik Animator3'
-            try:
-                print(u"setattr %s/%s %s: '%s'>'%s'"
-                      % (taskgroup._nfi_category,
-                         taskgroup._nfi_name,
-                         column,
-                         old_value,
-                         new_value))
-            except:
-                print("setattr %s/%s %s (unicode fail)"
-                      % (taskgroup._nfi_category,
-                         taskgroup._nfi_name,
-                         column))
+            formatting_args = {
+                'pname': taskgroup.projectname,
+                'nfi_category': taskgroup._nfi_category,
+                'nfi_name': taskgroup._nfi_name,
+                'column': column,
+                'old_value': old_value,
+                'new_value': new_value
+            }
+            if isinstance(old_value, basestring):
+                formatting_args['old_value'] = old_value.encode(errors='replace').replace('\r', '-#-')
+            if isinstance(new_value, basestring):
+                formatting_args['new_value'] = new_value.encode(errors='replace')
+
+            print(
+               u"setattr {column} = '{old_value}' > '{new_value}' - on {pname} {nfi_category}/{nfi_name}"
+               .format(**formatting_args)
+            )
             taskgroup
         taskgroup[column] = new_value
-
-
 if __name__=='__main__':
     buttfucker = SyncParty()
     buttfucker.main()

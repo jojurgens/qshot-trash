@@ -4,6 +4,12 @@ from __future__ import print_function
 __all__ = ['main','QshotWindow']
 
 """
+# Split files:
+C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\_maintenance\maintenance.py
+model > tasks stuff
+main_pages > PageSet
+
+
 QClock
   FunkyFloat broken
   py3: Row deselectd after form update
@@ -53,6 +59,7 @@ QLoad PublishFile columnconfig
 __project_gallery_add_remove
 edit_in_photoshop
 """
+# bukkene 1010, sperm 1439, sabel2 1476
 
 import os, sys, time
 import warnings
@@ -76,6 +83,9 @@ del _parser, _
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.api
+
+
 qshot._QGRID_ENTITY = False
 
 from qshot import TYPE_CHECKING
@@ -114,14 +124,13 @@ _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if TYPE_CHECKING:
-	_SPLASHSCREEN = None # set by manage.py
+	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
 # ==============================================================================
 
 
 
 class QshotWindow(qtwindow.FunkyWindow):
-	#class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
@@ -131,6 +140,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
+		self._admin = False
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
@@ -138,9 +148,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self._hotkeyActions = None
 
 		self.config_global = main_config.GuiConfig(self, app=app,
-												   clear_settings=False,
-												   projectname=projectname,
-												   page=page)
+		                                           clear_settings=False,
+		                                           projectname=projectname,
+		                                           page=page)
 
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = False
@@ -149,15 +159,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# dialogs/windows should be stored under each page, so that we can hide
 		# them when the parent page is hidden
 		self._dialogs = {
-			c.DLG_TASKHISTORY:[],
-			c.DLG_TASKSTATUS: [],
-			c.DLG_QTAKE: [],
-			'imageViewers': {
-				'gallery':None,
-				'gallery_windows': None,
-				'note': None,
-				'explorer': None
-			}
+		    c.DLG_TASKHISTORY:[],
+		    c.DLG_TASKSTATUS: [],
+		    c.DLG_QTAKE: [],
+		    'imageViewers': {
+		        'gallery':None,
+		        'gallery_windows': None,
+		        'note': None,
+		        'explorer': None
+		    }
 		}
 		self.BUILDING_WINDOW = True
 
@@ -179,7 +189,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.DATABASE_ERROR = True
 				return
 
-		_SPLASHSCREEN.showMessage('Building GUI', True)
+		_SPLASHSCREEN._showSplashMessage('Building window')
 		self._log.debug('Execute ui file')
 
 		self.gui = header.Header(self, self.app)
@@ -198,7 +208,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# select what to show initially
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
-		_SPLASHSCREEN.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 		# Qt options:
 		# Show tooltips when hovering, even if window doesn't have focus
@@ -226,20 +235,20 @@ class QshotWindow(qtwindow.FunkyWindow):
 		pm.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 
 		pm.signal_data_loaded.connect(
-			lambda *x: self._afterLoad)
+		    lambda *x: self._afterLoad)
 
 		pm.signal_go_to_project.connect(
-			lambda *x: self.setProject(*x))
+		    lambda *x: self.setProject(*x))
 		pm.signal_command.connect(
-			lambda *x: self._command_delegator(*x))
+		    lambda *x: self._command_delegator(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.history.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
 
 		self.pageManager.signal_beforeSwitchPage.connect(
-			lambda *x: self.dialogManager.setDialogVisibility(*x))
+		    lambda *x: self.dialogManager.setDialogVisibility(*x))
 		self.pageManager.signal_showDialog.connect(
-			lambda *x: self.dialogManager.showPanel(*x))
+		    lambda *x: self.dialogManager.showPanel(*x))
 
 	# ==========================================================================
 
@@ -258,20 +267,20 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
+		#self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint
 			self.move(self.pos().x() + randint(1, 200),
-					  self.pos().y() + randint(1, 100))
+			          self.pos().y() + randint(1, 100))
 			self._log.debug('OVERRIDE_offset_window hack')
 
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEBUGMODE:
 			windowTitle = ('{title} (startup: {startup:.1f})'
-						   .format(title = self._windowTitle,
-								   startup = self.app.gui._timing['startup']))
+			               .format(title = self._windowTitle,
+			                       startup = self.app.gui._timing['startup']))
 			self.setWindowTitle(windowTitle)
 			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
@@ -304,21 +313,29 @@ class QshotWindow(qtwindow.FunkyWindow):
 		header._setupRestartWarning(self)
 
 		if qshot.database_config().sqlite:
-			msg = ('QShot is running in demo mode. Changes will not be'
-				   ' visible in standard Qshot, so go crazy and test things!')
+			msg = (
+			    'QShot is running in demo mode. Changes will not be'
+			    ' visible in standard Qshot, so go crazy and test things!'
+			)
 			if qshot.database_config().sqlite_path:
-				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
-						% qshot.database_config().sqlite_path)
+				msg += (
+				    '\nData is saved to %s. Remove this file to reset the demo to default'
+				    % qshot.database_config().sqlite_path
+				)
 			else:
-				msg += ('\nData is only held in memory while Qshot is running and'
-						' will not be saved when Qshot quits.')
+				msg += (
+				    '\nData is only held in memory while Qshot is running and'
+				    ' will not be saved when Qshot quits.'
+				)
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
 		if ARGS.database:
-			msg = ('QShot is running with a test database. Changes will not be'
-				   ' visible in standard Qshot, so go crazy and break things!'
-				   '\nKeep in mind that data may be restored to default at any moment,'
-				   ' and can not be exported to normal QShot, so this is for testing only.')
+			msg = (
+			    'QShot is running with a test database. Changes will not be'
+			    ' visible in standard Qshot, so go crazy and break things!'
+			    '\nKeep in mind that data may be restored to default at any moment,'
+			    ' and can not be exported to normal QShot, so this is for testing only.'
+			)
 			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
 
 	@qshot.catch_errors
@@ -326,11 +343,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if not title and self.pageManager.currentPage():
 			pageType = self.pageManager.currentPage().page_type
 			version = qshot.__version__.replace('_', ' ')
-
+			formatArgs = {
+				'version': version,
+				'pageType': pageType,
+				'project': self.project['name']
+			}
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = 'Qshot %s - %ss' % (version, pageType)
+				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 			else:
-				title = 'Qshot %s - %s - %ss' % (version, self.project['name'], pageType)
+				title = u'Qshot {version} -{project}- {pageType}s'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
@@ -385,12 +406,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if not x:
 			return
 			#if getattr(cnf, 'fontSize', None):
-			#	size = int(cnf.fontSize)
-			#	if size==-1:
-			#		cnf.fontSize=None
-			#		return
+			#    size = int(cnf.fontSize)
+			#    if size==-1:
+			#        cnf.fontSize=None
+			#        return
 			#else:
-			#	return
+			#    return
 		else:
 			if size == -1:
 				size = DEFAULT_SIZE
@@ -442,7 +463,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self._log.debug('')
 			window = self.window
 			if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
-				window.gui._toggleClickTestWidget(False)
+				window.gui.runClickTest(False)
 
 			elif hasattr(self, 'qlaunch') and window.qlaunch.gui.isVisible():
 				window.qlaunch.gui.hide()
@@ -464,65 +485,66 @@ class QshotWindow(qtwindow.FunkyWindow):
 		def setup(self):
 			window = self.window
 			self._hotkeyActions = [
-				('Ctrl+Space',     lambda: window.cmd_play(),     'Play all in Rv'),
-				('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
-				('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
+			    ('Ctrl+Space',     lambda: window.cmd_play(),     'Play all in Rv'),
+			    ('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
+			    ('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
 
-				('Alt+`',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
-				('Alt+|',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+			    ('Alt+`',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
+			    ('Alt+|',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-				('`',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'),
-				('|',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+			    ('`',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'),
+			    ('|',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
-				('Ctrl+`',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
-				('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-				('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
-				('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-				('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
-				('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+			    ('Ctrl+`',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+			    ('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+			    ('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+			    ('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+			    ('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
+			    ('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
 
-				('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
-				('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
+			    ('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
+			    ('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
 
-				('Alt+Left',       lambda: window.pageLoader.history.go(-1), 'Go to previous page'),
-				('Alt+Right',      lambda: window.pageLoader.history.go(1), 'Go to previous page'),
+			    ('Alt+Left',       lambda: window.pageLoader.history.go(-1), 'Go to previous page'),
+			    ('Alt+Right',      lambda: window.pageLoader.history.go(1), 'Go to previous page'),
 
-				('-','-','-'),
-				('Ctrl+F',         self.focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-				('Ctrl+O',         self.openDir, 'Open folder'),
+			    ('-','-','-'),
+			    ('Ctrl+F',         self.focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
+			    ('Ctrl+O',         self.openDir, 'Open folder'),
 
-				('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
-				('-','-','-'),
-				('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
-				('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
-				('Alt+S',          lambda: window.setPage('Shot'     , window.project), 'Go to Shot page'),
-				('Alt+T',          lambda: window.setPage('Task'     , window.project), 'Go to Task page'),
-				('Alt+N',          lambda: window.setPage('Note'     , window.project), 'Go to Note page'),
-				('Alt+V',          lambda: window.setPage('Version'  , window.project), 'Go to Version page'),
-				('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
-				('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
-				('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
-				('-','-','-'),
-				('F1',             lambda: window.setPage('Help'), 'Show Help'),
-				('Ctrl+R',         window.reloadPage, 'Reload'),
-				('-','-','-'),
-				('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
-				('Alt+Backspace',  lambda: self.hotkeyPressed('Backspace'), 'xxx'),
-				('Ctrl+Backspace', lambda: self.hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
-				('Ctrl+S',         lambda: self.hotkeyPressed('Ctrl+S'), 'Save Note'),
-				('Ctrl+N',         lambda: self.hotkeyPressed('Ctrl+N'), 'Create Note'),
-				('Ctrl+K',         lambda: self.hotkeyPressed('Ctrl+K'), 'Close Note'),
-				('Ctrl+R',         lambda: self.hotkeyPressed('Ctrl+R'), 'Reply to Note'),
-				('Ctrl+G',         lambda: self.hotkeyPressed('Ctrl+G'), 'Context dependent'),
-				#('Ctrl+E',        lambda: self.hotkeyPressed('Ctrl+E'), 'Context dependent'),
-				#('Ctrl+D',        lambda: self.hotkeyPressed('Ctrl+D'), ''),
+			    ('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
+			    ('-','-','-'),
+			    ('Alt+D',          lambda: window.setPage('Admin'    , window.project), 'Go to Admin pages'),
+			    ('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
+			    ('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
+			    ('Alt+S',          lambda: window.setPage('Shot'     , window.project), 'Go to Shot page'),
+			    ('Alt+T',          lambda: window.setPage('Task'     , window.project), 'Go to Task page'),
+			    ('Alt+N',          lambda: window.setPage('Note'     , window.project), 'Go to Note page'),
+			    ('Alt+V',          lambda: window.setPage('Version'  , window.project), 'Go to Version page'),
+			    ('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
+			    ('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
+			    ('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
+			    ('-','-','-'),
+			    ('F1',             lambda: window.setPage('Help'), 'Show Help'),
+			    ('Ctrl+R',         window.reloadPage, 'Reload'),
+			    ('-','-','-'),
+			    ('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
+			    ('Alt+Backspace',  lambda: self.hotkeyPressed('Backspace'), 'xxx'),
+			    ('Ctrl+Backspace', lambda: self.hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
+			    ('Ctrl+S',         lambda: self.hotkeyPressed('Ctrl+S'), 'Save Note'),
+			    ('Ctrl+N',         lambda: self.hotkeyPressed('Ctrl+N'), 'Create Note'),
+			    ('Ctrl+K',         lambda: self.hotkeyPressed('Ctrl+K'), 'Close Note'),
+			    ('Ctrl+R',         lambda: self.hotkeyPressed('Ctrl+R'), 'Reply to Note'),
+			    ('Ctrl+G',         lambda: self.hotkeyPressed('Ctrl+G'), 'Context dependent'),
+			    #('Ctrl+E',        lambda: self.hotkeyPressed('Ctrl+E'), 'Context dependent'),
+			    #('Ctrl+D',        lambda: self.hotkeyPressed('Ctrl+D'), ''),
 
-				('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
-				('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
+			    ('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
+			    ('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
 
-				('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
-				('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),
-				('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+			    ('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
+			    ('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),
+			    ('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 			]
 
 			# hotkey actions
@@ -544,7 +566,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			text += '</table>'
 			from qshot.qt.widgets.dialogs import TextDialog
 			self.textWindow = TextDialog(self, text, 'Help',
-										 html=True, width=680, height=860)
+			                             html=True, width=680, height=860)
 			self.textWindow.show()
 
 	def _afterLoad(self, data):
@@ -556,12 +578,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def __pages(self): pass
 
-	def setProject(self, project=None, setPage=True):
-		self.pageLoader._setProject(project, setPage)
+	def setProject(self, project=None, setPage=True, figureItOut=False):
+		self.pageLoader._setProject(project, setPage, figureItOut)
 
 	def setPage(self, pageType, project=None, setProject=True,
-				after_switch_args=None, add_to_history=True, clear=False,
-				select_initial_entity=None, caller='MainWindow', newStyleCustomPage2017=False):
+	            after_switch_args=None, clear=False,
+	            caller='MainWindow', newStyleCustomPage2017=False):
 		kwargs = locals().copy(); del(kwargs['self'])
 		project = project or self.project
 		# Hacks for library projects that should only have a single page
@@ -593,6 +615,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def reloadPage(self, reloadScripts=False):
 		self.pageLoader._reloadPage()
+
+	def showAdmin(self, onOff=None):
+		if onOff is None:
+			self._admin = not self._admin
+		self.pageLoader._showAdmin(self._admin)
 
 	# ==========================================================================
 
@@ -630,10 +657,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		else:
 			self.app.shutdown()
 			event.accept()
-			if 'profile' not in sys.argv \
-			   and 'coverage' not in sys.argv\
-			   and 'python' in qshot.EXECUTABLE:
-				sys.exit(0)
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False):
@@ -656,7 +679,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def gridSelectionChangedSlot(self, gridSelectionData):
 		self.statusbar_contents.setStatusbarInfo(gridSelectionData[qgconst.SL_PAGE],
-												 gridSelectionData[qgconst.SL_ROWDATA])
+		                                         gridSelectionData[qgconst.SL_ROWDATA])
 
 	# ==========================================================================
 	def __commands(self): pass
@@ -695,8 +718,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			toPage = args.pop('page')
 			if 'textSearch' in args:
 				page = self.setPage(toPage, args.pop('project'),
-									setProject = True, clear = True,
-									after_switch_args = {'cancel_initial_load': True})
+				                    setProject = True, clear = True,
+				                    after_switch_args = {'cancel_initial_load': True})
 				page.setTextSearch(text=args.pop('textSearch'), **args)
 
 		elif what in ('jump_to2', 'setSelectedSequences'):
@@ -719,13 +742,16 @@ class QshotWindow(qtwindow.FunkyWindow):
 					statuses.extend(statuslist)
 				statuses = list(set(statuses))
 
-				conditions = [['projectname', 'is', [projectname]],
-							  ['step', 'is', list(steps_statuses.keys())],
-							  ['status', 'is', statuses],
-							  ['link_type','is', entity_type]]
-				page.load({'conditions': {'conditions': conditions,
-										  'operator': 'and'},
-						   'operator': 'and'})
+				conditions = [
+				    ['projectname', 'is', [projectname]],
+				    ['step', 'is', list(steps_statuses.keys())],
+				    ['status', 'is', statuses],
+				    ['link_type', 'is', entity_type],
+				]
+				page.load({
+				        'conditions': {'conditions': conditions, 'operator': 'and'},
+				        'operator': 'and',
+				    })
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
@@ -749,9 +775,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self.setFontSize(args)
 
 		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
-					  c.EXPORT_FREDSFUNKYFLYER):
+		              c.EXPORT_FREDSFUNKYFLYER):
 			entities = (page._pageSelectedEntities()
-						if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
+			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
 			import qshot.commands
 			qshot.commands.export_webpage(what, entities, **args)
 
@@ -763,18 +789,33 @@ class QshotWindow(qtwindow.FunkyWindow):
 				warnings.warn('set_dirty not implemented on hidden pages')
 
 		elif what in ('after_take_edited',
-					  'after_shoot_finished','after_shoot_approved'):
+		              'after_shoot_finished','after_shoot_approved'):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 
-		elif what=='runClickTest':
-			self.gui._toggleClickTestWidget(True)
-		elif what=='runGalleryTest':
-			import qshot.gui._qt_tests as qttests
-			qttests.runGalleryTest(self)
+		elif what in ('runAllPageTests',
+		              'runPageTests',
+		              'runClickTest',
+		              'runGalleryTest',
+		              'runEditTest'):
+			self.runTest(what, True)
+
+		elif what=='stopRunningTests':
+			self.runTest('', False)
+
 		elif what=='_showPlayerPopup':
 			self._showPlayerPopup(**args)
+
+		elif what=='showCreateProject':
+			from qshot.entities.project.form import create_project_form
+			create_project_form.dialog_factory(self)
+
+		elif what=='setProjectFromSelection':
+			if args['selected']:
+				ent = args['selected'][0]
+				self.pageLoader._setProject(ent, setPage=False, figureItOut=True)
 		else:
+
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
@@ -796,7 +837,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
 		except:
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
-												forceHack=True)
+			                                    forceHack=True)
 
 		if not moviepath:
 			self.showPopup('Could not find movie', 2000)
@@ -804,15 +845,15 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if 'python' not in qshot.EXECUTABLE:
 			self.showPopup('QuickPlay not available in %s'
-						   % qshot.EXECUTABLE.capitalize(), 2000)
+			               % qshot.EXECUTABLE.capitalize(), 2000)
 			return
 
 		if not player:
 			from qshot.qt.mediaviewer.vlc import quickplay
 			player = self.quickPlayDialog \
-				= quickplay.PopupPlayer(self.window(), self.app)
+			    = quickplay.PopupPlayer(self.window(), self.app)
 			self.pageManager.signal_gridSelectionChanged.connect(
-				lambda *x: player._parentSelectionChanged(*x))
+			    lambda *x: player._parentSelectionChanged(*x))
 
 			def playerClosed():
 				#self.quickPlayDialog.deleteLater()
@@ -821,6 +862,46 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		player.setEntities(entities, selected, force=True)
 		player.show()
+
+	def runTest(self, what, state=None):
+		from qshot.gui import _qt_tests
+		#reload(_qt_tests)
+		what = what.lower()
+		self.gui.testRunningWIdget.setVisible(state)
+		self.gui.testInfoLabel.setText('')
+		self.gui.clickalotLabel.setText("Running Tests")
+		if state:
+			if 'allpage' in what:
+				def cb(text):
+					self.gui.testInfoLabel.setText(text)
+				QtGui.qApp.RUNNING_QTEST = 'page'
+				_qt_tests.runAllPageTests(self, callback=cb)
+				self.showInfo('Finished page tests')
+
+			elif 'page' in what:
+				QtGui.qApp.RUNNING_QTEST = 'singlePage'
+				_qt_tests.doPageTest(self.page())
+
+			elif 'edit' in what: # old and broken
+				QtGui.qApp.RUNNING_QTEST = 'edit'
+				self.gui.clickalotLabel.setText('Running Edit Tests')
+				_qt_tests.editColumnTest(self)
+
+			elif 'click' in what: # hidden from user
+				QtGui.qApp.RUNNING_QTEST = 'click'
+				self.gui.clickalotLabel.setText("Sir Click'a Lot")
+				_qt_tests.clickGridTest(self, 9999999)
+
+			elif 'gallery' in what: # hidden from user
+				QtGui.qApp.RUNNING_QTEST = 'click'
+				self.gui.clickalotLabel.setText("Gallery Test")
+				_qt_tests.runGalleryTest(self)
+
+
+			# Call this method again to remove test gui
+			self.runTest('', False)
+		else:
+			QtGui.qApp.RUNNING_QTEST = False
 
 
 class PageLoader(object):
@@ -842,12 +923,24 @@ class PageLoader(object):
 		except ImportError:
 			pass # Doesn't matter at all if it fails
 
-	def _setProject(self, project=None, setPage=True):
+	def toggleAdmin(self, onOff):
+		if onOff:
+			self._setPage('Project')
+		else:
+			self._setPage('Overview')
+
+	def _showAdmin(self, onOff):
+		if onOff:
+			self._setPage('Project')
+		else:
+			self._setPage('Overview')
+
+
+	def _setProject(self, project=None, setPage=True, figureItOut=False):
 		w = self.w
 		if not project:
-			# Should use sys.argv, but not supported yyet by QLaunch
-			project = os.getenv('PROJECTNAME',
-								w.config_global['initial_project'])
+			# Should use sys.argv, but not supported yet by QLaunch
+			project = os.getenv('PROJECTNAME', w.config_global['initial_project'])
 
 		if isinstance(project, basestring):
 			try:
@@ -855,53 +948,83 @@ class PageLoader(object):
 			except:
 				# Requested project doesn't actually exist. Maybe user spelled it wrong.
 				project = qshot.config.projects.default_projects['default']
+
+		elif figureItOut:
+			selected = project
+			project = None
+			# if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
+			# Switch  project based on which entity is selected
+			if 'project' in selected:
+				project = qshot.api.ProjectCache.get(selected['project'])
+			elif selected['entity_type'] == 'Project':
+				project = selected
+			elif selected['entity_type'] in self.pm.pages['autoSwitchProject']:
+				project = (
+					selected.get('project_id')
+					or selected.get('projectname')
+					or selected.get('project_id')
+				)
+				if project:
+					project = qshot.api.ProjectCache.get(project)
+			if not project:
+				return
+
 		self._log.debug('Set project: %s' % project['code'])
 
-		if  'config' not in project:
+		if 'config' not in project:
 			# Happens to qshot_testproject, for example. 2019-05-27
 			self._log.warn("BUG SHITBANG 2015-04-12 - project['config'] MISSING!!")
-			project['config'] = {} #
+			project['config'] = {}  #
 		w.projectname = project['code']
 		w.project = project
 
-		w.gui._updateProjectButton(project)
+		w.gui._updateProjectButton(project, setIcon=not figureItOut)
 		w.gui.projectBar.projectChanged(project)
 		if hasattr(w, 'qlaunch'):
 			w.qlaunch.gui.projectMenuButton.setProject(project)
 
 		if setPage:
-			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
+			# self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
 			currentPage = self.pm.currentPage()
 
 			if currentPage is None:
 				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
 			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
-										   'Note', 'User', 'Help', 'Ticket'):
+			                               'Note', 'User', 'Help'):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
-				self._log.nag("Don't set project specific page") # single page (use setting)
+				self._log.nag(
+					"Don't set project specific page"
+				)  # single page (use setting)
 			else:
 				self._log.nag("Set project specific page")
 				self._setPage(currentPage.page_type, project)
 
-	def _setPage(self, pageType, project=None, setProject=True,
-				 caller='PageLoader', addToHistory=True,
-				 newStyleCustomPage2017=False, **kwargs):
-		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
 
+	def _setPage(self,
+				 pageType, # type: str
+				 project = None, # type: str | int | dict | CahcedProject | projectEntity
+				 setProject = True,
+				 caller = 'PageLoader',
+				 addToHistory = True,
+				 newStyleCustomPage2017 = False,
+				 **kwargs
+				 ):
+		self._log.debug(
+			'Set page: %s/%s' % (pageType, project['code'] if project else None)
+		)
 		if qshot._QPROJECT:
-			if pageType=='ProjectsMain':
+			if pageType in ('ProjectsMain', 'Admin'):
 				pageType = 'Project'
-			if pageType=='activities':
-				pageType = 'Qa_activities'
-			self.w.gui.toggleBar(pageType in qproject.ENTITY_TYPES)
+			self.w._admin = pageType in qproject.ENTITY_TYPES
+			self.w.gui.projectBar.toggleAdminBar(self.w._admin)
 
-		if pageType=='PlayItem':
-			pageType = 'Playlist' # PlayList/PlayItem hack #93810
+		if pageType == 'PlayItem':
+			pageType = 'Playlist'  # PlayList/PlayItem hack #93810
 
-		if caller=='PagesMenu':
+		if caller == 'PagesMenu':
 			self.w.gui.projectBar.setCheckedLink('Pages', True)
 		else:
 			self.w.gui.projectBar.setCheckedLink(pageType, True)
@@ -910,20 +1033,20 @@ class PageLoader(object):
 			# TODO: When adding standalone pages, project should be set to False
 			project = self.w.project
 
-		if isinstance(project, basestring) and project!='Help':
+		if isinstance(project, basestring) and project != 'Help':
 			project = CONFIG.default_projects['NO_PROJECT']
 
 		if setProject:
 			self._setProject(project, setPage=False)
 
-		if pageType=='Skattefunn':
-			self.w.gui._updateProjectButton(None, icon=qicons._stupidIcon())
-		elif pageType in ('QClock', 'TaskWork', 'Work', 'Qa_activities', 'Qa_hours'):
-			self.w.gui._updateProjectButton(None, icon=qicons.launcher.clock)
+		if pageType in qicons.qproject:
+			self.w.gui._updateProjectButton(
+				project=None, icon=qicons.qproject[pageType]
+			)
 
-		page = self.pm.setPage(project, pageType, caller=caller+'/PageLoader._setPage',
-							   newStyleCustomPage2017=newStyleCustomPage2017,
-							   **kwargs)
+		page = self.pm._mainPagesSetPage(
+			project, pageType, newStyleCustomPage2017 = newStyleCustomPage2017, **kwargs
+		)
 
 		if page not in (None, False) and addToHistory and hasattr(self, 'history'):
 			self.history.add(pageType, project)
@@ -952,14 +1075,14 @@ class PageLoader(object):
 			page.reloadGridFromPage('setDirtyPage', busyCursor=False)
 
 	def _setInitialPage(self):
-		try:
+		def do_it():
 			page = self.w.config_global.get('initial_page')
 			self._log.debug(page)
 			# go straight to note page if any new ones
 			##if w.gui._note_count[1]:
-			##	if page!='Help':
-			##		page = 'Note'
-			##	#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+			##    if page!='Help':
+			##        page = 'Note'
+			##    #self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
 
 			if 'rv' in sys.executable:
 				page = 'Shot'
@@ -975,23 +1098,30 @@ class PageLoader(object):
 			if page in ('emptyWidget', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
+			_SPLASHSCREEN._showSplashMessage('Build %s page' % page)
 			self._setPage(page)
-		except Exception as err:
-			# Something went wrong, so just show the default page This method
-			# cannot be allowed to fail, as the entire gui will fail to load then
-			self._log.exception(err)
-			self._setPage('Help')
 
-			if qshot.DEBUGMODE:
-				six.reraise(*sys.exc_info())
+		if qshot.USERNAME=='jo.jurgens':
+			do_it()
+		else:
+			try:
+				do_it()
+			except Exception as err:
+				# Something went wrong, so just show the default page This method
+				# cannot be allowed to fail, as the entire gui will fail to load then
+				self._log.exception(err)
+				self._setPage('Help')
+
+				if qshot.DEBUGMODE:
+					six.reraise(*sys.exc_info())
 
 	def toggleProject(self, *x):
 		self._log.debug('')
 		default = qshot.api.ProjectCache.get(
-			CONFIG.default_projects['default']) # dbconfig
+		    CONFIG.default_projects['default']) # type: qshot.api.CachedEntity # dbconfig
 
 		alternate = qshot.api.ProjectCache.get(
-			CONFIG.default_projects['alternate'])
+		    CONFIG.default_projects['alternate']) # type: qshot.api.CachedEntity
 
 		if self.w.projectname not in (default['code'], alternate['code']):
 			self._setProject(default)
@@ -1010,11 +1140,11 @@ class PageLoader(object):
 		toPage = args.pop('jumpToPage', args.pop('page', self.w.page().page_type))
 		project = args.pop('project')
 		page = self._setPage(toPage, project,
-							 setProject = True,
-							 clear = True,
-							 after_switch_args = {
-								 'cancel_initial_load': True
-							 })
+		                     setProject = True,
+		                     clear = True,
+		                     after_switch_args = {
+		                         'cancel_initial_load': True
+		                     })
 
 		if what in ('setSelectedSequences',):
 			page.setSelectedSequences(**args)

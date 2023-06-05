@@ -3,9 +3,12 @@ from qshot import loggers
 
 from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu
+import qshot.entities.taskwork.page.taskwork_datatree as datatree
+
 import qshot
 import qshot.gui.pages.entity_page as entity_page
 from qshot import loggers
+from qshot.gui.info import taskworkSummaryJallaballa
 
 class Page(entity_page.EntityPage):
 	page_type = 'TaskWork'
@@ -14,13 +17,49 @@ class Page(entity_page.EntityPage):
 	_config_overrides = {
 	    'pageConfig2017': {
 	        'has_sidebar': True,
-	        'sidebar_width': 300
+	        'sidebar_width': 300,
+
+            'rightTabs2023': [
+                #(
+                #    'Form',
+                #    {
+                #        'class': form.Form,
+                #        'trf_pageType': 'TaskGroup',
+                #        'trf_hello': 'f3fqf',
+                #        'code': 'version',
+                #        'name': 'Form',
+                #        'icon': 'qicons.actions.edit_document',
+                #    },
+                #),
+                (
+                    'Data',
+                    {
+                        'class': datatree.SearchListWidget,
+                        'trf_pageType': 'Position',
+                        'trf_hello': 'f3fqf',
+                        'code': 'version',
+                        'name': 'Data',
+                        'icon': "qicons.actions.edit_document",
+                    },
+                ),
+            ],
 	    },
 
 	    c.PAGE_CLASSES: {
 	        c.QGRID_MENU: menu.ViewContextMenu
 	    },
 	}
+	def _init_slots_after_build(self):
+		super(Page, self)._init_slots_after_build()
+
+		self.pageGrid.signal_gridSelectionChanged.connect(self.gridSelectionChanged)
+		self.pageGrid.signal_dataLoaded.connect(self.gridSelectionChanged)
+
+	def gridSelectionChanged(self, selectionData):
+		if not self.config_page.is_subtab:
+			text = taskworkSummaryJallaballa(self.entities(), self.selectedEntities())
+			self.toolBar.summaryLabel.setText(text)
+
 	def _command_delegator(self, what, args):
 		if what=='submit_to_qore':
 			from qshot.apps.qclock_old.qclock_gui import submit_to_core
@@ -67,6 +106,8 @@ class Page(entity_page.EntityPage):
 				##self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+
 
 
 if __name__=='__main__':

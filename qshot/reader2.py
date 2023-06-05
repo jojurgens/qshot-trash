@@ -133,6 +133,32 @@ if 1:
 			#week_start = qshot.helpers.days_in_week(2022, this_week)[0]
 			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
+		##elif entity_type=='TaskWork':
+		##	from qshot.apps.qclock.api.taskworks import _get_qs_hours
+		##	twhack = _get_qs_hours(qshot_filters=filters, raw_data=True)
+		##	for row in twhack:
+		##		row['entity_type'] = 'TaskWork'
+		##		row['projectname'] = row['project.code']
+		##		row['project'] = {
+		##			k.split('.')[1]: v
+		##			for k, v in row.items() if k.startswith('project.')
+		##		}
+		##	return twhack
+		elif entity_type=='TaskGroup':
+			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
+			return get_taskgroups_with_filters(filters)
+
+		elif entity_type=='UserService':
+			from qshot.apps.qproject.queries import get_userservices
+			return get_userservices(filters)
+
+		elif entity_type=='ProjectService':
+			from qshot.apps.qproject.queries import get_projectservices
+			return get_projectservices(filters)
+
+		elif entity_type=='SoftwareAssignment':
+			from qshot.apps.qproject.queries import get_software_assignments
+			return get_software_assignments(filters)
 
 		# OTHERS
 		else:
@@ -222,7 +248,7 @@ def get_seqnames(project, task_status='',
 		for q in seqs:
 			status = config_tasks.STATUSES.get(q['status'])
 			ordered.append([status.weight, q])
-		seqs = [x[1] for x in sorted(ordered)]
+		seqs = [x[1] for x in sorted(ordered, key=lambda x: x[0])]
 	elif order_by not in ('code','name','',None):
 		seqs = sorted(seqs, key=lambda x: x[order_by])
 	#   FIXME: Human sort seqs by name

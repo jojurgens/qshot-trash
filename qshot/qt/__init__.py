@@ -335,10 +335,13 @@ class NoCrashThread(QtCore.QThread):
 
 		from qshot.qt import QtCore
 
+from fnmatch import fnmatch
 _DISPLAYED_WARNINGS = {}
 def _patch_qt_logging():
 	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
-
+	SKIP = [
+		'*known incorrect sRGB profile*',\
+	]
 	def installMessageHandler():
 		"""Qt logging - so that we can set breakpoints on Qt warnings"""
 		def messy(mode, context, message):
@@ -363,8 +366,9 @@ def _patch_qt_logging():
 					_DISPLAYED_WARNINGS[key] = 1
 
 			if _qshot.DEBUGMODE or _qshot.EXECUTABLE != 'python':
-				print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
-												  context.line, context.file))
+				if not any ([fnmatch(message, x) for x in SKIP]):
+					print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
+													  context.line, context.file))
 
 		if hasattr(QtCore, 'qInstallMessageHandler'):
 			QtCore.qInstallMessageHandler(messy)

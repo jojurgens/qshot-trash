@@ -26,7 +26,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	_default_columns_settings = {
 	    'order': [
 			'important',
-			'version',
+			#'version',
 			'category_number',
 			'category_label',
 			'label',
@@ -34,17 +34,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'qshot_type',
 			'asset_type',
 			'step',
+			'taskgroup_count',
 			'description',
 
 		],
 	    'labels': {
-			'important': 'Main',
+			'important':       'Main',
 			'category_number': 'Category\nNumber',
-			'category_label': 'Category\nLabel',
-			'number': 'Nfi\nNumber',
-			'qshot_type': 'Qshot\nType',
-			'asset_type': 'Asset\nType',
-			'qvisten_custom': 'Qvisten\nCustom',
+			'category_label':  'Category\nLabel',
+			'number':          'Nfi\nNumber',
+			'qshot_type':      'Qshot\nType',
+			'asset_type':      'Asset\nType',
+			'qvisten_custom':  'Qvisten\nCustom',
 			'taskgroup_count': 'Activity\nCount',
 	    },
 		#'hidden':
@@ -74,7 +75,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		#'delegates': {
 		#	'code': CodeDelegate
 		#},
-		'audit': ['id', 'fm']
+		'audit': ['id', 'fm'],
+		#'editable': ['description']
 	}
 
 
@@ -88,7 +90,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		settings = self._default_columns_settings
 		labels   = settings.get('labels', {})
-		editable = settings.get('editable', {})
+		editable = settings.get('editable', [])
 		order    = settings.get('order', [])[:]
 		widths   = settings.get('widths', {})
 		hidden   = settings.get('hidden', [])
@@ -128,7 +130,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				hidden = colname in hidden or audit,
 				width = widths.get(colname, 60),
 				datatype = datatypes[colschema['type']],
-				editable = editable.get(colname),
+				editable = editable==[] or colname in editable, # stupid
 				headerToolTip = docstrings.get(colname, ''),
 				columnGroup = 'Auditing' if audit else None,
 				cellDelegateClass = settings.get('delegates', {}).get(colname)

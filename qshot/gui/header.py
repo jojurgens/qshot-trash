@@ -1,34 +1,41 @@
-from __future__ import print_function, absolute_import, division
+from __future__ import division
 
-import os, time, sys
-import qshot
+import os
+import sys
+import time
+
 import _qshot_bootstrap
-from qshot import Path
-from qshot import loggers
-from qshot.lib import qdebug
-from qshot.lib.qdebug import widgets as qdebug_widgets
+import qshot
 import qshot.application
-import qshot.qt.qthelpers as qth
-import qshot.qt.style as qtstyle
-import qshot.qt.widgets
+import qshot.config as qsconfig
+import qshot.core
+import qshot.filesys.stuff as fsstuff
+import qshot.gui.custom_pages as custom_pages
+import qshot.gui.info as info
+import qshot.gui.menus as menus
+import qshot.gui.misc as misc
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.config as qsconfig
-import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
+import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.filesys.stuff as fsstuff
-import qshot.gui.misc as misc
-import qshot.gui.info as info
-import qshot.gui.custom_pages as custom_pages
-import qshot.core
-import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
-import qshot.gui.menus as menus
-
+import qshot.qt.style as qtstyle
+import qshot.qt.widgets
+from qshot.apps import qproject
+from qshot import Path
+from qshot import loggers
+from qshot.lib.qdebug import widgets as qdebug_widgets
+from qshot.qsix import unicode, basestring
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
-from qshot.qsix import unicode
-from qshot.qsix import basestring
+
+if qsconfig.QPROJECT_HEADER:
+	import qshot.ui.qshot_header3_ui as qshot_header_ui
+else:
+	import qshot.ui.qshot_header2_ui as qshot_header_ui
+
 LOG = loggers.getLogger(__name__)
+_STUPID_CSS_CRAP = False
+_DISABLE_HEADER_ON_PAGE_SWITCH = False
 
 _debugButtons = qshot.DEBUGMODE
 _moreDebugButtons = False
@@ -47,7 +54,7 @@ _OPTIONS = {
     'note_count_thread': False
 }
 
-class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, parent, APPX):
@@ -67,6 +74,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.projectBar = ProjectNavBar(self)
 		# Hide bunch'a buttons
 		self.projectBar.projectChanged(None)
+		self.projectBar.toggleAdminBar(False)
 
 	def parent(self):
 		return self._parent
@@ -88,15 +96,16 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config_dark.QIcon)
 
 	def setActive(self, state):
-		LOG.nag(str(state))
-		self._active = state
-		if not state:
-			self.widget.setCursor(Qt.BusyCursor)
-			self.widget.setEnabled(False)
-			QtCore.QTimer.singleShot(3000, lambda: self.setActive(True))
-		else:
-			self.widget.setEnabled(True)
-			self.widget.setCursor(Qt.ArrowCursor)
+		if _DISABLE_HEADER_ON_PAGE_SWITCH:
+			LOG.nag(str(state))
+			self._active = state
+			if not state:
+				self.widget.setCursor(Qt.BusyCursor)
+				self.widget.setEnabled(False)
+				QtCore.QTimer.singleShot(3000, lambda: self.setActive(True))
+			else:
+				self.widget.setEnabled(True)
+				self.widget.setCursor(Qt.ArrowCursor)
 
 	def setupUi(self, parent):
 		super(Header, self).setupUi(parent)
@@ -106,8 +115,10 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		# Disabled release notes popup. Need to figure out a better way
 		self.releaseNotesWidget.hide()
 
-		self.clickAlotWidget.hide()
-		self.clickTestStopButton.clicked.connect(lambda: self._toggleClickTestWidget(False))
+		self.testRunningWIdget.hide()
+		self.testStopButton.clicked.connect(
+			lambda: self.signal_command.emit('stopRunningTests', {})
+		)
 
 		self._setupLoginButton()
 		self._addProjectMenu()
@@ -119,7 +130,8 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		self._addButtons()
 		self._setupWindowDragging()
-		self._setStyleSheet()
+		if not _STUPID_CSS_CRAP:
+			self._setStyleSheet()
 		self._setupMenuBar()
 		self._addDatabaseInfo()
 		self._addGitInfo()
@@ -129,48 +141,41 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			self.loginButton.userSelectedSignal.connect(lambda x: self.set_note_count())
 		except:
 			pass
-		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
 		#self._setup_noteCountLabel()
-		self.toggleBar(qproject=False)
 		self.widget.setMaximumHeight(100)
+		if not _STUPID_CSS_CRAP:
+			def qt5_being_stupid(event):
+				self._stupidButtonStyleSheetFix()
+				QtGui.QWidget.showEvent(self.widget, event)
+			self.widget.showEvent = lambda event: qt5_being_stupid(event)
 
-		def qt5_being_stupid(event):
-			self._stupidButtonStyleSheetFix()
-			QtGui.QWidget.showEvent(self.widget, event)
-		self.widget.showEvent = lambda event: qt5_being_stupid(event)
+	if not _STUPID_CSS_CRAP:
+		def _stupidButtonStyleSheetFix(self):
+			mainHeaderButtons = [self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages]
+			if not qsconfig.QPROJECT_HEADER:
+				mainHeaderButtons.extend([self.pageLink_Project,
+										  self.pageLink_User])
 
-	def _stupidButtonStyleSheetFix(self):
-		for butt in (self.pageLink_Project, self.pageLink_User,
-					 self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages):
-			butt.setAutoFillBackground(True)
-			butt.setStyleSheet("""
-                     QPushButton{
-                          color:rgb(74,74,74);
-						  background-color: rgb(245,245,245);
-						  border: 0px solid transparent;
-                      }
-                      QPushButton:hover{
-                          color:orange;
-                      }
-                      QPushButton:checked{
-                          color: blue;
-                      }
-                      QPushButton:focus:pressed {
-                           color:orange;
-                      }
-				""")
-
-	def toggleBar(self, qproject=False):
-		if qsconfig.QPROJECT_HEADER is False:
-			self.subTopBar_qproject.hide()
-		else:
-			qprojectCurrent = self.subTopBar_qproject.isVisible()
-			self.subTopBar.setVisible(not qproject)
-			self.subTopBar_qproject.setVisible(qproject)
-			if not qproject and qprojectCurrent:
-				QtGui.QApplication.processEvents()
+			for butt in mainHeaderButtons:
+				butt.setAutoFillBackground(True)
+				butt.setStyleSheet("""
+	                     QPushButton{
+	                          color:rgb(74,74,74);
+							  background-color: rgb(245,245,245);
+							  border: 0px solid transparent;
+	                      }
+	                      QPushButton:hover{
+	                          color:orange;
+	                      }
+	                      QPushButton:checked{
+	                          color: blue;
+	                      }
+	                      QPushButton:focus:pressed {
+	                           color:orange;
+	                      }
+					""")
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -228,14 +233,14 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		if count_new:
 			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet(qtstyle.STYLESHEET.noteCountLabel)
+			self.noteCountLabel.set StyleSheet(qtstyle.STYLESHEET.noteCountLabel)
 			self.noteCountLabel.show()
 
 		elif all_notes:
 			count_notes = [n for n in all_notes if n['type'] == 'todo']
 			if count_notes:
 				self.noteCountLabel.setText('%i'%len(count_notes))
-				self.noteCountLabel.setStyleSheet(colo)
+				self.noteCountLabel.set StyleSheet(colo)
 				self.noteCountLabel.show()
 	"""
 
@@ -371,8 +376,10 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			warnings.append('SQLITE')
 
 		if qshot.database_config().test_db:
-			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
-						                      'font-weight:bold; text-align:right')
+			self.test_db_warning.setStyleSheet(
+				'color:red; font-size:20; '
+				'font-weight:bold; text-align:right'
+			)
 			self.test_db_warning.setText(' - '.join(warnings))
 		#else:
 		#	self.test_db_warning.setText('database: %s' % qshot.database_config().hostname)
@@ -451,29 +458,38 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
-	def _setStyleSheet(self):
-		LOG.nag('')
-		headerStyle = qtstyle.STYLESHEET.headerStyle
-		self.top_navBar_scrollArea.setStyleSheet(headerStyle('header')) # qtstyle
-		self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
+	if not _STUPID_CSS_CRAP:
+		def _setStyleSheet(self):
+			LOG.nag('')
+			headerStyle = qtstyle.STYLESHEET.headerStyle
+			self.top_navBar_scrollArea.setStyleSheet(headerStyle('header')) # qtstyle
+			self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
 
-		for k, widget in self.__dict__.items():
-			if isinstance(widget, QtGui.QPushButton)\
-			   and widget.whatsThis() == 'top':
-				widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
-		self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
+			for k, widget in self.__dict__.items():
+				if isinstance(widget, QtGui.QPushButton)\
+				   and widget.whatsThis() == 'top':
+					widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
+			self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
 
-		# This makes ToolButton menu dark when torn off:
-		self.top_navBar_scrollAreaWidgetContents\
-			.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
-				           .format(*qtstyle.Colors.window))
+			# This makes ToolButton menu dark when torn off:
+			self.top_navBar_scrollAreaWidgetContents\
+				.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
+					           .format(*qtstyle.Colors.window))
 
-	def _updateProjectButton(self, project, icon=None, showCow=True):
+
+	def _updateProjectButton(self, project, icon=None, showCow=True, setIcon=True):
+		if project:
+			self.projectMenu.setProject(project, blockSignals=True)
+		if not setIcon:
+			return
+
 		if project:
 			LOG.nag(project['code'])
 			if project['code'] in ('qshot_test_project', 'momme'):
 				if not hasattr(self, 'movieLabel'):
-					self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
+					self.movieLabel = QTextMovieLabel(
+						'', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64
+					)
 					self.verticalLayout_4.insertWidget(0, self.movieLabel)
 				self.movieLabel.show()
 				self.logoButton.hide()
@@ -485,10 +501,9 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 					self.movieLabel.hide()
 					self.logoButton.show()
 
-			self.projectMenu.setProject(project, blockSignals=True)
-
 		if not icon:
 			import qshot.api.project as api_project
+
 			icon = api_project.get_project_logo(project['code'])
 		if icon:
 			if isinstance(icon, qicons.Icon):
@@ -498,17 +513,44 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 
-	def _toggleClickTestWidget(self, state=None):
-		if state is None:
-			state = self.clickAlotWidget.isVisible()
 
-		self.clickAlotWidget.setVisible(state)
-		QtGui.QApplication.processEvents()
-		if not state:
-			del QtGui.qApp.RUNNING_CLICKTEST
-		else:
-			from qshot.gui import _qt_tests
-			_qt_tests.clickGridTest(self.parent(), 9999999)
+
+# FixMe: SHow admin or project menu depending on whats clicked
+"""
+class _AdminMenu(QtGui.QMenu):
+	def __init__(self, parent, header):
+		super(_AdminMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		self._header = header
+
+		from qshot.apps.qproject import SIMPLE_PAGES_CONFIG
+		for entry in SIMPLE_PAGES_CONFIG:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(
+			        self, '    ' + entry['name'],
+			        lambda x, typ=entry['entity_type']:  self._setPageHack(typ, None),
+			        entry['icon'].QIcon
+			    )
+		self.addSeparator()
+
+	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
+		from  qshot.gui import main_pages
+		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
+		   and project and project['code'] not in ('qvisten_assets', 'all_versions'):
+			qshot.RAISE_HELL('Not a standalone page')
+			return
+
+		# Yeah, I know. Use signals for this
+		self._header._parent.setPage(pageType, project,
+		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header.pageLink_Pages.setChecked(True)
+"""
+
+class ProjectNavBarWidget(QtGui.QFrame):
+	pass
 
 
 class ProjectNavBar(object):
@@ -523,38 +565,91 @@ class ProjectNavBar(object):
 		def _projectSelected(self, project, icon):
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
-	def __init__(self, header):
+		headerProjectMenuChanged = QtCore.pyqtSignal(object, str)
+		def _projectSelected(self, project, icon):
+			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
+
+	def __init__(self,
+				 header # type: qshot.gui.header.Header
+				 ):
 		self._header = header
 		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
-		self._buttons = {}
+
+		self._mainHeaderButtons = {
+			'Task': self._header.pageLink_MyTasks,
+			'Note': self._header.pageLink_Note,
+			'pages': self._header.pageLink_Pages,
+		}
+		if qsconfig.QPROJECT_HEADER:
+			self._mainHeaderButtons['admin'] = self._header.adminButton
+		else:
+			self._mainHeaderButtons['Project'] = self._header.pageLink_Project
+			self._mainHeaderButtons['User'] = self._header.pageLink_User
+
+		self._entityButtons   = {}
+		self._qprojectButtons = {}
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				self._buttons[pageType] = widget
-				widget.clicked[bool].connect(lambda x, t=pageType: \
-					                         self._mainWindow.setPage(t))
-				widget.contextMenuEvent = lambda event, et=pageType,  b=widget: \
+				if qsconfig.QPROJECT_HEADER and pageType in qproject.ENTITY_TYPES:
+					self._qprojectButtons[pageType] = widget
+				else:
+					self._entityButtons[pageType] = widget
+
+				widget.clicked[bool].connect(
+					lambda x, t=pageType: self._mainWindow.setPage(t)
+				)
+				widget.contextMenuEvent = (
+					lambda event, et=pageType, b=widget:
 					self.contextMenuEvent(et, event, widget)
-		self.__dict__.update(self._buttons)
+				)
+
+		if hasattr(self._header, 'adminButton'):
+			self._header.adminButton.clicked.connect(
+				lambda: self._mainWindow.showAdmin()
+			)
+
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
 
+##		def qt5_being_stupid(event):
+##			self._stupidStyleSheetFix()
+##			QtGui.QWidget.showEvent(self._header.widget, event)
+##		self._header.widget.showEvent = lambda event: qt5_being_stupid(event)
+
+
 	def _setupProjectMenu(self):
-		self._projectMenu = self._ProjectMenuHackbang(self._header.centralwidget, None)
+		self._projectMenu = self._ProjectMenuHackbang(self._header.subTopBar, None)
 		self._projectMenu.headerProjectMenuChanged.connect(self.switchSHIT)
 
+	#def _setupAdminMenu(self):
+	#	for w in (self._header.adminButton, self._header.subTopBar_qproject):
+	#		menu = _AdminMenu(w, None)
+
 	def _setupPageButtonMenu(self):
-		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
-		                                    self._header)
+		menu = custom_pages.CustomPagesMenu(
+			self._header.pageLink_Pages,
+			self._header
+		)
 		self._header.pageLink_Pages.setMenu(menu)
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
 
-		if qshot._QPROJECT:
-			menu = custom_pages.QProjectPagesMenu(self._header.pageButtonMenu,
-												  self._header)
-			self._header.pageLink_qprojectPages.setMenu(menu)
+		if qsconfig.QPROJECT_HEADER:
+			menu = custom_pages.QProjectPagesMenu(
+				self._header.pageLink_qprojectPagesMore,
+				self._header,
+				'more'
+			)
+			self._header.pageLink_qprojectPagesMore.setMenu(menu)
+
+			menu = custom_pages.QProjectPagesMenu(
+				self._header.pageLink_qprojectServicePages,
+				self._header,
+				'services'
+			)
+			self._header.pageLink_qprojectServicePages.setMenu(menu)
 
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)
@@ -562,15 +657,17 @@ class ProjectNavBar(object):
 	def projectChanged(self, project):
 		projectname = (project['code'] if project else None)
 		LOG.nag('projectChanged %s' % projectname)
-		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
-		            'Cut', 'Take', 'Movie', 'Slate', 'Element']
+		hideTabs = [
+			'Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
+			'Cut', 'Take', 'Movie', 'Slate', 'Element'
+		]
 
-		goToHell = (
+		hasMovie = (
 			'2020_for_our_air 2020_partnertrailer accellerator aukrustdoku'
 			' aukrust_preshow elias hakkebakke kardemommeby'
 			' kardemomme_pitch knerten4 knerten5 knutsen knutsen2 kutoppen kutoppen2'
 			' odd olsenbanden_2016 pode reven sabeltann solan2 solan3 traktorbanen').split(' ')
-		if projectname not in goToHell:
+		if projectname not in hasMovie:
 			hideTabs.append('Movie')
 
 		hideOverride = []
@@ -611,6 +708,8 @@ class ProjectNavBar(object):
 		LOG.nag('Show/hide Project navbar buttons %s %s' % (hideTabs, hideOverride))
 
 	def contextMenuEvent(self, entity_type, event, button):
+		if _STUPID_CSS_CRAP:
+			self._stupidStyleSheetFix()
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
 
@@ -623,6 +722,79 @@ class ProjectNavBar(object):
 					v.blockSignals(blockSignals)
 					v.setChecked(k==name)
 					v.blockSignals(False)
+
+	def toggleAdminBar(self, show=False):
+		if show and not qsconfig.QPROJECT_HEADER:
+			self.toggleAdminBar(False)
+			return
+		ui = self._header
+
+		if not hasattr(self._header, 'adminButton'):
+			ui.subTopBar_qproject.setVisible(False)
+			return
+
+		ui.adminButton.setChecked(show)
+		ui.adminButton.setVisible(qsconfig.QPROJECT_HEADER)
+		ui.subTopBar_qproject.setVisible(show)
+		if show:
+			ui.widget.setFixedHeight(129)
+		else:
+			self._mainWindow.setUpdatesEnabled(False)
+			ui.widget.setFixedHeight(100)
+			self._mainWindow.setUpdatesEnabled(True)
+
+	if _STUPID_CSS_CRAP:
+		def _stupidStyleSheetFix(self):
+			import qshot.gui.header as hore
+			reload(hore)
+			hore.FucCSS(self)
+
+def FucCSS(self):
+	reload(qtstyle.STYLESHEET)
+	headerStyle = qtstyle.STYLESHEET.headerStyle
+
+	##for butt in self._mainHeaderButtons.values():
+	##	print(butt.objectName())
+	##	butt.setAutoFillBackground(True)
+	##	butt.setStyleSheet(headerStyle('topButton'))
+
+	for butt in self._entityButtons.values():
+		butt.setAutoFillBackground(True)
+		butt.setStyleSheet(headerStyle('entityTypeButton'))
+
+	for butt in self._qprojectButtons.values():
+		butt.setAutoFillBackground(True)
+		butt.setStyleSheet(headerStyle('entityTypeButton'))
+
+	#self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
+
+	#self._header.menuBar.setStyleSheet(headerStyle('header'))
+	self._header.top_navBar_scrollArea.setStyleSheet(headerStyle('driteFaen'))
+##		self._header.top_navBar_scrollAreaWidgetContents.setStyleSheet(headerStyle('header'))
+##		self._header.subTopBar.setStyleSheet(headerStyle('entityBar'))
+##		self._header.subTopBar.setAutoFillBackground(True)
+##
+####		if hasattr(self._header, 'subTopBar_qproject'):
+####			for w in (
+####				self._header.subTopBar_qproject,
+####				self._header.subTopBar_qproject_scrollArea,
+####				self._header.subTopBar_qproject_widgetContents
+####				):
+####				w.setAutoFillBackground(True)
+####				w.setStyleSheet(headerStyle('adminBar'))
+####			self._header.subTopBar_qproject_widgetContents.setStyleSheet('background-color: green')
+##
+##
+##
+##		self._header.subTopBar_qproject.setStyleSheet('background-color: green')
+##		self._header.subTopBar_qproject.setAutoFillBackground(True)
+##
+##		# This makes ToolButton menu dark when torn off:
+##		self._header.top_navBar_scrollAreaWidgetContents\
+##			.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
+##				           .format(*qtstyle.Colors.window))
+
+
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):

@@ -1,7 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.10.1y'
+__version__ = '3.11.2'
+
 
 try:
 	__major_version__ = __version__[:5]
@@ -23,13 +24,22 @@ FAKE_MAC = MAC or os.getenv('USERNAME') == 'jo.jurgens BALLE'
 if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
 	if os.path.exists(auth_file):
-		with open(os.getenv("HOME") + "/qnameset.txt", "r") as f:
-			USERNAME = f.read()
+		with open(auth_file, "r") as f:
+			USERNAME = f.read().strip()
 	else:
 		USERNAME = ''
+elif FAKE_MAC:
+	auth_file = r"c:\qvisten_pipeline\qnameset.txt"
+	if os.path.exists(auth_file):
+		with open(auth_file, "r") as f:
+			USERNAME = f.read().strip()
+	else:
+		USERNAME = ''
+
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 HOSTNAME = socket.gethostname().lower()
+#USERNAME = 'aase.royset'
 
 # The DEV property enables some experimental functionality, and avoids
 # error catching is some areas, so that bugs are easier to discover. It
@@ -42,8 +52,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME == 'jo.jurgens' and 'dev' in __file__
-
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 # =============================================================================
 
@@ -269,7 +278,7 @@ try:
 			__deploy__ = _k
 			break
 	del _k
-except ImportError:
+except:
 	deploy_config = None
 
 
@@ -299,7 +308,7 @@ def set_sys_path():
 	if __started__:
 		return
 
-	if 'qshot-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
+	if 'qshot'+'-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
 		# Don't do anything here. All paths should have been set by main QShot already
 		import _qshot_bootstrap
 		if not _qshot_bootstrap._STARTED:
@@ -345,6 +354,11 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	as we're completely refactoring how QShot is loaded in Maya
 	"""
 	# daniel gonna loooove this when he sees it!
+	if any([p is None for p in sys.path]):
+		import warnings
+		warnings.warn('sys.path contains None')
+		sys.path = [p for p in sys.path if p] # fuckit, something goes wrong in houdini
+
 	syspath = [p for p in sys.path if 'qshot' not in p.lower()]
 	if os.getenv('QSHOT_DEV')=='1':
 		poopers = [
@@ -534,11 +548,13 @@ def setup_logging(level=0,
 	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 
-def setup_test_environment(username=''):
+def setup_test_environment(username='', sqlite=True):
 	from qshot.sql.database import DatabaseConfig
-	#os.environ['QSHOT_SQLITE'] = 'True'
+	if sqlite:
+		os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
-	DatabaseConfig(sqlite=True).init()
+	DatabaseConfig(sqlite=sqlite).init()
+
 	import qshot.startup
 	user = qshot.startup.create_default_user(name=username)
 
@@ -546,7 +562,11 @@ def setup_test_environment(username=''):
 	e.NO_EVENTS2 = True
 	return user
 
+_BOOTSTRAPPED_SQL = False
 def bootstrap_sqalchemy():
+	global _BOOTSTRAPPED_SQL
+	if _BOOTSTRAPPED_SQL:
+		return
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
 		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 		# So for now, we'll use 0.9.8
@@ -558,8 +578,22 @@ def bootstrap_sqalchemy():
 		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
 		if sqla_path not in sys.path and sys.version_info.major==2:
 			sys.path.insert(1, sqla_path)
+	try:
+		import MySQLdb
+	except:
+		try:
+			import pymysql
+		except:
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+			import pymysql
+		pymysql.install_as_MySQLdb()
+		import MySQLdb
 
 	import sqlalchemy
+	import sqlalchemy.dialects.mysql
+	import sqlalchemy.orm
+	import sqlalchemy.sql
 
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings
@@ -567,7 +601,7 @@ def bootstrap_sqalchemy():
 	if not ('SRE_Pattern' in str(warnings.filters[0][1])
 		        and warnings.filters[0][1].pattern == annoying_warning):
 		warnings.filterwarnings("ignore", message=annoying_warning)
-	return sqlalchemy
+	_BOOTSTRAPPED_SQL = True
 
 def locate_imagemagick():
 	local_dir = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1'

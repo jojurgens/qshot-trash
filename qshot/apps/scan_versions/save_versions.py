@@ -18,17 +18,17 @@ if 0:
 	from qshot.sql.model import Project, Sequence, Shot, Take
 
 @_timing
-def save_versions(projectdir,
-                  filesystem_versions,
-                  db_versions = None,
-                  code = None,
-                  name = None,
-                  layer = None,
-                  step = None,
-                  project = None,
-                  sequence = None,
-                  shot = None,
-                  take = None,
+def save_versions(projectdir, # type: str
+                  filesystem_versions, # type: list[FileSystemVersion]
+                  db_versions = None, # type: list[Version]
+                  code = None, # type: str | None
+                  name = None, # type: str | None
+                  layer = None, # type: str | None
+                  step = None, # type: str | None
+                  project = None, # type: Project
+                  sequence = None, # type: Sequence
+                  shot = None, # type: Shot
+                  take = None, # type: Take | None
                   master = False,
                   rotate = 0,
                   commit = True):
@@ -36,10 +36,8 @@ def save_versions(projectdir,
 	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step')]
 	del code, name, layer, project, sequence, shot, master, rotate
 
-	db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
+	#db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
 	versions_on_disk = filesystem_versions
-	db_versions_new = []
-	db_versions_updated = []
 
 	if not isinstance(db_versions, dict):
 		db_version_dict = {}
@@ -58,6 +56,8 @@ def save_versions(projectdir,
 		db_version_dict = db_versions
 	del(db_versions)
 
+	db_versions_new = []
+	db_versions_updated = []
 	for v in versions_on_disk:
 		save_version(v, db_versions_new, db_versions_updated, projectdir,
 		             step, args, db_version_dict)
@@ -82,7 +82,7 @@ def save_versions(projectdir,
 	return db_versions_new, db_versions_updated
 
 def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
-                    step, args, db_version_dict):                            #
+                 step, args, db_version_dict):                            #
 	fv = v # changing to this, but want to preserve as much diff as possible      #
 	sequence, shot = args['sequence'], args['shot']                               #
 
@@ -245,7 +245,7 @@ def set_master(versions, step, take=None, commit=False):
 	versions.reverse()
 
 	if step == 'render':
-		exclude = ('purge','purged','omt','missing')
+		##exclude = ('purge','purged','omt','missing')
 		# todo, master per layer
 		found_master = False
 		current_master = None
@@ -294,8 +294,8 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = take.main
 			except:
 				LOG.info('set_master: Failed to set version.master to Take.main (%s)' % take.main)
-		elif v.step=='sim':
-			versions[0].master = None
+		##elif v.step=='sim':
+		##	versions[0].master = None
 		else:
 			if not versions[0].master:
 				versions[0].master = True # hnggggh, takes

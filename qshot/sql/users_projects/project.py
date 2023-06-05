@@ -10,6 +10,7 @@ import qshot.gui.tooltips as tooltips
 from ..schema import SCHEMA
 from .. import config
 from .. import base as _b
+from .. import validators
 
 
 class Project(_b.EntityBase, _b.DeclarativeBase,
@@ -39,7 +40,8 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	fm           = sq.Column(sq.Integer,        nullable=True,
 							 doc='ID of corresponding entry in FileMaker')
-	tb           = sq.Column(sq.Integer, doc = 'Tidsbanken id')
+	tb           = sq.Column(sq.Integer,
+							 doc='ID of corresponding entry in TidsBanken')
 	qshot        = sq.Column(sq.Boolean, default=True)
 
 	# production info
@@ -113,12 +115,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 			return sorted(set(self.user_assignments), key=lambda x: x.id)
 
 	def __repr__(self):
-		try:
-			return "%s(name='%s', code='%s', id=%s)" \
-					   % (self.__class__.__name__, self.name, self.code, self.id)
-		except:
-			return "%s(code='%s', id=%s)" \
-					   % (self.__class__.__name__, self.code, self.id)
+		return super(Project, self).__repr__(columns=['name'])
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")
@@ -128,6 +125,21 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 		data = super(Project, self).extract(extract_thumbnails)
 		#_local_paths_hack('path_root', data)
 		return data
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		'''Update ``projectname`` value on all entitities that are linked to this project'''
+		if value == 'default':
+			raise _qshot.exc.ArgumentError("A project's code cannot be 'default'")
+
+		if not self.id:
+			if not value:
+				raise _qshot.exc.SchemaError('Project code is empty')
+			if not self.name:
+				self.name = value
+
+		validators.set_cached_name_attrs(self, 'projectname', value)
+		return value
 
 	@sq.orm.validates('path_root')
 	def validate_path_root(self, key, value):
@@ -164,29 +176,3 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
-	"""
-	@sq.orm.validates('code')
-	def _validate_code(self, key, value):
-		'''Update ``projectname`` value on all entitities that are linked to this project'''
-		if value=='default':
-			raise _qshot.exc.ArgumentError("A project's code cannot be 'default'")
-		old_value = self.code
-		if not self.id:
-			if not value:
-				raise _qshot.exc.SchemaError('Project code is empty')
-			if not self.name:
-				self.name = value
-
-		for col in sorted(SCHEMA['Project'].keys()):
-			data = SCHEMA['Project'][col]
-			if col in ('created_by', 'updated_by'):
-				continue
-			if data['type']=='RelationshipProperty' and data['relationship_type']!='m2o':
-				entities = [x for x in getattr(self, col)
-							if x.projectname==old_value
-							and col not in ('positions', 'role', 'department', 'roles', 'departments')]
-				if entities and hasattr(entities[0], 'projectname'):
-					[setattr(x, 'projectname', value) for x in entities]
-					print('Update projectname on %i %ss' \
-					      % (len(entities), entities[0].entity_type.lower()))
-		return value"""

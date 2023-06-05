@@ -157,7 +157,7 @@ def normalize_hours(filters=None, qshot_activities=False, only_qshot_activities=
 		args.pop('filters')
 	except:
 		pass
-	print('normalize_hours:\n%s\n' % pprint.pformat(args))
+	#print('normalize_hours:\n%s\n' % pprint.pformat(args))
 
 	tm = time.time()
 	# Get list of all hours from Filemaker, with names merged in from

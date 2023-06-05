@@ -165,6 +165,8 @@ def _retire_children(rec):
 
 
 def retire(entity_type, records, force=False):
+	#if entity_type=='Taskwork':
+	#	entity_type = 'TaskWork' # Oh my GODD
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
@@ -793,25 +795,30 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	    'Sequence': 'shots, tasks and notes',
 	    'Shot':     'versions, tasks and notes',
 	    'Take':     'versions',
-	    'Slate':    'takes and shoot versions',}
+	    'Slate':    'takes and shoot versions',
+	    'TaskWork':  ''
+	}
 
 	string_formatting = {
 	    'type':       entity_type.lower(),
 	    'this_these': ['this', 'these'][len(code)>1],
 	    'it_them':    ['it', 'them'][len(code)>1],
 	    's':          ['', 's'][len(code)>1],
+	    'ies':        ['y', 'ies'][len(code)>1],
 	    'names':      ', '.join(code),
 	    'code':       code,
 	    'children': children.get(entity_type,'')
 	}
 	if entity_type=='ColumnSchema':
-		return ('Are you sure you want to delete {this_these} column{s}?'
-		        ' The data on {it_them} will remain in the database, but you will'
-		        ' have to ask pipe nicely to bring {it_them} back.'
-		        '<br><br>'
-		        'Note that you can turn off \'Visible\nin Gui\' on columns, '
-		        ' in which case they will still exist, but will no longer be '
-		        ' shown in the Qshot gui.'.format(**string_formatting))
+		return (
+		    'Are you sure you want to delete {this_these} column{s}?'
+		    ' The data on {it_them} will remain in the database, but you will'
+		    ' have to ask pipe nicely to bring {it_them} back.'
+		    '<br><br>'
+		    'Note that you can turn off \'Visible\nin Gui\' on columns, '
+		    ' in which case they will still exist, but will no longer be '
+		    ' shown in the Qshot gui.'.format(**string_formatting)
+		)
 	if operation=='delete':
 		message = (
 			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
@@ -819,12 +826,14 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 			"<br><br>"
 			"Any {children} linked to {this_these} {type} will be deleted as well."
 			"<br><br>"
-			"No files will be deleted on disk; it is only the database entries that are removed.")
+			"No files will be deleted on disk; it is only the database entries that are removed."
+		)
 	else:
 		message = (
 			"Are you sure you want to move the {type}{s} <b>{names}</b>? "
 			"<br><br>"
-			"Any {children} linked to {this_these} {type} will be moved as well.")
+			"Any {children} linked to {this_these} {type} will be moved as well."
+		)
 
 	if entity_type == 'Version':
 		message = (
@@ -833,15 +842,23 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 			"No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
 			"Note that if the files remain on disk, this Version may pop up again automatically at a later point."
 		)
-	if entity_type in ('User','Note'):
-		message = "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone."
+	if entity_type in ('User', 'Note'):
+		message = "Are you sure you want to delete the {type}{s} <b>{names}</b>? This can NOT be undone."
 		if entity_type == 'Note':
 			entity_type += ("<br><br>Doing this will remove the note for good. "
 						    "This is not the same as closing a note.")
 	if entity_type == 'Sequence':
-		message += ("<br><br>Doing this will DELETE all shots that are linked to {this_these} "
-				    "sequence{s}, and all tasks, notes and versions that are linked "
-				    "to those shots. So please think hard - are you absolutely bloody sure?")
+		message += (
+		    "<br><br>Doing this will DELETE all shots that are linked to {this_these} "
+		    "sequence{s}, and all tasks, notes and versions that are linked "
+		    "to those shots. So please think hard - are you absolutely bloody sure?"
+		)
+	if entity_type in ('TaskWork', 'Taskwork'):
+		message = (
+			"Are you sure you want to delete the hour entr{ies} <br><b>{names}</b>? "
+			"<br>This can NOT be undone. "
+		)
+		string_formatting['names'] = '<br>'.join(code)
 
 ##	if entity_type == 'Slate':
 ##		message += ("<br><br>Doing this will DELETE all takes and shoot versions"

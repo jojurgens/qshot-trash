@@ -106,11 +106,13 @@ class SimpleCellValueMenu(QtGui.QMenu):
 		self._column = column
 		self._entities = entities
 		self._addNewLabel = addNewLabel
-
+		if callable(values):
+			values = values(entities)
 		for val in values:
 			qth.makeAction(self, val['code'],
 						   lambda x, v=val['code']: self.emitSave(v),
-						   icon = val['icon'])
+						   icon = val.get('icon')
+						   )
 
 		self.addSeparator()
 		if addNew:

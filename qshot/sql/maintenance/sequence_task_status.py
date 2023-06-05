@@ -1,8 +1,7 @@
 # -*- coding: utf-8-*-
 # MERGE MESS
 
-from __future__ import print_function
-from __future__ import division
+from __future__ import print_function, division
 import time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -15,6 +14,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot.qsix import unicode
 import qshot.api as api
 from qshot.config.tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 import qshot.sql.model as m

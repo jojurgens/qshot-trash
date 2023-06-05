@@ -78,7 +78,7 @@ class DbConfigs(object):
 
 			from qshot.config import projects
 			if code == 'project_statuses':
-				return [x['code'] for x in projects._project_statuses()]
+				return [x['code'] for x in projects.project_statuses()]
 			if code == 'project_types':
 				return [x['code'] for x in projects.project_types()]
 

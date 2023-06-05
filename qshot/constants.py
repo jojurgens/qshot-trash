@@ -195,7 +195,7 @@ QGRID_COLUMNLIST = 'ColumnList'
 QGRID_COLUMNCONFIG = 'Columns'
 QGRID_MENU = 'GridContextMenuX'
 QGRID_DEFAULT_MENU = 'GridContextMenuX'
-
+QGRID_AUTO_SCHEMA = 'boom'
 
 PAGE_CLASSES = 'classes'
 PAGE_CLASSES_WITH_OVERRIDES = 'classes'

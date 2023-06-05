@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from qshot.qsix import range2, basestring
+from qshot.qsix import range2, basestring, long
 import logging
 import datetime as dt
 
@@ -11,6 +11,12 @@ from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
+
+# Python you so stupid
+if qshot.__version__.startswith("3.11.2"):
+	if qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').exists():
+		qshot.Path(qshot.PACKAGE_ROOT, r'qshot\apps\qclock\api\queries\__init__.pyc').remove()
+
 from . import queries
 ##from . import mega_shitball_query
 
@@ -70,6 +76,8 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	# Get the start of the week based on year and week number
 	week_start = h.days_in_week(qclock_config.YEAR, week)[0]   # type: dt.datetime # type: ignore
 
+	if isinstance(user, (int, long)):
+		user = qshot.api.find_one('User', [['id', 'is', user]])
 	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
@@ -152,7 +160,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		# not working, fix later
 		merged_rows2 = []
 		for row in merged_rows.values():
-			if any([d.get('tw_hours') for d in row.days.values()]): # type: ignore
+			if any([d.get('tw_hours') for d in row.qr_days.values()]): # type: ignore
 				merged_rows2.append(row)
 		return merged_rows2
 	return list(merged_rows.values())
@@ -219,8 +227,12 @@ def _get_qs_hours(user_id, # type int | long
 
 		data['fetched']  = fetched
 		if isinstance(entry['date'], basestring):
-			entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
-		data['day_name'] = entry['date'].strftime('%a'),
+			try:
+				entry['date'] = dt.datetime.strptime(entry['date'], '%Y-%m-%d').date()
+			except:
+				qshot.report_exception()
+				entry['date'] = dt.date(1975, 1, 3)
+		data['day_name'] = entry['date'].strftime('%a')
 		data['week']     = entry['date'].isocalendar()[1]
 		rows.append(entry)
 
@@ -250,7 +262,12 @@ def get_project_icon(qs_project, fm_project=None, activity=''):
 	icon = None
 	fm_project = fm_project or {}
 	if qs_project:
-		icon = api_project.get_project_icon(qs_project)
+		try:
+			icon = api_project.get_project_icon(qs_project)
+		except Exception as err:
+			print(repr(err) + ' # 233y732')
+			icon = None
+
 	if not icon and fm_project:
 		icon = api_project.get_project_logo(fm_project['name'] or fm_project['code'])
 	if not icon and activity:

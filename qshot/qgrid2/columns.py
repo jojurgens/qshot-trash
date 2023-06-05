@@ -32,6 +32,7 @@ from qshot.lib.dicts import DictMixin
 from . import config as qgconf
 from .constants import PRIVATE_COLUMN
 from .stuff import data_setters
+from qshot.sql.schema import SCHEMA
 
 
 from qshot import loggers
@@ -59,8 +60,8 @@ class ColumnConfig(object):
 		check_dupes = []
 		default_widths = self.args.get('defaultColumnWidths', {})
 		width_overrides = None
-
-		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
+		gridConfig = getattr(self, 'gridConfig', {}) or {}
+		if gridConfig.get(const.CUSTOM_COLUMNS_GRIDCONFIG):
 			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
 
 		for entry in self._columns_config:
@@ -329,19 +330,25 @@ class ColumnConfig(object):
 
 class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
+	_autoSchema = False
+	table = None
+	_default_columns_settings = {}
+
 	# Some kind of unfinished refactor. Not sure what the difference is
 
 	def __init__(self, project, gridConfig):
 		self.project, self.gridConfig = project, gridConfig
-
-		self.settings = self.args = self._setColumnArgs()
-		self._columns_config = self.getColumnsData()
-		if self._insert_tasks_after_column:
-			# qshot specific; maybe this shouldn't be here
-			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
-		self.do_that_thing()
-		self.addExtraStuff()
-		self.setHeaderToolTips()
+		if self._autoSchema:
+			self._makeColumnsFromSchema(project, gridConfig)
+		else:
+			self.settings = self.args = self._setColumnArgs()
+			self._columns_config = self.getColumnsData()
+			if self._insert_tasks_after_column:
+				# qshot specific; maybe this shouldn't be here
+				self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+			self.do_that_thing()
+			self.addExtraStuff()
+			self.setHeaderToolTips()
 
 	def addExtraStuff(self):
 		pass
@@ -374,6 +381,123 @@ class ColumnConfig2(ColumnConfig):
 		for c in columns:
 			self._columns_config.insert(index, c)
 			index += 1
+
+	def _makeColumnsFromSchema(self, project, gridConfig):
+		self.schema = SCHEMA[self.table.__tablename__]
+
+		docstrings = {}
+		for colname, col in self.table.columns().items():
+			docstrings[colname] = col.doc
+
+		settings = self._default_columns_settings
+		labels   = settings.get('labels', {})
+		editable = settings.get('editable', [])
+		order    = settings.get('order', [])[:]
+		widths   = settings.get('widths', settings.get('width', {}))
+		hidden   = settings.get('hidden', [])
+
+		labels.update({
+			'created_by_str': 'Created By',
+			'updated_by_str': 'Created By',
+			'created_at':     'Created On',
+			'updated_at':     'Created On',
+		})
+
+		# Add the rest of the columns
+		# If `order` has actually been defined, we'll hide any columns that are not
+		# listed there. Otherwise, we'll show everything
+		# FIXME: This is totally confusing!
+		#ordnung_muss_sein = order != [] and hidden == []
+		actualOrder = (order or [])[:]
+		for k in sorted(self.schema.keys()):
+			if k=='_thumbnail':
+				order.insert(0, '_thumbnail')
+			elif k=='_thumbnail2':
+				continue
+			else:
+				if k not in order:
+					order.append(k)
+					#if ordnung_muss_sein:
+					#	hidden.append(k)
+
+		# SqlAlchemy column types to QGrid datatypes
+		datatypes = {
+			'Boolean':  'bool',
+			'DateTime': 'datetime',
+			'Date':     'date',
+			'Integer':  'int',
+			'String':   'str',
+			'Text':     'str',
+			'Unicode':  'str',
+			'VARCHAR':  'str'
+		}
+		defaultHide = (
+			'id',
+			'fm',
+			'created_by_id',
+			'updated_by_id'
+		)
+		defaultAuditColumns = (
+			'created_by_str',
+			'updated_by_str',
+			'created_by_id',
+			'updated_by_id',
+			'sync_date',
+			'sync_status',
+			'id',
+			'fm',
+		)
+		firstColumns = []
+		middleColumns = []
+		lastColumns = []
+		for colname in order:
+			if colname=='_thumbnail2':
+				continue
+			if colname not in self.schema:
+				# The column has probably been deleted since last time prefs were saved
+				continue
+			if colname=='retired' and not qshot.DEBUGMODE:
+				continue
+			colschema = self.schema[colname]
+			if colschema['type']=='RelationshipProperty':
+				continue
+			label = labels.get(colname)
+			if not label:
+				label = self.get_nicename(colname)
+
+			audit = (
+				colname in settings.get('audit', {})
+				or colname in  defaultAuditColumns
+				or colname.endswith('_id') and colname not in actualOrder
+			)
+			entry = self._create_column_entry(
+				code              = colname,
+				name              = label,
+				hidden            = colname in hidden or colname in defaultHide,
+				width             = widths.get(colname, 60),
+				datatype          = datatypes[colschema['type']],
+				editable          = editable==[] or colname in editable, # stupid
+				headerToolTip     = docstrings.get(colname, ''),
+				columnGroup       = 'Auditing' if audit else None,
+				cellDelegateClass = settings.get('delegates', {}).get(colname)
+			)
+			if colname == '_thumbnail':
+				entry['code']     = 'thumbnail'
+				entry['datatype'] = 'thumbnail'
+				entry['name'] = 'Thumbnail'
+
+			if colname in ('code', 'name', 'id') or colname in actualOrder:
+				firstColumns.append(entry)
+			elif colname=='_thumbnail':
+				firstColumns.insert(0, entry)
+			elif audit:
+				lastColumns.append(entry)
+			else:
+				middleColumns.append(entry)
+
+		self._columns_config = firstColumns + middleColumns + lastColumns
+		self.args = {}
+		self.do_that_thing()
 
 
 class ColumnConfig3(ColumnConfig2):
@@ -791,8 +915,9 @@ class ColumnList(DictMixin):
 
 	def hide(self, name):
 		self._log.nag('')
-		col = self.get(name)
-		col['hidden'] = True # emit
+		col = self.get(name, None)
+		if col:
+			col['hidden'] = True # emit
 		return col
 
 	def show(self, name):
@@ -838,7 +963,7 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
-	def get(self, x, default=qshot.NULL):#, default=-1):
+	def get(self, x, default=qshot.NULL):
 		#if _CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()

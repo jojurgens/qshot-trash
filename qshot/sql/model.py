@@ -33,17 +33,19 @@ from qshot.entities.version.model import Version
 
 from . import config
 from .users_projects import Project, User
-if qshot._QPROJECT:
-	from .users_projects import Department, Role, Position, \
-		 Client, Computer, ProjectCost, Software, Service, UserService, ProjectService
+from .users_projects import (
+        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
+        Software, SoftwareAssignment, Service, UserService, ProjectService
+    ) # type: ignore
 
 from .helpers import _capitalize as cap
-from .helpers import _lowercase as low
 from .base import DeclarativeBase, Base, EntityBase
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh
+from . import validators
 from .config import LAZYLOAD as _LAZYLOAD
+from .schema import SCHEMA
 
 if qshot.TYPE_CHECKING:
     import qshot.thumbnail
@@ -406,6 +408,34 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	current_step = sq.Column(sq.String(32))
 
+	#@sq.orm.validates('code')
+	def _validate_code2(self, key, value):
+		'''Update ``seqname`` value on all entitities that are linked to this Sequence and have a seqname column'''
+		old_value = self.code
+		seq_schema = SCHEMA['Sequence']
+		relationship_attrs = [x for x in seq_schema.values()
+		                      if x['relationship']
+		                      and x['name'] not in ('created_by', 'updated_by')]
+		for rel in relationship_attrs: # rel = seq_schema['shots']
+			other_side = SCHEMA[rel['relationship']['other_side']]
+			if 'seqname' in other_side.keys():
+				for seq_schema in relationship_attrs: # rel = seq_schema['shots']
+					other_side_records = self[rel['name']]
+					for rec in other_side_records:
+						if rec.seqname != value:
+							rec.seqname = value
+
+		for t in self.tasks:
+			if t.code.startswith(old_value+'_'):
+				t.code = t.code.replace(old_value+'_', value+'_')
+		return value
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		""" Update ``seqname`` value on all entitities that are linked to this Sequence
+		and have a seqname column"""
+		validators.set_cached_name_attrs(self, 'seqname', value)
+		return value
 
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_audio(self, key, value):
@@ -591,6 +621,13 @@ class Shot(_b.EntityBase, DeclarativeBase,
 ##		audio_created      = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 ##		xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		""" Update ``seqname`` value on all entitities that are linked to this Sequence
+		and have a seqname column"""
+		validators.set_cached_name_attrs(self, 'shotname', value)
+		return value
 
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
@@ -1231,13 +1268,28 @@ del TaskGroupDefault._column
 
 
 class _Col(sq.Column):
-	def __init__(self, coltype, doc='', **kwargs):
+	def __init__(self, coltype, doc='', default=None, **kwargs):
 		# Trying a different way than on TaskGroupDefault
 		if not sqlalchemy.__version__.startswith('0'):
 			kwargs['comment'] = doc
-		if isinstance(coltype, sq.String):
-			kwargs['default'] = ''
-			kwargs['server_default'] = ''
+
+		if isinstance(coltype, (sq.String, sq.VARCHAR, sq.Unicode)):
+			if not default:
+				kwargs['default'] = ''
+			if not kwargs.get('server_default'):
+				kwargs['server_default'] = kwargs['default']
+		else:
+			if default is not None and kwargs.get('server_default') is None:
+				if default is True:
+					kwargs['server_default'] = '1'
+				elif default is False:
+					kwargs['server_default'] = '0'
+				else:
+					kwargs['server_default'] = str(default)
+
+		#if isinstance(coltype, (sq.Integer, sq.Float)):
+		#	kwargs['default'] = ''
+		#	kwargs['server_default'] = ''
 		super(_Col, self).__init__(coltype, doc=doc, **kwargs)
 
 class TaskGroup(EntityBase,
@@ -1293,11 +1345,17 @@ class TaskGroup(EntityBase,
 	step            = _Col(sq.String(16),
 	                       'Required on TaskGroups where related'
 	                       ' TaskWorks are connected to Qshot tasks')          # type: str # type: ignore
+	taskwork_count  = _Col(sq.Integer,
+	                       default = 0,
+	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: int # type: ignore
+	taskwork_total  = _Col(sq.Float,
+	                       default = 0,
+	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: float # type: ignore
 
 	created_by_str  = _Col(sq.String(64),
 	                       'Cached username')                                  # type: str # type: ignore
 	updated_by_str  = _Col(sq.String(64),
-	                      'Cached username')                                   # type: str # type: ignore
+	                       'Cached username')                                  # type: str # type: ignore
 	created_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 	updated_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
 
@@ -1309,6 +1367,22 @@ class TaskGroup(EntityBase,
 	                       doc='Some Qore thing. Not sure...')                 # type: int # type: ignore
 	errors          = _Col(sq.String(2222),
 	                       'Various Qore sync errors')                         # type: str # type: ignore
+	comment        = _Col(sq.String(2222),
+	                      'Various Qore sync errors')                          # type: str # type: ignore
+
+	category_override = _Col(sq.Boolean,
+	                         default=False, server_default='0')                # type: bool # type: ignore
+	label_override    = _Col(sq.Boolean,
+	                         default=False, server_default='0')                # type: bool # type: ignore
+	ended           = _Col(sq.Boolean,
+	                       default=False, server_default='0')                  # type: bool # type: ignore
+	custom1        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+	custom2        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+	custom3        = _Col(sq.Text,
+	                      info={'no_events': True})                            # type: str # type: ignore
+
 
 	# auto completion hacks -
 	# these will be set after class has been declared:
@@ -1316,9 +1390,43 @@ class TaskGroup(EntityBase,
 	taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', id=%s, tb=%s)"\
-			   % (self.__class__.__name__, self.code, self.id, self.tb)
+		return (
+		    "{cls}(code='{code}', id={id}, tb={tb})"
+		    .format(
+		        cls=self.__class__.__name__,
+		        code=(self.code or '').encode(errors='replace'),
+		        id=self.id,
+		        tb=self.tb,
+		    )
+		)
 	__str__ = __repr__
+
+
+	@sq.orm.validates('category')
+	def _validate_category(self, key, value):
+		if not self.id:
+			# record not created yet
+			return value
+		if value in (None, '') or value == self.taskgroupdefault.category:
+			self.category_override = False
+			self.custom1 = 'reset_category' if self.category != '' else ''
+		else:
+			self.category_override = True
+			self.custom1 = 'override_category'
+		return value
+
+	@sq.orm.validates('label')
+	def _validate_label(self, key, value):
+		if not self.id:
+			# record not created yet
+			return value
+		if value in (None, '') or value == self.taskgroupdefault.label:
+			self.label_override = False
+			self.custom2 = 'reset_label' if self.label != '' else ''
+		else:
+			self.label_override = True
+			self.custom2 = 'override_label'
+		return value
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
@@ -1336,6 +1444,11 @@ class Task(_b.EntityBase, DeclarativeBase,
 			# Looks like default value isnt being set
 			self.usernames = ''
 			self._usernames_debug = 'before_insert 0'
+
+		if not self.link_type:
+			# Let's just assume this is a project activity task - so that we avoid
+			# errors in QCLock. Need to clean this up later
+			self.link_type = 'Qore'
 
 	code        = sq.Column(sq.Unicode(2048))
 	step        = sq.Column(sq.String(32), default='')
@@ -1587,6 +1700,21 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 		if value != self.comment:
 			self._add_sync_records('comment', value)
 		return value
+
+	@sq.orm.validates('taskgroup')
+	def _validate_taskgroup(self, key, taskgroup):
+		if taskgroup:
+			name = '%s / %s' % (taskgroup.category, taskgroup.label)
+		else:
+			name = ''
+		self.taskgroup_name = name
+		if ((not taskgroup and self.taskgroup_id)
+		    or (taskgroup and self.taskgroup_id != taskgroup.id)):
+			# add tiffbiff here
+			pass
+		return taskgroup
+
+	# FixMe: Add tiffbiff for user,
 
 sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup, taskgroup_id
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
@@ -2319,6 +2447,7 @@ class Qa_hours(Base, DeclarativeBase):
 	updated_at        = sq.Column(sq.DateTime, info=_noevents)
 	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
 	activity_type     = sq.Column(sq.Integer, info=_noevents)
+	activity_number       = sq.Column(sq.Integer, info=_noevents)
 
 
 for i in range2(1, 32):

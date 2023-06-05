@@ -60,7 +60,7 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 		confs = lambda data: [(x['code'], x['icon']) for x in data]
 		PREFS = DADDY.sideBarPrefs
 		boxes = [
-			('status',       'Status',    130, 200, confs(projectconf._project_statuses())),
+			('status',       'Status',    130, 200, confs(projectconf.project_statuses())),
 			('project_type', 'Type',      210, 120, confs(projectconf.project_types())),
 			('technique',    'Technique', 120, 150, confs(projectconf.techniques())),
 			('year',         'Year',      100, 120, [(x, '') for x in projectconf.years()]),

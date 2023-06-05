@@ -5,6 +5,7 @@ from qshot.qsix import basestring, reload, long, unicode
 import six
 import datetime as dt
 import time, sys, os
+import re
 
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
@@ -126,6 +127,24 @@ def execute_query(query_str,
 	return result
 _sq_exe = execute_query
 
+
+# MySQL features an automatic connection close behavior, for connections that
+# have been idle for a fixed period of time, defaulting to eight hours.
+# To circumvent having this issue, use
+# the :paramref:`.create_engine.pool_recycle` option which ensures that
+# a connection will be discarded and replaced with a new one if it has been
+# present in the pool for a fixed number of seconds::
+#
+#     engine = create_engine('mysql+mysqldb://...', pool_recycle=3600)
+#
+# For more comprehensive disconnect detection of pooled connections, including
+# accommodation of  server restarts and network issues, a pre-ping approach may
+# be employed.  See :ref:`pool_disconnects` for current approaches.
+#
+# .. seealso::
+#
+#     :ref:`pool_disconnects` - Background on several techniques for dealing
+#     with timed out connections as well as database restarts.
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
 	"""
@@ -720,8 +739,6 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 	try:
 		if isinstance(data, basestring):
 			data2 = _json.loads(data)
-			#data2 = data.replace("'", '"')
-			#data3 = _json.loads(data2.replace("'", '"'), strict=False)
 			return data2 or {}
 		else:
 			return data
@@ -749,7 +766,6 @@ def json_decode(data, force_json=False, errors='warn'): # type: ignore
 		wrongnesses.append('4: ' + repr(faen))
 
 	if "'" in text:
-		# FUCK ME
 		try:
 			text = text.replace("'", '"')
 			data = _json.loads(text)

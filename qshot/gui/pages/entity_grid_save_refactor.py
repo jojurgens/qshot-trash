@@ -5,6 +5,8 @@ functionality in this one script, to try to make sense of them and reduce
 everything down to ONE method.
 """
 from __future__ import print_function
+from qshot.qsix import basestring, long
+
 import time
 import datetime as dt
 
@@ -17,7 +19,6 @@ import qshot.gui.readers as rd
 from . import entity_grid
 
 from qshot import loggers
-from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
 
@@ -29,10 +30,10 @@ def emitSaveTaskSignal(self, what, column, value):
 			step = self.first.sourcedata['step']
 			for e in self.selectedEntities():
 				entities.append({
-					'__debug': (e['code'], step, 'iw3dojwiojd'),
-					'id': e['id'],
-					c.HASH_TYPE: 'Task',
-					column: value
+				    '__debug': (e['code'], step, 'iw3dojwiojd'),
+				    'id': e['id'],
+				    c.HASH_TYPE: 'Task',
+				    column: value
 				})
 		elif self.first.sourcedata['entity_type'] == c.DEADLINE_ENTITY_TYPE:
 			step = self.first.sourcedata['step']
@@ -45,29 +46,36 @@ def emitSaveTaskSignal(self, what, column, value):
 				task = tasks_by_step.get(step)
 				if task:
 					entities.append({
-						'__debug': (task['code'], step, '302jh230'),
-						'id': task['id'],
-						c.HASH_TYPE: 'Task',
-						column: value
+					    '__debug': (task['code'], step, '302jh230'),
+					    'id': task['id'],
+					    c.HASH_TYPE: 'Task',
+					    column: value
 					})
 				else:
 					entities.append({
-						'__debug': ('NO_TASK', step, 'jUlebrUs22'),
-						'id': entity['id'],
-						c.HASH_TYPE: entity[c.ENTITY_TYPE],
-						column: value
+					    '__debug': ('NO_TASK', step, 'jUlebrUs22'),
+					    'id': entity['id'],
+					    c.HASH_TYPE: entity[c.ENTITY_TYPE],
+					    column: value
 					})
 
 		data = {
-	        'step': step,
+		    'step': step,
 		    c.grSave_saveTask: 'e3od3owk',
-	        c.grSave_multiColumns: [column],
+		    c.grSave_multiColumns: [column],
 		    c.grSave_entities: entities,
-	        c.grSave_values: {column: value}
-	    }
+		    c.grSave_values: {column: value}
+		}
 		self.signal_command.emit(c.grSave_saveTask, data)
 
-def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False, hello=''):
+def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
+                       column,   # type: str
+                       entities, # type: list[dict]
+                       value,    # type: str | int | long | float | bool | dt.date | dt.datetime
+                       caller = '',
+                       highlight = False,
+                       hello = ''
+                       ):
 	"""
 	Sets the value for a *single* column on any number of entities to the *same* value.
 
@@ -85,67 +93,93 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	  'entities': [{'code': u'09_tree_trunk_002', 'id': 1778L, ...}],
 	  'value': u'asdad'}
 	"""
-	assert isinstance(column, basestring),  TypeError("'column' must be string")
+	assert isinstance(column, basestring), TypeError("'column' must be string")
 	assert isinstance(entities, (list, tuple)), TypeError("'entities' must be list")
-	assert isinstance(caller, basestring),  TypeError("'caller' must be string")
-	assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
-	assert isinstance(value, (basestring,int,float,bool, dt.date, dt.datetime)), TypeError("value")
+	assert isinstance(caller, basestring), TypeError("'caller' must be string")
+	assert isinstance(highlight, (bool, type(None))), TypeError("'highlight' must be bool")
+	assert isinstance(value, (basestring, int, long, float, bool, dt.date, dt.datetime)), TypeError("value")
 
 	entity_type = entities[0]['entity_type']
 	ids = [x['id'] for x in entities]
 	isinstance(self.appGrid, qshot.core.Application)
-
 	self.appGrid.window.setCursor(Qt.BusyCursor)
-	# Deprecated call to set_take_statusm used on Grini movies but not on KMB
 
 	# -------------------------------------------------------------------------
 	if (column in (c.CUSTCOL_CLOTHSIM, c.CUSTCOL_HANDS, c.CUSTCOL_SWORD)
-	    and entities[0]['entity_type']=='Asset'):
+	    and entities[0]['entity_type'] == 'Asset'):
 		_disgustingCustomColumnHack(self, column, entities, value)
 		return
 	# -------------------------------------------------------------------------
 
-	self._log.debug('%s - Tell app to save stuff on %s/%s' % (self._logName, entity_type, ids))
+	self._log.debug('%s - Tell app to save stuff on %s/%s'
+	                % (self._logName, entity_type, ids))
 
-	if entity_type=='QoreEntry':
-		# Temp solution for saving hours to FileMaker.
-		from qshot.apps.qclock_old import update_fm_activities
-		update_fm_activities.shitball(entities, column, value)
-		if not qshot._RUNNING_QCLOCK:
-			pg = self.appGrid.page()
-			pg.reloadGridFromPage()
-		return
+	columnConfig = self.COLUMNS.get(column)
 
-	result = api.set_column_value(entity_type = entity_type,
-								  ids = ids,
-								  column = column,
-								  value = value,
-								  secret = 'GRID_onDataChanged',
-								  return_type = 'dict')
-
-	# Move this to app: Returning only the changed columns AS WELL AS any
-	# other affected columns - eg frames/seconds when changing cut_in/out
-	changed = []
-	for ent in result:
-		if column in ent:
-			changed.append({'entity_type': ent['entity_type'],
-				            'id': ent['id'],
-				            column: ent[column]})
-		else:
-			custom_column = [x for x in ent[c.CUSTOM_COLUMNS] if x['code'].endswith('/'+column)]
-			if custom_column:
-				changed.append({'entity_type': ent['entity_type'],
-				                'id': ent['id'],
-				                column: custom_column[0]['value']})
+	if entity_type=='TaskGroup' and column in ('merged_label', 'merged_category'):
+		# Really havent figured this out yet, so just doing it here
+		# All the saving stuff needs an absolutely total refactor anyway
+		multiSaveMegaRefactorOhNo = True
+		result = api.set_column_value(entity_type = 'TaskGroup',
+		                              ids = ids,
+		                              column = 'label' if column=='merged_label' else 'category',
+		                              value = value,
+		                              return_type = 'dict')
+		changed = []
+		for ent in result:
+			if column=='merged_label':
+				changed.append({
+				    'entity_type': 'TaskGroup',
+				    'id': ent['id'],
+				    'label': value + '*DYNAMIC UPDATE*',
+				    'merged_label': value,
+				})
 			else:
-				qshot.RAISE_HELL('custom column travesty')
+				changed.append({
+				    'entity_type': 'TaskGroup',
+				    'id': ent['id'],
+				    'category': value + '*DYNAMIC UPDATE*',
+				    'merged_category': value,
+				})
+	else:
+		result = api.set_column_value(entity_type = entity_type,
+		                              ids = ids,
+		                              column = column,
+		                              value = value,
+		                              return_type = 'dict')
+
+		# Move this to app: Returning only the changed columns AS WELL AS any
+		# other affected columns - eg frames/seconds when changing cut_in/out
+		changed = []
+		for ent in result:
+			if column in ent:
+				changed.append({
+				    'entity_type': ent['entity_type'],
+				    'id': ent['id'],
+				    column: ent[column],
+				})
+			else:
+				custom_column = [
+				    x for x in ent[c.CUSTOM_COLUMNS]
+				    if x['code'].endswith('/' + column)
+				]
+				if custom_column:
+					changed.append({
+					    'entity_type': ent['entity_type'],
+					    'id': ent['id'],
+					    column: custom_column[0]['value'],
+					})
+				else:
+					qshot.RAISE_HELL('custom column travesty')
 
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells
 	self._log.debug('%s - Save done - update grid' % self._logName)
 	assert c.QGRID_UPDATEROWS
-	self._gridUpdateRows(changed, highlight=len(changed)>1,
-						 caller='save_refactor.GRID_onDataChanged')# reloadRefactor
+
+	self._gridUpdateRows(rowData = changed,
+	                     highlight = len(changed) > 1,
+	                     caller = 'save_refactor.GRID_onDataChanged') # reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	return result
 
@@ -169,10 +203,10 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 
 	self._log.debug('Call appGrid.api.set_column_value to set %s = %s')
 	result = api.set_column_value('Shot',
-								  ids = shot_ids,
-								  column = colname,
-								  value = checkedAssets,
-								  return_type = 'dict')
+	                              ids = shot_ids,
+	                              column = colname,
+	                              value = checkedAssets,
+	                              return_type = 'dict')
 
 	# inject changed value
 	changed = [{
@@ -204,7 +238,7 @@ def _disgustingCustomColumnHack(self, colname, entities, value):
 	shotpage = self.appGrid.page()
 	assert c.QGRID_UPDATEROWS
 	shotpage.pageGrid._gridUpdateRows(shotChanged, highlight=True,
-									  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
+	                                  caller='save_refactor._disgustingCustomColumnHack')# reloadRefactor
 	self.appGrid.window.setCursor(Qt.ArrowCursor)
 	shotpage.pageGrid.view3().repaint()
 
@@ -228,29 +262,29 @@ def PAGE_command_delegator(self, what, args):
 				data.append({'entity_type': self.page_type, 'id': id})
 
 			result = GRID_onDataChanged(self.pageGrid,
-			                   column = args['colname'],
-			                   entities = data,
-			                   value = args['value'],
-			                   caller = '_command_delegator>save_multiple')
+			                            column = args['colname'],
+			                            entities = data,
+			                            value = args['value'],
+			                            caller = '_command_delegator>save_multiple')
 
 	elif what=='save_multiple_sep2014':
 		how = ('save_multiple_sep2014', 'GRID_onDataChanged')
 		result = GRID_onDataChanged(
-			self.pageGrid,
-			column = args['key'],
-			entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
-			value = args['value'],
-			highlight = args.get('highlight'),
-			caller = '_command_delegator>save'+'_multiple_sep2014')
+		    self.pageGrid,
+		    column = args['key'],
+		    entities = [{'entity_type': x[0], 'id': x[1]} for x in args['entities']],
+		    value = args['value'],
+		    highlight = args.get('highlight'),
+		    caller = '_command_delegator>save'+'_multiple_sep2014')
 
 	elif what=='save_multiple_jan2017':
 		# It SEEMS this is ONLY emitted by StatusContextMenu
 		"""
-		{'column': 'status',
-		'hello': 93391019,
-		'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
-		'value': 'hand'}
-		"""
+        {'column': 'status',
+        'hello': 93391019,
+        'rows': [{'code': u'08_a-team_019_comp', 'entity_type': 'Task', 'id': 7687L}],
+        'value': 'hand'}
+        """
 		how = ('save_multiple_jan2017', 'GRID_onDataChanged')
 		result = GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
@@ -265,7 +299,7 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 
 	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
 	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
-										  caller = 'details_scratch.save_MULTI_SHITBANG')
+	                                      caller = 'details_scratch.save_MULTI_SHITBANG')
 	try:
 		name = self.formGrid.COLUMNS[colname]['nicename']
 		try:
@@ -287,15 +321,15 @@ def saveTask2018(self, args):
 	currentSelection = self.selectedEntities()
 
 	tasks = api_task._deprecated_create_update(args['step'],
-											   args[c.grSave_entities],
-											   return_entities = True,
-											   **args[c.grSave_values])
+	                                           args[c.grSave_entities],
+	                                           return_entities = True,
+	                                           **args[c.grSave_values])
 	if not tasks:
 		# debug
 		tasks = api_task._deprecated_create_update(args['step'],
-												   args[c.grSave_entities],
-												   return_entities = True,
-												   **args[c.grSave_values])
+		                                           args[c.grSave_entities],
+		                                           return_entities = True,
+		                                           **args[c.grSave_values])
 	if not all([isinstance(x, dict) for x in tasks]):
 		# Disgusting bugs here - we're using ugly old api_task._deprecated_create_update().
 		# Among other things, it returns entities or records, and we need tasks
@@ -331,20 +365,20 @@ def showNoteDialog(self, args, currentSelection):
 	status = args['values']['status']
 	if status in crnote._SHOW_DIALOG_WHEN_SETTING_STATUSES:
 		note = crnote.showTaskStatusNotesDialog(
-			parent = self.widget,
-			entity_type = self.page_type,
-			step = args['step'],
-			entities = currentSelection,
-			status = status
+		    parent = self.widget,
+		    entity_type = self.page_type,
+		    step = args['step'],
+		    entities = currentSelection,
+		    status = status
 		)
 		if note and self.rightPane:
 			# todo: Reload parent when this is called from subtab
 			crnote._reloadNotePanelUglyHack(self)
 
 	if args['step'] == 'anim' \
-		and all([e.get('status') in ('apr', 'fin')
-					for e in args['entities']]):
+	   and all([e.get('status') in ('apr', 'fin')
+	             for e in args['entities']]):
 		self._command_delegator(c.SUBMIT_CACHE,
-										{'show_question': True,
-										 'message': ('Do you want to submit a final cache'
-														 ' of approved shots?')})
+		                        {'show_question': True,
+		                                 'message': ('Do you want to submit a final cache'
+		                                             ' of approved shots?')})

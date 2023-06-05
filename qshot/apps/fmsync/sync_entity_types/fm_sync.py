@@ -73,7 +73,9 @@ QFM_COMPUTER_MAP = (
 	("ram", "human_readable_memory"),
 	("note", "fm_note"),
 	("gpu", "gpu"),
-	("os", "os")
+	("os", "os"),
+	("monthly_price", "monthly_price"),
+	('workspace_id', 'workspace_id')
 	)
 
 QFM_USER_MAP = (

@@ -1,7 +1,6 @@
 from __future__ import absolute_import
 from qshot.qsix import basestring, unicode, long, map2
 
-import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.splitterButton import SplitterButton
@@ -13,12 +12,7 @@ import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
-import qshot.gui.widgets as widgets
-from . import sidebar, sidebar_box2
-
-
-if __name__ == '__main__':
-	QAPP = QtGui.QApplication([])
+from . import sidebar_box2
 
 
 class Gui(object):
@@ -87,7 +81,6 @@ class Box_SeqList(sidebar_box2.Box2):
 		gui = self.gui
 		if self.mainLayout is not None:
 			gui['mainLayout'] = self.mainLayout
-			gui['mainLayout'].addWidget(QtGui.QLabel('beta schmeta'))
 			gui['mainLayout'].addWidget(self.content)
 			gui['mainLayout'].setSpacing(0)
 			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
@@ -185,6 +178,16 @@ class Box_SeqList(sidebar_box2.Box2):
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		settings = settings or self._appPrefsPassToBox
+
+		if qshot.debug.PRINTING.applyPrefs:
+			if settings:
+				print('-'*100)
+				print('\nApply preferences to SeqList box <%s> # 034h3' % self.objectName())
+				print(settings)
+				print('.'*100)
+			else:
+				print('\nNo preferences for ComboFilterBox <%s> # 034h3' % self.objectName())
+
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
@@ -580,7 +583,11 @@ class SeqListWidget(_ListBase):
 			                                      qcolor=True)
 			if qshot.qt._PYSIDE2:
 				color = QtGui.QBrush(color)
-			item.setForeground(color)
+			if XTREE:
+				item.setForeground(0, color)
+			else:
+				item.setForeground(color)
+
 
 			if status:
 				if XTREE:
@@ -616,14 +623,14 @@ class SeqListWidget(_ListBase):
 
 		if isinstance(sequences[0], dict):
 			sequences = [q['code'] for q in sequences]
-		elif sequences and isinstance(sequences[0], (int,long)):
-			seqs_by_id = dict((q['id'],q) for q in self.sequences)
+		elif sequences and isinstance(sequences[0], (int, long)):
+			seqsById = dict((q['id'], q) for q in self.sequences)
 			codes = []
 			for seq_id in sequences:
-				if seq_id in seqs_by_id:
-					codes.append(seqs_by_id[seq_id]['code'])
+				if seq_id in seqsById:
+					codes.append(seqsById[seq_id]['code'])
 			sequences = codes
-		sequences = map(unicode, sequences)
+		sequences = map2(unicode, sequences) # huh?
 
 		items = []
 		for item in self.items:

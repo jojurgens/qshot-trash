@@ -344,7 +344,7 @@ class TaskBoxFilters(unittest.TestCase):
 		query2 = sbload.BuildBoxQuery__FIND('status', args2, logger)
 		querystr2 = query2.format_query(pretty=False).replace('\n',' ')
 		assert ("`Task`.status NOT IN"
-				" ('wtg', 'omt', 'hld', 'fin', 'cmpt', '-1', 'none', '')"
+				" ('wtg', 'omt', 'hld', 'apr', 'fin', 'cmpt', '-1', 'none', '')"
 		        ) in querystr2
 
 		# Hm, we need to remove auto NULL hack since it causes a lot of problems...

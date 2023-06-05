@@ -184,8 +184,13 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		except Exception as err:
 			print('Print error: ' + err.message)
 
-def _entity_hash(entities, update_entity=True, include_projectname=True,
-                 include_name=True, minimal=False, extra_columns=None):
+def _entity_hash(entities,  # type: list | dict # EntityList etc
+				 update_entity = True,
+				 include_projectname = True,
+                 include_name = True,
+				 minimal = False,
+				 extra_columns = None # type: list[str] | None
+				 ):
 	if not entities:
 		return entities
 
@@ -226,10 +231,12 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 			if entity_type=='User':
 				hush['login'] = data['login']
 				hush['shortname'] = data['shortname']
-				hush['fm'] = data.get('fm')
+				if not qshot.DEBUGMODE:
+					hush['fm'] = data.get('fm')
 
 			if entity_type=='Project':
-				hush['fm'] = data.get('fm')
+				if not qshot.DEBUGMODE:
+					hush['fm'] = data.get('fm')
 
 			if update_entity and '_HASH' not in data and not extra_columns and not minimal:
 				entity['_HASH'] = hush

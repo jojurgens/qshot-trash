@@ -34,7 +34,7 @@ LOG = loggers.getLogger(__name__)
 ##loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 # -----------------------------------------------------------------------------
 
-_PRINT_QUERIES = 'dev' in __file__.lower()
+_PRINT_QUERIES = False # 'dev' in __file__.lower()
 
 class TaskExporter(object):
 	"""

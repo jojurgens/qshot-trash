@@ -116,28 +116,38 @@ def _to_date(date):
 
 
 if 1:
+
 	def toolTipSetter(self, item, colConfigX, rowDataX, cellDataX):
+		try:
+			rowData = rowDataX.__dict__ # type: ignore
+		except:
+			rowData = rowDataX # type: ignore
+
 		today = dt.date.today()
-		day = rowDataX.qr_days.get(colConfigX.code) # type: TaskWorkEntry
+		day = rowDataX.qr_days.get(colConfigX.code)  # type: TaskWorkEntry
 		commentstr = id = daystr = 'na'
 		if day:
 			daystr = day.tw_date.strftime('%A, %B %d')
 			if day.get('placeholder'):
 				commentstr = ''
 			elif day.tw_comment:
-				commentstr = ('<br><i>%s</i><br>'  % day.tw_comment)
+				commentstr = '<br><i>%s</i><br>' % day.tw_comment
 			else:
 				commentstr = ''
 
-		html = (u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
-				u'{qr_project_name}<br>'
-				u'{day}'
-				u'{commentstr}'
-				.format(day=daystr, commentstr=commentstr, **rowDataX))
+		html = (
+			u'<b>{qr_taskgroup_category} - {qr_taskgroup_label}</b><br>'
+			u'{qr_project_name}<br>'
+			u'{day}'
+			u'{commentstr}'
+		).format(day=daystr, commentstr=commentstr, **rowDataX)
 
-		if rowDataX.qr_taskgroup['ended'] or rowDataX.qr_taskgroup['id']==1172:
+		start_date = rowDataX.qr_taskgroup.get('start_date')
+		ended = rowDataX.qr_taskgroup['ended']
+
+		if ended or rowDataX.qr_taskgroup['id'] == 1172:
 			html += '<br><b>Activity ended</b>'
-		elif rowDataX.qr_taskgroup['start_date'] and rowDataX.qr_taskgroup['start_date'] > today:
+		elif qshot.DEBUGMODE and start_date and _to_date(start_date) > today:
 			html += '<br><b>Activity not started</b>'
 
 		if 'dev' in __file__.lower():

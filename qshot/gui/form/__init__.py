@@ -1,8 +1,5 @@
 import qshot
-if qshot._ENTITY_FORM == 1:
-	from .entity_form_old import Form
-else:
-	from .entity_form import Form
+from .entity_form import Form
 
 if __name__=='__main__':
 	import os,sys, imp

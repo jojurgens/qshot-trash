@@ -195,7 +195,7 @@ class RowDataX(sdict):
 					# keyboard layouts. How can this still be a problem in 2021?
 					value_display = str(value).replace('.', ',')
 				else:
-					value_display = str(value)
+					value_display = unicode(value)
 				value_sort = value
 
 		else:

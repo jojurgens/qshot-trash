@@ -278,16 +278,10 @@ class QuerySet(object):
 
 		elif hasattr(CLS, 'code'):
 			self.order_by(CLS.code)
-
+		qshot._BREAKPOINT
+		# query_debug.print_at_end(self)
 		#if fancyfilters and fancyfilters_unsullied == fancyfilters:
 		#	log.warn('api.QuerySet fail, fancyfilters_unsullied == fancyfilters')
-
-		# Oh NO, you don't!
-		##query_debug.print_at_end(self)
-		##querystr = self.format_query()
-		##if '\nFROM' in querystr:
-		##	querystr = 'SELECT [...] FROM ' + querystr.split('\nFROM')[-1].replace('`','')
-		##log.debug(querystr)
 
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return

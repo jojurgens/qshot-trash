@@ -412,6 +412,15 @@ def linked_entity(task): # uses SqlAlchemy - should be api!
 		return task.sequence
 	elif task.link_type=='Shot':
 		return task.shot
+	##elif task.link_type=='':
+	##	# This is a big bad bug, but let's assume it is a Qore task, so that we avoid problems in QCLock at the moment
+	##	import os
+	##	if not os.getenv('QSHOT_SQLITE'):
+	##		try:
+	##			task_missing_linktype_error()
+	##		except:
+	##			qshot.report_exception()
+	##	return None
 	else:
 		raise NotImplementedError(task.link_type)
 

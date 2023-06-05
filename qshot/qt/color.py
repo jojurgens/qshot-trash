@@ -270,6 +270,10 @@ class Color2(object):
 		else:
 			s = [255, (s+s_add)][(s+s_add) < 256]
 			v = [255, (v+v_add)][(v+v_add) < 256]
+			if s < 0:
+				s = 0
+			if v < 0:
+				v = 0
 
 		return self.__class__((h,s,v), dark=self.dark, hsv=True, **_internal)
 

@@ -240,19 +240,33 @@ def set_task_code(projectname):
 	return mismatch
 
 def _project_tasks_query(projectname, precommit=True):
-	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
-		              '\nCOUNT(Task.id) AS task_count, Project.status'
-		              '\nFROM Task'
-		              '\nINNER JOIN Project ON Task.project_id = Project.id'
-		              '\nGROUP BY Project.name ORDER BY Project.name')
+	projects_query = (
+		'SELECT Project.project_type, Project.name, Project.code, Project.id,'
+		'\nCOUNT(Task.id) AS task_count, Project.status'
+		'\nFROM Task'
+		'\nINNER JOIN Project ON Task.project_id = Project.id'
+		'\nINNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id'
+		'\nGROUP BY Project.name ORDER BY Project.name'
+	)
 	if projectname:
-		projects_query = projects_query.replace('GROUP BY',
-				                                "WHERE projectname='%s'\n\tGROUP BY"%projectname)
+		projects_query = projects_query.replace(
+			'GROUP BY',
+			(
+				"WHERE projectname='%s'"
+				#" AND TaskGroup.qshot_type IN ('sequence', 'asset')"
+				"\n\tGROUP BY" % projectname
+			),
+		)
 	else:
-		projects_query = projects_query.replace('GROUP BY',
-				                                ("WHERE Project.status='Active'"
-		                                         " AND Task.project_id NOT IN (%s)\n\tGROUP BY"
-		                                        % str(SKIP_PROJECT_IDS)[1:-1]))
+		projects_query = projects_query.replace(
+			'GROUP BY',
+			(
+				"WHERE Project.status='Active'"
+				#" AND TaskGroup.qshot_type IN ('sequence', 'asset')"
+				" AND Task.project_id NOT IN (%s)\n\tGROUP BY"
+				% str(SKIP_PROJECT_IDS)[1:-1]
+			),
+		)
 
 	projects = api.execute_query(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
@@ -308,75 +322,117 @@ def task_set_thumbnail_shot(projectname = '',
                             events = None,
                             printt = False,
                             return_records = False):
-	qshot.sql.events.NO_EVENTS2 = not events
-	# old style: only gets projects that have tasks
-	##projects_query, projects, project_ids = _project_tasks_query(projectname)
+	"""
+	Sets the thumbnail of a task to the corresponding thumbnail of its latest version, if the task and the version have different thumbnail_created_at timestamps.
+	Args:
+	    ``projectname`` (str):
+		    The name of the project to set the task thumbnail. Defaults to an empty string,
+			in which case the function is run on all active projects
+	    ``skip_projects`` (list):
+		    A list of project names to skip. Defaults to None.
+	    ``declarative`` (bool):
+		    Whether to execute the SQL command declaratively. Defaults to False.
+	       execute_raw_sql (bool): Whether to execute the SQL command directly. Defaults to True.
+	    ``commit`` (bool):
+		    Whether to commit the changes. Defaults to True.
+	    ``events`` (bool):
+		    Whether to log events. Defaults to None.
+	    ``printt`` (bool):
+		     Whether to print debug information. Defaults to False.
+	    ``return_records`` (bool):
+		    Whether to return the modified tasks. Defaults to False.
 
-	# new style, just get specified or active minus skip_projects
+	Returns:
+	    list: A list of tuples, each containing the modified task and its new thumbnail,
+		if any changes have been made. Empty list otherwise.
+	""" # chatgpt comments/doc
+	tm = time.time()
+	qshot.sql.events.NO_EVENTS2 = not events
+
+	# Get the IDs of the projects
 	project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 
+	# Get the shots, tasks and versions from the API
 	shots = api._fnd('Shot', project_id=project_ids)
 	shots.tasks
 	shots.versions
 
-	# --------------------------------------------------------------------------
-	CHANGES = []
+	# Measure the time elapsed for the API query and print it if it exceeds 0.5 seconds
+	tm = time.time() - tm
+	if tm > 0.5:
+		print('API query: %02f' % tm)
 
+	changes = []
+
+	# Iterate over the shots and their tasks
 	for shot in shots:
 		if not shot['tasks']:
 			continue
-		tasks_by_step = dict(((t['id'],t['step']), t) for t in shot._tasks)
+
+		# Create a dict of tasks by step
+		tasks_by_step = dict(((t['id'], t['step']), t) for t in shot._tasks)
+
+		# Create a dict of versions by step
 		version_by_step = dict((v['step'], v) for v in shot._versions if v['master'])
 
+		# Iterate over each task and its step in the shot
 		for (task_id, step), task in tasks_by_step.items():
-			if step=='block' and 'block' not in version_by_step\
-			   or step=='setup' and 'setup' not in version_by_step\
-			   or step=='layout' and 'layout' not in version_by_step:
-				step = 'anim'
-			if step=='vfx' and 'vfx' not in version_by_step:
+			# Replace missing steps with 'anim'
+			missing_steps = ('layout', 'block', 'previz', 'setup')
+			for st in missing_steps:
+				if step == st and step not in version_by_step:
+					step = 'anim'
+					break
+
+			# Adjust the step if necessary
+			if step == 'vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail']) # thumb-json-2021
+			# Fixme: Fallback to earlier step if no version  exists for a step
 
+			# Extract the thumbnails for the task and its corresponding version
+			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail'])
 			version_thumb = None
 			if step in version_by_step:
-				version_thumb = qshot.thumbnail.extract_thumbnail(version_by_step[step]['_thumbnail']) # thumb-json-2021
-			else:# no version for current task step exist, so use an older one
-				if shot['projectname'] == 'solan3':
-					previous_versions = version_by_step.get('cleanup',
-					                        version_by_step.get('denoise',
-					                            version_by_step.get('shoot',
-					                                    version_by_step.get('animatic'))))
-				else:
-					# hahahah:
-					previous_versions = version_by_step.get('light',
-					                        version_by_step.get('anim',
-					                            version_by_step.get('block',
-					                                    version_by_step.get('layout',
-					                                        version_by_step.get('animatic')))))
+				version_thumb = qshot.thumbnail.extract_thumbnail(
+				    version_by_step[step]['_thumbnail']
+				)
+			else:
+				# If there is no version for the current task step, find an older version
+				# based on step name priority
+				previous_versions = version_by_step.get('light',
+				                                        version_by_step.get('anim',
+				                                            version_by_step.get('block',
+				                                                version_by_step.get('layout',
+				                                                        version_by_step.get('animatic')))))
 				if previous_versions:
-					version_thumb = qshot.thumbnail.extract_thumbnail(previous_versions['_thumbnail']) # thumb-json-2021
+					version_thumb = qshot.thumbnail.extract_thumbnail(
+					    previous_versions['_thumbnail']
+					)
 
-			if task_thumb in (None, '')  and version_thumb not in (None, ''):
-				task
-			if task_thumb not in (None, '')  and version_thumb in (None, '') :
-				task
-			thumb_date_task = task_thumb.get('thumbnail_created_at') if task_thumb else None
-			thumb_date_vers = version_thumb.get('thumbnail_created_at') if version_thumb else None
+			##if task_thumb in (None, '') and version_thumb not in (None, ''):
+			##	qshot._BREAKPOINT
+			##if task_thumb not in (None, '') and version_thumb in (None, ''):
+			##	qshot._BREAKPOINT
+
+			# Compare the creation dates of the task and version thumbnails
+			thumb_date_task = \
+				task_thumb.get('thumbnail_created_at') if task_thumb else None
+			thumb_date_vers = \
+				version_thumb.get('thumbnail_created_at') if version_thumb else None
+
+			# Set the version thumbnail on the task if the thumbnails differ
 			if thumb_date_task != thumb_date_vers:
 				task.setattr('_thumbnail', version_thumb)
-				CHANGES.append((task, version_thumb))
+				changes.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on', api.repr_(task))
-	PRINT('LEN CHANGES 2 %s' %len(CHANGES))
 
-	if CHANGES:
+	if changes:
 		api.TaskEntity.commit()
 
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('task_set_thumbnail_shot')
 	qshot.sql.events.NO_EVENTS2 = False
-	return CHANGES
+	return changes
 
 
 def note_set_thumbnail(notes=None,
@@ -586,55 +642,61 @@ def find_dupe_tasks(app=None, project_ids=None):
 	dupes = []
 	dupe_names = []
 	dupes_dict = {}
+	all_taskgroup = {tg.id: tg for tg in api.find('TaskGroup')} # refactor this to use proper joins!
 
 	for project in projects:
 		tm = time.time()
-		all_tasks = api._fnd('Task',
-			                 project_id=project['id']).execute()
+		all_tasks = api._fnd('Task', project_id=project['id']).execute()
 		print('Fetched %i tasks on project %s in %02f sec'
-		      % (len(all_tasks), project['code'], time.time()-tm))
+			  % (len(all_tasks), project['code'], time.time() - tm))
 		tasks = {}
 		for t in all_tasks:
-			if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+			##if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+			##	continue
+			tg = all_taskgroup.get(t.taskgroup_id)
+			if tg and tg.qshot_type.lower() not in ('sequence', 'asset'):
 				continue
+
 			if not t.custom_task:
 				key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
 				tasks.setdefault(key, [])
 				tasks[key].append(t)
 
 		for key, tt in tasks.items():
-			if len(tt)>1:
-				if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
-					dupes.append(tt)
-					for x in tt:
-						dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
-					dupes_dict[key] = tt
+			if len(tt) > 1:
+				##if tt[0].code not in ('vase_texture', 'sewer_texture', 'office_ext_texture', ):
+				dupes.append(tt)
+				for x in tt:
+					dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
+				dupes_dict[key] = tt
 
 	dupe_ids = {}
 	if dupes:
-		#_delete_dupe_tasks(dupes)
+		# _delete_dupe_tasks(dupes)
 		PRINT('Found duplicate tasks')
-		for dupe_set in dupes:
-			PRINT(dupe_set)
+		#for dupe_set in dupes:
+		#	print(sorted(set(['%s/%s/%s' % (x.projectname, x.code, x.taskgroup_id) for x in dupe_set])))
+		#	PRINT(dupe_set)
 		PRINT('')
 		all_ids = []
 		for dupe_set in dupes:
-			PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
-		          % ','.join(map2(str, [x['id'] for x in dupe_set])))
+			PRINT("SELECT id, projectname, code, link_type, status, usernames,"
+				  " retired, updated_at from Task WHERE id IN (%s);"
+				  % ','.join(map2(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
 				dupe_ids[key].append(t)
 				all_ids.append(t['id'])
 		PRINT('')
-		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s)"
-	          % ','.join(map2(str, all_ids)))
+		PRINT("SELECT id, projectname, code, link_type, status, usernames, retired,"
+			  " updated_at from Task WHERE id IN (%s)"
+			  % ','.join(map2(str, all_ids)))
 
 		raise MaintenanceError('Duplicate tasks: %s' % all_ids)
 	else:
 		PRINT('Found no dupe tasks')
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('find_dupe_tasks')
+
 """
 def _delete_dupe_tasks(taskgroups):
 	mismatch = []
@@ -661,5 +723,5 @@ def _commit():
 if __name__=='__main__':
 	task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
-	#find_dupe_tasks()
-	cleanup_projectname()
+	find_dupe_tasks()
+	#cleanup_projectname()

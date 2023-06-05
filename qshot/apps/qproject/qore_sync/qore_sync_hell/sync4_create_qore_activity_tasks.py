@@ -61,7 +61,7 @@ def sync4_create_qore_activity_tasks():
             Task.project_id.notin_([213, 66, 1001]), # ignore bunch of very old tasks
             #Task.custom_task==False
         ) # type: list[Task]
-    print_query(taskquery, skip_columns=False)
+    #print_query(taskquery, skip_columns=False)
     tasks = taskquery.all()
 
     taskdict = {}
@@ -103,8 +103,11 @@ def sync4_create_qore_activity_tasks():
             '_NAME_': tw['name'],
             '_TASK_': task
         })
-    for i, t in enumerate(new_tasks):
-        print(u'new task: {i} - {projectname}: {code}'.format(i=i, **t.DATA))
+    if not new_tasks:
+        print('No new tasks')
+    else:
+        for i, t in enumerate(new_tasks):
+            print(u'new task: {i} - {projectname}: {code}'.format(i=i, **t.DATA))
 
     Task.commit()
 

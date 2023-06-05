@@ -852,6 +852,13 @@ class EntityList(_List_BaseClass, _basebase):
 			raise Exception('Query has not been executed')
 		return len(self._iter_or_len_or_fuck())
 
+	def _listcount(self):
+		if self._raw == []:
+			return 0
+		if self._raw is None:
+			self.execute()
+		return len(self._raw)
+
 	def __iter__(self):
 		# executes lazy queries automatically when called
 		raw = self._iter_or_len_or_fuck(True)
@@ -945,30 +952,31 @@ class EntityList(_List_BaseClass, _basebase):
 										   query_name = query_name or self._queryset._query_name)
 
 		if _qshot._SQLA_PARAMETRIC:
+
 			# One big scary experiment
 
 			from sqlalchemy.dialects import mysql
 			from qshot.sql.helpers import _sq_exe
 
-			# compile the SQLAlchemy query.statement into an SQL string # using the MySQL dialect
+			# compile the SQLAlchemy query.statement into an SQL string
 			statement = query.statement.compile() # (dialect=mysql.dialect())
 
 			# the parameters used in the compiled SQL statement, if any
 			params = statement.params
 
-			# hack
+			# hack burger
 			querystr = str(statement).replace('"', '')
 
 			if params:
 				for key in params:
 					# Replace the placeholder [POSTCOMPILE_key] in the SQL statement with
-					# the actual parameter name preceded by a colon, which is the syntax
+					# the actual parameter name preceeded by a colon, which is the syntax
 					# for parameterized queries in SQLAlchemy.
 					postcompile_str = '([POSTCOMPILE_%s])' % key
 					querystr = querystr.replace(postcompile_str, ':'+key)
 
 			if 'JOIN Asset ON Assetfile.asset_id = Asset.id' in querystr:
-				# This query, from qshot.reader4.find_2018() is known to not work
+				# This query is known to not work with parametric queries
 				pass
 			else:
 				try:
@@ -977,9 +985,9 @@ class EntityList(_List_BaseClass, _basebase):
 						key = 'id' if 'id' in result[0] else list(result[0].keys())[0]
 						assert sorted([x[key] for x in result]) \
 							   == sorted([x[key] for x in result2])
-					print("HAPPY FUCKBUNNIES")
+					print("Parametric happiness")
 				except:
-					print('FAIL', str(querystr))
+					print('Parametric FAIL', str(querystr))
 
 
 		if return_result_only:
@@ -997,7 +1005,6 @@ class EntityList(_List_BaseClass, _basebase):
 			map_entity = self._config['map_entity']
 
 		if self._raw:
-			from . import cache as _api_cache
 			tm = time.time()
 			for row in self._raw:
 				# dbconfig - whether to inject projects
@@ -1006,7 +1013,7 @@ class EntityList(_List_BaseClass, _basebase):
 											'CustomColumn')\
 				   and 'project_id' in row:
 					if row['project_id']:
-						row['project'] = self.projectcache.get(row['project_id'])
+						row['project'] = self.projectcache.get(row['project_id'], default=None)
 					else:
 						row['project'] = None
 					if 'projectname' not in row and row['project']:

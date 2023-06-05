@@ -1,5 +1,5 @@
-__all__ = ['update']
 
+__all__ = ['update']
 
 import qshot
 import qshot.api
@@ -54,5 +54,5 @@ def update(changes): # type: list
     if result:
         commit()
     entity_data = util.cleanup_entities([record.extract() for record in records])
-    return util.prepare_results(entity_data, 
+    return util.prepare_results(entity_data,
                                 extra_data={'changes': result, 'success': True})

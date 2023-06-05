@@ -1,7 +1,7 @@
 import datetime as dt
 from qshot import api
-from qshot.apps.qclock.api import filemaker as fm
-from qshot.sql.model import Project, User, Department, Role, Position
+from qshot.apps.fmsync import filemaker as fm
+from qshot.sql.model import EntityBase, Project, User, Department, Role, Position
 
 DRY_RUN = False
 
@@ -20,14 +20,14 @@ class MegaSyncer(object):
 
 	def __init__(self, dry_run=DRY_RUN):
 		self.qsrecords = self._fetch_qsrecords()#{x['id']: x for x in Department.find()}
-		self.fmrows = self._fetch_fmrows()
+		self.fmrows = self._fetch_fmrows() # type: list[dict]
 		self.now = dt.datetime.now()
 		self.dry_run = dry_run
 		self.changes = []
 		self.changed_records = []
 
 	def main(self, update_existing=True, commit=True):
-		for fmrow in self.fmrows:
+		for i, fmrow in enumerate(self.fmrows):
 			if self._skip(fmrow):
 				continue
 
@@ -36,7 +36,10 @@ class MegaSyncer(object):
 				continue
 
 			changes = self.get_changes(fmrow, qs_record)
-			self.changes.extend(changes)
+			if changes:
+				self.changes.extend(changes)
+			if not self.dry_run:
+				self.set_more_stuff(fmrow, qs_record)
 
 		if not self.dry_run:
 			self._apply_changes()
@@ -49,6 +52,7 @@ class MegaSyncer(object):
 			else:
 				qs_record = self.qsrecords[fmrow['id']]
 		else:
+			# Create a new record of type
 			qs_record = self.qs_table(code=self.get_code(fmrow))
 			qs_record.add_to_session()
 			self.qsrecords[fmrow['id']] = qs_record
@@ -124,51 +128,70 @@ class MegaSyncer(object):
 			qs_record.updated_at = fmrow[0]['modified']
 
 
-	def set_project(self, fmrow, qs_record, set_value=False):
-		records               = self.projects
-		record                = records.get(fmrow['project_id'])
-		qs_entity_column      = 'project'
-		qs_cachename_column   = 'projectname'
-		qs_placeholder_column = 'project_placeholder'
+	def set_project(
+		self,
+		fmrow, # type: dict
+		qs_record, # type: EntityBase
+		set_value=False,
+		qs_cachename_column = 'projectname',
+		):
+		#records               = self.projects
+		#record                = records.get(fmrow['project_id'])
+		#qs_entity_column      = 'project'
+		#qs_cachename_column   = 'projectname'
+		#qs_placeholder_column = 'project_placeholder'
+		fm_project_id = fmrow.get('project_id', fmrow.get('projects_id'))
 		try:
 			sync_error_message    = u"No project '{project_label}' ({project_id})".format(**fmrow)
 			placeholder_name      = u'{project_label} ({project_id})'.format(**fmrow)
 		except:
-			sync_error_message    = u"No project with id ({project_id})".format(**fmrow)
-			placeholder_name      = u'{project_id}'.format(**fmrow)
+			try:
+				sync_error_message    = u"No project with id ({project_id})".format(**fmrow)
+				placeholder_name      = u'Lost project (fm {project_id})'.format(**fmrow)
+			except:
+				sync_error_message    = 'No fm project with id %s' % fm_project_id
+				placeholder_name      = 'No fm project with id %s' % fm_project_id
 
+		return self._do_set_relation(
+			qs_record,
+			records               = self.projects,
+			record                = self.projects.get(fm_project_id),
+			qs_entity_column      = 'project',
+			qs_cachename_column   = qs_cachename_column,
+			qs_placeholder_column = 'project_placeholder',
+			sync_error_message    = sync_error_message,
+			placeholder_name      = placeholder_name,
+			set_value             = set_value
+		)
 
-		return self._do_set_relation(qs_record, records, record,
-		                             qs_entity_column, qs_cachename_column,
-		                             qs_placeholder_column, sync_error_message,
-		                             placeholder_name, set_value)
-	def _do_set_relation(self,
-	                     qs_record,
-	                     records,
-	                     record,
-	                     qs_entity_column,
-	                     qs_cachename_column,
-	                     qs_placeholder_column,
-	                     sync_error_message,
-	                     placeholder_name,
-						 set_value):
+	def _do_set_relation(
+		self,
+		qs_record, # type: EntityBase
+		records, # type: list[Project]
+		record, # type: Project
+		qs_entity_column, # type: str # eg service
+		qs_cachename_column, # type: str # eg servicename
+		qs_placeholder_column, # type: str # eg PISS
+		sync_error_message, # type: str # eg No service with Filemaker id (123)
+		placeholder_name, # type: str # 17
+		set_value # type: bool
+		):
 		if record:
-			fuck = {
+			data = {
                 qs_entity_column: record,
 			    qs_cachename_column: record.code,
             }
 		else:
 			print(sync_error_message)
-			fuck = {
-                qs_entity_column: self._get_placeholder(records),
-                qs_cachename_column: placeholder_name,
+			data = {
+                qs_entity_column:      self._get_placeholder(records),
+                qs_cachename_column:   placeholder_name,
 			    qs_placeholder_column: True,
-                'sync_status': sync_error_message
+                'sync_status':         sync_error_message
             }
 
-
 		changes = []
-		for column, value in fuck.items():
+		for column, value in data.items():
 			if not hasattr(qs_record, column):
 				continue
 			old_value = qs_record[column]
@@ -195,12 +218,17 @@ class MegaSyncer(object):
 		# relations to the deleted row
 		if -666 in records.keys():
 			return records[-666]
+		elif 'placeholder' in records.keys() and records['placeholder'].id==-666:
+			return records['placeholder']
 		else:
 			table = list(records.values())[0].__class__
 			record = table(code='placeholder', id=-666, fm=-666)
 			record.add_to_session()
 			records[-666] = record
 			return record
+
+	def set_more_stuff(self, fmrow, qs_record):
+		pass
 
 def _unused_columns(rows, pop=True):
 	# Helper function that returns columns where value is None, '' or 0 in all rows.

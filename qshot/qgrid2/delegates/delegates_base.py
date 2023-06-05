@@ -2,26 +2,24 @@ from __future__ import print_function, absolute_import
 
 __all__ = ['BaseDelegate']
 import time
-import datetime as dt
-import warnings
 
 import qshot
-import qshot.config as qsconfig
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
-import qshot.qt.style.colors as qtstylecolors
+from qshot import loggers
+import qshot._timing
 
+if qshot.qt._QT5:
+	QLine = QtCore.QLineF
+else:
+	QLine = QtCore.QLine
 
 from . import editors as qgrid_editors
 from .. import config as qgridconfig
 from .. import constants as qgconst
-
-from qshot import loggers
-import qshot._timing
-
 
 
 if qshot._timing.OPTIONS['tx_delegates']:
@@ -220,7 +218,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		if TIMING:
 			TIMING['drawGrid'][0] += 1
-			TIMING['drawGrid'][1] += time.time()-tm
+			TIMING['drawGrid'][1] += time.time() - tm
 
 	#---------------------------------------------------------------------------
 
@@ -387,7 +385,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def paintText2019(self, painter, option, index,
 	                  colConfigX, rowDataX, cellDataX,
 	                  fontColor,
-	                  marginLeft=0,
+	                  marginLeft=3,
 	                  marginRight=0,
 	                  horizontalAlign=None,
 	                  verticalAlign=Qt.AlignTop):
@@ -595,7 +593,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		elif columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in COLORS:
 				color = Color2((72, 63, 77))
-				color = Color2(qtstylecolors.editSummary.gridBackground)
+				color = Color2(qtstyle.colors.editSummary.gridBackground)
 				COLORS.update({
 					'Shot>editorial': True,
 					'cachedColors_rowLightRefactor': color,
@@ -607,7 +605,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			 and (columnConfig.columnGroup == 'Version'\
 				  or columnConfig.code=='version_latest'):
 			if 'Shot>Version' not in COLORS:
-				color = Color2(qtstylecolors.versionSummary.gridBackground)
+				color = Color2(qtstyle.colors.versionSummary.gridBackground)
 				COLORS.update({
 					'Shot>Version':                 True,
 					'cachedColors_rowLightRefactor': color,

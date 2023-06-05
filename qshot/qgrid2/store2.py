@@ -773,15 +773,7 @@ class _FlatGroupList(object):
 				_TIMING['getGroupValue > getRowData'][0] += 1
 				_TIMING['getGroupValue > getRowData'][1] += time.time()-tm
 
-
 			groupValue = cellDataX.get('group', cellDataX['display'])
-
-##			if colConfig.datatype == 'datetime':
-##				groupValue = groupValue.split(' ')[0]
-##				SET_GROUP_VALUE = 5.1
-##			if groupValue:
-##				groupValue = groupValue.lower()
-##				SET_GROUP_VALUE = 5.2
 
 			# get the value to sort current group level by
 			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort'))  or groupValue

@@ -23,6 +23,13 @@ except ImportError:
 
 LOG = logging.getLogger(__name__)
 LOG.setLevel(logging.INFO)
+
+import qshot
+from qshot import report_exception
+from qshot.core import credentials
+DANIELS_FUCKING_WRAPPER = True
+
+
 TIMEOUT = 30
 if 'dev' in __file__:
 	# avoid having the connection die in the middle of debugging
@@ -44,40 +51,7 @@ def _json_serialize(obj):
 	return obj
 """
 
-def get_credentials():
-	API_URLS, API_NAME, API_KEY = None, None, None
-	if os.name=="posix":
-		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
-
-		print(qmenudir)
-		print(os.path.exists(qmenudir))
-
-		try:
-			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-			from database_settings import API_URLS, API_NAME, API_KEY
-		except:
-			# temp hack for machines missing proper Joseph
-			sys.path.append(os.getenv("HOME"))
-			from database_settings import API_URLS, API_NAME, API_KEY
-		sys.path.pop(-1)
-
-	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
-		try:
-			sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-			from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
-			sys.path.pop(0)
-		except:
-			print("Something is wrong with your QMenu installation. Please tell pipeline/IT")
-	else:
-		sys.path.insert(0, r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio')
-		from database_settings import API_URLS, API_NAME, API_KEY # type: ignore
-		sys.path.pop(0)
-
-	if os.getenv('QAPI_URL'):
-		API_URLS = [os.getenv('QAPI_URL')]
-	return API_URLS, API_NAME, API_KEY
-
-API_URLS, API_NAME, API_KEY = get_credentials()
+API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
 
 
 class DanielsFunkyWrapper(object):
@@ -162,7 +136,14 @@ class DanielsFunkyWrapper(object):
 
 def request(endpoint, *args, **kwargs):
 	return_data = kwargs.pop('return_data', True)
-	url = kwargs.pop('url', API_URLS[0])
+	if 'url' in kwargs:
+		url = kwargs.pop('url')
+		LOG.debug('Using url passed to function: ' + url)
+	elif qshot.REST_URL:
+		url = qshot.REST_URL
+		LOG.debug('Using url specified in qshot.REST_URL override')
+	else:
+		url = API_URLS[0]
 
 	if args:
 		assert len(args)==1
@@ -177,12 +158,33 @@ def request(endpoint, *args, **kwargs):
 
 	tm = time.time()
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
-	print('INFO: %s %s' % (url, params))
+
+	if params:
+		print('%s\n%s' % (url, json.dumps(params, indent=4)))
+		LOG.debug('INFO: %s %s' % (url, json.dumps(params)))
+	else:
+		print('INFO: %s' % url)
+		LOG.debug('INFO: %s' % url)
+
 	if params:
 		result = client.post(url, params)
 	else:
 		result = client.get(url)
-	print('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
+
+	if isinstance(result, dict) and result.get('QAPI_ERROR'):
+		# FixMe: Return actual error and stuff from QAPi, handle higher up
+		msg = 'QAPI Error - {exception}: {message}'.format(**result['data'])
+		try:
+			raise Exception(msg)
+		except:
+			report_exception()
+			print(msg)
+			for x in result['data']['traceback']:
+				print(x)
+
+			LOG.error(msg)
+			return {}
 
 	if return_data and isinstance(result, dict):
 		return result['data'] # type: dict | list
@@ -190,15 +192,6 @@ def request(endpoint, *args, **kwargs):
 		return result # type: dict | list
 _api_request = request
 
-
-##if __name__=='__main__':
-##	data = {
-##		'subject': 'QPublish Nagging',
-##		'body': 'blablabla',
-##		'to': 'jo@qvisten.no'
-##	}
-##	from qshot.lib.daniels_funky_wrapper import request
-##	request('email/send', **data)
 
 if __name__=='__main__':
 	import pprint

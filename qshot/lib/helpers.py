@@ -5,7 +5,7 @@ from __future__ import print_function, division, absolute_import
 from six.moves import reduce
 from qshot.qsix import basestring, long, unicode
 
-import sys
+import os, sys
 import datetime as dt
 from fnmatch import fnmatch
 from . timedate import sec2str, seconds_to_string, days_in_month
@@ -220,7 +220,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 
 	for bof in (', ', ' - ', '. ', '; ', ': '):
 		text = text.replace(bof, replace+replace)
-	text = text.replace('  ', replace)
+	text = text.replace('  ', replace).strip()
 	#text = text = replace(' ', '_')
 
 	text = strip_silly(text, scandinavian=scandinavian)
@@ -650,6 +650,9 @@ def address(obj, address_only=True):
 
 
 def import_file(module_name, path):
+	if not os.path.exists(path):
+		raise ImportError("Cannot import '%s' as module '%s'. File does not exist."
+						  % (path, module_name))
 	if sys.version_info.major==2:
 		import imp
 		foo = imp.load_source(module_name, path)

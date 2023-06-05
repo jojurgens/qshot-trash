@@ -219,7 +219,8 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_created_at': datetime.datetime.now(),
 					'f-rev': qshot.__version__})
 			else:
-				for k in self.entry.keys():
+				keys = list(self.entry.keys())
+				for k in keys:
 					if k.startswith('filmstrip'):
 						self.entry.pop(k)
 
@@ -557,6 +558,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	"""
 	if not frames:
 		return
+	rotate = rotate or 0
 	frames = frames[:]
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
@@ -603,7 +605,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
 				geometry_str = geometry_str,
-	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
+	            rotate       =  ['','-rotate %s '% rotate][rotate > 0],
 	            frame_string = '"' + '" "'.join(existing_frames) + '"',
 	            out_path     = path_filmstrip).strip()
 	##LOG.nag('.'*100)

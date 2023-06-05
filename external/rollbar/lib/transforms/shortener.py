@@ -1,5 +1,10 @@
 from array import array
 import collections
+import sys
+if sys.version_info.major==2:
+    from collections import Mapping
+else:
+    from collections.abc import Mapping
 import itertools
 
 from rollbar.lib import (
@@ -11,7 +16,7 @@ from rollbar.lib.transforms import Transform
 _type_name_mapping = {
     'string': string_types,
     'long': integer_types,
-    'mapping': collections.Mapping,
+    'mapping': Mapping,
     'list': list,
     'tuple': tuple,
     'set': set,

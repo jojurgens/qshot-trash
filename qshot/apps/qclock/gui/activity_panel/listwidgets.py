@@ -30,6 +30,7 @@ class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
 	_defaultValues = {}
 	_singleSelect = True
+	_columns = ['', 'Name']
 
 	def __init__(self, parent, what, columnName, guiState=None):
 		super(ItemList, self).__init__(parent)
@@ -72,7 +73,7 @@ class ItemList(QtGui.QWidget):
 
 	def _buildListWidget(self):
 		self.listWidget = xtreewidget.XTreeWidget2(self)
-		header = xtreewidget.XTreeWidgetItem(['',"Name"])
+		header = xtreewidget.XTreeWidgetItem(self._columns)
 		self.listWidget.setHeaderItem(header)
 
 		self.listWidget.setColumnWidth(0, 40)
@@ -201,11 +202,13 @@ class ItemList(QtGui.QWidget):
 
 	def _selectionChanged(self, data):
 		self.guiState['selected'] = self.listWidget._previousSelectionForReal_text
+		if not data:
+			return
 
 		if data:
 			data = data[0] if self._singleSelect else data
 
-		if (isinstance(data, (list, tuple)) 
+		if (isinstance(data, (list, tuple))
 			and data[0] in ('Qshot Asset Tasks', 'Qshot Seq Tasks', 'Qore Activities')):
 			return
 
@@ -216,7 +219,6 @@ class ItemList(QtGui.QWidget):
 				'value': data,
 				'called_from': self.__class__.__name__ + '._selectionChanged()'
 			})
-		#self.setToolTip(pprint.pformat(self.guiState))
 
 	def _itemsExpandedCollapsed(self, indexes):
 		self.guiState['expanded'], self.guiState['collapsed'] = \
@@ -307,8 +309,9 @@ class ProjectList(ItemList):
 class ProjectListMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ProjectListMenu, self).__init__(parent)
-		qth.makeAction(self, 'QPiss')
+		qth.makeAction(self, 'Stuff')
 
+	"""
 	def showEvent(self, event):
 		app = qshot.get_app(self)
 		self.clear()
@@ -323,7 +326,7 @@ class ProjectListMenu(QtGui.QMenu):
 			checkable=True,
 			checked=is_qshot
 		)
-
+	"""
 
 class ActivityList(ProjectList):
 	_checkBoxConfigs = [

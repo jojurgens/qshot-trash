@@ -29,7 +29,7 @@ ammefri = {tg.fm: tg for tg in ammefri}
 from qshot import Path
 
 FAEN_I_HELVETE = False
-CACHE = 1
+CACHE = False
 
 def get_stuff():
     qs_users = execute_query('SELECT * FROM User')

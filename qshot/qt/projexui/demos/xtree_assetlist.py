@@ -112,6 +112,10 @@ class SearchListWidget(QtGui.QWidget):
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
 
+	def clear(self):
+		self.listWidget.clear()
+	clearForm = clear
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = SearchListWidget(None)

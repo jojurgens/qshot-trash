@@ -8,7 +8,7 @@ if __name__ == '__main__':
 	_x = os.path.dirname(_here)
 	while os.path.basename(_x) != 'qshot':
 		_x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	imp.load_module('startup', *imp.find_module('startup', [_x])).startup() # type: ignore
 
 from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
@@ -139,6 +139,7 @@ def get_column_metadata(class_, colname, detailed=True):
 
 			relationship_data = get_relationship_type(class_, name, True)
 			relationship = {
+				'other_side': relationship_data['other_side'].__tablename__,
 				'primaryjoin': [primary_join_first, primary_join_second],
 				'primaryjoin_str': str(primaryjoin_str),
 				'backref': None,

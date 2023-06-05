@@ -7,6 +7,10 @@ from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.widgets import value_widgets
+import qshot.api.config as api_config
+##DBCONFIG = api_config.Config2()
+import qshot.config.projects as projconfig
+##import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
@@ -26,9 +30,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    # code                name           type          Editable  config
 		    ('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',             'thumbnail', False,    {'width':30}),
-		    ('id',                'Database id',  'id',        False,    {'hidden': True}),
-		    ('fm',                'Filemaker id', 'int',       True,     {'hidden': True}),
-		    ('retired',           '',             'bool',      True,     {'hidden': True, 'private': True}),
+		    ('id',                'Database id',  'id',        False,    {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('fm',                'Filemaker id', 'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('tb',                '24/7 id',      'int',       True,     {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('retired',           '',             'bool',      True,     {'hidden': True, 'private': False}),
 
 		    ProjectTypeColumn(gridConfig=self.gridConfig),
 		    ('brand',            '',               'str',      True,     cellValueMenu),
@@ -111,10 +116,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 ##				c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
 
-import qshot.api.config as api_config
-DBCONFIG = api_config.Config2()
-import qshot.config.projects as projconfig
-import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 class ProjectStatusColumn(qgrid.columns.Column):
 	_icons = {}
@@ -123,12 +124,12 @@ class ProjectStatusColumn(qgrid.columns.Column):
 	        'code':              'status',
 	            'width':              69,
 	            'cellDelegateClass':  icon_columns.IconTextDelegate,
-	            'listValues':         projconfig._project_statuses(as_dict=True),
+	            'listValues':         projconfig.project_statuses(as_dict=True),
 	            'cellContextMenu':    value_widgets.SimpleCellValueMenu,
 	            'cellContextMenuArgs': {
 	                'addNew': False,
 	                'addNewLabel': 'Add new type...',
-	                    'values':  projconfig._project_statuses(as_dict=False)
+	                    'values':  projconfig.project_statuses(as_dict=False)
 	                    },
 	            'showMenuOnDoubleClick': True
 	}
