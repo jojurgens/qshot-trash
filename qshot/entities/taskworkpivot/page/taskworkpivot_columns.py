@@ -105,47 +105,42 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		entries2 = sorted(entries.values(), key=lambda e: e['code'])
 		return entries2
 
+import qshot.entities.project.page.project_columns as projcol
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	def __init__(self, project, gridConfig):
 
 		self._columns_config = [
             # code                  name                    dtype     editable  config
-##            ('thumbnail',           '',                     'filmstrip',False,  {'width':32}),
-##            ('id',                  '',                     'id',       False,  {'hidden': True}),
-            task_columns.TaskProjectColumn(wordwrap=True),
-            ('code',               'Activity',             'str',      False,  {'wordwrap': True,
-		                                                                        'listValues': taskworkpivot_cell.getFuckadoodle,
-		                                                                        'cellContextMenu': taskworkpivot_cell.ActivityMenu,
-		                                                                        'dataSetter': taskworkpivot_cell.activityCellData,
-		                                                                        'html': True,
-		                                                                        'cellContextMenuArgs': {
-		                                                                            'addNew': False,
-		                                                                            'addNewLabel': 'Add new type...',
-		                                                                            'values':  []
-		                                                                        }}),
-##            ('task',                'Seq/Asset',            'str',      False,  {'wordwrap': True,
-##		                                                                         'dataSetter': taskworkpivot_cell.taskCellData,
-##		                                                                         'html': True
-##		                                                                         }),
-            #('code',                '',                     'str',      False,  {'wordwrap': True}),
-            #('name',                '',                     'str',      False,  {'wordwrap': True, 'hidden': True}),
-            #('date',                '',                     'date',     False,  {'html': True,
-		    #                                                                     'dataSetter': taskworkpivot_cell.dateCellData}),
-            #('year',                '',                     'year',     False,  {'hidden': True}),
-            #('month',                '',                     'year',    False,  {'hidden': True}),
-            #('week',                '',                     'year',     False,  {}),
-            ('username',            '',                     'str',      False,  {}),
-            #('hours',               '',                     'float',    True,   {'singleClick': True,
-            #                                                                     'cellDelegateClass': HoursDelegate}),
-            #('fm',                  '',                     'int',      False,  {'hidden': True}),
-            #('asset.type',          '',                     'str',      False,  {'hidden': False, 'alwaysVisible': True}),
-            #('task.status',         '',                     'str',      False,  {'hidden': False}),
-            ('status',              'Sync Status',          'str',      True,   {'hidden': True}),
-            #('_metadata',           '',                     'str',      False,  {'hidden': True,
-            #                                                                     'html': True,
-            #                                                                     'showCellTooltip': True, # broken?
-            #                                                                     'dataSetter': self.metadata_dataSetter}),
+            task_columns.TaskProjectColumn(code='project.name', nicename='Project\nName',
+                                           wordwrap=True, columnGroup='Project', editable=False),
+
+            ('project.code',        'Project\nCode',     'str',         False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+            ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
+                                                                                 'dataSetter': projcol.departmentDataSetter,
+                                                                                 #'cellContextMenu': departmentMenuFactory,
+                                                                                 'columnGroup': 'Project',
+                                                                                 'showMenuOnDoubleClick': True,}),
+
+			('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+
+			projcol.ProjectTypeColumn(     code='project.type',   nicename='Project\nType',
+                                           columnGroup='Project', editable=False, hidden=True),
+			projcol.ProjectStatusColumn(   code='project.status', nicename='Project\nStatus',
+                                           columnGroup='Project', editable=False, hidden=True),
+
+            ('code',               'Activity',              'str',      False,  {'wordwrap': True,
+		                                                                         'listValues': taskworkpivot_cell.getFuckadoodle,
+		                                                                         'cellContextMenu': taskworkpivot_cell.ActivityMenu,
+		                                                                         'dataSetter': taskworkpivot_cell.activityCellData,
+		                                                                         'html': True,
+		                                                                         'cellContextMenuArgs': {
+		                                                                             'addNew': False,
+		                                                                             'addNewLabel': 'Add new type...',
+		                                                                             'values':  []
+		                                                                         }}),
+            ('username',            '',                      'str',      False,  {}),
+            ('status',              'Sync Status',           'str',      True,   {'hidden': True}),
             ( 'id','Total', 'float',     False,  {}),
             ( '1','', 'float',     False,  {}),
             ( '2','', 'float',     False,  {}),
@@ -189,26 +184,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('taskgroup.category_number','Category\nNumber', 'int',     False,  {'columnGroup': 'Activity', 'wordwrap': False, 'hidden': True}),
 
             task_columns.TaskStepColumn(gridConfig=gridConfig),
-			('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': True}),
-			('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': True}),
-			('asset.type',          'Asset\nType',          'str',      False,  {'columnGroup': 'Asset', 'private': True, 'hidden': False, 'alwaysVisible': True}),
-##
-##            ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
-##            ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
-##            ('sequence.title',      'Sequence\nTitle',      'str',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'wordwrap': True}),
-##
-##            ('project.code',        'Project\nCode',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-##            ('project.id',          'Project\nid',          'int',      False,  {'columnGroup': 'Project', 'hidden': True}),
-##            ('project.name',        'Project\nName',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-##            ('project.type',        'Project\nType',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-##            ('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-##
-##            ('task.code',          'Task\nCode',            'str',      False,  {'columnGroup': 'Task', 'hidden': True}),
-##            ('task.id',            'Task\nid',              'int',      False,  {'columnGroup': 'Task', 'hidden': True}),
-##            ('task.status',        'Task\nStatus',          'str',      False,  {'columnGroup': 'Task', 'hidden': False, 'alwaysVisible': True}),
-##            ('task.usernames',     'Task\nUsers',           'str',      False,  {'columnGroup': 'Task', 'hidden': True}),
-##            ('comment',             '',                     'str',      True,   {'singleClick': False, 'alwaysVisible': True}),
-        ]
+		]
 
 		self.args = {
 		    'gridConfig': gridConfig or {},
@@ -245,12 +221,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				'29': 30,
 				'30': 30,
 				'31': 30,
+
 				'code': 164,
 				'comment': 105,
-				'project.code': 112,
-				'project.id': 53,
-				'project.type': 85,
-				'projectname': 141,
+				'project.code': 100,
+				'project.brand': 86,
+				'project.department': 73,
+				'project.name': 126,
+				'project.status': 69,
+				'project.type': 117,
+
 				'sequence.title': 146,
 				'step': 71,
 				'taskgroup.category': 114,

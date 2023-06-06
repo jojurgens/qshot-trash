@@ -4,15 +4,33 @@ from qshot import qgrid
 from qshot.entities.task.page import task_columns
 from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.entities.taskwork.page import taskwork_cell
+import qshot.entities.project.page.project_columns as projcol
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
     def __init__(self, project, gridConfig):
         self._columns_config = [
-            # code                  name                    dtype     editable  config
+            # code                  name                    dtype      editable  config
             ('thumbnail',           '',                     'filmstrip',False,  {'width':32}),
             ('id',                  '',                     'id',       False,  {'hidden': True}),
-            task_columns.TaskProjectColumn(wordwrap=True),
-            ('code',               'Activity',             'str',      False,  {'wordwrap': True,
+
+            task_columns.TaskProjectColumn(code='project.name', nicename='Project\nName',
+                                           wordwrap=True, columnGroup='Project', editable=False),
+
+            ('project.code',        'Project\nCode',     'str',         False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+            ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
+                                                                                 'dataSetter': projcol.departmentDataSetter,
+                                                                                 #'cellContextMenu': departmentMenuFactory,
+                                                                                 'columnGroup': 'Project',
+                                                                                 'showMenuOnDoubleClick': True,}),
+
+			('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+
+			projcol.ProjectTypeColumn(     code='project.type',   nicename='Project\nType',
+                                           columnGroup='Project', editable=False, hidden=True),
+			projcol.ProjectStatusColumn(   code='project.status', nicename='Project\nStatus',
+                                           columnGroup='Project', editable=False, hidden=True),
+
+            ('code',               'Activity',              'str',      False,  {'wordwrap': True,
 		                                                                        'listValues': taskwork_cell.getFuckadoodle,
 		                                                                        'cellContextMenu': taskwork_cell.ActivityMenu,
 		                                                                        'dataSetter': taskwork_cell.activityCellData,
@@ -26,25 +44,19 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		                                                                         'dataSetter': taskwork_cell.taskCellData,
 		                                                                         'html': True
 		                                                                         }),
-            #('code',                '',                     'str',      False,  {'wordwrap': True}),
-            #('name',                '',                     'str',      False,  {'wordwrap': True, 'hidden': True}),
+            #('code',               '',                     'str',      False,  {'wordwrap': True}),
+            #('name',               '',                     'str',      False,  {'wordwrap': True, 'hidden': True}),
             ('date',                '',                     'date',     False,  {'html': True,
 		                                                                         'dataSetter': taskwork_cell.dateCellData}),
             ('year',                '',                     'year',     False,  {'hidden': True}),
-            ('month',                '',                     'year',    False,  {'hidden': True}),
+            ('month',               '',                     'year',     False,  {'hidden': True}),
             ('week',                '',                     'year',     False,  {}),
             ('username',            '',                     'str',      False,  {}),
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'cellDelegateClass': HoursDelegate}),
             ('fm',                  '',                     'int',      False,  {'hidden': True}),
             task_columns.TaskStepColumn(gridConfig=gridConfig),
-            #('asset.type',          '',                     'str',      False,  {'hidden': False, 'alwaysVisible': True}),
-            #('task.status',         '',                     'str',      False,  {'hidden': False}),
             ('status',              'Sync Status',          'str',      True,   {'hidden': True}),
-            #('_metadata',           '',                     'str',      False,  {'hidden': True,
-            #                                                                     'html': True,
-            #                                                                     'showCellTooltip': True, # broken?
-            #                                                                     'dataSetter': self.metadata_dataSetter}),
 
             ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
             ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
@@ -61,12 +73,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('sequence.code',       'Sequence\nName',       'str',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
             ('sequence.id',         'Sequence\nid',         'int',      False,  {'columnGroup': 'Sequence', 'hidden': True}),
             ('sequence.title',      'Sequence\nTitle',      'str',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'wordwrap': True}),
-
-            ('project.code',        'Project\nCode',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-            ('project.id',          'Project\nid',          'int',      False,  {'columnGroup': 'Project', 'hidden': True}),
-            ('project.name',        'Project\nName',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-            ('project.type',        'Project\nType',        'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
-            ('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'hidden': True}),
 
             ('task.code',          'Task\nCode',            'str',      False,  {'columnGroup': 'Task', 'hidden': True}),
             ('task.id',            'Task\nid',              'int',      False,  {'columnGroup': 'Task', 'hidden': True}),
@@ -86,11 +92,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		        'hours': 57,
 		        'name': 184,
 		        'task': 120,
-		        'project.brand': 49,
-		        'project.code': 122,
-		        'project.name': 85,
-		        'project.type': 89,
-		        'projectname': 106,
+				'project.code': 100,
+				'project.brand': 86,
+				'project.department': 73,
+				'project.name': 126,
+				'project.status': 69,
+				'project.type': 117,
 		        'sequence.title': 126,
 		        'step': 71,
 		        'task.code': 175,
