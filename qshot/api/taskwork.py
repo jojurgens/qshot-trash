@@ -52,22 +52,34 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
-	msg = (
-		u"TaskWork save* Find or create TaskWork entry on {date}, with task='{task}',"
-		u" entity='{entity}', user='{user}'".format(
-		   date = date,
-		   task = (task if isinstance(task, (int, long))
-				   else (task['code'] if task else 'NA')),
-		   entity = entity['code'] if entity else 'NA',
-		   user = (user if isinstance(user, (int, long))
-				   else (user['shortname'] if user else 'NA'))
-		).replace('\n', ' ')
-	)
+	entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
 	try:
-		print(msg)
+		_DEBUG_DATA = {
+			'args': locals().copy(),
+			'task': entyhash(task),
+			'taskgroup': entyhash(taskgroup),
+			'user': entyhash(user),
+			'entity': entyhash(entity),
+		} # type: ignore
+
+		msg = (
+			u"TaskWork save* Find or create TaskWork entry on {date}, with task='{task}',"
+			u" entity='{entity}', user='{user}'".format(
+			   date = date,
+			   task = (task if isinstance(task, (int, long))
+					   else (task['code'] if task else 'NA')),
+			   entity = entity['code'] if entity else 'NA',
+			   user = (user if isinstance(user, (int, long))
+					   else (user['shortname'] if user else 'NA'))
+			).replace('\n', ' ')
+		)
+		try:
+			print(msg)
+		except:
+			pass
+		LOG.info(msg)
 	except:
-		pass
-	LOG.info(msg)
+		qshot.report_exception()
 	# ................................................................
 
 	debug = debug or {}
@@ -110,6 +122,24 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	except:
 		qshot.report_exception()
 		taskgroup = None
+
+	try:
+		_DEBUG_DATA2 = {
+			'task': entyhash(task),
+			'taskgroup': entyhash(taskgroup),
+			'user': entyhash(user),
+			'entity': entyhash(entity),
+		} # type: ignore
+
+		import pprint
+		pprint.pprint({
+			'task': (task),
+			'taskgroup': (taskgroup),
+			'user': (user),
+			'entity': (entity),
+		})
+	except:
+		qshot.report_exception()
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:

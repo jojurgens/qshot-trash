@@ -59,23 +59,51 @@ def create_missing_studio_tasks(user_id, # type: int
 
 	if tasks:
 		if len(tasks) > 1:
-			# Debug stuff
+			# OH NOES
+			# Some debug data for RollBar
+			taskrecords = Task.find(Task.id.in_([t[0] for t in tasks]))
+			taskrecords_= qshot._entity_hash(taskrecords, extra_columns=['taskgroup_id'])
+			taskworks = []
+			for t in taskrecords:
+				if t.taskwork:
+					taskworks.extend(t.taskwork)
+			taskworks_ = qshot._entity_hash(taskworks, extra_columns=['taskgroup_id'])
 
-			#[Task(code='Animasjon - Shot TD', id=314117,
-			# Task(code='starspunk_model', id=313800]
-			# _taskrecords[0].taskwork
-			#Task.find_one(Task.id==313800).taskwork
 
-
-			#_taskgroup = TaskGroup.find(TaskGroup.id==taskgroup_id)
-			#[1153]
-			#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1290)
-			##print(correct_taskgroup)
-			#_taskrecords[1].taskgroup = correct_taskgroup
-			#_taskrecords[1].commit()
+##			for tw in taskworks:
+##				#print(tw.id, tw.name, tw.project.id, tw.task.id)
+##				#tw.task = taskrecords[correct]
+##				tw._metadata = '{"dupe error": true}'
+##
+##
+####					#t.taskwork.task = tasks[correct]
+####					print(t, t.taskgroup)
+####					for tw in t.taskwork:
+####						#WWtw.task = taskrecords[correct]
+####						print('\t%s - %s - %s' % (tw.username, tw.date, tw.hours))
+####				else:
+####					print(t, 'no shit')
+##			#for t in (taskrecords[0], taskrecords[2])
+##			idx = 0
+##			assert taskrecords[idx].taskwork == []
+##			taskrecords[idx].taskgroup = None
+##			taskrecords[idx].project_id = None
+##			taskrecords[idx].taskworks = None
+##			taskrecords[idx].retired = True
+##			taskrecords[idx].comment = 'taskwork dupe bug'
+##			taskrecords[0].commit()
+##
+##
+##			#_taskgroup = TaskGroup.find(TaskGroup.id==taskgroup_id)
+##			#[1153]
+##			#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1290)
+##			##print(correct_taskgroup)
+##			#_taskrecords[1].taskgroup = correct_taskgroup
+##			#_taskrecords[1].commit()
 			raise Exception('More than one task found for user %s, taskgroup %s'
 							% (user_id, taskgroup_id))
 		assert len(tasks)==1
+		
 		taskdata = {
 			'entity_type': 'Task',
 			'id': tasks[0][0],
