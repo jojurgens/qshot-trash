@@ -40,7 +40,6 @@ TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 class Window(QtGui.QMainWindow):
 	def __init__(self):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
-		tm = time.time()
 		self.DICT = self.__dict__
 		qshot.qt.set_windows_app_id('qputers')
 

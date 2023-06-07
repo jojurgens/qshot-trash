@@ -161,3 +161,5 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		return querystr, result
 	else:
 		return result # type: list[dict]
+	#print('\n'.join(['%s: %s' % (x['id'], x['code']) for x in result]))
+	#['%s: %s' % (x['id'], x['code']) for x in result]

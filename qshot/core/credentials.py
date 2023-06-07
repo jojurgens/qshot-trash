@@ -63,6 +63,7 @@ def import_credentials():
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
 	if _CREDENTIALS_MODULE:
+		print('credentials imported', _CREDENTIALS_MODULE)
 		return _CREDENTIALS_MODULE
 
 	# Parse command-line arguments
