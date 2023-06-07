@@ -739,11 +739,16 @@ class EntityBase(Base):
 						v = "'%s'" % v
 					columns_str.append('%s=%s' % (col, v))
 					text += ', %s)' % (', '.join(columns_str)).encode(errors='replace')
-				else:
-					text += ')'
+
+			if not text.endswith(')'):
+				text += ')'
 			return text
 		except:
-			return super(EntityBase, self).__repr__()
+			try:
+				return ("{cls} id={id})"
+						.format(cls = self.__class__.__name__, id  = self.id))
+			except:
+				return super(EntityBase, self).__repr__()
 	__str__ = lambda slf: slf.__repr__()
 
 def _set_id(entity_type, data):
