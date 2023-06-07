@@ -85,14 +85,21 @@ class TaskSummaryColumn(qgrid.columns.Column):
 		}
 		kwargs.pop('width',None)
 
-		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
-				                                name = 'task:'+step.code,
-				                                nicename = step.name,
-				                                step = step.code,
-				                                hidden = kwargs.pop('hidden', step.substep),
-				                                columnGroup = ['Tasks','SubTasks'][step.substep],
-				                                width = [60,30][step.substep],
-				                                **kwargs)
+		super(TaskSummaryColumn, self).__init__(
+		    code = 'task:'+step.code,
+		    name = 'task:'+step.code,
+		    nicename = step.name,
+		    step = step.code,
+		    hidden = kwargs.pop('hidden', step.substep),
+		    columnGroup = ['Tasks','SubTasks'][step.substep],
+		    width = [60,30][step.substep],
+		    htmlHeaders = {
+		        'enabled': True,
+		        'wordwrap': self.headerWordWrap,
+		        'highlight': True
+		    },
+		    **kwargs
+		)
 		stepdata = step.__dict__.copy()
 		del(stepdata['code'], stepdata['name'])
 		self.update(stepdata)
@@ -115,6 +122,15 @@ class TaskSummaryColumn(qgrid.columns.Column):
 				                           data=qtime.MAIN_TIMING['tx-task_summary'])
 				tip += '<pre>%s</pre>' % table
 		return tip
+
+	def headerWordWrap(self, name, rect):
+		if name=='Assetsim':
+			return 'Asset<br>Sim' if rect.width()<70 else name
+		if name=='Cache_anim':
+			return 'Cache<br>Anim' if rect.width()<80 else 'Cache Anim'
+		if '_' in name and rect.width()<80:
+			return name.replace('_', '<br>')
+		return name
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
 		taskcol = qshot.RELX+'tasks'

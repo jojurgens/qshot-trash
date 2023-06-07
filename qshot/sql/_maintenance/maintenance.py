@@ -92,19 +92,19 @@ class MaintenanceApp(qshot.core.Application):
 		import qshot.thumbnail.maintenance.sequence_thumbnails as seqthumb
 		for prj in self.projects:
 			seqthumb.run(prj['code'])
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def sequence_summaries(self):
 		import qshot.sql.maintenance.sequence_summaries as summ
 		for prj in self.projectnames:
 			summ.run(prj)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def sequence_bid_days(self):
 		import qshot.sql.maintenance.sequence_bid_days as bid
 		for prj in self.projectnames:
 			bid.update_bid_days(prj)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def task_set_notecount(self, events=False):
 		return task_set_notecount(events=events)
@@ -124,7 +124,7 @@ class MaintenanceApp(qshot.core.Application):
 		from qshot.sql._maintenance.cleanup_task_users import cleanup_task_users
 		for prj in self.projectnames:
 			cleanup_task_users(prj, events=events)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def note_set_thumbnail(self, events=False):
 		for project in self.projects:
@@ -134,7 +134,7 @@ class MaintenanceApp(qshot.core.Application):
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
 			note_set_links(prj, events=events, print_=True)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def task_set_thumbnail_asset(self, events=False):
 		for prj in self.projects:
@@ -144,7 +144,7 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			print('task_set_thumbnail_shot '+prj)
 			task_set_thumbnail_shot(prj, events=events)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:
@@ -154,7 +154,7 @@ class MaintenanceApp(qshot.core.Application):
 		from qshot.entities.version.mediainfo import basj
 		for prj in self.projectnames:
 			basj(prj, events=events)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def set_sm_dop_animator(self, projectname='solan3'):
 		import maintenance_sm
@@ -164,10 +164,6 @@ class MaintenanceApp(qshot.core.Application):
 		from . import maintenance_files
 		for prj in self.projectnames:
 			maintenance_files.set_shot_thumbnail(prj)
-
-	def taskwork_metadata(self):
-		import qshot.entities.taskwork.maintenance as maint
-		maint.inject_asset_data()
 
 
 def cleanup_projectname(events=False, commit=True):

@@ -152,6 +152,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 	]
 	if qshot.USERNAME in qshot.config._GDPR:
 		pages.append('TaskWork')
+		pages.append('TaskWorkPivot')
 
 	from qshot.apps.qproject import ENTITY_TYPES
 	pages.extend([

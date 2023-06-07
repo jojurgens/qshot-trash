@@ -95,7 +95,7 @@ class ToolBar(QtGui.QToolBar):
 				 or (self.page_type in ('Shot', 'Sequence') and showTaskStatusSeq))):
 			self._addTaskStatusButton()
 
-		if qshot.DEBUGMODE and not qshot._RUNNING_QCLOCK:
+		if qshot.DEBUGMODE:
 			from qshot.gui.pages.entity_page_gui import PageDebugMenu
 			self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
 				                                   fixedSize=(20,20))

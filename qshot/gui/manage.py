@@ -69,9 +69,7 @@ def launch(parent = None,
 	qshot.qt._patch_qsettings()
 
 	if not misc.test_database_connection(parent=None):
-		if splashscreen:
-			splashscreen.hide()
-			splashscreen.deleteLater()
+		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc
 			sys.exit(1)
 		return None, None
 

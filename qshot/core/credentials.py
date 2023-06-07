@@ -1,3 +1,39 @@
+"""
+There are several ways of controlling which MySQL database Qshot should use
+
+Use a credentials file. By default, Qshot will read database credentials from
+*\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py*
+on Windows, and from *$HOME/Library/Application Support/qvisten/qmenu on Mac*.
+
+You can also save local copy of this file as %USERPROFILE%\_qshot\database_settings.py
+- or specify an override by calling Qshot with `-credentials <path>`, OR by setting a
+`QSHOT_CREDENTIALS_FILE` environent variable.
+
+You can also change what database is used with environment varables or commandline arguments:
+
+* Call Qshot with `-database mysql://user:password@hostname:port/database_name``
+  or put the database url in an env var: ``QSHOT_MYSQL_URL``.
+
+* Call Qshot with `-testdb`` - or set the env var ``QSHOT_TEST_DB=1``.
+  This will make Qshot switch to using the standard test database (currently
+  qshot4_dev)  on the same server as the main database.
+
+Note that the database must be selected on startup - it can NOT be changed during a
+Qshot session.
+
+For testing with SqLite, pass `-sqlite`` or set ``QSHOT_SQLITE=1``. To
+persist the SqLite database to disk, also pass -sqllite_file <path> or set
+``QSHOT_SQLITE_FILE=<path>`. Note that not all of Qshot will work
+properly with SqLite unless you do this.
+
+| Cmd arg     | Env var          | Info                        |
+| ----------- | ---------------- | ----------------------------|
+| database    | QSHOT_DATABASE   | MySQL URL                   |
+| testdb      | QSHOT_TEST_DB    | Use test database           |
+| sqlite      | QSHOT_SQLITE     | Use SQLite                  |
+| sqlite_file | QSHOT_SQLITE_FILE| Path to SQLite db file      |
+"""
+
 from __future__ import print_function
 import os
 import sys
@@ -6,54 +42,65 @@ import logging
 from qshot.lib.helpers import import_file
 
 LOG = logging.getLogger('qshot.daniels_funky_wrapper')
-_CREDENITIALS_MODULE = None
+_CREDENTIALS_MODULE = None
 
 def import_credentials():
 	"""
-	Imports the database credentials from a custom or default credentials file.
+	Imports the database credentials and returns the database settings.
+
+	Checks multiple sources for the database credentials in the following order:
+
+	1. Custom credentials file specified through command-line arguments or environment variable.
+	2. Mac: Default qmenu credentials file in the Qvisten qmenu folder.
+	3. Specific file paths on Windows systems.
+	4. If none of the above sources are found, an error message is displayed.
 
 	Returns:
-	    object: The imported database settings module.
+	    database_settings (dict or None): The imported database settings, or None
+	    if the settings are not found.
 	"""
-	global _CREDENITIALS_MODULE
-	if _CREDENITIALS_MODULE:
-		return _CREDENITIALS_MODULE
 
+	# Check if the credentials have already been imported
+	global _CREDENTIALS_MODULE
+	if _CREDENTIALS_MODULE:
+		return _CREDENTIALS_MODULE
+
+	# Parse command-line arguments
 	args = _qshot_bootstrap.simple_argparse()
+
+	# Get the path of the custom credentials file
 	if args.get('credentials'):
 		CREDENTIALS = args['credentials']
 	else:
 		CREDENTIALS = os.getenv('QSHOT_CREDENTIALS_FILE')
 
 	database_settings = None
+
+	# Import database settings from custom credentials file
 	if CREDENTIALS:
 		database_settings = import_file('database_settings', CREDENTIALS)
 		print('Using api/db login details from custom credentials file')
 		print('Imported %s #1' % database_settings)
 
-	elif os.name=="posix":
+	# Import database settings from default qmenu credentials file on Mac OS
+	elif sys.platform == "darwin":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
 
 		print('Using api/db login details from default qmenu credentials file')
 		print('qmenu folder:', qmenudir)
 		print('qmenu folder exists:', os.path.exists(qmenudir))
 
-		try:
-			sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
-			import database_settings # type: ignore
-			print('Imported %s #2' % database_settings)
-		except:
-			# temp hack for machines missing proper Joseph
-			sys.path.append(os.getenv("HOME"))
-			import database_settings # type: ignore
-			print('Imported %s #3' % database_settings)
+		sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
+		import database_settings  # type: ignore
+		print('Imported %s #2' % database_settings)
 		sys.path.pop(-1)
+	# Import database settings from specific file paths on Windows systems
 	else:
 		attempts = [
-			os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
-			r'C:\qvisten_pipeline\database_settings.py',
-			r'C:\qvisten_pipeline\qshot\database_settings.py',
-			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
+		    os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
+		    r'C:\qvisten_pipeline\database_settings.py',
+		    r'C:\qvisten_pipeline\qshot\database_settings.py',
+		    r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'
 		]
 
 		for maybe_this in attempts:
@@ -67,33 +114,48 @@ def import_credentials():
 					print(repr(err))
 					print('ERROR: Failed to import database settings from' + maybe_this)
 
+	# If no database settings are found, display an error message
 	if not database_settings:
-		print(r"Could not import database credentials. Please tell Pipe/IT")
+		print("Could not import database credentials. Please tell Pipe/IT")
 
-	_CREDENITIALS_MODULE = database_settings
+	# Cache the database settings for future use
+	_CREDENTIALS_MODULE = database_settings
 	return database_settings
+
 
 def rest_credentials():
 	"""
-	Retrieves the REST API credentials from environment variables or the imported credentials module.
+	Retrieves the QApi credentials from environment variables or imported credentials.
+
+	If the QApi credentials are not specified in environment variables, it
+	imports the credentials from the database settings.
 
 	Returns:
-	    tuple: A tuple containing the API URLs, API name, and API key.
+	    urls (list): List of QApi URLs.
+	    name (str): QApi API name.
+	    key (str): QApi API key.
 	"""
+
+	# Get the QApi URLs, and API name and key from environment variables
 	urls = os.getenv('QAPI_URL')
 	if urls:
 		urls = [urls]
 	name = os.getenv('QAPI_API_NAME')
 	key = os.getenv('QAPI_API_KEY')
 
+	# If all the required QApi credentials are specified in environment variables, use them
 	if all([urls, name, key]):
-		print('Using QApi credentials specified in environment variables QAPI_URL, QAPI_API_NAME, QAPI_API_KEY')
+		print('Using QApi credentials specified in environment variables'
+		      ' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY')
 	else:
+		# Import the credentials from the database settings file
 		foo = import_credentials()
-		urls, name, key = foo.API_URLS,  foo.API_NAME,  foo.API_KEY
+		urls, name, key = foo.API_URLS, foo.API_NAME, foo.API_KEY
 
+		# Override the QApi URLs if specified in environment variables
 		if os.getenv('QAPI_URL'):
 			urls = [os.getenv('QAPI_URL')]
+
 	return urls[:], name, key
 
 if __name__=='__main__':

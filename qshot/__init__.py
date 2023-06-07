@@ -81,14 +81,17 @@ _RELX = '_' # backwards compatibility stupidity
 _FILTER_ARG_REACTOR = False
 _ELEMENTS = False #'dev' in __file__.lower()
 _SPAGHETTI = 'fix this ugly crap' # search for this and wheep
-_STOPWATCH_GUI = 'dev' in __file__.lower()
-_STOPWATCH_DB = False
 _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
+_DETAILPANEL_DEBUG = True
+
+class _debughelpers:
+	DETAIL_PANEL = ''
+
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
-_PROJECT_DETAILS = False
+_PROJECT_DETAILS = DEBUGMODE
 
 _SHOTS_USE_VERSION_AUDIO = False
 

@@ -105,7 +105,7 @@ class Controller(QtCore.QObject):
 	             dark = True,
 	             focusShit = True,
 		         thumbnailRatio = 1,
-	             htmlHeaders = False,
+	             htmlHeaders = None,
 
 		         lazy = False,
 	             objectName2018 = '',
@@ -161,7 +161,7 @@ class Controller(QtCore.QObject):
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
 			'acceptEntityDrop': acceptEntityDrop or [],
-			'htmlHeaders': htmlHeaders,
+			'htmlHeaders': htmlHeaders or {},
 			'showSwitchWidget': showSwitchWidget,
 
 		    #'grouping2016': grouping2016,

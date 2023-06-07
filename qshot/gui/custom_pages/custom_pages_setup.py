@@ -71,6 +71,9 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, '    QClock TimeLogs',
 	                   lambda: self._setPageHack('TaskWork', None),
 	                   qicons.launcher.clock.QIcon)
+		qth.makeAction(self, '    QClock TimeLogs Month',
+	                   lambda: self._setPageHack('TaskWorkPivot', None),
+	                   qicons.launcher.clock.QIcon)
 		qth.makeAction(self, '    QClock Activities',
 	                   lambda: self._setPageHack('TaskGroup', None),
 	                   qicons.launcher.clock.QIcon)
@@ -91,19 +94,6 @@ class CustomPagesMenu(QtGui.QMenu):
 			        entry['icon'].QIcon
 			    )
 		self.addSeparator()
-
-		if 'dev' in __file__.lower():
-			qth.makeAction(self, '    Qore Timelogs (deprecated)',
-			               lambda: self._setPageHack('Work', None),
-			               qicons.logos.filemaker.QIcon)
-
-			qth.makeAction(self, '    Qore TimeSheet (deprecated)',
-			               lambda: self._setPageHack('Qa_hours', None),
-			               qicons.icons.calendar.QIcon)
-
-			qth.makeAction(self, '    Qore Activities (deprecated)',
-			               lambda: self._setPageHack('Qa_activities', None),
-			               qicons.logos.filemaker.QIcon)
 
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):

@@ -1165,30 +1165,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 
 
-class Qa_activities(Base, DeclarativeBase):
-	__tablename__ = 'Qa_activities'
-	id                  = sq.Column(sq.Integer, primary_key=True)
-	fm                  = sq.Column(sq.Integer)
-	created             = sq.Column(TIMESTAMP, nullable=False)
-	project_id          = sq.Column(sq.Integer)
-	code                = sq.Column(sq.String(1000))
-	Name                = sq.Column(sq.String(1000))
-	Number              = sq.Column(sq.Integer)
-	Billable            = sq.Column(sq.Integer)
-	ended_task          = sq.Column(sq.Integer)
-	Hours               = sq.Column(sq.Integer)
-	imported_hours      = sq.Column(DECIMAL(11, 2))
-	activitiesstudio_id = sq.Column(sq.Integer)
-	description         = sq.Column(sq.String(64))
-	category_label      = sq.Column(sq.String(24))
-	label               = sq.Column(sq.String(64))
-	fm_projectname      = sq.Column(sq.String(256))
-	qs_projectname      = sq.Column(sq.String(128))
-	qs_entity_type      = sq.Column(sq.String(32))
-	qs_asset_type       = sq.Column(sq.String(32))
-	qs_step             = sq.Column(sq.String(16))
-
-
 def _make_column(key, type, conf, **kwargs):
 	"""
 	Experiment with creating columns using various default configs.
@@ -1783,28 +1759,6 @@ for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
-
-if qshot._STOPWATCH_DB:
-	class StopWatch(_b.EntityBase, DeclarativeBase):
-		__tablename__ =  'StopWatch'
-		#year        = sq.Column(sq.Integer)
-		#day         = sq.Column(sq.Date)
-		started     = sq.Column(sq.DateTime)
-		stopped     = sq.Column(sq.DateTime)
-		offset      = sq.Column(sq.Float)
-		fm_hours_id = sq.Column(sq.Integer)
-
-		user_id = sq.Column('user_id', sq.Integer, sq.ForeignKey('User.id'))
-		user    = sq.relationship('User',
-								  backref=sq.backref('stopwatch', uselist=False),
-								  primaryjoin = 'StopWatch.user_id==User.id')
-
-		task_id = sq.Column('task_id', sq.Integer, sq.ForeignKey('Task.id'))
-		task    = sq.relationship('Task',
-								  backref=sq.backref('stopwatch', uselist=False),
-								  primaryjoin = 'StopWatch.task_id==Task.id')
-
-		activity_id = sq.Column(sq.Integer) # not a relation - this is just the filemaker id
 
 # =============================================================================
 
@@ -2421,47 +2375,6 @@ class Thumbnail(_b.EntityBase, DeclarativeBase):
 		self.session.add(self)
 
 # =============================================================================
-class Qa_hours(Base, DeclarativeBase):
-	__tablename__ = 'Qa_hours'
-	id                = sq.Column(sq.Integer, primary_key=True, info=_noevents)
-	fm                = sq.Column(sq.Integer, info=_noevents)
-	code              = sq.Column(sq.Unicode(256), info=_noevents)
-	created           = sq.Column(TIMESTAMP, nullable=False, info=_noevents)
-	sheet_month       = sq.Column(sq.Integer, info=_noevents)
-	sheet_activity_id = sq.Column(sq.Integer, info=_noevents)
-	sheet_employee_id = sq.Column(sq.Integer, info=_noevents)
-	sheet_year        = sq.Column(sq.Integer, info=_noevents)
-	activity_name     = sq.Column(sq.Text, info=_noevents)
-	project_name      = sq.Column(sq.Text, info=_noevents)
-	imported_hours    = sq.Column(DECIMAL(11, 2), info=_noevents)
-	approve_hr        = sq.Column(sq.Integer, info=_noevents)
-	approve_pm        = sq.Column(sq.Integer, info=_noevents)
-	days_locked       = sq.Column(sq.String(1000), info=_noevents)
-	billable          = sq.Column(sq.Integer)
-	project_id        = sq.Column(sq.Integer, info=_noevents)
-	sheet_flag        = sq.Column(sq.Boolean)
-	username          = sq.Column(sq.String(32), info=_noevents)
-	category_label    = sq.Column(sq.Unicode(128), info=_noevents)
-	activity_label    = sq.Column(sq.Unicode(128), info=_noevents)
-	created_at        = sq.Column(sq.DateTime, info=_noevents)
-	updated_at        = sq.Column(sq.DateTime, info=_noevents)
-	qs_meta           = sq.Column(sq.String(1000), info=_noevents)
-	activity_type     = sq.Column(sq.Integer, info=_noevents)
-	activity_number       = sq.Column(sq.Integer, info=_noevents)
-
-
-for i in range2(1, 32):
-	column = sq.Column('sheet_day_%i' % i, DECIMAL(11, 2))
-	setattr(Qa_hours, 'sheet_day_%i'%i, column)
-
-	column = sq.Column('sheet_day_%i_text' % i, sq.Text)
-	setattr(Qa_hours, 'sheet_day_%i_text'%i, column)
-
-	##column = sq.Column('sheet_day_%i_flag' % i, sq.Integer)
-	##setattr(Qa_hours, 'sheet_day_%i_flag' % i, column)
-del i, column
-
-
 
 class Skattefunn(Base, DeclarativeBase):
 	__tablename__ = 'Skattefunn'

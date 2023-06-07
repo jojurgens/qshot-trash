@@ -898,8 +898,6 @@ def _install_table_events(TABLES):
 			column_names = [k for k, col in columns._collection]
 
 		for k in column_names:
-			if cls.__tablename__.startswith('Qa_'):# and not k.startswith('qs_'):
-				continue
 			col = getattr(cls, k.replace(' ', '_'))
 			if not hasattr(col, 'info') or col.info.get('no_events') is not True:
 				_install_event(col, 'set', set_)

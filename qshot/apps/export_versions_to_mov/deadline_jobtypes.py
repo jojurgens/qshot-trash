@@ -245,7 +245,12 @@ def execute_rvio_job(source, # type: Path
 
 	tm = time.time()
 	print(cmd)
-	dest.parent.mkdir()
+	try:
+		dest.parent.mkdir()
+	except Exception as e:
+		print('Failed to create ' + dest.parent)
+		print(repr(err))
+		return False
 	try:
 		import subprocess
 		process = subprocess.Popen(cmd,

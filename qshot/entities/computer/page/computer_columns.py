@@ -89,8 +89,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		return args
 
 
-	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
-	                          auditColumnsVisible=None):#, insertAfter=None):
+	def _add_auditing_columns(self, defaultWidths=None,
+		                      auditColumnsVisible=None, columnCodes=None, **kwargs):
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
 	        ('created_by_str',    'Registered by',  'userlist'),

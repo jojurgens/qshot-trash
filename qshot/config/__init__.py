@@ -1,8 +1,7 @@
 from __future__ import absolute_import
-import time, os, sys
-import socket as _socket
+import os
 import qshot
-from .projects import default_projects
+from .projects import default_projects # type: ignore
 
 
 

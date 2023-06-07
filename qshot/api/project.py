@@ -1,11 +1,14 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
+from datetime import date
+import re
 
 import qshot
 from qshot.core.exceptions import UniqueNameError
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
 import qshot.sql.model as m
+from qshot.lib.helpers import str_safe
 from . import db
 from . import cache
 
@@ -17,9 +20,9 @@ def create_project(code,
                    status       = '',
                    description  = '',
                    tag_str      = '',
-                   start_date   = None,
-                   due_date     = None,
-                   year         = None,
+                   start_date   = None, # type: date | None
+                   due_date     = None, # type: date | None
+                   year         = None, # type: int | None
                    agency       = '',
                    pitch        = False,
                    resolution   = '',
@@ -45,6 +48,99 @@ def create_project(code,
 	if add_to_session or commit:
 		entity.add_to_session(commit=commit)
 	return entity
+
+_validate_project = lambda *x: validate(*x)
+def validate(values):
+	# Create an ERRORS dict that will hold separate lists of errror messages for specific columns
+	ERRORS = {
+		'code': [],   
+		'name': [],   
+		'year': [],   
+		'brand': [],  
+		'project_type': [],   
+	}
+	WARNINGS = {'foo': []}  
+
+	# List of less importmat columns that are not important. We'll just remind
+	# user that they haven't been set yet. These are not critical while the user
+	# is creating the project, but most of them WILL need to be set before
+	# actual production can start
+	not_so_important = [
+		k for k, v in values.items()
+		if k not in ('code', 'name', 'year', 'project_type')
+	]  
+	# Different rules apply to feature films vs commercials in certain cases.
+	# `brand` is required on commecials, for example, but not needed on
+	# features/short films.
+	feature_film = values['project_type'] in ('Feature Film', 'Short Film')  
+	if feature_film:
+		not_so_important.append('brand')
+		
+	if not values['name']: # Check if 'name' value is missing
+		ERRORS['name'].append("Missing required value 'Name'.")
+
+	if not values['code']: # Check if 'code' value is missing
+		ERRORS['code'].append("Missing required value 'Code'.")
+	else:
+		if str_safe(values['code']).lower() != values['code'].lower():
+			# Check if `code` contains illegal characters
+			ERRORS['code'].append("Code contains illegal characters.")
+
+		if values['code'][0].isdigit():
+			# Check if `code` starts with a number
+			ERRORS['code'].append("Code cannot start with a number.")
+
+	if not values.get('year'): 
+		# Check if `year` value is missing
+		ERRORS['year'].append("Missing required value 'Year'.")
+	else:
+		# Check if year matches the format
+		regex = r"^(19|20)\d{2}$"   
+		happy = re.match(regex, str(values['year']))  
+		if not happy: 
+			ERRORS['year'].append("Invalid year.")
+
+	if not feature_film:
+		 # Check if 'brand' value is missing
+		if not values['brand']: 
+			ERRORS['brand'].append("Missing required value 'Brand'.")
+
+	# Remove empty lists from ERRORS dictionary
+	ERRORS = {k: v for k, v in ERRORS.items() if v}  
+
+	# Find missing values for columns in not_so_important list
+	missing = [k for k in not_so_important if values[k] in (None, '')] 
+	if missing:
+		WARNINGS['foo'].append(
+			'Missing values for %s.\nThese can be set later, but you will'
+			' not be allowed to start the project until this has been done.'
+			% ', '.join(missing)
+			)  # Add a message for missing values to WARNINGS dictionary
+
+	return ProjectValidationResult(ERRORS, WARNINGS)
+
+class ProjectValidationResult(object):
+	def __init__(self, 
+				 errors=None, # type: dict | None
+				 warnings=None, # type: dict | None
+				):
+		self.errors = errors or {}
+		self.warnings = warnings or {}
+		self.valid = len(self.errors) == 0
+
+		text = []
+		for key, entries in (
+			('errors', self.errors),
+			('messages', self.warnings)):
+			if entries:
+				text.append('\n%s' % key.upper())
+				for column in sorted(entries.keys()):
+					column_messages = entries[column]
+					text.extend(column_messages)
+		self.text = '\n'.join(text)
+
+	def __getitem__(self, key):
+		return getattr(self, key)
 
 
 class ProjectProperties(object):

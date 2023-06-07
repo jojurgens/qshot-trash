@@ -77,10 +77,11 @@ def find(args):# dict):
     entity_data = util.cleanup_entities(entities)
 
     debug_data = {}
+    
     if args.get('debug'):
         entities._timing['total'] = time.time() - tm
         debug_data = {
-            'query': entities._queryset.format_query(),
+            #'query': entities._queryset.format_query(),
             'timing': entities._timing
         }
     result = util.prepare_results(entity_data, fetched,

@@ -26,7 +26,7 @@ if 1:
 
 		caller += 'reader.GET_FUCKSHIT > '
 		LOG.debug('%s %s' % (entity_type, filters))
-		sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
+		sqh.replace_sessions(caller='GET_FUCKSHIT') # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)
@@ -122,7 +122,7 @@ if 1:
 			result = computer_load.load(filters, query_name=query_name)
 
 		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
-			from qshot.apps.qclock_qore.api.qshot_readers import get_fmhours_normalized
+			from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
 			shithack = get_fmhours_normalized(filters)
 			return shithack
 
@@ -133,17 +133,30 @@ if 1:
 			#week_start = qshot.helpers.days_in_week(2022, this_week)[0]
 			#week_dates = [week_start + dt.timedelta(days=d) for d in range(7)]
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
-		##elif entity_type=='TaskWork':
-		##	from qshot.apps.qclock.api.taskworks import _get_qs_hours
-		##	twhack = _get_qs_hours(qshot_filters=filters, raw_data=True)
-		##	for row in twhack:
-		##		row['entity_type'] = 'TaskWork'
-		##		row['projectname'] = row['project.code']
-		##		row['project'] = {
-		##			k.split('.')[1]: v
-		##			for k, v in row.items() if k.startswith('project.')
-		##		}
-		##	return twhack
+
+		elif entity_type=='TaskWork':
+			from qshot.apps.qclock.api.taskworks import _fetch_qs_hours
+			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True)
+			for row in twhack:
+				row['entity_type'] = 'TaskWork'
+				row['projectname'] = row['project.code']
+				row['project'] = {
+					k.split('.')[1]: v
+					for k, v in row.items() if k.startswith('project.')
+				}
+			return twhack
+
+		elif entity_type=='TaskWorkPivot':
+			from qshot.apps.qclock.api.queries import fetch_taskworks_pivot
+			twhack = fetch_taskworks_pivot(filters)
+			for row in twhack:
+				row['entity_type'] = 'TaskWork'
+				row['projectname'] = row['project.code']
+				row['project'] = {
+					k.split('.')[1]: v
+					for k, v in row.items() if k.startswith('project.')
+				}
+			return twhack
 		elif entity_type=='TaskGroup':
 			from qshot.apps.qclock.api.taskgroups import get_taskgroups_with_filters
 			return get_taskgroups_with_filters(filters)
@@ -175,18 +188,13 @@ if 1:
 			args = {'query_name': query_name}
 			from qshot.sql.schema import SCHEMA
 			if ('projectname' in SCHEMA[entity_type]
-				and entity_type not in ('TaskWork', 'Qa_activities', 'Qa_hours')):
+				and entity_type not in ('TaskWork',)):
 				args['project'] = projectname # dbconfig
 
 			result = api._gui_find(entity_type, filters, **args)
 			if entity_type=='TaskWork':
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
-			elif entity_type=='Qa_hours':
-				for row in result:
-					for k in ('activity_label', 'activity_name'):
-						if row[k]:
-							row[k] = row[k].capitalize()
 		return result
 
 

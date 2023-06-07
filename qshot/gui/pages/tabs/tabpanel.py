@@ -115,12 +115,12 @@ class PagePanel(stateful2.StatefulSplitter):
 
 	def _pageArgs(self):
 		args = dict(parent      = self,
-				APPX        = self.app18,
-				project     = self.trf_parentPageConfig['project'],
-				app_id      = self.trf_parentPageConfig.get('app_id'),
-				gridConfig  = self.trf_args['config_page'].get('gridConfig'),
-				subTab      = True,
-				parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+					APPX        = self.app18,
+					project     = self.trf_parentPageConfig['project'],
+					app_id      = self.trf_parentPageConfig.get('app_id'),
+					gridConfig  = self.trf_args['config_page'].get('gridConfig'),
+					subTab      = True,
+					parentPage  = self.HACKSHIT_EntityTabWidget_Page,
 				objectName2018 = self.objectName() + '/subtab_page')
 		return args
 

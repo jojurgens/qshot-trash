@@ -24,15 +24,14 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 
 
 auto_load = [
-	'Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile', 'Qa_activities', 'Qa_hours',
+	'Asset', 'Candidate',  'Config', 'Note',  'PublishEvent', 'PublishFile',
 	'Render', 'Sequence', 'Task', 'Work',
 ]
 from qshot.apps.qproject import ENTITY_TYPES as _admin_types
 auto_load.extend([x for x in _admin_types if x not in auto_load])
 del _admin_types
 
-show_all_when_no_filters = ('Asset Computer SmLightSetup Element'
-							' Qa_activities Qa_hours TaskWork Work').split(' ')
+show_all_when_no_filters = ('Asset Computer SmLightSetup Element TaskWork').split(' ')
 page_without_filters = ['Sequence']
 
 
@@ -160,7 +159,7 @@ class PageConfig(qshot.sdict):
 		del(pageArguments_novalue)
 
 		self.has_right_sidebar = any([
-			self.has_details,
+			#self.has_details,
 			self.has_notes,
 			self.has_movie,
 			self.side_tabs,

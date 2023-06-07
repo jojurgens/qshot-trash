@@ -124,6 +124,7 @@ _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 if TYPE_CHECKING:
+	import qshot.gui.pages.entity_page
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
 # ==============================================================================
@@ -179,15 +180,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			dlg.exec_()
 
 		tm = time.time()
-
-		# make sure database connection works. If not, an error message will be
-		# shown, and the mainWindow won't be built
-		if qshot.qt.QT_VERSION != 'PyQt5':
-			check_db = misc.test_database_connection(self)
-			if not check_db:
-				_SPLASHSCREEN.hide()
-				self.DATABASE_ERROR = True
-				return
 
 		_SPLASHSCREEN._showSplashMessage('Building window')
 		self._log.debug('Execute ui file')
@@ -278,9 +270,13 @@ class QshotWindow(qtwindow.FunkyWindow):
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEBUGMODE:
-			windowTitle = ('{title} (startup: {startup:.1f})'
-			               .format(title = self._windowTitle,
-			                       startup = self.app.gui._timing['startup']))
+			windowTitle = (
+				'{title} (startup: {startup:.1f})'
+				.format(
+					title = self._windowTitle,
+					startup = self.app.gui._timing['startup']
+				)
+			)
 			self.setWindowTitle(windowTitle)
 			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
@@ -289,7 +285,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
-		if not qshot.qt.isdeleted(_SPLASHSCREEN):
+		if not (getattr(self, '_splashsScreenDeleted', False)
+				and not qshot.qt.isdeleted(_SPLASHSCREEN)):
 			_SPLASHSCREEN.hide()
 
 		# Repaint the window in order to show it before load starts -
@@ -603,9 +600,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def page(self):
 		page = self.pageManager.currentPage()
-		import qshot.gui.pages.entity_page as mod
-		isinstance(page, mod.EntityPage)
-		return page
+		return page # type: qshot.gui.pages.entity_page.EntityPage
 
 	def currentPage(self): # duplicate, hoho
 		page = self.pageManager.currentPage()
@@ -633,7 +628,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
-			qshot.startup.check_drive_mapping(self)
+			if 1:#not qshot.startup.check_drive_mapping(self, _SPLASHSCREEN):
+				self._splashsScreenDeleted = True
 
 	def closeEvent(self, event):
 		self._log.debug('')
@@ -789,7 +785,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 				warnings.warn('set_dirty not implemented on hidden pages')
 
 		elif what in ('after_take_edited',
-		              'after_shoot_finished','after_shoot_approved'):
+					  'after_shoot_finished',
+					  'after_shoot_approved'):
 			page = self.pageManager.currentPage()
 			page.reloadGridFromPage(emit_selection_changed=True)
 

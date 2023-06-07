@@ -1,0 +1,164 @@
+import calendar
+import qshot
+from qshot import qgrid
+from qshot.entities.task.page import task_columns
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.formatters as frm
+from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
+from qshot.gui.widgets import value_widgets
+from qshot.apps.qclock.config import QCLOCK_DEV
+import qshot.qgrid2.formatters
+
+
+
+def getFuckadoodle(x):
+    x
+
+TASKWORK_QUERY = """
+SELECT IF (LENGTH(TaskGroup.category) > 0,
+        TaskGroup.category,
+        TaskGroupDefault.category_label
+    ) AS "taskgroup.category",
+    IF (LENGTH(TaskGroup.label) > 0,
+        TaskGroup.label,
+        TaskGroupDefault.label
+    ) AS "taskgroup.label",
+    TaskGroupDefault.category AS "tdef.category",
+    TaskGroupDefault.number AS "tdef.number",
+    TaskGroup.id            AS "taskgroup.id"
+
+    FROM TaskGroup
+        LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+
+    WHERE TaskGroup.retired = 0
+    AND TaskGroup.project_id=%i
+"""
+
+
+import qshot.qt.qthelpers as qth
+from qshot.qt import QtGui
+class ActivityMenu(value_widgets.SimpleCellValueMenu):
+	def __init__(self, parent, column, entities, values, **swallow):
+		QtGui.QMenu.__init__(self, parent)
+		self._column = column
+		self._entities = entities
+		self._addNewLabel = False
+		self.setStyleSheet('')
+		if values:
+			qshot.RAISE_HELL('Not supposed to get this argument')
+
+		values = self.getTaskGroups(entities)
+		addSections = hasattr(self, 'addSection')
+		for category in sorted(values):
+			if addSections:
+				self.addSection(category)
+			else:
+				self.addSeparator()
+				#qth.makeAction(self, category.upper(), enabled=False)
+
+			activities = sorted(values[category], key=lambda ac: ac['code'])
+			for ac in activities:
+				prefix = '' if addSections else '   '
+				qth.makeAction(self, prefix + ac['code'],
+							   lambda x, v=ac: self.emitSave(v))
+
+	def emitSave(self, value):
+		args = {
+			'colname': 'taskgroup_id',
+			'ids': [e['id'] for e in self._entities],
+			'value': value['id']
+		}
+		self.signal_command.emit('save_multiple', args)
+
+		args2 = {
+			'colname': 'taskgroup_name',
+			'ids': [e['id'] for e in self._entities],
+			'value': value['code']
+		}
+		self.signal_command.emit('save_multiple', args2)
+
+		args3 = {
+			'colname': 'status',
+			'ids': [e['id'] for e in self._entities],
+			'value': 'taskgroupfix'
+		}
+		self.signal_command.emit('save_multiple', args2)
+
+		from qshot.sql.model import TidsBiffen
+		for e in self._entities:
+			tb_args = dict(
+				code='Change Activity on TaskWork %s' % e['id'],
+				column='taskgroup_id',
+				value=value.get('id'),
+				taskwork_id=e['id'],
+				user_id=e['user_id'],
+			)
+			tbrecord = TidsBiffen(**tb_args)
+			tbrecord.add_to_session(commit=True)
+
+	@classmethod
+	def getTaskGroups(cls, taskworks):
+		project_id = taskworks[0]['project.id']
+		query = TASKWORK_QUERY % project_id
+		from qshot.sql.helpers import execute_query
+		taskgroups = execute_query(query)
+		entries = {}
+		hideHack = (
+			'ANIM Karl', 'ANIM Insert Name', 'ANIM Ulrik', 'ANIM Christos',
+			'ANIM David', 'ANIM Adrian', 'ANIM Ulrik Intern', 'ANIM William'
+		)
+		for tg in taskgroups:
+			if any([tg['taskgroup.label'].startswith(x) for x in hideHack]):
+				continue
+			category = tg['tdef.category']
+			if any([
+				tg['taskgroup.label'].lower().startswith(asset_type)
+				for asset_type in ('char', 'prop', 'set')
+			]):
+				category = category + ' (Asset)'
+			entries.setdefault(category, [])
+			taskgroup_name = (
+				'%s %s / %s (%s)'
+				% (tg['tdef.category'].split(' ')[0],
+				   tg['taskgroup.category'],
+				   tg['taskgroup.label'],
+				   tg['tdef.number']))
+			taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]
+			#boom = False
+			##for asset_type in ('char', 'prop', 'set'):
+			##	if tg['taskgroup.label'].lower().startswith(asset_type):
+			##		asset_entries[asset_type].append({
+			##		'id': tg['taskgroup.id'],
+			##		'code': taskgroup_name
+			##		})
+			##		boom = True
+			##		break
+
+			#if not boom:
+			entries[category].append({
+				'id': tg['taskgroup.id'],
+				'code': taskgroup_name
+			})
+		return entries
+
+def activityCellData(_, __, colConfig, rowData): # dataGetter
+	html = (
+	    u'<b><font color=lightgreen>{label}</b></font>'
+	    u'<br>'
+	    u'<font color=grey>{catg_num}: </font>'
+	    u'<font color=lightblue>{category}:</font>'
+	    .format(
+	        catg_num = rowData['taskgroup.category_number'],
+	        category = rowData['taskgroup.category'],
+	        label = rowData['taskgroup.label'],
+	        username = rowData['username'],
+	        nfi_number = rowData['taskgroup.number'],
+	    )
+	)
+	# '- <font color=#EEE8AA>{username}</b></font>'
+	# <><font color=grey>({nfi_number})</font>'
+
+	return {
+	    'value': '%s/%s' % (rowData['taskgroup.category'], rowData['taskgroup.label']),
+	    'display': html
+    }

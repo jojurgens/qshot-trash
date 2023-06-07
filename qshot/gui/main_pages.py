@@ -43,9 +43,7 @@ PAGES = {
 		'Ticket',
 		'Candidate',
 		'SmLightSetup',
-		'TaskWork',
 		'Work',
-		'Qa_hours',
 		'Skattefunn'
 		],
 	'autoSwitchProject': [
@@ -496,9 +494,8 @@ class PageManager(QtGui.QWidget):
 				page = self.stackedLayout.currentWidget()
 		import qshot.gui.pages.entity_page as x
 
-		isinstance(page, x.EntityPage)
 		self._log.nag(str(page))
-		return page
+		return page # type: qshot.gui.pages.entity_page.EntityPage
 
 
 class SecondaryTab(QtGui.QWidget):

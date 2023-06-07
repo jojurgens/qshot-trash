@@ -128,7 +128,8 @@ class QloadTab(PagePanel):
 		self.qloadWindow = window
 		self.content = window.fileList
 		window.sidebar.hide()
-		window.fileList.bottomPane.hide()
+		if window.fileList.bottomPane:
+			window.fileList.bottomPane.hide()
 		self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
 		self.addWidget(window.centralWidget())
 
@@ -433,29 +434,45 @@ class TaskWorkTab(PagePanel):
 	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		match_column = 'task_id'
-		ids = parentPageData[0]['id']
+		from qshot.reader2 import GET_FUCKSHIT
 
-		if parentPageData[0]['entity_type']=='User':
-			match_column = 'user_id'
-			ids = [x['id'] for x in parentPageData]
-		elif parentPageData[0]['entity_type']=='Task':
-			# FixMe: This doesnt work with shot tasks, since it's the seq task that we're after
-			match_column = 'task_id'
-			ids = [x['id'] for x in parentPageData]
-		else:
-			ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
-
-		if ids:
-			from qshot.reader2 import GET_FUCKSHIT
-			data = GET_FUCKSHIT('TaskWork',
-			                    project = None,
-			                    filters = [[match_column, 'is', ids],
-			                               ['hours', 'larger', 0],
-			                               ['hours', 'is_not', None]])
+		if self._trf_tabConfig.get('TaskWorkPivot'):
+			taskgroup_ids = list(set([x['id'] for x in parentPageData]))
+			user_ids = list(set([x['user.id'] for x in parentPageData]))
+			filters = [
+			        ['taskgroup_id', 'is', taskgroup_ids],
+			        ['user_id', 'is', user_ids],
+			        ['date', 'larger_or_equal',  '{year}-{month}-1'.format(**parentPageData[0])],
+			        ['date', 'smaller_or_equal', '{year}-{month}-31'.format(**parentPageData[0])],
+			    ]
+			data = GET_FUCKSHIT('TaskWork', None, filters)
 			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
 		else:
-			self.content._clearPage()
+			#self.content._clearPage()
+
+			match_column = 'task_id'
+			ids = parentPageData[0]['id']
+
+			if parentPageData[0]['entity_type']=='User':
+				match_column = 'user_id'
+				ids = [x['id'] for x in parentPageData]
+			elif parentPageData[0]['entity_type']=='Task':
+				# FixMe: This doesnt work with shot tasks, since it's the seq task that we're after
+				match_column = 'task_id'
+				ids = [x['id'] for x in parentPageData]
+			else:
+				ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
+
+			if ids:
+				from qshot.reader2 import GET_FUCKSHIT
+				data = GET_FUCKSHIT('TaskWork',
+					                project = None,
+					                filters = [[match_column, 'is', ids],
+					                           ['hours', 'larger', 0],
+					                           ['hours', 'is_not', None]])
+				self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+			else:
+				self.content._clearPage()
 
 	def _pageArgs(self):
 		args = super(TaskWorkTab, self)._pageArgs()

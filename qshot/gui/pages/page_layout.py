@@ -35,7 +35,6 @@ _NEW_SPLITTER = True
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
-_OLD_DEMO = False
 
 # This decides space between PageSet tab and contents - usually the sidebar
 # (with the search box being the first visible widget) and whatev
@@ -126,7 +125,9 @@ class PageLayout(_Widget):
 	             page_type = '',
 	             has_text_search = False,
 	             sidebar_width = None,               # type: int | None
-	             hasMainTabs = False):
+	             hasMainTabs = False,
+	              mainTabs2023 = None                # type: list[tuple(str, dict)] | None
+	             ):
 		assert isinstance(hasMainTabs, bool), TypeError('hasMainTabs')
 		super(PageLayout, self).__init__(parent, 'PageLayout')
 		self._log.debug('Build PageLayout')
@@ -141,7 +142,9 @@ class PageLayout(_Widget):
 		    'page_type': page_type,
 		    'has_text_search': has_text_search,
 		    'sidebar_width': sidebar_width,
-		    'hasMainTabs': hasMainTabs}
+		    'hasMainTabs': hasMainTabs,
+		    'mainTabs2023': mainTabs2023
+		}
 
 		if not hasattr(self, '_classes'):
 			if hasattr(self.__class__, '__classes__'):
@@ -158,11 +161,13 @@ class PageLayout(_Widget):
 
 	def _buildPageLayout(self):
 		self._log.debug('')
+		# Doing some butt ugy refactor of this horrible mainTabs/tabDetails poop
 
-		if self._config['hasMainTabs']:
+		if self._config['hasMainTabs'] or self._config['mainTabs2023']:
 			# Add the shotlist/shot deatils tabwidget.
 			# This is parented later, but we need it BEFORE building grids,
 			# in order to hook up signals (how silly)
+			qshot._debughelpers.DETAIL_PANEL = 'Build centerTabWidget'
 			self.centerTabWidget = \
 			    StatefulTabWidget(self, self.appx,
 								  self.objectName() + '/centerTabWidget',
@@ -287,38 +292,39 @@ class PageLayout(_Widget):
 							_spacer(self.mainSplitter_contentLeftLayout, 1, 10)
 
 	def insertGrid(self, grid):
-		if _OLD_DEMO:
-			with qtw2.VBoxLayout(parentLayout=self.centerSplitter_topContentLayout)\
-			     as self.grid_mainLayout:
-				l = qtw.Label('grid_mainLayout')
-				self.grid_mainLayout.addWidget(l)
-				self.grid_mainLayout.setContentsMargins(15,15,15,15)
-				self.grid_mainLayout.setSpacing(15)
+		self.grid_mainLayout = grid.viewManager.setupLayout(self)
+		if _DEBUG_LABEL:
+			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
-				b = qtw2.PushButton(self, 'GRID', minimumWidth=400, minimumHeight=200)
-				if self._config['hasMainTabs']:
-					self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
-					self.centerTabWidget.addTab(b, self._config['page_type']+' List')
-		else:
-			self.grid_mainLayout = grid.viewManager.setupLayout(self)
-			if _DEBUG_LABEL:
-				self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
+		if self._config['mainTabs2023']:
+			qshot._debughelpers.DETAIL_PANEL = 'Insert main tab'
+			firstTab = self._config['mainTabs2023'][0]
+			self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 
-
-			if self._config['hasMainTabs']:
-				#self.centerTabWidget.setDocumentMode(True)
-				self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
-
-				gridWidget = _Widget(self, 'gridWidget')
-				gridWidget.setLayout(self.grid_mainLayout)
-				self.centerTabWidget.addTab(gridWidget, self._config['page_type']+' List')
-				self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
-				#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
+			gridWidget = _Widget(self, 'gridWidget')
+			gridWidget.setLayout(self.grid_mainLayout)
+			self.centerTabWidget.addTab(gridWidget, firstTab['label'])
+			self.centerTabWidget.setTabIcon(0, firstTab['icon'])
+			# space below tabBar
+			if not _DEBUG_LABEL:
 				# space below tabBar
-				if not _DEBUG_LABEL:
-					gridWidget.setContentsMargins(5,10,5,0)
-			else:
-				self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
+				gridWidget.setContentsMargins(5, 10, 5, 0)
+
+		elif self._config['hasMainTabs']:
+			# old poop style
+			#self.centerTabWidget.setDocumentMode(True)
+			self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
+
+			gridWidget = _Widget(self, 'gridWidget')
+			gridWidget.setLayout(self.grid_mainLayout)
+			self.centerTabWidget.addTab(gridWidget, self._config['page_type']+' List')
+			self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
+			#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
+			# space below tabBar
+			if not _DEBUG_LABEL:
+				gridWidget.setContentsMargins(5,10,5,0)
+		else:
+			self.centerSplitter_topContentLayout.addLayout(self.grid_mainLayout)
 
 	def insertToolbar(self, toolbar):
 		if _DEMO:

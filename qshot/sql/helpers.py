@@ -7,8 +7,11 @@ import datetime as dt
 import time, sys, os
 import re
 
-__all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
-           'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
+__all__ = [
+	'execute', 'format_query', 'print_query',
+	'setup_one_to_many', 'setup_many_to_many', 'equals_or_in',
+	'replace_sessions', 'disaster_recovery', 'recycle_session'
+]
 
 import qshot
 from . import SQA_1_4
@@ -31,7 +34,7 @@ def execute_query(query_str,
 		qshot.RAISE_HELL('rest')
 	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
-		replace_sessions(caller='_sq_exe')
+		replace_sessions('_sq_exe')
 	if precommit:
 		qshot.RAISE_HELL('precommit')
 	_LOG.info(query_str)
@@ -78,7 +81,7 @@ def execute_query(query_str,
 				if scoped_session:
 					six.reraise(*sys.exc_info())
 				else:
-					session = replace_sessions('_sq_exe', exception=err)
+					session = replace_sessions('_sq_exe')
 
 	result = session.execute(query_str, params)
 	if commit:
@@ -128,6 +131,9 @@ def execute_query(query_str,
 _sq_exe = execute_query
 
 
+class GoddamnSqlAlchemyError(Exception):
+	pass
+
 # MySQL features an automatic connection close behavior, for connections that
 # have been idle for a fixed period of time, defaulting to eight hours.
 # To circumvent having this issue, use
@@ -146,7 +152,18 @@ _sq_exe = execute_query
 #     :ref:`pool_disconnects` - Background on several techniques for dealing
 #     with timed out connections as well as database restarts.
 
-def replace_sessions(caller='', print_=False, exception=None, _log_warning=False):
+def disaster_recovery(message):
+	try:
+		replace_sessions(message, print_=True, _log_warning=True)
+		raise GoddamnSqlAlchemyError(message)
+	except:
+		qshot.report_exception()
+
+def recycle_session(caller='', print_=False, _log_warning=False):
+	"""Replace sessions after they have reached a certain age"""
+	replace_sessions(caller, print_, _log_warning)
+
+def replace_sessions(caller='', print_=False, _log_warning=False):
 	"""
 	Replaces the current SQL session with a new one.
 
@@ -180,10 +197,9 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 	       if caller else "Replace SQL session")
 	_LOG.warn(msg) if _log_warning else _LOG.nag(msg)
 
-	assert exception is None or isinstance(exception, Exception), TypeError
 	assert caller is None or isinstance(caller, basestring), TypeError
 	assert print_ is None or isinstance(print_, bool), TypeError
-
+	assert _log_warning is None or isinstance(_log_warning, bool), TypeError
 
 	# Get the current session object as string, for logging later
 	old_session = str(session.SESSION).split(' at')[-1].split('>')[0].strip()
@@ -198,6 +214,7 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 				sess.close_all()
 			except Exception as err:
 				print(repr(err))
+				qshot.report_exception()
 
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
@@ -213,20 +230,29 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=False
 
 	# If SHOW_DIALOG_HACK is set, show a Qt dialog to indicate that the session was lost
 	if SHOW_DIALOG_HACK:
-		SHOW_DIALOG_HACK(('Lost connection to the database, so had to reconnect.'
-		                  ' If you were in the middle of saving something, your'
-		                  ' data may have been lost.'
-		                  '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>')
-		                 % (round(time.time()-tm, 3),
-		                    str(session.SESSION).replace('<','').replace('>',''),
-		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
+		msg = (
+		    'Lost connection to the database, so had to reconnect.'
+		    ' If you were in the middle of saving something, your'
+		    ' data may have been lost.'
+		    '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>'
+			% (
+				round(time.time()-tm, 3),
+				str(session.SESSION).replace('<','').replace('>',''),
+				str(session.EVENTLOG_SESSION).replace('<','').replace('>','')
+			)
+		)
+		SHOW_DIALOG_HACK(msg)
 
 	# Log a message indicating that the session was replaced
 	new_session = str(session.SESSION).split(' at')[-1].split('>')[0]
-	msg = ('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
-		      % (caller, round(time.time()-tm, 3),
-		         new_session,
-		         old_session))
+	msg = (
+		'%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
+		% (
+			caller, round(time.time()-tm, 3),
+			new_session,
+			old_session
+		)
+	)
 	if print_:
 		print(msg)
 		_LOG.info(msg)

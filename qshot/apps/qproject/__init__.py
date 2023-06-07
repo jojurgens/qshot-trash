@@ -21,7 +21,8 @@ ENTITY_TYPES = [
 	'Computer',
 	'TaskGroup',
 	'TaskGroupDefault',
-	'TaskWork'
+	'TaskWork',
+	'TaskWorkPivot'
 ] + SIMPLE_PAGES
 
 

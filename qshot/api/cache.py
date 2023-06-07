@@ -747,7 +747,9 @@ class GigaCache(object):
 			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 {project_clause}"
 				" AND entity_type='{entity_type}' AND column_name='{column_name}'"
 				).format(**locals())
-			result = sqh._sq_exe(querystr)
+			result = db.execute_query(querystr) # SQLite dies with sql.execute_query() (?)
+			##result = sqh._sq_exe(querystr)
+
 			if result:
 				if result[0]['datatype']=='json':
 					import json

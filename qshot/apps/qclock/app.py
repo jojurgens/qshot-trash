@@ -118,7 +118,6 @@ class QClock(app_core.App):
 					qclock_entries = None, # type: list[QClockRow] # type: ignore
 					tasks = None,          # type: list # type: ignore
 					force = False,
-					flex_hours = None,      # type: float | None
 					):
 		"""
 		Sets the context for the QClock object, including the current date,
@@ -300,7 +299,7 @@ class QClock(app_core.App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.debug(action)
+		self._log.debug('Received message %s' % action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
@@ -375,13 +374,6 @@ class QClock(app_core.App):
 							  tasks, # type: list[datatypes.ActivityPanelTask]
 							  create_missing_tasks = False
 							  ):
-		"""Create row for given taskgroup in qa_hours table on current user/month
-
-		TODO:
-
-		* Assert that current user is allowed to add given taskgroup.
-		  I don't think this supported in Qore, so we'll need to roll our own.
-		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
 
 		# Abort if the taskgroup has ended
@@ -741,6 +733,13 @@ class CallbackHell(object):
 				self.app._request_thread.add_request('refresh_user_flexi_hours',
 													 {'user_tb': user['tb']})
 
+	def _refresh_user_flex_hours(self, user):
+		if self.app._request_thread:
+			self.app._request_thread.add_request(
+				'refresh_user_flexi_hours',
+				{'user_tb': user['tb']}
+			)
+
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
@@ -878,7 +877,6 @@ def _assert_running_gui(app):
 		raise RuntimeError('Not running in gui')
 	return True
 
-
 def show_qclock_window(parent = None,
 					   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
 					   date  = None, # type: dt.datetime | None
@@ -890,6 +888,8 @@ def show_qclock_window(parent = None,
 					   exec_ = True,
 					   show = True
 					   ):
+	print('Imported stuff in {:.1f} seconds'.format(time.time() - _total_time))
+	tm = time.time()
 	from qshot.qt import QtGui
 	from qshot.qt import style
 	from .gui import window as win
@@ -905,7 +905,8 @@ def show_qclock_window(parent = None,
 						attach_errorlogger = attach_errorlogger,
 						running_gui = True,
 						**args) # type: QClock
-	style.applyQshotStyle()
+	if not parent:
+		style.applyQshotStyle()
 
 	window = win.QClockWindow(parent, qclock_app)
 	window.app = qclock_app
@@ -947,6 +948,8 @@ def show_qclock_window(parent = None,
 								 'python': sys.version.split(' ')[0]}
 							 )
 
+	print('Started QClock in {:.1f} seconds'.format(time.time() - tm))
+	print('Total time: {:.1f} seconds'.format(time.time() - _total_time))
 	if not parent and exec_:
 		qapp.exec_() # type: ignore
 	return qclock_app, window

@@ -96,7 +96,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	#   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimef\xf8ring 2.0'},
 	#   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
 	#   'tw_week': (13,)}
-	qs_rows = _get_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
+	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date)
 
 	# Create a default dictionary with the seven week_dates as keys and
@@ -169,35 +169,37 @@ from . import queries
 from .. import datatypes
 
 
-def _get_qs_hours(user_id, # type int | long
-				 dates, # type: list[dt.datetime]
-                 raw_data = False
-				 ):
+def _fetch_qs_hours(user_id = None, # type int | long
+					dates = None, # type: list[dt.datetime]
+					qshot_filters = None, # type: dict
+					raw_data = False
+					):
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
+	if qshot_filters is not None:
+		if user_id or dates:
+			raise qshot.exc.ArgumentError('Cannot use user_id/dates arhgumnets with qshot_filters')
 
-	params = {
-	    'start_date': dates[0],
-	    'end_date': dates[-1],
-	    'user_id': user_id
-	}
-	if qshot.REST:
-		endpoint = (
-		    'qclock/taskworks'
-		    '?start_date={start_date}'
-		    '&end_date={end_date}'
-		    '&user_id={user_id}'
-		).format(**params)
-		taskworks = qshot._api_request(endpoint)
+		querystr, taskworks = queries.fetch_raw_taskworks(
+			qshot_filters=qshot_filters, return_query=True
+		)
 	else:
-		taskworks = queries.get_taskworks(**params)
-
-	#taskworks = queries.get_taskworks(
-	#	start_date = dates[0],
-	#	end_date = dates[-1],
-	#	user_id = user_id
-	#) # type: list[TaskWorkEntry]
+		params = {
+			'start_date': dates[0],
+			'end_date': dates[-1],
+			'user_id': user_id
+		}
+		if qshot.REST:
+			endpoint = (
+				'qclock/taskworks'
+				'?start_date={start_date}'
+				'&end_date={end_date}'
+				'&user_id={user_id}'
+			).format(**params)
+			taskworks = qshot._api_request(endpoint)
+		else:
+			taskworks = queries.fetch_raw_taskworks(**params)
 
 	fetched = dt.datetime.now()
 
@@ -232,26 +234,40 @@ def _get_qs_hours(user_id, # type int | long
 			except:
 				qshot.report_exception()
 				entry['date'] = dt.date(1975, 1, 3)
-		data['day_name'] = entry['date'].strftime('%a')
-		data['week']     = entry['date'].isocalendar()[1]
+
+		if entry['date']:
+			data['day_name'] = entry['date'].strftime('%a')
+			data['week']     = entry['date'].isocalendar()[1]
+		else:
+			# error on tw id: 1686 - kardemommeby / q068.0_anim - Sondre.j (2021-10-06)
+			data['day_name'] = 'ERROR'
+			data['week']     = 0
 		rows.append(entry)
 
 	# Return the result in raw format if requested, otherwise convert each row to a
 	# TaskWorkEntry instance and add additional information
 	if raw_data:
+		if qshot_filters is not None:
+			for row in rows:
+				row['user_id'] = row['user.id']
+				row['taskgroup_id'] = row['taskgroup.id']
+				row['project_id'] = row['project.id']
+				row['projectname'] = row['project.code']
 		response = rows
 	else:
 		response = list(map(datatypes.TaskWorkEntry, rows)) # type: list[TaskWorkEntry]
 
 		# Add the query information to each object in the response
-		if response:
+		if response and qshot_filters is not None:
+			printable_query = querystr
+		else:
 			printable_query = \
 				queries.TASKWORK_QUERY.replace(':start_date', "'%s'" % dates[0])\
 					                  .replace(':end_date', "'%s'" % dates[1])\
 					                  .replace(':user_id', "'%s'" % user_id)
 
-			for row in response:
-				row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
+		for row in response:
+			row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
 
 	return response # type: list[TaskWorkEntry]
 

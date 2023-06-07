@@ -4,7 +4,7 @@ from qshot.apps import qproject
 from qshot.qsix import map2
 
 _MODULES = {}
-_DEPRECATED_PAGES = ('qube', 'qa_hours', 'qa_activities')
+_DEPRECATED_PAGES = ('qube',)
 
 def get_page_module(page_type, projectname, what, default=None):
 	"""Dynamically import page modules"""

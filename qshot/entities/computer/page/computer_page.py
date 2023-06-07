@@ -25,7 +25,7 @@ class Page(entity_page.EntityPage):
 	        c.QGRID_MENU: computer_menu.ViewContextMenu
 	    },
 	    'gridConfig2017': {
-	        'htmlHeaders': True
+	        'htmlHeaders': {'enabled': True, 'highlight': True}
 	    }
 	}
 	def _afterBuild(self):

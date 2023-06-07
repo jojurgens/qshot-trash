@@ -83,7 +83,7 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 					t.update(_NO_TASKWORKS)
 				else:
 					for id, yw in taskworks.items():
-						hours = [x['hours'] for x in yw if x['hours']]
+						#hours = [x['hours'] for x in yw if x['hours']]
 						#print(id, sum(hours)/7.5, hours, )
 
 						for t in tasks_of_type:

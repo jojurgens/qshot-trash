@@ -60,6 +60,6 @@ class DetailsPanelBase(QtGui.QWidget):
 
 		# Load the ShotDetail tab's shotlist with the same shots as those that
 		# are loaded on the main shot tab
-		self._shotFormLoadSameAsMainGrid(parentRows = mainPage.ENTITY_LIST2,
+		self._loadSameAsMainPanel(parentRows = mainPage.ENTITY_LIST2,
 										 parentSelection = mainPage.selectedEntities(),
 										 parentFilters = mainPage.pageGrid.LOADER._currentFilters)

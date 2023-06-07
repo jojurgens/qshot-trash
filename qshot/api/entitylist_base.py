@@ -1008,9 +1008,7 @@ class EntityList(_List_BaseClass, _basebase):
 			tm = time.time()
 			for row in self._raw:
 				# dbconfig - whether to inject projects
-				if self.entity_type not in ('Project', 'Candidate',
-											'Qa_activities', 'Qa_hours',
-											'CustomColumn')\
+				if self.entity_type not in ('Project', 'Candidate', 'CustomColumn')\
 				   and 'project_id' in row:
 					if row['project_id']:
 						row['project'] = self.projectcache.get(row['project_id'], default=None)

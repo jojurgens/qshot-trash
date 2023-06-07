@@ -30,7 +30,7 @@ def create_missing_studio_tasks(user_id, # type: int
 	except:
 		qshot.report_exception()
 
-	replace_sessions()
+	replace_sessions('create_missing_studio_tasks')
 
 	_debug_ballz = {
 		'user':      qshot._entity_hash(resolve('User', user_id, precommit=False)),
@@ -157,7 +157,6 @@ def save_taskworks(what, # type: str
 				   #data_type, # type: str
 				   callback=None
 				   ):
-	replace_sessions()
 
 	try:
 		msg = (
@@ -171,6 +170,8 @@ def save_taskworks(what, # type: str
 		LOG.info(msg)
 	except Exception as err:
 		qshot.report_exception()
+
+	replace_sessions('save_taskworks')
 
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()

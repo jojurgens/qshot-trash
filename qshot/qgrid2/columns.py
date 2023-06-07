@@ -19,10 +19,12 @@ out iin detail. These include:
 """
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, unicode
-__all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
-		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
+__all__ = [
+	'ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
+	'_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL',
+	'_SHOW_PRIVATE_COLUMNS'
+]
 
-import warnings
 import qshot
 from qshot import constants as const
 from qshot.qt import QtGui, QtCore, Qt
@@ -38,6 +40,7 @@ from qshot.sql.schema import SCHEMA
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
+_SHOW_PRIVATE_COLUMNS = False #qshot.DEBUGMODE
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -86,6 +89,7 @@ class ColumnConfig(object):
 				check_dupes.append(code)
 
 				config = config or {}
+
 				entry = self._create_column_entry(code, name, datatype,
 												  default_widths,
 				                                  editable=editable,
@@ -111,7 +115,7 @@ class ColumnConfig(object):
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
-					and not entry['private']):
+					and not entry[PRIVATE_COLUMN]):
 					entry['width'] = _COLWIDTH
 
 			self.applyOverrides(entry)
@@ -685,12 +689,12 @@ class Column(DictMixin):
 	    'step': None,               # ?                    Task columns only. Not sure if we need it
 	    'offsetLeft': None,         # int                  Delegate offset value. Hardly used
 	    'offsetTop': None,          # int                  Delegate offset value. Hardly used
-	    'grouping': True,           # bool      True       Enable grouping
 	    'cellDelegateArgs': None,   # bool                 Additional args passed to custom delegates
 	    'isFileName': False,        # bool      False      PathCell only - but might wanna use it
 	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
 	    'includeInExport': True,    # bool      True       Include columns when exporting to Excel
 		'customColumnSchema': None, # dict
+		'htmlHeaders': None, # dict
 	}
 	# Undocumented:
 	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
@@ -753,6 +757,7 @@ class Column(DictMixin):
 		self._CODE = self.code
 		self.code = self.code or self.name
 		self.name = self.code # idiot
+		self.htmlHeaders = self.htmlHeaders or {}
 
 		if not self.nicename:
 			self.nicename = self._get_nicename(self.code)
@@ -811,6 +816,8 @@ class ColumnList(DictMixin):
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
+			if c.private and not _SHOW_PRIVATE_COLUMNS:
+				continue
 			c.num = i
 			self._columns_.append(c)
 
