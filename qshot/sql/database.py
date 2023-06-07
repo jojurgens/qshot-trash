@@ -26,23 +26,25 @@ properly with SqLite unless you do this.
 
 from __future__ import print_function, absolute_import
 import os
-
 import _qshot_bootstrap
 import qshot
 from qshot.core.credentials import import_credentials
+
 SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
-
 DATABASE_DEFAULT_SETTINGS = {
-	'hostname': '10.1.0.42',
-	'user': 'qshot_user',
-	'password': 'brusen-dyrket-Qvisten-99',
-	'port': 3306,
-	'db_name': 'qshot4'
+    'hostname': '10.1.0.42',
+    'user': 'qshot_user',
+    'password': 'brusen-dyrket-Qvisten-99',
+    'port': 3306,
+    'db_name': 'qshot4'
 }
+
 
 def get_settings():
 	"""
+	Retrieves the Qshot database settings based on various configuration options.
+
 	Resolve order:
 	1. _test_database.py
 	2. database_url passed as commandline argument or set as envirinment variable
@@ -50,8 +52,10 @@ def get_settings():
 	4. hard coded settings
 
 	If SqlLite is True, database_url is ignored
-	"""
 
+	Returns:
+	    dict: The database settings.
+	"""
 	SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
 	# Database settings can be passed as commandline arguments or environment variables.
@@ -89,43 +93,47 @@ def get_settings():
 			port = 3306 # let's just assume...
 
 		DATABASE_SETTINGS = {
-			'hostname': server,
-			'user': user,
-			'password': password,
-			'port': int(port),
-			'db_name': db
+		    'hostname': server,
+		    'user': user,
+		    'password': password,
+		    'port': int(port),
+		    'db_name': db
 		}
 
 	else:
-		credentials = import_credentials()
-		DATABASE_SETTINGS = credentials.DATABASE_SETTINGS
+		try:
+			credentials = import_credentials()
+			DATABASE_SETTINGS = credentials.DATABASE_SETTINGS
+		except Exception as err:
+			# Absolutely last resort - having the db password in Git is bad,
+			# but having Qshot break completely is badder
+			print(repr(err))
+			print('Importing credentials failed. Fallback to defaults')
+			DATABASE_SETTINGS = DATABASE_DEFAULT_SETTINGS.copy()
 
 		if _TEST_DB:
 			DATABASE_SETTINGS['db_name'] = 'qshot4_dev'
 
 	return {
-		'database_settings': DATABASE_SETTINGS,
-		'sqlite': _SQLITE,
-		'sqlite_file': _SQLITE_FILE,
-		'database_url': _DATABASE_URL,
-		'test_db': _TEST_DB
+	    'database_settings': DATABASE_SETTINGS,
+	    'sqlite': _SQLITE,
+	    'sqlite_file': _SQLITE_FILE,
+	    'database_url': _DATABASE_URL,
+	    'test_db': _TEST_DB
 	}
 
 
 class DatabaseConfig(object):
-	__shared_state = {}
+	__shared_state = {} # borg pattern
 
-	def __init__(self,
-				 sqlite = None,
-				 sqlite_file = None,
-				 ):
+	def __init__(self, sqlite=None, sqlite_file=None):
 		self.__dict__ = DatabaseConfig.__shared_state
 
 		if '_inited' not in self.__dict__:
 			self._inited = False
 			self.settings = get_settings()
 			self.sqlite_events = False
-			self.sqlite = sqlite      if sqlite is not None      else self.settings['sqlite']
+			self.sqlite = sqlite if sqlite is not None else self.settings['sqlite']
 			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
 			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
 			self.test_db = self.settings['test_db']
@@ -140,16 +148,25 @@ class DatabaseConfig(object):
 		else:
 			return super(DatabaseConfig, self).__repr__()
 
-	def init(self, caller='', refresh = False):
+	def init(self, caller='', refresh=False):
+		"""
+		Initializes the database configuration.
+
+		Args:
+		    caller (str): The caller of the initialization.
+		    refresh (bool): Whether to force refresh the configuration.
+
+		Returns:
+		    DatabaseConfig: The initialized DatabaseConfig object.
+		"""
 		if self._inited and not refresh:
 			return self
 
 		if self.sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
 
-			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
 			self.database = 'sqlite'
-			if self.sqlite_file=='.':
+			if self.sqlite_file == '.':
 				import qshot
 				self.sqlite_file = os.path.join(qshot.PACKAGE_ROOT, 'qshot.db')
 			self.sqlite_path = self.sqlite_file # remove this
@@ -158,10 +175,10 @@ class DatabaseConfig(object):
 			if self.sqlite_in_memory:
 				self.database_url = 'sqlite:///:memory:'
 			else:
-				self.database_url = 'sqlite:///'+self.sqlite_path
+				self.database_url = 'sqlite:///' + self.sqlite_path
 
-			self.hostname, self.user, self.password, = '', '', ''
-			self.port =  -1
+			self.hostname, self.user, self.password = '', '', ''
+			self.port = -1
 			print(self.database_url)
 			self.test_db = True
 		else:
@@ -178,27 +195,34 @@ class DatabaseConfig(object):
 			self.db_name  = db_settings['db_name']
 
 			self.database_url = (
-				'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
-				.format(**self.__dict__))
+			    'mysql://{user}:{password}@{hostname}:{port}/{db_name}'
+			    .format(**self.__dict__))
 
 		if self.test_db or 'localhost' in self.hostname:
 			print(('Using test database -  mysql://{user}:<password>'
-				   '{hostname}:{port}/{db_name}'
-				   ).format(**self.__dict__))
+			       '{hostname}:{port}/{db_name}'
+			       ).format(**self.__dict__))
 
-		# I have no idea why I named the mysql attrs with underscore, should
-		# change that everywhere, but for now, allow both
-		for k in ('hostname', 'user', 'password',
-		          'port', 'database_url'):
+		for k in ('hostname', 'user', 'password', 'port', 'database_url'):
 			setattr(self, k, getattr(self, k))
 		self._inited = True
+
 	_init_database = lambda slf, *x, **xx: slf.init(*x, **xx)
 
-	def url(self, show_password=False): # silly name, `database_url` was taken
+	def url(self, show_password=False):
+		"""
+		Retrieves the URL of the database configuration.
+
+		Args:
+		    show_password (bool): Whether to show the password in the URL.
+
+		Returns:
+		    str: The URL of the database configuration.
+		"""
 		pw = self.password if show_password else '<password>'
 		return ('mysql://{user}:{pw}'
-				'{hostname}:{port}/{db_name}'
-				).format(pw=pw, **self.__dict__)
+		        '{hostname}:{port}/{db_name}'
+		        ).format(pw=pw, **self.__dict__)
 
 
 def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):

@@ -1,12 +1,20 @@
 from __future__ import print_function
-import os, sys
+import os
+import sys
 import _qshot_bootstrap
 import logging
+from qshot.lib.helpers import import_file
+
 LOG = logging.getLogger('qshot.daniels_funky_wrapper')
 _CREDENITIALS_MODULE = None
 
 def import_credentials():
-	from qshot.lib.helpers import import_file
+	"""
+	Imports the database credentials from a custom or default credentials file.
+
+	Returns:
+	    object: The imported database settings module.
+	"""
 	global _CREDENITIALS_MODULE
 	if _CREDENITIALS_MODULE:
 		return _CREDENITIALS_MODULE
@@ -19,7 +27,6 @@ def import_credentials():
 
 	database_settings = None
 	if CREDENTIALS:
-		from qshot.lib.helpers import import_file
 		database_settings = import_file('database_settings', CREDENTIALS)
 		print('Using api/db login details from custom credentials file')
 		print('Imported %s #1' % database_settings)
@@ -41,7 +48,6 @@ def import_credentials():
 			import database_settings # type: ignore
 			print('Imported %s #3' % database_settings)
 		sys.path.pop(-1)
-
 	else:
 		attempts = [
 			os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
@@ -57,7 +63,8 @@ def import_credentials():
 					if 'DATABASE_SETTINGS' in dir(database_settings):
 						print('Reading database settings from %s' % maybe_this)
 						break
-				except:
+				except Exception as err:
+					print(repr(err))
 					print('ERROR: Failed to import database settings from' + maybe_this)
 
 	if not database_settings:
@@ -67,6 +74,12 @@ def import_credentials():
 	return database_settings
 
 def rest_credentials():
+	"""
+	Retrieves the REST API credentials from environment variables or the imported credentials module.
+
+	Returns:
+	    tuple: A tuple containing the API URLs, API name, and API key.
+	"""
 	urls = os.getenv('QAPI_URL')
 	if urls:
 		urls = [urls]
