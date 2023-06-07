@@ -192,7 +192,16 @@ class ProjectTypeColumn(ProjectStatusColumn):
 
 from qshot.gui.widgets import value_widgets
 from qshot.api.cache import GigaCache
-DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
+import sys
+if sys.platform=='darwin' or qshot.REST_NO_SQLA:
+	DEPARTMENTS = [
+		{'label': 'Drift', 'value': 1},
+		{'label': 'Drama', 'value': 2},
+		{'label': 'XTND', 'value': 3},
+		{'label': 'Games', 'value': 4}
+	]
+else:
+	DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
 
 def departmentMenuFactory(view):
 	menu = value_widgets.CellValueMenu(view,
