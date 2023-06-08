@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from qshot.qsix import basestring
+from qshot.qsix import basestring, UserList
 import time
 import datetime as dt
 import qshot
@@ -16,87 +16,206 @@ from qshot import loggers
 
 LOG = loggers.getLogger(__name__)
 
+#if sys.platform=='darwin' or qshot.REST_NO_SQLA:
+DEPARTMENTS = [
+	{'label': 'Drama', 'order': 1, 'value': 2},
+	{'label': 'Xtnd',  'order': 2, 'value': 3},
+	{'label': 'Games', 'order': 3, 'value': 4},
+	{'label': 'Drift', 'order': 4, 'value': 1},
+]
+departments_by_key = {dep['value']: dep for dep in DEPARTMENTS}
+#else:
+#	from qshot.api.cache import GigaCache
+#	DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
+
+START_YEAR = 2023
+CURRENT_YEAR = dt.date.today().year
+
+class NicelySortedProjects(object):
+	def __init__(self):
+		import qshot.api.cache as api_cache # lazy import
+		self.projects = api_cache.ProjectCache2()._all
+		self.alphabetized_active = {}
+		self.alphabetized_inactive = {}
+		self.alphabetized_all = {}
+
+		projects_sorted = self._initialSort()
+
+		self.ordered = [
+			(None, projects_sorted.pop('top1')),
+			(None, None), # separator
+			(None, projects_sorted.pop('top2')),
+			(None, None), # separator
+		]
+
+		for dep in sorted(departments_by_key.values(), key=lambda x: x['order']):
+			depname = dep['label']#
+			if depname in ('Xtnd', 'DramaQUEENS'):
+				xtnd_projects = projects_sorted.pop(depname)
+				active_projects   = sorted(
+					[p for p in xtnd_projects if p.status=='Active'],
+					key=lambda x: (x.name or x.code)
+				)
+				inactive_projects = sorted(
+					[p for p in xtnd_projects if p.status!='Active'],
+					key=lambda x: (x.name or x.code)
+				)
+
+				self.ordered.append((depname + ' Active Projects', active_projects))
+				self.ordered.append((depname + ' Inactive Projects', inactive_projects))
+
+			elif depname in projects_sorted:
+				projects = projects_sorted.pop(depname)
+				projects2 = self.active_inactive_sort(projects)
+				self.ordered.append((depname, projects2))
+
+		self.ordered.append((None, None)) # separator
+
+		for label in sorted(projects_sorted.keys()):
+			if label not in ('Test Projects', 'Old Projects'):
+				projects = projects_sorted[label]
+				self.ordered.append((label, projects))
+
+		self.ordered.append((None, None)) # separator
+		self.ordered.append(('Old Projects', projects_sorted.pop('Old Projects')))
+		self.ordered.append(('Test Projects', projects_sorted.pop('Test Projects')))
+
+		active, inactive = [], []
+		for p in self.projects:
+			if p.status=='Active':
+				active.append(p)
+			else:
+				inactive.append(p)
+
+		for projects, targetlist in ((active, self.alphabetized_active),
+									  (inactive, self.alphabetized_inactive)):
+			for p in projects:
+				letter = (p.name or p.code or 'ZZZZ')[0].upper()
+
+				targetlist.setdefault(letter, [])
+				targetlist[letter].append(p)
+
+				self.alphabetized_all.setdefault(letter, [])
+				self.alphabetized_all[letter].append(p)
+		self
+
+	def _initialSort(self):
+		ERRORS = []
+		projects_sorted = {
+			'top1': [],
+			'top2': [],
+			'errors': [],
+			'Old Projects': [],
+			'Test Projects': [],
+		}
+		projects_sorted.update({dep['label']: [] for dep in DEPARTMENTS})
+
+		for p in self.projects:
+			subMenu = getattr(p, 'submenu', '') or ''
+
+			if subMenu in ('Qore', 'Short Form', 'Xtnd'):
+				subMenu = ''
+
+			if subMenu == 'Old Projects':
+				projects_sorted['Old Projects'].append(p)
+			elif subMenu == 'Test Projects':
+				projects_sorted['Test Projects'].append(p)
+			elif subMenu:
+				projects_sorted.setdefault(p.submenu, [])
+				projects_sorted[p.submenu].append(p)
+			elif getattr(p, 'show_first_in_projectmenu', False):
+				projects_sorted['top1'].append(p)
+
+			elif getattr(p, 'show_in_main_projectmenu', False):
+				projects_sorted['top2'].append(p)
+
+			else:
+				if (p.year or 1900) >= START_YEAR or (p.status or '').lower() == 'active':
+					try:
+						deptname = (
+							departments_by_key.get(p.department, {})
+							.get('label', 'Drift')
+						)
+						projects_sorted[deptname].append(p)
+					except:
+						ERRORS.append(p)
+		if ERRORS:
+			qshot.RAISE_HELL('ProjectMenu errors')
+
+		return projects_sorted
+
+	def active_inactive_sort(self, projects):
+		projects = sorted(projects, key=lambda x: (x.name or x.code).lower())
+		active = []
+		inactive = []
+		for p in projects:
+			if p.status == 'Active':
+				active.append(p)
+			else:
+				inactive.append(p)
+		return active + [None] + inactive
+
+
 FUNKY_PROJECTCACHE2 = True
 class ProjectMenu(QtGui.QMenu):
 	projectMenuChanged = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent, button=None, insertFirst=None):
+	def __init__(self, parent, button=None, insertFirst=None, objectName='ProjectMenu'):
 		LOG.nag('')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
-		import qshot.api.cache as api_cache # lazy import
-
-		self.setObjectName('ProjectMenu')
-		self.setTearOffEnabled(True)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
+
+		self.setObjectName(objectName)
+		self.setTearOffEnabled(True)
 		self.button = button
-		self.selectedProject = None
-		self.projectCache = api.ProjectCache2()
-		insertFirst = insertFirst or []
 
 		if button:
 			self.button.setMenu(self)
-		self.projects = {}
 
-		#if not QtGui.qt5:
+		insertFirst = insertFirst or []
+
+		self.projectlist = NicelySortedProjects()
+		self.selectedProject = None
+
+
 		self.omnibar = self._buildOmniBar()
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		projectcache = api_cache.ProjectCache2()
-		topMenu = []
-		topMenuFirst = []
-		withCustomSubmenu = {}
-		lastYear = []
-		oldProjects = []
-		testProjects = []
-		thisYear = dt.datetime.now().year
-		remaining = []
-		for p in projectcache._all:
-			year = (p.year or 0)
-			if getattr(p, 'submenu', None):
-				if p.submenu == 'Old Projects':
-					oldProjects.append(p)
-				elif p.submenu=='Test Projects':
-					testProjects.append(p)
-				withCustomSubmenu.setdefault(p.submenu, [])
-				withCustomSubmenu[p.submenu].append(p)
-			elif getattr(p, 'show_first_in_projectmenu', False):
-				topMenuFirst.append(p)
-			elif p in projectcache.active_projects:
-				if str(p['project_type']).lower() in ('commercial', 'design'):
-					lastYear.append(p)
-				else:
-					topMenu.append(p)
-			elif year >= thisYear-1:
-				lastYear.append(p)
-			else:
-				remaining.append(p)
+		if insertFirst:
+			self._addProjectActions(self, insertFirst)
+			self.addSeparator()
 
-		sortProjects = lambda projects: \
-			sorted(projects, key=lambda x: (x.name or x.code).lower())
-
-		rootMenuProjects = sortProjects(topMenuFirst) + [''] + sortProjects(topMenu)
-		self._addProjectActions(self, rootMenuProjects, showYear=False)
-		self.addSeparator()
-
-		def makeMenu(label, projects, showYear=True):
-			subMenu = QtGui.QMenu(self)
-			subMenu.setTearOffEnabled(True)
-			subMenu.setTitle(label)
-			self.addMenu(subMenu)
-			self._addProjectActions(subMenu, sortProjects(projects), showYear)
-
-		makeMenu('Xtnd', withCustomSubmenu.pop('Short Form', []))
-		makeMenu('%s-%s' % (thisYear-1, thisYear),
-		         sortProjects(lastYear))
+		for label, projects in self.projectlist.ordered:
+			if label in ('alphabetized', 'error'):
+				continue
+			if not label and not projects:
+				self.addSeparator()
+			elif not label:
+				self._addProjectActions(self, projects, showYear=False)
+			elif projects:
+				subMenu = QtGui.QMenu(self)
+				subMenu.setTearOffEnabled(True)
+				subMenu.setTitle(label)
+				self.addMenu(subMenu)
+				self._addProjectActions(subMenu, projects, showYear=True)
 
 		self.addSeparator()
-		for label, projects in withCustomSubmenu.items():
-			makeMenu(label, projects, showYear=True)
-
-		self.addSeparator()
+		for label, alphabetized in (
+			('All',        self.projectlist.alphabetized_all),
+			('All Active', self.projectlist.alphabetized_active)
+			):
+			bolle = QtGui.QMenu(label, self)
+			self.addMenu(bolle)
+			for letter in sorted(alphabetized.keys()):
+				projects = alphabetized[letter]
+				subMenu = QtGui.QMenu(bolle)
+				subMenu.setTitle('%s (%i)' % (letter, len(projects)))
+				subMenu.setTearOffEnabled(True)
+				bolle.addMenu(subMenu)
+				self._addProjectActions(subMenu, projects, forceShowYear=True)
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
 		if isinstance(project, dict):
@@ -128,15 +247,12 @@ class ProjectMenu(QtGui.QMenu):
 			import qshot.config
 			return qshot.config.default_projects['default']
 
-	def _addProjectActions(self, parent, projects, showYear=True):
-		#projects = sorted(projects, key=lambda pr: (pr.name or pr.code).lower())
-		#if showFirst and not isinstance(showFirst[0], basestring):
-		#	showFirst = [pr.code for pr in showFirst]
+	def _addProjectActions(self, parent, projects, showYear=False, forceShowYear=False):
 
 		def add_action(self, parent, prj):
 			name = _projectText(prj)
-			if showYear and prj.year:
-				name += ' (%s)' % prj['year']
+			if prj['year'] and (forceShowYear or (showYear and prj['year'] != CURRENT_YEAR)):
+				name += ' (%s, %s)' % (prj['year'], prj['status'])
 			icon = self._getIcon(prj)
 
 			callback = lambda x, p=prj, ic=icon: self._projectSelected(p, ic)
@@ -147,7 +263,7 @@ class ProjectMenu(QtGui.QMenu):
 			if not prj:
 				parent.addSeparator()
 			else:
-				ac = add_action(self, parent, prj)
+				add_action(self, parent, prj)
 
 	def _getIcon(self, prj):
 		icon = api.project.get_project_icon(prj)
@@ -160,9 +276,6 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _buildOmniBar(self):
 		# Same code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
-		import qshot.qt.omnibar.omnibar as omnibar
-		import qshot.qt.omnibar.loader as loader
-
 		self._omniBarLoader = _DataLoader()
 		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
