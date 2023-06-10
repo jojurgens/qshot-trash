@@ -297,24 +297,58 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 									metadata=metadata)
 	return fsversion
 
-def extract_render_passes(imseqs):
-	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
+def extract_render_passes(imseqs # type: list[FileSequence]
+						  ):
+	"""Extract passes (beauty, zdepth, etc) from a list of `FileSequence` objects (image sequences)"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}
-	import re
 
 	for imq in imseqs: # imq = imseqs[0]
-		search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
-		if search:
-			group = search.group()
-			if group=='beauty':
-				beauty.append(imq)
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004-crypto_asset').groups()
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004.crypto_asset').groups()
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004').groups()
+		# Fails on...
+		#         q020.0_s001.0-crypto_asset.%05d.exr 1001-1001>
+
+		match = re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', imq.name)
+		if match:
+			groups = match.groups()
+			if len(groups)==3 and groups[2]:
+				#group = search.group()
+				if groups[2]=='beauty':
+					# We no longer use 'beauty' in the file names (last seen in
+					# Version id=230617 from 2022-08-04), but keeping this for backwards
+					# compatibility. The beauty pass simply doesn't have any aov name
+					# these days. For example...
+
+					# q020.0_s002.0-main-v004               <-- beauty
+					# q020.0_s002.0-main-v004-crypto_asset  <-- crypto_asset
+					beauty.append(imq)
+				else:
+					aovs.setdefault(groups[2], [])
+					aovs[groups[2]].append(imq)
 			else:
-				aovs.setdefault(group, [])
-				aovs[group].append(imq)
+				main.append(imq)
 		else:
+			## Wrogly formatted name: q020.0_s001.0-crypto_asset.%05d.exr
+			#hyphen_split = imq.name.split('-')
+			#if len(hyphen_split)==2:
+			#	split_aov_version = hyphen_split[1].split('.')
+
+			### Try again with older regex that used to work until someone suddenly changed
+			### render filename scheme, at some point in spring 2023
+			##search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
+			##if search:
+			##	group = search.group()
+			##	if group=='beauty':
+			##		beauty.append(imq)
+			##	else:
+			##		aovs.setdefault(group, [])
+			##		aovs[group].append(imq)
+			##else:
 			main.append(imq)
 
+	# All this beauty stuff is probably redundant as of fall 2022...
 	if main and beauty:
 		if len(main)==2 and len(beauty)==1:
 			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
@@ -335,8 +369,8 @@ def extract_render_passes(imseqs):
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
-			if main[0].name == 'q009.0_s021.0-char_line02-v001':
-				return [], []
+			#if main[0].name == 'q009.0_s021.0-char_line02-v001':
+			#	return [], []
 			if not len(main[0].files) == len(beauty[0].files):
 				return handle_error('Total Fail 8981', locals())
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
