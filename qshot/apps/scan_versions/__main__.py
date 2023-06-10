@@ -9,10 +9,12 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
+#  -project spermageddon -steps render -shots q020.0_s001.0
 # from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
 # -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
+# -project spermageddon -steps render -shots q018.0_s027.0 -loglevel DEBUG
+# -project spermageddon -steps preview -shots q020.0_s002.0 -loglevel DEBUG -skip_thumbnails -manifest "//storage.qvisten.no/film/spermageddon/feature/output/render/q020.0/shots/q020.0_s002.0/_submitdata_2023-06-01_15.55.17.json" -render_dirs "//storage.qvisten.no/film/spermageddon/feature/output/render/q020.0/shots/q020.0_s002.0/main-v004"
 
-# from dline:
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
@@ -20,6 +22,9 @@ if __name__ == '__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
+#if 'dev' in __file__.lower():
+import _qshot_bootstrap
+_qshot_bootstrap.ERRORLOGGER = False
 
 import qshot
 from qshot.qsix import unicode, map2
