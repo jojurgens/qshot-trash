@@ -193,6 +193,12 @@ def	find_filesystem_versions(step,
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
+		if subdir.name=='#ERROR#-#ERROR#':
+			# Life's too short
+			# N:/spermageddon/feature/output/render/q020.0/shots/q020.0_s001.0/#ERROR#-#ERROR#
+			print('SKIP wriong version name: ' + subdir.name)
+			continue
+
 		# Loop through the renderdirs that were discovered by find_versiondirs()
 		LOG.debug('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
