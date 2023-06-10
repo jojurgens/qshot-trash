@@ -52,6 +52,10 @@ class FileSystemVersion(object):
 	             requires_fullres = True,
 	             requires_proxy = True,
 	             requires_one_imseq_per_type=True):
+		assert all(['FileSequence' in str(imq) for imq in imseqs])
+		if render_passes:
+			for name, rpasses in render_passes.items():
+				assert all(['FileSequence' in str(imq) for imq in rpasses])
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):

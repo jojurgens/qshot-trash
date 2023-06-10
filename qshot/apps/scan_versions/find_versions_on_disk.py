@@ -12,8 +12,6 @@ if __name__=='__main__':
 	import qshot.lib.qpath.file_sequence as qpseq
 	import qshot.apps.scan_versions.filesystem_version as fsv
 	import qshot.apps.scan_versions.find_versions_on_disk as fvd
-	#correctness = [u'q018.0_s027.0-bg-v003', u'q018.0_s027.0-bg-v003', u'q018.0_s027.0-bg-v003.crypto_asset', u'q018.0_s027.0-bg-v003.crypto_material', u'q018.0_s027.0-bg-v003.crypto_object', u'q018.0_s027.0-bg-v003.lgt_amb', u'q018.0_s027.0-bg-v003.lgt_bnc', u'q018.0_s027.0-bg-v003.lgt_fill', u'q018.0_s027.0-bg-v003.lgt_rim', u'q018.0_s027.0-bg-v003.lgt_sun', u'q018.0_s027.0-bg-v003.specular', u'q018.0_s027.0-bg-v003.transmission']
-
 	files = []
 	for filename in [
 		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
@@ -163,12 +161,13 @@ def get_subdirs(step, renderdir, dirname_match):
 	return render_subdirs
 
 #@_timing
-def	find_filesystem_versions(step,
-							 render_subdirs,
-							 metadata = None,
+def	find_filesystem_versions(step, # type: str
+							 render_subdirs, # type: list[str]
+							 metadata = None, # type: dict | None
 							 minimum_length  =  1, # dbconfig
 							 get_stats = True,
-							 exclude_filetypes = None):
+							 exclude_filetypes = None # type: list[str] | None
+							 ):
 	"""
 	Find filesystem versions of files in the given directories.
 
@@ -263,7 +262,7 @@ def	find_filesystem_versions(step,
 		if not imseqs:
 			LOG.info('no imseqs found (%i files)'  % len(files))
 			continue
-		fileversion = extract_filesystem_version(imseqs, step, metadata)
+		fileversion = extract_filesystem_version(imseqs, step, metadata) #   FileSystemVersion
 
 		if fileversion:
 			##_check_version_errors(fileversion, step)
@@ -292,6 +291,8 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 	'''
 	# TODO: Handle multiple versions per folder?
 	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
+	assert all(['FileSequence' in str(imq) for imq in imseqs])
+
 	if not imseqs:
 		raise ValueError('no imseqs')
 
