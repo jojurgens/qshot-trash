@@ -281,7 +281,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
 			render_passes, beauty = extract_render_passes(imseqs)
-			if render_passes == 'FUCK':
+			if render_passes == 'ExtractAovError':
 				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
 				return []
 		else:
