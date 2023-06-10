@@ -8,9 +8,39 @@ This is very old and very evil code.
 from __future__ import print_function, absolute_import, division
 from qshot.qsix	import basestring, map2, unicode
 
+if __name__=='__main__':
+	import qshot.lib.qpath.file_sequence as qpseq
+	import qshot.apps.scan_versions.filesystem_version as fsv
+	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+	#correctness = [u'q018.0_s027.0-bg-v003', u'q018.0_s027.0-bg-v003', u'q018.0_s027.0-bg-v003.crypto_asset', u'q018.0_s027.0-bg-v003.crypto_material', u'q018.0_s027.0-bg-v003.crypto_object', u'q018.0_s027.0-bg-v003.lgt_amb', u'q018.0_s027.0-bg-v003.lgt_bnc', u'q018.0_s027.0-bg-v003.lgt_fill', u'q018.0_s027.0-bg-v003.lgt_rim', u'q018.0_s027.0-bg-v003.lgt_sun', u'q018.0_s027.0-bg-v003.specular', u'q018.0_s027.0-bg-v003.transmission']
+
+	files = []
+	for filename in [
+		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.jpg',
+		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
+		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
+		u'q020.0_s002.0-main-v004-emission.%05d.exr',
+		u'q020.0_s002.0-main-v004-Z.%05d.exr'
+		]:
+		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
+	passes = fvd.extract_render_passes(imseqs)
+
+	assert list(sorted(passes[0].keys())) \
+		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
+	assert str(passes[1][0]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
+	assert str(passes[1][1]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
+
+	import sys
+	sys.exit(0)
+
 SAVED_NEW = []
 import os
-
+import re
 from qshot import Path
 from qshot.lib.qpath import scandir
 import qshot.thumbnail
@@ -23,6 +53,8 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
+if qshot.TYPE_CHECKING:
+	from qshot.lib.qpath.file_sequence import FileSequence
 
 # -----------------------------------------------------------------------------
 def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
