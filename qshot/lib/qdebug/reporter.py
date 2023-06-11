@@ -91,7 +91,7 @@ class Reporter(object):
 	def report_exception(self, exc_info=None, extra_data=None,
                          request=None, payload_data=None, level=None,
                          print_=_PRINT_ERRORS, ignore_if_attached=False,
-						 raise_exception = False):
+                         raise_exception = False, force=False):
 		"""
         Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -123,7 +123,7 @@ class Reporter(object):
 		"""
 		if os.getenv('RUNNING_UNITTEST'):
 			return
-		if not ENABLE:
+		if not ENABLE and not force:
 			_no_rollbar_fallback(exc_info)
 			return
 		if ignore_if_attached and self._original_sys_stderr is not None:
@@ -248,13 +248,13 @@ def report_message(message, # type: str
 
 def report_exception(exc_info=None, project='', extra_data=None,
                      request=None, payload_data=None, level=None,
-					 print_=_PRINT_ERRORS):
+                     print_=_PRINT_ERRORS, force=False):
 	"""
 	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
-	if not ENABLE:
+	if not ENABLE and not force:
 		_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
 		args = {k: v for k, v in locals().copy().items() if k!='project'}

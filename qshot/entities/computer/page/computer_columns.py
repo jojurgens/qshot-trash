@@ -22,26 +22,28 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
 		    tagEditor.TagColumn4(),
-			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
+			#('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('username',              'User',              'str',    False,    {}),
+			('user_id',                '',                 'int',    False,    {'hidden': True}),
+			('monthly_price',         '',                  'int',    False,    {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
 			('qshot_master',           'Qshot\nMaster',    'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_35',               'Qshot\nAlpha',     'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
 			#('qshot_maya',            'Qshot\nMaya',      'str',   EDIT,       {'columnGroup': 'Pipeline', 'hidden': True}),
-			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
-			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
+			#('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
+			#('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),#, 'headerIconPath': qicons.logos.rv}),
-			('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
-			('maya2022',               'Maya\n2022',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			#('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			#('maya2022',               'Maya\n2022',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 
 			('linux',                 '',                  'bool',   True,     {}),
 			('os',                    '',                  'bool',   True,     {}),
 
-			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
+			#('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',             '',                 'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('manufacturer',           '',                 'str',    False,    {'columnGroup': 'Hardware'}),
@@ -89,8 +91,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		return args
 
 
-	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
-	                          auditColumnsVisible=None):#, insertAfter=None):
+	def _add_auditing_columns(self, defaultWidths=None,
+		                      auditColumnsVisible=None, columnCodes=None, **kwargs):
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
 	        ('created_by_str',    'Registered by',  'userlist'),

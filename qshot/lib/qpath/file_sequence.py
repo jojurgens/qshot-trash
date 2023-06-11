@@ -303,7 +303,7 @@ def extract_sequences(files, # type: list[Path | DirEntry | str]
                       get_stats = True,
                       class_ = FileSequence,
                       exclude_filetypes = None, # type: list[str] | None
-					  ):
+                      ):
 	"""
 	Given a list of files, extracts image sequences from it. ::
 

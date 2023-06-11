@@ -262,13 +262,13 @@ def	find_filesystem_versions(step, # type: str
 		# ------------------------------------------------------------------------------
 		# Now that we've found the files, divide the list of files up into
 		# individual FileSequence object - each representing an image sequence.
-		imseqs = file_sequence.extract_sequences(files,
-			minimum_length = minimum_length,
-			get_stats= get_stats,
-			exclude_filetypes = exclude_filetypes
+		fileseqs = file_sequence.extract_sequences(files,
+												 minimum_length = minimum_length,
+												 get_stats = get_stats,
+												 exclude_filetypes = exclude_filetypes
 												 ) # type: list[FileSequence]
 
-		if not imseqs:
+		if not fileseqs:
 			LOG.info('no imseqs found (%i files)'  % len(files))
 			continue
 
@@ -278,7 +278,7 @@ def	find_filesystem_versions(step, # type: str
 		#
 		# FileSystemVersion is very similar to Qshot versions, except they only
 		# represent files on disk and are not saved directly to db
-		fileversion = extract_filesystem_version(imseqs, step, metadata) # type: FileSystemVersion
+		fileversion = extract_filesystem_version(fileseqs, step, metadata) # type: FileSystemVersion
 
 		if fileversion:
 			##_check_version_errors(fileversion, step)
@@ -343,11 +343,12 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 		fsversion = FileSystemVersion('code', 'name',
 									  imseqs = beauty,
 									  render_passes = render_passes,
-									metadata = metadata)
+									  metadata = metadata)
 	else:
-		fsversion = FileSystemVersion('CODE', name, imseqs,
-									metadata=metadata)
-	return fsversion
+		fsversion = FileSystemVersion('CODE', name,
+									  imseqs = imseqs,
+									  metadata = metadata)
+	return fsversion # type: FileSystemVersion
 
 def extract_render_passes(imseqs # type: list[FileSequence]
 						  ):

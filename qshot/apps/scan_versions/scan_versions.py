@@ -193,7 +193,7 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 		'project':  qshot._entity_hash(shot.project),
 		'sequence': qshot._entity_hash(shot.sequence, include_projectname=False),
 		'shot':     qshot._entity_hash(shot, include_projectname=False,
-										extra_columns=['cut_in', 'cut_out']),
+									   extra_columns=['cut_in', 'cut_out']),
 		'step':     step
 	}
 
@@ -317,10 +317,10 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 
 
 def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool
-	refresh_thumbnail,  # type: bool
-	db_versions_new,	# type: list[Version]
-	db_versions_updated # type: list[Version
-	):
+					  refresh_thumbnail,  # type: bool
+					  db_versions_new,	# type: list[Version]
+					  db_versions_updated # type: list[Version
+					  ):
 	if create_thumbnails is not False and db_versions_new:
 		for v in db_versions_new:
 			create_refresh_thumbnails(v, 'New version')
