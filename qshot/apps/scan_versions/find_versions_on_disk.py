@@ -436,8 +436,17 @@ def extract_render_passes(imseqs # type: list[FileSequence]
 			else:
 				return handle_error('Unknown error 7356', locals())
 	elif main:
-		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
-			return handle_error('Did not find pair of exr and jpg', locals())
+		filetypes = sorted([x.filetype for x in main])
+		# fixme:
+		# exr, png, tif
+		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
+		# exr only
+		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
+		if filetypes==['exr']:
+			#return handle_error('Only found exr with no jpg', locals())
+			return aovs, main
+		elif filetypes not in (['exr', 'jpg'],):
+			return handle_error('Did not find pair of exr and jpg/png', locals())
 		elif len(main)==2:
 			return aovs, main
 		else:
