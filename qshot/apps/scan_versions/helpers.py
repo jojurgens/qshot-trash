@@ -81,14 +81,18 @@ def _timing(func):
 class ExtractAovError(Exception):
 	pass
 
+
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	try:
+	if 'dev' in __file__ or 'pipeline' in __file__:
 		raise ExtractAovError('[SCAN_VERSIONS] ' + message)
-	except Exception as err:
-		qshot.report_exception()
-	print(message)
-	return 'ExtractAovError', message
+	else:
+		try:
+			raise ExtractAovError('[SCAN_VERSIONS] ' + message)
+		except Exception as err:
+			qshot.report_exception()
+		print(message)
+		return 'ExtractAovError', message
 
 """
 def _make_path_relative(projectdir, path_full):

@@ -80,6 +80,14 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
+def _failwhale(msg, instafail):
+	if instafail:
+		try:
+			raise RuntimeError(msg)
+		except:
+			qshot.report_exception(force=True)
+		raise RuntimeError(msg)
+	return msg
 
 def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
               shot, # type: list[int | str | dict | ShotEntity | Shot]
@@ -96,6 +104,7 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
               refresh_thumbnail = None,
               skip_thumbnails = False,
               thumbnails_only = False,
+			  instafail = False
               ):
 	"""
 	Search for new versions of a given step (anim, render, comp, etc) on a single shot.
@@ -167,11 +176,17 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 				                                projectdir = shot.project.path_root,
 				                                step = step)
 			if not render_rootdir: # doesn't exist
+				LOG.warn(
+					_failwhale('Could not find render rootdir', instafail)
+				)
 				return []
 		# look for version folders in render_rootdir
 		render_dirs = get_subdirs(step, render_rootdir, dirname_match)
 
 	if not render_dirs:
+		LOG.warn(
+			_failwhale('Could not find subdirs in ' + render_rootdir, instafail)
+		)
 		return []
 
 	metadata = {
@@ -190,7 +205,9 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 	sys.stdout.flush()
 
 	if not filesystem_versions:
-		LOG.info('No %s versions on %s' % (step, shot))
+		LOG.warn(
+			_failwhale('No %s versions on %s' % (step, shot), instafail)
+		)
 		return []
 
 	# save versions on current shot

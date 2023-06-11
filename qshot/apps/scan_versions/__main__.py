@@ -22,9 +22,13 @@ if __name__ == '__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
-#if 'dev' in __file__.lower():
-import _qshot_bootstrap
-_qshot_bootstrap.ERRORLOGGER = False
+
+INSTAFAIL = 'qscripts' in __file__
+#INSTAFAIL= 'dev' in __file__.lower() or 'qscripts' in __file__
+if INSTAFAIL:
+	import _qshot_bootstrap
+	_qshot_bootstrap.ERRORLOGGER = False
+
 
 import qshot
 from qshot.qsix import unicode, map2
@@ -173,7 +177,12 @@ def run(project,  # type: int | str | dict | ProjectEntity | Project
                 'thumbnails_only': thumbnails_only,
                 'skip_thumbnails': skip_thumbnails,
                 'manifest': manifest,
+				'instafail': INSTAFAIL
             }
+			if INSTAFAIL:
+				result = scan.scan_shot(**scan_args)
+				found_versions.extend(result)
+			else:
 			try:
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
