@@ -32,7 +32,7 @@ def sync_computers():
 	)
 	cursor.execute(querystr)
 	fm_puters = {x['id']: x for x in cursor.fetchall()}
-	qshot_users = {usr['fm']: usr for usr in api.find('User')}
+	qshot_users = {usr['fm']: usr for usr in User.find()}
 
 
 	from qshot.sql.model import Computer
@@ -43,12 +43,16 @@ def sync_computers():
 		if puter.fm:
 			fm_puter = fm_puters.get(puter.fm)
 			if fm_puter:
-				fm_puter
-			if fm_puter['employee_id']:
-				qs_user = qshot_users.get(fm_puter['employee_id'])
-				if qs_user:
-					puter.user_id = qs_user.id
-					puter.username = qs_user.shortname
+				if fm_puter['employee_id']:
+					qs_user = qshot_users.get(fm_puter['employee_id'])
+					if qs_user:
+						puter.user = qs_user
+						puter.username = qs_user.shortname
+						print('Set user - %s: %s' % (puter.code, qs_user.shortname))
+					else:
+						puter.user = None
+			else:
+				puter
 		else:
 			print('qshot orphan:', puter)
 

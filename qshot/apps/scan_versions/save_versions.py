@@ -58,7 +58,7 @@ def save_versions(projectdir, # type: str
 
 	db_versions_new = []
 	db_versions_updated = []
-	for v in versions_on_disk:
+	for v in versions_on_disk: # for v in versions_on_disk: print(Path(v.files[0]).name, v.render_passes)
 		save_version(v, db_versions_new, db_versions_updated, projectdir,
 		             step, args, db_version_dict)
 
@@ -81,6 +81,7 @@ def save_versions(projectdir, # type: str
 
 	return db_versions_new, db_versions_updated
 
+_NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
 def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
                  step, args, db_version_dict):                            #
 	fv = v # changing to this, but want to preserve as much diff as possible      #
@@ -110,6 +111,7 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 
 			db_versions_new.append(db_version)
 			db_version.__NEW__ = True
+			_NEW_VERSIONS.append(db_version.code)
 		else:
 			BEFORE = db_version.DATA.copy()
 

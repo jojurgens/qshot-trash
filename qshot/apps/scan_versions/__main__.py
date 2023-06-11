@@ -9,17 +9,20 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
-# from qshot: -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG
-# -project kutoppen3 -steps preview -shots q002.0_s006.0 -loglevel DEBUG -skip_thumbnails -manifest "\\storage\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s006.0\\main-v002\_submitdata_2022-08-29_18.31.39.json" -render_dirs "//storage/kutoppen3/feature/output/preview/q002.0/shots/q002.0_s006.0//main-v002"
 
-# from dline:
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.version_info.major==2:
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
+
+INSTAFAIL = 'qscripts' in __file__
+#INSTAFAIL= 'dev' in __file__.lower() or 'qscripts' in __file__
+if INSTAFAIL:
+	import _qshot_bootstrap
+	_qshot_bootstrap.ERRORLOGGER = False
 
 import qshot
 from qshot.qsix import unicode, map2
@@ -75,29 +78,28 @@ def str_to_list(value):
 ERRORS = []
 
 
-def run(
-    project,  # type: int | str | dict | ProjectEntity | Project
-    shots,  # type: list[int | str | dict | ShotEntity | Shot]
-    steps,  # type: list[str]
-    render_rootdir='',  # type: str
-    render_dirs=None,  # type: list[str]
-    set_version_status='',  # type: list
-    set_task_status='',
-    thumbnails_only=False,
-    manifest='',
-    skip_thumbnails=None,
-    **swallow
-):
+def run(project,  # type: int | str | dict | ProjectEntity | Project
+		shots,  # type: list[int | str | dict | ShotEntity | Shot]
+		steps,  # type: list[str]
+		render_rootdir='',  # type: str
+		render_dirs=None,  # type: list[str]
+		set_version_status='',  # type: list
+		set_task_status='',
+		thumbnails_only=False,
+		manifest='',
+		skip_thumbnails=None,
+		**swallow
+	):
 	"""
 	Run a scanner for the specified project and shots.
 
 	Args:
 	``project``:
 		The project to scan. Can be specified by either its id, code - or a qshot
-		project engtity or record.
+		project entity or record.
 	``shots``:
-		A list of shots to scan. Can be specified by either an ids, a codes - or qshot
-		 project entities or records.
+		The shot to scan. Can be specified by either its id, a code - or qshot
+		shot entities or records.
 	``steps``:
 		A list of steps to scan for, e.g. ["comp", "fx"].
 	``render_rootdir``:
@@ -138,7 +140,7 @@ def run(
 		LOG.debug('Resolved shots: %s' % shots)
 	else:
 		# If no shots are provided, scan all non-retired shots in the project
-		shots = [s.id for s in project.shots if not s.retired]
+		shots = [s for s in project.shots if not s.retired]
 		LOG.debug('Using shot ids: %s' % shots)
 
 	# Trow away the SqlAlchemy instances, as we will reconnect session for each shot
@@ -169,14 +171,19 @@ def run(
                 'thumbnails_only': thumbnails_only,
                 'skip_thumbnails': skip_thumbnails,
                 'manifest': manifest,
+				'instafail': INSTAFAIL
             }
-			try:
+			if INSTAFAIL:
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
-			except ExtractAovError as err:
-				ERRORS.append((err, scan_args))
-			except qshot.exc.NothingFoundError as err:
-				ERRORS.append((unicode(err), scan_args))
+			else:
+				try:
+					result = scan.scan_shot(**scan_args)
+					found_versions.extend(result)
+				except ExtractAovError as err:
+					ERRORS.append((err, scan_args))
+				except qshot.exc.NothingFoundError as err:
+					ERRORS.append((unicode(err), scan_args))
 
 		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time
 		qshot.sql.helpers.replace_sessions()
@@ -220,9 +227,3 @@ if __name__ == '__main__':
 
 	args = arseparse().parse_args()
 	run(**args.__dict__)
-
-"""
--project pusling -steps assetsim -shots q005.0_s005.0 -loglevel DEBUG -skip_thumbnails -manifest "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview/_submitdata_2023-04-26_08.49.01.json" -render_dirs "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview"
--project pusling -steps assetsim -shots q005.0_s005.0 -loglevel DEBUG -skip_thumbnails -manifest "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview/_submitdata_2023-04-26_08.49.01.json" -render_dirs "/storage.qvisten.no/film/nils/feature/output/assetsim/q005.0/shots/q005.0_s005.0/main/v004/preview" -set_version_status rev -set_task_status view
-
-"""

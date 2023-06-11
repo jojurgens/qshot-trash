@@ -43,15 +43,20 @@ class FileSystemVersion(object):
 	    'size': 0
 	}
 	def __init__(self,
-	             code,
+	             code, # type: str
 	             name = '',
-	             imseqs = None,
-	             render_passes = None,
+	             imseqs = None, # type: list[FileSequence]
+	             render_passes = None, # type: dict[str: list[FileSequence]] | None
 	             placeholder = False,
-	             metadata = None,
+	             metadata = None, # type: dict | None
 	             requires_fullres = True,
 	             requires_proxy = True,
 	             requires_one_imseq_per_type=True):
+		assert all(['FileSequence' in str(imq) for imq in imseqs])
+		if render_passes:
+			for name, rpasses in render_passes.items():
+				assert all(['FileSequence' in str(imq) for imq in rpasses])
+
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):
@@ -67,7 +72,8 @@ class FileSystemVersion(object):
 		self.args = {
 		    'requires_fullres': requires_fullres,
 		    'requires_proxy': requires_proxy,
-		    'requires_one_imseq_per_type': requires_one_imseq_per_type}
+		    'requires_one_imseq_per_type': requires_one_imseq_per_type
+		}
 
 		if placeholder:
 			return

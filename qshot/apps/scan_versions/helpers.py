@@ -81,14 +81,18 @@ def _timing(func):
 class ExtractAovError(Exception):
 	pass
 
+
 def handle_error(message, args):
 	message = '%s: %s' % (message, args['imseqs'][0]['path'])
-	try:
-		raise ExtractAovError(message)
-	except Exception as err:
-		qshot.report_exception()
-	print(message)
-	return 'FUCK', message
+	if 'dev' in __file__ or 'pipeline' in __file__:
+		raise ExtractAovError('[SCAN_VERSIONS] ' + message)
+	else:
+		try:
+			raise ExtractAovError('[SCAN_VERSIONS] ' + message)
+		except Exception as err:
+			qshot.report_exception()
+		print(message)
+		return 'ExtractAovError', message
 
 """
 def _make_path_relative(projectdir, path_full):
@@ -108,7 +112,7 @@ def _make_path_relative(projectdir, path_full):
 		if path_base.startswith('/'):
 			path_base = path_base[1:]
 
-	# oh but what the FUCK, man. Fix this bug. Using path_full above, and that HAS extension
+	# oh but what the HNGGH, man. Fix this bug. Using path_full above, and that HAS extension
 	for ext in FILETYPES:
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base

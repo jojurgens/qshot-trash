@@ -8,11 +8,39 @@ This is very old and very evil code.
 from __future__ import print_function, absolute_import, division
 from qshot.qsix	import basestring, map2, unicode
 
+if __name__=='__main__':
+	import qshot.lib.qpath.file_sequence as qpseq
+	import qshot.apps.scan_versions.filesystem_version as fsv
+	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+	files = []
+	for filename in [
+		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.jpg',
+		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
+		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
+		u'q020.0_s002.0-main-v004-emission.%05d.exr',
+		u'q020.0_s002.0-main-v004-Z.%05d.exr'
+		]:
+		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
+	passes = fvd.extract_render_passes(imseqs)
+	assert list(sorted(passes[0].keys())) \
+		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
+	assert str(passes[1][0]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
+	assert str(passes[1][1]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
+
+	import sys
+	sys.exit(0)
+
 SAVED_NEW = []
 import os
-
+import re
 from qshot import Path
 from qshot.lib.qpath import scandir
+import qshot.lib.qpath
 import qshot.thumbnail
 import qshot.lib.qpath.file_sequence as file_sequence
 from qshot.projectpaths.version_path import get_path_template
@@ -23,6 +51,8 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
+if qshot.TYPE_CHECKING:
+	from qshot.lib.qpath.file_sequence import FileSequence
 
 # -----------------------------------------------------------------------------
 def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
@@ -130,13 +160,14 @@ def get_subdirs(step, renderdir, dirname_match):
 	LOG.debug('Found %i render subdirs to scan' % len(render_subdirs))
 	return render_subdirs
 
-#@_timing
-def	find_filesystem_versions(step,
-							 render_subdirs,
-							 metadata = None,
+
+def	find_filesystem_versions(step, # type: str
+							 render_subdirs, # type: list[str]
+							 metadata = None, # type: dict | None
 							 minimum_length  =  1, # dbconfig
 							 get_stats = True,
-							 exclude_filetypes = None):
+							 exclude_filetypes = None # type: list[str] | None
+							 ):
 	"""
 	Find filesystem versions of files in the given directories.
 
@@ -161,7 +192,6 @@ def	find_filesystem_versions(step,
 		step = 'comp'
 	)
 
-
 	Args:
 		step (str): The step of the production pipeline (e.g. 'comp', 'anim', 'lighting').
 		render_subdirs (list of str or Path): The directories to scan for files.
@@ -185,22 +215,37 @@ def	find_filesystem_versions(step,
 		TypeError: If render_subdirs is empty or not a list of strings or Path objects.
 
 	"""
+	# If render_subdirs is not provided or invalid, raise TypeError
 	if not render_subdirs:
 		raise TypeError('render_subdirs')
+
+	# Ensure `render_subdirs` is a list of Path objects
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
-	render_subdirs = map2(Path, render_subdirs)
+
+	for i, f in enumerate(render_subdirs):
+		if not isinstance(f, Path):
+			render_subdirs[i] = Path(f)
 
 	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
 		# Loop through the renderdirs that were discovered by find_versiondirs()
+
+		if subdir.name=='#ERROR#-#ERROR#':
+			# Life's too short...
+			# N:/spermageddon/feature/output/render/q020.0/shots/q020.0_s001.0/#ERROR#-#ERROR#
+			print('SKIP wrong version name: ' + subdir.name)
+			continue
+
 		LOG.debug('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
 
 		if not subdir.exists():
+			# Nothing to do here - moving on
 			LOG.warn('Missing folder: %s' % subdir)
 			continue
 
-		scanner = scandir(subdir)
+		# Scan the directory for files
+		scanner = qshot.lib.qpath.scandir(subdir)
 		files = [x for x in scanner]
 		LOG.debug('Found %i files' % len(files))
 
@@ -214,18 +259,26 @@ def	find_filesystem_versions(step,
 		# This has been fixed, but just in case...
 		files = sorted(files, key=lambda f: unicode(f))
 
-		# extract image sequences from list of files
-		imseqs = file_sequence.extract_sequences(
-			files,
-			minimum_length = minimum_length,
-			get_stats= get_stats,
-			exclude_filetypes = exclude_filetypes
-		)
+		# ------------------------------------------------------------------------------
+		# Now that we've found the files, divide the list of files up into
+		# individual FileSequence object - each representing an image sequence.
+		fileseqs = file_sequence.extract_sequences(files,
+												 minimum_length = minimum_length,
+												 get_stats = get_stats,
+												 exclude_filetypes = exclude_filetypes
+												 ) # type: list[FileSequence]
 
-		if not imseqs:
+		if not fileseqs:
 			LOG.info('no imseqs found (%i files)'  % len(files))
 			continue
-		fileversion = extract_filesystem_version(imseqs, step, metadata)
+
+		# Then extract FileSystemVersion objects - where one FileSystemVersion
+		# may consist of several FileSequence image sequences (exr and jpg
+		# representations of the same render, for example).
+		#
+		# FileSystemVersion is very similar to Qshot versions, except they only
+		# represent files on disk and are not saved directly to db
+		fileversion = extract_filesystem_version(fileseqs, step, metadata) # type: FileSystemVersion
 
 		if fileversion:
 			##_check_version_errors(fileversion, step)
@@ -242,18 +295,23 @@ def	find_filesystem_versions(step,
 	)
 	return fileversions, files
 
-def extract_filesystem_version(imseqs, step='', metadata=None,
-                               version_class=None, extract_passes=True):
-	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
+def extract_filesystem_version(imseqs, # type: list[FileSequence]
+							   step = '',
+							   metadata = None, # type: dict | None
+                               ##version_class=None,
+							   extract_passes = True
+							   ): # list[FilesystemVersion]
+	'''Extracts version from a list of image sequences (``qshot.lib.qpath.file_sequence.FileSequence``),
 	or a list of files.
 
-	Returns a list of `qpath.imseq.FileSystemVersion`` objects, unless an alternate
-	``version_class`` is passed.
+	Returns a list of `qshot.lib.qpath.file_sequence.FileSystemVersion`` objects.
 
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
 	'''
 	# TODO: Handle multiple versions per folder?
 	# TODO: ImSeq, this and FileSystemVersion need merging 2019-04-24
+	assert all(['FileSequence' in str(imq) for imq in imseqs])
+
 	if not imseqs:
 		raise ValueError('no imseqs')
 
@@ -275,7 +333,7 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		if extract_passes:
 			# Qvisten specific - extract render passes based on file name
 			render_passes, beauty = extract_render_passes(imseqs)
-			if render_passes == 'FUCK':
+			if render_passes == 'ExtractAovError':
 				##extract_render_passes(imseqs) # once more, with feeling (for debugging)
 				return []
 		else:
@@ -283,32 +341,67 @@ def extract_filesystem_version(imseqs, step='', metadata=None,
 		if not beauty:
 			return []
 		fsversion = FileSystemVersion('code', 'name',
-									beauty, render_passes,
-									metadata = metadata)
-
+									  imseqs = beauty,
+									  render_passes = render_passes,
+									  metadata = metadata)
 	else:
-		fsversion = FileSystemVersion('CODE', name, imseqs,
-									metadata=metadata)
-	return fsversion
+		fsversion = FileSystemVersion('CODE', name,
+									  imseqs = imseqs,
+									  metadata = metadata)
+	return fsversion # type: FileSystemVersion
 
-def extract_render_passes(imseqs):
-	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
+def extract_render_passes(imseqs # type: list[FileSequence]
+						  ):
+	"""Extract passes (beauty, zdepth, etc) from a list of `FileSequence` objects (image sequences)"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}
-	import re
 
 	for imq in imseqs: # imq = imseqs[0]
-		search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
-		if search:
-			group = search.group()
-			if group=='beauty':
-				beauty.append(imq)
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004-crypto_asset').groups()
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004.crypto_asset').groups()
+		#re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', 'q020.0_s002.0-main-v004').groups()
+		# Fails on...
+		#         q020.0_s001.0-crypto_asset.%05d.exr 1001-1001>
+
+		match = re.search('(?:-v)(\d{3})((?:[.-])(\w+))?', imq.name)
+		if match:
+			groups = match.groups()
+			if len(groups)==3 and groups[2]:
+				#group = search.group()
+				if groups[2]=='beauty':
+					# We no longer use 'beauty' in the file names (last seen in
+					# Version id=230617 from 2022-08-04), but keeping this for backwards
+					# compatibility. The beauty pass simply doesn't have any aov name
+					# these days. For example...
+
+					# q020.0_s002.0-main-v004               <-- beauty
+					# q020.0_s002.0-main-v004-crypto_asset  <-- crypto_asset
+					beauty.append(imq)
+				else:
+					aovs.setdefault(groups[2], [])
+					aovs[groups[2]].append(imq)
 			else:
-				aovs.setdefault(group, [])
-				aovs[group].append(imq)
+				main.append(imq)
 		else:
+			## Wrogly formatted name: q020.0_s001.0-crypto_asset.%05d.exr
+			#hyphen_split = imq.name.split('-')
+			#if len(hyphen_split)==2:
+			#	split_aov_version = hyphen_split[1].split('.')
+
+			### Try again with older regex that used to work until someone suddenly changed
+			### render filename scheme, at some point in spring 2023
+			##search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
+			##if search:
+			##	group = search.group()
+			##	if group=='beauty':
+			##		beauty.append(imq)
+			##	else:
+			##		aovs.setdefault(group, [])
+			##		aovs[group].append(imq)
+			##else:
 			main.append(imq)
 
+	# All this beauty stuff is probably redundant as of fall 2022...
 	if main and beauty:
 		if len(main)==2 and len(beauty)==1:
 			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
@@ -329,8 +422,8 @@ def extract_render_passes(imseqs):
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
-			if main[0].name == 'q009.0_s021.0-char_line02-v001':
-				return [], []
+			#if main[0].name == 'q009.0_s021.0-char_line02-v001':
+			#	return [], []
 			if not len(main[0].files) == len(beauty[0].files):
 				return handle_error('Total Fail 8981', locals())
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
@@ -344,8 +437,17 @@ def extract_render_passes(imseqs):
 			else:
 				return handle_error('Unknown error 7356', locals())
 	elif main:
-		if sorted([x.filetype for x in main]) != ['exr', 'jpg']:
-			return handle_error('Did not find pair of exr and jpg', locals())
+		filetypes = sorted([x.filetype for x in main])
+		# fixme:
+		# exr, png, tif
+		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
+		# exr only
+		#     N:\spermageddon\feature\output\render\q202.0\shots\q202.0_s002.0\main-v005
+		if filetypes==['exr']:
+			#return handle_error('Only found exr with no jpg', locals())
+			return aovs, main
+		elif filetypes not in (['exr', 'jpg'],):
+			return handle_error('Did not find pair of exr and jpg/png', locals())
 		elif len(main)==2:
 			return aovs, main
 		else:
