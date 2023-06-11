@@ -80,16 +80,15 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-#@_timing
-def scan_shot(project,
-              shot,
-              step,
-              callback_before = None,
-              callback_after = None,
-              metadata = None,
+
+def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
+              shot, # type: list[int | str | dict | ShotEntity | Shot]
+              step, # str
+              callback = None,# callable
+              metadata = None, # type: dict | None
 			  dirname_match = '',
-              render_rootdir = '',
-              render_dirs = None,
+              render_rootdir = '',# type: str
+              render_dirs = None, # type: list[str]
               set_version_status = '',
               set_task_status = '',
               manifest = '',
@@ -99,23 +98,23 @@ def scan_shot(project,
               thumbnails_only = False,
               ):
 	"""
-	ChatGpt: Search for new versions of a given step (anim, render, comp) on a single shot.
+	Search for new versions of a given step (anim, render, comp, etc) on a single shot.
 
 	Args:
-		project (str):
-		    The name or id of the project to scan.
-		shot (str):
-		    The name or id of the shot to scan.
+		project (mixed):
+		   The project to scan. Can be specified by either its id, code - or a qshot
+		   project entity or record.
+		shot (mixed):
+		   The shot to scan. Can be specified by either its id, a code - or qshot
+		    shot entities or records.
 		step (str):
 		    The name of the step to scan, e.g. "anim", "render", or "comp".
-		callback_before (function, optional):
-		    A function to call before the scan starts.
-		callback_after (function, optional):
+		callback (function, optional):
 		    A function to call after the scan completes.
 		metadata (dict, optional):
 		    A dictionary of metadata to include with the versions.
 		dirname_match (str, optional):
-		    The pattern to match directory names against when searching for versions.
+		    A pattern to match directory names against when searching for versions.
 		render_rootdir (str, optional):
 		    The root directory to search for versions in.
 		render_dirs (list[str], optional):
@@ -153,8 +152,6 @@ def scan_shot(project,
 	if not project:
 		project = shot.project
 
-	if callable(callback_before):
-		callback_before(shot)
 	LOG.debug('Resolved project: %s' % project)
 	LOG.debug('Resolved shot: %s' % shot)
 
@@ -223,8 +220,8 @@ def scan_shot(project,
 	if any([set_version_status, set_task_status, manifest]):
 		Version.commit()
 
-	if callable(callback_after):
-		callback_after(shot, db_versions_new + db_versions_updated)
+	if callable(callback):
+		callback(shot, db_versions_new + db_versions_updated)
 
 	if not skip_thumbnails and not (create_thumbnails, refresh_thumbnail) == (False, False):
 		I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
@@ -302,8 +299,7 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			LOG.info('INFO: Finished updating %s' % task)
 
 
-def I_HATE_THUMBNAILS(
-	create_thumbnails,  # type: bool
+def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool
 	refresh_thumbnail,  # type: bool
 	db_versions_new,	# type: list[Version]
 	db_versions_updated # type: list[Version

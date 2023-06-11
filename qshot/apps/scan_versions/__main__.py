@@ -80,8 +80,7 @@ def str_to_list(value):
 ERRORS = []
 
 
-def run(
-    project,  # type: int | str | dict | ProjectEntity | Project
+def run(project,  # type: int | str | dict | ProjectEntity | Project
     shots,  # type: list[int | str | dict | ShotEntity | Shot]
     steps,  # type: list[str]
     render_rootdir='',  # type: str
@@ -99,10 +98,10 @@ def run(
 	Args:
 	``project``:
 		The project to scan. Can be specified by either its id, code - or a qshot
-		project engtity or record.
+		project entity or record.
 	``shots``:
-		A list of shots to scan. Can be specified by either an ids, a codes - or qshot
-		 project entities or records.
+		The shot to scan. Can be specified by either its id, a code - or qshot
+		shot entities or records.
 	``steps``:
 		A list of steps to scan for, e.g. ["comp", "fx"].
 	``render_rootdir``:

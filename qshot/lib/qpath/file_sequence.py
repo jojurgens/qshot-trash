@@ -297,20 +297,25 @@ def extract_frameranges(files, start=None, end=None):
 	#LOG.debug('Extracted frame ranges')
 	return result
 
-def extract_sequences(files,
+def extract_sequences(files, # type: list[Path | DirEntry | str]
                       minimum_length = MINIMUM_LENGTH,
                       return_split = False,
                       get_stats = True,
                       class_ = FileSequence,
-                      exclude_filetypes = None,
+                      exclude_filetypes = None, # type: list[str] | None
 					  ):
-	'''
+	"""
 	Given a list of files, extracts image sequences from it. ::
 
        >>> import qshot.lib.qpath.file_sequence as fs
        >>> files = [
-       ...     'N:/lystiggjok/seq1.0001.jpg', 'N:/lystiggjok/seq1.0002.jpg', 'N:/lystiggjok/seq1.0003.jpg',
-       ...     'N:/lystiggjok/seq2.0001.exr', 'N:/lystiggjok/seq2.0002.exr', 'N:/lystiggjok/seq2.0003.exr', 'N:/lystiggjok/seq2.0004.exr'
+       ...     'N:/lystiggjok/seq1.0001.jpg',
+       ...     'N:/lystiggjok/seq1.0002.jpg',
+       ...     'N:/lystiggjok/seq1.0003.jpg',
+       ...     'N:/lystiggjok/seq2.0001.exr',
+       ...     'N:/lystiggjok/seq2.0002.exr',
+       ...     'N:/lystiggjok/seq2.0003.exr',
+       ...     'N:/lystiggjok/seq2.0004.exr'
        ... ]
        ...
        >>> imseqs = fs.extract_sequences(files, minimum_length=3, get_stats=False)
@@ -318,11 +323,11 @@ def extract_sequences(files,
        [<FileSequence N:/lystiggjok/seq1.%04d.jpg 1-3>,
         <FileSequence N:/lystiggjok/seq2.%04d.exr 1-4>]
 
-	Returns a :class:`qshot.lib.qpath.imseq.FileSequence` object unless a different
-	class is passed through ``class_``. Returns a dict if ``class_`` is None.
+       Returns a :class:`FileSequence`  instance unless a different
+       class is passed through `class_`. Returns a dict if `class_` is None.
 
 	``files`` argument can be a list of files, or the output from ``scandir.walk``
-	'''
+    """
 	LOG.nag('Extracting file sequences from list of %i files' % len(files))
 
 	# Hack: Remove '+4+300' files created by ImageMagick
@@ -379,9 +384,9 @@ def extract_sequences(files,
 			imseq = FileSequence(seq, get_stats=get_stats)
 			imseqs.append(imseq)
 
-	LOG.debug('Extraced %i file sequences from list of %i files'
+	LOG.debug('Extracted %i file sequences from list of %i files'
 			  % (len(imseqs), len(files)))
-	return sorted(imseqs, key=lambda x: x.path.lower())
+	return sorted(imseqs, key=lambda x: x.path.lower()) # type: list[FileSequence]
 
 @qshot.catch_errors
 def _remove_imagemagick_trash(files):
