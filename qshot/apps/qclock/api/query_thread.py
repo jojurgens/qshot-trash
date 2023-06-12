@@ -9,7 +9,7 @@ LOG = loggers.getLogger(__name__)
 class RequestThread(QThread):
 	_secondsSleep = 1
 	sentRequest = Signal(str, object, object, float) # operation, response, params, time
-	failRequest = Signal(object, object, float) # operation, params, time
+	failRequest = Signal(str, object, object, object, float) # operation, exception, params, time
 
 	def __init__(self, parent):
 		super(RequestThread, self).__init__(parent)
@@ -48,10 +48,9 @@ class RequestThread(QThread):
 
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
-
 				LOG.debug('*Request thread* Got response: %s' % response)
 			except Exception as e:
-				self.failRequest.emit(e, operation, params, time.time()-tm)
+				self.failRequest.emit(operation, e, params, time.time()-tm)
 				qshot.report_exception()
 		else:
 			#self.sleep(self._secondsSleep) QThread.sleep doesnt work?

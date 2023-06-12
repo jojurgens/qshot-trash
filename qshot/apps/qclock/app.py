@@ -274,8 +274,9 @@ class QClock(app_core.App):
 
 	if FLEXHOURS=='inject_context':
 		def update_context(self, what, value):
-			self.context[what] = value
-			self.push_context()
+			if self.context:
+				self.context[what] = value
+				self.push_context()
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -924,8 +925,16 @@ def show_qclock_window(parent = None,
 	qclock_app._request_thread.sentRequest.connect(_sent_request)
 
 	qclock_app._request_thread.failRequest.connect(
-		lambda x, y, z: qclock_app.message_from_child('failRequest', {'x':x, 'y':y, 'z':z})
+		lambda operation, exception, params, time: qclock_app.message_from_child(
+			'failRequest',
+			{
+				'operation': operation,
+				'exception': exception,
+				'params': params,
+				'time': time,
+			},
 		)
+	)
 	qclock_app._request_thread.start()
 
 	if filters:
