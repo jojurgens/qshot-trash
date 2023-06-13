@@ -226,7 +226,9 @@ def get_seqnames(project, task_status='',
 	project_id = project['id']
 
 	Q, T = m.Sequence, m.Task
-	columns = [Q.id, Q.code, Q.sequence_type, Q.title, Q.status]
+	columns = [
+		Q.id, Q.code, Q.sequence_type, Q.title, Q.status, Q.seconds, Q.shot_count
+	]
 	if order_by not in ('code', 'name', '', None):
 		columns.append(getattr(Q, order_by))
 
@@ -238,15 +240,19 @@ def get_seqnames(project, task_status='',
 	                         query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
-		task_query = (Q.query(T.sequence_id, T.status)
-		               .filter(T.project_id==project_id,
-		                       T.step==task_status,
-		                       T.sequence_id!=None)
-		               .group_by(T.id)) # fuck slow on Julija's machine if not grouping!
+		task_query = (
+			Q.query(T.sequence_id, T.status, T.usernames)
+			.filter(
+				T.project_id == project_id,
+				T.step == task_status,
+				T.sequence_id != None
+			)
+			.group_by(T.id)
+		)  # very slow on Julija's machine if not grouping!
 
 		tasks = api.execute_query(sqh.format_query(task_query),
 		                          query_name = 'q::reader.get_seqnames (task_query)')
-		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
+		tasks = {t['sequence_id']: t['status'] for t in tasks}
 		for q in seqs:
 			q['seq_status'] = q['status']
 			q['status'] = tasks.get(q['id'])

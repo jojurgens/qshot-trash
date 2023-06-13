@@ -36,7 +36,6 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __init__(self, *args, **swallow):
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(*args, **swallow)
-		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 		if self._appPrefsPassToBox and self._appPrefsPassToBox.get('selected'):
 			self.appPrefs_boxApplyState()
@@ -434,7 +433,7 @@ class SortMenu(QtGui.QMenu):
 		               lambda *x: self.changeLoadPref.emit('order_by', 'production_order'),
 		               qicons2.actions.sort_az)
 
-XTREE = False
+XTREE = qshot.DEBUGMODE
 if XTREE:
 	from qshot.qt.projexui.widgets import xtreewidget
 	class _ListBase(xtreewidget.XTreeWidget2):
@@ -472,7 +471,6 @@ class SeqListWidget(_ListBase):
 		self._previousSelection = None
 		self._previousEmit = None
 		self._show_omit = show_omit
-		CONFIG._set_tooltip(self, '0653 - SeqListWidget')
 
 		if height:
 			self.setMinimumSize(QtCore.QSize(0, height))
@@ -480,6 +478,7 @@ class SeqListWidget(_ListBase):
 
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setMouseTracking(True)
+		self.header().hide()
 
 	def setProject(self, project):
 		self.project = project
@@ -588,6 +587,12 @@ class SeqListWidget(_ListBase):
 			else:
 				item.setForeground(color)
 
+			tip = (
+			    '<b>{code}</b> - {title}'
+			    '<br>{shot_count} shots, {seconds} sec'
+			).format(**seq)
+			item.setToolTip(0, tip)
+
 
 			if status:
 				if XTREE:
@@ -597,7 +602,10 @@ class SeqListWidget(_ListBase):
 			self.items.append(item)
 
 			text = self.displayText(seq)
-			self.item(i).setText(text)
+			if XTREE:
+				item.setText(0, text)
+			else:
+				self.item(i).setText(text)
 
 		# remember EntityList selection hack 38k39x
 		if self._previousSelection:

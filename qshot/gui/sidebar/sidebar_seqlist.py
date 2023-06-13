@@ -64,7 +64,6 @@ class Box_SeqList(sidebar_box2.Box2):
 	def __init__(self, *args, **swallow):
 		self.gui = Gui()
 		super(Box_SeqList, self).__init__(*args, **swallow)
-		self.setToolTip('%s (Box2) - %s' % (self, __file__))
 
 		if self._appPrefsPassToBox and self._appPrefsPassToBox.get('selected'):
 			self.appPrefs_boxApplyState()

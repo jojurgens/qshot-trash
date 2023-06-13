@@ -35,6 +35,8 @@ from qshot.qt.projexui.xexporter import XExporter
 from qshot.qt.projexui.xpainter import XPainter
 from .xtreewidgetdelegate import XTreeWidgetDelegate
 from .xtreewidgetitem import XTreeWidgetItem
+#from ...xpopupwidget import XPopupWidget
+
 ##from .xloaderitem import XLoaderItem
 
 COLUMN_FILTER_EXPR = re.compile('((\w+):([\w,\*]+|"[^"]+"?))')
@@ -167,6 +169,11 @@ class XTreeWidget(QtGui.QTreeWidget,
         header.sectionClicked.connect(self.emitSortingChanged)
 
         self.destroyed.connect(self.__destroyLockedView)
+
+        # this no good:
+        ##self._popup = XPopupWidget(self)
+        ##self._popup.hide()
+        ##self._popup.setCurrentMode(XPopupWidget.Mode.ToolTip)
 
     def __collectFilterTerms(self,
                              mapping,
@@ -628,41 +635,47 @@ class XTreeWidget(QtGui.QTreeWidget,
 
         return super(XTreeWidget, self).eventFilter(obj, event)
 
-    def viewportEvent( self, event ):
-        """
-        Displays the help event for the given index.
-
-        :param      event  | <QHelpEvent>
-                    view   | <QAbstractItemView>
-                    option | <QStyleOptionViewItem>
-                    index  | <QModelIndex>
-
-        :return     <bool>
-        """
-        # intercept tooltips to use the XPopupWidget when desired
-        if event.type() == event.ToolTip and self.usePopupToolTip():
-            index = self.indexAt(event.pos())
-            item  = self.itemAt(event.pos())
-
-            if not (index and item):
-                event.ignore()
-                return False
-
-            tip   = item.toolTip(index.column())
-            rect  = self.visualRect(index)
-            point = QtCore.QPoint(rect.left() + 5, rect.bottom() + 1)
-            point = self.viewport().mapToGlobal(point)
-
-            if tip:
-                XPopupWidget.showToolTip(tip,
-                                         anchor = XPopupWidget.Anchor.TopLeft,
-                                         point  = point,
-                                         parent = self)
-
-            event.accept()
-            return True
-        else:
-            return super(XTreeWidget, self).viewportEvent(event)
+    # From original version: XPopupWidget is no good for this
+    ##def viewportEvent( self, event ):
+    ##    """
+    ##    Displays the help event for the given index.
+    ##
+    ##    :param      event  | <QHelpEvent>
+    ##                view   | <QAbstractItemView>
+    ##                option | <QStyleOptionViewItem>
+    ##                index  | <QModelIndex>
+    ##
+    ##    :return     <bool>
+    ##    """
+    ##    # intercept tooltips to use the XPopupWidget when desired
+    ##    if event.type() == event.ToolTip and (1 or self.usePopupToolTip()):
+    ##        index = self.indexAt(event.pos())
+    ##        item  = self.itemAt(event.pos())
+    ##
+    ##        if not (index and item):
+    ##            event.ignore()
+    ##            return False
+    ##
+    ##        tip   = item.toolTip(index.column())
+    ##        rect  = self.visualRect(index)
+    ##        point = QtCore.QPoint(rect.left() + 5, rect.bottom() + 1)
+    ##        point = self.viewport().mapToGlobal(point)
+    ##
+    ##        if tip:
+    ##            self._popup.showToolTip(text = tip,
+    ##                                    anchor = XPopupWidget.Anchor.TopLeft,
+    ##                                    point  = point,
+    ##                                    parent = self)
+    ##        else:
+    ##            self._popup.showToolTip(text = tip,
+    ##                                    anchor = XPopupWidget.Anchor.TopLeft,
+    ##                                    point  = point,
+    ##                                    parent = self)
+    ##
+    ##        event.accept()
+    ##        return True
+    ##    else:
+    ##        return super(XTreeWidget, self).viewportEvent(event)
 
     def findNextItem(self, item):
         """

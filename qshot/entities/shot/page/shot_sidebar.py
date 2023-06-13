@@ -16,10 +16,11 @@ import qshot.qt.QtGui as q
 from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-if qshot.DEBUGMODE:
-	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
-else:
-	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+##if qshot.DEBUGMODE:
+##	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+##else:
+##	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 
 

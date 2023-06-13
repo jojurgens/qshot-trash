@@ -1048,8 +1048,9 @@ class XPopupWidget(QWidget):
 
     def setResizable( self, state ):
         self._resizable = state
-        self._sizeGrip.setVisible(state)
-        self._leftSizeGrip.setVisible(state)
+        if getattr(self, '_sizeGrip', None):
+            self._sizeGrip.setVisible(state)
+            self._leftSizeGrip.setVisible(state)
 
     def setShowButtonBox(self, state):
         self._buttonBoxVisible = state
