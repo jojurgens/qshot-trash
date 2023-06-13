@@ -19,6 +19,7 @@ if qshot.TYPE_CHECKING:
 
 LOG = loggers.getLogger(__name__)
 
+
 TASKGROUP_PIVOT_QUERY = Path(Path(__file__).parent, 'taskwork_pivot_query.sql').read().strip()
 
 
@@ -72,7 +73,8 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		clauses_hack = api_querystr.split('WHERE ')[-1].split('ORDER BY')[0]
 		querystr = (
 			'{querystr} /*api_query*/\nWHERE  {clauses_hack}'
-			' GROUP BY taskgroup.id ORDER BY TaskWork.code DESC'
+			' GROUP BY taskgroup.id, taskwork.user_id'
+			' ORDER BY TaskWork.code DESC'
 			.format(**locals())
 			)
 	else:
