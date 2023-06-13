@@ -31,7 +31,7 @@ from qshot.apps.qproject import ENTITY_TYPES as _admin_types
 auto_load.extend([x for x in _admin_types if x not in auto_load])
 del _admin_types
 
-show_all_when_no_filters = ('Asset Computer SmLightSetup Element TaskWork').split(' ')
+show_all_when_no_filters = ('Asset Computer SmLightSetup Element TaskWork TaskGroupDefault').split(' ')
 page_without_filters = ['Sequence']
 
 

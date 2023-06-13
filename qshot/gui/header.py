@@ -307,7 +307,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			button(qicons.icons.kukmerke.QIcon, 'Show Help',
 				   lambda x: self._parent.setPage('Help', None))
 
-		if qshot._PY3:
+		if qshot._PY3 and not qshot._MAC:
 			butt = button(qicons.logos.python.QIcon,
 						  ' '.join(sys.version), None, 'py3butt',
 						  text = 'Python 3',

@@ -133,8 +133,8 @@ class MiscBox(sidebar_box2.Box2):
 
 			self.w_version = qtw.CheckBox('Version 2 Only',
 										  clicked=self.onChanged)
-			self.w_important = qtw.CheckBox('Main Only',
-										  clicked=self.onChanged)
+			#self.w_important = qtw.CheckBox('Main Only',
+			#							  clicked=self.onChanged)
 			self.w_used = qtw.CheckBox('Only Show Used',
 									   clicked=self.onChanged)
 
@@ -150,8 +150,8 @@ class MiscBox(sidebar_box2.Box2):
 			values['name'] = self.w_name.text()
 		if self.w_number.text():
 			values['number'] = self.w_number.text()
-		if self.w_important.isChecked():
-			values['important'] = True
+		#if self.w_important.isChecked():
+		#	values['important'] = True
 		if self.w_version.isChecked():
 			values['version'] = True
 		if self.w_used.isChecked():
@@ -165,8 +165,8 @@ class MiscBox(sidebar_box2.Box2):
 			filters.append(['label', 'contains', values['name']])
 		if values.get('number'):
 			filters.append(['number', 'startswith', values['number']])
-		if values.get('important'):
-			filters.append(['important', 'is', True])
+		#if values.get('important'):
+		#	filters.append(['important', 'is', True])
 		if values.get('version'):
 			filters.append(['version', 'is', 2])
 		if values.get('used'):

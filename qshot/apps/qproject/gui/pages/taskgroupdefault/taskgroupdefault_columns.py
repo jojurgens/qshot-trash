@@ -25,8 +25,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 	_default_columns_settings = {
 	    'order': [
-			'important',
-			#'version',
+			#'important',
+			'version',
 			'category_number',
 			'category_label',
 			'label',
@@ -39,7 +39,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		],
 	    'labels': {
-			'important':       'Main',
+			#'important':       'Main',
 			'category_number': 'Category\nNumber',
 			'category_label':  'Category\nLabel',
 			'number':          'Nfi\nNumber',
@@ -48,7 +48,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'qvisten_custom':  'Qvisten\nCustom',
 			'taskgroup_count': 'Activity\nCount',
 	    },
-		#'hidden':
+		'hidden': ['main'],
 
 	    'widths': {
 			'asset_type': 138,

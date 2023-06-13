@@ -1220,6 +1220,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	category_label      = _column('category_label', sq.String(128)) # type: str # type: ignore
 	number              = _column('number',         sq.Integer)     # type: int # type: ignore
 	version             = _column('version',        sq.Integer)     # type: int # type: ignore
+	#disabled           = _column('disabled',        sq.Boolean)     # type: bool # type: ignore
 	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
 	qvisten_custom      = _column('qvisten_custom', sq.Integer,
 	                              doc='NOT an NFI Activity')        # type: int # type: ignore
