@@ -12,26 +12,17 @@ import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
 import qshot.qt.omnibar.constants as constants
 from qshot import loggers
+from qshot.config.projects import project_departments, project_types
 
 
 LOG = loggers.getLogger(__name__)
-
-#if sys.platform=='darwin' or qshot.REST_NO_SQLA:
-DEPARTMENTS = [
-	{'label': 'Drama', 'order': 1, 'value': 2},
-	{'label': 'Xtnd',  'order': 2, 'value': 3},
-	{'label': 'Games', 'order': 3, 'value': 4},
-	{'label': 'Drift', 'order': 4, 'value': 1},
-]
-departments_by_key = {dep['value']: dep for dep in DEPARTMENTS}
-#else:
-#	from qshot.api.cache import GigaCache
-#	DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
 
 START_YEAR = 2023
 CURRENT_YEAR = dt.date.today().year
 
 class NicelySortedProjects(object):
+	_departments = None
+
 	def __init__(self):
 		import qshot.api.cache as api_cache # lazy import
 		self.projects = api_cache.ProjectCache2()._all
@@ -48,7 +39,7 @@ class NicelySortedProjects(object):
 			(None, None), # separator
 		]
 
-		for dep in sorted(departments_by_key.values(), key=lambda x: x['order']):
+		for dep in sorted(self._departments_by_key.values(), key=lambda x: x['order']):
 			depname = dep['label']#
 			if depname in ('Xtnd', 'DramaQUEENS'):
 				xtnd_projects = projects_sorted.pop(depname)
@@ -108,7 +99,7 @@ class NicelySortedProjects(object):
 			'Old Projects': [],
 			'Test Projects': [],
 		}
-		projects_sorted.update({dep['label']: [] for dep in DEPARTMENTS})
+		projects_sorted.update({dep['label']: [] for dep in self._departments})
 
 		for p in self.projects:
 			subMenu = getattr(p, 'submenu', '') or ''
@@ -133,7 +124,7 @@ class NicelySortedProjects(object):
 				if (p.year or 1900) >= START_YEAR or (p.status or '').lower() == 'active':
 					try:
 						deptname = (
-							departments_by_key.get(p.department, {})
+							self._departments_by_key.get(p.department, {})
 							.get('label', 'Drift')
 						)
 						projects_sorted[deptname].append(p)

@@ -1,6 +1,13 @@
 from __future__ import absolute_import
 import os
 from qshot.qsix import range2
+import os
+import sys
+import qshot as _qshot
+import qshot.icons2 as _qicons
+from qshot.qsix import range2
+_icons = _qicons._ROOT
+
 
 _CHECK_DB_STUFF = {
 
@@ -39,13 +46,6 @@ def show_activity_panel(pagetype, project_id):
 		_CHECK_DB_STUFF['show_activity_panel'] = ids
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']
 
-
-# Values and icons for various project columns used in gui
-# Should probably put this in the database
-import qshot as _qshot
-import qshot.icons2 as _qicons
-_icons = _qicons._ROOT
-
 def _return_values(values, as_dict):
 	for i, x in enumerate(values):
 		x['order'] = i # do we care?
@@ -54,7 +54,6 @@ def _return_values(values, as_dict):
 			x['weight'] = i # backw compatibility
 		values = {x['code']: x for x in values}
 	return values
-
 
 def project_statuses(as_dict=False):
 	# This will eventually be moved to the database
@@ -72,7 +71,6 @@ def project_statuses(as_dict=False):
 def statuses(as_dict=False):
 	#_qshot.RAISE_HELL('statuses > project_statuses')
 	return project_statuses(as_dict)
-
 
 def project_stage(as_dict=False):
 	# This will eventually be moved to the database
@@ -110,7 +108,6 @@ def project_types(as_dict=False):
 		{'code': 'Tv Series',    'icon': _icons+'qshot/project/project_type/tv_series.png'},
 		{'code': 'Web/App',      'icon': _icons+'qshot/project/project_type/web_app.png'},
 		{'code': 'Qore',         'icon': _icons+'qshot/project/project_type/web_app.png'},
-		{'code': 'Qvisten',      'icon': _icons+'qshot/project/project_type/web_app.png'},
 	]
 	return _return_values(values, as_dict)
 
@@ -126,10 +123,23 @@ def techniques(as_dict=False):
 	]
 	return _return_values(values, as_dict)
 
-
 def project_departments():
-	from qshot.api.cache import GigaCache
-	return GigaCache.get_column_defaults(None, 'Project', 'department')
+	#if sys.platform=='darwin' or _qshot.REST_NO_SQLA:
+	#	return [
+	#		{'label': 'Drift', 'value': 1},
+	#		{'label': 'Drama', 'value': 2},
+	#		{'label': 'XTND', 'value': 3},
+	#		{'label': 'Games', 'value': 4}
+	#	]
+	#else:
+	#	from qshot.api.cache import GigaCache
+	#	return GigaCache.get_column_defaults(None, 'Project', 'department')
+	return [
+		{'label': 'Drama', 'order': 1, 'value': 2},
+		{'label': 'Xtnd',  'order': 2, 'value': 3},
+		{'label': 'Games', 'order': 3, 'value': 4},
+		{'label': 'Drift', 'order': 4, 'value': 1},
+	]
 
 def years():
 	"""What years to show in project page combo and sidebar"""
@@ -143,12 +153,24 @@ def years():
 	return years
 
 def resolutions():
-	from qshot.api import GigaCache
-	return GigaCache.get_column_defaults(None, 'Project', 'resolution')
+	if sys.platform=='darwin' or _qshot.REST_NO_SQLA:
+		return ['1440x778',
+				'1440x811',
+				'1858x778',
+				'1920x1080',
+				'1998x1080',
+				'2048x1152',
+				'2048x858']
+	else:
+		from qshot.api import GigaCache
+		return GigaCache.get_column_defaults(None, 'Project', 'resolution')
 
 def fps():
-	from qshot.api import GigaCache
-	return GigaCache.get_column_defaults(None, 'Project', 'fps')
+	if sys.platform=='darwin' or _qshot.REST_NO_SQLA:
+		return [24, 25, 30]
+	else:
+		from qshot.api import GigaCache
+		return GigaCache.get_column_defaults(None, 'Project', 'fps')
 
 
 default_projects = {

@@ -191,17 +191,11 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	})
 
 from qshot.gui.widgets import value_widgets
-from qshot.api.cache import GigaCache
-import sys
-if sys.platform=='darwin' or qshot.REST_NO_SQLA:
-	DEPARTMENTS = [
-		{'label': 'Drift', 'value': 1},
-		{'label': 'Drama', 'value': 2},
-		{'label': 'XTND', 'value': 3},
-		{'label': 'Games', 'value': 4}
-	]
-else:
-	DEPARTMENTS = GigaCache.get_column_defaults(None, 'Project', 'department')
+
+
+from qshot.config.projects import project_departments
+_DEPARTMENTS = project_departments()
+_DEPARTMENTS_DICT = {x['value']: x['label'] for x in _DEPARTMENTS}
 
 def departmentMenuFactory(view):
 	menu = value_widgets.CellValueMenu(view,
@@ -209,16 +203,15 @@ def departmentMenuFactory(view):
 	                                   displayKey = 'label',
 	                                   saveKey = 'value',
 	                                   showAddAction = False,
-	                                   data = DEPARTMENTS)
+									   departments = _DEPARTMENTS)
 	return menu
 
 
 def departmentDataSetter(_, __, colConfig, rowData):
 	value = rowData[colConfig.code]
-	depts_by_id = {x['value']: x['label'] for x in DEPARTMENTS}
 	return {
 	    'value':   value,
-		'display': depts_by_id.get(value, ''),
-		'group':   depts_by_id.get(value, 'None'),
+		'display': _DEPARTMENTS_DICT.get(value, ''),
+		'group':   _DEPARTMENTS_DICT.get(value, 'None'),
 		'sort':    value
 	}

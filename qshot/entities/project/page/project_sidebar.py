@@ -97,14 +97,7 @@ class SideBar(sidebar.SideBar):
 
 	def _afterSideBarBuild(self):
 		from qshot.config.projects import project_departments
-		#project_departments()
-
-		departments = [
-			{u'label': u'Drift', u'value': 1},
-			{u'label': u'Drama', u'value': 2},
-			{u'label': u'XTND', u'value': 3},
-			{u'label': u'Games', u'value': 4}]
-
+		departments = project_departments()
 
 		lay = QtGui.QHBoxLayout()
 		lay.setContentsMargins(15, 10, 25, 10)
