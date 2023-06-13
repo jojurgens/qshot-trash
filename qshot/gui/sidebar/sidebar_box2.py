@@ -368,6 +368,7 @@ class ComboFilterBox(Box2):
 				print('.'*100)
 			else:
 				print('\nNo preferences for ComboFilterBox <%s> # 3fc32a' % self.objectName())
+		# ..............................................................................
 
 		# fixme: settings argument redundant?
 		assert isinstance(settings, (type(None), dict))

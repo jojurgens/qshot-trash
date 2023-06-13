@@ -4,6 +4,7 @@ import time
 import datetime as dt
 import qshot
 from qshot import api
+from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
 import qshot.qt.qthelpers as qth
@@ -277,14 +278,14 @@ class ProjectMenu(QtGui.QMenu):
 		# move up to NicelySortedProjects
 		icon =  api.project.get_project_icon(prj)
 		if not icon:
-			if prj.department==2: # drama
-				return self._projectTypes['Short Film']['icon']
-			elif prj.department==2: # xtnd
-				return self._projectTypes['Commercial']['icon']
-			elif prj.department==1: # drift
-				return self._projectTypes['Qvisten']['icon']
+			if prj['department']==2: # drama
+				return qicons.Icon(self._projectTypes['Short Film']['icon'])
+			elif prj['department']==2: # xtnd
+				return qicons.Icon(self._projectTypes['Commercial']['icon'])
+			elif prj['department']==1: # drift
+				return qicons.Icon(self._projectTypes['Qvisten']['icon'])
 			else:
-				return self._projectTypes['Web/App']['icon']
+				return qicons.Icon(self._projectTypes['Web/App']['icon'])
 
 
 		return icon

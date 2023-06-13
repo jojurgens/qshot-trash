@@ -25,7 +25,7 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.id', 'Project.code', 'Project.status',
     'Project.path_root', 'Project.path_unc', 'Project.path_template',
     'Project.name', 'Project.project_type',
-    'Project.technique', 'Project.fps',
+    'Project.technique', 'Project.fps', 'Project.department',
     'Project.properties', 'Project.fm', 'Project.tb',
     'Project._thumbnail', 'Project.resolution'
 )
@@ -42,7 +42,7 @@ if qshot.DEBUGMODE:
 		'Project.path_root', 'Project.path_unc', 'Project.path_template',
 		'Project.name', 'Project.project_type',
 		'Project.technique', 'Project.fps',
-		'Project.properties', 'Project.tb',
+		'Project.properties', 'Project.tb', 'Project.department',
 		'Project._thumbnail', 'Project.resolution'
 	)
 

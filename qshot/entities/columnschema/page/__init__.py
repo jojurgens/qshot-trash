@@ -3,5 +3,7 @@ _SHOW_ALL_PROJECTS_HACK = {
     'id': None,
     'technique': None,
     'project_type': 'Misc',
-    'name': 'All'
+    'name': 'All',
+	'year': 2023,
+	'department': 'Drift'
 }

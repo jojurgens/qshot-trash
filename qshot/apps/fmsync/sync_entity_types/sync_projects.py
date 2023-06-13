@@ -111,6 +111,8 @@ def match_projects(connection=None):
 		for (code, fm), columns in changes:
 			print(u'\n%s (%i)' % (code, fm))
 			for (fmcol, fm_value), (qscol, qs_value) in columns:
+				if fm_value=='Archive':
+					continue
 				if fmcol=='state' and qs_value=='Done' and fm_value!='Done':
 					print(u"   SKIP %s: old: '%s' - new: '%s'" % (fmcol, qs_value, fm_value))
 				else:

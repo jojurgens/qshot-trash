@@ -433,7 +433,7 @@ class SortMenu(QtGui.QMenu):
 		               lambda *x: self.changeLoadPref.emit('order_by', 'production_order'),
 		               qicons2.actions.sort_az)
 
-XTREE = qshot.DEBUGMODE
+XTREE = True
 if XTREE:
 	from qshot.qt.projexui.widgets import xtreewidget
 	class _ListBase(xtreewidget.XTreeWidget2):
@@ -546,7 +546,7 @@ class SeqListWidget(_ListBase):
 
 		if seqlistOrderBy in ('code','','name'):
 			nicesort = h.natural_sort([x['code'] for x in self.sequences])
-			seqs = dict((q['code'], q) for q in self.sequences)
+			seqs = {q['code']: q for q in self.sequences}
 			self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
 
@@ -588,11 +588,10 @@ class SeqListWidget(_ListBase):
 				item.setForeground(color)
 
 			tip = (
-			    '<b>{code}</b> - {title}'
-			    '<br>{shot_count} shots, {seconds} sec'
+			    u'<b>{code}</b> - {title}'
+			    u'<br>{shot_count} shots, {seconds} sec'
 			).format(**seq)
 			item.setToolTip(0, tip)
-
 
 			if status:
 				if XTREE:
@@ -632,7 +631,7 @@ class SeqListWidget(_ListBase):
 		if isinstance(sequences[0], dict):
 			sequences = [q['code'] for q in sequences]
 		elif sequences and isinstance(sequences[0], (int, long)):
-			seqsById = dict((q['id'], q) for q in self.sequences)
+			seqsById = {q['id']: q for q in self.sequences}
 			codes = []
 			for seq_id in sequences:
 				if seq_id in seqsById:
@@ -642,7 +641,7 @@ class SeqListWidget(_ListBase):
 
 		items = []
 		for item in self.items:
-			text = unicode(item.text()).split(' ')[0]
+			text = unicode(item.text(0)).split(' ')[0]
 			if text in sequences:
 				item.setSelected(True)
 				items.append(item)

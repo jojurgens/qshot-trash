@@ -1295,11 +1295,12 @@ class _ViewBase(_DragDropMixin):
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
 				# CustomListMenu something
-				cellContextMenuArgs = first.kolumnConfig.cellContextMenuArgs or {}
+				cellContextMenuArgs = first.kolumnConfig.cellContextMenuArgs.copy() or {}
+				if 'values' not in cellContextMenuArgs:
+					cellContextMenuArgs['values'] = None
 				menu = menuClass(parent = self,
 								 column = first.kolumnConfig,
 								 entities = [x.sourcedata for x in selected],
-								 values = cellContextMenuArgs.pop('values', None),
 								 **cellContextMenuArgs)
 			else:
 				try:

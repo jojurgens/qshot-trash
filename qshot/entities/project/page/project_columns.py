@@ -203,7 +203,7 @@ def departmentMenuFactory(view):
 	                                   displayKey = 'label',
 	                                   saveKey = 'value',
 	                                   showAddAction = False,
-									   departments = _DEPARTMENTS)
+	                                   data = _DEPARTMENTS)
 	return menu
 
 
