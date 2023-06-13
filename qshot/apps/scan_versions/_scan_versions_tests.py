@@ -166,7 +166,6 @@ class TestFindFilesystemVersions2(unittest.TestCase):
 
 class TestFileSequence(unittest.TestCase):
 	def test_extract_render_passes(self):
-
 		import qshot.lib.qpath.file_sequence as qpseq
 		import qshot.apps.scan_versions.filesystem_version as fsv
 		import qshot.apps.scan_versions.find_versions_on_disk as fvd

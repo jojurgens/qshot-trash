@@ -10,7 +10,7 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	sys.path.pop(0)
 
 
-if __name__ == '__main__' and sys.version_info.major==2:
+if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':

@@ -316,8 +316,8 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 			LOG.info('INFO: Finished updating %s' % task)
 
 
-def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool
-					  refresh_thumbnail,  # type: bool
+def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
+					  refresh_thumbnail,  # type: bool | None
 					  db_versions_new,	# type: list[Version]
 					  db_versions_updated # type: list[Version
 					  ):

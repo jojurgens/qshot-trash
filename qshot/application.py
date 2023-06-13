@@ -123,8 +123,10 @@ class QshotApp(qshot.core.Application):
 	def __commands(self): pass
 	# Not completely sure if we want this directly on app - we'll see
 
-	def open_dir(self, entities, selected_task_step=''):
-		qshot.RAISE_HELL('old app open_dir()')
+	def open_dir(self, entities, selected_task_step='', secret=''):
+		# Used by Page.cmd_open_dir at least
+		if not secret:
+			qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return

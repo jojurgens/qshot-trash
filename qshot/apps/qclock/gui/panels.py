@@ -298,9 +298,9 @@ class SummaryWidget(qtw.Widget):
 					self.dayLabels[day] = qtw.Label('7.5',
 													width=50,
 													alignment = QtCore.Qt.AlignRight)
-			self.mainLayout.addItem(QtGui.QSpacerItem(1, 1,
-													  QtGui.QSizePolicy.Expanding,
-													  QtGui.QSizePolicy.Fixed))
+			self.mainLayout.addItem(
+				QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
+			)
 
 	def contextChanged(self,
 					   context # type: Context

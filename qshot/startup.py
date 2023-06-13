@@ -18,10 +18,7 @@ def startup():
 # ------------------------------------------------------------------------------
 _USER_REST_TEST = False # 'dev' in __file__
 class LoggedInUser(object):
-	if _qshot_bootstrap.HOSTNAME=='adnoctum':
-		_USERNAME = 'eva' # qvisten hack
-	else:
-		_USERNAME = _qshot_bootstrap.USERNAME
+	_USERNAME = _qshot_bootstrap.USERNAME
 	_USER = None
 
 	@classmethod

@@ -30,6 +30,10 @@ class NicelySortedProjects(object):
 		self.alphabetized_inactive = {}
 		self.alphabetized_all = {}
 
+		if not self.__class__._departments:
+			self.__class__._departments = project_departments()
+		self._departments_by_key = {dep['value']: dep for dep in self._departments}
+
 		projects_sorted = self._initialSort()
 
 		self.ordered = [
@@ -53,7 +57,7 @@ class NicelySortedProjects(object):
 				)
 
 				self.ordered.append((depname + ' Active Projects', active_projects))
-				self.ordered.append((depname + ' Inactive Projects', inactive_projects))
+				self.ordered.append((depname + ' Inactive (2023)', inactive_projects))
 
 			elif depname in projects_sorted:
 				projects = projects_sorted.pop(depname)
@@ -78,17 +82,29 @@ class NicelySortedProjects(object):
 			else:
 				inactive.append(p)
 
-		for projects, targetlist in ((active, self.alphabetized_active),
-									  (inactive, self.alphabetized_inactive)):
+		for projects, targetlist, split in ((active, self.alphabetized_active, False),
+									 (inactive, self.alphabetized_inactive, True)):
 			for p in projects:
+				name   = (p.name or p.code or 'ZZZZ').upper()
 				letter = (p.name or p.code or 'ZZZZ')[0].upper()
-
+				if split:
+					if name.startswith('SOLAN'):
+						letter = 'So'
+					elif letter=='S':
+						if name[1] in list('PQRSTUVWYYZ'):
+							letter = 'St-Sz'
+						else:
+							letter = 'Sa-Sn'
+					elif letter=='K':
+						if name[1] in list('NOPQRSTUVWXYZ'):
+							letter = 'Kn-Kz'
+						else:
+							letter = 'Ka-Km'
 				targetlist.setdefault(letter, [])
 				targetlist[letter].append(p)
 
 				self.alphabetized_all.setdefault(letter, [])
 				self.alphabetized_all[letter].append(p)
-		self
 
 	def _initialSort(self):
 		ERRORS = []
@@ -150,6 +166,7 @@ class NicelySortedProjects(object):
 FUNKY_PROJECTCACHE2 = True
 class ProjectMenu(QtGui.QMenu):
 	projectMenuChanged = QtCore.pyqtSignal(object)
+	_projectTypes = project_types(as_dict=True)
 
 	def __init__(self, parent, button=None, insertFirst=None, objectName='ProjectMenu'):
 		LOG.nag('')
@@ -203,7 +220,7 @@ class ProjectMenu(QtGui.QMenu):
 			for letter in sorted(alphabetized.keys()):
 				projects = alphabetized[letter]
 				subMenu = QtGui.QMenu(bolle)
-				subMenu.setTitle('%s (%i)' % (letter, len(projects)))
+				subMenu.setTitle(letter) #'%s (%i)' % (letter, len(projects)))
 				subMenu.setTearOffEnabled(True)
 				bolle.addMenu(subMenu)
 				self._addProjectActions(subMenu, projects, forceShowYear=True)
@@ -243,7 +260,7 @@ class ProjectMenu(QtGui.QMenu):
 		def add_action(self, parent, prj):
 			name = _projectText(prj)
 			if prj['year'] and (forceShowYear or (showYear and prj['year'] != CURRENT_YEAR)):
-				name += ' (%s, %s)' % (prj['year'], prj['status'])
+				name += ' ({year})'.format(**prj)
 			icon = self._getIcon(prj)
 
 			callback = lambda x, p=prj, ic=icon: self._projectSelected(p, ic)
@@ -257,7 +274,19 @@ class ProjectMenu(QtGui.QMenu):
 				add_action(self, parent, prj)
 
 	def _getIcon(self, prj):
-		icon = api.project.get_project_icon(prj)
+		# move up to NicelySortedProjects
+		icon =  api.project.get_project_icon(prj)
+		if not icon:
+			if prj.department==2: # drama
+				return self._projectTypes['Short Film']['icon']
+			elif prj.department==2: # xtnd
+				return self._projectTypes['Commercial']['icon']
+			elif prj.department==1: # drift
+				return self._projectTypes['Qvisten']['icon']
+			else:
+				return self._projectTypes['Web/App']['icon']
+
+
 		return icon
 
 	def _projectSelected(self, project, icon):
@@ -268,17 +297,17 @@ class ProjectMenu(QtGui.QMenu):
 	def _buildOmniBar(self):
 		# Same code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
 		self._omniBarLoader = _DataLoader()
-		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
-		omnibar._view.setMinimumWidth(250)
-		omnibar._view.setMaximumHeight(600)
+		bar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
+		bar._view.setMinimumWidth(250)
+		bar._view.setMaximumHeight(600)
 
 		def somethingSelected(slef, project):
 			icon = slef._getIcon(project)
 			slef._projectSelected(project, icon)
 			slef.hide()
 
-		omnibar.somethingSelected.connect(lambda x: somethingSelected(self, x))
-		return omnibar
+		bar.somethingSelected.connect(lambda x: somethingSelected(self, x))
+		return bar
 
 	def showEvent(self, e):
 		self.omnibar.setFocus()

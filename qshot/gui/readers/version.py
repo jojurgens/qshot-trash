@@ -307,7 +307,6 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		#                     secret_argument='findVersions_filterShotTasks')
 		#shot_ids = [s[0] for s in shots.query_all()]
 		#shot_ids = [s['id'] for s in shots.query_all()]
-		qshot.RAISE_HELL('qq_linked') # not an error - just want to see this in action
 		shots = api._fnd('Shot', qq_linked=qq_linked, map_entity=False)
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])

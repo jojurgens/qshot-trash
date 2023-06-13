@@ -1244,7 +1244,7 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.app18.open_dir(entities)
+		self.app18.open_dir(entities, secret='ieujw9eu')
 
 
 	def cmd_create(self):

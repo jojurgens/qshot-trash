@@ -45,6 +45,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
+		if conf.code=='username':
+			self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
+							lambda *x: self.show_multi_edit_gui(),
+							icon=qicons.actions.pencil_outline)
+
 		if conf.datatype == 'bool' and conf.editable:
 			self.makeAction('Check',# % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),

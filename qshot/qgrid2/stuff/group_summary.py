@@ -18,6 +18,10 @@ def doGroupColSummary(columnNames, ROWDATA):
 	if entity_type in ('Shot', 'Sequence', 'Version', 'Take', 'Render'):
 		fps = sourcedata['project']['fps'] or qshot.constants.FPS_DEFAULT
 
+	days = list(map(str, range(1, 32)))
+	if ROWDATA and all([x in ROWDATA[0] for x in days]):
+		entity_type = 'TaskWorkPivot'
+
 	if entity_type=='Shot':
 		sec_per_day = [s['cut_duration'] for s in ROWDATA]
 
@@ -58,6 +62,14 @@ def doGroupColSummary(columnNames, ROWDATA):
 		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
 		if result['hours'] > 10:
 			result['hours'] = int(result['hours'])
+
+	elif entity_type=='TaskWorkPivot':
+		if len(ROWDATA)>1:
+			for i in days:
+				print(i, [float(x[i] or 0) for x in ROWDATA if x[i]])
+				result[i] = sum([float(x[i]) for x in ROWDATA if x[i]])
+				if result[i] > 100:
+					result[i] = int(result[i])
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:

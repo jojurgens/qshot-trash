@@ -23,8 +23,10 @@ if __name__=='__main__':
 		u'q020.0_s002.0-main-v004-Z.%05d.exr'
 		]:
 		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+
 	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
 	passes = fvd.extract_render_passes(imseqs)
+
 	assert list(sorted(passes[0].keys())) \
 		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
 	assert str(passes[1][0]) \
@@ -35,11 +37,12 @@ if __name__=='__main__':
 	import sys
 	sys.exit(0)
 
+# --*------------------------------------@-------------------------------------------*--
+
 SAVED_NEW = []
 import os
 import re
 from qshot import Path
-from qshot.lib.qpath import scandir
 import qshot.lib.qpath
 import qshot.thumbnail
 import qshot.lib.qpath.file_sequence as file_sequence
