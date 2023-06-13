@@ -45,10 +45,12 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 			else:
 				expressions.append(m.Project.path_root.like(l+':%'))
 
-		for k in ('status', 'technique', 'project_type', 'year'):
+		for k in ('status', 'technique', 'project_type', 'year', 'department'):
 			if filters.get(k):
 				attr = getattr(m.Project, k)
-				if len(filters[k])>1:
+				if k=='department':
+					expressions.append(attr==filters[k])
+				elif len(filters[k])>1:
 					expressions.append(attr.in_(filters[k]))
 				else:
 					expressions.append(attr==filters[k][0])

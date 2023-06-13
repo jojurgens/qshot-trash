@@ -95,12 +95,43 @@ class SideBar(sidebar.SideBar):
 	def _boxConfig2018(self):
 		return {}
 
+	def _afterSideBarBuild(self):
+		from qshot.config.projects import project_departments
+		#project_departments()
+
+		departments = [
+			{u'label': u'Drift', u'value': 1},
+			{u'label': u'Drama', u'value': 2},
+			{u'label': u'XTND', u'value': 3},
+			{u'label': u'Games', u'value': 4}]
+
+
+		lay = QtGui.QHBoxLayout()
+		lay.setContentsMargins(15, 10, 25, 10)
+		self.mainLayout.insertLayout(0, lay)
+
+		label = QtGui.QLabel('Department')
+		label.setMaximumWidth(80)
+		lay.addWidget(label)
+
+		self.departmentCombo = QtGui.QComboBox()
+		lay.addWidget(self.departmentCombo)
+		self.departmentCombo.addItem('')
+		for dept in departments:
+			self.departmentCombo.addItem(dept['label'], dept['value'])
+		self.departmentCombo.currentIndexChanged.connect(
+			lambda *x: self._emit_filters_changed()
+		)
+
 	def getSidebarFilters(self, caller='?'):
 		self._log.nag('')
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
 
+		if self.departmentCombo.currentIndex() > 0:
+			department = self.departmentCombo.itemData(self.departmentCombo.currentIndex())
+			filters['department'] = department
 		for name, box in self.boxes.items():
 			selected = [x.text() for x in box.listWidget.selectedItems()]
 			if selected:
