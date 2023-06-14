@@ -400,7 +400,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	time_of_day = sq.Column(sq.Unicode(256))
 	shot_count  = sq.Column(sq.Integer, nullable=True)
 	cut_duration = sq.Column(sq.Integer, nullable=True)
-	seconds     = sq.Column(sq.Integer, nullable=True) # it's varchar in database. should be deprecated anyway
+	seconds     = sq.Column(sq.String(64)) # it's varchar in database. should be deprecated anyway
 	audio          = sq.Column(sq.String(256), default='')
 	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
 	production_order = sq.Column(sq.Integer, default=0)
@@ -454,7 +454,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		if not value:
 			self.seconds = 0
 		else:
-			self.seconds = value / self.project.fps or qshot.constants.FPS_DEFAULT
+			self.seconds = round(value / self.project.fps or qshot.constants.FPS_DEFAULT, 2)
 		return value
 
 	@sq.orm.validates('_note_count')

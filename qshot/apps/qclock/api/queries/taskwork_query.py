@@ -110,13 +110,13 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		# while we need to uuse full QShot api filters for the TaskWork page.
 		# Will clean this up soon(ishly)
 		from qshot.api import find
-		titsJerk = find('TaskWork', qshot_filters)
-		where = titsJerk._queryset.format_query().split('WHERE ')[-1]
+		taskworkFind = find('TaskWork', qshot_filters)
+		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
 		querystr = (
-			'{megaquery} WHERE {qshot_clauses}'
+			u'{megaquery} WHERE {qshot_clauses}'
 			.format(
 				megaquery = TASKWORK_QUERY.split('WHERE')[0],
-				qshot_clauses = titsJerk._queryset.format_query().split('WHERE')[-1]
+				qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
 			)
 		)
 		params = {}

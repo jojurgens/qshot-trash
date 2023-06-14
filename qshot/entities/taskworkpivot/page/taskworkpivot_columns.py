@@ -120,12 +120,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 			('project.brand',       'Project\nBrand',       'str',      False,  {'wordwrap': False,  'hidden': True}),
 
-			projcol.ProjectTypeColumn(     code='project.type',   nicename='Project\nType',
-                                           editable=False, hidden=True),
-			projcol.ProjectStatusColumn(   code='project.status', nicename='Project\nStatus',
-                                           editable=False, hidden=True),
+			projcol.ProjectTypeColumn(code='project.type',
+									  nicename='Project\nType',
+									  editable=False, hidden=True),
+			projcol.ProjectStatusColumn(code='project.status',
+										nicename='Project\nStatus',
+                                        editable=False, hidden=True),
 
-            ('code',               'Activity',              'str',      False,  {
+            {
+				'code': 'code',
+				'name': 'Activity',
+				'datatype': 'str',
+				'editable': False,
 				'wordwrap': True,
 				'listValues': taskworkpivot_cell.getFuckadoodle,
 				'cellContextMenu': taskworkpivot_cell.ActivityMenu,
@@ -135,11 +141,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 					'addNew': False,
 					'addNewLabel': 'Add new type...',
 					'values':  []
-					}
-			}),
+		        }
+			},
             ('username',           '',                      'str',      False,  {}),
             ('status',             'Sync Status',           'str',      True,   {'hidden': True}),
-            ( 'total',             'Total',                 'str',      False,  {'align': 'right',
+            ('total',             'Total',                 'str',      False,  {'align': 'right',
 																				 'textColor': Color2('lightblue')}),
             ( '1',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
             ( '2',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
@@ -177,10 +183,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'wordwrap': True,  'hidden': True}),
             ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'wordwrap': True,  'hidden': True}),
             #('taskgroup.code',      'Activity\nName',       'str',      False, {'wordwrap': True,  'hidden': True}),
-            ('taskgroup_id',        'Activity\nid',         'int',      False,  {'wordwrap': False, 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
             ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,  {'wordwrap': True,  'hidden': True}),
             ('taskgroup.number',    'Nfi\nNumber',          'int',      False,  {'wordwrap': False, 'hidden': True}),
             ('taskgroup.category_number','Activity Category\nNumber', 'int',     False,  {'wordwrap': False, 'hidden': True}),
+            ('id',                  'Activity\nid',         'int',      False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+            ('user_id',             'User\nid',             'int',      False,  {'columnGroup': 'Auditing', 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
 
             task_columns.TaskStepColumn(gridConfig=gridConfig),
 		]

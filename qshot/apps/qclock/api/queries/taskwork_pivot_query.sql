@@ -48,7 +48,7 @@ SELECT /* hello 29272 */
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
-TaskGroup.id            AS "id",
+    TaskGroup.id            AS "id",
 	#TaskGroup.start_date    AS "taskgroup.start_date",
 	#TaskGroup.end_date      AS "taskgroup.end_date",
 	TaskGroup.ended         AS "taskgroup.ended",

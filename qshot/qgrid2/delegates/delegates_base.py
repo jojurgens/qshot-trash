@@ -11,16 +11,12 @@ import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
 from qshot import loggers
 import qshot._timing
+from . import editors as qgrid_editors
 
 if qshot.qt._QT5:
-	QLine = QtCore.QLineF
+	QLine_F = QtCore.QLineF
 else:
-	QLine = QtCore.QLine
-
-from . import editors as qgrid_editors
-from .. import config as qgridconfig
-from .. import constants as qgconst
-
+	QLine_F = QtCore.QLine
 
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
@@ -121,11 +117,14 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 				'cachedColors_gridLines':        Color2(gridColors['gridColors_gridLines']),
 				#'textDimmed':       QtGui.QColor(175,175,175),
-				'cachedColors_veryDimmed':       QtGui.QColor(140,140,140)
+				'cachedColors_veryDimmed':       QtGui.QColor(140,140,140),
+
+				'cachedColors_lightBlueQColor': QtGui.QColor('lightblue'),
+				'cachedColors_greyQColor': QtGui.QColor('grey'),
+				'cachedColors_50_50_50_QColor': QtGui.QColor(50, 50, 50),
+
 
 			})
-##			self._cachedColors.pop('rowLight')
-##			self._cachedColors.pop('rowDark')
 
 			# hard coded hack to use lighter hover and selection colors if light gui
 			if gridColors['gridColors_rowDark'][0] > 150 or gridColors['gridColors_rowDark'][0] > 150:
@@ -176,12 +175,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		# draw the lines
 		lines = []
 		rect = option.rect
-
-
-		if qshot.qt._QT5:
-			QLine_F = QtCore.QLineF
-		else:
-			QLine_F = QtCore.QLine
 
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:

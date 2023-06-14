@@ -28,6 +28,7 @@ SELECT
 import sys
 sys.path.append(r'C:\qvisten_pipeline\QSHOT\qshot-beta')
 from qshot.sql.helpers import execute_query
+
 def main():
 	taskworks = execute_query(QUERY)
 
@@ -41,7 +42,7 @@ def main():
 				   (tw['tdef.number'] or '?')))
 
 		taskgroup_name = taskgroup_name.replace('\n', ' ').replace('\r', ' ')[:254]  # old: %s" , tw['taskgroup_name'].replace('\r', ' --- '))
-		stmnt = ("UPDATE TaskWOrk SET taskgroup_name='%s' WHERE id=%i;"
+		stmnt = ("UPDATE TaskWork SET taskgroup_name='%s' WHERE id=%i;"
 				 % (taskgroup_name, tw['id']))
 		if tw['taskgroup_name'] != taskgroup_name:
 			print(stmnt)

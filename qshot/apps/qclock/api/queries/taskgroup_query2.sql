@@ -22,6 +22,7 @@ SELECT /* hello: 2ee21 */
 	tg.step,
 	tg.ended,
 	tg.id,
+	tg.taskgroup_name,
 	tg.taskwork_count,
 	tg.taskwork_total,
 	prj.code AS project_code,

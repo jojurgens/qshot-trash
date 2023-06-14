@@ -103,6 +103,7 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		row['entity_type'] = 'TaskWorkPivot'
 		row['month'] = month
 		row['year'] = year
+		row['taskgroup_id'] = row['id']
 
 		row['total'] = str(round(row['total'], 1))
 		if row['total'].endswith('.0'):
