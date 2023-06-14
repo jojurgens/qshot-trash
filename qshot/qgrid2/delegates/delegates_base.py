@@ -649,72 +649,94 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		GNU GPL v3
 		"""
 		model = index.model()
-##		if model.parent(index).isValid():
-##			self.paint(painter, option, index)
-##		else:
-		if 1:
-			x, y, w, h = option.rect.x(), option.rect.y(), \
-				option.rect.width(), option.rect.height()
 
-			darkRect = QtCore.QRect(x, y+10, w, h-10)
-			painter.fillRect(darkRect, self._cachedColors['cachedColors_groupRowBackground'])
+		x, y, w, h = option.rect.x(), option.rect.y(), \
+			option.rect.width(), option.rect.height()
 
-			# why are we using a QTextDocument for something this basic?
-			self._doc = QtGui.QTextDocument(self) # resuse?
-			self._doc.setTextWidth(w)
+		darkRect = QtCore.QRect(x, y+10, w, h-10)
+		painter.fillRect(darkRect, self._cachedColors['cachedColors_groupRowBackground'])
 
-			self._doc.setDefaultFont(option.font)
-			option.displayAlignment = Qt.AlignTop
+		# Group display value may be html, so use QTextDocument
+		self._doc = QtGui.QTextDocument(self) # resuse?
+		self._doc.setTextWidth(w)
 
-			text = model._modelData(index, QtCore.Qt.DisplayRole)
-			self._doc.setHtml(text)
+		self._doc.setDefaultFont(option.font)
+		option.displayAlignment = Qt.AlignTop
 
-			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowLine'))
-			pen.setWidthF(0.6)
-			painter.setPen(pen)
+		text = model._modelData(index, QtCore.Qt.DisplayRole)
+		self._doc.setHtml(text.replace('<br>', ' - '))
 
-			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
-			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
-			if drawBlueLineLeft:
-				painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
-			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowBorder'))
-			pen.setWidthF(0.6)
-			painter.setPen(pen)
-			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+		pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowLine'))
+		pen.setWidthF(0.6)
+		painter.setPen(pen)
+
+		painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
+		drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
+		if drawBlueLineLeft:
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
+		pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowBorder'))
+		pen.setWidthF(0.6)
+		painter.setPen(pen)
+		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
-			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-			painter.save()
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+		painter.save()
 
-			# set text offset
-			topLeft = option.rect.topLeft()
-			topLeft = QtCore.QPoint(topLeft.x()+self._groupRow_textOffset_left,
-						            topLeft.y()+self._groupRow_textOffset_top)
-			painter.translate(topLeft)#, option.rect.top());
-			painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+		# set text offset
+		topLeft = option.rect.topLeft()
+		topLeft = QtCore.QPoint(topLeft.x()+self._groupRow_textOffset_left,
+								topLeft.y()+self._groupRow_textOffset_top)
+		painter.translate(topLeft)
+		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 
-			dl = self._doc.documentLayout()
-			self._doc.documentLayout().draw(painter, ctx)
+		self._doc.documentLayout().draw(painter, ctx)
 
-			#-------------------------------------------------------------------
-			# groupColSummary
-			view = self.parent()
-			if hasattr(view, 'header'):
-				header = view.header()
-				groupColSummary = index.internalPointer().itemData.groupColSummary
-				if groupColSummary:
-					for col, sumValue in groupColSummary.items():
-						colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-						if colNum is not None:
-							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-30, 5,
-								                header.sectionSize(colNum), 20)
+		#-------------------------------------------------------------------
+		# groupColSummary
+		view = self.parent()
+		if hasattr(view, 'header'):
+			header = view.header()
+			groupColSummary = index.internalPointer().itemData.groupColSummary
+			if groupColSummary:
+				for col, sumValue in groupColSummary.items():
+					if sumValue is None:
+						continue
+					colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+					if colNum is not None:
+						tree = self.parent()
+						groupLevels = len(tree.CONTROLLER.gridGrouping())
 
-							pen = QtGui.QPen(QtGui.QColor('lightblue')) # light if light theme
-							pen.setWidthF(0.6)
-							painter.setPen(pen)
-							painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+						leftPos = header.sectionViewportPosition(colNum) # goddamnit
+						scroll_x = tree.horizontalScrollBar().value()
+						header = tree.header()
+						rect = QtCore.QRect(
+							scroll_x + leftPos - (tree.indentation() * groupLevels) -10, # left
+							5,                           # top
+							header.sectionSize(colNum),  # width
+							20                           # height
+						)
 
-			painter.restore()
+						if sumValue==0:
+							pen = QtGui.QPen(self._cachedColors['cachedColors_greyQColor'])
+						else:
+							pen = QtGui.QPen(self._cachedColors['cachedColors_lightBlueQColor'])
+
+						pen.setWidthF(2.6)
+						painter.setPen(pen)
+						painter.drawText(
+							rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)
+						)
+						pen = QtGui.QPen(self._cachedColors['cachedColors_50_50_50_QColor'])
+						painter.setPen(pen)
+						painter.drawLine(
+							QtCore.QLine(rect.topRight().x()+5,
+										 rect.top(),
+										 rect.right()+5,
+										 rect.bottom())
+
+						)
+		painter.restore()
 
 
 	def isUnderCursor(self, index):
