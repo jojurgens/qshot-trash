@@ -137,13 +137,15 @@ def main():
 		from qshot.apps.qproject.qore_sync.qore_sync_hell import set_taskwork_groupname
 		set_taskwork_groupname.main()
 
+	if 'set_entity_counts' in what or what==['all']:
+		import qshot.sql.maintenance.set_project_entity_counts as counts
+		counts.set_taskwork_count()
+		counts.set_taskgroup_count()
+		counts.set_entity_count()
+
 	if 'hello':
 		qshot.report_message('hello from maintenance')
 ##
-##	#if 'cleanup_files' in what or what==['all']:
-##	#	PRINT('cleanup_files')
-##	#	maint.cleanup_files('knutsen', events=True)
-
 	if what!=['all']:
 		PRINT(' - %s' % round(time.time()-TM, 3))
 

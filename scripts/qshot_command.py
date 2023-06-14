@@ -119,7 +119,10 @@ def run_maintenance():
                 'task_set_thumbnail_shot',
                 'version_set_shotseqname',
                 'version_set_sizes',
-                'sequence_task_status'
+                'sequence_task_status',
+				#'sequence_set_thumbnail',
+				'set_taskwork_groupname',
+				'set_entity_counts'
                 ):
 		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 	           .format(root=qshot.ROOT, cmd=cmd))
@@ -164,10 +167,19 @@ def main():
 		sys.path.insert(0, dirname(__file__))
 
 		while 1:
-			update_activities()
 			run_maintenance()
+			update_activities()
 			print(dt.datetime.now(), 'Done, sleeping')
 			time.sleep(300)
+
+	if sys.argv[1] == 'activities':
+		sys.path.insert(0, dirname(__file__))
+
+		while 1:
+			run_maintenance()
+			update_activities()
+			print(dt.datetime.now(), 'Done, sleeping')
+			time.sleep(800)
 
 	if sys.argv[1] == 'snapshot':
 		snapshot()
