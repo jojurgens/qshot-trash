@@ -42,6 +42,8 @@ SELECT /* hello 29272 */
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-30' THEN HOURS END), '') AS "30",
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-31' THEN HOURS END), '') AS "31",
 
+	SUM(hours) AS total,
+
 
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",

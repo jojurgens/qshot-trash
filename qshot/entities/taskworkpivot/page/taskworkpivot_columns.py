@@ -2,12 +2,10 @@ import json, pprint
 import qshot
 from qshot import qgrid
 from qshot.entities.task.page import task_columns
-import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
-from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.gui.widgets import value_widgets
-from qshot.apps.qclock.config import QCLOCK_DEV
 from qshot.entities.taskworkpivot.page import taskworkpivot_cell
+from  qshot.qt.color import Color2
 
 def getFuckadoodle(x):
 	x
@@ -113,75 +111,76 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		self._columns_config = [
             # code                  name                    dtype     editable  config
             task_columns.TaskProjectColumn(code='project.name', nicename='Project\nName',
-                                           wordwrap=True, columnGroup='Project', editable=False),
+                                           wordwrap=True, editable=False),
 
-            ('project.code',        'Project\nCode',     'str',         False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+            ('project.code',        'Project\nCode',     'str',         False,  {'wordwrap': False,  'hidden': True}),
             ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
                                                                                  'dataSetter': projcol.departmentDataSetter,
-                                                                                 #'cellContextMenu': departmentMenuFactory,
-                                                                                 'columnGroup': 'Project',
                                                                                  'showMenuOnDoubleClick': True,}),
 
-			('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+			('project.brand',       'Project\nBrand',       'str',      False,  {'wordwrap': False,  'hidden': True}),
 
 			projcol.ProjectTypeColumn(     code='project.type',   nicename='Project\nType',
-                                           columnGroup='Project', editable=False, hidden=True),
+                                           editable=False, hidden=True),
 			projcol.ProjectStatusColumn(   code='project.status', nicename='Project\nStatus',
-                                           columnGroup='Project', editable=False, hidden=True),
+                                           editable=False, hidden=True),
 
-            ('code',               'Activity',              'str',      False,  {'wordwrap': True,
-		                                                                         'listValues': taskworkpivot_cell.getFuckadoodle,
-		                                                                         'cellContextMenu': taskworkpivot_cell.ActivityMenu,
-		                                                                         'dataSetter': taskworkpivot_cell.activityCellData,
-		                                                                         'html': True,
-		                                                                         'cellContextMenuArgs': {
-		                                                                             'addNew': False,
-		                                                                             'addNewLabel': 'Add new type...',
-		                                                                             'values':  []
-		                                                                         }}),
-            ('username',            '',                      'str',      False,  {}),
-            ('status',              'Sync Status',           'str',      True,   {'hidden': True}),
-            ( 'id','Total', 'float',     False,  {}),
-            ( '1','', 'float',     False,  {}),
-            ( '2','', 'float',     False,  {}),
-            ( '3','', 'float',     False,  {}),
-            ( '4','', 'float',     False,  {}),
-            ( '5','', 'float',     False,  {}),
-            ( '6','', 'float',     False,  {}),
-            ( '7','', 'float',     False,  {}),
-            ( '8','', 'float',     False,  {}),
-            ( '9','', 'float',     False,  {}),
-            ('10','', 'float',     False,  {}),
-            ('11','', 'float',     False,  {}),
-            ('12','', 'float',     False,  {}),
-            ('13','', 'float',     False,  {}),
-            ('14','', 'float',     False,  {}),
-            ('15','', 'float',     False,  {}),
-            ('16','', 'float',     False,  {}),
-            ('17','', 'float',     False,  {}),
-            ('18','', 'float',     False,  {}),
-            ('19','', 'float',     False,  {}),
-            ('20','', 'float',     False,  {}),
-            ('21','', 'float',     False,  {}),
-            ('22','', 'float',     False,  {}),
-            ('23','', 'float',     False,  {}),
-            ('24','', 'float',     False,  {}),
-            ('25','', 'float',     False,  {}),
-            ('26','', 'float',     False,  {}),
-            ('27','', 'float',     False,  {}),
-            ('28','', 'float',     False,  {}),
-            ('29','', 'float',     False,  {}),
-            ('30','', 'float',     False,  {}),
-            ('31','', 'float',     False,  {}),
+            ('code',               'Activity',              'str',      False,  {
+				'wordwrap': True,
+				'listValues': taskworkpivot_cell.getFuckadoodle,
+				'cellContextMenu': taskworkpivot_cell.ActivityMenu,
+				'dataSetter': taskworkpivot_cell.activityCellData,
+				'html': True,
+				'cellContextMenuArgs': {
+					'addNew': False,
+					'addNewLabel': 'Add new type...',
+					'values':  []
+					}
+			}),
+            ('username',           '',                      'str',      False,  {}),
+            ('status',             'Sync Status',           'str',      True,   {'hidden': True}),
+            ( 'total',             'Total',                 'str',      False,  {'align': 'right',
+																				 'textColor': Color2('lightblue')}),
+            ( '1',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '2',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '3',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '4',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '5',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '6',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '7',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '8',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ( '9',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('10',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('11',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('12',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('13',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('14',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('15',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('16',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('17',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('18',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('19',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('20',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('21',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('22',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('23',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('24',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('25',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('26',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('27',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('28',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('29',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('30',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
+            ('31',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
 
 
-            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
-            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
-            #('taskgroup.code',      'Activity\nName',       'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
-            ('taskgroup_id',        'Activity\nid',         'int',      False,  {'columnGroup': 'Activity', 'wordwrap': False, 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
-            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
-            ('taskgroup.number',    'Nfi\nNumber',          'int',      False,  {'columnGroup': 'Activity', 'wordwrap': False, 'hidden': True}),
-            ('taskgroup.category_number','Category\nNumber', 'int',     False,  {'columnGroup': 'Activity', 'wordwrap': False, 'hidden': True}),
+            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'wordwrap': True,  'hidden': True}),
+            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'wordwrap': True,  'hidden': True}),
+            #('taskgroup.code',      'Activity\nName',       'str',      False, {'wordwrap': True,  'hidden': True}),
+            ('taskgroup_id',        'Activity\nid',         'int',      False,  {'wordwrap': False, 'hidden': True}), # hacky use of old column names - taskgroup_id, not taskgroup.id
+            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,  {'wordwrap': True,  'hidden': True}),
+            ('taskgroup.number',    'Nfi\nNumber',          'int',      False,  {'wordwrap': False, 'hidden': True}),
+            ('taskgroup.category_number','Activity Category\nNumber', 'int',     False,  {'wordwrap': False, 'hidden': True}),
 
             task_columns.TaskStepColumn(gridConfig=gridConfig),
 		]

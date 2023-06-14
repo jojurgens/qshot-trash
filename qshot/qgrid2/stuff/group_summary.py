@@ -67,9 +67,16 @@ def doGroupColSummary(columnNames, ROWDATA):
 		if len(ROWDATA)>1:
 			for i in days:
 				print(i, [float(x[i] or 0) for x in ROWDATA if x[i]])
-				result[i] = sum([float(x[i]) for x in ROWDATA if x[i]])
-				if result[i] > 100:
-					result[i] = int(result[i])
+				num = sum([float(x[i]) for x in ROWDATA if x[i]])
+				if num > 100:
+					num = int(num)
+				else:
+					num = round(num, 1)
+					#if num == 0:
+					#	num = ''
+					if str(num).endswith('.0'):
+						num = int(num)
+				result[i] = num
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:

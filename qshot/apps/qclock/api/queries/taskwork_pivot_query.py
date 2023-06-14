@@ -59,8 +59,7 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		month = dates[0].month
 
 	if qshot.database_config().sqlite:
-		# Raise an exception if SQLite version is < 3.32.0
-		_sqlite_check()
+		_sqlite_check() # Raise an exception if SQLite version is < 3.32.0
 
 	querystr_orig = TASKGROUP_PIVOT_QUERY.format(year=year, month=month)
 
@@ -105,6 +104,16 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		row['month'] = month
 		row['year'] = year
 
+		row['total'] = str(round(row['total'], 1))
+		if row['total'].endswith('.0'):
+			row['total'] = row['total'].split('.')[0]
+
+		for day in map(str, range(1, 32)):
+			if row[day]:
+				if str(row[day]).endswith('.0') or '.' not in row[day]:
+					row[day] = row[day].split('.')[0] #int(float(row[day]))
+				else:
+					row[day] = str(round(float(row[day]), 1))
 	return result
 
 
