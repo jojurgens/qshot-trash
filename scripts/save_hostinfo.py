@@ -12,7 +12,15 @@ else:
 
 
 HOSTNAME = socket.gethostname()
-USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
+if sys.platform == 'darwin':
+	auth_file = os.getenv("HOME") + "/qnameset.txt"
+	if os.path.exists(auth_file):
+		with open(auth_file, "r") as f:
+			USERNAME = f.read().strip()
+	else:
+		USERNAME = 'UNKNOWN'	
+else:	
+	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
 VERBOSITY = 2
 PRINT_SQL = VERBOSITY > 2
@@ -58,24 +66,26 @@ def _get_traceback():
 	return(traceback.format_exc(tb))
 
 def get_rv_version():
-	versionfile = [f for f in os.listdir(r'C:\qvisten_pipeline\programfiles\rv')
-	               if f.startswith('version')]
-	if versionfile:
-		version = versionfile[0][8:].replace('.rv', '')
-	else:
-		version = ''
-	if VERBOSITY:
-		print('Rv version: %s' % version or 'unknown')
-	set_value('rv', version)
-	return True
+	if os.name != 'posix':		
+		versionfile = [f for f in os.listdir(r'C:\qvisten_pipeline\programfiles\rv')
+					   if f.startswith('version')]
+		if versionfile:
+			version = versionfile[0][8:].replace('.rv', '')
+		else:
+			version = ''
+		if VERBOSITY:
+			print('Rv version: %s' % version or 'unknown')
+		set_value('rv', version)
+		return True
 
 def get_python_deploy():
-	for f in os.listdir('C:\Python27'):
-		if f.startswith('qvisten_python_'):
-			set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
-			return
-	set_value('python_deploy', 'x')
-"""
+	if os.name != 'posix':	
+		for f in os.listdir('C:\Python27'):
+			if f.startswith('qvisten_python_'):
+				set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
+				return
+		set_value('python_deploy', 'x')
+"""ßß
 def get_envvar_paths():
 	if not IS_VALID_USER:
 		return
@@ -115,18 +125,18 @@ def get_qshot_version():
 		print("Qshot Deploy: %s" % qshot_deploy.__version__)
 		set_value('qshot', qshot_deploy.__version__)
 
-	with open(r'C:\qvisten_pipeline\qshot\qshot-master\_qshot_bootstrap.py', 'r') as f:
+	with open(qshot_deploy.SYS_PATH["qshot"] + '/_qshot_bootstrap.py', 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
 		if VERBOSITY:
 			print("Qshot Master: %s" % text)
 		set_value('qshot_master', text)
 
-	with open(r'C:\qvisten_pipeline\qshot\qshot-beta\_qshot_bootstrap.py', 'r') as f:
+	with open(qshot_deploy.SYS_PATH["qshot_beta"] + '/_qshot_bootstrap.py', 'r') as f:
 		text = f.read().split("__version__ = '")[1].split("'")[0]
 		if VERBOSITY:
 			print("Qshot 3.9: %s" % text)
 		set_value('qshot_35', text)
-	os.chdir(r'C:\qvisten_pipeline\qshot')
+	os.chdir(qshot_deploy.ROOT)
 
 	branch = get_output('git branch --show-current').strip()
 	set_value('qshot_branch', branch)
@@ -173,12 +183,15 @@ def run():
 				 get_python_deploy,
 				 get_maya_version,
 				 get_logged_in_user): # get_envvar_paths,  get_logged_in_user,
-		try:
+		if DEV:
 			func()
-		except Exception as err:
-			ERRORS.append(_get_traceback())
-			print('%s() failed:\n%s' % (func.__name__, repr(err)))
-			failed = True
+		else:
+			try:
+				func()
+			except Exception as err:
+				ERRORS.append(_get_traceback())
+				print('%s() failed:\n%s' % (func.__name__, repr(err)))
+				failed = True
 
 	try:
 		set_value('python', sys.version)
