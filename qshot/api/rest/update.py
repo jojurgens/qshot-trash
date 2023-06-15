@@ -1,5 +1,5 @@
 
-__all__ = ['update']
+__all__ = ['update', 'update_computer']
 
 import qshot
 import qshot.api
@@ -56,3 +56,21 @@ def update(changes): # type: list
     entity_data = util.cleanup_entities([record.extract() for record in records])
     return util.prepare_results(entity_data,
                                 extra_data={'changes': result, 'success': True})
+
+
+def update_computer(hostname, column, value):
+    """
+    qapi/qclock is allowed to modiify Computer records. We just have out own function for that for the time being"""
+    ""
+    from qshot.sql.model import Computer
+    puters = Computer.find(Computer.code==hostname)
+    if not puters:
+        puter = Computer(code=hostname, name=hostname)
+        puter.add_to_session()
+    else:
+        puter = puters[0]
+
+    puter[column] = value
+    puter.commit()
+    return util.prepare_results(puter.extract())
+
