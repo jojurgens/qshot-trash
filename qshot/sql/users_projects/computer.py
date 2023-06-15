@@ -12,6 +12,7 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	device_type         = Column(String(72),    default='')
 	primary_owner_name  = Column(String(128),   default='')
 	last_login          = Column(String(128),   default='')
+	last_login_registered=Column(DateTime)
 	comments            = Column(Unicode(2048), default=u'')
 	site                = Column(VARCHAR(128),  default='')
 	location            = Column(VARCHAR(128),  default='')

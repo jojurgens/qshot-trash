@@ -24,6 +24,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    tagEditor.TagColumn4(),
 			#('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('username',              'User',              'str',    False,    {}),
+			('last_login',            'Logged In',         'str',    False,    {}),
+			('last_login_registered', 'Last Login\nRegistered', 'date', False, {'hidden': True}),
 			('user_id',                '',                 'int',    False,    {'hidden': True}),
 			('monthly_price',         '',                  'int',    False,    {}),
 

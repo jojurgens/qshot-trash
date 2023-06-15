@@ -16,6 +16,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             task_columns.TaskProjectColumn(code='project.name', nicename='Project\nName',
                                            wordwrap=True, columnGroup='Project', editable=False),
 
+            ('project.id',          'Project\nid',       'int',         False,  {'columnGroup': 'Project', 'hidden': True}),
             ('project.code',        'Project\nCode',     'str',         False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
             ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
                                                                                  'dataSetter': projcol.departmentDataSetter,

@@ -1616,6 +1616,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code      = sq.Column(sq.String(256), info={'no_events': True})
 	name      = sq.Column(sq.String(256), info={'no_events': True})
+	taskgroup_name = sq.Column(sq.String(255), info={'no_events': True})
 	date      = sq.Column(sq.Date, info={'no_events': True})
 	link_type = sq.Column(sq.String(16), info={'no_events': True})
 	asset_type = sq.Column(sq.String(64), info={'no_events': True})
