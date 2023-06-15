@@ -56,7 +56,8 @@ import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
 import qshot.apps.export_versions_to_mov.util as util # from .
 
 if qshot.TYPE_CHECKING:
-	import qshot.sql.mo
+	from qshot.api import VersionEntity, ProjectEntity
+	from qshot.sql.model import Project, Version
 
 from qshot import loggers
 LOG = loggers.getLogger('qshot.apps...submit_versions')
@@ -198,42 +199,30 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 FAILED_SUBMITS = []
 
 def submit_version_movs(
-    version,                  # type: api.entities.VersionEntity # The version to submit the jobs for.
-    moviepath = '',           # type: str # The path where the movie file will be saved.
-    manager = 'deadline',     # type: str # The name of the manager to use.
-    batchname = None,         # type: Optional[str] # The name of the Deadline batch to submit the job to.
-    force = False,            # type: bool # If True, forces the job to be submitted even if it already exists.
-    dry_run = False,          # type: bool # If True, does a dry run and does not submit the job.
-    submit_qshot_job = True,  # type: bool # If True, submits a qshot job.
-    run_local = False,        # type: bool # If True, runs the jobs locally instead of submitting it to the manager.
-    active_jobs = None,       # type: Optional[List[dict]] #  A list of active Rvio jobs in Deadline.
-    run_qshot_job = False,    # type: bool # If True, runs the qshot job.
-    number = 0,               # type: int # The number of the job in the sequence.
-    total_count = 0           # type: int # The total number of jobs in the sequence.
-):
+    version,                  # type: int | dict | Version | VersionEntity   # The version to submit the jobs for.
+    moviepath = '',           # type: str                                    # The path where the movie file will be saved.
+    manager = 'deadline',     # type: str                                    # The name of the manager to use.
+    batchname = None,         # type: Optional[str]                          # The name of the Deadline batch to submit the job to.
+    force = False,            # type: bool                                   # If True, forces the job to be submitted even if it already exists.
+    dry_run = False,          # type: bool                                   # If True, does a dry run and does not submit the job.
+    submit_qshot_job = True,  # type: bool                                   # If True, submits a qshot job.
+    run_local = False,        # type: bool                                   # If True, runs the jobs locally instead of submitting it to the manager.
+    active_jobs = None,       # type: Optional[List[dict]]                   #  A list of active Rvio jobs in Deadline.
+    run_qshot_job = False,    # type: bool                                   # If True, runs the qshot job.
+    number = 0,               # type: int                                    # The number of the job in the sequence.
+    total_count = 0           # type: int                                    # The total number of jobs in the sequence.
+	):
 	"""
     Submits RVIO and qshot jobs to render the specified version as a QuickTime movie.
+    """
 
-    :param version: The version to submit the jobs for.
-    :param moviepath: The path where the movie file will be saved.
-    :param manager: The name of the manager to use.
-    :param batchname: The name of the Deadline batch to submit the job to.
-    :param force: If True, forces the job to be submitted even if it already exists.
-    :param dry_run: If True, does a dry run and does not submit the jobs.
-    :param submit_qshot_job: If True, submits a qshot job.
-    :param run_local: If True, runs the jobs locally instead of submitting it to the manager.
-    :param active_jobs: A list of active Rvio jobs in Deadline.
-    :param run_qshot_job: If True, runs the qshot job.
-    :param number: The number of the job in the sequence.
-    :param total_count: The total number of jobs in the sequence.
-    """ # chatgpt
-	LOG.info('Submit jobs for %s' % version)
+  	LOG.info('Submit jobs for %s' % version)
 
 	# Names of active Rvio jobs in Deadline
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
 
 	# If the version is a dictionary, resolve it to a VersionEntity
-	if isinstance(version, dict):
+	if isinstance(version, (dict, int, long)):
 		version = api.resolve('Version', version)
 	v = version
 
@@ -270,8 +259,10 @@ def submit_version_movs(
 		raise DeprecationWarning('run_qshot_job')
 
 	# Set the name of the rvio job
-	jobname_rvio = ('{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
-						.format(s='s' if v.length > 1 else '', **v.__dict__))
+	jobname_rvio = (
+		'{projectname}: version_mov {code} ({length} frame{s}, rvio) - {newest}'
+		.format(s='s' if v.length > 1 else '', **v.__dict__)
+	)
 
 	# Set the name of the qshot job
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
@@ -284,8 +275,10 @@ def submit_version_movs(
 	# Print some information about the version
 	print('-'*100)
 	count = ('%i of %i: ' % (number, total_count)) if number else ''
-	print('%s%s (%i-%i) - %s\n%s' % (count, v.code, v.source_in, v.source_out,
-									 v.newest, sourcepath))
+	print(
+		'%s%s (%i-%i) - %s\n%s'
+		% (count, v.code, v.source_in, v.source_out, v.newest, sourcepath)
+	)
 
 	result = []
 
@@ -403,6 +396,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
 		dry_run=False, force=False, run_local=False, **swallow):
 	tm = time.time()
+	batchname_override = batch_name
 
 	# Get list of all active Deadline jobs (pending, failed or running).
 	# We use this to avoid submitting the same mov over and over again if it is
@@ -430,11 +424,6 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	print('Submit jobs for %i versions' % len(submit_versions))
 	all_jobs = []
 	if submit_versions:
-		if not batch_name:
-			batch_name = ('{prj}: version_mov ({date}){batch_suffix}'
-						 .format(prj = versions[0].projectname,
-								 date = datetime.now().strftime('%b %d %H:00'),
-								 batch_suffix = (' # %s' % batch_suffix) if batch_suffix else ''))
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 
@@ -443,13 +432,25 @@ def run(project, steps=None, seqs='', shots='', versions='',
 				v = {'id': v.id}
 				qshot.sql.helpers.replace_sessions()
 
-			jobs = submit_version_movs(v, batchname=batch_name,
-									   dry_run=dry_run,
-									   submit_qshot_job=not skip_qshot_job,
-									   run_qshot_job=run_qshot_job,
-									   active_jobs=active_deadline_jobs,
-									   run_local=run_local,
-									   number=i+1, total_count=len(submit_versions))
+			if batchname_override:
+				batch_name = batchname_override
+			else:
+				batch_name = (
+					'{prj}: version_mov ({date}){batch_suffix}'
+					.format(prj = v.projectname,
+							date = datetime.now().strftime('%b %d %H:00'),
+							batch_suffix = (' # %s' % batch_suffix) if batch_suffix else '')
+				)
+
+			jobs = submit_version_movs(v,
+									   batchname = batch_name,
+									   dry_run = dry_run,
+									   submit_qshot_job = not skip_qshot_job,
+									   run_qshot_job = run_qshot_job,
+									   active_jobs = active_deadline_jobs,
+									   run_local = run_local,
+									   number = i+1,
+									   total_count = len(submit_versions))
 			if jobs:
 				all_jobs.extend(jobs)
 
