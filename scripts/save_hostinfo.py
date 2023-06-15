@@ -1,6 +1,7 @@
 from __future__ import print_function
-__version__ = '1.2.2'
-import os, sys, imp, socket
+__version__ = '1.3.0'
+
+import os, sys, socket
 import datetime as dt
 
 import subprocess
@@ -10,35 +11,34 @@ else:
 	get_output = subprocess.getoutput
 	from importlib import reload
 
-
+MAC = sys.platform == 'darwin'
 HOSTNAME = socket.gethostname()
-if sys.platform == 'darwin':
+if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
 	if os.path.exists(auth_file):
 		with open(auth_file, "r") as f:
 			USERNAME = f.read().strip()
 	else:
-		USERNAME = 'UNKNOWN'	
-else:	
+		USERNAME = 'UNKNOWN'
+else:
 	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
 VERBOSITY = 2
 PRINT_SQL = VERBOSITY > 2
 
 IS_VALID_USER = (
-    not any([USERNAME.startswith(x) for x in ('RWS', 'STASJON', 'SM')])
-    and '$' not in USERNAME
-        and USERNAME not in ('qvistenadmin', 'admin', r'qvisten\admin', 'pdq.deploy')
+	'$' not in USERNAME
+	and USERNAME not in ('qvistenadmin', 'admin', r'qvisten\admin', 'pdq.deploy')
 )
 if VERBOSITY:
 	print(
-	    '\nRunning as {USERNAME} on {HOSTNAME} \n'
-	    'Using Python {python}\n'
-	    .format(python = sys.version, **locals())
+		'\nRunning as {USERNAME} on {HOSTNAME} \n'
+		'Using Python {python}\n'
+		.format(python = sys.version, **locals())
 	)
 
-DEV = sys.platform == "darwin" or 'dev' in __file__.lower()
-if sys.platform == "darwin":
+DEV = 'dev' in __file__#.lower()
+if MAC:
 	sys.path.insert(0, "/Users/hell/Library/Application Support/qvisten/qshot/qshot-beta")
 elif 'dev' in __file__.lower():
 	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV')
@@ -55,10 +55,9 @@ from qshot.api import execute_query
 from  qshot import database_config
 db = database_config()
 
-if DEV:
+if DEV or MAC:
 	from qshot.api import rest
 	from qshot.lib.daniels_funky_wrapper import request
-
 
 def _get_traceback():
 	import traceback
@@ -66,7 +65,7 @@ def _get_traceback():
 	return(traceback.format_exc(tb))
 
 def get_rv_version():
-	if os.name != 'posix':		
+	if not MAC:
 		versionfile = [f for f in os.listdir(r'C:\qvisten_pipeline\programfiles\rv')
 					   if f.startswith('version')]
 		if versionfile:
@@ -79,41 +78,12 @@ def get_rv_version():
 		return True
 
 def get_python_deploy():
-	if os.name != 'posix':	
+	if not MAC:
 		for f in os.listdir('C:\Python27'):
 			if f.startswith('qvisten_python_'):
 				set_value('python_deploy', f.replace('qvisten_python_', '').replace('.txt', ''))
 				return
 		set_value('python_deploy', 'x')
-"""ßß
-def get_envvar_paths():
-	if not IS_VALID_USER:
-		return
-	whole_path = os.getenv('PATH')
-	while whole_path.endswith('\\'):
-		whole_path = whole_path[-1]
-
-	paths = []
-	for p in whole_path.split(';'):
-		pp = p.lower()
-		if 'python' in pp or 'qshot' in pp or 'qube' in pp:
-			if VERBOSITY>2:
-				print('****'+p)
-			paths.append(p)
-		elif VERBOSITY>2:
-			print(p)
-
-	set_value('env_paths', whole_path.replace('\\', '\\\\'))
-	set_value('env_paths_main', ';'.join(paths).replace('\\', '\\\\'))
-
-def get_pythonpath():
-	if not IS_VALID_USER:
-		return
-	pythonpath = os.getenv('PYTHONPATH', '<None>')
-	if VERBOSITY>1:
-		print('PYTHONPATH=%s' % pythonpath)
-	set_value('pythonpath', pythonpath.replace('\\', '\\\\'))
-"""
 
 def get_qshot_version():
 	import qshot_deploy
@@ -151,13 +121,14 @@ def get_logged_in_user():
 	set_value('last_login_registered', dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
 
 def get_maya_version():
-	set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
-	set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
-	set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
-	set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
+	if not MAC:
+		set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
+		set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
+		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
+		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
 def set_value(column, value):
-	if DEV:
+	if MAC or DEV:
 		#rest.update_computer(HOSTNAME, column, value)
 		request('qclock/qshot/save_hostinfo', hostname=HOSTNAME, column=column, value=value)
 	else:
@@ -183,7 +154,7 @@ def run():
 				 get_python_deploy,
 				 get_maya_version,
 				 get_logged_in_user): # get_envvar_paths,  get_logged_in_user,
-		if DEV:
+		if DEV or MAC:
 			func()
 		else:
 			try:
@@ -211,4 +182,34 @@ UPDATE Computer SET `last_login`='';
 UPDATE Computer SET `pythonpath`='';
 UPDATE Computer SET `env_paths`='';
 UPDATE Computer SET `env_paths_main`='';
+"""
+
+"""ßß
+def get_envvar_paths():
+	if not IS_VALID_USER:
+		return
+	whole_path = os.getenv('PATH')
+	while whole_path.endswith('\\'):
+		whole_path = whole_path[-1]
+
+	paths = []
+	for p in whole_path.split(';'):
+		pp = p.lower()
+		if 'python' in pp or 'qshot' in pp or 'qube' in pp:
+			if VERBOSITY>2:
+				print('****'+p)
+			paths.append(p)
+		elif VERBOSITY>2:
+			print(p)
+
+	set_value('env_paths', whole_path.replace('\\', '\\\\'))
+	set_value('env_paths_main', ';'.join(paths).replace('\\', '\\\\'))
+
+def get_pythonpath():
+	if not IS_VALID_USER:
+		return
+	pythonpath = os.getenv('PYTHONPATH', '<None>')
+	if VERBOSITY>1:
+		print('PYTHONPATH=%s' % pythonpath)
+	set_value('pythonpath', pythonpath.replace('\\', '\\\\'))
 """
