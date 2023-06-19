@@ -1140,8 +1140,7 @@ class PageLoader(object):
 		                     setProject = True,
 		                     clear = True,
 		                     after_switch_args = {
-		                         'cancel_initial_load': True
-		                     })
+		                         'cancel_initial_load': True})
 
 		if what in ('setSelectedSequences',):
 			page.setSelectedSequences(**args)

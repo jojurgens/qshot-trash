@@ -441,8 +441,8 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 		if parent is None and Base._CURRENT_WIDGET: # new parent funkiness
 			parent = Base._CURRENT_WIDGET
 
-		if (expandWidth, expandHeight) == (False, False):
-			raise qshot.exc.ArgumentError("Width and height can't both be False")
+		#if (expandWidth, expandHeight) == (False, False):
+		#	raise qshot.exc.ArgumentError("Width and height can't both be False")
 		if expandWidth is True:
 			horPolicy = QtGui.QSizePolicy.Expanding
 		elif expandWidth is False:

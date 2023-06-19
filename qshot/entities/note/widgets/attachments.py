@@ -373,8 +373,8 @@ class ThumbnailButton(QtGui.QPushButton):
 				img['path'] = stupidPathFailFix(img['thumbnail_origin'])
 			img['entity_type'] = 'atttachment_hack'
 			images[i] = img
-		self.thumbnailButtonSignal.emit('show_in_viewer',
-		                                {'mediaItems': images, 'startAt': startAt})
+		self.thumbnailButtonSignal.emit(
+			'show_in_viewer',  {'mediaItems': images, 'startAt': startAt})
 
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
@@ -491,8 +491,9 @@ class LinkedImageButton(QtGui.QPushButton):
 		pos, iconPos = event.pos(), self._iconPositions
 
 		if self.entity['entity_type']=='Version':
-			self.linkButtonSignal.emit('play_version',
-			                           {'version': self.entity})
+			self.linkButtonSignal.emit(
+				'play_version', {'version': self.entity}
+			)
 		elif self.entity['entity_type']=='Assetfile':
 			images, startAt = [], 0
 			if self.attachments:
@@ -516,8 +517,9 @@ class LinkedImageButton(QtGui.QPushButton):
 			##self.linkButtonSignal.emit('show_in_viewer',
 			##                           {'mediaItems': [self.entity], 'startAt': 0})
 			# just call app directly and deal with this some other sunny day
-			self.app.execute_command('show_in_viewer',
-			                         {'mediaItems': images, 'startAt': startAt})
+			self.app.execute_command(
+				'show_in_viewer', {'mediaItems': images, 'startAt': startAt}
+			)
 		else:
 			what = ''
 			if iconPos['scribble'] and iconPos['scribble'].contains(pos):
@@ -586,10 +588,13 @@ class LinkedImageButton(QtGui.QPushButton):
 		if thumbnail and thumbnail['thumbnail_path']:
 			img = thumbnail['thumbnail_path']
 			if '%' in img:
-				img = img % 64
+				img = img % 128
 			pixmap = QtGui.QPixmap(img)
-			pixmap = pixmap.scaled(pixmap.width()*2, pixmap.height()*2)\
-		                   .scaled(120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+			pixmap = pixmap.scaled(
+				pixmap.width() * 2, pixmap.height() * 2
+				).scaled(
+					120, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation
+				)
 
 			thumbNailRect = self._thumbnailRect(pixmap, x, y, w, h)
 			painter.drawPixmap(thumbNailRect.x(), thumbNailRect.y(), pixmap)

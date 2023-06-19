@@ -335,7 +335,6 @@ class CheckBoxCombo(QComboBox):
 		_LOG.nag2('')
 		lineEdit = self.lineEdit()
 		if getattr(lineEdit, 'MOUSE_WAS_JUST_PRESSED', False):
-			print('MOUSE_WAS_JUST_PRESSED')
 			return
 		super(CheckBoxCombo, self).hidePopup()
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu

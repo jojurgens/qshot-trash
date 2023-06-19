@@ -50,7 +50,7 @@ _OPTIONS = {
     'button_debugMenu':  False,
 	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
-	'button_qclock':     qshot.DEBUGMODE,
+	'button_qclock':     True,
 	'button_help':       True,
     'note_count_thread': False
 }
@@ -411,7 +411,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		p.start(command)
 
 	def _addProjectMenu(self):
-		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
+		self.projectMenu = projectmenu.ProjectMenu(self._parent,
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
@@ -625,7 +625,7 @@ class ProjectNavBar(object):
 
 
 	def _setupProjectMenu(self):
-		self._projectMenu = self._ProjectMenuHackbang(self._header.subTopBar, None)
+		self._projectMenu = self._ProjectMenuHackbang(self._header._parent, None)
 		self._projectMenu.headerProjectMenuChanged.connect(self.switchSHIT)
 
 	#def _setupAdminMenu(self):

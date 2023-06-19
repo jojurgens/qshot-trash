@@ -2,7 +2,7 @@ from __future__ import print_function
 import six
 
 import qshot
-from qshot import loggers
+from qshot import loggers, constants as c
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore
 from qshot.api._base import resolve
@@ -80,7 +80,7 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 				# the time someone reads the note
 				versions = resolve('Version', entity['version_latest'])
 
-		note = self._doCreateNote(subject = subject.strip(),
+		self._doCreateNote(subject = subject.strip(),
 								  content = content.strip(),
 								  type = notetype,
 								  step = self.step,
@@ -95,14 +95,13 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 
 	def _doCreateNote(self, **kwargs):
 		try:
-			note = api_note.create(**kwargs)
+			api_note.create(**kwargs)
 		except:
 			import sys
 			QtGui.QMessageBox.critical(self, 'No such luck',
 									   'Saving note failed',
 									   QtGui.QMessageBox.Ok)
 			six.reraise(*sys.exc_info())
-		return note
 
 
 class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
@@ -118,7 +117,7 @@ class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
 		return ', '.join([j['code'] for j in self.shots])
 
 	def createNote(self, subject, content, notetype):
-		note = self._doCreateNote(subject = subject.strip(),
+		self._doCreateNote(subject = subject.strip(),
 								  content = content.strip(),
 								  entity_type = 'Shot',
 								  type = notetype,

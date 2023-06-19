@@ -68,7 +68,6 @@ class IconLineEdit(QtGui.QLineEdit):
 		if not text and getattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 			text = self.WHY_DOESNT_FIRST_CLICK_WORK
 		textList = [s.strip() for s in text.split(self.separator) if s.strip()]
-		icons = []
 		painter = QtGui.QPainter(self)
 		i = 0
 
@@ -121,7 +120,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).mouseReleaseEvent(event)
 
 	def focusOutEvent(self,event):
-		# what the hell is this good for
+		# what's this good for?
 		self._log.debug('')
 		self.showText = False # huh?
 

@@ -200,9 +200,10 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
 		That's completely stupid - a menu should just send a signal upstairs or
 		have the required data or callbacks passed to it. Getting rid of this will
-		take a while, so for ow, we just run without app on menu in dev mode, and
+		take a while, so for now, we just run without app on menu in dev mode, and
 		deal with any errors that pop up before completely removing app
 		"""
+		qshot.RAISE_HELL('_menuApp')
 		return self._menuApp
 
 	@property
@@ -242,38 +243,50 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	def add_items_first(self, showColumnName=True):
 		data = self.first.sourcedata
 
-		for oldPiss in ('app', 'appx', 'APPX'):
-			if oldPiss in self.__dict__:
-				qshot.RAISE_HELL('oldPiss')
+		for oldStuff in ('app', 'appx', 'APPX'):
+			if oldStuff in self.__dict__:
+				qshot.RAISE_HELL('oldStuff')
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
 
 		if 'ListView' in str(self.parent()):
-			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot',
-			                                            'Take', 'Version', 'Assetfile'):
-				self.makeAction('Edit Tags...', # show tag edit gui
+			if self.first.sourcedata['entity_type'] in (
+				'Asset', 'User', 'Shot', 'Take', 'Version','Assetfile',
+			):
+				self.makeAction(
+					'Edit Tags...',  # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
-				                icon = qicons.qshot.Tag)
+					icon=qicons.qshot.Tag,
+				)
 		elif conf.datatype == 'bool' and conf.editable:
-			self.makeAction('Check',# % conf.nicename,
+			self.makeAction(
+				'Check',  # % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
-		                    icon = QtGui.QIcon(':/icons/checkBox/checked.png'))
-			self.makeAction('Uncheck',# % conf.nicename,
+				icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
+			)
+			self.makeAction(
+				'Uncheck',  # % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, False),
-		                    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'))
+				icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
+			)
 
 		elif len(self.selected)>1:
 			if (conf.datatype in ('str','int','float')
 			    and conf.editable and conf.multiEdit
 			    and conf.code!='code'):
 				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
+				self.makeAction(
+					'Edit %s...' % conf.nicename,  # show_multi_edit_gui
 				                lambda *x: self.show_multi_edit_gui(),
-				                icon=qicons.actions.pencil_outline)
-			elif conf.datatype in ('tags',) and conf.editable and conf.multiEdit:
-				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
+					icon=qicons.actions.pencil_outline,
+				)
+			elif conf.datatype == 'tags' and conf.editable and conf.multiEdit:
+				self.makeAction(
+					'Edit %s...' % conf.nicename,  # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
-				                icon=qicons.actions.pencil_outline)
+					icon=qicons.actions.pencil_outline,
+				)
 		else:
 			# Add menuItem with column title
 			if conf.code!='thumbnail' and showColumnName:

@@ -2,20 +2,22 @@
 from __future__ import division
 import time
 
-import qshot
 from qshot import qgrid
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.config.tasks as config_tasks
-import qshot.icons2 as qicons
-
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
+##import qshot.config.tasks as config_tasks
+##import qshot.icons2 as qicons
+##
+##import qshot.qgrid.delegates as qgrid_delegates
+##import qshot.qgrid.columns as qgrid_columns
 
 
 class IconTextDelegate(qgrid.delegates.BaseDelegate):
 	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
-	narrowColumn_iconOnly = 35
-	narrowColumn_textBelow = False
+
+	def __init__(self, narrowColumnIconOnly=40, narrowColumnTextBelow=False, *args, **kwargs):
+		super(IconTextDelegate, self).__init__(*args, **kwargs)
+		self._narrowColumn_iconOnly = narrowColumnIconOnly
+		self._narrowColumn_textBelow = narrowColumnTextBelow
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''

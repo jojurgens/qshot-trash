@@ -498,9 +498,11 @@ class _DragDropMixin(QtCore.QObject):
 			# draw a dark rectangle under attachment iconButtons
 			#painter.setPen(QColor(255,255,255))
 			#text = '%i items' % len(slected)
-			box = QRect(imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
+			box = QRect(
+				imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
 		                imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
-		                45, 20)
+				45, 20
+			)
 			##pixmap1 = QtGui.QPixmap.fromImage(image)
 			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
 			##            pixmap1.height() - (totalSize[1] / 2) -10,
