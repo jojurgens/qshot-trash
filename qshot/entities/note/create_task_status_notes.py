@@ -81,17 +81,17 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 				versions = resolve('Version', entity['version_latest'])
 
 		self._doCreateNote(subject = subject.strip(),
-								  content = content.strip(),
-								  type = notetype,
-								  step = self.step,
-								  shots = (self.entity
-										   if self.entity_type == 'Shot' else None),
-								  assets = (self.entity
-											if self.entity_type == 'Asset' else None),
-								  #tasks = tasks,
-								  versions = versions,
-								  project = entity.project,
-								  commit = True)
+						   content = content.strip(),
+						   type = notetype,
+						   step = self.step,
+						   shots = (self.entity
+									if self.entity_type == 'Shot' else None),
+						   assets = (self.entity
+									 if self.entity_type == 'Asset' else None),
+						   #tasks = tasks,
+						   versions = versions,
+						   project = entity.project,
+						   commit = True)
 
 	def _doCreateNote(self, **kwargs):
 		try:
@@ -118,37 +118,66 @@ class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
 
 	def createNote(self, subject, content, notetype):
 		self._doCreateNote(subject = subject.strip(),
-								  content = content.strip(),
-								  entity_type = 'Shot',
-								  type = notetype,
-								  step = self.step,
-								  shots = self.shots,
-								  tasks = self.tasks,
-								  versions = self.versions,
-								  project = self.shots[0].project,
-								  commit = True)
+						   content = content.strip(),
+						   entity_type = 'Shot',
+						   type = notetype,
+						   step = self.step,
+						   shots = self.shots,
+						   tasks = self.tasks,
+						   versions = self.versions,
+						   project = self.shots[0].project,
+						   commit = True)
 
+def showNoteDialog(page, entities, force=False):
+	"""
+	Show Note dialog if new status is Rejected, TechFix or Pause
+	"""
+	def _showTaskStatusNotesDialog(page, entity_type, entities, step, status, force):
+		if entity_type=='Task':
+			# Use task's link_type as entity type
+			entity_type = entities[0]['link_type']
+			ids = [x[entity_type.lower() + '_id'] for x in entities
+				   if x[entity_type.lower() + '_id']]
+			entities = resolve(entity_type, ids)
 
-def showTaskStatusNotesDialog(parent, entity_type, step, entities, status):
-	# type: (QtGui.QWidget, str, str, list, dict) -> object
-	if entity_type=='Task':
-		# Use task's link_type as entity type
-		entity_type = entities[0]['link_type']
-		ids = [x[entity_type.lower() + '_id'] for x in entities
-			   if x[entity_type.lower() + '_id']]
-		entities = resolve(entity_type, ids)
+		if entity_type in ('Shot', 'Asset')\
+		   and status in (_SHOW_DIALOG_WHEN_SETTING_STATUSES or force):
+			for ent in entities:
+				LOG.debug('Show CreateTaskStatusNoteDialog')
+				dialog = CreateTaskStatusNoteDialog(page.widget, step, ent, status)
+				dialog.exec_()
+			return True
+		return False
 
-	if entity_type in ('Shot', 'Asset')\
-	   and status in _SHOW_DIALOG_WHEN_SETTING_STATUSES:
-		for ent in entities:
-			LOG.debug('Show CreateTaskStatusNoteDialog')
-			dialog = CreateTaskStatusNoteDialog(parent, step, ent, status)
-			dialog.exec_()
-		return True
-	return False
+	entity_type = entities[0]['entity_type']
+	if entity_type in ('PlayItem', 'CutItem'):
+		entities = [ent['task'] for ent in entities]
+		entity_type = 'Task'
+	step = entities[0]['step']
+	status = entities[0]['status']
+
+	if force or status in _SHOW_DIALOG_WHEN_SETTING_STATUSES:
+		createdNote = _showTaskStatusNotesDialog(page, entity_type, entities,
+												 step, status, force)
+		if createdNote and page.rightPane:
+			# todo: Reload parent when this is called from subtab
+			_reloadNotePanelUglyHack(page)
+
+	if step == 'anim' \
+	   and all([e.get('status') in ('apr', 'fin') for e in entities]):
+		page._command_delegator(
+			c.SUBMIT_CACHE,
+			{
+				'show_question': True,
+				'message': (
+					'Do you want to submit a final cache' ' of approved shots?'
+				),
+			},
+		)
 
 
 def _reloadNotePanelUglyHack(page):
+	# Only called after showeing the note dialog
 	if page.rightPane:
 		if page.rightPane.tabs:
 			if (page.rightPane.tabs or {}).get('NotePanelXYZ'):
