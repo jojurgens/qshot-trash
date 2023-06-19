@@ -188,3 +188,7 @@ def createPlaylist(page):
 	box = sb.sideBarWidget.boxes['sbrev_playlists']
 	box.content.reload()
 	box.content.selectSequences([playlist_id], blockSignals=False) # doesnt work
+
+def setDefaultLayout(page):
+	page.pageGrid.setGroupingNEW('seqname')
+	page.pageGrid.view3().sort('Version.code')
