@@ -500,7 +500,7 @@ class _DragDropMixin(QtCore.QObject):
 			#text = '%i items' % len(slected)
 			box = QRect(
 				imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
-		                imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
+				imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
 				45, 20
 			)
 			##pixmap1 = QtGui.QPixmap.fromImage(image)
@@ -587,10 +587,16 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dragAcceptable(self, event):
 		draggedType = str(event.mimeData().data('entity_type'))
+		#qshot._PY3_ERRORS.append('bytestr')
+		##if draggedType.startswith('"b\''):
+		##	# data may return bytestr, deal w later
+		##	draggedType = draggedType.split("'")[1]
+
 		try:
 			pageType = self.CONTROLLER.page_type
 		except:
 			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
+
 		if (str(event.mimeData().data('dragSource')) == str(id(self))
 			and (draggedType, pageType) != ('Slate', 'Slate')):
 			# Mouse is over view that drag originated from.
@@ -599,7 +605,7 @@ class _DragDropMixin(QtCore.QObject):
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
 		else:
-			# hack - ned to set coinfig for this in a smarter place
+			# hack - ned to set config for this in a smarter place
 			if draggedType in self.gridConfig['acceptEntityDrop']:
 				return True
 			##if ((draggedType=='Asset' and pageType=='Shot')
@@ -1306,7 +1312,7 @@ class _ViewBase(_DragDropMixin):
 								 **cellContextMenuArgs)
 			else:
 				try:
-					menu = menuClass(self, secret='bluaaargggh')
+					menu = menuClass(self)
 				except TypeError:
 					menu = menuClass(self)
 
@@ -1315,7 +1321,7 @@ class _ViewBase(_DragDropMixin):
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
 			menuClass = self._classes[c.QGRID_MENU]
-			menu = menuClass(self, secret='-20o2-01kl')
+			menu = menuClass(self)
 
 		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 			self.showingContextMenu.emit(menu)
