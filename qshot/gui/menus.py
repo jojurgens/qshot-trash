@@ -275,7 +275,6 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			if (conf.datatype in ('str','int','float')
 			    and conf.editable and conf.multiEdit
 			    and conf.code!='code'):
-				self.makeAction('Edit %s...' % conf.nicename, # show_multi_edit_gui
 				self.makeAction(
 					'Edit %s...' % conf.nicename,  # show_multi_edit_gui
 				                lambda *x: self.show_multi_edit_gui(),
