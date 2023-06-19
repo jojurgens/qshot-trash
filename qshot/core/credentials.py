@@ -44,7 +44,7 @@ from qshot.lib.helpers import import_file
 LOG = logging.getLogger('qshot.daniels_funky_wrapper')
 _CREDENTIALS_MODULE = None
 
-def import_credentials():
+def import_credentials(verbosity=1):
 	"""
 	Imports the database credentials and returns the database settings.
 
@@ -63,7 +63,7 @@ def import_credentials():
 	# Check if the credentials have already been imported
 	global _CREDENTIALS_MODULE
 	if _CREDENTIALS_MODULE:
-		print('credentials imported', _CREDENTIALS_MODULE)
+		#print('credentials imported', _CREDENTIALS_MODULE)
 		return _CREDENTIALS_MODULE
 
 	# Parse command-line arguments
@@ -80,20 +80,23 @@ def import_credentials():
 	# Import database settings from custom credentials file
 	if CREDENTIALS:
 		database_settings = import_file('database_settings', CREDENTIALS)
-		print('Using api/db login details from custom credentials file')
-		print('Imported %s #1' % database_settings)
+		if verbosity:
+			print('Using api/db login details from custom credentials file')
+			print('Imported %s #1' % database_settings)
 
 	# Import database settings from default qmenu credentials file on Mac OS
 	elif sys.platform == "darwin":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
-
-		print('Using api/db login details from default qmenu credentials file')
-		print('qmenu folder:', qmenudir)
-		print('qmenu folder exists:', os.path.exists(qmenudir))
+		
+		if verbosity:
+			print('Using api/db login details from default qmenu credentials file')
+			print('qmenu folder:', qmenudir)
+			print('qmenu folder exists:', os.path.exists(qmenudir))
 
 		sys.path.append(os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu')
 		import database_settings  # type: ignore
-		print('Imported %s #2' % database_settings)
+		if verbosity:
+			print('Imported %s #2' % database_settings)
 		sys.path.pop(-1)
 	# Import database settings from specific file paths on Windows systems
 	else:
@@ -109,22 +112,27 @@ def import_credentials():
 				try:
 					database_settings = import_file('database_settings', maybe_this)
 					if 'DATABASE_SETTINGS' in dir(database_settings):
-						print('Reading database settings from %s' % maybe_this)
+						if verbosity:
+							print('Reading database settings from %s' % maybe_this)
 						break
-				except Exception as err:
-					print(repr(err))
-					print('ERROR: Failed to import database settings from' + maybe_this)
+				except Exception as err:					
+					if verbosity:
+						print(repr(err))
+						print('ERROR: Failed to import database settings from' + maybe_this)
+					LOG.critical(repr(err))
 
 	# If no database settings are found, display an error message
 	if not database_settings:
-		print("Could not import database credentials. Please tell Pipe/IT")
+		if verbosity:
+			print("Could not import database credentials. Please tell Pipe/IT")
+		LOG.critical("Could not import database credentials.")
 
 	# Cache the database settings for future use
 	_CREDENTIALS_MODULE = database_settings
 	return database_settings
 
 
-def rest_credentials():
+def rest_credentials(verbosity=1):
 	"""
 	Retrieves the QApi credentials from environment variables or imported credentials.
 
@@ -148,7 +156,7 @@ def rest_credentials():
 	if all([urls, name, key]):
 		print('Using QApi credentials specified in environment variables'
 		      ' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY')
-	else:
+	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		# Import the credentials from the database settings file
 		foo = import_credentials()
 		urls, name, key = foo.API_URLS, foo.API_NAME, foo.API_KEY
@@ -156,6 +164,15 @@ def rest_credentials():
 		# Override the QApi URLs if specified in environment variables
 		if os.getenv('QAPI_URL'):
 			urls = [os.getenv('QAPI_URL')]
+	else:
+		# Fix later - life's too short. Sorry
+		urls = [
+			'https://api.qvisten.no/qapi/v1',
+			'https://api.qvisten.no/qapi-dev/v1',
+			'https://api.qvisten.no/qapi-livedev/v1', # first is default
+		]
+		name = 'qclock'
+		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
 
 	return urls[:], name, key
 

@@ -134,7 +134,7 @@ class DanielsFunkyWrapper(object):
 		return r
 
 
-def request(endpoint, *args, **kwargs):
+def request(endpoint, echo=True, *args, **kwargs):
 	return_data = kwargs.pop('return_data', True)
 	if 'url' in kwargs:
 		url = kwargs.pop('url')
@@ -160,10 +160,12 @@ def request(endpoint, *args, **kwargs):
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 
 	if params:
-		print('%s\n%s' % (url, json.dumps(params, indent=4)))
+		if echo:
+			print('%s\n%s' % (url, json.dumps(params, indent=4)))
 		LOG.debug('INFO: %s %s' % (url, json.dumps(params)))
 	else:
-		print('INFO: %s' % url)
+		if echo:
+			print('INFO: %s' % url)
 		LOG.debug('INFO: %s' % url)
 
 	if params:
