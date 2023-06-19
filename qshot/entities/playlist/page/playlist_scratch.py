@@ -198,4 +198,4 @@ def createPlaylist(page):
 
 def setDefaultLayout(page):
 	page.pageGrid.setGroupingNEW('seqname')
-	page.pageGrid.view3().sort('Version.code')
+	page.pageGrid.view3().sort('name')

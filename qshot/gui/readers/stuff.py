@@ -112,6 +112,7 @@ def _get_play_cut_items(entity_type,
 		item['version'] = version
 		item['shot_id'] = version['shot_id']
 		item['shotname'] = version['shotname']
+		item['name']     = '%s/%s' % (version['shotname'], version['newest'])
 		if version:
 			for k in version_columns:
 				if version[k] and k in ('audio', 'path_base',
@@ -132,16 +133,7 @@ def _get_play_cut_items(entity_type,
 	    for x in items if x['shot_id']
 	]
 	tasks = fetch_linked_tasks('Shot', shotlist)
-	##shotlist = []
-	##for x in items:
-	##	if x['shot_id']:
-	##		shotlist.append({
-	##			'id': x['shot_id'],
-	##			'projectname': x['projectname'],
-	##			'project': x['project'],
-	##			'code': x['shotname'],
-	##		})
-    ##
+
 	task_columns = (
 	    'code', 'id', 'usernames', 'bid_days',
 	    c.TASK_WORKED, c.TASK_REMAIN,

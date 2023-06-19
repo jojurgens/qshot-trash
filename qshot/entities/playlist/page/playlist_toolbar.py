@@ -13,7 +13,8 @@ class ToolBar(shot_toolbar.ToolBar):
 
 	def _addToolBarItemsFirst(self):
 		butt = widgets.createCommandButton(
-			self.mainLayout, "Add Shots",
+			self.mainLayout,
+			"Add Shots",
 			lambda *x: self.signal_command.emit(
 				'showAddEntitiesWindow',
 				{'entity_type': 'Shot',
@@ -23,12 +24,28 @@ class ToolBar(shot_toolbar.ToolBar):
 			flat=False,
 			objectName=self.objectName()+'/showShotsWindow',
 		)
-		butt.setStyleSheet(stylesheet.dark_button.BUTTON_CSS['grey'])
+		#butt.setStyleSheet(stylesheet.dark_button.BUTTON_CSS['grey'])
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
+
+		butt = widgets.createCommandButton(
+			self.mainLayout,
+			"Add Versions",
+			lambda *x: self.signal_command.emit(
+				'showAddEntitiesWindow',
+				{'entity_type': 'Version',
+				 'guiMessage': 'Drag versions from this window and drop it in the PlayList'}
+				),
+			qicons.actions.link.QIcon,
+			flat=False,
+			objectName=self.objectName()+'/showShotsWindow',
+		)
+		#butt.setStyleSheet(stylesheet.dark_button.BUTTON_CSS['grey'])
+		self.mainLayout.addWidget(QtGui.QLabel('  '))
+
 
 		qtw.PushButton(
 			' Reorder ',
-			styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
+			#styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
 			clicked = lambda x: self.signal_command.emit('reorderPlaylist', {}),
 			parentLayout=self.mainLayout
 		)
@@ -36,7 +53,7 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		qtw.PushButton(
 			' Remove Selected ',
-			styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
+			#styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
 			clicked = lambda x: self.signal_command.emit('removeFromPlayList', {}),
 			parentLayout=self.mainLayout
 		)
@@ -45,7 +62,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		#butt4 =
 		qtw.PushButton(
 			' Default Layout ',
-			styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
+			#styleSheet = stylesheet.dark_button.BUTTON_CSS['grey'],
 			clicked = lambda x: self.signal_command.emit('playlistDefaultLayout', {}),
 			parentLayout=self.mainLayout
 		)
