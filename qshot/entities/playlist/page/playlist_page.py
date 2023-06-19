@@ -55,17 +55,18 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 		reload(scratch)
 		scratch.pageReceivedDrop(self, view, rowData, dropped)
 
+
 	def _command_delegator(self, what, args):
-		if what=='reorderPlaylist':
+		if what == 'reorderPlaylist':
 			self.reorderWidget = scratch.DragDropWidget(self.widget, self.entities())
 			self.reorderWidget.updatedOrder.connect(self.reloadGridFromPage)
-		elif what=='removeFromPlayList':
+		elif what == 'removeFromPlayList':
 			scratch.removeFromPlaylist(self, self.selectedEntities())
-		elif what=='renamePlaylist':
+		elif what == 'renamePlaylist':
 			scratch.renamePlaylist(self)
-		elif what=='deletePlaylist':
+		elif what == 'deletePlaylist':
 			scratch.deletePlaylist(self)
-		elif what=='createPlaylist':
+		elif what == 'createPlaylist':
 			scratch.createPlaylist(self)
 		elif what == 'playlistDefaultLayout':
 			scratch.setDefaultLayout(self)
@@ -96,7 +97,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 				savedata = {
 					'entity_type': 'Task',
 					'column': 'status',
-					'ids': [ent['task']['id'] for ent in selected],
+					'ids': [ent['task']['id'] for ent in selected if ent['task']],
 					'value': args['value'],
 				}
 

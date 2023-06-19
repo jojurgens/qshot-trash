@@ -151,7 +151,7 @@ def showNoteDialog(page, entities, force=False):
 
 	entity_type = entities[0]['entity_type']
 	if entity_type in ('PlayItem', 'CutItem'):
-		entities = [ent['task'] for ent in entities]
+		entities = [ent['task'] for ent in entities if ent['task']]
 		entity_type = 'Task'
 	step = entities[0]['step']
 	status = entities[0]['status']

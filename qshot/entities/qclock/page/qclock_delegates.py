@@ -130,7 +130,7 @@ class IconDelegate(icon_columns.IconTextDelegate):
 
 	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
 		              itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
-		if width <= self.narrowColumn_iconOnly:
+		if width <= self._narrowColumn_iconOnly:
 			icon = cellDataX.get('pixmap_big', cellDataX.get('pixmap'))
 			if icon:
 				# Show icon in middle of volumn

@@ -69,12 +69,18 @@ class DragDropWidget(QtGui.QDialog):
 		self.listWidget = QtGui.QListWidget()
 		self.listWidget.setIconSize(QtCore.QSize(96, 40))
 		for ent in entities:
-			thumb = qshot.thumbnail.extract_thumbnail(ent['_thumbnail'])
-			thumb = thumb['thumbnail_path'] % 128
 
 			item = QtGui.QListWidgetItem(ent['Version.code'])
-			item.setIcon(qicons.Icon(thumb).QIcon, )
 			item.setData(Qt.UserRole, (ent['code'], ent['Version.code'], ent['id']))
+
+			thumb = qshot.thumbnail.extract_thumbnail(ent['_thumbnail'])
+			if thumb:
+				thumb = thumb['thumbnail_path'] % 128
+			else:
+				thumb = qshot.Path(qshot.storage(what='placeholders'),
+								   "gray_290.png")
+			item.setIcon(qicons.Icon(thumb).QIcon)
+
 			self.listWidget.addItem(item)
 
 		# Enable drag & drop ordering of items.
@@ -188,6 +194,7 @@ def createPlaylist(page):
 	box = sb.sideBarWidget.boxes['sbrev_playlists']
 	box.content.reload()
 	box.content.selectSequences([playlist_id], blockSignals=False) # doesnt work
+
 
 def setDefaultLayout(page):
 	page.pageGrid.setGroupingNEW('seqname')

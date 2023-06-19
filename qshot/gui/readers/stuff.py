@@ -151,16 +151,20 @@ def _get_play_cut_items(entity_type,
 		shot_tasks = tasks['tasks_by_entity'].get(item['shot_id'], [])
 		item[qshot.RELX+'tasks'] = shot_tasks
 		current_step_tasks = [t for t in shot_tasks if t['step'] == item['Version.step']]
-		if len(current_step_tasks) == 1:
-			item['task'] = current_step_tasks[0] # singletask
-			for k in task_columns:
-				item['Task.' + k] = current_step_tasks[0][k]
-		status = current_step_tasks[0]['status']
-		#item['Task.status'] = STATUSES.get(status)
-		try:
-			item['Task.status'] = STATUSES.get(status).name
-		except:
-			item['Task.status'] = status
+		if current_step_tasks:
+			if len(current_step_tasks) == 1:
+				item['task'] = current_step_tasks[0] # singletask
+				for k in task_columns:
+					item['Task.' + k] = current_step_tasks[0][k]
+				status = current_step_tasks[0]['status']
+				#item['Task.status'] = STATUSES.get(status)
+				try:
+					item['Task.status'] = STATUSES.get(status).name
+				except:
+					item['Task.status'] = status
+		else:
+			item['task'] = {}
+			item['Task.status'] = ''
 
 	return items
 
