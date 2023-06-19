@@ -67,5 +67,53 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 			scratch.deletePlaylist(self)
 		elif what=='createPlaylist':
 			scratch.createPlaylist(self)
+		elif what == 'playlistDefaultLayout':
+			scratch.setDefaultLayout(self)
+
+		elif what in (
+			'save_multiple', 'save_multiple_sep2014',
+			'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask,
+		) and args['column'] in ('Version.status', 'Task.status'):
+			selected = self.selectedEntities()
+			if args['column'] == 'Version.status':
+				# reroute saves to version rather than playlistitem
+				savedata = {
+					'entity_type': 'Version',
+					'column': 'status',
+					'ids': [ent['version']['id'] for ent in selected],
+					'value': args['value'],
+				}
+			else:
+				# similar to lazy import qshot.gui.pages.entity_grid_save_refactor.saveTask2018
+				##qshot._SPAGHETTI = 'save tasks need total refactor'
+				##import qshot.api.task as api_task
+				##tasks = api_task._deprecated_create_update(
+				##	selected[0]['Version.step'],
+				##	[ent['task'] for ent in selected],
+				##	return_entities=True,
+				##	status = va,
+				##)
+				savedata = {
+					'entity_type': 'Task',
+					'column': 'status',
+					'ids': [ent['task']['id'] for ent in selected],
+					'value': args['value'],
+				}
+
+			from qshot import api
+			api.set_column_value(**savedata)
+
+			self.pageGrid._gridUpdateRows(
+				rowData=[
+					{'id': ent['id'], args['column']: args['value']}
+					for ent in self.selectedEntities()
+				],
+				highlight=len(selected) > 1,
+				caller='playlist_page._command_delegator',
+			)
+			if args['column'] == 'Task.status':
+				from qshot.entities.note.create_task_status_notes import showNoteDialog
+				showNoteDialog(self, selected)
+
 		else:
 			super(Page, self)._command_delegator(what, args)
