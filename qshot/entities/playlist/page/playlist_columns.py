@@ -1,11 +1,14 @@
 import sys
 import qshot
+from qshot import constants as c
 from qshot import qgrid
 from qshot.qt.color import Color2
 import qshot.entities.shot.page.shot_columns as shot_columns  # @import_error_wtf 2019-10-10
 import qshot.gui.columns.path_columns as path_columns
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.gui.columns.status as stepstatus
+import qshot.entities.task.page.task_summary as task_summary
+from qshot.config.tasks.step import STEPS3
 
 
 class ColumnConfig(shot_columns.ColumnConfig):
@@ -17,17 +20,28 @@ class ColumnConfig(shot_columns.ColumnConfig):
 		self._columns_config = [
 		    ('thumbnail',      '',          'filmstrip',False,    {}),
 		    ('id',             'id',        'id',          False, {'hidden': True}),
-		    ('code',           'Order',     'int',         False,  {'dataSetter': self._dataSetter_code}),
+		    ('code',           'Order',     'int',         False, {'dataSetter': self._dataSetter_code}),
 		    ('seqname',        'Sequence',  'str',         True,  {'hidden': True}),
 		    ('shotname',       'Shot',      'str',         True,  {'hidden': True}),
-		    ('link_type',      'Link\nType',          'str',         True,  {'hidden': True}),
-		    #stepstatus.StatusColumn(code='Version.status',
-			#						nicename='Version\nStatus',
-			#						gridConfig=gridConfig),
-		    stepstatus.StepColumn(code='Version.step',
-									nicename='Version\nStep',
-									gridConfig=gridConfig),
-		    version_cell.VersionColumn('version',  'Version', gridConfig=gridConfig, hidden=False),
+		    ('link_type',      'Link\nType','str',         True,  {'hidden': True}),
+
+			stepstatus.StepColumn(  code='Version.step',
+									nicename='Step',
+									cellDelegateArgs={'narrowColumnIconOnly': 60}),
+			stepstatus.StatusColumn2(code='Version.status',
+									 nicename = 'Version\nStatus',
+									 cellContextMenu = stepstatus.StatusContextMenu2,
+									 cellContextMenuArgs = {'entity_type': 'Version'},
+									 cellDelegateArgs = {'narrowColumnIconOnly': 60}),
+			stepstatus.StatusColumn2(code='Task.status',
+									 nicename='Task\nStatus',
+									 cellContextMenu = stepstatus.StatusContextMenu2,
+									 cellContextMenuArgs = {'entity_type': 'Task'},
+									 cellDelegateArgs = {'narrowColumnIconOnly': 60}),
+			version_cell.VersionColumn(code = 'version',
+									   nicename = 'Version',
+									   hidden=False),
+
 		    ('comment',                 '',                         'str'      , True,  {'singleClick': False}),
 
 		    ('Version.layer',          'Version\nLayer',            'str'      , False, {'hidden': False, 'columnGroup': 'Version'}),

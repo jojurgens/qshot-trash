@@ -1,12 +1,13 @@
 from __future__ import division
+from qshot.qsix import basestring
 import qshot
 from qshot import qgrid
 from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.icon_columns as icon_columns
-from qshot.gui.menus import ViewContextMenu, QtCore
+from qshot.gui.menus import ViewContextMenu
 from qshot.qt import Qt, qthelpers as qth
-
+"""
 class StatusDelegate(qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -22,7 +23,7 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 		painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 		if cellDataX['pixmap']:
-			if w > 30:
+			if w > 50:
 				painter.drawPixmap(x+3, y+2, cellDataX['pixmap'])
 				painter.drawText(x + 20,
 								 y + 2,
@@ -45,11 +46,12 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 						     Qt.AlignLeft | Qt.AlignTop,
 						     cellDataX['display'])
 
-
+"""
 class StatusColumn(qgrid.columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self.statusStepThingsDefaults()
-		self._statuses = {}
+		self._entries_by_code = {st.code: st for st in config_tasks.get_all_statuses()}
+		self._entries_by_name = {st.name: st for st in config_tasks.get_all_statuses()}
 		super(StatusColumn, self).__init__(*args, **kwargs)
 
 	def statusStepThingsDefaults(self):
@@ -65,42 +67,61 @@ class StatusColumn(qgrid.columns.Column):
 		}
 
 	def statusStepThings(self, rowObjectX):
+		qshot.RAISE_HELL('statusStepThings')
 		key = (rowObjectX['entity_type'], rowObjectX['projectname'])
-		if key not in self._statuses:
-			self._statuses[key] = config_tasks.get_statuses(*key)
-		return self._statuses[key]
+		if key not in self._entries_by_code:
+			self._entries_by_code[key] = config_tasks.get_statuses(*key)
+		return self._entries_by_code[key]
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		status = rowDataX[self.code]
 		if not status:
 			return self._empty
-
-		entry = [x for x in self.statusStepThings(rowDataX) if x.code==status]
-		if not entry:
-			if status:
-				# unknown status
-				data = {
-					'value':   status,
-					'display': status.capitalize(),
-					'group':   status,
-					'sort':    '0',
-					'pixmap':  None,
-					'offsetText': False,
-					'hello':   '2w30u30'
-				}
-			else:
-				data = self._empty._shared_state
+		if isinstance(status, basestring):
+			status_name = status
+			status = self._entries_by_code.get(status, self._entries_by_name.get(status))
 		else:
-			entry = entry[0]
+			status_name = status.code
+
+		if not status:
+			# unknown status
 			data = {
-				'value':   entry,
-				'display': entry.name,
-				'group':   entry.name,
-				'sort':    entry.weight,
-				'pixmap':  entry.icon.getQPixmap() if entry.icon else None,
+				'value':   status_name,
+				'display': status_name,
+				'group':   status_name,
+				'sort':    '0',
+				'pixmap':  None,
+				'offsetText': False,
+				'hello':   '2w30u30'
+			}
+		else:
+			data = {
+				'value':   status,
+				'display': status.name,
+				'group':   status.name,
+				'sort':    status.weight,
+				'pixmap':  status.icon.QPixmap,
 				'hello':   'asd2qded2'
 			}
 		return data
+
+
+class StatusColumn2(StatusColumn):
+	def __init__(self, *args, **kwargs):
+		self._entries_by_code = {st.code: st for st in config_tasks.get_all_statuses()}
+		self._entries_by_name = {st.name: st for st in config_tasks.get_all_statuses()}
+		qgrid.columns.Column.__init__(
+			self,
+			datatype = kwargs.pop('datatype', 'int'),
+			code = kwargs.pop('code', 'status'),
+			width = kwargs.pop('width', 25),
+			copyable = kwargs.pop('copyable', False),
+			cellProgressBar = kwargs.pop('cellProgressBar', True),
+			cellDelegateClass = kwargs.pop('cellDelegateClass', icon_columns.IconTextDelegate),
+			cellContextMenu = kwargs.pop('cellContextMenu', StatusContextMenu),
+			showMenuOnDoubleClick = kwargs.pop('showMenuOnDoubleClick', True),
+			*args, **kwargs
+		)
 
 
 class StepColumn(StatusColumn):
@@ -110,8 +131,10 @@ class StepColumn(StatusColumn):
 
 	def statusStepThingsDefaults(self):
 		defaults = super(StepColumn, self).statusStepThingsDefaults()
-		defaults.update({'code': 'step',
-		                 'cellContextMenu': StepContextMenu})
+		defaults.update({
+			'code': 'step',
+			'cellContextMenu': StepContextMenu
+		})
 		return defaults
 
 	def statusStepThings(self, rowDataX):
@@ -179,4 +202,19 @@ class StepContextMenu(StatusContextMenu):
 		if entity_type=='Assetfile':
 			entity_type = self.firstEntity['link_type']
 		return config_tasks.get_steps(entity_type, self.firstEntity['projectname'])
+
+
+class StatusContextMenu2(StatusContextMenu):
+	REFACTOR_MENUS_2022 = True
+
+	# Similar to the above, but takes entity_type argument, rather than just using the
+	# entity type of the selected row. This is necessary in order to show statuses for
+	# different type - for example Task or Version statuses on a PlayList row
+
+	def __init__(self, parent, column, entities, entity_type='', **kwargs):
+		self._entity_type_override_goddamnit = entity_type
+		super(StatusContextMenu2, self).__init__(parent)
+
+	def statusStepThings(self):
+		return config_tasks.get_statuses(self._entity_type_override_goddamnit, self.firstEntity['projectname'])
 
