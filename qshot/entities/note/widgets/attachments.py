@@ -794,9 +794,10 @@ class LinkedVersionButton(LinkedImageButton):
 		painter.drawText(x, y, w, ht,
 						 Qt.AlignLeft | Qt.AlignTop,
 						 self._prettyDate(self.entity['newest']))
-		painter.drawText(x, y+18, w, ht,
-						 Qt.AlignLeft | Qt.AlignTop,
-						 '%i frames' % (self.entity['length']))
+		if self.entity['length']:
+			painter.drawText(x, y+18, w, ht,
+							 Qt.AlignLeft | Qt.AlignTop,
+							 '%i frames' % (self.entity['length']))
 
 class AttachedFilesWidget(QtGui.QWidget):
 	"""
