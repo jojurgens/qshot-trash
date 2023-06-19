@@ -50,11 +50,11 @@ class IconTextDelegate(qgrid.delegates.BaseDelegate):
 
 	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
 	             itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
-		if width <= self.narrowColumn_iconOnly:
+		if width <= self._narrowColumn_iconOnly:
 			if icon:
 				# Show icon in middle of volumn
 				iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
-				if self.narrowColumn_textBelow:
+				if self._narrowColumn_textBelow:
 					textPos = (x+2, y + icon.rect().height() + 2)
 				else:
 					drawText = False
@@ -94,12 +94,12 @@ class IconTextDelegate(qgrid.delegates.BaseDelegate):
 class IconTextDelegate_scaleIcon(IconTextDelegate):
 	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
 		              itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
-			if width <= self.narrowColumn_iconOnly:
+			if width <= self._narrowColumn_iconOnly:
 				icon = cellDataX.get('pixmap_big')
 				if icon:
 					# Show icon in middle of volumn
 					iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
-					if self.narrowColumn_textBelow:
+					if self._narrowColumn_textBelow:
 						textPos = (x+2, y + icon.rect().height() + 2)
 					else:
 						drawText = False
