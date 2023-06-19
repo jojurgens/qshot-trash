@@ -38,6 +38,7 @@ if VERBOSITY:
 	)
 
 DEV = 'dev' in __file__#.lower()
+REST = True
 if MAC:
 	sys.path.insert(0, "/Users/hell/Library/Application Support/qvisten/qshot/qshot-beta")
 elif 'dev' in __file__.lower():
@@ -53,9 +54,11 @@ else:
 
 from qshot.api import execute_query
 from  qshot import database_config
+import qshot.core.credentials
+qshot.core.credentials.rest_credentials(verbosity=0)
 db = database_config()
 
-if DEV or MAC:
+if REST:
 	from qshot.api import rest
 	from qshot.lib.daniels_funky_wrapper import request
 
@@ -91,6 +94,7 @@ def get_qshot_version():
 		reload(qshot_deploy)
 	except:
 		pass # fails on mac
+
 	if VERBOSITY:
 		print("Qshot Deploy: %s" % qshot_deploy.__version__)
 		set_value('qshot', qshot_deploy.__version__)
@@ -128,16 +132,18 @@ def get_maya_version():
 		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
 def set_value(column, value):
-	if MAC or DEV:
-		#rest.update_computer(HOSTNAME, column, value)
-		request('qclock/qshot/save_hostinfo', hostname=HOSTNAME, column=column, value=value)
+	if REST:
+		request('qclock/qshot/save_hostinfo', 
+				hostname=HOSTNAME, column=column, value=value, echo=False)
 	else:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
-		statement = ("UPDATE Computer set %s='%s',"
-					 " updated_by_str='qshot_computerlist_add_info.py (%s)',"
-					 " updated_at='%s'"
-					 " WHERE id=%i") % (column, value, __version__, now, puter[0]['id'])
+		statement = (
+			"UPDATE Computer set %s='%s',"
+			" updated_by_str='qshot_computerlist_add_info.py (%s)',"
+			" updated_at='%s'"
+			" WHERE id=%i"
+			) % (column, value, __version__, now, puter[0]['id'])
 		if PRINT_SQL:
 			print(statement+'\n')
 
@@ -161,7 +167,7 @@ def run():
 				func()
 			except Exception as err:
 				ERRORS.append(_get_traceback())
-				print('%s() failed:\n%s' % (func.__name__, repr(err)))
+				print(u'%s() failed:\n%s' % (func.__name__, repr(err)))
 				failed = True
 
 	try:
@@ -184,7 +190,7 @@ UPDATE Computer SET `env_paths`='';
 UPDATE Computer SET `env_paths_main`='';
 """
 
-"""ßß
+"""
 def get_envvar_paths():
 	if not IS_VALID_USER:
 		return
