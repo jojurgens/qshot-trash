@@ -293,8 +293,6 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 	Fetches versions for the Version page. Injects some shot data
 	and adds summary column
 	"""
-
-	tm = time.time()
 	qq_linked = filters.pop('qq_linked', None)
 	if qq_linked:
 		# OH GOD, such free and spirited hacking. Just you WAIT for Qshot 4!
