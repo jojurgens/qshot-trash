@@ -50,8 +50,11 @@ class RequestThread(QThread):
 				self._requests.pop(0)
 				LOG.debug('*Request thread* Got response: %s' % response)
 			except Exception as e:
-				self.failRequest.emit(operation, e, params, time.time()-tm)
 				qshot.report_exception()
+				try:
+					self.failRequest.emit(operation, e, params, time.time()-tm)
+				except:
+					pass
 		else:
 			#self.sleep(self._secondsSleep) QThread.sleep doesnt work?
 			time.sleep(self._secondsSleep)
