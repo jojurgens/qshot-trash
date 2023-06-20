@@ -334,15 +334,6 @@ def _help(column):
 
 
 class RenderTypeDelegate(icon_columns.IconTextDelegate):
-	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
-	narrowColumn_iconOnly = 35
-	narrowColumn_textBelow = False
-
-##	def getCellDataX(self, index):
-##		itemX, colConfigX, rowDataX, cellDataX = super(RenderTypeDelegate, self).getCellDataX(index)
-##
-##		ICONS = {}
-
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -378,7 +369,7 @@ class RenderTypeDelegate(icon_columns.IconTextDelegate):
 			if icon:
 				# Show icon in middle of volumn
 				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
-				if self.narrowColumn_textBelow:
+				if self._narrowColumn_textBelow:
 					textPos = (x+2, y + icon.rect().height() + 2)
 				else:
 					drawText = False

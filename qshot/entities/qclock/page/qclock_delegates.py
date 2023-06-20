@@ -135,7 +135,7 @@ class IconDelegate(icon_columns.IconTextDelegate):
 			if icon:
 				# Show icon in middle of volumn
 				iconPos = (x + (width - icon.rect().width()) // 2, y + 2)
-				if self.narrowColumn_textBelow:
+				if self._narrowColumn_textBelow:
 					textPos = (x+2, y + icon.rect().height() + 2)
 				else:
 					drawText = False

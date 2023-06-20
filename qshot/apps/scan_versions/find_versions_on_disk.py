@@ -302,7 +302,8 @@ def	find_filesystem_versions(step, # type: str
 
 def extract_filesystem_version(imseqs, # type: list[FileSequence]
 							   step = '',
-							   metadata = None, # type: dict | None							   extract_passes = True
+							   metadata = None, # type: dict | None
+							   extract_passes = True
 							   ): # list[FilesystemVersion]
 	'''Extracts version from a list of image sequences (``qshot.lib.qpath.file_sequence.FileSequence``),
 	or a list of files.

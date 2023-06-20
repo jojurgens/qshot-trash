@@ -164,8 +164,10 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 
 ##tpl['image_sequence_layout']      = Entry('self.output_layout/SEQ/shots/SHOT/VERSION/preview/SHOT_layout_VERSION.[framenum].jpg', 'output')
 
-tpl['image_sequence_anim'] = Entry('self.output_anim/VERSION/preview/SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
+tpl['image_sequence_layout']     = Entry('self.output_layout/VERSION/preview/SHOT_layout_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_block']      = Entry('self.output_block/VERSION/preview/SHOT_block_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_anim']       = Entry('self.output_anim/VERSION/preview/SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_cache_anim'] =Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
 tpl['image_sequence_previz']   = Entry('self.output_previz / VERSION / SHOT_previz_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_track']    = Entry('self.output_track / VERSION / SHOT_track_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_anim2d']    = Entry('self.output_anim2d / VERSION / SHOT-{layer}[sep][framenum].[imformat_render]', 'output')
