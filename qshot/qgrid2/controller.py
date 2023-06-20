@@ -193,7 +193,9 @@ class Controller(QtCore.QObject):
 				'showBottomBorder': showBottomBorder,
 			}
 		}
-		# What a fucking mess this is...
+		# What a mess this is...
+		#if additionalGridConfigOptionsOhMyGodWhatAmess:
+		#	qshot.RAISE_HELL('additionalGridConfigOptionsOhMyGodWhatAmess')
 		self.gridConfig.update(additionalGridConfigOptionsOhMyGodWhatAmess)
 
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)

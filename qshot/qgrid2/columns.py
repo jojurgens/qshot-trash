@@ -40,7 +40,7 @@ from qshot.sql.schema import SCHEMA
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
-_SHOW_PRIVATE_COLUMNS = False #qshot.DEBUGMODE
+_SHOW_PRIVATE_COLUMNS = False
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -816,8 +816,10 @@ class ColumnList(DictMixin):
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
-			if c.private and not _SHOW_PRIVATE_COLUMNS:
-				continue
+			# wtf: This messes up thumb aspect ratio on shot page ???!!!
+			# Reverted from commit 9b783b8ad4f864bf9bbd89f0971ee11082ea4158
+			##if c.private and not _SHOW_PRIVATE_COLUMNS:
+			##	continue
 			c.num = i
 			self._columns_.append(c)
 
