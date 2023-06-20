@@ -395,8 +395,6 @@ class FunkyCore(qtw.Base):
 		and the exception text. Then re-raise the actual exception.
 		"""
 		# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-		message = unicode('%s: %s' % (exception.__class__.__name__, exception.message))
-
 		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
@@ -407,7 +405,7 @@ class FunkyCore(qtw.Base):
 			self.things['stacktrace_window'] = dlg
 
 		dlg = self.things['stacktrace_window']
-		dlg.update(exception.__class__.__name__, exception.message, '\n'.join(stack))
+		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
 		dlg.show()
 
 		self.app.raise_exception(exception)
