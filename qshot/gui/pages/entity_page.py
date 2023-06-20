@@ -989,8 +989,13 @@ class EntityPage(object):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
 
-		elif what in ('save_multiple', 'save_multiple_sep2014',
-		              'save_multiple_jan2017', 'gridSave2018', c.grSave_saveTask):
+		elif what in (
+		    'save_multiple',
+		    'save_multiple_sep2014',
+		    'save_multiple_jan2017',
+		    'gridSave2018',
+		    c.grSave_saveTask  # gridSaveTask2018
+		    ):
 			return entity_grid_save_refactor.PAGE_command_delegator(self, what, args)
 
 		# Old SM

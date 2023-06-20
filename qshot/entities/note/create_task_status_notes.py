@@ -79,6 +79,9 @@ class CreateTaskStatusNoteDialog(QtGui.QDialog):
 				#  makes no semse, as the version may have been updated by
 				# the time someone reads the note
 				versions = resolve('Version', entity['version_latest'])
+		elif self.entity_type in ('PlayItem', 'CutItem'):
+			versions = resolve('Version', entity['version'])
+
 
 		self._doCreateNote(subject = subject.strip(),
 						   content = content.strip(),
@@ -140,7 +143,7 @@ def showNoteDialog(page, entities, force=False):
 				   if x[entity_type.lower() + '_id']]
 			entities = resolve(entity_type, ids)
 
-		if entity_type in ('Shot', 'Asset')\
+		if entity_type in ('Shot', 'Asset', 'PlayItem', 'CutItem')\
 		   and status in (_SHOW_DIALOG_WHEN_SETTING_STATUSES or force):
 			for ent in entities:
 				LOG.debug('Show CreateTaskStatusNoteDialog')
@@ -150,11 +153,11 @@ def showNoteDialog(page, entities, force=False):
 		return False
 
 	entity_type = entities[0]['entity_type']
-	if entity_type in ('PlayItem', 'CutItem'):
-		entities = [ent['task'] for ent in entities if ent['task']]
-		entity_type = 'Task'
-	step = entities[0]['step']
-	status = entities[0]['status']
+	#if entity_type in ('PlayItem', 'CutItem'):
+	#	entities = [ent['version'] for ent in entities if ent['version']]
+	#	entity_type = 'Version'
+	step   = entities[0]['task']['step']
+	status = entities[0]['task']['status']
 
 	if force or status in _SHOW_DIALOG_WHEN_SETTING_STATUSES:
 		createdNote = _showTaskStatusNotesDialog(page, entity_type, entities,
