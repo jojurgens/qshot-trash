@@ -7,8 +7,6 @@ __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versio
            'test_split_seq_shot', 'test_wildcard_text']
 
 import time
-from sqlalchemy.sql.expression import _BinaryExpression
-
 import qshot
 from qshot import loggers
 import qshot.config as CONFIG

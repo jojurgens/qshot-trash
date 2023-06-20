@@ -6,7 +6,7 @@ import six
 import datetime as dt
 import time, sys, os
 import re
-
+from sqlalchemy import text as sqtext
 __all__ = [
 	'execute', 'format_query', 'print_query',
 	'setup_one_to_many', 'setup_many_to_many', 'equals_or_in',
@@ -14,7 +14,7 @@ __all__ = [
 ]
 
 import qshot
-from . import SQA_1_4
+from . import SQA_1_4, SQA_X
 from . import config
 
 from qshot import loggers
@@ -83,7 +83,7 @@ def execute_query(query_str,
 				else:
 					session = replace_sessions('_sq_exe')
 
-	result = session.execute(query_str, params)
+	result = session.execute(sqtext(query_str), params)
 	if commit:
 		session.commit()
 
@@ -97,7 +97,7 @@ def execute_query(query_str,
 				# of ' 'SQLAlchemy and will be removed in 2.0. Use the namedtuple
 				# standard accessor Row._fields, or for full mapping behavior use
 				# row._mapping.keys()
-				if SQA_1_4:
+				if SQA_X:
 					keys = row._fields
 					values = row
 				else:
@@ -555,7 +555,7 @@ def format_query(statement, bind=None, pretty=True):
 	"""
 	# The old version of this function fails in SqlAlchemy 1.4, which is kind'a
 	# problematic (meaning, whole api is broken). Trying a new way
-	if SQA_1_4:
+	if SQA_X:
 		# tryng out this new way
 		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
 		statement.statement

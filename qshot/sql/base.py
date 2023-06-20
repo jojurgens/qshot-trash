@@ -368,7 +368,7 @@ class Base(object):
 		cls._auto_replace_session()
 
 		# assert that user isn't passing filters to query - eg Table.query(Table.id==1)
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+		if any([isinstance(a, sq.BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 		if 'retired' in kwargs and 'include_retired' not in kwargs:
 			qshot.RAISE_HELL('include_retired')
