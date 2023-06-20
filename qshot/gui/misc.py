@@ -491,6 +491,170 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 											   title = 'Shit got sick',
 											   message = 'Stop doing stupid stuff',
 											   raise_exception=False)
+
+
+
+
+
+# Refactor - this class will be moved out soon, but keeping it here now for diffing
+class HotKeys(object):
+	# FixMe: this class accesses too much on window
+	def __init__(self, window):
+		self.window = window
+		self._log = window._log
+
+	def setup(self):
+		window = self.window # type: QshotWindow
+		self._hotkeyActions = [
+			('Ctrl+Space',     lambda: window.cmd_play(),     'Play all in Rv'),
+			('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
+			('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in QShot\'s embedded VLC playerVLC '),
+
+			('Alt+`',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
+			('Alt+|',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+
+			('`',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'),
+			('|',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
+
+			('Ctrl+`',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+			('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+			('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
+			('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+			('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
+			('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
+
+			('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
+			('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
+
+			('Alt+Left',       lambda: window.pageLoader.history.go(-1), 'Go to previous page'),
+			('Alt+Right',      lambda: window.pageLoader.history.go(1), 'Go to previous page'),
+
+			('-','-','-'),
+			('Ctrl+F',         self.focusFind, 'Set focus to Search Field.'),
+			('Ctrl+O',         self.openDir, 'Open folder'),
+
+			('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
+			('-','-','-'),
+			('Alt+D',          lambda: window.setPage('Admin'    , window.project), 'Go to Admin pages'),
+			('Alt+P',          lambda: window.setPage('Project'  , window.project), 'Go to Project pages'),
+
+			('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
+			('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
+			('Alt+S',          lambda: window.setPage('Shot'     , window.project), 'Go to Shot page'),
+			('Alt+T',          lambda: window.setPage('Task'     , window.project), 'Go to Task page'),
+			('Alt+N',          lambda: window.setPage('Note'     , window.project), 'Go to Note page'),
+			('Alt+V',          lambda: window.setPage('Version'  , window.project), 'Go to Version page'),
+			('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
+			('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
+			('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
+			('-','-','-'),
+			#('F1',             lambda: window.setPage('Help'), 'Show Help'),
+			('Ctrl+F1',        self.showHelp, 'Show Help'),
+			('Ctrl+R',         window.reloadPage, 'Reload'),
+			('-','-','-'),
+			('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
+			('Alt+Backspace',  lambda: self.hotkeyPressed('Backspace'), 'xxx'),
+			('Ctrl+Backspace', lambda: self.hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
+			('Ctrl+S',         lambda: self.hotkeyPressed('Ctrl+S'), 'Save Note'),
+			('Ctrl+N',         lambda: self.hotkeyPressed('Ctrl+N'), 'Create Note'),
+			('Ctrl+K',         lambda: self.hotkeyPressed('Ctrl+K'), 'Close Note'),
+			('Ctrl+R',         lambda: self.hotkeyPressed('Ctrl+R'), 'Reply to Note'),
+			('Ctrl+G',         lambda: self.hotkeyPressed('Ctrl+G'), 'Context dependent'),
+			#('Ctrl+E',        lambda: self.hotkeyPressed('Ctrl+E'), 'Context dependent'),
+			#('Ctrl+D',        lambda: self.hotkeyPressed('Ctrl+D'), ''),
+
+			('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
+			('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
+
+			##('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
+			##('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),
+			('-','-','-'),
+			('Ctrl+Alt+Shift+B',  lambda: window.setProject('bukkene'), 'Set project to Bukkene Bruse'),
+			('Ctrl+Alt+Shift+S',  lambda: window.setProject('sabeltann2'), 'Set Project to Sabeltann 2'),
+			('Ctrl+Alt+Shift+P',  lambda: window.setProject('spermageddon'), 'Set Project to Spermageddon'),
+			('Ctrl+Alt+Shift+K',  lambda: window.setProject('kardemommeby'), 'Set Project to Kardemommeby'),
+			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Spermageddon'),
+
+			('-','-','-'),
+			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
+			('Ctrl+Alt+Shift+Q',  lambda: window.setProject('qshot_test_project'), 'Debug stuff'),
+			('Ctrl+Alt+Shift+I',  lambda: window.setProject('pipepath'), 'Debug stuff'),
+			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny'),
+
+
+		]
+
+		# hotkey actions
+		for hotkey, callback, x in self._hotkeyActions:
+			if hotkey != '-' and callback is not None:
+				action = QtGui.QAction(window)
+				action.setShortcut(hotkey)
+				action.triggered.connect(callback)
+				window.addAction(action)
+
+	# we just use functions instead of lambdas in a few places so we can set breakpoint
+	def focusFind(self, *x):
+		self._log.debug('')
+		page = self.window.pageManager.currentPage()
+		if hasattr(page, 'set_focus_searchfield'):
+			page.set_focus_searchfield()
+
+	def openDir(self, *x):
+		self._log.debug('')
+		page = self.window.pageManager.currentPage()
+		if hasattr(page, 'cmd_open_dir'):
+			page.cmd_open_dir()
+
+	def dragnDropOptions(self, *x):
+		self._log.debug('')
+		import qshot.gui.pages.qgrid_dragdrop as dnd
+		dlg = dnd.DragDropOptionsDialog(self.window, self.app, '', '')
+		dlg.show()
+
+	def hotkeyPressed(self, key):
+		self._log.debug(key)
+		# pass on to current page
+		page = self.window.pageManager.currentPage()
+		if hasattr(page, '_on_hotkey_pressed'):
+			page._on_hotkey_pressed(key)
+
+	def escPressed(self, *x):
+		self._log.debug('')
+		window = self.window
+		if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
+			window.gui.runClickTest(False)
+
+		elif hasattr(self, 'qlaunch') and window.qlaunch.gui.isVisible():
+			window.qlaunch.gui.hide()
+		else:
+			# First see if focused widget has an Escape key handler
+			focused = QtGui.QApplication.focusWidget()
+			if hasattr(focused, 'escapePressed'):
+				handled = focused.escapePressed()
+				if handled:
+					return
+
+			for k in ('gallery','note','explorer'):
+				imgViewer = window._dialogs['imageViewers'][k]
+				if imgViewer and imgViewer.isVisible():
+					imgViewer._restoreMainWindow()
+			else:
+				self.hotkeyPressed('esc')
+
+	def showHelp(self, *x):
+		self._log.debug('')
+		text = '<h3>HotKeys:</h3><br><b>Some of these don\'t work, but ey!</b><br><br><table>'
+		for hotkey, x, tip in self._hotkeyActions:
+			if hotkey=='-':
+				text += '</table><hr color=grey><table>'
+			else:
+				text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
+		text += '</table>'
+		from qshot.qt.widgets.dialogs import TextDialog
+		textWindow = TextDialog(self.window, 'Help', text, html=True)
+		textWindow.resize(500, 700)
+		textWindow.exec_()
+
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
 	conn.connectionDialog(parent)

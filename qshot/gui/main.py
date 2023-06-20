@@ -2,63 +2,6 @@
 from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
-
-"""
-# Split files:
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\_maintenance\maintenance.py
-model > tasks stuff
-main_pages > PageSet
-
-
-QClock
-  FunkyFloat broken
-  py3: Row deselectd after form update
-  Reload icon missing
-Not attachment rightclick menu
-Bulk create tasks - shots/1509
-QClock
-  FunkyFloat broken
-  Row deselectd after form update
-  Reload icon missing
-
-"""
-
-# BUGS March 2020
-"""
-Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
-qt.widgets.editDataTable kind'a broken
-multi-edit > tags doesn update grid
-Task Rv playback broken
-
-Maya:
-   requests missing
-   VLC fail
-
-Streamline edit changes - should update frames, seconds, bid days etc in gui immediately
-Query frames if total_frames not defined in TaskStatus config
-Tags not updating until refresh
-Stupid checkboxcombo not showing selection first time
-XMultiTagEdit - shitty, tabbing is broken (focusNextPrevChild)
-Refresh checkBoxCombo on select (eg tags, asset combos need to show newly created items)
-Selection lost when sorting
-Fix Show Selected
-##"Mark" shots
-"""
-
-# 2022
-"""
-EntityWindow closes when Esc pressed (Skattefunn)
-delegate getColors2019 receives colConfig argument twice with different names!
-Tasks with days_adjust show correctly in Task Summary but not in Task grid (task_summary_delegate,line 297)
-
-
-Git log filters not working
-QLoad PublishFile columnconfig
-
-# deprecate
-__project_gallery_add_remove
-edit_in_photoshop
-"""
 # bukkene 1010, sperm 1439, sabel2 1476
 
 import os, sys, time
@@ -99,7 +42,6 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.style as qtstyle
 import qshot.qt.window as qtwindow
 
 import qshot.qgrid.constants as qgconst
@@ -179,8 +121,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			dlg.userSelectedSignal.connect(qshot.LoggedInUser.set_user)
 			dlg.exec_()
 
-		tm = time.time()
-
 		_SPLASHSCREEN._showSplashMessage('Building window')
 		self._log.debug('Execute ui file')
 
@@ -194,7 +134,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		# Set up signals and hotkeys
 		self._setupSignals()
-		self._hotkeys = self.HotKeys(self)
+		self._hotkeys = misc.HotKeys(self)
 		self._hotkeys.setup()
 
 		# select what to show initially
@@ -259,7 +199,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		#self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint
@@ -422,149 +361,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		QtGui.qApp.setFont(font)
 		print('setFontSize(%i)' % size)
 		#self.pages.styleSheet().replace('font-size:%ipx' % cnf.fontSize, '')
-
-	# Refactor - this class will be moved out soon, but keeping it here now for diffing
-	class HotKeys(object):
-		# FixMe: this class accesses too much on window
-		def __init__(self, window):
-			self.window = window
-			self._log = window._log
-
-		# we just use functions instead of lambdas a few places so we can set breakpoint
-		def focusFind(self, *x):
-			self._log.debug('')
-			page = self.window.pageManager.currentPage()
-			if hasattr(page, 'set_focus_searchfield'):
-				page.set_focus_searchfield()
-
-		def openDir(self, *x):
-			self._log.debug('')
-			page = self.window.pageManager.currentPage()
-			if hasattr(page, 'cmd_open_dir'):
-				page.cmd_open_dir()
-
-		def dragnDropOptions(self, *x):
-			self._log.debug('')
-			import qshot.gui.pages.qgrid_dragdrop as dnd
-			dlg = dnd.DragDropOptionsDialog(self.window, self.app, '', '')
-			dlg.show()
-
-		def hotkeyPressed(self, key):
-			self._log.debug(key)
-			# pass on to current page
-			page = self.window.pageManager.currentPage()
-			if hasattr(page, '_on_hotkey_pressed'):
-				page._on_hotkey_pressed(key)
-
-		def escPressed(self, *x):
-			self._log.debug('')
-			window = self.window
-			if hasattr(QtGui.QApplication.instance(), 'RUNNING_CLICKTEST'):
-				window.gui.runClickTest(False)
-
-			elif hasattr(self, 'qlaunch') and window.qlaunch.gui.isVisible():
-				window.qlaunch.gui.hide()
-			else:
-				# First see if focused widget has an Escape key handler
-				focused = QtGui.QApplication.focusWidget()
-				if hasattr(focused, 'escapePressed'):
-					handled = focused.escapePressed()
-					if handled:
-						return
-
-				for k in ('gallery','note','explorer'):
-					imgViewer = window._dialogs['imageViewers'][k]
-					if imgViewer and imgViewer.isVisible():
-						imgViewer._restoreMainWindow()
-				else:
-					self.hotkeyPressed('esc')
-
-		def setup(self):
-			window = self.window
-			self._hotkeyActions = [
-			    ('Ctrl+Space',     lambda: window.cmd_play(),     'Play all in Rv'),
-			    ('Space',          lambda: window.cmd_play(True), 'Play selected in Rv'),
-			    ('Q',              lambda: window.cmd_play(quickPreview=True), 'Play single shot/version in DJV'),
-
-			    ('Alt+`',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'),
-			    ('Alt+|',         lambda: window._hideThings('header'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
-
-			    ('`',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'),
-			    ('|',             lambda: window._hideThings('panels'),     'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
-
-			    ('Ctrl+`',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
-			    ('Ctrl+|',         lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-			    ('Shift+`',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'),
-			    ('Shift+|',        lambda: window._hideThings('sidebar'),   'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-			    ('Ctrl+Shift+`',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'),
-			    ('Ctrl+Shift+|',   lambda: window._hideThings('all'),       'Toggle showing left sidebar'), # same as ` on Norwegian keyboards
-
-			    ('Ctrl+Left',      lambda: self.hotkeyPressed('Ctrl+Left'),  'Previous Something'),
-			    ('Ctrl+Right',     lambda: self.hotkeyPressed('Ctrl+Right'), 'Next Something'),
-
-			    ('Alt+Left',       lambda: window.pageLoader.history.go(-1), 'Go to previous page'),
-			    ('Alt+Right',      lambda: window.pageLoader.history.go(1), 'Go to previous page'),
-
-			    ('-','-','-'),
-			    ('Ctrl+F',         self.focusFind, 'Set focus to Search Field. (Type Q, then a sequence number and hit tab or enter)'),
-			    ('Ctrl+O',         self.openDir, 'Open folder'),
-
-			    ('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
-			    ('-','-','-'),
-			    ('Alt+D',          lambda: window.setPage('Admin'    , window.project), 'Go to Admin pages'),
-			    ('Alt+A',          lambda: window.setPage('Asset'    , window.project), 'Go to Asset page'),
-			    ('Alt+Q',          lambda: window.setPage('Sequence' , window.project), 'Go to Sequence page'),
-			    ('Alt+S',          lambda: window.setPage('Shot'     , window.project), 'Go to Shot page'),
-			    ('Alt+T',          lambda: window.setPage('Task'     , window.project), 'Go to Task page'),
-			    ('Alt+N',          lambda: window.setPage('Note'     , window.project), 'Go to Note page'),
-			    ('Alt+V',          lambda: window.setPage('Version'  , window.project), 'Go to Version page'),
-			    ('Alt+K',          lambda: window.setPage('Take'     , window.project), 'Go to Take page'),
-			    ('Alt+L',          lambda: window.setPage('Slate'    , window.project), 'Go to Slate page'),
-			    ('Alt+G',          lambda: window.setPage(qshot.constants.GALLERY, window.project), 'Go to Gallery page'),
-			    ('-','-','-'),
-			    ('F1',             lambda: window.setPage('Help'), 'Show Help'),
-			    ('Ctrl+R',         window.reloadPage, 'Reload'),
-			    ('-','-','-'),
-			    ('Esc',            self.escPressed, 'Hide Qtray, disable custom filter or deselect all rows'),
-			    ('Alt+Backspace',  lambda: self.hotkeyPressed('Backspace'), 'xxx'),
-			    ('Ctrl+Backspace', lambda: self.hotkeyPressed('Ctrl+Backspace'), 'xxxx'),
-			    ('Ctrl+S',         lambda: self.hotkeyPressed('Ctrl+S'), 'Save Note'),
-			    ('Ctrl+N',         lambda: self.hotkeyPressed('Ctrl+N'), 'Create Note'),
-			    ('Ctrl+K',         lambda: self.hotkeyPressed('Ctrl+K'), 'Close Note'),
-			    ('Ctrl+R',         lambda: self.hotkeyPressed('Ctrl+R'), 'Reply to Note'),
-			    ('Ctrl+G',         lambda: self.hotkeyPressed('Ctrl+G'), 'Context dependent'),
-			    #('Ctrl+E',        lambda: self.hotkeyPressed('Ctrl+E'), 'Context dependent'),
-			    #('Ctrl+D',        lambda: self.hotkeyPressed('Ctrl+D'), ''),
-
-			    ('Ctrl+E',         lambda: self.hotkeyPressed('Ctrl+E'), 'Export Excel'),
-			    ('Ctrl+M',         lambda: self.hotkeyPressed('Ctrl+M'), 'Export Quicktime'),
-
-			    ('Ctrl++',         lambda: window.setFontSize('+'), 'Increase Font Size'),
-			    ('Ctrl+-',         lambda: window.setFontSize('-'), 'Decrease Font Size'),
-			    ('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
-			]
-
-			# hotkey actions
-			for hotkey, callback, x in self._hotkeyActions:
-				if hotkey != '-' and callback is not None:
-					action = QtGui.QAction(window)
-					action.setShortcut(hotkey)
-					action.triggered.connect(callback)
-					window.addAction(action)
-
-		def showHelp(self, *x):
-			self._log.debug('')
-			text = '<b>HotKeys:</b><br><table>'
-			for hotkey, x, tip in self._hotkeyActions:
-				if hotkey=='-':
-					text += '</table><hr color=grey><table>'
-				else:
-					text += '<tr><td width=100>%s</td><td>%s</td></tr>' % (hotkey, tip)
-			text += '</table>'
-			from qshot.qt.widgets.dialogs import TextDialog
-			self.textWindow = TextDialog(self, text, 'Help',
-			                             html=True, width=680, height=860)
-			self.textWindow.show()
 
 	def _afterLoad(self, data):
 		self._log.debug('')
@@ -1152,7 +948,6 @@ class PageLoader(object):
 				page.setCustomSearch(ids)
 
 		QtGui.QApplication.processEvents() # ok
-
 
 def launch(**kwargs):
 	import qshot.gui.manage as manage
