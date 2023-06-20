@@ -11,7 +11,7 @@ def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
 	big cleanup as soon as possible"""
-	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap'):
+	if step in ('cache_anim', 'assetsim', 'hairsim', 'clothsim', 'slap', 'crowdsim'):
 		path = Path(path)
 		version, name, layer = path.split('/')[-3], path.stem.split('.%0')[0], 'main'
 		if step=='cache_anim' and 'spline' in path:

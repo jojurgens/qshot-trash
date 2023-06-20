@@ -10,10 +10,11 @@ scan for renderings, skipping thumbnails and more.
 import os
 import sys
 from argparse import ArgumentParser
-from typing import Union, Dict, List, Optional, TYPE_CHECKING
+from typing import Union, Dict, List, Optional
 
-if __name__ == '__main__' and sys.version_info.major==2:
+if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -113,18 +114,18 @@ def _str_to_list(value: str) -> Union[int, str]:
 	return value
 
 
-def run(
-    project: Union[int, str, Dict, Project, ProjectEntity],
-    shots: List[Union[int, str, Dict, Shot, ShotEntity]],
-    steps: List[str],
-    render_rootdir: str = '',
-    render_dirs: Optional[List[str]] = None,
-    set_version_status: str = '',
-    set_task_status: str = '',
-    thumbnails_only: bool = False,
-    manifest: str = '',
-    skip_thumbnails: Optional[List] = None,
-	raise_exceptions = True
+def run(project: Union[int, str, Dict, Project, ProjectEntity],
+		shots: List[Union[int, str, Dict, Shot, ShotEntity]],
+		steps: List[str],
+		render_rootdir: str = '',
+		render_dirs: Optional[List[str]] = None,
+		set_version_status: str = '',
+		set_task_status: str = '',
+		thumbnails_only: bool = False,
+		manifest: str = '',
+		skip_thumbnails: Optional[List] = None,
+		raise_exceptions = True,
+		**swallow
     ):
 	# Resolve project to an SqlAlchemy record
 	project = api.resolve('Project', project)
@@ -182,69 +183,6 @@ def run(
 			print(err[0])
 		raise RuntimeError('Scanning versions failed')
 
-
-GOOBERS = [
-	# exr png tif
-	#('spermageddon', 'q202.0_s002.0', 'N:/spermageddon/feature/output/render/q202.0/shots/q202.0_s002.0/main-v005/q202.0_s002.0-main-v005.%05d.exr'),
-	# exr
-	#('spermageddon', 'q018.0_s002.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s002.0/main-v004/q018.0_s002.0-main-v004.%05d.exr'),
-
-	('spermageddon', 'q018.0_s003.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s003.0/main-v001/q018.0_s003.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s004.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s004.0/main-v001/q018.0_s004.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s005.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s005.0/main-v001/q018.0_s005.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s006.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s006.0/main-v001/q018.0_s006.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s007.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s007.0/main-v001/q018.0_s007.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s008.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s008.0/main-v001/q018.0_s008.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s009.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s009.0/main-v001/q018.0_s009.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s010.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s010.0/main-v001/q018.0_s010.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s011.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s011.0/main-v001/q018.0_s011.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s012.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s012.0/main-v001/q018.0_s012.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s013.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s013.0/fg-v001/q018.0_s013.0-fg-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s014.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s014.0/fg-v001/q018.0_s014.0-fg-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s015.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s015.0/main-v001/q018.0_s015.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s016.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s016.0/main-v001/q018.0_s016.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s017.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s017.0/main-v001/q018.0_s017.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s018.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s018.0/bg-v001/q018.0_s018.0-bg-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s020.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s020.0/main-v001/q018.0_s020.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s021.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s021.0/bg-v001/q018.0_s021.0-bg-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s022.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s022.0/main-v001/q018.0_s022.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s023.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s023.0/bg-v001/q018.0_s023.0-bg-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s024.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s024.0/main-v001/q018.0_s024.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s025.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s025.0/main-v001/q018.0_s025.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s026.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s026.0/main-v001/q018.0_s026.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s027.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s027.0/main-v001/q018.0_s027.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s028.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s028.0/main-v001/q018.0_s028.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s029.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s029.0/main-v001/q018.0_s029.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s030.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s030.0/main-v001/q018.0_s030.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s031.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s031.0/main-v001/q018.0_s031.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s032.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s032.0/main-v001/q018.0_s032.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s033.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s033.0/main-v001/q018.0_s033.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s034.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s034.0/main-v001/q018.0_s034.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s035.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s035.0/main-v001/q018.0_s035.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s036.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s036.0/main-v001/q018.0_s036.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s037.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s037.0/main-v001/q018.0_s037.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s039.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s039.0/fg-v004/q018.0_s039.0-fg-v004.%05d.exr'),
-	('spermageddon', 'q018.0_s040.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s040.0/vfx_skidmarks_v001/vfx_skidmarks_v001.%05d.exr'),
-	('spermageddon', 'q018.0_s041.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s041.0/fg-v002/q018.0_s041.0-fg-v002.%05d.exr'),
-	('spermageddon', 'q018.0_s042.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s042.0/main-v001/q018.0_s042.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s043.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s043.0/main-v001/q018.0_s043.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s044.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s044.0/main-v001/q018.0_s044.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s045.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s045.0/main-v001/q018.0_s045.0-main-v001.%05d.exr'),
-	('spermageddon', 'q018.0_s046.0', 'N:/spermageddon/feature/output/render/q018.0/shots/q018.0_s046.0/main-v001/q018.0_s046.0-main-v001.%05d.exr'),
-	('spermageddon', 'q019.0_s033.0', 'N:/spermageddon/feature/output/render/q019.0/shots/q019.0_s033.0/bg-v003/q019.0_s033.0-bg-v003.%05d.exr'),
-
-# total fail:
-	#('spermageddon', 'q020.0_s007.0', 'N:/spermageddon/feature/output/render/q020.0/shots/q020.0_s007.0/henrikAovTest-v001/q020.0_s007.0-henrikAovTest-crypto_asset-v001.%04d.exr'),
-	('spermageddon', 'q028.3_s006.0', 'N:/spermageddon/feature/output/render/q028.3/shots/q028.3_s006.0/bg-v002/q028.3_s006.0-bg-v002.%05d.exr'),
-	('spermageddon', 'q029.6_s011.0', 'N:/spermageddon/feature/output/render/q029.6/shots/q029.6_s011.0/fg-v001/q029.6_s011.0-fg-v001.%05d.exr'),
-	('spermageddon', 'q403.0_s004.0', 'N:/spermageddon/feature/output/render/q403.0/shots/q403.0_s004.0/main-v001/q403.0_s004.0-main-v001.%05d.exr'),
-]
-
 if __name__ == '__main__':
-
-	#args = _parse_arguments().parse_args()
-	#run(**args)
-
-	for pname, shot, rdir in GOOBERS:
-		rdir = os.path.dirname(rdir)
-		run(pname, shot, ['render'], render_dirs=[rdir])
+	args = _parse_arguments().parse_args()
+	run(**args.__dict__)
