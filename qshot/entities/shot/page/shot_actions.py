@@ -311,14 +311,16 @@ def rename_shots(daddy, daddyWidget=None):
 
 	#num = ['','%i '%len(slected)][len(slected)>1]
 	#s   = ['','s'][len(slected)>1]
-	message = ('<h3>DANGER!</h3>'
-	           'Are you sure you want to rename the shots in sequence %s?<br><br>'
-	           'All shots wil be renumbered and prefixed with the '
-	           'sequence name according to the order they are <i>currently</i>. '
-	           'shown - so make sure you sort correctly them by name, cut point, '
-	           'or any other column first.<br><br>'
-	           'Please, only do this if you fully understand how this works '
-	          ' and know how to fix it if something goes wrong!') % (entities[0]['seqname'])
+	message = (
+		'<h3>DANGER!</h3>'
+		'Are you sure you want to rename the shots in sequence %s?<br><br>'
+		'All shots wil be renumbered and prefixed with the '
+		'sequence name according to the order they are <i>currently</i>. '
+		'shown - so make sure you sort correctly them by name, cut point, '
+		'or any other column first.<br><br>'
+		'Please, only do this if you fully understand how this works '
+	   ' and know how to fix it if something goes wrong!'
+	   ) % (entities[0]['seqname'])
 	reply = QtGui.QMessageBox.question(daddyWidget, "Careful!", message,
                                        QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
 	                                   QtGui.QMessageBox.Ok)
@@ -335,9 +337,11 @@ def rename_shots(daddy, daddyWidget=None):
 
 def apply_shot_lengths(parent, shots, callback = None):
 	from qshot.editorial import tools
-	msg = ("This will set new in/out points on the shots\n"
-		   "in the current sequence, based on the 'Frames'\n"
-		   "value on each selected shot.")
+	msg = (
+		"This will set new in/out points on the shots\n"
+		"in the current sequence, based on the 'Frames'\n"
+		"value on each selected shot."
+	)
 
 	class Dialog(QtGui.QDialog):
 
@@ -349,7 +353,9 @@ def apply_shot_lengths(parent, shots, callback = None):
 				qtw.Label(msg)
 				with qtw.HBoxLayout():
 					qtw.Label('Start Frame', self)
-					self.startFrame = qtw.SpinBox(self, minimum=0, maximum=99999, value=shots[0]['cut_in'] or 0, valueChanged=self.refreshPreview)
+					self.startFrame = qtw.SpinBox(self, minimum=0, maximum=99999,
+												  value=shots[0]['cut_in'] or 0,
+												  valueChanged=self.refreshPreview)
 				self.preview = qtw.TextBrowser(self)
 			self.buttonBox = QtGui.QDialogButtonBox(self)
 			self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok | QtGui.QDialogButtonBox.Cancel)

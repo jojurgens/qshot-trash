@@ -216,7 +216,7 @@ def submit_version_movs(
     Submits RVIO and qshot jobs to render the specified version as a QuickTime movie.
     """
 
-  	LOG.info('Submit jobs for %s' % version)
+	LOG.info('Submit jobs for %s' % version)
 
 	# Names of active Rvio jobs in Deadline
 	active_jobs_names = [x['Props']['Name'] for x in active_jobs]

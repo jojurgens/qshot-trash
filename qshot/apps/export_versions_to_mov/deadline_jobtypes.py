@@ -5,11 +5,14 @@ import os, sys, time
 import socket
 from qshot import Path, __version__
 
-try:
-	from Deadline.DeadlinesConnect import DeadlineCon
-except ImportError:
-	sys.path.append(r'\\qfile02\repository\api\python')
-	from Deadline.DeadlineConnect import DeadlineCon
+if sys.version_info.major==3:
+	print('Deadline not available for Python 3')
+else:
+	try:
+		from Deadline.DeadlinesConnect import DeadlineCon
+	except ImportError:
+		sys.path.append(r'\\qfile02\repository\api\python')
+		from Deadline.DeadlineConnect import DeadlineCon
 
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',

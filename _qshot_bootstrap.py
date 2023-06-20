@@ -108,8 +108,7 @@ def global_argparse(groups='all', name='', experimental=False):
 		else:
 			groups = [groups]
 
-	parser = _argparse.ArgumentParser(description="A standardized arg parser with default Qshot"
-									  " arguments that can be reused by other scripts")
+	parser = _argparse.ArgumentParser()
 
 	if groups=='all' or 'gui' in groups:
 		parser.add_argument('-project', type = str.lower) # not in use yet
