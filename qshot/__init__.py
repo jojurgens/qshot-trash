@@ -123,8 +123,8 @@ from . import constants as C                                                   #
 
 #-------------------------------------------------------------------------------
 
-_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
-_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
+_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else _sys.executable
+_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else _sys.executable
 
 # =============================================================================
 
