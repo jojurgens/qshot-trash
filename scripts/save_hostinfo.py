@@ -2,6 +2,7 @@ from __future__ import print_function
 __version__ = '1.3.0'
 
 import os, sys, socket
+from os.path import dirname
 import datetime as dt
 
 import subprocess
@@ -10,6 +11,8 @@ if sys.version_info.major==2:
 else:
 	get_output = subprocess.getoutput
 	from importlib import reload
+
+VERBOSITY = 2
 
 MAC = sys.platform == 'darwin'
 HOSTNAME = socket.gethostname()
@@ -23,8 +26,6 @@ if MAC:
 else:
 	USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
 
-VERBOSITY = 2
-PRINT_SQL = VERBOSITY > 2
 
 IS_VALID_USER = (
 	'$' not in USERNAME
@@ -37,29 +38,23 @@ if VERBOSITY:
 		.format(python = sys.version, **locals())
 	)
 
-DEV = 'dev' in __file__#.lower()
+DEV = 'dev' in __file__.lower()
 REST = True
-if MAC:
-	sys.path.insert(0, "/Users/hell/Library/Application Support/qvisten/qshot/qshot-beta")
-elif 'dev' in __file__.lower():
-	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV')
-	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
-else:
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot')
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot-master')
-	try:
-		from qshot.api import execute_query
-	except:
-		sys.path.insert(0, r'\\storage\pipeline\pipeline\qscripts\qshot\qshot-dev')
+
+package_root = dirname(dirname(__file__))
+if package_root=='':
+	package_root = dirname(os.getcwd())
+deploy_root = dirname(package_root)
+sys.path.insert(0, package_root)
+sys.path.insert(1, deploy_root)
 
 from qshot.api import execute_query
 from  qshot import database_config
 import qshot.core.credentials
-qshot.core.credentials.rest_credentials(verbosity=0)
+qshot.core.credentials.rest_credentials  ()
 db = database_config()
 
 if REST:
-	from qshot.api import rest
 	from qshot.lib.daniels_funky_wrapper import request
 
 def _get_traceback():
@@ -131,10 +126,10 @@ def get_maya_version():
 		set_value('maya2020', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2020\bin\maya.exe") else 'no')
 		set_value('maya2022', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2022\bin\maya.exe") else 'no')
 
-def set_value(column, value):
-	if REST:
-		request('qclock/qshot/save_hostinfo', 
-				hostname=HOSTNAME, column=column, value=value, echo=False)
+def set_value(column, value, sql=False):
+	if REST and not sql:
+		request('qclock/qshot/save_hostinfo',
+				hostname=HOSTNAME, column=column, value=value, echo=VERBOSITY > 1)
 	else:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
@@ -144,7 +139,7 @@ def set_value(column, value):
 			" updated_at='%s'"
 			" WHERE id=%i"
 			) % (column, value, __version__, now, puter[0]['id'])
-		if PRINT_SQL:
+		if VERBOSITY > 1:
 			print(statement+'\n')
 
 		execute_query(statement)
@@ -176,9 +171,22 @@ def run():
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
 		failed = True
+	if '-qshot_gui' in sys.argv:
+		set_value('')
+
+	try:
+		set_value('qshot_last_launchtime',
+				  dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+				  sql=True)
+		set_value('qshot_last_launch', qshot.__version__, sql=True)
+	except Exception as err:
+		ERRORS.append(_get_traceback())
+		print('set_value(qshot_last_launch) failed:\n%s' % err)
+		failed = True
 
 	if failed:
 		print('Could not save Qshot deploy info to database. Not important, but tell Jo if you keep seeing this error')
+
 
 if __name__=='__main__':
 	run()

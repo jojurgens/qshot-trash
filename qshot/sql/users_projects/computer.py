@@ -31,6 +31,8 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	qshot_branch        = Column(String(24),    default='master')
 	qshot_master        = Column(String(24),    default='')
 	qshot_35            = Column(String(24),    default='')
+	qshot_last_launch   = Column(String(256))
+	qshot_last_launchtime=Column(String(256))
 	python              = Column(String(128),   default='')
 	python_benchmark    = Column(Float,         default=0.0)
 	python_deploy       = Column(String(128),   default='')
