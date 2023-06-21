@@ -41,12 +41,19 @@ if VERBOSITY:
 DEV = 'dev' in __file__.lower()
 REST = True
 
-package_root = dirname(dirname(__file__))
-if package_root=='':
-	package_root = dirname(os.getcwd())
-deploy_root = dirname(package_root)
-sys.path.insert(0, package_root)
-sys.path.insert(1, deploy_root)
+deploy_root = dirname(dirname(__file__))
+if os.path.exists(deploy_root + '/qshot_deploy.py'):		
+	if deploy_root=='':
+		deploy_root = dirname(dirname(os.getcwd()))
+	sys.path.insert(0, deploy_root)
+	sys.path.insert(1, deploy_root + '/qshot-master')
+else:	
+	package_root = dirname(dirname(__file__))
+	if package_root=='':
+		package_root = dirname(os.getcwd())
+	deploy_root = dirname(package_root)
+	sys.path.insert(0, deploy_root)
+	sys.path.insert(1, package_root)
 
 from qshot.api import execute_query
 from  qshot import database_config
@@ -171,18 +178,17 @@ def run():
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
 		failed = True
+		
 	if '-qshot_gui' in sys.argv:
-		set_value('')
-
-	try:
-		set_value('qshot_last_launchtime',
-				  dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-				  sql=True)
-		set_value('qshot_last_launch', qshot.__version__, sql=True)
-	except Exception as err:
-		ERRORS.append(_get_traceback())
-		print('set_value(qshot_last_launch) failed:\n%s' % err)
-		failed = True
+		try:
+			set_value('qshot_last_launchtime',
+					  dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+					  sql=True)
+			set_value('qshot_last_launch', qshot.__version__, sql=True)
+		except Exception as err:
+			ERRORS.append(_get_traceback())
+			print('set_value(qshot_last_launch) failed:\n%s' % err)
+			failed = True
 
 	if failed:
 		print('Could not save Qshot deploy info to database. Not important, but tell Jo if you keep seeing this error')

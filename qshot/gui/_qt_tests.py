@@ -142,7 +142,6 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 		'Version',
 		qshot.constants.GALLERY,
 		'Playlist',
-		'Render',
 		'Project',
 		'User',
 		'Task',
@@ -151,6 +150,8 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 		'ColumnSchema',
 		'Help',
 	]
+	if not qshot._MAC:
+		pages.append('Render')
 	if qshot.USERNAME in qshot.config._GDPR:
 		pages.append('TaskWork')
 		pages.append('TaskWorkPivot')

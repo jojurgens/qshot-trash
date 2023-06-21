@@ -273,13 +273,13 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				)
 		elif conf.datatype == 'bool' and conf.editable:
 			self.makeAction(
-				'Check',  # % conf.nicename,
+				'Check',  ## % conf.nicename,
 		                    lambda *x: self.emit_save(conf.code, True),
 				icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
 			)
 			self.makeAction(
-				'Uncheck',  # % conf.nicename,
-		                    lambda *x: self.emit_save(conf.code, False),
+				'Uncheck',  ## % conf.nicename,
+				lambda *x: self.emit_save(conf.code, False),
 				icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
 			)
 
@@ -289,13 +289,13 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			    and conf.code!='code'):
 				self.makeAction(
 					'Edit %s...' % conf.nicename,  # show_multi_edit_gui
-				                lambda *x: self.show_multi_edit_gui(),
+					lambda *x: self.show_multi_edit_gui(),
 					icon=qicons.actions.pencil_outline,
 				)
 			elif conf.datatype == 'tags' and conf.editable and conf.multiEdit:
 				self.makeAction(
 					'Edit %s...' % conf.nicename,  # show tag edit gui
-				                lambda *x: self.show_multi_edit_gui('tags'),
+					lambda *x: self.show_multi_edit_gui('tags'),
 					icon=qicons.actions.pencil_outline,
 				)
 		else:
@@ -345,7 +345,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				except:
 					# Raise an exception quietly, so that it gets reported with
 					# locals to RollBar
-					conf = self.first.kolumnConfig
+					conf = self.first.kolumnConfig # type: ignore
 					qshot.report_exception()
 
 			if crfileMenu:

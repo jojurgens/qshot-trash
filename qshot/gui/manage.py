@@ -46,13 +46,6 @@ def launch(parent = None,
 	if splashscreen is None and 'python' in qshot.EXECUTABLE:
 		x = _showSplashScreen() # must bind QApp or Qt croaks
 
-	# Run save_hostinfo silently
-	try:
-		subprocess.Popen('%s %s'
-			% (qshot._PYTHON, qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py -qshot_gui'))
-	except Exception as err:
-		print(repr(err))
-
 	global QSHOT_APP_WINDOW
 
 	if not projectname:
@@ -110,6 +103,13 @@ def launch(parent = None,
 		splashscreen.deleteLater()
 
 	QSHOT_APP_WINDOW = [app, gui]
+	
+	from qshot.qt.QtCore import QProcess
+	process = QProcess(gui)
+	process.start(
+		qshot._PYTHON, [qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py', '-qshot_gui']
+	)	
+			
 	if show:
 		gui.show()
 
