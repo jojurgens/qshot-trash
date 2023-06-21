@@ -2,6 +2,7 @@ from __future__ import print_function, absolute_import, division
 from qshot.qsix import range2
 import qshot
 import qshot.constants as c
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
 import qshot.config as CONFIG
@@ -68,7 +69,7 @@ def editColumnTest(window):# old and broken
 
 if 1:
 	def doPageTest(page):
-		if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
+		if getattr(qshot.qt, '_RUNNING_QTEST', None) is False:
 			return
 
 		if hasattr(page, '_qtTest'):
@@ -103,7 +104,7 @@ if 1:
 
 			# todo: Fix load when tab is first shown
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
-				if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
+				if getattr(qshot.qt, '_RUNNING_QTEST', None) is False:
 					return
 				page.sub_tabs.setCurrentWidget(tab)
 				QtGui.QApplication.processEvents()
@@ -116,7 +117,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 	currentPage = window.page().page_type
 
 	isinstance(window, main.QshotWindow)
-	QtGui.qApp.RUNNING_QTEST = 'pages'
+	qshot.qt._RUNNING_QTEST = 'pages'
 
 	def callbackMessage(text):
 		if callable(callback):
@@ -160,7 +161,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 		if etyp not in ('TaskWork', 'TaskWorkPivot')
 	])
 	for i, etyp in enumerate(pages):
-		if not hasattr(QtGui.qApp, 'RUNNING_QTEST'):
+		if not hasattr(qshot.qt, '_RUNNING_QTEST'):
 			return
 		callbackMessage('%i of %i: %s' % (i+1, len(pages), etyp))
 		page = window.setPage(etyp)
@@ -257,13 +258,13 @@ def selectGalleryItem(window, view, *swallow, **andIgnore):
 	galleryPage = window.currentPage().gui.sub_tabs.tabs['gallery'].content
 	galleryView = galleryPage.pageGrid.view3()
 	clickGridTest(galleryView, clicks=5)
-	QtGui.qApp.RUNNING_QTEST = 'clickTest'
+	qshot.qt._RUNNING_QTEST = 'clickTest'
 
 def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 	"""
 	Just click the main grid in currently visible page lots of times.
 	This is to test for a crash that would happen with PyQt5"""
-	QtGui.qApp.RUNNING_QTEST = 'clickTest'
+	qshot.qt._RUNNING_QTEST = 'clickTest'
 	if hasattr(windowOrGrid, 'model'):
 		view = windowOrGrid
 		window = view.CONTROLLER.appGrid.window
@@ -281,7 +282,7 @@ def clickGridTest(windowOrGrid, clicks=100, doubleClick=False, afterClick=None):
 
 	y = 0
 	for i in range2(clicks):
-		if getattr(QtGui.qApp, 'RUNNING_QTEST', False) is False:
+		if getattr(qshot.qt, '_RUNNING_QTEST', False) is False:
 			break
 		if doubleClick:
 			QTest.mouseDClick(view.viewport(), Qt.RightButton, Qt.NoModifier, QtCore.QPoint(20, rows_y[y]))

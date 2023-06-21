@@ -358,7 +358,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			else:
 				size = int(x)
 		font.setPixelSize(size)
-		QtGui.qApp.setFont(font)
+		QtGui.QApplication.instance().setFont(font)
 		print('setFontSize(%i)' % size)
 		#self.pages.styleSheet().replace('font-size:%ipx' % cnf.fontSize, '')
 
@@ -667,26 +667,26 @@ class QshotWindow(qtwindow.FunkyWindow):
 			if 'allpage' in what:
 				def cb(text):
 					self.gui.testInfoLabel.setText(text)
-				QtGui.qApp.RUNNING_QTEST = 'page'
+				qshot.qt._RUNNING_QTEST = 'page'
 				_qt_tests.runAllPageTests(self, callback=cb)
 				self.showInfo('Finished page tests')
 
 			elif 'page' in what:
-				QtGui.qApp.RUNNING_QTEST = 'singlePage'
+				qshot.qt._RUNNING_QTEST = 'singlePage'
 				_qt_tests.doPageTest(self.page())
 
 			elif 'edit' in what: # old and broken
-				QtGui.qApp.RUNNING_QTEST = 'edit'
+				qshot.qt._RUNNING_QTEST = 'edit'
 				self.gui.clickalotLabel.setText('Running Edit Tests')
 				_qt_tests.editColumnTest(self)
 
 			elif 'click' in what: # hidden from user
-				QtGui.qApp.RUNNING_QTEST = 'click'
+				qshot.qt._RUNNING_QTEST = 'click'
 				self.gui.clickalotLabel.setText("Sir Click'a Lot")
 				_qt_tests.clickGridTest(self, 9999999)
 
 			elif 'gallery' in what: # hidden from user
-				QtGui.qApp.RUNNING_QTEST = 'click'
+				qshot.qt._RUNNING_QTEST = 'click'
 				self.gui.clickalotLabel.setText("Gallery Test")
 				_qt_tests.runGalleryTest(self)
 
@@ -694,7 +694,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			# Call this method again to remove test gui
 			self.runTest('', False)
 		else:
-			QtGui.qApp.RUNNING_QTEST = False
+			qshot.qt._RUNNING_QTEST = False
 
 
 class PageLoader(object):

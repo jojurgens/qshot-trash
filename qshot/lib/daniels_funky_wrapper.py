@@ -134,7 +134,8 @@ class DanielsFunkyWrapper(object):
 		return r
 
 
-def request(endpoint, echo=True, *args, **kwargs):
+def request(endpoint, *args, **kwargs):
+	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
 	if 'url' in kwargs:
 		url = kwargs.pop('url')
