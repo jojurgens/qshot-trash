@@ -104,11 +104,15 @@ def launch(parent = None,
 
 	QSHOT_APP_WINDOW = [app, gui]
 	
+	##if qshot._MAC == 2923923:
+	##	process = subprocess.Popen([sys.executable,
+	##								qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py','-qshot_gui'])
+	##	#print(process.communicate())
 	from qshot.qt.QtCore import QProcess
 	process = QProcess(gui)
 	process.start(
 		qshot._PYTHON, [qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py', '-qshot_gui']
-	)	
+	)
 			
 	if show:
 		gui.show()

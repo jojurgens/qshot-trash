@@ -8,8 +8,10 @@ from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any S
 from qshot import loggers, TYPE_CHECKING
 from . import base
 from . import config
-from ._sqlalchemy_imports import SQA_2
-
+try:
+	from ._sqlalchemy_imports import SQA_2
+except:
+	SQA_2 = False
 if TYPE_CHECKING:
 	import sqlalchemy.engine.base
 
