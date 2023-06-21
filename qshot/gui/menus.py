@@ -157,11 +157,13 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self._log.nag('menu init start')
 			if qshot.DEBUGMODE:
 				self.DICT = self.__dict__
-			#if secret:
-			#	qshot.RAISE_HELL('ViewContextMenu secret')
-			#if APPX:
-			#	qshot.RAISE_HELL('app passed to ViewContextMenu')
-            #
+			##if secret:
+			##	qshot.RAISE_HELL('ViewContextMenu secret')
+			##if APPX:
+			##	qshot.RAISE_HELL('app passed to ViewContextMenu')
+            ##
+			## self.app = qshot.get_app(self)
+
 			guiWidget = parent.CONTROLLER.parent()
 			self.parentPage = getattr(guiWidget, 'page', None)
 			#assert hasattr(self.parentPage, 'pageGrid')
@@ -205,6 +207,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				qshot.RAISE_HELL('ViewContextMenu secret')
 			if APPX:
 				qshot.RAISE_HELL('app passed to ViewContextMenu')
+			## self.app = qshot.get_app(self)
 
 			guiWidget = parent.CONTROLLER.parent()
 			self.parentPage = getattr(guiWidget, 'page', None)
@@ -238,17 +241,17 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 
-	@property
-	def app(self):
-		"""
-		Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
-		That's completely stupid - a menu should just send a signal upstairs or
-		have the required data or callbacks passed to it. Getting rid of this will
-		take a while, so for now, we just run without app on menu in dev mode, and
-		deal with any errors that pop up before completely removing app
-		"""
-		#qshot.RAISE_HELL('_menuApp')
-		return qshot.get_app(self)
+	##@property
+	##def app(self):
+	##	"""
+	##	Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
+	##	That's completely stupid - a menu should just send a signal upstairs or
+	##	have the required data or callbacks passed to it. Getting rid of this will
+	##	take a while, so for now, we just run without app on menu in dev mode, and
+	##	deal with any errors that pop up before completely removing app
+	##	"""
+	##	#qshot.RAISE_HELL('_menuApp')
+	##	return qshot.get_app(self)
 
 	@property
 	def _menuApp(self):
@@ -259,7 +262,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		take a while, so for now, we just run without app on menu in dev mode, and
 		deal with any errors that pop up before completely removing app
 		"""
-		#qshot.RAISE_HELL('_menuApp')
+		##qshot.RAISE_HELL('_menuApp')
 		return qshot.get_app(self)
 
 	@property
@@ -317,12 +320,12 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				)
 		elif conf.datatype == 'bool' and conf.editable:
 			self.makeAction(
-				'Check',  # % conf.nicename,
+				'Check',  ## % conf.nicename,
 				lambda *x: self.emit_save(conf.code, True),
 				icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
 			)
 			self.makeAction(
-				'Uncheck',  # % conf.nicename,
+				'Uncheck',  ## % conf.nicename,
 				lambda *x: self.emit_save(conf.code, False),
 				icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
 			)
@@ -390,7 +393,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				except:
 					# Raise an exception quietly, so that it gets reported with
 					# locals to RollBar
-					conf = self.first.kolumnConfig
+					conf = self.first.kolumnConfig # type: ignore
 					qshot.report_exception()
 
 			if crfileMenu:
