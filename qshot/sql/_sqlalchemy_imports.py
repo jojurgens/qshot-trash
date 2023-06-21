@@ -15,3 +15,11 @@ from sqlalchemy.orm import validates, relationship, backref, deferred #, reconst
 from sqlalchemy.ext.declarative import declarative_base, declared_attr
 
 SQA_1_4 = sqlalchemy.__version__.startswith('1.4')
+SQA_2 = sqlalchemy.__version__.startswith('2')
+SQA_X = SQA_1_4 or SQA_2
+
+if SQA_2:
+	from sqlalchemy.sql.expression import BinaryExpression
+else:
+	from sqlalchemy.sql.expression import _BinaryExpression as BinaryExpression
+

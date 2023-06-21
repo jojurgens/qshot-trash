@@ -7,7 +7,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 class RequestThread(QThread):
-	_secondsSleep = 1
+	_secondsSleep = 10
 	sentRequest = Signal(str, object, object, float) # operation, response, params, time
 	failRequest = Signal(str, object, object, object, float) # operation, exception, params, time
 

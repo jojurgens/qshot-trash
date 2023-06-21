@@ -152,8 +152,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                                self.signal_reloadData.emit)
 
 		makeAction(editMenu, 'Apply Shot Lengths...',
-				   lambda: apply_shot_lengths(self._menuApp.window),
-				   qicons.qshot.shot_length_change.getQIcon())
+				   lambda: apply_shot_lengths(self),
+				   tooltip = (
+					   "This will set new in/out points on the shots\n"
+					   "in the current sequence, based on the 'Frames'\n"
+					   "value on each selected shot."
+				   ),
+				   icon = qicons.qshot.shot_length_change.getQIcon())
 
 		makeAction(editMenu, 'Split Shot...',
 	               lambda: shot_actions.split_shot(self, self.firstEntity),

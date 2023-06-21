@@ -3,7 +3,6 @@ from qshot.qsix import basestring
 __all__ = ['create_version', 'duplicate_version']
 
 import os
-from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks

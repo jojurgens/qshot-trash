@@ -6,7 +6,8 @@ __all__ = ['find', 'find_one', 'repr_']
 import time
 import datetime as _dt
 import warnings
-from sqlalchemy.sql.expression import _BinaryExpression
+from qshot.sql import SQA_2
+from qshot.sql._sqlalchemy_imports import BinaryExpression
 from qshot.core.exceptions import (ArgumentError, FilterError, FindOneError,
                                    QueryError, QueryRefactorError)
 
@@ -229,7 +230,7 @@ def _fnd(entity_type,
 			continue
 		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue
-		elif isinstance(v, _BinaryExpression):
+		elif isinstance(v, BinaryExpression):
 			expressions.append(v)
 		else:
 			ARGS[k] = v

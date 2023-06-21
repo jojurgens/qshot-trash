@@ -115,6 +115,16 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 		else:
 			BEFORE = db_version.DATA.copy()
 
+			# Code is set when version is created, but there are cases where we may
+			# want to actually change it after the fact. Enable this if you need
+			# to force update the code on existing versions
+			if step=='crowdsim' and '_v' not in db_version.code:
+				name, code, layer = CODE(args['project'].code,
+				                         step, shot.code, fv.path_base)
+				db_version.code = code
+				db_version.name = name
+				db_version.layer = layer
+
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)

@@ -149,6 +149,8 @@ class Window(QtGui.QDialog):
 	def _addStepCheckBoxes(self, lay2):
 		for step in self.steps:
 			step = step['code']
+			if step.startswith('animatic') or step in ('layout', 'block', 'anim', 'light'): # dbconfig
+				continue
 			cb = QtGui.QCheckBox(step.capitalize())
 			if self.project['code'] in ('solan2', 'hakkebakke')\
 			   and step in ('animatic','shoot','vfx'):

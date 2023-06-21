@@ -104,15 +104,20 @@ tpl['audiodir']       = Entry('self.editorial / sequences / SEQ / audio', ('sequ
 tpl['audio_sequence'] = Entry('self.audiodir / SEQ_v%02d.wav', ('sequence', 'editorial'))
 tpl['audio_shot']     = Entry('self.audiodir / shots / SHOT_h%s_t%s.wav', ('shot', 'editorial'))
 
-tpl['output_layout']      = Entry('self.shotdir / output_layout', 'footage')
-tpl['output_block']       = Entry('self.shotdir / output_block', 'footage')
-tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
+# older template - pre kardemomme or something like that
+##tpl['output_layout']      = Entry('self.shotdir / output_layout', 'footage')
+##tpl['output_block']       = Entry('self.shotdir / output_block', 'footage')
+##tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
 
 # The new Kutoppen/Sabeltann folder structure
 tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
 
 #old version with comp output to footage folder
 ##tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
+
+tpl['output_layout']      = Entry('self.output/layout/SEQ/shots/SHOT', 'footage')
+tpl['output_block']       = Entry('self.output/block/SEQ/shots/SHOT', 'footage')
+tpl['output_anim']        = Entry('self.output/anim/SEQ/shots/SHOT', 'footage')
 
 tpl['output_comp']           = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
 ##tpl['output_comp_sabeltann'] = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
@@ -142,9 +147,14 @@ tpl['output_assetsim'] = tpl['output_assetsim_dir']
 
 tpl['image_sequence_animatic'] = Entry('self.editorial / animatic / image_sequence / SEQ / SEQ_animatic[sep][framenum].[imformat_blast]', 'editorial')
 
-for step in ('animatic','layout','block','anim','sim'):
-	tpl['image_sequence_'+step]    = Entry(('self.shotdir / output_%s / VERSION / '
-	                                        'SHOT_%s_VERSION[sep][framenum].[imformat_blast]') % (step,step), 'render')
+###  output\anim\q014.0\shots\q014.0_s001.0\v001\preview\q014.0_s001.0_anim_v001.00999.jpg"
+##for step in ('animatic','layout','block','anim','sim'):
+##	tpl['image_sequence_'+step]  = Entry(
+##		'self.output_{0} / VERSION / '
+##		'SHOT_{0}_VERSION[sep][framenum].[imformat_blast]'
+##		.format(step),
+##		'render'
+##	)
 
 tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
                                   'SHOT_{step}_VERSION[sep][framenum].[imformat_blast]'), 'render')
@@ -152,7 +162,12 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 ##tpl['image_sequence_anim']     = tpl['image_sequence_block']
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
-tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
+##tpl['image_sequence_layout']      = Entry('self.output_layout/SEQ/shots/SHOT/VERSION/preview/SHOT_layout_VERSION.[framenum].jpg', 'output')
+
+tpl['image_sequence_layout']     = Entry('self.output_layout/VERSION/preview/SHOT_layout_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_block']      = Entry('self.output_block/VERSION/preview/SHOT_block_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_anim']       = Entry('self.output_anim/VERSION/preview/SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
+tpl['image_sequence_cache_anim'] =Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
 tpl['image_sequence_previz']   = Entry('self.output_previz / VERSION / SHOT_previz_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_track']    = Entry('self.output_track / VERSION / SHOT_track_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_anim2d']    = Entry('self.output_anim2d / VERSION / SHOT-{layer}[sep][framenum].[imformat_render]', 'output')

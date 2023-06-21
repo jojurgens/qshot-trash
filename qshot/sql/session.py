@@ -8,6 +8,7 @@ from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any S
 from qshot import loggers, TYPE_CHECKING
 from . import base
 from . import config
+from ._sqlalchemy_imports import SQA_2
 
 if TYPE_CHECKING:
 	import sqlalchemy.engine.base
@@ -68,11 +69,13 @@ def get_engine(database  = _dbconfig.database, # type: str
 			poolclass = QueuePool
 		else:
 			poolclass = None
-
-		engine = sqlalchemy.create_engine(_dbconfig.database_url+CHARSET,
-		                                  echo = echo,
-		                                  poolclass = poolclass,
-		                                  convert_unicode = True)
+		args = {
+			'echo': echo,
+			'poolclass': poolclass,
+		}
+		if not SQA_2:
+			args['convert_unicode'] = True
+		engine = sqlalchemy.create_engine(_dbconfig.database_url+CHARSET, **args)
 	return engine # type: sqlalchemy.engine.base.Engine
 
 

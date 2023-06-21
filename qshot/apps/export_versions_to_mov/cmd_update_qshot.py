@@ -121,7 +121,8 @@ if __name__=='__main__':
 
 	if args.print_env:
 		print('ENVIRONMENT:')
-		pprint.pprint(os.environ.data)
+		os_environ_data = os.environ._data if qshot._PY3 else os.environ.data
+		pprint.pprint(os_environ_data)
 		print('*'*100)
 
 	if args.print_env:

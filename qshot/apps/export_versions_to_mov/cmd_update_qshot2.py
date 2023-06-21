@@ -1,6 +1,5 @@
 from __future__ import print_function
 import os, sys, pprint
-import datetime
 print(sys.executable)
 # -----------------------------------------------------------------------------
 if __name__=='__main__':
@@ -13,9 +12,8 @@ if __name__=='__main__':
 	startup.startup()
 	del imp, startup
 # -----------------------------------------------------------------------------
-##import qshot
-##qshot.wing()
-from qshot.qsix import unicode
+
+import qshot
 import argparse
 from qshot import Path
 
@@ -114,7 +112,8 @@ if __name__=='__main__':
 
 	if args.print_env:
 		print('ENVIRONMENT:')
-		pprint.pprint(os.environ.data)
+		os_environ_data = os.environ._data if qshot._PY3 else os.environ.data
+		pprint.pprint(os_environ_data)
 		print('*'*100)
 
 	if args.print_env:

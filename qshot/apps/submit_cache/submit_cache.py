@@ -49,7 +49,7 @@ def submit_cache(entities, options=None, widget=None, app=None,
 
 	env = qshot.core.support.Environment.get('maya', projectname,
 											 very_stupid_maya_qshot_hack=True)
-	env = os.environ.data.copy()
+	env = (os.environ._data if qshot._PY3 else os.environ.data).copy()
 	import studio.environment.config.packages as pkg
 	reload(pkg)
 	QCACHE = pkg.QCACHE

@@ -86,7 +86,8 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 		#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
 		# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
 		# # This is gonna be a mess
-		if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d'):
+		if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d',
+						 'layout', 'block', 'anim'):
 			LOG.nag2('Cheap vfx/assetsim hack')
 			tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
 
@@ -140,7 +141,8 @@ def get_subdirs(step, renderdir, dirname_match):
 		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 		# NEWS TRUCTURE
-		if step in ('vfx', 'assetsim', 'clothsim', 'hairsim', 'crowdsim'): # dammit, need a config for this!
+		if step in ('vfx', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
+					'layout', 'block', 'anim'): # dammit, need a config for this!
 			subdirs2 = []
 			for subdir in render_subdirs:
 				if (subdir / 'preview').exists():
@@ -301,7 +303,6 @@ def	find_filesystem_versions(step, # type: str
 def extract_filesystem_version(imseqs, # type: list[FileSequence]
 							   step = '',
 							   metadata = None, # type: dict | None
-                               ##version_class=None,
 							   extract_passes = True
 							   ): # list[FilesystemVersion]
 	'''Extracts version from a list of image sequences (``qshot.lib.qpath.file_sequence.FileSequence``),

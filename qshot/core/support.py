@@ -14,15 +14,16 @@ import qshot
 import qshot.constants as c
 
 _PRINT_ERRORS      = True
-_DIE_ON_ALL        = qshot.USERNAME  in ('jo', 'jo.jurgens') and 'master' not in __file__
+_DIE_ON_ALL        = qshot.USERNAME=='jo.jurgens' and 'master' not in __file__
 _DIE_DONT_SWALLOW  = _DIE_ON_ALL
 _DIE_ON_RAISE_HELL = _DIE_ON_ALL and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
-	if sys.version_info.major==3:
-		_original_env = os.environ._data.copy()
-	else:
-		_original_env = os.environ.data.copy()
+	_original_env = (
+		os.environ._data
+		if sys.version_info.major==3
+		else os.environ.data
+	)
 	_original_syspath = sys.path[:]
 
 	@classmethod
@@ -81,14 +82,20 @@ class Environment(object):
 
 	@classmethod
 	def restore(cls):
-		os.environ.data.clear()
-		os.environ.data.update(cls._original_env)
+		os_environ_data = os.environ._data if qshot._PY3 else os.environ.data
+		os_environ_data.clear()
+		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
 
 class Environment2(object):
 	"""The first version of the Environment class is used by the QCache submitter.
 	Here we have a slightly simpler version"""
-	_original_env = (os.environ._data if sys.version_info.major==3 else os.environ.data).copy() # stupid py2/3 incompatibility
+	_original_env = (
+		os.environ._data
+		if sys.version_info.major==3
+		else os.environ.data
+	).copy()
+
 	_original_syspath = sys.path[:]
 
 	def __init__(self, action, projectname, **kwargs):
@@ -118,8 +125,9 @@ class Environment2(object):
 
 	@classmethod
 	def restore(cls):
-		os.environ.data.clear()
-		os.environ.data.update(cls._original_env)
+		os_environ_data = os.environ._data if qshot._PY3 else os.environ.data
+		os_environ_data.clear()
+		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
 
 

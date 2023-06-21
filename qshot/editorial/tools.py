@@ -11,9 +11,6 @@ def find_duplicates(shotlist):
 	duplicates = {}
 	for x in shotlist:
 		edit_in = int(x['edit_in'])
-		if getattr(x, 'id', None) in (31477,31478,30610L):
-			# ignore knerten shots
-			continue
 		if edit_in in by_startframe:
 			duplicates.setdefault(edit_in, [])
 			duplicates[edit_in].append(by_startframe[edit_in])
@@ -53,8 +50,6 @@ def check_cut_duration(projectname):
 def apply_shot_lengths(startframe, shots, preview=False):
 	changes = []
 	for s in shots:
-		frames = s['cut_duration']
-
 		changes.append({
 			'code': s['code'],
 			'cut_duration': s['cut_duration'],

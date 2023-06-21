@@ -247,8 +247,20 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		take a while, so for now, we just run without app on menu in dev mode, and
 		deal with any errors that pop up before completely removing app
 		"""
-		qshot.RAISE_HELL('_menuApp')
-		return self._menuApp
+		#qshot.RAISE_HELL('_menuApp')
+		return qshot.get_app(self)
+
+	@property
+	def _menuApp(self):
+		"""
+		Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
+		That's completely stupid - a menu should just send a signal upstairs or
+		have the required data or callbacks passed to it. Getting rid of this will
+		take a while, so for now, we just run without app on menu in dev mode, and
+		deal with any errors that pop up before completely removing app
+		"""
+		#qshot.RAISE_HELL('_menuApp')
+		return qshot.get_app(self)
 
 	@property
 	def data(self):

@@ -127,10 +127,9 @@ def set_status(event, job, shot_id, version, task, update_qshot=True,
 			qshot.sql.model.commit()
 		qshot_changes['qshot_updated'] = commit
 
-		try:
-			os.environ._data.pop('DONT_SET_USER', None) # py3
-		except AttributeError:
-			os.environ.data.pop('DONT_SET_USER', None) # py2
+
+		os_environ_data = os.environ._data if qshot._PY3 else os.environ.data
+		os_environ_data.pop('DONT_SET_USER', None)
 
 	else:
 		qshot_changes['qshot_updated'] = False

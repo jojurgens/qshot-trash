@@ -131,8 +131,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 					        'conditions': {
 					            'conditions': [['id', 'is', ids]],
 					            'operator': 'and'},
-					        'operator': 'and'}}
-
+					        'operator': 'and'
+						}
+					}
 					self.loadManager.gigaLoad(cond)
 			import qshot.gui.create_entities as cr
 
@@ -164,7 +165,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				import qshot.apps.submit_cache as sub
 				sub.submit_cache(entities, widget=self.widget, **args)
 			except Exception as err:
-				self.app18.window.show_traceback(err, raise_exception=True)
+				self.app18.window.showTraceback(err, raise_exception=True)
 
 		elif what == c.SUBMIT_CACHE_BETA:
 			entities = args.pop('entities', self._pageSelectedEntities())
