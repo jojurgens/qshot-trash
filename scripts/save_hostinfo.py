@@ -12,7 +12,7 @@ else:
 	get_output = subprocess.getoutput
 	from importlib import reload
 
-VERBOSITY = 1
+VERBOSITY = 2
 
 MAC = sys.platform == 'darwin'
 HOSTNAME = socket.gethostname()
@@ -41,12 +41,19 @@ if VERBOSITY:
 DEV = 'dev' in __file__.lower()
 REST = True
 
-package_root = dirname(dirname(__file__))
-if package_root=='':
-	package_root = dirname(os.getcwd())
-deploy_root = dirname(package_root)
-sys.path.insert(0, package_root)
-sys.path.insert(1, deploy_root)
+deploy_root = dirname(dirname(__file__))
+if os.path.exists(deploy_root + '/qshot_deploy.py'):		
+	if deploy_root=='':
+		deploy_root = dirname(dirname(os.getcwd()))
+	sys.path.insert(0, deploy_root)
+	sys.path.insert(1, deploy_root + '/qshot-master')
+else:	
+	package_root = dirname(dirname(__file__))
+	if package_root=='':
+		package_root = dirname(os.getcwd())
+	deploy_root = dirname(package_root)
+	sys.path.insert(0, deploy_root)
+	sys.path.insert(1, package_root)
 
 from qshot.api import execute_query
 from  qshot import database_config
@@ -171,7 +178,7 @@ def run():
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
 		failed = True
-
+		
 	if '-qshot_gui' in sys.argv:
 		try:
 			set_value('qshot_last_launchtime',

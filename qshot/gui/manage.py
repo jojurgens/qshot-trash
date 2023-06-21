@@ -47,11 +47,27 @@ def launch(parent = None,
 		x = _showSplashScreen() # must bind QApp or Qt croaks
 
 	# Run save_hostinfo silently
-	try:
-		subprocess.Popen('%s %s'
-			% (qshot._PYTHON, qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py -qshot_gui'))
-	except Exception as err:
-		print(repr(err))
+##	try:
+##		subprocess.Popen(
+##			'%s %s'% (
+##				qshot._PYTHONW,
+##				qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py -qshot_gui',
+##			),
+##			creationflags=0x08000000,
+##			stdout=subprocess.DEVNULL,
+##			stderr=subprocess.STDOUT
+##		)
+##	except Exception as err:
+##		print(repr(err))
+	#subprocess.Popen(
+	#	'%s %s'% (
+	#		qshot._PYTHONW,
+	#		qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py -qshot_gui',
+	#	),
+	#	creationflags=0x08000000,
+	#	#stdout=subprocess.DEVNULL,
+	#	#stderr=subprocess.STDOUT
+	#)
 
 	global QSHOT_APP_WINDOW
 
@@ -110,6 +126,24 @@ def launch(parent = None,
 		splashscreen.deleteLater()
 
 	QSHOT_APP_WINDOW = [app, gui]
+	
+	from qshot.qt.QtCore import QProcess
+	
+	##def handleOutput(*x):
+	##	print('handleOutput', x)
+	##def handleError(*x):
+	##	print('handleError', x)
+	##def handleFinished(*x):
+	##	print('handleFinished', x)
+		
+	process = QProcess(gui)
+	##process.readyRead.connect(handleOutput)
+	##process.readyReadStandardError.connect(handleError)
+	##process.finished.connect(handleFinished)
+	process.start(
+		qshot._PYTHON, [qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py', '-qshot_gui']
+	)	
+			
 	if show:
 		gui.show()
 

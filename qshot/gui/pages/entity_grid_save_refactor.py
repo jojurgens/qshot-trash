@@ -367,10 +367,7 @@ def saveTask2018(self, args, refreshPage=True):
 
 	if 'status' in args['values']:
 		import qshot.entities.note.create_task_status_notes as crnote
-		crnote.showNoteDialog(parent = self.widget,
-							  entity_type = self.page_type,
+		crnote.showNoteDialog(page=self, 
+							  entities=currentSelection,							  
 							  step = args['step'],
-							  status = args['values']['status'],
-							  entities = args['entities'],
-							  args = args,
-							  currentSelection = currentSelection)
+							  status = args['values']['status'])

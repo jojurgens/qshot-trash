@@ -131,7 +131,7 @@ class DeadJobNoteDialog(CreateTaskStatusNoteDialog):
 						   project = self.shots[0].project,
 						   commit = True)
 
-def showNoteDialog(page, entities, force=False):
+def showNoteDialog(page, entities, step='', status='', force=False):
 	"""
 	Show Note dialog if new status is Rejected, TechFix or Pause
 	"""
@@ -155,9 +155,10 @@ def showNoteDialog(page, entities, force=False):
 	entity_type = entities[0]['entity_type']
 	#if entity_type in ('PlayItem', 'CutItem'):
 	#	entities = [ent['version'] for ent in entities if ent['version']]
-	#	entity_type = 'Version'
-	step   = entities[0]['task']['step']
-	status = entities[0]['task']['status']
+	#	entity_type = 'Version
+	if not step:
+		step   = entities[0]['task']['step']
+		status = entities[0]['task']['status']
 
 	if force or status in _SHOW_DIALOG_WHEN_SETTING_STATUSES:
 		createdNote = _showTaskStatusNotesDialog(page, entity_type, entities,
