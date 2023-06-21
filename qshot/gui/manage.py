@@ -1,6 +1,6 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 import os, sys
+import subprocess
 
 def _showSplashScreen():
 	import _qshot_bootstrap
@@ -45,6 +45,13 @@ def launch(parent = None,
 		   ):
 	if splashscreen is None and 'python' in qshot.EXECUTABLE:
 		x = _showSplashScreen() # must bind QApp or Qt croaks
+
+	# Run save_hostinfo silently
+	try:
+		subprocess.Popen('%s %s'
+			% (qshot._PYTHON, qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py -qshot_gui'))
+	except Exception as err:
+		print(repr(err))
 
 	global QSHOT_APP_WINDOW
 

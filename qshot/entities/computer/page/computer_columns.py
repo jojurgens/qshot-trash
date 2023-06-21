@@ -33,6 +33,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
 			('qshot_master',           'Qshot\nMaster',    'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_35',               'Qshot\nAlpha',     'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
+			('qshot_last_launch',      'Qshot\nLaunched',  'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_last_launchtime',  'Qshot\nLaunch Time','date', EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
 			#('qshot_maya',            'Qshot\nMaya',      'str',   EDIT,       {'columnGroup': 'Pipeline', 'hidden': True}),
 			#('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			#('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
