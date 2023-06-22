@@ -573,7 +573,7 @@ class HotKeys(object):
 			('Ctrl+Alt+Shift+S',  lambda: window.setProject('sabeltann2'), 'Set Project to Sabeltann 2'),
 			('Ctrl+Alt+Shift+P',  lambda: window.setProject('spermageddon'), 'Set Project to Spermageddon'),
 			('Ctrl+Alt+Shift+K',  lambda: window.setProject('kardemommeby'), 'Set Project to Kardemommeby'),
-			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Spermageddon'),
+			('Ctrl+Alt+Shift+H',  lambda: window.setProject('heltsuper'), 'Set Project to Helt Super'),
 
 			('-','-','-'),
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
