@@ -532,7 +532,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def add_reply(self):
 		self._log.info('')
-		self.gui.add_reply_textedit.setFocus(True)
+		self.gui.add_reply_textedit.setFocus()
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
 

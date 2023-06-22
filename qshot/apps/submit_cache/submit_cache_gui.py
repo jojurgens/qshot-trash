@@ -46,7 +46,7 @@ class SubmitCacheDialog(QtGui.QDialog):
 		self.ui.w_qcache_version.currentIndexChanged.connect(self.getCommand)
 		self.ui.w_qcache_version.setEditable(True)
 		self.ui.w_qcache_version.lineEdit().textChanged.connect(self.getCommand)
-		self.ui.w_assets.setFocus(True)
+		self.ui.w_assets.setFocus()
 
 		from .submit_cache import FLAGS
 		for name in FLAGS:

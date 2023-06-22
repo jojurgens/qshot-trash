@@ -176,7 +176,7 @@ def _on_hotkey_pressed(self, hotkey):
 	LOG('')
 	qshot.RAISE_HELL('_on_hotkey_pressed')
 	# Cheap hack to ensure that anything currently being edited is saved
-	self.gui.gridCombo.combo.setFocus(True)
+	self.gui.gridCombo.combo.setFocus()
 	if hotkey=='Ctrl+Left':
 		self.formGrid.selectPrevious()
 	else:
