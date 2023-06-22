@@ -396,7 +396,7 @@ class TaskGroupDefaultList(CategoryList):
 	def _displayValue(self,
 					  data # type: ActivityPanelTaskGroup
 					  ):
-		return '%s (%s)' % (data.label, data.number)
+		return '%s - %s' % (data.number, data.label)
 
 	def _getIcon(self,
 				 data # type: ActivityPanelTaskGroup
