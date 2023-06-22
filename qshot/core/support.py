@@ -20,9 +20,9 @@ _DIE_ON_RAISE_HELL = _DIE_ON_ALL and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
 	_original_env = (
-		os.environ._data
+		os.environ._data.copy()
 		if sys.version_info.major==3
-		else os.environ.data
+		else os.environ.data.copy()
 	)
 	_original_syspath = sys.path[:]
 
@@ -86,7 +86,7 @@ class Environment(object):
 		os_environ_data.clear()
 		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
-
+'''
 class Environment2(object):
 	"""The first version of the Environment class is used by the QCache submitter.
 	Here we have a slightly simpler version"""
@@ -129,7 +129,7 @@ class Environment2(object):
 		os_environ_data.clear()
 		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
-
+'''
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
