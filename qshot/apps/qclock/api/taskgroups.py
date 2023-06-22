@@ -93,7 +93,7 @@ def get_taskgroupdefaults(number):
 	querystr = (
 		'SELECT * FROM TaskGroupDefault'
 		' WHERE category_number=%i AND version > 0'
-		' ORDER BY label  /*@83hd*/' % number
+		' ORDER BY number  /*@83hd*/' % number
 
 	)
 	ballz = execute_query(querystr)
