@@ -332,7 +332,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		if hotkey=='Ctrl+R':
 			self.box.add_reply()
 		if hotkey=='Ctrl+E':
-			self.box.gui.f_subject_edit.setFocus(True)
+			self.box.gui.f_subject_edit.setFocus()
 		if hotkey=='Ctrl+G':
 			self.set_focus_to_grid()
 		if hotkey=='Ctrl+D' and qshot.DEBUGMODE:
