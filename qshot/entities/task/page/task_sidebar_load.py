@@ -290,7 +290,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
 		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
 	if f[c.t_user_tasks_only]:
-		username = qshot.LoggedInUser._userdata['name']
+		username = qshot.LoggedInUser._userdata['shortname']
 		conditions['conditions'].append(['usernames', 'is', [username]])
 		has_filters = True
 	elif f[c.t_users]:
