@@ -5,17 +5,20 @@ from .projects import default_projects # type: ignore
 
 
 
-_GDPR = (
-	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
+SUPERUSERS = [
+	'jo.jurgens', 'raymond.kreppene',
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
 	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',
-	'karl.erlandsen', 'arnt.scheele', 'hans.kristian.lund', 'agnete.thorsheim'
-)
+	'hans.kristian.lund', 'agnete.thorsheim',
+]
+QADMIN = SUPERUSERS + [
+	'arnt.scheele', 'daniel.skovli', 'henrik.linnes',
+	'martin.andersson', 'karl.erlandsen'
+]
 
-
-QPROJECT_HEADER = qshot.USERNAME in _GDPR
+CREATE_ACTIVITIES = QADMIN
+QPROJECT_HEADER = qshot.USERNAME in QADMIN
 QPROJECT_MENU = True # show link to qproject pages in top navbar
-CREATE_ACTIVITIES = _GDPR
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
 
