@@ -11,6 +11,7 @@ SUPERUSERS = [
 	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',
 	'hans.kristian.lund', 'agnete.thorsheim',
 ]
+SUPDADUPAMEGAUSERS = ['jo.jurgens',]
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'daniel.skovli', 'henrik.linnes',
 	'martin.andersson', 'karl.erlandsen'

@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-import time
+from qshot.qsix import basestring
 
 import qshot
 import qshot.icons2 as qicons
@@ -145,10 +145,10 @@ def get_active_users_by_location():
 	users = user_find.CachedQueries()
 
 	imaginary = [usr for usr in users.active
-				 if usr['shortname'] in ('Hes-2d', 'Kajsaedit', 'Kt3_2d',
-										 'Generic freelancer', 'Animera_A',
-										 'Animera_B')
-				 or 'editorial' in usr['shortname'].lower()]
+				 if usr['shortname'] in (
+	                 'Hes-2d', 'Kajsaedit', 'Kt3_2d',
+	                 'Generic freelancer', 'Animera_A', 'Animera_B'
+	             ) or 'editorial' in usr['shortname'].lower()]
 	oslo     = [usr for usr in users.active
 				if str(usr['location']).lower() not in ('external','None')
 				and usr not in imaginary]
@@ -168,6 +168,7 @@ def get_active_users_by_location():
 
 
 class UserListMenu(QtGui.QMenu):
+	"""Used by the (mostly deprecated) login widget, and by task context menus and similar"""
 	userSelectedSignal = QtCore.Signal(object)
 	user = None
 	_populated = False

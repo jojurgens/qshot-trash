@@ -60,6 +60,9 @@ import qshot.gui.header as header
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
+import qshot.gui.widgets.loginWidget as loginWidget
+
+
 
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)

@@ -52,7 +52,9 @@ class VeryNewForm(entity_form.Form):
 							{'_hello': u'dfwpfouwhfeu',
 							 'conditions': [['project_id', 'is', rows[0]['id']]],
 							 'operator': 'all'}]}}
-				self.taskgroupPage._on_sidebar_filters_changed(filters=conditionHack)
+				self.taskgroupPage._on_sidebar_filters_changed(
+					caller='VeryNewForm.loadForm', filters=conditionHack
+				)
 			else:
 				self.taskgroupPage._clearPage()
 

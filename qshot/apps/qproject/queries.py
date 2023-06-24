@@ -173,7 +173,7 @@ SELECT
 
   #swa._softwarename,
   swa.software_id,
-  sw.code AS '_sw)code',
+  sw.code AS 'service.code',
   swa.*
 
 FROM SoftwareAssignment AS swa

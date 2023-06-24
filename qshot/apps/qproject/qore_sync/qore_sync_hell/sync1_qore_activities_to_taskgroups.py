@@ -99,7 +99,7 @@ class SyncParty(object):
                                project = projects.get(ac['project_id']),
                                created_by_str = 'Qore',
                                add_to_session=True)
-                #print(u'\nCREATE NEW: {label}, {created}'.format(**ac))
+                print(u'\nCREATE NEW: {prj} {label}, {created}'.format(prj=projects.get(ac['project_id'])['code'], **ac))
                 tg.__dict__['NEW'] = True
                 NEW.append(tg)
 

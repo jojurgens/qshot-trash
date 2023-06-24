@@ -268,9 +268,9 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				##	self._parent.currentPage().reloadGridFromPage()
 
 		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
-			# gdpr no no!
-			selectUser = qshot.LoggedInUser.name.lower()
-			self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
+			self.loginMenu = loginWidget.UserListMenu(
+				self.centralwidget, selectUser=qshot.LoggedInUser._userdata
+			)
 			self.login_button.setMenu(self.loginMenu)
 			self.loginMenu.userSelectedSignal.connect(onUserSelected)
 			self.login_button.setMenu(self.loginMenu)

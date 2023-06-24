@@ -52,7 +52,6 @@ class QClockWindow(window.FunkyWindow):
 			self.setWindowIcon(qicons.launcher.clock.QIcon)
 		py3 = ' - (Python 3)' if qshot._PY3 else ''
 
-
 		if qshot.REST:
 			url = API_URLS[0]
 		elif qshot.database_config().test_db:
