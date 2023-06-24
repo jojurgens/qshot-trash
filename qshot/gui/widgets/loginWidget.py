@@ -18,19 +18,39 @@ class SelectUserButton(QtGui.QPushButton):
 	"""A button that opens a dropdown menu to select a user."""
 	userSelectedSignal = QtCore.Signal(object)
 
-	def setup(self, selectUser=None):
+	_setupLoginButton = lambda slf, *x, **xx: slf.setup(secret='kjdikdiodik', *x, **xx)
+	def setup(self, selectUser=True, secret='', hohey=False):
 		"""Set up the button with a UserListMenu and connect its signals."""
-		self.menu = UserListMenu(self, selectUser)
-		self.setMenu(self.menu)
-		self.menu.userSelectedSignal.connect(self.userSelected)
-		self.setMenu(self.menu)
-		self._user = None
+		if selectUser=='kjdikdiodik':
+			qshot.RAISE_HELL('secretions')
+			selectUser = secret
+		if not secret:
+			qshot.RAISE_HELL('secretions')
+		if hohey:
+			self.menu = UserListMenu(self, selectUser)
+			self.setMenu(self.menu)
+			self.menu.userSelectedSignal.connect(self.userSelected)
+			self.setMenu(self.menu)
+		if qshot.LoggedInUser._userdata['code'] == 'unknown_user':
+			self.setText('Not Logged In')
+			self.setStyleSheet('color:red')
+ 		self._user = None
 		if selectUser:
-			self.userSelected(self.menu.user, True)
+			if hohey:
+				self.userSelected(self.menu.user, True)
+			else:
+				self.userSelected(qshot.LoggedInUser._userdata, True)
+		else:
+			# rendundant after we disallowed Unknown User
+			qshot.RAISE_HELL('selectUser is None')
+			_setUserToolTip(self)
+
+		self.setFlat(True)
 
 	def userSelected(self, user, blockSignals=False):
 		"""Set the button text and emit the userSelectedSignal."""
 		self.setText(user['name'])
+		_setUserToolTip(self)
 		self.userSelectedSignal.emit(user)
 		self._user = user
 
@@ -44,13 +64,14 @@ class SelectUserButton(QtGui.QPushButton):
 
 	def _cycleUsers(self, direction):
 		"""Cycle to the next or previous user in the list."""
-		# Get the list of all users from the UserListMenu.
-		allUsers = self.menu._users['all'][1]
-		# Find the position of the current user in the list.
-		currentUserPos = allUsers.index(self._user)
-		# Calculate the position of the next or previous user.
-		goToUser = allUsers[currentUserPos+direction]
-		self.userSelected(goToUser)
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
+			# Get the list of all users from the UserListMenu.
+			allUsers = self.menu._users['all'][1]
+			# Find the position of the current user in the list.
+			currentUserPos = allUsers.index(self._user)
+			# Calculate the position of the next or previous user.
+			goToUser = allUsers[currentUserPos+direction]
+			self.userSelected(goToUser)
 
 	def setPreviousUser(self):
 		"""Cycle to the previous user in the list."""
@@ -60,7 +81,6 @@ class SelectUserButton(QtGui.QPushButton):
 		"""Cycle to the next user in the list."""
 		self._cycleUsers(1)
 
-
 class LoginButton(SelectUserButton):
 	def setup(self, selectUser=None):
 		selectUser = selectUser or qshot.LoggedInUser.name.lower()
@@ -69,9 +89,11 @@ class LoginButton(SelectUserButton):
 	def userSelected(self, user, blockSignals=False):
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.setStyleSheet('''QPushButton{color:rgb(50,50,50);
-			                                  background-color: transparent;}
-			                      QPushButton:hover{color:orange;}''')
+			self.setStyleSheet('''
+			    QPushButton{color:rgb(50,50,50);
+			        background-color: transparent;}
+			        QPushButton:hover{color:orange;}
+			''')
 			self.setText(qshot.LoggedInUser.name.capitalize())
 
 			# Ask daddy to change page that depends on which user is selected
@@ -84,6 +106,36 @@ class LoginButton(SelectUserButton):
 
 		#self.mainWindow.gui.set_note_count()
 		self.userSelectedSignal.emit(user)
+
+
+def _setUserToolTip(widget):
+	try:
+		user = qshot.LoggedInUser._userdata
+		widget.setToolTip(
+	        '<table>'
+	        u'<tr><td><b>Name:</b>         </td><td>{name}</td></tr>'
+	        u'<tr><td><b>Login:</b>        </td><td>{login}</td></tr>'
+	        u'<tr><td><b>Mail:</b>         </td><td>{email}</td></tr>'
+	        u'<tr><td><b>Gui Name:</b> </td><td>{shortname}</td></tr>'
+	        u'<tr><td><b>Id:</b>           </td><td>{id}</td></tr>'
+	        '</table>'
+	        .format(**user)
+	    )
+	except:
+		qshot.report_exception()
+
+##def _setupLoginButton(button, # type: SelectUserButton
+##                      callback, # type: callable
+##                      where=''):
+##	qshot.LoggedInUser._get_user()
+##	user = qshot.LoggedInUser._userdata
+##	if user['login'] in qshot.config.SUPERUSERS:
+##		button._setupLoginButton(user['login'], hohey=where=='qclock')
+##		button.userSelectedSignal.connect(callback)
+##		button.userSelectedSignal.connect(callback)
+##	else:
+##		button._setupLoginButton(user['login'], hohey=False)
+
 
 
 def get_active_users_by_location():

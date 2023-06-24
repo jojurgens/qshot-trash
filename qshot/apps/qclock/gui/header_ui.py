@@ -156,8 +156,6 @@ class Ui_Form(object):
 		self.helpButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
 		self.helpButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
 		self.helpButton.setText(_translate("Form", "Help", None))
-		self.userCombo.setToolTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
-		self.userCombo.setStatusTip(_translate("Form", "Select yourself here if QClock has failed to log you in", None))
 		self.reloadButton.setToolTip(_translate("Form", "Reload list of hour entries", None))
 		self.reloadButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
 		self.reloadButton.setText(_translate("Form", "Reload", None))

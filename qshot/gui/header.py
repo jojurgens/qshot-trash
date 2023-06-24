@@ -14,13 +14,13 @@ import qshot.gui.custom_pages as custom_pages
 import qshot.gui.info as info
 import qshot.gui.menus as menus
 import qshot.gui.misc as misc
-import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.style as qtstyle
 import qshot.qt.widgets
+import qshot.gui.widgets.loginWidget as loginWidget
 from qshot.apps import qproject
 from qshot import Path
 from qshot import loggers
@@ -37,7 +37,7 @@ LOG = loggers.getLogger(__name__)
 _STUPID_CSS_CRAP = False
 _DISABLE_HEADER_ON_PAGE_SWITCH = False
 
-_debugButtons = qshot.DEBUGMODE
+_debugButtons = False
 _moreDebugButtons = False
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
@@ -246,47 +246,38 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 	"""
 
 	def _setupLoginButton(self):
-		selectUser = qshot.LoggedInUser.name.lower()
-		LOG.nag('Set user to %s' % selectUser)
-		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
-		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.userSelectedSignal.connect(self._onUserSelected)
-		self.login_button.setMenu(self.loginMenu)
-		self._onUserSelected(self.loginMenu.user, True)
+		def onUserSelected(user, blockSignals=False):
+			LOG.debug(unicode(user))
+			#self.signal_command.emit('showPopupThing',
+			#		                 {'message': 'You have received a new note',
+			#		                  'timeout': 6000,
+			#		                  'closable': True})
+			if user:
+				user = qshot.LoggedInUser.set_user(user)
+				username = user.shortname.capitalize()
 
-	def _onUserSelected(self, user, blockSignals=False):
-		LOG.debug(unicode(user))
-		#self.signal_command.emit('showPopupThing',
-		#		                 {'message': 'You have received a new note',
-		#		                  'timeout': 6000,
-		#		                  'closable': True})
-		if user:
-			user = qshot.LoggedInUser.set_user(user)
-			username = user.shortname.capitalize()
+				self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
+				self.login_button.setText(username)
 
-			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
-			self.login_button.setText(username)
-			try:
-				self.login_button.setToolTip(('<table>'
-				                              u'<tr><td><b>Name:</b>         </td><td>{name}</td></tr>'
-					                          u'<tr><td><b>Login:</b>        </td><td>{login}</td></tr>'
-					                          u'<tr><td><b>Mail:</b>         </td><td>{email}</td></tr>'
-					                          u'<tr><td><b>Gui Name:</b> </td><td>{shortname}</td></tr>'
-					                          u'<tr><td><b>Id:</b>           </td><td>{id}</td></tr>'
-				                              '</table>').format(**user.__dict__))
-			except Exception as err:
-				self.login_button.setToolTip(repr(err))
+				font = self.login_button.font()
+				fontMetrics = QtGui.QFontMetrics(font)
+				textWidth = fontMetrics.width(username)
+				self.login_button.setMinimumWidth(50+textWidth)
+				loginWidget._setUserToolTip(self.login_button)
+				##if self._parent.currentPage().page_type in ('Note', 'Task'):
+				##	self._parent.currentPage().reloadGridFromPage()
 
-			font = self.login_button.font()
-			fontMetrics = QtGui.QFontMetrics(font)
-			textWidth = fontMetrics.width(username)
-			self.login_button.setMinimumWidth(50+textWidth)
+		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+			# gdpr no no!
+			selectUser = qshot.LoggedInUser.name.lower()
+			self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
+			self.login_button.setMenu(self.loginMenu)
+			self.loginMenu.userSelectedSignal.connect(onUserSelected)
+			self.login_button.setMenu(self.loginMenu)
+			onUserSelected(self.loginMenu.user, True)
+		else:
+			onUserSelected(qshot.LoggedInUser.user)
 
-			# ask daddy to change page that depends on which user is selected
-			# TODO: Use signal
-			if not blockSignals:
-				if self._parent.currentPage().page_type in ('Note', 'Task'):
-					self._parent.currentPage().reloadGridFromPage()
 
 	def _addButtons(self):
 		def button(icon, tip, clicked, objectName='', fixedSize=None, **kwargs):

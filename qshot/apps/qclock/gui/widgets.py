@@ -10,6 +10,7 @@ from qshot.qt import QtGui as qtg, QtCore as qtc, QtWidgets as qtw, Qt # type: i
 from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
+from qshot.gui.widgets import loginWidget
 
 from . import header_ui
 if qshot.TYPE_CHECKING:
@@ -95,15 +96,13 @@ class Header(qtw.QWidget):
 		self.ui.helpButton.clicked.connect(
 		    lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
 
-		self.ui.userCombo.setup(user['login'])
-		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
-		#if qshot.config._GDPR:
-		#    self.ui.userCombo.setup(user['login'])
-		#    self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
-		#else:
-		#    self.ui.userLabel = UserLabel(self)
-		#    self.ui.horizontalLayout_2.addWidget(self.ui.userLabel)
-		#    self.ui.userCombo.hide()
+		self.ui.userCombo._setupLoginButton()
+		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
+			self.ui.userCombo._setupLoginButton(hohey=True)
+			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
+		else:
+			self.ui.userCombo._setupLoginButton()
 
 	def propsChanged(self, props):
 		#LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
