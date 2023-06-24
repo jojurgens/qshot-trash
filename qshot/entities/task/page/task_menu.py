@@ -225,6 +225,9 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
 
+		if qshot.LoggedInUser._userdata['code'] in ('unknown_user', ''):
+			self.setDisabled(True)
+
 
 	def showHistoryWindow(self):
 		from qshot.apps.history import showEntityHistoryDialog

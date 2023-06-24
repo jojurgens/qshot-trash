@@ -30,6 +30,9 @@ def APP_save(self,
              **kwargs):
 	kwargs = dict((k,v) for k, v in kwargs.items() if v != NULL)
 
+	if qshot.LoggedInUser._userdata['code']=='unknown_user':
+		raise Exception('Unknown user')
+
 	caller = " - caller: '%s'" if caller else ''
 	if save_reply:
 		self._log.debug(u'Save reply on note {id}{caller}'.format(**locals()))

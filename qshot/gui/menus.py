@@ -192,6 +192,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self.add_items()
 		self.add_items_last()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 		self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 
 	##@property

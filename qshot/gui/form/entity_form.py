@@ -278,6 +278,9 @@ class FormWidget(qg.QFrame):
 		self._connectWidgetsToSave()
 		self._adjustWidgets()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 	def build(self, uiClass):
 		self.gui = uiClass()
 		self.gui.setupUi(self)

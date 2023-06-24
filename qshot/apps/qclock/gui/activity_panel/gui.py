@@ -54,6 +54,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		if build:
 			self.build()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 	def build(self):
 		self.buildWidgets()
 		self.buildLayout()
