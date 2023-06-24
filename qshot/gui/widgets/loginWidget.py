@@ -266,45 +266,21 @@ class _DataLoader(loader.LoaderThread):
 			item.setData(ent['name'], constants.LONG_NAME_ROLE)
 			self._model.appendRow(item)
 
+def unknownUserWarning(parent):
+	if qshot.LoggedInUser.name == 'Unknown User':
+		QtGui.QMessageBox.warning(
+	        parent, 'Unknown user',
+	        "Could not find a user in Qshot named '%s'. You will not be able to"
+	        " save any data in Qshot. Please contact Pipe/IT."
+	        % qshot.USERNAME
+	    )
+		try:
+			import socket
+			raise Exception('Unknown user: %s on %s' % qshot.USERNAME, socket.gehostname())
+		except:
+			qshot.report_exception()
 
-class LoginDialog(QtGui.QDialog):
-	userSelectedSignal = QtCore.Signal(object)
-	def __init__(self, parent):
-		super(LoginDialog, self).__init__(parent)
-		self.user = None
-		self.mainLayout = QtGui.QVBoxLayout(self)
 
-		self.label = QtGui.QLabel('Gotta log in, yo')
-		self.button = SelectUserButton(self)
-		self.button.userSelectedSignal.connect(self._userSelected)
-		self.button.setup()
-		self.okButton = QtGui.QPushButton('Ok')
-		self.okButton.clicked.connect(self.accept)
-		self.mainLayout.addWidget(self.label)
-		self.mainLayout.addWidget(self.button)
-		self.mainLayout.addWidget(self.okButton)
-		self.setLayout(self.mainLayout)
-
-		self.setWindowFlags(self.windowFlags() & ~Qt.WindowCloseButtonHint);
-
-	def _userSelected(self, user):
-		self.user = user
-
-	def accept(self):
-		if not self.user:
-			self.label.setText('Dude, come on')
-		else:
-			self.userSelectedSignal.emit(self.user)
-			self.okImHappy = True
-			self.close()
-
-	def closeEvent(self, event, force=False):
-		if not self.user:
-			self.label.setText('Seriously, how hard can it be')
-		if hasattr(self, 'okImHappy'):
-			super(LoginDialog, self).closeEvent(event)
-		else:
-			event.ignore()
 
 def _demo(what='button', exec_=True):
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

@@ -22,6 +22,7 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
 from qshot.lib.qdebug.widgets import showTracebackDialog
 from qshot.lib.daniels_funky_wrapper import API_URLS
+from qshot.gui.widgets import loginWidget
 
 from .. import app as qclock_app
 from ..config import constants as const
@@ -77,6 +78,8 @@ class QClockWindow(window.FunkyWindow):
 				self.newGui = self._setupQshotFrame(panels.ShinyNewGui,
 													self.mainLayout)
 				self.mainLayout.addWidget(self.newGui)
+
+		loginWidget.unknownUserWarning(self)
 
 	def _buildHeader(self):
 		header = widgets.Header(self, self.app.user, self.app.date)
