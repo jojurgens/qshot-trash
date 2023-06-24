@@ -141,13 +141,15 @@ class _TaskSummaryMenu_base(object):
 
 
 		for usr in task_users:
-			action = qth.makeAction(parent,
-			                        usr['shortname'],
-			                        lambda x, id=usr['id']: self.emit_signal('artist', id),
-			                        qicons.shotgun.HumanUser)
+			qth.makeAction(parent,
+						   usr['shortname'],
+						   lambda x, id=usr['id']: self.emit_signal('artist', id),
+						   qicons.shotgun.HumanUser)
 
 		parent.addSeparator()
-		active_users_subMenu = loginWidget.UserListMenu(self)#QtGui.QMenu(parent)
+		active_users_subMenu = loginWidget.UserListMenu(
+			self, selectUser=task_users[0] if task_users else None
+		) # multitask
 		active_users_subMenu.setTitle('Assign User')
 		active_users_subMenu.userSelectedSignal.connect(
 			lambda usr: self.emit_signal('artist', usr['id'])
@@ -225,7 +227,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
 
-		if qshot.LoggedInUser._userdata['code'] in ('unknown_user', ''):
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
 			self.setDisabled(True)
 
 

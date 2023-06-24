@@ -19,31 +19,33 @@ class SelectUserButton(QtGui.QPushButton):
 	userSelectedSignal = QtCore.Signal(object)
 
 	_setupLoginButton = lambda slf, *x, **xx: slf.setup(secret='kjdikdiodik', *x, **xx)
-	def setup(self, selectUser=True, secret='', hohey=False):
+
+	def setup(self, selectUser=None, secret='', hohey=False):
 		"""Set up the button with a UserListMenu and connect its signals."""
 		if selectUser=='kjdikdiodik':
 			qshot.RAISE_HELL('secretions')
 			selectUser = secret
 		if not secret:
 			qshot.RAISE_HELL('secretions')
+		if not selectUser:
+			selectUser = qshot.LoggedInUser._userdata
+		else:
+			self
+
 		if hohey:
 			self.menu = UserListMenu(self, selectUser)
 			self.setMenu(self.menu)
 			self.menu.userSelectedSignal.connect(self.userSelected)
 			self.setMenu(self.menu)
-		if qshot.LoggedInUser._userdata['code'] == 'unknown_user':
+
+		self._user = None
+		if selectUser['code']=='unknown_user':
 			self.setText('Not Logged In')
 			self.setStyleSheet('color:red')
- 		self._user = None
-		if selectUser:
-			if hohey:
-				self.userSelected(self.menu.user, True)
-			else:
-				self.userSelected(qshot.LoggedInUser._userdata, True)
+		elif hohey:
+			self.userSelected(self.menu.user, True)
 		else:
-			# rendundant after we disallowed Unknown User
-			qshot.RAISE_HELL('selectUser is None')
-			_setUserToolTip(self)
+			self.userSelected(selectUser, True)
 
 		self.setFlat(True)
 
@@ -176,16 +178,16 @@ class UserListMenu(QtGui.QMenu):
 		self.setObjectName('UserListMenu')
 		self.user = None
 		self._selectUser = selectUser
+		if selectUser and isinstance(selectUser, basestring):
+			qshot.RAISE_HELL('yeah, okay')
 
 		entries, mainUsers = self.getUsers()
 
-		#if not QtGui.qt5:
 		self.omnibar = self._buildOmniBar( mainUsers + entries['external'][1])
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		entries, mainUsers
 		self.populate(entries, mainUsers)
 
 	def getUsers(self):
@@ -241,28 +243,31 @@ class UserListMenu(QtGui.QMenu):
 				continue
 			ac = qth.makeAction(menu, usr['name'],
 			                    lambda x, u=usr: self.userSelectedSignal.emit(u),
-			                    qicons.shotgun.HumanUser,
-			                    checkable=False)
-			if usr['login'] and selectUser and usr['login'].lower()==selectUser.lower():
-				ac.setChecked(True)
-				self.user = usr
-				self.userSelectedSignal.emit(usr)
-				#foundUser = True
-			elif usr['shortname'] and usr['shortname'].lower()==selectUser:
-				ac.setChecked(True)
-				self.user = usr
-				self.userSelectedSignal.emit(usr)
-				#foundUser = True
+			                    #qicons.shotgun.HumanUser,
+			                    checkable=True)
+			if selectUser:
+				if ('login' in usr
+					and 'login' in selectUser
+					and usr['login'].lower()==selectUser['login'].lower()):
+					ac.setChecked(True)
+					self.user = usr
+					self.userSelectedSignal.emit(usr)
+				if ('shortname' in usr
+					and 'shortname' in selectUser
+					and usr['shortname'].lower()==selectUser['shortname'].lower()):
+					ac.setChecked(True)
+					self.user = usr
+					self.userSelectedSignal.emit(usr)
 
-		# @340948 cheap hack for errors with shortname not matching login name
-		if selectUser and not self.user:
-			for usr in users:
-				if usr and usr['login']:
-					if selectUser.lower()=='birtles' and usr['id']==216:
-						# Why so much truble with Birtles?
-						self.user = usr
-					elif usr['login'] and usr['login'].lower()==selectUser:
-						self.user = usr
+			## @340948 cheap hack for errors with shortname not matching login name
+			#if selectUser and not self.user:
+			#	for usr in users:
+			#		if usr and usr['login']:
+			#			if selectUser.lower()=='birtles' and usr['id']==216:
+			#				# Why so much truble with Birtles?
+			#				self.user = usr
+			#			elif usr['login'] and usr['login'].lower()==selectUser:
+			#				self.user = usr
 
 	def showEvent(self, e):
 		if not self._users:
