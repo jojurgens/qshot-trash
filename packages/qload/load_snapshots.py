@@ -1,0 +1,125 @@
+"""
+Load methods for projects that use the new 2023 template, starting with Sabeltann2.
+Spermageddon, Bukkene and older use the use the old 2020 template
+"""
+from qshot.qsix import basestring, map2
+from random import randint
+import json
+
+try:
+	import qtemplates
+except:
+	from qshot.lib import qtemplates
+
+import qshot
+from qshot import api
+import qshot.sql.model as m
+from qshot import constants as qc
+from qshot import icons2 as qicons
+from qshot import loggers, Path
+from qshot.config.tasks.step import STEPS3
+from qshot.qt import QtGui, Qt
+
+from . import CHECK_FILE, SCAN_SNAPSHOT_DIR
+from . import constants as c
+from . import lib
+from . import publish_scratch
+from . import requests
+from .paths import AssetVariation, AssetMissingVariation
+from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
+
+LOG = loggers.getLogger(__name__)
+
+
+
+if 1:
+	def loadSnapshotList(sourceData, # type: AssetVariation | str
+						 just_the_path=False,
+	                     fuckingHackOhMyGod=None, # type: int
+						 map_entity=None # type: bool
+						 ):
+		path_full = None
+
+		if isinstance(sourceData, basestring):
+			qshot.RAISE_HELL('sourceData is str')
+			path_full = sourceData
+		else:
+			path_full = sourceData['full_path']
+
+		path_full = Path(path_full).fslash
+		if path_full.isfile():
+			path_full = path_full.parent
+		LOG.debug('loadSnapshotList for "%s"' % path_full)
+
+		# Find all PublishEvents for given file, filtering by full path
+		publishevents = requests.publishevents_by_path(path_full)
+
+		# infinite recurse on extract() - never mind
+		if publishevents:
+			if isinstance(publishevents[0], m.PublishEvent):
+				qshot.RAISE_HELL('PublishEvent is sql record')
+				publishevents = [x.__dict__.copy() for x in publishevents]
+			elif not isinstance(publishevents[0], dict):
+				publishevents = [x.DATA for x in publishevents]
+
+		filename = Path(sourceData['dev_path']).name
+		snapshotdir = Path(path_full, '_snapshots', filename)
+		if not snapshotdir.exists():
+			snapshotdir = snapshotdir.replace('/_snapshots', 'snapshots')
+
+		registered_snapshots = [
+			Path(path_full, publishevent['snapshot_dir'])
+			for publishevent in publishevents
+			]
+
+		snapshots = []
+		already_registered = []
+		if snapshotdir.exists():
+			snapshotdir_contents = snapshotdir.listdir()
+
+			for thing in snapshotdir_contents:
+				if thing.isfile():
+					continue
+				elif Path(thing, filename).exists():
+					if thing in registered_snapshots:
+						#print('Already registered: %s' % thing)
+						already_registered.append(thing)
+					else:
+						snapshots.append(thing)
+		if snapshots:
+			print('Fond %i orphaned snapshots' % len(snapshots))
+		if already_registered:
+			print('Fond %i already registered publishevents' % len(already_registered))
+
+		for x in publishevents:
+			x['entity_type'] = 'PublishEvent'
+			#x['PROJECTFILE_WHORE_HACK'] = sourceData
+			#x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
+
+			#for pub in publishevents:
+
+		publishevents2 = [pub for pub in publishevents]
+		for snap in snapshots:
+			screengrab = Path(snap, 'screengrab.png')
+			if screengrab.exists():
+				thumbnail = json.dumps({
+					'JSON': True,
+					'thumbnail_path': screengrab,
+					'thumbnail_sizes': [[320, 180]]
+				})
+			else:
+				thumbnail = ''
+			publishevents2.append({
+				'entity_type': 'PublishEvent',
+				'code': snap.name,
+				'id': id(snap),
+				'path_full': path_full,
+				'snapshot_dir': snap.replace(path_full, ''),
+				'snapshot_dir_full_path': Path(path_full, snap.replace(path_full, '')),
+				'message': 'Snapshot',
+				'created_at': Path(snap, filename).created().datetime,
+				'created_by_str': 'Unknown User',
+				'_thumbnail': thumbnail
+			})
+			#Path(path_full, snap.replace(path_full, '')).isdir()
+		return publishevents2

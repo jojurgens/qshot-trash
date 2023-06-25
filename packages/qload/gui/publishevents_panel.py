@@ -116,14 +116,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##                icon = qicons.qshot.maya3_open)
 
 	def _openDir(self):
-		ents = self.selectedEntities()
 		folders = []
 		for ent in self.selectedEntities(): # ent = self.selectedEntities()[0]
 			try:
-				snap_path = Path(self._menuApp.context.path).parent / ent['snapshot_dir']
+				folders.append(ent['snapshot_dir_full_path'])
 			except:
-				snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
-			folders.append(snap_path)
+				try:
+					snap_path = Path(self._menuApp.context.path).parent / ent['snapshot_dir']
+				except:
+					snap_path = Path(ent['path_full']).parent /  ent['snapshot_dir']
+				folders.append(snap_path)
 		for f in folders:
 			if f.isdir():
 				Path(f).startfile()

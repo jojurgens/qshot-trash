@@ -133,8 +133,6 @@ class ThumbnailDelegate(QtGui.QItemDelegate):
 		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
 		super(ThumbnailDelegate, self).paint(painter, option, index)
 
-		m = index.model()
-		column = index.column()
 		rowId = self.parent().model().data(index, Qt.UserRole)
 		data = self.parent()._rows[rowId]
 
@@ -148,7 +146,10 @@ class ThumbnailDelegate(QtGui.QItemDelegate):
 			pth = publish_scratch._DEFAULT_THUMBNAIL['thumbnail_path']
 
 		with qshot.qt.PainterSaveRestore(painter):
-			pixmap = QtGui.QPixmap(pth)
+			if pth.lower().endswith('.png'):
+				pixmap = QtGui.QPixmap(pth, 'wat_da_foook')
+			else:
+				pixmap = QtGui.QPixmap(pth)
 			painter.drawPixmap(option.rect, pixmap)
 
 	def sizeHint(self, option, index):

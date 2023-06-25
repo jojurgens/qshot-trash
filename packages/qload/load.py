@@ -1,4 +1,4 @@
-from qshot.qsix import basestring, map2
+from qshot.qsix import basestring, map2, reload
 from random import randint
 
 try:
@@ -15,7 +15,7 @@ from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 
-from . import CHECK_FILE
+from . import CHECK_FILE, SCAN_SNAPSHOT_DIR
 from . import constants as c
 from . import lib
 from . import publish_scratch
@@ -258,6 +258,11 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None, map_entity=None):
+		if SCAN_SNAPSHOT_DIR:
+			from . import load_snapshots
+			reload(load_snapshots)
+			return load_snapshots.loadSnapshotList(sourceData, just_the_path,
+												   fuckingHackOhMyGod, map_entity)
 		publishevents1 = []
 		dirpath_relative = None
 		path_full = None
