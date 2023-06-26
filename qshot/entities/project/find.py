@@ -63,10 +63,10 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 			clauses, text = [], filters['text_search'].replace('*', '%')
 			searchcolumns = ('name', 'brand', 'path_root', 'code') # dbconfig
 			if len(text)<3:
-				clauses.append(m.Project.name.like('{0}%'.format(text)))
+				clauses.append(m.Project.name.like(u'{0}%'.format(text)))
 			else:
 				for k in searchcolumns:
-					clauses.append(getattr(m.Project, k).like('%{0}%'.format(text)))
+					clauses.append(getattr(m.Project, k).like(u'%{0}%'.format(text)))
 			expressions.append(or_(*clauses))
 
 	func = api._fnd if map_entity else api._gui_find

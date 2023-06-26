@@ -124,6 +124,9 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 		'path_base': []
 	} # type: dict[str, api.VersionEntity]
 	for v in versions:
+		if v.seqname=='q901.1' and v.projectname=='heltsuper':
+			# too much trouble with this seq
+			continue
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
@@ -429,7 +432,9 @@ def run(project, steps=None, seqs='', shots='', versions='',
 
 		for i, v in enumerate(submit_versions):
 			if run_local:
-				v = {'id': v.id}
+				# Throw away the SqlA object, since this may be a long running process
+				# where the database connection is recycled
+				v = {'id': v.id, 'projectname': v.projectname}
 				qshot.sql.helpers.replace_sessions()
 
 			if batchname_override:
@@ -437,7 +442,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 			else:
 				batch_name = (
 					'{prj}: version_mov ({date}){batch_suffix}'
-					.format(prj = v.projectname,
+					.format(prj = v['projectname'],
 							date = datetime.now().strftime('%b %d %H:00'),
 							batch_suffix = (' # %s' % batch_suffix) if batch_suffix else '')
 				)

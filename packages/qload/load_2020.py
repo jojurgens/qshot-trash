@@ -187,43 +187,6 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 			f['thumbnail'] = MISSING_FILES_THUMBNAIL
 
 if 1:
-	def loadSnapshotList(sourceData, just_the_path=False,
-	                     fuckingHackOhMyGod=None, map_entity=None):
-		path_full = None
-
-		if isinstance(sourceData, basestring):
-			path_full = sourceData
-		else:
-			path_full = sourceData['full_path']
-
-		path_full = Path(path_full).fslash
-		if path_full.isfile():
-			path_full = path_full.parent
-		LOG.debug('loadSnapshotList for "%s"' % path_full)
-
-		#publishevents2 = m.PublishEvent.find(#    m.PublishEvent.path_full.like('%s%%' % path_full))
-		publishevents = requests.publishevents_by_path(path_full)
-
-		# infinite recurse on extract() - fuck it
-		if publishevents:
-			if isinstance(publishevents[0], m.PublishEvent):
-				qshot.RAISE_HELL('PublsihEvent is sql record')
-				publishevents = [x.__dict__.copy() for x in publishevents]
-			elif not isinstance(publishevents[0], dict):
-				publishevents = [x.DATA for x in publishevents]
-
-		for x in publishevents:
-			x['entity_type'] = 'PublishEvent'
-			x['PROJECTFILE_WHORE_HACK'] = sourceData
-			x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
-		return publishevents
-		#-----------------------------------------------------------------------
-		##""" HACKY CODE ALERT - PublishEvents sorting"""
-		### `code` column is replaced with a number counting from newest record and down
-		### worst hack of the week, to get sorting to work
-		##shatapp = dict((x['sourcefile_date'], x) for x in publishevents)
-		###-----------------------------------------------------------------------
-
 	def load_assetlist(self, projectname, show_quicklinks=True):
 		LOG.info("AssetTocWidget.load('%s')" % projectname)
 

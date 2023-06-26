@@ -274,21 +274,28 @@ class ProjectMenu(QtGui.QMenu):
 			else:
 				add_action(self, parent, prj)
 
+	_nikolinErrorOhNo = False
 	def _getIcon(self, prj):
 		# move up to NicelySortedProjects
-		icon =  api.project.get_project_icon(prj)
-		if not icon:
-			if prj['department']==2: # drama
-				return qicons.Icon(self._projectTypes['Short Film']['icon'])
-			elif prj['department']==2: # xtnd
-				return qicons.Icon(self._projectTypes['Commercial']['icon'])
-			elif prj['department']==1: # drift
-				return qicons.Icon(self._projectTypes['Qvisten']['icon'])
-			else:
-				return qicons.Icon(self._projectTypes['Web/App']['icon'])
-
-
-		return icon
+		try:
+			icon =  api.project.get_project_icon(prj)
+			if not icon:
+				if prj['department']==2: # drama
+					return qicons.Icon(self._projectTypes['Short Film']['icon'])
+				elif prj['department']==2: # xtnd
+					return qicons.Icon(self._projectTypes['Commercial']['icon'])
+				elif prj['department']==1: # drift
+					return qicons.Icon(self._projectTypes['Qvisten']['icon'])
+				else:
+					return qicons.Icon(self._projectTypes['Web/App']['icon'])
+			return icon
+		except:
+			if not self._nikolinErrorOhNo:
+				try:
+					raise RuntimeError("Get project icon - department missing")
+				except:
+					qshot.report_exception()
+				self._nikolinErrorOhNo = True
 
 	def _projectSelected(self, project, icon):
 		LOG.debug('Selected %s' % _projectText(project))

@@ -17,6 +17,9 @@ API_ASSERT = False
 CHECK_FILE = True
 SHOW_SUBTABS = True
 QGRID = 'whenVisible' # crash galore in Maya
+
+SCAN_SNAPSHOT_DIR = True
+
 # Just to be on the safe side...
 try:
 	import studio
