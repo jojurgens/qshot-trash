@@ -12,7 +12,7 @@ else:
 	get_output = subprocess.getoutput
 	from importlib import reload
 
-VERBOSITY = 2
+VERBOSITY = 1
 
 MAC = sys.platform == 'darwin'
 HOSTNAME = socket.gethostname()
@@ -42,12 +42,12 @@ DEV = 'dev' in __file__.lower()
 REST = True
 
 deploy_root = dirname(dirname(__file__))
-if os.path.exists(deploy_root + '/qshot_deploy.py'):		
+if os.path.exists(deploy_root + '/qshot_deploy.py'):
 	if deploy_root=='':
 		deploy_root = dirname(dirname(os.getcwd()))
 	sys.path.insert(0, deploy_root)
 	sys.path.insert(1, deploy_root + '/qshot-master')
-else:	
+else:
 	package_root = dirname(dirname(__file__))
 	if package_root=='':
 		package_root = dirname(os.getcwd())
@@ -71,8 +71,10 @@ def _get_traceback():
 
 def get_rv_version():
 	if not MAC:
-		versionfile = [f for f in os.listdir(r'C:\qvisten_pipeline\programfiles\rv')
-					   if f.startswith('version')]
+		versionfile = [
+			f for f in os.listdir(r'C:\qvisten_pipeline\programfiles\rv')
+			if f.startswith('version')
+		]
 		if versionfile:
 			version = versionfile[0][8:].replace('.rv', '')
 		else:
@@ -135,8 +137,13 @@ def get_maya_version():
 
 def set_value(column, value, sql=False):
 	if REST and not sql:
-		request('qclock/qshot/save_hostinfo',
-				hostname=HOSTNAME, column=column, value=value, echo=VERBOSITY > 1)
+		request(
+			'qclock/qshot/save_hostinfo',
+			hostname=HOSTNAME,
+			column=column,
+			value=value,
+			echo=VERBOSITY > 1
+		)
 	else:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
@@ -157,7 +164,8 @@ def run():
 		print('')
 	# get_envvar_paths Must run as logged in user for this to make sense. Better to use Qtray maybe
 	failed = False
-	for func in (get_qshot_version,
+	for func in (
+		get_qshot_version,
 				 get_rv_version,
 				 get_python_deploy,
 				 get_maya_version,
@@ -178,13 +186,14 @@ def run():
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
 		failed = True
-		
+
 	if '-qshot_gui' in sys.argv:
 		try:
-			set_value('qshot_last_launchtime',
-					  dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-					  sql=True)
-			set_value('qshot_last_launch', qshot.__version__, sql=True)
+			set_value(
+				'qshot_last_launchtime',
+				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+			)
+			set_value('qshot_last_launch', qshot.__version__)
 		except Exception as err:
 			ERRORS.append(_get_traceback())
 			print('set_value(qshot_last_launch) failed:\n%s' % err)
