@@ -23,11 +23,14 @@ class SideBar(sidebar.SideBar):
 
 		for colname, fit, boxType in [
 		    ('category',      True, 'list'),
-			(c.sb_tags,      None,  self._tagBox),
-		    ('qshot',         50,   'list'),
-		    #('qshot_3',       50,   'list'),
-		    #('qshot_maya',    50,   'list'),
-		    ('python_deploy', 50,   'list')]:
+			#(c.sb_tags,      None,  self._tagBox),
+		    ('qshot',         True,   'list'),
+		    ('username',      150,   'list'),
+		    ('last_login',      150,   'list'),
+		    #('qshot_3',       122,   'list'),
+		    #('qshot_maya',    122,   'list'),
+		    #('python_deploy', True,   'list')
+			]:
 			if callable(boxType):
 				bx18[colname] = boxType()
 			else:
