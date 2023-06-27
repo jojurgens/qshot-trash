@@ -23,8 +23,14 @@ from qshot.config import default_projects as _default_projects
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
-from ..projectfile import projectfile_cell as fcell
-from ..projectfile import projectfile_columns as fcolumns
+try:
+	from ..projectfile import projectfile_cell as fcell
+	from ..projectfile import projectfile_columns as fcolumns
+except:
+	# Python 3 go to hell
+	from qload.projectfile import projectfile_cell as fcell
+	from qload.projectfile import projectfile_columns as fcolumns
+
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
@@ -79,13 +85,13 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	else:
 		num = rowData['code']
 
-	if rowData['publish']:
+	if rowData.get('publish'):
 		if rowData['public']:
 			result['display'] = 'Publish'
 		else:
 			result['display'] = 'Release'
 		result['icon'] = qicons.qshot.qpublish16.getQPixmap()
-	elif rowData['snapshot']:
+	elif rowData.get('snapshot'):
 		result['display'] = 'Snapshot'
 		result['icon'] = qicons.actions.save_grey.getQPixmap()
 	elif num=='0000':
@@ -220,7 +226,7 @@ def standalone(filepath, parent=None, splashscreen=_SPLASHSCREEN, config_global=
 	sys.exit(qapp.exec_())
 
 
-def standalone_maya(filepath, config_global=None):
+def standalone_maya(filepath, config_global=None): # 'N:/heltsuper/feature/footage/q901.1/anim'
 	import qshot.qt
 	parent = qshot.qt.getWindowParent()
 

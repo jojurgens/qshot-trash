@@ -1,7 +1,10 @@
-"""
-Load methods for projects that use the new 2023 template, starting with Sabeltann2.
-Spermageddon, Bukkene and older use the use the old 2020 template
-"""
+import sys
+
+if __name__=='__main__':
+	from qload import load_snapshots
+	snaps = load_snapshots.loadSnapshotList(r'N:/heltsuper/feature/footage/q901.1/anim')
+	sys.exit(0)
+
 from qshot.qsix import basestring, map2
 from random import randint
 import json
@@ -41,7 +44,6 @@ if 1:
 		path_full = None
 
 		if isinstance(sourceData, basestring):
-			qshot.RAISE_HELL('sourceData is str')
 			path_full = sourceData
 		else:
 			path_full = sourceData['full_path']
@@ -49,6 +51,7 @@ if 1:
 		path_full = Path(path_full).fslash
 		if path_full.isfile():
 			path_full = path_full.parent
+
 		LOG.debug('loadSnapshotList for "%s"' % path_full)
 
 		# Find all PublishEvents for given file, filtering by full path
@@ -62,7 +65,11 @@ if 1:
 			elif not isinstance(publishevents[0], dict):
 				publishevents = [x.DATA for x in publishevents]
 
-		filename = Path(sourceData['dev_path']).name
+		if isinstance(sourceData, basestring):
+			filename = Path(publishevents[0]['path_full']).name
+		else:
+			filename = Path(sourceData['dev_path']).name
+
 		snapshotdir = Path(path_full, '_snapshots', filename)
 		if not snapshotdir.exists():
 			snapshotdir = snapshotdir.replace('/_snapshots', 'snapshots')
@@ -93,10 +100,8 @@ if 1:
 
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
-			#x['PROJECTFILE_WHORE_HACK'] = sourceData
-			#x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
-
-			#for pub in publishevents:
+			x['PROJECTFILE_WHORE_HACK'] = sourceData
+			x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
 
 		publishevents2 = [pub for pub in publishevents]
 		for snap in snapshots:
