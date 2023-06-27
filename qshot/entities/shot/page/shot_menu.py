@@ -405,7 +405,7 @@ class QuicktimeMenu(QtGui.QMenu):
 		if showMovies is None:
 			showMovies = self.showMovies
 		[self.removeAction(ac) for ac in self.actions()]
-		getpath = self.projectpaths.get
+		getpath = self.projectpaths._ppget
 
 		actions = [
 	        ('Movie Folder',  'editdir',   getpath('movie_shot', step='block').parent.parent),

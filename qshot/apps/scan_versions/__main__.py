@@ -9,6 +9,8 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
+# -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
+#  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
 
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly

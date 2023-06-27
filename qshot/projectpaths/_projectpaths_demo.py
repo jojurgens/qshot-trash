@@ -1,0 +1,70 @@
+import os, imp
+if __name__=='__main__':
+	dirname = os.path.dirname
+	qshotdir = dirname(dirname(dirname(__file__)))+'/qshot'
+	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
+	module.startup()
+
+from qshot import Path
+from qshot.projectpaths import ProjectPaths
+
+
+
+def test(ppaths, key, expect, *args, **kwargs):
+	result = ppaths.get(key)
+	if '{layer}' in result:
+		result = result.format(layer='main') # hack
+	if '%0' in result:
+		result = Path(result % 1001)
+	print(
+		'{key:>25}: {path}{match} {exists}'.format(
+			key=key,
+			match=' MISMATCH' if result != expect else '',
+			exists='' if result.exists() else 'MISSING',
+			path=result.replace(ppaths.projectdir, ''),
+		)
+	)
+
+def demo():
+	pdir = 'N:/spermageddon/feature'
+
+	ppaths = ProjectPaths(
+		projectname = 'spermageddon',
+		seqname = 'q020.0',
+		shotname = 'q020.0_s001.0',
+		version = 'v001',
+		projectdir = pdir,
+	)
+
+	for key, expect in (
+		('editorial', pdir + '/editorial'),
+		('footage',   pdir + '/footage'),
+		('seqdir',    pdir + '/footage/q020.0'),
+		('', ''),
+		('shot_root', pdir + '/footage/q020.0/shots'),
+		('shotdir',   pdir + '/footage/q020.0/shots/q020.0_s001.0'),
+		('animdir',   pdir + '/footage/q020.0/anim'),
+		('lightdir',  pdir + '/footage/q020.0/light'),
+		('compdir',   pdir + '/footage/q020.0/shots/q020.0_s001.0/comp'),
+		('compfile',  pdir + '/footage/q020.0/shots/q020.0_s001.0/comp/q020.0_s001.0_comp_v001.nk'),
+		('', ''),
+		('output_anim',       pdir + '/output/anim/q020.0/shots/q020.0_s001.0'),
+		('output_cache_anim', pdir + '/output/cache_anim/q020.0/shots/q020.0_s001.0'),
+		('output_assetsim',   pdir + '/output/assetsim/q020.0/shots/q020.0_s001.0/main/v001/preview'),
+		('output_crowdsim',   pdir + '/output/crowdsim/q020.0/shots/q020.0_s001.0/main/v001/preview'),
+		('output_render',     pdir + '/output/render/q020.0/shots/q020.0_s001.0'),
+		('output_comp',       pdir + '/output/comp/q020.0/shots/q020.0_s001.0'),
+		('', ''),
+		('image_sequence_animatic',   pdir + '/editorial/animatic/image_sequence/q020.0/q020.0_animatic.01001.jpg'),
+		('image_sequence_anim',       pdir + '/output/anim/q020.0/shots/q020.0_s001.0/v001/preview/q020.0_s001.0_anim_v001.01001.jpg'),
+		('image_sequence_cache_anim', pdir + '/output/cache_anim/q020.0/shots/q020.0_s001.0/main/v001/preview/q020.0_s001.0_cache_anim_v001.01001.png'),
+		('image_sequence_render',     pdir + '/output/render/q020.0/shots/q020.0_s001.0/main-v001/q020.0_s001.0-main-v001.01001.jpg'),
+		('image_sequence_comp',       pdir + '/output/comp/q020.0/shots/q020.0_s001.0/v001/q020.0_s001.0_comp_v001.01001.jpg'),
+	):
+		if key:
+			test(ppaths, key, expect)
+		else:
+			print('')
+
+if __name__=='__main__':
+	demo()
