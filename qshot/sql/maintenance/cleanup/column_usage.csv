@@ -1,0 +1,492 @@
+table	colname	count	latest	maxlen	sqa
+asset	technique	924		14	x
+asset	url	391	2021-10-27 17.18.35	80	x
+asset	shortname	794	2020-03-25 14.35.17	16	x
+asset	set_reuse	445		28	
+asset	__parents	18		14	
+asset	__sub_assets	4		267	
+asset	__path_master	0		0	
+assetfile	path_root	0		0	
+assetfile	path_base	0		0	
+assetfile	tagstr	20	2023-04-18 16.37.56	18	x
+assprobe	filepath	2		7	
+assprobe	parentpath	2		8	
+assprobe	sourcepath	1		6	
+assprobe	projectname	0		0	
+assprobe	shotname	0		0	
+assprobe	layer	0		0	
+candidate	job_ad	293		857	x
+candidate	category	401		17	x
+candidate	comment	136		256	x
+candidate	strengths	230		893	x
+candidate	additional_info	156		1000	x
+candidate	showreel_password	255		64	x
+candidate	city	465		42	x
+candidate	path_folder	0		0	x
+candidate	path_cv	0		0	x
+candidate	path_showreel	0		0	x
+candidate	assign_to	4		11	x
+candidate	imdb	283		190	x
+candidate	selfie	528		185	x
+candidate	_thumbnail	476		651	x
+candidate	_thumbnail2	476		651	x
+candidate	interest	242		13	x
+client	created_by_str	61		4	x
+client	updated_by_str	0		0	x
+client	code	61		45	x
+client	contact	29		23	x
+client	address	25		59	x
+client	mail	28		37	x
+client	phone	0		0	x
+client	web	2		19	x
+columnschema	code	115	2019-01-24 15.47.46	58	x
+columnschema	created_by_str	115		14	x
+columnschema	updated_by_str	103		14	x
+columnschema	projectname	72		25	x
+columnschema	name	115	2023-05-05 14.41.47	34	x
+columnschema	link_type	115		8	x
+columnschema	datatype	115	2023-05-05 14.41.47	9	x
+columnschema	description	23	2023-01-03 09.49.44	84	x
+columnschema	category	55	2023-05-05 14.41.47	14	x
+columnschema	default_value	52	2023-05-05 14.41.47	21	x
+columnschema	tagstr	0		0	x
+computer	code	414	2023-06-26 09.11.48	30	x
+computer	name	407	2023-06-26 09.11.48	30	x
+computer	category	380	2023-06-26 15.17.39	23	x
+computer	primary_owner_name	194	2023-06-24 23.21.49	24	x
+computer	last_login	75	2023-06-27 09.31.54	18	x
+computer	created_by_str	394		16	x
+computer	updated_by_str	419		38	x
+computer	device_type	338		13	x
+computer	qshot	101	2023-06-27 08.13.03	25	x
+computer	qshot_master	115	2023-06-27 09.31.53	12	x
+computer	qshot_35	115	2023-06-27 09.31.54	13	x
+computer	rv	97	2023-06-26 13.18.11	8	x
+computer	python	132	2023-06-26 09.11.49	95	x
+computer	python_deploy	144	2023-06-23 11.31.07	8	x
+computer	ip_address	342	2022-05-30 14.29.00	13	x
+computer	location	195	2022-05-30 14.29.00	33	x
+computer	manufacturer	273		29	x
+computer	processor_type	237	2022-05-30 14.29.00	46	x
+computer	raw_model	222		64	x
+computer	human_readable_memory	372	2022-05-30 14.29.00	8	x
+computer	spiceworks_id	386		3	
+computer	spiceworks_sync	0		0	
+computer	comment	0		0	
+computer	comments	3	2023-06-21 00.11.40	37	x
+computer	site	98		8	x
+computer	env_paths	0		0	x
+computer	env_paths_main	0		0	x
+computer	tagstr	46	2023-06-24 23.21.23	12	x
+computer	qube_groups	88		83	
+computer	pythonpath	1		38	x
+computer	maya2018	104		3	
+computer	maya2019	104		3	
+computer	qube_description	61		18	
+computer	comprank	290		3	
+computer	maya2020	104		3	
+computer	qshot_branch	145	2023-06-26 12.23.44	6	x
+computer	fm_note	37	2023-03-29 01.00.31	40	x
+computer	gpu	83	2023-02-10 12.09.49	53	x
+computer	os	108	2022-05-30 14.29.00	33	x
+computer	maya2022	104		3	
+computer	username	99	2023-06-05 17.04.14	15	x
+computer	qshot_last_launch	64	2023-06-21 16.24.17	13	x
+config	projectname	118		21	x
+config	category	160	2015-12-07 03.50.25	29	x
+config	key	95	2015-05-14 22.54.16	34	x
+config	code	161	2015-12-07 03.41.18	34	x
+config	value	159	2017-02-28 13.42.21	1077	x
+config	datatype	156	2015-12-07 03.39.04	4	x
+config	description	54	2016-08-24 02.35.55	145	x
+config	created_by_str	122		2	x
+config	updated_by_str	158		2	x
+config	entity_type	25		6	
+config	type	58	2015-12-07 02.10.45	12	x
+config	username	0		0	x
+customcolumn	updated_by_str	873		12	
+cutlist	updated_by_str	0		0	x
+cutlist	_thumbnail	385		1009	x
+cutlist	_thumbnail2	385		1009	x
+cutlist	description	135		108	x
+cutlist	xml	687	2021-08-16 16.25.09	117	x
+department	created_by_str	12		4	x
+department	updated_by_str	10		2	x
+department	sync_status	0		0	
+department	code	12		11	x
+element	code	0		0	
+element	created_by_str	0		0	
+element	updated_by_str	0		0	
+element	type	0		0	
+element	filename	0		0	
+element	projectname	0		0	
+element	status	0		0	
+element	tag_str	0		0	
+element	description	0		0	
+media	updated_by_str	0		0	x
+media	status	0		0	x
+media	missing_frameranges	541		92	x
+media	_errors	0		0	x
+movie	path_root	0		0	x
+movie	status	967	2021-03-24 12.32.20	3	x
+note	status	28	2022-10-10 22.24.39	6	x
+note	data	214		2204	
+playitem	updated_by_str	802		14	x
+playitem	data	0		0	x
+playlist	code	477	2023-06-22 14.14.52	33	x
+playlist	created_by_str	477		14	x
+playlist	updated_by_str	78		14	x
+playlist	projectname	457	2023-06-22 14.15.19	18	x
+playlist	_thumbnail	383		1009	x
+playlist	_thumbnail2	383		1009	x
+playlist	name	385		16	x
+playlist	playlist_type	385		9	x
+playlist	status	385		3	x
+playlist	description	135		108	x
+playlistentry	code	0		0	
+playlistentry	created_by_str	0		0	
+playlistentry	updated_by_str	0		0	
+playlistentry	projectname	0		0	
+playlistentry	link_type	0		0	
+playlistentry	link_code	0		0	
+playlistentry	audio	0		0	
+position	code	574		73	x
+position	created_by_str	574		4	x
+position	updated_by_str	2		4	x
+position	name_cached	0		0	x
+position	rolename	573		28	x
+position	username	574		36	x
+position	departmentname	555		10	x
+position	projectname	574	2023-05-31 15.42.36	36	x
+position	tagstr	0		0	x
+position	comment	23		34	x
+position	status	568		6	x
+position	sync_status	45		34	x
+position	employment_type	0		0	x
+position	location_override	535		19	x
+processedevent	code	0		0	x
+processedevent	created_by_str	0		0	x
+processedevent	updated_by_str	0		0	x
+processedevent	entity_type	0		0	x
+processedevent	action	0		0	x
+processedevent	reason	0		0	x
+project	status	934	2023-06-23 19.27.39	16	x
+project	agency	166	2023-01-30 20.23.24	29	x
+project	client	711	2023-03-31 02.05.33	44	
+project	description	264	2023-06-23 11.14.32	1158	x
+project	resolution	129	2023-06-23 19.27.31	9	x
+project	shortname	22		7	
+project	technique	709	2023-06-23 19.27.31	16	x
+project	project_type	910	2023-06-23 19.27.31	18	x
+project	crew_director	12	2022-09-30 13.30.11	16	
+project	crew_art_director	6	2022-02-24 16.42.32	18	
+project	crew_production_manager	35	2022-02-24 16.42.32	23	
+project	path_root	826	2023-06-26 19.38.16	107	x
+project	path_movie	259	2022-02-24 16.42.32	187	x
+project	path_online	73	2022-02-24 16.42.32	120	x
+project	path_offline	90	2022-02-24 16.42.32	125	x
+project	path_thumbnail	312		70	
+project	path_thumbnail_source	311	2013-10-28 14.22.47	156	
+project	tag_str	121	2023-06-23 11.14.32	63	x
+project	youtube	9	2015-10-19 17.29.44	72	
+project	vimeo	3		25	
+project	crew_supervisor	11	2022-02-24 16.42.32	20	
+project	credits	5		66	
+project	crew_producer	11	2022-02-24 16.42.32	34	
+project	report	288	2014-07-24 00.05.58	256	
+project	tape	1		4	
+project	path_archive	7	2022-02-24 16.42.32	69	
+project	path_tape	40	2016-04-05 01.50.25	40	
+project	_thumbnail	770		799	x
+project	_thumbnail2	770		799	x
+project	properties	68	2023-01-23 11.43.46	73	x
+project	path_unc	68	2023-06-26 19.38.40	67	x
+project	maya_version	1	2022-12-14 12.24.25	4	
+project	projectunc	0		0	
+project	stage	0		0	x
+project	brand	113	2023-06-26 16.55.17	26	x
+project	campaign	223	2023-06-23 11.14.32	23	x
+projectcost	created_by_str	46		4	x
+projectcost	updated_by_str	46		2	x
+projectcost	code	46		46	x
+projectcost	details	46		32	x
+projectcost	sync_status	4		24	x
+projectcost	projectname	46		22	x
+projectfile	tagstr	0		0	x
+projectfile	comments	0		0	x
+projectfile	audit	0		0	x
+projectfile	variation	177	2023-06-26 20.32.08	7	x
+projectservice	updated_by_str	0		0	x
+projectservice	groupname	0		0	x
+projectservice	sync_status	323		26	x
+projectservice	mail_cc	667		21	x
+publishevent	name	0		0	
+publishevent	tagstr	0		0	x
+publishevent	audit	0		0	x
+publishevent	sourcefile	0		0	
+publishevent	_thumbnail2	97		626	x
+publishevent	variation	408		7	x
+qa_activities	description	19		26	
+qa_activities	category_label	349		19	
+qa_activities	qs_step	387		10	
+qa_activities	qs_entity_type	387		8	
+qa_activities	qs_asset_type	167		4	
+qa_hours	days_locked	0		0	
+qa_hours	qs_meta	25		19	
+qa_hours	category_label	1		5	
+qa_hours	created_by_str	0		0	
+recipient	user_name	0		0	
+recipient	user_shortname	0		0	
+renderjob	rendertype_override	2		14	x
+renderjob	code	0		0	x
+renderjob	created_by_str	0		0	x
+reply	status	0		0	x
+reply	updated_by_str	0		0	x
+reply	written_by	0		0	x
+retired	updated_by_str	720		2	x
+role	code	76		28	x
+role	created_by_str	76		4	x
+role	updated_by_str	66		2	x
+role	label_no	45		20	x
+role	label_en	45		20	x
+role	location	55		19	x
+role	category	31		10	x
+role	sync_status	0		0	x
+scene	description	0		0	x
+scene	path_root	0		0	x
+scene	path_base	0		0	x
+schemacolumndefault	projectname	3		12	x
+schemacolumndefault	entity_type	6		7	x
+schemacolumndefault	code	0		0	
+schemacolumndefault	column_name	6		14	x
+schemacolumndefault	datatype	6		4	x
+schemacolumndefault	created_by_str	0		0	
+schemacolumndefault	updated_by_str	0		0	
+sequence	old_name	223		11	
+sequence	description	885		1527	x
+sequence	time_of_day	922	2021-11-01 16.23.07	71	x
+sequence	path_root	9		56	
+sequence	int_ext	1		3	
+sequence	screenplay	22		2186	
+sequence	fps	0		0	
+sequence	old_code	6		5	
+sequence	animatic_2	4		1	
+sequence	animatic_3	4		18	
+sequence	__path_thumbnail	240		95	
+sequence	__path_thumbnail_source	0		0	
+sequence	seq_grouping	163	2022-01-07 16.29.26	6	x
+sequence	water	0		0	
+sequence	mood	0		0	
+sequence	tagstr	355	2022-08-15 17.57.47	28	x
+sequence	current_step	510		6	x
+service	created_by_str	12		4	x
+service	updated_by_str	11		2	x
+service	code	12		19	x
+service	type	11		7	x
+service	description	11		33	x
+service	mail_support	11		29	x
+service	mail_cc	10		26	x
+service	mail_subject	11		17	x
+service	sync_status	0		0	x
+sessions	result	246		7	
+sessions	error_log	0		0	
+shot	comments	880		281	
+shot	published	112		19	
+shot	screenplay	417		8794	x
+shot	int_ext	326		8	
+shot	movie_duration	0		0	
+shot	movie_path	0		0	
+shot	data	0		0	
+shot	shotgroup_name	1		23	
+shot	sm_passes	932	2022-08-03 00.53.06	398	x
+shot	sm_cheese	359		18	
+shot	sm_prop_special	197		25	
+shot	sm_schedule	17		6	
+shot	sm_anm_cuts	888		19	
+shot	splitscreen	54		10	
+shot	lut	317		8	
+shot	_metadata	15		25	
+shot	sm_custom_light	5		19	
+shot	_cache_parent_child	90	2017-08-11 14.39.23	187	
+shot	sm_shoot_comment	0		0	
+shot	sm_framing	152	2021-11-19 10.51.01	3	x
+shot	var_groom	484	2022-05-05 12.45.29	39	x
+shot	var_look	250	2021-11-23 15.55.55	45	x
+shotgroup	code	476		13	x
+shotgroup	created_by_str	476		6	x
+shotgroup	updated_by_str	449		6	x
+shotgroup	projectname	471		17	x
+shotgroup	name	476	2022-05-29 18.16.09	157	x
+shotgroup	shotnames	0		0	x
+skattefunn	skattecomment	151	2023-06-01 14.56.37	34	x
+slate	tagstr	198	2022-04-20 00.38.38	37	x
+slate	comment	6	2022-04-19 23.56.48	296	x
+slate	setup	42	2021-05-18 14.21.09	31	x
+slate	hdri	810	2022-04-19 23.57.08	39	x
+slate	assetnames	874	2023-01-09 01.26.20	488	x
+slate	takenames	874	2021-03-03 14.41.17	343	x
+slate	animator	0		0	x
+slate	lighting_camera	864	2022-04-19 23.54.44	14	x
+slate	camera_assistant	779	2021-07-05 10.03.24	17	x
+slate	camera	876	2022-05-09 15.50.00	2	x
+slate	lens	917	2022-05-12 21.04.41	6	x
+slate	aperture	692	2021-08-12 13.56.37	3	x
+slate	machine	942	2021-07-05 10.03.27	11	x
+smlightsetup	code	240		39	x
+smlightsetup	created_by_str	240		12	x
+smlightsetup	updated_by_str	1		4	x
+smlightsetup	projectname	240		12	x
+smlightsetup	_thumbnail	0		0	x
+smlightsetup	_thumbnail2	0		0	x
+smlightsetup	status	0		0	x
+smlightsetup	location	240	2021-06-02 16.00.23	22	x
+smlightsetup	time_of_day	240	2021-06-02 16.00.23	23	x
+smlightsetup	seqnames	0		0	x
+smlightsetup	slatenames	0		0	x
+smlightsetup	hdri_path	240	2021-06-02 16.00.23	76	x
+smunitsetup	code	1		31	
+smunitsetup	created_by_str	1		2	
+smunitsetup	updated_by_str	0		0	
+smunitsetup	projectname	1		12	
+smunitsetup	_thumbnail	0		0	
+smunitsetup	_thumbnail2	0		0	
+smunitsetup	status	0		0	
+smunitsetup	location	1		13	
+smunitsetup	seqnames	0		0	
+smunitsetup	slatenames	0		0	
+smunitsetup	path	1		75	
+software	created_by_str	43		4	x
+software	updated_by_str	43		2	x
+software	code	43	2023-05-13 00.31.53	24	x
+software	type	41		20	x
+software	description	39		126	x
+software	url	40		48	x
+software	sync_status	0		0	x
+software	_thumbnail	43	2023-05-15 11.44.12	775	x
+software	_thumbnail2	43		775	x
+softwareassignment	code	554		37	x
+softwareassignment	created_by_str	554		2	x
+softwareassignment	updated_by_str	0		0	x
+softwareassignment	_username	554		27	x
+softwareassignment	_softwarename	554		24	x
+softwareassignment	status	523		11	x
+take	path_root	25		100	
+take	xml	0		0	
+take	notes	0		0	x
+take	path_base	8		102	
+take	path_exposure	0		0	
+take	_overrides	0		0	
+take	comment_shot	0		0	
+task	estimate_str	352		13	
+task	parent_step	0		0	
+taskgroup	category	21	2023-05-30 16.04.38	15	x
+taskgroup	label	412	2023-06-22 10.39.17	49	x
+taskgroup	sync_status	0		0	x
+taskgroup	asset_type	191	2023-06-23 12.26.09	8	x
+taskgroup	step	427	2023-06-23 12.26.09	10	x
+taskgroup	errors	113	2023-04-19 15.20.38	136	x
+taskgroup	comment	0		0	x
+taskgroupdefault	qshot_type	69	2023-05-04 22.09.35	8	x
+taskgroupdefault	asset_type	45	2023-05-04 22.12.53	6	x
+taskgroupdefault	step	65		9	x
+taskgroupdefault	description	88	2023-04-27 11.05.43	27	x
+taskwork	sync_errors	28		319	
+taskwork_megaquery	sync_errors	28		319	
+taskwork_tidsbiffen_errors	biff_sync_status	9		23	
+taskwork_tidsbiffen_errors	projectname	9		13	
+taskwork_tidsbiffen_errors	code	9		42	
+taskwork_tidsbiffen_errors	name	9		85	
+taskwork_tidsbiffen_errors	username	9		11	
+taskwork_tidsbiffen_errors	comment	7		61	
+taskwork_tidsbiffen_errors	step	0		0	
+taskwork_tidsbiffen_errors	taskgroup_name	9		52	
+taskwork_tidsbiffen_errors	sync_status	9		23	
+taskwork_tidsbiffen_errors	link_type	0		0	
+taskwork_tidsbiffen_errors	asset_type	0		0	
+taskwork_tidsbiffen_errors	status	0		0	
+taskwork_tidsbiffen_errors	created_by_str	6		11	
+taskwork_tidsbiffen_errors	updated_by_str	7		3	
+taskwork_tidsbiffen_errors	_thumbnail	0		0	
+taskwork_tidsbiffen_errors	_thumbnail2	0		0	
+taskwork_tidsbiffen_errors	groupname	9		39	
+test	name	9		6	
+thumbnail	code	152		99	x
+thumbnail	created_by_str	0		0	x
+thumbnail	updated_by_str	0		0	x
+thumbnail	entity_type	152		9	x
+thumbnail	ext	0		0	x
+thumbnail	movie	0		0	x
+thumbnail	source	0		0	x
+thumbnail	t_path	152		152	x
+thumbnail	t_fit	152		6	x
+thumbnail	t_origin	152		125	x
+thumbnail	t_sizes	152		11	x
+thumbnail	t_source	152		149	x
+thumbnail	t_source_dimensions	152		11	x
+thumbnail	f_path	0		0	x
+thumbnail	f_error	0		0	x
+thumbnail	f_framenums	0		0	x
+tidsbiffen	updated_by_str	0		0	x
+tidsbiffen_not_synced	code	9		85	
+tidsbiffen_not_synced	column	9		5	
+tidsbiffen_not_synced	value	9		61	
+tidsbiffen_not_synced	sync_status	9		23	
+tidsbiffen_not_synced	created_by_str	9		11	
+user	login	211	2023-06-24 13.51.44	48	x
+user	shortname	418	2023-06-13 14.20.45	45	x
+user	name	433	2023-06-13 14.20.45	48	x
+user	updated_by_str	436		12	x
+user	firstname	417	2023-06-13 14.20.45	19	x
+user	middlename	56	2023-06-13 14.21.41	14	x
+user	lastname	409	2023-06-13 14.20.45	20	x
+user	fm_shortname	164	2023-06-13 14.21.41	28	x
+user	fm_nickname	164	2023-06-13 14.21.41	19	x
+user	code	436	2023-06-13 14.20.44	45	x
+user	info	311	2023-05-11 10.48.06	63	x
+user	shotgun_status	155		3	
+user	email	206	2023-06-24 13.51.36	59	x
+user	email_private	93	2023-06-24 13.51.31	33	x
+user	phone	98	2023-06-13 14.20.45	16	x
+user	created_by_str	432		35	x
+user	location	273	2023-05-31 13.16.33	13	x
+user	tagstr	0		0	
+user	__path_thumbnail	90		69	
+user	__path_thumbnail_source	90		66	
+user	ms_project_name	91	2018-09-04 17.03.05	27	
+user	_thumbnail	275		649	x
+user	_thumbnail2	275		649	x
+user	name_os	167	2023-02-10 10.32.01	27	
+user	aliases	7	2022-08-23 19.06.38	36	
+userservice	created_by_str	598		4	x
+userservice	updated_by_str	0		0	x
+userservice	code	598		47	x
+userservice	_username	598		36	x
+userservice	_servicename	598		19	x
+userservice	status	598		8	x
+userservice	note	588		29	x
+userservice	data	0		0	x
+userservice	mail_support	590		31	x
+userservice	mail_cc	373		26	x
+userservice	mail_subject	590		17	x
+userservice	mail_body	301		993	x
+userservice	meta	301		101	x
+userservice	sync_status	42		54	x
+userservice	user_fm_name	594		20	x
+userservice	service_fm_name	598		19	x
+version	movie	0		0	x
+version	_id_passes	0		0	
+versionfiles	seqname	0		0	
+versionfiles	path_root	0		0	
+versionfiles	path_base	0		0	
+versionfiles	code	0		0	
+versionfiles	filetype	0		0	
+work	created_by_str	0		0	x
+work	updated_by_str	0		0	x
+work	code	0		0	x
+work	comment	0		0	x
+work	status	0		0	x
+work	qs_meta	0		0	x
+work	fm_activity_label	0		0	x
+work	fm_category_label	0		0	x
+work	fm_project_name	0		0	x
+work	fm_username	0		0	x
