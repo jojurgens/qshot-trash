@@ -790,7 +790,7 @@ class GigaCache(object):
 			else:
 				project_clause = ''
 			querystr = (
-				"SELECT {c} FROM {table} WHERE retired!=1 AND {c}!=''"
+				"SELECT {c} FROM {table} WHERE retired=0 AND {c}!=''"
 				" AND {c} IS NOT NULL"
 				"{project_clause}"
 				" GROUP BY {c} ORDER BY {c} "
