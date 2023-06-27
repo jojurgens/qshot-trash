@@ -5,7 +5,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.sql.model as m
-import qshot.projectpaths.projectpaths as prp
+from qshot.projectpaths import ProjectPaths
 from qshot.projectpaths import projectpaths_template_keys as ppk
 from qshot.filesys import nuke as fsnuke
 
@@ -63,9 +63,9 @@ class NukeActions(QtCore.QObject):
 
 		self.comp_files, self.geotrack_files = [], []
 
-		prpaths = prp.ProjectPaths(project=self.first_shot['project'],
-								   seqname=self.first_shot['seqname'],
-								   shotname=self.first_shot['code'])
+		prpaths = ProjectPaths(project=self.first_shot['project'],
+							   seqname=self.first_shot['seqname'],
+							   shotname=self.first_shot['code'])
 		self.paths = {
 			'comp_dir': prpaths._ppget(ppk.COMPDIR),
 			'output_comp_root': prpaths._ppget(ppk.OUTPUT_COMP)
@@ -190,9 +190,9 @@ class NukeActions(QtCore.QObject):
 	def createNukeFolders(self):
 		created, existing = [], []
 		for s in self.shots:
-			prpaths = prp.ProjectPaths(project=s['project'],
-												seqname=s['seqname'],
-												shotname=s['code'])
+			prpaths = ProjectPaths(project=s['project'],
+								   seqname=s['seqname'],
+								   shotname=s['code'])
 			compdir = prpaths['compdir']
 			if compdir.exists():
 				existing.append(compdir)

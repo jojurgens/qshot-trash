@@ -216,7 +216,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 											  'project': self.selectedEntities()[0]['project'],
 											  'textSearch': ' '.join(shotnames)})
 
-import qshot.projectpaths.projectpaths as prp
+
 class FolderMenu(qshot.gui.menus.FolderMenu):
 	_icons = {
 	    'current_version': qicons.folders.folder_imseq,
@@ -539,10 +539,10 @@ class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
 def _projectpaths_from_selected(entity):
-	import qshot.projectpaths.projectpaths as projectpaths
-	prpaths = projectpaths.ProjectPaths(entity['projectname'],
-										entity['seqname'],
-										entity['code'])
+	from qshot.projectpaths import ProjectPaths
+	prpaths = ProjectPaths(entity['projectname'],
+						   entity['seqname'],
+						   entity['code'])
 	return prpaths
 
 def _shotpaths_from_selected(entity):

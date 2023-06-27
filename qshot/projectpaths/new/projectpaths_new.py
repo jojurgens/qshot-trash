@@ -14,12 +14,14 @@ from qshot.lib.dicts import odict, sdict
 from qshot import loggers
 
 from qshot import Path
-from . import projectpaths_template
-from . import projectpaths_deprecated
-from . import _properties_mixin
+from . import projectpaths_template_new as projectpaths_template
+from .. import projectpaths_deprecated
+from .. import _properties_mixin
 PATH = Path
 LOGGING = True
 
+if not qshot._PPATHS_REFACTOR:
+	qshot.RAISE_HELL('Wrong ProjectFiles module')
 
 class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 	if LOGGING:

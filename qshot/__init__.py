@@ -71,6 +71,7 @@ else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
 
+_PPATHS_REFACTOR = True
 _QGRID = 2 # 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True

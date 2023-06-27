@@ -16,7 +16,6 @@ import subprocess
 import qshot
 from qshot import constants as c
 from qshot import Path
-import qshot.projectpaths.projectpaths as prp
 from qshot.filesys.stuff import get_shotdir, open_projectdir
 
 

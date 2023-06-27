@@ -10,7 +10,6 @@ except:
 		print('# EROER 3826: Failed to import qtemplates')
 
 from qshot import Path
-import qshot.projectpaths.assetpath2 as assetpath
 
 PRINT = False
 UPPERCASE = False
