@@ -23,6 +23,7 @@ import qshot.filesys.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
 from qshot.projectpaths import projectpaths_template_keys as ppk
+MOV_FOLDERS = False
 if CONFIG.debug['reload_menu']:
 	reload(qshot.gui.menus) # ok
 
@@ -199,6 +200,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 	def setup_quicktime_actions(self, parent, showMovies, showFolders):
+		if not MOV_FOLDERS:
+			return
 		self._log.debug('')
 		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
 		                                showFolders, showMovies)
@@ -271,56 +274,37 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
 
 		actions = [
-		    ('Sequence Folder', 'seqdir',          '', True),
-		    ('Shot Folder',     'shotdir',         '', shotSelected),
+		    ('Sequence Folder', ppk.SEQDIR,         '', True),
+		    ('Shot Folder',     ppk.SHOTDIR,        '', shotSelected),
 		    ('Current Version', 'current_version', '', shotSelected),
 		    ('','','',''),]
 
+		actions.extend([
+			('Anim Folder',     ppk.ANIMDIR,         '', True),
+			('Light Folder',    ppk.LIGHTDIR,        '', shotSelected),
+			('Comp Folder',     ppk.COMPDIR,         '', shotSelected),
+			('','','',''),
+			('Playblast Output', ppk.OUTPUT_ANIM,     '', shotSelected)])
+
+		actions.extend([
+			('Anim Cache',       ppk.OUTPUT_CACHE_ANIM,'', shotSelected),
+			('Asset Sim',        ppk.OUTPUT_ASSETSIM,'', shotSelected),
+			('Crowd Sim',        ppk.OUTPUT_CROWDSIM,'', shotSelected),
+			('Render Output',    ppk.OUTPUT_RENDER,   '', shotSelected),
+			('Comp Output',      ppk.OUTPUT_COMP,     '', shotSelected)
+		])
 		if stop_motion:
 			from qshot.sm import _GRINI_MOVIES
 			if slected[0]['project']['code'] in _GRINI_MOVIES:
 				actions.extend([
-					('Comp Folder',     'compdir',         '', shotSelected),
 					('','','',''),
 					('Take Folder',     'takedir',         '', shotSelected),
-					('Plate Folder',    'platedir',        '', shotSelected),
-					('Comp Output ',    'output_comp',     '', shotSelected)])
+					('Plate Folder',    'platedir',        '', shotSelected)
+				])
 			else:
 				actions.extend([
 					('Slate Folder',    'slatedir',         '', shotSelected),
-					('Comp Folder',     'compdir',         '', shotSelected),
-					#('','','',''),
-					#('Plate Folder',    'platedir',        '', shotSelected),
-					#('Comp Output ',    'output_comp',     '', shotSelected)
-				])
-		else:
-			actions.extend([
-			    ('Anim Folder',     'animdir',         '', True),
-			    ('Light Folder',    'lightdir',        '', shotSelected),
-			    ('Comp Folder',     'compdir',         '', shotSelected),
-			    ('','','',''),
-			    ('Playblast Output', 'output_anim',     '', shotSelected)])
-			if slected[0]['projectname']=='sabeltann': # dbconfig
-				actions.extend([
-					('Anim Cache',       'outdir_cache_anim','', shotSelected),
-					#('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected), # sabeltann hack
-					('Asset Sim',        'outdir_assetsim','', shotSelected),
-					('Vfx',              'outdir_vfx','', shotSelected),
-					#('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected), # sabeltann hack
-					('Hair Sim',         'outdir_hairsim','', shotSelected),
-					('Render Output',    'output_render',   '', shotSelected),
-					('Comp Output',      'output_comp',     '', shotSelected)
-				])
-			elif slected[0]['projectname']=='elias': # dbconfig
-				actions.append(('','','',''))
-				actions.append(('Water Output','output_water_dir','',shotSelected))
-				actions.append(('Anim Cache','output_cache_anim','',shotSelected))
-				actions.append(('Ass','output_ass_shotdir','',shotSelected))
-			else:
-				actions.extend([
-					('Anim Cache',       'output_cache_anim','', shotSelected),
-					('Render Output',    'output_render',   '', shotSelected),
-					('Comp Output',      'output_comp',     '', shotSelected)
+					('Plate Folder',    'platedir',        '', shotSelected),
 				])
 
 		for name, key, path, enable in actions:
@@ -364,11 +348,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				   icon = self._icons.get(key, self._icons['default']),
 				   enabled = enable and ('cloud' in key or Path(path).exists()))
 
-		editorialMenu = QuicktimeMenu(self, self.projectpaths,
-		                              showFolders=True, showMovies=False)
-		editorialMenu.setTitle('Editorial')
-		editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
-		self.addAction(editorialMenu.menuAction())
+		if MOV_FOLDERS:
+			editorialMenu = QuicktimeMenu(self, self.projectpaths,
+										  showFolders=True, showMovies=False)
+			editorialMenu.setTitle('Editorial')
+			editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
+			self.addAction(editorialMenu.menuAction())
 
 		if CONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-98986')
@@ -504,7 +489,8 @@ class FolderButtonMenu(FolderMenu):
 		QtGui.QMenu.__init__(self, parent)
 		qshot.constants.app_check_need
 		self.app18 = qshot.core.connect_to_app2(self, app, 'FolderButtonMenu')
-		self.quickTimeMenu = QuicktimeMenu(self, None)
+		if MOV_FOLDERS:
+			self.quickTimeMenu = QuicktimeMenu(self, None)
 
 	def showEvent(self, event):
 		QtGui.QMenu.showEvent(self, event)
