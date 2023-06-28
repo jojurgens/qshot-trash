@@ -167,7 +167,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 			for variant in variants:
 				tpl_args['variation'] = variant
 
-				pub = qtemplates._get_value('asset_pubfile', **tpl_args)
+				pub = qtemplates._get_value('asset_latest_file', **tpl_args)
 				dev = qtemplates._get_value('asset_workfile', **tpl_args)
 
 				for f in (dev, pub):
