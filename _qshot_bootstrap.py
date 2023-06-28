@@ -35,11 +35,14 @@ elif FAKE_MAC:
 			USERNAME = f.read().strip()
 	else:
 		USERNAME = ''
-
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+
 HOSTNAME = socket.gethostname().lower()
 #USERNAME = 'aase.royset'
+
+# Geir Testbruker, gugge, gaga@qvisten.no
+#USERNAME = 'gugge'
 
 # The DEV property enables some experimental functionality, and avoids
 # error catching is some areas, so that bugs are easier to discover. It
