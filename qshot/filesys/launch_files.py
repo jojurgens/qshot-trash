@@ -28,7 +28,7 @@ def launch_files(projectname, files, program='', parent=None):
 def qstart_command(app, projectname, filepath, parent=None, show_popup=True):
 	cmd = 'qstart %s %s -file "%s"' % (app, projectname, filepath)
 	print(cmd)
-	process = subprocess.Popen(cmd, shell=True)
+	subprocess.Popen(cmd, shell=True)
 	if parent and show_popup:
 		parent.app.gui.showPopupThing('Opening %s' % app.capitalize(), 1000, aboveMouse=True)
 
@@ -79,16 +79,38 @@ def cache_usd(what, entity, parent=None):
 	else:
 		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
 
-	path = ('{projectdir}/output/cache_anim/{seq}/shots/{shot}/{layer}/'
-			'{version}/cache/{what}.usd'.format(projectdir=entity['project']['path_root'],
-											  seq = seqname,
-											  shot = shotname,
-											  what = what,
-											  layer = 'main',
-											  version = 'v001'))
-	if not os.path.exists(path):
-		path += 'a'
-	_launch_usdview(parent, entity, path)
+	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	prp = ProjectPaths(project=entity['project'])
+	cache_rootdir = Path(
+		prp._ppget(ppk.IMSEQ_CACHE, seqname=seqname,
+				   shotname=shotname, version='VERSION').split('VERSION')[0]
+	)
+	if 'main' not in cache_rootdir:
+		cache_rootdir += '/main' # stupid old template
+
+	if cache_rootdir.exists():
+		cache_version_dirs = cache_rootdir.listdir('v0*')
+		cache_version_dirs.reverse()
+
+		for cache_version_dir in cache_version_dirs:
+			if what=='open_cachedir':
+				cachedir = (cache_version_dir + '/cache')
+				if (cachedir.exists()
+					and (cachedir.files('*.us*'))):
+					cachedir.startfile()
+					return
+			else:
+				path = cache_version_dir + '/cache/%s.usd' % what
+				if not path.exists():
+					path += 'a'
+				if path.exists():
+					_launch_usdview(parent, entity, path)
+					return
+	if parent:
+		QtGui.QMessageBox.warning(
+			parent, 'no such luck',
+			'Could not find any cache versions in ' + cache_rootdir
+		)
 
 def _launch_usdview(parent, asset, path):
 	if os.path.exists(path):

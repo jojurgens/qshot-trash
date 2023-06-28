@@ -77,6 +77,11 @@ def taskMenu_seqFileFolderCommands(parent):
 					   lambda *x: EXECUTE(launch_files.cache_usd,
 										  'render_preview', entity, parent),
 					   icon = qicons.logos.usd)
+		qth.makeAction(parent,
+					   "Open Cache Folder",
+					   lambda *x: EXECUTE(launch_files.cache_usd,
+										  'open_cachedir', entity, parent),
+					   icon = qicons.filetypes.folder)
 		parent.addSeparator()
 
 	if step in ('anim2d', 'vfx', 'render', 'comp'):

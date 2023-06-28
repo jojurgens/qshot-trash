@@ -33,7 +33,6 @@ class ProjectPaths(object):
 	             seqname = '',
 	             shotname = '',
 	             step = '',
-	             version = '',
 	             projectdir = '',
 	             **kwargs):
 		if not project:
@@ -78,24 +77,24 @@ class ProjectPaths(object):
 	def get(self, what, seqname='', shotname='', step='',
 	        version='', size='', layer='', quiet=False,
 			secret='', **kwargs):
-		if not secret:
-			qshot.RAISE_HELL('secretions')
+		kwargs.pop('secret', None)
+		#if kwargs.pop('secret', None):
+		#	qshot.RAISE_HELL('secretions')
 		del secret
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 		result = self._do_get(**kwargs)
-		print(
-			'**PROJECTPATHS\n\t%s %s %s'
-			% (what, result, {k: v for k, v in kwargs.items() if k!='what' and v})
-		)
+		#print(
+		#	'**PROJECTPATHS\n\t%s %s %s'
+		#	% (what, result, {k: v for k, v in kwargs.items() if k!='what' and v})
+		#)
 		return result
 
 	_get = lambda slf, *x, **xx: slf._do_get(secret='barf', *x, **xx)
 
 	def _do_get(self, what, seqname='', shotname='', assetname='', step='',
-				version='', secret='', **discard):
-		if secret:
-			qshot.RAISE_HELL('secretions')
+		#if discard.get('secret'):
+		#	qshot.RAISE_HELL('secretions')
 		del secret
 		args = locals().copy()
 		del(args['self'], args['discard'])
