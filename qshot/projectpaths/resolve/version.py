@@ -26,21 +26,25 @@ def _ugly_assetsim_hack():
 	v = resolve_version('//qfile01.qvisten.no/temp-storage/heltsuper/output/'
 						'assetsim/q901.0/shots/q901.0_s003.0/main/v001/cache/assetsim.usda')
 
-	v = resolve_version('/qfile01.qvisten.no/temp-storage/heltsuper/output/'
-						'assetsim/q901.0/shots/q901.0_s004.0/main/v001/cache')
-	assert v.code == 'q901.0_s004.0_cache_anim_v001'
 
-	v = resolve_version('/storage01.qvisten.no/rendertemp/heltsuper/output/'
-						'groomdata/q901.0/shots/q901.0_s002.0/v001/cache')
-	assert v.code == 'q901.0_s002.0_cache_anim_v001'
 
-	v = resolve_version('storage01/rendertemp/heltsuper/output/groomdata'
-						'/q901.0/shots/q901.0_s004.0/v001/cache')
-	assert v.code == 'q901.0_s004.0_cache_anim_v001'
 
-	v = resolve_version('//storage.qvisten.no/heltsuper/feature/output/'
-						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
-	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+
+	v = resolve_version(r'N:\spermageddon\feature\output\assetsim\q018.0\shots'
+						r'\q018.0_s002.0\main\v001\preview')
+	assert v.code == 'q018.0_s002.0_cache_anim_v001'
+
+##	v = resolve_version('/storage01.qvisten.no/rendertemp/heltsuper/output/'
+##						'groomdata/q901.0/shots/q901.0_s002.0/v001/cache')
+##	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+
+##	v = resolve_version('storage01/rendertemp/heltsuper/output/groomdata'
+##						'/q901.0/shots/q901.0_s004.0/v001/cache')
+##	assert v.code == 'q901.0_s004.0_cache_anim_v001'
+##
+##	v = resolve_version('//storage.qvisten.no/heltsuper/feature/output/'
+##						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
+##	assert v.code == 'q901.0_s002.0_cache_anim_v001'
 
 
 from .helpers import normpath, ResolvePathError

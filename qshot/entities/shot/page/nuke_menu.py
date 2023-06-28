@@ -190,10 +190,10 @@ class NukeActions(QtCore.QObject):
 	def createNukeFolders(self):
 		created, existing = [], []
 		for s in self.shots:
-			prpaths = ProjectPaths(project=s['project'],
-								   seqname=s['seqname'],
-								   shotname=s['code'])
-			compdir = prpaths['compdir']
+			prpaths = ProjectPaths(project = s['project'],
+								   seqname = s['seqname'],
+								   shotname = s['code'])
+			compdir = prpaths[ppk.COMPDIR]
 			if compdir.exists():
 				existing.append(compdir)
 			else:
@@ -201,7 +201,10 @@ class NukeActions(QtCore.QObject):
 				created.append(compdir)
 
 		if created and existing:
-			msg = 'Created {count_created} folder{s1} - {count_existing} already exist{s2}'
+			msg = (
+				'Created {count_created} folder{s1}'
+				' - {count_existing} already exist{s2}'
+			)
 		elif created:
 			msg = 'Created {count_created} folder{s1}'
 		else:

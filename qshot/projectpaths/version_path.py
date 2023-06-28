@@ -297,9 +297,6 @@ def _ugly_mayamov_hack__output_path(shot, version):
 	return Path(filepath)
 
 
-
-
-
 def get_path_template(projectname, seqname, shotname, step, version='VERSION',
                       projectpaths=None, projectdir=''):
 	"""Get the image sequence for a specific pipeline step;

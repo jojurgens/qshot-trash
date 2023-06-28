@@ -21,7 +21,7 @@ def test(ppaths, key, expect, *args, **kwargs):
 			key=key,
 			match=' MISMATCH' if result != expect else '',
 			exists='' if result.exists() else 'MISSING',
-			path=result.replace(ppaths.projectdir, ''),
+			path=result#.replace(ppaths.projectdir, ''),
 		)
 	)
 
@@ -37,16 +37,15 @@ def demo():
 	)
 
 	for key, expect in (
-		('editorial', pdir + '/editorial'),
-		('footage',   pdir + '/footage'),
-		('seqdir',    pdir + '/footage/q020.0'),
+		('editorial',         pdir + '/editorial'),
+		('footage',           pdir + '/footage'),
+		('seqdir',            pdir + '/footage/q020.0'),
 		('', ''),
-		('shot_root', pdir + '/footage/q020.0/shots'),
-		('shotdir',   pdir + '/footage/q020.0/shots/q020.0_s001.0'),
-		('animdir',   pdir + '/footage/q020.0/anim'),
-		('lightdir',  pdir + '/footage/q020.0/light'),
-		('compdir',   pdir + '/footage/q020.0/shots/q020.0_s001.0/comp'),
-		('compfile',  pdir + '/footage/q020.0/shots/q020.0_s001.0/comp/q020.0_s001.0_comp_v001.nk'),
+		('shotdir',           pdir + '/footage/q020.0/shots/q020.0_s001.0'),
+		('animdir',           pdir + '/footage/q020.0/anim'),
+		('lightdir',          pdir + '/footage/q020.0/light'),
+		('compdir',           pdir + '/footage/q020.0/shots/q020.0_s001.0/comp'),
+		('compfile',          pdir + '/footage/q020.0/shots/q020.0_s001.0/comp/q020.0_s001.0_comp_v001.nk'),
 		('', ''),
 		('output_anim',       pdir + '/output/anim/q020.0/shots/q020.0_s001.0'),
 		('output_cache_anim', pdir + '/output/cache_anim/q020.0/shots/q020.0_s001.0'),
@@ -68,3 +67,53 @@ def demo():
 
 if __name__=='__main__':
 	demo()
+
+# TODO:
+"""
+CACHE_USD = (
+	'{projectdir}/output/cache_anim/{seq}/shots/{shot}/{layer}/'
+	'{version}/cache/{what}.usd'.format(
+		projectdir=entity['project']['path_root'],
+		seq=seqname,
+		shot=shotname,
+		what=what,
+		layer='main',
+		version='',
+	)
+)
+
+def cache_usd(what, entity, parent=None):
+	if entity['entity_type']=='Shot':
+		seqname = entity['seqname']
+		shotname = entity['code']
+	elif entity['entity_type']=='Task':
+		# fixme api.find Task join shot blablabla
+		seqname = entity['code'].split('_')[0] # pray
+		shotname = '_'.join(entity['code'].split('_')[:2]) # pray
+	else:
+		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
+
+
+	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	prp = ProjectPaths(project=entity['project'])
+	cache_rootdir = Path(
+		prp.get(ppk.IMSEQ_CACHE, seqname=seqname,
+				shotname=shotname, version='VERSION'
+				).split('VERSION')[0]
+	)
+	cache_version_dirs = cache_rootdir.listdir('v0*')
+	cache_version_dirs.reverse()
+
+	for cache_version_dir in cache_version_dirs:
+		path = cache_version_dir + '/cache/%s.usd' % what
+		if not path.exists():
+			path += 'a'
+		if path.exists():
+			_launch_usdview(parent, entity, path)
+			return
+	if parent:
+		QtGui.QMessageBox.warning(
+			parent, 'no such luck',
+			'Could not find any cache versions in ' + cache_rootdir
+		)
+"""

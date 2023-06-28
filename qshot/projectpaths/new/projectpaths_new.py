@@ -34,6 +34,7 @@ class ProjectPaths(object):
 	             shotname = '',
 	             step = '',
 	             projectdir = '',
+				 version = '',
 	             **kwargs):
 		if not project:
 			project = kwargs.get('projectname','')
@@ -92,12 +93,11 @@ class ProjectPaths(object):
 
 	_get = lambda slf, *x, **xx: slf._do_get(secret='barf', *x, **xx)
 
-	def _do_get(self, what, seqname='', shotname='', assetname='', step='',
+	def _do_get(self, what, seqname='', shotname='', assetname='', step='', version='', **discard):
 		#if discard.get('secret'):
 		#	qshot.RAISE_HELL('secretions')
-		del secret
 		args = locals().copy()
-		del(args['self'], args['discard'])
+		del args['self'], args['discard']
 		tm = time.time()
 		if LOGGING:
 			msg = ('%s, %s, %s, %s, %s, %s' \

@@ -10,7 +10,7 @@ from qshot.qsix import unicode, basestring
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
 from qshot import Path
-from .projectpaths_template_keys import *
+from ..projectpaths_template_keys import *
 
 TEMPLATE = odict()
 tpl = TEMPLATE
