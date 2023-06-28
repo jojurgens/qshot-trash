@@ -197,27 +197,38 @@ class Reporter(object):
 		return self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 	def _get_extra_data(self, extra_data):
-		extra_data = extra_data or {}
-		if 'maya' in sys.executable.lower():
-			import pymel.all as p
-			qscripts_version, studio_version = 'NA', 'NA'
-			try:
-				from qscripts import __version__ as qscripts_version
-				from studio import __version__ as studio_version
-			except ImportError:
-				qscripts_version = studio_version = 'NA'
-			extra_data.update({
-			    'maya_scene': p.sceneName(),
-			    'qscripts_version': qscripts_version,
-			    'studio_version': studio_version,
-			})
-		##import qshot
-		##env = qshot.get_environment()
-		##extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
-		##                                       'python_version'))
-		##extra_data['uptime'] = env['uptime_pretty']
-		####extra_data['qshot_version'] = extra_data.pop('qshot_version')
-		##extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
+		try:
+
+			extra_data = extra_data or {}
+			if 'maya' in sys.executable.lower():
+				import pymel.all as p
+				qscripts_version, studio_version = 'NA', 'NA'
+				try:
+					from qscripts import __version__ as qscripts_version
+					from studio import __version__ as studio_version
+				except ImportError:
+					qscripts_version = studio_version = 'NA'
+				extra_data.update({
+					'maya_scene': p.sceneName(),
+					'qscripts_version': qscripts_version,
+					'studio_version': studio_version,
+				})
+			else:
+				import qshot
+				extra_data = {
+					'qshot': qshot.__version__,
+					'user': qshot.USERNAME,
+					'python': sys.version.split(' ')[0]
+					}
+		except:
+			pass
+			##import qshot
+			##env = qshot.get_environment()
+			##extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
+			##                                       'python_version'))
+			##extra_data['uptime'] = env['uptime_pretty']
+			####extra_data['qshot_version'] = extra_data.pop('qshot_version')
+			##extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
 		return extra_data
 
 def report_message(message, # type: str

@@ -15,7 +15,7 @@ class ToolBar(toolbar3.ToolBar):
 
 	def _addToolBarItems(self):
 		qtw.PushButton(
-			self, '  Create Activities ',
+			self, '  Add Activities to Project ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = self.doDingDongDang,
 			icon = qicons.icons.bug.QIcon,
@@ -27,8 +27,3 @@ class ToolBar(toolbar3.ToolBar):
 		dialog = make_dialog(self, None)
 		dialog.show()
 		self.dingDong = dialog
-	##def sync(self):
-	##	cmd = self._sync_script
-	##	print(cmd)
-	##	os.system('start '+cmd)
-

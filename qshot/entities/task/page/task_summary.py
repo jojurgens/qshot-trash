@@ -84,7 +84,8 @@ class TaskSummaryColumn(qgrid.columns.Column):
 			'showMenuOnDoubleClick': True
 		}
 		kwargs.pop('width',None)
-
+		if not hasattr(step, 'code'):
+			step = qshot.config.tasks.step.get_steps_all().get(step)
 		super(TaskSummaryColumn, self).__init__(
 		    code = 'task:'+step.code,
 		    name = 'task:'+step.code,

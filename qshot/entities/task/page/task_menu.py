@@ -180,6 +180,12 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		if APPX:
 			qshot.RAISE_HELL('got app and dont need it')
 			self.appx = APPX
+
+		if parent.getSelected()[0].sourcedata['entity_type']=='PlayItem':
+			#self.setEnabled(False)
+			qth.makeAction(self, 'Not implemented yet. Sorry :-(')
+			return
+
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
 		self.single = len(self.selected)==1

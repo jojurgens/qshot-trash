@@ -94,7 +94,7 @@ def createIconButton(owner, layout, text, iconPath, signal=None,
 def createCommandButton(parent, text, callback, icon=None, toolTip='', flat=True,
 						objectName='', enabled=True):
 	if flat:
-		b = widgets.FlatHoverButt(parent)
+		b = FlatHoverButt(parent)
 	else:
 		b = QtGui.QPushButton()
 	if objectName:

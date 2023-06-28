@@ -68,6 +68,19 @@ def emitSaveTaskSignal(self, what, column, value):
 		}
 		self.signal_command.emit(c.grSave_saveTask, data)
 
+
+if 0:
+	import qshot.gui.pages.entity_grid as grid
+	import qshot.gui.pages.entity_grid_save_refactor as gridsave
+	import qshot.api.update as api_update
+
+	# normal boring save
+	grid.PageGrid._onDataChanged
+	gridsave.GRID_onDataChanged
+	api_update.set_column_value
+	api_update.batch_update2
+
+
 def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
                        column,   # type: str
                        entities, # type: list[dict]
@@ -310,7 +323,7 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 		pass
 
 qshot._SPAGHETTI = 'save tasks need total refactor'
-def saveTask2018(self, args):
+def saveTask2018(self, args, refreshPage=True):
 	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
 	import qshot.api.task as api_task # lazy import
@@ -339,7 +352,7 @@ def saveTask2018(self, args):
 		except:
 			tasks = tasks2
 
-	if tasks:
+	if tasks and refreshPage:
 		if self.page_type=='Task':
 			assert c.QGRID_UPDATEROWS
 			self.pageGrid._gridUpdateRows(tasks, caller='saveTask2018') # qclock
@@ -351,31 +364,10 @@ def saveTask2018(self, args):
 			self.pageGrid.gridUpdater._updateChildTasks(injectData)
 
 	self.widget.setCursor(Qt.ArrowCursor)
+
 	if 'status' in args['values']:
-		showNoteDialog(self, args, currentSelection)
-
-def showNoteDialog(self, args, currentSelection):
-	"""
-	Show Note dialog if new status is Rejected, TechFix or Pause
-	"""
-	import qshot.entities.note.create_task_status_notes as crnote
-	status = args['values']['status']
-	if status in crnote._SHOW_DIALOG_WHEN_SETTING_STATUSES:
-		note = crnote.showTaskStatusNotesDialog(
-		    parent = self.widget,
-		    entity_type = self.page_type,
-		    step = args['step'],
-		    entities = currentSelection,
-		    status = status
-		)
-		if note and self.rightPane:
-			# todo: Reload parent when this is called from subtab
-			crnote._reloadNotePanelUglyHack(self)
-
-	if args['step'] == 'anim' \
-	   and all([e.get('status') in ('apr', 'fin')
-	             for e in args['entities']]):
-		self._command_delegator(c.SUBMIT_CACHE,
-		                        {'show_question': True,
-		                                 'message': ('Do you want to submit a final cache'
-		                                             ' of approved shots?')})
+		import qshot.entities.note.create_task_status_notes as crnote
+		crnote.showNoteDialog(page=self, 
+							  entities=currentSelection,							  
+							  step = args['step'],
+							  status = args['values']['status'])

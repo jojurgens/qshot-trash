@@ -151,51 +151,95 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	"""A signal that is passed all the way up to the App and executed there. Not really in use"""
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
+	if 'dev' in __file__.lower():
+		def __init__(self, parent, refactor2023=False):
+			tm = time.time()
+			self._log.nag('menu init start')
+			if qshot.DEBUGMODE:
+				self.DICT = self.__dict__
+			##if secret:
+			##	qshot.RAISE_HELL('ViewContextMenu secret')
+			##if APPX:
+			##	qshot.RAISE_HELL('app passed to ViewContextMenu')
+            ##
+			## self.app = qshot.get_app(self)
 
-	def __init__(self, parent, APPX=None, secret=''):
-		tm = time.time()
-		self._log.nag('menu init start')
-		if qshot.DEBUGMODE:
-			self.DICT = self.__dict__
-		if not secret:
-			qshot.RAISE_HELL('ViewContextMenu secret')
-		if APPX:
-			qshot.RAISE_HELL('app passed to ViewContextMenu')
+			guiWidget = parent.CONTROLLER.parent()
+			self.parentPage = getattr(guiWidget, 'page', None)
+			#assert hasattr(self.parentPage, 'pageGrid')
 
-		guiWidget = parent.CONTROLLER.parent()
-		self.parentPage = getattr(guiWidget, 'page', None)
-		#assert hasattr(self.parentPage, 'pageGrid')
+			self._mouseClickPosition = QtGui.QCursor.pos()
+			super(ViewContextMenu, self).__init__(parent)
 
-		self._mouseClickPosition = QtGui.QCursor.pos()
-		super(ViewContextMenu, self).__init__(parent)
+			self.hovered.connect(self.showActionToolTip)
 
-		self.hovered.connect(self.showActionToolTip)
+			# Remove darkened background on disabled menu items
+			self._dontDarkenDisabled()
 
-		# Remove darkened background on disabled menu items
-		self._dontDarkenDisabled()
+			self.selected = parent.getSelected()
+			self.selectedItems = parent.getSelectedItems()
+			self.single = len(self.selected)==1
+			self.first = self.selected and self.selected[0] or {}
+			self.firstItem = self.selectedItems and self.selectedItems[0] or None
+			self.something_selected = len(self.selected)>0
 
-		self.selected = parent.getSelected()
-		self.selectedItems = parent.getSelectedItems()
-		self.single = len(self.selected)==1
-		self.first = self.selected and self.selected[0] or {}
-		self.firstItem = self.selectedItems and self.selectedItems[0] or None
-		self.something_selected = len(self.selected)>0
+			if self.first: # hack
+				self.firstEntity = self.first.sourcedata
+				if not refactor2023:
+					self.entity_type = self.firstEntity['entity_type']
+			else:
+				self.firstEntity = {}
+				if not refactor2023:
+					self.entity_type = ''
 
-		if self.first: # hack
-			self.firstEntity = self.first.sourcedata
-			self.entity_type = self.firstEntity['entity_type']
-		else:
-			self.firstEntity = {}
-			self.entity_type = ''
+			self.add_items_first()
+			self.add_items()
+			self.add_items_last()
 
-		self.add_items_first()
-		self.add_items()
-		self.add_items_last()
+			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
+	else:
+		def __init__(self, parent, APPX=None, secret=''):
+			tm = time.time()
+			self._log.nag('menu init start')
+			if qshot.DEBUGMODE:
+				self.DICT = self.__dict__
+			#if secret:
+			#	qshot.RAISE_HELL('ViewContextMenu secret')
+			if APPX:
+				qshot.RAISE_HELL('app passed to ViewContextMenu')
+			## self.app = qshot.get_app(self)
 
-		if qshot.LoggedInUser._userdata['code']=='unknown_user':
-			self.setDisabled(True)
+			guiWidget = parent.CONTROLLER.parent()
+			self.parentPage = getattr(guiWidget, 'page', None)
+			#assert hasattr(self.parentPage, 'pageGrid')
 
-		self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
+			self._mouseClickPosition = QtGui.QCursor.pos()
+			super(ViewContextMenu, self).__init__(parent)
+
+			self.hovered.connect(self.showActionToolTip)
+
+			# Remove darkened background on disabled menu items
+			self._dontDarkenDisabled()
+
+			self.selected = parent.getSelected()
+			self.selectedItems = parent.getSelectedItems()
+			self.single = len(self.selected)==1
+			self.first = self.selected and self.selected[0] or {}
+			self.firstItem = self.selectedItems and self.selectedItems[0] or None
+			self.something_selected = len(self.selected)>0
+
+			if self.first: # hack
+				self.firstEntity = self.first.sourcedata
+				self.entity_type = self.firstEntity['entity_type']
+			else:
+				self.firstEntity = {}
+				self.entity_type = ''
+
+			self.add_items_first()
+			self.add_items()
+			self.add_items_last()
+
+			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 
 	##@property
 	##def app(self):
@@ -218,7 +262,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		take a while, so for now, we just run without app on menu in dev mode, and
 		deal with any errors that pop up before completely removing app
 		"""
-		#qshot.RAISE_HELL('_menuApp')
+		##qshot.RAISE_HELL('_menuApp')
 		return qshot.get_app(self)
 
 	@property
@@ -271,13 +315,13 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			):
 				self.makeAction(
 					'Edit Tags...',  # show tag edit gui
-				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
+					lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
 					icon=qicons.qshot.Tag,
 				)
 		elif conf.datatype == 'bool' and conf.editable:
 			self.makeAction(
 				'Check',  ## % conf.nicename,
-		                    lambda *x: self.emit_save(conf.code, True),
+				lambda *x: self.emit_save(conf.code, True),
 				icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
 			)
 			self.makeAction(
@@ -286,10 +330,11 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 				icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
 			)
 
-		elif len(self.selected)>1:
-			if (conf.datatype in ('str','int','float')
-			    and conf.editable and conf.multiEdit
-			    and conf.code!='code'):
+		elif len(self.selected) > 1:
+			if (conf.datatype in ('str', 'int', 'float')
+				and conf.editable
+				and conf.multiEdit
+				and conf.code != 'code'):
 				self.makeAction(
 					'Edit %s...' % conf.nicename,  # show_multi_edit_gui
 					lambda *x: self.show_multi_edit_gui(),

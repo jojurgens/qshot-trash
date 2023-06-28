@@ -356,11 +356,6 @@ class EntityWindow(QtGui.QDialog):
 		return instance
 
 	@classmethod
-	def asset(cls, **kwargs):
-		from qshot.entities.project.page import project_page as page
-		return cls.launch(page.Page, **kwargs)
-
-	@classmethod
 	def project(cls, **kwargs):
 		from qshot.entities.project.page import project_page as page
 		return cls.launch(page.Page, **kwargs)
@@ -378,6 +373,11 @@ class EntityWindow(QtGui.QDialog):
 	@classmethod
 	def slate(cls, **kwargs):
 		from qshot.entities.slate.page import slate_page as page
+		return cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def version(cls, **kwargs):
+		from qshot.entities.version.page import version_page as page
 		return cls.launch(page.Page, **kwargs)
 
 	@classmethod

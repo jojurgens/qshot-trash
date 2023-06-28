@@ -75,19 +75,24 @@ class PathColumn(qgrid.columns.Column):
 		value = rowDataX[colConfigX.code] or ''
 		if value:
 			value = value.replace('\\', '/')
-			entry = {'value':   value,
-			         'display': value,
-			         'sort':    value.lower(),
-			         'edit':    value,
-			         'hello':  '0diw0id0iw'}
+			entry = {
+				'value':   value,
+				'display': value,
+				'sort':    value.lower(),
+				'edit':    value,
+				'hello':  '0diw0id0iw'
+			}
 			if colConfigX.code=='path_unc':
 				if value.startswith('//') and os.name=='nt':
 					# Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)
 					entry['edit'] = entry['edit'].replace('/', '\\')
 			elif not getattr(colConfigX, 'isFileName', None):
 				from qshot.projectpaths.resolve_path_old import expand_basepath
-				projectdir = (rowDataX['path_root'] if rowDataX['entity_type']=='Project'
-							  else rowDataX['project']['path_root'])
+				projectdir = (
+					rowDataX['path_root']
+					if rowDataX['entity_type']=='Project'
+					else rowDataX['project']['path_root']
+				)
 				entry['edit'] = expand_basepath(projectdir, value)
 				if value.startswith('//') and os.name=='nt':
 					# Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)

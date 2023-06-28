@@ -77,7 +77,8 @@ if 1:
 
 		# TAKE
 		elif entity_type=='Assetfile':
-			import qshot.reader4 as read4 # FUCK! Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
+			# Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
+			import qshot.reader4 as read4
 			result = read4.find_gallery(project = projectname,
 			                            caller = caller,
 			                            query_name = query_name,
@@ -115,7 +116,7 @@ if 1:
 		elif entity_type==qshot.constants.GALLERY:
 			result = api.gallery.find_galleryitems(query_name=query_name,
 			                                       resolve_relation_names=True,
-			                                       **filters)#query_name = 'GET_FUCKSHIT Gallery',
+			                                       **filters)
 
 		elif entity_type=='Computer':
 			import qshot.entities.computer.page.computer_load as computer_load

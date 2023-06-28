@@ -9,9 +9,17 @@ import qshot.icons2 as qicons
 def filepath_unicode_check(widget, path):
 	"""Check if path contains none-ASCII characters. Displays a QMessageBox
 	error if ``widget`` is passed, otherwise raises an exception"""
+	wrongness = False
 	try:
-		path.decode('ascii')
-	except:
+		if sys.version_info.major==2:
+			path.decode('ascii')
+		else:
+			if len(path) != len(path.encode()):
+				wrongness = True
+	except UnicodeDecodeError:
+		wrongness = True
+
+	if wrongness:
 		if any([x in path.lower() for x in (u'æ',u'ø',u'å')]):
 			message =  u'The filæ år fålder pæth cåntæins illægål chæræctærs'
 		else:
