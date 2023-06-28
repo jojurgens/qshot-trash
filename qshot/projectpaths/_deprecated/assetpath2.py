@@ -5,7 +5,7 @@ Much simplified version of ``assetpath``, which just has way too much magic
 from __future__ import print_function, division
 from qshot.qsix import basestring, long
 
-
+qshot.RAISE_HELL('Deprecated module: assetpath2')
 # IMPORTANT! This is used elsewere:
 """
 qscripts/qscripts-dev/qscripts/apps/maya/events.py

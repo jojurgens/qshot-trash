@@ -2,6 +2,7 @@
 
 from __future__ import print_function
 from qshot.qsix import basestring, unicode, long, map2
+qshot.RAISE_HELL('Deprecated module: assetpath_old')
 
 import time
 import qshot

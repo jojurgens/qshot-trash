@@ -14,7 +14,7 @@ import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.gui.widgets import loginWidget
 from qshot.filesys import create_files_gui
-from qshot.projectpaths.assetpath2 import ResolvePathError
+from qshot.lib.qtemplates.exceptions import ResolvePathError
 
 
 

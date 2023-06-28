@@ -3,7 +3,6 @@ from __future__ import print_function
 import pprint
 import qshot
 from qshot import api, Path
-import qshot.projectpaths.assetpath2 as ap2
 from qshot import filesys
 from qshot.config.tasks.step import get_steps_all
 

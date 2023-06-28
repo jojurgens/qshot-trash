@@ -7,7 +7,6 @@ import qshot
 from qshot import constants as c
 from qshot import Path, sdict
 from  qshot.core.exceptions import ArgumentError
-import qshot.projectpaths.assetpath2 as ap2
 from qshot import filesys
 import qshot.sql.schema
 
