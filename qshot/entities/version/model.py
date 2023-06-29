@@ -20,6 +20,8 @@ _dbconf = database.DatabaseConfig()
 if not _dbconf._inited:
 	_dbconf._init_database()
 
+_no_events = {'info': {'no_events': True}}
+_with_events = {}
 class Version(_base.EntityBase, _base.DeclarativeBase,
               _base.ProjectLink_mixin,
               _base.Thumbnail_mixin):
@@ -28,65 +30,65 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_force_project = False
 
 	# todo: why isnt't this unicode
-	name      = sq.Column(sq.VARCHAR(64))
-	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
-	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
-	step      = sq.Column(sq.String(16), default='')
-	version_number =sq.Column(sq.Integer, default=0)
-	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
-	layer     = sq.Column(sq.String(64), default='')
-	status    = sq.Column(sq.String(16), default='')
-	current   = _DEFERRED(sq.Column(sq.Boolean))
-	source_in = sq.Column(sq.Integer)
-	source_out= sq.Column(sq.Integer)
-	head      = sq.Column(sq.Integer)
-	tail      = sq.Column(sq.Integer)
-	length    = sq.Column(sq.Integer)
-	rotate    = sq.Column(sq.Integer)
-	width     = sq.Column(sq.Integer, default=0)
-	height    = sq.Column(sq.Integer, default=0)
-	deep      = sq.Column(sq.Boolean, default=False)
+	name      = sq.Column(sq.VARCHAR(64), **_with_events)
+	shotname  = sq.Column(sq.VARCHAR(64), **_no_events)
+	seqname   = sq.Column(sq.VARCHAR(64), **_no_events)
+	step      = sq.Column(sq.String(16), default='', **_no_events)
+	version_number =sq.Column(sq.Integer, default=0, **_no_events)
+	master    = sq.Column(sq.Boolean, default=False, **_no_events)
+	layer     = sq.Column(sq.String(64), default='', **_no_events)
+	status    = sq.Column(sq.String(16), default='', **_with_events)
+	current   = _DEFERRED(sq.Column(sq.Boolean), **_with_events)
+	source_in = sq.Column(sq.Integer, **_no_events)
+	source_out= sq.Column(sq.Integer, **_no_events)
+	head      = sq.Column(sq.Integer, **_no_events)
+	tail      = sq.Column(sq.Integer, **_no_events)
+	length    = sq.Column(sq.Integer, **_no_events)
+	rotate    = sq.Column(sq.Integer, **_no_events)
+	width     = sq.Column(sq.Integer, default=0, **_no_events)
+	height    = sq.Column(sq.Integer, default=0, **_no_events)
+	deep      = sq.Column(sq.Boolean, default=False, **_no_events)
 
-	path_root = sq.Column(sq.VARCHAR(256))
-	path_base = sq.Column(sq.VARCHAR(256))
-	path_movie = sq.Column(sq.VARCHAR(256))
-	audio        = sq.Column(sq.String(128))
-	audio_offset = sq.Column(sq.Integer, nullable=True)
+	path_root = sq.Column(sq.VARCHAR(256), **_with_events)
+	path_base = sq.Column(sq.VARCHAR(256), **_with_events)
+	path_movie = sq.Column(sq.VARCHAR(256), **_no_events)
+	audio        = sq.Column(sq.String(128), **_no_events)
+	audio_offset = sq.Column(sq.Integer, **_no_events)
 
-	oldest    = sq.Column(sq.DateTime)
-	newest    = sq.Column(sq.DateTime)
-	size      = sq.Column(sq.Integer)# defer
+	oldest    = sq.Column(sq.DateTime, **_no_events)
+	newest    = sq.Column(sq.DateTime, **_no_events)
+	size      = sq.Column(sq.Integer, **_no_events)# defer
 
 	# Tooo much of a good thing:
-	date_proxy   = sq.Column(sq.DateTime)
-	date_fullres = sq.Column(sq.DateTime)
-	date_dnxhd   = sq.Column(sq.DateTime)
-	date_h264    = sq.Column(sq.DateTime)
-	movie_date   = sq.Column(sq.DateTime)
-	has_proxy    = sq.Column(sq.Boolean)
-	has_fullres  = sq.Column(sq.Boolean)
-	has_dnxhd    = sq.Column(sq.Boolean)
-	has_h264     = sq.Column(sq.Boolean)
-	blast_version= sq.Column(sq.Integer)
-	movie_outdated = sq.Column(sq.Boolean)
+	date_proxy   = sq.Column(sq.DateTime, **_no_events)
+	date_fullres = sq.Column(sq.DateTime, **_no_events)
+	date_dnxhd   = sq.Column(sq.DateTime, **_no_events)
+	date_h264    = sq.Column(sq.DateTime, **_no_events)
+	movie_date   = sq.Column(sq.DateTime, **_no_events)
+	has_proxy    = sq.Column(sq.Boolean, **_no_events)
+	has_fullres  = sq.Column(sq.Boolean, **_no_events)
+	has_dnxhd    = sq.Column(sq.Boolean, **_no_events)
+	has_h264     = sq.Column(sq.Boolean, **_no_events)
+	blast_version= sq.Column(sq.Integer, **_no_events)
+	movie_outdated = sq.Column(sq.Boolean, **_no_events)
 
 	#equal_length = _DEFERRED(sq.Column(sq.Boolean))
 	#overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
-	comment    = sq.Column(sq.VARCHAR(2048))
-	tagstr     = sq.Column(sq.Unicode(512), default=u'')
-	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
+	comment    = sq.Column(sq.VARCHAR(2048), **_with_events)
+	tagstr     = sq.Column(sq.Unicode(512), default=u'', **_with_events)
+	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
 	#_id_passes      = sq.Column(sq.VARCHAR(1), info={'join':  ',', 'no_events': True})
 	if _dbconf.db_name.startswith('qshot5'):
 		_render_passes  = sq.Column(sq.Text, info={'join':  ',', 'no_events': True})
 		_errors         = sq.Column(sq.Text, info={'join': ';;', 'no_events': True})
-		_metadata       = sq.Column(sq.Text, info={'no_events': True})
+		_metadata       = sq.Column(sq.Text, **_no_events)
 	else:
 		_render_passes  = sq.Column(sq.VARCHAR(1000), info={'join':  ',', 'no_events': True})
 		_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True})
-	missing_frameranges = sq.Column(sq.String(1000))
-	blast_version   = sq.Column(sq.Integer, default=0)
+	_metadata       = sq.Column(sq.VARCHAR(6666), **_no_events)
+	missing_frameranges = sq.Column(sq.String(1000), **_no_events)
+	blast_version   = sq.Column(sq.Integer, default=0, **_no_events)
 
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',
