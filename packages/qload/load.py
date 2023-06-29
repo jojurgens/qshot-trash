@@ -45,9 +45,9 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 	db_files_by_entity = {}
 	files2 = []
+	filter_steps = filters.get('steps', [])
 	for f in default_paths:
-		if f['step']=='design' \
-		   or (filters.get('steps') and f['step'] not in filters['steps']):
+		if f['step']=='design' or (filter_steps and f['step'] not in filter_steps):
 			continue
 		if filters.get('hide_missing') and not f['dev']['exists'] and not f['pub']['exists']:
 			continue
