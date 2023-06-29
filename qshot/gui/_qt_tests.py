@@ -152,7 +152,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 	]
 	if not qshot._MAC:
 		pages.append('Render')
-	if qshot.USERNAME in qshot.config._GDPR:
+	if qshot.USERNAME in qshot.config.SUPERUSERS:
 		pages.append('TaskWork')
 		pages.append('TaskWorkPivot')
 

@@ -215,11 +215,11 @@ class Reporter(object):
 				})
 			else:
 				import qshot
-				extra_data = {
+				extra_data.update({
 					'qshot': qshot.__version__,
 					'user': qshot.USERNAME,
 					'python': sys.version.split(' ')[0]
-					}
+				})
 		except:
 			pass
 			##import qshot

@@ -85,7 +85,7 @@ subtabs_tasks    = ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile',
 subtabs_linked_asset_shot = ('Asset', 'Shot')
 subtabs_info     = ('Shot', 'Asset', 'Sequence', 'Version', 'Task', c.DEADLINE_PAGETYPE,
 					'Movie', 'Slate',  c.PLAYLIST_PAGETYPE, 'Element') # 'TaskWork',
-##if qshot.USERNAME in qshot.config._GDPR:
+##if qshot.USERNAME in qshot.config.SUPERUSERS:
 ##	subtabs_work     = ('Asset', 'Sequence', 'User', 'Task')
 ##else:
 subtabs_work = []
