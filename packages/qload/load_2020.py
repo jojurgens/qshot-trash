@@ -45,11 +45,15 @@ def load_filelist_2020(entities, filters, order_by='code'):
 
 	# Can't use context.get_default_paths(), since we may have
 	# multiple entities selected
-	files2 = files1_db[:] # put each version of the file list into new vars, for debugging
 
+	files2 = []
+	filter_steps = filters.get('steps', [])
 	for f in default_paths:
-		if f['step']=='design' \
-		   or ('step' in filters and f['step'] not in filters['step']):
+		if f['step']=='design' or (filter_steps and f['step'] not in filter_steps):
+			continue
+		if filters.get('hide_missing') and not f['dev']['exists'] and not f['pub']['exists']:
+			continue
+		if filters.get('published_only')  and not f['pub']['exists']:
 			continue
 		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root
@@ -59,9 +63,9 @@ def load_filelist_2020(entities, filters, order_by='code'):
 			f['assetname'] = f['entity']['code']
 			f['link_type'] = 'Asset'
 			f['placeholder'] = True
-			files2.append(f)
 		else:
 			f['placeholder'] = False
+		files2.append(f)
 
 	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
