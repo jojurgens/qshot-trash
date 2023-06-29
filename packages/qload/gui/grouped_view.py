@@ -50,20 +50,32 @@ import qload.projectfile.projectfile_formatting as formatting
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
+
 class GroupedViewModel(QtGui.QStandardItemModel):
-    def __init__(self, parent=None, entities=None):
+    def __init__(self, parent=None, entities=None, grouping=''):
         super(GroupedViewModel, self).__init__(parent)
-        self.get_contents(entities)
+        self.get_contents(entities, grouping)
 
         def flags(self, index):
             return Qt.ItemIsEnabled |  Qt.ItemIsSelectable
 
-    def get_contents(self, entities):
+    def get_contents(self, entities, grouping=''):
         self.clear()
         if not entities:
             return
         contents = []
         for ent in entities:
+            group = ''
+            if grouping=='Asset/Step':
+                group = (
+                    '{name} - {step}'
+                    .format(name = ent['entity']['code'], step = ent['step'])
+                )
+            elif group=='Asset':
+                group = ent['entity']['code']
+            elif group=='Step':
+                group = ent['step']
+
             if 'thumbnail' in ent:
                 thumbnail = ent['thumbnail']
             else:
@@ -77,18 +89,14 @@ class GroupedViewModel(QtGui.QStandardItemModel):
                 #        step = ent['step'],
                 #        nameColor = formatting.CELL_COLORS['nameColor'],
                 #        stepColor = formatting.CELL_COLORS['stepColor']),
-##                'group': ('{name} - {step}'
-##                          ).format(
-##                              name = ent['entity']['code'],
-##                              step = ent['step']
-##                              ),
-
-                'group': '',
+                'group': group,
                 'step': ent['step'],
                 'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,
                 'id': ent['id']
             })
+            print(contents[-1]['id'], contents[-1]['group'])
+
         # [e['group'] for e in contents]
         # [e['thingamaboob'] for e in contents]
         for entry in contents:
@@ -152,12 +160,12 @@ class GroupedListView(tk_view.GroupedListView):
             self.ITEM_DOUBLECLICK.emit(slection[0])
         return super(GroupedListView, self).mouseDoubleClickEvent(event)
 
-    def pageLoadFiles(self, entities):
+    def pageLoadFiles(self, entities, grouping=''):
         self._cache = {}
         model = self.model()
         import weakref
         self._oldModel = weakref.proxy(model)
-        newModel = model.__class__(self, entities)
+        newModel = model.__class__(self, entities, grouping)
         self.setModel(newModel)
         self._entities = dict((ent['full_path'], ent) for ent in entities)
         self._selectedIndexes = []
@@ -167,7 +175,7 @@ class GroupedListView(tk_view.GroupedListView):
         super(GroupedListView, self).mouseMoveEvent(event)
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
-        hoverIndex = (index.row(), index.column())
+        hoverIndex = (index.parent().row(), index.row(), index.column())
         if hoverIndex != self.hoverIndex:
             self.hoverIndex = hoverIndex
             self.model().layoutChanged.emit()
@@ -179,7 +187,7 @@ class GroupedListView(tk_view.GroupedListView):
         data = index.data(Qt.UserRole)
 
         indexes = self.selectionModel().selectedIndexes()
-        indexes = [(idx.row(), idx.column()) for idx in indexes]
+        indexes = [(idx.parent().row(), idx.row(), idx.column()) for idx in indexes]
         if indexes != self._selectedIndexes:
             self._selectedIndexes = indexes
             self.model().layoutChanged.emit()
@@ -313,8 +321,9 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
                                   r.width() - rightOffset,
                                   r.height()-self._offsetBelow)
 
-        selected = (index.row(), index.column()) in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
-        hover = self.parent().hoverIndex == (index.row(), index.column())
+        indexKey = (index.parent().row(), index.row(), index.column())
+        selected = indexKey in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
+        hover = self.parent().hoverIndex == indexKey
 
 
         with PainterSaveRestore(painter):

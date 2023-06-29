@@ -44,12 +44,23 @@ class ToolBar(QtGui.QToolBar):
 			clicked = lambda state: self.changeGuiValue('hide_missing', state),
 			parentLayout = self
 		)
+		qtw.Label('  ', parentLayout=self)
 
 		self.showPublishedOnly = qtw.CheckBox(
 			'Published Only',
 			self,
 			clicked = lambda state: self.changeGuiValue('published_only', state),
 			parentLayout = self
+		)
+
+		qtw.Label('  Grouping: ', parentLayout=self)
+		self.groupingCombo = qtw.Combo(
+			self,
+			['None', 'Asset/Step', 'Asset', 'Step'],
+			parentLayout=self,
+			currentIndexChanged = lambda x: self.changeGuiValue(
+				'grouping', self.groupingCombo.currentText()
+			)
 		)
 
 		if qshot.DEV:

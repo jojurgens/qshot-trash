@@ -68,7 +68,8 @@ class QloadApp(object):
 	    'show_new_asset_action': False,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False,
-		'show_quicklinks': False
+		'show_quicklinks': False,
+		'grouping': ''
 	}
 
 
@@ -201,6 +202,8 @@ class QloadApp(object):
 		#entities, steps = args.get('entities'), args.get('steps')
 
 		if what=='set_gui_option':
+			if 'grouping' in args:
+				self._gui_settings['grouping'] = args.pop('grouping')
 			self.megaRefactor.update(args)
 			load = True
 		elif what=='entitiesSelected':
@@ -237,7 +240,8 @@ class QloadApp(object):
 
 			files = self.api.get_files(**self.megaRefactor)
 			self.set_context(entities, steps=self.megaRefactor['steps'])
-			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files)
+			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files,
+													 self._gui_settings['grouping'])
 			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
 
 			# Set context debug text in gui
@@ -248,7 +252,7 @@ class QloadApp(object):
 		if not entities:
 			taskGrid.clear()
 
-		tasks = self.api.fetch_tasks(entities)
+		tasks = [t for t in self.api.fetch_tasks(entities) if t['step']!='design']
 		selectedSteps = taskGrid.selectedData()
 		selectedSteps = [x['id'] for x in selectedSteps
 						 if x['step']!='design']
