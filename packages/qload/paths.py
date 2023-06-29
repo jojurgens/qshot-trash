@@ -145,16 +145,19 @@ def get_default_paths(entities, steps=None):
 	paths = []
 	from qshot.config.tasks import get_steps
 
-	paths2 = []
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
 		steps = get_steps('Asset', entities[0]['project']['code'])
 
-	for entity in entities:
-		for step in steps:
-			pub = filesys.path_from_entity(entity, step, default_pubfile=True)
-			dev = filesys.path_from_entity(entity, step, default_devfile=True)
+	for i, entity in enumerate(entities):
+		for y, step in enumerate(steps):
+			pub = filesys.path_from_entity(
+				entity, step, default_pubfile=True
+			)
+			dev = filesys.path_from_entity(
+				entity, step, default_devfile=True
+			)
 			for f in (dev, pub):
 				f.step = str(step)
 				f._is_file = True
@@ -186,7 +189,7 @@ def get_default_paths(entities, steps=None):
 			entry['entity'] = entity
 			entry = AssetVariation(**entry)
 			paths.append(entry)
-
+	LOG.debug('Got %i paths with filesys.path_from_entity()' % len(paths))
 	return paths # type: list[AssetVariation]
 
 

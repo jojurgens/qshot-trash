@@ -165,8 +165,8 @@ class MainWidget(_mainWidgetBase):
 		else:
 			return self.fileList.selectedEntities()
 
-	def loadShit_DoLoadHoHey(self, files):
-		self.groupedView.pageLoadFiles(files)
+	def loadShit_DoLoadHoHey(self, files, grouping=''):
+		self.groupedView.pageLoadFiles(files, grouping)
 
 
 	def clear(self):

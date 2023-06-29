@@ -14,6 +14,30 @@ from .. import constants as c
 MAYA = 'maya' in sys.executable or qshot.DEV
 
 class _BaseMenu(object):
+	# +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+	# The following serves no purpose apart from declaring attrs and methods that are then
+	# decleared for real by the children. This is just to avoid annoying
+	# type hint warnings. None of the methods should ever be called
+	signal_command = None
+
+	def __init__(self):
+		qshot.RAISE_HELL('foo')
+		self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE = None
+		self._selectedEntities = None
+		self.single = None
+		self._menuApp = None
+
+	def _menuSelectedEntities(self):
+		qshot.RAISE_HELL('foo')
+	def getStuff(self):
+		qshot.RAISE_HELL('foo')
+	def _addThumbnailMenu(self):
+		qshot.RAISE_HELL('foo')
+	def addSeparator(self):
+		qshot.RAISE_HELL('foo')
+	# +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+	# real methods:
 
 	def _context(self):
 		app = qshot.get_app(self)
@@ -25,9 +49,12 @@ class _BaseMenu(object):
 			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
 		except:
 			entity_arg = {'entities': self._menuSelectedEntities()}
+		if name=='filepath':
+			config = {}
+		else:
+			config = actions._ACTIONS[name].copy()
+			config.pop('shortcut', '')
 
-		config = actions._ACTIONS[name].copy()
-		config.pop('shortcut', '')
 		if label:
 			config['label'] = label
 		return  qth.makeAction(self,
