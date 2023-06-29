@@ -196,6 +196,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.add_items()
 			self.add_items_last()
 
+			if qshot.LoggedInUser.data['code']=='unknown_user':
+				self.setDisabled(True)
+
 			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 	else:
 		def __init__(self, parent, APPX=None, secret=''):
@@ -238,6 +241,9 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.add_items_first()
 			self.add_items()
 			self.add_items_last()
+
+			if qshot.LoggedInUser.data['code']=='unknown_user':
+				self.setDisabled(True)
 
 			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 

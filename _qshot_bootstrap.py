@@ -37,10 +37,13 @@ elif FAKE_MAC:
 		USERNAME = ''
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-
+"""
+if 'dev' in __file__.lower():
+	# Geir Testbruker, gugge, gaga@qvisten.no
+	USERNAME = 'gaga'
+"""
 HOSTNAME = socket.gethostname().lower()
 
-# Geir Testbruker, gugge, gaga@qvisten.no
 #USERNAME = 'gugge'
 
 # The DEV property enables some experimental functionality, and avoids

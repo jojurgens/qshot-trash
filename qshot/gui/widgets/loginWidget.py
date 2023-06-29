@@ -28,7 +28,7 @@ class SelectUserButton(QtGui.QPushButton):
 		if not secret:
 			qshot.RAISE_HELL('secretions')
 		if not selectUser:
-			selectUser = qshot.LoggedInUser._userdata
+			selectUser = qshot.LoggedInUser.data
 		else:
 			self
 
@@ -334,39 +334,29 @@ def unknownUserWarning(parent):
 	    )
 		try:
 			import socket
-			raise Exception('Unknown user: %s on %s' % qshot.USERNAME, socket.gehostname())
+			raise Exception('Unknown user: %s on %s'
+							% (qshot.USERNAME, socket.gehostname()))
 		except:
 			qshot.report_exception()
 
 
 
-def _demo(what='button', exec_=True):
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
-	if what=='button':
-		widget = SelectUserButton(None)
-		widget.setup()
-		widget.resize(60,30)
-		widget.setText('User')
-	else:
-		widget = LoginDialog(None)
-		widget.resize(60,30)
-
-	def yeah(x):
-		print(x)
-
-	widget.userSelectedSignal.connect(yeah)
-	if exec_:
-		widget.show()
-		qapp.exec_()
-	return widget
-
-def _demoUserButton():
-	widget = SelectUserButton(None)
-	widget.setup()
-	widget.resize(60,30)
-	widget.setText('User')
-	return widget
-
-if __name__=='__main__':
-	_demo()
+##def _demo(exec_=True):
+##	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+##
+##	widget = SelectUserButton(None)
+##	widget.setup(secret='98393', hohey=True)
+##	widget.resize(60,30)
+##	widget.setText('User')
+##
+##	def yeah(x):
+##		print(x)
+##
+##	widget.userSelectedSignal.connect(yeah)
+##	if exec_:
+##		widget.show()
+##		qapp.exec_()
+##	return widget
+##
+##if __name__=='__main__':
+##	_demo()

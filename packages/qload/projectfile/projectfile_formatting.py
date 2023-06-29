@@ -77,8 +77,17 @@ def _get_display_data(data, siblingsHACK=None):
 
 
 	if data['project']['path_template'] > 2020:
-		data['name'], data['step'], data['var'] \
-			= data['dev_path'].stem.split('-')
+		# Extracting step and var from filename is RIDICULOUS and must be fixed
+		filename = data['dev_path'].stem
+		try:
+			data['name'], data['step'], data['var'] \
+				= data['dev_path'].stem.split('-')
+		except:
+			# possibly '-' in asset name, eg 'z-test'
+			data['name'] = filename
+			data['step'] = 'ERROR'
+			data['var'] = 'ERROR'
+
 	else:
 		data['name'] = '_'.join(data['dev_path'].stem.split('_')[:-1])
 		data['var'] = ''

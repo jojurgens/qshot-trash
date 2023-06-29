@@ -219,7 +219,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def createEditor(self, parent, option, index):
 		self._log.debug('')
-		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+		if qshot.LoggedInUser.data['code']=='unknown_user':
 			raise Exception('Unknown user')
 
 		item = index.internalPointer()
