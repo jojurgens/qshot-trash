@@ -73,7 +73,7 @@ class GroupedListViewItemDelegate(WidgetDelegate):
             # are created for different groups!
             if not self._calc_group_widget:
                 self._calc_group_widget = self.create_group_widget(self.view)
-                #self._calc_group_widget.setVisible(False)
+                self._calc_group_widget.setVisible(False)
 
             # update the widget and return the size:
             self._calc_group_widget.set_expanded(expanded)
