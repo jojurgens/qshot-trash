@@ -1,5 +1,37 @@
 import time
 import datetime as dt
+import pprint
+
+
+
+if __name__=='__main__':
+	while 1:
+
+		import sys
+		sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+		import qshot
+		from qshot import _api_request
+		print('\nGetting hours for user %s...'
+			  % (qshot.LoggedInUser.user.shortname))
+
+		response = _api_request(
+			'qclock/fleskesaldo',
+			{
+				"user_id": qshot.LoggedInUser.user.tb,
+				"start": "1940-04-09",
+				"end": str(dt.date.today())
+			}
+		)
+
+		print('\nResponse:')
+		pprint.pprint(response)
+		import time
+		print('Taking a nap...')
+		time.sleep(5)
+	sys.exit(1)
+
+
+
 import qshot
 from qshot.qt.QtCore import QThread, Signal
 from qshot import _api_request
@@ -48,11 +80,20 @@ class RequestThread(QThread):
 
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
+
+				qshot.report_message(
+					'Got flex@hours for %s: %s'
+					% (qshot.LoggedInUser.shortname, response['balance']),
+					payload_data=response,
+					level='debug'
+				)
 				LOG.debug('*Request thread* Got response: %s' % response)
-			except Exception as e:
+			except Exception as err:
+				print('MISERABLE FAILURE')
+				print(repr(err))
 				qshot.report_exception()
 				try:
-					self.failRequest.emit(operation, e, params, time.time()-tm)
+					self.failRequest.emit(operation, err, params, time.time()-tm)
 				except:
 					pass
 		else:

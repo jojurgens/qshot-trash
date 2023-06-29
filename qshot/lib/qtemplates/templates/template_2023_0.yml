@@ -67,7 +67,22 @@ filetype_defaults:
         default: mb
         look: usd
         groom: usda
+    asset_pubfile_bare:
+        default: mb
+        look: usd
+        groom: usda
+    asset_latest_file:
+        default: mb
+        look: usd
+        groom: usda
+    asset_pubfile_full:
+        # asset_pubfile and  asset_pubfile_full are actually the same thing!
+        default: mb
+        look: usd
+        groom: usda
     asset_workfile:
+        default: ma
+    asset_workfile_bare:
         default: ma
 
 asset_root_name: 'asset'
@@ -113,7 +128,11 @@ asset_pubfile_relative:
 asset_pubfile_full: &ASSET_PUBFILE_FULL
     <<: *ASSET_DEFAULTS
     template: '@asset_pubdir/@asset_pubfile_bare'
-    doc: "Usually the published mb file. For example 'movie/assets/prop/my_prop/rig/default/pub/latest/my_prop-rig-default-latest.mb'"
+    type: file
+
+asset_latest_file:
+    <<: *ASSET_DEFAULTS
+    template: '@asset_stepdir/{variant}/pub/latest/{asset}-{step}-{variant}-latest-{extra}.{ext}'
     type: file
 
 # Just make Qload AND QPublish work, then decide later
@@ -166,6 +185,7 @@ default_assetdirs:
         - '@asset_output'
         - '@asset_stepdir'
         - '@assetdir/texture/{variant}/dev'
+        - '@assetdir/texture/{variant}/dev/fbx'
     groom:
         - '@asset_output'
         - '@asset_stepdir'

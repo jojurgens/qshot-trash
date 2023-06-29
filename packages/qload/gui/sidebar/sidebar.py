@@ -24,9 +24,9 @@ class SideBar(qtw.Widget):
 
 			self.taskListWidget = TaskList(self, app)
 			self.taskListWidget.selectionChanged.connect(
-				self.onFiltersChanged)#lambda t: app.set_task(t))
-			#self.taskListWidget.setMaximumWidth(230)
-			self.taskListWidget.setMaximumHeight(200)
+				self.onFiltersChanged
+			)
+			self.taskListWidget.setMaximumHeight(210)
 			self.mainLayout.addWidget(self.taskListWidget)
 
 		self.setContentsMargins(10,5,5,0)

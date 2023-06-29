@@ -13,8 +13,9 @@ SUPERUSERS = [
 ]
 SUPDADUPAMEGAUSERS = ['jo.jurgens',]
 QADMIN = SUPERUSERS + [
-	'arnt.scheele', 'daniel.skovli', 'henrik.linnes',
-	'martin.andersson', 'karl.erlandsen'
+	'arnt.scheele', 'daniel.skovli', 'henrik.linnes', 'joseph.reyes',
+	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',
+	'heidi.sandberg', 'cecilie.tidemann'
 ]
 
 CREATE_ACTIVITIES = QADMIN
