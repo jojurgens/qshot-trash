@@ -175,9 +175,10 @@ class Window(QtGui.QDialog):
 				if idx==0:
 					return
 				for step in self.steps:
-					cb = self.checkBoxes[step]
-					if cb.isEnabled():
-						cb.setChecked(idx==2)
+					if step in self.checkBoxes:
+						cb = self.checkBoxes[step]
+						if cb.isEnabled():
+							cb.setChecked(idx==2)
 				combo.setCurrentIndex(0)
 			combo.currentIndexChanged.connect(_toggleCheckBoxes)
 
