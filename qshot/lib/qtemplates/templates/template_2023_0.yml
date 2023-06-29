@@ -185,6 +185,7 @@ default_assetdirs:
         - '@asset_output'
         - '@asset_stepdir'
         - '@assetdir/texture/{variant}/dev'
+        - '@assetdir/texture/{variant}/dev/fbx'
     groom:
         - '@asset_output'
         - '@asset_stepdir'

@@ -97,7 +97,7 @@ class Header(qtw.QWidget):
 
 		self.ui.userCombo.setup(user['login'])
 		self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
-		#if qshot.config._GDPR:
+		#if qshot.config.SUPERUSERS:
 		#    self.ui.userCombo.setup(user['login'])
 		#    self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 		#else:

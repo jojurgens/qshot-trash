@@ -41,7 +41,7 @@ class CustomPagesMenu(QtGui.QMenu):
 	    #               lambda: self._setPageHack('SmLightSetup', None))
 
 
-		if qshot.USERNAME in qshot.config._GDPR:
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
 			self._addQCLockPages()
 
 		#if qshot.config.QPROJECT_HEADER:
@@ -55,7 +55,7 @@ class CustomPagesMenu(QtGui.QMenu):
 			ima.icon2('github'))
 		self.addSeparator()
 
-		if qshot.USERNAME in qshot.config._GDPR:
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
 			qth.makeAction(self, 'Job Applications',
 						   lambda: self._setPageHack('Candidate', None))
 

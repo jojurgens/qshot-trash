@@ -38,7 +38,7 @@ LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
 	_setup_logging()
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'bukkene')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'sabeltann2')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):

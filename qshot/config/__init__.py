@@ -5,7 +5,7 @@ from .projects import default_projects # type: ignore
 
 
 
-_GDPR = (
+SUPERUSERS = [
 	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
 	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',

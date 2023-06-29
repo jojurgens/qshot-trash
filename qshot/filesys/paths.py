@@ -79,7 +79,7 @@ def default_assetfiles(entities, step, existing_only=False, missing_only=False, 
 			raise NotImplementedError(entity['entity_type'])
 		kwargs.update({
 			'asset': entity['code'],
-			'type': entity['type'],
+			'type': entity['type'].lower(),
 			'step': step,
 			'projectdir': entity['project']['path_root'],
 			'projectdir': entity['project']['path_root'],
