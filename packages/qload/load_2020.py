@@ -63,9 +63,9 @@ def load_filelist_2020(entities, filters, order_by='code'):
 			f['assetname'] = f['entity']['code']
 			f['link_type'] = 'Asset'
 			f['placeholder'] = True
-			files2.append(f)
 		else:
 			f['placeholder'] = False
+		files2.append(f)
 
 	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
