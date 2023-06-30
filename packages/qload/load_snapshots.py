@@ -38,8 +38,9 @@ LOG = loggers.getLogger(__name__)
 if 1:
 	def loadSnapshotList(sourceData, # type: AssetVariation | str
 						 just_the_path=False,
-	                     fuckingHackOhMyGod=None, # type: int
-						 map_entity=None # type: bool
+						 fuckingHackOhMyGod=None, # type: int
+						 map_entity=None, # type: bool
+						 return_missing_hack = False
 						 ):
 		path_full = None
 
@@ -102,6 +103,8 @@ if 1:
 			x['entity_type'] = 'PublishEvent'
 			x['PROJECTFILE_WHORE_HACK'] = sourceData
 			x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
+			if return_missing_hack:
+				x['REGISTERED'] = True
 
 		publishevents2 = [pub for pub in publishevents]
 		for snap in snapshots:
@@ -121,10 +124,59 @@ if 1:
 				'path_full': path_full,
 				'snapshot_dir': snap.replace(path_full, ''),
 				'snapshot_dir_full_path': Path(path_full, snap.replace(path_full, '')),
-				'message': 'Snapshot',
+				'message': '-Snippetty SNOP',
 				'created_at': Path(snap, filename).created().datetime,
 				'created_by_str': 'Unknown User',
 				'_thumbnail': thumbnail
 			})
+			if return_missing_hack:
+				publishevents2[-1]['REGISTERED'] = False
 			#Path(path_full, snap.replace(path_full, '')).isdir()
 		return publishevents2
+
+def fetch_latest_snapshot_thumbnail(projectfiles, inject=True):
+	pfile_paths = []
+	assetnames = []
+	for pfile in projectfiles:
+		if 'placeholders' in pfile.thumbnail['thumbnail_path']:
+			pfile_paths.append(Path(pfile.full_path).name)
+			assetnames.append(pfile['entity']['code'])
+	assetnames = '("%s")' %  '", "'.join(tuple(set(map(str, assetnames))))
+	filenames = '("%s")' %  '", "'.join(tuple(set(map(str, pfile_paths))))
+
+	from qshot.api import execute_query
+	#assetnames = str(tuple([x['entity']['code'] for x in assetnames]
+	#like_conditions = (
+	#	" OR ".join(
+	#		["path_full LIKE '{}%'".format(Path(path).parent) for path in pfile_paths]
+	#))
+	query = (
+		"SELECT snapshot_file, _thumbnail"
+		" FROM PublishEvent"
+		" WHERE snapshot_file IN {filenames}"
+		.format(
+			projectname = projectfiles[0]['project']['code'],
+			filenames = filenames
+		)
+	) # 		" GROUP BY path_full LIMIT 1"
+
+	print(query)
+	publish_events = execute_query(query)
+	print(len(publish_events))
+
+	thumnbnails = {x['snapshot_file']: x['_thumbnail'] for x in publish_events}
+	for pf in projectfiles:
+		devfile = Path(pf.dev_path).name
+		if devfile in thumnbnails:
+			print('HOLD KJEFT BIKKJE;', devfile)
+			pf.thumbnail = qshot.thumbnail.extract_thumbnail(thumnbnails[devfile])
+
+		else:
+			print('PISS', devfile)
+
+
+##	thumbs = {
+##		x['path_full']: x['_thumbnail'] for x in execute_query(query)
+##	}
+##	for pfile in projectfiles:
+##		pfile

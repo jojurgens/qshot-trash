@@ -122,6 +122,15 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		for k in ('type','path_root','path_ref'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
+
+	try:
+		from .load_snapshots import fetch_latest_snapshot_thumbnail
+		fetch_latest_snapshot_thumbnail(files3, inject=True)
+	except Exception as err:
+		print('thumb fail:', repr(err))
+
+
+
 	return [AssetMissingVariation(**f) for f in files3]
 
 
