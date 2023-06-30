@@ -972,7 +972,7 @@ if __name__=='__main__':
 	# -testdb
 
 	# run with logging enabled, broadcast log and show LogWindow
-	# -log_broadcast -loglevel DEBUG -logwindow
+	# -log_broadcast -loglevel DEBUG -logwindow -print_imports
 
 	# -log_print -loglevel DEBUG
 

@@ -17,9 +17,9 @@ REFACTOR = {
      'fix_un_nested_filters': True
 }
 
+_tm_total = time.time()
 __prnt__ = os.getenv('PRINT_IMPORT_API_TIMING')=='1'
 if __prnt__:
-	_tm_total = time.time()
 	def _print_time(x, tm):
 		print(
 			'    api imports: {time:<5} ({total:<5}): {module}'
@@ -131,8 +131,10 @@ from .task import _create_task
 from .note import _create_note
 
 
-if __prnt__: _print_time('Rest of the stuff', tm)
-if __prnt__: print(('Imported api in %s seconds' % round(time.time()-_tm_total, 3)))
+if __prnt__:
+	_print_time('Rest of the stuff', tm)
+if __prnt__ or '-print_imports' in sys.argv:
+	print(('Imported api in %s seconds' % round(time.time()-_tm_total, 3)))
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)

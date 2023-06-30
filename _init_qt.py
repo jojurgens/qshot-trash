@@ -175,8 +175,9 @@ def _desperately_try_to_import_any_qt_version():
 QT_VERSIONDATA, QT_VERSION_STR, QtCore, QtGui, QtWidgets \
 	= _desperately_try_to_import_any_qt_version()
 
-for _k, _v in QT_VERSIONDATA.items():
-	print('   Qt {:<20} {}'.format(_k+':', _v))
+if '-print_imports' in sys.argv:
+	for _k, _v in QT_VERSIONDATA.items():
+		print('   Qt {:<20} {}'.format(_k+':', _v))
 
 
 _PYQT4   = QT_VERSION=='PyQt4'

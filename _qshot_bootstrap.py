@@ -135,9 +135,10 @@ def global_argparse(groups='all', name='', experimental=False):
 						default='pyqt4',
 						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
 						type = str.lower,
-						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
-							  ' PySide2 automatically when running in Maya, Nuke, Rv, etc.'
-							  ' If PyQt4 can\'t be found, it will fall back to PySide2, then PyQt5'))
+						help=('Gui only, Choose which Qt wrapper to use. Qshot will'
+							  ' select PySide2 automatically when running in Maya,'
+							  ' Nuke, Rv, etc. If PyQt4 can\'t be found, it will fall'
+							  '  back to PySide2, then PyQt5'))
 
 	if groups=='all' or 'database' in groups:
 		gr = parser.add_argument_group('Database')
@@ -183,9 +184,14 @@ def global_argparse(groups='all', name='', experimental=False):
 			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
 		if experimental:
 			gr.add_argument('-coverage',
-							help=('Run with Coverage. Output is saved to main Qshot folder unless -coverage_path is given.'
-								  ' Note that this must be implemented manually in each script that wants to use Coverage.'),
+							help=('Run with Coverage. Output is saved to main Qshot'
+							  ' folder unless -coverage_path is given. Note that this'
+							  ' must be implemented manually in each script that wants'
+							  ' to use Coverage.'),
 							action = 'store_true')
+
+	if groups=='debug' or 'logging' in groups:
+		gr.add_argument('-print_imports', action = 'store_true')
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
@@ -577,33 +583,69 @@ def bootstrap_sqalchemy():
 	global _BOOTSTRAPPED_SQL
 	if _BOOTSTRAPPED_SQL:
 		return
+
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
-		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
-		# So for now, we'll use 0.9.8
-		try:
+		if sys.version_info.major==3:
+			#sys.path.insert(1, r'S:\pipeline\qscripts\vendor\python3')
+			import pymysql
+			pymysql.install_as_MySQLdb()
 			import MySQLdb
-		except ImportError:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-			import MySQLdb
-		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
-		if sqla_path not in sys.path and sys.version_info.major==2:
-			sys.path.insert(1, sqla_path)
+			import sqlalchemy
+			import qshot
+			print(
+				"\nMAYA PYTHON 3:"
+				"\n   sqlalchemy {sqa_v}:\t{sqa}"
+				"\n   pymysql {pysql_v}:\t\t{pysql}"
+				"\n   qshot {qshot_v}:\t{qshot}"
+			   .format(
+				   sqa_v = sqlalchemy.__version__,
+				   sqa = sqlalchemy.__file__,
+				   pysql_v = pymysql.__version__,
+				   pysql = pymysql.__file__,
+				   qshot_v = qshot.__version__,
+				   qshot = qshot.__file__
+			   )
+			)
+			return
+		else:
+			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+			# So for now, we'll use 0.9.8
+			try:
+				import MySQLdb
+			except ImportError:
+				sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+				import MySQLdb
+			sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
+			if sqla_path not in sys.path and sys.version_info.major==2:
+				sys.path.insert(1, sqla_path)
+
 	try:
-		import MySQLdb
+		import pymysql
 	except:
-		try:
-			import pymysql
-		except:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-			import pymysql
-		pymysql.install_as_MySQLdb()
-		import MySQLdb
+		sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+		sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+		import pymysql
+
+	pymysql.install_as_MySQLdb()
+	import MySQLdb
 
 	import sqlalchemy
 	import sqlalchemy.dialects.mysql
 	import sqlalchemy.orm
 	import sqlalchemy.sql
+
+	if '-print_imports' in sys.argv:
+		print(
+		   "SQL:"
+		   "\n   sqlalchemy {sqa_v}:\t{sqa}"
+		   "\n   pymysql {pysql_v}:\t\t{pysql}"
+		  .format(
+			  sqa_v = sqlalchemy.__version__,
+			  sqa = sqlalchemy.__file__,
+			  pysql_v = pymysql.__version__,
+			  pysql = pymysql.__file__
+		  )
+		)
 
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings
