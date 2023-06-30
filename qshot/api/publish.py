@@ -16,9 +16,19 @@ from . import _base
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-def register_workfile(entity_type='', project='', entity='', category='', step='',
-                      workfile='',  data=None, thumbnail='', parent_file=None,
-                      workfile_records = None, add_to_session=True, commit=True,
+def register_workfile(entity_type = '',
+                      project = '',
+                      entity = '',
+                      category = '',
+                      step = '',
+                      workfile = '',
+                      data = None,
+                      thumbnail = '',
+                      parent_file = None,
+                      workfile_records  =  None,
+                      add_to_session = True,
+                      commit = True,
+                      verbosity = 2 if qshot.DEBUGMODE else 1,
                       **kwargs):
 	"""
 	Get ProjectFile record for workfile (matches on project-relative path), or
@@ -26,11 +36,41 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	but it can also be an actual WorkFile database record."""
 	# Check arguments
 	# Stupid Python doesn't understand positional args when they're passed through **kwargs
-	missing_args = [x for x,y in (('entity_type',entity_type), ('project',project),
-	                              ('entity',entity), ('category',category), ('step',step),
-	                              ('workfile',workfile)) if y in ('',None)]
+	if verbosity > 1:
+		print("""qshot.api.register_workfile(
+    entity_type = '{entity_type}',
+    project = '{_project}',
+    entity = '{_entity}',
+    category = '{category}',
+    step = '{step}',
+    workfile = '{workfile}',
+    data = {data},
+    thumbnail = '{thumbnail}',
+    parent_file = '{parent_file},
+    workfile_records  =  {workfile_records},
+    add_to_session = True,
+    commit = True,
+)""".format(
+		_project = qshot._entity_hash(project),
+		_entity = qshot._entity_hash(entity),
+		**locals()
+	))
+
+	missing_args = [
+	    x for x, y in (
+	        ('entity_type', entity_type),
+	        ('project', project),
+	        ('entity', entity),
+	        ('category', category),
+	        ('step', step),
+	        ('workfile', workfile),
+	    )
+	    if y in ('', None)
+	]
 	if missing_args:
-		raise qshot.exc.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
+		raise qshot.exc.ArgumentError(
+		    'Missing required argument: %s' % ', '.join(missing_args)
+		)
 	if not isinstance(entity, (list, set, tuple, entitylist.EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
@@ -42,7 +82,9 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		thumbnail = str(thumbnail)
 
 	if not add_to_session and commit:
-		raise qshot.exc.ArgumentError('`add_to_session` cannot be False when `commit` is True')
+		raise qshot.exc.ArgumentError(
+		    '`add_to_session` cannot be False when `commit` is True'
+		)
 	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
@@ -81,27 +123,34 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project_record = _base.resolve('Project', project, precommit=qshot._NOCOMMIT)
-			entity_record  = _base.resolve(entity_type, entity, project, precommit=qshot._NOCOMMIT)
+			project_record = _base.resolve('Project', project,
+			                               precommit=qshot._NOCOMMIT)
+			entity_record  = _base.resolve(entity_type, entity, project,
+			                               precommit=qshot._NOCOMMIT)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
 			try:
-				version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
-				                     .split('_')[0].split('-')[0])
+				version_number = int(
+				    path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
+				    .split('_')[0].split('-')[0]
+				)
 			except:
 				version_number = None
 
-			project_record = _base.resolve_one('Project', project, precommit=qshot._NOCOMMIT)
-			kwargs.update({'code':       str(path),
-			               'path_base':  path_base,
-			               'file_name':  path.split('/')[-1],
-			               'name':       path.stem.split('-v')[0],
-			               'version':    version_number,
-			               'step':       step,
-			               'category':   category,
-			               'project':    project_record,
-			               '_thumbnail': thumbnail})
+			project_record = _base.resolve_one('Project', project,
+			                                   precommit=qshot._NOCOMMIT)
+			kwargs.update({
+			    'code':       str(path),
+			    'path_base':  path_base,
+			    'file_name':  path.split('/')[-1],
+			    'name':       path.stem.split('-v')[0],
+			    'version':    version_number,
+			    'step':       step,
+			    'category':   category,
+			    'project':    project_record,
+			    '_thumbnail': thumbnail
+			})
 
 			workfile = ProjectFile(**kwargs)
 
@@ -116,7 +165,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			elif entity_type == 'Shot':
 				workfile.shots = entity_record
 			print('\n%s\n%s' % (workfile.assets[0],
-								workfile.__repr__(['step', 'link_code'])))
+			                    workfile.__repr__(['step', 'link_code'])))
 
 	if parent_file:
 		# 2016:
@@ -148,12 +197,18 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	return workfile
 
 
-def register_publish(workfile, release_files, public_files, snapshot_file='',
-                     name='', message='', data=None, step='',
-                     use_workfile_date = True,
-                     add_to_session = True,
-                     thumbnail = '',
-                     commit = True,
+def register_publish(workfile,
+                     release_files,
+                     public_files,
+                     snapshot_file = '',
+                     name = '',
+                     message = '',
+                     data = None,
+                     step = '',
+                     use_workfile_date  =  True,
+                     add_to_session  =  True,
+                     thumbnail  =  '',
+                     commit  =  True,
                      **swallow):
 	"""
 	* **workfile** A ``ProjectFile`` record or resolvable path
@@ -165,7 +220,7 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name
 		LOG.info(("WARNING: 'snapshot_file' should be filename only, not complete path. "
-		       "Extracting filename '%s' from path") % snapshot_file)
+		          "Extracting filename '%s' from path") % snapshot_file)
 	try:
 		_msg = ("register_publish('{workfile.code}', {release_files}, {public_files}, "
 		        "'{snapshot_file}', '{name}', '{message}, '{step}')")
@@ -259,12 +314,13 @@ def update_filedata(filedata, path, prefix='file'):
 
 def get_fucking_filedata(path, check_file=True): # @faen3812
 	if not check_file:
-		filedata = dict((k, None) for k in ['age', 'created', 'created_str',
-											'created_str_short', 'exists',
-											'ext',
-											'last_seen', 'modified', 'modified_str', 'modified_str_short',
-											'path',
-											'size_bytes', 'size_mb'])
+		filedata = {
+		    k: None for k in [
+		        'age', 'created', 'created_str', 'created_str_short', 'exists',
+		        'ext','last_seen', 'modified', 'modified_str', 'modified_str_short',
+		        'path', 'size_bytes', 'size_mb'
+		    ]
+		}
 		filedata['path'] = Path(u'N:/kutoppen/asset/char/rosa/rig/dev/rosa_rig.ma')
 		filedata['ext'] = filedata['path'].ext[1:]
 	else:
