@@ -139,6 +139,13 @@ def load_filelist_2020(entities, filters, order_by='code'):
 	for i, f in enumerate(files3):
 		if not isinstance(f, paths.AssetVariation):
 			files3[i] = paths.AssetVariation(**f)
+
+	try:
+		from .load_snapshots import fetch_latest_snapshot_thumbnail
+		fetch_latest_snapshot_thumbnail(files3, inject=True)
+	except Exception as err:
+		print('thumb fail:', repr(err))
+
 	return files3
 
 def load_custom_filelist(app, what):

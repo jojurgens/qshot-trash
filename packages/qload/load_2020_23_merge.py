@@ -151,6 +151,13 @@ def load_filelist_merge(entities, filters=None, order_by='code', template=2023):
 			#if k in f['entity']:
 			f['asset_'+k] = f['entity'][k]
 
+
+	try:
+		from .load_snapshots import fetch_latest_snapshot_thumbnail
+		fetch_latest_snapshot_thumbnail(files3, inject=True)
+	except Exception as err:
+		print('thumb fail:', repr(err))
+
 	if template==2023:
 		return [AssetMissingVariation(**f) for f in files3]
 	else:
