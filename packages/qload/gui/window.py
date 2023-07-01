@@ -19,7 +19,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
 
-import qload
+from .. import __init__ as qload
 from .. import paths
 from .. import actions
 from .. import constants as c
@@ -77,7 +77,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# Called by app.set_project
 		self.app.set_context(None)
 		self._customSelection = None
-		if not filelist.DEPR_OLD:
+		if not qload.DEPR_OLD:
 			self.fileList.clear()
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
@@ -131,7 +131,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# ===============================================================================
 
 		self._buildToolBar()
-		if not qload.SHOW_SUBTABS and not filelist.DEPR_OLD:
+		if not qload.SHOW_SUBTABS and not qload.DEPR_OLD:
 			self.fileList.bottomPane.hide()
 		self._log.debug('build done')
 
@@ -158,7 +158,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if qshot.DEV and not filelist.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
+		if qshot.DEV and not qload.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.app.execute_command(*x))
@@ -175,7 +175,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		return bar
 
 	def _setupHotkeys(self):
-		if not filelist.DEPR_OLD:
+		if not qload.DEPR_OLD:
 			def showExplorer():
 				self.fileList.sub_tabs.expandPanel(200)
 			qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
@@ -270,19 +270,22 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
 		Use ``getPanel()`` to get the actual panel widget."""
-		from qload.projectfile.projectfile_entity_tabs import TABNAMES
-		if name=='notes':
-			return  self.fileList.rightPane.tabs[TABNAMES.notes]
-		if name=='publishEvents':
-			return  self.fileList.rightPane.tabs[TABNAMES.publishEvents]
-		elif name == 'explorer':
-			return self.fileList.sub_tabs.tabs.get(TABNAMES.explore)
-		elif name == 'childFiles':
-			return self.fileList.sub_tabs.tabs[TABNAMES.qload_relatedFiles]
-		elif name == 'log':
-			return self.fileList.sub_tabs.tabs[TABNAMES.qload_eventLog]
-		else:
-			raise NotImplementedError(name)
+		try:
+			from qload.projectfile.projectfile_entity_tabs import TABNAMES
+			if name=='notes':
+				return  self.fileList.rightPane.tabs[TABNAMES.notes]
+			if name=='publishEvents':
+				return  self.fileList.rightPane.tabs[TABNAMES.publishEvents]
+			elif name == 'explorer':
+				return self.fileList.sub_tabs.tabs.get(TABNAMES.explore)
+			elif name == 'childFiles':
+				return self.fileList.sub_tabs.tabs[TABNAMES.qload_relatedFiles]
+			elif name == 'log':
+				return self.fileList.sub_tabs.tabs[TABNAMES.qload_eventLog]
+			else:
+				raise NotImplementedError(name)
+		except:
+			return None
 
 	def getPanel(self, name):
 		"""Returns the pane widget for given name.
@@ -314,7 +317,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		self._log.debug('')
-		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not filelist.DEPR_OLD:
+		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not qload.DEPR_OLD:
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
@@ -322,7 +325,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
-		if filelist.DEPR_OLD:
+		if qload.DEPR_OLD:
 			return
 		pass
 	"""

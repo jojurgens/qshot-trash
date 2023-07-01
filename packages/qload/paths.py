@@ -25,7 +25,7 @@ class AssetVariation(qshot.sdict):
 		self.is_file = True
 		self.is_dir = False
 		if self.id is None:
-			self.id = randint(1,9999999)
+			self.id = randint(-9999999999, -1000000000)
 
 	def __repr__(self):
 		return '<%s %s %s>' % (self.__class__.__name__, self.entity['code'], self.step)

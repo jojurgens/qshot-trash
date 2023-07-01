@@ -17,24 +17,24 @@ class _BaseMenu(object):
 	# +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 	# The following serves no purpose apart from declaring attrs and methods that are then
 	# decleared for real by the children. This is just to avoid annoying
-	# type hint warnings. None of the methods should ever be called
-	signal_command = None
+	# type hint warnings.
+	signal_command = QtCore.pyqtSignal(str, object)
 
-	def __init__(self):
-		qshot.RAISE_HELL('foo')
+	def __init__(self, *x):
+		qshot.RAISE_HELL('This not meant to be called')
 		self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE = None
 		self._selectedEntities = None
 		self.single = None
 		self._menuApp = None
 
 	def _menuSelectedEntities(self):
-		qshot.RAISE_HELL('foo')
+		qshot.gui.menus.ViewContextMenu._menuSelectedEntities(self)
 	def getStuff(self):
-		qshot.RAISE_HELL('foo')
+		qshot.gui.menus.ViewContextMenu.getStuff(self)
 	def _addThumbnailMenu(self):
-		qshot.RAISE_HELL('foo')
+		qshot.gui.menus.ViewContextMenu._addThumbnailMenu(self)
 	def addSeparator(self):
-		qshot.RAISE_HELL('foo')
+		qshot.gui.menus.ViewContextMenu.addSeparator(self)
 	# +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 	# real methods:
@@ -167,7 +167,10 @@ class _BaseMenu(object):
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 			self.addSeparator()
-			relPath = data.dev_path.parent.fslash.replace(data.project.path_root+'/','')
+			relPath = (
+				data['dev_path']
+				.parent.fslash.replace(data['project']['path_root'] +'/', '')
+			)
 			qth.makeAction(self, str(relPath))
 
 	def _set_current_file(self):
@@ -199,6 +202,11 @@ class _BaseMenu(object):
 
 class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
+	def __init__(self, parent):
+		qshot.gui.menus.ViewContextMenu.__init__(self, parent)
+		self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE = None
+		self._selectedEntities = None
+		self.single = None
 
 	def getStuff(self):
 		conf = self.first.kolumnConfig
