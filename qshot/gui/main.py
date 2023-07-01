@@ -52,7 +52,6 @@ import qshot.icons2 as qicons
 import qshot.config.dbconfig as dbconfig
 from qshot.apps import qproject
 
-import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
 
 import qshot.application

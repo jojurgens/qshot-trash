@@ -59,12 +59,14 @@ import os as _os, sys as _sys
 import qshot as _qshot
 from qshot import loggers as _loggers
 import _qshot_bootstrap
-from _init_qt import (QT_VERSION,
-					  _QT5, _QT6,
-					  _PYQT, _PYQT4, _PYQT5, _PYQT6,
-                      _PYSIDE, _PYSIDE2, _PYSIDE6,
-					  QT_VERSIONDATA as __versiondata__,
-					  QT_VERSION_STR as __version__) # type: ignore
+from _init_qt import (
+	QT_VERSION,
+	_QT5, _QT6,
+	_PYQT, _PYQT4, _PYQT5, _PYQT6,
+	_PYSIDE, _PYSIDE2, _PYSIDE6,
+	QT_VERSIONDATA as __versiondata__,
+	QT_VERSION_STR as __version__
+) # type: ignore
 from qshot.qsix import long
 _LOG = _loggers.getLogger(__name__)
 

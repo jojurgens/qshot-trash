@@ -782,7 +782,6 @@ class Ui_Form(object):
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), _translate("Form", " Details ", None))
 
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
-import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

@@ -17,7 +17,6 @@ import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.ui.icons.qrc
 
 import qload
 from .. import paths

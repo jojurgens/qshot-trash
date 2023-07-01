@@ -6,7 +6,11 @@
 #
 # WARNING! All changes made in this file will be lost!
 
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QT_VERSION
+
+if QT_VERSION == 'PySide2':
+    import warnings
+    warnings.warn('Importing wrong qrc version')
 
 qt_resource_data = "\
 \x00\x00\x03\x01\
