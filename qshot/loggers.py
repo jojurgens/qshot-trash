@@ -214,12 +214,14 @@ class QshotLogger(logging.getLoggerClass()):
 ##logging.setLoggerClass(QshotLogger) # NO NO NO!
 
 QSHOT_LOGGER = logging.getLogger('qshot')
+QLOAD_LOGGER = logging.getLogger('qload')
 
 # Avoid passing log events up to the root logger, so that we don't get duplicate
 # log messages being printed in cases where both the Qshot logger and the root
 # logger have an stdout handler.
 # https://docs.python.org/2/library/logging.html#logging.Logger.propagate
 QSHOT_LOGGER.propagate = False
+QLOAD_LOGGER.propagate = False
 
 def _getDefaultLevel():
 	if os.getenv('LOGLEVEL') not in ('', '0'):

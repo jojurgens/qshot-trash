@@ -90,14 +90,14 @@ if 1:
 					continue
 				elif Path(thing, filename).exists():
 					if thing in registered_snapshots:
-						#print('Already registered: %s' % thing)
+						##print('Already registered: %s' % thing)
 						already_registered.append(thing)
 					else:
 						snapshots.append(thing)
-		if snapshots:
-			print('Fond %i orphaned snapshots' % len(snapshots))
-		if already_registered:
-			print('Fond %i already registered publishevents' % len(already_registered))
+		##if snapshots:
+		##	print('Fond %i orphaned snapshots' % len(snapshots))
+		##if already_registered:
+		##	print('Fond %i already registered publishevents' % len(already_registered))
 
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
@@ -160,20 +160,15 @@ def fetch_latest_snapshot_thumbnail(projectfiles, inject=True):
 		)
 	) # 		" GROUP BY path_full LIMIT 1"
 
-	print(query)
+	##print(query)
 	publish_events = execute_query(query)
-	print(len(publish_events))
+	##print(len(publish_events))
 
 	thumnbnails = {x['snapshot_file']: x['_thumbnail'] for x in publish_events}
 	for pf in projectfiles:
 		devfile = Path(pf.dev_path).name
 		if devfile in thumnbnails:
-			print('HOLD KJEFT BIKKJE;', devfile)
 			pf.thumbnail = qshot.thumbnail.extract_thumbnail(thumnbnails[devfile])
-
-		else:
-			print('PISS', devfile)
-
 
 ##	thumbs = {
 ##		x['path_full']: x['_thumbnail'] for x in execute_query(query)

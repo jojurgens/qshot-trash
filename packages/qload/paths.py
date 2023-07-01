@@ -1,5 +1,5 @@
 from __future__ import division, print_function # has division
-from qshot.qsix import basestring, map2, reload
+from qshot.qsix import basestring, map2
 from random import randint
 
 import qshot

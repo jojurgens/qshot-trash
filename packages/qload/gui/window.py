@@ -69,10 +69,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		#qshot.RAISE_HELL('piss')
 		return self.app.context
 
-	##def _set_context(self, context):
-	##	self.ctx = context
-	##	self._onContextChanged()
-
 	def setProject(self, project):
 		# Called by app.set_project
 		self.app.set_context(None)

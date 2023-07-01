@@ -71,9 +71,9 @@ class GroupedViewModel(QtGui.QStandardItemModel):
                     '{name} - {step}'
                     .format(name = ent['entity']['code'], step = ent['step'])
                 )
-            elif group=='Asset':
+            elif grouping=='Asset':
                 group = ent['entity']['code']
-            elif group=='Step':
+            elif grouping=='Step':
                 group = ent['step']
 
             if 'thumbnail' in ent:

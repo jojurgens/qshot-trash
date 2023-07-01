@@ -1,50 +1,38 @@
 # -*- coding: utf-8-*-
 from __future__ import division, print_function
+from qshot.qsix import basestring, long
 
 import os, sys, time
 import datetime as dt
-import weakref
+import six
 import json
 _TM = time.time()
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
+
 
 import qshot
-from qshot.qsix import basestring, unicode, long
 qshot._QGRID_ENTITY = False
-
-if __name__=='__main__':
-	# Show the splashscreen as early as possible, before importing all of Qshot
-	from _qshot_bootstrap import _show_splashscreen
-	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
-else:
-	_splashscreen = None
 
 from qshot import api
 import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
-from qshot import Path
 from qshot import loggers
-import qshot.lib.helpers as h
-import qshot.sql.helpers as sqh
-
+from . import GET_RID_OF_OLD_GUI_CRAP_CLASS
 from . import constants as c
 from .context import Context
-from . import actions
 from . import publish_scratch
 from . import actions
 from . import load_2020
 from . import load as load_2023
+from qshot import Path
+import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
 
-from .gui import sidebar
 if 0:
 	from . import paths
+	from .gui import sidebar
+	from .gui.window import PublishedWindow
+
 
 from qshot.gui.readers import task as readtasks
 
@@ -71,8 +59,6 @@ class QloadApp(object):
 		'show_quicklinks': False,
 		'grouping': ''
 	}
-
-
 	def __init__(self,
 	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
 				 overrides = None, # type: dict # was used with old App, reimplement?
@@ -118,11 +104,10 @@ class QloadApp(object):
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
 			return
-		from qshot.api import Entity, cache
 		if isinstance(project, (api.Entity, api.cache.CachedEntity)):
 			self.project = project
 		elif isinstance(project, (dict, basestring, int, long)):
-			self.project = qshot.api.cache.ProjectCache2.get(project)
+			self.project = api.cache.ProjectCache2.get(project)
 		else:
 			self.project = project # type: dict # not sure, but avoid typehint warnings
 
@@ -224,7 +209,7 @@ class QloadApp(object):
 					else:
 						print('Entities changed: None')
 					self.megaRefactor['entities'] = entities
-					self.loadTasks(entities)
+					self._loadTasks(entities)
 					load = True
 				else:
 					print('Entities not changed')
@@ -257,7 +242,7 @@ class QloadApp(object):
 			# Set context debug text in gui
 			##self.WINDOW._afterSetContext()
 
-	def loadTasks(self, entities):
+	def _loadTasks(self, entities):
 		taskGrid = self.window.sidebar.taskListWidget.grid
 		if not entities:
 			taskGrid.clear()
