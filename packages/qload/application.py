@@ -87,9 +87,13 @@ class QloadApp(object):
 		self.context = None
 		self._children = []
 
-		from qshot.core.gui import Gui
-		self.gui = Gui(self)
-
+		if not GET_RID_OF_OLD_GUI_CRAP_CLASS:
+			from qshot.core.gui import Gui
+			self.gui = Gui(self)
+			self.WINDOW = self.gui.window
+			self.WINDOW = None # type: PublishedWindow | None
+		else:
+			self.WINDOW = None # type: PublishedWindow | None
 		self._install_commands()
 
 		if project:
@@ -97,7 +101,6 @@ class QloadApp(object):
 		else:
 			self.project = None
 
-		#isinstance(self.gui, qshot.core.gui.Gui)
 		isinstance(self.preferences2018, QloadPreferences)
 		self.megaRefactor = {
 			'entities': None,
@@ -342,20 +345,27 @@ class QloadApp(object):
 			publish_scratch.APP_execute_command(self, operation, args)
 
 	def _execute_with_catch(self, func, *args, **kwargs):
+		if GET_RID_OF_OLD_GUI_CRAP_CLASS:
+			showWarning = self.WINDOW.showWarning
+			showError = self.WINDOW.showError
+		else:
+			showWarning = self.gui.show_warning
+			showError = self.gui.show_error
+
 		if os.getenv('USERNAME')=='jo.jurgens': # ok
 			func(*args, **kwargs)
 		else:
 			try:
 				func(*args, **kwargs)
 			except UserWarning as err:
-				self.gui.show_warning(str(err))
+				showWarning(str(err))
 			except Exception as err:
 				err_name = err.__class__.__name__
 				if 'IntegratorFileMissingError' in err_name\
 				   or 'IntegratorFolderMissingError' in err_name:
-					self.gui.show_warning(str(err))
+					showWarning(str(err))
 				else:
-					self.gui.show_error(str(err), err_name)
+					showError(str(err), err_name)
 					self.raise_exception(err)
 
 	#def open_file(self, filepath='', variation=None):
@@ -462,7 +472,8 @@ class QloadApp(object):
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		# Not sure if any of this is needed
-		self.gui.__dict__ = {}
+		if not GET_RID_OF_OLD_GUI_CRAP_CLASS:
+			self.gui.__dict__ = {}
 		#self.registry.__dict__ = {}
 		self.__dict__  = {}
 		try:

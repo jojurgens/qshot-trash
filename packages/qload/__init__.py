@@ -19,6 +19,9 @@ SHOW_SUBTABS = True
 QGRID = 'whenVisible' # crash galore in Maya
 
 SCAN_SNAPSHOT_DIR = True
+GET_RID_OF_OLD_GUI_CRAP_CLASS = True
+DEPR_OLD = True
+HIDE_OLD = True
 
 # Just to be on the safe side...
 try:
