@@ -94,9 +94,11 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 			except:
 				pass
 
-		qshot.report_message('Started QLoad %s' % qshot.__version__,
-							 'info',
-							 extra_data={'user': qshot.USERNAME, 'exe': exe})
+		qshot.report_message(
+			'Started QLoad %s' % qshot.__version__,
+			'info',
+			extra_data={'user': qshot.USERNAME, 'exe': exe},
+		)
 
 	return app, gui
 
@@ -114,11 +116,15 @@ if __name__=='__main__':
 
 	if 'profile' in args:
 		import cProfile
+
 		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-		os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+		os.system(
+			r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof"
+		)
 	elif 'coverage' in sys.argv:
 		from qshot.lib.qpath import Path
 		import coverage
+
 		cov_dir = Path(__file__).parent / 'coverage/test_data'
 		cov_dir.mkdir()
 		cov_dir = str(cov_dir)

@@ -16,9 +16,13 @@ from . import _base
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+# type chencking:
+import qshot.sql.model as m
+
+
 def register_workfile(entity_type = '',
-                      project = '',
-                      entity = '',
+                      project = None, # type: entitylist.ProjectEntity | m.Project | dict | None
+                      entity = None, # type: entitylist.Entity | entitylist.EntityList | list[m.Base] | dict | list[dict] | None
                       category = '',
                       step = '',
                       workfile = '',
@@ -52,7 +56,7 @@ def register_workfile(entity_type = '',
     commit = True,
 )""".format(
 		_project = qshot._entity_hash(project),
-		_entity = qshot._entity_hash(entity),
+		_entity = qshot._entity_hash(entity), # type: ignore
 		**locals()
 	))
 
@@ -74,7 +78,7 @@ def register_workfile(entity_type = '',
 	if not isinstance(entity, (list, set, tuple, entitylist.EntityList)):
 		# We allow passing list OR single entity. This is then set on
 		# ProjectFile.shots, ProjectFile.assets etc. Should probably rename the argument.
-		entity = [entity]
+		entity = [entity] # type: ignore
 	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
 	assert isinstance(workfile, (basestring, m.ProjectFile)), TypeError('workfile')
 
@@ -115,31 +119,39 @@ def register_workfile(entity_type = '',
 			# When using a version-control/snapshot workflow, the workfile is registered
 			# more or less immediately after it has been created, and all publishes are
 			# done from that one file.
-			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
-			                            ProjectFile.project_id==project.id,
-			                            precommit=qshot._NOCOMMIT)
+			workfile = ProjectFile.find(
+			    ProjectFile.path_base == path_base,
+			    ProjectFile.project_id == project.id,
+			    precommit = qshot._NOCOMMIT,
+			)
 
 		if workfile:
 			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			project_record = _base.resolve('Project', project,
-			                               precommit=qshot._NOCOMMIT)
-			entity_record  = _base.resolve(entity_type, entity, project,
-			                               precommit=qshot._NOCOMMIT)
+			project_record = _base.resolve(
+			    'Project', project, precommit=qshot._NOCOMMIT
+			)
+			entity_record = _base.resolve(
+			    entity_type, entity, project, precommit=qshot._NOCOMMIT
+			)
 
 			# Try to extract version number from file name
 			# Just an ugly temp hack
 			try:
 				version_number = int(
-				    path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
-				    .split('_')[0].split('-')[0]
+				    path.stem.split('-v')[1]
+				    .split('_v')[0]
+				    .split('.v')[0]
+				    .split('_')[0]
+				    .split('-')[0]
 				)
 			except:
 				version_number = None
 
-			project_record = _base.resolve_one('Project', project,
-			                                   precommit=qshot._NOCOMMIT)
+			project_record = _base.resolve_one(
+			    'Project', project, precommit=qshot._NOCOMMIT
+			)
 			kwargs.update({
 			    'code':       str(path),
 			    'path_base':  path_base,
@@ -164,8 +176,10 @@ def register_workfile(entity_type = '',
 				workfile.assets = entity_record
 			elif entity_type == 'Shot':
 				workfile.shots = entity_record
-			print('\n%s\n%s' % (workfile.assets[0],
-			                    workfile.__repr__(['step', 'link_code'])))
+			print(
+			    '\n%s\n%s'
+			    % (workfile.assets[0], workfile.__repr__(['step', 'link_code']))
+			)
 
 	if parent_file:
 		# 2016:
@@ -188,8 +202,10 @@ def register_workfile(entity_type = '',
 		workfile.commit()
 
 	try:
-		_msg = ("register_workfile('{entity_type}', {project.code}, {entity[0].code}, "
-		        "'{category}', '{step}, '{workfile.code}')")
+		_msg = (
+		    "register_workfile('{entity_type}', {project.code}, {entity[0].code}, "
+		    "'{category}', '{step}, '{workfile.code}')"
+		)
 		LOG.info(_msg.format(**locals()))
 	except:
 		LOG.info("register_workfile(<{workfile}>)".format(**locals()))
@@ -219,11 +235,15 @@ def register_publish(workfile,
 
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name
-		LOG.info(("WARNING: 'snapshot_file' should be filename only, not complete path. "
-		          "Extracting filename '%s' from path") % snapshot_file)
+		LOG.info(
+		    "WARNING: 'snapshot_file' should be filename only, not complete path. "
+		    "Extracting filename '%s' from path" % snapshot_file
+		)
 	try:
-		_msg = ("register_publish('{workfile.code}', {release_files}, {public_files}, "
-		        "'{snapshot_file}', '{name}', '{message}, '{step}')")
+		_msg = (
+		    "register_publish('{workfile.code}', {release_files}, {public_files}, "
+		    "'{snapshot_file}', '{name}', '{message}, '{step}')"
+		)
 		LOG.info(_msg.format(**locals()))
 	except:
 		LOG.info("register_workfile(<{workfile}>)".format(**locals()))
@@ -240,30 +260,33 @@ def register_publish(workfile,
 			return []
 
 	release_files = check_args('release_files', release_files)
-	public_files   = check_args('public_files', public_files)
+	public_files = check_args('public_files', public_files)
 
 	path = Path(workfile.code)
-	isinstance(workfile, ProjectFile) # WingIDE
+	isinstance(workfile, ProjectFile)  # WingIDE
 
-	snapshot = (snapshot_file not in ('',None)
-	            and not release_files and not public_files)
+	snapshot = (
+	    snapshot_file not in ('', None)
+		and not release_files and not public_files
+	)
 	if not snapshot:
 		workfile.published = True
-##	for f in release_files:
-##		f.published = True
-##	if public_files:
-##		if not isinstance(public_files, (list, EntityList)):
-##			public_files = [public_files]
-##		for f in release_files:
-##			f.published = True
-
+	##	for f in release_files:
+	##		f.published = True
+	##	if public_files:
+	##		if not isinstance(public_files, (list, EntityList)):
+	##			public_files = [public_files]
+	##		for f in release_files:
+	##			f.published = True
 
 	# TODO: Single/multi version workflow - raise if re-publishing with multi workflow
 	##if workfile.publish_event:
 	##    raise qshot.exc.DatabaseError('WorkFile %s has already been published')
 
 	if not add_to_session and commit:
-		raise qshot.exc.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+		raise qshot.exc.ArgumentError(
+		    '`add_to_session` cannot be True when `commit` is False'
+		)
 	path = Path(workfile.code)
 
 	if isinstance(thumbnail, dict):

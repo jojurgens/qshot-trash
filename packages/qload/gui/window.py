@@ -78,7 +78,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self.app.set_context(None)
 		self._customSelection = None
 		if not qload.DEPR_OLD:
-			self.fileList.clear()
+			self.fileList.clear() # type: ignore
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
 
@@ -132,7 +132,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		self._buildToolBar()
 		if not qload.SHOW_SUBTABS and not qload.DEPR_OLD:
-			self.fileList.bottomPane.hide()
+			self.fileList.bottomPane.hide()# type: ignore
 		self._log.debug('build done')
 
 	def _buildToolBar(self):
@@ -161,7 +161,8 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		if qshot.DEV and not qload.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
-				lambda *x: self.app.execute_command(*x))
+				lambda *x: self.app.execute_command(*x)
+			)
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 		actions._set_actions_enable(self, None)

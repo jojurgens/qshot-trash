@@ -222,6 +222,7 @@ class MainWidget(_mainWidgetBase):
 		else:
 			snapshotPanel.clear() # not sure which method to use where - fix later
 
+
 	def onDoubleClick(self, *args):
 		if self.currentIndex()==0:
 			self.itemDoubleClicked.emit(args[0])

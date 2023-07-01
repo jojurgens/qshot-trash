@@ -371,7 +371,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def __pages(self): pass
 
-	def setProject(self, project=None, setPage=True, figureItOut=False):
+	def setProject(self, project=None, # type: api.ProjectEntity | api.cache.ProjectCache2 | dict
+				   setPage=True, figureItOut=False):
 		self.pageLoader._setProject(project, setPage, figureItOut)
 
 	def setPage(self, pageType, project=None, setProject=True,

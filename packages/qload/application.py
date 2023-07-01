@@ -74,8 +74,8 @@ class QloadApp(object):
 
 
 	def __init__(self,
-	             project = '',
-	             overrides = None,
+	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+				 overrides = None, # type: dict # was used with old App, reimplement?
 	             save_prefs_to_db = False
 				 ):
 		defaults = getattr(self, '_preference_defaults', {})
@@ -111,8 +111,9 @@ class QloadApp(object):
 		self.api = QloadApi()
 		self.api.APP = self
 
-
-	def set_project(self, project=None, force=False):
+	def set_project(self,
+					project=None, # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+					force=False):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
@@ -123,7 +124,7 @@ class QloadApp(object):
 		elif isinstance(project, (dict, basestring, int, long)):
 			self.project = qshot.api.cache.ProjectCache2.get(project)
 		else:
-			self.project = project
+			self.project = project # type: dict # not sure, but avoid typehint warnings
 
 		if self.window:
 			self.window.logEntry('set_project',
@@ -324,10 +325,12 @@ class QloadApp(object):
 			else:
 				qshot.RAISE_HELL('2rfq2f2qfq2fw2fqwf')
 
-		elif operation in (c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
-		                   c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
-		                   c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
-		                   c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
+		elif operation in (
+			c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
+			c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
+			c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
+			c.CREATE_FILE, c.REGISTER_EXISTING_FILE
+			):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
@@ -335,8 +338,8 @@ class QloadApp(object):
 		elif operation==c.CREATE_THUMBNAIL:
 			publish_scratch.APP_execute_command(
 				self, operation,
-				{'entities': self.context.current_variations})
-
+				{'entities': self.context.current_variations}
+			)
 		else:
 			args = {
 				'variation': self.context.current_variations[0],
@@ -458,8 +461,10 @@ class QloadApp(object):
 		result = []
 		if reply:
 			for f in files:
-				args =  {'filepath': f,
-					     'context': self.app.context}
+				args =  {
+					'filepath': f,
+					'context': self.app.context
+				}
 				x = self.app._commandManager._execute_command(c.REGISTER_EXISTING_FILE,
 															  f, self.app.context)
 				result.append(x)
