@@ -68,10 +68,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		#qshot.RAISE_HELL('piss')
 		return self.app.context
 
-	##def _set_context(self, context):
-	##	self.ctx = context
-	##	self._onContextChanged()
-
 	def setProject(self, project):
 		# Called by app.set_project
 		self.app.set_context(None)
@@ -107,7 +103,8 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		"""Build the gui"""
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
-		layout.setContentsMargins(0,0,0,15)
+		layout.setContentsMargins(0,5,0,15)
+		layout.setSpacing(10)
 
 		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
 		layout.addWidget(self.sidebar)
@@ -120,9 +117,6 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self.mainTab.itemDoubleClicked.connect(lambda *x: self._onFileListDoubleClick(*x))
 		self.mainTab.slectionChanged.connect(lambda *x: self.fileSelectionChanged(*x))
 		self.mainTab.filtersChanged.connect(lambda *x: self._onFileListFiltersChanged(*x))
-		#self.mainTab.selectionChanged.connect(
-		#    lambda sel, old: self.fileSelectionChanged(sel, old))
-
 
 		self.fileList = self.mainTab.fileList
 		self.groupedView = self.mainTab.groupedView

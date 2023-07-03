@@ -177,7 +177,8 @@ class _BaseMenu(object):
 			__main__.CURRENT_FILE = self.first.sourcedata['full_path']
 		except:
 			__main__.CURRENT_FILE = self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()[0]['full_path']
-		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
+		# Infinite recursion on reloadAfterSettingCurrentFile signal
+		#self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
 		if self._menuApp.window._showWindowQuestion(

@@ -47,7 +47,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 	if isinstance(workfile, ProjectFile):
 		# User passed an existing ProjectFile instance, so just use that
-		path = Path(project.path_root, workfile.path_base)
+		path = Path(project['path_root'], workfile.path_base)
 		path_base = workfile.path_base
 	else:
 		# Create new ProjectFile record for given workfile path
@@ -56,7 +56,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		path = Path(workfile)
 		path_base = resolve2022.split_projectdir(workfile)[1]
 
-		if  kwargs.get('force_create_new_record'):
+		if kwargs.get('force_create_new_record'):
 			# Note: ONLY use `force_create_new_record` when testing, or when you are
 			# absolutely certain that no record exists - or when you WANT to have
 			# duplicate records for some reason (eg file existed at an earlier stage
@@ -78,7 +78,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			                            precommit=qshot._NOCOMMIT)
 
 		if workfile:
-			workfile = workfile[0] # huh, why list? Must be wrongness
+			workfile = workfile[0]  # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
 			project_record = _base.resolve('Project', project, precommit=qshot._NOCOMMIT)
@@ -109,7 +109,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			# multiple shots. It is perhaps overkill for Sequence and Asset,
 			# but we use m2m there as well for consistency
 			# TODO: Add to existing records
-			if entity_type=='Asset':
+			if entity_type == 'Asset':
 				workfile.link_type = 'Asset'
 				workfile.link_code = entity_record[0].code
 				workfile.assets = entity_record
@@ -160,7 +160,7 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 	* **release_files** Paths to published mb, ass etc files
 	* **snapshot_file** Path to snapshot of file being saved. Zip compression usually happens afterwards.
 	"""
-	from .entitylist import EntityList # HUH?
+	from .entitylist import EntityList  # HUH?
 
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name
@@ -174,7 +174,7 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		LOG.info("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
-	workfile  = _base.resolve('ProjectFile', workfile, precommit=qshot._NOCOMMIT)
+	workfile = _base.resolve('ProjectFile', workfile, precommit=qshot._NOCOMMIT)
 
 	def check_args(what, data):
 		if data:
@@ -241,8 +241,8 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 
 
 def update_filedata(filedata, path, prefix='file'):
-	#if not isinstance(dbfile, ProjectFile):
-	#	raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
+	# if not isinstance(dbfile, ProjectFile):
+	# 	raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
 	with Path(path) as f:
 		if f.exists():
 			size = f.size_bytes()
@@ -269,6 +269,7 @@ def get_fucking_filedata(path, check_file=True): # @faen3812
 		filedata['ext'] = filedata['path'].ext[1:]
 	else:
 		import qshot.lib.helpers as h
+
 		filedata = {}
 		with Path(path) as f:
 			if f.exists():
@@ -279,21 +280,21 @@ def get_fucking_filedata(path, check_file=True): # @faen3812
 				filedata['last_seen']  = dt.datetime.now()
 				filedata['size_bytes'] = size
 				filedata['size_mb']    = size // 1024 // 1024
-				filedata['age'] = h.time_ago(filedata['modified'])
+				filedata['age']        = h.time_ago(filedata['modified'])
 
 				if filedata['modified'].year < dt.datetime.now().year:
-					filedata['modified_str'] = filedata['modified'].strftime('%b %d, %Y')
+					filedata['modified_str']       = filedata['modified'].strftime('%b %d, %Y')
 					filedata['modified_str_short'] = filedata['modified'].strftime('%b %d, %Y')
 				else:
-					filedata['modified_str'] = filedata['modified'].strftime('%b %d, %H:%M')
+					filedata['modified_str']       = filedata['modified'].strftime('%b %d, %H:%M')
 					filedata['modified_str_short'] = filedata['modified'].strftime('%b %d')
 
 				if filedata['created'].year < dt.datetime.now().year:
-					filedata['created_str'] = filedata['created'].strftime('%b %d, %Y')
-					filedata['created_str_short'] = filedata['created'].strftime('%b %d, %Y')
+					filedata['created_str']        = filedata['created'].strftime('%b %d, %Y')
+					filedata['created_str_short']  = filedata['created'].strftime('%b %d, %Y')
 				else:
-					filedata['created_str'] = filedata['created'].strftime('%b %d, %H:%M')
-					filedata['created_str_short'] = filedata['created'].strftime('%b %d')
+					filedata['created_str']        = filedata['created'].strftime('%b %d, %H:%M')
+					filedata['created_str_short']  = filedata['created'].strftime('%b %d')
 			else:
 				filedata['exists'] = False
 				for k in ['created','modified','modified_str','last_seen',

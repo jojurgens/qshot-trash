@@ -38,7 +38,6 @@ class QLoadToolBar(QtGui.QToolBar):
 		for op in (c.CREATE_FILE,
 				   c.LAUNCH_FILE,
 				   c.OPEN_FILE,
-				   #c.IMPORT_FILE,
 				   c.REFERENCE_WORKFILE,
 				   c.REFERENCE_PUBFILE):
 			ac = _ACTIONS[op].copy()
@@ -46,10 +45,10 @@ class QLoadToolBar(QtGui.QToolBar):
 				ac['label'] =  'Ref ma'
 			elif op==c.REFERENCE_PUBFILE:
 				ac['label'] =  'Ref mb'
-			actions[op] = qth.makeAction(self,
-						                 callback = lambda x, op=op: emit(op),
-						                 **ac)
-
+			actions[op] = qth.makeAction(
+				self, callback = lambda x, op=op: emit(op), **ac
+			)
+		"""
 		if not c.MAYA:
 			actions[c.REGISTER_EXISTING_FILE] = \
 				qth.makeAction(self,
@@ -64,7 +63,7 @@ class QLoadToolBar(QtGui.QToolBar):
 			                   shortcut = 'Ctrl+S',
 			                   tooltip = _tooltip(c.SAVE_SNAPSHOT,
 			                                      'Save a snapshot of currently open file'))
-
+		"""
 		#if self._options['show_publish_action']:
 		#	actions[c.PUBLISH] = \
 		#		qth.makeAction(self, 'Publish...',
@@ -79,10 +78,10 @@ class QLoadToolBar(QtGui.QToolBar):
 		##self._busySpinnner.hide()
 		##self.addWidget(self._busySpinnner)
 
+		"""
 		self._spacer = QtGui.QWidget(self)
 		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred)
 		self.addWidget(self._spacer)
-
 		if self._options['show_new_asset_action']:
 			# Probably not in use
 			qshot.RAISE_HELL('show_new_asset_action')
@@ -104,11 +103,12 @@ class QLoadToolBar(QtGui.QToolBar):
 		actions['add_favorite'] = qth.makeAction(self, 'Add to Favorites',
 												 lambda: emit('add_favorite'),
 												 ima.icon2('heart', scale_factor=0.8))
+		"""
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 
 		self.orientationChanged.connect(self._onOrientationChanged)
-
+		"""
 		if qshot.DEBUGMODE:
 			def labl():
 				l = QtGui.QLabel(' ')
@@ -137,6 +137,7 @@ class QLoadToolBar(QtGui.QToolBar):
 		                                     icon=qicons.actions.reload.QIcon,
 		                                     flat=True, fixedSize=(60,20),
 		                                     parentLayout=self)
+		"""
 
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)

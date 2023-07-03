@@ -1,50 +1,37 @@
 # -*- coding: utf-8-*-
 from __future__ import division, print_function
+from qshot.qsix import basestring, long
 
 import os, sys, time
 import datetime as dt
-import weakref
+import six
 import json
 _TM = time.time()
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
+
 
 import qshot
-from qshot.qsix import basestring, unicode, long
 qshot._QGRID_ENTITY = False
-
-if __name__=='__main__':
-	# Show the splashscreen as early as possible, before importing all of Qshot
-	from _qshot_bootstrap import _show_splashscreen
-	qapp, _splashscreen = _show_splashscreen('qshot_loader.jpg')
-else:
-	_splashscreen = None
 
 from qshot import api
 import qshot.core.gui
 import qshot.core.preferences
 from qload import __version__
-from qshot import Path
 from qshot import loggers
-import qshot.lib.helpers as h
-import qshot.sql.helpers as sqh
-
 from . import constants as c
 from .context import Context
-from . import actions
 from . import publish_scratch
 from . import actions
 from . import load_2020
 from . import load as load_2023
+from qshot import Path
+import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
 
-from .gui import sidebar
 if 0:
 	from . import paths
+	from .gui import sidebar
+	from .gui.window import PublishedWindow
+
 
 from qshot.gui.readers import task as readtasks
 
@@ -71,11 +58,9 @@ class QloadApp(object):
 		'show_quicklinks': False,
 		'grouping': ''
 	}
-
-
 	def __init__(self,
-	             project = '',
-	             overrides = None,
+	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+	             overrides = None, # type: dict # was used with old App, reimplement?
 	             save_prefs_to_db = False
 				 ):
 		defaults = getattr(self, '_preference_defaults', {})
@@ -108,8 +93,9 @@ class QloadApp(object):
 		self.api = QloadApi()
 		self.api.APP = self
 
-
-	def set_project(self, project=None, force=False):
+	def set_project(self,
+					project=None, # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+					force=False):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
@@ -220,7 +206,7 @@ class QloadApp(object):
 					else:
 						print('Entities changed: None')
 					self.megaRefactor['entities'] = entities
-					self.loadTasks(entities)
+					self._loadTasks(entities)
 					load = True
 				else:
 					print('Entities not changed')
@@ -247,7 +233,7 @@ class QloadApp(object):
 			# Set context debug text in gui
 			##self.WINDOW._afterSetContext()
 
-	def loadTasks(self, entities):
+	def _loadTasks(self, entities):
 		taskGrid = self.window.sidebar.taskListWidget.grid
 		if not entities:
 			taskGrid.clear()
@@ -314,10 +300,12 @@ class QloadApp(object):
 			else:
 				qshot.RAISE_HELL('2rfq2f2qfq2fw2fqwf')
 
-		elif operation in (c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
-		                   c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
-		                   c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
-		                   c.CREATE_FILE, c.REGISTER_EXISTING_FILE):
+		elif operation in (
+			c.OPEN_FILE, c.IMPORT_FILE, c.LAUNCH_FILE,
+			c.REFERENCE_FILE, c.REFERENCE_WORKFILE,
+			c.REFERENCE_PUBFILE, c.REFERENCE_DEFAULT,
+			c.CREATE_FILE, c.REGISTER_EXISTING_FILE
+			):
 			# This should have been picked up elsewhere, so if this signal;
 			# made it all the way here, something is wrong
 			raise qshot.exc.QshotError('Shouldnt have made it here with command %s' % operation)
@@ -325,8 +313,8 @@ class QloadApp(object):
 		elif operation==c.CREATE_THUMBNAIL:
 			publish_scratch.APP_execute_command(
 				self, operation,
-				{'entities': self.context.current_variations})
-
+				{'entities': self.context.current_variations}
+			)
 		else:
 			args = {
 				'variation': self.context.current_variations[0],
@@ -441,8 +429,10 @@ class QloadApp(object):
 		result = []
 		if reply:
 			for f in files:
-				args =  {'filepath': f,
-					     'context': self.app.context}
+				args =  {
+					'filepath': f,
+					'context': self.app.context
+				}
 				x = self.app._commandManager._execute_command(c.REGISTER_EXISTING_FILE,
 															  f, self.app.context)
 				result.append(x)

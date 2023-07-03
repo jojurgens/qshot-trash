@@ -52,9 +52,6 @@ def path_from_entity(entity, # type: dict | Asset | AssetEntity | AssetList
 	Returns:
 		str|Path: The generated path.
 	"""
-
-	if not PRINT:
-		print('pp: path_from_entity')
 	result = ''
 	if entity['entity_type'] == 'Asset':
 		"""

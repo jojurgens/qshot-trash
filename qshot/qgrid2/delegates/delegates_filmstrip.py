@@ -284,7 +284,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			# todo: thumbnail placeholder data MUST be set by the reader
 			rowDataX['thumbnail'] = 'not_extracted'
 
-		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
+		if rowDataX['thumbnail'] in ('deferred', None, 'not_extracted'):
 			thumbnailData = qshot.thumbnail.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']

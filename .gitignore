@@ -70,3 +70,5 @@ qshot/.DS_Store
 daniels_funky_credentials.py
 *.DS_Store
 /qshot/apps/qproject/qore_sync/software_data.py
+
+packages/qload/app_gui.py

@@ -93,10 +93,10 @@ if 1:
 						already_registered.append(thing)
 					else:
 						snapshots.append(thing)
-		if snapshots:
-			print('Fond %i orphaned snapshots' % len(snapshots))
-		if already_registered:
-			print('Fond %i already registered publishevents' % len(already_registered))
+		##if snapshots:
+		##	print('Fond %i orphaned snapshots' % len(snapshots))
+		##if already_registered:
+		##	print('Fond %i already registered publishevents' % len(already_registered))
 
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'

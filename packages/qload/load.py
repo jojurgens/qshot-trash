@@ -135,9 +135,10 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
-		steps = [st for st in get_steps('Asset', entities[0]['project']['code'])
-				 if st!='design']
-
+		steps = [
+			st for st in get_steps('Asset', entities[0]['project']['code'])
+			if st!='design'
+		]
 
 	for entity in entities:
 		for step in steps:

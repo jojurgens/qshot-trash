@@ -254,6 +254,9 @@ class IconicFont(QObject):
 
         # Load font
         if QApplication.instance() is not None:
+            fontFile = os.path.join(directory, ttf_filename)
+            if not os.path.exists(fontFile):
+                return
             with open(os.path.join(directory, ttf_filename), 'rb') as font_data:
                 id_ = QFontDatabase.addApplicationFontFromData(QByteArray(font_data.read()))
             font_data.close()

@@ -28,6 +28,12 @@ class Context(object):
 		#self.filepath          = '<filepath>'
 		self._compatibility_hackballz()
 
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __setattr__(self, key, value):
+		self.__dict__[key] = value
+
 	def update(self,
 			   entities          = NULL,
 			   current_entities  = NULL,
