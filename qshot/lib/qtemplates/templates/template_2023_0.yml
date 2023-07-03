@@ -71,10 +71,6 @@ filetype_defaults:
         default: mb
         look: usd
         groom: usda
-    asset_latest_file:
-        default: mb
-        look: usd
-        groom: usda
     asset_pubfile_full:
         # asset_pubfile and  asset_pubfile_full are actually the same thing!
         default: mb

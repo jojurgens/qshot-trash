@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-import time
+from qshot.qsix import basestring
 
 import qshot
 import qshot.icons2 as qicons
@@ -18,19 +18,41 @@ class SelectUserButton(QtGui.QPushButton):
 	"""A button that opens a dropdown menu to select a user."""
 	userSelectedSignal = QtCore.Signal(object)
 
-	def setup(self, selectUser=None):
+	_setupLoginButton = lambda slf, *x, **xx: slf.setup(secret='kjdikdiodik', *x, **xx)
+
+	def setup(self, selectUser=None, secret='', hohey=False):
 		"""Set up the button with a UserListMenu and connect its signals."""
-		self.menu = UserListMenu(self, selectUser)
-		self.setMenu(self.menu)
-		self.menu.userSelectedSignal.connect(self.userSelected)
-		self.setMenu(self.menu)
+		if selectUser=='kjdikdiodik':
+			qshot.RAISE_HELL('secretions')
+			selectUser = secret
+		if not secret:
+			qshot.RAISE_HELL('secretions')
+		if not selectUser:
+			selectUser = qshot.LoggedInUser.data
+		else:
+			self
+
+		if hohey:
+			self.menu = UserListMenu(self, selectUser)
+			self.setMenu(self.menu)
+			self.menu.userSelectedSignal.connect(self.userSelected)
+			self.setMenu(self.menu)
+
 		self._user = None
-		if selectUser:
+		if selectUser['code']=='unknown_user':
+			self.setText('Not Logged In')
+			self.setStyleSheet('color:red')
+		elif hohey:
 			self.userSelected(self.menu.user, True)
+		else:
+			self.userSelected(selectUser, True)
+
+		self.setFlat(True)
 
 	def userSelected(self, user, blockSignals=False):
 		"""Set the button text and emit the userSelectedSignal."""
 		self.setText(user['name'])
+		_setUserToolTip(self)
 		self.userSelectedSignal.emit(user)
 		self._user = user
 
@@ -44,13 +66,14 @@ class SelectUserButton(QtGui.QPushButton):
 
 	def _cycleUsers(self, direction):
 		"""Cycle to the next or previous user in the list."""
-		# Get the list of all users from the UserListMenu.
-		allUsers = self.menu._users['all'][1]
-		# Find the position of the current user in the list.
-		currentUserPos = allUsers.index(self._user)
-		# Calculate the position of the next or previous user.
-		goToUser = allUsers[currentUserPos+direction]
-		self.userSelected(goToUser)
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
+			# Get the list of all users from the UserListMenu.
+			allUsers = self.menu._users['all'][1]
+			# Find the position of the current user in the list.
+			currentUserPos = allUsers.index(self._user)
+			# Calculate the position of the next or previous user.
+			goToUser = allUsers[currentUserPos+direction]
+			self.userSelected(goToUser)
 
 	def setPreviousUser(self):
 		"""Cycle to the previous user in the list."""
@@ -60,7 +83,6 @@ class SelectUserButton(QtGui.QPushButton):
 		"""Cycle to the next user in the list."""
 		self._cycleUsers(1)
 
-
 class LoginButton(SelectUserButton):
 	def setup(self, selectUser=None):
 		selectUser = selectUser or qshot.LoggedInUser.name.lower()
@@ -69,9 +91,11 @@ class LoginButton(SelectUserButton):
 	def userSelected(self, user, blockSignals=False):
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.setStyleSheet('''QPushButton{color:rgb(50,50,50);
-			                                  background-color: transparent;}
-			                      QPushButton:hover{color:orange;}''')
+			self.setStyleSheet('''
+			    QPushButton{color:rgb(50,50,50);
+			        background-color: transparent;}
+			        QPushButton:hover{color:orange;}
+			''')
 			self.setText(qshot.LoggedInUser.name.capitalize())
 
 			# Ask daddy to change page that depends on which user is selected
@@ -86,15 +110,45 @@ class LoginButton(SelectUserButton):
 		self.userSelectedSignal.emit(user)
 
 
+def _setUserToolTip(widget):
+	try:
+		user = qshot.LoggedInUser._userdata
+		widget.setToolTip(
+	        '<table>'
+	        u'<tr><td><b>Name:</b>         </td><td>{name}</td></tr>'
+	        u'<tr><td><b>Login:</b>        </td><td>{login}</td></tr>'
+	        u'<tr><td><b>Mail:</b>         </td><td>{email}</td></tr>'
+	        u'<tr><td><b>Gui Name:</b> </td><td>{shortname}</td></tr>'
+	        u'<tr><td><b>Id:</b>           </td><td>{id}</td></tr>'
+	        '</table>'
+	        .format(**user)
+	    )
+	except:
+		qshot.report_exception()
+
+##def _setupLoginButton(button, # type: SelectUserButton
+##                      callback, # type: callable
+##                      where=''):
+##	qshot.LoggedInUser._get_user()
+##	user = qshot.LoggedInUser._userdata
+##	if user['login'] in qshot.config.SUPERUSERS:
+##		button._setupLoginButton(user['login'], hohey=where=='qclock')
+##		button.userSelectedSignal.connect(callback)
+##		button.userSelectedSignal.connect(callback)
+##	else:
+##		button._setupLoginButton(user['login'], hohey=False)
+
+
+
 def get_active_users_by_location():
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 
 	imaginary = [usr for usr in users.active
-				 if usr['shortname'] in ('Hes-2d', 'Kajsaedit', 'Kt3_2d',
-										 'Generic freelancer', 'Animera_A',
-										 'Animera_B')
-				 or 'editorial' in usr['shortname'].lower()]
+				 if usr['shortname'] in (
+	                 'Hes-2d', 'Kajsaedit', 'Kt3_2d',
+	                 'Generic freelancer', 'Animera_A', 'Animera_B'
+	             ) or 'editorial' in usr['shortname'].lower()]
 	oslo     = [usr for usr in users.active
 				if str(usr['location']).lower() not in ('external','None')
 				and usr not in imaginary]
@@ -114,6 +168,7 @@ def get_active_users_by_location():
 
 
 class UserListMenu(QtGui.QMenu):
+	"""Used by the (mostly deprecated) login widget, and by task context menus and similar"""
 	userSelectedSignal = QtCore.Signal(object)
 	user = None
 	_populated = False
@@ -124,16 +179,16 @@ class UserListMenu(QtGui.QMenu):
 		self.setObjectName('UserListMenu')
 		self.user = None
 		self._selectUser = selectUser
+		if selectUser and isinstance(selectUser, basestring):
+			qshot.RAISE_HELL('yeah, okay')
 
 		entries, mainUsers = self.getUsers()
 
-		#if not QtGui.qt5:
 		self.omnibar = self._buildOmniBar( mainUsers + entries['external'][1])
 		wac = QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
-		entries, mainUsers
 		self.populate(entries, mainUsers)
 
 	def getUsers(self):
@@ -189,28 +244,31 @@ class UserListMenu(QtGui.QMenu):
 				continue
 			ac = qth.makeAction(menu, usr['name'],
 			                    lambda x, u=usr: self.userSelectedSignal.emit(u),
-			                    qicons.shotgun.HumanUser,
-			                    checkable=False)
-			if usr['login'] and selectUser and usr['login'].lower()==selectUser.lower():
-				ac.setChecked(True)
-				self.user = usr
-				self.userSelectedSignal.emit(usr)
-				#foundUser = True
-			elif usr['shortname'] and usr['shortname'].lower()==selectUser:
-				ac.setChecked(True)
-				self.user = usr
-				self.userSelectedSignal.emit(usr)
-				#foundUser = True
+			                    #qicons.shotgun.HumanUser,
+			                    checkable=True)
+			if selectUser:
+				if ('login' in usr
+					and 'login' in selectUser
+					and usr['login'].lower()==selectUser['login'].lower()):
+					ac.setChecked(True)
+					self.user = usr
+					self.userSelectedSignal.emit(usr)
+				if ('shortname' in usr
+					and 'shortname' in selectUser
+					and usr['shortname'].lower()==selectUser['shortname'].lower()):
+					ac.setChecked(True)
+					self.user = usr
+					self.userSelectedSignal.emit(usr)
 
-		# @340948 cheap hack for errors with shortname not matching login name
-		if selectUser and not self.user:
-			for usr in users:
-				if usr and usr['login']:
-					if selectUser.lower()=='birtles' and usr['id']==216:
-						# Why so much truble with Birtles?
-						self.user = usr
-					elif usr['login'] and usr['login'].lower()==selectUser:
-						self.user = usr
+			## @340948 cheap hack for errors with shortname not matching login name
+			#if selectUser and not self.user:
+			#	for usr in users:
+			#		if usr and usr['login']:
+			#			if selectUser.lower()=='birtles' and usr['id']==216:
+			#				# Why so much truble with Birtles?
+			#				self.user = usr
+			#			elif usr['login'] and usr['login'].lower()==selectUser:
+			#				self.user = usr
 
 	def showEvent(self, e):
 		if not self._users:
@@ -266,73 +324,39 @@ class _DataLoader(loader.LoaderThread):
 			item.setData(ent['name'], constants.LONG_NAME_ROLE)
 			self._model.appendRow(item)
 
+def unknownUserWarning(parent):
+	if qshot.LoggedInUser.name == 'Unknown User':
+		QtGui.QMessageBox.warning(
+	        parent, 'Unknown user',
+	        "Could not find a user in Qshot named '%s'. You will not be able to"
+	        " save any data in Qshot. Please contact Pipe/IT."
+	        % qshot.USERNAME
+	    )
+		try:
+			import socket
+			raise Exception('Unknown user: %s on %s'
+							% (qshot.USERNAME, socket.gehostname()))
+		except:
+			qshot.report_exception()
 
-class LoginDialog(QtGui.QDialog):
-	userSelectedSignal = QtCore.Signal(object)
-	def __init__(self, parent):
-		super(LoginDialog, self).__init__(parent)
-		self.user = None
-		self.mainLayout = QtGui.QVBoxLayout(self)
 
-		self.label = QtGui.QLabel('Gotta log in, yo')
-		self.button = SelectUserButton(self)
-		self.button.userSelectedSignal.connect(self._userSelected)
-		self.button.setup()
-		self.okButton = QtGui.QPushButton('Ok')
-		self.okButton.clicked.connect(self.accept)
-		self.mainLayout.addWidget(self.label)
-		self.mainLayout.addWidget(self.button)
-		self.mainLayout.addWidget(self.okButton)
-		self.setLayout(self.mainLayout)
 
-		self.setWindowFlags(self.windowFlags() & ~Qt.WindowCloseButtonHint);
-
-	def _userSelected(self, user):
-		self.user = user
-
-	def accept(self):
-		if not self.user:
-			self.label.setText('Dude, come on')
-		else:
-			self.userSelectedSignal.emit(self.user)
-			self.okImHappy = True
-			self.close()
-
-	def closeEvent(self, event, force=False):
-		if not self.user:
-			self.label.setText('Seriously, how hard can it be')
-		if hasattr(self, 'okImHappy'):
-			super(LoginDialog, self).closeEvent(event)
-		else:
-			event.ignore()
-
-def _demo(what='button', exec_=True):
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
-	if what=='button':
-		widget = SelectUserButton(None)
-		widget.setup()
-		widget.resize(60,30)
-		widget.setText('User')
-	else:
-		widget = LoginDialog(None)
-		widget.resize(60,30)
-
-	def yeah(x):
-		print(x)
-
-	widget.userSelectedSignal.connect(yeah)
-	if exec_:
-		widget.show()
-		qapp.exec_()
-	return widget
-
-def _demoUserButton():
-	widget = SelectUserButton(None)
-	widget.setup()
-	widget.resize(60,30)
-	widget.setText('User')
-	return widget
-
-if __name__=='__main__':
-	_demo()
+##def _demo(exec_=True):
+##	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+##
+##	widget = SelectUserButton(None)
+##	widget.setup(secret='98393', hohey=True)
+##	widget.resize(60,30)
+##	widget.setText('User')
+##
+##	def yeah(x):
+##		print(x)
+##
+##	widget.userSelectedSignal.connect(yeah)
+##	if exec_:
+##		widget.show()
+##		qapp.exec_()
+##	return widget
+##
+##if __name__=='__main__':
+##	_demo()

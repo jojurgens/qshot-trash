@@ -54,7 +54,7 @@ class LoggedInUser(object):
 			if not users:
 				# Once more, with feeling
 				if qshot.REST or _USER_REST_TEST:
-					users = cls._rest_hack([['email', 'is', cls._USERNAME]])
+					users = cls._rest_hack([['email', 'is', cls._USERNAME+'@qvisten.no']])
 				else:
 					from qshot.sql.model import User
 					users = User.find(User.email==cls._USERNAME+'@qvisten.no',

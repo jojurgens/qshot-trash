@@ -62,6 +62,9 @@ class CreateEntity(qtwindow.FunkyWindow):
 			self.setupUi()
 			self._setupSignals()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 	def get_config(self, code):
 		import qshot.api.config as config
 		self._dbconfig = config.Config2()

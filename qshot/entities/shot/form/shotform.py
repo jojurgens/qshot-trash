@@ -109,6 +109,10 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
 
 		self._setStyle()
+
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 		return self.gui
 
 	def _build_entity_subpage(self):

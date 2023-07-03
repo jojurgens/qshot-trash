@@ -642,13 +642,7 @@ class CallbackHell(object):
 		self.context = self.app.context  # hack
 		user = self.context.user
 		if not user or user['code'] == 'unknown_user':
-			# Display error message if user is not logged in
-			self.window.showError(
-				message=('You are not logged in. Please select your'
-						 ' name from the menu in the upper right'),
-				title='Unknown User',
-				report_exception=True)
-			return
+			raise Exception('Unknown user')
 
 		row = rows[0]
 		self._log.debug(u'*TaskWork save* %s %s %s' % (what, value, daystr))
