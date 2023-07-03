@@ -212,23 +212,29 @@ class QloadApp(object):
 					print('Entities not changed')
 
 		elif what=='tasksSelected':
-			steps = [x['step'] for x in args['tasks']]
-			if steps != self.megaRefactor['steps']:
-				print('Steps changed: ' + ', '.join(steps))
-				self.megaRefactor['steps'] = steps
-				load = True
-			else:
-				print('Steps not changed')
+			if not hasattr(self, '_blockWhileLoadingTasks_uglyHack'):
+				steps = [x['step'] for x in args['tasks']]
+				if steps != self.megaRefactor['steps']:
+					#print('Steps changed: ' + ', '.join(steps))
+					self.megaRefactor['steps'] = steps
+					load = True
+				#else:
+				#	print('Steps not changed')
 
 		if load:
 			entities = self.megaRefactor['entities']
-			self.currentEntity = entities[0]
+			if not entities:
+				self.currentEntity = None
+				self.WINDOW.mainTab.loadShit_DoLoadHoHey([])
+			else:
+				self.currentEntity = entities[0]
 
-			files = self.api.get_files(**self.megaRefactor)
-			self.set_context(entities, steps=self.megaRefactor['steps'])
-			self.WINDOW.mainTab.loadShit_DoLoadHoHey(files,
-													 self._gui_settings['grouping'])
-			actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
+				files = self.api.get_files(**self.megaRefactor)
+				self.set_context(entities, steps=self.megaRefactor['steps'])
+				self.WINDOW.mainTab.loadShit_DoLoadHoHey(
+					files, self._gui_settings['grouping']
+				)
+				actions._set_actions_enable(self.WINDOW, None, [c.OPEN_FILE])
 
 			# Set context debug text in gui
 			##self.WINDOW._afterSetContext()
@@ -242,9 +248,10 @@ class QloadApp(object):
 		selectedSteps = taskGrid.selectedData()
 		selectedSteps = [x['id'] for x in selectedSteps
 						 if x['step']!='design']
-		taskGrid.VIEW.blockSignals(True)
+		#taskGrid.VIEW.blockSignals(True)
+		self._blockWhileLoadingTasks_uglyHack = True
 		taskGrid._loadGrid(tasks, slectRows=selectedSteps)
-		taskGrid.VIEW.blockSignals(False)
+		del self._blockWhileLoadingTasks_uglyHack
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
