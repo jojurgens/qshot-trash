@@ -169,7 +169,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self._log.debug(path)
 		import qshot.programs.maya.scene as scene
 		mscene = scene.MayaScene(path)
-		tm = time.time()
+		#tm = time.time()
 		cameras = mscene.getCameras()
 		cameras2 = qshot.sdict()
 
@@ -194,25 +194,25 @@ class FileInfoWidget(QtGui.QWidget):
 		##shots = mscene.readShots()
 
 		references = mscene.getReferences()
-		print('read references',round(time.time()-tm, 3)); tm = time.time()
+		#print('read references',round(time.time()-tm, 3)); tm = time.time()
 
 		framerange = mscene.getRange()
-		print('read framerange',round(time.time()-tm, 3)); tm = time.time()
+		#print('read framerange',round(time.time()-tm, 3)); tm = time.time()
 
 		fileinfo = mscene.getFileInfo()
-		print('read fileinfo',round(time.time()-tm, 3)); tm = time.time()
+		#print('read fileinfo',round(time.time()-tm, 3)); tm = time.time()
 
 		requires = mscene.getRequires()
 		requires.sort()
-		print('read requires',round(time.time()-tm, 3)); tm = time.time()
+		#print('read requires',round(time.time()-tm, 3)); tm = time.time()
 
-		eqdict = {'ai':[],'mia':[],'mib':[],'other':[]}
+##		eqdict = {'ai':[],'mia':[],'mib':[],'other':[]}
 ##		fett = ['ai', 'mia', 'mib', 'other']
 ##		for req in requires:
 ##			fo x in fett:
 ##				if req.startswit
 
-		print('READ MAYA SCENE', time.time()-tm)
+		#print('READ MAYA SCENE', time.time()-tm)
 
 		self.treewidget.fill_maya(fileinfo, framerange, cameras2, references, requires)
 
