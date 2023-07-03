@@ -74,6 +74,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 		if build:
 			self.build()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
+
 	def build(self, *x):
 		self.mainLayout = qw.QHBoxLayout(self)
 		self.widget = qw.QWidget(self)

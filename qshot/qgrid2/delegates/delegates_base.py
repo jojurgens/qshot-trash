@@ -219,7 +219,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def createEditor(self, parent, option, index):
 		self._log.debug('')
-		tm = time.time()
+		if qshot.LoggedInUser.data['code']=='unknown_user':
+			raise Exception('Unknown user')
+
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return

@@ -88,6 +88,10 @@ def launch(parent = None,
 		from _init_qt import _SplashScreenDummy
 		main._SPLASHSCREEN = _SplashScreenDummy()
 
+	# Make sure user has been set before we start building gui
+	# This should be done as early as possible in the app's life cycle
+	qshot.LoggedInUser._get_user()
+
 	gui = main.QshotWindow(parent=parent,
 						   app=app,
 						   projectname=projectname,
@@ -103,7 +107,7 @@ def launch(parent = None,
 		splashscreen.deleteLater()
 
 	QSHOT_APP_WINDOW = [app, gui]
-	
+
 	##if qshot._MAC == 2923923:
 	##	process = subprocess.Popen([sys.executable,
 	##								qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py','-qshot_gui'])
@@ -113,7 +117,7 @@ def launch(parent = None,
 	process.start(
 		qshot._PYTHON, [qshot.PACKAGE_ROOT + '/scripts/save_hostinfo.py', '-qshot_gui']
 	)
-			
+
 	if show:
 		gui.show()
 

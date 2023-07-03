@@ -3,6 +3,21 @@ qshot
 
 Now with new and better bugs
 
+##3.11.5
+Merge branch 'fix/login'
+
+  Hide login menu from normal users
+  Login: Deprecated login dialog; show warning if user not logged in
+  Login: Disable save + various widgets when unknown user
+  SQL: Disable event log on most Version columns
+  qdebug: Fixed adding extra data (qshot version etc to RollBar reports)
+  QTemplates/QLoad 'asset_latest_file' - reference latest on projects that support this
+  QClock flexhours debug
+  Fixed 'My Tasks' filter on task page
+  * QLoad: Add fbx on Sabel/look; ref latest mb; lowercase asset type in folder paths
+  
+  
+
 ##3.11.3
 June 20 2023
 * save_hostinfo(): use REST only; works on Mac

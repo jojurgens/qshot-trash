@@ -16,11 +16,11 @@ ClearableComboWidget is used by shot sidebar and a bunch of sidebars that inheri
 
 This is all quite a mess, which we WILL clean up in due time - I promise
 """
-
+import qshot
+from qshot import loggers
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 
-from qshot import loggers
 
 class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
@@ -48,6 +48,9 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.MOUSE_WAS_JUST_PRESSED = False
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setObjectName(objectName2018)
+
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
 
 	def setEditText(self, x):
 		self._log.debug(x)

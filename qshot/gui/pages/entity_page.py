@@ -8,6 +8,7 @@ __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 import sys, time
 import datetime as dt
 import warnings
+import inspect
 import types # type: ignore
 from qshot import TYPE_CHECKING
 ttm = time.time
@@ -394,7 +395,9 @@ class EntityPage(object):
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
-			    lambda: self._on_sidebar_filters_changed())
+			    lambda: self._on_sidebar_filters_changed(
+			        caller='Page._init_slots_after_build')
+			)
 			if hasattr(self.sidebar, 'signal_from_sidebar'):
 				self.sidebar.signal_from_sidebar.connect(
 					lambda *x: self._command_delegator(*x))
