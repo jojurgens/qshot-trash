@@ -56,7 +56,7 @@ class QloadApp(object):
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False,
 		'show_quicklinks': False,
-		'grouping': ''
+		'grouping': 'Asset'
 	}
 	def __init__(self,
 	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int

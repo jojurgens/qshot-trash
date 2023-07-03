@@ -18,11 +18,11 @@ def is_loaded_in_hostapp(projectfile, caller=''):
 	"""Gui display helper - highlight entry if it's actually open in Maya"""
 	if caller!='gui_display':
 		LOG.nag('is_loaded_in_hostapp: %s' % projectfile['code'])
+
 	if c.MAYA:
 		currentScene = Path(mc.file(q=True, sceneName=True))
 	elif c.MAYAPY:
 		currentScene = Path(pc.sceneName())
-
 	elif __main__.__dict__.get('CURRENT_FILE'):
 		# CURRENT_FILE is a hack used while debugging, to pretend that selected
 		# file is loaded in Maya
@@ -33,8 +33,10 @@ def is_loaded_in_hostapp(projectfile, caller=''):
 	filepath_dev = Path(projectfile['dev_path'])
 	filepath_pub = Path(projectfile['pub_path'])
 
-	return filepath_dev._path_equal(currentScene) \
-	       or filepath_pub._path_equal(currentScene)
+	return (
+		filepath_dev._path_equal(currentScene)
+		or filepath_pub._path_equal(currentScene)
+	)
 
 
 def _get_references(to_dict=False, caller=''):
