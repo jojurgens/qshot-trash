@@ -1,7 +1,6 @@
 from __future__ import absolute_import
 import time
 from qshot.qt import QtGui, QtCore
-import qshot.ui.icons.qrc
 
 from qshot.qt.darkscheme import DarkScheme
 from .sgtk.platform.qt import QtGui, QtCore

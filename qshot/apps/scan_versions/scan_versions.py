@@ -81,12 +81,13 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 def _failwhale(msg, instafail):
-	if instafail:
-		try:
-			raise RuntimeError(msg)
-		except:
-			qshot.report_exception(force=True)
-		raise RuntimeError(msg)
+	# disable RollBar logging here - dbconfig
+	##if instafail:
+	##	try:
+	##		raise RuntimeError(msg)
+	##	except:
+	##		qshot.report_exception(force=True)
+	##	raise RuntimeError(msg)
 	return msg
 
 def scan_shot(project, # type: int | str | dict | ProjectEntity | Project

@@ -428,7 +428,7 @@ class AccordionItem(QGroupBox):
 			self.repaint()
 
 	def setCollapsed( self, state = True ):
-		self._log.debug(str(state))
+		self._log.nag(str(state))
 		if self._collapsible:
 			accord = self.accordionWidget()
 			accord.setUpdatesEnabled(False)

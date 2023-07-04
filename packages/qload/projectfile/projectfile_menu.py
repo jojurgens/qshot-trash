@@ -141,17 +141,17 @@ class _BaseMenu(object):
 			self.createAction(c.SAVE_SNAPSHOT, self.single and file_exists)
 			self.addSeparator()
 
-		self.addSeparator()
-		favorites = app.preferences2018.favorites(app.project.id)
-		if app.context.filepath in favorites:
-			qth.makeAction(self, 'Remove from Favorites',
-						   lambda: self.signal_command.emit('remove_favorite', {'context': app.context}),
-						   ima.icon2('remove'))
-		else:
-			qth.makeAction(self, 'Add to Favorites',
-						   lambda: self.signal_command.emit('add_favorite', {'context': app.context}),
-						   ima.icon2('heart'))
-
+		#self.addSeparator()
+		#favorites = app.preferences2018.favorites(app.project.id)
+		#if app.context.filepath in favorites:
+		#	qth.makeAction(self, 'Remove from Favorites',
+		#				   lambda: self.signal_command.emit('remove_favorite', {'context': app.context}),
+		#				   ima.icon2('remove'))
+		#else:
+		#	qth.makeAction(self, 'Add to Favorites',
+		#				   lambda: self.signal_command.emit('add_favorite', {'context': app.context}),
+		#				   ima.icon2('heart'))
+        #
 		qth.makeAction(self, 'Copy Folder Path',
                        lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
                        ima.icon2('paste'))
@@ -161,11 +161,11 @@ class _BaseMenu(object):
 
 
 		qth.makeAction(self, 'Show All Data', self._show_spyder_form)
-		if qshot.DEBUGMODE:
+		if 'dev' in __file__.lower():
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
-			qth.makeAction(self, 'Remove from database', self._delete_db_record)
-			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
+			#qth.makeAction(self, 'Remove from database', self._delete_db_record)
+			#qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 			self.addSeparator()
 			relPath = (
 				data['dev_path']
@@ -180,7 +180,8 @@ class _BaseMenu(object):
 			__main__.CURRENT_FILE = self.first.sourcedata['full_path']
 		except:
 			__main__.CURRENT_FILE = self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()[0]['full_path']
-		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
+		# Infinite recursion on reloadAfterSettingCurrentFile signal
+		#self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
 		if self._menuApp.window._showWindowQuestion(

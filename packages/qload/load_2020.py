@@ -140,6 +140,17 @@ def load_filelist_2020(entities, filters, order_by='code'):
 		if not isinstance(f, paths.AssetVariation):
 			files3[i] = paths.AssetVariation(**f)
 
+
+		if lib.is_loaded_in_hostapp(f, caller='gui_display'):
+			f.file_loaded_state = 'loaded_in_hostapp'
+		elif lib.is_referenced_in_hostapp(f):
+			if lib.reference_is_loaded(f):
+				f.file_loaded_state = 'referenced'
+			else:
+				f.file_loaded_state = 'unloaded_reference'
+		else:
+			f.file_loaded_state = ''
+
 	try:
 		from .load_snapshots import fetch_latest_snapshot_thumbnail
 		fetch_latest_snapshot_thumbnail(files3, inject=True)

@@ -7,8 +7,6 @@ import datetime as dt
 
 import qshot
 from qshot import loggers
-import qshot.ui.icons.qrc
-import qshot.ui.icons_gui.gui_qrc
 
 try:
 	from ... import app_core

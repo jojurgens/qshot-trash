@@ -56,7 +56,7 @@ class ToolBar(QtGui.QToolBar):
 		qtw.Label('  Grouping: ', parentLayout=self)
 		self.groupingCombo = qtw.Combo(
 			self,
-			['None', 'Asset/Step', 'Asset', 'Step'],
+			['Asset', 'Step', 'Asset/Step', ],
 			parentLayout=self,
 			currentIndexChanged = lambda x: self.changeGuiValue(
 				'grouping', self.groupingCombo.currentText()

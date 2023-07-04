@@ -93,17 +93,22 @@ def _get_display_data(data, siblingsHACK=None):
 		data['var'] = ''
 
 
+	loadedState = data['file_loaded_state']
 	data['file_loaded'] = ''
-	if lib.is_loaded_in_hostapp(data, caller='gui_display'):
+
+	if loadedState=='loaded_in_hostapp':
 		data['nameColor'] = data['fileLoadedColor']
-		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
-	elif lib.is_referenced_in_hostapp(data):
-		if lib.reference_is_loaded(data):
+		data['file_loaded'] = '<font color=#999999> (loaded)</font>'
+	elif loadedState in ('referenced', 'unloaded_reference'):
+		if loadedState == 'referenced':
 			data['nameColor'] = data['referenceLoadedColor']
-			data['file_loaded'] = '<font color=grey> (Referenced)</font>'
+			data['file_loaded'] = '<font color=#999999> (referenced)</font>'
 		else:
 			data['nameColor'] = data['referenceUnloadedColor']
-			data['file_loaded'] = '<font color=grey> (Unloaded reference)</font>'
+			data['file_loaded'] = '<font color=#999999> (unloaded reference)</font>'
+	else:
+		data['nameColor'] = ''
+		data['file_loaded'] = ''
 
 	if data['dev_exists'] or data['pub_exists']:
 		data['name_display'] = (
@@ -145,14 +150,19 @@ def _get_display_data(data, siblingsHACK=None):
 	   and (data['pub']['modified'] - data['dev']['modified']).seconds > 600:
 		time_diff = h.time_pretty(data['pub']['modified'] - data['dev']['modified']).split(',')[0]
 
-		data['disaster'] = (' <img src=":/status/rej">'
-		                    ' <font color=yellow> Published file is %s newer'
-		                   ' than dev file </font>') % time_diff
-		data['disaster'] += ('<br>{b}dev:{/b} %s<br>{b}pub:{/b} %s' \
-		                     % (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'),
-		                        data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S')))
+		data['disaster'] = (
+			' <img src=":/status/rej">'
+			' <font color=yellow> Published file is %s newer'
+			' than dev file </font>'  % time_diff
+		)
+		data['disaster'] += (
+			'<br>{b}dev:{/b} %s<br>{b}pub:{/b} %s' \
+			% (data['dev']['modified'].strftime('%Y-%m-%d %H.%M.%S'),
+			   data['pub']['modified'].strftime('%Y-%m-%d %H.%M.%S'))
+		)
 	else:
 		data['disaster'] = ''
+
 	return data, filedata
 
 

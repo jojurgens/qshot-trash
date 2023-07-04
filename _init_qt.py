@@ -227,6 +227,7 @@ def startup(applyStyle='dark', getQtModules=False):
 
 	return qapp
 
+init_qt = startup
 # -----------------------------------------------------------------------------
 
 class _SplashScreenDummy(object):

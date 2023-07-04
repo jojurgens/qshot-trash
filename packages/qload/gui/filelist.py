@@ -7,6 +7,7 @@ import qshot.qt.widgets.stateful2 as stateful2
 from qshot import loggers
 import qshot.sql.helpers as sqh
 
+import qload
 from .. import load
 from ..projectfile import projectfile_page as projectfile_page
 from ..projectfile import projectfile_toolbar as prf_toolbar

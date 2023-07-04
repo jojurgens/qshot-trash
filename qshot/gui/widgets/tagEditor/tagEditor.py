@@ -202,7 +202,7 @@ class AssetColumn(TagColumn1):
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		colors = qtstyle.colors.asset_cell
-		tags = rowDataX.get(self.code)
+		tags = rowDataX.get(self.code) # type: dict
 		if not tags:
 			return self._emptyPlaceholder
 		if isinstance(tags, basestring):
@@ -225,7 +225,7 @@ class AssetColumn(TagColumn1):
 			elif asstype.startswith('vehicle'):
 				text = '<font color=%s>%s</font>' % (colors.vehicle, text)
 			else:
-				text = '<font color=%s>%s</font>' % (colors, text)
+				text = '<font color=%s>%s</font>' % (colors.default, text)
 			display.append(text)
 		entry = {
 	        'value':   tags,

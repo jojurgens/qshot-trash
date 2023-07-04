@@ -248,12 +248,6 @@
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
-            <property name="toolTip">
-             <string>Select yourself here if QClock has failed to log you in</string>
-            </property>
-            <property name="statusTip">
-             <string>Select yourself here if QClock has failed to log you in</string>
-            </property>
             <property name="styleSheet">
              <string notr="true">QToolTip {color: black; background-color: rgb(255,255,225)}</string>
             </property>

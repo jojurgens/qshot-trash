@@ -57,7 +57,7 @@ class QloadApp(object):
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False,
 		'show_quicklinks': False,
-		'grouping': ''
+		'grouping': 'Asset'
 	}
 	def __init__(self,
 	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
@@ -204,10 +204,10 @@ class QloadApp(object):
 			else:
 				entities = args.get('entities')
 				if entities != self.megaRefactor['entities']:
-					if entities:
-						print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
-					else:
-						print('Entities changed: None')
+					##if entities:
+					##	print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
+					##else:
+					##	print('Entities changed: None')
 					self.megaRefactor['entities'] = entities
 					self._loadTasks(entities)
 					load = True

@@ -143,8 +143,8 @@ def main():
 		counts.set_taskgroup_count()
 		counts.set_entity_count()
 
-	if 'hello':
-		qshot.report_message('hello from maintenance')
+	#if 'hello':
+	#	qshot.report_message('hello from maintenance')
 ##
 	if what!=['all']:
 		PRINT(' - %s' % round(time.time()-TM, 3))

@@ -193,7 +193,6 @@ class Ui_MainWindow(object):
 		self.copyServerPathButton.setStatusTip(_translate("MainWindow", "Copy server path", None))
 
 from qshot.qt.qtwidgets import EllideLabel
-import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

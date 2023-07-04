@@ -260,9 +260,10 @@ def loginButton(**kwargs):
 
 header_projectButton = """
     QPushButton {
-       color: rgb(255,227,7);}
+       color: rgb(255,227,7);
+    }
     QPushButton:pressed {
-       color: rgb(255,227,7);}
+       color: rgb(255,227,7);
     }"""
 
 header_toolButton = """

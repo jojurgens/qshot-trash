@@ -1,5 +1,16 @@
 from __future__ import absolute_import
+import _init_qt
 import _qshot_bootstrap
+
+
+if _init_qt.QT_VERSION=='PySide2':
+	import qshot.ui.icons.qrc_pyside2 as _qrc_icons # type: ignore
+	import qshot.ui.icons_gui.gui_qrc_pyside2 as _qrc_gui # type: ignore
+elif _init_qt.QT_VERSION=='PyQt5':
+	print('Missing qrc for PyQt5')
+else:
+	import qshot.ui.icons.qrc as _qrc_icons # type: ignore
+	import qshot.ui.icons_gui.gui_qrc as _qrc_gui # type: ignore
 
 from .apply_style import *
 if _qshot_bootstrap.GUI_STYLE=='light':

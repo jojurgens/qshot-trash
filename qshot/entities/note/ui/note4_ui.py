@@ -958,7 +958,6 @@ from qshot.entities.note.widgets import NoteStepCombo, StepStatusTypeButtons
 from qshot.entities.note.widgets.attachments import AttachedFilesWidget, DroppableFrame
 from qshot.entities.note.widgets.crap import _NoteButton, _NoteLabel, _NoteRadioButton, _NoteScrollArea, _NoteWidget
 from qshot.entities.note.widgets.text import AutoSizeTextEdit, NoteSubjectLineEdit
-import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

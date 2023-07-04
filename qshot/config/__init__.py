@@ -6,13 +6,12 @@ from .projects import default_projects # type: ignore
 
 
 SUPERUSERS = [
-	'jo.jurgens', 'raymond.kreppene', 'daniel.skovli', 'henrik.linnes',
+	'jo.jurgens', 'raymond.kreppene',
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
 	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',
 	'hans.kristian.lund', 'agnete.thorsheim',
 ]
 SUPDADUPAMEGAUSERS = ['jo.jurgens',]
-
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'daniel.skovli', 'henrik.linnes', 'joseph.reyes',
 	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',

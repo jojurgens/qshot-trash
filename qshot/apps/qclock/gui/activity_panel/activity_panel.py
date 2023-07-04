@@ -7,8 +7,6 @@ import datetime as dt
 
 import qshot
 from qshot import loggers
-import qshot.ui.icons.qrc
-import qshot.ui.icons_gui.gui_qrc
 
 try:
 	from ...config import constants as const
@@ -50,7 +48,7 @@ class ActivityApp(app_core.App):
             parent_app = parent_app,
             running_gui = running_gui
         )
-		self._fuckYourFace = None
+		self._createActivitiesDialog = None
 
 	def set_context(self, context=None):
 		if context:
@@ -226,11 +224,12 @@ class ActivityApp(app_core.App):
 		elif what==const.SHOW_CREATE_ACTIVITIES_DIALOG:
 			#self._parent_app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG)
 
-			if not self._fuckYourFace or 'dev' in __file__.lower():
+			if not self._createActivitiesDialog or 'dev' in __file__.lower():
 				from qshot.apps.qclock.gui.create_activity_panel import create_activity_panel
-				self._fuckYourFace = create_activity_panel.make_dialog(self.window, self,
-				                                                       dont_close=True)
-			self._fuckYourFace.show()
+				self._createActivitiesDialog = create_activity_panel.make_dialog(
+				    self.window, self, dont_close=True
+				)
+			self._createActivitiesDialog.show()
 				##self._activitiesDialog._restoreSelectionOnLoad()
                 #
 				## Move dialog away from main QClock window, so that we can see it

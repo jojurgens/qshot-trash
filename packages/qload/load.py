@@ -104,7 +104,7 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	# TODO: Check file exists/date in thread if not filtering by file exists/published
 
 	for f in files3:
-		step = f['step']
+		##step = f['step']
 		try:
 			weight = f['step'].weight
 		except AttributeError:
@@ -115,13 +115,23 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		files3 = sorted(files3,key=lambda x: x[order_by])
 
 	for f in files3:
-		for k,v in f['dev'].items():
-			f['dev_'+k] = v
-		for k,v in f['pub'].items():
-			f['pub_'+k] = v
-		for k in ('type','path_root','path_ref'):
+		for k, v in f['dev'].items():
+			f['dev_' + k] = v
+		for k, v in f['pub'].items():
+			f['pub_' + k] = v
+		for k in ('type', 'path_root', 'path_ref'):
 			if k in f['entity']:
-				f['asset_'+k] = f['entity'][k]
+				f['asset_' + k] = f['entity'][k]
+
+		if lib.is_loaded_in_hostapp(f, caller='gui_display'):
+			f.file_loaded_state = 'loaded_in_hostapp'
+		elif lib.is_referenced_in_hostapp(f):
+			if lib.reference_is_loaded(f):
+				f.file_loaded_state = 'referenced'
+			else:
+				f.file_loaded_state = 'unloaded_reference'
+		else:
+			f.file_loaded_state = ''
 
 	try:
 		from .load_snapshots import fetch_latest_snapshot_thumbnail
@@ -144,9 +154,10 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
-		steps = [st for st in get_steps('Asset', entities[0]['project']['code'])
-				 if st!='design']
-
+		steps = [
+			st for st in get_steps('Asset', entities[0]['project']['code'])
+			if st!='design'
+		]
 
 	for entity in entities:
 		for step in steps:

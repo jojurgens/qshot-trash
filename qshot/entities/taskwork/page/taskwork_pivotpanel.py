@@ -113,7 +113,9 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 		"""Called from __init__() and EntityPage.finishedLoadingGrid()
 		(when Controller emits `signal_dataLoaded`. Loads data into this panel's page
 		using the same filters"""
-		self.page._on_sidebar_filters_changed('DetailsTab', parentFilters)
+		self.page._on_sidebar_filters_changed(
+			'DetailsTab', parentFilters, caller='TaskWorkPivotPanel._loadSameAsMainPanel'
+		)
 
 	def __repr__(self):
 		return (

@@ -51,7 +51,7 @@ class GridLoader(object):
 
 	def __init__(self,
 				 grid,     # type: entity_grid.PageGrid
-				 APPX,     # type: qshot.core.application.Application | qshot.application.QshotApp
+				 APPX,     # type: qshot.core.Application | qshot.application.QshotApp
 				 project,  # type: dict
 				 parent,   # type: entity_grid.PageGrid
 				 pageType, # type: str

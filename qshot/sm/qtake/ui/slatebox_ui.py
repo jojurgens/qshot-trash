@@ -521,7 +521,6 @@ class Ui_Form(object):
 
 from qshot.sm.qtake.slateform import SetupCombo
 from qshot.thumbnail.widgets import FilmStripButton
-import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

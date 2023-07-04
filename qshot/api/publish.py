@@ -353,13 +353,13 @@ def get_fucking_filedata(path, check_file=True): # @faen3812
 		with Path(path) as f:
 			if f.exists():
 				size = f.size_bytes()
-				filedata['exists'] = True
-				filedata['created'] = f.created().datetime
-				filedata['modified'] = f.modified().datetime
-				filedata['last_seen'] = dt.datetime.now()
+				filedata['exists']     = True
+				filedata['created']    = f.created().datetime
+				filedata['modified']   = f.modified().datetime
+				filedata['last_seen']  = dt.datetime.now()
 				filedata['size_bytes'] = size
-				filedata['size_mb'] = size // 1024 // 1024
-				filedata['age'] = h.time_ago(filedata['modified'])
+				filedata['size_mb']    = size // 1024 // 1024
+				filedata['age']        = h.time_ago(filedata['modified'])
 
 				if filedata['modified'].year < dt.datetime.now().year:
 					filedata['modified_str']       = filedata['modified'].strftime('%b %d, %Y')

@@ -76,6 +76,9 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 		self._saveKey = saveKey
 		self.populate()
 
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled()
+
 	def populate(self):
 		self.clear()
 		data = self._data or self.fetchData()
@@ -119,6 +122,9 @@ class SimpleCellValueMenu(QtGui.QMenu):
 		self.addSeparator()
 		if addNew:
 			qth.makeAction(self, addNewLabel, self.addValue)
+
+		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+			self.setDisabled(True)
 
 	def addValue(self):
 		text, ok = QtGui.QInputDialog.getText(self, self._addNewLabel,

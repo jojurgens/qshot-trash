@@ -89,13 +89,14 @@ class GroupedViewModel(QtGui.QStandardItemModel):
                 #        step = ent['step'],
                 #        nameColor = formatting.CELL_COLORS['nameColor'],
                 #        stepColor = formatting.CELL_COLORS['stepColor']),
+                'file_loaded_state': ent['file_loaded_state'],
                 'group': group,
                 'step': ent['step'],
                 'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,
                 'id': ent['id']
             })
-            print(contents[-1]['id'], contents[-1]['group'])
+            #print(contents[-1]['id'], contents[-1]['group'])
 
         # [e['group'] for e in contents]
         # [e['thingamaboob'] for e in contents]
@@ -301,11 +302,17 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         return GroupWidget(parent)
 
     def paint(self, painter, option, index):
+        # Get data
+        ##text = self.parent().model().data(index, Qt.DisplayRole)
+        data = self.parent().model().data(index, Qt.UserRole)
+        loadedState = data['file_loaded_state']
+        fileEntry = self.parent()._entities[data['thingamaboob']]
+
         r = option.rect
 
         leftOffset = self._leftOffset
         rightOffset = self._rightOffset
-        leftMinusRight = leftOffset - rightOffset
+        ##leftMinusRight = leftOffset - rightOffset
         margin = self._margin
 
         thumbWidth = r.width() - (margin*2) - (r.width() // 2)
@@ -325,30 +332,33 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         selected = indexKey in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
         hover = self.parent().hoverIndex == indexKey
 
+        penWidth = 0.3
+        if loadedState=='loaded_in_hostapp':
+            bg = (50, 60, 50)
+        elif loadedState in ('referenced', 'unloaded_reference'):
+            bg = (50, 55, 50)
+        else:
+            bg = (40, 40, 40)
 
         with PainterSaveRestore(painter):
             if selected:
                 borderPen = QtGui.QPen(QtGui.QColor('yellow').toRgb())
-                c = 50
-                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+                bg = [x+10 for x in bg]
             elif hover:
                 borderPen = QtGui.QPen(QtGui.QColor('lightblue').toRgb())
-                c = 45
-                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+                bg = [x+5 for x in bg]
             else:
-                borderPen = QtGui.QPen(QtGui.QColor(88, 88, 88).toRgb())
-                c = 40
-                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+                if loadedState=='loaded_in_hostapp':
+                    #penWidth = 0.5
+                    borderPen = QtGui.QPen(QtGui.QColor('lightgreen').toRgb())
+                else:
+                    borderPen = QtGui.QPen(QtGui.QColor(88, 88, 88).toRgb())
 
-            borderPen.setWidthF(0.3)
+            borderPen.setWidthF(penWidth)
             painter.setPen(borderPen)
             painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
             painter.drawRoundedRect(borderRect, 5.0, 5.0)
-
-        # Get data
-        text = self.parent().model().data(index, Qt.DisplayRole)
-        data = self.parent().model().data(index, Qt.UserRole)
-        fileEntry = self.parent()._entities[data['thingamaboob']]
+            painter.fillRect(borderRect, QtGui.QColor(*bg))
 
         # Dirt hack - move this upstairs: Caching display data
         if fileEntry['full_path'] not in self.parent()._cache:
