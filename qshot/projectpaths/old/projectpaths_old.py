@@ -170,7 +170,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
 			self._log.debug(msg)
 
-		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
+		for k in ('seqname', 'shotname', 'assetname', 'step', 'local'):
 			if args[k] in ('',None):
 				args[k] = getattr(self, k, None)
 		del(seqname, shotname, assetname, step, version, local)
@@ -194,7 +194,9 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 				if template_requires[attr] and not args[attr]:
 					errors.append(attr)
 
-			if errors:
+			if errors==['version']:
+				pass
+			elif errors:
 				raise qshot.exc.ArgumentError('Missing required data: '+', '.join(errors))
 
 
@@ -234,7 +236,8 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 			values = sdict(
 				seqname   = seqname    or self.seqname,
 				shotname  = shotname   or self.shotname,
-				step      = step       or self.step
+				step      = step       or self.step,
+				version   = version    or self.version or 'VERSION',
 			)
 		else:
 			values = sdict(
@@ -242,7 +245,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 				seqname   = seqname    or self.seqname,
 				shotname  = shotname   or self.shotname,
 				step      = step       or self.step,
-				version   = version    or self.version,
+				version   = version    or self.version or 'VERSION',
 				size      = size       or self.size,
 			)
 		return values

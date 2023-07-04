@@ -48,7 +48,7 @@ class Entry(unicode):
 			('ASSET', 'assetname'),
 			('STEP', 'step'),
 			('VERSION', 'version'),
-			#('{layer}', 'layer'),
+			('LAYER', 'layer'),
 		]:
 			self.requires[propertyname] = replace_string in self
 
@@ -85,7 +85,7 @@ tpl['movie_shot']                = Entry('self.movie_shotdir/STEP/SHOT_STEP.[mov
 # output folders
 tpl[OUTPUT_ANIM]                 = Entry('self.output/anim/SEQ/shots/SHOT')
 tpl[OUTPUT_ANIM2D]               = Entry('self.output/anim2d/SEQ/shots/SHOT')
-tpl[OUTPUT_ASSETSIM]             = Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}/VERSION/preview')
+tpl[OUTPUT_ASSETSIM]             = Entry('self.output/assetsim/SEQ/shots/SHOT/LAYER/VERSION/preview')
 tpl[OUTPUT_BLOCK]                = Entry('self.output/block/SEQ/shots/SHOT')
 tpl[OUTPUT_CACHE_ANIM]           = Entry('self.output/cache_anim/SEQ/shots/SHOT')
 tpl[OUTPUT_COMP]                 = Entry('self.output/comp/SEQ/shots/SHOT')
@@ -101,13 +101,13 @@ tpl[IMAGE_SEQ]                   = Entry(('self.shotdir/output_{step}/VERSION/'
 tpl['image_sequence_layout']     = Entry('self.output_layout/VERSION/preview/SHOT_layout_VERSION[sep][framenum].[imformat_blast]', 'render')
 tpl['image_sequence_block']      = Entry('self.output_block/VERSION/preview/SHOT_block_VERSION[sep][framenum].[imformat_blast]', 'render')
 tpl['image_sequence_anim']       = Entry('self.output_anim/VERSION/preview/SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_cache_anim'] = Entry('self.output_cache_anim/main/VERSION/preview/SHOT_cache_anim_VERSION[sep][framenum].png')
+tpl['image_sequence_cache_anim'] = Entry('self.output_cache_anim/LAYER/VERSION/preview/SHOT_cache_anim_VERSION.[framenum].png')
 tpl['image_sequence_previz']     = Entry('self.output_previz/VERSION/SHOT_previz_VERSION[framenum].jpg')
-tpl['image_sequence_anim2d']     = Entry('self.output_anim2d/VERSION/SHOT-{layer}[sep][framenum].[imformat_render]')
-tpl['image_sequence_light']      = Entry('self.output_render/{layer}-VERSION/SHOT-{layer}-VERSION.[framenum].[imformat_render]')
+tpl['image_sequence_anim2d']     = Entry('self.output_anim2d/VERSION/SHOT-LAYER[sep][framenum].[imformat_render]')
+tpl['image_sequence_light']      = Entry('self.output_render/LAYER-VERSION/SHOT-LAYER-VERSION.[framenum].[imformat_render]')
 tpl['image_sequence_render']     = Entry(tpl['image_sequence_light'])
 tpl['image_sequence_comp']       = Entry('self.output_comp/VERSION/SHOT_comp_VERSION[sep][framenum].[imformat_comp]')
-tpl['image_sequence_assetsim']   = Entry('self.output_assetsim/SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]')
+tpl['image_sequence_assetsim']   = Entry('self.output_assetsim/SHOT_assetsim_VERSION[sep][framenum].png')
 tpl['image_sequence_crowdsim']   = Entry('self.output_crowdsim/SHOT_VERSION.[framenum].png')
 
 class Template(object):
