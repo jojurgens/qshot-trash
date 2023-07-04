@@ -96,7 +96,7 @@ class GroupedViewModel(QtGui.QStandardItemModel):
                 'thumbnail': thumbnail,
                 'id': ent['id']
             })
-            print(contents[-1]['id'], contents[-1]['group'])
+            #print(contents[-1]['id'], contents[-1]['group'])
 
         # [e['group'] for e in contents]
         # [e['thingamaboob'] for e in contents]

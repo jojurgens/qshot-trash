@@ -52,7 +52,7 @@ class Context(object):
 			if k!='self' and v is not NULL:
 				data[k] = v
 		self.__dict__.update(data)
-		print('update context: %s' % data.keys())
+		##print('update context: %s' % data.keys())
 
 		self._compatibility_hackballz()
 

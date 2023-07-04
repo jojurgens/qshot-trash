@@ -201,10 +201,10 @@ class QloadApp(object):
 			else:
 				entities = args.get('entities')
 				if entities != self.megaRefactor['entities']:
-					if entities:
-						print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
-					else:
-						print('Entities changed: None')
+					##if entities:
+					##	print('Entities changed: ' + ', '.join(sorted([x['code'] for x in entities])))
+					##else:
+					##	print('Entities changed: None')
 					self.megaRefactor['entities'] = entities
 					self._loadTasks(entities)
 					load = True

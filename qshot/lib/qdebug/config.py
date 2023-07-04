@@ -15,6 +15,9 @@ ROLLBAR_TOKENS = {
 	'qapi': 'a07d6cc92abc4c2ba98a23c72aae43d5',
 	'qsync': 'd6200a5f293e434ba65151eb0329d4c9'
 }
+ROLLBAR_MAX_REPORTS = 5 # Stop reporting when this number has been reached for an error in a single session
+
+
 RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower() or os.getenv('RAISE_CAUGHT_EXCEPTIONS')=='1'
 REPORT_CAUGHT_EXCEPTIONS = False
 PRINT_CAUGHT_EXCEPTIONS  = True

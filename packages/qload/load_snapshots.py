@@ -160,19 +160,13 @@ def fetch_latest_snapshot_thumbnail(projectfiles, inject=True):
 		)
 	) # 		" GROUP BY path_full LIMIT 1"
 
-	print(query)
 	publish_events = execute_query(query)
-	print(len(publish_events))
 
 	thumnbnails = {x['snapshot_file']: x['_thumbnail'] for x in publish_events}
 	for pf in projectfiles:
 		devfile = Path(pf.dev_path).name
 		if devfile in thumnbnails:
-			print('HOLD KJEFT BIKKJE;', devfile)
 			pf.thumbnail = qshot.thumbnail.extract_thumbnail(thumnbnails[devfile])
-
-		else:
-			print('PISS', devfile)
 
 
 ##	thumbs = {
