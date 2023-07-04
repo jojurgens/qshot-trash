@@ -21,9 +21,8 @@ _PRINT_ERRORS = True
 # same session
 REPORTED = {}
 
-# Stop reporting when this number has been reached for an error
-MAX_REPORTS = 10
 ENABLE = True
+
 _IS_NUKE = 'nuke' in sys.executable.lower()
 if _IS_NUKE:
 	ENABLE = False
@@ -142,13 +141,17 @@ class Reporter(object):
 		tb = [x for x in traceback.extract_stack()
 			  if 'wing' not in x[0].lower()
 			  and x[2] not in ('report_message', 'catch_errors_wrapper')]
-		key = '{file} - {line}: {error}'.format(file=tb[-1][0], line=tb[-1][1],
-												error=repr(exc_info[1]))
+		key = (
+			'{file} - {line}: {error}'
+			.format(file=tb[-1][0], line=tb[-1][1],
+					error=repr(exc_info[1]))
+		)
 		REPORTED.setdefault(key, 0)
-		if REPORTED[key] > MAX_REPORTS:
-			from .error_handling import RAISE_HELL
-			print('Too many occurrences (%i) of this error in current session.'
-				  ' It will not be reported to the rrorlogging system' % REPORTED[key])
+		if REPORTED[key] > config.ROLLBAR_MAX_REPORTS:
+			print(
+				'Too many occurrences (%i) of this error in current session.'
+				' It will not be reported to the errorlogging system' % REPORTED[key]
+			)
 			return
 		REPORTED[key] += 1
 
