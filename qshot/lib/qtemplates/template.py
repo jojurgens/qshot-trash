@@ -288,7 +288,7 @@ class TemplateEntry(object):
 		shot=None,
 		layer=None,
 		aov=None,
-		framenum=None,
+		frame=None,
 		strict=True,
 		custom_template=False,
 		**kwargs
@@ -368,6 +368,11 @@ class TemplateEntry(object):
 		if '{version}' in template_string:
 			# Quick'n Dirty Qvisten Style (tm)
 			args2['version'] = self._expand_version_numbers(args2)
+
+		if '{frame}' in template_string and 'frame' in args2:
+			# just pad with 5. Deal with the rest later...
+			if isinstance(args2['frame'], (int, long, float)):
+				args2['frame'] = '%05d' % args2['frame']
 
 		# Do a standard str.format on the template string with passed args
 		formatted_str = template_string.format(**args2)
@@ -477,7 +482,7 @@ class TemplateEntry(object):
 		# Obviously we should use printf formatting here, like {:0>3}, but
 		# zfill is cleaner, since we need to use the value set in
 		# `self.defaults['padding']`
-		version_number_pad = str(version_number).zfill(self.defaults['padding']) # type: ignore
+		version_number_pad = str(version_number).zfill(self.defaults['version_padding']) # type: ignore
 		return 'v' + version_number_pad
 
 	def _parse_shotname(self, shotname):
@@ -581,7 +586,7 @@ def get(
 	shot='',
 	layer='main',
 	aov='beauty',
-	framenum=None, # type: int|None
+	frame=None, # type: int|None
 
 	# non-template stuff
 	path_only=True,
@@ -608,6 +613,7 @@ def get(
 	if kwargs.get('variation'):
 		# Backwards compatibility hack to make this work with Qload/Qshot
 		# will be removed no later than February 10 2023, for realz!
+		# Edit: Will be removed September 2023, promise!
 		variant = kwargs.pop('variation')
 
 

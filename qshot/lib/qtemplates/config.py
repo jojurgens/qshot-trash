@@ -15,6 +15,7 @@ class Templates:
 		)
 
 	template_2020_0 = get_full_path('template_2020_0.yml')
+	template_2020_1 = get_full_path('template_2020_1.yml')
 	template_2023_0 = get_full_path('template_2023_0.yml')
 	template_default = template_2020_0
 
