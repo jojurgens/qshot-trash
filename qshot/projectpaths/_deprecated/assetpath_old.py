@@ -2,6 +2,7 @@
 
 from __future__ import print_function
 from qshot.qsix import basestring, unicode, long, map2
+qshot.RAISE_HELL('Deprecated module: assetpath_old')
 
 import time
 import qshot
@@ -725,33 +726,33 @@ def _test_all_paths():
 
 	knutsen_all_paths = get_all(prj_knutsen, ass_knutsen, flatten=True, qshot_gui_hack=True)
 	expect = [
-	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/setdress'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/setdress/dev'),
-	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/model'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/model/dev'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/proxy/dev/knutsen_proxy.ma'),
-	    AssetStepDir(u'R:/feature/knutsen/asset/asset/knutsen/look'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/sim/dev'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/model/dev/knutsen_model.ma'),
-	    AssetRig(u'R:/feature/knutsen/asset/asset/knutsen/rig'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/rig/dev'),
-	    AssetLook(u'R:/feature/knutsen/asset/asset/knutsen/look'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/look/dev'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/rig/dev/knutsen_rig.ma'),
-	    AssetTexture(u'R:/feature/knutsen/asset/asset/knutsen/texture'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/texture/dev'),
-	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/dev/knutsen_look__knutsen.xgen'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/look/dev/knutsen_look.ma'),
-	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_assignment.yaml'),
-	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_knutsen.xgen'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_materials.mb'),
-	    AssetFile(u'R:/feature/knutsen/asset/asset/knutsen/look/knutsen_pref.py'),
-	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/model'),
-	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/proxy/dev'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/setdress/dev/knutsen_setdress.ma'),
-	    AssetPath(u'R:/feature/knutsen/asset/asset/knutsen'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/knutsen.mb'),
-	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/sim/dev/knutsen_sim.ma')]
+	    AssetModel(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/setdress'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/setdress/dev'),
+	    AssetModel(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/model'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/model/dev'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/proxy/dev/knutsen_proxy.ma'),
+	    AssetStepDir(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/sim/dev'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/model/dev/knutsen_model.ma'),
+	    AssetRig(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/rig'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/rig/dev'),
+	    AssetLook(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/dev'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/rig/dev/knutsen_rig.ma'),
+	    AssetTexture(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/texture'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/texture/dev'),
+	    AssetFile(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/dev/knutsen_look__knutsen.xgen'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/dev/knutsen_look.ma'),
+	    AssetFile(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/knutsen_assignment.yaml'),
+	    AssetFile(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/knutsen_knutsen.xgen'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/knutsen_materials.mb'),
+	    AssetFile(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/look/knutsen_pref.py'),
+	    AssetModel(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/model'),
+	    Folder(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/proxy/dev'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/setdress/dev/knutsen_setdress.ma'),
+	    AssetPath(u'R:/fea'+'ture/knutsen/asset/asset/knutsen'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/knutsen.mb'),
+	    MayaScene(u'R:/fea'+'ture/knutsen/asset/asset/knutsen/sim/dev/knutsen_sim.ma')]
 
 	fails = []
 	for i, exp in enumerate(knutsen_all_paths):

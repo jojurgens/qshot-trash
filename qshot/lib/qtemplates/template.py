@@ -288,7 +288,7 @@ class TemplateEntry(object):
 		shot=None,
 		layer=None,
 		aov=None,
-		framenum=None,
+		frame=None,
 		strict=True,
 		custom_template=False,
 		**kwargs
@@ -368,6 +368,12 @@ class TemplateEntry(object):
 		if '{version}' in template_string:
 			# Quick'n Dirty Qvisten Style (tm)
 			args2['version'] = self._expand_version_numbers(args2)
+
+		if '{frame}' in template_string and 'frame' in args2:
+			# If frame number argument is string ('001', '%03d' etc), leave unchanged.
+			# If it's is a number, simply pad it with 5.
+			if isinstance(args2['frame'], (int, long, float)):
+				args2['frame'] = '%05d' % args2['frame']
 
 		# Do a standard str.format on the template string with passed args
 		formatted_str = template_string.format(**args2)
@@ -581,7 +587,7 @@ def get(
 	shot='',
 	layer='main',
 	aov='beauty',
-	framenum=None, # type: int|None
+	frame=None, # type: int|None
 
 	# non-template stuff
 	path_only=True,
@@ -608,6 +614,7 @@ def get(
 	if kwargs.get('variation'):
 		# Backwards compatibility hack to make this work with Qload/Qshot
 		# will be removed no later than February 10 2023, for realz!
+		# Edit: Will be removed September 2023, promise!
 		variant = kwargs.pop('variation')
 
 

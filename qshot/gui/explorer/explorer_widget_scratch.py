@@ -19,6 +19,7 @@ import qshot.projectpaths
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
+ppk = qshot.projectpaths.projectpaths_template_keys
 
 import qshot.gui.explorer as ex
 _log = loggers.getLogger(__name__+'.scratch')
@@ -370,13 +371,13 @@ class GetShotPath(object):
 		self.seqname     = seqname
 		self.shotname    = shotname
 		self.step        = step
+
 		same = False
 		if (projectname, seqname, shotname) == ('','','')\
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
 			same = True
 
 		# todo: need access to sequence? seqdir
-		projectdir = ''
 		if 'project' in data[0]:
 			project = data[0]['project']
 		else:
@@ -389,21 +390,21 @@ class GetShotPath(object):
 	        'shotname': self.shotname,
 	        'projectdir': project['path_root']
 		}
+		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
 		if step:# and not self.what:
 			if step in ('layout','block','anim','vfx','sim'):
-				self.what = 'animdir'
+				self.what = ppk.ANIMDIR
 			elif step in ('light','render'):
-				self.what = 'lightdir'
+				self.what = ppk.LIGHTDIR
 			elif step == 'comp':
-				self.what = 'compdir'
+				self.what = ppk.COMPDIR
 			elif step == 'comp':
-				self.what = 'compdir'
+				self.what = ppk.COMPDIR
 			else:
-				self.what = 'shotdir'
+				self.what = ppk.SHOTDIR
 
-		wwhat = VATT
 		if change_shot:
 			if not shotname:
 				if seqname:
@@ -413,20 +414,20 @@ class GetShotPath(object):
 					   and (projectname or self.projectname) in ('pelle','pelle2'):
 						VATT = 'anim'
 					else:
-						VATT = 'seqdir'
+						VATT = ppk.SEQDIR
 				else:
 					raise ValueError('seqname/shotname')
 			else:
-				VATT = self.what or 'shotdir'
+				VATT = self.what or ppk.SHOTDIR
 
 			if not VATT:
 				if shotname:
-					VATT = 'shotdir'
+					VATT = ppk.SHOTDIR
 				elif seqname:
 					if self.what=='anim' and (projectname or self.projectname) in ('pelle','pelle2'):
 						VATT = 'anim'
 					else:
-						VATT = 'seqdir'
+						VATT = ppk.SEQDIR
 				else:
 					raise ValueError('VATT')
 
@@ -436,34 +437,34 @@ class GetShotPath(object):
 		if projectname in ('hakkebakke','solan2','solan3'):
 			# difference between dragon paths and normal paths keys, damnit
 			if VATT == 'shot_dir':
-				VATT = 'shotdir'
+				VATT = ppk.SHOTDIR
 			if VATT == 'seq_dir':
-				VATT = 'seqdir'
+				VATT = ppk.SEQDIR
 			if VATT == 'comp_dir':
-				VATT = 'compdir'
+				VATT = ppk.COMPDIR
 
 		if VATT=='animdir' and project['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
-			path = prpaths._ppget('shotdir')+'/anim'
-			if not path.exists() and (prpaths._ppget('seqdir')+'/anim').exists():
-				path = prpaths._ppget('seqdir')+'/anim'
+			path = prpaths._ppget(ppk.SHOTDIR)+'/anim'
+			if not path.exists() and (prpaths._ppget(ppk.SEQDIR)+'/anim').exists():
+				path = prpaths._ppget(ppk.SEQDIR)+'/anim'
 		else:
 			path = prpaths._ppget(VATT)
 
 		if 'solan2' in self.projectname:
-			path = Path(drives.feature+'solan2_animatic2/footage/%s/anim'%shotname)
+			path = Path(drives.feature+'solan2_animatic2/FooTagE/%s/anim'%shotname)
 			if not path.exists():
-				path = Path(drives.feature+'solan2_animatic2/footage/%s'%shotname)
+				path = Path(drives.feature+'solan2_animatic2/FooTagE/%s'%shotname)
 
 		# more and more hacking shit
 		if step=='plate_root':
-			path = prpaths._ppget('shot')+'/plate'
+			path = prpaths._ppget(ppk.SHOTDIR)+'/plate'
 		elif step=='sim':
-			path = prpaths._ppget('animdir')+'/cache'
+			path = prpaths._ppget(ppk.ANIMDIR)+'/cache'
 		elif step=='edit':
-			path = prpaths._ppget('editorial')
+			path = prpaths._ppget(ppk.EDITORIAL)
 		elif step=='vfx':
-			path = prpaths._ppget('shotdir')+'/vfx'
+			path = prpaths._ppget(ppk.SHOTDIR)+'/vfx'
 
 		self.whawhawhat = VATT
 		self.projectpaths = prpaths

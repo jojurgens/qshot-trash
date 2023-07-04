@@ -130,7 +130,8 @@ class QloadTab(PagePanel):
 		window.sidebar.hide()
 		if getattr(window.fileList, 'bottomPane', None):
 			window.fileList.bottomPane.hide()
-		self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
+		if hasattr(self.qloadWindow.fileList, 'gui'):
+			self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
 		self.addWidget(window.centralWidget())
 
 	def loadPanel(self, parentPageData, secretArg=''):

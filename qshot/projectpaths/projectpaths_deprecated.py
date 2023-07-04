@@ -39,7 +39,7 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 		qshot.RAISE_HELL('Deprecated ProjectPaths method')
 		stuff = odict()
 		for what in self.paths.keys():
-			stuff[what] = self._ppget(what, seqname, shotname, assetname, step)
+			stuff[what] = self._pp____get(what, seqname, shotname, assetname, step)
 		return stuff
 
 	# January 2016
@@ -79,7 +79,7 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 		qshot.RAISE_HELL('Deprecated ProjectPaths method')
 
 		from datetime import datetime
-		dailies_dir = self._ppget('dailies')
+		dailies_dir = self._pp____get('dailies')
 
 		if today:
 			return dailies_dir + '/' + datetime.now().strftime('%Y-%m-%d')

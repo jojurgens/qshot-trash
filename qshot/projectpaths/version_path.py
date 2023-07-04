@@ -40,10 +40,12 @@ def extract_path(version, fullres=False, movie=None,
 	## version. This is on the list for things to change before 2025.
 	## As long as neither ``image_sequence`` and ``movie`` are both ``None``, we
 	## deal with this by checking the metadata that Maya will have saved to the version in caeses where the
-	if (version['step'] in ('layout', 'block', 'anim', 'previz')
+	if (
+		version['step'] in ('layout', 'block', 'anim', 'previz')
 		and movie is None
 		and version['path_movie']
-		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])):
+		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])
+		):
 		movie = True
 
 	if version['path_root']:
@@ -255,8 +257,8 @@ def _ugly_animatic_hack__output_path(shot, version):
                    'output/animatic', seqname, 'image_sequence',
 	               ('{fuckme}-v{versionnum:03d}/'
 	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
 	return outpath
 
 def _ugly_animatic_hack__output_shot_path(shot, version):
@@ -275,8 +277,8 @@ def _ugly_animatic_hack__output_shot_path(shot, version):
                    'output/animatic', seqname, 'shots',
 	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
 	                '{shotname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\feature\output\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\feature\output\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
 	return outpath
 
 def _ugly_mayamov_hack__output_path(shot, version):
@@ -297,34 +299,38 @@ def _ugly_mayamov_hack__output_path(shot, version):
 	return Path(filepath)
 
 
-
-
-
 def get_path_template(projectname, seqname, shotname, step, version='VERSION',
                       projectpaths=None, projectdir=''):
 	"""Get the image sequence for a specific pipeline step;
 	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
 	LOG.debug('get_path_template(**%s)' % str(locals()))
-	import qshot.projectpaths as prp
-	projectpaths = projectpaths or prp.ProjectPaths(projectname,
-	                                                projectdir=projectdir)
+	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	projectpaths = projectpaths or ProjectPaths(projectname, projectdir=projectdir)
 
-	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
+	if (ppk.IMAGE_SEQ + '_' + step) in projectpaths.paths: # ie 'image_sequence_animatic'
 		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
-		pth = projectpaths._ppget(('image_sequence_' + step),
-				               seqname=seqname, shotname=shotname, step=step,
-				               version=version)
+		pth  =  projectpaths._ppget(
+		    ppk.IMAGE_SEQ + '_' + step,
+			seqname = seqname,
+			shotname = shotname,
+			step = step,
+			version = version
+		)
 		LOG.nag("path: %s" % pth)
 	else:
 		LOG.nag('Get generic projectpath')
-		msg = ("projectpaths.get('image_sequence', '{seqname}',"
-		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		msg = (
+			"projectpaths.get('image_sequence', '{seqname}',"
+			" '{shotname}', step='{step}', version='{version}')"
+			).format(**locals())
 		LOG.nag(msg)
-		pth = Path(projectpaths._ppget('image_sequence',
-		                            seqname=seqname, shotname=shotname, step=step,
-		                            version=version))
+		pth = Path(projectpaths._ppget(ppk.IMAGE_SEQ,
+									   seqname=seqname,
+									   shotname=shotname,
+									   step=step,
+									   version=version))
 		LOG.nag("path ('image_sequence') = '%s'" % pth)
 		pth = pth.format(step=step)
 	return pth

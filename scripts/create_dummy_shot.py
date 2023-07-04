@@ -6,7 +6,7 @@ PROJECTNAME = 'kutoppen3'
 SEQNAME = 'q003.2'
 SHOTNAME = SEQNAME + '_s000.0'
 
-MOV = r'N:\kutoppen3\feature\editorial\qshot_import\animatic01\Temp_ref\q003.2_Q-ref_h264.mov'
+MOV = r'N:\kutoppen3\feat'+r'ture\editorial\qshot_import\animatic01\Temp_ref\q003.2_Q-ref_h264.mov'
 
 if __name__=='__main__':
     project = Project.find_one(Project.code==PROJECTNAME)

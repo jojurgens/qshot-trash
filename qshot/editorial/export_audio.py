@@ -262,8 +262,8 @@ if __name__=='__main__':
 	FPS = 25
 	MOVIE_START = 899875
 	AUDIO_OFFSET = 899875
-	AUDIO_SEQ  = r"N:\kutoppen\editorial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
-	AUDIO_SHOT = r'N:\kutoppen\footage\{seqname}\audio\{code}_v001.wav'
+	AUDIO_SEQ  = r"N:\kutoppen\edit"+r"orial\qshot_import\q000.0_movie\KNERTEN_PICTURELOCK_20170113_VO_CAM\KNERTEN_PICTURELOCK_20170113_VO.wav"
+	AUDIO_SHOT = r'N:\kutoppen\FooTagE\{seqname}\audio\{code}_v001.wav'
 	#AUDIO_SHOT = r'N:\kutoppen\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api

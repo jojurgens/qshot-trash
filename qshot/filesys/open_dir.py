@@ -44,7 +44,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 		for e in entities: # Version page only?
 			_open_dir_command(entity_type, e,
-			                 callback = lambda *x: callback(missing, *x))
+							  callback = lambda *x: callback(missing, *x))
 		if missing:
 			if len(missing)==1:
 				app.show_warning('Could not find folder\n' + missing[0])
@@ -53,9 +53,10 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 		return
 
 	if entity_type == 'Sequence':
+		from qshot.projectpaths import ProjectPaths
+		prp = ProjectPaths(project=e['project'], projectdir=e['project']['path_root'])
 		for e in entities:
-			paths.append('%s/footage/%s' % (e['project']['path_root'],
-		                                    e['code']))
+			paths.append(prp._ppget('seqdir', seqname=e['code']))
 
 	elif entity_type == 'Take':
 		if entities[0]['project']['technique'] == 'Stop Motion':

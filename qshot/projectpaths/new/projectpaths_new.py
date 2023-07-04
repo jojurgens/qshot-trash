@@ -15,9 +15,13 @@ from qshot import loggers
 
 from qshot import Path
 from . import projectpaths_template_new as projectpaths_template
+from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 
 PATH = Path
 LOGGING = True
+
+if PROJECTPATHS_REFACTOR.pp_version!=2:
+	qshot.RAISE_HELL('Wrong ProjectFiles module')
 
 class ProjectPaths(object):
 	if LOGGING:
@@ -30,8 +34,8 @@ class ProjectPaths(object):
 	             seqname = '',
 	             shotname = '',
 	             step = '',
-	             version = 'v%03d', # hmmm...
 	             projectdir = '',
+				 version = '',
 	             **kwargs):
 		if not project:
 			project = kwargs.get('projectname','')
@@ -71,39 +75,95 @@ class ProjectPaths(object):
 	def __deepcopy__(self, memo):
 		return self.__class__(**self.initial_args)
 
-	get = lambda slf, *x, **xx: slf._ppget(secret='barf', *x, **xx)
-	def _ppget(self, what, seqname='', shotname='', step='',
-	        version='', size='', layer='', quiet=False,
-			**kwargs):
+	_ppget = lambda slf, *x, **xx: slf.get(secret='barf', *x, **xx)
+	def get(self, what, seqname='', shotname='', step='',
+	        version='v001', size='', layer='main', frame='%05d', quiet=False,
+			secret='', **kwargs):
+		from qshot.lib import qtemplates
 		kwargs.pop('secret', None)
 		#if kwargs.pop('secret', None):
 		#	qshot.RAISE_HELL('secretions')
-
+		del secret
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
+
 		result = self._do_get(**kwargs)
+
+
+		if ( what in ('seqdir', 'shotdir', 'animdir', 'lightdir', 'compdir')
+			 or what.startswith('image_sequence_')
+			 or what.startswith('output_')
+			 ):
+			if what.startswith('output_'):
+				step = what.replace('output_', '')
+				what2 = 'output_version_compatibility_ugliness'
+			elif what.startswith('image_sequence_'):
+				step = what.replace('image_sequence_', '')
+				what2 = 'version_imseq'
+			else:
+				what2 = what
+				step = ''
+
+			result2 = qtemplates.get(
+				key  =  what2,
+				projectdir = self.projectdir,
+				step = step,
+				version = version,
+				ext = '',
+				extra = '',
+				asset = '',
+				type = '',
+				variant = 'default',
+				seq = seqname or self.seqname,
+				shot = shotname or self.shotname,
+				layer = layer,
+				aov = 'beauty',
+				frame = frame,
+				path_only = True,
+				strict = True,
+				template = 2023 if self.projectname == 'sabeltann2' else 2020,
+				template_text = '',
+				custom_template = False,
+				cached = False
+			)
+			if frame and frame!='%05d' and '%05d' in result:
+				if result % frame != result2:
+					msg = 'pp error: %s\n\t%s\n\t%s' % (what, result, result2)
+					print(msg)
+			else:
+				if result != result2:
+					msg = 'pp error: %s\n\t%s\n\t%s' % (what, result, result2)
+					print(msg)
+					msg
+				else:
+					return result
+		else:
+			qshot.RAISE_HELL('PPGET', what)
+
 		#print(
 		#	'**PROJECTPATHS\n\t%s %s %s'
 		#	% (what, result, {k: v for k, v in kwargs.items() if k!='what' and v})
 		#)
 		return result
 
+	_get = lambda slf, *x, **xx: slf._do_get(secret='barf', *x, **xx)
+
 	def _do_get(self, what, seqname='', shotname='', assetname='', step='',
-				version='',  **discard):
+				version='',  layer='PANG', **discard):
 		#if discard['secret']:
 		#	qshot.RAISE_HELL('secretions')
 		args = locals().copy()
-		del(args['self'], args['discard'])
+		del args['self'], args['discard']
 		tm = time.time()
 		if LOGGING:
 			msg = ('%s, %s, %s, %s, %s, %s' \
 			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
 			self._log.debug(msg)
 
-		for k in ('seqname', 'shotname', 'assetname', 'step', 'version'):
+		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'layer'):
 			if args[k] in ('', None):
 				args[k] = getattr(self, k, None)
-		del(seqname, shotname, assetname, step, version)
+		del(seqname, shotname, assetname, step, version, layer)
 
 		if args['seqname'] in ('', None) and args['shotname'] not in ('', None):
 			args['seqname'] = args['shotname'].split('_')[0]
@@ -125,6 +185,7 @@ class ProjectPaths(object):
 				.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
 				.replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
 				.replace('STEP',    replace_strings['step']      or 'STEP')\
+				.replace('LAYER',   replace_strings.get('layer') or 'LAYER')\
 				.replace('VERSION', replace_strings['version']   or 'VERSION')
 		else:
 			path = template_path
@@ -134,11 +195,14 @@ class ProjectPaths(object):
 		if not isinstance(path, PATH):
 			path = PATH(path)
 
+		if self.projectname=='solan':
+			path = path.replace('/edit/', '/editorial/') # groan
+
 		self._time_get += time.time()-tm
 		return PATH(path)
 
 	def _get_replacestrings(self, seqname='', shotname='', assetname='', step='',
-	                        version='', size='', **discard):
+	                        version='', size='', layer='', **discard):
 		'''Get stuff to insert in path string. If seqname, shotname arent't passed
 		to this method, use whatever was passed to __init__'''
 		values = sdict(
@@ -146,6 +210,7 @@ class ProjectPaths(object):
 			shotname  = shotname   or self.shotname,
 			step      = step       or self.step,
 			version   = version    or self.version,
+			layer     = layer      or 'LAYER_FOR_FUCKS_SAKE',
 		)
 		return values
 

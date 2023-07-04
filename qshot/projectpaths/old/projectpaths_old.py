@@ -12,7 +12,7 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
 from qshot import loggers
-
+from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 from qshot import Path
 from . import projectpaths_template_old as projectpaths_template
 from .. import projectpaths_deprecated
@@ -20,8 +20,10 @@ from .. import _properties_mixin
 PATH = Path
 LOGGING = True
 
-if qshot._PPATHS_REFACTOR:
+if PROJECTPATHS_REFACTOR.pp_version == 2 and not PROJECTPATHS_REFACTOR.use_both:
 	qshot.RAISE_HELL('Wrong ProjectFiles module')
+elif PROJECTPATHS_REFACTOR.use_both:
+	from ..new import projectpaths_new as ppnew
 
 
 class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
@@ -56,6 +58,10 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 	             **kwargs):
 		if not project:
 			project = kwargs.get('projectname','')
+
+		args = locals().copy()
+		args.update(args.pop('kwargs'))
+		args.pop('self')
 		#self._log.debug('')
 		# Deprecatd arghuments. This hasn't raised anything in ages, so guess they're safe to remove
 		if assetname or asset_type or asset_category or classes or cut_in or template:
@@ -95,6 +101,9 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 		self.paths = self.template.paths
 		self._imseq_class = None
 
+		if PROJECTPATHS_REFACTOR.use_both:
+			self.ppnew = ppnew.ProjectPaths(**args)
+
 	def __getitem__(self, key):
 		return getattr(self, key)
 
@@ -125,17 +134,30 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 		if 'image_sequence' in what:
 			if quiet:
 				try:
-					return self._get_image_sequence_template(**kwargs)
+					result = self._get_image_sequence_template(**kwargs)
 				except:
-					return ''
-			return self._get_image_sequence_template(**kwargs)
+					result = ''
+			else:
+				result = self._get_image_sequence_template(**kwargs)
+			return self._do_dang_dang(result, kwargs)
 
 		if quiet:
 			try:
-				return self._do_get(**kwargs)
+				result = self._do_get(**kwargs)
 			except:
-				return ''
-		return self._do_get(**kwargs)
+				result = ''
+			return self._do_dang_dang(result, kwargs)
+
+		result = self._do_get(**kwargs)
+		return self._do_dang_dang(result, kwargs)
+
+	def _do_dang_dang(self, result, args):
+		if PROJECTPATHS_REFACTOR.use_both:
+			result2 = self.ppnew._ppget(**args)
+			assert result == result2
+			return result2
+		return result
+
 
 	_get = lambda slf, *x, **xx: slf._do_get(*x, **xx)
 	def _do_get(self, what, seqname='', shotname='', assetname='', step='',
@@ -148,7 +170,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
 			self._log.debug(msg)
 
-		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
+		for k in ('seqname', 'shotname', 'assetname', 'step', 'local'):
 			if args[k] in ('',None):
 				args[k] = getattr(self, k, None)
 		del(seqname, shotname, assetname, step, version, local)
@@ -172,7 +194,9 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 				if template_requires[attr] and not args[attr]:
 					errors.append(attr)
 
-			if errors:
+			if errors==['version']:
+				pass
+			elif errors:
 				raise qshot.exc.ArgumentError('Missing required data: '+', '.join(errors))
 
 
@@ -212,7 +236,8 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 			values = sdict(
 				seqname   = seqname    or self.seqname,
 				shotname  = shotname   or self.shotname,
-				step      = step       or self.step
+				step      = step       or self.step,
+				version   = version    or self.version or 'VERSION',
 			)
 		else:
 			values = sdict(
@@ -220,7 +245,7 @@ class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 				seqname   = seqname    or self.seqname,
 				shotname  = shotname   or self.shotname,
 				step      = step       or self.step,
-				version   = version    or self.version,
+				version   = version    or self.version or 'VERSION',
 				size      = size       or self.size,
 			)
 		return values

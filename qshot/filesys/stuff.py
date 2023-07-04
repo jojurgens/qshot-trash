@@ -1,10 +1,8 @@
 # A bunch of unsorted functions moved from other places
 
 
-import qshot
-from qshot import constants as c
 from qshot import Path
-import qshot.projectpaths.projectpaths as prp
+from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
 
 
 # qshot/commands.py
@@ -71,14 +69,14 @@ def get_shotdir(*args, **swallow):
 		seqname = args[0]['seqname']
 		shotname = args[0]['code']
 
-	projectpaths = prp.ProjectPaths(projectname, seqname, shotname)
-	return projectpaths._ppget('shotdir')
+	ppaths = ProjectPaths(projectname, seqname, shotname)
+	return ppaths._ppget(ppk.SHOTDIR)
 
 
 def _test_get_shotdir():
 	def do_it(*args):
 		result = get_shotdir(*args)
-		assert result == 'N:/kutoppen2/footage/q002.0/shots/q002.0_s001.0'
+		assert result == 'N:/kutoppen2/FooTagE/q002.0/shots/q002.0_s001.0'
 	do_it('kutoppen2', 'q002.0_s001.0')
 	do_it('kutoppen2', 'q002.0', 'q002.0_s001.0')
 	do_it('kutoppen2', 'q002.0', 'q002.0_s001.0')

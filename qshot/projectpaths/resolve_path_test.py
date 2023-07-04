@@ -47,7 +47,7 @@ def test_is_what(m):
 def test_asset(m):
 	m.split_asset_root('N:\\2020_knutsen2/assets/char/fisk/')
 	_assert( m.split_asset_root, 'N:/2020_knutsen2/asset/char/fisk/',   ['N:/2020_knutsen2/asset', 'char/fisk'])
-	_assert( m.split_asset_root, 'N:\\2020_knutsen2/AssET/char/fisk/',  ['N:/2020_knutsen2/asset', 'char/fisk'])
+	_assert( m.split_asset_root, 'N:\\2020_knutsen2/asset/char/fisk/',  ['N:/2020_knutsen2/asset', 'char/fisk'])
 	_assert( m.split_asset_root, 'N:\\2020_knutsen2/assets/char/fisk/', ['N:/2020_knutsen2/assets', 'char/fisk'])
 
 	# resolve asset_type

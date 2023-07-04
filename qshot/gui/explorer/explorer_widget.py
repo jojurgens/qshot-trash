@@ -21,9 +21,9 @@ from qshot import Path, Path as QPath
 import qshot.qt.spyder.lib.qthelpers as spy
 import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.projectpaths
+from qshot.projectpaths import projectpaths_template_keys as ppk
 import qshot.qt.widgets.stateful as stateful
 
 import qshot.gui.explorer as ex
@@ -281,15 +281,15 @@ class ExplorerWidget(QtGui.QWidget):
 				if what in ('block','anim','light'):
 					self._log.debug('setChecked animdir button')
 					self.toolbar.buttons['animdir'].setChecked(True)
-					self.what = 'animdir'
+					self.what = ppk.ANIMDIR
 				elif what == 'render':
 					self._log.debug('setChecked output_render button')
 					self.toolbar.buttons['output_render'].setChecked(True)
-					self.what = 'output_render'
+					self.what = ppk.OUTPUT_RENDER
 				elif what=='comp':
 					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
-					self.what = 'compdir'
+					self.what = ppk.COMPDIR
 
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
 
@@ -578,16 +578,20 @@ class ToolBar(QtGui.QToolBar):
 			#self.dev_checkBox.hide()
 			self.addWidget(self.dev_checkBox)
 
-		for entity_type, category in (['Asset',    self._get_buttons__asset()],
-				                      ['Sequence', self._get_buttons__sequence()],
-				                      ['Shot',     self._get_buttons__shot()],
-				                      ['Render',   self._get_buttons__render()],
-				                      ['Take',     self._get_buttons__take()],
-									  ['Version',  self._get_buttons__version()]
-		                              ):
+		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+		for entity_type, category in (
+			['Asset',    self._get_buttons__asset()],
+			['Sequence', self._get_buttons__sequence()],
+			['Shot',     self._get_buttons__shot()],
+			['Render',   self._get_buttons__render()],
+			['Take',     self._get_buttons__take()],
+			['Version',  self._get_buttons__version()]
+			):
 			for (name, code) in category:
-				action = spy.create_action(self, text = name,
-				                           triggered = partial(switch_dir, entity_type, code))
+				action = spy.create_action(
+					self, text = name,
+					triggered = partial(switch_dir, entity_type, code)
+				)
 				action.entity_type = entity_type
 				self.addAction(action)
 				action.setCheckable(True)
@@ -602,31 +606,35 @@ class ToolBar(QtGui.QToolBar):
 
 		names_codes = []
 		if projectname=='solan':
-			names_codes = (('Sequence','seqdir'),('Shot','shotdir'),
-						   ('Comp','compdir'),('Comp Output','output_comp'),
-						   ('Plate','plate'), ('grShots','grShots'))
+			names_codes = (
+				('Sequence',    ppk.SEQDIR),
+				('Shot',        ppk.SHOTDIR),
+				('Comp',        ppk.COMPDIR),
+				('Comp Output', ppk.OUTPUT_COMP),
+				('Plate',      'plate'),
+			)
 		elif projectname in qshot.sm._GRINI_MOVIES:
-			names_codes = (('Sequence','seq_dir'),
-						   ('Shot','shot_dir'),
-						   ('Takes','scene_dir'),
-						   ('Plates','plate_root'),
-						   ('Comp','comp_dir'),
-						   ('Comp Output','output_comp'),
-			               ('Editorial','editorial_dir'),
-						   ('X-Sheet','xsheet_dir'),
-						   )
+			names_codes = (
+				('Sequence',   'seq_dir'),
+				('Shot',       'shot_dir'),
+				('Takes',      'scene_dir'),
+				('Plates',     'plate_root'),
+				('Comp',       'comp_dir'),
+				('Comp Output','output_comp'),
+				('Editorial',  'editorial_dir'),
+				('X-Sheet',    'xsheet_dir'),
+			)
 		else:
-			names_codes = [ ('Sequence','seqdir'),
-			                ('Shot','shotdir'),
-			                ('Anim','animdir'),
-			                ('Light','lightdir'),
-			                ('Comp','compdir'),
-			                ('Render','output_render'),
-			                ('Comp Output','output_comp'),
-			                ('Editorial','editorial_sequence'),
-						  ]
-			if projectname=='elias': # dbconfig
-				names_codes.insert(5, ('Water','output_water_dir'))
+			names_codes = [
+				('Sequence',    ppk.SEQDIR),
+				('Shot',        ppk.SHOTDIR),
+				('Anim',        ppk.ANIMDIR),
+				('Light',       ppk.LIGHTDIR),
+				('Comp',        ppk.COMPDIR),
+				('Render',      ppk.OUTPUT_RENDER),
+				('Comp Output', ppk.OUTPUT_COMP),
+				#('Editorial',   ppk.EDITORIAL),
+			]
 
 		return names_codes
 
@@ -636,39 +644,46 @@ class ToolBar(QtGui.QToolBar):
 
 		names_codes = []
 		if projectname in qshot.sm._GRINI_MOVIES:
-			names_codes = (('Sequence','seqdir'),
-						   ('X-Sheets','xsheet'),
-						   ('Editorial','editorial'),
-						   ('Audio','audio'))
+			names_codes = (
+				('Sequence','seqdir'),
+				('X-Sheets','xsheet'),
+				('Editorial','editorial'),
+				('Audio','audio')
+			)
 		return names_codes
 
 	def _get_buttons__render(self):
-		names_codes = (('SourceFile','sourcefile'),
-	                   ('Ass','ass'),
-	                   ('Output','output'))
+		names_codes = (
+			('SourceFile','sourcefile'),
+			('Ass','ass'),
+			('Output','output')
+		)
 		return names_codes
 
 	def _get_buttons__take(self):
-		names_codes = (('.dgn',  'scene_dir'),
-	                   ('Tests', 'test_dir'),
-	                   ('Take',  'take_dir'),
-	                   ('Backup','backup_dir'),
-	                   ('Hq',    'hq_dir'),
-	                   ('X1','x1'),
-	                   ('X2','x2'),
-	                   ('X3','x3'))
+		names_codes = (
+			('.dgn',  'scene_dir'),
+			('Tests', 'test_dir'),
+			('Take',  'take_dir'),
+			('Backup','backup_dir'),
+			('Hq',    'hq_dir'),
+			('X1','x1'),
+			('X2','x2'),
+			('X3','x3')
+		)
 		return names_codes
 
 	def _get_buttons__version(self):
-		names_codes = (('Image Sequence',  'imseq'),
-	                   ('Movie', 'movie'))
+		names_codes = (
+			('Image Sequence',  'imseq'),
+			('Movie', 'movie')
+		)
 		return names_codes
 
 	def _get_buttons__asset(self):
 		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
-		import qshot.config.tasks as config_tasks
-		names_codes = [('Asset','assetdir')]
+		names_codes = [('Asset', 'assetdir')]
 		steps = config_tasks.get_steps('Asset', projectname)
 		names_codes.extend([(x.name, x.code) for x in steps
 							if x.code not in ('proxy','setdress')])

@@ -16,7 +16,7 @@ import qshot
 if qshot.TYPE_CHECKING:
 	from qshot.sql.model import Asset
 	from qshot.api import AssetEntity, AssetList
-	from qshot import Path
+from qshot import Path
 
 PRINT = False
 

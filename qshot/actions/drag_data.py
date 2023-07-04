@@ -3,7 +3,6 @@ from __future__ import print_function
 import pprint
 import qshot
 from qshot import api, Path
-import qshot.projectpaths.assetpath2 as ap2
 from qshot import filesys
 from qshot.config.tasks.step import get_steps_all
 
@@ -37,10 +36,10 @@ def getMayaDragData(entities):
 
         DATA = {'entities': [{'code': u'boyGenericA',
                        'entity_type': 'Asset',
-                       'files': {'model': {'dev': 'N:/heltsuper/feature/asset/Char/boyGenericA/model/dev/boyGenericA_model.ma',
-                                           'pub': 'N:/heltsuper/feature/asset/Char/boyGenericA/model/boyGenericA_model.mb'},
-                                 'rig': {'dev': 'N:/heltsuper/feature/asset/Char/boyGenericA/rig/dev/boyGenericA_rig.ma',
-                                         'pub': 'N:/heltsuper/feature/asset/Char/boyGenericA/rig/boyGenericA_rig.mb'},
+                       'files': {'model': {'dev': 'N:/heltsuper/FeaTurE/asset/Char/boyGenericA/model/dev/boyGenericA_model.ma',
+                                           'pub': 'N:/heltsuper/FeaTurE/asset/Char/boyGenericA/model/boyGenericA_model.mb'},
+                                 'rig': {'dev': 'N:/heltsuper/FeaTurE/asset/Char/boyGenericA/rig/dev/boyGenericA_rig.ma',
+                                         'pub': 'N:/heltsuper/FeaTurE/asset/Char/boyGenericA/rig/boyGenericA_rig.mb'},
 								...},
                        'id': 11060,
                        'subtype': u'Extra',
@@ -49,8 +48,8 @@ def getMayaDragData(entities):
          'ids': '11060',
          'names': u'boyGenericA',
          'project': {'code': u'heltsuper', 'entity_type': 'Project', 'id': 1007
-                     'path_root': u'N:/heltsuper/feature',
-                     'path_unc': u'//qfile02.qvisten.no/heltsuper/feature'},
+                     'path_root': u'N:/heltsuper/FeaTurE',
+                     'path_unc': u'//qfile02.qvisten.no/heltsuper/FeaTurE'},
          'qshot_dragndrop': True,
          'steps': [{'code': 'model',
                     'icon': 'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/qshot/step/model.png',

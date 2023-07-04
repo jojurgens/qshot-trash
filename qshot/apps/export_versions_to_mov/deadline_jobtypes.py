@@ -229,9 +229,9 @@ def execute_rvio_job(source, # type: Path
 	:param int height: The height of the output movie. Default is 1080.
 	"""
 	# C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"'
-	# [ "N:/heltsuper/feature/output/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/feature/footage/q003.0/audio/q003.0_s001.0_v001.wav" ]
+	# [ "N:/heltsuper/FeaTurE/OutPuT/cache_anim/q003.0/shots/q003.0_s001.0/v001/preview/q003.0_s001.0_cache_anim_v001.999-1057@@@@@.png" "N:/heltsuper/FeaTurE/FooTagE/q003.0/audio/q003.0_s001.0_v001.wav" ]
 	# -v -err-to-out -outres 1920 1080 -codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000
-	# -o "N:/heltsuper/feature/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
+	# -o "N:/heltsuper/FeaTurE/movies/shots/cache_anim/q003.0/dnxhd/q003.0_s001.0_cache_anim_v001.mov"'''
 	source, dest = Path(source), Path(dest)
 	rvio = r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe'
 	currdate = source.modified().datetime if source.exists() else None

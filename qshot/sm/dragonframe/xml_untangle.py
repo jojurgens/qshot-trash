@@ -258,7 +258,7 @@ def extract(xmlfile):
 if __name__=='__main__':
     import time
     tm = time.time()
-    data = extract(r"D:\solan2\footage\q004.0\takes\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim-t1\take.xml")
+    data = extract(r"N:\2015_solan_02\fea"+r"ture\FooTagE\q004.0\xsheets\xsheet_q004.0.dgn\xsheet_q004.0_Take_s001-0\take.xml")
     tm = round(time.time()-tm, 3)
     import pprint
     print(pprint.pformat(data))

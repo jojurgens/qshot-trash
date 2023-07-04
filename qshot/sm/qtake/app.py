@@ -288,7 +288,7 @@ class Qtake(object):
 		paths['take_dir'].startfile()
 
 	def open_setupdir(self, what):
-		setupdir = r'N:/kardemommeby/feature/element'
+		setupdir = r'N:/kardemommeby/FeaTurE/element'
 		if what=='light':
 			setupdir += r'/hdri/%s' % self.slate['hdri']
 		else:

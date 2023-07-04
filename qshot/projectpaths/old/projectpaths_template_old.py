@@ -124,11 +124,14 @@ tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'ou
 tpl['output_previz']      = Entry('self.output / previz/SEQ/shots/SHOT', 'output')
 tpl['output_track']       = Entry('self.output / track/SEQ/shots/SHOT', 'output')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
-tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+
 tpl['output_crowdsim_dir'] = Entry('self.output/crowdsim/SEQ/shots/SHOT/main/VERSION/preview', 'output')
+tpl['output_crowdsim']     = Entry('self.output/crowdsim/SEQ/shots/SHOT/main/VERSION/preview', 'output')
+
 tpl['output_slap_dir'] = Entry('self.output/slap/SEQ/shots/SHOT', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 
@@ -165,11 +168,11 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 tpl['image_sequence_layout']     = Entry('self.output_layout/VERSION/preview/SHOT_layout_VERSION[sep][framenum].[imformat_blast]', 'render')
 tpl['image_sequence_block']      = Entry('self.output_block/VERSION/preview/SHOT_block_VERSION[sep][framenum].[imformat_blast]', 'render')
 tpl['image_sequence_anim']       = Entry('self.output_anim/VERSION/preview/SHOT_anim_VERSION[sep][framenum].[imformat_blast]', 'render')
-tpl['image_sequence_cache_anim'] =Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
+tpl['image_sequence_cache_anim'] =Entry('self.output_cache_anim/main/VERSION/preview/SHOT_cache_anim_VERSION.[framenum].png', 'output')
 tpl['image_sequence_previz']   = Entry('self.output_previz / VERSION / SHOT_previz_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_track']    = Entry('self.output_track / VERSION / SHOT_track_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_anim2d']    = Entry('self.output_anim2d / VERSION / SHOT-{layer}[sep][framenum].[imformat_render]', 'output')
-tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'output')
+tpl['image_sequence_light']    = Entry('self.output_render / {layer}-VERSION / SHOT-VERSION[sep][framenum].[imformat_render]', 'output')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
 
 # old version with comp output to footage folder

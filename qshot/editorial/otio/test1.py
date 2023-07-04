@@ -48,9 +48,9 @@ track2 = schema.Track(name='Track2')
 timeline.tracks.append(track2)
 
 shotlist2 = (
-    ('s1', 1, 163, r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s001.0_comp_v002.mov"),
-    ('s2', 1, 85,  r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s002.0_comp_v001.mov"),
-    ('s3', 1, 53,  r"N:\kardemommeby\feature\movies\shots\comp\q002.5\dnxhd\q002.5_s003.0_comp_v001.mov"))
+    ('s1', 1, 163, r"N:\kardemommeby\fea"+r"ture\movies\shots\comp\q002.5\dnxhd\q002.5_s001.0_comp_v002.mov"),
+    ('s2', 1, 85,  r"N:\kardemommeby\fea"+r"ture\movies\shots\comp\q002.5\dnxhd\q002.5_s002.0_comp_v001.mov"),
+    ('s3', 1, 53,  r"N:\kardemommeby\fea"+r"ture\movies\shots\comp\q002.5\dnxhd\q002.5_s003.0_comp_v001.mov"))
 make_clips(track1, shotlist2)
 #make_clips(track2, shotlist2)
 

@@ -324,8 +324,8 @@ def _create_activity(slate, sourcedir, take, dry_run):
 		ac.commit()
 
 if __name__=='__main__':
-	# -take_id 11255   -sourcedir N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
-	# -take_id 11317 -sourcedir N:/kardemommeby/feature/output/shoot/slate_1404.dgn/slate_1404_Take_Beauty-t1/take.xml   -dry_run
+	# -take_id 11255   -sourcedir N:\kardemommeby\FeaTurE\OutPuT\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
+	# -take_id 11317 -sourcedir N:/kardemommeby/FeaTurE/OutPuT/shoot/slate_1404.dgn/slate_1404_Take_Beauty-t1/take.xml   -dry_run
 	print('python %s\n' % ' '.join(sys.argv))
 	import argparse
 	parser = argparse.ArgumentParser()

@@ -87,7 +87,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
 		# Should have dbconfig for selecting template!
-		##tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+		##tpl = r"\\smfile01\FeaTurE\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
 		##makeAction(self, 'Submit Nuke Denoise (clip)',
 	    ##           partial(self.submit_denoise, five_k=False, template=tpl),
 	    ##           icon = qicons2.apps.qube_noise,
@@ -108,7 +108,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		##			   icon = qicons2.apps.qube_noise,
 		##			   actionName = 'take_submit_denoise_5k')
         ##
-		##	tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
+		##	tpl = r"\\smfile01\FeaTurE\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
 		##	makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
 		##	           partial(self.submit_denoise, five_k=True, template=tpl),
 		##			   icon = qicons2.apps.qube_noise,

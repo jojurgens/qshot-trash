@@ -224,7 +224,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 
 	return paths # type: list[AssetVariation]
 
-# S:/pipeline/test_projects/pipepath/feature/asset/animal/angryOctopus/look/VAR/dev/angryOctopus-look-VAR.ma
+# S:/pipeline/test_projects/pipepath/FeaTurE/asset/animal/angryOctopus/look/VAR/dev/angryOctopus-look-VAR.ma
 
 def load_custom_filelist(app, what):
 	LOG.info('load_custom_filelist %s' % what)

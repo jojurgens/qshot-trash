@@ -85,8 +85,8 @@ def taskMenu_seqFileFolderCommands(parent):
 		parent.addSeparator()
 
 	if step in ('anim2d', 'vfx', 'render', 'comp'):
-		from qshot.projectpaths import projectpaths
-		pth = projectpaths.get_stupid_outputdir_hack_2022(entity, step)
+		from qshot.projectpaths import get_stupid_outputdir_hack_2022
+		pth = get_stupid_outputdir_hack_2022(entity, step)
 
 		dingdangdong = lambda pth: Path(pth).mkdir().startfile()
 		qth.makeAction(parent,

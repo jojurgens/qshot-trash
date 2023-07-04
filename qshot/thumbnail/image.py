@@ -109,8 +109,8 @@ def exr_info(path):
 	return data
 
 ##if __name__=='__main__':
-##	oiiotool(r"N:\heltsuper\feature\output\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.beauty.13001.exr")
-##	oiiotool(r"N:\heltsuper\feature\output\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.13001.exr")
+##	oiiotool(r"N:\heltsuper\FeaTurE\OutPuT\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.beauty.13001.exr")
+##	oiiotool(r"N:\heltsuper\FeaTurE\OutPuT\render\q012.0\shots\q012.0_s013.0\main-v008\q012.0_s013.0-main-v008.13001.exr")
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''

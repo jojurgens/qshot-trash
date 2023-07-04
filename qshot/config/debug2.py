@@ -22,6 +22,9 @@ class PRINTING(object):
 	}
 	filmstrip_layoutChanged = False
 
+class PROJECTPATHS_REFACTOR:
+	pp_version = 2
+	use_both = pp_version==1 and 'dev' in __file__.lower()
 
 # -----------------------------------------------------------------------------
 
