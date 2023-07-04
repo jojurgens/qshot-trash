@@ -76,12 +76,15 @@ def _get_maya_seqfile_paths(entity, step):
 	# just use a hard coded hack here - qtemplates isn't quite ready
 	if step=='block':
 		step = 'anim'
-	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
-					.format(projectdir = entity['project']['path_root'],
-							seq = (entity['code'] if entity['entity_type']=='Sequence'
-								   else seqname),
-							parentdir = 'light' if step=='light' else 'anim',
-							step = step))
+	from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+	animfile = Path(
+		'{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'.format(
+			projectdir = entity['project']['path_root'],
+			seq=(entity['code'] if entity['entity_type'] == 'Sequence' else seqname),
+			parentdir = 'light' if step == 'light' else 'anim',
+			step = step,
+		)
+	)
 	return [animfile], [animfile.parent]
 
 	# Create previz, layout, anim or light scene

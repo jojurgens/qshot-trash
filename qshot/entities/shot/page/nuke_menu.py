@@ -193,7 +193,7 @@ class NukeActions(QtCore.QObject):
 			prpaths = ProjectPaths(project = s['project'],
 								   seqname = s['seqname'],
 								   shotname = s['code'])
-			compdir = prpaths[ppk.COMPDIR]
+			compdir = prpaths._ppget(ppk.COMPDIR)
 			if compdir.exists():
 				existing.append(compdir)
 			else:

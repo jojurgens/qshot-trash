@@ -40,10 +40,12 @@ def extract_path(version, fullres=False, movie=None,
 	## version. This is on the list for things to change before 2025.
 	## As long as neither ``image_sequence`` and ``movie`` are both ``None``, we
 	## deal with this by checking the metadata that Maya will have saved to the version in caeses where the
-	if (version['step'] in ('layout', 'block', 'anim', 'previz')
+	if (
+		version['step'] in ('layout', 'block', 'anim', 'previz')
 		and movie is None
 		and version['path_movie']
-		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])):
+		and ('mov' in version['_filetypes'] or 'mp4' in version['_filetypes'])
+		):
 		movie = True
 
 	if version['path_root']:
@@ -309,17 +311,25 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)
-		pth = projectpaths._ppget(ppk.IMAGE_SEQ + '_' + step,
-								  seqname=seqname, shotname=shotname, step=step,
-								  version=version)
+		pth  =  projectpaths._ppget(
+		    ppk.IMAGE_SEQ + '_' + step,
+			seqname = seqname,
+			shotname = shotname,
+			step = step,
+			version = version
+		)
 		LOG.nag("path: %s" % pth)
 	else:
 		LOG.nag('Get generic projectpath')
-		msg = ("projectpaths.get('image_sequence', '{seqname}',"
-		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		msg = (
+			"projectpaths.get('image_sequence', '{seqname}',"
+			" '{shotname}', step='{step}', version='{version}')"
+			).format(**locals())
 		LOG.nag(msg)
 		pth = Path(projectpaths._ppget(ppk.IMAGE_SEQ,
-									   seqname=seqname, shotname=shotname, step=step,
+									   seqname=seqname,
+									   shotname=shotname,
+									   step=step,
 									   version=version))
 		LOG.nag("path ('image_sequence') = '%s'" % pth)
 		pth = pth.format(step=step)

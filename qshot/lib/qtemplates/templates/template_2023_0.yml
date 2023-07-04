@@ -62,16 +62,12 @@ _version_defaults: &VERSION_DEFAULTS
 # .............................................................................
 
 filetype_defaults:
-    template: hackball # breaks formatter otherwisem, will resolver later, sorry
+    template: hackball # breaks formatter otherwise, will fix later, sorry
     asset_pubfile:
         default: mb
         look: usd
         groom: usda
     asset_pubfile_bare:
-        default: mb
-        look: usd
-        groom: usda
-    asset_latest_file:
         default: mb
         look: usd
         groom: usda
@@ -128,11 +124,6 @@ asset_pubfile_relative:
 asset_pubfile_full: &ASSET_PUBFILE_FULL
     <<: *ASSET_DEFAULTS
     template: '@asset_pubdir/@asset_pubfile_bare'
-    type: file
-
-asset_latest_file:
-    <<: *ASSET_DEFAULTS
-    template: '@asset_stepdir/{variant}/pub/latest/{asset}-{step}-{variant}-latest-{extra}.{ext}'
     type: file
 
 # Just make Qload AND QPublish work, then decide later

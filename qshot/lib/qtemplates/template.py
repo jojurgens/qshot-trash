@@ -370,7 +370,8 @@ class TemplateEntry(object):
 			args2['version'] = self._expand_version_numbers(args2)
 
 		if '{frame}' in template_string and 'frame' in args2:
-			# just pad with 5. Deal with the rest later...
+			# If frame number argument is string ('001', '%03d' etc), leave unchanged.
+			# If it's is a number, simply pad it with 5.
 			if isinstance(args2['frame'], (int, long, float)):
 				args2['frame'] = '%05d' % args2['frame']
 
@@ -482,7 +483,7 @@ class TemplateEntry(object):
 		# Obviously we should use printf formatting here, like {:0>3}, but
 		# zfill is cleaner, since we need to use the value set in
 		# `self.defaults['padding']`
-		version_number_pad = str(version_number).zfill(self.defaults['version_padding']) # type: ignore
+		version_number_pad = str(version_number).zfill(self.defaults['padding']) # type: ignore
 		return 'v' + version_number_pad
 
 	def _parse_shotname(self, shotname):

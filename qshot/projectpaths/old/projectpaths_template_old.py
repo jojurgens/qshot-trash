@@ -124,11 +124,14 @@ tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'ou
 tpl['output_previz']      = Entry('self.output / previz/SEQ/shots/SHOT', 'output')
 tpl['output_track']       = Entry('self.output / track/SEQ/shots/SHOT', 'output')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
-tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
-tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
+tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_clothsim_dir'] = Entry('self.output/clothsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+tpl['output_hairsim_dir'] = Entry('self.output/hairsim/SEQ/shots/SHOT/{layer}/VERSION/preview', 'output')
+
 tpl['output_crowdsim_dir'] = Entry('self.output/crowdsim/SEQ/shots/SHOT/main/VERSION/preview', 'output')
+tpl['output_crowdsim']     = Entry('self.output/crowdsim/SEQ/shots/SHOT/main/VERSION/preview', 'output')
+
 tpl['output_slap_dir'] = Entry('self.output/slap/SEQ/shots/SHOT', 'output')
 tpl['output_ass_shotdir'] = Entry(r'\\qtemp\rendertemp\kutoppen\output\render\SEQ\shots\SHOT', 'output') # kutoppen hack
 

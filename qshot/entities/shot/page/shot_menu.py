@@ -261,6 +261,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.shotpaths = shotpaths
 
 	def _open_shotfolder_action(self):
+		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 		ff = self.make_folder_action3
 		d = self.parent().first['sourcedata']
 		shotfolder = d['path_root'] or self.projectpaths._ppget(ppk.SHOTDIR)

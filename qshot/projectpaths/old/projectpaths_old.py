@@ -23,7 +23,7 @@ LOGGING = True
 if PROJECTPATHS_REFACTOR.pp_version == 2 and not PROJECTPATHS_REFACTOR.use_both:
 	qshot.RAISE_HELL('Wrong ProjectFiles module')
 elif PROJECTPATHS_REFACTOR.use_both:
-	from .new import projectpaths_new as ppnew
+	from ..new import projectpaths_new as ppnew
 
 
 class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):

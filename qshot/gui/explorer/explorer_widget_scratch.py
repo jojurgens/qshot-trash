@@ -390,6 +390,7 @@ class GetShotPath(object):
 	        'shotname': self.shotname,
 	        'projectdir': project['path_root']
 		}
+		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
 		if step:# and not self.what:

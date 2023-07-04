@@ -43,9 +43,11 @@ def asset_usd(step, asset, parent=None):
 	look
 	{projectdir}/assets/{assettype}/{assetname}/look/{variation}/{version}/{assetname}_standin.usd
 	"""
-	qshot._PPATHS_REFACTOR  # use projectpaths here!
-	look_tpl = ('{project[path_root]}/asset/{type}/{code}/look/{variation}/'
-				'{version}/{code}_standin.usd')
+	from qshot.config.debug2 import PROJECTPATHS_REFACTOR # use projectpaths here!
+	look_tpl = (
+		'{project[path_root]}/asset/{type}/{code}/look/{variation}/'
+		'{version}/{code}_standin.usd'
+	)
 	model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
 	path_tpl = look_tpl if step=='look' else model_rig_tpl
 

@@ -1,4 +1,4 @@
-template_name: template_2020.1
+template_name: template_2020_1
 template_version: 1
 
 path_sep: '/'
@@ -53,8 +53,8 @@ _version_defaults: &VERSION_DEFAULTS
         aov: beauty
         extra: ''
         version: 1
-        frame: '%05d'
-        version_padding: 3
+        frame_str: '%05d'
+        padding: 3
         frame_padding: 5
         ext: jpg
 
@@ -203,7 +203,7 @@ outputdir:
 
 # Render file names in particular are a mess - the default layer has no aov included
 # in the name because Maya. Hopefully with Solaris, we will also have a aov name for
- the default renderpass (default/master/beauty/main/rgb whatever)
+# the default renderpass (default/master/beauty/main/rgb whatever)
 
 version_root:
     <<: *VERSION_DEFAULTS
