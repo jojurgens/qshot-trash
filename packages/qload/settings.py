@@ -33,3 +33,19 @@ SETTINGS2 = {
 }
 
 TEMPLATE_DEBUG = True
+
+# A lot of crashing started happening when auto selecting first row in grid after load
+_CRAZYCRASH = True
+SHOW_EXTRA_STUFF = False
+SHOW_SHOTS = False
+
+
+DEPR_OLD = True
+API3 = False
+API_ASSERT = False
+CHECK_FILE = True
+SHOW_SUBTABS = False
+QGRID = 'whenVisible' # crash galore in Maya
+
+SCAN_SNAPSHOT_DIR = True
+GET_RID_OF_OLD_GUI_CRAP_CLASS = True

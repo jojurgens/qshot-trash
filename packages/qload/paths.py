@@ -1,5 +1,7 @@
 from __future__ import division, print_function # has division
 from qshot.qsix import basestring, map2
+
+import os
 from random import randint
 
 import qshot
@@ -10,7 +12,7 @@ import qshot.api as api
 import qshot.sql.model as m
 from qshot import filesys
 
-import qload
+from . import settings
 from . import publish_scratch
 from . import requests
 
@@ -127,11 +129,11 @@ def get_projectfiles2(entities, filters):
 
 		# fuck me, what a hack - faen3812
 		# set file_exists, file_created, etc for dev file
-		f['dev'] = api.publish.get_fucking_filedata(f['code'], check_file=qload.CHECK_FILE)
+		f['dev'] = api.publish.get_fucking_filedata(f['code'], check_file=settings.CHECK_FILE)
 
 		# Same for published file
 		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
-		f['pub'] = api.publish.get_fucking_filedata(mb, check_file=qload.CHECK_FILE)
+		f['pub'] = api.publish.get_fucking_filedata(mb, check_file=settings.CHECK_FILE)
 
 		# HACK HACK HACK @faen3812
 		# This shit is done on default (none existing) paths as well
@@ -182,8 +184,8 @@ def get_default_paths(entities, steps=None):
 				    #'hello':        'sodio9wsdo9',
 					 #'_DEFAULT_PLACEHOLDER': True,
 				    #'obj':          dev,
-					 'dev':          api.publish.get_fucking_filedata(dev, check_file=qload.CHECK_FILE),
-					 'pub':          api.publish.get_fucking_filedata(pub, check_file=qload.CHECK_FILE)
+					 'dev':          api.publish.get_fucking_filedata(dev, check_file=settings.CHECK_FILE),
+					 'pub':          api.publish.get_fucking_filedata(pub, check_file=settings.CHECK_FILE)
 			}
 			#if entry['master'] or True:
 			entry['entity'] = entity
@@ -196,7 +198,7 @@ def get_default_paths(entities, steps=None):
 
 def size_pretty(path, size=None):
 	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
-	size = size and size or os_path.getsize(path)
+	size = size and size or os.path.getsize(path)
 	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
 	for suf, lim in suffixes:
 		if size > lim:

@@ -15,18 +15,19 @@ qshot._QGRID_ENTITY = False
 from qshot import api
 import qshot.core.gui
 import qshot.core.preferences
-from qload import __version__
 from qshot import loggers
-from . import GET_RID_OF_OLD_GUI_CRAP_CLASS
+from qshot import Path
+import qshot.lib.helpers as h
+import qshot.sql.helpers as sqh
+
+from . import __version__
+from .settings import GET_RID_OF_OLD_GUI_CRAP_CLASS
 from . import constants as c
 from .context import Context
 from . import publish_scratch
 from . import actions
 from . import load_2020
 from . import load as load_2023
-from qshot import Path
-import qshot.lib.helpers as h
-import qshot.sql.helpers as sqh
 
 if 0:
 	from . import paths
@@ -698,11 +699,7 @@ def _launch_parented_single_instance(parent):
 		from _qshot_bootstrap import _show_splashscreen
 		splashscreen = _show_splashscreen('qshot_loader.jpg')
 
-		import qload.application as pub_app
-		print('QLOAD imports {0:.3f} seconds'.format(time.time()-tm))
-		tm = time.time()
-
-		appx = pub_app.QloadApp()
+		appx = QloadApp()
 		appx.show()
 
 		splashscreen.hide()

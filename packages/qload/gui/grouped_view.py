@@ -42,13 +42,13 @@
 from __future__ import print_function, division
 from qshot.qsix import basestring, range2, reload
 import sys
-from qshot import qgrid
-from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 
 import qshot.thumbnail
-import qload.projectfile.projectfile_formatting as formatting
-import qload.projectfile.projectfile_menu as projectfile_menu
+from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
+
+from ..projectfile import projectfile_formatting as formatting
+from ..projectfile import projectfile_menu as projectfile_menu
 
 
 class GroupedViewModel(QtGui.QStandardItemModel):

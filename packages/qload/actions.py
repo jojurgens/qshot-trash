@@ -293,8 +293,10 @@ class CommandManager(QtCore.QObject):
 		RegisterCommand._do_it
 		publish_scratch.register_new_workfile
 		qshot.api.publish.register_workfile
-		import qload.application
-		qload.application.QloadApp._something_happened
+
+		if qshot.TYPE_CHECKING: # navigation helper
+			from .application import QloadApp
+			QloadApp._something_happened
 
 		return command.execute(filepath, variation,
 							   operation,

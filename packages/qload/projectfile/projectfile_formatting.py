@@ -3,8 +3,7 @@ import qshot
 from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
-import qload.lib as lib
-import qload.paths as paths
+from .. import paths
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

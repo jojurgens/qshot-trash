@@ -18,7 +18,8 @@ import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 
-import qload
+from .. import __version__ as _qload_version
+from .. import settings
 from .. import paths
 from .. import actions
 from .. import constants as c
@@ -72,7 +73,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# Called by app.set_project
 		self.app.set_context(None)
 		self._customSelection = None
-		if not qload.DEPR_OLD:
+		if not settings.DEPR_OLD:
 			self.fileList.clear() # type: ignore
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
@@ -82,7 +83,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def _build(self):
 		testdb = (' - TEST DATABASE' if qshot.database_config().test_db\
 		          else '')
-		version = '%s (qshot %s)' % (qload.__version__, qshot.__version__)
+		version = '%s (qshot %s)' % (_qload_version, qshot.__version__)
 		title = ('QLoad %s%s' % (version, testdb))
 		if qshot.DEBUGMODE:
 			title += ' ' + qshot.qt.QT_VERSION
@@ -124,7 +125,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# ===============================================================================
 
 		self._buildToolBar()
-		if not qload.SHOW_SUBTABS and not qload.DEPR_OLD:
+		if not settings.SHOW_SUBTABS and not settings.DEPR_OLD:
 			self.fileList.bottomPane.hide()# type: ignore
 		self._log.debug('build done')
 
@@ -151,7 +152,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if qshot.DEV and not qload.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
+		if qshot.DEV and not settings.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.app.execute_command(*x)
@@ -169,7 +170,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		return bar
 
 	def _setupHotkeys(self):
-		if not qload.DEPR_OLD:
+		if not settings.DEPR_OLD:
 			def showExplorer():
 				self.fileList.sub_tabs.expandPanel(200)
 			qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
@@ -311,7 +312,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		self._log.debug('')
-		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not qload.DEPR_OLD:
+		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not settings.DEPR_OLD:
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
@@ -319,7 +320,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
-		if qload.DEPR_OLD:
+		if settings.DEPR_OLD:
 			return
 		pass
 	"""

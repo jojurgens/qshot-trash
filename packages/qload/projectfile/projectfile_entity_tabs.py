@@ -11,7 +11,7 @@ import qshot.gui.pages.tabs as tabs
 
 
 def _addPublishEventTab(self):
-	import qload.projectfile.projectfile_entity_tabs as tabs
+	from . import projectfile_entity_tabs as tabs
 	self.daddy.addLazyTab(tabs.PublishEventTab,
                           'PublishEvent', 'Publish/Save',
                           qicons.actions.save_grey.getQIcon())

@@ -15,11 +15,11 @@ from qshot import loggers, Path
 from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 
-from . import CHECK_FILE, SCAN_SNAPSHOT_DIR
 from . import constants as c
 from . import lib
 from . import publish_scratch
 from . import requests
+from . import settings
 from .paths import AssetVariation, AssetMissingVariation
 from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
@@ -214,8 +214,12 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 					#'hello':        'sodio9wsdo9',
 					 #'_DEFAULT_PLACEHOLDER': True,
 					#'obj':          dev,
-					 'dev':          api.publish.get_fucking_filedata(dev, check_file=CHECK_FILE),
-					 'pub':          api.publish.get_fucking_filedata(pub, check_file=CHECK_FILE)
+					 'dev': api.publish.get_fucking_filedata(
+						 dev, check_file=settings.CHECK_FILE
+						 ),
+					 'pub': api.publish.get_fucking_filedata(
+						 pub, check_file=settings.CHECK_FILE
+					 )
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
@@ -278,7 +282,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None, map_entity=None):
-		if SCAN_SNAPSHOT_DIR:
+		if settings.SCAN_SNAPSHOT_DIR:
 			from . import load_snapshots
 			reload(load_snapshots)
 			return load_snapshots.loadSnapshotList(sourceData, just_the_path,

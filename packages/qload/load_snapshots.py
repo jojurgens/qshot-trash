@@ -9,27 +9,26 @@ from qshot.qsix import basestring, map2
 from random import randint
 import json
 
-try:
-	import qtemplates
-except:
-	from qshot.lib import qtemplates
+##try:
+##	import qtemplates
+##except:
+##	from qshot.lib import qtemplates
 
 import qshot
-from qshot import api
+##from qshot import api
 import qshot.sql.model as m
-from qshot import constants as qc
-from qshot import icons2 as qicons
+##from qshot import constants as qc
+##from qshot import icons2 as qicons
 from qshot import loggers, Path
-from qshot.config.tasks.step import STEPS3
+##from qshot.config.tasks.step import STEPS3
 from qshot.qt import QtGui, Qt
 
-from . import CHECK_FILE, SCAN_SNAPSHOT_DIR
-from . import constants as c
-from . import lib
-from . import publish_scratch
+##from . import constants as c
+##from . import lib
+##from . import publish_scratch
 from . import requests
-from .paths import AssetVariation, AssetMissingVariation
-from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
+##from .paths import AssetVariation, AssetMissingVariation
+##from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 LOG = loggers.getLogger(__name__)
 

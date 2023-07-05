@@ -7,8 +7,8 @@ import qshot.qt.widgets.stateful2 as stateful2
 from qshot import loggers
 import qshot.sql.helpers as sqh
 
-import qload
 from .. import load
+from .. import settings
 from ..projectfile import projectfile_page as projectfile_page
 from ..projectfile import projectfile_toolbar as prf_toolbar
 from . import grouped_view
@@ -74,16 +74,15 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.setSizes([self.width()-20, 20])
 			del self._firstShown
 
-if qload.HIDE_OLD:
-	_mainWidgetBase = QtGui.QStackedWidget
-else:
-	_mainWidgetBase = QtGui.QTabWidget
-
-if qload.DEPR_OLD:
+if settings.DEPR_OLD:
 	class _OldGuiPlaceholder(QtGui.QWidget):
 		def __init__(self, parent, *x, **xx):
 			super(_OldGuiPlaceholder, self).__init__(parent)
 			self.widget = self
+	_mainWidgetBase = QtGui.QStackedWidget
+else:
+	_mainWidgetBase = QtGui.QTabWidget
+
 
 class MainWidget(_mainWidgetBase):
 	_log = loggers.getLogger(__name__+'.MainWidget')
@@ -96,7 +95,7 @@ class MainWidget(_mainWidgetBase):
 		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget')
 
 		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
-		if qload.DEPR_OLD:
+		if settings.DEPR_OLD:
 			self.fileList = _OldGuiPlaceholder(self)
 		else:
 			self.fileList = projectfile_page.Page(self, self.app,
@@ -129,12 +128,12 @@ class MainWidget(_mainWidgetBase):
 		lay.addWidget(lab)
 		lay.addWidget(self.fileList.widget)
 
-		if qload.HIDE_OLD:
-			self.addWidget(self.groupedViewWidget)
-			self.addWidget(crashyWidget)
-		else:
+		if not settings.DEPR_OLD:
 			self.addTab(self.groupedViewWidget, ' New Gui ')
 			self.addTab(crashyWidget, ' Old Gui ')
+		else:
+			self.addWidget(self.groupedViewWidget)
+			self.addWidget(crashyWidget)
 
 		# -------------------------------------------------------------------------
 
@@ -154,25 +153,25 @@ class MainWidget(_mainWidgetBase):
 
 	def setProject(self, project):
 		#self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
-		#if not qload.DEPR_OLD:
+		#if not settings.DEPR_OLD:
 		#	self.fileList.toolBar.stepCombo.populate('Asset', project)
 		self.clear()
 
 	def slectedFiles(self):
-		if qload.DEPR_OLD or self.currentIndex()==0:
+		if settings.DEPR_OLD or self.currentIndex()==0:
 			return self.groupedView.slected()
 		else:
 			return self.fileList.selectedEntities()
 
 	def loadShit_DoLoadHoHey(self, files, grouping=''):
 		self.groupedView.pageLoadFiles(files, grouping)
-		if not qload.DEPR_OLD:
+		if not settings.DEPR_OLD:
 			self.fileList.pageGrid._loadGrid(files)
 
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])
-		if not qload.DEPR_OLD:
+		if not settings.DEPR_OLD:
 			self.fileList.clear()
 		self.groupedViewWidget.publishEvents.clear()
 

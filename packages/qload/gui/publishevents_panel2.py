@@ -2,6 +2,8 @@
 # QSnap and Snapshot history window uses publishevents_panel
 
 from __future__ import print_function, division
+from qshot.qsix import range2
+
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
 import qshot.qt.projexui
@@ -9,10 +11,8 @@ import qshot.thumbnail
 import qshot.qgrid.formatters
 
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
-import qload.load
-from qload import publish_scratch
-import qload.gui.publishevents_panel
-from qshot.qsix import range2
+from .. import publish_scratch
+from . import publishevents_panel
 
 class PublishEventList(xtree.XTreeWidget):
 	entitySelectionChanged = QtCore.Signal(list)
@@ -103,7 +103,7 @@ class PublishEventList(xtree.XTreeWidget):
 		import qshot.gui._qt_tests as qt_tests
 		qt_tests.clickXlistWidgetTest(self, visibleOnly)
 
-class ContextMenu(qload.gui.publishevents_panel.ViewContextMenu):
+class ContextMenu(publishevents_panel.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ContextMenu')
 
 	def __init__(self, parent):
