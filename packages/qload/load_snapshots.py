@@ -27,6 +27,7 @@ from qshot.qt import QtGui, Qt
 ##from . import lib
 ##from . import publish_scratch
 from . import requests
+from . import settings
 ##from .paths import AssetVariation, AssetMissingVariation
 ##from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
@@ -65,38 +66,39 @@ if 1:
 			elif not isinstance(publishevents[0], dict):
 				publishevents = [x.DATA for x in publishevents]
 
-		if isinstance(sourceData, basestring):
-			filename = Path(publishevents[0]['path_full']).name
-		else:
-			filename = Path(sourceData['dev_path']).name
+		if settings.SCAN_SNAPSHOT_DIR:
+			registered_snapshots = [
+				Path(path_full, publishevent['snapshot_dir'])
+				for publishevent in publishevents
+				]
 
-		snapshotdir = Path(path_full, '_snapshots', filename)
-		if not snapshotdir.exists():
-			snapshotdir = snapshotdir.replace('/_snapshots', 'snapshots')
+			if isinstance(sourceData, basestring):
+				filename = Path(publishevents[0]['path_full']).name
+			else:
+				filename = Path(sourceData['dev_path']).name
 
-		registered_snapshots = [
-			Path(path_full, publishevent['snapshot_dir'])
-			for publishevent in publishevents
-			]
+			snapshotdir = Path(path_full, '_snapshots', filename)
+			if not snapshotdir.exists():
+				snapshotdir = snapshotdir.replace('/_snapshots', 'snapshots')
 
-		snapshots = []
-		already_registered = []
-		if snapshotdir.exists():
-			snapshotdir_contents = snapshotdir.listdir()
+			snapshots = []
+			already_registered = []
+			if snapshotdir.exists():
+				snapshotdir_contents = snapshotdir.listdir()
 
-			for thing in snapshotdir_contents:
-				if thing.isfile():
-					continue
-				elif Path(thing, filename).exists():
-					if thing in registered_snapshots:
-						##print('Already registered: %s' % thing)
-						already_registered.append(thing)
-					else:
-						snapshots.append(thing)
-		##if snapshots:
-		##	print('Fond %i orphaned snapshots' % len(snapshots))
-		##if already_registered:
-		##	print('Fond %i already registered publishevents' % len(already_registered))
+				for thing in snapshotdir_contents:
+					if thing.isfile():
+						continue
+					elif Path(thing, filename).exists():
+						if thing in registered_snapshots:
+							##print('Already registered: %s' % thing)
+							already_registered.append(thing)
+						else:
+							snapshots.append(thing)
+			##if snapshots:
+			##	print('Fond %i orphaned snapshots' % len(snapshots))
+			##if already_registered:
+			##	print('Fond %i already registered publishevents' % len(already_registered))
 
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
@@ -153,24 +155,18 @@ def fetch_latest_snapshot_thumbnail(projectfiles, inject=True):
 		"SELECT snapshot_file, _thumbnail"
 		" FROM PublishEvent"
 		" WHERE snapshot_file IN {filenames}"
+		" ORDER BY snapshot_file, id ASC"
 		.format(
 			projectname = projectfiles[0]['project']['code'],
 			filenames = filenames
 		)
-	) # 		" GROUP BY path_full LIMIT 1"
+	)
 
 	##print(query)
 	publish_events = execute_query(query)
-	##print(len(publish_events))
 
 	thumnbnails = {x['snapshot_file']: x['_thumbnail'] for x in publish_events}
 	for pf in projectfiles:
 		devfile = Path(pf.dev_path).name
 		if devfile in thumnbnails:
 			pf.thumbnail = qshot.thumbnail.extract_thumbnail(thumnbnails[devfile])
-
-##	thumbs = {
-##		x['path_full']: x['_thumbnail'] for x in execute_query(query)
-##	}
-##	for pfile in projectfiles:
-##		pfile

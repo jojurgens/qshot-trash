@@ -284,11 +284,11 @@ if 1:
 	                     fuckingHackOhMyGod=None, map_entity=None):
 		if settings.SCAN_SNAPSHOT_DIR:
 			from . import load_snapshots
-			reload(load_snapshots)
-			return load_snapshots.loadSnapshotList(sourceData, just_the_path,
-												   fuckingHackOhMyGod, map_entity)
-		publishevents1 = []
-		dirpath_relative = None
+			return load_snapshots.loadSnapshotList(
+				sourceData, just_the_path, fuckingHackOhMyGod, map_entity
+			)
+##		publishevents1 = []
+##		dirpath_relative = None
 		path_full = None
 
 		if isinstance(sourceData, basestring):
