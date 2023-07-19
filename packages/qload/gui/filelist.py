@@ -74,11 +74,11 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.setSizes([self.width()-20, 20])
 			del self._firstShown
 
-if settings.DEPR_OLD:
-	class _OldGuiPlaceholder(QtGui.QWidget):
-		def __init__(self, parent, *x, **xx):
-			super(_OldGuiPlaceholder, self).__init__(parent)
-			self.widget = self
+if settings.MAINPANEL_TYPE=='stack':
+	#class _OldGuiPlaceholder(QtGui.QWidget):
+	#	def __init__(self, parent, *x, **xx):
+	#		super(_OldGuiPlaceholder, self).__init__(parent)
+	#		self.widget = self
 	_mainWidgetBase = QtGui.QStackedWidget
 else:
 	_mainWidgetBase = QtGui.QTabWidget
@@ -95,14 +95,16 @@ class MainWidget(_mainWidgetBase):
 		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget')
 
 		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
-		if settings.DEPR_OLD:
-			self.fileList = _OldGuiPlaceholder(self)
-		else:
-			self.fileList = projectfile_page.Page(self, self.app,
-												  objectName2018 = 'fileList',
-												  project = self.app.project,
-												  gridConfig = {'enableDragXXX': 1,
-																'acceptDropXXX': 123,})
+		#if settings.DEPR_OLD:
+		#	self.fileList = _OldGuiPlaceholder(self)
+		#else:
+		if settings.MAINPANEL_QGRID:
+			self.fileList = projectfile_page.Page(
+				self, self.app,
+				objectName2018 = 'fileList',
+				project = self.app.project,
+				gridConfig = {'enableDragXXX': 1, 'acceptDropXXX': 123,}
+			)
 			self.fileList.buildPage()
 			app.register_widget('fileList', self.fileList)
 			self.fileList.widget.signal_command.connect(app.execute_command)
@@ -119,21 +121,33 @@ class MainWidget(_mainWidgetBase):
 		self.groupedView.SIGNAL_COMMAND.connect(app.execute_command)
 
 		# -------------------------------------------------------------------------
-		crashyWidget = QtGui.QWidget(self)
-		lay = QtGui.QVBoxLayout()
-		crashyWidget.setLayout(lay)
-		lab = QtGui.QLabel('Debug only - stay away. This tab may crash Maya!')
-		lab.setStyleSheet('color:yellow')
-		lab.setFixedHeight(20)
-		lay.addWidget(lab)
-		lay.addWidget(self.fileList.widget)
+		if settings.MAINPANEL_EXPLORER:
+			self.explorer = MyFunkyExplorerWidget(
+				self, app, name_filters=[], show_all=True
+			)
 
-		if not settings.DEPR_OLD:
-			self.addTab(self.groupedViewWidget, ' New Gui ')
-			self.addTab(crashyWidget, ' Old Gui ')
+		if settings.MAINPANEL_QGRID:
+			crashyWidget = QtGui.QWidget(self)
+			lay = QtGui.QVBoxLayout()
+			crashyWidget.setLayout(lay)
+			lab = QtGui.QLabel('Debug only - stay away. This tab may crash Maya!')
+			lab.setStyleSheet('color:yellow')
+			lab.setFixedHeight(20)
+			lay.addWidget(lab)
+			lay.addWidget(self.fileList.widget)
+
+		if settings.MAINPANEL_TYPE=='tabs':
+			self.addTab(
+				self.groupedViewWidget,
+				' New Gui ' if settings.MAINPANEL_QGRID else 'Things'
+			)
+			if settings.MAINPANEL_EXPLORER:
+				self.addTab(self.explorer, 'Files')
+			if settings.MAINPANEL_QGRID:
+				self.addTab(crashyWidget, ' Old Gui ')
 		else:
 			self.addWidget(self.groupedViewWidget)
-			self.addWidget(crashyWidget)
+			#self.addWidget(crashyWidget)
 
 		# -------------------------------------------------------------------------
 
@@ -153,25 +167,25 @@ class MainWidget(_mainWidgetBase):
 
 	def setProject(self, project):
 		#self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
-		#if not settings.DEPR_OLD:
+		#if settings.MAINPANEL_QGRID:
 		#	self.fileList.toolBar.stepCombo.populate('Asset', project)
 		self.clear()
 
 	def slectedFiles(self):
-		if settings.DEPR_OLD or self.currentIndex()==0:
+		if not settings.MAINPANEL_QGRID or self.currentIndex()==0:
 			return self.groupedView.slected()
 		else:
 			return self.fileList.selectedEntities()
 
 	def loadShit_DoLoadHoHey(self, files, grouping=''):
 		self.groupedView.pageLoadFiles(files, grouping)
-		if not settings.DEPR_OLD:
+		if settings.MAINPANEL_QGRID:
 			self.fileList.pageGrid._loadGrid(files)
 
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])
-		if not settings.DEPR_OLD:
+		if settings.MAINPANEL_QGRID:
 			self.fileList.clear()
 		self.groupedViewWidget.publishEvents.clear()
 
@@ -208,7 +222,13 @@ class MainWidget(_mainWidgetBase):
 			rows = rows['selectedRowsData']
 
 		if rows:
-			publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
+			if settings.MAINPANEL_QGRID:
+				try:
+					publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
+				except:
+					publishEvents = []
+			else:
+				publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
 
 			if self.currentIndex()==0:
 				self.groupedViewWidget.publishEvents.load(publishEvents)
@@ -229,6 +249,34 @@ class MainWidget(_mainWidgetBase):
 			item = index.internalPointer()
 			data = item.sourceData
 			self.itemDoubleClicked.emit(data)
+
+from qshot.qt.explorer.explorer import ExplorerWidget
+
+class MyFunkyExplorerWidget(ExplorerWidget):
+	def __init__(self,
+				 parent=None, # type: QtGui.QWidget
+				 app=None, # type: QloadGuiApp
+				 name_filters=['*.py', '*.pyw'],
+				 show_all=False, show_cd_only=None, show_icontext=True):
+		super(MyFunkyExplorerWidget, self).__init__(parent, name_filters,
+													show_all, show_cd_only, show_icontext)
+		#app.subscribe(self, ['current_variations', 'current_entities', 'steps', 'variations'])
+		self._entity = None
+		self._step = None
+
+	def propsChanged(self, props):
+		#variants = props['current_variations']['selectedRowData']
+		#if props['current_variations']['selectedRowData']
+		entity = (
+			props['current_entities'][0] if props['current_entities'] else None
+		)
+		step = props['steps'][0] if props['steps'] else None
+		#variants = [v for v in props['variations'] if v['ste']
+		#entity = (
+		#	props['current_entities'][0] if props['current_entities'] else None
+		#)
+		if entity != self._entity or step != self._step:
+			self.treewidget.chdir(r'c:\qvisten_pipeline\qshot_deploy-dev')
 
 
 '''

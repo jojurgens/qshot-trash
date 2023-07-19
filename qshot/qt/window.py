@@ -368,8 +368,9 @@ class FunkyCore(qtw.Base):
 	def showError(self, message, title='', raise_exception=False, report_exception=True):
 		if isinstance(message, Exception):
 			if not title:
-				self._showMessagebox('critical', message.message,
-				                      message.__class__.__name__)
+				self._showMessagebox(
+					'critical', message.message, message.__class__.__name__
+				)
 			else:
 				self._showMessagebox('critical', repr(message), title)
 		else:

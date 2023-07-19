@@ -73,7 +73,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		# Called by app.set_project
 		self.app.set_context(None)
 		self._customSelection = None
-		if not settings.DEPR_OLD:
+		if settings.MAINPANEL_QGRID:
 			self.fileList.clear() # type: ignore
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
@@ -119,13 +119,17 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self.mainTab.slectionChanged.connect(lambda *x: self.fileSelectionChanged(*x))
 		self.mainTab.filtersChanged.connect(lambda *x: self._onFileListFiltersChanged(*x))
 
-		self.fileList = self.mainTab.fileList
+		if settings.MAINPANEL_QGRID:
+			self.fileList = self.mainTab.fileList
+		#else:
+		#	self.fileList = None
+
 		self.groupedView = self.mainTab.groupedView
 
 		# ===============================================================================
 
 		self._buildToolBar()
-		if not settings.SHOW_SUBTABS and not settings.DEPR_OLD:
+		if settings.MAINPANEL_QGRID and not settings.SHOW_SUBTABS:
 			self.fileList.bottomPane.hide()# type: ignore
 		self._log.debug('build done')
 
@@ -152,7 +156,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if qshot.DEV and not settings.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
+		if qshot.DEV and settings.MAINPANEL_QGRID and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.app.execute_command(*x)
@@ -170,7 +174,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		return bar
 
 	def _setupHotkeys(self):
-		if not settings.DEPR_OLD:
+		if settings.MAINPANEL_QGRID:
 			def showExplorer():
 				self.fileList.sub_tabs.expandPanel(200)
 			qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
@@ -206,11 +210,19 @@ class PublishedWindow(qtwindow.FunkyWindow):
 			return
 
 		self.app.update_context(current_variations = entities)
-		actions._set_actions_enable(self, entities[0])
+		if settings.MAINPANEL_QGRID:
+			try:
+				actions._set_actions_enable(self, entities[0])
+			except:
+				pass
+		else:
+			actions._set_actions_enable(self, entities[0])
 
-		if self.panelVisible('explorer'):
-			panel = self.getPanel('explorer')
-			paths.setExplorerWidgetPath(panel, self.ctx, gridSelectionData['selectedRowsData'])
+		##if settings.EXPLORER_PANEL:
+		##	if self.panelVisible('explorer'):
+		##		panel = self.getPanel('explorer')
+		##		paths.setExplorerWidgetPath(panel, self.ctx,
+		##		                            gridSelectionData['selectedRowsData'])
 		self._afterSetContext()
 
 	def _afterSetContext(self):
@@ -312,7 +324,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 
 	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		self._log.debug('')
-		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not settings.DEPR_OLD:
+		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and settings.MAINPANEL_QGRID:
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
@@ -320,7 +332,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
-		if settings.DEPR_OLD:
+		if not settings.MAINPANEL_QGRID:
 			return
 		pass
 	"""

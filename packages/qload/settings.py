@@ -32,20 +32,14 @@ SETTINGS2 = {
     'snapshot_thumbnail_ratio': '16:9'
 }
 
-TEMPLATE_DEBUG = True
+MAINPANEL_QGRID = False
+MAINPANEL_EXPLORER = False
+MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
 
-# A lot of crashing started happening when auto selecting first row in grid after load
-_CRAZYCRASH = True
-SHOW_EXTRA_STUFF = False
-SHOW_SHOTS = False
-
-
-DEPR_OLD = True
-API3 = False
-API_ASSERT = False
+SHOW_SUBTABS = True
+LOG_PANEL = True
 CHECK_FILE = True
-SHOW_SUBTABS = False
-QGRID = 'whenVisible' # crash galore in Maya
+SCAN_SNAPSHOT_DIR = False
 
-SCAN_SNAPSHOT_DIR = True
-GET_RID_OF_OLD_GUI_CRAP_CLASS = True
+READER = 'new' # old, new, both, very_new
+READER_TEST = 1

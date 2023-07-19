@@ -21,7 +21,6 @@ import qshot.lib.helpers as h
 import qshot.sql.helpers as sqh
 
 from . import __version__
-from .settings import GET_RID_OF_OLD_GUI_CRAP_CLASS
 from . import constants as c
 from .context import Context
 from . import publish_scratch
@@ -74,13 +73,7 @@ class QloadApp(object):
 		self.context = None
 		self._children = []
 
-		if not GET_RID_OF_OLD_GUI_CRAP_CLASS:
-			from qshot.core.gui import Gui
-			self.gui = Gui(self)
-			self.WINDOW = self.gui.window
-			self.WINDOW = None # type: PublishedWindow | None
-		else:
-			self.WINDOW = None # type: PublishedWindow | None
+		self.WINDOW = None # type: PublishedWindow | None
 		self._install_commands()
 
 		if project:
@@ -332,14 +325,9 @@ class QloadApp(object):
 				'filepath': self.context.current_variations[0].dev_path,
 			}
 			publish_scratch.APP_execute_command(self, operation, args)
-
 	def _execute_with_catch(self, func, *args, **kwargs):
-		if GET_RID_OF_OLD_GUI_CRAP_CLASS:
-			showWarning = self.WINDOW.showWarning
-			showError = self.WINDOW.showError
-		else:
-			showWarning = self.gui.show_warning
-			showError = self.gui.show_error
+		showWarning = self.WINDOW.showWarning
+		showError = self.WINDOW.showError
 
 		if os.getenv('USERNAME')=='jo.jurgens': # ok
 			func(*args, **kwargs)
@@ -354,9 +342,7 @@ class QloadApp(object):
 				   or 'IntegratorFolderMissingError' in err_name:
 					showWarning(str(err))
 				else:
-					showError(str(err), err_name)
-					self.raise_exception(err)
-
+					showError(str(err), err_name, raise_exception=True)
 	#def open_file(self, filepath='', variation=None):
 	#	actions.OpenCommand.execute # navigation helper
 	#	args = {
@@ -540,10 +526,13 @@ class QloadApi(object):
 						  'project', 'path_root', 'path_ref'):
 					entry[k] = ent.get(k)
 
-			if entities[0]['project'].path_template == 2023:
-				files = load_2023.load_filelist_2023(data, filters)
+			if entities:
+				if entities[0]['project'].path_template == 2023:
+					files = load_2023.load_filelist_2023(data, filters)
+				else:
+					files = load_2020.load_filelist_2020(data, filters)
 			else:
-				files = load_2020.load_filelist_2020(data, filters)
+				files = []
 
 		return files
 
