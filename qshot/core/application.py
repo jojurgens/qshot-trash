@@ -659,7 +659,8 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 
 	# this doesnt work properly with restarting:
 	if not isinstance(app, Application) \
-	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp')]):
+	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp',
+											'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp')]):
 		raise TypeError('app')
 
 	if not name:
@@ -693,7 +694,12 @@ def connect_app2018(thing, app=None, name='', signals=None,
 	if not name:
 		raise AttributeError('Could not determine name')
 
-	app.register_widget(name or thing.objectName(), thing)
+	if hasattr(app, '_connect_child'):
+		# QLoad 5 / app 2022 compatibility
+		app._connect_child(thing)
+	else:
+		app.register_widget(name or thing.objectName(), thing)
+
 
 	if signals:
 		##for name, signal in signals:
