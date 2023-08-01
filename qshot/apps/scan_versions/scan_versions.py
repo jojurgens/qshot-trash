@@ -81,7 +81,9 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 def _failwhale(msg, instafail):
-	# disable RollBar logging here - dbconfig
+	# Tried to report all render errors to RollBar for a while, but we had such a
+	# humongous amount of errors on some movie jobs that we got almost 100 000 messages
+	# in a less than day. Will need to do some kind of filtering of reports here...
 	##if instafail:
 	##	try:
 	##		raise RuntimeError(msg)
