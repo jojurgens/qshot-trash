@@ -9,11 +9,6 @@ from qshot.qsix import basestring, map2
 from random import randint
 import json
 
-##try:
-##	import qtemplates
-##except:
-##	from qshot.lib import qtemplates
-
 import qshot
 ##from qshot import api
 import qshot.sql.model as m

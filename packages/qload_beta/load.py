@@ -4,11 +4,7 @@ Spermageddon, Bukkene and older use the use the old 2020 template
 """
 from qshot.qsix import basestring, map2, reload
 from random import randint
-
-try:
-	import qtemplates
-except:
-	from qshot.lib import qtemplates
+from qshot.lib import qtemplates
 
 import qshot
 from qshot import api

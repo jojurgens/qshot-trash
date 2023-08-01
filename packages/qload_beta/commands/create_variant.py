@@ -2,10 +2,7 @@
 
 from qshot import Path, ArgumentError
 from qshot.qt import QtCore, QtGui
-try:
-	import qtemplates
-except:
-	from qshot.lib import qtemplates
+from qshot.lib import qtemplates
 from . import command_manager
 
 import logging
