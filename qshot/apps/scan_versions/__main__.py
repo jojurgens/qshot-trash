@@ -11,6 +11,7 @@ if os.getenv('USERNAME')=='jo.jurgens':
 
 # -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
 #  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
+# -project sabeltann2 -steps render -shots q401.0_s001.0 -loglevel DEBUG
 
 if __name__ == '__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
@@ -20,8 +21,7 @@ if __name__ == '__main__':
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
-INSTAFAIL = 'qscripts' in __file__
-#INSTAFAIL= 'dev' in __file__.lower() or 'qscripts' in __file__
+INSTAFAIL = 'dev' in __file__.lower() or 'qscripts' in __file__
 if INSTAFAIL:
 	import _qshot_bootstrap
 	_qshot_bootstrap.ERRORLOGGER = False

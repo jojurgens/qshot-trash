@@ -19,25 +19,22 @@ if 0:
 
 @_timing
 def save_versions(projectdir, # type: str
-                  filesystem_versions, # type: list[FileSystemVersion]
-                  db_versions = None, # type: list[Version]
-                  code = None, # type: str | None
-                  name = None, # type: str | None
-                  layer = None, # type: str | None
-                  step = None, # type: str | None
-                  project = None, # type: Project
-                  sequence = None, # type: Sequence
-                  shot = None, # type: Shot
-                  take = None, # type: Take | None
-                  master = False,
-                  rotate = 0,
-                  commit = True):
+				  filesystem_versions, # type: list[FileSystemVersion]
+				  db_versions = None, # type: list[Version]
+				  code = None, # type: str | None
+				  name = None, # type: str | None
+				  layer = None, # type: str | None
+				  step = None, # type: str | None
+				  project = None, # type: Project
+				  sequence = None, # type: Sequence
+				  shot = None, # type: Shot
+				  take = None, # type: Take | None
+				  master = False,
+				  rotate = 0,
+				  commit = True):
 	args = locals().copy()
 	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step')]
 	del code, name, layer, project, sequence, shot, master, rotate
-
-	#db_versions2 = [v for v in db_versions if v.step in ('preview', 'render')]
-	versions_on_disk = filesystem_versions
 
 	if not isinstance(db_versions, dict):
 		db_version_dict = {}
@@ -46,8 +43,7 @@ def save_versions(projectdir, # type: str
 				LOG.debug('path_base not set on %s' % v)
 			else:
 				# 2022: key used to be all of path_base, but changing this to only
-				# match on parent folder, since registered ilename may have changed
-				# (beauty/main)
+				# match on parent folder, since registered filename may have changed
 				parentdir = Path(v.path_base).parent.lower()
 				parentdir2 =_make_path_relative_HACK(parentdir)
 				db_version_dict.setdefault(parentdir2, [])
@@ -58,15 +54,29 @@ def save_versions(projectdir, # type: str
 
 	db_versions_new = []
 	db_versions_updated = []
-	for v in versions_on_disk: # for v in versions_on_disk: print(Path(v.files[0]).name, v.render_passes)
-		save_version(v, db_versions_new, db_versions_updated, projectdir,
-		             step, args, db_version_dict)
+	db_versions_new2 = []
+	db_versions_updated2 = []
+	for v in filesystem_versions: # for v in filesystem_versions: print(Path(v.files[0]).name, v.render_passes)
+		db_version = save_version(
+			v, db_versions_new, db_versions_updated, projectdir,
+			step, args, db_version_dict
+		)
+		if db_version.__NEW__:
+			db_versions_new2.append(db_version)
+		else:
+			db_versions_updated2.append(db_version)
 
+	if db_versions_new != db_versions_new2: # refactor party!
+		qshot.RAISE_HELL('db_versions_new != db_versions_new2')
+	if db_versions_updated != db_versions_updated2: # refactor party!
+		qshot.RAISE_HELL('db_versions_updated != db_versions_updated2')
 
 	LOG.info('save_versions_4 %s %s %s' % (step, take, commit))
 	versions = db_versions_new + db_versions_updated
+
 	if not versions:
-		return [],[]
+		return [], []
+
 	if db_versions_new:
 		set_master(versions, step, take)
 
@@ -82,15 +92,35 @@ def save_versions(projectdir, # type: str
 	return db_versions_new, db_versions_updated
 
 _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
-def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
-                 step, args, db_version_dict):                            #
-	fv = v # changing to this, but want to preserve as much diff as possible      #
+def save_version(filesystem_version, # type: FileSystemVersion
+				 db_versions_new, # type: list[Version]
+				 db_versions_updated, # type: list[Version]
+				 projectdir, # type: str | Path
+				 step, # type: str
+				 args,  # type: dict
+				 db_version_dict # type: dict
+				 ):
+	"""
+	Save the given filesystem version to the database. Returns the saved
+	or updated database version.
+
+	Depending on whether the database version for the parent directory
+	already exists or not, this either creates a new database version or
+	updates the existing one. The updates may include changes to the version
+	code, frame numbers, and other attributes. Matching is done on the relative path
+	to the version's parent folder.
+	"""
+	fv = v = filesystem_version
 	sequence, shot = args['sequence'], args['shot']                               #
 
+	# Get FileVersion's parentdir, convert to lowercase, and make relative (strip projectdir)
 	parentdir = Path(fv.path_base).parent.lower()
 	parentdir2 = _make_path_relative_HACK(parentdir) #2022-08 fix
+
+	# Retrieve the corresponding database version for the relative parent directory
 	db_version = db_version_dict.get(parentdir2)                                   #
 
+	# Check if there are duplicate versions for the same parent directory
 	if db_version and len(db_version)>1:                                          #
 		qshot.report_message('Duplicate version: %s' % fv.path_full)              #
 		return
@@ -101,24 +131,26 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 	if 1:                                                                         #
 		BEFORE = {}
 		if db_version is None:
+			# Create a new database version
 			fv.metadata.update({
 				'projectname': args['project'].code,
 				'shotname': args['shot'].code
-				})
+			})
 			db_version = create_new_version(
-			    args['project'], args['sequence'], args['shot'], args['take'],
-			    fv, args['code'], args['name'], args['layer'], step)
+				args['project'], args['sequence'], args['shot'], args['take'],
+				fv, args['code'], args['name'], args['layer'], step)
 
+			# Add the version to the list of new versions
 			db_versions_new.append(db_version)
 			db_version.__NEW__ = True
 			_NEW_VERSIONS.append(db_version.code)
 		else:
+			# The database version exists, save its state in BEFORE
 			BEFORE = db_version.DATA.copy()
 
-			# Code is set when version is created, but there are cases where we may
-			# want to actually change it after the fact. Enable this if you need
-			# to force update the code on existing versions
-			if step=='crowdsim' and '_v' not in db_version.code:
+			# 2023 hack: Check if the step is 'crowdsim' and the version code doesn't
+			# contain '_v'. If so, update the version code, name, and layer
+			if step == 'crowdsim' and '_v' not in db_version.code:
 				name, code, layer = CODE(args['project'].code,
 				                         step, shot.code, fv.path_base)
 				db_version.code = code
@@ -127,8 +159,10 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 
 			LOG._important('UPDATE VERSION %s' % db_version)
 			db_version.__NEW__ = False
+			# Add the version to the list of updated versions
 			db_versions_updated.append(db_version)
 
+		# Prepare arguments to update the version
 		version_args = dict(
 						source_out   = fv.end,
 						_errors      = ','.join(fv.errors),
@@ -139,27 +173,34 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 						size         = fv.size,
 						rotate       = args['rotate']
 						)
+
 		if isinstance(fv.filetypes, (list, tuple)):
 			version_args['_filetypes'] = ','.join(fv.filetypes)
 		else:
 			version_args['_filetypes'] = fv.filetypes
 
+		# Add 'mov' to the filetypes where applicable. Probably deprecating this
 		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
 			if version_args['_filetypes']:
 				version_args['_filetypes'] += ',mov'
 			else:
 				version_args['_filetypes'] = 'mov'
 
+		# List to store updates to the version
 		UPDATES = []
 		if not sequence and shot:
+			# If the database version's sequence ID is different from the shot's sequence ID,
+			# update the sequence ID
 			if db_version.sequence_id != shot.sequence_id:
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
 
+		# If 'sequence' is present in version_args but 'sequence_id' is also present and
+		# the sequence is not provided, delete 'sequence' from version_args (old bugfix)
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
-			# old bugfix - what the hell is this for
-			del(version_args['sequence'])
+			del (version_args['sequence'])
 
+		# Update the newest and oldest dates of the version if they differ from the current values
 		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
 			if not db_version.newest \
 			   or (v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')\
@@ -175,6 +216,8 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 1:
+			# If the file system version has render passes, join them into a string
+			# and check if it differs from the database version's render passes
 			if v.render_passes:
 				passes = ','.join(sorted(v.render_passes.keys()))
 			else:
@@ -192,39 +235,52 @@ def save_version(v, db_versions_new, db_versions_updated, projectdir,     #
 			# 2022 shithack
 			db_version.REFRESH_FUCKING_THUMBNAIL = True
 
+		# Update the database version with the values from version_args
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
 				if isinstance(value, (list, tuple)):
 					raise TypeError(key)
+
+				# Check if the current database version value for the key is different from the value
+				# and if both values are not empty (not None or empty strings)
 				if db_version[key] != value\
 				   and not (not db_version[key] and not value):
+					# Set new value on db version
 					db_version[key] = value
-					UPDATES.append((key,value))
+					UPDATES.append((key, value))
 			else:
 				value_db = db_version[key]
 				if value_db != value:
+					# Set new value on db version
 					db_version[key] = value
+					# If the key is not 'master' and the value is not empty (not None or empty string)
+					# or the current value in the database version is not empty, add the update to UPDATES
 					if key != 'master'\
 					   and (value not in (None,'') or value_db not in (None,'')):
 						UPDATES.append((key,value))
 
+		# Log the key-value pairs that were updated
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
 			if not db_version.__NEW__:
 				LOG._important('UPDATED %s' % db_version)
 			LOG.info('    %s' % ', '.join(keys_values))
 
+		# Compare the state of the database version before the update to the state after the update
 		AFTER = {}
 		for k, v in BEFORE.items():
-			if v!= db_version[k]:
+			if v != db_version[k]:
 				AFTER[k] = (v, db_version[k])
+
+		# If there are changes after the update, print the details of the changes
 		if AFTER:
 			print('UPDATED VERSION:\n %s' % db_version)
 			import pprint
 			print(pprint.pformat(AFTER))
 
+			# Add scan metadata for the database version after the update
 			_add_scan_metadata(db_version, AFTER)
-
+	return db_version
 
 def _add_scan_metadata(db_version, data):
 	from qshot.lib.qpath.pathstr import size_pretty
@@ -315,10 +371,17 @@ def set_master(versions, step, take=None, commit=False):
 		Version.commit()
 
 
-def create_new_version(project, sequence, shot, take, filesystem_version,
-                       code, name, layer, step):
-	fv = filesystem_version
-
+def create_new_version(
+	project, # type: Project
+	sequence, # type: Sequence
+	shot, # type: Shot
+	take, # type: Take | None
+	filesystem_version, # type: FileSystemVersion
+	code,  # type: str
+	name,  # type: str
+	layer,  # type: str
+	step  # type: str
+	):
 	# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
 	if (name,code,layer) == (None, None, None):
 		name, code, layer = CODE(project.code, step, shot.code,

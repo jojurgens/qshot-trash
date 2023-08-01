@@ -1,3 +1,4 @@
+'''
 from __future__ import print_function
 
 from __future__ import division
@@ -417,3 +418,4 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		print('Thumbnail done')
 
 # Deleted scan_denoisedir(), scan_cleanupdir(), _resolve_things() - 74ed1f1a6fab882ce72fed71fa5294d2efe7ed7e
+'''

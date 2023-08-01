@@ -12,6 +12,22 @@ if __name__=='__main__':
 	import qshot.lib.qpath.file_sequence as qpseq
 	import qshot.apps.scan_versions.filesystem_version as fsv
 	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+
+	rootdir_sperm = fvd.get_render_rootdir(
+		'spermageddon', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/spermageddon/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
+
+	rootdir_sabel = fvd.get_render_rootdir(
+		'sabeltann2', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/sabeltann2/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sabel=='N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0'
+
+
 	files = []
 	for filename in [
 		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
@@ -45,8 +61,8 @@ import re
 from qshot import Path
 import qshot.lib.qpath
 import qshot.thumbnail
+from qshot.projectpaths import ProjectPaths
 import qshot.lib.qpath.file_sequence as file_sequence
-from qshot.projectpaths.version_path import get_path_template
 from . filesystem_version import FileSystemVersion
 from .helpers import handle_error, EMPTY_DIRS
 
@@ -54,53 +70,48 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 LOG._important = LOG.info # temp hack
 LOG._notice = LOG.info
+
 if qshot.TYPE_CHECKING:
 	from qshot.lib.qpath.file_sequence import FileSequence
 
 # -----------------------------------------------------------------------------
-def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
-					   path_template='', check_exists=True):
+def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_exists=True):
 	"""
-	Returns the render root directory based on the given projectname, seqname,
-	shotname, projectdir, step, and path_template.
+    Returns the render root directory based on the given projectname, seqname,
+    shotname, projectdir, step, and path_template.
 
-	If path_template is not given, then the function uses ``get_path_template()``
-	to get the render output path.
+    If path_template string is not given, then the function uses ``get_path_template()``
+    to get the render output path.
 
-	If ``check_exists`` is True, then it checks whether the parent of version dir
-	exists and returns None if it does not exist.
+    If ``check_exists`` is True, then it checks whether the parent of version dir
+    exists and returns None if it does not exist. ::
+
+
+       >>> get_render_rootdir(
+       ...     'sabeltann2', 'q401.0', 'q401.0_s001.0',
+       ...      projectdir='N:/sabeltann2/feature',
+       ...      step='render', path_template='',
+       ...      check_exists=False)
+       Path('N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0/main')
+       ...
+	   ...
+       >>> get_render_rootdir(
+       ...     'spermageddon', 'q401.0', 'q401.0_s001.0',
+       ...      projectdir='N:/spermageddon/feature',
+       ...      step='render', path_template='',
+       ...      check_exists=False)
+    Path('N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0/main-VERSION/q401.0_s001.0-main-VERSION.%05d.jpg')
 	"""
-	self = qshot.sdict(**locals()) # Please forgive me. Anything for preserving Blame
-	self.metadata = {}
+	#print("get_render_rootdir('{projectname}', '{seqname}', '{shotname}',"
+	#	  " projectdir='{projectdir}', step='{step}', check_exists={check_exists})".format(**locals()))
 
-	if not self.path_template:
-		# Use template system to get the render output path -
-		# eg G:/hakkebakke/FeaTurE/q001.0/shots/q001.0_s004.0/OutPuT_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
-		step = 'render' if self.step=='preview' else self.step # cheap ugly hack
-		tpl = get_path_template(self.projectname,
-								self.seqname,
-								self.shotname,
-								step,
-								projectdir=projectdir)
-
-		#"N:\knutsen2\OutPuT\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
-		# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
-		# # This is gonna be a mess
-		if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim', 'anim2d',
-						 'layout', 'block', 'anim'):
-			LOG.nag2('Cheap vfx/assetsim hack')
-			tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
-
-		if self.step=='preview':
-			# cheap hack, fix soon! (January 19, 2018)
-			tpl = tpl.fslash.replace('\\','/').replace('/render/','/preview/')
-		self.path_template = tpl
-
-	renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
-	# N:/spermageddon/FeaTurE/OutPuT/crowdsim/q020.0/shots/q020.0_s002.0/main
-	#N :/spermageddon/FeaTurE/OutPuT/crowdsim/q020.0/shots/q020.0_s002.0/main/v001/preview
-
-	self.metadata['path_template'] = self.path_template
+	ppaths = ProjectPaths(projectname, projectdir=projectdir)
+	renderdir = ppaths._ppget(
+		'output_'+step,
+		seqname = seqname,
+		shotname = shotname,
+		step = step,
+	)
 
 	LOG.debug('Renderdir: %s' % renderdir)
 
@@ -110,7 +121,47 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 	else:
 		return renderdir
 
+
+
 def get_subdirs(step, renderdir, dirname_match):
+	"""
+	Returns the subdirectories of the render directory based on the given step,
+	renderdir, and dirname_match.
+
+	If ``step`` is in ('cache_anim', 'assetsim'), it returns the directories
+	according to the old or new style. Otherwise, it returns the
+	subdirectories of the render directory. If ``dirname_match`` is given,
+	it only returns the subdirectories that match the pattern.
+	"""
+	template_version = 2023 if 'sabeltann2' in renderdir else 2020
+	if template_version==2020:
+		return _get_subdirs_old(step, renderdir, dirname_match)
+
+	def is_versiondir(name):
+		return len(name)==4 and name[0]=='v' and all([x.isdigit() for x in name[1:].split()])
+
+	version_dirs = []
+	for subdir in renderdir.dirs(): # subdir = renderdir.dirs()[1]
+		for d in subdir.dirs():
+			if is_versiondir(d.name):
+				version_dirs.append(d)
+
+	if dirname_match:
+		if '*' not in dirname_match:
+			LOG.warn('dirname_match argument has no wildcards')
+		from fnmatch import fnmatch
+		matched_dirs = []
+		for version_dir in version_dirs:
+			if fnmatch(version_dir, dirname_match):
+				LOG.debug('Matched render folder by name: %s' % subdir.name)
+				matched_dirs.append(version_dir)
+		version_dirs = matched_dirs
+
+	LOG.debug('Found %i render subdirs to scan' % len(version_dirs))
+	return version_dirs
+
+
+def _get_subdirs_old(step, renderdir, dirname_match):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -354,8 +405,7 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 									  metadata = metadata)
 	return fsversion # type: FileSystemVersion
 
-def extract_render_passes(imseqs # type: list[FileSequence]
-						  ):
+def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, list]
 	"""Extract passes (beauty, zdepth, etc) from a list of `FileSequence` objects (image sequences)"""
 	render_passes, beauty = None, None
 	beauty, main, aovs = [], [], {}
