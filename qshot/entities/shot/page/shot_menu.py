@@ -9,7 +9,6 @@ from qshot import loggers
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
-import qshot.qt.qthelpers as qth
 from qshot import Path
 from qshot.qsix import reload
 QtCore, QtGui = Qc, Qu
@@ -24,8 +23,6 @@ import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
 from qshot.projectpaths import projectpaths_template_keys as ppk
 MOV_FOLDERS = False
-if CONFIG.debug['reload_menu']:
-	reload(qshot.gui.menus) # ok
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -261,16 +258,19 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.shotpaths = shotpaths
 
 	def _open_shotfolder_action(self):
-		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
-		ff = self.make_folder_action3
-		d = self.parent().first['sourcedata']
-		shotfolder = d['path_root'] or self.projectpaths._ppget(ppk.SHOTDIR)
-		return ff(self, 'Main Shot Folder', shotfolder,
-		          enabled = Path(shotfolder).exists())
+		shotfolder = (
+			self.parent().first['sourcedata']['path_root']
+			or self.projectpaths._ppget(ppk.SHOTDIR)
+		)
+		return self.makeFolderAction(
+			parent = self,
+			label = 'Main Shot Folder',
+			path = shotfolder,
+			enabled = Path(shotfolder).exists()
+		)
 
 	def setup_folder_actions(self, slected=None, shotSelected=True):
 		[self.removeAction(ac) for ac in self.actions()]
-		ff = self.make_folder_action3
 		slected = slected or self.selectedEntities()
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
 
@@ -332,22 +332,21 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			else:
 				if key.startswith('outdir'):
 					shitpaths = self.shotpaths.all()
-					if 'cloud' in key:
-						path = shitpaths[key.replace('_cloud', '')]
-						path = path.replace('\\', '/').split('sabeltann/')[1]
-						path = '\\\\10.10.1.4\\cloudServer\\sabeltann\\' + str(path).replace('/', '\\')
-					else:
-						try:
-							path = shitpaths[key]
-						except AttributeError as err:
-							qshot.core.get_app_from_parent(self).report_exception()
-							continue
+					try:
+						path = shitpaths[key]
+					except AttributeError as err:
+						qshot.core.get_app_from_parent(self).report_exception()
+						continue
 				else:
 					path = path or self.projectpaths._ppget(key)
 
-				ff(self, name, path,
-				   icon = self._icons.get(key, self._icons['default']),
-				   enabled = enable and ('cloud' in key or Path(path).exists()))
+				self.makeFolderAction(
+					parent = self,
+					label = name,
+					path = path,
+					icon = self._icons.get(key, self._icons['default']),
+					enabled = enable and Path(path).exists()
+				)
 
 		if MOV_FOLDERS:
 			editorialMenu = QuicktimeMenu(self, self.projectpaths,
@@ -405,9 +404,9 @@ class QuicktimeMenu(QtGui.QMenu):
 		if slected and slected[0]['project']['technique']=='Stop Motion':
 			actions.extend([
 			    ('','',''),
-			    ('Shot Denoise movie ',  'movie_shot_denoise',      getpath('movie_shot', step='denoise')),
-			    ('Shot Cleanup movie ',  'movie_shot_cleanup',      getpath('movie_shot', step='cleanup')),
-			    ('Shot Comp movie ',     'movie_shot_comp',         getpath('movie_shot', step='comp')),
+			    ('Shot Denoise movie ',       'movie_shot_denoise',      getpath('movie_shot', step='denoise')),
+			    ('Shot Cleanup movie ',       'movie_shot_cleanup',      getpath('movie_shot', step='cleanup')),
+			    ('Shot Comp movie ',          'movie_shot_comp',         getpath('movie_shot', step='comp')),
 			    ('','',''),
 			    ('Shot Denoise movie folder', 'moviedir_shot_denoise',   getpath('movie_shot', step='denoise')),
 			    ('Shot Cleanup movie folder', 'moviedir_shot_cleanup',   getpath('movie_shot', step='cleanup')),
@@ -415,12 +414,12 @@ class QuicktimeMenu(QtGui.QMenu):
 		else:
 			if showMovies:
 				actions.extend([
-				    ('Shot Animatic movie','movie_shot_animatic', getpath('movie_shot',step='animatic')),
-				    ('Shot Layout movie',  'movie_shot_layout',   getpath('movie_shot',step='layout')),
-				    ('Shot Block movie',   'movie_shot_block',    getpath('movie_shot',step='block')),
-				    ('Shot Anim movie',    'movie_shot_anim',     getpath('movie_shot',step='anim')),
-				    ('Shot Render movie',  'movie_shot_render',   getpath('movie_shot',step='light')),
-				    ('Shot Comp movie ',   'movie_shot_comp',     getpath('movie_shot',step='comp'))])
+				    ('Shot Animatic movie',   'movie_shot_animatic',     getpath('movie_shot', step='animatic')),
+				    ('Shot Layout movie',     'movie_shot_layout',       getpath('movie_shot', step='layout')),
+				    ('Shot Block movie',      'movie_shot_block',        getpath('movie_shot', step='block')),
+				    ('Shot Anim movie',       'movie_shot_anim',         getpath('movie_shot', step='anim')),
+				    ('Shot Render movie',     'movie_shot_render',       getpath('movie_shot', step='light')),
+				    ('Shot Comp movie ',      'movie_shot_comp',         getpath('movie_shot', step='comp'))])
 
 			if showFolders:
 				actions.append(('','',''))
@@ -429,23 +428,16 @@ class QuicktimeMenu(QtGui.QMenu):
 					actions.append(['Animatic Folder',  'animaticdir',
 							        Path('N:/sabeltann/editorial/qshot_import/animatic3.5/%s_animatic3.5_v001' % slected[0]['seqname'])])
 				actions.extend([
-				    ('Shot Animatic movie folder', 'moviedir_shot_animatic', getpath('movie_shot',step='animatic')),
-				    ('Shot Layout movie folder',   'moviedir_shot_layout', getpath('movie_shot',step='layout')),
-				    ('Shot Block movie folder',    'moviedir_shot_block',  getpath('movie_shot',step='block')),
-				    ('Shot Anim movie folder',     'moviedir_shot_anim',   getpath('movie_shot',step='anim')),
-				    ('Shot Render movie folder',   'moviedir_shot_render', getpath('movie_shot',step='light')),
-				    ('Shot Comp movie movie',      'moviedir_shot_comp',   getpath('movie_shot',step='comp'))])
+				    ('Shot Animatic movie folder', 'moviedir_shot_animatic', getpath('movie_shot', step='animatic')),
+				    ('Shot Layout movie folder',   'moviedir_shot_layout',   getpath('movie_shot', step='layout')),
+				    ('Shot Block movie folder',    'moviedir_shot_block',    getpath('movie_shot', step='block')),
+				    ('Shot Anim movie folder',     'moviedir_shot_anim',     getpath('movie_shot', step='anim')),
+				    ('Shot Render movie folder',   'moviedir_shot_render',   getpath('movie_shot', step='light')),
+				    ('Shot Comp movie movie',      'moviedir_shot_comp',     getpath('movie_shot', step='comp'))])
 				#('','',''),
 				#('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
 				#('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
 				#('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
-		if slected and slected[0]['projectname']=='sabeltann':
-			# dbconfig
-			actions.append(('','',''))
-			actions.append(['Qshot Import Folder',  'animaticdir',
-		                    Path(('N:/sabeltann/editorial/qshot_import/'
-		                          'animatic3.5/{0}_animatic3.5_v001')
-		                         .format(slected[0]['seqname']))])
 		self.addSeparator()
 
 		for name, key, path in actions:
@@ -459,7 +451,10 @@ class QuicktimeMenu(QtGui.QMenu):
 					                    enabled=path.exists())
 					action.setToolTip(path.parent.str)
 				else:
-					callback = os.startfile if key in ('editdir', 'animaticdir') else self.startfile
+					callback = (
+						os.startfile if key in ('editdir', 'animaticdir')
+						else self.startfile
+					)
 					action = makeAction(self, name,
 					                    lambda x, pth=path, cb=callback: cb(pth),
 					                    icon = (qicons.folders.folder_mov
@@ -517,9 +512,11 @@ class FolderButtonMenu(FolderMenu):
 
 	def _debug_info(self):
 		selected = self.app18.page().selectedEntities()
-		return {'-selected_entities': [(x['id'],x['code']) for x in selected],
-		        '-project': selected[0]['projectname'],
-		        '-page': self.app18.page()._debug_info()}
+		return {
+			'-selected_entities': [(x['id'], x['code']) for x in selected],
+			'-project': selected[0]['projectname'],
+			'-page': self.app18.page()._debug_info(),
+		}
 
 
 class SmFolderButtonMenu(FolderButtonMenu):

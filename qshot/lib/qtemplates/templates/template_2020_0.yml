@@ -27,7 +27,10 @@ _asset_defaults: &ASSET_DEFAULTS
         variant: __default
         layer: main
         version: 1
+        # need both padding and version_paddding for backw compatibility:
         padding: 3
+        version_padding: 3
+        FOO: 123
 
 _seq_defaults: &SEQ_DEFAULTS
     type: folder

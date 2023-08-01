@@ -15,9 +15,8 @@ class Misc:
 
 class Templates:
 	template_2020_0 = _get_full_template_path('template_2020_0.yml')
-	template_2020_1 = _get_full_template_path('template_2020_1.yml')
 	template_2023_0 = _get_full_template_path('template_2023_0.yml')
-	template_default = template_2020_1
+	template_default = template_2020_0
 
 
 class Expressions:

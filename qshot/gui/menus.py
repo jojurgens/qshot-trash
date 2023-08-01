@@ -1217,10 +1217,15 @@ class FolderMenu(QtGui.QMenu):
 		self.setTitle('Folders')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 
-	def make_folder_action3(self, parent, label, path,
-		                    single_selection_only = True,
-		                    icon = qicons.filetype_folder_open,
-	                        enabled=True):
+	def makeFolderAction(
+	    self,
+	    parent, # QtGui.QWidget
+	    label = '',
+	    path = '',
+	    single_selection_only = True,
+	    icon = qicons.filetype_folder_open,
+	    enabled = True
+	    ):
 		if label == '':
 			return parent.addSeparator()
 
@@ -1231,10 +1236,12 @@ class FolderMenu(QtGui.QMenu):
 			# FolderButtonMenu hack 38201
 			pass # dont care
 
-		action = makeAction(parent, label,
-		                    callback = lambda: self.open_dir(path),
-		                    icon = icon,
-		                    enabled = enabled)
+		action = makeAction(
+		    parent, label,
+		    callback = lambda: self.open_dir(path),
+		    icon = icon,
+		    enabled = enabled
+		)
 		action.setStatusTip(unicode(path))
 		return action
 

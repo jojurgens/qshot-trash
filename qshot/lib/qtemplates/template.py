@@ -532,7 +532,7 @@ class TemplateEntry(object):
 			version = int(version)
 
 		# Allow non-numeric pasthrough
-		if not isinstance(version, int):
+		if not isinstance(version, (int, long)):
 			return version
 
 		# Obviously we should use printf formatting here, like {:0>3}, but
