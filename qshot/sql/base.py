@@ -718,30 +718,37 @@ class EntityBase(Base):
 
 	def __repr__(self, columns=None):
 		try:
+			try:
+				code = str(self.code)
+			except:
+				code = self.code.encode(errors='replace') # py2 pain
 			text = (
 				"{cls}(code='{code}', id={id}"
 				.format(
 					cls = self.__class__.__name__,
-					code = self.code.encode(errors='replace'),
+					code = code,
 					id  = self.id
 				)
 			)
 			if columns:
-				columns_str = []
+				column_entries = []
 				for col in columns:
 					v = self[col]
 					if isinstance(v, basestring):
 						v = "'%s'" % v
-					columns_str.append('%s=%s' % (col, v))
-					text += ', %s)' % (', '.join(columns_str)).encode(errors='replace')
+					column_entries.append('%s=%s' % (col, v))
+					try:
+						column_str = str(', %s)' % (', '.join(column_entries)))
+					except:
+						column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
+					text += column_str
 
 			if not text.endswith(')'):
 				text += ')'
 			return text
 		except:
 			try:
-				return ("{cls} id={id})"
-						.format(cls = self.__class__.__name__, id  = self.id))
+				return "{cls}(id={id})".format(cls=self.__class__.__name__, id=self.id)
 			except:
 				return super(EntityBase, self).__repr__()
 	__str__ = lambda slf: slf.__repr__()
