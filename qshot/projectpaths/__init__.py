@@ -1,5 +1,6 @@
 import qshot
 from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+SHOTDIRS = True
 
 if PROJECTPATHS_REFACTOR.pp_version==2:
 	import os

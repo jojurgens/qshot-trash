@@ -10,6 +10,7 @@ LIGHTDIR          = _PREFIX + 'lightdir'
 COMPDIR           = _PREFIX + 'compdir'
 
 OUTPUT_RENDER     = _PREFIX + 'output_render'
+OUTPUT_PREVIEW    = _PREFIX + 'output_preview'
 OUTPUT_ANIM       = _PREFIX + 'output_anim'
 OUTPUT_COMP       = _PREFIX + 'output_comp'
 

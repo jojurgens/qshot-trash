@@ -93,6 +93,7 @@ tpl[OUTPUT_CROWDSIM]             = Entry('self.output/crowdsim/SEQ/shots/SHOT/ma
 tpl[OUTPUT_LAYOUT]               = Entry('self.output/layout/SEQ/shots/SHOT')
 tpl[OUTPUT_PREVIZ]               = Entry('self.output/previz/SEQ/shots/SHOT')
 tpl[OUTPUT_RENDER]               = Entry('self.output/render/SEQ/shots/SHOT')
+tpl[OUTPUT_PREVIEW]              = Entry('self.output/render/SEQ/shots/SHOT')
 
 # image sequences
 tpl['image_sequence_animatic']   = Entry('self.editorial/animatic/image_sequence/SEQ/SEQ_animatic[sep][framenum].[imformat_blast]')

@@ -87,46 +87,76 @@ class ProjectPaths(object):
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
-		result = self._do_get(**kwargs)
-
+		result = self._do_get(**kwargs) # old pooper
 
 		if ( what in ('seqdir', 'shotdir', 'animdir', 'lightdir', 'compdir')
 			 or what.startswith('image_sequence_')
 			 or what.startswith('output_')
 			 ):
-			if what.startswith('output_'):
-				step = what.replace('output_', '')
-				what2 = 'output_version_compatibility_ugliness'
-			elif what.startswith('image_sequence_'):
-				step = what.replace('image_sequence_', '')
-				what2 = 'version_imseq'
-			else:
-				what2 = what
-				step = ''
+			template_version = 2023 if self.projectname == 'sabeltann2' else 2020
+			what2 = what
+			product_type = ''
+			step = ''
+			ext = ''
 
-			result2 = qtemplates.get(
-				key  =  what2,
+			if what.startswith('output_'):
+				step = what.split('output_')[1]
+				if template_version == 2020:
+					what2 = 'output_version_compatibility_ugliness'
+				else:
+					what2 = 'productdir'
+					product_type = 'output'
+
+			elif what.startswith('image_sequence_'):
+				step = what.split('image_sequence_')[1]
+				ext = 'jpg'
+				if template_version == 2020:
+					what2 = 'version_imseq'
+				else:
+					what2 = 'outputfile_full'
+
+			else:
+				if what == 'seqdir':
+					what2 = 'sequencedir'
+				elif what2 == 'animdir':
+					what2 = 'sequence_workdir'
+					step = 'anim'
+				elif what2 == 'lightdir':
+					what2 = 'sequence_workdir'
+					step = 'light'
+				elif what2 == 'compdir':
+					what2 = 'shot_workdir'
+					step = 'comp'
+
+			template_args = dict(
+				#key  =  what2,
 				projectdir = self.projectdir,
-				step = step,
-				version = version,
-				ext = '',
-				extra = '',
-				asset = '',
-				type = '',
-				variant = 'default',
-				seq = seqname or self.seqname,
-				shot = shotname or self.shotname,
-				layer = layer,
-				aov = 'beauty',
-				frame = frame,
-				path_only = True,
-				strict = True,
-				template = 2023 if self.projectname == 'sabeltann2' else 2020,
+				rootdir    = self.projectdir, # not quite sure about this./..
+				step       = step,
+				version    = version,
+				ext        = ext,
+				extra      = '',
+				asset      = '',
+				type       = product_type,
+				variant    = 'default',
+				seq        = seqname or self.seqname,
+				shot       = shotname or self.shotname,
+				layer      = layer,
+				aov        = 'beauty',
+				frame      = frame,
+				path_only  = True,
+				strict     = True,
+				cached     = False,
+				template   = template_version,
 				template_text = '',
-				custom_template = False,
-				cached = False
+				custom_template = False
 			)
-			if frame and frame!='%05d' and '%05d' in result:
+
+			result2 = qtemplates.get(what2, **template_args)
+			if template_version==2023:
+				return result2
+
+			if frame and frame != '%05d' and '%05d' in result:
 				if result % frame != result2:
 					msg = 'pp error: %s\n\t%s\n\t%s' % (what, result, result2)
 					print(msg)
