@@ -3,11 +3,14 @@ qshot
 
 Now with new and better bugs
 
+
 ##3.11.6
-Qload fixes
-Better highlight of loaded files
-Repaired task filters
-Fixed grouping; added grouping options menu
+* Qload fixes:
+  - Better highlight of loaded files
+  - Repaired task filters
+  - Fixed grouping; added grouping options menu; fix highlight hovered
+  - Use snapshot thumbnails when ProjectFile has no thumbnails.
+* QT: Fixed PySide2 qrc  
 
 ##3.11.5
 Merge branch 'fix/login'

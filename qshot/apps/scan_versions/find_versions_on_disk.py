@@ -6,12 +6,29 @@ This is very old and very evil code.
 """
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix	import basestring, map2, unicode
 
-if __name__=='__main__':
+if __name__=='__main__':	
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	
 	import qshot.lib.qpath.file_sequence as qpseq
 	import qshot.apps.scan_versions.filesystem_version as fsv
 	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+	
+	
+	rootdir_sperm = fvd.get_render_rootdir(
+		'spermageddon', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/spermageddon/feature',
+		 step='render', path_template='',
+		 check_exists=False
+	)	
+	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
+	
 	files = []
 	for filename in [
 		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
@@ -42,6 +59,7 @@ if __name__=='__main__':
 SAVED_NEW = []
 import os
 import re
+from qshot.qsix	import basestring, unicode
 from qshot import Path
 import qshot.lib.qpath
 import qshot.thumbnail

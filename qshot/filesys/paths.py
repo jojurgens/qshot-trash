@@ -1,14 +1,4 @@
-try:
-	import qtemplates
-except:
-	try:
-		from qshot.lib import qtemplates
-	except:
-		# Lots of stuff will actually break if QTemplates is missing, but at
-		# least we'll be able to actually launch QShot. Last saw this when
-		# missing `pyaml` in Python 3.11
-		print('# EROER 3826: Failed to import qtemplates')
-
+from qshot.lib import qtemplates
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
