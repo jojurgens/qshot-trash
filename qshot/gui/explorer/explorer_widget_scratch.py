@@ -390,13 +390,13 @@ class GetShotPath(object):
 	        'shotname': self.shotname,
 	        'projectdir': project['path_root']
 		}
-		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+		qshot.projectpaths.SHOTDIRS
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
-		if step:# and not self.what:
-			if step in ('layout','block','anim','vfx','sim'):
+		if step:
+			if step in ('layout', 'block', 'anim', 'vfx', 'sim'):
 				self.what = ppk.ANIMDIR
-			elif step in ('light','render'):
+			elif step in ('light', 'render'):
 				self.what = ppk.LIGHTDIR
 			elif step == 'comp':
 				self.what = ppk.COMPDIR

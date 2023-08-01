@@ -72,3 +72,5 @@ daniels_funky_credentials.py
 /qshot/apps/qproject/qore_sync/software_data.py
 
 packages/qload/app_gui.py
+/packages/qload_beta/_deprecated
+/packages/qload_beta/_standalone.py

@@ -3,11 +3,26 @@ qshot
 
 Now with new and better bugs
 
+#3.12.0-beta1
+* New refactored ProjectFiles that use QTemplates
+* QLoad tidyness
+* QLoad 5 beta backported from QShot 4
+
+
+#3.12.0
+* Mega ProjectPaths refactor
+* QLoad: Lots of fixes; the rest will be done in QShot 4/QLoad 5
+  - Show old and new gui in split or tabs
+  - Main Explorer panel
+
 ##3.11.6
-Qload fixes
-Better highlight of loaded files
-Repaired task filters
-Fixed grouping; added grouping options menu
+* Qload fixes:
+  - Better highlight of loaded files
+  - Repaired task filters
+  - Fixed grouping; added grouping options menu; fix highlight hovered
+  - Use snapshot thumbnails when ProjectFile has no thumbnails.
+* QT: Fixed PySide2 qrc  
+  
 
 ##3.11.5
 Merge branch 'fix/login'

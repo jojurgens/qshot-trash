@@ -49,7 +49,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		self.setFocusPolicy(Qt.NoFocus)
 		self.setObjectName(objectName2018)
 
-		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+		if qshot.LoggedInUser.data['code']=='unknown_user':
 			self.setDisabled(True)
 
 	def setEditText(self, x):

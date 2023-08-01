@@ -1335,9 +1335,6 @@ class _ViewBase(_DragDropMixin):
 		menu.exec_(globalPosition)
 
 	def _setupViewContextMenu(self, parent, colname, itemAt=None):
-		if qshotConfig.debug['reload_menu']:
-			reload(menus) # ok
-
 		menu = menus.ViewMenu(parent = parent,
 		                      appGrid = self.getAppHack(),
 		                      view = self,

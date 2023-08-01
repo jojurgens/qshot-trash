@@ -578,7 +578,6 @@ class ToolBar(QtGui.QToolBar):
 			#self.dev_checkBox.hide()
 			self.addWidget(self.dev_checkBox)
 
-		from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 		for entity_type, category in (
 			['Asset',    self._get_buttons__asset()],
 			['Sequence', self._get_buttons__sequence()],

@@ -118,15 +118,22 @@ class QloadTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
-		import qload.launch
-		import qload.gui.window as qload_window
+		if qshot.DEBUGMODE:
+			from qload_beta.launch import launch
+			from qload_beta.gui import window as qload_window
+		else:
+			from qload.launch import launch
+			from qload.gui import window as qload_window
 
-		app, window = qload.launch.launch(self, show=False)
+		app, window = launch(self, show=False)
 		assert isinstance(window, qload_window.PublishedWindow)
 
 		self.qloadApp = app
 		self.qloadWindow = window
-		self.content = window.fileList
+		if hasattr(window, 'fileList'):
+			self.content = window.fileList
+		else:
+			self.content = window.groupedView
 		window.sidebar.hide()
 		if getattr(window.fileList, 'bottomPane', None):
 			window.fileList.bottomPane.hide()

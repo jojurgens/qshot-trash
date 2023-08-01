@@ -76,7 +76,7 @@ def _get_maya_seqfile_paths(entity, step):
 	# just use a hard coded hack here - qtemplates isn't quite ready
 	if step=='block':
 		step = 'anim'
-	from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+	from qshot.config.debug2 import PROJECTPATHS_REFACTOR # need fix
 	animfile = Path(
 		'{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'.format(
 			projectdir = entity['project']['path_root'],

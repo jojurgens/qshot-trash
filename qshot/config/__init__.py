@@ -82,7 +82,6 @@ DESTROY_VLC = True
 
 debug = {
     'reload_details_scratch': False,
-    'reload_menu':         False,
     'reload_dragon_create': False,
     'reload_paint_thumbnail': False,
     'load_time_total':     False,

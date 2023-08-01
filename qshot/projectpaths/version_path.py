@@ -298,7 +298,7 @@ def _ugly_mayamov_hack__output_path(shot, version):
 						  shotname = shot['code'])
 	return Path(filepath)
 
-
+'''
 def get_path_template(projectname, seqname, shotname, step, version='VERSION',
                       projectpaths=None, projectdir=''):
 	"""Get the image sequence for a specific pipeline step;
@@ -308,10 +308,13 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 	projectpaths = projectpaths or ProjectPaths(projectname, projectdir=projectdir)
 
 	if (ppk.IMAGE_SEQ + '_' + step) in projectpaths.paths: # ie 'image_sequence_animatic'
-		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
-		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
+		msg = (
+			"projectpaths.get('image_sequence_{step}', '{seqname}',"
+			" '{shotname}', step='{step}', version='{version}')"
+			).format(**locals())
 		LOG.nag(msg)
-		pth  =  projectpaths._ppget(
+
+		pth = projectpaths._ppget(
 		    ppk.IMAGE_SEQ + '_' + step,
 			seqname = seqname,
 			shotname = shotname,
@@ -334,7 +337,7 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 		LOG.nag("path ('image_sequence') = '%s'" % pth)
 		pth = pth.format(step=step)
 	return pth
-
+'''
 
 if __name__=='__main__':
 	knerten_version = {

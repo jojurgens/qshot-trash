@@ -1,8 +1,8 @@
 # A bunch of unsorted functions moved from other places
 
-
+from qshot.qsix import basestring
 from qshot import Path
-from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk, SHOTDIRS
 
 
 # qshot/commands.py
@@ -68,7 +68,7 @@ def get_shotdir(*args, **swallow):
 		projectname = args[0]['projectname']
 		seqname = args[0]['seqname']
 		shotname = args[0]['code']
-
+	SHOTDIRS
 	ppaths = ProjectPaths(projectname, seqname, shotname)
 	return ppaths._ppget(ppk.SHOTDIR)
 

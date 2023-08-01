@@ -213,8 +213,8 @@ default_projects = {
         },
     'bukkene': {
         'code': 'bukkene',
-        'id': 1439,
-		'fm': 191,
+        'id': 1010,
+		'fm': 275,
         'name': 'Bukkene Bruse',
         'technique': '3d',
         'project_type': 'Feature Film',
@@ -222,10 +222,10 @@ default_projects = {
         'status': 'Active'
 	},
     'spermageddon': {
-        'code': 'bukkene',
+        'code': 'spermageddon',
         'id': 1439,
-		'fm': 191,
-        'name': 'Bukkene Bruse',
+		'fm': 395,
+        'name': 'Spermageddon',
         'technique': '3d',
         'project_type': 'Feature Film',
         'hello238': 'qshot.config.default_projects',
@@ -233,7 +233,7 @@ default_projects = {
 	},
 	'sabeltann2': {
         'code': 'sanbeltann2',
-        'id': 1008,
+        'id': 1476,
         'name': 'Sabeltann 2',
         'technique': '3d',
         'project_type': 'Feature Film',
@@ -315,20 +315,27 @@ for x in list(default_projects.values()):
 	x['entity_type'] = 'Project'
 
 # The project to load when starting Qshot for the first time
+# If alternate is supplied, clicking the logo button on the left in the header
+# will toggle between the default and the alternmate
 import _qshot_bootstrap
 if _qshot_bootstrap.simple_argparse().get('sqlite'):
 	default_projects['default'] = default_projects['demo_project']
 else:
-	default_projects['default'] = default_projects['bukkene']
-	default_projects['alternate'] = default_projects['spermageddon']
+	default_projects['default'] = default_projects['spermageddon']
+	default_projects['alternate'] = default_projects['bukkene']
+	if _qshot.DEBUGMODE:
+		default_projects['alternate'] = default_projects['sabeltann2']
 
 
-ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-                    'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-                    'solan2', 'solan3', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-                    'hakkebakke_pilot', 'mayarigs', 'matrevolusjon', 'mayarigs',
-                    'elias_filmkam','elias_island', 'delete989898', 'extw_rigs',
-                    'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic')
+#
+ASSETLIB_IGNORE = (
+	'assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
+	'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+	'solan2', 'solan3', 'solan', 'hakkebakke', 'dmt', 'DELETE',
+	'hakkebakke_pilot', 'mayarigs', 'matrevolusjon', 'mayarigs',
+	'elias_filmkam','elias_island', 'delete989898', 'extw_rigs',
+	'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic'
+)
 
 
 if __name__=='__main__':

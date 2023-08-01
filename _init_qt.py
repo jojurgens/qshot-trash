@@ -218,7 +218,7 @@ def startup(applyStyle='dark', getQtModules=False):
 	if applyStyle:
 		tm = time.time()
 		import qshot.qt.style
-		qshot.qt.style.applyStyle(applyStyle, QT_VERSION)
+		qshot.qt.style.applyStyle(qt_version=QT_VERSION)
 		if _PRINT_TIMING:
 			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
 

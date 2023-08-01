@@ -910,10 +910,12 @@ class PageLoader(object):
 	def toggleProject(self, *x):
 		self._log.debug('')
 		default = qshot.api.ProjectCache.get(
-		    CONFIG.default_projects['default']) # type: qshot.api.CachedEntity # dbconfig
+			CONFIG.default_projects['default']
+		)  # type: qshot.api.CachedEntity # dbconfig
 
 		alternate = qshot.api.ProjectCache.get(
-		    CONFIG.default_projects['alternate']) # type: qshot.api.CachedEntity
+			CONFIG.default_projects['alternate']
+		)  # type: qshot.api.CachedEntity
 
 		if self.w.projectname not in (default['code'], alternate['code']):
 			self._setProject(default)
