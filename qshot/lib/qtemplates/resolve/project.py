@@ -1,8 +1,8 @@
 from __future__ import print_function
 
-from qshot import Path
-if 0:
-	from qshot.api import ProjectEntity
+
+# if 0:
+# 	from qshot.api import ProjectEntity
 
 if __name__=='__main__':
 	# When running this module directly, run unittests for it and exit
@@ -17,15 +17,12 @@ if __name__=='__main__':
 	sys.exit(1)
 
 from .helpers import normpath, simplify_path
-try:
-	from qtemplates.exceptions import ResolvePathError
-except:
-	from qshot.lib.qtemplates.exceptions import ResolvePathError
+from ..exceptions import ResolvePathError
 
 def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	if isinstance(path, (list, tuple)):
 		return [resolve_project(p, entity, sqlalchemy, return_is_unc) for p in path]
-	from qshot.api import find_one, ProjectCache2, ProjectEntity
+	from qshot.api import find_one, ProjectCache2, ProjectEntity # type: ignore
 
 	# We use only lowercase for matching, and remove domain name from unc paths,
 	# since its use is rather inconsistent.
@@ -116,6 +113,9 @@ def _split_projectdir(path):
 		[Path(u'K:/aukrust/2020_accellerator'), 'asset']
 
 	"""
+
+	from qshot import Path
+
 	# FIXME:
 	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed.
 	# The remainder of the path is returned lowercase.

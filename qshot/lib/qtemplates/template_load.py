@@ -31,7 +31,7 @@ class TemplateLoader(object):
 			stream = io.StringIO(template_text)
 			template = self.ordered_load(stream)
 		else:
-			# User poassed path to a yaml template file
+			# User passed path to a yaml template file
 			with open(filepath, 'r') as f:
 				template = self.ordered_load(f)
 
@@ -232,12 +232,6 @@ def get_template(template=None, cached=True): # type: (str|float|int|None, bool)
 			template_path = os.path.normpath(template)
 		elif template.endswith('.yml'):
 			template_path = config.Templates.get_full_path(template)
-		elif template.startswith('2020'):
-			if template=='2020.0':
-				# User explicitely asked for an older template version
-				template_path = config.Templates.template_2020_0
-			else:
-				template_path = config.Templates.template_2020_1
 		elif template in ('2020', '2020.0'):
 			template_path = config.Templates.template_2020_0
 		elif template in ('2023', '2023.0'):

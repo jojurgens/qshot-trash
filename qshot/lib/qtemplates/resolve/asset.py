@@ -3,68 +3,9 @@ import os
 from qshot.api.entitylist import ProjectEntity
 
 from . import project, helpers
-from qshot.lib.qtemplates import template, template_load, config
-from qshot.lib.qtemplates.models import ResolveKeys, AssetResolveResult
-from qshot.lib.qtemplates.exceptions import ResolveAssetError, ResolveKeyError
-
-
-def _resolve_project_entity(path): # type: (str) -> ProjectEntity|dict
-	proj = project.resolve_project(path=path, entity=True) # type: ignore
-
-	# if not isinstance(proj, ProjectEntity):
-	# 	raise ResolvePathError('Unable to resolve QShot project from path: {}'.format(path))
-	if not proj:
-		raise ResolveAssetError('QShot project resolve for {} came back emtpy'.format(path))
-
-	return proj # type: ignore
-
-
-def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEntity|None, bool) -> str
-	'''Remove project dir/unc portion of the incoming path
-
-	Eg: N:/whateverproject/feature/asset/char/billy/model/dev/billy_model.ma -> asset/char/billy/model/dev/billy_model.ma
-
-	Args:
-		path (str): The full asset path. Both PROJECTDIR or PROJECTUNC style paths are supported
-			The extraction method is case-insensitive, while retaining the original `path` case output
-		proj (ProjectEntity, optional): Supplied ProjectEntity to use for path lookups, if you already have it. Defaults to None
-		sanitize (bool, optional): Do we need to normalize the incoming path? Defaults to True
-
-	Raises:
-		ResolveAssetError: Path could not be resolved, for a variety of reasons
-
-	Returns:
-		str: sliced path as per description above
-	'''
-
-	proj = proj or _resolve_project_entity(path)
-
-	# Sanitize and create a lookup-ready lower case version of path
-	path_sanitized = helpers.normpath(path) if sanitize else path
-	path_lower = path_sanitized.lower()
-
-	# Project root candidates
-	proj_roots = (proj['path_root'], proj['path_unc'])
-
-	# Remove matching project root from path, store in `delta`
-	path_delta = None
-	for p in proj_roots:
-		_p = helpers.normpath(p).lower()
-		if not _p in path_lower:
-			continue
-
-		# Since we're comparing a lower-case version of `path`,
-		# we need to calculate the slice and extract it from the originally cased version
-		idx = path_lower.index(_p)
-		slice = len(_p) + idx
-		path_delta = path_sanitized[slice:].strip('/')
-
-		break
-
-	if not path_delta:
-		raise ResolveAssetError('Unable to fit project root inside given path `{}` with candidates: {}'.format(path_sanitized, proj_roots))
-
-	return path_delta
+from .. import template, template_load, config, util
+from ..models import ResolveKeys, AssetResolveResult
+from ..exceptions import ResolveAssetError, ResolveKeyError
 
 
 def compare_path_to_template(path, template_key, template_version=None, proj=None, strict=True, sanitize=True): # type: (str, str, str|float|int|None, ProjectEntity|None, bool, bool) -> AssetResolveResult
@@ -90,11 +31,11 @@ def compare_path_to_template(path, template_key, template_version=None, proj=Non
 	'''
 
 	if sanitize:
-		path = helpers.normpath(path)
+		path = util.normpath(path)
 
 	# Remove project directory to extract a relative asset path
-	proj = proj or _resolve_project_entity(path)
-	relative_path = remove_projectdir(path, proj)
+	proj = proj or helpers.resolve_project_entity(path)
+	relative_path = helpers.remove_projectdir(path, proj)
 	project_path = path.replace(relative_path, '').rstrip('/')
 
 	template_version = template_version or proj['path_template']
@@ -223,7 +164,7 @@ def resolve_asset_workfile(path, template_version=None, strict=True): # type: (s
 			'asset_workdir'
 		]
 
-	proj = _resolve_project_entity(path)
+	proj = helpers.resolve_project_entity(path)
 	template_key = _find_correct_key(
 		template_version=template_version or proj['path_template'],
 		potential_keys=potential_keys
@@ -263,7 +204,7 @@ def resolve_asset_pubfile(path, template_version='', strict=True): # type: (str,
 			'asset_pubdir'
 		]
 
-	proj = _resolve_project_entity(path)
+	proj = helpers.resolve_project_entity(path)
 	template_key = _find_correct_key(
 		template_version=template_version or proj['path_template'],
 		potential_keys=potential_keys

@@ -2,12 +2,10 @@ from __future__ import print_function
 import os
 import warnings
 
-try:
-	from qtemplates import util
-	from qtemplates.exceptions import ResolvePathError
-except:
-	from qshot.lib.qtemplates import util
-	from qshot.lib.qtemplates.exceptions import ResolvePathError
+from qshot.api.entitylist import ProjectEntity
+from .. import util
+from ..exceptions import ResolvePathError, ResolveAssetError
+
 
 # FIXME: Get rid of these dependencies
 # Aliasing
@@ -16,7 +14,7 @@ _normpath = util.normpath # backw compatibility
 
 
 def simplify_path(path):
-	path = normpath(path)
+	path = util.normpath(path)
 	# Remove any slashes from beginning of path. Since Linux uses one slash
 	# while Windows unc paths have two, they just make life difficult
 	while path.startswith('/') or path.startswith('\\'):
@@ -31,3 +29,64 @@ def _handle_error(message, error_level='strict'):
 		print(message)
 	elif error_level=='strict':
 		raise ResolvePathError(message)
+
+
+def resolve_project_entity(path): # type: (str) -> ProjectEntity|dict
+	from . import project
+
+	proj = project.resolve_project(path=path, entity=True) # type: ignore
+
+	# if not isinstance(proj, ProjectEntity):
+	# 	raise ResolvePathError('Unable to resolve QShot project from path: {}'.format(path))
+	if not proj:
+		raise ResolveAssetError('QShot project resolve for {} came back empty'.format(path))
+
+	return proj # type: ignore
+
+
+def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEntity|None, bool) -> str
+	'''Remove project dir/unc portion of the incoming path
+
+	Eg: N:/whateverproject/feature/asset/char/billy/model/dev/billy_model.ma -> asset/char/billy/model/dev/billy_model.ma
+
+	Args:
+		path (str): The full asset path. Both PROJECTDIR or PROJECTUNC style paths are supported
+			The extraction method is case-insensitive, while retaining the original `path` case output
+		proj (ProjectEntity, optional): Supplied ProjectEntity to use for path lookups, if you already have it. Defaults to None
+		sanitize (bool, optional): Do we need to normalize the incoming path? Defaults to True
+
+	Raises:
+		ResolveAssetError: Path could not be resolved, for a variety of reasons
+
+	Returns:
+		str: sliced path as per description above
+	'''
+
+	proj = proj or resolve_project_entity(path)
+
+	# Sanitize and create a lookup-ready lower case version of path
+	path_sanitized = util.normpath(path) if sanitize else path
+	path_lower = path_sanitized.lower()
+
+	# Project root candidates
+	proj_roots = (proj['path_root'], proj['path_unc'])
+
+	# Remove matching project root from path, store in `delta`
+	path_delta = None
+	for p in proj_roots:
+		_p = util.normpath(p).lower()
+		if not _p in path_lower:
+			continue
+
+		# Since we're comparing a lower-case version of `path`,
+		# we need to calculate the slice and extract it from the originally cased version
+		idx = path_lower.index(_p)
+		slice = len(_p) + idx
+		path_delta = path_sanitized[slice:].strip('/')
+
+		break
+
+	if not path_delta:
+		raise ResolveAssetError('Unable to fit project root inside given path `{}` with candidates: {}'.format(path_sanitized, proj_roots))
+
+	return path_delta

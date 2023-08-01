@@ -1,1 +1,8 @@
-from .resolve_result import ResolveKeys, ResolveResult, AssetResolveResult
+from .resolve_result import (
+	ResolveType,
+	ResolveKeys,
+	ResolveResult,
+	AssetResolveResult,
+	FootageResolveResult,
+	ProductResolveResult
+)

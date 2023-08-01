@@ -3,22 +3,15 @@ template_version: 1
 
 path_sep: '/'
 file_sep: '-'
+asset_root_name: asset
+footage_root_name: footage
+shots_root_name: shots
+output_root_name: &OUTPUT_ROOT_NAME output
+cache_root_name: &CACHE_ROOT_NAME cache
 
-#projectdir:
-#    template: '{mount}/{projectdir}'
-#    env_var: PROJECTDIR
-#    entity_type: Project
-#    type: folder
+# .............................................................................
 
-
-#types:
-#    - char
-#    - prop
-#    - set
-#    - vehicles
-#    - boink
-
-# =============================================================================
+# TODO: Split this like for footage below, but test!
 _asset_defaults: &ASSET_DEFAULTS
     template: ''
     type: folder
@@ -28,36 +21,45 @@ _asset_defaults: &ASSET_DEFAULTS
         layer: main
         extra: ''
         version: 1
-        padding: 3
+        version_padding: 3
 
-_seq_defaults: &SEQ_DEFAULTS
+_sequence_defaults: &SEQUENCE_DEFAULTS
+    sequence_workflow: true
+    extra: ''
+
+_sequence: &SEQUENCE
     type: folder
     entity_type: Sequence
     defaults:
-        sequence_workflow: true
-        extra: ''
-        version: 1
+        <<: *SEQUENCE_DEFAULTS
 
 _shot_defaults: &SHOT_DEFAULTS
+    sequence_workflow: true
+    extra: ''
+    version: 1
+    version_padding: 3
+
+_shot: &SHOT
     template: ''
     type: folder
     entity_type: Shot
     defaults:
-        sequence_workflow: true
-        extra: ''
-        version: 1
+        <<: *SHOT_DEFAULTS
 
 _version_defaults: &VERSION_DEFAULTS
+    <<: *SHOT_DEFAULTS
+    layer: main
+    aov: ''
+    eye: ''
+    frame: '%05d'
+    frame_padding: 5
+
+_version: &VERSION
     template: ''
     type: folder
     entity_type: 'Version'
     defaults:
-        layer: main
-        aov: beauty
-        extra: ''
-        version: 1
-        frame: '%05d'
-        ext: jpg
+        <<: *VERSION_DEFAULTS
 
 # .............................................................................
 
@@ -80,8 +82,6 @@ filetype_defaults:
         default: ma
     asset_workfile_bare:
         default: ma
-
-asset_root_name: 'asset'
 
 assetdir:
     <<: *ASSET_DEFAULTS
@@ -109,13 +109,8 @@ asset_pubfile_bare:
     <<: *ASSET_DEFAULTS
     template: '{asset}-{step}-{variant}-{version}-{extra}.{ext}'
     type: file
-    # defaults.ext: mb
-    # step_overrides:
-    #     look:
-    #         ext: usd
-    #     groom:
-    #         ext: usda
 
+# FIXME: Remove. Caller can sort this out themselves
 asset_pubfile_relative:
     <<: *ASSET_DEFAULTS
     template: '{dir}/@asset_pubfile_bare'
@@ -126,7 +121,7 @@ asset_pubfile_full: &ASSET_PUBFILE_FULL
     template: '@asset_pubdir/@asset_pubfile_bare'
     type: file
 
-# Just make Qload AND QPublish work, then decide later
+# Alias
 asset_pubfile:
     <<: *ASSET_PUBFILE_FULL
 
@@ -142,8 +137,8 @@ asset_workfile_bare:
     <<: *ASSET_DEFAULTS
     template: '{asset}-{step}-{variant}.{ext}'
     type: file
-#    defaults.ext: ma
 
+# FIXME: Remove. Caller can sort this out themselves
 asset_workfile_relative:
     <<: *ASSET_DEFAULTS
     template: '{dir}/@asset_workfile_bare'
@@ -154,7 +149,7 @@ asset_workfile_full: &ASSET_WORKFILE_FULL
     template: '@asset_workdir/@asset_workfile_bare'
     type: file
 
-# Just make Qload AND QPublish work, then decide later
+# Alias
 asset_workfile:
     <<: *ASSET_WORKFILE_FULL
 
@@ -189,88 +184,88 @@ default_assetfiles:
         - '@asset_workfile'
     design:
         []
+
 # FixMe: Entries in the above that link to other entries that have default values
 # - for example {ext} in @asset_workfile - aren't resolved properly
 
+# .............................................................................
 
-
-# WIP below
-
-
-
-# ---------------------------------------------
-
-seqdir:
-    <<: *SEQ_DEFAULTS
-    template: '{projectdir}/footage/{seq}'
+sequencedir:
+    <<: *SEQUENCE
+    template: '{projectdir}/@footage_root_name/{seq}'
     type: folder
 
-audiodir:
-    <<: *SEQ_DEFAULTS
-    template: '@seqdir/audio'
+sequence_workdir:
+    <<: *SEQUENCE
+    template: '@sequencedir/{step}'
+    type: folder
 
-audiofile:
-    <<: *SHOT_DEFAULTS
-    template: '@audiodir/{shot}_v{version:03d}{extra}.wav'
-    type: file
-    entity_type: 'shot'
+shotdir:
+    <<: *SHOT
+    template: '@sequencedir/@shots_root_name/{shot}'
+    type: folder
 
-# ---------------------------------------------
+shot_workdir:
+    <<: *SHOT
+    template: '@shotdir/{step}'
+    type: folder
 
-animdir:
-    <<: *SEQ_DEFAULTS
-    template: '@seqdir/anim'
+productdir: &PRODUCTDIR
+    <<: *SHOT
+    template: '{rootdir}/{type}/{step}/{seq}/@shots_root_name/{shot}'
+    type: folder
 
-# While output paths have both a filename and a filepath definition, we use a
-# single definition for workfiles at the moment. Not sure what we'll end up with.
-# Also, we don't really need separate animdir and animfile definitions.
-# We might need it in other places though?
-animfile:
-    <<: *SEQ_DEFAULTS
-    template: '@animdir/{seq}-anim-{extra}.ma'
+outputdir: &OUTPUT
+    <<: *PRODUCTDIR
+    defaults:
+        <<: *VERSION_DEFAULTS
+        type: *OUTPUT_ROOT_NAME
+    ignore: [type]
 
-# ---------------------------------------------
-
-lightdir:
-    <<: *SEQ_DEFAULTS
-    template: '@seqdir/light'
-
-lightfile:
-    <<: *SEQ_DEFAULTS
-    template: '@lightdir/{seq}-light-{extra}.ma'
-
-# ============================================================================='
-
-outputdir:
-    template: '{projectdir}/output'
+cachedir: &CACHE
+    <<: *PRODUCTDIR
+    defaults:
+        <<: *VERSION_DEFAULTS
+        type: *CACHE_ROOT_NAME
+    ignore: [type]
 
 versiondir:
-    <<: *VERSION_DEFAULTS
-    template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}-v{version:03d}'
+    <<: *VERSION
+    template: '@productdir/{layer}/{version}'
     type: folder
-    entity_type: Version
 
-versionname:
-    <<: *VERSION_DEFAULTS
-    template: '{shot}_{step}--{renderlayer}-{aov}--v{version:03d}.{frame}.{ext}'
-    type: file
-    entity_type: Version
-    defaults.layer: main
-    defaults.aov: beauty
+output_versiondir:
+    <<: *OUTPUT
+    template: '@outputdir/{layer}/{version}'
+    type: folder
 
-versionname_detailed:
-    <<: *VERSION_DEFAULTS
-    template: '{shot}_{step}--{renderlayer}-{aov}--v{version:03d}{extra}.%05d.{img}'
-    type: file
-    entity_type: Version
-    defaults.renderlayer: main
-    defaults.aov: beauty
-    examples:
-        - q001.0_s001.0_render--main-beauty--v001-preview.01001.exr
-        - q001.0_s001.0_render--fire_bg-beauty--v001-edvards_testrender.01001.exr
-        - q001.0_s001.0_render--fx_explosion_sparks-aov--v001-preview.01001.exr
+cache_versiondir:
+    <<: *CACHE
+    template: '@cachedir/{layer}/{version}'
+    type: folder
 
-version:
-    <<: *VERSION_DEFAULTS
-    template: '@versiondir/@versionname'
+outputfile_bare:
+    <<: *CACHE
+    template: '{shot}-{step}-{layer}-{version}-{extra}-{aov}-{eye}.{frame}.{ext}'
     type: file
+
+cachefile_bare:
+    <<: *OUTPUT
+    template: '{shot}-{step}-{layer}-{version}-{extra}.{ext}'
+    type: file
+
+outputfile_full: &OUTPUTFILE_FULL
+    <<: *OUTPUT
+    template: '@output_versiondir/@outputfile_bare'
+
+# Alias
+outputfile:
+    <<: *OUTPUTFILE_FULL
+
+cachefile_full: &CACHEFILE_FULL
+    <<: *CACHE
+    template: '@cache_versiondir/@cachefile_bare'
+
+# Alias
+cachefile:
+    <<: *CACHEFILE_FULL

@@ -2,8 +2,6 @@
 from __future__ import absolute_import
 import os
 import sys
-import warnings
-from qshot import Path
 
 if sys.version_info.major==3:
 	basestring = str # yep

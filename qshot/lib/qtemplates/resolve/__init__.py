@@ -1,1 +1,1 @@
-from . import project, version, asset
+from . import project, version, asset, shot

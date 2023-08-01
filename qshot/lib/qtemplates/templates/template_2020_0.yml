@@ -1,24 +1,11 @@
-template_name: template_2020.0
+template_name: template_2020_1
 template_version: 1
 
 path_sep: '/'
 file_sep: '_'
 
-#projectdir:
-#    template: '{mount}/{projectdir}'
-#    env_var: PROJECTDIR
-#    entity_type: Project
-#    type: folder
-
 outputdir:
     template: '{projectdir}/output'
-
-#types:
-#    - char
-#    - prop
-#    - set
-#    - vehicles
-#    - boink
 
 # =============================================================================
 
@@ -66,7 +53,9 @@ _version_defaults: &VERSION_DEFAULTS
         aov: beauty
         extra: ''
         version: 1
-        frame: '%05d'
+        frame_str: '%05d'
+        padding: 3
+        frame_padding: 5
         ext: jpg
 
 # .............................................................................
@@ -122,7 +111,7 @@ asset_workfile:
     type: file
     defaults.ext: ma
 
-    
+
 asset_output:
     <<: *ASSET_DEFAULTS
     template:  '@assetdir/output/{step}'
@@ -157,7 +146,7 @@ default_assetfiles:
         - '@asset_workfile'
     design:
         []
-        
+
 # FixMe: Entries in the above that link to other entries that have default values
 # - for example {ext} in @asset_workfile - aren't resolved properly
 
@@ -168,15 +157,10 @@ seqdir:
     template: '{projectdir}/footage/{seq}'
     type: folder
 
-audiodir:
-    <<: *SEQ_DEFAULTS
-    template: '@seqdir/audio'
-
-audiofile:
+shotdir:
     <<: *SHOT_DEFAULTS
-    template: '@audiodir/{shot}_v{version:03d}{extra}.wav'
-    type: file
-    entity_type: 'shot'
+    template: '@seqdir/shots/{shot}'
+    type: folder
 # ---------------------------------------------
 
 animdir:
@@ -201,63 +185,54 @@ lightfile:
     <<: *SEQ_DEFAULTS
     template: '@lightdir/{seq}-light{extra}.ma'
 
-# ============================================================================='
+# =============================================================================
+
+compdir:
+    <<: *SHOT_DEFAULTS
+    template: '@shotdir/comp'
 
 outputdir:
     template: '{projectdir}/output'
 
-versiondir:
+# =============================================================================
+
+# ABSOLUTE EVIL COMING UP...
+# Ugly 2020 image sequence templates. This desperately tries to preserve compatibility
+# with Qshot and to actually resolve correct paths. Daniel gonna make this much better
+# in the 2023 template.
+
+# Render file names in particular are a mess - the default layer has no aov included
+# in the name because Maya. Hopefully with Solaris, we will also have a aov name for
+# the default renderpass (default/master/beauty/main/rgb whatever)
+
+version_root:
     <<: *VERSION_DEFAULTS
-    template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}-v{version:03d}'
+    template: '@outputdir/{step}/{seq}/shots/{shot}'
     type: folder
     entity_type: Version
-    step_overrides:
-        previz:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
-        layout:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
-        block:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
-        anim:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview'
-        cache_anim:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}/v{version:03d}/preview'
-        comp:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}'
 
-
-versionname:
+output_version_compatibility_ugliness:
     <<: *VERSION_DEFAULTS
-    template: '{shot}_{step}_v{version:03d}.{frame}.{ext}'
-    type: file
-    entity_type: Version
-    defaults.layer: main
-    defaults.aov: beauty
+    template: '@version_root'
     step_overrides:
-        preview:
-            template: '{shot}-{layer}-v{version:03d}.{frame}.{ext}'
-        render:
-            template: '{shot}-{layer}-v{version:03d}.{frame}.{ext}'
+        crowdsim:
+            template: '@version_root/{layer}/{version}/preview'
+        assetsim:
+            template: '@version_root/{layer}/{version}/preview'
 
-version:
+version_imseq:
     <<: *VERSION_DEFAULTS
-    template: '@versiondir/@versionname'
-    type: file
+    template: '@version_root/{layer}/{version}/preview/{shot}_{step}_{version}.{frame}.png'
     step_overrides:
-        # really really need to make step overiddes work with inheritance!
-        previz:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
-        layout:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
-        block:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
-        anim:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/preview/@versionname'
-        preview:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/{layer}/v{version:03d}/preview/@versionname'
-        preview:
-            template: '@versiondir/{shot}-{layer}-v{version:03d}.{frame}.{ext}'
-        render:
-            template: '@versiondir/{shot}-{layer}-v{version:03d}.{frame}.{ext}'
-        comp:
-            template: '@outputdir/{step}/{seq}/shots/{shot}/v{version:03d}/@versionname'
+       layout:
+            template: '@version_root/{version}/preview/{shot}_{step}_{version}.{frame}.jpg'
+       block:
+            template: '@version_root/{version}/preview/{shot}_{step}_{version}.{frame}.jpg'
+       anim:
+            template: '@version_root/{version}/preview/{shot}_{step}_{version}.{frame}.jpg'
+       cache_anim:
+            template: '@version_root/{layer}/{version}/preview/{shot}_{step}_{version}.{frame}.png'
+       render:
+            template: '@version_root/{layer}-{version}/{shot}-{layer}-{version}.{frame}.jpg'
+       comp:
+            template: '@version_root/{version}/{shot}_{step}_{version}.{frame}.jpg'

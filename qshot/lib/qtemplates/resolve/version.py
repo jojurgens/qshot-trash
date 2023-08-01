@@ -2,8 +2,6 @@ from __future__ import print_function
 
 import re
 
-from qshot import Path
-
 if __name__=='__main__':
 	# When running this module directly, run unittests for it and exit
 	import sys
@@ -17,12 +15,8 @@ if __name__=='__main__':
 	sys.exit(1)
 
 
-try:
-	from qtemplates.exceptions import ResolvePathError
-except:
-	from qshot.lib.qtemplates.exceptions import ResolvePathError
-
-from .helpers import normpath
+from ..exceptions import ResolvePathError
+from .. import util
 from .project import _split_projectdir
 
 REGEX_VERSION_NUMBER = r'v\d{3}' # Special thanks to Dyrkorn
@@ -31,8 +25,10 @@ if __name__=='__main__':
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/v001/').group(0)      == 'v001' # type: ignore
 	assert re.search(REGEX_VERSION_NUMBER, 'foo/barf-v001/').group(0) == 'v001' # type: ignore
 
+
 def is_versionnumber(text): # i hate regex
 	return re.search(REGEX_VERSION_NUMBER, text) is not None
+
 
 def get_versiondata(path):
 	r"""
@@ -49,7 +45,7 @@ def get_versiondata(path):
 	if isinstance(path, (list, tuple)):
 		return [get_versiondata(p) for p in path]
 
-	path = normpath(path)
+	path = util.normpath(path)
 	projectsplit = _split_projectdir(path)
 	data = projectsplit.copy()
 
@@ -121,7 +117,7 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 	if isinstance(path, (list, tuple)):
 		return [resolve_version(p, sqlalchemy) for p in path]
 
-	data = get_versiondata(path) # type: dict
+	data = get_versiondata(path) # type: dict # type: ignore
 	args = {
 		'project_id': data['project'].id,
 		'shotname': data['shot'],
@@ -133,7 +129,7 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 		versions = Version.find_by(**args)
 	else:
 		from qshot.api import find
-		versions = find('Version', **args)
+		versions = find('Version', **args) # type: ignore
 		versions.execute()
 
 	if not versions:

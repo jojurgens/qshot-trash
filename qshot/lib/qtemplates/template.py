@@ -1,11 +1,12 @@
-from __future__ import print_function, absolute_import
+from __future__ import print_function
 import os
 import re
 import sys
 import string
+import logging
 
 from qshot import Path
-from . import util
+# from . import util
 from . import config
 from . import exceptions as exc
 
@@ -19,16 +20,24 @@ if sys.version_info.major==3:
 # Allowing for alphanum in extension, but no punctuation and underscore (eg. \w)
 # Additionally, allow for <>[]# in extension, anticipating templating keys in resolver/etc
 # like <ext>, [ext] or #ext
-TRAILING_DASH_OR_DOT_PATTERN = re.compile(r'^(.+?)[-\.]{1,}(\.[a-zA-Z0-9<>\[\]#]{1,})$', flags=re.MULTILINE)
+TRAILING_DASH_OR_DOT_PATTERN = re.compile(r'^(.+?)[-\.]{1,}(\..+?)?\.?(\.[a-zA-Z0-9<>\[\]#]{1,})$', flags=re.MULTILINE)
+DOUBLE_DASH_PATTERN = re.compile(r'-{2,}')
+
+LOG = logging.getLogger(__name__)
 
 
 class Template(object):
-	def __init__(self, template_entries):
+	def __init__(self, template_entries): # type: (dict) -> None
 		# This class is kind'a dict-like, with methods like keys() and values()
 		# and __iter__() We store the order entries are declared in the template
 		# text, so that iterating the class etc returns things in the same order
 		# as in the original template
 		self._properties = template_entries.pop('properties')
+
+		for entry in template_entries.values():
+			if isinstance(entry, TemplateEntry):
+				entry.parent = self
+
 		self.__dict__.update(template_entries)
 		sort1 = sorted((v._order, k)
 					   for k, v in template_entries.items())
@@ -58,6 +67,36 @@ class Template(object):
 	@property
 	def separators(self):
 		return (self.path_sep, self.file_sep)
+
+	@property
+	def asset_root_name(self): # type: () -> str
+		val = self.properties.get('asset_root_name')
+		assert val
+		return val
+
+	@property
+	def footage_root_name(self): # type: () -> str
+		val = self.properties.get('footage_root_name')
+		assert val
+		return val
+
+	@property
+	def shots_root_name(self): # type: () -> str
+		val = self.properties.get('shots_root_name')
+		assert val
+		return val
+
+	@property
+	def output_root_name(self): # type: () -> str
+		val = self.properties.get('output_root_name')
+		assert val
+		return val
+
+	@property
+	def cache_root_name(self): # type: () -> str
+		val = self.properties.get('cache_root_name')
+		assert val
+		return val
 
 	@property
 	def keys(self):
@@ -175,7 +214,9 @@ class TemplateEntry(object):
 				self._keys.append(pairs[i][0])
 
 		self.defaults = {}
+		self.ignore = [] # type: list[str]
 		self.step_overrides = {}
+		self.parent = None # type: Template|None
 
 		# Do we want to store yaml parser pairs?. Maybe it just gets confusing
 		# and people wonder what it's there for. Serves no purpose once template
@@ -194,6 +235,7 @@ class TemplateEntry(object):
 			self.__dict__[k] = v
 
 		self.template_raw = self.template_string
+		self.path_raw = None
 
 	def __repr__(self):
 		try:
@@ -278,6 +320,7 @@ class TemplateEntry(object):
 	def format(
 		self,
 		projectdir='',
+		rootdir='',
 		step=None,
 		asset=None,
 		type=None, # hnggghh - maybe use assettype?
@@ -288,6 +331,7 @@ class TemplateEntry(object):
 		shot=None,
 		layer=None,
 		aov=None,
+		framenum=None,
 		frame=None,
 		strict=True,
 		custom_template=False,
@@ -309,6 +353,15 @@ class TemplateEntry(object):
 				if k not in ('self', 'strict', 'secret_debug_hack')}
 		args['projectdir'] = projectdir
 		args.update(kwargs)
+
+		# Deal with framenum<->frame compat
+		# If user supplied both... well, interesting choice, good luck
+		_frame = args.get('frame')
+		_framenum = args.get('framenum')
+		if _frame and not _framenum:
+			args['framenum'] = _frame
+		elif _framenum and not _frame:
+			args['frame'] = _framenum
 
 		# We nornally use the expanded template_string found on `self`, but will
 		# use the step specific override if it has been defined
@@ -367,21 +420,24 @@ class TemplateEntry(object):
 				)
 		if '{version}' in template_string:
 			# Quick'n Dirty Qvisten Style (tm)
-			args2['version'] = self._expand_version_numbers(args2)
+			args2['version'] = self._expand_version_numbers(args2.get('version'))
 
-		if '{frame}' in template_string and 'frame' in args2:
-			# If frame number argument is string ('001', '%03d' etc), leave unchanged.
-			# If it's is a number, simply pad it with 5.
-			if isinstance(args2['frame'], (int, long, float)):
-				args2['frame'] = '%05d' % args2['frame']
+		if '{frame}' in template_string or '{framenum}' in template_string:
+			args2['frame'] = self._expand_frame_numbers(args2.get('frame'))
+			args2['framenum'] = self._expand_frame_numbers(args2.get('framenum'))
 
 		# Do a standard str.format on the template string with passed args
 		formatted_str = template_string.format(**args2)
 
 		# Strip the first slash if result is a relative path - or things will
 		# blow up on Linux
-		if formatted_str.startswith('/') and not args['projectdir']:
+		if formatted_str.startswith('/') and not args.get('projectdir') and not args.get('rootdir'):
 			formatted_str = formatted_str[1:]
+
+		# Get rid of double dashes and dots. This can occur if an optional keyword
+		# is missing from the middle of a template entry. This will not be caught by
+		# the trailing pattern below
+		formatted_str = DOUBLE_DASH_PATTERN.sub('-', formatted_str)
 
 		# Remove orphaned trailing dashes, if applicable.
 		# This is primarily intended to clean up the '...-{extra}.{ext}' formatting,
@@ -390,8 +446,9 @@ class TemplateEntry(object):
 		if match:
 			# Expression groups capture everything EXCEPT the offending dash
 			# Just join them all back together
-			formatted_str = ''.join(match.groups())
+			formatted_str = ''.join([x for x in match.groups() if x])
 
+		self.path_raw = formatted_str
 		self.path = Path(formatted_str) ## type: qshot.lib.qpath.Path
 
 		# Store this template instance on the path object.
@@ -406,6 +463,7 @@ class TemplateEntry(object):
 		"""
 		found, missing, none = {}, [], []
 		defaults = self.defaults # have this available locally so it'll be visible in RollBar reports
+		ignore = self.ignore
 		step_overrides = self.step_overrides # ditto
 		step = args['step']
 
@@ -426,12 +484,14 @@ class TemplateEntry(object):
 				default = step_overrides[step][k]
 
 			if k in args:
-				if args[k] in (None, '', _NONE):
+				if k in ignore and default:
+					found[k] = default
+				elif args[k] in (None, '', _NONE):
 					# Empty arg value - we allow this with projectdir, for
 					# cases where user wants a relative path. For any other args,
 					# check  if a default valuyehas ben set in the template.
 					# If not, add to list of none values
-					if k=='projectdir':
+					if k=='projectdir' or k=='rootdir':
 						found[k] = ''
 					elif k in defaults:
 						found[k] = default
@@ -461,30 +521,44 @@ class TemplateEntry(object):
 		return keys
 
 	# Helper methods
-	def _expand_version_numbers(self, args, strict=''):
-		"""
-		Version number is passed as int, and then expanded automagically
-		to a string here with default padding"""
+	def _expand_version_numbers(self, version):
 
-		version_number = args.get('version', 1)
-		# print(version_number, type(version_number))
+		# No incoming value (except zero, which is plausibly allowed)
+		if not version and version != 0:
+			version = self.defaults['version'] # type: ignore
 
-		if isinstance(version_number, long):
-			version_number = int(version_number)
+		# long/float -> int
+		elif isinstance(version, (long, float)):
+			version = int(version)
 
-		# Allow str passthrough
-		if not isinstance(version_number, (int, float)):
-			return version_number
-
-		# float -> int
-		if isinstance(version_number, float):
-			version_number = int(version_number) # hope you didn't use any decimals, pal
+		# Allow non-numeric pasthrough
+		if not isinstance(version, int):
+			return version
 
 		# Obviously we should use printf formatting here, like {:0>3}, but
 		# zfill is cleaner, since we need to use the value set in
 		# `self.defaults['padding']`
-		version_number_pad = str(version_number).zfill(self.defaults['padding']) # type: ignore
+		version_number_pad = str(version).zfill(self.defaults['version_padding']) # type: ignore
 		return 'v' + version_number_pad
+
+	def _expand_frame_numbers(self, frame):
+
+		# Numeric
+		if isinstance(frame, (int, float)):
+
+			# float -> int
+			if isinstance(frame, float):
+				frame = int(frame)
+
+			return str(frame).zfill(self.defaults['frame_padding']) # type: ignore
+
+		# Empty
+		elif not frame:
+			return ''
+
+		# Passthrough
+		else:
+			return frame
 
 	def _parse_shotname(self, shotname):
 		"""
@@ -571,23 +645,25 @@ def get(
 	key, # type: str
 
 	# common template values
-	projectdir='',
-	step='',
-	version=1, # type: int|str|None
-	ext='',
-	extra='',
+	projectdir=_NONE, # type: str|None|_NonetyNone
+	rootdir=_NONE, # type: str|None|_NonetyNone
+	step=_NONE, # type: str|None|_NonetyNone
+	version=_NONE, # type: int|str|None|_NonetyNone
+	ext=_NONE, # type: str|None|_NonetyNone
+	extra=_NONE, # type: str|None|_NonetyNone
 
 	# assset values
-	asset='',
-	type='',
-	variant='default',
+	asset=_NONE, # type: str|None|_NonetyNone
+	type=_NONE, # type: str|None|_NonetyNone
+	variant=_NONE, # type: str|None|_NonetyNone
 
-	# seq/shot values
-	seq='',
-	shot='',
-	layer='main',
-	aov='beauty',
-	frame=None, # type: int|None
+	# sequence/shot values
+	seq=_NONE, # type: str|None|_NonetyNone
+	shot=_NONE, # type: str|None|_NonetyNone
+	layer=_NONE, # type: str|None|_NonetyNone
+	aov=_NONE, # type: str|None|_NonetyNone
+	framenum=_NONE, # type: int|str|None|_NonetyNone
+	frame=_NONE, # type: int|str|None|_NonetyNone # alias for `framenum`
 
 	# non-template stuff
 	path_only=True,
@@ -611,19 +687,23 @@ def get(
 	# template2023, it will be confusing as hell to have both arguments
 	# available above.
 
+	LOG.debug('Processing template.get')
+	from . import template_load # avoid circular
+
 	if kwargs.get('variation'):
 		# Backwards compatibility hack to make this work with Qload/Qshot
 		# will be removed no later than February 10 2023, for realz!
-		# Edit: Will be removed September 2023, promise!
 		variant = kwargs.pop('variation')
-
 
 	kwargs.update(**locals())
 	[kwargs.pop(k) for k in ('key', 'kwargs', 'template', 'template_text',
 							 'path_only', 'strict')]
 
-	from . import template_load # avoid circular
-
+	# Remove _NONE instances from kwargs
+	for k in [x for x in kwargs.keys()]:
+		if kwargs[k] == _NONE:
+			LOG.debug('Removing unused arg `%s`', k)
+			kwargs.pop(k)
 
 	if template_text:
 		# User passed a custom template as text, so use that instead of
@@ -635,7 +715,7 @@ def get(
 		template_instance = template # type: Template
 	else:
 		load_result = template_load.get_template(template, cached)
-		assert isinstance(load_result, Template)
+		assert isinstance(load_result, Template), 'Template load failed'
 		template_instance = load_result
 
 	result = template_instance[key] # type: TemplateEntry
@@ -645,9 +725,10 @@ def get(
 		# `filetype_defaults` entry. It is rather hard to always pass the
 		# correct file extension, as the caller (Qshot, Qload etc) has no way of
 		# knowing what the default file type for various steps should be
-		filetypes = template_instance.filetype_defaults.get(key, {})
-		kwargs['ext'] = filetypes.get(step, filetypes.get('default'))
-
+		filetypes = template_instance.filetype_defaults.get(key, {}) # type: ignore
+		default_ext = filetypes.get(step, filetypes.get('default'))
+		if default_ext:
+			kwargs['ext'] = default_ext
 
 	result.path = result.format(secret_debug_hack='foo-barf', **kwargs)
 

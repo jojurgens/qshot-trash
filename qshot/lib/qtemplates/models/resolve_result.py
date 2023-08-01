@@ -1,8 +1,9 @@
-from qshot.lib.qtemplates import util
-from qshot.lib.qtemplates.exceptions import ResolvePathError
+from .. import util
+from ..exceptions import ResolvePathError
 
 
 class ResolveKeys:
+	rootdir = '<rootdir>'
 	asset = '<asset>'
 	type = '<type>'
 	step = '<step>'
@@ -10,6 +11,17 @@ class ResolveKeys:
 	version = '<version>'
 	extra = '<extra>'
 	ext = '<ext>'
+	seq= '<seq>'
+	shot= '<shot>'
+	layer = '<layer>'
+	frame = '<frame>'
+	aov = '<aov>'
+	eye = '<eye>'
+
+
+class ResolveType:
+	file = 'file'
+	directory = 'directory'
 
 
 class ResolveResult(object):
@@ -19,22 +31,22 @@ class ResolveResult(object):
 	def __repr__(self):
 		return '{cls}({vars})'.format(
 			cls=self.__class__.__name__,
-			vars=vars(self)
+			vars=', '.join(['{}={}'.format(x, repr(y)) for x, y in vars(self).items()])
 		)
 
 
 class AssetResolveResult(ResolveResult):
 	def __init__(
-			self,
-			projectname, # type: str
-			projectdir=None, # type: str|None
-			asset=None, # type: str|None
-			typ=None, # type: str|None
-			step=None, # type: str|None
-			variant=None, # type: str|None
-			version=None, # type: str|None
-			extra=None, # type: str|None
-			ext=None # type: str|None
+		self,
+		projectname, # type: str
+		projectdir=None, # type: str|None
+		asset=None, # type: str|None
+		typ=None, # type: str|None
+		step=None, # type: str|None
+		variant=None, # type: str|None
+		version=None, # type: str|None
+		extra=None, # type: str|None
+		ext=None # type: str|None
 	):
 		super(AssetResolveResult, self).__init__()
 
@@ -200,6 +212,109 @@ class AssetResolveResult(ResolveResult):
 			self.version == o.version and
 			self.extra == o.extra and
 			self.ext == o.ext
+		)
+
+	def __ne__(self, o):
+		return not self.__eq__(o)
+
+
+class FootageResolveResult(ResolveResult):
+	def __init__(
+		self,
+		projectname, # type: str
+		projectdir, # type: str
+		seq, # type: str
+		shot=None, # type: str|None
+		step=None, # type: str|None
+		resolve_type=ResolveType.directory
+	):
+		super(FootageResolveResult, self).__init__()
+
+		self.projectname = projectname
+		self.projectdir = projectdir
+		self.seq = seq
+		self.shot = shot
+		self.step = step
+		self.resolve_type = resolve_type
+
+	@property
+	def sequence(self):
+		'''Alias for `self.seq`'''
+		return self.seq
+
+	def __eq__(self, o):
+		if not isinstance(o, type(self)):
+			return False
+
+		return bool(
+			self.resolve_type == o.resolve_type and
+			self.projectname == o.projectname and
+			self.projectdir == o.projectdir and
+			self.seq == o.seq and
+			self.shot == o.shot and
+			self.step == o.step
+		)
+
+	def __ne__(self, o):
+		return not self.__eq__(o)
+
+
+class ProductResolveResult(ResolveResult):
+	def __init__(
+		self,
+		resolve_type, # type: str
+		rootdir, # type: str
+		seq, # type: str
+		shot, # type: str
+		step, # type: str
+		layer, # type: str
+		version, # type: str
+		extra=None, # type: list[str|None]|None
+		frame=None, # type: int|str|None
+		ext=None # type: str|None
+	):
+		super(ProductResolveResult, self).__init__()
+
+		self.resolve_type = resolve_type
+		self.rootdir = rootdir
+		self.seq = seq
+		self.shot = shot
+		self.step = step
+		self.layer = layer
+		self.version = version
+		self.ext = ext
+		self.frame = int(frame) if frame is not None else frame
+
+		if extra:
+			self.extra = [x.strip('-') for x in extra if x]
+		else:
+			self.extra = []
+
+	@property
+	def sequence(self):
+		'''Alias for `self.seq`'''
+		return self.seq
+
+	@property
+	def framenum(self):
+		'''Alias for `self.frame`'''
+		return self.frame
+
+	def __eq__(self, o):
+		if not isinstance(o, type(self)):
+			return False
+
+		return bool(
+			self.resolve_type == o.resolve_type and
+			self.rootdir == o.rootdir and
+			self.seq == o.seq and
+			self.shot == o.shot and
+			self.step == o.step and
+			self.layer == o.layer and
+			self.version == o.version and
+			self.ext == o.ext and
+			self.frame == o.frame and
+			set(self.extra) == set(o.extra)
 		)
 
 	def __ne__(self, o):

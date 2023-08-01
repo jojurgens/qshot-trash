@@ -25,7 +25,7 @@
 	Path(u'C:/movie/asset/animals/dog')
 
 """
-from __future__ import absolute_import
+# from __future__ import absolute_import
 
 from . import config
 from . import resolve
