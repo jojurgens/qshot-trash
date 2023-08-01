@@ -1,11 +1,7 @@
 # -*- coding: utf-8-*-
 
-try:
-	import qtemplates
-except:
-	from qshot.lib import qtemplates
-
 from qshot.qt import QtGui
+from qshot.lib import qtemplates
 from qshot.filesys.create_files import create_mayafile_from_template
 
 def create_variation(widget, sourcefile, source_variation, step=''):
