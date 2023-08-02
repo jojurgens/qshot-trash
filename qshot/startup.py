@@ -515,9 +515,38 @@ def create_demo_project(name='demo_project'):
 		return data['project']
 
 
+def save_hostinfo(parent=None, gui=False):
+	from qshot.qt.QtCore import QProcess
+
+
+	args = [_qshot_bootstrap.PACKAGE_ROOT + '/scripts/save_hostinfo.py']
+	if gui:
+		args.append('-qshot_gui')
+
+	print(_qshot_bootstrap.PYTHON + ' ' + ' '.join(args))
+	process = QProcess(parent)
+	process.start(_qshot_bootstrap.PYTHON, args)
+
+def _set_last_used_qshot(force=False):
+	from qshot.sql.helpers import execute_query
+	puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % _qshot_bootstrap.HOSTNAME)
+
+	def set_value(column, value):
+		statement = (
+			"UPDATE Computer set %s='%s' WHERE id=%i"
+			) % (column, value, puter[0]['id'])
+		print('qshot.startup._set_last_used_qshot(): ' + statement)
+		execute_query(statement)
+
+	set_value(
+		'qshot_last_launchtime_maya',
+		dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+		)
+	set_value('qshot_last_launch_maya', _qshot_bootstrap.__version__)
+
+
 if __name__=='__main__':
 	get_environment()
 	usr = LoggedInUser
 	print('usr.name          ', LoggedInUser.shortname)
 	print('usr.id            ', LoggedInUser.id)
-	print('usr.user.shortname', LoggedInUser.user.shortname)

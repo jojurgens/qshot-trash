@@ -266,3 +266,7 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
+
+if EXECUTABLE=='maya':
+	from .startup import _set_last_used_qshot
+	_set_last_used_qshot()
