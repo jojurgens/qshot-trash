@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.6-beta2'
+__version__ = '3.11.6-beta3'
 
 
 try:
@@ -74,23 +74,23 @@ def global_argparse(groups='all', name='', experimental=False):
 	    QShot Gui:
 	      -style {dark, light}   Gui only. What Qt style to use.
 	      -qt {pyqt4, pyqt5, pyside, pyside2}
-	    						Gui only, Choose which Qt wrapper to use. Qshot will
+	                            Gui only, Choose which Qt wrapper to use. Qshot will
 	                            select PySide2 automatically when running in Maya,
 	                            Nuke, Rv, etc. If PyQt4 can't be found, it will fall
 	                            back to PySide2, then PyQt5
 
 	    Database:
 	      -database DATABASE    Specify database url - eg
-	    						mysql://user:password@server:3306/databasename
+	                            mysql://user:password@server:3306/databasename
 	      -testdb               Use the standard test database - currently qshot4_dev
 	      -sqlite               Run Qshot with Sqlite. By default, this uses an in-
-	    						memory database, unless -sqlite_file is passed as
-	    						well.
+	                            memory database, unless -sqlite_file is passed as
+	                            well.
 	      -sqlite_file SQLITE_FILE
-	    						Path to an Sqlite file to use when -sqlite is passed
-	    						as well.' If '.', use default db file in Qshot root
-	    						folder.'' If file not not exist, it will be created
-	    						and the schema will be initialized.
+	                            Path to an Sqlite file to use when -sqlite is passed
+	                            as well.' If '.', use default db file in Qshot root
+	                            folder.'' If file not not exist, it will be created
+	                            and the schema will be initialized.
 	      -create_demo_project
 
 	    Logging:
@@ -99,9 +99,9 @@ def global_argparse(groups='all', name='', experimental=False):
 	      -logwindow
 	      -loglevel {NAG,DEBUG,INFO,WARN}
 	      -coverage             Run with Coverage. Output is saved to main Qshot
-	    						folder unless -coverage_path is given. Note that this
-	    						must be implemented manually in each script that wants
-	    						to use Coverage.
+	                            folder unless -coverage_path is given. Note that this
+	                            must be implemented manually in each script that wants
+	                            to use Coverage.
 
 	"""
 	from qshot.qsix import basestring
@@ -273,7 +273,7 @@ PACKAGE_ROOT = os.path.dirname(__file__)
 __deploy__ = 'unknown'
 try:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
-	import qshot_deploy as deploy_config
+	import qshot_deploy as deploy_config # type: ignore
 	sys.path.pop(0)
 	for _k in deploy_config._QSHOT_3_DEPLOYS:
 		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
@@ -310,7 +310,9 @@ def set_sys_path():
 	if __started__:
 		return
 
-	if 'qshot'+'-4' in __file__ and (os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')=='1'):
+	if 'qshot' + '-4' in __file__ and (
+	    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
+	    ):
 		# Don't do anything here. All paths should have been set by main QShot already
 		import _qshot_bootstrap
 		if not _qshot_bootstrap._STARTED:
@@ -403,6 +405,8 @@ def _get_executable():
 	return EXECUTABLE
 EXECUTABLE = _get_executable()
 
+PYTHON  = 'C:/python27/python.exe'  if os.name=='nt' else sys.executable
+PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
 
 # Need a way to check if machine is on Qvisten VPN - but for now, just hack it
 if HOSTNAME == 'desktop-28rhs0m':
@@ -451,7 +455,7 @@ def background_import(no_thread=False):
 	"""
 	Import Qshot and Qload in a QThread, for slightly faster loading in Maya. ::
 
-	   from qshot.qt import QtGui
+       from qshot.qt import QtGui
        qapp = QtGui.QApplication([])
        import _qshot_bootstrap
        _qshot_bootstrap.background_import()
@@ -500,15 +504,22 @@ def background_import(no_thread=False):
 			#print('Qshot background import - API CONNECT: {0:<5} {1:<5}'
 			#       .format(str(round(time.time()-self.tm,3)).rjust(5),
 			#               '(%s)'%round(time.time()-self.tm_total,3)))
-            #
-			print('Qshot background import - TOTAL TIME: {1:<5}'
-			       .format(str(round(time.time()-self.tm,3)).rjust(5),
-			               '(%s)'%round(time.time()-self.tm_total,3)))
+			#
+			print(
+			    'Qshot background import - TOTAL TIME: {1:<5}'.format(
+			        str(round(time.time() - self.tm, 3)).rjust(5),
+			        '(%s)' % round(time.time() - self.tm_total, 3),
+			    )
+			)
 
 		def _print_time(self, x):
-			print('Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
-			                                         '(%s)'%round(time.time()-self.tm_total,3),
-			                                         x))
+			print(
+			    'Qshot background import: {0:<5} {1:<5} {2}'.format(
+			        str(round(time.time() - self.tm, 3)).rjust(5),
+			        '(%s)' % round(time.time() - self.tm_total, 3),
+			        x,
+			    )
+			)
 			#time.sleep(5)
 			self.tm = time.time()
 
@@ -532,7 +543,7 @@ def setup_logging(level=0,
 	if not level and '-logging' in sys.argv:
 		# SYS.ARGV DISABLED! @93483027u
 		try:
-			level = PargArse.get('logging', int, 0)
+			level = simple_argparse().get('logging', int, 0)
 		except:
 			import qshot
 			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
@@ -547,15 +558,15 @@ def setup_logging(level=0,
 
 		if stdout_to_logger:
 			# Redirect printing to logger - this is mainly to help us locate
-			# print statements we can\t find the source of
+			# print statements we can't find the source of
 			sys._original_sys_stdout = sys.stdout
 			sys.stdout = loggers.getLogger('qshot.PRINT')
 
 		if add_stdout_handler:
-			loggers.addStdoutHandler(logger='qshot',
-			                          format_template = format_template or loggers._FORMATTING_TEMPLATE)
-
-	#loggers.QSHOT_LOGGER.critical('CLEAR_LOG')
+			loggers.addStdoutHandler(
+			    logger = 'qshot',
+			    format_template = format_template or loggers._FORMATTING_TEMPLATE,
+			)
 	return level
 
 def setup_test_environment(username='', sqlite=True):
@@ -608,8 +619,10 @@ def bootstrap_sqalchemy():
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings
 	annoying_warning = 'Unicode type received non-unicode bind param value'
-	if not ('SRE_Pattern' in str(warnings.filters[0][1])
-		        and warnings.filters[0][1].pattern == annoying_warning):
+	if not (
+	    'SRE_Pattern' in str(warnings.filters[0][1])
+	    and warnings.filters[0][1].pattern == annoying_warning
+	    ):
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	_BOOTSTRAPPED_SQL = True
 

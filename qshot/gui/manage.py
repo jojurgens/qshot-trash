@@ -43,10 +43,11 @@ def launch(parent = None,
 		   errorlogger = '',
 		   panel = False
 		   ):
-	if splashscreen is None and 'python' in qshot.EXECUTABLE:
-		x = _showSplashScreen() # must bind QApp or Qt croaks
-
 	global QSHOT_APP_WINDOW
+
+	if splashscreen is None and 'python' in qshot.EXECUTABLE:
+		# must bind QApp to a local variable here, or Qt croaks
+		x = _showSplashScreen() # type: ignore
 
 	if not projectname:
 		if qshot.EXECUTABLE=='maya':
@@ -54,8 +55,8 @@ def launch(parent = None,
 			projectname = os.getenv('PROJECTNAME', '')
 		else:
 			projectname = ARGS.project or os.getenv('PROJECTNAME', '')
-	if not page:
-		page = ARGS.page
+
+	page = page or ARGS.page
 
 	if SINGLE_INSTANCE and QSHOT_APP_WINDOW:
 		# We normally only allow one instance of the gui
@@ -66,7 +67,7 @@ def launch(parent = None,
 		return _showInNuke()
 
 	qshot.qt._patch_qt_logging()
-	qshot.qt._patch_qsettings()
+	#qshot.qt._patch_qsettings()
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc
@@ -77,9 +78,11 @@ def launch(parent = None,
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	app = qshot.application.QshotApp(widget=parent,
-									 id_2018=(qshot.__id2__, 'QshotWindow'),
-									 errorlogger=errorlogger)
+	app = qshot.application.QshotApp(
+		widget = parent,
+		id_2018 = (qshot.__id2__, 'QshotWindow'),
+		errorlogger = errorlogger
+	)
 
 	# Initialize the gui
 	if splashscreen:
@@ -92,10 +95,7 @@ def launch(parent = None,
 	# This should be done as early as possible in the app's life cycle
 	qshot.LoggedInUser._get_user()
 
-	gui = main.QshotWindow(parent=parent,
-						   app=app,
-						   projectname=projectname,
-						   page=page)
+	gui = main.QshotWindow(parent, app, projectname, page)
 	app.global_config = gui.config_global
 
 	app.window = gui
@@ -114,15 +114,19 @@ def launch(parent = None,
 	if show:
 		gui.show()
 
-	if qshot.HOSTNAME != 'stAsjon109':
+	if qshot.HOSTNAME != 'stasjon109':
 		msg = 'Started QShot %s' % qshot.__version__
 		if sys.platform!='win32':
 			msg += (' (mac)')
-		qshot.report_message(msg, 'debug',
-							 extra_data={
-								 'user': qshot.USERNAME,
-								 'version': qshot.__version__,
-								 'python': sys.version.split(' ')[0]})
+
+		qshot.report_message(
+			msg, 'debug',
+			extra_data = {
+				'user': qshot.USERNAME,
+				'version': qshot.__version__,
+				'python': sys.version.split(' ')[0],
+			},
+		)
 
 	return app, gui
 
