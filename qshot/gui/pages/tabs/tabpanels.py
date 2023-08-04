@@ -135,15 +135,19 @@ class QloadTab(PagePanel):
 		else:
 			self.content = window.groupedView
 		window.sidebar.hide()
-		if getattr(window.fileList, 'bottomPane', None):
+		try:
 			window.fileList.bottomPane.hide()
-		if hasattr(self.qloadWindow.fileList, 'gui'):
-			self.qloadWindow.fileList.gui.page_layout.mainSplitter_contentRight.hide()
+			window.fileList.gui.page_layout.mainSplitter_contentRight.hide()
+		except:
+			pass
 		self.addWidget(window.centralWidget())
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		self.qloadWindow.app.megaRefactorMethod('entitiesSelected',
-		                                        {'entities': parentPageData})
+		qlapp = self.qloadWindow.app
+		qlapp.set_context(
+		    entities=self.HACKSHIT_EntityTabWidget_Page.entities(),
+		    current_entities = parentPageData
+		)
 
 
 class SeqList_on_AssPage(PagePanel):

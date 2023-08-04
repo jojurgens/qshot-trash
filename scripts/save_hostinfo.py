@@ -158,18 +158,33 @@ def set_value(column, value, sql=False):
 
 		execute_query(statement)
 
+def set_last_used_qshot(force=False):
+	print(';set_last_used_qshot', sys.argv)
+	if '-qshot_gui' in sys.argv or force:
+		set_value(
+			'qshot_last_launchtime',
+			dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+		)
+		set_value('qshot_last_launch', qshot.__version__)
+	elif '-executable' in sys.argv:
+		print('SET MAYA PUSS')
+		set_value(
+			'qshot_last_launchtime_maya',
+			dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+			sql = True
+		)
+		set_value('qshot_last_launch_maya', qshot.__version__, sql=True)
+
 ERRORS = []
 def run():
 	if VERBOSITY:
 		print('')
-	# get_envvar_paths Must run as logged in user for this to make sense. Better to use Qtray maybe
+
 	failed = False
 	for func in (
-		get_qshot_version,
-				 get_rv_version,
-				 get_python_deploy,
-				 get_maya_version,
-				 get_logged_in_user): # get_envvar_paths,  get_logged_in_user,
+		get_qshot_version, get_rv_version, get_python_deploy,
+		get_maya_version, get_logged_in_user, set_last_used_qshot
+		):
 		if DEV or MAC:
 			func()
 		else:
@@ -185,19 +200,8 @@ def run():
 	except Exception as err:
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
-		failed = True
+		failed = True2
 
-	if '-qshot_gui' in sys.argv:
-		try:
-			set_value(
-				'qshot_last_launchtime',
-				dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-			)
-			set_value('qshot_last_launch', qshot.__version__)
-		except Exception as err:
-			ERRORS.append(_get_traceback())
-			print('set_value(qshot_last_launch) failed:\n%s' % err)
-			failed = True
 
 	if failed:
 		print('Could not save Qshot deploy info to database. Not important, but tell Jo if you keep seeing this error')

@@ -12,26 +12,39 @@ REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
-from _qshot_bootstrap import (__version__, __doc_version__,
-							  __major_version__, __deploy__, deploy_config,
-                              USERNAME, HOSTNAME, EXECUTABLE, DEV, DEV2022, DEBUGMODE,
-                              __id__,  __id2__,
-                              ROOT, PACKAGE_ROOT, VENDOR_DIR,
-                              LOCATION as _LOCATION,
-							  GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
-							  MAC as _MAC,
-							  FAKE_MAC as _FAKE_MAC)           # type: ignore
+from _qshot_bootstrap import (
+    __version__, __doc_version__, __major_version__,
+    __deploy__, deploy_config,
+    USERNAME, HOSTNAME,
+    DEV, DEV2022, DEBUGMODE,
+    EXECUTABLE,
+    __id__,  __id2__,
+    ROOT, PACKAGE_ROOT, VENDOR_DIR,
+    LOCATION as _LOCATION,
+    GUI_STYLE as _GUI_STYLE,
+    KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
+    MAC as _MAC,
+    FAKE_MAC as _FAKE_MAC,
+    PYTHON as _PYTHON,
+    PYTHONW as _PYTHONW
+) # type: ignore
+
 __detailed_version__ = __version__ # backwards compatibility hack
 
 from . import startup as _startup                                              # type: ignore
 from .startup import LoggedInUser, get_environment                             # type: ignore
 from .core import get_app, connect_app                                         # type: ignore
-from .core.support import (STORAGE, storage, PRINT, _entity_hash,
-						   _NO_VALUE, NULL)                                    # type: ignore
+from .core.support import (
+    STORAGE, storage,
+    PRINT, _entity_hash,
+    _NO_VALUE, NULL
+)                                                                              # type: ignore
 from .lib.qpath import Path, PathStr                                           # type: ignore
-from .lib.qdebug import (wing, refresh, report_message, report_exception,
-						 RAISE_HELL, catch_errors)                             # type: ignore
+from .lib.qdebug import (
+    wing, refresh,
+    report_message, report_exception,
+    RAISE_HELL, catch_errors
+)                                                                              # type: ignore
 
 if DEBUGMODE:
 	from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
@@ -56,6 +69,7 @@ def database_config():
 		_database_config = DatabaseConfig()
 	return _database_config
 
+
 _startup.startup()
 del _startup
 
@@ -66,7 +80,7 @@ _PY3_ERRORS = []
 _PY3_SQA_ERRORS = []
 
 if _sys.version_info.major==3:
-	from typing import TYPE_CHECKING # type: bool # type: ignore
+	from typing import TYPE_CHECKING  # type: ignore
 else:
 	# typing module is missing from at least some Maya and Nuke versions
 	TYPE_CHECKING = False
@@ -86,6 +100,7 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 _DETAILPANEL_DEBUG = True
+
 
 class _debughelpers:
 	DETAIL_PANEL = ''
@@ -122,10 +137,6 @@ from .core import (connect_to_app2, connect_app2018)                           #
 from . import constants                                                        # type: ignore
 from . import constants as C                                                   # type: ignore
 
-#-------------------------------------------------------------------------------
-
-_PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else _sys.executable
-_PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else _sys.executable
 
 # =============================================================================
 
@@ -137,6 +148,7 @@ def launch(*args, **kwargs):
 	return app, window
 qshot = launch
 
+
 def qload(): # deprecate
 	from . import startup
 	startup.startup()
@@ -145,14 +157,22 @@ def qload(): # deprecate
 	return qload.launch.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
-	kwargstring = (', **%s'%kwargs) if kwargs else ''
-	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
-	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
-	      "import qshot;qshot.snapshot()")
+	msg = (
+		u"import qshot; qshot.snapshot(sourcefile='{file}', gui={gui}{args})"
+		.format(
+				file=sourcefile.replace('\\', '/'), 
+				gui=gui, 
+				args=(u', **%s' % kwargs) if kwargs else ''
+		)
+	)
+	PRINT(msg, error_text="import qshot;qshot.snapshot()")
+	
 	import qsnap.snapshot as snap
+	import _qshot_bootstrap as bs
+
 	reload(snap)
 	snap.refresh()
-	import _qshot_bootstrap as bs
+
 	if bs._IS_MAYA:
 		import pymel.all as p
 		sourcefile = p.sceneName()
@@ -163,6 +183,7 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
 from . import loggers
+
 class Command(object):
 	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
@@ -209,8 +230,9 @@ class Command(object):
 		self.__log.warning('')
 		if self.parent and message:
 			from qshot.qt import QtGui
-			QtGui.QMessageBox.warning(self.parent, 'Warning',
-			                          message, QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(
+                self.parent, 'Warning', message, QtGui.QMessageBox.Ok
+            )
 		"""
 		if level=='info':
 			QtGui.QMessageBox.information(self.parent, title or 'Qshot',
@@ -242,7 +264,6 @@ class Command(object):
 		if self.parent and message:
 			box(self.parent, title, message, QtGui.QMessageBox.Ok)
 
-
 	def report(self, message='', level='info', **extra_data):
 		self.__log.debug('%s %s' % (level, message))
 		message = message or self.__class__.__name__
@@ -267,3 +288,7 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
+
+if EXECUTABLE=='maya':
+	from .startup import _set_last_used_qshot
+	_set_last_used_qshot()

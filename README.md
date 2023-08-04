@@ -3,17 +3,13 @@ qshot
 
 Now with new and better bugs
 
-#3.12.0-beta1
-* New refactored ProjectFiles that use QTemplates
-* QLoad tidyness
-* QLoad 5 beta backported from QShot 4
 
-
-#3.12.0
+#3.12.0-beta
 * Mega ProjectPaths refactor
-* QLoad: Lots of fixes; the rest will be done in QShot 4/QLoad 5
+* QLoad: Lots of fixes; the rest will be done in QLoad 5
   - Show old and new gui in split or tabs
   - Main Explorer panel
+  - QLoad 5 beta backported from QShot 4
 
 ##3.11.6
 * Qload fixes:

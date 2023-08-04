@@ -97,7 +97,7 @@ class Header(qtw.QWidget):
 		    lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
 
 		self.ui.userCombo._setupLoginButton()
-		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
 			self.ui.userCombo._setupLoginButton(hohey=True)
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)

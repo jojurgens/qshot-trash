@@ -58,6 +58,7 @@ if __name__=='__main__':
 SAVED_NEW = []
 import os
 import re
+from qshot.qsix	import basestring, unicode
 from qshot import Path
 import qshot.lib.qpath
 import qshot.thumbnail

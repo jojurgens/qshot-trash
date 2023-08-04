@@ -40,7 +40,7 @@ MANUAL_MAP = {
 
 MAPPING = {
 	#('name', 'name'),
-	('state', 'status'),
+	#('state', 'status'),
 	('brand', 'brand'),
 	('campaign', 'campaign'),
 	#('fps', 'fps'),
