@@ -14,9 +14,10 @@ import datetime as dt
 ##print('[qshot_command.py] sys.argv: ' + ' '.join(sys.argv))
 
 def _import_hacks():
-	here = os.path.dirname(__file__)
-	if '/' not in here.replace('\\', '/'):
-		here = os.path.dirname(os.getcwd())
+	if '/' not in __file__ and '\\' not in __file__ and os.curdir=='.':
+		here = os.path.abspath('.')
+	else:
+		here = os.path.dirname(__file__)
 
 	qshot_root = os.path.dirname(here)
 	deploy_root = os.path.dirname(qshot_root)
@@ -25,7 +26,8 @@ def _import_hacks():
 	return  qshot_root
 
 _qshotpath = _import_hacks()
-import qshot_deploy as qs
+
+import qshot_deploy as qs # type: ignore
 from qshot.qsix import unicode, basestring, raw_input
 
 def _hello(*x):
@@ -54,16 +56,21 @@ for _k, _v in COMMANDS.items():
 
 
 def command_help(arg_error=False):
-	if not arg_error and sys.argv[1] not in ('help','h', '-h','-help','--h','--help', '?'):
+	if not arg_error and sys.argv[1] not in (
+		'help', 'h', '-h', '-help', '--h','--help', '?'
+		):
 		return True
 
 	print('-'*80)
 	if arg_error:
 		print('\nERROR:\nMissing argument\n\n')
 	print('Use the qshot command with any of the following arguments:\n')
-	args = sorted([k for k, v in COMMANDS.items()
-	               if not str(v).startswith('http')])
-	print('    ' + '\n    '.join(sorted(COMMANDS.keys())))
+	commands = [k for k, v in COMMANDS.items() if not str(v).startswith('http')]
+	commands.extend([
+		'maintenance', 'activities', 'snapshot', 'snapshot_history',
+		'resolve_path', 'save_hostinfo'
+	])
+	print('    ' + '\n    '.join(sorted(commands)))
 	print('For example, use `qshot gui` to show the main Qshot window')
 	print('Use -h for additional help info about each command')
 
@@ -88,17 +95,19 @@ def _bootstrap_qload():
 		sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
 
 def snapshot():
-	_bootstrap_qload()
-	import qsnap.snapshot as snapshot
-	snapshot.main(sys.argv[2])
+	if r'S:\pipeline\qscripts\qsnap\qsnap-dev' not in sys.path:
+		sys.path.append(r'S:\pipeline\qscripts\qsnap\qsnap-dev')
+	from qsnap import snapshot # type: ignore
+	if len(sys.argv)==1:
+		print('No file path provided')
+		sys.exit(1)
+	snapshot.main(sys.argv[2], dialog=True)
 
 def snapshot_history(path=''):
-	_bootstrap_qload()
 	import _init_qt, _qshot_bootstrap
 	splash = _init_qt._show_splashscreen("snapshot_history.png")
-	if _qshot_bootstrap._PACKAGES_DIR not in sys.path:
-		sys.path.append(_qshot_bootstrap._PACKAGES_DIR)
-	import qload.gui.publishevents_panel as panel
+	import qshot
+	import qload.gui.publishevents_panel as panel # type: ignore
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 
