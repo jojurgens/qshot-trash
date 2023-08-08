@@ -351,8 +351,10 @@ class FormWidget(qg.QFrame):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
 
 		if value is None:
-			if isinstance(widget, (qg.QLabel,
-								   qg.QLineEdit)):
+			if hasattr(widget, 'setValue2023'):
+				# Project>department combo only for now
+				widget.setValue2023(value)
+			elif isinstance(widget, (qg.QLabel, qg.QLineEdit)):
 				widget.setText('')
 			elif isinstance(widget, qg.QComboBox):
 				if widget.lineEdit():
@@ -379,6 +381,9 @@ class FormWidget(qg.QFrame):
 			else:
 				if self.schema[name]['type'] in ('Integer', 'TinyInt', 'Float'):
 					value = str(value)
+				if hasattr(widget, 'setValue2023'):
+					# Project>department combo only for now
+					widget.setValue2023(value)
 				qth.setComboValue(widget, value, blockSignals=None, addMissing=True)
 		else:
 			qth.setValue2(widget, value)

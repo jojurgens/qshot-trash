@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(801, 864)
+		Form.resize(801, 957)
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
@@ -30,7 +30,7 @@ class Ui_Form(object):
 		self.scrollArea_2.setObjectName(_fromUtf8("scrollArea_2"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 781, 844))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 781, 937))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -98,8 +98,8 @@ class Ui_Form(object):
 		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
 
 		self.box1 = QtGui.QFrame(self.tab)
-		self.box1.setMinimumSize(QtCore.QSize(0, 260))
-		self.box1.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.box1.setMinimumSize(QtCore.QSize(0, 0))
+		self.box1.setMaximumSize(QtCore.QSize(16777215, 350))
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -115,24 +115,64 @@ class Ui_Form(object):
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setContentsMargins(6, -1, -1, -1)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
 		self.formLayout_5 = QtGui.QFormLayout()
 		self.formLayout_5.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_5.setObjectName(_fromUtf8("formLayout_5"))
 
+		self.l_name = QtGui.QLabel(self.box1)
+		self.l_name.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_name.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name.setObjectName(_fromUtf8("l_name"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_name)
+
+		self.w_name = FormLineEdit(self.box1)
+		self.w_name.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.w_name.setFont(font)
+		self.w_name.setObjectName(_fromUtf8("w_name"))
+		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_name)
+
+		self.l_code = QtGui.QLabel(self.box1)
+		self.l_code.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_code.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_code.setObjectName(_fromUtf8("l_code"))
+		self.formLayout_5.setWidget(1, QtGui.QFormLayout.LabelRole, self.l_code)
+
+		self.w_code = FormLineEdit(self.box1)
+		self.w_code.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.w_code.setFont(font)
+		self.w_code.setObjectName(_fromUtf8("w_code"))
+		self.formLayout_5.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_code)
+
 		self.l_product = QtGui.QLabel(self.box1)
 		self.l_product.setMinimumSize(QtCore.QSize(68, 0))
 		self.l_product.setFocusPolicy(QtCore.Qt.WheelFocus)
 		self.l_product.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_product.setObjectName(_fromUtf8("l_product"))
-		self.formLayout_5.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_product)
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_product)
 
-		self.l_agency = QtGui.QLabel(self.box1)
-		self.l_agency.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_agency.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_agency.setObjectName(_fromUtf8("l_agency"))
-		self.formLayout_5.setWidget(1, QtGui.QFormLayout.LabelRole, self.l_agency)
+		self.w_brand = FormLineEdit(self.box1)
+		self.w_brand.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.w_brand.setFont(font)
+		self.w_brand.setObjectName(_fromUtf8("w_brand"))
+		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_brand)
+
+		self.l_campaign = QtGui.QLabel(self.box1)
+		self.l_campaign.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_campaign.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_campaign.setObjectName(_fromUtf8("l_campaign"))
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_campaign)
 
 		self.w_campaign = FormLineEdit(self.box1)
 		self.w_campaign.setMinimumSize(QtCore.QSize(0, 25))
@@ -142,43 +182,24 @@ class Ui_Form(object):
 		self.w_campaign.setFont(font)
 		self.w_campaign.setText(_fromUtf8(""))
 		self.w_campaign.setObjectName(_fromUtf8("w_campaign"))
-		self.formLayout_5.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_campaign)
+		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_campaign)
 
-		self.l_name = QtGui.QLabel(self.box1)
-		self.l_name.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_name.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name.setObjectName(_fromUtf8("l_name"))
-		self.formLayout_5.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_name)
+		self.l_agency = QtGui.QLabel(self.box1)
+		self.l_agency.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_agency.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_agency.setObjectName(_fromUtf8("l_agency"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.l_agency)
 
-		self.w_name = FormLineEdit(self.box1)
-		self.w_name.setMinimumSize(QtCore.QSize(0, 25))
-
-		font = QtGui.QFont()
-		font.setPointSize(9)
-		self.w_name.setFont(font)
-		self.w_name.setObjectName(_fromUtf8("w_name"))
-		self.formLayout_5.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_name)
-
-		self.l_code = QtGui.QLabel(self.box1)
-		self.l_code.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_code.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_code.setObjectName(_fromUtf8("l_code"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_code)
-
-		self.w_code = FormLineEdit(self.box1)
-		self.w_code.setMinimumSize(QtCore.QSize(0, 25))
-
-		font = QtGui.QFont()
-		font.setPointSize(9)
-		self.w_code.setFont(font)
-		self.w_code.setObjectName(_fromUtf8("w_code"))
-		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_code)
+		self.w_agency = QtGui.QLineEdit(self.box1)
+		self.w_agency.setMinimumSize(QtCore.QSize(0, 25))
+		self.w_agency.setObjectName(_fromUtf8("w_agency"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_agency)
 
 		self.l_year = QtGui.QLabel(self.box1)
 		self.l_year.setMinimumSize(QtCore.QSize(68, 0))
 		self.l_year.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_year.setObjectName(_fromUtf8("l_year"))
-		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.l_year)
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.LabelRole, self.l_year)
 
 		self.w_year = FormComboBox(self.box1)
 		self.w_year.setMinimumSize(QtCore.QSize(0, 25))
@@ -196,34 +217,37 @@ class Ui_Form(object):
 		self.w_year.addItem(_fromUtf8(""))
 		self.w_year.addItem(_fromUtf8(""))
 		self.w_year.addItem(_fromUtf8(""))
-		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_year)
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.FieldRole, self.w_year)
 
-		self.w_brand = FormLineEdit(self.box1)
-		self.w_brand.setMinimumSize(QtCore.QSize(0, 25))
+		self.w_department = DepartmentCombo(self.box1)
+		self.w_department.setMinimumSize(QtCore.QSize(0, 25))
+		self.w_department.setEditable(True)
+		self.w_department.setObjectName(_fromUtf8("w_department"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_department)
 
-		font = QtGui.QFont()
-		font.setPointSize(9)
-		self.w_brand.setFont(font)
-		self.w_brand.setObjectName(_fromUtf8("w_brand"))
-		self.formLayout_5.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_brand)
+		self.l_department = QtGui.QLabel(self.box1)
+		self.l_department.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_department.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_department.setObjectName(_fromUtf8("l_department"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.l_department)
 		self.verticalLayout_2.addLayout(self.formLayout_5)
 
 		self.formLayout_3 = QtGui.QFormLayout()
 		self.formLayout_3.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_3.setObjectName(_fromUtf8("formLayout_3"))
 
-		self.xlb_12 = QtGui.QLabel(self.box1)
-		self.xlb_12.setMinimumSize(QtCore.QSize(68, 0))
-		self.xlb_12.setWhatsThis(_fromUtf8(""))
-		self.xlb_12.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.xlb_12.setObjectName(_fromUtf8("xlb_12"))
-		self.formLayout_3.setWidget(0, QtGui.QFormLayout.LabelRole, self.xlb_12)
+		self.l_status = QtGui.QLabel(self.box1)
+		self.l_status.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_status.setWhatsThis(_fromUtf8(""))
+		self.l_status.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_status.setObjectName(_fromUtf8("l_status"))
+		self.formLayout_3.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_status)
 
-		self.xlb_4 = QtGui.QLabel(self.box1)
-		self.xlb_4.setMinimumSize(QtCore.QSize(68, 0))
-		self.xlb_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.xlb_4.setObjectName(_fromUtf8("xlb_4"))
-		self.formLayout_3.setWidget(1, QtGui.QFormLayout.LabelRole, self.xlb_4)
+		self.l_project_type = QtGui.QLabel(self.box1)
+		self.l_project_type.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_project_type.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_project_type.setObjectName(_fromUtf8("l_project_type"))
+		self.formLayout_3.setWidget(1, QtGui.QFormLayout.LabelRole, self.l_project_type)
 
 		self.w_project_type = FormComboBox(self.box1)
 		self.w_project_type.setMinimumSize(QtCore.QSize(0, 25))
@@ -268,15 +292,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
@@ -292,9 +316,12 @@ class Ui_Form(object):
 		self.w_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon7, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_status)
+
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.formLayout_3.setItem(3, QtGui.QFormLayout.FieldRole, spacerItem)
 		self.verticalLayout_2.addLayout(self.formLayout_3)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_2)
 
@@ -314,8 +341,8 @@ class Ui_Form(object):
 		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
 		self.verticalLayout_4.addWidget(self.thumbnailButton)
 
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem)
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem1)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_4)
 		self.verticalLayout_8.addWidget(self.box1)
 
@@ -354,7 +381,7 @@ class Ui_Form(object):
 		self.b_path_rrot1_2.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot1_2.setIcon(icon9)
 		self.b_path_rrot1_2.setFlat(True)
 		self.b_path_rrot1_2.setObjectName(_fromUtf8("b_path_rrot1_2"))
@@ -366,7 +393,7 @@ class Ui_Form(object):
 		self.b_path_rrot2_2.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot2_2.setIcon(icon10)
 		self.b_path_rrot2_2.setFlat(True)
 		self.b_path_rrot2_2.setObjectName(_fromUtf8("b_path_rrot2_2"))
@@ -419,6 +446,10 @@ class Ui_Form(object):
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
 		self.groupBox = QtGui.QGroupBox(self.tab)
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.groupBox.setFont(font)
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
@@ -547,6 +578,8 @@ class Ui_Form(object):
 		self.formLayout_4.setObjectName(_fromUtf8("formLayout_4"))
 
 		self.l_id = QtGui.QLabel(self.groupBox_6)
+		self.l_id.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_id.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_id.setObjectName(_fromUtf8("l_id"))
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_id)
 
@@ -556,12 +589,24 @@ class Ui_Form(object):
 		self.formLayout_4.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_id)
 
 		self.l_fm = QtGui.QLabel(self.groupBox_6)
+		self.l_fm.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_fm.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_fm.setObjectName(_fromUtf8("l_fm"))
 		self.formLayout_4.setWidget(1, QtGui.QFormLayout.LabelRole, self.l_fm)
 
 		self.w_fm = FormLineEdit(self.groupBox_6)
 		self.w_fm.setObjectName(_fromUtf8("w_fm"))
 		self.formLayout_4.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_fm)
+
+		self.l_tb = QtGui.QLabel(self.groupBox_6)
+		self.l_tb.setMinimumSize(QtCore.QSize(68, 0))
+		self.l_tb.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_tb.setObjectName(_fromUtf8("l_tb"))
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_tb)
+
+		self.w_tb = FormLineEdit(self.groupBox_6)
+		self.w_tb.setObjectName(_fromUtf8("w_tb"))
+		self.formLayout_4.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_tb)
 		self.horizontalLayout_7.addLayout(self.formLayout_4)
 		self.verticalLayout_3.addWidget(self.groupBox_6)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_3)
@@ -684,22 +729,20 @@ class Ui_Form(object):
 		self.tabWidget.addTab(self.tab, icon11, _fromUtf8(""))
 		self.verticalLayout_7.addWidget(self.tabWidget)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_7.addItem(spacerItem1)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_7.addItem(spacerItem2)
 		self.scrollArea_2.setWidget(self.scrollAreaWidgetContents)
 		self.horizontalLayout_9.addWidget(self.scrollArea_2)
 
 		self.retranslateUi(Form)
 		self.tabWidget.setCurrentIndex(0)
-		self.checkBox.clicked[bool].connect(self.w_start_dateX.setEnabled)
-		self.checkBox_2.clicked[bool].connect(self.w_due_dateX.setEnabled)
-		self.checkBox_2.clicked[bool].connect(self.l_due_date.setEnabled)
-		self.checkBox.clicked[bool].connect(self.l_start_date.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_start_dateX.setEnabled)
+		QtCore.QObject.connect(self.checkBox_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_due_dateX.setEnabled)
+		QtCore.QObject.connect(self.checkBox_2, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_due_date.setEnabled)
+		QtCore.QObject.connect(self.checkBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_start_date.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.w_brand, self.w_campaign)
-		Form.setTabOrder(self.w_campaign, self.w_name)
-		Form.setTabOrder(self.w_name, self.w_code)
-		Form.setTabOrder(self.w_code, self.w_year)
+		Form.setTabOrder(self.w_campaign, self.w_year)
 		Form.setTabOrder(self.w_year, self.w_status)
 		Form.setTabOrder(self.w_status, self.w_project_type)
 		Form.setTabOrder(self.w_project_type, self.w_fps)
@@ -710,19 +753,21 @@ class Ui_Form(object):
 		self.titleLabel.setText(_translate("Form", "Mega giga movie, the sequel!!", None))
 		self.pushButton.setText(_translate("Form", "Play Movie", None))
 		self.pushButton_2.setText(_translate("Form", "Open Folder", None))
-		self.l_product.setText(_translate("Form", "Brand", None))
-		self.l_agency.setText(_translate("Form", "Campaign", None))
 		self.l_name.setText(_translate("Form", "Name", None))
 		self.w_name.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_code.setText(_translate("Form", "Code", None))
 		self.w_code.setWhatsThis(_translate("Form", "single_entity_save", None))
+		self.l_product.setText(_translate("Form", "Brand", None))
+		self.l_campaign.setText(_translate("Form", "Campaign", None))
+		self.l_agency.setText(_translate("Form", "Agency", None))
 		self.l_year.setText(_translate("Form", "Year", None))
 		self.w_year.setItemText(1, _translate("Form", "2023", None))
 		self.w_year.setItemText(2, _translate("Form", "2022", None))
 		self.w_year.setItemText(3, _translate("Form", "2021", None))
 		self.w_year.setItemText(4, _translate("Form", "2020", None))
-		self.xlb_12.setText(_translate("Form", "Status", None))
-		self.xlb_4.setText(_translate("Form", "Project Type", None))
+		self.l_department.setText(_translate("Form", "Department", None))
+		self.l_status.setText(_translate("Form", "Status", None))
+		self.l_project_type.setText(_translate("Form", "Project Type", None))
 		self.l_techniqueLabel.setText(_translate("Form", "Technique", None))
 		self.w_status.setItemText(1, _translate("Form", "Pitch", None))
 		self.w_status.setItemText(2, _translate("Form", "Active", None))
@@ -768,6 +813,7 @@ class Ui_Form(object):
 		self.groupBox_6.setTitle(_translate("Form", "Database", None))
 		self.l_id.setText(_translate("Form", "Qshot Id", None))
 		self.l_fm.setText(_translate("Form", "Qore Id", None))
+		self.l_tb.setText(_translate("Form", "24/7 id", None))
 		self.groupBox_4.setTitle(_translate("Form", "Crew", None))
 		self.producerLabel.setText(_translate("Form", "Producer", None))
 		self.directorLabel.setText(_translate("Form", "Director", None))
@@ -781,7 +827,9 @@ class Ui_Form(object):
 		self.compSupeLabel.setText(_translate("Form", "Comp Supe", None))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), _translate("Form", " Details ", None))
 
+from qshot.entities.project.form.project_form_widgets import DepartmentCombo
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys
