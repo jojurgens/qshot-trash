@@ -63,8 +63,8 @@ class ViewButtonsController(QtCore.QObject):
 			        lambda x, w=what: self.on_something_clicked(w))
 
 			# signal_reload_grid is emitted from toolbar
-			#butts['reload'].clicked[bool].connect(lambda x: \
-		    #                                      self.parent().signal_reload_grid.emit())
+			butts['reload'].clicked[bool].connect(lambda x: \
+		                                          self.parent().signal_reload_grid.emit())
 			## column vis menu
 			colMenu = qgrid_menus.ColumnsMenu(self.buttonWidget,
 			                                  viewController.appGrid,
