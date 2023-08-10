@@ -450,26 +450,34 @@ class FormWidget(qg.QFrame):
 			# if isinstance(widget, lineEdit2.FunkyLineEdit):
 			# 	if not widget.validate(showMessage=True):
 			# 		return {}
+
 			onOffCheckBox = getattr(self.gui, 'cb_' + name, None)
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
-			elif (isinstance(widget, qg.QComboBox)
-				  and self.schema[name]['type'] in ('Integer', 'Float')):
+			elif (
+				isinstance(widget, qg.QComboBox)
+				  and self.schema[name]['type'] in ('Integer', 'Float')
+				  ):
 				if hasattr(widget, 'getValue'):
 					comboValue = widget.getValue()
 				elif hasattr(widget, '_comboSelectedData'): # funkyCombo
+					# qshot.RAISE_HELL('funky combo')
 					comboValue = widget._comboSelectedData().get('value')
 				else:
+					qshot.RAISE_HELL('some other combo')
 					comboValue = qth.getComboValue(widget)
-				if comboValue:
-					if self.schema[name]['type'] == 'Float':
+
+				if comboValue is None:
+					values[name] = None
+				elif self.schema[name]['type']=='Float':
 					values[name] = float(comboValue)
 				else:
 					values[name] = int(comboValue)
 
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
+
 			elif hasattr(widget, 'getValue'):
 				values[name] = widget.getValue()
 			else:
@@ -501,7 +509,6 @@ class FormWidget(qg.QFrame):
 			return changedValuesDetailed
 		else:
 			return values
-	_getFormWidgetValues = lambda slf, *x, **xx: slf.values(*x, **xx)
 
 	def emitChanged(self):
 		if not self._loadingForm:
