@@ -3,10 +3,12 @@ from qshot.qsix import unicode
 from qshot.qsix import basestring
 from qshot.qsix import map2
 
-s__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
-           'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
+s__all__ = [
+    'PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
+    'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv'
+]
 
-import time, datetime
+import time##, datetime
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
@@ -15,11 +17,11 @@ from qshot import api
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot.gui.main_config import SettingsMenu
-import qshot.config.tasks as config_tasks
-import qshot.config as CONFIG
+##import qshot.config.tasks as config_tasks
+##import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
-import qshot.gui.toolbar3 as tb3
+##import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
 import qshot.sm
@@ -101,13 +103,22 @@ class PlaybackMixin(object):
 		else:
 			self.app18.show_warning('Could not find movie (%s)' % path)
 
-	def play(self, slectedOnly=False, step='', play_neighbors=False,
-				 do_play=True, showBusyCursor=True, play_all_shots_in_sequence=False,
-				 quickPreview=False, play_animatic_hack=False, ):
+
+	def play(self,
+	         slectedOnly = False,
+	         step = '',
+	         play_neighbors = False,
+	         do_play = True,
+	         showBusyCursor = True,
+	         play_all_shots_in_sequence = False,
+	         quickPreview = False,
+	         play_animatic_hack = False,
+	     ):
 		if quickPreview:
-			self.widget.signal_command.emit('_showPlayerPopup',
-											{'entities': self.entities(),
-											 'selected': self.selectedEntities()})
+			self.widget.signal_command.emit(
+				'_showPlayerPopup',
+				{'entities': self.entities(), 'selected': self.selectedEntities()},
+			)
 			return
 		if play_animatic_hack:
 			self._play_animatic_hack()
@@ -517,31 +528,36 @@ class PlaybackButtons(object):
 
 	def addPlayButton(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(
-		                                       owner, layout, label,
-		                                       qicons2.film.play_darktheme,
-		                                       lambda *x: self.play.emit(),
-		                                       #iconWidth=18, iconHeight=18,
-		                                       objectName = self.objectName()+'/playButton',
-		                                       tooltip = 'Play All in Rv (Control+Spacebar)')
+		    owner, layout, label,
+		    qicons2.film.play_darktheme,
+		    lambda *x: self.play.emit(),
+		    #iconWidth=18, iconHeight=18,
+		    objectName = self.objectName() + '/playButton', # type: ignore
+		    tooltip = 'Play All in Rv (Control+Spacebar)'
+		)
 		return self.play_button
 
 	def addPlaySelectedButton(self, owner, layout, label='Play Selected', w=25, h=20):
 		self.play_selected_button = widgets.createIconButton(
-		                                owner, layout, label,
-		                                qicons2.film.play_smallArrow_darktheme,
-		                                lambda *x: self.play_selected.emit(),
-		                                objectName = self.objectName()+'/playSelectedButton',
-		                                tooltip = 'Play Selected in Rv (Spacebar)')
+		    owner, layout, label,
+		    qicons2.film.play_smallArrow_darktheme,
+		    lambda *x: self.play_selected.emit(), # type: ignore
+		    objectName = self.objectName() + '/playSelectedButton',  # type: ignore
+		    tooltip = 'Play Selected in Rv (Spacebar)'
+		)
 		return self.play_selected_button
 
 
 	def addQuickPlayButton(self, owner, layout, label='QuickPlay', w=25, h=20):
-		command = lambda *x: self.signal_command.emit ('_showPlayerPopup',
-													   {'entities': self.page.selectedEntities()})
-		self.quickPlayButton = widgets.createIconButton(owner, layout, 'Q', None, command,
-		                                objectName = self.objectName()+'/quickPlayButton',
-		                                tooltip = 'Play Selected in VLC popup window (Shotcut: Q)',
-										width=w, height=h, flat=False)
+		command = lambda *x: self.signal_command.emit(  # type: ignore
+			'_showPlayerPopup', {'entities': self.page.selectedEntities()}
+		)
+		self.quickPlayButton = widgets.createIconButton(
+		    owner, layout, 'Q', None, command,
+		    objectName = self.objectName()+'/quickPlayButton',  # type: ignore
+		    tooltip = 'Play Selected in VLC popup window (Shotcut: Q)',
+		    width=w, height=h, flat=False
+		)
 		return self.quickPlayButton
 
 
@@ -580,32 +596,52 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.steps = steps
 
 		if len(steps)>1:
-			self.addItem(qicons2.view.calendar.getQIcon(),   self._stepCollectionLabels['date']),
-			self.addItem(qicons2.arrow.thin_up_8.getQIcon(), self._stepCollectionLabels['step']),
-			self.addItem(qicons2.tasks.anim_12.getQIcon(),   self._stepCollectionLabels['animsteps']),
-			self.addItem(qicons2.tasks.render_12.getQIcon(), self._stepCollectionLabels['rendersteps']),
+			self.addItem(
+				qicons2.view.calendar.getQIcon(), self._stepCollectionLabels['date']
+			),
+			self.addItem(
+				qicons2.arrow.thin_up_8.getQIcon(), self._stepCollectionLabels['step']
+			),
+			self.addItem(
+				qicons2.tasks.anim_12.getQIcon(), self._stepCollectionLabels['animsteps'],
+			),
+			self.addItem(
+				qicons2.tasks.render_12.getQIcon(), self._stepCollectionLabels['rendersteps'],
+			),
 			self.addItem('')
 			for i, step in enumerate(steps):
 				self.addItem(step.qicon, step.name)
 			if step.code=='date':
-				self.setItemData(i, ("Always play the newest version. If an anim blast "
-				                     "is newer than a render, for example, the anim "
-				                     "blast will be played."), Qt.ToolTipRole)
+				self.setItemData(i, (
+						"Always play the newest version. If an anim blast "
+						"is newer than a render, for example, the anim "
+						"blast will be played."
+					),
+					Qt.ToolTipRole,
+				)
 			if step.code=='step':
-				self.setItemData(i, ("Always play the version that exists for the highest step. "
-				                     "If there's a new, approved Anim blast, and an old, "
-				                     "rejected render, the render will still be played."), Qt.ToolTipRole)
+				self.setItemData(i, (
+				    "Always play the version that exists for the highest step. "
+				    "If there's a new, approved Anim blast, and an old, "
+				    "rejected render, the render will still be played."
+				    ), Qt.ToolTipRole)
 
 	tooltips = {
-	    'date': ("Always play the newest version. If an Anim blast "
-	             "is newer than a render, for example, the anim "
-	             "blast will be played."),
-	    'status': ("Always play the version that has the highest status. "
-	               "If the Anim task is Approved, and a Lighttask is "
-	               "In Progress, the blast will be played."),
-	    'step': ("Always play the version that exists for the highest step. "
-	             "If there's a new, approved Anim blast, and an old, "
-	             "rejected render, the render will still be played.")
+		'date': (
+			"Always play the newest version. If an Anim blast "
+			"is newer than a render, for example, the anim "
+			"blast will be played."
+		),
+		'status': (
+			"Always play the version that has the highest status. "
+			"If the Anim task is Approved, and a Lighttask is "
+			"In Progress, the blast will be played."
+		),
+		'step': (
+			"Always play the version that exists for the highest step. "
+			"If there's a new, approved Anim blast, and an old, "
+			"rejected render, the render will still be played."
+		),
 	}
 
 	def setValue(self, step, blockSignals=True):
@@ -617,13 +653,6 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		if step.lower() in self._stepCollectionLabels:
 			qth.setComboValue(self, self._stepCollectionLabels[step.lower()], True)
 			return
-
-		if isinstance(step, basestring):
-			step = {'code': step}
-		if step:
-			text = step['code']
-		else:
-			text = ''
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):
 			if comboStep['code'].lower() == step['code']:
@@ -720,8 +749,10 @@ def do_playlist(entity_type,        # type: str
 		message += '\nChanging to a different pipeline step may help.'
 
 		if options['format'] == 'fullres':
-			message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
-						'dpx/exr footage exists for this shot. Try switching to Proxy.')
+			message += (
+				'\n\nAlso, playback is set to fullres, which will not work if no \n'
+				'exr footage exists for this shot. Try switching to Proxy.'
+			)
 		error_callback(message, 'No footage found')
 		LOG.debug('Abort playback')
 		return options, None

@@ -10,21 +10,10 @@ import datetime as dt
 import warnings
 import inspect
 import types # type: ignore
-from qshot import TYPE_CHECKING
-ttm = time.time
-
 import sys, time
 import warnings
 ttm = time.time
 
-if TYPE_CHECKING:
-	import qshot.qt
-	import qshot.gui.main_config
-	import qshot.gui.pages.page_config
-	import qshot.gui.pages.entity_page_gui
-
-
-from qshot.qgrid import constants as qgconst
 
 import qshot
 from qshot import Path, constants as c, icons2 as qicons
@@ -32,6 +21,12 @@ from qshot.qt import QtCore, QtGui
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
+from qshot.qgrid import constants as qgconst
+if qshot.TYPE_CHECKING:
+	import qshot.qt
+	import qshot.gui.main_config
+	import qshot.gui.pages.page_config
+	import qshot.gui.pages.entity_page_gui
 
 from . import _stuff
 from . import page_config
@@ -50,6 +45,7 @@ class LoadManager(object):
 	LOADS = {}
 
 	def __init__(self, page):
+		# type: (EntityPage)
 		self.page = page
 		self.PAGEDADDY = page
 
@@ -58,8 +54,19 @@ class LoadManager(object):
 		if hasattr(self, 'load'):
 			qshot.RAISE_HELL('class has load method')
 
-	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
+	def gigaLoad(self, filters=None, # type: dict
+	             clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
+		"""
+		filters: QShot condition dict
+		clear: Clear the grid before initiating next load
+		force: Load grid even if filters don't appear to have changed
+		inject:
+		"""
+		for arg in ('force', 'inject', 'injectRows2018'): # 'clear',
+			if locals()[arg]:
+				print('arg IS used: ' + arg)
+
 		self._logload.debug("gigaLoad %s - caller: %s" % (filters, caller))
 		caller += 'gigaLoad > '
 		if swallow:
@@ -68,7 +75,7 @@ class LoadManager(object):
 		h.setStyleSheet('color:grey')
 
 		if self.pageConfig.page_type=='Note':
-			# hackbang, should happen in derrived class
+			# hackbang, should happen in derived class
 			if not filters:
 				self._logload.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
@@ -87,8 +94,7 @@ class LoadManager(object):
 		                                     clear = clear,
 		                                     force = force,
 		                                     inject = inject,
-		                                     injectRows2018 = injectRows2018,
-			                                 )
+		                                     injectRows2018 = injectRows2018)
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		h.setStyleSheet('')
@@ -217,18 +223,15 @@ class EntityPage(object):
 	             thumbnailRatio = None,      # type: float | None
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
-		pageArguments = \
-		    dict((k,v) for k,v in locals().copy().items()
-		         if k not in ('self','parent','APPX','project','app_id','config_page',
-		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
+		pageArguments = {
+		    k: v for k, v in locals().copy().items() if k not in (
+		        'self', 'parent', 'APPX', 'project', 'app_id', 'config_page', 'gridConfig',
+		        'subTab', 'initialView', 'parentPage', 'objectName2018'
+		    )
+		}
 		tm = time.time()
 		self._log.debug('EntityPage init')
 		self.DICT = self.__dict__
-
-		for x in ('load','megaLoadFromPage','CONTROLLER','GRID','grid'):
-			if 'qube_frames_panel' not in str(self) and 'candidate_page' not in str(self):
-				if hasattr(self, x):
-					qshot.RAISE_HELL('class has deprecated method: %s' % x)
 
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesn't matter (for now)
@@ -246,9 +249,11 @@ class EntityPage(object):
 
 		# _internal['built'] will be set to True when page contents
 		# are built, upon selecting the page
-		self._internal = {'built': False,
+		self._internal = {
+		    'built': False,
 				          'is_loading': False,
-				          'initialLoadDone': False}
+		    'initialLoadDone': False
+		}
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
@@ -259,16 +264,16 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 
-		self.widget = _stuff.EntityPage_mainWidget(parent, self,
-		                                           self.objectName2018+'/MainWidget-38d')
+		self.widget = _stuff.EntityPage_mainWidget(
+			parent, self, self.objectName2018 + '/MainWidget-38d'
+		)
 		self.widget.daddy = self
 		self._loadFromSubtabsKaboohm = False
 
 		self._internal['built'] = False
 		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
-
-		if TYPE_CHECKING:
+		if qshot.TYPE_CHECKING:
 			self.projectname = ''
 			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
 			self.widget = None        # type: QtGui.QWidget | None
@@ -278,13 +283,15 @@ class EntityPage(object):
 			self.project = None
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
-		self.config_page = page_config.PageConfig(owner = self,
+		self.config_page = page_config.PageConfig(
+		    owner = self,
 		                                          config_page_passed = config_page,
 		                                          subTab = subTab,
 		                                          gridConfig = gridConfig,
 		                                          config_global = self.config_global,
 		                                          config_overrides = self._config_overrides,
-		                                          pageArguments = pageArguments)
+		    pageArguments = pageArguments
+		)
 
 	def parent(self):
 		return self.widget.parent()
@@ -293,10 +300,9 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		self._doBuildPage(subtabNameHack)
-		return
-		if 'dev' in __file__ \
-		   and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
+		#self._doBuildPage(subtabNameHack)
+		#return
+		if 'dev' in __file__ and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
 		else:
 			try:
@@ -309,8 +315,10 @@ class EntityPage(object):
 
 	def _doBuildPage(self, subtabNameHack=False):
 		from . import entity_page_gui
-		guiClass = (self._config_overrides.get(c.PAGE_CLASSES,{}).get('gui')\
-		            or entity_page_gui.EntityPage_Gui)
+		guiClass = (
+			self._config_overrides.get(c.PAGE_CLASSES, {}).get('gui')
+			or entity_page_gui.EntityPage_Gui
+		)
 
 		self.GUI = guiClass(self, APPX=self.app18,
 		                    parentName2018=self.objectName2018)
@@ -381,7 +389,8 @@ class EntityPage(object):
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow
 			grid.signal_gridSelectionChanged.connect(
-			    lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x))
+			    lambda x: emitSelectionChangedSignal(self.widget.signal_gridSelectionChanged, x)
+			)
 			grid.signal_afterGridSelectionChanged.connect(
 			    lambda x: emitSelectionChangedSignal(self.widget.signal_afterGridSelectionChanged, x))
 
@@ -1223,10 +1232,7 @@ class EntityPage(object):
 		entities = entities or self.selectedEntities()
 		ac.open_dir_2021(entities = entities,
 	                     selected_task_step = selectedTaskStep,
-	                     movie = movie,
-		                 # error_callback = self.app18.show_error,
-		                 # warning_callback = self.app18.show_error
-		                 )
+	                     movie = movie)
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
@@ -1304,14 +1310,18 @@ class EntityPage(object):
 		    '# pageType':    self.page_type,
 		    '# projectname': self.projectname,
 		    '# is_subtab':   self.GUI.isSubTab(),
-		    '# is_subtab':   self.GUI.isFormTab()}
+		    '# is_formtab':   self.GUI.isFormTab()}
 		if detailed:
 			errlog.update({
 			    '# current_filters': self.pageGrid.LOADER._currentFilters,
-			    '# entities': [(int(x['id']), x['code'])
-			                   for x in self.pageGrid.ENTITY_LIST2][:30],
-			    '# selected': [(int(x['id']), x['code'])
-			                   for x in self._pageSelectedEntities()][:30]})
+					'# entities': [
+						(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
+					][:30],
+					'# selected': [
+						(int(x['id']), x['code']) for x in self._pageSelectedEntities()
+					][:30],
+				}
+			)
 		return errlog
 
 	def saveSettings(self):
@@ -1329,179 +1339,3 @@ class EntityPage(object):
 				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
 				if mainTabIndex is not None:
 					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
-
-'''
-if TYPE_CHECKING:
-	from qshot.entities.shot.page import shot_page # type: ignore
-
-# Move this!
-def exportMovie(self,      # type: shot_page.Page
-                    what,      # type: str # all, selected
-                    codec,     # type: str # h264, dnxhd
-                    outputdir, # type: str | qshot.Path
-                    filename,  # type: str
-                    run_where, # type: str # local, deadline
-                    how        # type: str # all, single
-                    ):
-	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
-	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
-	if how=='individual':
-		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
-	else:
-		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
-
-def _exportIndividualMovs(self,        # type: shot_page.Page
-                              what,        # type: str
-                              codec,       # type: str
-                              outputdir,   # type: str | qshot.Path
-                              filename,    # type: str
-                              run_where,   # type: str
-                              how          # type: str
-                    ):
-	# FixMe: Maybe gotta merge _exportIndividualMovs and _exportSingleMov
-	from qshot import Path
-	import qshot.apps.export_versions_to_mov.submit_rv_session as sub_rv
-	import qshot.gui.pages.playback as plb
-
-	# This whole function is just a quick hack that uses the current grid
-	# selection to build an Rv session that is then sent to Deadline.
-	# So when exporting individual movs, we need to select one row at a time
-
-	jobs, local_jobs, commands = [], [], []
-	currentSelection = self.pageGrid.selectedItems()
-	if what=='all':
-		rows = self.ENTITY_LIST2
-	else:
-		rows = self.selectedEntities()
-		if not rows:
-			QtGui.QMessageBox.warning(self.widget, 'Warny Warn Warn', 'Nothing Selected')
-			return
-
-	rows = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
-	for row in rows:
-		self.pageGrid.viewManager.selectRowsById([row['id']]) # seriously? Is this really necessary?
-
-		rv = plb.do_rv(self.page_type,
-	                   entities = [row],
-	                   step = self.step if self.page_type=='Shot' else '',
-	                   playback_settings = self.app18.preferences2018.playPrefs,
-	                   error_callback = self.app18.gui.show_error
-	                   )
-		session = rv.playlist.get_input(rvpush=False)
-		rvcut = rv.playlist.cuts[0]
-
-		if rvcut['_entity']['entity_type']=='Shot':  # ixme slate element gallery take
-			shot, version = rvcut['_entity'], rvcut['_version']
-		else:
-			shot, version = None, rvcut['_entity']
-
-		if shot:  # fixme slate element gallery take
-			filename = shot['code'] + '_' + version['step']
-		else:
-			filename = version['code'] # version
-
-		if run_where=='deadline':
-			# Submit right away if this is going to run in Deadline.
-			jobname = ('%s - %s (Qshot Rvio)' % (self.projectname, filename))
-			job =_do_mov_submit(sub_rv.submit_deadline,
-		                        session,
-		                        Path(outputdir, filename + '.mov'),
-		                        jobname=jobname,
-		                        codec=codec,
-		                        width=version['width'],
-		                        height=version['height'],
-		                        fps=self.project.fps)
-			jobs.append(job['_id'])
-		else:
-			# For local runs, we'll build a bat file with Rvio commands and execute that
-			local_jobs.append({
-		        'filename': filename + '.mov',
-		        'sessionfile': session,
-		        'width': version['width'],
-		        'height': version['height'],
-		        'fps': self.project.fps
-		    })
-
-	self.pageGrid.viewManager.selectRowsById([it.itemData['id'] for it in currentSelection])
-
-	if run_where=='deadline':
-		_dialog1(self.widget, jobs, jobname, job, session)
-	else:
-		_do_mov_submit(sub_rv.batch_run_local,
-	                   local_jobs, outputdir, codec)
-
-
-def _exportSingleMov(self,        # type: shot_page.Page
-                         what,        # type: str
-                         codec,       # type: str
-                         outputdir,   # type: str | qshot.Path
-                         filename,    # type: str
-                         run_where,   # type: str
-                         how          # type: str
-                    ):
-	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
-	from qshot import Path
-	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
-	import qshot.gui.pages.playback as plb
-
-	entities = self.ENTITY_LIST2 if what=='all' else self.selectedEntities()
-	playback_settings = self.app18.preferences2018.playPrefs.copy()
-	playback_settings['play_mov_2022'] = False
-	rv = plb.do_rv(self.page_type,
-                   entities = entities,
-                   step = self.step if self.page_type=='Shot' else '',
-                   playback_settings = playback_settings,
-                   error_callback = self.app18.gui.show_error
-                   )
-	session = rv.playlist.get_input(rvpush=False)
-
-	# Make sure dimensions are divisible by 2, or conversion will fail
-	# note that DNxHD aleays deaults to 1920x1080, so this is just for h264
-	width = max([cut['_version']['width'] or 0 for cut in rv.playlist.cuts])
-	height = max([cut['_version']['height'] or 0 for cut in rv.playlist.cuts])
-
-	if run_where=='deadline':
-		shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
-		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'
-	               % (self.projectname, filename,
-	                  shotcount, 's' if shotcount>1 else ''))
-		job = _do_mov_submit(sub.submit_deadline,
-	                         session,
-	                         Path(outputdir, filename.replace('.mov', '')+'.mov'),
-	                         jobname=jobname, codec=codec,
-	                         width=width, height=height, fps=self.project.fps)
-
-		_dialog2(self.widget, session, job, jobname)
-	else:
-		_do_mov_submit(sub.run_local,
-	                   session, Path(outputdir, filename.replace('.mov', '')+'.mov'),
-	                   codec=codec, width=width, height=height, fps=self.project.fps)
-
-
-
-def _do_mov_submit(func, *args, **kwargs):
-	# All mov submits go through here, so that we can set breakpoint in one place
-	return func(*args, **kwargs)
-
-def _dialog1(parent, jobs, jobname, job, session):
-	import qshot.qt.widgets.dialogs as dlgs
-	dlg = dlgs.TextDialog2(parent,
-                           text=('Submitted %i Deadline job<br>'
-                                 '<font color=lightblue>%s</font>'
-                                 '<br>Job id: <font color=lightblue>%s</font> etc'
-                                 '<br><br>Saved Rv session file <font color=lightblue>%s</font> etc'
-                                 % (len(jobs), jobname, job['_id'], session)),
-                           html=True, width=450, height=230)
-	dlg.exec_()
-
-def _dialog2(parent, session, job, jobname):
-	import qshot.qt.widgets.dialogs as dlgs
-	dlg = dlgs.TextDialog2(parent,
-                           text=('Submitted Deadline job<br>'
-                                 '<font color=lightblue>%s</font>'
-                                 '<br>Job id: <font color=lightblue>%s</font>'
-                                 '<br><br>Saved Rv session file <font color=lightblue>%s</font>'
-                                 % (jobname, job['_id'], session)),
-                           html=True, width=450, height=230)
-	dlg.exec_()
-'''

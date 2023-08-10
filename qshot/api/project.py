@@ -61,10 +61,10 @@ def validate(values):
 	}
 	WARNINGS = {'foo': []}  
 
-	# List of less importmat columns that are not important. We'll just remind
-	# user that they haven't been set yet. These are not critical while the user
-	# is creating the project, but most of them WILL need to be set before
-	# actual production can start
+	# List of less important columns. We'll just remind user that they
+	# haven't been set yet. These are not critical while the user is creating
+	# the project, but most of them WILL need to be set before actual
+	# production can start
 	not_so_important = [
 		k for k, v in values.items()
 		if k not in ('code', 'name', 'year', 'project_type')

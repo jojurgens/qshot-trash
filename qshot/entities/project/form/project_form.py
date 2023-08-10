@@ -19,39 +19,35 @@ class VeryNewForm(entity_form.Form):
 		if qshot._QPROJECT:
 			# the various tabs are part of the form ui, which is a bit hacky. Fix later
 			tabWidget = self.widget.gui.tabWidget
-
-			#from qshot.apps.qproject.gui.pages.position import position_page
-			#self.taskgroupPage = position_page.Page(self.widget, self.appx,
-			#									   default_projects['NO_PROJECT'],
-			#									   objectName2018 = 'ProjectForm/Role',
-			#									   has_sidebar = False)
-			#self.taskgroupPage.buildPage()
-
 			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
-			self.taskgroupPage = taskgroup_page.Page(self.widget, self.appx,
+			self.taskgroupPage = taskgroup_page.Page(
+				self.widget, self.appx,
 													 default_projects['NO_PROJECT'],
 													 objectName2018 = 'ProjectForm/TaskGroup',
-													 has_sidebar = False)
+				has_sidebar = False
+			)
 			self.taskgroupPage.buildPage()
 
-
-
 			icon = QtGui.QIcon()
-			icon.addPixmap(QtGui.QPixmap(":/entities/User"))
+			icon.addPixmap(QtGui.QPixmap(":/entities/Project"))
 			tabWidget.addTab(self.taskgroupPage.widget, icon, ' Activities ')
 
 	def loadForm(self, rows, **xx):
 		super(VeryNewForm, self).loadForm(rows)
+
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]
 		if qshot._QPROJECT:
 			if rows:
 				conditionHack = {
 					'conditions': {
-						'conditions': [
-							{'_hello': u'dfwpfouwhfeu',
+				        'conditions': [{
+				                '_hello': u'dfwpfouwhfeu',
 							 'conditions': [['project_id', 'is', rows[0]['id']]],
-							 'operator': 'all'}]}}
+				                'operator': 'all',
+				            }]
+				    }
+				}
 				self.taskgroupPage._on_sidebar_filters_changed(
 					caller='VeryNewForm.loadForm', filters=conditionHack
 				)
