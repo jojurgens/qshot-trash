@@ -595,21 +595,38 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what=='stopRunningTests':
 			self.runTest('', False)
 
-		elif what=='showCreateProject':
-			from qshot.entities.project.form import create_project_form
-			create_project_form.dialog_factory(self)
-
 		elif what=='setProjectFromSelection':
 			if args['selected']:
 				ent = args['selected'][0]
 				self.pageLoader._setProject(ent, setPage=False, figureItOut=True)
-		else:
 
 		elif hasattr(self, what):
 			# A method with matching name exist on this window class
+			# Execute method with matching name (if any is found) when Window.
 			method = getattr(self, what)
 			method(**args)
+
+		else:
 			self.app.execute_command(what, args)
+
+	def showCreateProject(self):
+		from qshot.entities.project.form import create_project_form
+		app, gui = create_project_form.dialog_factory(self)
+		def onProjectCreated(self, project):
+			# Look for any existing project pages and reload them with the new project
+			projectPages = [
+				page for page in self.pageManager._allPages if page.page_type=='Project'
+			]
+			for page in projectPages: # page = projectPage[0]
+				page.reloadGridFromPage(
+					include_ids = [project['id']],
+					select_rows = [project['id']]
+				)
+			from qshot.api import ProjectCache, ProjectCache2
+			ProjectCache._clear_projectcache()
+			ProjectCache2._clear_projectcache()
+
+		gui.widget.createdProject.connect(lambda prj: onProjectCreated(self, prj))
 
 	def _debug_info(self):
 		return self.pageManager.currentPage()._debug_info()

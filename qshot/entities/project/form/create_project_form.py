@@ -69,7 +69,16 @@ class CreateProjectApp(app_core.App):
 	def save(self, data):
 		"""Creates a new project."""
 		from qshot.api.project import create_project
-		project = create_project(**data)
+		if self.window:
+			try:
+				project = create_project(**data)
+			except Exception as err:
+
+				from qshot.lib.qdebug.widgets import showTracebackDialog
+				dlg = showTracebackDialog(self.window, err, exec_=True)
+		else:
+			project = create_project(**data)
+
 		return project
 
 
@@ -84,7 +93,6 @@ class CreateProjectWidget(entity_form.FormWidget):
 		qg.QFrame.__init__(self, parent)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
-		self._widgets = {}
 
 		self.app = app # type: CreateProjectApp
 
@@ -116,9 +124,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 		self._setWidgetProperties()
 		self._connectWidgets()
-		
+
 		self.ui.w_name.textChanged.connect(self._autoSetCode)
-		self.ui.w_code2.textChanged.connect(self._codeChanged)
+		self.ui.w_code.textChanged.connect(self._codeChanged)
 		self.ui.w_brand.textChanged.connect(self._autoSetPaths)
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
@@ -140,9 +148,19 @@ class CreateProjectWidget(entity_form.FormWidget):
 	@property
 	def widgets(self):
 		"""
-		Get all the widgets in the ui file that we intend to populate with data. 
+		Get all the widgets in the ui file that we intend to populate with data.
 		These are identified by having objectNames that start with 'w_'
 		"""
+
+		self._widgets.clear()
+		for name, widget in self.ui.__dict__.items():
+			if hasattr(widget, '_column'):
+				self._widgets[widget._column] = widget
+				if name.startswith('w_'):
+					if name[2:] != widget._column:
+						qshot._BREAKPOINT
+			elif name.startswith('w_'):
+				self._widgets[name[2:]] = widget
 		return self._widgets
 
 	def _connectWidgets(self):
@@ -160,7 +178,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 			if isinstance(widget, (combo2.FunkyComboBox, value_widgets2.SmartLineEdit)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
-				widget.formValueChanged.connect(lambda *x: self.formChanged(*x))
+				widget.formValueChanged.connect(lambda *x: self.formChanged())
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged.connect(lambda *x: self.formChanged())
 
 	def formChanged(self, *x):
 		"""Callback when form values change. Calls `validate()`"""
@@ -172,8 +192,8 @@ class CreateProjectWidget(entity_form.FormWidget):
 		"""If code hasn't been edited by user, auto-generate and set it based on the entered project name."""
 		if not self._editedCode:
 			import qshot.qt.qthelpers as qth
-			if not self.values('code'):
-				qth.setValue2(self.ui.w_code2, self.app._get_code(name))
+			if not self._getFormWidgetValues('code'):
+				qth.setValue2(self.ui.w_code, self.app._get_code(name))
 				self._autoSetPaths()
 
 	def _codeChanged(self, code):
@@ -245,7 +265,7 @@ def dialog_factory(parent = None,
 
 	app = CreateProjectApp(
 		report_exceptions=report_exceptions,
-						   attach_errorlogger=attach_errorlogger,
+		attach_errorlogger=attach_errorlogger,
 		running_gui=True
 	)
 	if not parent:
