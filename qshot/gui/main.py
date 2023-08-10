@@ -595,9 +595,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what=='stopRunningTests':
 			self.runTest('', False)
 
-		elif what=='_showPlayerPopup':
-			self._showPlayerPopup(**args)
-
 		elif what=='showCreateProject':
 			from qshot.entities.project.form import create_project_form
 			create_project_form.dialog_factory(self)
@@ -608,6 +605,10 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.pageLoader._setProject(ent, setPage=False, figureItOut=True)
 		else:
 
+		elif hasattr(self, what):
+			# A method with matching name exist on this window class
+			method = getattr(self, what)
+			method(**args)
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
