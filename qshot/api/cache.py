@@ -357,6 +357,7 @@ class ProjectCache(object):
 		elif tmm > 0.1: LOG.nag(msg)
 		else: pass
 
+	@classmethod
 	def clear(cls):
 		cls.projects.clear()
 		cls.projects_by_id.clear()
@@ -367,6 +368,7 @@ class ProjectCache(object):
 		cls._project_config     = None
 		cls._active_projects_with_tasks = None
 		cls._show_first         = None
+	_clear_projectcache = clear
 
 	@property
 	def project_config(self):
@@ -608,9 +610,16 @@ class ProjectCache2(object):
 		if not self._all:
 			self._fetch()
 
-	def __iter__(self):
-		ids = sorted(self._by_id)
-		ids
+	@classmethod
+	def clear(cls):
+		del cls._all[:]
+		del cls.active_projects[:]
+		cls._by_code.clear()
+		cls._by_id.clear()
+		cls._by_fm.clear()
+		cls._by_projectdir.clear()
+		cls._by_pathunc.clear()
+	_clear_projectcache = clear
 
 	@classmethod
 	def _fetch(cls):
@@ -621,35 +630,29 @@ class ProjectCache2(object):
 		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
 		projects.execute()
 		projects.fetch_custom_columns(all_entities=True)
-		"""
-		cls._all = projects
-		cls._by_code       = {pr['code']:      pr for pr in projects}
-		cls._by_id         = {pr['id']:        pr for pr in projects}
-		cls._by_fm         = {pr['fm']:        pr for pr in projects if pr['fm']}
-		cls._by_projectdir = {normpath(pr['path_root']):
-							  pr for pr in projects if ['path_root']}
-		cls._by_pathunc    = {normpath(pr['path_unc']):
-							  pr for pr in projects if pr['path_unc']}
-		cls.active_projects = [pr for pr in projects if (pr['status'] or '').lower()=='active'
-							   and pr['code'] and 'delete' not in pr['code']
-							   and pr['qshot']]
-		"""
 
 		cls._all = projects
-		cls._by_code       = {pr.code:      pr for pr in projects}
-		cls._by_id         = {pr.id:        pr for pr in projects}
-		cls._by_fm         = {pr.fm:        pr for pr in projects if pr.fm}
-		cls._by_projectdir = {normpath(pr.path_root):
-							  pr for pr in projects if pr.path_root}
-		cls._by_pathunc    = {normpath(pr.path_unc):
-							  pr for pr in projects if pr.path_unc}
-		cls.active_projects = [pr for pr in projects if (pr.status or '').lower()=='active'
-							   and pr.code and 'delete' not in pr['code']
-							   and pr.qshot]
+		cls._by_code = {pr.code: pr for pr in projects}
+		cls._by_id = {pr.id: pr for pr in projects}
+		cls._by_fm = {pr.fm: pr for pr in projects if pr.fm}
+		cls._by_projectdir = {
+			normpath(pr.path_root): pr
+			for pr in projects if pr.path_root
+		}
+		cls._by_pathunc = {
+			normpath(pr.path_unc): pr
+			for pr in projects if pr.path_unc
+		}
+		cls.active_projects = [
+			pr for pr in projects
+			if ((pr.status or '').lower() == 'active'
+				and pr.code
+				and 'delete' not in pr['code']
+				and pr.qshot
+			)]
 
 		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
 			  .format(len(cls._all), time.time()-tm))
-
 
 	_memo = object()
 	@classmethod
