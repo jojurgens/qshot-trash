@@ -35,7 +35,7 @@ class Page(entity_page.EntityPage):
 
 		self.detailsTabHack = form.VeryNewHorizontalForm(self.widget, self.app18)
 		self.gui.horizontalLayout.addWidget(self.detailsTabHack.widget)
-		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.widget.gui.thumbnailButton)
+		#self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.widget.gui.thumbnailButton)
 		self.gui.tabWidget.insertTab(0, self.detailsTabHack.widget, ' Details ')
 		self.gui.tabWidget.setCurrentIndex(0)
 		self.gui.tabWidget.setTabText(1, 'Gallery')
@@ -52,7 +52,6 @@ class Page(entity_page.EntityPage):
 		self.gui.pushButton.clicked[bool].connect(
 			lambda *x: self.openProjectDir(*x))
 
-		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
 
 		# Hacketi - has_subtabs=False isnt passed properly, so subtabs ARE built.
@@ -142,46 +141,51 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
 
-		self.uglyOldGalleryLoadingFunction(step=None,
-		                                   parentEntities = [
-		                                       {'entity_type': 'Project',
-		                                        'code': self.project['code'],
-		                                        'projectname': self.project['code'], # hacky; dont rememember why exactly
-		                                        'id': self.project['id']}])
+		self.uglyOldGalleryLoadingFunction(
+			step=None,
+			parentEntities = [{
+				'entity_type': 'Project',
+				'code': self.project['code'],
+				'projectname': self.project['code'], # hacky; dont rememember why exactly
+				'id': self.project['id']
+			}])
 
 	def reloadGrid(self, *args, **kwargs):
 		self.content.reloadGrid(*args, **kwargs)
 
 	def set_picture(self):
-		filename = QtGui.QFileDialog.getOpenFileName(self.widget,
-				                                     'Select Image',
-				                                     self._filebrowser_startdir)
+		filename = QtGui.QFileDialog.getOpenFileName(
+			self.widget, 'Select Image', self._filebrowser_startdir
+		)
 		if not filename:
 			return
-		filename = Path(filename)
+		if isinstance(filename, tuple):
+			filename = Path(filename[0])
+		else:
+			filename = Path(filename)
 		self._filebrowser_startdir = filename.parent
 		target = (qshot.storage('project_banners') /
 				  self.config_page['projectname']+filename.ext)
 		filename.copy(target, overwrite=True)
 		self.loadBanner(cache=False)
 
-	def _set_projectdata(self):
-		values = self.project.copy()
-		self.detailsTabHack.loadForm([values])
-
-		self.gui.label.setText(u'''
-<table>
-    <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
-    <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
-    <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
-    <tr><td><b>Qore Id:</b></td>       <td>{fm}</td></tr>
-    <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
-    <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
-    <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
-    <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
-    <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
-    <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
-</table>'''.format(**self.project))
+##	def _set_projectdata(self):
+##		values = self.project.copy()
+##		self.detailsTabHack.loadForm([values])
+##
+##		self.gui.label.setText(u'''
+##<table>
+##    <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
+##    <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
+##    <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
+##    <tr><td><b>Qore Id:</b></td>       <td>{fm}</td></tr>
+##    <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
+##    <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
+##    <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
+##    <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
+##    <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
+##    <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
+##</table>'''.format(**self.project))
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass

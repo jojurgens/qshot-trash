@@ -3111,13 +3111,18 @@ background-color: transparent</string>
     <property name="title">
      <string>Create</string>
     </property>
+    <addaction name="actionCreateProject"/>
     <addaction name="actionCreateUser"/>
     <addaction name="actionCreateAsset"/>
     <addaction name="actionCreateShot"/>
    </widget>
    <addaction name="menuCreate"/>
   </widget>
-  <action name="actionCreateAsset">
+   <action name="actionCreateAsset">
+   <property name="icon">
+    <iconset>
+     <normaloff>../../../icons/shotgun/entities/icon_Asset.png</normaloff>../../../icons/shotgun/entities/icon_Asset.png</iconset>
+   </property>
    <property name="text">
     <string>Asset</string>
    </property>
@@ -3128,23 +3133,36 @@ background-color: transparent</string>
    </property>
   </action>
   <action name="actionCreateShot">
+   <property name="icon">
+    <iconset>
+     <normaloff>../../../icons/shotgun/entities/icon_Shot.png</normaloff>../../../icons/shotgun/entities/icon_Shot.png</iconset>
+   </property>
    <property name="text">
     <string>Shot</string>
    </property>
   </action>
   <action name="actionCreateUser">
+   <property name="icon">
+    <iconset resource="icons/qrc.qrc">
+     <normaloff>:/entities/User</normaloff>:/entities/User</iconset>
+   </property>
    <property name="text">
     <string>User</string>
    </property>
   </action>
   <action name="actionCreateProject">
    <property name="enabled">
-    <bool>false</bool>
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>../../../icons/shotgun/entities/icon_Project.png</normaloff>../../../icons/shotgun/entities/icon_Project.png</iconset>
    </property>
    <property name="text">
     <string>Project</string>
    </property>
   </action>
+
  </widget>
  <resources>
   <include location="icons/qrc.qrc"/>

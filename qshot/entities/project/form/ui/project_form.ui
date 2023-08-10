@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>388</width>
+    <width>582</width>
     <height>957</height>
    </rect>
   </property>
@@ -16,6 +16,9 @@
   <layout class="QHBoxLayout" name="horizontalLayout_9">
    <item>
     <widget class="QScrollArea" name="scrollArea_2">
+     <property name="focusPolicy">
+      <enum>Qt::NoFocus</enum>
+     </property>
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
@@ -57,6 +60,9 @@
               <width>0</width>
               <height>0</height>
              </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
@@ -109,6 +115,9 @@
             <property name="enabled">
              <bool>false</bool>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="text">
              <string>Play Movie</string>
             </property>
@@ -118,6 +127,9 @@
            <widget class="QPushButton" name="pushButton_2">
             <property name="enabled">
              <bool>false</bool>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
             </property>
             <property name="text">
              <string>Open Folder</string>
@@ -132,6 +144,9 @@
        </item>
        <item>
         <widget class="QTabWidget" name="tabWidget">
+         <property name="focusPolicy">
+          <enum>Qt::TabFocus</enum>
+         </property>
          <property name="currentIndex">
           <number>0</number>
          </property>
@@ -331,33 +346,7 @@
                     </property>
                    </widget>
                   </item>
-                  <item row="4" column="0">
-                   <widget class="QLabel" name="l_agency">
-                    <property name="minimumSize">
-                     <size>
-                      <width>68</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="text">
-                     <string>Agency</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignBottom|Qt::AlignRight|Qt::AlignTrailing</set>
-                    </property>
-                   </widget>
-                  </item>
-                  <item row="4" column="1">
-                   <widget class="QLineEdit" name="w_agency">
-                    <property name="minimumSize">
-                     <size>
-                      <width>0</width>
-                      <height>25</height>
-                     </size>
-                    </property>
-                   </widget>
-                  </item>
-                  <item row="6" column="0">
+                  <item row="5" column="0">
                    <widget class="QLabel" name="l_year">
                     <property name="minimumSize">
                      <size>
@@ -373,7 +362,7 @@
                     </property>
                    </widget>
                   </item>
-                  <item row="6" column="1">
+                  <item row="5" column="1">
                    <widget class="FormComboBox" name="w_year">
                     <property name="minimumSize">
                      <size>
@@ -422,7 +411,7 @@
                     </item>
                    </widget>
                   </item>
-                  <item row="5" column="1">
+                  <item row="4" column="1">
                    <widget class="DepartmentCombo" name="w_department">
                     <property name="minimumSize">
                      <size>
@@ -431,11 +420,11 @@
                      </size>
                     </property>
                     <property name="editable">
-                     <bool>true</bool>
+                     <bool>false</bool>
                     </property>
                    </widget>
                   </item>
-                  <item row="5" column="0">
+                  <item row="4" column="0">
                    <widget class="QLabel" name="l_department">
                     <property name="minimumSize">
                      <size>
@@ -993,6 +982,9 @@
                         <height>16777215</height>
                        </size>
                       </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
+                      </property>
                       <property name="text">
                        <string/>
                       </property>
@@ -1052,6 +1044,9 @@
                         <width>14</width>
                         <height>16777215</height>
                        </size>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
                       </property>
                       <property name="text">
                        <string/>
@@ -1259,9 +1254,6 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="1">
-                     <widget class="FormLineEdit" name="w_fm"/>
-                    </item>
                     <item row="2" column="0">
                      <widget class="QLabel" name="l_tb">
                       <property name="minimumSize">
@@ -1278,8 +1270,15 @@
                       </property>
                      </widget>
                     </item>
+                    <item row="1" column="1">
+                     <widget class="QSpinBox" name="w_fm"/>
+                    </item>
                     <item row="2" column="1">
-                     <widget class="FormLineEdit" name="w_tb"/>
+                     <widget class="QSpinBox" name="w_tb">
+                      <property name="maximum">
+                       <number>999999999</number>
+                      </property>
+                     </widget>
                     </item>
                    </layout>
                   </item>
@@ -1316,7 +1315,11 @@
                    </widget>
                   </item>
                   <item row="0" column="1">
-                   <widget class="QComboBox" name="producerComboBox"/>
+                   <widget class="QComboBox" name="producerComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="1" column="0">
                    <widget class="QLabel" name="directorLabel">
@@ -1335,7 +1338,11 @@
                    </widget>
                   </item>
                   <item row="1" column="1">
-                   <widget class="QComboBox" name="directorComboBox"/>
+                   <widget class="QComboBox" name="directorComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="2" column="0">
                    <widget class="QLabel" name="lineProducerLabel">
@@ -1354,7 +1361,11 @@
                    </widget>
                   </item>
                   <item row="2" column="1">
-                   <widget class="QComboBox" name="lineProducerComboBox"/>
+                   <widget class="QComboBox" name="lineProducerComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="3" column="0">
                    <widget class="QLabel" name="prodManagementLabel">
@@ -1373,7 +1384,11 @@
                    </widget>
                   </item>
                   <item row="3" column="1">
-                   <widget class="QComboBox" name="prodManagementComboBox"/>
+                   <widget class="QComboBox" name="prodManagementComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="4" column="0">
                    <widget class="QLabel" name="cGSupeLabel">
@@ -1392,7 +1407,11 @@
                    </widget>
                   </item>
                   <item row="4" column="1">
-                   <widget class="QComboBox" name="cGSupeComboBox"/>
+                   <widget class="QComboBox" name="cGSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="5" column="0">
                    <widget class="QLabel" name="assetSupeLabel">
@@ -1411,7 +1430,11 @@
                    </widget>
                   </item>
                   <item row="5" column="1">
-                   <widget class="QComboBox" name="assetSupeComboBox"/>
+                   <widget class="QComboBox" name="assetSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="6" column="0">
                    <widget class="QLabel" name="animSupeLabel">
@@ -1430,7 +1453,11 @@
                    </widget>
                   </item>
                   <item row="6" column="1">
-                   <widget class="QComboBox" name="animSupeComboBox"/>
+                   <widget class="QComboBox" name="animSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="7" column="0">
                    <widget class="QLabel" name="vfxSupeLabel">
@@ -1449,7 +1476,11 @@
                    </widget>
                   </item>
                   <item row="7" column="1">
-                   <widget class="QComboBox" name="vfxSupeComboBox"/>
+                   <widget class="QComboBox" name="vfxSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="8" column="0">
                    <widget class="QLabel" name="lightSupeLabel">
@@ -1468,7 +1499,11 @@
                    </widget>
                   </item>
                   <item row="8" column="1">
-                   <widget class="QComboBox" name="lightSupeComboBox"/>
+                   <widget class="QComboBox" name="lightSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                   <item row="9" column="0">
                    <widget class="QLabel" name="compSupeLabel">
@@ -1487,7 +1522,11 @@
                    </widget>
                   </item>
                   <item row="9" column="1">
-                   <widget class="QComboBox" name="compSupeComboBox"/>
+                   <widget class="QComboBox" name="compSupeComboBox">
+                    <property name="focusPolicy">
+                     <enum>Qt::NoFocus</enum>
+                    </property>
+                   </widget>
                   </item>
                  </layout>
                 </item>
@@ -1542,13 +1581,40 @@
   </customwidget>
  </customwidgets>
  <tabstops>
+  <tabstop>w_name</tabstop>
+  <tabstop>w_code</tabstop>
   <tabstop>w_brand</tabstop>
   <tabstop>w_campaign</tabstop>
+  <tabstop>w_department</tabstop>
   <tabstop>w_year</tabstop>
   <tabstop>w_status</tabstop>
   <tabstop>w_project_type</tabstop>
+  <tabstop>w_technique</tabstop>
+  <tabstop>w_path_root</tabstop>
+  <tabstop>w_path_unc</tabstop>
+  <tabstop>checkBox</tabstop>
+  <tabstop>checkBox_2</tabstop>
   <tabstop>w_fps</tabstop>
   <tabstop>w_resolution</tabstop>
+  <tabstop>w_id</tabstop>
+  <tabstop>producerComboBox</tabstop>
+  <tabstop>directorComboBox</tabstop>
+  <tabstop>lineProducerComboBox</tabstop>
+  <tabstop>prodManagementComboBox</tabstop>
+  <tabstop>cGSupeComboBox</tabstop>
+  <tabstop>assetSupeComboBox</tabstop>
+  <tabstop>animSupeComboBox</tabstop>
+  <tabstop>vfxSupeComboBox</tabstop>
+  <tabstop>lightSupeComboBox</tabstop>
+  <tabstop>compSupeComboBox</tabstop>
+  <tabstop>w_due_dateX</tabstop>
+  <tabstop>l_product</tabstop>
+  <tabstop>scrollArea</tabstop>
+  <tabstop>pushButton</tabstop>
+  <tabstop>pushButton_2</tabstop>
+  <tabstop>w_start_dateX</tabstop>
+  <tabstop>tabWidget</tabstop>
+  <tabstop>scrollArea_2</tabstop>
  </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>

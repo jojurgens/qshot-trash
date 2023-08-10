@@ -27,7 +27,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                }
 		}
 		columns = [
-		    # code                name           type          Editable  config
+		    # code                name            type         editable  config
 		    ('hack',              '  .',          'str',       False,    {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',         '',             'thumbnail', False,    {'width':30}),
 		    ('id',                'Database id',  'id',        False,    {'columnGroup': 'Auditing', 'hidden': True}),
@@ -39,7 +39,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('brand',            '',               'str',      True,     cellValueMenu),
 		    ('campaign',          '',              'str',      True,     cellValueMenu),
 		    ('client',            'Client (old)',  'str',      True,     {'hidden': True, 'private': True}),
-		    #('agency',            '',              'str',      True,     cellValueMenu),
+		    ('agency',            '',              'str',      True,     cellValueMenu),
 		    ('name',              'Name',          'str',      True,     {'textColor': color.Color2('lightblue')}),
 		    ('code',              'Code',          'str',      True,     {'alwaysVisible': True}),
 		    ProjectTechniqueColumn(gridConfig=self.gridConfig),
@@ -51,6 +51,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('department',        '',              'int',      False,     {'hidden': True,
 		                                                                   'dataSetter': departmentDataSetter,
 		                                                                   'cellContextMenu': departmentMenuFactory,
+																		   'alwaysVisible': True,
 																		   'showMenuOnDoubleClick': True,}),
 
 		    ('resolution',        '',              'str',      True,     cellValueMenu),
@@ -65,9 +66,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    ('due_date',          '',              'date',     False,    {'hidden': True}),
 		    ('path_template',     '',              'float',      True,     {'hidden': True, 'columnGroup': 'Paths'}),
 
-		    PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
-		    PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
-		    PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),
+		    PathColumn(code='path_root',  nicename='ProjectDir', wordwrap=True),
+		    PathColumn(code='path_unc',   nicename='ProjectUnc', wordwrap=True),
+		    PathColumn(code='path_movie', nicename='Movie',      wordwrap=True, hidden=True, columnGroup='Paths'),
 		    #PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
 		    #PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
 

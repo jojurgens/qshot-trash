@@ -644,7 +644,7 @@ class Ui_FormDriteBolle(object):
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
 
 		self.retranslateUi(FormDriteBolle)
-		self.singleShot.clicked[bool].connect(self.button_create_take.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.button_create_take.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(FormDriteBolle)
 
 	def retranslateUi(self, FormDriteBolle):
@@ -664,6 +664,9 @@ class Ui_FormDriteBolle(object):
 from qshot.entities.shot.form.shotform_widgets import LineEdit
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
+import qshot.ui.icons_gui.gui_qrc
+import qshot.ui.icons.qrc
+
 if __name__ == "__main__":
 	import sys
 

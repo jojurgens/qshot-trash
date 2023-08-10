@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -23,26 +22,26 @@ class Ui_Form(object):
 		Form.setObjectName(_fromUtf8("Form"))
 		Form.resize(1196, 672)
 
-		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_3.setContentsMargins(0, 0, 0, -1)
-		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.webView = QtWebKit.QWebView(Form)
 		self.webView.setMaximumSize(QtCore.QSize(16777215, 222))
+		self.webView.setProperty("url", QtCore.QUrl(_fromUtf8("file:///C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_0/qshot/entities/project/page/ui/jQuery-Ez-Background-Resize/index.html")))
 		self.webView.setObjectName(_fromUtf8("webView"))
-		self.verticalLayout_3.addWidget(self.webView)
+		self.verticalLayout.addWidget(self.webView)
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem)
+		self.horizontalLayout.addItem(spacerItem)
 
 		self.button_change_picture = QtGui.QPushButton(Form)
 		self.button_change_picture.setStyleSheet(_fromUtf8("color: rgb(141, 141, 141);"))
 		self.button_change_picture.setFlat(True)
 		self.button_change_picture.setObjectName(_fromUtf8("button_change_picture"))
-		self.horizontalLayout_2.addWidget(self.button_change_picture)
+		self.horizontalLayout.addWidget(self.button_change_picture)
 
 		self.pushButton = QtGui.QPushButton(Form)
 		self.pushButton.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -58,45 +57,11 @@ class Ui_Form(object):
 "	color: black;\n"
 " }"))
 		self.pushButton.setObjectName(_fromUtf8("pushButton"))
-		self.horizontalLayout_2.addWidget(self.pushButton)
+		self.horizontalLayout.addWidget(self.pushButton)
 
 		spacerItem1 = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem1)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
-
-		spacerItem2 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_3.addItem(spacerItem2)
-
-		self.horizontalLayout = QtGui.QHBoxLayout()
-		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
-
-		self.frame_2 = QtGui.QFrame(Form)
-		self.frame_2.setMaximumSize(QtCore.QSize(300, 16777215))
-		self.frame_2.setFrameShape(QtGui.QFrame.NoFrame)
-		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
-		self.frame_2.setObjectName(_fromUtf8("frame_2"))
-
-		self.verticalLayout = QtGui.QVBoxLayout(self.frame_2)
-		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-
-		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
-
-		spacerItem3 = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_4.addItem(spacerItem3)
-
-		self.label = QtGui.QLabel(self.frame_2)
-
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		self.label.setFont(font)
-		self.label.setObjectName(_fromUtf8("label"))
-		self.verticalLayout_4.addWidget(self.label)
-		self.verticalLayout.addLayout(self.verticalLayout_4)
-
-		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem4)
-		self.horizontalLayout.addWidget(self.frame_2)
+		self.horizontalLayout.addItem(spacerItem1)
+		self.verticalLayout.addLayout(self.horizontalLayout)
 
 		self.tabWidget = QtGui.QTabWidget(Form)
 		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
@@ -107,8 +72,7 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(self.tab_3)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 		self.tabWidget.addTab(self.tab_3, _fromUtf8(""))
-		self.horizontalLayout.addWidget(self.tabWidget)
-		self.verticalLayout_3.addLayout(self.horizontalLayout)
+		self.verticalLayout.addWidget(self.tabWidget)
 
 		self.retranslateUi(Form)
 		self.tabWidget.setCurrentIndex(0)
@@ -118,9 +82,6 @@ class Ui_Form(object):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.button_change_picture.setText(_translate("Form", "Change Picture", None))
 		self.pushButton.setText(_translate("Form", "Open Project Folder", None))
-		self.label.setText(_translate("Form", "<b>Client:</b>Skabb\n"
-"<b>Fisk:</b>Pung\n"
-"", None))
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_3), _translate("Form", "Project Gallery", None))
 
 from qshot.qt import QtWebKit

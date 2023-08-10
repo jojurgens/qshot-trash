@@ -226,7 +226,11 @@ class CreateProjectWidget(entity_form.FormWidget):
 		"""Save the form data and notify the user."""
 		data = self._getFormWidgetValues(force=True)
 		project = self.app.save(data)
-		QtGui.QMessageBox.information(self, 'Happy', 'Created Project')
+		QtGui.QMessageBox.information(
+			self, 'Happy',
+			('Created Project. You may need to restart Qshot before it '
+			 'shows up in menus and stuff like that.')
+		)
 		self.ui.buttonBox.setEnabled(False)
 		self.createdProject.emit(project)
 
