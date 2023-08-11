@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function, absolute_import
-__all__ = ['Details', 'Form', 'prent2']
+__all__ = ['DetailsPanel', 'Form', 'prent2']
 
 import warnings
 
@@ -9,9 +9,9 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
-from . import _project_details_base
-from . import project_form
-from .ui import project_details_ui
+from . import project_details_base
+from .. import project_form
+from ..ui import project_details_ui
 
 from qshot import loggers
 
@@ -37,7 +37,7 @@ if 0:
 	__x.EntityPage_Gui._detailsPage
 	__x.EntityPage_Gui.hasMainTabs()
 
-class DetailsPanel(_project_details_base.DetailsPanelBase):
+class DetailsPanel(project_details_base.DetailsPanelBase):
 	page_type = None
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
@@ -202,7 +202,7 @@ class DetailsPanel(_project_details_base.DetailsPanelBase):
 		else:
 			self._log.info('No entity to load in Shot Form')
 
-		if _project_details_base.NEW_FORM:
+		if project_details_base.NEW_FORM:
 			self.form.loadForm([entity])
 		else:
 			self.form._loadShotForm([entity])

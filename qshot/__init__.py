@@ -106,7 +106,6 @@ class _debughelpers:
 
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
-_PROJECT_DETAILS = DEBUGMODE
 
 _SHOTS_USE_VERSION_AUDIO = False
 
@@ -159,13 +158,13 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	msg = (
 		u"import qshot; qshot.snapshot(sourcefile='{file}', gui={gui}{args})"
 		.format(
-				file=sourcefile.replace('\\', '/'), 
-				gui=gui, 
+				file=sourcefile.replace('\\', '/'),
+				gui=gui,
 				args=(u', **%s' % kwargs) if kwargs else ''
 		)
 	)
 	PRINT(msg, error_text="import qshot;qshot.snapshot()")
-	
+
 	import qsnap.snapshot as snap
 	import _qshot_bootstrap as bs
 
