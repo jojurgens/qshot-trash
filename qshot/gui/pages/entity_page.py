@@ -251,7 +251,7 @@ class EntityPage(object):
 		# are built, upon selecting the page
 		self._internal = {
 		    'built': False,
-				          'is_loading': False,
+		    'is_loading': False,
 		    'initialLoadDone': False
 		}
 
@@ -285,11 +285,11 @@ class EntityPage(object):
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
 		self.config_page = page_config.PageConfig(
 		    owner = self,
-		                                          config_page_passed = config_page,
-		                                          subTab = subTab,
-		                                          gridConfig = gridConfig,
-		                                          config_global = self.config_global,
-		                                          config_overrides = self._config_overrides,
+		    config_page_passed = config_page,
+		    subTab = subTab,
+		    gridConfig = gridConfig,
+		    config_global = self.config_global,
+		    config_overrides = self._config_overrides,
 		    pageArguments = pageArguments
 		)
 
@@ -931,7 +931,8 @@ class EntityPage(object):
 
 	def runCommand(self, name, args=None):
 		# New Command thing that includes entities and stuff with args and
-		# auto discovers what action to run
+		# auto discovers what action to run.
+		# Don't think this is used much yet
 		args = args or {}
 		args = {
 		    'entities': self.entities(),
@@ -940,10 +941,13 @@ class EntityPage(object):
 		    'app': self.app18,
 		    'project': self.project
 		}
-		#self.widget.signal_command.emit(operation, args)
-		import qshot.actions
-		func = getattr(qshot.actions, name)
-		func(self.widget, **args)
+		if name=='show_shot_editor':
+			self.widget.signal_command.emit('showCreateShot', args)
+		else:
+			qshot.RAISE_HELL(name)
+			import qshot.actions
+			func = getattr(qshot.actions, name)
+			func(self.widget, **args)
 
 	def _signal_from_subtab_2019(self, what, args):
 		if what=='explorerOpen':
@@ -1260,20 +1264,24 @@ class EntityPage(object):
 		entities = [x.sourcedata for x in rows]
 		self.app18.open_dir(entities, secret='ieujw9eu')
 
-
 	def cmd_create(self):
-		self._log.debug('')
-		def callback(records):
-			self._log.debug('After save callback')
-			new_ids = [r['id'] for r in records]
-			self.reloadGridFromPage(include_ids=new_ids, select_rows=new_ids)
+		if self.page_type in ('User', 'Asset'):
+			self.widget.signal_command.emit('showCreate'+self.page_type, {})
+		else:
+			if self.page_type=='Shot':
+				qshot.RAISE_HELL('foo')
+			qshot.RAISE_HELL("DIGGEDY DOO")
 
-		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-							 project=self.projectname)
-		gui.after_save.connect(callback)
-		self._pageWindows.setdefault('createEntity',[])
-		self._pageWindows['createEntity'].append(gui)
+			def callback(records):
+				self._log.debug('After save callback')
+				self.app18.window.create.entitiesCreated(records)
+
+			import qshot.gui.create_entities as cr
+			gui = cr.show_dialog(self.widget, self.app18, self.page_type,
+				                 project=self.projectname)
+			gui.after_save.connect(callback)
+			self._pageWindows.setdefault('createEntity',[])
+			self._pageWindows['createEntity'].append(gui)
 
 	def set_focus_searchfield(self):
 		self._log.debug('')
@@ -1313,7 +1321,7 @@ class EntityPage(object):
 		    '# is_formtab':   self.GUI.isFormTab()}
 		if detailed:
 			errlog.update({
-			    '# current_filters': self.pageGrid.LOADER._currentFilters,
+					'# current_filters': self.pageGrid.LOADER._currentFilters,
 					'# entities': [
 						(int(x['id']), x['code']) for x in self.pageGrid.ENTITY_LIST2
 					][:30],
