@@ -54,6 +54,26 @@ class Ui_Form(object):
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		self.thumbnailButton = ThumbnailButton(self.scrollAreaWidgetContents_3)
+		self.thumbnailButton.setMaximumSize(QtCore.QSize(290, 163))
+		self.thumbnailButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.thumbnailButton.setText(_fromUtf8(""))
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage2/placeholders/IndianHeadTestPattern16x9.png"))
+		self.thumbnailButton.setIcon(icon)
+		self.thumbnailButton.setIconSize(QtCore.QSize(290, 163))
+		self.thumbnailButton.setFlat(False)
+		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
+		self.verticalLayout_7.addWidget(self.thumbnailButton)
+
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_7.addItem(spacerItem)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_7)
+
 		self.mainBox = QtGui.QGroupBox(self.scrollAreaWidgetContents_3)
 		self.mainBox.setTitle(_fromUtf8(""))
 		self.mainBox.setObjectName(_fromUtf8("mainBox"))
@@ -188,37 +208,37 @@ class Ui_Form(object):
 		self.w_status.addItem(_fromUtf8(""))
 		self.w_status.setItemText(0, _fromUtf8(""))
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.w_status.addItem(icon, _fromUtf8(""))
-
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/pitch.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/cleanup.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon5, _fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/ready_to_archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../../Users/jo/.designer/status/archive.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon7, _fromUtf8(""))
+
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.w_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_status)
 
 		self.l_project_type = QtGui.QLabel(self.mainBox)
@@ -418,8 +438,8 @@ class Ui_Form(object):
 		self.horizontalLayout_7.addLayout(self.formLayout_6)
 		self.verticalLayout_5.addWidget(self.dbBox)
 
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_5.addItem(spacerItem)
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_5.addItem(spacerItem1)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_5)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
 
@@ -457,9 +477,9 @@ class Ui_Form(object):
 		self.b_path_rrot1_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_path_rrot1_2.setText(_fromUtf8(""))
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_path_rrot1_2.setIcon(icon8)
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_path_rrot1_2.setIcon(icon9)
 		self.b_path_rrot1_2.setFlat(True)
 		self.b_path_rrot1_2.setObjectName(_fromUtf8("b_path_rrot1_2"))
 		self.horizontalLayout_33.addWidget(self.b_path_rrot1_2)
@@ -469,9 +489,9 @@ class Ui_Form(object):
 		self.b_path_rrot2_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_path_rrot2_2.setText(_fromUtf8(""))
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_path_rrot2_2.setIcon(icon9)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_path_rrot2_2.setIcon(icon10)
 		self.b_path_rrot2_2.setFlat(True)
 		self.b_path_rrot2_2.setObjectName(_fromUtf8("b_path_rrot2_2"))
 		self.horizontalLayout_33.addWidget(self.b_path_rrot2_2)
@@ -500,7 +520,7 @@ class Ui_Form(object):
 		self.b_open_root_6.setMaximumSize(QtCore.QSize(16, 16))
 		self.b_open_root_6.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_open_root_6.setText(_fromUtf8(""))
-		self.b_open_root_6.setIcon(icon8)
+		self.b_open_root_6.setIcon(icon9)
 		self.b_open_root_6.setFlat(True)
 		self.b_open_root_6.setObjectName(_fromUtf8("b_open_root_6"))
 		self.horizontalLayout_34.addWidget(self.b_open_root_6)
@@ -509,15 +529,15 @@ class Ui_Form(object):
 		self.b_select_root_6.setMaximumSize(QtCore.QSize(16, 16))
 		self.b_select_root_6.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_select_root_6.setText(_fromUtf8(""))
-		self.b_select_root_6.setIcon(icon9)
+		self.b_select_root_6.setIcon(icon10)
 		self.b_select_root_6.setFlat(True)
 		self.b_select_root_6.setObjectName(_fromUtf8("b_select_root_6"))
 		self.horizontalLayout_34.addWidget(self.b_select_root_6)
 		self.verticalLayout_18.addLayout(self.horizontalLayout_34)
 		self.verticalLayout_4.addWidget(self.groupBox_2)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem1)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem2)
 		self.scrollAreaTop.setWidget(self.scrollAreaWidgetContents_3)
 		self.horizontalLayout.addWidget(self.scrollAreaTop)
 
@@ -525,9 +545,9 @@ class Ui_Form(object):
 		self.verticalLayout_6.setObjectName(_fromUtf8("verticalLayout_6"))
 		self.horizontalLayout.addLayout(self.verticalLayout_6)
 
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(":/step/xsheet")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.tabWidget.addTab(self.tab_5, icon10, _fromUtf8(""))
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(":/step/xsheet")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.tabWidget.addTab(self.tab_5, icon11, _fromUtf8(""))
 		self.verticalLayout_3.addWidget(self.tabWidget)
 
 		self.retranslateUi(Form)
@@ -540,6 +560,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
 		self.l_name.setText(_translate("Form", "Name", None))
 		self.w_name.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_code.setText(_translate("Form", "Code", None))
@@ -602,7 +623,7 @@ class Ui_Form(object):
 		self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("Form", " Details ", None))
 
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
-from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit
+from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
