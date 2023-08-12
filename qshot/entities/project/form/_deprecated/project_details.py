@@ -67,7 +67,7 @@ class DetailsPanel(project_details_base.DetailsPanelBase):
 		self.gui.setupUi(self)
 
 ##		self.form_ORIGINAL = self.form
-		self.form = project_form.VeryNewForm(self, self.app18)#, self.gui)
+		self.form = project_form.ProjectForm(self, self.app18)#, self.gui)
 		#self.form.gui = self.gui
 
 		# form is one ui file, while main DetailsPanel is another one

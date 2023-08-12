@@ -612,7 +612,7 @@ class ProjectCache2(object):
 
 	@classmethod
 	def clear(cls):
-		del cls._all[:]
+		cls._all = []
 		del cls.active_projects[:]
 		cls._by_code.clear()
 		cls._by_id.clear()

@@ -35,8 +35,8 @@ class ValueWidgetBase(object):
 		self._entity_type      = self.getProperty('entity_type', '')         # type: str
 		self._column           = self.getProperty('column', '')              # type: str
 		self._populateCallable = self.getProperty('populateCallable', '')    # type: str
-		self._populateDefaults = self.getProperty('populateDefaults', None) # type: bool
-		self._showCompleter    = self.getProperty('showCompleter', None)    # type: bool
+		self._populateDefaults = self.getProperty('populateDefaults', None)  # type: bool
+		self._showCompleter    = self.getProperty('showCompleter', None)     # type: bool
 
 		if self.getProperty('displayKey') and not self._displayKey:
 			self._displayKey = self.getProperty('displayKey')

@@ -9,12 +9,12 @@ from qshot.entities.project.form.ui import project_form_ui  # fuck python 3
 from qshot.entities.project.form.ui import project_form_horizontal_ui
 
 
-class VeryNewForm(entity_form.Form):
+class ProjectForm(entity_form.Form):
 	entity_type = 'Project'
 	uiClass = project_form_ui.Ui_Form
 
 	def buildForm(self, parent):
-		super(VeryNewForm, self).buildForm(parent)
+		super(ProjectForm, self).buildForm(parent)
 		if qshot._QPROJECT:
 			# the various tabs are part of the form ui, which is a bit hacky. Fix later
 			tabWidget = self.widget.gui.tabWidget
@@ -34,7 +34,7 @@ class VeryNewForm(entity_form.Form):
 			tabWidget.addTab(self.taskgroupPage.widget, icon, ' Activities ')
 
 	def loadForm(self, rows, **xx):
-		super(VeryNewForm, self).loadForm(rows)
+		super(ProjectForm, self).loadForm(rows)
 
 		if not isinstance(rows, (list, tuple)):
 			rows = [rows]
@@ -50,7 +50,7 @@ class VeryNewForm(entity_form.Form):
 				    }
 				}
 				self.taskgroupPage._on_sidebar_filters_changed(
-				    caller='VeryNewForm.loadForm', filters=conditionHack
+				    caller='ProjectForm.loadForm', filters=conditionHack
 				)
 			else:
 				self.taskgroupPage._clearPage()
@@ -67,13 +67,13 @@ class VeryNewForm(entity_form.Form):
 			combo = self.widget.widgets[column]
 			combo._comboPopulate(values)
 
-		super(VeryNewForm, self).populateWidgets()
+		super(ProjectForm, self).populateWidgets()
 
 	def _adjustWidgets(self):
 		pass
 
 
-class VeryNewHorizontalForm(VeryNewForm):
+class ProjectHoriozontalForm(ProjectForm):
 	uiClass = project_form_horizontal_ui.Ui_Form
 
 
@@ -107,7 +107,7 @@ if __name__ == '__main__':
 	from qshot.qt import QtGui
 
 	app = QtGui.QApplication([])
-	widget = VeryNewForm(None, None)
+	widget = ProjectForm(None, None)
 	widget.loadForm(PROJECT)
 	from qshot.qt.style import applyStyle
 

@@ -228,7 +228,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		project = self.app.save(data)
 		QtGui.QMessageBox.information(
 			self, 'Happy',
-			('Created Project. You may need to restart Qshot before it '
+			('Created Project.\nYou may need to restart Qshot before it '
 			 'shows up in menus and stuff like that.')
 		)
 		self.ui.buttonBox.setEnabled(False)

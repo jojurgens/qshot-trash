@@ -963,20 +963,6 @@ class CreateEntites(object):
 	def showCreateProject(self):
 		from qshot.entities.project.form import create_project_form
 		app, gui = create_project_form.dialog_factory(self.window)
-##		def entitiesCreatedCallback(self, project):
-##			# Look for any existing project pages and reload them with the new project
-##			projectPages = [
-##				page for page in self.pageManager._allPages if page.page_type=='Project'
-##			]
-##			for page in projectPages: # page = projectPage[0]
-##				page.reloadGridFromPage(
-##					include_ids = [project['id']],
-##					select_rows = [project['id']]
-##				)
-##			from qshot.api import ProjectCache, ProjectCache2
-##			ProjectCache._clear_projectcache()
-##			ProjectCache2._clear_projectcache()
-
 		gui.widget.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)
@@ -1022,7 +1008,7 @@ class CreateEntites(object):
 				return
 
 		import qshot.gui.create_entities as cr
-		dlg = cr.DialogWrapper(self, self.window.app, 'Asset', project['code'])
+		dlg = cr.DialogWrapper(self.window, self.window.app, 'Asset', project['code'])
 		dlg.show()
 		dlg._window.after_save.connect(self.entitiesCreated)
 

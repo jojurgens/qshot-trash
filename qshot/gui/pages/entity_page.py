@@ -8,7 +8,6 @@ __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 import sys, time
 import datetime as dt
 import warnings
-import inspect
 import types # type: ignore
 import sys, time
 import warnings
@@ -22,6 +21,7 @@ import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
+
 if qshot.TYPE_CHECKING:
 	import qshot.qt
 	import qshot.gui.main_config
@@ -772,12 +772,12 @@ class EntityPage(object):
 		   ]
 
 		"""
-		from qshot.gui import main_pages
-
 		# FIXME: Combine afterGridSelectionChangedSlot and finishedLoadingGrid
 
 		# Auto switch project (just updating header.entityBar and projectMenu
 		# when changing selection on supported pages)
+		from qshot.gui import main_pages # avoid circular import
+
 		if self.page_type in main_pages.PAGES['autoSwitchProject']:
 			self.widget.signal_command.emit(
 				'setProjectFromSelection', {'selected': self.selectedEntities()[:1]}
@@ -831,8 +831,9 @@ class EntityPage(object):
 			tm = ttm()
 			self.buildPage(subtabNameHack=False)
 
-			loggers.timing('Build', '%s %s' % (self.projectname,
-			                                    self.config_page['page_type']), tm)
+			loggers.timing(
+				'Build', '%s %s' % (self.projectname, self.config_page['page_type']), tm
+			)
 
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
@@ -897,15 +898,16 @@ class EntityPage(object):
 	def __commands(self):pass
 
 	def _on_hotkey_pressed(self, hotkey):
-		if self.notePanel() \
-		   and hotkey in ('Ctrl+S','Ctrl+R','Ctrl+N','Ctrl+D','Ctrl+K'):
+		if self.notePanel() and hotkey in (
+		    'Ctrl+S', 'Ctrl+R', 'Ctrl+N', 'Ctrl+D', 'Ctrl+K'
+		    ):
 			if hotkey=='Ctrl+N':
 				self.gui._ensureNotepanelVisible()
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
-		elif hotkey in ('Escape','Esc','esc'):
-			hasCustomFilters =  self.sidebar and hasattr(self.sidebar.gui, 'customSearch')
-			if hasCustomFilters:
+		elif hotkey in ('Escape', 'Esc', 'esc'):
+			customFilters = self.sidebar and hasattr(self.sidebar.gui, 'customSearch')
+			if customFilters:
 				self.sidebar.gui.customSearch.clearCustomSearch(blockSignals=False)
 			elif hasattr(self, 'pageGrid'):
 				self.pageGrid._qg_clearSelection(True)

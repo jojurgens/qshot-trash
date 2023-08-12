@@ -26,7 +26,7 @@ class Page(entity_page.EntityPage):
 	        'has_right_sidebar': True,
 	        'siderbar_width': 200,
 			'side_tabs': [
-	            ('Form', {'class': project_form.VeryNewForm,
+	            ('Form', {'class': project_form.ProjectForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
