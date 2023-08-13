@@ -64,17 +64,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			self.set_step()
 
-		### Not totally sure what this is
-		##bloodySaveStepFail = {
-		##    'kutoppen': 'layout',
-		##    'sabeltann': 'date',
-		##    'solan3': 'shoot',
-		##    'elias': 'step',
-		##    'knerten4': 'track',
-		##    'olsenbanden_2017': 'light'
-		##}
-		##if self.projectname in bloodySaveStepFail and bloodySaveStepFail[self.projectname] != STEP:
-		##	qshot.RAISE_HELL('Step save fail (%s/%s)' % (bloodySaveStepFail[self.projectname], STEP))
 	#---------------------------------------------------------------------------
 
 	def __misc(self): pass
@@ -116,40 +105,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-
-	def cmd_create(self):
-		if self.page_type == 'Shot': # also used by Sequence page etc
-			def after_save(records):
-				ids = [r.id for r in records]
-				try:
-					self.reloadGridFromPage('cmd_create', filters=qshot._NO_VALUE,
-					                        force_load=ids, select_rows=ids)
-				except:
-					# seems this fails if sequence has no shots already
-					cond = { # Idiotic condition formattting
-						'conditions': {
-					        'conditions': {
-					            'conditions': [['id', 'is', ids]],
-					            'operator': 'and'},
-					        'operator': 'and'
-						}
-					}
-					self.loadManager.gigaLoad(cond)
-			import qshot.gui.create_entities as cr
-
-			slected_seq = self.sidebar.boxes['seqlist'].content.selectedEntities()
-			if len(slected_seq) == 0:
-				self.app18.gui.show_error('No sequence selected')
-				return
-			if len(slected_seq) > 1:
-				self.showAppMessage('error','','More than one sequence loaded')
-				return
-			gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-				                 project = self.projectname,
-				                 sequence = slected_seq[0])
-			gui.after_save.connect(after_save)
-		else:
-			super(Page, self).cmd_create()
 
 	def __commands(self): pass
 

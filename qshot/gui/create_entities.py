@@ -30,7 +30,6 @@ import qshot.lib.helpers as h
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
-import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
 
 
@@ -50,11 +49,15 @@ class CreateEntity(qtwindow.FunkyWindow):
 		# FixMe: Don't store SqlA record here, as the session may be replaced so
 		# that the instance becomes invalid. Only fixing this on CreateAssset
 		# untilk there's time for testing it properly
-		self.project = api.resolve('Project', project) if project else None
+		if not project or project=='NO_PROJECT':
+			self.project = None
+		else:
+			self.project = api.resolve('Project', project)
 		self._entityData = entityData
 		self._closeWhenDone = closeWhenDone
-		self._app_id = ('qScripts','Create%s_%s' \
-		                % (self.entity_type, qshot.__version__))
+		self._app_id = (
+			'qScripts','Create%s_%s' % (self.entity_type, qshot.__version__)
+		)
 		self.popup = None
 		super(CreateEntity, self).__init__(parent)
 
@@ -198,8 +201,8 @@ class CreateEntity(qtwindow.FunkyWindow):
 		if entities:
 			if hasattr(self.gui, 'db_id'):
 				self.gui.db_id.setText(
-					'Database id: '+', '.join([str(e.id) for e in entities]))
-
+					'Database id: '+', '.join([str(e.id) for e in entities])
+				)
 			self.after_save.emit(entities)
 
 			typ = self.entity_type + 's' if len(entities) > 1 else self.entity_type
@@ -533,140 +536,6 @@ class CreateSequence(CreateEntity):
 		self._afterSave(entities)
 
 
-class CreateShots(CreateEntity):
-	entity_type = 'Shot'
-	ui_file = create_shots_ui
-	def __init__(self, parent, APPX, project, sequence, closeWhenDone=False):
-		super(CreateShots, self).__init__(parent, APPX, project, closeWhenDone=closeWhenDone)
-
-		self.sequence = api.resolve('Sequence', sequence, self.project,
-		                            joinedload=['shots'])
-		self.shots = self.sequence.shots
-		self.shots_by_name = dict((s.code,s) for s in self.sequence.shots)
-		self._fill_shot_combo()
-		#self.resize(370,250)
-
-		self.gui.f_add_num_shots.valueChanged.connect(self.update)
-		self.gui.f_insert_after.currentIndexChanged.connect(self.update)
-		self.gui.l_insert_after.hide()
-		self.gui.f_insert_after.hide()
-		self.gui.l_warning.hide()
-
-	def _fill_shot_combo(self):
-		combo = self.gui.f_insert_after
-		combo.clear()
-		combo.addItem('')
-		for s in sorted(self.shots_by_name.keys()):
-			combo.addItem(s)
-
-	def update(self, *x):
-		self.get_next_shotnumber()
-		add    = self.gui.f_add_num_shots.value()
-		insert_after = self.gui.f_insert_after.currentText()
-		#insert = self.gui.f_insert_num_shots.value()
-		setText = self.gui.f_preview.setPlainText
-
-		if not add:
-			setText('')
-
-		self.gui.l_info.setVisible(insert_after=='')
-		self.gui.l_warning.setVisible(insert_after!='')
-
-		new_names = []
-
-		next_num = self.get_next_shotnumber()
-		for i in range2(next_num, next_num+add):
-			new_names.append(self.shotname(i))
-
-		setText('\n'.join(new_names))
-
-	def get_next_shotnumber(self, insert_after=None):
-		return api.shot.get_next_shotnumber(self.shots)
-
-	def shotname(self, num):
-		return '%s_s%03d.0' % (self.sequence.code, num)
-
-	def saveEntities(self):
-		shotnames = self.gui.f_preview.toPlainText().split('\n')
-
-		exist, wrong_names = [], []
-		for s in shotnames:
-			if not qname.is_shotname(s):
-				wrong_names.append(s)
-			if s in self.shots_by_name:
-				exist.append(s)
-
-
-			#reply = QtGui.QMessageBox.question(self,
-			#                'Wrong name',
-			#                ("'%s' does not follow the Qvisten naming conventions.\n"
-			#                 "Sequences should be named q001.0, q002.0 etc.\n"
-			#                "Do you want to create it anyway?") % c,
-			#                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			#                QtGui.QMessageBox.No)
-			#
-			#if reply==QtGui.QMessageBox.No:
-			#	return
-
-
-		if len(wrong_names)>1:
-			message = "%i shots have names that don't follow Qvisten's naming conventions:<br><b>%s</b>"\
-			    % (len(wrong_names), ', '.join(wrong_names))
-		elif wrong_names:
-			message = 'The name <b>%s</b> does not follow Qvisten naming conventions' % wrong_names[0]
-		if wrong_names:
-			#QtGui.QMessageBox.critical(self, 'Error', message,
-			#                           QtGui.QMessageBox.Ok)
-			message += '\nDo you want to create them anyway?'
-			reply = QtGui.QMessageBox.question(self, 'Wrong name', message,
-							QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-							QtGui.QMessageBox.Yes)
-
-			if reply==QtGui.QMessageBox.No:
-				return
-
-		if len(exist)>1:
-			message = "%i shots already exist:<br><b>%s</b>"\
-			    % (len(exist), ', '.join(exist))
-		elif exist:
-			message = 'The shot <b>%s</b> already exists' % exist[0]
-		if exist:
-			QtGui.QMessageBox.critical(self, 'Error', message,
-			                           QtGui.QMessageBox.Ok)
-			return
-
-		self._do_save(shotnames)
-		if self._closeWhenDone:
-			self.close()
-
-	def _do_save(self, shotnames):
-		self.setCursor(Qt.BusyCursor)
-		self.gui.saveButton.setDisabled(True)
-		self.before_save.emit()
-
-		new_shots = []
-		for s in shotnames:
-			s = m.Shot(s, project=self.project, sequence=self.sequence)
-			s.add_to_session()
-			new_shots.append(s)
-		m.Shot.commit()
-
-		if new_shots:
-			self.after_save.emit(new_shots)
-
-		self.setCursor(Qt.ArrowCursor)
-		self.gui.saveButton.setDisabled(False)
-
-		if len(new_shots)>1:
-			message = 'Created %i shots' % len(new_shots)
-		else:
-			message = 'Created shot'
-
-		QtGui.QMessageBox.information(self, 'Happy', message,
-		                              QtGui.QMessageBox.Ok)
-		print(new_shots)
-
-
 def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
                 entityData=None):
 	if project==default_projects['NO_PROJECT']['code']:
@@ -689,8 +558,7 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 		dialog = CreateSequence(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Shot':
-		dialog = CreateShots(parent, APPX, project, sequence)
-		dialog.show()
+		raise DeprecationWarning('CreateShots')
 	if entity_type == 'Config':
 		dialog = CreateConfig(parent, APPX)
 		dialog.show()
@@ -700,7 +568,6 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 class DialogWrapper(QtGui.QDialog):
 	_widgetClasses = {
 	    'Asset': 'create_asset.CreateAsset',
-	    'Shot': CreateShots,
 	    'ColumnSchema': CreateColumnSchema,
 	    'User': CreateUsers,
 	    }

@@ -351,8 +351,8 @@ class Application(object):
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		elif operation == 'reload_app':
 			self._reload_app()
-		elif hasattr(self.debug, operation):
-			method = getattr(self.debug, operation)
+		elif hasattr(self, operation):
+			method = getattr(self, operation)
 			method()
 		elif qload_const and operation.replace('integrator_','') in dir(qload_const.HOOKS):
 			self._execute_qload_command(operation, args)

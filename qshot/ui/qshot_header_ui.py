@@ -2,7 +2,6 @@
 from qshot.qsix import unicode
 from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
-from qshot.qsix import unicode
 def tr(x, text, *xxx):
 	return text
 
@@ -1474,7 +1473,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -2174,7 +2173,7 @@ class Ui_MainWindow(object):
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon10)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -2194,7 +2193,7 @@ class Ui_MainWindow(object):
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon12)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 

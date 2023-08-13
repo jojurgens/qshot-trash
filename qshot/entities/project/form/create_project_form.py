@@ -25,41 +25,74 @@ import qshot.qt.qthelpers as qth
 
 from qshot.lib.helpers import str_safe
 
+
 class CreateProjectApp(app_core.App):
+	"""
+	Handles the core functionalities for creating a project.
+	"""
+
 	def validate(self, values):
-		reload(api_project)
+		"""Validates the project values using `qshot.api.project.validate`"""
 		return api_project._validate_project(values)
 
 	def _get_code(self, name):
+		"""Generates a code for the project based on the name."""
 		return str_safe(name).lower()
 
 	def _get_projectdir(self, project_type='', brand='', year=None, code='', unc=False, **swallow):
+		"""
+		Generates the directory path for the project based on various criteria.
+		"""
+
+		# Define the directory template based on project type
 		if project_type in ('Feature Film', 'Short Film'):
-			template = ('//storage.qvisten.no/film/{code}/feature'
-						if unc else 'N:/{code}/feature')
+			template = (
+			    '//storage.qvisten.no/film/{code}/feature'
+			    if unc
+			    else 'N:/{code}/feature'
+			)
 		else:
-			template = ('//storage.qvisten.no/reklamefilm/{brand}/{year}_{code}'
-						if unc else 'Q:/{brand}/{year}_{code}')
-		return template.format(project_type = project_type or '{project_type}',
-							   brand = str_safe(brand).lower() if brand else '{brand}',
-							   year = year or '{year}',
-							   code = code or '{code}')
+			template = (
+			    '//storage.qvisten.no/reklamefilm/{brand}/{year}_{code}'
+			    if unc
+			    else 'Q:/{brand}/{year}_{code}'
+			)
+
+		# Return the formatted directory path
+		return template.format(
+		    project_type=project_type or '{project_type}',
+		    brand=str_safe(brand).lower() if brand else '{brand}',
+		    year=year or '{year}',
+		    code=code or '{code}',
+		)
 
 	def save(self, data):
+		"""Creates a new project."""
 		from qshot.api.project import create_project
-		project = create_project(**data)
+		if self.window:
+			try:
+				project = create_project(**data)
+			except Exception as err:
+
+				from qshot.lib.qdebug.widgets import showTracebackDialog
+				dlg = showTracebackDialog(self.window, err, exec_=True)
+		else:
+			project = create_project(**data)
+
 		return project
 
 
-
 class CreateProjectWidget(entity_form.FormWidget):
+	"""
+	GUI widget for creating projects.
+	"""
+
 	createdProject = QtCore.Signal(object)
 
 	def __init__(self, parent, app, build=True, **kwargs):
 		qg.QFrame.__init__(self, parent)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
-		self._widgets = {}
 
 		self.app = app # type: CreateProjectApp
 
@@ -71,13 +104,16 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self._initialValues = None
 		self._editedCode = False
 
+		# Build the widget if specified
 		if build:
 			self.build()
 
-		if qshot.LoggedInUser._userdata['code']=='unknown_user':
+		# Disable if unknown user
+		if qshot.LoggedInUser._userdata['code'] == 'unknown_user':
 			self.setDisabled(True)
 
 	def build(self, *x):
+		"""Constructs the GUI layout and initializes components."""
 		self.mainLayout = qw.QHBoxLayout(self)
 		self.widget = qw.QWidget(self)
 		self.mainLayout.addWidget(self.widget)
@@ -88,13 +124,14 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 		self._setWidgetProperties()
 		self._connectWidgets()
+
 		self.ui.w_name.textChanged.connect(self._autoSetCode)
-		self.ui.w_code2.textChanged.connect(self._codeChanged)
+		self.ui.w_code.textChanged.connect(self._codeChanged)
 		self.ui.w_brand.textChanged.connect(self._autoSetPaths)
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
-
 		self.ui.buttonBox.accepted.connect(self.save)
+
 		if hasattr(self.ui, 'messageBox'):
 			self.gui.messageBox.hide()
 ##		for w in self.ui.__dict__.values():
@@ -102,6 +139,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 ##				w.setMaximumHeight(100)
 
 	def _setWidgetProperties(self):
+		"""Set properties for the UI widgets."""
 		for w in self.ui.__dict__.values():
 			if hasattr(w, '_finishBuild'):
 				w._finishBuild()
@@ -109,12 +147,20 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	@property
 	def widgets(self):
-		# All widgets in the ui file that we intend to populate with data
-		# are prefixed with 'w_'
-		#if not self._widgets:
-		for w in self.ui.__dict__.values():
-			if hasattr(w, '_column'):
-				self._widgets[w._column] = w
+		"""
+		Get all the widgets in the ui file that we intend to populate with data.
+		These are identified by having objectNames that start with 'w_'
+		"""
+
+		self._widgets.clear()
+		for name, widget in self.ui.__dict__.items():
+			if hasattr(widget, '_column'):
+				self._widgets[widget._column] = widget
+				if name.startswith('w_'):
+					if name[2:] != widget._column:
+						qshot._BREAKPOINT
+			elif name.startswith('w_'):
+				self._widgets[name[2:]] = widget
 		return self._widgets
 
 	def _connectWidgets(self):
@@ -129,52 +175,68 @@ class CreateProjectWidget(entity_form.FormWidget):
 			if hasattr(widget, 'isReadOnly') and widget.isReadOnly():
 				continue
 
-			if isinstance(widget, (combo2.FunkyComboBox,
-								   value_widgets2.SmartLineEdit)):
+			if isinstance(widget, (combo2.FunkyComboBox, value_widgets2.SmartLineEdit)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
-				widget.formValueChanged.connect(lambda *x: self.formChanged(*x))
+				widget.formValueChanged.connect(lambda *x: self.formChanged())
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged.connect(lambda *x: self.formChanged())
 
 	def formChanged(self, *x):
+		"""Callback when form values change. Calls `validate()`"""
 		values = self._getFormWidgetValues(force=True)
 		if values:
 			self.validate(values)
 
 	def _autoSetCode(self, name):
+		"""If code hasn't been edited by user, auto-generate and set it based on the entered project name."""
 		if not self._editedCode:
 			import qshot.qt.qthelpers as qth
-			if not self.values('code'):
-				qth.setValue2(self.ui.w_code2, self.app._get_code(name))
+			if not self._getFormWidgetValues('code'):
+				qth.setValue2(self.ui.w_code, self.app._get_code(name))
 				self._autoSetPaths()
 
 	def _codeChanged(self, code):
+		"""Stops code from auto updating once user edits it manually."""
 		if not code:
 			self._editedCode = False
 		else:
 			self._editedCode = True
 		self._autoSetPaths()
-		values = self._getFormWidgetValues(force=True)
 
 	def _autoSetPaths(self, *x):
-		projectdir = self.app._get_projectdir(unc=False, **self.values(force=True))
-		uncpath    = self.app._get_projectdir(unc=True, **self.values(force=True))
+		"""Automatically generate and set project path fields."""
+		projectdir = self.app._get_projectdir(
+		    unc=False, **self._getFormWidgetValues(force=True)
+		)
+		uncpath = self.app._get_projectdir(
+		    unc=True, **self._getFormWidgetValues(force=True)
+		)
 		qth.setValue2(self.ui.w_path_root, projectdir)
 		qth.setValue2(self.ui.w_path_unc, uncpath)
 
 	def validate(self, values):
+		"""Validate the form data, normally using `qshot.api.project.validate`."""
 		validated = self.app.validate(values)
 		if validated['text']:
 			self.ui.plainTextEdit.setPlainText(validated['text'])
 		self.ui.buttonBox.setEnabled(validated['valid'])
 
 	def save(self):
+		"""Save the form data and notify the user."""
 		data = self._getFormWidgetValues(force=True)
 		project = self.app.save(data)
-		QtGui.QMessageBox.information(self, 'Happy', 'Created Project')
+		QtGui.QMessageBox.information(
+			self, 'Happy',
+			('Created Project.\nYou may need to restart Qshot before it '
+			 'shows up in menus and stuff like that.')
+		)
 		self.ui.buttonBox.setEnabled(False)
 		self.createdProject.emit(project)
 
+
 class CreateProjectDialog(FunkyDialog):
+
 	def __init__(self, parent, app):
 		super(CreateProjectDialog, self).__init__(parent, app)
 		self.buildWindow()
@@ -205,9 +267,11 @@ def dialog_factory(parent = None,
 	#args = _argparser().parse_args().__dict__ # experimental
 	#args.update({'user': user, 'date': date, 'week': week})
 
-	app = CreateProjectApp(report_exceptions=report_exceptions,
-						   attach_errorlogger=attach_errorlogger,
-						   running_gui=True)
+	app = CreateProjectApp(
+		report_exceptions=report_exceptions,
+		attach_errorlogger=attach_errorlogger,
+		running_gui=True
+	)
 	if not parent:
 		style.applyQshotStyle()
 

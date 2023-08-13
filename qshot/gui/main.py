@@ -86,6 +86,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 		self._admin = False
+		self.create = CreateEntites(self)
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
@@ -493,6 +494,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 			page = self.pageManager.currentPage()
 		except:
 			# Never mind. This will fail soon enough in any case
+			qshot.RAISE_HELL('No current page found')
 			pass
 
 		if what == c.CMD_SHOW_QTAKE2:
@@ -565,8 +567,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
-		              c.EXPORT_FREDSFUNKYFLYER):
+		elif what in (
+			c.EXPORT_GALLERY_HTML,
+			c.EXPORT_ENTITYLIST_HTML,
+			c.EXPORT_FREDSFUNKYFLYER
+			):
 			entities = (page._pageSelectedEntities()
 			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
 			import qshot.commands
@@ -595,19 +600,22 @@ class QshotWindow(qtwindow.FunkyWindow):
 		elif what=='stopRunningTests':
 			self.runTest('', False)
 
-		elif what=='_showPlayerPopup':
-			self._showPlayerPopup(**args)
-
-		elif what=='showCreateProject':
-			from qshot.entities.project.form import create_project_form
-			create_project_form.dialog_factory(self)
-
 		elif what=='setProjectFromSelection':
 			if args['selected']:
 				ent = args['selected'][0]
 				self.pageLoader._setProject(ent, setPage=False, figureItOut=True)
-		else:
 
+		elif hasattr(self, what):
+			# A method with matching name exist on this window class
+			method = getattr(self, what)
+			method(**args)
+
+		elif hasattr(self.create, what):
+			# A method with matching name exist on the CreateEntites class
+			method = getattr(self.create, what)
+			method(**args)
+
+		else:
 			self.app.execute_command(what, args)
 
 	def _debug_info(self):
@@ -726,7 +734,6 @@ class PageLoader(object):
 			self._setPage('Project')
 		else:
 			self._setPage('Overview')
-
 
 	def _setProject(self, project=None, setPage=True, figureItOut=False):
 		w = self.w
@@ -949,6 +956,88 @@ class PageLoader(object):
 				page.setCustomSearch(ids)
 
 		QtGui.QApplication.processEvents() # ok
+
+
+class CreateEntites(object):
+	def __init__(self, window):
+		self.window = window # type: QshotWindow
+
+	def showCreateProject(self):
+		from qshot.entities.project.form import create_project_form
+		app, gui = create_project_form.dialog_factory(self.window)
+		gui.widget.createdProject.connect(
+			lambda prj: self.entitiesCreated([prj])
+		)
+		return gui
+
+	def showCreateUser(self):
+		import qshot.gui.create_entities as cr
+		dlg = cr.show_dialog(self.window, self.window.app, 'User')
+		dlg.after_save.connect(self.entitiesCreated)
+
+	def showCreateShot(self, project=None, sequence=None, page=None, **kwargs):
+		if not project:
+			project = self.window.currentPage().project
+
+		if not sequence and kwargs.get('entities'):
+			sequence = kwargs['entities'][0]['seqname']
+
+		import qshot.entities.shot.editor.shot_editor_gui as gui
+		dialog = gui.run(self.window, project, sequence)
+
+		def savedShots(page, shots):
+			page = page or self.window.currentPage()
+			if page.page_type=='Shot':
+				page.setSelectedSequences([shots[0]['seqname']])
+				self.entitiesCreated(shots)
+
+		def selectedSequence(page, seq):
+			page = page or self.window.currentPage()
+			if page.page_type=='Shot':
+				page.setSelectedSequences([seq])
+
+		dialog.createdSequence.connect( lambda seq: selectedSequence(page, seq))
+		dialog.selectedSequence.connect(lambda seq: selectedSequence(page, seq))
+		dialog.savedShots.connect(lambda shots: savedShots(page, shots))
+
+		return dialog
+
+	def showCreateAsset(self, project=None):
+		if not project:
+			project = self.window.currentPage().project
+			if project['code']=='NO_PROJECT':
+				self.window.showError('Please go to the asset page to do this')
+				return
+
+		import qshot.gui.create_entities as cr
+		dlg = cr.DialogWrapper(self.window, self.window.app, 'Asset', project['code'])
+		dlg.show()
+		dlg._window.after_save.connect(self.entitiesCreated)
+		if getattr(qshot.qt, '_RUNNING_QTEST', None):
+			dlg.close()
+
+	def entitiesCreated(self, entities):
+		# Look for any existing pages and reload them with the new entities
+		entity_type = entities[0]['entity_type']
+		if entity_type in ('Project', 'User'):
+			pages = [p for p in self.window.pageManager._allPages if p.page_type==entity_type]
+		else:
+			pages = [
+				p for p in self.window.pageManager._allPages
+				if p.page_type==entity_type and p.project['id']==entities[0]['project_id']
+			]
+
+		for page in pages:
+			page.reloadGridFromPage(
+				include_ids = [ent['id'] for ent in entities],
+				select_rows = [ent['id'] for ent in entities]
+			)
+		if entity_type == 'Project':
+			from qshot.api import ProjectCache, ProjectCache2
+			ProjectCache._clear_projectcache()
+			ProjectCache2._clear_projectcache()
+			self.window.setPage('Overview', entities[0].extract())
+
 
 def launch(**kwargs):
 	import qshot.gui.manage as manage

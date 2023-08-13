@@ -32,6 +32,7 @@ class MainMenuBar(object):
 		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
+		parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
 		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
 		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
 		##parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
@@ -118,22 +119,20 @@ class MainMenuBar(object):
 
 	def createEntity(self, entity_type):
 		page = self._parent.appx.page()
-		if page.project['code']=='NO_PROJECT' or (entity_type=='Shot' and page.page_type != 'Shot'):
-			QtGui.QMessageBox.critical(self._parent.centralwidget,
-				                       'Stupid Qshot',
-			                           'Please do this while on the %s page' % entity_type.capitalize(),
-				                       QtGui.QMessageBox.Ok)
-			return
-		if entity_type=='Shot':
-			page.cmd_create()
+		if entity_type=='Project':
+			page.widget.signal_command.emit('showCreateProject', {})
+		elif entity_type in ('Shot', 'User', 'Asset'):
+			page.widget.signal_command.emit('showCreate'+entity_type, {})
 		else:
 			import qshot.gui.create_entities as cr
-			self.createDialog = cr.DialogWrapper(self._parent.centralwidget, self._parent.appx,
-				                      entity_type,
-				                      project=self._parent.appx.page().project['code'])
+			self.createDialog = cr.DialogWrapper(
+				self._parent.centralwidget,
+				self._parent.appx,
+				entity_type,
+				project=self._parent.appx.page().project['code'],
+			)
 			# some task hack? entityData={'link_type': 'Shot'})
 			self.createDialog.show()
-
 
 class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')

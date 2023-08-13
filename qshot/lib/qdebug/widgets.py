@@ -155,7 +155,8 @@ def showTracebackDialog(parent,
                         exception = None,
                         raise_exception = True,
                         title = '',
-                        message = ''):
+                        message = '',
+                        exec_ = False):
 	"""
 	Show a big and scary dialog to the user displaying a complete traceback
 	and the exception text. Then re-raise the actual exception.
@@ -167,17 +168,22 @@ def showTracebackDialog(parent,
 		                              unicode(exception)))
 
 	text = format_traceback(exception)
-	dlg = TracebackDialog(parent,
-	                      title = title or exception.__class__.__name__,
-	                      message = message,
-	                      detailsText = '\n'.join(text)
-	                      )
+	dlg = TracebackDialog(
+	    parent,
+	    title = title or exception.__class__.__name__,
+	    message = message,
+	    detailsText = '\n'.join(text)
+	)
 	dlg.resize(700, 350)
-	dlg.show()
+	if exec_:
+		dlg.exec_()
+	else:
+		dlg.show()
 
 	if raise_exception:
 		error_handling.raise_exception(exception)
-	return dlg
+	if not exec_:
+		return dlg
 
 
 class TracebackDialog(QtGui.QDialog):

@@ -24,12 +24,9 @@ class Page(entity_page.EntityPage):
 
 	def _qtTest(self):
 		QTest = _import_qtest()
-
 		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		QTest.mouseClick(self.toolBar.createButton, Qt.LeftButton)
 		QtGui.QApplication.processEvents() # ok
-		assert 'createEntity' in self._pageWindows
-		self._pageWindows['createEntity'][-1].close()
 
 if __name__=='__main__':
 	import qshot.application

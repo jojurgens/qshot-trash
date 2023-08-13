@@ -53,63 +53,72 @@ _validate_project = lambda *x: validate(*x)
 def validate(values):
 	# Create an ERRORS dict that will hold separate lists of errror messages for specific columns
 	ERRORS = {
-		'code': [],   
-		'name': [],   
-		'year': [],   
-		'brand': [],  
-		'project_type': [],   
+		'code': [],
+		'name': [],
+		'year': [],
+		'brand': [],
+		'project_type': [],
+	    'department': []
 	}
-	WARNINGS = {'foo': []}  
+	WARNINGS = {'foo': []}
 
-	# List of less importmat columns that are not important. We'll just remind
-	# user that they haven't been set yet. These are not critical while the user
-	# is creating the project, but most of them WILL need to be set before
-	# actual production can start
+	# List of less important columns. We'll just remind user that they
+	# haven't been set yet. These are not critical while the user is creating
+	# the project, but most of them WILL need to be set before actual
+	# production can start
 	not_so_important = [
 		k for k, v in values.items()
-		if k not in ('code', 'name', 'year', 'project_type')
-	]  
+		if k not in ('code', 'name', 'year', 'project_type', 'department')
+	]
 	# Different rules apply to feature films vs commercials in certain cases.
 	# `brand` is required on commecials, for example, but not needed on
 	# features/short films.
-	feature_film = values['project_type'] in ('Feature Film', 'Short Film')  
+	feature_film = values['project_type'] in ('Feature Film', 'Short Film')
 	if feature_film:
 		not_so_important.append('brand')
-		
-	if not values['name']: # Check if 'name' value is missing
+
+	if not values['name']:
 		ERRORS['name'].append("Missing required value 'Name'.")
 
-	if not values['code']: # Check if 'code' value is missing
+	if not values['department']:
+		ERRORS['name'].append("Missing required value 'Department'.")
+
+	if not values['code']:
 		ERRORS['code'].append("Missing required value 'Code'.")
 	else:
+		# Check if `code` contains illegal characters or starts with a number
 		if str_safe(values['code']).lower() != values['code'].lower():
-			# Check if `code` contains illegal characters
 			ERRORS['code'].append("Code contains illegal characters.")
 
 		if values['code'][0].isdigit():
-			# Check if `code` starts with a number
 			ERRORS['code'].append("Code cannot start with a number.")
 
-	if not values.get('year'): 
-		# Check if `year` value is missing
+	# Check if year is missing or wrongly formatted
+	if not values.get('year'):
 		ERRORS['year'].append("Missing required value 'Year'.")
 	else:
 		# Check if year matches the format
-		regex = r"^(19|20)\d{2}$"   
-		happy = re.match(regex, str(values['year']))  
-		if not happy: 
+		regex = r"^(19|20)\d{2}$"
+		happy = re.match(regex, str(values['year']))
+		if not happy:
 			ERRORS['year'].append("Invalid year.")
 
 	if not feature_film:
 		 # Check if 'brand' value is missing
-		if not values['brand']: 
+		if not values['brand']:
 			ERRORS['brand'].append("Missing required value 'Brand'.")
 
 	# Remove empty lists from ERRORS dictionary
-	ERRORS = {k: v for k, v in ERRORS.items() if v}  
+	ERRORS = {k: v for k, v in ERRORS.items() if v}
 
 	# Find missing values for columns in not_so_important list
-	missing = [k for k in not_so_important if values[k] in (None, '')] 
+	missing = []
+	for k in not_so_important:
+		if values[k] in (None, ''):
+			if k=='tb':
+				missing.append('24/7 id')
+			else:
+				missing.append(k)
 	if missing:
 		WARNINGS['foo'].append(
 			'Missing values for %s.\nThese can be set later, but you will'
@@ -117,13 +126,14 @@ def validate(values):
 			% ', '.join(missing)
 			)  # Add a message for missing values to WARNINGS dictionary
 
+	if '24/7 id' in missing:
+		WARNINGS['foo'].append('Hours will not sync to Tidsnbanken until 24/7 id has been set')
+
 	return ProjectValidationResult(ERRORS, WARNINGS)
 
 class ProjectValidationResult(object):
-	def __init__(self, 
-				 errors=None, # type: dict | None
-				 warnings=None, # type: dict | None
-				):
+	def __init__(self, errors=None, warnings=None):
+		# type: ( dict | None,  dict | None)
 		self.errors = errors or {}
 		self.warnings = warnings or {}
 		self.valid = len(self.errors) == 0
@@ -182,8 +192,6 @@ class ProjectProperties(object):
 
 	def remove(self, prop):
 		raise NotImplemented('remove')
-
-
 
 
 class ProjectConfig(object):
