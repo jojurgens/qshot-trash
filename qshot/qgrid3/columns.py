@@ -19,10 +19,12 @@ out iin detail. These include:
 """
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, unicode
-__all__ = ['ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
-		   '_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL']
+__all__ = [
+	'ColumnConfig', 'ColumnConfig2',  'ColumnConfig3',
+	'_EmptyCellValues', 'Column', 'ColumnList', 'EMPTY_CELL',
+	'_SHOW_PRIVATE_COLUMNS'
+]
 
-import warnings
 import qshot
 from qshot import constants as const
 from qshot.qt import QtGui, QtCore, Qt
@@ -30,11 +32,15 @@ from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 from . import config as qgconf
+from .constants import PRIVATE_COLUMN
+from .stuff import data_setters
+from qshot.sql.schema import SCHEMA
+
 
 from qshot import loggers
 _CRAZY_LOGGING = False
 _COLWIDTH = qgconf.DEFAULT_COLUMN_WIDTH
-_HEADER_DEBUG_TOOLTIPS = False #qshot.DEBUGMODE
+_SHOW_PRIVATE_COLUMNS = False
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -55,10 +61,10 @@ class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
 		self.columns = []
 		check_dupes = []
-		default_widths = self.args.get('defaultColumnWidths')
+		default_widths = self.args.get('defaultColumnWidths', {})
 		width_overrides = None
-
-		if getattr(self, 'gridConfig', {}).get(const.CUSTOM_COLUMNS_GRIDCONFIG):
+		gridConfig = getattr(self, 'gridConfig', {}) or {}
+		if gridConfig.get(const.CUSTOM_COLUMNS_GRIDCONFIG):
 			self._addCustomColumns(self.gridConfig[const.CUSTOM_COLUMNS_GRIDCONFIG])
 
 		for entry in self._columns_config:
@@ -83,12 +89,15 @@ class ColumnConfig(object):
 				check_dupes.append(code)
 
 				config = config or {}
-				entry = self._create_column_entry(code, name, datatype, default_widths,
-				                                  editable, width_overrides, **config)
+
+				entry = self._create_column_entry(code, name, datatype,
+												  default_widths,
+				                                  editable=editable,
+												  **config)
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
-					and not entry['private']):
+					and not entry[PRIVATE_COLUMN]):
 					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
@@ -106,7 +115,7 @@ class ColumnConfig(object):
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
-					and not entry['private']):
+					and not entry[PRIVATE_COLUMN]):
 					entry['width'] = _COLWIDTH
 
 			self.applyOverrides(entry)
@@ -118,7 +127,7 @@ class ColumnConfig(object):
 		for col in self.columns:
 			if entry['code'] == qgconf.firstColNameDeprecated:
 				qshot.RAISE_HELL('Column named %s' % qgconf.firstColNameDeprecated)
-			if col.get('private'):
+			if col.get(PRIVATE_COLUMN):
 				col['hidden'] = True
 
 		check_dupes = dict((col['code'],[]) for col in self.columns)
@@ -150,6 +159,10 @@ class ColumnConfig(object):
 				from qshot.gui.widgets.value_widgets import CustomListMenu
 				col['cellContextMenu'] = CustomListMenu
 				col['showMenuOnDoubleClick'] = True
+			elif col['datatype'] in ('int', 'float'):
+				# Group numbers nicely
+				# FixMe: avoid using this on columns that contain years
+				col['dataSetter'] = data_setters.prettyNumberGrouping
 
 			if col['datatype']=='assetlist':
 				import qshot.gui.widgets.tagEditor as tagEditor
@@ -165,8 +178,9 @@ class ColumnConfig(object):
 
 			insertIndex += 1
 
-	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
-	                          widthOverrides=None, private=False):#, insertAfter=None):
+	def _add_auditing_columns(self, DEPRECATE_datatype=None,
+	                          defaultWidths=None, widthOverrides=None,
+	                          private=False):#, insertAfter=None):
 		columns = []
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
@@ -175,21 +189,31 @@ class ColumnConfig(object):
 		    ('updated_by_str',    'Updated by',  'userlist'),
 		    ('updated_at',        'Updated on',  'date')]:
 			if code not in colummn_names:
-				entry = self._create_column_entry(code, name, datatype, defaultWidths,
-				                                  False, widthOverrides,
-				                                  hidden=True,
-				                                  auditing=True,
-				                                  private=private,
-				                                  columnGroup='Auditing')
-			columns.append(entry)
-			self.columns.append(entry)
+				entry = self._create_column_entry(code = code,
+												  name = name,
+												  datatype = datatype,
+												  defaultWidths = defaultWidths,
+												  editable = False,
+												  hidden = True,
+												  auditing = True,
+												  private = private,
+												  columnGroup = 'Auditing')
+				columns.append(entry)
+				self.columns.append(entry)
+
 		thumbData = self._thumbnailDataColumn()
 		columns.append(thumbData)
 		self.columns.append(thumbData)
 		return columns
 
-	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,
-	                         widthOverrides, **kwargs):
+	def _create_column_entry(self,
+							 code, # type: str
+							 name = '',
+							 datatype = 'str',
+							 defaultWidths = None,
+							 widthOverrides = False,
+							 editable = False,
+							 **kwargs):
 		if 'args' not in vars(self):
 			self.args = {'no_grouping': []}
 		defaultWidths = defaultWidths or {}
@@ -198,7 +222,7 @@ class ColumnConfig(object):
 		col = {
 		    'code':     code,
 		    'name':     code,
-		    'grouping': code not in self.args['no_grouping'],
+		    'grouping': code not in self.args.get('no_grouping', {}),
 		    'nicename': self.get_nicename(name, code),
 		    'datatype': datatype,
 		    'editable': editable,
@@ -210,7 +234,7 @@ class ColumnConfig(object):
 			col['hidden'] = True
 
 		col.update(kwargs)
-		h.dict_update(col, {'private': False, 'hidden': False})
+		h.dict_update(col, {PRIVATE_COLUMN: False, 'hidden': False})
 		return col
 
 	def applyOverrides(self, entry):
@@ -226,12 +250,12 @@ class ColumnConfig(object):
 		overrides = overrides.copy()
 		overrides.update(self.gridConfig.get('columnOverrideAlways', {}))
 
-		code = entry['code']
-		if 'hiddenOverride' in overrides and code in overrides['hiddenOverride']:
-			entry['hidden'] = True
-		if 'privateOverride' in overrides and code in overrides['privateOverride']:
-			entry['hidden'] = True
-			entry['private'] = True
+		##code = entry['code']
+		##if 'hiddenOverride' in overrides and code in overrides['hiddenOverride']:
+		##	entry['hidden'] = True
+		##if 'privateOverride' in overrides and code in overrides['privateOverride']:
+		##	entry['hidden'] = True
+		##	entry[PRIVATE_COLUMN] = True
 
 	def get_nicename(self, name, code=''): # not touched
 		if not name:
@@ -269,7 +293,7 @@ class ColumnConfig(object):
 
 		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
 			thumb = rowData.get('thumbnail', {})
-			if thumb and thumb!='not_extracted':
+			if thumb and thumb not in ('not_extracted', 'deferred'):
 				thumb = thumb.copy()
 				lines = []
 				for key, label, default in (('source', 'source', ''),
@@ -281,7 +305,7 @@ class ColumnConfig(object):
 					if thumb.get(key):
 						lines.append(_tableRow(label, thumb.get(key)))
 				return {
-					'value': thumb,
+					'value': rowData.get('_thumbnail'),
 					'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
 					'display': ''.join(lines)
 				}
@@ -289,37 +313,46 @@ class ColumnConfig(object):
 				return EMPTY_CELL
 
 		if returnConfig:
-			conf = ('_thumbnail', 'Thumbnail Data','str',  qshot.DEBUGMODE,
+			conf = ('_thumbnail', 'Thumbnail Data', 'str',  qshot.DEBUGMODE,
 					{'dataSetter': _dataSetter_thumbnailData,
 					 'hidden': True,
 					 'html': True,
 					 'textColor': Color2('lightgrey'),
 					 'columnGroup': 'Auditing'})
 		else:
-			conf = self._create_column_entry('_thumbnail', 'Thumbnail Data', 'str',
-											 defaultWidths=None, editable=qshot.DEBUGMODE,
-											 widthOverrides=None, hidden=True,
-											 columnGroup='Auditing',
-											 dataSetter=_dataSetter_thumbnailData,
-											 html=True, auditing=True)
+			conf = self._create_column_entry(code = '_thumbnail',
+											 name = 'Thumbnail Data',
+											 datatype = 'str',
+											 defaultWidths = None,
+											 editable = qshot.DEBUGMODE,
+											 hidden = True,
+											 columnGroup = 'Auditing',
+											 dataSetter = _dataSetter_thumbnailData,
+											 html = True, auditing = True)
 		return conf
 
 
 class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
+	_autoSchema = False
+	table = None
+	_default_columns_settings = {}
+
 	# Some kind of unfinished refactor. Not sure what the difference is
 
 	def __init__(self, project, gridConfig):
 		self.project, self.gridConfig = project, gridConfig
-
-		self.settings = self.args = self._setColumnArgs()
-		self._columns_config = self.getColumnsData()
-		if self._insert_tasks_after_column:
-			# qshot specific; maybe this shouldn't be here
-			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
-		self.do_that_thing()
-		self.addExtraStuff()
-		self.setHeaderToolTips()
+		if self._autoSchema:
+			self._makeColumnsFromSchema(project, gridConfig)
+		else:
+			self.settings = self.args = self._setColumnArgs()
+			self._columns_config = self.getColumnsData()
+			if self._insert_tasks_after_column:
+				# qshot specific; maybe this shouldn't be here
+				self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+			self.do_that_thing()
+			self.addExtraStuff()
+			self.setHeaderToolTips()
 
 	def addExtraStuff(self):
 		pass
@@ -352,6 +385,123 @@ class ColumnConfig2(ColumnConfig):
 		for c in columns:
 			self._columns_config.insert(index, c)
 			index += 1
+
+	def _makeColumnsFromSchema(self, project, gridConfig):
+		self.schema = SCHEMA[self.table.__tablename__]
+
+		docstrings = {}
+		for colname, col in self.table.columns().items():
+			docstrings[colname] = col.doc
+
+		settings = self._default_columns_settings
+		labels   = settings.get('labels', {})
+		editable = settings.get('editable', [])
+		order    = settings.get('order', [])[:]
+		widths   = settings.get('widths', settings.get('width', {}))
+		hidden   = settings.get('hidden', [])
+
+		labels.update({
+			'created_by_str': 'Created By',
+			'updated_by_str': 'Created By',
+			'created_at':     'Created On',
+			'updated_at':     'Created On',
+		})
+
+		# Add the rest of the columns
+		# If `order` has actually been defined, we'll hide any columns that are not
+		# listed there. Otherwise, we'll show everything
+		# FIXME: This is totally confusing!
+		#ordnung_muss_sein = order != [] and hidden == []
+		actualOrder = (order or [])[:]
+		for k in sorted(self.schema.keys()):
+			if k=='_thumbnail':
+				order.insert(0, '_thumbnail')
+			elif k=='_thumbnail2':
+				continue
+			else:
+				if k not in order:
+					order.append(k)
+					#if ordnung_muss_sein:
+					#	hidden.append(k)
+
+		# SqlAlchemy column types to QGrid datatypes
+		datatypes = {
+			'Boolean':  'bool',
+			'DateTime': 'datetime',
+			'Date':     'date',
+			'Integer':  'int',
+			'String':   'str',
+			'Text':     'str',
+			'Unicode':  'str',
+			'VARCHAR':  'str'
+		}
+		defaultHide = (
+			'id',
+			'fm',
+			'created_by_id',
+			'updated_by_id'
+		)
+		defaultAuditColumns = (
+			'created_by_str',
+			'updated_by_str',
+			'created_by_id',
+			'updated_by_id',
+			'sync_date',
+			'sync_status',
+			'id',
+			'fm',
+		)
+		firstColumns = []
+		middleColumns = []
+		lastColumns = []
+		for colname in order:
+			if colname=='_thumbnail2':
+				continue
+			if colname not in self.schema:
+				# The column has probably been deleted since last time prefs were saved
+				continue
+			if colname=='retired' and not qshot.DEBUGMODE:
+				continue
+			colschema = self.schema[colname]
+			if colschema['type']=='RelationshipProperty':
+				continue
+			label = labels.get(colname)
+			if not label:
+				label = self.get_nicename(colname)
+
+			audit = (
+				colname in settings.get('audit', {})
+				or colname in  defaultAuditColumns
+				or colname.endswith('_id') and colname not in actualOrder
+			)
+			entry = self._create_column_entry(
+				code              = colname,
+				name              = label,
+				hidden            = colname in hidden or colname in defaultHide,
+				width             = widths.get(colname, 60),
+				datatype          = datatypes[colschema['type']],
+				editable          = editable==[] or colname in editable, # stupid
+				headerToolTip     = docstrings.get(colname, ''),
+				columnGroup       = 'Auditing' if audit else None,
+				cellDelegateClass = settings.get('delegates', {}).get(colname)
+			)
+			if colname == '_thumbnail':
+				entry['code']     = 'thumbnail'
+				entry['datatype'] = 'thumbnail'
+				entry['name'] = 'Thumbnail'
+
+			if colname in ('code', 'name', 'id') or colname in actualOrder:
+				firstColumns.append(entry)
+			elif colname=='_thumbnail':
+				firstColumns.insert(0, entry)
+			elif audit:
+				lastColumns.append(entry)
+			else:
+				middleColumns.append(entry)
+
+		self._columns_config = firstColumns + middleColumns + lastColumns
+		self.args = {}
+		self.do_that_thing()
 
 
 class ColumnConfig3(ColumnConfig2):
@@ -395,7 +545,7 @@ class ColumnConfig3(ColumnConfig2):
 
 				if (entry['width'] == 0
 					and entry['code'] != qgconf.firstColName
-					and not entry['private']):
+					and not entry[PRIVATE_COLUMN]):
 					entry['width'] = _COLWIDTH
 			else:
 				if isinstance(entry, dict):
@@ -421,7 +571,7 @@ class ColumnConfig3(ColumnConfig2):
 			self._add_auditing_columns(None, default_widths, width_overrides)
 
 		for col in self.columns:
-			if col.get('private'):
+			if col.get(PRIVATE_COLUMN):
 				col['hidden'] = True
 
 		check_dupes = dict((c['code'],[]) for c in self.columns)
@@ -452,7 +602,7 @@ class ColumnConfig3(ColumnConfig2):
 		    'hidden':   hidden
 		}
 		col.update(kwargs)
-		h.dict_update(col, {'private': False, 'hidden': False})
+		h.dict_update(col, {PRIVATE_COLUMN: False, 'hidden': False})
 		return col
 
 
@@ -498,7 +648,7 @@ class Column(DictMixin):
 	    'columnGroup': None,       #                       Put in submenu in column/grouping menus
 	    'hidden': False,           # bool       False      Column is hidden by default.
 	    'alwaysVisible': False,    # bool       False      Always show column.
-	    'private': False,          # bool       False      Column is invisible.
+	    PRIVATE_COLUMN: False,     # bool       False      Column is invisible.
 
 	    'width': _COLWIDTH,        # int          50         Width of column.
 
@@ -530,7 +680,7 @@ class Column(DictMixin):
 	    'draggable': False,        # bool       False      Allow dragging row when grabbing this column. Dragging must be enabled on the view
 	    'fontConfig': {},          # dict                  qfont, bold
 	    'setters': {},             # dict                  Only used once?
-	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when dovle clicking cell
+	    'showMenuOnDoubleClick': False, # bool  False      Show context menu when double clicking cell
 
 	    'colorOverrides2019': None, # dict                 not in use?
 	    'auditing': None,           # bool?     False?     Put in auditing columnGroup. Why do we need an arg for this?
@@ -539,12 +689,12 @@ class Column(DictMixin):
 	    'step': None,               # ?                    Task columns only. Not sure if we need it
 	    'offsetLeft': None,         # int                  Delegate offset value. Hardly used
 	    'offsetTop': None,          # int                  Delegate offset value. Hardly used
-	    'grouping': True,           # bool      True       Enable grouping
 	    'cellDelegateArgs': None,   # bool                 Additional args passed to custom delegates
 	    'isFileName': False,        # bool      False      PathCell only - but might wanna use it
 	    'cellProgressBar': False,   # bool      False      Seq status colums. Not sure if this is used
 	    'includeInExport': True,    # bool      True       Include columns when exporting to Excel
 		'customColumnSchema': None, # dict
+		'htmlHeaders': None, # dict
 	}
 	# Undocumented:
 	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
@@ -575,6 +725,13 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
+		#for k in kwargs:
+		#	if (k not in self._global_defaults
+		#	    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'toolTipSetter2019',
+		#	                  'validateColumn', 'forceVisible', 'visible', 'colorRefactor2023'
+		#	                  'cellContextMenu_args', 'showTooltip', 'customColumn',
+		#	                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):
+		#		qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')
 			datatype = 'thumbnail'
@@ -600,6 +757,7 @@ class Column(DictMixin):
 		self._CODE = self.code
 		self.code = self.code or self.name
 		self.name = self.code # idiot
+		self.htmlHeaders = self.htmlHeaders or {}
 
 		if not self.nicename:
 			self.nicename = self._get_nicename(self.code)
@@ -658,6 +816,10 @@ class ColumnList(DictMixin):
 		for i, c in enumerate(columns):
 			if isinstance(c, dict):
 				c = Column(gridConfig=gridConfig, **c)
+			# wtf: This messes up thumb aspect ratio on shot page ???!!!
+			# Reverted from commit 9b783b8ad4f864bf9bbd89f0971ee11082ea4158
+			##if c.private and not _SHOW_PRIVATE_COLUMNS:
+			##	continue
 			c.num = i
 			self._columns_.append(c)
 
@@ -715,7 +877,7 @@ class ColumnList(DictMixin):
 			for name in columnsVisible:
 				col = getattr(self, name, None)
 				if col:
-					if col['private']:
+					if col[PRIVATE_COLUMN]:
 						col['hidden'] = True
 					else:
 						getattr(self, name)['hidden'] = False
@@ -762,8 +924,9 @@ class ColumnList(DictMixin):
 
 	def hide(self, name):
 		self._log.nag('')
-		col = self.get(name)
-		col['hidden'] = True # emit
+		col = self.get(name, None)
+		if col:
+			col['hidden'] = True # emit
 		return col
 
 	def show(self, name):
@@ -809,7 +972,7 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
 
-	def get(self, x, default=qshot.NULL):#, default=-1):
+	def get(self, x, default=qshot.NULL):
 		#if _CRAZY_LOGGING: self._log.nag2(x)
 		if isinstance(x, QtCore.QModelIndex):
 			num = x.column()

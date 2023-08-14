@@ -25,7 +25,7 @@ from . import menus as _qgrid_menus
 from . import grouping as _qgrid_grouping
 from . import preferences as _qgrid_preferences
 from . import constants as qgconst
-from . config import CRASHY
+from . config import CRASHY, _CRASHING_IS_BAD
 
 from qshot import loggers
 _LOADLOG = loggers.getLogger('qshot.qgrid_loading')
@@ -483,6 +483,7 @@ class Controller(QtCore.QObject):
 			# sys.getrefcount(previousModel.store)
 			# gc.get_referrers(previousModel)
 
+		assert _CRASHING_IS_BAD
 		if CRASHY.clearModel: # Empty previous TreeModel - True
 			"""
 			Empty previous model and delete the objects when replacing the model
@@ -509,7 +510,8 @@ class Controller(QtCore.QObject):
 		self.__log.debug('%s - Call views.updateViews()' % self._logName)
 		self.viewManager.updateViews(self.MODEL)
 
-		if len(data) and self.viewManager.currentViewType=='gridView': # if length is 0, we're just clearing the grid
+		if len(data) and self.viewManager.currentViewType=='gridView':
+			# if length is 0, we're just clearing the grid
 			grouping2021 = self.gridGrouping()
 			if grouping2021:
 				self.MODEL._modelSetGrouping(grouping2021,
@@ -558,14 +560,15 @@ class Controller(QtCore.QObject):
 		if emitSelectionChanged is not None:
 			qshot.RAISE_HELL('pkay this is used')
 
-		# navigation helpers...
-		from .data import RowDataX, DisplayData
-		Controller.updateRows, Controller._gridUpdateRows
-		RowDataX.update, RowDataX._rowDataUpdate
-		DisplayData.updateRows, DisplayData._dataUpdateRows
+		if 0:
+			# navigation helpers...
+			from .data import RowDataX, DisplayData
+			Controller.updateRows, Controller._gridUpdateRows
+			RowDataX.update, RowDataX._rowDataUpdate
+			DisplayData.updateRows, DisplayData._dataUpdateRows
 		# ..................................................
 
-		print('reloadRefactor updateRows')
+		##print('reloadRefactor updateRows')
 		# The row data passed here must be the complete data, so in order to
 		# fetch data from the database and add the results to an already
 		# populated grid, use GridLoader.load17(), which will do the actual

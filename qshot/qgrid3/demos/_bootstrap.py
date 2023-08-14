@@ -23,11 +23,11 @@ class DemoWindow(QtGui.QDialog):
 		self.mainLayout.addWidget(self.grid.VIEW)
 
 def run_demo(name, columns, data, parent=None, size=None, pos=None,
-			 app=None, exec_=True, show=True, **controller_args):
+			  app=None, exec_=True, show=True, **controller_args):
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	if not app:
-		app = qshot.core.Application(id_2018=[qshot.__id2__, 'Demo/'+name])
+		app = qshot.core.DemoApplication(id_2018=[qshot.__id2__, 'Demo/'+name])
 
 	grid = Controller(parent,
 					  APPX = app,

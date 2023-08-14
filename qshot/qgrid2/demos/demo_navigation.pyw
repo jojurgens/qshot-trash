@@ -30,15 +30,19 @@ if __name__=='__main__':
 
 	qapp = QtGui.QApplication([])
 
-	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ'])
+	app = qshot.core.DemoApplication(
+		id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ']
+	)
 	grid = Controller(None,
-	                  APPX = app,
-		              lazy = False,
-		              objectName2018 = 'QGridDemo-Grouping-simple',
-	                  clearSettings = True,
-	                  sort2016 = 'code',
-		              columnConfig = [{'code': 'code'},
-									  {'code': 'value'}])
+		APPX = app,
+		lazy = False,
+		objectName2018 = 'QGridDemo-Grouping-simple',
+		clearSettings = True,
+		sort2016 = 'code',
+		columnConfig = [
+			{'code': 'code'},
+			{'code': 'value'}
+		])
 
 	dialog = QtGui.QDialog()
 	dialog.setWindowIcon(qicons.view.grouping.QIcon)

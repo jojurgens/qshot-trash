@@ -1,19 +1,22 @@
 
 """
-Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
-between the two. By default, it will select PyQt4 - except when running
-inside Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be
-preferred.
+Qshot's ``qt`` module wraps PyQt and PySide, to minimize
+incompatibilities between the two. By default, it will select PyQt4 when
+running in standalone Python 2. When running in Python 3, Maya, Rv or
+Nuke/Hiero, in which case PySide or PySide2 will be preferred.
 
 The PySide/PyQt compatibility is dirty and hacky - and is *not* a proper
-library like ``Qt.py``. Its only purpose is to allow running Qshot with
-PyQt5 or PySide without having to make any changes to the code. This is
-done by merging the contents of QtWidgets and QtGui into one module.
+package like ``Qt.py``. Its only purpose is to allow running Qshot with
+PyQt5 or PySide without having to make any changes to the code. We'll
+replace this with a mpore proper package once PyQt4/Python 2 support has
+been removed. BIUt thi solution has worked for 10+ years, so I\m not in a
+hurry. This is done by merging the contents of QtWidgets and QtGui into
+one module.
 
 * PyQt4 is the only officially supported Qt binding.
-* PySide probably works, but should be avoided.
-* PySide2 pretty much works, but is less stable than PyQt4 with Python2
-* PyQt5 will be supported once QShot is ported to Python 3
+* PySide is not supported.
+* PySide2 and PyQt5 mostly works
+* PySide6 and PyQt6 are not supported yet
 
    >>> import _qshot_bootstrap
    >>> import qshot.qt
@@ -31,7 +34,6 @@ You can change the default, as long as you do it *before* importing any part of 
    >>> qshot.qt.__version__
    'PySide2 5.9.0a1.dev1528389443 (Qt 5.9.6)' # or something like that
 
-
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
 
@@ -48,11 +50,13 @@ When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 
 """
 from __future__ import absolute_import
-__all__ = ['BlockAppSignals', 'NoCrashThread',
-           'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
-           'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
-           'setStrictObjectName', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
-           'QT_VERSION', '_PYQT4', '_PYQT5', '_QT5']
+__all__ = [
+	'BlockAppSignals', 'NoCrashThread',
+	'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
+	'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
+	'setStrictObjectName', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
+	'QT_VERSION', '_PYQT4', '_PYQT5', '_QT5'
+]
 
 import os as _os, sys as _sys
 
@@ -243,6 +247,9 @@ def isdeleted(widget):
 isValid = isdeleted
 
 def loadUi(path, parent):
+	if isinstance(path, QtGui.QWidget) or not isinstance(parent, QtGui.QWidget):
+		raise TypeError('First argument is path, second is parent widget')
+	_LOG.debug("loadUi('%s')" % path)
 	if _PYSIDE2:
 		from PySide2 import QtUiTools
 		loader = QtUiTools.QUiLoader()
@@ -258,9 +265,6 @@ def loadUi(path, parent):
 		widget = uic.loadUi(path, parent)
 		uic.properties.logger.setLevel(currentLevel)
 		uic.uiparser.logger.setLevel(currentLevel)
-
-		#_qshot.loggers.getLogger('BANANA BOOGIE').debug("loadUi('%s'" % path)
-		_LOG.debug("loadUi('%s')" % path)
 		return widget
 
 def getMainWindow():
@@ -318,10 +322,6 @@ def setStrictObjectName(widget, name):
 		widget.objectName2018 = name
 	return name
 
-# We load thumbnails in a separate thread, which speeds up grid scrolling a lot.
-# But this requires emitting model.dataChanged(), which will crash
-# PyQt5 5.6/5.6.2 with Python 2.7.13/Anaconda 4.3.0 on Windows, so it is disabled
-## PIXMAP_THREAD = QT_VERSION.lower() != 'pyqt5'
 
 class NoCrashThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)

@@ -1,6 +1,4 @@
-from __future__ import print_function, absolute_import
-
-from __future__ import division
+from __future__ import print_function, absolute_import, division
 __all__ = ['FilmStripDelegate']
 
 import os, time
@@ -124,18 +122,18 @@ class FilmStripDelegate(ThumbnailBaseClass):
 
 		if VIEW_TYPE=='cardView':
 			rectWidth = rectWidth - 180
-			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
+			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
 
 		elif VIEW_TYPE=='boxView':
-			imageHeight = rectWidth // self.delegateConfig['thumbnailRatio']
+			imageHeight = int(rectWidth / self.delegateConfig['thumbnailRatio'])
 
 		else:
 			# standard grid view
 			if thumbOrigHeight and scaleFactor:
 				if self.isUnderCursor(index) and filmstrip:
-					imageHeight = thumbOrigHeight // scaleFactor
+					imageHeight = int(thumbOrigHeight / scaleFactor)
 				else:
-					imageHeight = thumbOrigHeight // scaleFactor
+					imageHeight = int(thumbOrigHeight / scaleFactor)
 			else:
 				imageHeight = 123
 			imageHeight = RECT.height()
@@ -286,7 +284,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			# todo: thumbnail placeholder data MUST be set by the reader
 			rowDataX['thumbnail'] = 'not_extracted'
 
-		if rowDataX['thumbnail'] in ('deferred',None,'not_extracted'):
+		if rowDataX['thumbnail'] in ('deferred', None, 'not_extracted'):
 			thumbnailData = qshot.thumbnail.extract_thumbnail(rowDataX, sql=True, inject=True)
 		else:
 			thumbnailData = rowDataX['thumbnail']
@@ -414,7 +412,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
 				return
-			scaleFactor = float(thumbnail['imageHeight']) // float(RECT.height())
+			scaleFactor = float(thumbnail['imageHeight']) / float(RECT.height())
 		else:
 			# HACK! ugly temp if missing thumb
 			pixmap = self._transparent_png
@@ -485,7 +483,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 				                    320: 180,
 				                    #512: 288, # deprecated thumbnail size+
 				                    720: 405
-				                    }[thumbOrigWidth]
+				                    }.get(thumbOrigWidth, 111)
 			else:
 				thumbOrigHeight = 111
 		if not thumbOrigWidth:

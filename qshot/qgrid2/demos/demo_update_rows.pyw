@@ -24,17 +24,21 @@ if __name__=='__main__':
 		DATA.append({'id': i, 'a': str(uuid.uuid1()), 'b': str(uuid.uuid4())})
 	COUNT = len(DATA)
 
-	app = qshot.core.DemoApplication(id_2018=['QgridDemos','Demo/qgrid_datasetters'])
-	grid = Controller(None,
-	                  APPX = app,
-		              objectName2018 = 'qgrid_datasetters',
-	                  sort2016 = 'c',
-		              columnConfig = [{'code': 'id', 'datatype': 'int'},
-	                                  {'code': 'a', 'datatype': 'str', 'width': 230},
-	                                  {'code': 'b', 'datatype': 'str'}])
+	app = qshot.core.DemoApplication(
+		id_2018=['QgridDemos','Demo/qgrid_datasetters']
+	)
+	grid = Controller(
+		APPX = app,
+		objectName2018 = 'qgrid_datasetters',
+		sort2016 = 'c',
+		columnConfig = [
+			{'code': 'id', 'datatype': 'int'},
+			{'code': 'a', 'datatype': 'str', 'width': 230},
+			{'code': 'b', 'datatype': 'str'}
+		])
 	tm = time.time()
 	grid._loadGrid(DATA)
-	print 'grid.load in {0:.2f} sec'.format(time.time()-tm)
+	print('grid.load in {0:.2f} sec'.format(time.time()-tm))
 	tm = time.time()
 	mainWidget = QtGui.QWidget()
 
@@ -66,15 +70,20 @@ if __name__=='__main__':
 			time.sleep(0.01)
 			QtGui.QApplication.processEvents()
 			time.sleep(0.01)
+
 	with qtw.VBoxLayout(mainWidget) as layout:
 		layout.addWidget(grid.gridView)
 		with qtw.HBoxLayout() as layout2:
-			updateRows1 = qtw.PushButton(mainWidget, 'Update Rows 1',
-										 clicked=updateRows)
+			updateRows1 = qtw.PushButton(
+				mainWidget, 'Update Rows 1', clicked=updateRows
+			)
 			qtw.Label('Row 2 text:')
-			text = qtw.LineEdit(mainWidget, text='Hello',
-								textChanged = updateRows2,
-								placeholderText='Row 2 value')
+			text = qtw.LineEdit(
+				mainWidget,
+				text='Hello',
+				textChanged = updateRows2,
+				placeholderText='Row 2 value'
+			)
 		with qtw.HBoxLayout() as layout2:
 			addRow = qtw.PushButton(mainWidget, 'Add Row', clicked=addRow)
 			removeRow = qtw.PushButton(mainWidget, 'Remove Row', clicked=removeRow)

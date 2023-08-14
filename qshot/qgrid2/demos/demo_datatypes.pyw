@@ -177,26 +177,14 @@ for i, d in enumerate(DATA):
 	                             ' <font size=-1>smaller</font>,'
 	                             ' <del>struckthrough</del>,'
 	                             ' <code>Computer Code</code>'))
-	d['_thumbnail'] = str({#'created_at': '594000',
-	                       #'ext': u'png',
-	                       'filmstrip_frames': 16,
-	                       #'filmstrip_gapsize': 11L,
-	                       'filmstrip_path': qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
-	                       'filmstrip_sizes': '320',
-	                       #'moved': True,
-	                       #'shot_id': 1757L,
-	                       #'source': u'S:/pipeline/qshot_test_projects/big_buck_bunny/output/08_a-team/001/COMP/v003/BBB_08_a-team_001_COMP.%04d.%s',
-	                       #'source_in': 1L,
-	                       #'source_out': 175L,
-	                       #'step': 'comp',
-	                       'thumbnail_path': qshot.STORAGE + '/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
-	                       'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
-	                       #'thumbnail_sourceframe': 89,
-	                       #'time_convert': 7.335,
-	                       #'version_id': 1757L
-	                       })
-
-#DATA[5]['image'] = ''
+	import json
+	d['_thumbnail'] = json.dumps({
+		"filmstrip_frames": 16,
+		"filmstrip_path": qshot.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg",
+		"filmstrip_sizes": "320",
+		"thumbnail_path": qshot.STORAGE + "/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg",
+		"thumbnail_sizes": [128, 320, 720],
+	})
 
 
 for i, row in enumerate(DATA):

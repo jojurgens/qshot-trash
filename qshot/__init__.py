@@ -151,7 +151,8 @@ qshot = launch
 def qload(): # deprecate
 	from . import startup
 	startup.startup()
-	print('import qshot; qshot.qload()')
+	import qload
+	print('import qshot; qshot.qload(); # %s' % qload)
 	import qload.launch
 	return qload.launch.launch()
 

@@ -1,18 +1,20 @@
 #!/usr/bin/env python
 import os
 
-from qshot.qt.QtCore import QModelIndex, Qt
-from qshot.qt.QtGui import QApplication, QItemSelectionModel, \
-                           QPushButton, QStandardItem, \
-                           QStandardItemModel, QTreeView
+from qshot.qt.QtGui import (
+    QApplication,
+    QPushButton,
+    QStandardItem,
+    QStandardItemModel,
+    QTreeView,
+)
 from qshot.qt import loadUi
 
 
 class PrvTreeviewNest(QTreeView):
     def __init__(self):
         super(PrvTreeviewNest, self).__init__()
-
-        loadUi(self, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qgrid2\demos\treeViewChildWidgets.ui')
+        loadUi(os.path.dirname(__file__) + '/treeViewChildWidgets.ui', self)
 
         # row can be 0 even when it's more than 0.
         self._datamodel = QStandardItemModel(0, 4)

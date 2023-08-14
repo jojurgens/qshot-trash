@@ -16,7 +16,7 @@ HTML_HEADERS = {
 	'highlight': False
 }
 PAINT_GRIDLINE_CELL_UNDERCURSOR = False
-
+_CRASHING_IS_BAD = True
 
 class CRASHY:
 	dataIsQObject = False

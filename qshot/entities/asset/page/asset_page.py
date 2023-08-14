@@ -27,6 +27,8 @@ class Page(entity_page.EntityPage):
 		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
 		QTest.mouseClick(self.toolBar.createButton, Qt.LeftButton)
 		QtGui.QApplication.processEvents() # ok
+		if 0:
+			qshot.gui.main.CreateEntites.showCreateAsset
 
 if __name__=='__main__':
 	import qshot.application

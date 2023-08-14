@@ -62,7 +62,7 @@ def getCardHtml(self, data, doc=None):
 		for task in config_tasks.sort_tasks_by_step(data['tasks']):
 			if task['step'] in ('xsheet','editorial','edit','focus'):
 				continue
-			tasks_html.append(info.task_row(task))
+			tasks_html.append(info.task_row(self, task, doc))
 		try:
 			sortweight = x[0].weight if x[0] else 666
 			tasks_html = sorted(tasks_html, key=lambda x: sortweight)
@@ -179,7 +179,7 @@ def getCardHtml__project(self, data, doc):
 	        </tr>
 	        <tr>
 	          <td colspan=2 valign=top><p>
-	              <!-- <strong>{c}Client: {/c}</strong> {client} -->
+	              <!-- <strong>{c}Brand: {/c}</strong> {brand} -->
 
 	              <table border="0" cellspacing="5" cellpadding="0">
 	                  <tr><td valign=bottom><b> {c}Type:{/c}       </b></td> <td><img src="{icon_url_project_type}" alt=" " width="16" height="16"> {project_type} </td></tr>

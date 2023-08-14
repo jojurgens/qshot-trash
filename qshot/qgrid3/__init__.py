@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 
+
 GLOBAL_GRID_OPTIONS = {
     'singleclick_edit': False,
     'show_filmstrip_overlay': False,
@@ -9,6 +10,7 @@ GLOBAL_GRID_OPTIONS = {
 }
 from . import columns
 from . import config
+from . import constants
 from . import controller
 from . import data
 from . import delegates

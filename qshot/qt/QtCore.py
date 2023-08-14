@@ -12,15 +12,15 @@ if _init_qt._PYQT4:
 elif _init_qt._PYQT5:
 	from PyQt5.QtCore import *
 
-elif _init_qt._PYQT6:
-	from qtpy.QtCore import *
-	from PyQt6.QtCore import pyqtSignal, pyqtSlot, pyqtProperty
+##elif _init_qt._PYQT6:
+##	from qtpy.QtCore import *
+##	from PyQt6.QtCore import pyqtSignal, pyqtSlot, pyqtProperty
 
 elif _init_qt._PYSIDE2:
 	from PySide2.QtCore import *
 
-elif _init_qt._PYSIDE6:
-	from qtpy.QtCore import *
+##elif _init_qt._PYSIDE6:
+##	from qtpy.QtCore import *
 
 if _init_qt._PYQT:
 	Signal = pyqtSignal

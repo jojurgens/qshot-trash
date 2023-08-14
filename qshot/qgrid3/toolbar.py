@@ -57,19 +57,19 @@ class ViewButtonsController(QtCore.QObject):
 	def _setupButtons(self, viewController):
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
 			for name, what in [('setView_grid', 'gridView'),
-		                       ('setviewLayout_box', 'boxView'),
-		                       ('setView_cards', 'cardView')]:
+			                   ('setviewLayout_box', 'boxView'),
+			                   ('setView_cards', 'cardView')]:
 				butts[name].clicked[bool].connect(
 			        lambda x, w=what: self.on_something_clicked(w))
 
 			# signal_reload_grid is emitted from toolbar
 			butts['reload'].clicked[bool].connect(lambda x: \
 		                                          self.parent().signal_reload_grid.emit())
-			# column vis menu
+			## column vis menu
 			colMenu = qgrid_menus.ColumnsMenu(self.buttonWidget,
-			                               viewController.appGrid,
-			                               viewController.COLUMNS,
-			                               gridConfig2019 = viewController.gridConfig)
+			                                  viewController.appGrid,
+			                                  viewController.COLUMNS,
+			                                  gridConfig2019 = viewController.gridConfig)
 			colMenu.sig_showHideColumns.connect(
 			    lambda *x: viewController.gridView.showHideColumns(*x))
 

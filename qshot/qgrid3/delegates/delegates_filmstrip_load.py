@@ -30,6 +30,7 @@ else:
 
 _QImageOrPixmap = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
+_POSIX = os.name=='posix'
 def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 	# removed local tumbnail cache hack - 538d0e84a75b5f15e4286daad4465e54020a8317
 	if isinstance(thumbnail, basestring):
@@ -40,6 +41,8 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 		path = path_template % thumbSize
 	else:
 		path = path_template
+	if _POSIX:
+		path = Path(path).mac
 	return path
 
 
@@ -221,7 +224,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		else:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		index = self.parent().model().index(row, column, caller='_onPixmapLoaded')
+		index = self.parent().model().index(row, column)
 		if EMIT_DATACHANGED_ON_THUMBNAIL_LOAD:
 			# This is necessary in order to update view with loaded thumbnails
 			# without aving to move the mouse across. Needs to be optimized,

@@ -11,14 +11,7 @@ import os.path as osp
 # Third party imports
 from qshot.qt.QtGui import QIcon
 from qshot.qt.QtGui import QStyle, QWidget
-
-try: 
-    import qtawesome as qta
-except ImportError:
-    import sys
-    sys.path.insert(0, 'S:\pipeline\qscripts\vendor3\python')
-    import qtawesome as qta
-    sys.path.pop(0)
+from qshot.qt import qtawesome as qta
 
 _resource = {
     'directory': r'S:\pipeline\qscripts\vendor3\python\qtawesome\fonts',

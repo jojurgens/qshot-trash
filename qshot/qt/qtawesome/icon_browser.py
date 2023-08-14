@@ -3,7 +3,6 @@ from __future__ import division
 import sys
 
 from qtpy import QtCore, QtGui, QtWidgets
-
 from qshot.qt import qtawesome
 
 
@@ -12,7 +11,7 @@ from qshot.qt import qtawesome
 VIEW_COLUMNS = 10
 AUTO_SEARCH_TIMEOUT = 500
 ALL_COLLECTIONS = 'All'
-
+SHOW_LABELS = False
 
 class IconBrowser(QtWidgets.QMainWindow):
     """
@@ -45,6 +44,7 @@ class IconBrowser(QtWidgets.QMainWindow):
         self._proxyModel = QtCore.QSortFilterProxyModel()
         self._proxyModel.setSourceModel(model)
         self._proxyModel.setFilterCaseSensitivity(QtCore.Qt.CaseInsensitive)
+        self._proxyModel.setFilterRole(QtCore.Qt.EditRole)
 
         self._listView = IconListView(self)
         self._listView.setUniformItemSizes(True)
@@ -155,7 +155,7 @@ class IconBrowser(QtWidgets.QMainWindow):
             return
 
         clipboard = QtWidgets.QApplication.instance().clipboard()
-        clipboard.setText(indexes[0].data())
+        clipboard.setText(indexes[0].data(QtCore.Qt.EditRole))
 
 
 class IconListView(QtWidgets.QListView):
@@ -212,20 +212,29 @@ class IconModel(QtCore.QStringListModel):
         -------
         Any
         """
-        #if role == QtCore.Qt.DisplayRole:
-        #    name = super(IconModel, self).data(index, QtCore.Qt.DisplayRole)
-        #    return name.split('.')[-1]
+        if role == QtCore.Qt.DisplayRole:
+            name = super(IconModel, self).data(index, QtCore.Qt.DisplayRole)
+            if SHOW_LABELS:
+                return name
+            else:
+                return ''
+        if role == QtCore.Qt.ToolTipRole:
+            name = super(IconModel, self).data(index, QtCore.Qt.DisplayRole)
+            return name
         if role == QtCore.Qt.DecorationRole:
-            iconString = self.data(index, role=QtCore.Qt.DisplayRole)
+            iconString = self.data(index, role=QtCore.Qt.EditRole)
             return qtawesome.icon(iconString, color=self._iconColor)
         return super(IconModel, self).data(index, role)
 
 
-def run():
+def run(dark=False):
     """
     Start the IconBrowser and block until the process exits.
     """
     app = QtWidgets.QApplication([])
+    if dark:
+        from qshot.qt.style import applyStyle
+        applyStyle()
 
     browser = IconBrowser()
     browser.show()
@@ -233,4 +242,4 @@ def run():
     sys.exit(app.exec_())
 
 if __name__=='__main__':
-    run()
+    run(dark=True)

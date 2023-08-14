@@ -1,3 +1,13 @@
+import os, sys, imp
+
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 from qshot.qt.explorer.explorer import *
 
 
@@ -11,7 +21,7 @@ class FileExplorerTest(QWidget):
         self.setLayout(vlayout)
         self.explorer = ExplorerWidget(self, show_cd_only=None)
         vlayout.addWidget(self.explorer)
-        
+
         hlayout1 = QHBoxLayout()
         vlayout.addLayout(hlayout1)
         label = QLabel("<b>Open file:</b>")
@@ -20,7 +30,7 @@ class FileExplorerTest(QWidget):
         self.label1 = QLabel()
         hlayout1.addWidget(self.label1)
         self.explorer.sig_open_file.connect(self.label1.setText)
-        
+
         hlayout2 = QHBoxLayout()
         vlayout.addLayout(hlayout2)
         label = QLabel("<b>Open dir:</b>")
@@ -29,7 +39,7 @@ class FileExplorerTest(QWidget):
         self.label2 = QLabel()
         hlayout2.addWidget(self.label2)
         self.explorer.open_dir.connect(self.label2.setText)
-        
+
         hlayout3 = QHBoxLayout()
         vlayout.addLayout(hlayout3)
         label = QLabel("<b>Option changed:</b>")

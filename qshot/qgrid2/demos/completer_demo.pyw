@@ -41,7 +41,7 @@ class FancyEditorExample(QtGui.QStyledItemDelegate):
 		super(FancyEditorExample, self).paint(painter, option, index)
 
 	def createEditor(self, parent, option, index):
-		#cell_coordinates relative to viewport
+		# Cell_coordinates relative to viewport
 		coords = option.rect.getCoords()
 
 		self.widget = EditWidget(parent, option, index)
@@ -55,7 +55,6 @@ class FancyEditorExample(QtGui.QStyledItemDelegate):
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
-
 
 
 class View(QtGui.QTreeView):
@@ -79,8 +78,8 @@ class View(QtGui.QTreeView):
 		super(View, self).mouseMoveEvent(event)
 
 
-
 class _CompleterDelegateBase(object):
+	"""
 	def createEditor(self, parent, option, index):
 		# inline import, to speed up initial load
 		import qshot.qt.widgets.fancyCompleter as cmpl
@@ -88,12 +87,11 @@ class _CompleterDelegateBase(object):
 		self.model = option.widget.model()
 		self.index = index
 
-
 		self.widget = cmpl.CompleterWidget(parent, option, index,
 		                                   nodes=self.getList(parent, option, index),
 		                                   default_value=index.data())
 
-		#get, cell_coordinates relative to viewport, move widget
+		# Get cell_coordinates relative to viewport, move widget
 		coords = option.rect.getCoords()
 		self.widget.move(coords[0],coords[1])
 
@@ -102,14 +100,15 @@ class _CompleterDelegateBase(object):
 		self.widget.itemSelected.connect(self.onItemSelected)
 		self.widget.unknownEntered.connect(self.onUnknownEntered)
 
-		# This tells the delegate's paint method to not draw anything while the
-		# editor is showing
+		# This tells the delegate's paint method to not draw
+		# anything while the editor is showing
 		self._editorShowing = True
 
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 		return None
+		"""
 
 	def getList(self, parent, option, index):
 		if self.listGetter:
@@ -121,8 +120,6 @@ class _CompleterDelegateBase(object):
 		self._editorShowing = False
 		self.parent().DELEGATE_WITH_EDITOR = None
 		show_message(self.parent(), 'onItemSelected: '+ text)
-		self.commitData
-		self.closeEditor
 		self.setModelData(text)
 
 	def onUnknownEntered(self, text):

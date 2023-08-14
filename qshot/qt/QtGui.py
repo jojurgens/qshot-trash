@@ -18,13 +18,13 @@ elif _init_qt._PYSIDE2:
 	from PySide2.QtWidgets import *
 	from PySide2 import QtCore
 
-elif _init_qt._PYQT6 \
-     or _init_qt._PYSIDE6:
-	from qtpy.QtGui import *
-	from qtpy.QtWidgets import *
-	from qtpy import QtCore
-
-	QApplication = QGuiApplication
+##elif _init_qt._PYQT6 \
+##     or _init_qt._PYSIDE6:
+##	from qtpy.QtGui import *
+##	from qtpy.QtWidgets import *
+##	from qtpy import QtCore
+##
+##	QApplication = QGuiApplication
 
 
 if not _init_qt._PYQT4:

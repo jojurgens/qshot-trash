@@ -35,21 +35,6 @@ if PYSIDE_CRASH:
 	import gc
 	gc.disable()
 
-
-# debug helpers
-##show_menu_labels = beta
-
-# things that havent been tested properly yet
-##rv_fullscreen = False
-
-# QGrid
-modelTest = False
-printInvalidParentItem = True
-
-printSaveSettings = True
-
-api_db_print_timing = False
-
 show_big_buck_bunny = False
 
 sidebarBoxes_saveRestoreButtons = False

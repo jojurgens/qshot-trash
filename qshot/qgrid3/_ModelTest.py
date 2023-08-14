@@ -574,14 +574,14 @@ def installModelTest(model):
     import time
     print('Install ModelTest')
     tm = time.time()
-    from qshot.qgrid3 import _ModelTest as m
+    from . import _ModelTest as m
     model._running_modelTest = True
     m.ModelTest(model)
     model._running_modelTest = False
     print('Ran Modeltest in %s sec' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
-    from qshot.qgrid3 import config
+    from . import config
     config.MODELTEST = True
-    from qshot.qgrid3.demos import demo_datasetters
-    demo_datasetters.main()
+    from . import demos.demo_datasetters
+    demos.demo_datasetters.main()

@@ -115,7 +115,7 @@ class ProjectPaths(object):
 				else:
 					what2 = 'outputfile_full'
 
-			else:
+			elif template_version > 2020:
 				if what == 'seqdir':
 					what2 = 'sequencedir'
 				elif what2 == 'animdir':

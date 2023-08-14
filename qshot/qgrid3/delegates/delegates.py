@@ -387,7 +387,8 @@ class DoubleSpinBoxDelegate(SpinBoxDelegate):
 
 	def setEditorData(self, editor, index):
 		super(DoubleSpinBoxDelegate, self).setEditorData(editor, index)
-		editor.setSingleStep(0.5)
+		if hasattr(editor, 'setSingleStep'):
+			editor.setSingleStep(0.5)
 
 
 class FunkyFloatDelegate(SpinBoxDelegate):

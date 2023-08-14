@@ -8,39 +8,47 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 
-DATA = [{'value1': 'a', 'value2': '1', '_thumbnail': None},
-        {'value1': 'a', 'value2': '2', '_thumbnail': None},
-        {'value1': 'a', 'value2': '3', '_thumbnail': None},
-        {'value1': 'a', 'value2': '4', '_thumbnail': None},
-        {'value1': 'b', 'value2': '1', '_thumbnail': None},
-        {'value1': 'b', 'value2': '2', '_thumbnail': None},
-        {'value1': 'b', 'value2': '3', '_thumbnail': None},
-        {'value1': 'b', 'value2': '4', '_thumbnail': None},
-        {'value1': 'c', 'value2': '1', '_thumbnail': None},
-        {'value1': 'c', 'value2': '2', '_thumbnail': None},
-        {'value1': 'c', 'value2': '3', '_thumbnail': None},
-        {'value1': 'c', 'value2': '4', '_thumbnail': None},
-        ]
+DATA = [
+	{'value1': 'a', 'value2': '1', '_thumbnail': None},
+	{'value1': 'a', 'value2': '2', '_thumbnail': None},
+	{'value1': 'a', 'value2': '3', '_thumbnail': None},
+	{'value1': 'a', 'value2': '4', '_thumbnail': None},
+	{'value1': 'b', 'value2': '1', '_thumbnail': None},
+	{'value1': 'b', 'value2': '2', '_thumbnail': None},
+	{'value1': 'b', 'value2': '3', '_thumbnail': None},
+	{'value1': 'b', 'value2': '4', '_thumbnail': None},
+	{'value1': 'c', 'value2': '1', '_thumbnail': None},
+	{'value1': 'c', 'value2': '2', '_thumbnail': None},
+	{'value1': 'c', 'value2': '3', '_thumbnail': None},
+	{'value1': 'c', 'value2': '4', '_thumbnail': None},
+]
 
 for i, row in enumerate(DATA):
-	row['customSort'] = '%s/%s' % (row['value1'],row['value2'])
+	row['SORT_FIELD'] = '%s/%s' % (row['value1'],row['value2'])
 	row['id'] = str(i)
 
 
 if __name__=='__main__':
+	import _qshot_bootstrap
 	_qshot_bootstrap.setup_logging(1)
 
 	qapp = QtGui.QApplication([])
 
-	app = qshot.core.Application(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ'])
+	app = qshot.core.DemoApplication(
+		id_2018=[qshot.__id2__,'Demo/QGriD-GroupingZ']
+	)
 	grid = Controller(None,
-	                  APPX = app,
-		              lazy = False,
-		              objectName2018 = 'QGridDemo-Grouping-simple',
-	                  clearSettings = True,
-	                  defaultSortColumn = ['value1', 'descending'],
-	                  columnConfig = [{'code': 'value1'},
-	                                  {'code': 'value2'}])
+		APPX = app,
+		lazy = False,
+		objectName2018 = 'QGridDemo-Grouping-simple',
+		clearSettings = True,
+		sort2016 = 'value1',
+		defaultGrouping = [{'column': u'value1'}],
+		columnConfig = [
+			{'code': 'value1'},
+			{'code': 'value2'}
+		]
+	)
 
 	dialog = QtGui.QDialog()
 	dialog.setWindowIcon(qicons.view.grouping.QIcon)

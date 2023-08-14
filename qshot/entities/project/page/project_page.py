@@ -171,7 +171,7 @@ class Page(entity_page.EntityPage):
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
 
-		dlg = self.app18.window.showCreateProject()
+		dlg = self.app18.window.create.showCreateProject()
 		dlg.close()
 
 def pretty_number(n):

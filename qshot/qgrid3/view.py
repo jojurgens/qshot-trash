@@ -21,6 +21,7 @@ from qshot.qt.QtGui import QTreeView
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
+# import qshot.qt.tank.debug as qtdb - Old Shitgun/Tank debug code
 from . import menus
 from . import delegates
 from . import config as _qgrid_config
@@ -28,6 +29,8 @@ from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
+from .delegates import delegates_base
+from . import view_header
 from . config import LOGLEVELS
 
 
@@ -93,12 +96,12 @@ class _GroupingMixin(object):
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
-			model = self.model()
+			model = self.model() # type: qgrid_model.TreeModel
 			rowCount = model.rowCount(parentIndex)
 			for rowNum in range2(rowCount):
 				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
-				childItem = childIndex.internalPointer()
+				childItem = childIndex.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 				childCount = childItem.childCount()
 				if childCount:
 					for x in iterChildren(self, childIndex):
@@ -109,20 +112,20 @@ class _GroupingMixin(object):
 		for g1_rowNum in range2(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
-			item_g1  = g1_index.internalPointer()
+			item_g1  = g1_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
 
 				for g2_rowNum in range2(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
-					item_g2  = g2_index.internalPointer()
+					item_g2  = g2_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
 					for g3_rowNum in range2(model.rowCount(g2_index)):
 						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
-						item_g3  = g3_index.internalPointer()
+						item_g3  = g3_index.internalPointer() # type: qgrid_model.TreeItem # type: ignore
 						if item_g3.isGroupingRow:
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
@@ -202,15 +205,18 @@ class _DragDropMixin(QtCore.QObject):
 
 		# Emit mousePressed *after* super().mousePressEvent has been called
 		# This is used by Note grid's status menu
-		self.mousePressed.emit(event)
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView:
+			self.mousePressed.emit(event)
 
 	def _mouseMoveEvent(self, event):
 		'''If mouse is over thumbnail's drag area, start drag and drop operation
 		OR show ForbiddenCursor.'''
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
+		_CRAZYLOG = False
 
 		# This is pointless until we know for sure if file exists
 		self.__class__._last_under_mouse = [self]
+		#previousUnderCursor = self._underCursor
 
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self._startDragging(event)
@@ -222,13 +228,17 @@ class _DragDropMixin(QtCore.QObject):
 			if not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
+				if _CRAZYLOG:
+					print('not indexAt', self.cursor().pos())
 				return
 
-			itemAt = indexAt.internalPointer()
+			itemAt = indexAt.internalPointer() # type: qgrid_model.TreeItem
 			if itemAt and not itemAt.isGroupingRow:
-				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(['col','cell','row'],
-				                                                 index2017=indexAt,
-				                                       caller='View._mouseMoveEvent')
+				colConfigX, cellDataX, rowDataX = itemAt.rowInfo(
+					['col', 'cell', 'row'],
+					index2017 = indexAt,
+					caller = 'View._mouseMoveEvent',
+				)
 
 				if colConfigX.datatype=='bool':
 					# FixMe: Having to emit dataChanged constantly while hovering
@@ -249,6 +259,7 @@ class _DragDropMixin(QtCore.QObject):
 					self.setCursor(Qt.ArrowCursor)
 
 				if not itemAt or itemAt.isGroupingRow:
+					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = None
 					self._underCursor['rowData'] = None
@@ -260,15 +271,34 @@ class _DragDropMixin(QtCore.QObject):
 							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 						else:
 							self.model().dataChanged.emit(indexAt, indexAt)
+					self._underCursor['column'] = colConfigX
 					self._underCursor['index'] = indexAt
 					self._underCursor['data'] = cellDataX
 					self._underCursor['rowData'] = rowDataX
 
+				if _CRAZYLOG:
+					print("'%s' default: %s, grid: %s, col: %s"
+						% (colConfigX.code,
+						   _qgrid_config.HTML_HEADERS['highlight'],
+						   self.gridConfig['htmlHeaders'].get('highlight'),
+						   colConfigX.htmlHeaders.get('highlighgt')))
+
+				if (_qgrid_config.HTML_HEADERS['default']
+					or colConfigX.htmlHeaders
+					or self.gridConfig['htmlHeaders']):
+					#cellUncerCursorChanged =  (
+					#   previousUnderCursor
+					#    and self._underCursor
+					#    and previousUnderCursor['column'].code != self._underCursor['column'].code
+					#)
+					#if cellUncerCursorChanged:
+					self.header().repaint()
+
 		if self._resizingColumns:
 			self._updateThumbnailSize()
 
-##		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
-##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
+		if _qgrid_config.PAINT_GRIDLINE_CELL_UNDERCURSOR:
+			self.repaint()
 
 	def _startDragging(self, event):
 		indexAt = self._drag['indexAt']
@@ -296,7 +326,7 @@ class _DragDropMixin(QtCore.QObject):
 		drag = QtGui.QDrag(self)
 		drag.setMimeData(mimeData)
 		drag.setPixmap(pixmap)
-		dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
+		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
 		"""Mostly Qshot specific code"""
@@ -308,7 +338,13 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
-		mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
+		try:
+			mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
+		except:
+			# Py3/PySide2 bugfix. Not thoroughly tested
+			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray str')
+			mimeData.setData('application/qgrid_dragdrop',
+							 bytes(qshot.__version__.encode()))
 
 		# Store selection data as pickle
 		selectionData = []
@@ -322,16 +358,28 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					cleaned[k] = unicode(v)
 			selectionData.append(cleaned)
-
-		mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
+		try:
+			mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
+		except:
+			# Py3/PySide2 bugfix. Not thoroughly tested
+			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray pickle')
+			mimeData.setData('droppedEntities', cPickle.dumps(selectionData))
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
-		mimeData.setData('dragSource', str(id(self)))
+		try:
+			mimeData.setData('dragSource', str(id(self)))
+		except:
+			# zzzzzzz
+			mimeData.setData('dragSource', bytes(str(id(self)).encode()))
+
 
 		# Bit redundant, but hey...
 		entity_type = slected[0]['entity_type']
-		mimeData.setData('entity_type', entity_type)
+		try:
+			mimeData.setData('entity_type', entity_type)
+		except:
+			mimeData.setData('entity_type', bytes(entity_type.encode()))
 
 		##if not (entity_type in ('Shot', 'Take', 'Version')
 		##        and dragOptions['Shot']=='nukeReadNode'):
@@ -450,9 +498,11 @@ class _DragDropMixin(QtCore.QObject):
 			# draw a dark rectangle under attachment iconButtons
 			#painter.setPen(QColor(255,255,255))
 			#text = '%i items' % len(slected)
-			box = QRect(imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
-		                imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
-		                45, 20)
+			box = QRect(
+				imgRect.x() + (imgRect.width()  // 2 - 25) + (offsetIncrease_X * (count-1)),
+				imgRect.y() + (imgRect.height() // 2 - 10) + (offsetIncrease_Y * (count-1)),
+				45, 20
+			)
 			##pixmap1 = QtGui.QPixmap.fromImage(image)
 			##box = QRect(pixmap1.width() - (totalSize[0] / 2) -25,
 			##            pixmap1.height() - (totalSize[1] / 2) -10,
@@ -537,18 +587,25 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dragAcceptable(self, event):
 		draggedType = str(event.mimeData().data('entity_type'))
+		#qshot._PY3_ERRORS.append('bytestr')
+		##if draggedType.startswith('"b\''):
+		##	# data may return bytestr, deal w later
+		##	draggedType = draggedType.split("'")[1]
+
 		try:
 			pageType = self.CONTROLLER.page_type
 		except:
 			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
-		if str(event.mimeData().data('dragSource')) == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
+
+		if (str(event.mimeData().data('dragSource')) == str(id(self))
+			and (draggedType, pageType) != ('Slate', 'Slate')):
 			# Mouse is over view that drag originated from.
 			return False
 		elif event.mimeData().hasUrls():
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
 		else:
-			# hack - ned to set coinfig for this in a smarter place
+			# hack - ned to set config for this in a smarter place
 			if draggedType in self.gridConfig['acceptEntityDrop']:
 				return True
 			##if ((draggedType=='Asset' and pageType=='Shot')
@@ -611,24 +668,30 @@ class _DragDropMixin(QtCore.QObject):
 	        'droppedEntities': droppedEntities,
 	        'entity_type': str(event.mimeData().data('entity_type')),
 	    }
-		self._log.debug('Received %i files, %i files'
-		                % (len(dropData['droppedFiles']), len(dropData['droppedEntities'])))
+		self._log.debug(
+			'Received %i files, %i files'
+			% (len(dropData['droppedFiles']), len(dropData['droppedEntities']))
+		)
 		self.receivedDropShit.emit(self, dataUnderCursor, dropData)
 
 	def _downloadImage(self, url):
-		message = ("Couldn't figure out image url.\n\n"
-                   "Try to right click the image in the browser\n"
-                   "and select 'Open image in new tab', then\n"
-                   "drag that image into Qshot. If that doesn't\n"
-                   "work, save it to disk first")
+		message = (
+			"Couldn't figure out image url.\n\n"
+			"Try to right click the image in the browser and select"
+			" 'Open image in new tab', then drag that image into Qshot."
+			" If that doesn't work, save it to disk first. Or, simply take"
+			" a screengrab of the image, right click and select 'Paste Thumbnail'"
+		)
 
 		ext = url.lower().split('.')[-1]
 		if ext not in ('png','jpg','jpeg','gif'):
 			QtGui.QMessageBox.information(self,
 		        'Error', message, QtGui.QMessageBox.Ok)
 			return
-
-		from urllib import urlretrieve
+		if qshot._PY3:
+			from urllib.request import urlretrieve
+		else:
+			from urllib import urlretrieve
 		import tempfile
 		tempdir = tempfile.gettempdir()
 		filename = url.split('/')[-1]
@@ -725,15 +788,19 @@ class _ResizeImage_mixin(object):
 		thumbSize = self.getThumbnailSize(column, rowHeight)
 		return displayWidth, rowHeight, thumbSize
 
-	def getThumbnailSize(self, column, rowHeight=None):
+	def getThumbnailSize(self,
+						 column, # type: qgrid_columns.Column
+						 rowHeight # type: int
+						 ):
 		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('getThumbnailSize')
 
 		sizes = _qgrid_config.THUMBNAIL_SIZES[:]
-		sizes = column.get('thumbnail_sizes', sizes)[:]
+		sizes = column.get('thumbnail_sizes', sizes)[:] # type: list # type: ignore
 		sizes.reverse()
 
-		rowHeight = rowHeight or self.getRowHeight()
+		assert rowHeight is not None
+		#rowHeight = rowHeight or self.getRowHeight()
 
 		for i, (width, height) in enumerate(sizes):
 			if rowHeight >= height:
@@ -787,7 +854,7 @@ class _ViewBase(_DragDropMixin):
 		from . import controller
 		isinstance(self.CONTROLLER, controller.Controller) # ide helper
 
-		self._underCursor = {'index': None, 'data': None, 'rowData': None}
+		self._underCursor = {'index': None, 'data': None, 'rowData': None, 'column': None}
 		self._classes = classes or {}
 		self.isEditing = False
 
@@ -922,7 +989,7 @@ class _ViewBase(_DragDropMixin):
 
 	def eventFilter(self, widget, event):
 		if widget is self\
-		   and event.type() == QEvent.MouseButtonRelease \
+		   and event.type() == QtCore.QEvent.MouseButtonRelease \
 		   and event.button() == Qt.MidButton:
 			if self._popupMessage and self._popupMessage.showWhileMouseDown:
 				self._popupMessage.hide()
@@ -1056,14 +1123,26 @@ class _ViewBase(_DragDropMixin):
 
 	def cellUnderMouse(self):
 		# not much used, and seems to fail when selecting the lowest part of a row
-		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
+		# 2023-03: Actually, this fails quite a lot with QClock rightclick
+		pos = QtGui.QCursor.pos()
+		localPos = self.mapFromGlobal(pos)
+		# print('Cursor pos: %s' % pos)
+		# print('Cursor mapped to view: %s' % localPos)
+
+		indexAt = self.indexAt(localPos)
 		if not indexAt.isValid():
 			return None
 		itemAt = indexAt.internalPointer()
-		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt,
-		                                                 caller='_ViewBase.cellUnderMouse')
-		return {'index': indexAt, 'item': itemAt, 'columnConfig': colConfigX,
-		        'rowData': rowDataX, 'cellData':cellDataX}
+		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(
+			index2017=indexAt, caller='_ViewBase.cellUnderMouse'
+		)
+		return {
+			'index': indexAt,
+			'item': itemAt,
+			'columnConfig': colConfigX,
+			'rowData': rowDataX,
+			'cellData': cellDataX,
+		}
 
 	def getIndexes(self, caller=''):
 		return qgrid_methods.getViewIndexes(self, caller='')
@@ -1224,32 +1303,38 @@ class _ViewBase(_DragDropMixin):
 			# Clicked column has a custom contextmenu. This is set in the column config
 			if getattr(menuClass, 'REFACTOR_MENUS_2022', False):
 				# CustomListMenu something
-				kwargs = first.kolumnConfig.cellContextMenuArgs or {}
-				menu = menuClass(self, first.kolumnConfig,
-								 [x.sourcedata for x in selected],
-								 **kwargs)
+				cellContextMenuArgs = first.kolumnConfig.cellContextMenuArgs.copy() or {}
+				if 'values' not in cellContextMenuArgs:
+					cellContextMenuArgs['values'] = None
+				menu = menuClass(parent = self,
+								 column = first.kolumnConfig,
+								 entities = [x.sourcedata for x in selected],
+								 **cellContextMenuArgs)
 			else:
-				menu = menuClass(self, secret='bluaaargggh')
+				try:
+					menu = menuClass(self)
+				except TypeError:
+					menu = menuClass(self)
 
 		elif self._classes.get(c.QGRID_MENU):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
 			menuClass = self._classes[c.QGRID_MENU]
-			menu = menuClass(self, secret='-20o2-01kl')
+			menu = menuClass(self)
 
-		self.showingContextMenu.emit(menu)
+		if not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
+			self.showingContextMenu.emit(menu)
 
-		if hasattr(menu, 'signal_command'):
-			menu.signal_command.connect(
-				lambda *x: self.signal_command_view.emit(*x))
+			if hasattr(menu, 'signal_command'):
+				menu.signal_command.connect(
+					lambda *x: self.signal_command_view.emit(*x))
+			else:
+				qshot.RAISE_HELL('No signal_command')
 
 		menu.exec_(globalPosition)
 
 	def _setupViewContextMenu(self, parent, colname, itemAt=None):
-		if qshotConfig.debug['reload_menu']:
-			reload(menus) # ok
-
 		menu = menus.ViewMenu(parent = parent,
 		                      appGrid = self.getAppHack(),
 		                      view = self,
@@ -1314,7 +1399,6 @@ class _ViewBase(_DragDropMixin):
 		data = self.CONTROLLER.parent().page._debug_info()
 		return data
 
-_DOUBLE_HEADER = 1
 class _TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)
 
@@ -1323,6 +1407,9 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
+		self._defaultFont = self.font()
+		self._underMouse = None
+		self._fuckHack = {}
 
 	def setDisabledStyleSHeet(self, state):
 		if self._styleSheet is None:
@@ -1345,57 +1432,64 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			self.signal_clickedSection.emit(indexAt,
 			                                self.model().headerData(indexAt, Qt.Horizontal))
 
-		if _DOUBLE_HEADER:
-			def sizeHint(self):
-				return QtCore.QSize(1, 37)
 
 	def paintSection(self, painter, rect, logicalIndex):
 		"""Paint header - with icon if ``gridConfig['htmlHeaders']`` is True"""
-		v = self.parent()
-		if v.gridConfig['htmlHeaders']:
-			# Paint icon in header. Original version of this method with some
-			# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
-			# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
-			model = self.parent().model()
-			text = model.headerData(logicalIndex, Qt.DisplayRole)
-			icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+		model = self.parent().model()
+		columnConfig = model.headerData(logicalIndex, None, 'columnConfig')
+		if view_header.ENABLE:
 
-			if not rect.isValid():
-				return
-
-			#------------------------------ paint section (without the label) ----
-			opt = QtGui.QStyleOptionHeader()
-			self.initStyleOption(opt)
-
-			opt.rect = rect
-			opt.section = logicalIndex
-			opt.text = ""
-
-			#---- mouse over highlight ----
-			mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
-			if rect.contains(mouse_pos):
-				opt.state |= QtGui.QStyle.State_MouseOver
-
-			#---- paint ----
-			painter.save()
-			self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
-
-			doc = QtGui.QTextDocument(self)
-			doc.setTextWidth(rect.width())
-
-			if icon:
-				doc.addResource(QtGui.QTextDocument.ImageResource,
-								icon.QUrl, icon.QPixmap)
-				html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
-			else:
-				html = text.replace('\n', ' ')
-			doc.setHtml(html)
-
-			painter.translate(rect.topLeft())
-			doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
-			painter.restore()
+			if not view_header.paintSection(self, painter, rect, logicalIndex):
+				return super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
 		else:
-			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+			v = self.parent()
+			if v.gridConfig['htmlHeaders'] or columnConfig.htmlHeaders:
+				# Paint icon in header. Original version of this method with some
+				# alternative attempts can befound in d217f333ba1a64dfd25b6db98cd0dd5a7196439d
+				# https://stackoverflow.com/questions/32035251/displaying-latex-in-pyqt-pyside-qtablewidget
+				text = model.headerData(logicalIndex, Qt.DisplayRole)
+				icon = model.headerData(logicalIndex, None, Qt.DecorationRole)
+
+				if not rect.isValid():
+					return
+
+				#------------------------------ paint section (without the label) ----
+				opt = QtGui.QStyleOptionHeader()
+				self.initStyleOption(opt)
+
+				opt.rect = rect
+				opt.section = logicalIndex
+				opt.text = ""
+
+				#---- mouse over highlight ----
+				mouse_pos = self.mapFromGlobal(QtGui.QCursor.pos())
+				if rect.contains(mouse_pos):
+					opt.state |= QtGui.QStyle.State_MouseOver
+
+				#---- paint ----
+				painter.save()
+				self.style().drawControl(QtGui.QStyle.CE_Header, opt, painter, self)
+
+				doc = QtGui.QTextDocument(self)
+				doc.setTextWidth(rect.width()+100)
+
+				if icon:
+					doc.addResource(QtGui.QTextDocument.ImageResource,
+									icon.QUrl, icon.QPixmap)
+					html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
+				else:
+					html = text.replace('\n', ' ')
+				doc.setHtml(html)
+
+				painter.translate(rect.topLeft())
+				doc.drawContents(painter, QtCore.QRectF(rect.translated(-rect.topLeft())))
+				painter.restore()
+			else:
+				super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+
+	if view_header.ENABLE and view_header.DOUBLE_HEADER:
+		def sizeHint(self):
+			return QtCore.QSize(1, 37)
 
 # ==============================================================================
 
@@ -1438,7 +1532,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		QtGui.QTreeView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
-						   groupBy, sortBy, objectName2018)
+						  groupBy, sortBy, objectName2018)
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1518,6 +1612,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		else:
 			self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
+	def header(self):
+		return super(TreeView, self).header() # type: _TreeViewHeader
+
 	def _setupHeader(self):
 		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
@@ -1528,9 +1625,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		header = self.header()
 		header.sectionResized.connect(self.onColumnResized)
 
-		#if self.viewConfig['sortingEnabled']:
 		header.setSortIndicatorShown(True)
-		header.setClickable(True) # pyqt5 deprecated
+		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
 		header.clicked.connect(self.sort)
 
 	def __click(): pass
@@ -1572,7 +1668,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'clicked cell': columnConfig.code,
 				'clicked cell data': qshot._entity_hash(item.itemData),
 				'page': self.CONTROLLER.appGrid.page()
-			}
+			} # type: ignore
 		except:
 			pass
 
@@ -1588,12 +1684,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
-			# why are we doing this?
-			# Probably some old cheap CompleterDelegate thing or something *- dont remember
-			print('onClicked DELEGATE_WITH_EDITOR %s %s %s'
-			      % (self.DELEGATE_WITH_EDITOR[:2],  [row, col],
-			         self.DELEGATE_WITH_EDITOR[:2] == [row, col]))
-			qshot.RAISE_HELL('DELEGATE_WITH_EDITOR')
+			# Old hack from 2016. Not entirely sure about this, but I think we end
+			# up here when view is showing one of those cheap old CompleterDelegate
+			# widgets or something, and then the user clicks somewhere else in the
+			# grid. When that happens, I assume user is trying to make the editor
+			# go away and doesn'\t want to change any value, so just hide the
+			# editor and hope for the best.
+			self._log.debug('DELEGATE_WITH_EDITOR - clicked somewhere else; hiding row')
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
 
@@ -1748,7 +1845,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self._log.debug('')
 		hidden = hidden or self.columns().getHidden() # [h['name'] for h in hidden]
 		for col in hidden:
-			super(TreeView, self).hideColumn(col['num'])
+			if not col.alwaysVisible:
+				super(TreeView, self).hideColumn(col['num'])
 
 	def sort(self, key, direction=0):
 		# direction 0: A-Z, 1: Z-A
@@ -1815,11 +1913,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
 		col = self.columns().hide(name) # update qgrid.columns.ColumnList
-		#visibleIndex = self.header()
-		self._log.debug('%i - hide %s/%i (v: %i)'
+		if col:
+			self._log.debug('%i - hide %s/%i (v: %i)'
 						% (id(self), name, col['num'],
 						   self.header().visualIndex(col['num'])))
-		super(TreeView, self).hideColumn(col['num']) # update Qt view
+			super(TreeView, self).hideColumn(col['num']) # update Qt view
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
@@ -1841,34 +1939,36 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			columns[column['name']] = self.columnWidth(num)
 		return columns
 
-	def setColumnWidths(self, widths=None):
+	def setColumnWidths(self, widths=None, resizeTheRest=True):
 		self._log.debug('')
-		widths = widths or {}
+		widths = widths or self.columns().getColumnWidths()
 
 		self.blockSignals(True)
 		for i, col in enumerate(self.columns()):
-			width = widths.get(col.code, col.get('width'))
-			if col.code==_qgconf.firstColName:
-				width = 1
-			elif width is None:
+			width = col.get('width')
+			if width is None:
 				continue
-			elif width == 0:
+			if width == 0:
 				width = 30
-			self.setColumnWidth(i, width)
-			"""
+			if width:
+				self.setColumnWidth(i, width)
 			elif resizeTheRest:
 				self.resizeColumnToContents(i)
 				if self.columnWidth(i) > 300: # widths: minimumDefaltWidth
 					self.setColumnWidth(i, 300)
-			"""
 		self.blockSignals(False)
 
 		cols = self.columns()._columns_[:]
 		cols.reverse()
 		for col in cols:
 			if not col['hidden']:
-				# set last visible column very short; column stretch will do the rest
-				self.setColumnWidth(col['num'], 10)
+				# Set last visible column very short; column stretch will do the rest
+				# `num` is (usually) set on the column to indicate their default order,
+				# but have seen at least one case where it\s been missing, so try/except
+				try:
+					self.setColumnWidth(col['num'], 10) # huh?
+				except:
+					pass
 				break
 
 		self._updateThumbnailSize()
@@ -1946,6 +2046,12 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
+	# A few helper methods to stop PyLance from being such a pain in the butt
+	def model(self):
+		model = super(TreeView, self).model() # type: qgrid_model.TreeModel
+		return model # type: qgrid_model.TreeModel
+
+
 
 # Various slots that exist on both views. Most of these are implemented on
 # _ViewBase or DragDrop_mixin, but we still have to override the actual slots
@@ -1990,7 +2096,6 @@ class ListView(QtGui.QListView, _ViewBase):
 	             gridConfig = None,
 	             columnConfig = None,
 	             objectName2018 = ''):
-		import qshot.core
 		assert parent is None or isinstance(parent, QtGui.QWidget)
 		assert 'model' in str(model).lower()
 		assert isinstance(gridConfig, dict)
@@ -2048,10 +2153,10 @@ class ListView(QtGui.QListView, _ViewBase):
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
-			if _qgrid_config.SIGNALS:
+			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 				self.signal_requestResize.emit(size)
-			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
-			#self.model().layoutChanged.emit()
+			self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
+			self.model().layoutChanged.emit()
 		else:
 			super(ListView, self).wheelEvent(event)
 
@@ -2115,7 +2220,6 @@ def _paintEvent(self, class_, event):
 	if not hasattr(self, 'REFRESH_THREAD_TIMING') or not qshot.DEBUGMODE:
 		return
 
-	tm = time.time()
 	painter = QtGui.QPainter()
 	painter.begin(self.viewport())
 

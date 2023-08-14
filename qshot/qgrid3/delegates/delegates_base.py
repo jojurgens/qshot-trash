@@ -2,27 +2,21 @@ from __future__ import print_function, absolute_import
 
 __all__ = ['BaseDelegate']
 import time
-import datetime as dt
-import warnings
 
 import qshot
-import qshot.config as qsconfig
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
-import qshot.qt.style.colors as qtstylecolors
-
-
-from . import editors as qgrid_editors
-from .. import config as qgridconfig
-from .. import constants as qgconst
-
 from qshot import loggers
 import qshot._timing
+from . import editors as qgrid_editors
 
-
+if qshot.qt._QT5:
+	QLine_F = QtCore.QLineF
+else:
+	QLine_F = QtCore.QLine
 
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
@@ -123,11 +117,14 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 				'cachedColors_gridLines':        Color2(gridColors['gridColors_gridLines']),
 				#'textDimmed':       QtGui.QColor(175,175,175),
-				'cachedColors_veryDimmed':       QtGui.QColor(140,140,140)
+				'cachedColors_veryDimmed':       QtGui.QColor(140,140,140),
+
+				'cachedColors_lightBlueQColor': QtGui.QColor('lightblue'),
+				'cachedColors_greyQColor': QtGui.QColor('grey'),
+				'cachedColors_50_50_50_QColor': QtGui.QColor(50, 50, 50),
+
 
 			})
-##			self._cachedColors.pop('rowLight')
-##			self._cachedColors.pop('rowDark')
 
 			# hard coded hack to use lighter hover and selection colors if light gui
 			if gridColors['gridColors_rowDark'][0] > 150 or gridColors['gridColors_rowDark'][0] > 150:
@@ -179,12 +176,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		lines = []
 		rect = option.rect
 
-
-		if qshot.qt._QT5:
-			QLine_F = QtCore.QLineF
-		else:
-			QLine_F = QtCore.QLine
-
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:
 			lines.append(QLine_F(rect.right(), rect.y(),
@@ -220,7 +211,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		if TIMING:
 			TIMING['drawGrid'][0] += 1
-			TIMING['drawGrid'][1] += time.time()-tm
+			TIMING['drawGrid'][1] += time.time() - tm
 
 	#---------------------------------------------------------------------------
 
@@ -228,7 +219,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	def createEditor(self, parent, option, index):
 		self._log.debug('')
-		tm = time.time()
+		if qshot.LoggedInUser.data['code']=='unknown_user':
+			raise Exception('Unknown user')
+
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return
@@ -384,9 +377,13 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index, colConfigX)
 
 
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-	                  fontColor, marginLeft=0, marginRight=0,
-	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
+	def paintText2019(self, painter, option, index,
+	                  colConfigX, rowDataX, cellDataX,
+	                  fontColor,
+	                  marginLeft=3,
+	                  marginRight=0,
+	                  horizontalAlign=None,
+	                  verticalAlign=Qt.AlignTop):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
 			tm = time.time()
@@ -476,53 +473,48 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		TODO: Callables, rules
 		'''
-		if TIMING:
-			tm_total = time.time()
-		if self.gridColors2016['colors_updated_by_gui']:
+		if self.gridColors2016['colors_updated_by_gui']: # Some kind of hack that works with the Color Editor. That is currently dead. But leavbing this here as a reminder...
 			self.cachedColors()
 		if not self._cachedColors:
 			# the contents of this is lost when running qdebug.refresh()
 			self.cachedColors()
 		COLORS = self._cachedColors
-		COLORS2 = self._cachedColors2
 
-		self.__colorWhere = 0
+		cellBgColorConfig = False
+		cellFgColorConfig = False
+		if cellDataX:
+			# 2023: Specifying colors in cell config. Much much cleaner, but needs
+			# to work with caching, and the rest of this poop should be deprecated
+			if cellDataX.get('backgroundColor'):
+				color = cellDataX['backgroundColor']
+				COLORS.update({
+					'ShitballsOnFire':               True,
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
+				})
+				cellBgColorConfig = True
 
-		if columnConfig:
+			if cellDataX.get('foregroundColor'):
+				fontColor = cellDataX['foregroundColor'].QColor
+				cellFgColorConfig = True
+
+		if columnConfig and not cellBgColorConfig:
 			self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
+		if not cellFgColorConfig:
+			if columnConfig and columnConfig.textColor:
+				if 'textColor_qcolor' not in columnConfig:
+					columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
+				fontColor = columnConfig.textColor_qcolor
+			else:
+				fontColor = COLORS['cachedColors_fontColor']
 
-		if columnConfig and columnConfig.textColor:
-			if 'textColor_qcolor' not in columnConfig:
-				columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
-			fontColor = columnConfig.textColor_qcolor
-		else:
-			fontColor = COLORS['cachedColors_fontColor']
-		# moved entity_type specific things to qgrid\_deprecated\deprecated_2018_delegates.py
-
-# Well, this was a surprise: Checking hover and selected is actually a bit heavy.
-# 200 000 calls: 2.3 seconds
-# But checking if mouse is over grid is even more expensive. We could cache
-# mousePos and viewPort rect on View, I guess
-##		tm1 = time.time()
-##		viewRect = self._viewport.rect()
-##		mousePos = self._parent.mapFromGlobal(QtGui.QCursor().pos())
-##		mouseHovering = viewRect.contains(mousePos)
-##		TIMING_COLOR['mouseHovering'][1] += time.time()-tm1
-##		TIMING_COLOR['mouseHovering'][0] += 1
-##		tm1 = time.time()
-
-		if TIMING or TIMING_COLOR:
-			tm1 = time.time()
 		HOVER = self.delegateConfig['hoverRows']\
 			and (option.state & QtGui.QStyle.State_MouseOver)
 		self._hover2020 = HOVER
 		#	and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
 		SELECTED = option.state & QtGui.QStyle.State_Selected
-		if TIMING_COLOR:
-			TIMING_COLOR['option.state'][1] += time.time()-tm1
-			TIMING_COLOR['option.state'][0] += 1
-			tm1 = time.time()
 
 		if SELECTED and self.delegateConfig['highlightSelectedRow']:
 			if index.row() % 2==0:
@@ -534,22 +526,12 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				if HOVER:
 					backgroundColor = COLORS['cachedColors_rowSelected_hover']
 
-			self.__colorWhere = 2
-			if TIMING_COLOR:
-				TIMING_COLOR['highlightSelectedRow'][0] += 1
-				TIMING_COLOR['highlightSelectedRow'][1] += time.time()-tm1
-
-
 		elif HOVER:
 			if index.row() % 2==0:
 				backgroundColor = COLORS['cachedColors_rowHover']
 			else:
 				backgroundColor = COLORS['cachedColors_rowHover']
 			self.__colorWhere = 8
-
-			if TIMING_COLOR:
-				TIMING_COLOR['hover'][1] += time.time()-tm1
-				TIMING_COLOR['hover'][0] += 1
 
 		else:
 			# default colors
@@ -570,12 +552,6 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				backgroundColor = COLORS['cachedColors_rowLightRefactor']
 				self.__colorWhere = 11
-
-		if TIMING:
-			TIMING['BaseDelegate.getColors'][0] += 1
-			TIMING['BaseDelegate.getColors'][1] += time.time()-tm1
-			TIMING['BaseDelegate.getColors-total'][1] += time.time()-tm_total
-			TIMING['BaseDelegate.getColors-total'][0] += 1
 		if cellDataX and cellDataX['display'] == 'col not in rowDataX':
 			return fontColor, QtGui.QBrush(QtGui.QColor('pink'))
 		return fontColor, backgroundColor.qbrush
@@ -592,9 +568,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			if color and colName not in COLORS:
 				COLORS.update({
 					colName: True,
-					'cachedColors_rowLightRefactor':        color,
-					'cachedColors_rowDarkRefactor':         color.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':        color.hsvChange(0, 15, -10)
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
 				})
 		elif 'Shot>sm_schedule' not in COLORS \
 			 and (colName.startswith('sched_')\
@@ -611,8 +587,8 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		elif columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
 			if 'Shot>editorial' not in COLORS:
-				color = Color2((72,63,77))
-				color = Color2(qtstylecolors.editSummary.gridBackground)
+				color = Color2((72, 63, 77))
+				color = Color2(qtstyle.colors.editSummary.gridBackground)
 				COLORS.update({
 					'Shot>editorial': True,
 					'cachedColors_rowLightRefactor': color,
@@ -624,30 +600,30 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			 and (columnConfig.columnGroup == 'Version'\
 				  or columnConfig.code=='version_latest'):
 			if 'Shot>Version' not in COLORS:
-				color = Color2(qtstylecolors.versionSummary.gridBackground)
+				color = Color2(qtstyle.colors.versionSummary.gridBackground)
 				COLORS.update({
 					'Shot>Version':                 True,
-					'cachedColors_rowLightRefactor': background,
-					'cachedColors_rowDarkRefactor':  background.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':         background.hsvChange(0, 15, -10)
+					'cachedColors_rowLightRefactor': color,
+					'cachedColors_rowDarkRefactor':  color.hsvChange(0, 0, -5),
+					'cachedColors_rowHover':         color.hsvChange(0, 15, -10)
 				})
 
 		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
-				#colorConfig = qtstyle.colors.taskSummary.gridBackground
 				color = Color2(qtstyle.colors.taskSummary.gridBackground)
 				COLORS.update({
 					'task':      True,
 					'cachedColors_rowLightRefactor':  color,
 					'cachedColors_rowDarkRefactor':   color.hsvChange(0, 0, -5),
-					'cachedColors_rowHover':  color.hsvChange(0, 15, -10)
+					'cachedColors_rowHover':          color.hsvChange(0, 15, -10)
 				})
-
 
 		if TIMING:
 			tm = time.time()-tm
 			TIMING['BaseDelegate.getColors-pissHack'][0] += 1
 			TIMING['BaseDelegate.getColors-pissHack'][1] += tm
+
+
 # not in use yet
 ##	def isHovered(self, option, data):
 ##		return self.delegateConfig['hoverRows']\
@@ -668,72 +644,94 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		GNU GPL v3
 		"""
 		model = index.model()
-##		if model.parent(index).isValid():
-##			self.paint(painter, option, index)
-##		else:
-		if 1:
-			x, y, w, h = option.rect.x(), option.rect.y(), \
-				option.rect.width(), option.rect.height()
 
-			darkRect = QtCore.QRect(x, y+10, w, h-10)
-			painter.fillRect(darkRect, self._cachedColors['cachedColors_groupRowBackground'])
+		x, y, w, h = option.rect.x(), option.rect.y(), \
+			option.rect.width(), option.rect.height()
 
-			# why are we using a QTextDocument for something this basic?
-			self._doc = QtGui.QTextDocument(self) # resuse?
-			self._doc.setTextWidth(w)
+		darkRect = QtCore.QRect(x, y+10, w, h-10)
+		painter.fillRect(darkRect, self._cachedColors['cachedColors_groupRowBackground'])
 
-			self._doc.setDefaultFont(option.font)
-			option.displayAlignment = Qt.AlignTop
+		# Group display value may be html, so use QTextDocument
+		self._doc = QtGui.QTextDocument(self) # resuse?
+		self._doc.setTextWidth(w)
 
-			text = model._modelData(index, QtCore.Qt.DisplayRole)
-			self._doc.setHtml(text)
+		self._doc.setDefaultFont(option.font)
+		option.displayAlignment = Qt.AlignTop
 
-			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowLine'))
-			pen.setWidthF(0.6)
-			painter.setPen(pen)
+		text = model._modelData(index, QtCore.Qt.DisplayRole)
+		self._doc.setHtml(text.replace('<br>', ' - '))
 
-			painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
-			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
-			if drawBlueLineLeft:
-				painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
-			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowBorder'))
-			pen.setWidthF(0.6)
-			painter.setPen(pen)
-			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+		pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowLine'))
+		pen.setWidthF(0.6)
+		painter.setPen(pen)
+
+		painter.drawLine(QtCore.QLine(x, option.rect.bottom(), w+102, option.rect.bottom()))
+		drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
+		if drawBlueLineLeft:
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
+		pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowBorder'))
+		pen.setWidthF(0.6)
+		painter.setPen(pen)
+		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
+		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
 
-			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-			painter.save()
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+		painter.save()
 
-			# set text offset
-			topLeft = option.rect.topLeft()
-			topLeft = QtCore.QPoint(topLeft.x()+self._groupRow_textOffset_left,
-						            topLeft.y()+self._groupRow_textOffset_top)
-			painter.translate(topLeft)#, option.rect.top());
-			painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+		# set text offset
+		topLeft = option.rect.topLeft()
+		topLeft = QtCore.QPoint(topLeft.x()+self._groupRow_textOffset_left,
+								topLeft.y()+self._groupRow_textOffset_top)
+		painter.translate(topLeft)
+		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 
-			dl = self._doc.documentLayout()
-			self._doc.documentLayout().draw(painter, ctx)
+		self._doc.documentLayout().draw(painter, ctx)
 
-			#-------------------------------------------------------------------
-			# groupColSummary
-			view = self.parent()
-			if hasattr(view, 'header'):
-				header = view.header()
-				groupColSummary = index.internalPointer().itemData.groupColSummary
-				if groupColSummary:
-					for col, sumValue in groupColSummary.items():
-						colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
-						if colNum is not None:
-							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-30, 5,
-								                header.sectionSize(colNum), 20)
+		#-------------------------------------------------------------------
+		# groupColSummary
+		view = self.parent()
+		if hasattr(view, 'header'):
+			header = view.header()
+			groupColSummary = index.internalPointer().itemData.groupColSummary
+			if groupColSummary:
+				for col, sumValue in groupColSummary.items():
+					if sumValue is None:
+						continue
+					colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+					if colNum is not None:
+						tree = self.parent()
+						groupLevels = len(tree.CONTROLLER.gridGrouping())
 
-							pen = QtGui.QPen(QtGui.QColor('lightblue')) # light if light theme
-							pen.setWidthF(0.6)
-							painter.setPen(pen)
-							painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+						leftPos = header.sectionViewportPosition(colNum) # goddamnit
+						scroll_x = tree.horizontalScrollBar().value()
+						header = tree.header()
+						rect = QtCore.QRect(
+							scroll_x + leftPos - (tree.indentation() * groupLevels) -10, # left
+							5,                           # top
+							header.sectionSize(colNum),  # width
+							20                           # height
+						)
 
-			painter.restore()
+						if sumValue==0:
+							pen = QtGui.QPen(self._cachedColors['cachedColors_greyQColor'])
+						else:
+							pen = QtGui.QPen(self._cachedColors['cachedColors_lightBlueQColor'])
+
+						pen.setWidthF(2.6)
+						painter.setPen(pen)
+						painter.drawText(
+							rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)
+						)
+						pen = QtGui.QPen(self._cachedColors['cachedColors_50_50_50_QColor'])
+						painter.setPen(pen)
+						painter.drawLine(
+							QtCore.QLine(rect.topRight().x()+5,
+										 rect.top(),
+										 rect.right()+5,
+										 rect.bottom())
+
+						)
+		painter.restore()
 
 
 	def isUnderCursor(self, index):

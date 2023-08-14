@@ -1,8 +1,6 @@
 from __future__ import absolute_import
 import os
 from . import qtawesome as qta
-##from baseconfig import get_image_path
-#from spyderlib.config import CONF
 import qshot
 from qshot.qt.QtGui import QIcon, QWidget, QStyle, QColor
 import qshot.icons2 as qicons
