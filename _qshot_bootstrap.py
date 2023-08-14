@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.6b'
+__version__ = '3.11.6d'
 
 
 try:
@@ -583,33 +583,52 @@ def setup_test_environment(username='', sqlite=True):
 	e.NO_EVENTS2 = True
 	return user
 
+"""import qshot4; print(qshot4)
+import qshot; print(qshot)
+import MySQLdb; print(MySQLdb)"""
 _BOOTSTRAPPED_SQL = False
-def bootstrap_sqalchemy():
+def bootstrap_sqalchemy(echo=True):
+	def _prnt(msg):
+		if echo:
+			print('bootstrap sql: ' + msg)
 	global _BOOTSTRAPPED_SQL
 	if _BOOTSTRAPPED_SQL:
 		return
-	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
-		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
-		# So for now, we'll use 0.9.8
-		try:
-			import MySQLdb
-		except ImportError:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-			import MySQLdb
-		sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
-		if sqla_path not in sys.path and sys.version_info.major==2:
-			sys.path.insert(1, sqla_path)
-	try:
-		import MySQLdb
-	except:
+	_prnt('starting...')
+	
+	# First make sure we import MySQLdb/pymysql correctly
+	if sys.version_info.major==3:
 		try:
 			import pymysql
+			_prnt('Imported pymysql #1: %s' % pymysql)
 		except:
-			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
 			import pymysql
+			_prnt('Imported pymysql #2: %s' % pymysql)
+			
 		pymysql.install_as_MySQLdb()
-		import MySQLdb
+		import MySQLdb # type: ignore
+		_prnt('Imported pymysql as MySQLdb: %s' % MySQLdb)
+	else:
+		try:
+			import MySQLdb # type: ignore
+			_prnt('Imported MySQLdb #1: %s' % MySQLdb)
+		except ImportError:
+			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
+			_prnt('Imported MySQLdb #2: %s' % MySQLdb)
+		
+	# then SqlAlchemy...
+	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
+		if sys.version_info.major==2:			
+			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+			# So for now, we'll use 0.9.8
+			sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
+			if sqla_path not in sys.path:
+				sys.path.insert(1, sqla_path)
+		else:
+			if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
+				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')		
+			
 
 	import sqlalchemy
 	import sqlalchemy.dialects.mysql
