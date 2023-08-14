@@ -11,6 +11,7 @@ import qshot.sql.model as m
 from qshot.lib.helpers import str_safe
 from . import db
 from . import cache
+from .cache import ProjectCache2
 
 def create_project(code,
                    name         = '',
@@ -49,15 +50,18 @@ def create_project(code,
 		entity.add_to_session(commit=commit)
 	return entity
 
+
 _validate_project = lambda *x: validate(*x)
+
+
 def validate(values):
 	# Create an ERRORS dict that will hold separate lists of errror messages for specific columns
 	ERRORS = {
-		'code': [],
-		'name': [],
-		'year': [],
-		'brand': [],
-		'project_type': [],
+	    'code': [],
+	    'name': [],
+	    'year': [],
+	    'brand': [],
+	    'project_type': [],
 	    'department': []
 	}
 	WARNINGS = {'foo': []}
@@ -67,8 +71,8 @@ def validate(values):
 	# the project, but most of them WILL need to be set before actual
 	# production can start
 	not_so_important = [
-		k for k, v in values.items()
-		if k not in ('code', 'name', 'year', 'project_type', 'department')
+	    k for k, v in values.items()
+	    if k not in ('code', 'name', 'year', 'project_type', 'department')
 	]
 	# Different rules apply to feature films vs commercials in certain cases.
 	# `brand` is required on commecials, for example, but not needed on
@@ -86,6 +90,10 @@ def validate(values):
 	if not values['code']:
 		ERRORS['code'].append("Missing required value 'Code'.")
 	else:
+		# Check if code is already in use
+		if str_safe(values['code']).lower() in [pr.code for pr in ProjectCache2.all()]:
+			ERRORS['code'].append("Code is already used by another project.")
+
 		# Check if `code` contains illegal characters or starts with a number
 		if str_safe(values['code']).lower() != values['code'].lower():
 			ERRORS['code'].append("Code contains illegal characters.")
@@ -104,7 +112,7 @@ def validate(values):
 			ERRORS['year'].append("Invalid year.")
 
 	if not feature_film:
-		 # Check if 'brand' value is missing
+		# Check if 'brand' value is missing
 		if not values['brand']:
 			ERRORS['brand'].append("Missing required value 'Brand'.")
 
@@ -121,15 +129,32 @@ def validate(values):
 				missing.append(k)
 	if missing:
 		WARNINGS['foo'].append(
-			'Missing values for %s.\nThese can be set later, but you will'
-			' not be allowed to start the project until this has been done.'
-			% ', '.join(missing)
-			)  # Add a message for missing values to WARNINGS dictionary
+		    'Missing values for %s.\nThese can be set later, but you will'
+		    ' not be allowed to start the project until this has been done.'
+		    % ', '.join(missing)
+		    ) # Add a message for missing values to WARNINGS dictionary
 
 	if '24/7 id' in missing:
-		WARNINGS['foo'].append('Hours will not sync to Tidsnbanken until 24/7 id has been set')
+		WARNINGS['foo'].append(
+		    'Hours will not sync to Tidsnbanken until 24/7 id has been set'
+		)
 
 	return ProjectValidationResult(ERRORS, WARNINGS)
+
+
+def check_similar_names(name='', code='', minimum_similarity=0.6):
+	"""Returns list of existing projects with similar name or code"""
+	from difflib import SequenceMatcher
+
+	key = 'name' if name else 'code'
+	match_against = name or code
+
+	data = [pr[key] for pr in ProjectCache2.all() if pr[key]]
+
+	ratios = [(x, SequenceMatcher(None, x, match_against).ratio()) for x in data]
+	ratios.sort(key=lambda x: x[1], reverse=True)
+	return [x[0] for x in ratios if x[1] >= minimum_similarity]
+
 
 class ProjectValidationResult(object):
 	def __init__(self, errors=None, warnings=None):
@@ -152,15 +177,20 @@ class ProjectValidationResult(object):
 	def __getitem__(self, key):
 		return getattr(self, key)
 
+	def __setitem__(self, key, value):
+		self.__dict__[key] = value
+
 
 class ProjectProperties(object):
 	"""Temp hack until we get a new config system in place"""
+
 	_defaults = {
-		'show_in_main_projectmenu': False,
-		'show_in_old_projects_menu': False,
-		'show_first_in_projectmenu': False,
-		'path_template': 2019
+	    'show_in_main_projectmenu': False,
+	    'show_in_old_projects_menu': False,
+	    'show_first_in_projectmenu': False,
+	    'path_template': 2019
 	}
+
 	def __init__(self, propts):
 		self._property_str = propts
 		self.show_in_main_projectmenu = None
@@ -174,7 +204,7 @@ class ProjectProperties(object):
 		data = {}
 		for k in self._defaults.keys():
 			data[k] = k in property_str
-		data =  {
+		data = {
 			'path_template': 2020 if 'path_template_2020' in property_str else 2019
 		}
 		return data
@@ -234,7 +264,7 @@ class ProjectConfig(object):
 			for i, v in enumerate(res['value']):
 				if all([x.isdigit() for x in v]):
 					res['value'][i] = int(v)
-				elif all([(x.isdigit() or (x=='.' and len(v)>1)) for x in v]):
+				elif all([(x.isdigit() or (x=='.' and len(v) > 1)) for x in v]):
 					res['value'][i] = float(v)
 				elif v=='True':
 					res['value'][i] = True
@@ -254,11 +284,13 @@ if _icondir.exists():
 else:
 	PROJECT_ICONS = []
 
+
 def guess_project_icon(
-	project,
-	fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True
+    project,
+    fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource=True,
 ):
 	import qshot.icons2 as qicons
+
 	if not project:
 		return qicons.shotgun.Project
 
@@ -275,12 +307,15 @@ def guess_project_icon(
 		if isinstance(project, basestring):
 			project = cache.ProjectCache2.get(project, None)
 		icon = get_project_icon(project)
-	if not icon and \
-	   fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource:
+	if (
+	    not icon
+	    and fallback_to_shitgun_icon_that_needs_to_be_replaced_before_we_can_release_qshot_as_opensource
+	    ):
 		return qicons.shotgun.Project
 	return icon
 
-#@qshot.catch_errors
+
+# @qshot.catch_errors
 def get_project_icon(project):
 	if not project:
 		return None
@@ -291,8 +326,10 @@ def get_project_icon(project):
 			project['project_type']
 		except:
 			from . import cache
+
 			project = cache.ProjectCache.get(project['id'])
 		import qshot.icons2 as qicons
+
 		icon = qicons.getProjectIcon('project_type', project['project_type'])
 	return icon
 
@@ -303,6 +340,7 @@ def get_project_logo(projectname):
 	If no icon can be found and ``tinyIconFallback`` is True, it will return
 	the project type icon instead."""
 	import qshot.icons2 as qicons
+
 	if not projectname:
 		return None
 	projectname = projectname.lower()
@@ -318,17 +356,19 @@ def get_project_logo(projectname):
 		return qicons.qvisten.sabeltann
 	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
-	elif any([x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden')]):
+	elif any(
+	    [x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden')]
+	    ):
 		return qicons.qvisten.ludvig
-	elif projectname == 'odd':
+	elif projectname=='odd':
 		return qicons.qvisten.odd
 	elif 'hakkebakke' in projectname:
 		return qicons.qvisten.klatremus
-	elif 'rulletrappen' == projectname:
+	elif 'rulletrappen'==projectname:
 		return qicons.qvisten.rulletrappen
-	elif projectname == 'big_buck_bunny':
+	elif projectname=='big_buck_bunny':
 		return qicons.qvisten.big_buck_bunny
-	elif projectname in ('all','assetlib','assetlib_demo'):
+	elif projectname in ('all', 'assetlib', 'assetlib_demo'):
 		return qicons.qvisten.stratos
 	elif 'kongsberg' in projectname:
 		return qicons.qvisten.kongsberg
@@ -344,9 +384,20 @@ def get_project_logo(projectname):
 		return qicons.qvisten.kardemommeby
 	elif projectname=='pipe':
 		return qicons.projects.pipe
-	elif any([x in projectname
-			  for x in ('pusling', 'emil', 'lindgren_gjok', 'lindgren_lystiggjok',
-						'lindgren_pippi_musikkvideo', 'qore-emil', 'lotta')]):
+	elif any(
+	    [
+	        x in projectname
+	        for x in (
+	            'pusling',
+	            'emil',
+	            'lindgren_gjok',
+	            'lindgren_lystiggjok',
+	            'lindgren_pippi_musikkvideo',
+	            'qore-emil',
+	            'lotta',
+	        )
+	    ]
+	    ):
 		return qicons.projects.lindgren
 	else:
 		icon = [f for f in PROJECT_ICONS if f.stem.lower() in projectname]
@@ -357,6 +408,7 @@ def get_project_logo(projectname):
 def create_default_project():
 	print('create_default_project')
 	from qshot.sql.model import Project
+
 	data = CONFIG.default_projects['qshot_test_project'].copy()
 	data.pop('id', None)
 	project = Project(**data)
