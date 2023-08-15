@@ -8,7 +8,6 @@ To save the form, call Form.get_values(), which collects all input data in any
 """
 from __future__ import print_function
 import os
-from functools import partial
 import warnings
 import datetime as dt
 
@@ -21,9 +20,9 @@ from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
 from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
 from qshot.sql.schema import SCHEMA
+from qshot.gui.form import form_widgets
 
 if qshot.qt._PYQT5:
 	SgTagsEditorWidget = int # whatev
@@ -94,14 +93,18 @@ class Form(object):
 		"""Inits `self._formWidgetClass` (normally
 		`qshot.gui.form.entity_form.FormWidget`, which will build the gui."""
 		self.widget = self._formWidgetClass(
-		    parent,
-		    self,
-		    self.uiClass,
-		    self.entity_type,
-		    self.schema,
-		    self._objectName + '/FormWidget',
+		    parent, self,  self.uiClass, self.entity_type, self.schema,
+		    self._objectName + '/FormWidget'
 		)
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
+		for w in self.widget.gui.__dict__.values():
+			if isinstance(w, form_widgets.ThumbnailButton):
+				if os.name != 'nt':
+					w.setDisabled(True)
+				else:
+					w.receivedDrop.connect(
+						lambda fp, w=w: self.droppedThumbnail(w, fp)
+					)
 		self.populateWidgets()
 
 	def parent(self):
@@ -177,8 +180,7 @@ class Form(object):
 				continue
 
 			if (self.current_entity[k] != v\
-				and not (self.current_entity[k] in ('', None) and v in ('', None))
-				):
+				and not (self.current_entity[k] in ('', None) and v in ('', None))):
 				changed_values[k] = v
 
 		if changed_values:
@@ -258,6 +260,12 @@ class Form(object):
 			except:
 				pass
 
+	def droppedThumbnail(self, widget, filepath):
+		widget.setImage(filepath)
+		widget.setText('')
+		from qshot.thumbnail.create_thumbnail import create
+		create(self.current_entity, source=filepath)
+		self.widget.showPopupMessage('Saved thumbnail')
 
 class FormWidget(qg.QFrame):
 	_log = loggers.getLogger(__name__ + '.FormWidget')
@@ -276,6 +284,7 @@ class FormWidget(qg.QFrame):
 		self.entity_type = entity_type
 		self.schema = schema or SCHEMA.get(self.entity_type)
 		self._initialValues = None
+		self._thumbnailPath = ''
 
 		self.build(uiClass)
 
@@ -489,6 +498,9 @@ class FormWidget(qg.QFrame):
 		if not self._initialValues and not force:
 			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
 			return
+
+		if self._thumbnailPath:
+			values['thumbnail_path'] = self._thumbnailPath
 
 		for k, v in values.items():
 			if force:

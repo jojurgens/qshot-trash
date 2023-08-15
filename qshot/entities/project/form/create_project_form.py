@@ -21,6 +21,7 @@ if __name__ == '__main__':
 	imp.load_module('startup', *imp.find_module('startup', [startdir])).startup()
 	del startdir, imp
 
+import os
 import qshot
 from qshot.api import project as api_project
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
@@ -90,6 +91,8 @@ class CreateProjectApp(app_core.App):
 
 	def save(self, data):
 		"""Creates a new project."""
+		data = data.copy()
+		thumbnail = data.pop('thumbnail_path', '')
 		if self.window:
 			try:
 				project = api_project.create_project(**data)
@@ -98,7 +101,9 @@ class CreateProjectApp(app_core.App):
 				showTracebackDialog(self.window, err, exec_=True)
 		else:
 			project = api_project.create_project(**data)
-
+		if thumbnail:
+			from qshot.thumbnail.create_thumbnail import create
+			create(project, source=thumbnail)
 		return project
 
 
@@ -123,6 +128,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.schema = SCHEMA.get(self.entity_type)
 		self._initialValues = None
 		self._editedCode = False
+		self._thumbnailPath = ''
 
 		# Build the widget if specified
 		if build:
@@ -151,12 +157,13 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.buttonBox.accepted.connect(self.save)
+		self.ui.thumbnailButton.receivedDrop.connect(self.droppedThumbnail)
 
 		if hasattr(self.ui, 'messageBox'):
 			self.gui.messageBox.hide()
-		##for w in self.ui.__dict__.values():
-		##	if isinstance(w, AutoResizingTextEdit):
-		##		w.setMaximumHeight(100)
+		if os.name != 'nt':
+			self.ui.thumbnailButton.setText("Drop thumbnail here\n(Doesn't work on Mac yet, sorry)")
+			self.ui.thumbnailButton.setDisabled(True)
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -259,7 +266,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 				if codes:
 					name_check_warnings.append(
 					    'Found %i project%s with similar codes: %s'
-					    % (len(names), 's' if len(codes) > 1 else '', ' '.join(codes))
+					    % (len(codes), 's' if len(codes) > 1 else '', ', '.join(codes))
 					)
 		if name_check_warnings:
 			validated['text'] += (
@@ -288,6 +295,12 @@ class CreateProjectWidget(entity_form.FormWidget):
 		)
 		self.ui.buttonBox.setEnabled(False)
 		self.createdProject.emit(project)
+
+	def droppedThumbnail(self, filepath):
+		self._thumbnailPath = filepath
+		self.ui.thumbnailButton.setImage(filepath)
+		self.ui.thumbnailButton.setText('')
+		self.ui.thumbnailButton.setFlat(True)
 
 
 class CreateProjectDialog(FunkyDialog):
@@ -333,7 +346,7 @@ def dialog_factory(parent = None,
 	app.window = window
 	window.setWindowTitle('Create Project')
 	window.setWindowIcon(qicons.shotgun.Project.QIcon)
-	window.resize(750, 700)
+	window.resize(750, 800)
 
 	if add_debug_hotkeys:
 		from qshot.lib.qdebug.widgets import make_debug_hotkeys

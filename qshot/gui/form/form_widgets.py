@@ -470,7 +470,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		else:
 			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
 
-
 	def setImage(self, path):
 		self._log.debug('')
 		icon1 = QtGui.QIcon()
