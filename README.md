@@ -4,6 +4,62 @@ qshot
 Now with new and better bugs
 
 
+##3.12.0
+
+###ProjectPaths
+Mega refactor - use Qtemplates for most things
+* Updated templates to match reality
+* Query both ugly old system and QTemplates when getting paths
+* New QTemplates template_2020_1 with basic version support. Works with projectpaths_new.
+* Start using QTemplates for shot paths 
+* Only use vendorized qtemplates (qshot.lib.qtemplates)
+* Scan versions: Update to work with new ProjectPaths/QTemplates; simplifuy getting render rootdir and render version dirs
+* Deprecated assetpath2
+* Use new system in Explorer and Shot Menu;
+* Major cleanup - prepping for QTemplates refactor
+* Split old/new projectpaths modules; auto select when importing
+* Cleanup lots of paths, to make searching for ProjectPaths usage easier
+* ProjectPaths keys
+
+###QLoad
+BUnch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
+* Copied new app_2022.py from QShot 4 alpha branch - used by QLoad 5
+* Copied QLoad 5 beta from QShot 4 alpha branch
+* Stop scanning snapshot folders; fixed snapshot thumbnail
+* Cleanup old/new gui settings, old deprecated readers, main panel layout
+* Relative imports  
+* Old gui fixes
+* Deprecate old gui class
+* Use snapshot thumbnails when ProjectFile has no thumbnails.
+
+Stuff:
+* SQL: Bugfix repr (py2/3 encoding issues)
+* Formatting
+* QLoad: Fixed task filtering (again)
+* Added -print_imports flag; print SqlAlchemy/PyMysql info
+
+    
+##3.11.7
+  QLoad: Fixed reload after create files/variants
+  Set Qshot window title
+  Project forms: Save thumbnnail
+  Create project - check if code is in use, and if there are similarly named projects
+  Clean Project overview page
+  Deprecated Project Details
+  Mega create entities refactor: Moved methods to main window > CreateEntities(), deprecated old create shot
+  Create project/project form fixes
+  Validate project fixes
+  Form getValues fixes
+  Store all pages on PageManager._allPages
+  Clear ProjectCache methods
+  Allow using int/float as value in combo
+  Execute method with matching name (if any is found) from Window._command_delegator()
+  Project Form: Added Department, Agency combos
+  Fixed page reload (signal from toolbar)
+  
+
+
+
 ##3.11.6
 * Qload fixes:
   - Better highlight of loaded files
