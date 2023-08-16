@@ -61,8 +61,6 @@ import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.loginWidget as loginWidget
 
-
-
 loggers.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
@@ -70,6 +68,37 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 if TYPE_CHECKING:
 	import qshot.gui.pages.entity_page
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
+
+
+if 'dev' in __file__:
+	_names = [
+		'QuantaVision',
+		'QuirkFlick',
+		'Cinematrix Control',
+		'AnimaEdit Hub',
+		'FrameSymphony Orchestrator',
+		'SceneCraft Navigator',
+		'Animatrix Maestro',
+		'ChronoFrame Commander',
+		'Animix Director Pro',
+		'ChronoFrame Control',
+		'FilmSync Odyssey',
+		'AniDandy SplashVibe',
+		'DazzleToon HydroBeat',
+		'AnimWave AquaFunk',
+		'ToonTub FusionJam',
+		'AnimationTubex',
+		'Qvistarooni WorkflowTub',
+		'ToonTub Nexus',
+		'MegaFlix SlowGun Bazooka',
+		'DandySync ToonFlow',
+		'AnimaQ BathToon Pro',
+		'PipeControl MegaFlix Pro with Cheese'
+	]
+	from random import choice
+	APP_NAME = choice(_names)
+else:
+	APP_NAME = 'Qshot'
 
 # ==============================================================================
 
@@ -119,6 +148,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def _build(self):
 		_SPLASHSCREEN._showSplashMessage('Building window')
+		self.setWindowTitle()
 		self._log.debug('Execute ui file')
 
 		self.gui = header.Header(self, self.app)
@@ -150,7 +180,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 		extraSpacerLayout.setContentsMargins(10,0,0,0)
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
-		self.setWindowTitle()
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 
 	def _setupSignals(self):
@@ -275,50 +304,26 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		names = [
-			'QuantaVision',
-			'QuirkFlick',
-			'Cinematrix Control',
-			'AnimaEdit Hub',
-			'ReelEase Studio',
-			'FrameSymphony Orchestrator',
-			'SceneCraft Navigator',
-			'Animatrix Maestro',
-			'ChronoFrame Commander',
-			'Animix Director',
-			'Cine ChoreoPro',
-			'ChronoFrame Control',
-			'FilmSync Odyssey',
-			'AniDandy SplashVibe',
-			'DazzleToon HydroBeat',
-			'AnimWave AquaFunk',
-			'ToonTub FusionJam',
-			'AnimationTubex',
-			'Qanimation WorkflowTub',
-			'ToonTub Nexus',
-			'DanielFlix Animatide',
-			'HenrikSync ToonFlow',
-			'AnimaDan Bathtoon Pro'
-		]
-		if 'dev' in __file__ or 'beta' in __file__:
-			from random import choice
-			name = choice(names)
-		else:
-			name = 'Qshot'
+		if not title:
+			pageType = (
+				self.pageManager.currentPage().page_type
+				if hasattr(self, 'pageManager') else ''
+			)
+			project = self.project['name'] if hasattr(self, 'project') else ''
 
-		if not title and self.pageManager.currentPage():
-			pageType = self.pageManager.currentPage().page_type
 			version = qshot.__version__.replace('_', ' ')
 			formatArgs = {
-				'name': name,
+				'name': APP_NAME,
 				'version': version,
 				'pageType': pageType,
-				'project': self.project['name']
+				'project': (' -%s- ' % project) if project else ''
 			}
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = u'{name} {version} - {pageType}s'.format(**formatArgs)
+			elif pageType:
+				title = u'{name} {version}{project} {pageType}s'.format(**formatArgs)
 			else:
-				title = u'{name} {version} -{project}- {pageType}s'.format(**formatArgs)
+				title = u'{name} {version}{project}'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
