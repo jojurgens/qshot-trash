@@ -1,7 +1,6 @@
 import qshot.gui.form.form_widgets
 from qshot.config.projects import project_departments
 
-
 class DepartmentCombo(qshot.gui.form.form_widgets.FormComboBox):
 
 	def __init__(self, parent):

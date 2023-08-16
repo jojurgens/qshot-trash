@@ -213,15 +213,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
@@ -237,7 +237,7 @@ class Ui_Form(object):
 		self.w_status.addItem(icon7, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_status)
 
@@ -431,10 +431,10 @@ class Ui_Form(object):
 		self.w_fm.setObjectName(_fromUtf8("w_fm"))
 		self.formLayout_6.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_fm)
 
-		self.spinBox = QtGui.QSpinBox(self.dbBox)
-		self.spinBox.setMaximum(999999999)
-		self.spinBox.setObjectName(_fromUtf8("spinBox"))
-		self.formLayout_6.setWidget(2, QtGui.QFormLayout.FieldRole, self.spinBox)
+		self.w_tb = QtGui.QSpinBox(self.dbBox)
+		self.w_tb.setMaximum(999999999)
+		self.w_tb.setObjectName(_fromUtf8("w_tb"))
+		self.formLayout_6.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_tb)
 		self.horizontalLayout_7.addLayout(self.formLayout_6)
 		self.verticalLayout_5.addWidget(self.dbBox)
 
@@ -478,7 +478,7 @@ class Ui_Form(object):
 		self.b_path_rrot1_2.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot1_2.setIcon(icon9)
 		self.b_path_rrot1_2.setFlat(True)
 		self.b_path_rrot1_2.setObjectName(_fromUtf8("b_path_rrot1_2"))
@@ -490,7 +490,7 @@ class Ui_Form(object):
 		self.b_path_rrot2_2.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_path_rrot2_2.setIcon(icon10)
 		self.b_path_rrot2_2.setFlat(True)
 		self.b_path_rrot2_2.setObjectName(_fromUtf8("b_path_rrot2_2"))

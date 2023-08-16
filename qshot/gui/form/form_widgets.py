@@ -118,7 +118,7 @@ class FormLineEdit(QtGui.QLineEdit):
 	def _onEditingFinished(self):
 		text = self.text()
 		if (self.objectName()=='w_code'
-			and 'create_project' not in str(qshot.get_app(self)) # lazy bastard
+			and 'CreateProject' not in str(qshot.get_app(self)) # lazy bastard
 			and self._defaultValue
 			and text!=self._defaultValue):
 			project_code_warning = (
@@ -469,7 +469,6 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.setImage(path)
 		else:
 			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
-
 
 	def setImage(self, path):
 		self._log.debug('')
