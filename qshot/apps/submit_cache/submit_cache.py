@@ -55,7 +55,8 @@ def submit_cache(entities, options=None, widget=None, app=None,
 	QCACHE = pkg.QCACHE
 	qshot.core.support.Environment.restore()
 
-	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	from qshot.projectpaths import ProjectPaths
+	from qshot.filesys import constants as ppk
 	ppaths = ProjectPaths(projectname, entities[0]['seqname'])
 	animpath = ppaths._ppget(ppk.ANIMDIR)
 

@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.sql.model as m
 from qshot.projectpaths import ProjectPaths
-from qshot.projectpaths import projectpaths_template_keys as ppk
+from qshot.filesys import constants as ppk
 from qshot.filesys import nuke as fsnuke
 
 

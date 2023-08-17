@@ -23,7 +23,7 @@ import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config.tasks as config_tasks
 import qshot.projectpaths
-from qshot.projectpaths import projectpaths_template_keys as ppk
+from qshot.filesys import constants as ppk
 import qshot.qt.widgets.stateful as stateful
 
 import qshot.gui.explorer as ex

@@ -4,8 +4,9 @@ from qshot.qsix import basestring, unicode, long, map2
 import os
 from qshot import Path, odict
 import qshot.config.tasks as cnft
-from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+from qshot.projectpaths import ProjectPaths
 from qshot.programs.maya.scene import MayaScene
+from qshot.filesys import constants as ppk
 from qshot.qsix import map2
 
 PADDING = 5

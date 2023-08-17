@@ -82,7 +82,8 @@ def cache_usd(what, entity, parent=None):
 	else:
 		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
 
-	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	from qshot.projectpaths import ProjectPaths
+	from qshot.filesys import constants as ppk
 	prp = ProjectPaths(project=entity['project'])
 	cache_rootdir = Path(
 		prp._ppget(ppk.IMSEQ_CACHE, seqname=seqname,
