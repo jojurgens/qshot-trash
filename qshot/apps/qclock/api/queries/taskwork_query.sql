@@ -24,6 +24,8 @@ SELECT
 	TaskWork.hours,
 	TaskWork.comment,
 	TaskWork._metadata,
+	TaskWork.sync_status,
+	TaskWork.sync_errors,
 
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",

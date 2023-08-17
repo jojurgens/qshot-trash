@@ -391,6 +391,7 @@ class QloadApp(object):
 		                 c.UNLOAD_REFERENCE,
 		                 c.LOAD_REFERENCE,
 		                 c.REMOVE_REFERENCE,
+		                 c.CREATE_VARIATION,
 		                 'shithack_copy_thumbnail'):
 			# FIXME: may get two reloads on create_file/register_workfile
 			if self.window:

@@ -237,9 +237,9 @@ class CommandManager(QtCore.QObject):
 				# selected file is loaded in Maya
 				import __main__
 				__main__.CURRENT_FILE = filepath
-			self.something_happened.emit(operation, {'filepath': filepath,
-			                                         'variation': variation,
-			                                         'command': command})
+			self.something_happened.emit(
+			    operation, {'filepath': filepath, 'variation': variation, 'command': command}
+			)
 		elif result is None:
 			raise ValueError('%s execute method returned None' % self._commands[operation])
 
@@ -584,8 +584,11 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.operation = operation
 		if not self.validate('register', filepath, variation):
 			return False
-		return _SnapShot_Register_base.execute(self, filepath, variation, operation,
-		                                       show_thumbnail_dialog, message, create_snapshot) # super
+		return super(RegisterCommand, self).execute(
+		    filepath, variation, operation,
+		    show_thumbnail_dialog, message,
+		    create_snapshot
+		    )
 
 	def _do_it(self, message, thumbnail_path, create_snapshot=False):
 		#self._log.debug('%s - %s' % (message, thumbnail_path))
@@ -610,9 +613,9 @@ class RegisterCommand(_SnapShot_Register_base):
 			'publish_record': pub_record
 		}
 		self.app.window.setArrowCursor()
-		self._manager.something_happened.emit(self.operation,
-		                                      {'variation': self.variation,
-		                                       'filepath': self.filepath})
+		self._manager.something_happened.emit(
+		    self.operation, {'variation': self.variation, 'filepath': self.filepath}
+		)
 		self._log.debug('Finished RegisterCommand')
 
 

@@ -38,7 +38,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('version',           'NFI Acccounts\nVersion',   'int',   False,   hidden),
 			('number',            'NFI\nNumber',              'int',   False,   {}),
 			('id',                'Database\nId',             'int',   False,   hidden),
-			#('fm',                'FileMaker\nId',            'int',   False,   auditing),
 			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
 			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
@@ -46,10 +45,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('default_category_label','NFI Category\nLabel',  'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
 			('category',           'OVERRIDE\nCATEGORY',      'str',   False,  {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 			('merged_category',    '\nCategory',              'str',   EDIT,   {'treeGroup': 'Category', 'hidden': False}),
-			#MergedLabelColumn(code='merged_category_label',
-			#				  nicename='Category\nLabel',
-			#				  datatype='str', editable=True,
-			#				  treeGroup='Category'),
 			#('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 			#('custom1',            'Category\nSync',          'str',   EDIT,    {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 

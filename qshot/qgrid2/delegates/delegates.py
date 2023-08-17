@@ -398,7 +398,6 @@ class FunkyFloatDelegate(SpinBoxDelegate):
 
 
 class CheckBoxDelegate(ImageDelegate):
-	_CHECKBOX_DEBUG = False
 
 	def __init__(self, *args, **kwargs):
 		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
@@ -408,17 +407,16 @@ class CheckBoxDelegate(ImageDelegate):
 		self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
 
 	def paint(self, painter, option, index):
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		del(itemX, rowDataX)
-
+		_, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		view = self.parent()
+
 		cbRect, cursorLocalPos, hovering = None, None, None
 		underCursor = view._underCursor['index']
-		if underCursor\
-	       and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
-	       and (option.state & QtGui.QStyle.State_MouseOver):
+		if underCursor and option.state & QtGui.QStyle.State_MouseOver:
+			underCursorRowColumn = (underCursor.row(), underCursor.column())
+			indexRowColumn = (index.row(), index.column())
+			if underCursorRowColumn == indexRowColumn:
 				cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
-		# moved some code to qgrid\_deprecated\deprecated_2018_delegates.py
 
 		icon = self.iconOff
 		if cellDataX['value']:
@@ -435,17 +433,16 @@ class CheckBoxDelegate(ImageDelegate):
 		self.paintBackground(painter, option, index, colConfigX)
 		super(CheckBoxDelegate, self)._paintIcon(painter, option, icon, iconIsPixmap=True)
 
-		if hovering and self._CHECKBOX_DEBUG:
-			pen = QtGui.QPen(QtGui.QColor('white'))
-			painter.setPen(pen)
-
-			text = '%s  - %s/%s' % (hovering, index.row(), index.column())
-			text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
-			text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
-			text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
-		                                       cbRect.width(),cbRect.height())
-
-			painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+		# old debug code
+		##if hovering:
+		##	pen = QtGui.QPen(QtGui.QColor('white'))
+		##	painter.setPen(pen)
+		##	text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+		##	text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(), cursorLocalPos.y())
+		##	text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(), option.rect.y(), option.rect.width(),option.rect.height())
+		##	text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(), cbRect.width(),cbRect.height())
+        ##
+		##	painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()
@@ -453,16 +450,17 @@ class CheckBoxDelegate(ImageDelegate):
 			return self.sizeHint_groupRow(option, index)
 		if item.isGroupingRow:
 			return self.sizeHint_groupRow(option, index)
-
 		return QtCore.QSize(1, 20)
 
-def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
+def checkBoxRect(view, rect):
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
-	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
-                                   cursorLocalPos.y() - view.header().height())
+	cursorLocalPos2 = QtCore.QPoint(
+		cursorLocalPos.x(),
+		cursorLocalPos.y() - view.header().height()
+	)
 	middle = int(rect.width() // 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
-	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
+	return checkBoxRect, cursorLocalPos2, checkBoxRect.contains(cursorLocalPos2)
 
 
 # =============================================================================
