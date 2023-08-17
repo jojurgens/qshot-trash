@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.11.6d'
+__version__ = '3.11.7b'
 
 
 try:
@@ -595,6 +595,8 @@ def bootstrap_sqalchemy(echo=True):
 	if _BOOTSTRAPPED_SQL:
 		return
 	_prnt('starting...')
+		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+		# So for now, we'll use 0.9.8
 
 	# First make sure we import MySQLdb/pymysql correctly
 	if sys.version_info.major==3:
@@ -605,7 +607,7 @@ def bootstrap_sqalchemy(echo=True):
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
 			import pymysql
 			_prnt('Imported pymysql #2: %s' % pymysql)
-
+			
 		pymysql.install_as_MySQLdb()
 		import MySQLdb # type: ignore
 		_prnt('Imported pymysql as MySQLdb: %s' % MySQLdb)
@@ -616,7 +618,7 @@ def bootstrap_sqalchemy(echo=True):
 		except ImportError:
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
 			_prnt('Imported MySQLdb #2: %s' % MySQLdb)
-
+		
 	# then SqlAlchemy...
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
 		if sys.version_info.major==2:
@@ -628,7 +630,7 @@ def bootstrap_sqalchemy(echo=True):
 		else:
 			if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
 				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-
+			
 
 	import sqlalchemy
 	import sqlalchemy.dialects.mysql

@@ -23,10 +23,10 @@ class Page(entity_page.EntityPage):
 
 
 	def _qtTest(self):
-		QTest = _import_qtest()
-
-		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(1, 'Char', emitSignals=True)
-		QtGui.QApplication.processEvents() # ok
+		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(
+			1, 'Char', emitSignals=True
+		)
+		self._qtTest_createButton()
 
 if __name__=='__main__':
 	import qshot.application

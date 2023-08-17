@@ -141,13 +141,14 @@ class ToolBar(QtGui.QToolBar):
 	def _add_create_button(self, force=False, label=''):
 		if not self._pageIsSubtab():
 			if force or self.config_page['has_add_entity']:
-				b = qtw.PushButton(self,
-				                   objectName = self.objectName()+'/createButton',
-				                   text = label or ('Add %s ' % self.config_page['page_type']),
-				                   icon = qicons.actions.new.getQIcon(),
-				                   clicked = lambda *x: self.signal_create.emit(),
-				                   parentLayout = self.mainLayout)
-				self.createButton = b
+				self.createButton = qtw.PushButton(
+					self,
+					objectName = self.objectName()+'/createButton',
+					text = label or ('Add %s ' % self.config_page['page_type']),
+					icon = qicons.actions.new.getQIcon(),
+					clicked = lambda *x: self.signal_create.emit(),
+					parentLayout = self.mainLayout
+				)
 
 	def _addTaskStatusButton(self):
 		import qshot.actions.dialogs as acdialogs
