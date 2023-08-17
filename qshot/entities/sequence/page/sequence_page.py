@@ -13,3 +13,6 @@ class Page(shot_page.Page): # EntityPage
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
+
+	def _qtTest_createButton(self):
+		pass

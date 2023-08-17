@@ -115,7 +115,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 		self._admin = False
-		self.create = CreateEntites(self)
+		self.create = CreateEntityDialogs(self)
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
 		qshot.qt.set_windows_app_id('Qshot3-%s' % qshot.EXECUTABLE)
@@ -648,7 +648,6 @@ class QshotWindow(qtwindow.FunkyWindow):
 			method(**args)
 
 		elif hasattr(self.create, what):
-			# A method with matching name exist on the CreateEntites class
 			method = getattr(self.create, what)
 			method(**args)
 
@@ -995,22 +994,26 @@ class PageLoader(object):
 		QtGui.QApplication.processEvents() # ok
 
 
-class CreateEntites(object):
+class CreateEntityDialogs(object):
 	def __init__(self, window):
 		self.window = window # type: QshotWindow
+		self.dialogs = {}
 
 	def showCreateProject(self):
 		from qshot.entities.project.form import create_project_form
-		app, gui = create_project_form.dialog_factory(self.window)
-		gui.widget.createdProject.connect(
+		app, dialog = create_project_form.dialog_factory(self.window)
+		dialog.widget.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)
-		return gui
+		self._trackDialog('project', dialog)
+		return dialog
 
 	def showCreateUser(self):
 		import qshot.gui.create_entities as cr
-		dlg = cr.show_dialog(self.window, self.window.app, 'User')
-		dlg.after_save.connect(self.entitiesCreated)
+		dialog = cr.show_dialog(self.window, self.window.app, 'User')
+		dialog.after_save.connect(self.entitiesCreated)
+		self._trackDialog('user', dialog)
+		return dialog
 
 	def showCreateShot(self, project=None, sequence=None, page=None, **kwargs):
 		if not project:
@@ -1037,7 +1040,20 @@ class CreateEntites(object):
 		dialog.selectedSequence.connect(lambda seq: selectedSequence(page, seq))
 		dialog.savedShots.connect(lambda shots: savedShots(page, shots))
 
+		self._trackDialog('shot', dialog)
 		return dialog
+
+	def _trackDialog(self, entity_type, dialog):
+		# FixMe: Multiople dialogs of same type
+		# We don't really need this except when running Qt tests, so deal with it later
+		entity_type = entity_type.lower()
+
+		def closeEvent(entity_type, this, event):
+			this.dialogs.pop(entity_type)
+			event.accept()
+
+		dialog.closeEvent = lambda event: closeEvent(entity_type, self, event)
+		self.dialogs[entity_type] = dialog
 
 	def showCreateAsset(self, project=None):
 		if not project:
@@ -1047,11 +1063,10 @@ class CreateEntites(object):
 				return
 
 		import qshot.gui.create_entities as cr
-		dlg = cr.DialogWrapper(self.window, self.window.app, 'Asset', project['code'])
-		dlg.show()
-		dlg._window.after_save.connect(self.entitiesCreated)
-		if getattr(qshot.qt, '_RUNNING_QTEST', None):
-			dlg.close()
+		dialog = cr.DialogWrapper(self.window, self.window.app, 'Asset', project['code'])
+		dialog.show()
+		self._trackDialog('asset', dialog)
+		return dialog
 
 	def entitiesCreated(self, entities):
 		# Look for any existing pages and reload them with the new entities

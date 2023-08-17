@@ -170,10 +170,7 @@ class Page(entity_page.EntityPage):
 		box = self.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
-
-		dlg = self.app18.window.create.showCreateProject()
-		dlg.close()
-
+		self._qtTest_createButton()
 def pretty_number(n):
 	"""
 	Converts a number to a nicely formatted string. For example: 6874 => '6,874'."""

@@ -90,6 +90,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if self.sub_tabs:
 			self.sub_tabs.loadVisibleTabs([r.sourcedata for r in rows]) # same as super
 
+	def _qtTest(self):
+		self._qtTest_createButton()
+
 if __name__=='__main__':
 	import qshot.application
 	qshot.application.EntityWindow.user()

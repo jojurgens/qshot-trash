@@ -142,3 +142,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+	def _qtTest(self):
+		dlg = self.app18.window.create.showCreateShot()
+		dlg.close()

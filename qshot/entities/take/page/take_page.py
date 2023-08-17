@@ -29,7 +29,6 @@ class Page(shot_page.Page):# EntityPage
 
 	def __init__(self, *args, **kwargs):
 		if kwargs.get('project', {}).get('code')=='knerten5':
-			from copy import deepcopy
 			self._config_overrides = self._config_overrides.copy()
 			self._config_overrides['gridConfig2017'] = self._config_overrides['gridConfig2017'].copy()
 			self._config_overrides['gridConfig2017']['defaultGrouping'] = 'name'
@@ -58,3 +57,6 @@ class Page(shot_page.Page):# EntityPage
 		self._importTakeGui = ImportTakeDialog(self.widget, args['target_take'])
 		self._importTakeGui.resize(1000, 700)
 		self._importTakeGui.show()
+
+	def _qtTest_createButton(self):
+		pass

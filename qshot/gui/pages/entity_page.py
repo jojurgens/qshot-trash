@@ -16,7 +16,7 @@ ttm = time.time
 
 import qshot
 from qshot import Path, constants as c, icons2 as qicons
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, _import_qtest
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
@@ -1349,3 +1349,15 @@ class EntityPage(object):
 				mainTabIndex = qsettings.value(self.objectName() + '-mainTabIndex')
 				if mainTabIndex is not None:
 					self.PANELS.centerTabWidget.setCurrentIndex(mainTabIndex)
+
+	def _qtTest_createButton(self):
+		QTest = _import_qtest()
+		if getattr(self, 'toolBar', None):
+			button = (
+			    getattr(self.toolBar, 'createButton', None)
+			    or getattr(self.toolBar, 'button_create', None)
+			)
+			if button:
+				QTest.mouseClick(button, Qt.LeftButton)
+				QtGui.QApplication.processEvents() # ok
+				self.app18.window.create.dialogs[self.page_type.lower()].close()
