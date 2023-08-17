@@ -35,8 +35,8 @@ class ValueWidgetBase(object):
 		self._entity_type      = self.getProperty('entity_type', '')         # type: str
 		self._column           = self.getProperty('column', '')              # type: str
 		self._populateCallable = self.getProperty('populateCallable', '')    # type: str
-		self._populateDefaults = self.getProperty('populateDefaults', None) # type: bool
-		self._showCompleter    = self.getProperty('showCompleter', None)    # type: bool
+		self._populateDefaults = self.getProperty('populateDefaults', None)  # type: bool
+		self._showCompleter    = self.getProperty('showCompleter', None)     # type: bool
 
 		if self.getProperty('displayKey') and not self._displayKey:
 			self._displayKey = self.getProperty('displayKey')
@@ -50,7 +50,8 @@ class ValueWidgetBase(object):
 
 	def _settersAndGettersFactory(self):
 		"""
-		Some funky hacking to expose private attrs as Qt setter and getter methods.
+		Some funky hacking to expose dynamic properties on widgets in ui
+		files as Qt setter and getter methods.
 
 		For example, if the widget has a custom attr named _foo,
 		we add the setter foo() and the getter setFoo().

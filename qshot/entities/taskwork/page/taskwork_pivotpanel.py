@@ -9,9 +9,6 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
-from qshot.entities.project.form import _project_details_base
-from qshot.entities.project.form import project_form
-from qshot.entities.project.form.ui import project_details_ui
 from qshot.entities.taskworkpivot.page import taskworkpivot_page
 
 from qshot import loggers

@@ -2,6 +2,27 @@ qshot
 =====
 
 Now with new and better bugs
+    
+##3.11.7
+* Project form/Create Project improvements
+  - Fixed Save thumbnnail (not on mac)
+  - MOre validation
+  - Check if code is in use, and if there are similarly named projects
+  - Added Brand, Department etc to forms
+  Deprecated Project Details
+  Clean Project overview page
+  Crate Entities
+  Mega create entities refactor: Moved methods to main window > CreateEntities(), deprecated old create shot
+  QLoad: Fixed reload after create files/variants
+  Set Qshot window title
+  Store all pages on PageManager._allPages
+  Clear ProjectCache methods
+  Allow using int/float as value in combo
+  Execute method with matching name (if any is found) from Window._command_delegator()
+  Project Form: Added Department, Agency combos
+  Fixed page reload (signal from toolbar)
+  
+
 
 
 ##3.11.6

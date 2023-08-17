@@ -26,7 +26,7 @@ class Page(entity_page.EntityPage):
 	        'has_right_sidebar': True,
 	        'siderbar_width': 200,
 			'side_tabs': [
-	            ('Form', {'class': project_form.VeryNewForm,
+	            ('Form', {'class': project_form.ProjectForm,
 	                      'trf_pageType': 'Booooooo',
 	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
@@ -122,9 +122,12 @@ class Page(entity_page.EntityPage):
 
 		for entity in entities:
 			thing = Path([entity['path_root'], entity['path_movie']][what=='movie'])
-			thing = Path(fix_paths.join_projectdir(entity['path_root'], thing))
 			if not thing:
-				self.show_error('No %s has been registered for this project'%what, 'Error')
+				self.app18.show_error(
+					'No %s has been registered for this project' % what
+				)
+				return
+			thing = Path(fix_paths.join_projectdir(entity['path_root'], thing))
 
 			if what=='movie' and '#' in thing or thing.endswith('.rv'):
 				if '#' not in thing:
@@ -163,32 +166,17 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
-	def _command_delegator(self, what, args):
-		if what=='showCreateProject':
-			from qshot.entities.project.form import create_project_form
-			app, gui = create_project_form.dialog_factory(self.widget)
-
-			def onCreatedProject(project):
-				self.reloadGridFromPage(include_ids=[project['id']])
-
-			gui.widget.createdProject.connect(onCreatedProject)
-		else:
-			super(Page, self)._command_delegator(what, args)
-
 	def _qtTest(self):
-		#from qshot.qt import _import_qtest
-		#QTest = _import_qtest()
 		box = self.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
 
-
 def pretty_number(n):
-	"""Converts a number to a nicely formatted string.
-	   Example: 6874 => '6,874'."""
+	"""
+	Converts a number to a nicely formatted string. For example: 6874 => '6,874'."""
 	l = []
 	for i, x in enumerate(str(n)[::-1]):
-		if i%3==0 and i!=0:
+		if i % 3==0 and i != 0:
 			l += ','
 		l += x
 	return "".join(l[::-1])

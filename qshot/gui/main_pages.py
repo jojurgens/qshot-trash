@@ -106,6 +106,7 @@ class PageManager(QtGui.QWidget):
 		super(PageManager, self).__init__(parent)
 		self._log.info('init PageManager')
 		self.DICT = self.__dict__
+		self._allPages = [] # maybe redundant, but couldn't find a list of ALL pages anywhere...
 
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'PageManager')
 		self._app_id = APPX.app_id
@@ -227,7 +228,6 @@ class PageManager(QtGui.QWidget):
 			raise TypeError('project')
 		if entity_type=='Help':
 			import qshot.gui.misc
-
 			page = qshot.gui.misc.HelpPage(self)
 			self.pages['Help'] = page
 			return page
@@ -260,6 +260,9 @@ class PageManager(QtGui.QWidget):
 					 parentPage  = None,
 					 objectName2018 = name)
 		page = pageModule.Page(**args2)
+
+		key = (entity_type, project['code'])
+		self._allPages.append(page)
 
 		self._log.debug(
 		    'Added {0} page in {1:.2f}'.format(entity_type, time.time() - tm)

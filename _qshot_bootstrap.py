@@ -595,7 +595,7 @@ def bootstrap_sqalchemy(echo=True):
 	if _BOOTSTRAPPED_SQL:
 		return
 	_prnt('starting...')
-	
+
 	# First make sure we import MySQLdb/pymysql correctly
 	if sys.version_info.major==3:
 		try:
@@ -605,7 +605,7 @@ def bootstrap_sqalchemy(echo=True):
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
 			import pymysql
 			_prnt('Imported pymysql #2: %s' % pymysql)
-			
+
 		pymysql.install_as_MySQLdb()
 		import MySQLdb # type: ignore
 		_prnt('Imported pymysql as MySQLdb: %s' % MySQLdb)
@@ -616,10 +616,10 @@ def bootstrap_sqalchemy(echo=True):
 		except ImportError:
 			sys.path.append(r'S:\pipeline\qscripts\vendor\python')
 			_prnt('Imported MySQLdb #2: %s' % MySQLdb)
-		
+
 	# then SqlAlchemy...
 	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
-		if sys.version_info.major==2:			
+		if sys.version_info.major==2:
 			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 			# So for now, we'll use 0.9.8
 			sqla_path = r'C:\qvisten_pipeline\qshot\qshot_2.7.9\EXTERNaL\sqlalchemy'
@@ -627,8 +627,8 @@ def bootstrap_sqalchemy(echo=True):
 				sys.path.insert(1, sqla_path)
 		else:
 			if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
-				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')		
-			
+				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+
 
 	import sqlalchemy
 	import sqlalchemy.dialects.mysql

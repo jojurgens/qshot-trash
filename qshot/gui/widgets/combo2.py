@@ -68,6 +68,9 @@ class FunkyComboBox(value_widgets2.ValueWidgetBase,
 		for entry in values:
 			if isinstance(entry, basestring):
 				self.addItem(entry)
+			elif isinstance(entry, (int, float, long)):
+				# Allow using int/float as value - this may need some improval...
+				self.addItem(str(entry))
 			else:
 				self._addModelItem(entry, displayKey, valueKey)
 

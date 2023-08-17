@@ -80,12 +80,25 @@ class GridLoader(object):
 	           injectRows2018 = False,
 	           injectDataIntoRows = None,
 	           **kwargs):
+
+		for arg in (
+			#'clear',
+			#'force',
+			#'maintain_selection',
+			#'clear_subtabs',
+			#'select_rows',
+			'emit_selection_changed',
+			#'limit', # nah
+			'injectRows2018',
+			'injectDataIntoRows',
+			):
+			if locals()[arg]:
+				print('arg IS used: ' + arg)
+
 		self._loadlog.info("%s.load() - page: %s, caller: %s"
 		                   % (self.__class__.__name__, self.pageType, caller))
 
 		self._TIMING = _TIMING() if _TIMING else None
-		if any([select_rows, injectDataIntoRows]):
-			print('okay, it IS used - injectDataIntoRows')
 
 		caller += 'PageGrid.load >' # deprecate
 		if SPLASHSCREEN.VISIBLE:

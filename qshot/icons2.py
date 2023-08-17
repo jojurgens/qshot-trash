@@ -80,13 +80,20 @@ class Icon(Path):
 
 _MISSING_ICONS = []
 
+def _list_iconfiles(folderpath):
+	if not _os.path.exists(folderpath):
+		return []
+	return [
+		ic for ic in _os.listdir(folderpath)
+		if _os.path.splitext(ic)[-1] in ('.png', '.gif', '.ico')
+	]
+
 class _Icons(_sdict):
 	def __init__(self, path):
-		if _os.path.exists(path):
-			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
-				key = ic.split('.')[0]
-				value = _os.path.join(path, ic)
-				setattr(self, key, Icon(value))
+		for ic in _list_iconfiles(path):
+			key = ic.split('.')[0]
+			value = _os.path.join(path, ic)
+			setattr(self, key, Icon(value))
 
 	def __getattr__(self, k):
 		if k.startswith('.'):
@@ -123,7 +130,7 @@ stupid  = _Icons(ICONS + 'icons/stupid')
 silly   = _Icons(ICONS + 'icons/silly')
 projects= _Icons(ICONS + 'projects')
 icons2  = _Icons(ICONS + 'icons2')
-gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + r'\qshot\ui\icons_gui\checkBox')
+gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + '/qshot/ui/icons_gui/checkBox')
 
 # ------------------------------------------------------------------------------
 
@@ -131,11 +138,10 @@ class Shotgun(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/'):
 		for subdir in ('', 'entities', 'status', 'status'):
 			path = rootpath+subdir
-			if _os.path.exists(path):
-				for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
-					key = ic.split('.')[0].replace('icon_','')
-					value = _os.path.join(path, ic)
-					setattr(self, key, Icon(value))
+			for ic in _list_iconfiles(path):
+				key = ic.split('.')[0].replace('icon_','')
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
 		self.logo = ICONS + 'shotgun/shotgun_logo.png'
 		self.logo = ICONS + 'shotgun/shotgun_logo.png'
 
@@ -148,19 +154,18 @@ shotgun = Shotgun()
 class Qshot(_Icons):
 	def __init__(self, rootpath=ICONS + 'qs'+'hot/'):
 		for subdir in ('', 'entities', 'status', 'step', 'solan'):
-			path = rootpath+subdir
-			if _os.path.exists(path):
-				for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
-					key = ic.split('.')[0]
-					value = _os.path.join(path, ic)
-					setattr(self, key, Icon(value))
+			path = rootpath + subdir
+			for ic in _list_iconfiles(path):
+				key = ic.split('.')[0]
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
 		self.logo = ICONS + 'icons/film/clapper.png'
 
 qshot = Qshot()
 
 class StatusIcons(_Icons):
 	def __init__(self, rootpath=ICONS + 'shotgun/status'):
-		for ic in [ic for ic in _os.listdir(rootpath) if ic.endswith('.png')]:
+		for ic in _list_iconfiles(rootpath):
 			key = ic.split('.')[0].replace('icon_','')
 			value = _os.path.join(rootpath, ic)
 			setattr(self, key, Icon(value))
@@ -281,28 +286,27 @@ class ProjectStatusIcons(ProjectTypeIcons):
 def noteIcons():
 	_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
 	icons = {
-		    'type': {
-		        'bug':     gui.transparent,
-		        'sticky':  Icon(_iconpath+'/sticky.png'),
-		        'comment': Icon(_iconpath+'/info.png'),
-		        'todo':    Icon(_iconpath+'/todo.png')
-		    },
-		    'status': {
-		        'unread': shotgun.rdy,
-		        'read':   shotgun.fin,
-		        'ip':     shotgun.ip,
-		        'rev':    shotgun.rev,
-		        'apr':    shotgun.apr,
-		        'closed': shotgun.omt
-		    },
-	        'entity_types': {
-	            'Asset':    shotgun.Asset,
-	            'Shot':     shotgun.Shot,
-	            'Sequence': qshot.Sequence,
-	            'Version':  qshot.Version
-	        }
-
+		'type': {
+			'bug':     gui.transparent,
+			'sticky':  Icon(_iconpath+'/sticky.png'),
+			'comment': Icon(_iconpath+'/info.png'),
+			'todo':    Icon(_iconpath+'/todo.png')
+		},
+		'status': {
+			'unread': shotgun.rdy,
+			'read':   shotgun.fin,
+			'ip':     shotgun.ip,
+			'rev':    shotgun.rev,
+			'apr':    shotgun.apr,
+			'closed': shotgun.omt
+		},
+		'entity_types': {
+			'Asset':    shotgun.Asset,
+			'Shot':     shotgun.Shot,
+			'Sequence': qshot.Sequence,
+			'Version':  qshot.Version
 		}
+	}
 	return icons
 
 def getProjectIcon(type, what):
@@ -360,7 +364,6 @@ class Resources(object):
 			_qshot.RAISE_HELL('Missing resource: %s' % name)
 			return None
 		return cls.__shared_state[name]
-
 
 	@classmethod
 	def refresh(cls):

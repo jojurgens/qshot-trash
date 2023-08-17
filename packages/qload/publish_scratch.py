@@ -197,9 +197,6 @@ def register_new_workfile(filepath, variation, operation, message='',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
 		                                            TIMER = GlobalTimer('thumbnail'))
-	elif not projectfile._thumbnail:
-		projectfile.set_thumbnail(_DEFAULT_THUMBNAIL)
-		projectfile.commit()
 
 	# Create an initial default snapshot of the workfile, using the funky new system
 	if create_snapshot:

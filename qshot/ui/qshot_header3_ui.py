@@ -78,7 +78,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -384,7 +384,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon2)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1421,20 +1421,37 @@ class Ui_MainWindow(object):
 		MainWindow.setMenuBar(self.menuBar)
 
 		self.actionCreateAsset = QtGui.QAction(MainWindow)
+
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateAsset.setIcon(icon8)
 		self.actionCreateAsset.setObjectName(_fromUtf8("actionCreateAsset"))
 
 		self.actionCreateSequence = QtGui.QAction(MainWindow)
 		self.actionCreateSequence.setObjectName(_fromUtf8("actionCreateSequence"))
 
 		self.actionCreateShot = QtGui.QAction(MainWindow)
+
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Shot.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateShot.setIcon(icon9)
 		self.actionCreateShot.setObjectName(_fromUtf8("actionCreateShot"))
 
 		self.actionCreateUser = QtGui.QAction(MainWindow)
+
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(":/entities/User")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateUser.setIcon(icon10)
 		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
 
 		self.actionCreateProject = QtGui.QAction(MainWindow)
-		self.actionCreateProject.setEnabled(False)
+		self.actionCreateProject.setEnabled(True)
+
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Project.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateProject.setIcon(icon11)
 		self.actionCreateProject.setObjectName(_fromUtf8("actionCreateProject"))
+		self.menuCreate.addAction(self.actionCreateProject)
 		self.menuCreate.addAction(self.actionCreateUser)
 		self.menuCreate.addAction(self.actionCreateAsset)
 		self.menuCreate.addAction(self.actionCreateShot)
@@ -1444,7 +1461,7 @@ class Ui_MainWindow(object):
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(_translate("MainWindow", "Tree Model/View", None))
+		MainWindow.setWindowTitle(_translate("MainWindow", "Qshot", None))
 		self.adminButton.setWhatsThis(_translate("MainWindow", "top", None))
 		self.adminButton.setText(_translate("MainWindow", "Admin", None))
 		self.pageLink_MyTasks.setWhatsThis(_translate("MainWindow", "top", None))
@@ -1518,7 +1535,7 @@ class Ui_MainWindow(object):
 		self.actionCreateUser.setText(_translate("MainWindow", "User", None))
 		self.actionCreateProject.setText(_translate("MainWindow", "Project", None))
 
-##2
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

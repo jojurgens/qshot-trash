@@ -497,7 +497,7 @@ class Base(object):
 		try:
 			return cls.query(include_retired=True, **kwargs).filter(*filters).one()
 		except sq.orm.exc.MultipleResultsFound:
-				raise qshot.exc.FindOneError('Found more than one %s matching filters' % cls.__tablename__.lower())
+			raise qshot.exc.FindOneError('Found more than one %s matching filters' % cls.__tablename__.lower())
 		except Exception as err:
 			if err.message == 'No row was found for one()':
 				raise qshot.exc.FindOneError('Could not find any %s matching filters'

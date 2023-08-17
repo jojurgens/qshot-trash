@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 	import qshot.gui.sidebar.sidebar
 	import qshot.gui.pages.tabs.tabwidget
 	import qshot.qt.widgets.stateful2
-	import qshot.entities.shot.form, qshot.entities.project.form.project_details
+	import qshot.entities.shot.form, qshot.entities.project.form._deprecated.project_details
 	import qshot.qt.widgets.stateful2
 	import qshot.entities.shot.form.shotform
 	import qshot.gui.pages.page_layout
@@ -366,7 +366,7 @@ class EntityPage_Gui(object):
 			self.page_type = ''
 			self.PARENT_DETAILS_PAGE = None # type: entity_page.EntityPage | None
 			self.project = None
-			#self.details = None # type: qshot.entities.shot.form.DetailsPanel | qshot.entities.project.form.project_details.DetailsPanel
+			#self.details = None # type: qshot.entities.shot.form.DetailsPanel | qshot.entities.project.form._deprecated.project_details.DetailsPanel
 
 		self.page = page
 		self.parentName2018 = parentName2018
@@ -603,9 +603,8 @@ class EntityPage_Gui(object):
 				# Big time hacking while we implement Project Details
 				if self.page.page_type=='Shot':
 					from qshot.entities.shot.form import DetailsPanel # Kardemomme (2020) only for now - soon more
-				elif self.page.page_type=='Project':
-					assert qshot._PROJECT_DETAILS
-					from qshot.entities.project.form.project_details import DetailsPanel # oh lord
+				elif self.page.page_type=='Project' and qshot.DEBUGMODE:
+					from qshot.entities.project.form._deprecated.project_details import DetailsPanel # oh lord
 				else:
 					raise Exception('no details here')
 
@@ -932,7 +931,7 @@ class EntityPage_Gui(object):
 			if not self.config_page['is_subtab']:
 				return True
 		pageTypes = ['Shot', ]
-		if qshot._PROJECT_DETAILS:
+		if qshot.DEBUGMODE:
 			pageTypes.append('Project')
 		return self.page_type in pageTypes and not self.config_page['is_subtab']
 

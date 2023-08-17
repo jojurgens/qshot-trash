@@ -183,7 +183,6 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setMenu(self)
 
 		insertFirst = insertFirst or []
-
 		self.projectlist = NicelySortedProjects()
 		self.selectedProject = None
 
@@ -274,7 +273,6 @@ class ProjectMenu(QtGui.QMenu):
 			else:
 				add_action(self, parent, prj)
 
-	_nikolinErrorOhNo = False
 	def _getIcon(self, prj):
 		# move up to NicelySortedProjects
 		try:
@@ -290,12 +288,7 @@ class ProjectMenu(QtGui.QMenu):
 					return qicons.Icon(self._projectTypes['Web/App']['icon'])
 			return icon
 		except:
-			if not self._nikolinErrorOhNo:
-				try:
-					raise RuntimeError("Get project icon - department missing")
-				except:
-					qshot.report_exception()
-				self._nikolinErrorOhNo = True
+			qshot.report_exception()
 
 	def _projectSelected(self, project, icon):
 		LOG.debug('Selected %s' % _projectText(project))
