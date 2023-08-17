@@ -426,6 +426,12 @@ class TemplateEntry(object):
 			args2['frame'] = self._expand_frame_numbers(args2.get('frame'))
 			args2['framenum'] = self._expand_frame_numbers(args2.get('framenum'))
 
+		if '{frame}' in template_string and 'frame' in args2:
+			# If frame number argument is string ('001', '%03d' etc), leave unchanged.
+			# If it's is a number, simply pad it with 5.
+			if isinstance(args2['frame'], (int, long, float)):
+				args2['frame'] = '%05d' % args2['frame']
+
 		# Do a standard str.format on the template string with passed args
 		formatted_str = template_string.format(**args2)
 
@@ -532,7 +538,7 @@ class TemplateEntry(object):
 			version = int(version)
 
 		# Allow non-numeric pasthrough
-		if not isinstance(version, (int, long)):
+		if not isinstance(version, int):
 			return version
 
 		# Obviously we should use printf formatting here, like {:0>3}, but
@@ -693,6 +699,7 @@ def get(
 	if kwargs.get('variation'):
 		# Backwards compatibility hack to make this work with Qload/Qshot
 		# will be removed no later than February 10 2023, for realz!
+		# Edit: Will be removed September 2023, promise!
 		variant = kwargs.pop('variation')
 
 	kwargs.update(**locals())

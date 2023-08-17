@@ -232,6 +232,8 @@ def get_template(template=None, cached=True): # type: (str|float|int|None, bool)
 			template_path = os.path.normpath(template)
 		elif template.endswith('.yml'):
 			template_path = config.Templates.get_full_path(template)
+		elif template.startswith('2020'):
+			template_path = config.Templates.template_2020_0
 		elif template in ('2020', '2020.0'):
 			template_path = config.Templates.template_2020_0
 		elif template in ('2023', '2023.0'):
