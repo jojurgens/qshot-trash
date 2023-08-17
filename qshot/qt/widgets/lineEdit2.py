@@ -1,6 +1,7 @@
 from __future__ import division
 import os, sys
 import qshot
+import qshot.config
 from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
@@ -263,7 +264,7 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 	"""
 	A QDoubleSpinBox that can handle decimals written with either full
 	stop or comma, and has keyboard modifiers for setting increment size when
-	using the scrollwheeel. Values can be edited with + - , abd can be
+	using the scrollwheel. Values can be edited with + - , and can be
 	written in a hour:minute format are auto converted to floats.
 
 	FixMe: Editing with + -
@@ -283,15 +284,15 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 			# QtGui.QValidator.State.Invalid
 			return super(FunkyFloatEdit, self).validate(text, pos)
 
-		foo, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
+		_, text, pos = super(FunkyFloatEdit, self).validate(text, pos)
 
 		validText = ''.join([x for x in text if x in self._allowed])
-		if validText=='*':
-			return 2, '7.5', pos # stupid qclock hack
+		#if validText=='*':
+		#	return 2, '7.5', pos # stupid qclock hack
 		for separator in (',', '.'):
 			if validText.endswith(separator+'00') or validText.endswith(separator+'0'):
 				validText = validText.split(separator)[0]
-		# Not sure what the first return value from this method represenets,
+		# Not sure what the first return value from this method represents,
 		# but this seems to work...
 		return 2 , validText, pos
 
@@ -344,6 +345,9 @@ class FunkyFloatEdit(QtGui.QDoubleSpinBox):
 			return float(validText)
 
 	def wheelEvent(self, event):
+		if qshot.config.DISABLE_SCROLLWHEEL_VALUECHANGE:
+			print('Cancel wheelEvent')
+			return
 		change = 0.25
 		keyModifier = QtGui.QApplication.keyboardModifiers()
 		if keyModifier in (Qt.ShiftModifier, Qt.AltModifier):

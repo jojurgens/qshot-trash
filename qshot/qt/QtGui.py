@@ -1,6 +1,7 @@
 # pyright: reportGeneralTypeIssues=false, reportMissingImports=false
 
 import _init_qt
+from qshot.config import DISABLE_SCROLLWHEEL_VALUECHANGE
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
 # Adds monitor_qobject_lifetime to all widgets
@@ -84,3 +85,22 @@ if _init_qt._QT5:
 # We add an alias to `clicked` to make it easier to locate in the code
 QCheckBox.cbClicked = QCheckBox.clicked
 QRadioButton.rbClicked = QRadioButton.clicked
+
+if DISABLE_SCROLLWHEEL_VALUECHANGE:
+	class QSpinBox(QSpinBox):
+		def wheelEvent(self, event):
+			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+				return
+			return super(QSpinBox, self).wheelEvent(event)
+
+	class QDoubleSpinBox(QDoubleSpinBox):
+		def wheelEvent(self, event):
+			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+				return
+			return super(QDoubleSpinBox, self).wheelEvent(event)
+
+	class QComboBox(QComboBox):
+		def wheelEvent(self, event):
+			if DISABLE_SCROLLWHEEL_VALUECHANGE:
+				return
+			return super(QComboBox, self).wheelEvent(event)

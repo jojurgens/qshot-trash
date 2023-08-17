@@ -1,6 +1,6 @@
-from __future__ import absolute_import
-import os
-import qshot
+import os as _os
+import qshot as _qshot
+import sys as _sys
 from .projects import default_projects # type: ignore
 
 
@@ -19,7 +19,7 @@ QADMIN = SUPERUSERS + [
 ]
 
 CREATE_ACTIVITIES = QADMIN
-QPROJECT_HEADER = qshot.USERNAME in QADMIN
+QPROJECT_HEADER = _qshot.USERNAME in QADMIN
 QPROJECT_MENU = True # show link to qproject pages in top navbar
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
@@ -56,9 +56,9 @@ class drives(object):
 	archive         = ARCHIVE
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
+DISABLE_SCROLLWHEEL_VALUECHANGE = _sys.platform=='darwin' or 'dev' in __file__.lower()
 
-
-SHOW_GRID_FOCUS = qshot.DEBUGMODE
+SHOW_GRID_FOCUS = _qshot.DEBUGMODE
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
@@ -66,14 +66,14 @@ database = 'mysql' # changed to sqlite when running unittests
 
 # debug stuff
 _GUI_DEBUG = False
-_GUI_TIPS = qshot.DEV2022
+_GUI_TIPS = _qshot.DEV2022
 _PRINT_TIMING = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
-TASK_TOTAL = [0,666][True]
+TASK_TOTAL = [0, 666][True]
 
 
-HIGHLIGHT_ACTIVE_CELL = qshot.DEBUGMODE
+HIGHLIGHT_ACTIVE_CELL = _qshot.DEBUGMODE
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
@@ -91,7 +91,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not qshot.DEV2022:
+if not _qshot.DEV2022:
 	for k in list(debug.keys()):
 		debug[k] = False
 
@@ -101,7 +101,7 @@ default_page = 'Help'
 
 fps = 24
 
-username = os.environ.get('USERNAME', os.environ.get('USER'))
+username = _os.environ.get('USERNAME', _os.environ.get('USER'))
 
 # ------------------------------------------------------------------------------
 
@@ -124,7 +124,7 @@ def _set_tooltip(widgets, text, pprint_=False):
 				wdg.setStatusTip(text)
 
 def _set_frame(widget, tooltip=''):
-	from qshot.qt import QtGui
+	from _qshot.qt import QtGui
 	if _GUI_DEBUG:
 		widget.setContentsMargins(10,10,10,10)
 		widget.setFrameShape(QtGui.QFrame.StyledPanel)
