@@ -506,7 +506,6 @@ class VersionEntity(Entity):
 ##		rv.play()
 
 
-import qshot.projectpaths.version_path as _vpath
 
 class VersionList(EntityList):
 	entity_type = 'Version'
@@ -516,6 +515,8 @@ class VersionList(EntityList):
 		EntityList.__init__(self, *args, **kwargs)
 
 	def _add_more_data(self, row):
+		import qshot.projectpaths.version_path as _vpath
+
 		data = {
 			'entity_type': self.entity_type,
 			'hello': 'VersionList._add_more_data',

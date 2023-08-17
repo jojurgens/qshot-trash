@@ -450,8 +450,7 @@ class QloadApp(object):
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		# Not sure if any of this is needed
-		if not GET_RID_OF_OLD_GUI_CRAP_CLASS:
-			self.gui.__dict__ = {}
+		self.gui.__dict__ = {}
 		#self.registry.__dict__ = {}
 		self.__dict__  = {}
 		try:

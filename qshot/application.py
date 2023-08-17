@@ -125,8 +125,6 @@ class QshotApp(qshot.core.Application):
 
 	def open_dir(self, entities, selected_task_step='', secret=''):
 		# Used by Page.cmd_open_dir at least
-		if not secret:
-			qshot.RAISE_HELL('old app open_dir()')
 		if not entities:
 			self.gui.show_warning('Nothing selected.')
 			return
