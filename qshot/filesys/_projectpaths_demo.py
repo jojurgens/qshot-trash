@@ -1,34 +1,13 @@
-"""
->>> ppaths = ProjectPaths(
-...         projectname = 'spermageddon',
-...         seqname = 'q020.0',
-...         shotname = 'q020.0_s001.0',
-...         version = 'v001',
-...         projectdir = pdir,
-... )
-
->>> ppaths.get('compdir')
-Path('N:/spermageddon/feature/footage/q020.0/shots/q020.0_s001.0/comp')
-
->>> ppaths.get('image_sequence_comp')
-Path('N:/spermageddon/feature/output/comp/q020.0/shots/q020.0_s001.0/v001/q020.0_s001.0_comp_v001.%05d.jpg')
-
->>> ppaths.get('image_sequence_comp', version='VERSION_100')
-Path('N:/spermageddon/feature/output/comp/q020.0/shots/q020.0_s001.0/VERSION_100/q020.0_s001.0_comp_VERSION_100.%05d.jpg')
-
->>> ppaths.get('image_sequence_comp', seqname='seq1', shotname='seq1_shot1', version='BALLZ')
-Path('N:/spermageddon/feature/output/comp/seq1/shots/seq1_shot1/BALLZ/seq1_shot1_comp_BALLZ.%05d.jpg')
-"""
-
 import os, imp
 if __name__=='__main__':
 	dirname = os.path.dirname
-	qshotdir = dirname(dirname(dirname(dirname(__file__)))) + '/qshot'
+	qshotdir = dirname(dirname(dirname(__file__)))+'/qshot'
 	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
 	module.startup()
 
 from qshot import Path
-from qshot.projectpaths.new.projectpaths_new import ProjectPaths
+from qshot.projectpaths import ProjectPaths
+
 
 
 def test(ppaths, key, expect, *args, **kwargs):
@@ -45,7 +24,6 @@ def test(ppaths, key, expect, *args, **kwargs):
 			path=result#.replace(ppaths.projectdir, ''),
 		)
 	)
-
 
 def demo():
 	pdir = 'N:/spermageddon/feature'
@@ -116,7 +94,7 @@ def cache_usd(what, entity, parent=None):
 		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
 
 
-	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
+	from qshot.projectpaths import ProjectPaths, proj ectpaths_template_keys as ppk
 	prp = ProjectPaths(project=entity['project'])
 	cache_rootdir = Path(
 		prp.get(ppk.IMSEQ_CACHE, seqname=seqname,

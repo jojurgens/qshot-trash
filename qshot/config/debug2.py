@@ -21,11 +21,6 @@ class PRINTING(object):
 	    'sleep': False
 	}
 	filmstrip_layoutChanged = False
-
-class PROJECTPATHS_REFACTOR:
-	pp_version = 2
-	use_both = pp_version==1 and 'dev' in __file__.lower()
-
 # -----------------------------------------------------------------------------
 
 PYSIDE_CRASH = False

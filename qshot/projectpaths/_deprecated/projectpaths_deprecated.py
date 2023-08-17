@@ -8,6 +8,10 @@ from qshot import Path
 PATH = Path
 from . import _properties_mixin
 
+from qshot.config.debug2 import PROJECTPATHS_REFACTOR
+if PROJECTPATHS_REFACTOR.pp_version != 1:
+	qshot.RAISE_HELL('old projectpaths')
+
 # Filthy hack - list all projects that follow the old footage folder
 # structure (not output folder), and that we know have versions
 # in Qshot. At the moment, only Kutoppen follows the new convention

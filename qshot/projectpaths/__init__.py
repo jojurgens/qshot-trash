@@ -1,18 +1,11 @@
 import qshot
-from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 SHOTDIRS = True
-
-if PROJECTPATHS_REFACTOR.pp_version==2:
-	import os
-	from .new.projectpaths_new import ProjectPaths
-	os.environ['MY_HAPPY_HACK'] = '1'
-else:
-	from .old.projectpaths_old import ProjectPaths
 
 from . import projectpaths_template_keys
 from .fix_paths import join_projectdir
 from . import version_path
 
+ProjectPaths = None
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
 	if entity['entity_type']=='Task':

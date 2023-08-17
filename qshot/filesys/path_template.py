@@ -1,31 +1,32 @@
 """
-
+This VIOLENTLY replaces the old ProjectPaths system with a new system that wraps QTemplates
 """
 from __future__ import print_function
 from qshot.qsix import basestring, unicode, long
 
-import os, time
+import os, time, sys
 import datetime as dt
 
 import qshot
 import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
-from qshot.lib.dicts import odict, sdict
+from qshot.lib.dicts import sdict
 from qshot import loggers
 
 from qshot import Path
-from . import projectpaths_template_new as projectpaths_template
-from qshot.config.debug2 import PROJECTPATHS_REFACTOR
 
 PATH = Path
 LOGGING = True
 
-if PROJECTPATHS_REFACTOR.pp_version!=2:
-	qshot.RAISE_HELL('Wrong ProjectFiles module')
+VENDORIZE_QTEMPLATES = True
+if VENDORIZE_QTEMPLATES:
+	from qshot.lib import qtemplates
+else:
+	import qtemplates
 
-class ProjectPaths(object):
+class PathTemplate(object):
 	if LOGGING:
-		_log = loggers.getLogger('qshot.projectpaths.ProjectPaths')
+		_log = loggers.getLogger(__name__)
 
 	_cached_projectdirs = {}
 
@@ -62,8 +63,8 @@ class ProjectPaths(object):
 		self.shotname = shotname
 		self.step = step
 		self.version = version
-		self.template = projectpaths_template.Template(projectdir=projectdir)
-		self.paths = self.template.paths
+##		self.template = projectpaths_template.Template(projectdir=projectdir)
+##		self.paths = self.template.paths
 		self._imseq_class = None
 
 	def __getitem__(self, key):
@@ -79,7 +80,8 @@ class ProjectPaths(object):
 	def get(self, what, seqname='', shotname='', step='',
 	        version='v001', size='', layer='main', frame='%05d', quiet=False,
 			secret='', **kwargs):
-		from qshot.lib import qtemplates
+		#from qshot.lib import qtemplates
+		#import qtemplates
 		kwargs.pop('secret', None)
 		#if kwargs.pop('secret', None):
 		#	qshot.RAISE_HELL('secretions')
@@ -87,7 +89,7 @@ class ProjectPaths(object):
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
-		result = self._do_get(**kwargs) # old pooper
+##		result = self._do_get(**kwargs) # old pooper
 
 		if ( what in ('seqdir', 'shotdir', 'animdir', 'lightdir', 'compdir')
 			 or what.startswith('image_sequence_')
@@ -146,13 +148,15 @@ class ProjectPaths(object):
 				frame      = frame,
 				path_only  = True,
 				strict     = True,
-				cached     = False,
+				cached     = True,
 				template   = template_version,
 				template_text = '',
 				custom_template = False
 			)
 
-			result2 = qtemplates.get(what2, **template_args)
+			result = qtemplates.get(what2, **template_args)
+			return result
+		"""
 			if template_version==2023:
 				return result2
 
@@ -174,7 +178,6 @@ class ProjectPaths(object):
 		#	'**PROJECTPATHS\n\t%s %s %s'
 		#	% (what, result, {k: v for k, v in kwargs.items() if k!='what' and v})
 		#)
-		return result
 
 	_get = lambda slf, *x, **xx: slf._do_get(secret='barf', *x, **xx)
 
@@ -249,3 +252,4 @@ class ProjectPaths(object):
 			return True
 		else:
 			return key in self.paths
+		"""

@@ -19,7 +19,7 @@ import qshot.projectpaths
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
-ppk = qshot.projectpaths.projectpaths_template_keys
+from qshot.filesys import constants as ppk
 
 import qshot.gui.explorer as ex
 _log = loggers.getLogger(__name__+'.scratch')
