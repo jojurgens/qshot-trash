@@ -10,7 +10,6 @@ from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
 from qshot import Path
-from qshot.qsix import reload
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
@@ -25,7 +24,7 @@ from qshot.filesys import path_template
 from qshot.filesys import constants as ppk
 
 MOV_FOLDERS = False
-
+CHECK_EXISTS = True
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__+'.ViewContextMenu')
@@ -148,7 +147,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		editMenu.addSeparator()
 
 		def apply_shot_lengths(*x):
-			reload(shot_actions)
 			shot_actions.apply_shot_lengths(self, self.selectedEntities(),
 			                                self.signal_reloadData.emit)
 
@@ -265,7 +263,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			parent = self,
 			label = 'Main Shot Folder',
 			path = shotfolder,
-			enabled = Path(shotfolder).exists()
+			enabled = (Path(shotfolder).exists() if CHECK_EXISTS else True)
 		)
 
 	def setup_folder_actions(self, slected=None, shotSelected=True):
@@ -344,7 +342,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					label = name,
 					path = path,
 					icon = self._icons.get(key, self._icons['default']),
-					enabled = enable and Path(path).exists()
+					enabled = enable and (Path(path).exists() if CHECK_EXISTS else 1)
 				)
 
 		if MOV_FOLDERS:
@@ -447,7 +445,7 @@ class QuicktimeMenu(QtGui.QMenu):
 					action = makeAction(self, name,
 					                    lambda x, pth=path: pth.selectfile(),
 					                    icon = qicons.folders.folder_mov,
-					                    enabled=path.exists())
+					                    enabled = (path.exists() if CHECK_EXISTS else True))
 					action.setToolTip(path.parent.str)
 				else:
 					callback = (
@@ -459,7 +457,7 @@ class QuicktimeMenu(QtGui.QMenu):
 					                    icon = (qicons.folders.folder_mov
 					                            if key in ('editdir','animaticdir')\
 					                            else qicons.filetypes.mov),
-					                    enabled=path.exists())
+					                    enabled = (path.exists() if CHECK_EXISTS else True))
 					action.setToolTip(path)
 
 	def showEvent(self, event):

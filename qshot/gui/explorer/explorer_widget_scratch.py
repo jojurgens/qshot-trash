@@ -129,7 +129,8 @@ if 1:
 		                  go_up_to_existing_parent=True)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
-	                 projectpaths=None, change_shot=True, step='', caller=''):
+	                 change_shot=True, step='', caller=''):
+		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		_log.debug(what)
 		d = data[0]
 		if 'path_root' not in d:
@@ -210,10 +211,12 @@ if 1:
 		return self.chdir(Path(path).parent, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
-	def set_shot(self, what, data, projectname='', seqname='', shotname='',
-	             projectpaths=None, change_shot=True, step='', caller=''):
-		if projectpaths:
-			raise Exception('projectpaths fail')
+	def set_shot(self,
+				 what, # type: str
+				 data, # type: list[dict]
+				 projectname='', seqname='', shotname='',
+	             change_shot=True, step='', caller=''
+				 ):
 
 		if projectname in ('solan2','solan3','hakkebakke'): #if data[0]['project']['technique'] == 'Stop Motion':
 			path = set_shot_sm(
@@ -245,8 +248,10 @@ if 1:
 				# oh but VATT the fuck
 				shotname = data[0]['code']
 
-			getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
-				                   projectpaths, change_shot, step, caller)
+			getpaths = GetShotPath(
+				self.what, what, data, projectname, seqname, shotname,
+				change_shot, step, caller
+			)
 			do_set_folder_refactoring(self, getpaths.shotpath)
 			if self.tab_debug:
 				set_shotpath_debugdata(self, getpaths, data, change_shot, caller)
@@ -357,7 +362,7 @@ HACK_WHAT = []
 HACK_STEP = []
 class GetShotPath(object):
 	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
-		         projectpaths=None, change_shot=True, step='', caller=''):
+		         change_shot=True, step='', caller=''):
 		_log.debug(VATT)
 		if VATT not in HACK_WHAT:
 			HACK_WHAT.append(VATT)

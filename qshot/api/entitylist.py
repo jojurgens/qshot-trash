@@ -254,9 +254,11 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 		return self._seqpaths()
 
 	def paths(self):
+		qshot.RAISE_HELL('please go away')
 		return self._seqpaths()
 
 	def _seqpaths(self):
+		qshot.RAISE_HELL('seqpath')
 		if not getattr(self, '_paths', None):
 			import qshot.projectpaths.shotpath as shotpath
 			project = self.project

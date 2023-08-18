@@ -54,6 +54,7 @@ def _get_maya_seqfile_paths(entity, step):
 	# Note that we use the 'anim' file for both block and anim, as the
 	# animators usually transition gradually from block to anim
 	# while working in the same file
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
 	from qshot import api
 
 	if entity['entity_type']=='Task':
@@ -76,7 +77,7 @@ def _get_maya_seqfile_paths(entity, step):
 	# just use a hard coded hack here - qtemplates isn't quite ready
 	if step=='block':
 		step = 'anim'
-	from qshot.config.debug2 import PROJECTPATHS_REFACTOR # need fix
+	from qshot.filesys import PROJECTPATHS_NEEDFIX # need fix
 	animfile = Path(
 		'{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'.format(
 			projectdir = entity['project']['path_root'],

@@ -131,6 +131,7 @@ class EditPaths(sdict):
 
 		# audio_output path for stop motion projects is completely different and will be set elsewhere
 		#args.update({'projectname': project['code'], 'seqname':seqname, )
+		from qshot.filesys import PROJECTPATHS_NEEDFIX
 		paths['audio_output']  = '{projectdir}/footage/{seqname}/audio/SHOTNAME_v{version_number:03d}.wav'.format(**args)
 		paths['shot_output']   = '{seq_dir}/{edit_name}/SHOTNAME_v{version_number:03d}.mov'.format(seq_dir=paths['seq_dir'], **args)
 		for k, v in paths.items():

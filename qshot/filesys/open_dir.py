@@ -114,7 +114,7 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 	filepath, dirpath = '', ''
 	if entity_type == 'Shot':
 		#RAISE_HELL('_open_dir_command > Shot')
-		from qshot.commands import get_shotdir
+		from .stuff import get_shotdir
 		dirpath = get_shotdir(entity, projectpaths)
 
 	if entity_type == 'Version':

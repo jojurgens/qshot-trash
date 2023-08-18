@@ -16,8 +16,6 @@ import subprocess
 import qshot
 from qshot import constants as c
 from qshot import Path
-from qshot.filesys.stuff import get_shotdir, open_projectdir
-
 
 
 def get_asset_thumbnail(projectname, assetname, errors='warn'):

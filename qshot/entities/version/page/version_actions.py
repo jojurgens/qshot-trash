@@ -34,12 +34,16 @@ def load_related_versions(page, versions): # spagheti hack
 def open_assdir_hack(widget, versions):
 	missing = []
 	for v in versions:
-		asspath = Path(r'\\qfile02\rendertemp\{prj}\output\{step}\{seq}\shots'
-	                   '\{shot}\{vname}').format(seq=v['seqname'],
-	                                             prj=v['projectname'],
-	                                             step=v['step'],
-	                                             shot=v['shotname'],
-	                                             vname=v['name'])
+		from qshot.filesys import PROJECTPATHS_NEEDFIX
+		asspath = Path(
+			r'\\qfile02\rendertemp\{prj}\output\{step}\{seq}\shots'
+			'\{shot}\{vname}'.format(
+				seq=v['seqname'],
+				prj=v['projectname'],
+				step=v['step'],
+				shot=v['shotname'],
+				vname=v['name']
+			))
 		if any([x in str(v['tagstr']).lower() for x in ('ass purged', 'ass deleted')]):
 			asspath = asspath.replace('rendertemp', r'rendertemp\purgatory')
 

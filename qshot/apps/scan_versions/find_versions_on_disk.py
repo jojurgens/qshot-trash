@@ -82,8 +82,8 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
     Returns the render root directory based on the given projectname, seqname,
     shotname, projectdir, step, and path_template.
 
-    If path_template string is not given, then the function uses ``get_path_template()``
-    to get the render output path.
+    If path_template string is not given, then the function uses
+	``PathTemplate``/```qtemplates`` to get the render output path.
 
     If ``check_exists`` is True, then it checks whether the parent of version dir
     exists and returns None if it does not exist. ::

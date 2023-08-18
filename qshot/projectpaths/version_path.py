@@ -175,9 +175,9 @@ def movie_path(version, subdir='dnxhd'):
 def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
 	if isinstance(entity, (list, tuple)):
 		entity = entity[0]
-
 	if forceHack:
 		if entity['entity_type']=='Version':
+			from qshot.filesys import PROJECTPATHS_NEEDFIX
 			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seq = entity['shotname'].split('_')[0],
@@ -253,6 +253,7 @@ def _ugly_animatic_hack__output_path(shot, version):
 	version_code = v['code'].split('-v')[0]
 	fuckme = '_'.join(version_code.split('-')[1:])
 	seqname = shot['seqname']
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
 	outpath = Path(v['project']['path_root'],
                    'output/animatic', seqname, 'image_sequence',
 	               ('{fuckme}-v{versionnum:03d}/'
@@ -273,6 +274,7 @@ def _ugly_animatic_hack__output_shot_path(shot, version):
 	fuckme = '_'.join(version_code.split('-')[1:])
 	seqname = shot['seqname']
 	shotname = shot['code']
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
 	outpath = Path(v['project']['path_root'],
                    'output/animatic', seqname, 'shots',
 	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
@@ -289,6 +291,7 @@ def _ugly_mayamov_hack__output_path(shot, version):
 	else:
 		return
 
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
 	tpl = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}/{versionstr}'
 	       '/preview/{shotname}_{step}_{versionstr}.%05d.jpg')
 	filepath = tpl.format(projectdir = v['project']['path_root'],
@@ -297,47 +300,6 @@ def _ugly_mayamov_hack__output_path(shot, version):
 						  seqname=shot['seqname'],
 						  shotname = shot['code'])
 	return Path(filepath)
-
-'''
-def get_path_template(projectname, seqname, shotname, step, version='VERSION',
-                      projectpaths=None, projectdir=''):
-	"""Get the image sequence for a specific pipeline step;
-	eg *preview/seq/shot/block, preview/seq/shot/anim/."""
-	LOG.debug('get_path_template(**%s)' % str(locals()))
-	from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk
-	projectpaths = projectpaths or ProjectPaths(projectname, projectdir=projectdir)
-
-	if (ppk.IMAGE_SEQ + '_' + step) in projectpaths.paths: # ie 'image_sequence_animatic'
-		msg = (
-			"projectpaths.get('image_sequence_{step}', '{seqname}',"
-			" '{shotname}', step='{step}', version='{version}')"
-			).format(**locals())
-		LOG.nag(msg)
-
-		pth = projectpaths._ppget(
-		    ppk.IMAGE_SEQ + '_' + step,
-			seqname = seqname,
-			shotname = shotname,
-			step = step,
-			version = version
-		)
-		LOG.nag("path: %s" % pth)
-	else:
-		LOG.nag('Get generic projectpath')
-		msg = (
-			"projectpaths.get('image_sequence', '{seqname}',"
-			" '{shotname}', step='{step}', version='{version}')"
-			).format(**locals())
-		LOG.nag(msg)
-		pth = Path(projectpaths._ppget(ppk.IMAGE_SEQ,
-									   seqname=seqname,
-									   shotname=shotname,
-									   step=step,
-									   version=version))
-		LOG.nag("path ('image_sequence') = '%s'" % pth)
-		pth = pth.format(step=step)
-	return pth
-'''
 
 if __name__=='__main__':
 	knerten_version = {
