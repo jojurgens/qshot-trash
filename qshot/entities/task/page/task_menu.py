@@ -54,9 +54,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 
-class _TaskSummaryMenu_base(object):
+class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
+	signal_set_task_value = QtCore.pyqtSignal(dict)
+	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
-	_log = loggers.getLogger(__name__+'._TaskSummaryMenu_base')
+	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
 	def setup_menu(self, parent_menu=None):
 		self._log.nag('')
@@ -85,10 +87,14 @@ class _TaskSummaryMenu_base(object):
 				qshot.report_exception()
 			self.addSeparator()
 
-		elif (entityType in ('Sequence', 'Shot')
-			  or (entityType == 'Task'
-				  and data['link_type'] in ('Sequence', 'Shot'))):
-			create_files_gui.taskMenu_seqFileFolderCommands(self)
+		elif (
+			entityType in ('Sequence', 'Shot')
+			or (entityType == 'Task'
+				and data['link_type'] in ('Sequence', 'Shot'))
+			):
+			create_files_gui.taskMenu_seqFileFolderCommands(
+				view=self.parent(), menu=self
+			)
 			self.addSeparator()
 
 		self._add_statuses(False)
@@ -163,14 +169,6 @@ class _TaskSummaryMenu_base(object):
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9718')
-
-
-class TaskSummaryMenu(_TaskSummaryMenu_base,
-                      qshot.gui.menus.ViewContextMenu):
-	signal_set_task_value = QtCore.pyqtSignal(dict)
-	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
-
-	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
 	def __init__(self, parent, APPX=None, showTaskHistory=True, *args, **kwargs):
 		QtGui.QMenu.__init__(self, parent)

@@ -381,28 +381,23 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self._addPushMenus()
 
 	def _addCreateFilesActions(self):
+		import qshot.filesys.create_files_gui as cr
 		data = self.first.sourcedata
+
 		if data['entity_type'] == 'Task':
-			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
-				from qshot.filesys.create_files_gui \
-			         import taskMenu_assetFileFolderCommands as crfileMenu
-
-			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
-				from qshot.filesys.create_files_gui \
-			         import taskMenu_seqFileFolderCommands as crfileMenu
-
+			linkType = self.first.sourcedata['link_type']
+			if linkType=='Asset':
+				cr.taskMenu_assetFileFolderCommands(self.parent(), self)
+			elif linkType in ('Shot', 'Sequence'):
+				cr.taskMenu_seqFileFolderCommands(self.parent(), self)
 			else:
-				crfileMenu = None
 				try:
-					raise qshot.exc.DebugError('crfileMenu failwhale abigail')
+					raise qshot.exc.DebugError('crfileMenu total fail, abigail')
 				except:
 					# Raise an exception quietly, so that it gets reported with
 					# locals to RollBar
 					conf = self.first.kolumnConfig # type: ignore
 					qshot.report_exception()
-
-			if crfileMenu:
-				crfileMenu(self)
 
 	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
