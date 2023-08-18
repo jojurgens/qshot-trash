@@ -1,11 +1,10 @@
 from __future__ import print_function
 
-import os, sys, imp, time
-import json
+import os, sys, imp
 
 if os.getenv('USERNAME')=='jo.jurgens':
 	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
-	from helpers import wing
+	from helpers import wing # type: ignore
 	wing()
 	sys.path.pop(0)
 

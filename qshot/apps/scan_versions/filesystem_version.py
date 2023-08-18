@@ -1,5 +1,5 @@
 from __future__ import division
-from qshot.qsix import range2
+from qshot.qsix import range2, basestring
 
 import os
 import re
@@ -7,6 +7,7 @@ import datetime as dt
 import qshot.lib.helpers as h
 from qshot.lib.qpath import Path
 from qshot.entities.version.version_helpers import extract_version_number
+from qshot.lib.qdebug import typecheck_many
 
 
 from qshot import loggers
@@ -51,12 +52,17 @@ class FileSystemVersion(object):
 	             metadata = None, # type: dict | None
 	             requires_fullres = True,
 	             requires_proxy = True,
-	             requires_one_imseq_per_type=True):
+	             requires_one_imseq_per_type = True):
 		assert all(['FileSequence' in str(imq) for imq in imseqs])
+		typecheck_many([
+			(code, basestring), (name, basestring), (imseqs, list),
+			(render_passes, dict), (placeholder, bool), (metadata, dict),
+			(requires_fullres, bool), (requires_proxy, bool),
+			(requires_one_imseq_per_type, bool)
+		])
 		if render_passes:
 			for name, rpasses in render_passes.items():
 				assert all(['FileSequence' in str(imq) for imq in rpasses])
-
 
 		for (key, default) in self._defaults.items():
 			if isinstance(default, list):

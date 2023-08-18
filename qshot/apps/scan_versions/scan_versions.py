@@ -158,9 +158,9 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 	# Resolve name strings, ids or dicts to db_records, or use given db_record
 	if project:
 		project = api.resolve('Project', project)
-	shot = api.resolve('Shot', shot,
-	                   project=project,
-					   joinedload=['versions'])
+	shot = api.resolve(
+		'Shot', shot, project=project, joinedload=['versions']
+	)
 	if not project:
 		project = shot.project
 
@@ -173,11 +173,13 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 		# then scan that root folder for any folder that matches the expected
 		# name formatting of version folders
 		if not render_rootdir:
-			render_rootdir = get_render_rootdir(projectname = shot.project.code,
-				                                seqname = shot.sequence.code,
-				                                shotname = shot.code,
-				                                projectdir = shot.project.path_root,
-				                                step = step)
+			render_rootdir = get_render_rootdir(
+				projectname = shot.project.code,
+				seqname = shot.sequence.code,
+				shotname = shot.code,
+				projectdir = shot.project.path_root,
+				step = step
+			)
 			if not render_rootdir: # doesn't exist
 				LOG.warn(
 					_failwhale('Could not find render rootdir', instafail)
@@ -215,13 +217,15 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
-	    save_versions(projectdir = project.path_root,
-	                  filesystem_versions = filesystem_versions,
-	                  db_versions = shot.versions,
-	                  step = step,
-	                  project = project,
-	                  sequence = shot.sequence,
-	                  shot = shot)
+	    save_versions(
+			projectdir = project.path_root,
+			filesystem_versions = filesystem_versions,
+			db_versions = shot.versions,
+			step = step,
+			project = project,
+			sequence = shot.sequence,
+			shot = shot
+		)
 	sys.stdout.flush()
 	all_versions = db_versions_new + db_versions_updated
 
@@ -243,9 +247,12 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 	if callable(callback):
 		callback(shot, db_versions_new + db_versions_updated)
 
-	if not skip_thumbnails and not (create_thumbnails, refresh_thumbnail) == (False, False):
-		I_HATE_THUMBNAILS(create_thumbnails, refresh_thumbnail,
-		                  db_versions_new, db_versions_updated)
+	if not skip_thumbnails and not (
+		create_thumbnails, refresh_thumbnail
+		) == (False, False):
+		I_HATE_THUMBNAILS(
+			create_thumbnails, refresh_thumbnail, db_versions_new, db_versions_updated
+		)
 
 	return db_versions_new + db_versions_updated
 
@@ -274,11 +281,15 @@ def _extract_data_from_manifest(versions, manifest):
 				metadata = {'metadata_decode_error': True}
 			metadata.setdefault('rendersubmit', [])
 			if not any([
-				x.get('arnold_job', x.get('arnjob'))==qshot_info.get('arnold_job',
-																	 qshot_info.get('arnjob'))
+				x.get('arnold_job', x.get('arnjob')) == qshot_info.get(
+					'arnold_job', qshot_info.get('arnjob')
+				)
 				for x in metadata['rendersubmit']]):
 				# Only store complete data for the last submit - metadata just gets too big otherwise
-				metadata['rendersubmit'] = [{'arnold_job': x.get('arnold_job'), 'date': x.get('date')} for x in metadata['rendersubmit']]
+				metadata['rendersubmit'] = [
+					{'arnold_job': x.get('arnold_job'), 'date': x.get('date')}
+					for x in metadata['rendersubmit']
+				]
 				metadata['rendersubmit'].append(qshot_info)
 		else:
 			metadata = {'rendersubmit': [qshot_info]}
@@ -311,9 +322,15 @@ def _set_statuses(versions, set_version_status, set_task_status, step, shot):
 
 				if hasattr(task, 'comment'):
 					if os.getenv('ID'):
-						task.comment = ("Status set to %s by job %s/qshot-scan_versions (%s) on %s"
-							            % (set_task_status, os.getenv('ID'), qshot.__version__,
-										   datetime.datetime.now()))
+						task.comment = (
+							"Status set to {status} by job {job_id}/qshot-scan_versions"
+							" ({qshot_version}) on {now}"
+						).format(
+							status=set_task_status,
+							job_id=os.getenv('ID'),
+							qshot_version=qshot.__version__,
+							now=datetime.datetime.now(),
+						)
 					elif task.comment and task.comment.startswith('Status set by Deadline'):
 						task.comment = None
 			LOG.info('INFO: Finished updating %s' % task)

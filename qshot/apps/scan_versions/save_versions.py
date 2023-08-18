@@ -1,12 +1,14 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function, absolute_import, division
+from qshot.qsix import basestring
+
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
 import qshot.thumbnail
 from .helpers import CODE, _timing, _make_path_relative_HACK, ExtractAovError
-
+from qshot.lib.qdebug import typecheck
 from qshot import loggers
 from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
@@ -18,24 +20,24 @@ if 0:
 	from qshot.sql.model import Project, Sequence, Shot, Take
 
 @_timing
-def save_versions(projectdir, # type: str
-				  filesystem_versions, # type: list[FileSystemVersion]
-				  db_versions = None, # type: list[Version]
-				  code = None, # type: str | None
-				  name = None, # type: str | None
-				  layer = None, # type: str | None
-				  step = None, # type: str | None
-				  project = None, # type: Project
-				  sequence = None, # type: Sequence
-				  shot = None, # type: Shot
-				  take = None, # type: Take | None
-				  master = False,
-				  rotate = 0,
-				  commit = True):
-	args = locals().copy()
-	[args.pop(k) for k in ('projectdir', 'filesystem_versions', 'db_versions', 'step')]
-	del code, name, layer, project, sequence, shot, master, rotate
-
+def save_versions(
+    projectdir, # type: str
+    filesystem_versions, # type: list[FileSystemVersion]
+    db_versions = None, # type: list[Version]
+    code = None, # type: str | None
+    name = None, # type: str | None
+    layer = None, # type: str | None
+    step = None, # type: str | None
+    project = None, # type: Project
+    sequence = None, # type: Sequence
+    shot = None, # type: Shot
+    take = None, # type: Take | None
+    master = False,
+    rotate = 0,
+    commit = True
+    ):
+	if isinstance(db_versions, dict):
+		qshot.RAISE_HELL('So this is going on too, heh')
 	if not isinstance(db_versions, dict):
 		db_version_dict = {}
 		for v in db_versions:
@@ -58,8 +60,19 @@ def save_versions(projectdir, # type: str
 	db_versions_updated2 = []
 	for v in filesystem_versions: # for v in filesystem_versions: print(Path(v.files[0]).name, v.render_passes)
 		db_version = save_version(
-			v, db_versions_new, db_versions_updated, projectdir,
-			step, args, db_version_dict
+			v, db_versions_new, db_versions_updated,
+		    data = {
+		        'project': project,
+		        'sequence': sequence,
+		        'shot': shot,
+		        'take': take,
+		        'code': code,
+		        'name': name,
+				'layer': layer,
+				'rotate': rotate,
+				'step': step
+		        },
+		    db_version_dict = db_version_dict
 		)
 		if db_version.__NEW__:
 			db_versions_new2.append(db_version)
@@ -95,9 +108,7 @@ _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
 def save_version(filesystem_version, # type: FileSystemVersion
 				 db_versions_new, # type: list[Version]
 				 db_versions_updated, # type: list[Version]
-				 projectdir, # type: str | Path
-				 step, # type: str
-				 args,  # type: dict
+				 data,  # type: dict
 				 db_version_dict # type: dict
 				 ):
 	"""
@@ -111,7 +122,8 @@ def save_version(filesystem_version, # type: FileSystemVersion
 	to the version's parent folder.
 	"""
 	fv = v = filesystem_version
-	sequence, shot = args['sequence'], args['shot']                               #
+	args = data
+	sequence, shot, step = args['sequence'], args['shot'], args['step']
 
 	# Get FileVersion's parentdir, convert to lowercase, and make relative (strip projectdir)
 	parentdir = Path(fv.path_base).parent.lower()
@@ -164,15 +176,15 @@ def save_version(filesystem_version, # type: FileSystemVersion
 
 		# Prepare arguments to update the version
 		version_args = dict(
-						source_out   = fv.end,
-						_errors      = ','.join(fv.errors),
-						length       = fv.length,
-						missing_frameranges = v.missing_frameranges,
-						path_base    = fv.path_base,
-						source_in    = fv.start,
-						size         = fv.size,
-						rotate       = args['rotate']
-						)
+		    source_out   = fv.end,
+		    _errors      = ','.join(fv.errors),
+		    length       = fv.length,
+		    missing_frameranges = v.missing_frameranges,
+		    path_base    = fv.path_base,
+		    source_in    = fv.start,
+		    size         = fv.size,
+		    rotate       = args['rotate']
+		)
 
 		if isinstance(fv.filetypes, (list, tuple)):
 			version_args['_filetypes'] = ','.join(fv.filetypes)

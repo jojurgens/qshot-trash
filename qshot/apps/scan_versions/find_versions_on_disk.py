@@ -6,7 +6,7 @@ This is very old and very evil code.
 """
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix	import basestring, map2, unicode
+from qshot.qsix	import basestring, unicode
 
 if __name__=='__main__':
 	import qshot.lib.qpath.file_sequence as qpseq
@@ -123,7 +123,6 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
 		return renderdir
 
 
-
 def get_subdirs(step, renderdir, dirname_match):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
@@ -139,7 +138,11 @@ def get_subdirs(step, renderdir, dirname_match):
 		return _get_subdirs_old(step, renderdir, dirname_match)
 
 	def is_versiondir(name):
-		return len(name)==4 and name[0]=='v' and all([x.isdigit() for x in name[1:].split()])
+		return (
+			len(name) == 4
+			and name[0] == 'v'
+			and all([x.isdigit() for x in name[1:].split()])
+		)
 
 	version_dirs = []
 	for subdir in renderdir.dirs(): # subdir = renderdir.dirs()[1]
@@ -176,8 +179,8 @@ def _get_subdirs_old(step, renderdir, dirname_match):
 	# this ugly way to preserve diffing until refactor is done
 	if step in ('cache_anim', 'assetsim'):
 		# This was changed on Kardemomme and is now the new default:
-		# OLD: N:/kutoppen3/FeaTurE/OutPuT/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
-		# NEW: N:/kutoppen3/FeaTurE/OutPuT/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
+		# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
+		# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
 
 		render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
 		if not render_subdirs[0].exists():
@@ -319,11 +322,12 @@ def	find_filesystem_versions(step, # type: str
 		# ------------------------------------------------------------------------------
 		# Now that we've found the files, divide the list of files up into
 		# individual FileSequence object - each representing an image sequence.
-		fileseqs = file_sequence.extract_sequences(files,
-												 minimum_length = minimum_length,
-												 get_stats = get_stats,
-												 exclude_filetypes = exclude_filetypes
-												 ) # type: list[FileSequence]
+		fileseqs = file_sequence.extract_sequences(
+			files,
+			minimum_length = minimum_length,
+			get_stats = get_stats,
+			exclude_filetypes = exclude_filetypes
+		) # type: list[FileSequence]
 
 		if not fileseqs:
 			LOG.info('no imseqs found (%i files)'  % len(files))
@@ -396,14 +400,13 @@ def extract_filesystem_version(imseqs, # type: list[FileSequence]
 			render_passes, beauty = None, None, imseqs
 		if not beauty:
 			return []
-		fsversion = FileSystemVersion('code', 'name',
-									  imseqs = beauty,
-									  render_passes = render_passes,
-									  metadata = metadata)
+		fsversion = FileSystemVersion(
+			'code', 'name', beauty, render_passes, metadata = metadata
+		)
 	else:
-		fsversion = FileSystemVersion('CODE', name,
-									  imseqs = imseqs,
-									  metadata = metadata)
+		fsversion = FileSystemVersion(
+			'CODE', name, imseqs, metadata = metadata
+		)
 	return fsversion # type: FileSystemVersion
 
 def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, list]

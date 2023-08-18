@@ -21,6 +21,11 @@ if __name__ == '__main__':
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 
+INSTAFAIL = 'dev' in __file__.lower() or 'qscripts' in __file__
+if INSTAFAIL:
+	import _qshot_bootstrap
+	_qshot_bootstrap.ERRORLOGGER = False
+
 import _qshot_bootstrap
 import qshot.apps.scan_versions.scan_versions as scan
 from qshot import api, loggers
@@ -127,6 +132,41 @@ def run(project: Union[int, str, Dict, Project, ProjectEntity],
 		raise_exceptions = True,
 		**swallow
     ):
+	"""
+	Run a scanner for the specified project and shots.
+
+	Args:
+	``project``:
+		The project to scan. Can be specified by either its id, code - or a qshot
+		project entity or record.
+	``shots``:
+		The shot to scan. Can be specified by either its id, a code - or qshot
+		shot entities or records.
+	``steps``:
+		A list of steps to scan for, e.g. ["comp", "fx"].
+	``render_rootdir``:
+		The root directory to scan for renderings. Defaults to '', in which case the
+		directory will be decided by qtemplates.
+	``render_dirs``:
+		A list of directories to scan for renderings. Defaults to None, in which case
+		the scanner will simply look for subdirs to the root folder.
+	``set_version_status``:
+		The status to set the VersionEntity to. Defaults to an empty string.
+	``set_task_status``:
+		The status to set the TaskEntity to. Defaults to an empty string.
+	``thumbnails_only``:
+		If True, only scans for thumbnails. Defaults to False.
+	``manifest``:
+		The path to a manifest file to use. Defaults to an empty string.
+	``skip_thumbnails``:
+		A list of thumbnail versions to skip. Defaults to None.
+
+	Returns:
+	A list of ``Version`` records found during the scan.
+
+	Raises:
+	RuntimeError: If scanning versions failed.
+	"""
 	# Resolve project to an SqlAlchemy record
 	project = api.resolve('Project', project)
 
@@ -163,8 +203,9 @@ def run(project: Union[int, str, Dict, Project, ProjectEntity],
                 'thumbnails_only': thumbnails_only,
                 'skip_thumbnails': skip_thumbnails,
                 'manifest': manifest,
+				'instafail': INSTAFAIL
             }
-			if raise_exceptions:
+			if INSTAFAIL:
 				result = scan.scan_shot(**scan_args)
 				found_versions.extend(result)
 			else:

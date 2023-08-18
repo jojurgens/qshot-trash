@@ -1,13 +1,14 @@
 # OLD DEPRECATED POOP. NEW IMPROVED VERSIONS IS IN APP/SCAN_VERSIONS/GUI.PY
 import os,sys, imp
 import datetime as dt
-from warnings import warn
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del imp, startup
 
 import qshot
 from qshot.qt import QtCore, Qt, QtGui
@@ -66,7 +67,6 @@ class Window(QtGui.QDialog):
 
 	def build(self):
 		LOG.nag('')
-		settings = self.settings()
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.horLayout = QtGui.QHBoxLayout()
 		self.mainLayout.addLayout(self.horLayout)
@@ -74,18 +74,20 @@ class Window(QtGui.QDialog):
 
 		self.buttonBox = QtGui.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(Qt.Vertical)
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Close)
+		self.buttonBox.setStandardButtons(
+			QtGui.QDialogButtonBox.Ok | QtGui.QDialogButtonBox.Close
+		)
 
 		self.horLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-		self.processWidget = process_dialog.ProcessWidget(self,
-		                                                  commands=None,
-		                                                  showProgressBar=False,
-		                                                  showReport=False)
-		self.processWidget.setSizePolicy(QtGui.QSizePolicy.Expanding,
-		                                 QtGui.QSizePolicy.Expanding)
+		self.processWidget = process_dialog.ProcessWidget(
+			self, commands=None, showProgressBar=False, showReport=False
+		)
+		self.processWidget.setSizePolicy(
+			QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding
+		)
 
 		self.horLayout.addWidget(self.processWidget)
 		if len(sys.argv) > 1:
@@ -101,12 +103,11 @@ class Window(QtGui.QDialog):
 			title.setStyleSheet('font-size:12px;font-weight:bold')
 			self.processWidget.verticalLayout.insertWidget(0, title)
 
-
-####		self.info = QtGui.QLabel('You can close this window. The process will continue running in the background')
-##		self.info = QtGui.QLabel('Running...')
-##		if self.info:
-##			self.processWidget.verticalLayout.addWidget(self.info)
-##			self.info.hide()
+		## self.info = QtGui.QLabel('You can close this window. The process will continue running in the background')
+		## self.info = QtGui.QLabel('Running...')
+		## if self.info:
+		## 	self.processWidget.verticalLayout.addWidget(self.info)
+		## 	self.info.hide()
 
 		self.processWidget.finished.connect(self.onProcessFinished)
 
@@ -114,32 +115,41 @@ class Window(QtGui.QDialog):
 		qth.addObjectNames(self)
 
 	def _buildControlPanel(self):
-		with qtw.Widget(parent=self,
-		                fixedWidth = 145,
-		                parentLayout = self.horLayout,
-		                objectName='controlPanelWidget') as self.controlPanel:
+		with qtw.Widget(
+			parent = self,
+			fixedWidth = 145,
+			parentLayout = self.horLayout,
+			objectName='controlPanelWidget') as self.controlPanel:
 
 			with qtw.VBoxLayout(parentLayout=self.controlPanel) as lay2:
-				qtw.Label(self.controlPanel, 'Export Options:',
-				          styleSheet = 'font-size:12px;font-weight:bold')
-
+				qtw.Label(
+					self.controlPanel, 'Export Options:',
+					styleSheet='font-size:12px;font-weight:bold',
+				)
 				self._addControlPanelBoxes(lay2)
 
-				lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
-			                                   QtGui.QSizePolicy.Fixed))
+				lay2.addItem(
+					QtGui.QSpacerItem(
+						1, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Fixed
+					)
+				)
 				lay2.addWidget(self.buttonBox)
-				lay2.addItem(QtGui.QSpacerItem(1, 1,
-			                                QtGui.QSizePolicy.Fixed,
-			                                QtGui.QSizePolicy.Expanding))
+				lay2.addItem(
+					QtGui.QSpacerItem(
+						1, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding
+					)
+				)
 
 	def _addControlPanelBoxes(self, lay2):
 		self._addStepCheckBoxes(lay2)
 		lay2.addWidget(Separator(self))
 
 	def _addExportWhatCheckBoxes(self, layout):
-		for code, label, default in [('create', 'Create missing', True),
-	                                 ('update', 'Update outdated', True),
-	                                 ('overwrite', 'Overwrite unchanged', False)]:
+		for code, label, default in [
+			('create', 'Create missing', True),
+			('update', 'Update outdated', True),
+			('overwrite', 'Overwrite unchanged', False)
+			]:
 			cb = QtGui.QCheckBox(label)
 			cb.setChecked(default)
 			layout.addWidget(cb)
@@ -149,7 +159,11 @@ class Window(QtGui.QDialog):
 	def _addStepCheckBoxes(self, lay2):
 		for step in self.steps:
 			step = step['code']
-			if step.startswith('animatic') or step in ('layout', 'block', 'anim', 'light'): # dbconfig
+			if step.startswith('animatic'):
+				# or step in ('layout', 'block', 'anim', 'light'): # dbconfig
+				# Scanner doesnt work with older movies where we blasted to footage folder.
+				# Not sure when we changed this... on Knutsen 2/Kutoppen 2?
+				# Biut will wqork fine on newer movies
 				continue
 			cb = QtGui.QCheckBox(step.capitalize())
 			if self.project['code'] in ('solan2', 'hakkebakke')\
@@ -181,7 +195,6 @@ class Window(QtGui.QDialog):
 							cb.setChecked(idx==2)
 				combo.setCurrentIndex(0)
 			combo.currentIndexChanged.connect(_toggleCheckBoxes)
-
 
 	def getValues(self):
 		LOG.debug('')
@@ -399,15 +412,30 @@ def main(parent, project, shots):
 	app.window.show()
 	return app
 
-##if __name__ == "__main__":
-##	qapp = QtGui.QApplication([])
-##	ARGS = {'project': {'code': u'solan3', 'id': 1000, 'path_root': u'N:/solan3'},
-##	        'seqs': None,
-##	        'shots': [{'code': u'q001.0_s006.0', 'id': 28149}],
-##	        'what': 'export_movie_dialog'} # export_movie_dialog
-##	appx = BatchGuiApp(None, None, **ARGS)
-##	appx.build_gui()
-##	from qshot.qt.style import applyQshotStyle
-##	applyQshotStyle(appx.window)
-##	appx.window.show()
-##	qapp.exec_()
+if __name__ == "__main__":
+	#qshot._entity_hash(shots[0]['project'])
+	#qshot._entity_hash(shots[0]['project'], extra_columns=['path_root'])
+
+	qapp = QtGui.QApplication([])
+	args = {
+		'project': {
+			'code': 'heltsuper',
+			'entity_type': 'Project',
+			'id': 1007,
+			'name': 'Helt Super',
+			'path_root': 'N:/heltsuper/feature',
+		},
+		'seqs': None,
+		'shots': [{
+			'code': 'q901.0_s001.0',
+			'entity_type': 'Shot',
+			'id': 50486,
+			}],
+		'what': 'export_movie_dialog',
+	}  # export_movie_dialog
+	appx = BatchGuiApp(None, None, **args)
+	appx.build_gui()
+	from qshot.qt.style import applyQshotStyle
+	applyQshotStyle(appx.window)
+	appx.window.show()
+	qapp.exec_()
