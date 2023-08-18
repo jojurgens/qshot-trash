@@ -173,6 +173,7 @@ def get_paths(projectname = '',
               get_audio = False,
               use_path_cache = True,
               dont_use_db = False,
+			  projectdir = '',
               **swallow):
 	if not swallow.pop('goob', False) and projectname in (qshot.KARDEMOMMEBY, 'momme'):
 		raise DeprecationWarning('Use qshot.sm.slatepaths')
@@ -224,8 +225,11 @@ def get_paths(projectname = '',
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten dgn_parent dir
-	args['drive']          = 'N:/' # momme hacking
-	args['project_root']   = '{drive}{projectname}/feature'.format(**args)
+	if projectdir:
+		args['project_root']   = projectdir
+	else:
+		args['drive']          = 'N:/' # momme hacking
+		args['project_root']   = '{drive}{projectname}/feature'.format(**args)
 
 # qvisten pipeline specific
 # seq/shot

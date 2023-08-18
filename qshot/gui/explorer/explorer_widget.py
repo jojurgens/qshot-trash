@@ -245,7 +245,8 @@ class ExplorerWidget(QtGui.QWidget):
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
 		self._log.debug('')
 		self._shitfuck_args = locals().copy()
-		self.toolbar.set_button_visibility(entity_type)
+		if not data or data[0]['projectname'] not in ('solan2','solan3','hakkebakke'):
+			self.toolbar.set_button_visibility(entity_type)
 
 		# why this happen w data on solan? Does it happen anywhere else?
 		if not data:

@@ -216,8 +216,10 @@ if 1:
 			raise Exception('projectpaths fail')
 
 		if projectname in ('solan2','solan3','hakkebakke'): #if data[0]['project']['technique'] == 'Stop Motion':
-			path = set_shot_sm(self, what, data, projectname, seqname, shotname,
-			                   projectpaths, change_shot, step, caller)
+			path = set_shot_sm(
+				self, what, projectname, seqname, shotname,
+				data[0]['project']['path_root'], change_shot, step
+			)
 			do_set_folder_refactoring(self, path)
 			return path
 		else:
@@ -471,52 +473,50 @@ class GetShotPath(object):
 		self.shotpath = path
 		self.VATT = VATT
 
-if 1:
-	def set_shot_sm(self, VATT, data, projectname='', seqname='', shotname='',
-	                    projectpaths=None, change_shot=True, step='', caller=''):
-		_log.debug(VATT)
-		import qshot.sm.takepaths
-		VATT = VATT or self.what
-		self.what = VATT or 'shot_dir'
-		paths = qshot.sm.takepaths.get_paths(projectname=projectname,
-		                                              seqname=seqname,
-		                                              shotname=shotname)
-		path = ''
-		VATT = self.what
-		if step:
-			VATT = step
+def set_shot_sm(self, VATT='', projectname='', seqname='', shotname='',
+				projectdir='', change_shot=True, step=''):
+	_log.debug(VATT)
+	import qshot.sm.takepaths
+	VATT = VATT or self.what
+	self.what = VATT or 'shot_dir'
+	paths = qshot.sm.takepaths.get_paths(
+		projectname, seqname, shotname, projectdir=projectdir
+	)
+	path = ''
+	VATT = self.what
+	if step:
+		VATT = step
 
-		if VATT=='shoot':
-			VATT = 'scene_dir'
-		if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
-			path = paths['editorial_dir']
-		if VATT=='shoot':
-			path = paths['scene_dir']
-		if VATT=='xsheet':
-			path = paths['xsheet_dir']
-		if VATT == 'denoise':
-			path = paths['plate_dir']
-		if VATT in ('cleanup','comp'):
-			path = paths['comp_dir']
+	if VATT=='shoot':
+		VATT = 'scene_dir'
+	if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
+		path = paths['editorial_dir']
+	if VATT=='shoot':
+		path = paths['scene_dir']
+	if VATT=='xsheet':
+		path = paths['xsheet_dir']
+	if VATT == 'denoise':
+		path = paths['plate_dir']
+	if VATT in ('cleanup','comp'):
+		path = paths['comp_dir']
 
-		if VATT == 'shotdir':
-			VATT = 'shot_dir'
-		if VATT in ('denoise','cleanup'):
-			VATT = 'plate_dir'
-		if VATT in ('comp','compdir'):
-			VATT = 'comp_dir'
-		if VATT == 'seqdir':
-			VATT = 'seq_dir'
-		if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
-			VATT = 'editorial_dir'
-		if VATT == 'cleanup':
-			VATT = 'plate_root'
-		path = paths.get(VATT)
-		if VATT == 'output_comp':
-			path  = Path(path).parent
+	if VATT == 'shotdir':
+		VATT = 'shot_dir'
+	if VATT in ('denoise','cleanup'):
+		VATT = 'plate_dir'
+	if VATT in ('comp','compdir'):
+		VATT = 'comp_dir'
+	if VATT == 'seqdir':
+		VATT = 'seq_dir'
+	if VATT in ('animatic','editorial','editorial_sequence','editorial_dir'):
+		VATT = 'editorial_dir'
+	if VATT == 'cleanup':
+		VATT = 'plate_root'
+	path = paths.get(VATT)
+	if VATT == 'output_comp':
+		path  = Path(path).parent
 
-		self.whawhawhat = VATT
-		# self.projectpaths = prpaths
-		self.shotpath = path
-		self.VATT = VATT
-		return path
+	self.whawhawhat = VATT
+	self.shotpath = path
+	self.VATT = VATT
+	return Path(path)
