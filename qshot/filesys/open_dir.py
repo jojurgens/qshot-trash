@@ -53,8 +53,8 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 		return
 
 	if entity_type == 'Sequence':
-		from qshot.projectpaths import ProjectPaths, SHOTDIRS
-		prp = ProjectPaths(
+		from qshot.filesys.path_template import PathTemplate
+		prp = PathTemplate(
 			project=entities[0]['project'],
 			projectdir=entities[0]['project']['path_root'],
 		)

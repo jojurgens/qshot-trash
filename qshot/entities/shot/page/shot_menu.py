@@ -21,7 +21,9 @@ import qshot.gui.menus
 import qshot.filesys.open_dir_2021 as opdir
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tooltips as qhelp
-from qshot.projectpaths import projectpaths_template_keys as ppk
+from qshot.filesys import path_template
+from qshot.filesys import constants as ppk
+
 MOV_FOLDERS = False
 
 
@@ -186,9 +188,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		d = self.first['sourcedata']
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
-		shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
 
-		self.folderMenu = FolderMenu(self, self.projectpaths, shotpaths)
+		self.folderMenu = FolderMenu(self, self.projectpaths)
 
 		#shotOpenAction = self.folderMenu._open_shotfolder_action()
 		#self.addAction(shotOpenAction)
@@ -249,13 +250,11 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
             'outdir_comp': qicons.folders.folder_imseq
 	}
 
-	def __init__(self, parent, projectpaths, shotpaths):
+	def __init__(self, parent, projectpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
-
 		self.projectpaths = projectpaths
-		self.shotpaths = shotpaths
 
 	def _open_shotfolder_action(self):
 		shotfolder = (
@@ -331,7 +330,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				           icon = self._icons.get('takedir', self._icons['default']),)
 			else:
 				if key.startswith('outdir'):
-					shitpaths = self.shotpaths.all()
+					shitpaths = self.projectpaths.all()
 					try:
 						path = shitpaths[key]
 					except AttributeError as err:
@@ -500,7 +499,6 @@ class FolderButtonMenu(FolderMenu):
 			if not slected:
 				return
 		self.projectpaths = _projectpaths_from_selected(slected[0])
-		self.shotpaths = _shotpaths_from_selected(slected[0])
 		self.setup_folder_actions(slected, shotSelected)
 
 		self.addSeparator()
@@ -523,15 +521,7 @@ class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
 def _projectpaths_from_selected(entity):
-	from qshot.projectpaths import ProjectPaths
-	prpaths = ProjectPaths(entity['projectname'],
-						   entity['seqname'],
-						   entity['code'])
-	return prpaths
-
-def _shotpaths_from_selected(entity):
-	import qshot.projectpaths.shotpath as shotpath
-	paths = shotpath.ShotPath(entity['projectname'],
-	                          entity['seqname'],
-	                          entity['code'])
+	paths = path_template.PathTemplate(
+		entity['projectname'], entity['seqname'], entity['code']
+	)
 	return paths

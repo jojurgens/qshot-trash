@@ -62,7 +62,8 @@ from qshot.qsix	import basestring, unicode
 from qshot import Path
 import qshot.lib.qpath
 import qshot.thumbnail
-from qshot.projectpaths import ProjectPaths
+from qshot.filesys.path_template import PathTemplate
+from qshot.filesys import constants as fsc
 import qshot.lib.qpath.file_sequence as file_sequence
 from . filesystem_version import FileSystemVersion
 from .helpers import handle_error, EMPTY_DIRS
@@ -106,14 +107,13 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
 	#print("get_render_rootdir('{projectname}', '{seqname}', '{shotname}',"
 	#	  " projectdir='{projectdir}', step='{step}', check_exists={check_exists})".format(**locals()))
 
-	ppaths = ProjectPaths(projectname, projectdir=projectdir)
+	ppaths = PathTemplate(projectname, projectdir=projectdir)
 	renderdir = ppaths._ppget(
-		'output_'+step,
+		fsc.OUTPUT + '_' + step,
 		seqname = seqname,
 		shotname = shotname,
 		step = step,
 	)
-
 	LOG.debug('Renderdir: %s' % renderdir)
 
 	if check_exists and not renderdir.exists():

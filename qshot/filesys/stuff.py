@@ -2,8 +2,8 @@
 
 from qshot.qsix import basestring
 from qshot import Path
-from qshot.projectpaths import ProjectPaths, projectpaths_template_keys as ppk, SHOTDIRS
-
+from .path_template import PathTemplate
+from . import constants as fsc
 
 # qshot/commands.py
 def open_projectdir(project, widget):
@@ -68,9 +68,8 @@ def get_shotdir(*args, **swallow):
 		projectname = args[0]['projectname']
 		seqname = args[0]['seqname']
 		shotname = args[0]['code']
-	SHOTDIRS
-	ppaths = ProjectPaths(projectname, seqname, shotname)
-	return ppaths._ppget(ppk.SHOTDIR)
+	ppaths = PathTemplate(projectname, seqname, shotname)
+	return ppaths._ppget(fsc.SHOTDIR)
 
 
 def _test_get_shotdir():

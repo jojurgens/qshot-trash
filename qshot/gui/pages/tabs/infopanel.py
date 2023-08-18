@@ -14,7 +14,7 @@ from qshot import loggers
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
-from qshot.projectpaths import ProjectPaths
+from qshot.filesys.path_template import PathTemplate
 import qshot.sql.helpers as sqh
 LOG = loggers.getLogger(__name__)
 
@@ -157,16 +157,17 @@ def getMovie(entity):
 		try:
 			path = vp.movie_path(entity['version_latest'])
 			return path if path.exists() else None
-		except:
+		except Exception as err:
+			qshot.report_exception()
 			# Probably an older project. Deal with later
-			from qshot.projectpaths import PROJECTPATHS_REFACTOR
-			prpaths = ProjectPaths(
-				projectname = entity['projectname'],
-				seqname = entity['code'][:6],
-				shotname = entity['code'][:13], # ok
-				step = entity['version_latest']['step']
-			)
-		return prpaths.movie_shot
+			##from qshot.projectpaths import PROJECTPATHS_REFACTOR
+			##prpaths = PathTemplate(
+			##	projectname = entity['projectname'],
+			##	seqname = entity['code'][:6],
+			##	shotname = entity['code'][:13], # ok
+			##	step = entity['version_latest']['step']
+			##)
+			##return prpaths.movie_shot
 
 class InfoTabs(QtGui.QTabWidget): # removed in 2.7 branch
 	_log = loggers.getLogger(__name__+'.InfoTabs')

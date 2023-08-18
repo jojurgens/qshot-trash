@@ -15,7 +15,7 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import filesys
-import qshot.projectpaths
+import qshot.filesys.path_template
 import qshot.projectpaths.version_path as vp
 from qshot import loggers
 from qshot import api
@@ -392,8 +392,7 @@ class GetShotPath(object):
 	        'shotname': self.shotname,
 	        'projectdir': project['path_root']
 		}
-		qshot.projectpaths.SHOTDIRS
-		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
+		prpaths = qshot.filesys.path_template.PathTemplate(**_prpaths_args)
 
 		if step:
 			if step in ('layout', 'block', 'anim', 'vfx', 'sim'):
@@ -469,7 +468,7 @@ class GetShotPath(object):
 			path = prpaths._ppget(ppk.SHOTDIR)+'/vfx'
 
 		self.whawhawhat = VATT
-		self.projectpaths = prpaths
+##		self.projectpaths = prpaths
 		self.shotpath = path
 		self.VATT = VATT
 

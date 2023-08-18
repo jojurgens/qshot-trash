@@ -1,11 +1,8 @@
 import qshot
 SHOTDIRS = True
 
-from . import projectpaths_template_keys
 from .fix_paths import join_projectdir
 from . import version_path
-
-ProjectPaths = None
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
 	if entity['entity_type']=='Task':
