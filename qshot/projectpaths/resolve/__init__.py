@@ -1,5 +1,4 @@
 from .helpers import ResolvePathError
-#from .project import split_projectdir
 #from .project import resolve_project
 from .version import resolve_version, is_versionnumber, get_versiondata, resolve_version
 

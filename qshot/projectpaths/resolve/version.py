@@ -48,7 +48,6 @@ def _ugly_assetsim_hack():
 
 import qshot.lib.qtemplates as qtp
 from .helpers import ResolvePathError
-from .project import split_projectdir
 
 REGEX_VERSION_NUMBER = r'v\d{3}' # Special thanks to Dyrkorn
 if __name__=='__main__':
@@ -75,7 +74,7 @@ def get_versiondata(path):
 		return [get_versiondata(p) for p in path]
 
 	path = qtp.normpath(path)
-	projectsplit = split_projectdir(path, return_data=True)
+	projectsplit = qtp.resolve.split_projectdir(path, return_data=True)
 	data = projectsplit.copy()
 
 	tokens = data['remain'].split('/')

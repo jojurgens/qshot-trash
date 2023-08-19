@@ -177,8 +177,8 @@ def split_asset_root(path):
 	  'char/fisk'
 	  ['N:/knutsen/asset', 'char/fisk']
 	  """
-
-	pathx = resolve2022.split_projectdir(path)
+	from qshot.lib.qtemplates.resolve import split_projectdir
+	pathx = split_projectdir(path)
 	if pathx[1].lower().startswith('asset/'):
 		return [Path(pathx[0], 'asset'), pathx[1][6:]]
 	elif pathx[1].lower().startswith('assets/'):
@@ -217,9 +217,6 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 	"""
 	from qshot.config.tasks import get_steps, get_steps_all
 	projectname = projectname or _r2_project(path)
-
-##	steps = [get_steps('Asset', projectname) if project_steps_only\
-##	         else get_steps_all()]
 	steps = get_steps('Asset', projectname)
 	xpath = split_asset_root(path)[1]
 	for x in reversed(xpath.split('/')):

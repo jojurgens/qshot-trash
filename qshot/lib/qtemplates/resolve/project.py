@@ -1,10 +1,9 @@
 from __future__ import print_function
 
-
-# if 0:
-# 	from qshot.api import ProjectEntity
+import os, sys
 
 if __name__=='__main__':
+	"""
 	# When running this module directly, run unittests for it and exit
 	import sys
 	folders = __file__.replace('\\', '/').split('/')
@@ -14,6 +13,11 @@ if __name__=='__main__':
 	import test_resolve # type: ignore
 	suite = unittest.TestLoader().loadTestsFromTestCase(test_resolve.TestResolveProject)
 	unittest.TextTestRunner(verbosity=1).run(suite)
+	sys.exit(1)"""
+
+	from qshot.lib.qtemplates.resolve import project # type: ignore
+	project._test_resolve_project()
+	project._test_split_projectdir()
 	sys.exit(1)
 
 from .helpers import normpath, simplify_path
@@ -27,7 +31,7 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	# We use only lowercase for matching, and remove domain name from unc paths,
 	# since its use is rather inconsistent.
 	# ToDo: We curently return the project's original path_root/pathunc instead,
-	#       of what was provided to this function, but we should return the
+	#       of what was provided to this function, but maybe we should return the
 	#       same as what was provided
 	path = simplify_path(path)
 
@@ -95,6 +99,7 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 		return project, is_unc
 	else:
 		return project
+_resolve_project = resolve_project
 
 
 def _split_projectdir(path):
@@ -171,9 +176,6 @@ def split_projectdir(path):
 	data = _split_projectdir(path)
 	return data['root'], data['remain']
 
-# ugly name for internal use, so that spesific usages of this function is easier to find:
-_r3_split_project = lambda *x, **xx: split_projectdir(*x, **xx)
-
 
 def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	# This is the tricky part: We use a lower case version of the path for matching,
@@ -185,6 +187,77 @@ def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	end_length = len(remain_simplified)
 	remain = path[-(end_length-1):]
 	return remain
+
+
+def _test_resolve_project():
+	assert _resolve_project('/storage01.qvisten.no/feature/2021_heltsuper/feature/output'
+							'/cache_anim/q901.0/shots/q901.0_s004.0/main/v001/cache') \
+		   .code == 'heltsuper'
+	assert _resolve_project('/storage01/feature/2021_heltsuper/feature/output'
+							'/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/preview') \
+		   .code == 'heltsuper'
+	assert _resolve_project('N:/heltsuper/feature/asset')                   .code == 'heltsuper'
+	assert _resolve_project(r'\\storage01.qvisten.no\feature\2021_heltsuper\feature') .code == 'heltsuper'
+	assert _resolve_project(r'\\storage01\feature/2021_heltsuper\feature')            .code == 'heltsuper'
+	assert _resolve_project(r'N:\2020_knutsen2\asset')                      .code == 'knutsen2'
+	assert _resolve_project(r'Q:\hunderfossen\2021_dragonride')             .code == 'dragonride'
+	assert _resolve_project(r'K:\aukrust\2020_accellerator')                .code == 'accellerator'
+	assert _resolve_project('P:/wiseguy/2020_partnertrailer')               .code == '2020_partnertrailer'
+	assert _resolve_project('K:/aukrust/2021_tidende')                      .code == '2021_tidende'
+
+	assert _resolve_project('//STORAGE01/feature/2020_kutoppen2')           .code == 'kutoppen2'
+	assert _resolve_project('//STORAGE01.QVISTEN.no/feature/2020_kutoppen2').code == 'kutoppen2'
+
+	multipaths = _resolve_project(['K:/aukrust/2021_tidende',
+								   '//STORAGE01.QVISTEN.no/feature/2020_kutoppen2'])
+	assert [pr.code for pr in multipaths] == ['2021_tidende', 'kutoppen2']
+
+	prj_api = _resolve_project('N:/heltsuper/feature/', entity=True)
+	prj_sqa = _resolve_project('N:/heltsuper/feature/', sqlalchemy=True)
+
+	assert str(prj_api).startswith('<ProjectEntity')
+	assert str(prj_sqa).startswith('Project(')
+
+
+def _test_split_projectdir():
+	split_projectdir(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png") \
+		== ('N:/kardemommeby/feature',
+			'output/cache_anim/q007.0/shots/q007.0_s003.0/v001/preview/q007.0_s003.0_cache_anim_v001.03021.png')
+
+	assert split_projectdir(r'\\storage01\feature/2021_heltsuper\feature/foo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'foo')
+	assert split_projectdir(r'\\storage01.qvisten.no\feature/2021_heltsuper\feature/fOo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'fOo')
+
+	assert split_projectdir(r'N:\2020_knutsen2\\Assets/fooBar') \
+		   == ('N:/2020_knutsen2', 'Assets/fooBar')
+	assert split_projectdir(r'Q:\hunderfossen\2021_dragonride/foo') \
+		   == ('Q:/hunderfossen/2021_dragonride', 'foo')
+	assert split_projectdir(r'K:\aukrust\2020_accellerator/output/foo') \
+		   == ('K:/aukrust/2020_accellerator', 'output/foo')
+	assert split_projectdir('P:/creative_outpost/2020_for_our_air') \
+		   == ('P:/creative_outpost/2020_for_our_air', '')
+	assert split_projectdir('P:/wiseguy/2020_partnertrailer/asset') \
+		   == ('P:/wiseguy/2020_partnertrailer', 'asset')
+	assert split_projectdir(r'k:\aukrust\2021_TIDENDE/asset') \
+		   == ('K:/aukrust/2021_tidende', 'asset')
+	assert split_projectdir(r'K:\aukrust\2021_tidende/') \
+		   == ('K:/aukrust/2021_tidende', '')
+	assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
+
+	# and NOW the tricky part
+	assert split_projectdir(r'k:\aukrUst\/2021_TIDENDE/asset/caseSensitivitySucks.ma') \
+		   == ('K:/aukrust/2021_tidende', 'asset/caseSensitivitySucks.ma')
+	assert split_projectdir(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout'
+							r'\q001.5\shots\q001.5_s001.0\Bolle-v001\preview') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature',
+			   'output/layout/q001.5/shots/q001.5_s001.0/Bolle-v001/preview')
+
+	# hm, passing ONLY projectdir as unc without domain, and getting
+	# correct unc root back WITH domain
+	assert split_projectdir(r'\\stOrage/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
 
 if __name__=='__main__':
 	# see top of file

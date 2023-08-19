@@ -67,6 +67,11 @@ def _normpath_old(*tokens):
 	if path.endswith('/'):
 		while path.endswith('/'):
 			path = path[:-1]
+
+	# If first part of path is a driveletter, make it upper case
+	if path[1]==':':
+		path = path[:1].upper() + path[1:]
+
 	return path
 
 
