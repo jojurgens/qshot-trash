@@ -46,8 +46,8 @@ def _ugly_assetsim_hack():
 ##						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
 ##	assert v.code == 'q901.0_s002.0_cache_anim_v001'
 
-
-from .helpers import normpath, ResolvePathError
+import qshot.lib.qtemplates as qtp
+from .helpers import ResolvePathError
 from .project import split_projectdir
 
 REGEX_VERSION_NUMBER = r'v\d{3}' # Special thanks to Dyrkorn
@@ -74,7 +74,7 @@ def get_versiondata(path):
 	if isinstance(path, (list, tuple)):
 		return [get_versiondata(p) for p in path]
 
-	path = normpath(path)
+	path = qtp.normpath(path)
 	projectsplit = split_projectdir(path, return_data=True)
 	data = projectsplit.copy()
 

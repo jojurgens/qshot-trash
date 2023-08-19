@@ -6,31 +6,6 @@ import warnings
 class ResolvePathError(Exception):
 	pass
 
-def normpath(path, fslash=True):
-	# todo: Handle unc paths
-	path = os.path.normpath(path)
-	if path=='.':
-		path = ''
-	if not path:
-		return ''
-
-	if fslash:
-		path = path.replace('\\','/')
-		if path.endswith('/'):
-			path = path[:-1]
-	else:
-		path = path.replace('/','\\')
-		if path.endswith('\\'):
-			path = path[:-1]
-
-	#if first part of path is a driveletter, make it upper case
-	if path[1]==':':
-		path = path[0].upper()+path[1:]
-		
-	# fixme: standardize case for unc paths - \\storage vs \\STORAGE ?	
-	return path
-
-_normpath = normpath # backw compatibility
 
 def simplify_path(path):
 	path = normpath(path)

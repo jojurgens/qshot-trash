@@ -20,6 +20,7 @@ import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
 from . import db
+import qshot.lib.qtemplates as qtp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -624,8 +625,6 @@ class ProjectCache2(object):
 	@classmethod
 	def _fetch(cls):
 		from .find import _fnd
-
-		from qshot.projectpaths.resolve import normpath
 		tm = time.time()
 		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
 		projects.execute()
@@ -636,11 +635,11 @@ class ProjectCache2(object):
 		cls._by_id = {pr.id: pr for pr in projects}
 		cls._by_fm = {pr.fm: pr for pr in projects if pr.fm}
 		cls._by_projectdir = {
-			normpath(pr.path_root): pr
+			qtp._normpath(pr.path_root): pr
 			for pr in projects if pr.path_root
 		}
 		cls._by_pathunc = {
-			normpath(pr.path_unc): pr
+			qtp._normpath(pr.path_unc): pr
 			for pr in projects if pr.path_unc
 		}
 		cls.active_projects = [

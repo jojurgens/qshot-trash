@@ -16,11 +16,11 @@ import os
 import qshot
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
+import qshot.lib.qtemplates as qtp
 from qshot import loggers
 from . import Path
 from . import pathstr
 from . import FILETYPES_IMAGE
-import qshot.projectpaths.resolve as respath
 
 
 MINIMUM_LENGTH = 12
@@ -131,9 +131,9 @@ class FileSequence(object):
 		path_full = ''.join([base, num, ext])
 
 		# now let's try with the funky new path resolver and actually make it work!
-		self.path_root, self.path_base = respath.split_projectdir(path_full)
-		self.path_full = respath.normpath(path_full)
-		_test_path_full = respath.normpath('%s/%s' % (self.path_root, self.path_base))
+		self.path_root, self.path_base = qtp.resolve.split_projectdir(path_full)
+		self.path_full = qtp._normpath(path_full)
+		_test_path_full = qtp._normpath('%s/%s' % (self.path_root, self.path_base))
 		if self.path_full != _test_path_full:
 			payload_data = {
 				'path_full_1': path_full,

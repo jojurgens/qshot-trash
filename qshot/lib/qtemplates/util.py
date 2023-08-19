@@ -11,49 +11,50 @@ def is_win():
 	return os.name == 'nt'
 
 
-# def normpath(*tokens):
-# 	r"""
-# 	``os.path.normpath`` on steroids. Converts backslash to forward slash, and
-# 	handles  lists of arguments where other elements than the first one start
-# 	with a slash. ::
+def _normpath_old(*tokens):
+	r"""
+	``os.path.normpath`` on steroids. Converts backslash to forward slash, and
+	handles  lists of arguments where other elements than the first one start
+	with a slash. ::
 
-# 	  >>> normpath(r'S:\hello')
-# 	  'S:/hello'
-# 	  >>> normpath('/home/foo', '//bar')
-# 	  '/home/foo/bar'
-# 	  >>> normpath('//server\\foo', '//bar')
-# 	  '//server/foo/bar'
-# 	  >>> normpath('/foo//', '/bar///')
-# 	  '/foo/bar'
-# 	"""
-# 	# FixMe: this overlaps with similar functionality in qtemplates.resolve
-# 	tokens = list(tokens)
-# 	for i, tok in enumerate(tokens):
-# 		tok = tok.replace('\\', '/')
-# 		if i > 0:
-# 			if tok.startswith('/'):
-# 				while tok.startswith('/'):
-# 					tok = tok[1:]
-# 				tokens[i] = tok
+	  >>> normpath(r'S:\hello')
+	  'S:/hello'
+	  >>> normpath('/home/foo', '//bar')
+	  '/home/foo/bar'
+	  >>> normpath('//server\\foo', '//bar')
+	  '//server/foo/bar'
+	  >>> normpath('/foo//', '/bar///')
+	  '/foo/bar'
+	"""
+	# FixMe: this overlaps with similar functionality in qtemplates.resolve
+	tokens = list(tokens)
+	for i, tok in enumerate(tokens):
+		tok = tok.replace('\\', '/')
+		if i > 0:
+			if tok.startswith('/'):
+				while tok.startswith('/'):
+					tok = tok[1:]
+				tokens[i] = tok
 
-# 	path = os.path.join(*tokens)
+	path = os.path.join(*tokens)
 
-# 	path = os.path.normpath(path)
-# 	path = path.replace('\\','/')
-# 	if path.endswith('/'):
-# 		while path.endswith('/'):
-# 			path = path[:-1]
-# 	return path
+	path = os.path.normpath(path)
+	path = path.replace('\\','/')
+	if path.endswith('/'):
+		while path.endswith('/'):
+			path = path[:-1]
+	return path
 
 
 def normpath(path, fslash=True): # type: (str, bool) -> str
+	_orig_path = path
 	path = u'{}'.format(path)
 	path = os.path.normpath(path)
 
 	if not path or path == '.':
 		return ''
 
-	if fslash or not is_win():
+	if fslash or os.name!='nt':
 		path = path.replace('\\', '/')
 		path = path.rstrip('/')
 	else:
@@ -64,12 +65,17 @@ def normpath(path, fslash=True): # type: (str, bool) -> str
 		path = path[:1].upper() + path[1:]
 
 	# If first part is a double slash and we're not on Windows, remove one of them
-	elif path.startswith('//') and not is_win():
+	elif path.startswith('//') and os.name!='nt':
 		path = path[1:]
 
 	# FIXME: standardize case for unc paths - \\storage vs \\STORAGE ?
-	return path
+	if 'dev' in __file__.lower():
+		if path != _normpath_old(_orig_path):
+			from qshot import RAISE_HELL
+			RAISE_HELL('normpath mismatch')
 
+	return path
+_normpath = normpath # use this alias to make it easier to locate usages in the code
 
 def relative_path(projectdir, path):
 	r"""

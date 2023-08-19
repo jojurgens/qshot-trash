@@ -14,7 +14,8 @@ if __name__=='__main__':
 	project._test_split_projectdir()
 	sys.exit(1)
 
-from .helpers import ResolvePathError, normpath, simplify_path
+import qshot.lib.qtemplates as qtp
+from .helpers import ResolvePathError, simplify_path
 
 def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	if isinstance(path, (list, tuple)):
@@ -109,7 +110,7 @@ def split_projectdir(path, return_data=False):
 	# FIXME:
 	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed.
 	# The remainder of the path is returned lowercase.
-	path = normpath(path)
+	path = qtp.normpath(path)
 	path_simplified = simplify_path(path)
 	if 'rendertemp' in path or 'temp-storage' in path:
 		# _ugly_assetsim_hack()

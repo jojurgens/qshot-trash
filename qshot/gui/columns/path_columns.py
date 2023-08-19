@@ -6,7 +6,8 @@ from qshot.qt import QtGui
 import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot import qgrid
-from qshot.projectpaths.resolve_path_old import _normpath
+import qshot.lib.qtemplates as qtp
+
 
 
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -107,7 +108,7 @@ class PathColumn(qgrid.columns.Column):
 
 		projectdir = (rowData['path_root'] if rowData['entity_type']=='Project'
 					  else rowData['project']['path_root']).replace('\\', '/')
-		path = _normpath(value).replace(projectdir+'/', '')
+		path = qtp._normpath(value).replace(projectdir+'/', '')
 		return True, path, ''
 
 class AssetPathMenu(PathContextMenu):

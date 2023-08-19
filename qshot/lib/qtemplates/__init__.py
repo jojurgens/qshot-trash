@@ -35,3 +35,4 @@ from . import util
 
 from .template import get, _get_value
 from .template_load import get_template
+from .util import normpath, _normpath
