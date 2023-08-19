@@ -360,9 +360,10 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		if not v['path_movie_resolved'] and v['_filetypes']=='mov':
 			if not project:
 				project = projectcache.get(v['project_id'])
-			from qshot.projectpaths.fix_paths import join_projectdir
-			v['path_movie_resolved'] = join_projectdir(project['path_root'],
-													   v['path_base'])
+			import  qshot.lib.qtemplates as qtp
+			v['path_movie_resolved'] = qtp.join_rootdir(
+				project['path_root'],  v['path_base']
+			)
 			if '%s' in v['path_movie_resolved']:
 				v['path_movie_resolved'] = v['path_movie_resolved'] % 'mov'
 

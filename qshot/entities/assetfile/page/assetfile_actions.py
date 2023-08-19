@@ -5,6 +5,7 @@ import qshot.api._base as api
 import qshot.api._base as api_base
 import qshot.sql.model as m
 import qshot.projectpaths.fix_paths as fix_paths
+import qshot.lib.qtemplates as qtp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -45,7 +46,7 @@ def open_sourcefile(entities, parentdir=False, widget=None):
 		else:
 			# try to use original file, else cache
 			sourcepath = Path(ent['path_origin'])
-			sourcepath = Path(fix_paths.join_projectdir(ent['project'], sourcepath))
+			sourcepath = Path(qtp.join_rootdir(ent['project']['path_root'], sourcepath))
 			cachepath = Path(ent['path'])
 
 			if sourcepath.exists():

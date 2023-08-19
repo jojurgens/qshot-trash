@@ -1,7 +1,7 @@
 from __future__ import print_function
 import qshot
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
-from qshot.projectpaths.fix_paths import join_projectdir
+import  qshot.lib.qtemplates as qtp
 import qshot.projectpaths.version_path as vpath
 from qshot.sql.helpers import json_decode
 
@@ -14,8 +14,10 @@ def add_shot_2021(shot, version, options):
 		# Skip shots whose status has been set to Omit
 		return
 
-	sourcepath = join_projectdir(shot['project']['path_root'],
-								 version['path_base'])
+	sourcepath = qtp.join_rootdir(
+		shot['project']['path_root'],
+		version['path_base']
+	)
 	ext = 'png' if 'png' in version['_filetypes'] else 'jpg'
 	source = _SourcePath(sourcepath.replace('.%s', '.'+ext), 'add_shot_2021')
 
@@ -33,10 +35,13 @@ def add_shot_2021(shot, version, options):
 	meta['head'],           meta['tail']                 = version['head'],        version['tail']
 
 	if qshot._SHOTS_USE_VERSION_AUDIO and version['audio']:
-		audio = join_projectdir(shot['project']['path_root'], version['audio'])
+		audio = qtp.join_rootdir(shot['project']['path_root'], version['audio'])
 		audio = _AudioPath(audio, 'add_shot_2021-version-audio')
 	elif shot['audio']:
-		audio = join_projectdir(shot['project']['path_root'], shot['audio'])
+		audio = qtp.join_rootdir(
+			shot['project']['path_root'],
+			shot['audio']
+		)
 		audio = _AudioPath(audio, 'add_shot_2021-shot-audio')
 	else:
 		audio = _AudioPath('', 'add_shot_2021-no-audio')
@@ -116,7 +121,7 @@ def _animatic_shot_2021(e, version):
 		    'cut_out': version['source_out'],
 		    'source':  matic_imq,
 		    'hello-get_playlist_from'+'_shotlist': '_animatic_shot_2021',
-		    'audio': _AudioPath(join_projectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
+		    'audio': _AudioPath(join_proj ectdir(e['project']['path_root'], e['audio']), 'ldjklwejw'),
 		    #'audio_offset_frames': _AudioOffset(version['source_in'] * -1, 'ldjklwejw'),
 		    'audio_offset_frames': _AudioOffset(0, 'ldjklwejw'),
 		}

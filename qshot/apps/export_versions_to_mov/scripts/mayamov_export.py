@@ -1,7 +1,7 @@
 from __future__ import print_function
 import sys
 from qshot import api, Path
-import qshot.projectpaths.fix_paths as fp
+import qshot.lib.qtemplates as qtp
 import qshot.projectpaths.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes
 from qshot.qsix import basestring
@@ -147,7 +147,7 @@ def run(ids):
 			print('no movie ', path_movie)
 			continue
 
-		sourcepath = fp.join_projectdir(v['project']['path_root'], path_movie)
+		sourcepath = qtp.join_rootdir(v['project']['path_root'], path_movie)
 		if sourcepath.replace('dnxhd', 'maya').exists():
 			sourcepath = sourcepath.replace('dnxhd', 'maya')
 		outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)

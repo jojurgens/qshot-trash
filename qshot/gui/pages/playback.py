@@ -26,6 +26,7 @@ import qshot.gui.menus
 import qshot.gui.tooltips
 import qshot.sm
 from qshot import loggers
+import qshot.lib.qtemplates as qtp
 LOG = loggers.getLogger(__name__)
 
 class PlaybackMixin(object):
@@ -93,7 +94,7 @@ class PlaybackMixin(object):
 								order_by='newest', limit=1)[0]
 
 		path = Path(version.path_root, version.path_base % 'mov')
-		path = Path(fix_paths.join_projectdir(version['project']['path_root'], path))
+		path = Path(qtp.join_rootdir(version['project']['path_root'], path))
 
 		if not Path(path).exists():
 			path = path.replace('_mjpeg', '_h264') # screw it - some kardemomme thing

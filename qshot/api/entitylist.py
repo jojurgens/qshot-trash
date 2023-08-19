@@ -541,9 +541,10 @@ class VersionList(EntityList):
 
 			if not row['path_movie_resolved'] and row['_filetypes']=='mov':
 				# fuuuuuck HES q702.0
-				from qshot.projectpaths.fix_paths import join_projectdir
-				row['path_movie_resolved'] = join_projectdir(row['project']['path_root'],
-															 row['path_base'])
+				import qshot.lib.qtemplates as qtp
+				row['path_movie_resolved'] = qtp.join_rootdir(
+					row['project']['path_root'], row['path_base']
+				)
 				if '%s' in row['path_movie_resolved']:
 					row['path_movie_resolved'] = row['path_movie_resolved'] % 'mov'
 		return data

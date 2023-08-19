@@ -49,14 +49,14 @@ def Assetfile_injectValue(self, columnName, entities):
 
 from qshot import Path
 def resolve_gallery_path(entity, check_exists=True, use_cache=True):
-	import qshot.projectpaths.fix_paths as fix_paths
+	import qshot.lib.qtemplates as qtp
 	exists = None
 	first, second = ('path', 'path_origin') if use_cache else ('path_origin', 'path')
 
-	path = fix_paths.join_projectdir(entity['project'], entity[first])
+	path = qtp.join_rootdir(entity['project']['path_root'], entity[first])
 	if check_exists:
 		if not Path(path).exists():
-			path = fix_paths.join_projectdir(entity['project'], entity[second])
+			path = qtp.join_rootdir(entity['project']['path_root'], entity[second])
 			if not Path(path).exists():
 				exists = False
 		else:
@@ -89,7 +89,7 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 	import subprocess
 	from qshot import Path
 	import qshot.config.environment as qenv
-	import qshot.projectpaths.fix_paths as fix_paths
+	import qshot.lib.qtemplates as qtp
 
 	path = Path(entity['path'])
 
@@ -101,7 +101,7 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 	elif rv or str(entity['format']) == 'imseq':
 		rv = qenv.get_rv()
 		if str(entity['format']) == 'imseq':
-			path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+			path = qtp.join_rootdir(entity['project']['path_root'], entity['path_origin'])
 		if Path(path).exists():
 			if str(entity['format']) == 'imseq':
 				path = Path(path).splitnum('%', join=True)
@@ -116,7 +116,7 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 			if not entity['path_origin']:
 				return 'missing', path
 
-			path = Path(fix_paths.join_projectdir(entity['project'], entity['path_origin']))
+			path = Path(qtp.join_rootdir(entity['project']['path_root'], entity['path_origin']))
 			if not path.exists():
 				return 'missing', path
 

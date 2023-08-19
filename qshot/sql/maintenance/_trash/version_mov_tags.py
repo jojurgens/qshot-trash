@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 fromtimestamp = datetime.fromtimestamp
 from qshot.sql.model import Version
 import qshot.projectpaths.version_path as vp
-from qshot.projectpaths.fix_paths import join_projectdir
+import  qshot.lib.qtemplates as qtp
 
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
@@ -33,7 +33,7 @@ def remove_deleted_movies(versions, commit=True):
 	changes = 0
 	for v in versions:
 		if v.path_movie:
-			movie   = join_projectdir(v.project.path_root, v.path_movie)
+			movie   = qtp.join_rootdir(v.project.path_root, v.path_movie)
 			if movie and not movie.exists():
 				print('Movie gone: %s' % movie.bslash)
 				v.movie_date = None
@@ -96,7 +96,7 @@ def set_proxy_date(versions):
 		elif v.path_base and v._filetypes=='mov':
 			print('path base is mov 2')
 
-		proxy = join_projectdir(v.project.path_root, v.path_base)
+		proxy = qtp.join_rootdir(v.project.path_root, v.path_base)
 		renderdir = proxy.parent
 
 		if not renderdir.exists():
@@ -141,7 +141,7 @@ def check_movs(versions):
 		if not v.path_movie:
 			continue
 		# any movs
-		movie   = join_projectdir(v.project.path_root, v.path_movie)
+		movie   = qtp.join_rootdir(v.project.path_root, v.path_movie)
 		if not movie.exists():
 			add_tag(v, t.MOVIE_MISSING)
 
@@ -159,7 +159,7 @@ def check_movs(versions):
 		#		v.movie_date = None
 		#		v.movie_outdated = None
 		#else:
-		mov = join_projectdir(v.project.path_root, v.path_movie)
+		mov = qtp.join_rootdir(v.project.path_root, v.path_movie)
 		movdate = round_seconds(mov.modified().datetime)
 		version_movdate = round_seconds(v.movie_date) if v.movie_date else None
 		if 'dnxhd' in v.path_movie:

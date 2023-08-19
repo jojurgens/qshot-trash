@@ -1,7 +1,6 @@
 import qshot
 SHOTDIRS = True
 
-from .fix_paths import join_projectdir
 from . import version_path
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):

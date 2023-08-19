@@ -10,7 +10,7 @@ from qshot.lib.qpath import pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
-import qshot.projectpaths.fix_paths as fix_paths
+import qshot.lib.qtemplates as qtp
 from qshot.qgrid import constants as qgconst
 from qshot import loggers
 import qshot.entities.project.form.project_form as project_form
@@ -127,7 +127,7 @@ class Page(entity_page.EntityPage):
 					'No %s has been registered for this project' % what
 				)
 				return
-			thing = Path(fix_paths.join_projectdir(entity['path_root'], thing))
+			thing = Path(qtp.join_rootdir(entity['path_root'], thing))
 
 			if what=='movie' and '#' in thing or thing.endswith('.rv'):
 				if '#' not in thing:
