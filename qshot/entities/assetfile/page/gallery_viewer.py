@@ -50,13 +50,14 @@ class GalleryViewer(mediaviewer.MediaViewer):
 		self.__log.debug('')
 		self._debug_info()
 		import qshot.scratch
-		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
-		                                                force_external_app=True)
-		if launch=='missing':
-			import qshot.gui.widgets.filepath_widgets as filepath_widgets
-			filepath_widgets.show_missing_file_warning(self, path,
-			                                           self.currentEntity['format'],
-			                                           showing_cache=False)
+		from qshot.filesys.launch_files import launch_galleryfile
+		launch, path = launch_galleryfile(
+			self.currentEntity,
+			rv=rv,
+			force_external_app=True,
+			parent_widget=self.widget,
+			show_warning=True
+		)
 
 	def _debug_info(self):
 		errlog = super(GalleryViewer, self)._debug_info()

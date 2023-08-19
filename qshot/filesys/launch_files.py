@@ -145,3 +145,59 @@ def assetsim_houdini(which_houdini, shot, parent=None):
 		mod = f.modified()
 		if (datetime.now() - mod.datetime).seconds > 300:
 			f.remove()
+
+
+def launch_galleryfile(entity, force_external_app=False, rv=False,
+					   parent_widget=None, show_gui_warning=False):
+	# Only used by gallery
+	import os
+	import subprocess
+	from qshot import Path
+	import qshot.config.environment as qenv
+	import qshot.lib.qtemplates as qtp
+
+	path = Path(entity['path'])
+
+	if path.ext2.lower()=='rv':
+		cmd = 'start "C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" %s' % path
+		os.system(cmd)
+		return 'launched', path
+
+	elif rv or str(entity['format']) == 'imseq':
+		rv = qenv.get_rv()
+		if str(entity['format']) == 'imseq':
+			path = qtp.join_rootdir(entity['project']['path_root'], entity['path_origin'])
+		if Path(path).exists():
+			if str(entity['format']) == 'imseq':
+				path = Path(path).splitnum('%', join=True)
+			subprocess.Popen('"%s" "%s"' % (rv, path))
+			return 'launched', path
+		else:
+			if show_gui_warning and parent_widget:
+				from qshot.gui.widgets import filepath_widgets
+				filepath_widgets.show_missing_file_warning(
+					parent = parent_widget,
+					path = path,
+					what = entity['format'],
+					showing_cache = False
+				)
+			return 'missing', path
+
+	elif entity['format'] == 'movie' and force_external_app:
+		if not path.exists():
+			if not entity['path_origin']:
+				return 'missing', path
+
+			path = Path(qtp.join_rootdir(entity['project'], entity['path_origin']))
+			if not path.exists():
+				return 'missing', path
+
+		import qshot.actions.run_script as acrun
+		acrun.play_in_vlc(path)
+		return True, path
+
+	elif force_external_app:
+		os.startfile(path)
+		return True, path
+
+	return False, path

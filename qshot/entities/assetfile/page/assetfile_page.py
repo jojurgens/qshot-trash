@@ -242,7 +242,6 @@ class Page(entity_page.EntityPage):
 				lambda currSelection: self.showViewer(currSelection, newWindow=True))
 
 	def onDoubleClicked(self, view, index):
-		from qshot import Path
 		if self.pageGrid.viewManager.currentViewType == 'gridView':
 			# dont show ImageViewer when double clicking editable cells
 			col = index.internalPointer().columnConfig(index)
@@ -251,19 +250,18 @@ class Page(entity_page.EntityPage):
 
 		self._log.debug('%i/%i' % (index.row(),index.column()))
 		currSelection = self._pageSelectedEntities()
-		sel = currSelection[0]
+		entity = currSelection[0]
 
-		import qshot.scratch
-
-		launch, path = qshot.scratch.openFileComand2016(sel, force_external_app=False)
-		if launch=='missing':
-			filepath_widgets.show_missing_file_warning(self.widget, path,
-			                                           sel['format'], showing_cache=False)
-			return
-		elif launch:
-			return
-
-		self.showViewer(currSelection)
+		if Path(entity['path']).ext2.lower()=='rv' or entity['format'] == 'imseq':
+			from qshot.filesys.launch_files import launch_galleryfile
+			launch_galleryfile(
+				entity = currSelection[0],
+				force_external_app = False,
+				parent_widget = self.widget,
+				show_gui_warning = True
+			)
+		else:
+			self.showViewer(currSelection)
 
 	def showViewer(self, currSelection, newWindow=False):
 		if isinstance(currSelection, (list, tuple)):
