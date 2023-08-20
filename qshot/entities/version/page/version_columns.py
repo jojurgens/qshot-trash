@@ -407,7 +407,7 @@ def dataSetter_code(item, rowObject, colConfig, rowData):
 	return result
 
 
-import qshot.projectpaths.version_path as vpath
+import qshot.filesys.version_path as vpath
 def dataSetter_pathResolved(item, rowObject, colConfig, rowData):
 	path = vpath.get_path(rowData)
 	return {

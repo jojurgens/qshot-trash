@@ -28,7 +28,7 @@ elif PROJECTPATHS_REFACTOR.use_both:
 
 class ProjectPaths(projectpaths_deprecated.ProjectPathsRefactorHackadoodle):
 	if LOGGING:
-		_log = loggers.getLogger('qshot.projectpaths.ProjectPaths')
+		_log = loggers.getLogger('qshot.filesys.projectpaths.ProjectPaths')
 
 	_cached_projectdirs = {}
 
@@ -319,7 +319,7 @@ if __name__=='__main__':
 	print(ppaths.output.get_version('comp', version=2))
 	print(ppaths.output.get_version('comp', version=2, renderpass='KUK', filetype='esxr'))
 	ppaths.output.get_version('comp', version=2)
-##from qshot.projectpaths import ProjectPaths
+##from qshot.filesys.projectpaths import ProjectPaths
 ##
 ##
 ##

@@ -136,7 +136,7 @@ class InfoPanel(QtGui.QWidget):
 
 
 def getMovie(entity):
-	import qshot.projectpaths.version_path as vp
+	import qshot.filesys.version_path as vp
 	if entity['entity_type']=='Movie':
 		return entity['path_base']
 	elif entity['entity_type']==qshot.constants.DEADLINE_ENTITY_TYPE:
@@ -160,7 +160,7 @@ def getMovie(entity):
 		except Exception as err:
 			qshot.report_exception()
 			# Probably an older project. Deal with later
-			##from qshot.projectpaths import PROJECTPATHS_REFACTOR
+			##from qshot.filesys.projectpaths import PROJECTPATHS_REFACTOR
 			##prpaths = PathTemplate(
 			##	projectname = entity['projectname'],
 			##	seqname = entity['code'][:6],

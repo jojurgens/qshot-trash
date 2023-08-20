@@ -6,7 +6,7 @@ from qshot.qsix import basestring, reload
 
 import qshot
 import qshot.api as qshot_api
-from qshot.projectpaths import resolve
+from qshot.filesys.projectpaths import resolve
 
 if 'qshot' in __file__:
 	from qshot.lib import qdead

@@ -10,7 +10,7 @@ NOW = dt.datetime.now()
 import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
-import qshot.projectpaths.resolve_path2 as res
+import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.helpers as sqh
 from . import db
 from . import _base
@@ -227,7 +227,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 
 		for mov in movs: # match movie to shot by partsing the filename
 			try:
-				shotname = res._resolve_shotname(mov)
+				shotname = resolve_path2._resolve_shotname(mov)
 			except:
 				print('ERROR resolving shotname: %s' % mov)
 				continue

@@ -13,10 +13,10 @@ import _bootstrap
 _bootstrap.unittesting_bootstrap(sqlite=False)
 sys.path.pop(0)
 
-import qshot.projectpaths.resolve_path_old as r1
-import qshot.projectpaths.resolve_path2 as r2
-import qshot.projectpaths.resolve_path_test as rtest
-import qshot.projectpaths.shotpath_test as shot_test
+import qshot.filesys.projectpaths.resolve_path_old as r1
+import qshot.filesys.projectpaths.resolve_path2 as r2
+import qshot.filesys.projectpaths.resolve_path_test as rtest
+import qshot.filesys.projectpaths.shotpath_test as shot_test
 from qshot.lib.qdebug.helpers import run_test
 
 

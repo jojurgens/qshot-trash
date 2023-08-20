@@ -1,5 +1,5 @@
 """
-This module will be deprecated. Try to use qshot.projectpaths.resolve
+This module will be deprecated. Try to use qshot.filesys.projectpaths.resolve
 """
 from __future__ import print_function
 from __future__ import division
@@ -29,7 +29,7 @@ def resolve_path(what, path=''):
 	   >>> resolve_path('shot', 'N:/knutsen/footage/q001.0/shots/s001.0')
 	   's001.0'
 
-	The ``qshot.projectpaths.resolve_path`` module has individual functions with
+	The ``qshot.filesys.projectpaths.resolve_path`` module has individual functions with
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
@@ -42,7 +42,7 @@ def resolve_path(what, path=''):
 		qshot.RAISE_HELL('resolve_project')
 		return qtp.resolve.resolve_project(path)
 	elif what in ('assettype', 'asset_type'):
-		return asset_type(path)
+		return _res2_asset_type(path)
 	elif what == 'asset':
 		return _res2_asset(path)
 	elif what == 'sequence':
@@ -215,7 +215,7 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 	   >>> step.icon
 	   Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\qshot\\step\\model.png')
 	"""
-	from qshot.config.tasks import get_steps, get_steps_all
+	from qshot.config.tasks import get_steps
 	projectname = projectname or _r2_project(path)
 	steps = get_steps('Asset', projectname)
 	xpath = split_asset_root(path)[1]
@@ -225,7 +225,6 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 
 	_handle_error(errors, "Could not extract asset step[from path '%s'" % path)
 	return ''
-_res2_asset_step = asset_step
 
 def _handle_error(level, message):
 	if level=='strict':

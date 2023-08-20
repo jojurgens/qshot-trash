@@ -5,7 +5,7 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.lib.helpers as h
 from qshot.qt.mediaviewer.vlc import PlayerWidget
 #import qshot.qt.mediaviewer.vlc.quickplay_scratch as scratch
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 
 
 _SHOW_TOOLBAR = True

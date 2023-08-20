@@ -15,7 +15,7 @@ import qdead
 import qdead.api.query
 import qdead.qshot_util
 import qshot.api as qshot_api
-from qshot.projectpaths import resolve
+from qshot.filesys.projectpaths import resolve
 
 LOG = logging.getLogger('qdead.event_handler')
 

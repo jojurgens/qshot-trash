@@ -14,8 +14,6 @@ if __name__=='__main__':
 
 from qshot import api, Path
 from qshot.qsix import unicode, range2
-import qshot.projectpaths.fix_paths as fp
-import qshot.projectpaths.version_path as vp
 
 def renumber_frames(v, files, target_date):
 	#if not len(files)==v.length:

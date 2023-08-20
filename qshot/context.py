@@ -304,7 +304,7 @@ class Context(object):
 			return self._projectpaths
 		if self.entity_type=='Asset':
 			qshot.RAISE_HELL('Deprecated path function')
-			#import qshot.projectpaths.asset-path_old as asspath
+			#import qshot.filesys.projectpaths.asset-path_old as asspath
 			#self._projectpaths = asspath.assetdir(self.project, self.entity,
 			#                               self.step, db=True)
 
@@ -361,20 +361,20 @@ def _handle_error(message, error_level='strict'):
 """
 def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
-	import qshot.projectpaths.resolve_path2 as resolve
+	import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 	from qshot.api import _fnd, find_one
 
 	project = qtp.resolve.resolve_project(path)
 
-	if resolve.is_asset(path):
+	if resolve_path2.is_asset(path):
 		entity_type = 'Asset'
-		entity = resolve._res2_asset(path)
-	elif resolve.is_shot(path):
+		entity = resolve_path2._res2_asset(path)
+	elif resolve_path2.is_shot(path):
 		entity_type = 'Shot'
-		entity = resolve._resolve_shot(path)
-	elif resolve.is_sequence(path):
+		entity = resolve_path2._resolve_shot(path)
+	elif resolve_path2.is_sequence(path):
 		entity_type = 'Sequence'
-		entity = resolve._resolve_sequence(path)
+		entity = resolve_path2._resolve_sequence(path)
 	else:
 		# todo: what about versions, tasks, etc?
 		if tasks:
@@ -393,7 +393,7 @@ def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False,
 
 	if entity_type == 'Asset':
 		if step or tasks:
-			step2 = resolve._res2_asset_step(path, project, errors=errors)
+			step2 = resolve_path2.asset_step(path, project, errors=errors)
 		else:
 			step2 = ''
 

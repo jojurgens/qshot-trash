@@ -236,7 +236,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		self._log.debug("Version._set_duration(%s, %s) >  %s" % (source_in, source_out, self.length))
 
 	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
-		import qshot.projectpaths.version_path as version_path
+		import qshot.filesys.version_path as version_path
 		return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
 									 insert_framenumber=insert_framenumber)
 	_path2022 = path
@@ -285,7 +285,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			return Path(path).parent or ''
 
 	def extract(self, extract_thumbnails=True):
-		import qshot.projectpaths.version_path as vpath
+		import qshot.filesys.version_path as vpath
 		data = super(Version, self).extract(extract_thumbnails)
 		data.update({
 			'path_fullres': vpath.get_path(self, fullres=True),

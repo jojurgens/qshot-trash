@@ -15,7 +15,6 @@ import time
 import qshot
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
-import qshot.entities.version.model as vmodel
 from .entitylist_base import EntityList, Entity
 from qshot.sql.helpers import json_decode
 from . import find as _find
@@ -260,7 +259,7 @@ class SequenceEntity(Entity, _TaskMixin, _ShotParentMixin):
 	def _seqpaths(self):
 		qshot.RAISE_HELL('seqpath')
 		if not getattr(self, '_paths', None):
-			import qshot.projectpaths.shotpath as shotpath
+			import qshot.filesys.projectpaths.shotpath as shotpath
 			project = self.project
 			self._paths = shotpath.SeqPath(projectname = project['code'],
 			                               code = self['code'])
@@ -455,9 +454,11 @@ class VersionEntity(Entity):
 	#@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False, insert_framenumber=False):
 		try:
-			import qshot.projectpaths.version_path as version_path
-			return version_path.get_path(self, fullres=fullres, splitroot=splitroot,
-										 insert_framenumber=insert_framenumber)
+			from qshot.filesys import version_path
+			return version_path.get_path(
+				self, fullres=fullres, splitroot=splitroot,
+				insert_framenumber=insert_framenumber
+			)
 		except Exception as err:
 			return repr(err)
 	_path2022 = path
@@ -517,7 +518,7 @@ class VersionList(EntityList):
 		EntityList.__init__(self, *args, **kwargs)
 
 	def _add_more_data(self, row):
-		import qshot.projectpaths.version_path as _vpath
+		import qshot.filesys.version_path as _vpath
 
 		data = {
 			'entity_type': self.entity_type,

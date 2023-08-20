@@ -100,8 +100,6 @@ def submit_deadline(sessionfile, output, jobname='',
 					codec='h264', width=None, height=None, fps=FPS_DEFAULT,
 					 dry_run=False, **swallow):
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
-	#if not output:
-	#	import qshot.projectpaths.movie
 	jobname = jobname or Path(output).stem
 
 	job = jobtypes.submit_rvio_job(jobname, sessionfile, output, 1, 1,

@@ -668,7 +668,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if not selected:
 			return
 		entity = selected[0]
-		import qshot.projectpaths.version_path as vp
+		import qshot.filesys.version_path as vp
 		try:
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
 		except:

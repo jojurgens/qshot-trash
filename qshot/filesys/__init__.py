@@ -10,7 +10,7 @@ if 0:
 	# it really is fucking madness
 	# this is just a reminder of stuff we want to refactor, merge or move
 
-	# Helpert  functions that - more or less - iuse the correct functions to get paths
+	# Helpert  functions that - more or less - use the correct functions to get paths
 	from qshot.gui.pages.tabs.infopanel import getMovie
 	from qshot.gui.explorer.explorer_widget_scratch import GetShotPath, set_shot_sm
 
@@ -18,3 +18,7 @@ if 0:
 	from qshot.gui.explorer.explorer_widget_scratch import set_sequence
 	from qshot.filesys.create_files import _get_maya_seqfile_paths
 	from qshot.editorial.import_edit.paths import EditPaths; EditPaths.main
+
+	# resolvers
+	from qshot.gui.create_asset import resolve_asset_from_path
+

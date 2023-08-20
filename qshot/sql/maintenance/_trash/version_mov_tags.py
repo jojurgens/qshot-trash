@@ -6,7 +6,7 @@ from qshot.lib.qpath._scandir.scandir import scandir
 from datetime import datetime, timedelta
 fromtimestamp = datetime.fromtimestamp
 from qshot.sql.model import Version
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 import  qshot.lib.qtemplates as qtp
 
 import qshot.sql.events

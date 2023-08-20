@@ -10,7 +10,6 @@ import qshot.config.dbconfig as dconf
 import qshot.lib.helpers as h
 from qshot.lib.qpath import pathstr
 import qshot.config as CONFIG
-from qshot.projectpaths.fix_paths import join_projectdir
 from qshot.config.tasks.status import STATUSES
 
 

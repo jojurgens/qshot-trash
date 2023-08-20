@@ -2,7 +2,7 @@ from __future__ import print_function
 import qshot
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import  qshot.lib.qtemplates as qtp
-import qshot.projectpaths.version_path as vpath
+import qshot.filesys.version_path as vpath
 from qshot.sql.helpers import json_decode
 
 def add_shot_2021(shot, version, options):

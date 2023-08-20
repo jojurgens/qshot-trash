@@ -9,13 +9,13 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def extract_path(version, fullres=False, movie=None,
-			 splitroot = False,
-			 take_proxy ='1k',
-			 take_fullres = 'jpg',
-			 check_exists = False,
-			 compatibility = False,
-			 insert_framenumber = False,
-			 get_editorial_movs = False):
+				 splitroot = False,
+				 take_proxy ='1k',
+				 take_fullres = 'jpg',
+				 check_exists = False,
+				 compatibility = False,
+				 insert_framenumber = False,
+				 get_editorial_movs = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
 	folder, or the version's ``path_root value when it has been set.

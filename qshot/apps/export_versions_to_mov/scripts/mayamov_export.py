@@ -2,7 +2,7 @@ from __future__ import print_function
 import sys
 from qshot import api, Path
 import qshot.lib.qtemplates as qtp
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes
 from qshot.qsix import basestring
 

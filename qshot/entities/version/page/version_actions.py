@@ -66,7 +66,7 @@ def submit_denoise(widget, versions, five_k=False, force=False):
 
 
 def rv_compare(widget, what):
-	import qshot.projectpaths.version_path as vp
+	import qshot.filesys.version_path as vp
 	slected = widget.selectedEntities()
 	from qshot.sql.model import Version
 	versions = Version.find(Version.id.in_([x['id'] for x in slected]))

@@ -11,7 +11,7 @@ import qshot.icons2 as qicons2
 from qshot import Path
 import qshot.config as CONFIG
 from qshot import loggers
-import qshot.projectpaths
+import qshot.filesys.projectpaths
 
 import qshot.gui.explorer as ex
 import qshot.gui.explorer.explorer_widget_scratch as scratch

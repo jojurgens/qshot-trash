@@ -182,7 +182,7 @@ def __test_multiversion():
 
 """
 MAYA:
-import qshot.projectpaths.work.published_files_3 as pub3
+import qshot.filesys.projectpaths.work.published_files_3 as pub3
 pub3.test_singleversion()
 import qshot.apps.published as pub
 gggui = pub.gui()

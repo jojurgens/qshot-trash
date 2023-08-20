@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
-import qshot.projectpaths.fix_paths as fix_paths
+import qshot.filesys.projectpaths.fix_paths as fix_paths
 
 
 class ChangePathsAction(object):

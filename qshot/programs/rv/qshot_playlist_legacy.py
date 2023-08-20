@@ -11,8 +11,7 @@ from __future__ import print_function
 import qshot
 from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
-import qshot.projectpaths.version_path as version_path
-from qshot.projectpaths.fix_paths import join_projectdir
+import qshot.filesys.version_path as version_path
 import qshot.programs.rv.qshot_playlist_2021 as fuck
 
 LOG = loggers.getLogger(__name__)

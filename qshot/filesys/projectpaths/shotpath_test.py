@@ -1,5 +1,5 @@
 from __future__ import print_function
-from qshot.projectpaths.shotpath import *
+from qshot.filesys.projectpaths.shotpath import *
 STEPS = ('block', 'cache_anim', 'assetsim', 'render', 'comp')
 
 def _shotpath_caller(steps, func, func_tpl, args, relative=False, unc=False):

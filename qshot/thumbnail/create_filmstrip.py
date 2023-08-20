@@ -24,7 +24,7 @@ from qshot import PRINT
 import qshot.api as api# import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-from qshot.projectpaths import version_path as vpaths
+from qshot.filesys import version_path as vpaths
 
 import qshot.thumbnail
 from qshot.thumbnail import convert

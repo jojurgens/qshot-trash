@@ -84,7 +84,7 @@ def set_shot_thumbnail(projectname, **kwargs):
 	s.commit(events=False)
 
 def set_movie_outdated(versions=None, check_exists=True):
-	import qshot.projectpaths.version_path as vpath
+	import qshot.filesys.version_path as vpath
 	#versions = api.execute_query("SELECT id, code, newest, movie_date, movie_outdated, path_movie"
 	#							 " FROM Version WHERE path_movie !='' and path_movie IS NOT NULL")
 	#for ver in versions:

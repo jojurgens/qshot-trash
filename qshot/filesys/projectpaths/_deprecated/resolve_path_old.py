@@ -41,7 +41,7 @@ def resolve_path(what, path=''):
 	   >>> resolve_path('shot', 'N:/knutsen/footage/q001.0/shots/s001.0')
 	   's001.0'
 
-	The ``qshot.projectpaths.resolve_path`` module has individual functions with
+	The ``qshot.filesys.projectpaths.resolve_path`` module has individual functions with
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""

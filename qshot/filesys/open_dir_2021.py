@@ -9,8 +9,7 @@ import qshot
 from qshot import api, Path, _entity_hash, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.projectpaths.fix_paths as fixpt
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

@@ -9,7 +9,7 @@ import os, time
 from warnings import warn
 import qshot
 from qshot.sql.model import Assetfile as AF
-import qshot.projectpaths.hacks as prp_hacks
+import qshot.filesys.projectpaths.hacks as prp_hacks
 from qshot import Path
 from qshot import loggers
 from qshot.lib import qdebug

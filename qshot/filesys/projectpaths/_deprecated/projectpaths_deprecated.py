@@ -201,7 +201,7 @@ class ProjectPathsRefactorHackadoodle(_properties_mixin.ProjectPaths_Deprecated)
 		del(args['self'], args['discard'])
 
 		if not self._imseq_class:
-			import qshot.projectpaths._deprecated as prpdepr
+			import qshot.filesys.projectpaths._deprecated as prpdepr
 			self._imseq_class = prpdepr.GetImageSequence(
 			                                   projectname = self.projectname,
 			                                   seqname = self.seqname,
@@ -326,7 +326,7 @@ Path(u'X:/kufloppen/footage/q001.0/shots/q001.0_s001.0')
 paths.animdir
 Path(u'X:/kufloppen/footage/q001.0/anim')
 paths.output
-<qshot.projectpaths.projectpaths.Output object at 0x0000000003486C50>
+<qshot.filesys.projectpaths.projectpaths.Output object at 0x0000000003486C50>
 paths.output.render
 OutputPath(u'X:/kufloppen/output/render/q001.0/shots/q001.0_s001.0')
 paths.output.render_version

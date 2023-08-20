@@ -11,7 +11,7 @@ from qshot.filesys.path_template import PathTemplate
 
 
 def test(ppaths, key, expect, *args, **kwargs):
-	result = ppaths.get(key)
+	result = Path(ppaths.get(key))
 	if '{layer}' in result:
 		result = result.format(layer='main') # hack
 	if '%0' in result:
@@ -94,7 +94,7 @@ def cache_usd(what, entity, parent=None):
 		raise NotImplemented('cache_usd for entity type %s' % entity['entity_type'])
 
 
-	from qshot.projectpaths import PathTemplate, proj ectpaths_template_keys as ppk
+	from qshot.filesys.projectpaths import PathTemplate, proj ectpaths_template_keys as ppk
 	prp = PathTemplate(project=entity['project'])
 	cache_rootdir = Path(
 		prp.get(ppk.IMSEQ_CACHE, seqname=seqname,

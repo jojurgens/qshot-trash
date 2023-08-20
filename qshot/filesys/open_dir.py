@@ -75,7 +75,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 					takedir = dragon_paths.get_paths(**takedata)['take_dir']
 					paths.append(takedir)
 		else:
-			import qshot.projectpaths.version_path as version_path
+			import qshot.filesys.version_path as version_path
 			for e in entities:
 				version = e.get('version_latest')
 				if version not in (None, '', 'deferred_load'):
@@ -120,7 +120,7 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 	if entity_type == 'Version':
 		#RAISE_HELL('_open_dir_command>Version')
 		# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshot\entities\shot\page\shot_actions.py
-		import qshot.projectpaths.version_path as vpath
+		import qshot.filesys.version_path as vpath
 		filepath = vpath.get_path(entity)
 		if not filepath:
 			# Try again with movie instead

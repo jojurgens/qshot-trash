@@ -1097,7 +1097,7 @@ class CopyMenu(QtGui.QMenu):
 				paths.append(path)
 		elif what=='Version':
 			paths = []
-			from qshot.projectpaths.version_path import get_path
+			from qshot.filesys.version_path import get_path
 			for version in self.getData():
 				path = get_path(version, fullres=True)
 				if '%' in path:

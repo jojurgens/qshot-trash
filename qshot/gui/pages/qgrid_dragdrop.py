@@ -297,12 +297,12 @@ def __setupNukeDrag2(entity_type, entities, mimeData):
 
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-from qshot.projectpaths import version_path
+from qshot.filesys import version_path
 
 def _setupVersionDragFiles(entity_type, what, entities):
 	import datetime
 	from qshot import Path
-	from qshot.projectpaths.version_path import extract_path
+	from qshot.filesys.version_path import extract_path
 	i = 0
 
 	if isinstance(entities, dict):

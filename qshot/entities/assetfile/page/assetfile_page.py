@@ -1,17 +1,11 @@
 # -*- coding: utf-8-*-
 
 from __future__ import division
-import os
-import subprocess
-import warnings
 import qshot
 from qshot import Path, api, loggers, constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qthelpers as qth
-import qshot.projectpaths.fix_paths as fix_paths
-import qshot.projectpaths.hacks as prp_hacks
+import qshot.filesys.projectpaths.hacks as prp_hacks
 import qshot.gui.pages.entity_page as entity_page
-import qshot.gui.widgets.filepath_widgets as filepath_widgets
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot.qsix import reload

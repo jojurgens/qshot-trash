@@ -50,8 +50,8 @@ if __name__=='__main__':
 import qshot
 from qshot.qsix import long
 from qshot import Path, api, NULL, constants
-import qshot.projectpaths as pp
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.projectpaths as pp
+import qshot.filesys.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
 import qshot.apps.export_versions_to_mov.util as util # from .
 

@@ -5,7 +5,7 @@ from qshot.qsix import raw_input
 sys.path.insert(1, r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot import Path
 from qshot.api import find
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 
 # CHANGE THIS LINE TO USE THE CORRECT OUTPUT FOLDER
 ROOTFOLDER = r'N:\heltsuper\feat'+r'ure\editorial\shots-publish'

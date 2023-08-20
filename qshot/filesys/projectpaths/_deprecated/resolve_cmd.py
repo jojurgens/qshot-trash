@@ -11,7 +11,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 import qshot
-from qshot.projectpaths import resolve
+from qshot.filesys.projectpaths import resolve
 
 def main(what, path):
 	import pprint

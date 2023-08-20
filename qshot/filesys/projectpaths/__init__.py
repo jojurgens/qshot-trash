@@ -1,7 +1,5 @@
-import qshot
 SHOTDIRS = True
 
-from . import version_path
 
 def get_stupid_outputdir_hack_2022(entity, step, layer='main'):
 	if entity['entity_type']=='Task':

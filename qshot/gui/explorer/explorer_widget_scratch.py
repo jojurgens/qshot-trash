@@ -16,7 +16,7 @@ import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import filesys
 import qshot.filesys.path_template
-import qshot.projectpaths.version_path as vp
+import qshot.filesys.version_path as vp
 from qshot import loggers
 from qshot import api
 from qshot.filesys import constants as ppk

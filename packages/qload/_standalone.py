@@ -98,7 +98,7 @@ AND projectname='{}'""".format(projectname)
 
 def batch_register_projectfiles(projects):
 	from qshot.api import find
-	import qshot.projectpaths.resolve_path2 as resolve_path2
+	import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 
 	class FakeGui(object):
 		# HackFix: Some stuff epects there to be a Qt gui around

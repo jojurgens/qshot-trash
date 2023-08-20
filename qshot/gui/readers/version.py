@@ -326,7 +326,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
 	Used by ``ShotVersions``, ``get_versions`` and ``find_playlist``."""
-	import qshot.projectpaths.version_path as version_path
+	import qshot.filesys.version_path as version_path
 	import qshot.entities.version.summary as vsummary
 	import qshot.entities.version.model as vmodel
 	projectcache = api.cache.ProjectCache()

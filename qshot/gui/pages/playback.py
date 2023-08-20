@@ -86,7 +86,6 @@ class PlaybackMixin(object):
 		# hack fix to get an alternative way of playing animatic movs,
 		# because Rv is completely useless
 		from qshot.sql.model import Version
-		from qshot.projectpaths import fix_paths
 
 		shot_ids = [x['id'] for x in self.ENTITY_LIST2]
 		version = Version.find(Version.step=='animatic',
