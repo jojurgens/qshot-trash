@@ -258,31 +258,44 @@ def _demo():
 		            ).format(step=step, pth_args=pth))
 
 
-def test_misc():
-	sp = ShotPath('sabeltann', 'q030.0_s001.0')
+def test_output_2020():
+	sp = ShotPath('heltsuper', 'q006.0_s009.0')
 
-	expect = (r'N:/2019_sabeltann/footage/q030.0/shots/q030.0_s001.0/output_anim/v001/q030.0_s001.0_anim_v001.00999.jpg')
-	imgpath = sp.imgpath('anim', version=1, padding=5, framenum=999, ext='jpg')
-	assert imgpath == expect
-	#assert imgpath.exists()
+	imgpath = sp.imgpath('anim', version=2, padding=5, framenum=999, ext='jpg')
+	assert imgpath == (
+		'N:/heltsuper/feature/output/anim/q006.0/shots/'
+		'q006.0_s009.0/v002/preview/'
+		'q006.0_s009.0_anim_v002.%05d.jpg'
+	)
+	assert imgpath.parent.exists()
+	#N:/heltsuper/feature/output/anim/q006.0/shots/q006.0_s009.0/v001/preview/q006.0_s009.0_anim_v001.%05d.jpg
+	#N:/heltsuper/feature/output/anim/q006.0/shots/q006.0_s009.0/v001/preview/q006.0_s009.0_anim_v001.%05d.jpg
 
-	expect = ('N:/2019_sabeltann/output/cache_anim/q030.0/shots/q030.0_s001.0/v001/preview/q030.0_s001.0_cache_anim_v001.00976.jpg')
 	imgpath = sp.imgpath('cache_anim', version=1, padding=5, framenum=976, ext='jpg')
-	assert imgpath == expect
-	#assert imgpath.exists()
+	assert imgpath == (
+		'N:/heltsuper/feature/output/cache_anim/q006.0/shots/'
+		'q006.0_s009.0/main/v001/preview/'
+		'q006.0_s009.0_cache_anim_v001.%05d.png'
+	)
+	assert imgpath.parent.exists()
 
-	expect = 'N:/2019_sabeltann/output/assetsim/q030.0/shots/q030.0_s001.0/main-v001/preview/q030.0_s001.0-assetsim-main-v001.0971.jpg'
 	imgpath = sp.imgpath('assetsim', layer='main', renderpass='beauty',
 	                     version=1, padding=4, framenum=971, ext='jpg')
-	assert imgpath == expect
-	#assert imgpath.exists()
+	assert imgpath == (
+		'N:/heltsuper/feature/output/assetsim/q006.0/shots/'
+		'q006.0_s009.0/main/v001/preview/'
+		'q006.0_s009.0_assetsim_v001.%05d.png'
+	)
+	assert imgpath.parent.exists()
 
 
-	expect = 'N:/2019_sabeltann/output/render/q030.0/shots/q030.0_s001.0/main-v009/q030.0_s001.0-main-v009-beauty.1001.png'
-	imgpath = sp.imgpath('render', layer='main', renderpass='beauty',
-	                     version=9, padding=4, framenum=1001, ext='png')
-	assert imgpath == expect
-	#assert imgpath.exists()
+	imgpath = sp.imgpath('render', layer='bg')
+	assert imgpath ==(
+		'N:/heltsuper/feature/output/render/q006.0/shots/'
+		'q006.0_s009.0/bg-v001/'
+		'q006.0_s009.0-bg-v001.%05d.jpg'
+	)
+	assert imgpath.parent.exists()
 
 	sp.all()
 
@@ -294,7 +307,7 @@ class ShotPathTest(unittest.TestCase):
 	def test_shotpath_imgfile(self) :  test_shotpath_imgfile()
 	def test_shotpath_imgpath(self) :  test_shotpath_imgpath()
 	def test_relative_path(self)    :  test_relative_path()
-	def test_misc(self)             :  test_misc()
+	def test_output_2020(self)             :  test_output_2020()
 
 if __name__=='__main__':
 	_demo()
@@ -305,4 +318,4 @@ if __name__=='__main__':
 	test_shotpath_imgpath()
 	test_relative_path()
 	test_unc_path()
-	test_misc()
+	test_output_2020()

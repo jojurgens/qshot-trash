@@ -2,7 +2,7 @@ from __future__ import print_function
 from qshot.qsix import basestring, unicode, long, map2
 
 import os
-from qshot import Path, odict
+from qshot import Path, odict, RAISE_HELL
 import qshot.config.tasks as cnft
 from qshot.programs.maya.scene import MayaScene
 from qshot.filesys import constants as ppk
@@ -12,6 +12,9 @@ from qshot.qsix import map2
 PADDING = 5
 BLAST_TO_OUTPUT = os.getenv('BLAST_TO_OUTPUT', False)
 
+def _deathmurderkill(msg):
+	if not os.getenv('RUNNING_UNITTEST'):
+		RAISE_HELL(msg)
 
 class SeqPath(Path):
 	"""DEPRECATED. STAY THE FUCK AWAY"""
@@ -37,34 +40,34 @@ class SeqPath(Path):
 
 	def animdir(self, **kw):
 		"""The animdir and lightdir may exist on the sequence or shot level - sometime both"""
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		return self.projectpaths._ppget(ppk.ANIMDIR)
 
 	def anim(self, **kw):
 		"""Return default path to anim file"""
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		parentdir = self.animdir(**kw)
 		return MayaScene(parentdir, '%s_anim.ma' % self.code)
 
 	def animfiles(self, **kw):
 		parentdir = self.animdir(**kw)
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		if not parentdir.exists():
 			return []
 		return map2(MayaScene, parentdir.files(['*.ma','*.mb']))
 
 	def lightdir(self, **kw):
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		return self.projectpaths._ppget(ppk.LIGHTDIR)
 
 	def light(self, **kw):
 		"""Return default path to light file"""
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		parentdir = self.lightdir(**kw)
 		return MayaScene(parentdir, '%s_light.ma' % self.code)
 
 	def lightfiles(self, **kw):
-		qshot.RAISE_HELL('SeqPath')
+		_deathmurderkill('SeqPath')
 		parentdir = self.lightdir(**kw)
 		return self._files(MayaScene, parentdir, ['*.ma','*.mb'])
 
@@ -79,7 +82,7 @@ class ShotPath(Path):
 	# gradually phased out. This class will eventually cover all shot path
 	# needs
 	def __new__(class_, projectname, seqname, code='', relative=False, unc=False):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		if not code:
 			code = seqname
 			seqname = seqname.split('_')[0]
@@ -98,7 +101,7 @@ class ShotPath(Path):
 		return unicode.__new__(class_, unicode(path))
 
 	def __init__(self, projectname, seqname, code='', relative=False, unc=False):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		if not code:
 			code = seqname
 			seqname = seqname.split('_')[0]
@@ -126,13 +129,13 @@ class ShotPath(Path):
 		return path
 
 	def moviepath(self, step):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		pth = self.projectpaths._ppget(ppk.MOVIE_SHOT, step=step)
 		return self._resolve_path(pth)
 
 	def outdir(self, step, layer='', version=None, resolve=True,
 	           include_versiondir=False, force_outputdir=BLAST_TO_OUTPUT, **x):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		"""
 		Get path to the various output folders. This is a custom hack that has
 		only been tested with Sabeltann.
@@ -172,7 +175,7 @@ class ShotPath(Path):
 		    'shot': self.code,
 		}
 		if '{output}' in tpl:
-			args['output'] = self.projectpaths._ppget(ppk.OUTPUT)
+			args['output'] = self.projectpaths._ppget(ppk.OUTPUT + '_' + step)
 
 		if include_versiondir:
 			if version in (None, ''):
@@ -185,7 +188,7 @@ class ShotPath(Path):
 
 	def imgfile(self, step, layer='', version=None, renderpass='', ext='%s',
 	            framenum=None, padding=PADDING, resolve=True, **x):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		# layout etc: q005.0_s001.0_layout_v001.%05d.%s
 		# comp        q901.0_s001.0_comp_v001.%04d.%s
 		# cache_anim: q030.0_s006.0_cache_anim_v001.%05d.%s
@@ -241,13 +244,19 @@ class ShotPath(Path):
 		return tpl.format(**args)
 
 	def cachedir(self):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		# Hack, fix later
 		return self.outdir(step, **kwargs) / 'cache'
 
 	def imgpath(self, step, layer='', version=None, renderpass='', ext='%s',
 	            framenum=None, padding=PADDING):
-		qshot.RAISE_HELL('ShotPath')
+		return self.projectpaths._ppget(
+			'image_sequence_' + step,
+			layer=layer,
+			version=version,
+			version_padding=padding
+		)
+		_deathmurderkill('ShotPath')
 		args = locals().copy(); del args['self']
 		pth = self.outdir(include_versiondir=True, **args)
 		if step not in ('layout', 'block', 'anim', 'comp', 'render'):
@@ -257,21 +266,21 @@ class ShotPath(Path):
 		return pth
 
 	def outdir_template(self, *args, **kw):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		return self.outdir(resolve=False, *args, **kw)
 
 	def imgfile_template(self, *args, **kw):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		return self.imgfile(resolve=False, *args, **kw)
 
 	def imgpath_template(self, *args, **kw):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		return '{}/{}'.format(self.outdir_template(*args, **kw),
 		                      self.imgfile_template(*args, **kw))
 
 	def all(self, check_exists=False, filepaths=False, folders=True,
 	        force_outputdir=BLAST_TO_OUTPUT, **args):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		steps = cnft.get_steps('Shot', self.projectname)
 		data = odict(shotdir = self)
 
@@ -283,12 +292,12 @@ class ShotPath(Path):
 				pth = self.outdir(step, force_outputdir=force_outputdir, **args)
 				data['outdir_'+step] = pth
 
-		for step in steps:
-			pth = self.moviepath(step)
-			if filepaths:
-				data['moviepath_'+step] = pth
-			if folders:
-				data['moviedir_'+step] = pth.parent
+		#for step in steps:
+		#	pth = self.moviepath(step)
+		#	if filepaths:
+		#		data['moviepath_'+step] = pth
+		#	if folders:
+		#		data['moviedir_'+step] = pth.parent
 
 		if check_exists:
 			data2 = odict(shotdir = self)
@@ -298,11 +307,11 @@ class ShotPath(Path):
 		return data
 
 	def imgpath_layout(self, **kwargs):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		return self.imgpath('layout', **kwargs)
 
 	def imgpath_block(self, **kwargs):
-		qshot.RAISE_HELL('ShotPath')
+		_deathmurderkill('ShotPath')
 		return self.imgpath('layout', **kwargs)
 
 

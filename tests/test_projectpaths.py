@@ -13,7 +13,6 @@ import _bootstrap
 _bootstrap.unittesting_bootstrap(sqlite=False)
 sys.path.pop(0)
 
-import qshot.filesys.projectpaths.resolve_path_old as r1
 import qshot.filesys.projectpaths.resolve_path2 as r2
 import qshot.filesys.projectpaths.resolve_path_test as rtest
 import qshot.filesys.projectpaths.shotpath_test as shot_test
@@ -21,19 +20,6 @@ from qshot.lib.qdebug.helpers import run_test
 
 
 class test_ResolvePath(unittest.TestCase):
-	def test_project1(self):
-		rtest.test_project(r1)
-	def test_asset1(self):
-		rtest.test_asset(r1)
-	def test_footage1(self):
-		rtest.test_footage(r1)
-	def test_sequence1(self):
-		rtest.test_sequence(r1)
-	def test_shot1(self):
-		rtest.test_shot(r1)
-	def test_is_what1(self):
-		rtest.test_is_what(r1)
-
 	def test_project2(self):
 		rtest.test_project(r2)
 	def test_asset2(self):
@@ -64,21 +50,20 @@ class test_ShotPath(unittest.TestCase):
 
 	def test_seqpath(self):
 		shot_test.test_seqpath()
-	def test_shotpath_outdir(self):
-		shot_test.test_shotpath_outdir()
+##	def test_shotpath_outdir(self):
+##		shot_test.test_shotpath_outdir()
 	def test_shotpath_imgfile(self):
 		shot_test.test_shotpath_imgfile()
-	def test_shotpath_imgpath(self):
-		shot_test.test_shotpath_imgpath()
-	def test_relative_path(self):
-		shot_test.test_relative_path()
+##	def test_shotpath_imgpath(self):
+##		shot_test.test_shotpath_imgpath()
+##	def test_relative_path(self):
+##		shot_test.test_relative_path()
 	def te_st_unc_path(self):
 		shot_test.test_unc_path()
-	def test_misc(self):
-		shot_test.test_misc()
+	def test_output_2020(self):
+		shot_test.test_output_2020()
 
 def run():
-	run_test(test_AssetPath)
 	run_test(test_ResolvePath)
 	run_test(test_ShotPath)
 

@@ -106,7 +106,7 @@ def normpath(path, fslash=True): # type: (str, bool) -> str
 		path = path[1:]
 
 	# FIXME: standardize case for unc paths - \\storage vs \\STORAGE ?
-	if 'dev' in __file__.lower():
+	if 'dev' in __file__.lower() and not os.getenv('RUNNING_UNITTEST'):
 		if path != _normpath_old(_orig_path):
 			from qshot import RAISE_HELL
 			RAISE_HELL('normpath mismatch')

@@ -1,6 +1,6 @@
 from __future__ import print_function
 import qshot.filesys.projectpaths.resolve_path2 as r2
-from qshot.filesys.projectpaths.resolve_path_old import ResolvePathError
+from qshot.lib.qtemplates.exceptions import ResolvePathError
 from qshot.lib.qdebug.helpers import assert_raises
 
 PRINT = False
