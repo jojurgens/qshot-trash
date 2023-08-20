@@ -8,7 +8,7 @@ if sys.version_info.major==3:
 __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
-	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'wing'
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing'
 ]
 
 
@@ -183,8 +183,12 @@ def assert_raises(exception, function, *args, **kw):
 def typecheck(value, objtype, required=False, name=''):
 	if value in (None,'') and required:
 		raise TypeError('Required argument is None')
-	elif value and not isinstance(value, objtype):
+	elif value is not None and not isinstance(value, objtype):
 		raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
+
+def typecheck_many(args):
+	for x in args:
+		typecheck(*x)
 
 def address(obj, address_only=True):
 	"""Return object address as a string: ``'<classname @ address>'``"""

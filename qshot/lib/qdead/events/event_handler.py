@@ -15,14 +15,13 @@ import qdead
 import qdead.api.query
 import qdead.qshot_util
 import qshot.api as qshot_api
-from qshot.filesys.projectpaths import resolve
 
 LOG = logging.getLogger('qdead.event_handler')
 
-# {"job_id": "634d5804cf4d4b01b3c703df", "task_id": "265705", 
-# "version_id": "214455", "debug": true, 
+# {"job_id": "634d5804cf4d4b01b3c703df", "task_id": "265705",
+# "version_id": "214455", "debug": true,
 #"event": "OnJobResumed", "shot_id": "50486"}
-def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None, 
+def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None,
 				 qstatus_version='', qstatus_host='', **swallow):
 	for x in ('id', '_id'):
 		if not job_id and x in swallow:
@@ -35,7 +34,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 			 "qstatus_version='{qstatus_version}', qstatus_host='{qstatus_host}')"
 			 .format(**locals()))
 	tm = tm_dead = time.time()
-	
+
 	if event=='OnJobDeleted':
 		job = None
 	else:
@@ -45,7 +44,7 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		else:
 			raise RuntimeError('Job not found: %s' % job_id)
 		LOG.debug('Resolved Deadline job in {:.1f} seconds'.format(time.time()-tm_dead))
-	
+
 		shot_id    = shot_id    or job.Props.Ex6
 		version_id = version_id or job.Props.Ex7
 		task_id    = task_id    or job.Props.Ex8
@@ -58,24 +57,24 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		shot_id    = metadata.get('shot',    {}).get('id', '')
 		version_id = metadata.get('version', {}).get('id', '')
 		task_id    = metadata.get('task',    {}).get('id', '')
-		
+
 	result.update({
 		'event': event,
 		'job': job,
 		'shot_id': shot_id,
 		'version': None, 'task': None,
-		'qshot_changes': {'qshot_updated': False}, 
-		'version_status': None, 
+		'qshot_changes': {'qshot_updated': False},
+		'version_status': None,
 		'task_status': None,
 		'qstatus_version': qstatus_version,
 		'qstatus_host': qstatus_host
 	})
-		
+
 	metadata = {k: v for k, v in job['Props']['PlugInfo']}
 	if metadata.get('animpublish.render') == 'False':
 		LOG.warn('This batch group has no Arnold render job. Aborting status updates')
 		return result
-	
+
 	elif any([x in job['Props']['Name'] for x in ('ClothStitch', 'GroomStitch')]):
 		# God, how I hate QCache some times
 		from qdead.api import find_jobs
@@ -84,13 +83,13 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 		if not any(['Arnold' in x for x in jobs_in_batch]):
 			LOG.warn('I dont think this batch group has any Arnold render job. Aborting status updates')
 			return result
-		
+
 	if job['Plug'].lower()=='qshot':
 		LOG.warn('This is a QShot job, so flat out ignoring it. Aborting status updates')
 		return result
-	
+
 	# -------------------------------------------------------------------------
-		
+
 	#shot = qshot_api.find_one('Shot', id=shot_id)
 	if version_id:
 		result['version'] = qshot_api.find_one('Version', id=version_id)
@@ -117,11 +116,11 @@ def handle_event(event, job_id=None, shot_id=None, version_id=None, task_id=None
 
 if __name__=='__main__':
 	ARGS = dict(
-		event='OnJobSuspended', 
+		event='OnJobSuspended',
 		job_id='634d3608dc914e01a9be3e05',
-		qstatus_host='Ansjos109', 
-		qstatus_version='666',	
-		shot_id=None, version_id=None, task_id=None,) 
+		qstatus_host='Ansjos109',
+		qstatus_version='666',
+		shot_id=None, version_id=None, task_id=None,)
 	ARGS = {'event': 'pre_task_script', 'id': u'634dda81dc914e01a9be5006'}
 	#ARGS = {"qstatus_host": "STASJON109", "job_id": "634dda5fdc914e01a9be4f3a", "task_id": "", "qstatus_version": "1.0.2x2", "event": "OnJobFailed", "version_id": "", "shot_id": "50786"}
 	#ARGS = {'event': 'OnJobDeleted',

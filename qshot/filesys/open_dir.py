@@ -120,11 +120,11 @@ def _open_dir_command(entity_type, entity, projectpaths=None, callback=None, wid
 	if entity_type == 'Version':
 		#RAISE_HELL('_open_dir_command>Version')
 		# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshot\entities\shot\page\shot_actions.py
-		import qshot.filesys.version_path as vpath
-		filepath = vpath.get_path(entity)
+		from . import version_path
+		filepath = version_path.get_path(entity)
 		if not filepath:
 			# Try again with movie instead
-			filepath = vpath.get_path(entity, movie=True)
+			filepath = version_path.get_path(entity, movie=True)
 			if not filepath:
 				raise Exception('Failed to get path for %s' % _entity_hash(entity))
 		dirpath = filepath.parent

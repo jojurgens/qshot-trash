@@ -69,7 +69,7 @@ class QClock(app_core.App):
 	             parent_app = None,
 				 running_gui = False,
 				 **swallow):
-		#args = {k: v for l, v in locals().items()}
+		#args = {k: v for l, v in locals().copy().items()}
 		super(QClock, self).__init__(
 		    attach_errorlogger = attach_errorlogger,
 		    report_exceptions = report_exceptions,

@@ -15,7 +15,6 @@ import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.model as m
-from qshot.sql.schema import SCHEMA
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
@@ -31,10 +30,9 @@ class CachedEntity(BasicDict):
 		self._HASH = qshot._entity_hash(self)
 
 	def __repr__(self):
-		return ("<{cls} ({entity_type}/{code}/{id}) at {address}>" \
-				.format(cls = self.__class__.__name__,
-						address = hex(int(id(self))),
-						**self.__dict__))
+		return "<{cls} ({entity_type}/{code}/{id}) at {address}>".format(
+			cls=self.__class__.__name__, address=hex(int(id(self))), **self.__dict__
+		)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -173,15 +171,8 @@ class AssetCache2(AssetCache):
 				cls.projects[project_id] = []
 		return cls.projects[project_id]
 
-class __SequenceCache(EntityCache):
-	entity_type = 'Sequence'
-	columns = ['id', 'code', 'title', 'status']
-
-class __ShotCache(EntityCache):
-	entity_type = 'Shot'
-	columns = ['id', 'code', 'seqname', 'sequence_id']
-
-class SeqShotCache(object):
+class _SeqShotCache(object):
+	# Only used by assetfile_scratch, assetfile_toolbar
 	_cached_seqs = {}
 	@classmethod
 	def get(cls, seq_id):
@@ -655,9 +646,8 @@ class ProjectCache2(object):
 
 	_memo = object()
 	@classmethod
-	def get(cls,
-			arg, # type: int | str
-			default=_memo):
+	def get(cls, arg, default=_memo):
+		# type: (int | str, memo)
 		"""Get a single project using its id or code as argument"""
 		if not cls._all:
 			cls._fetch()

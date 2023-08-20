@@ -352,7 +352,7 @@ class FunkyCore(qtw.Base):
 		* Returns button role if ``returnBool`` is False and ``exec_`` is True.
 		* Type hinting be damned.
 		"""
-		args = {k: v for k, v in locals().items() if k!='self'}
+		args = {k: v for k, v in locals().copy().items() if k!='self'}
 		return dialogs.showQuestion(parent=self, **args)
 
 	def _showMessagebox(self, level, text, title=''):

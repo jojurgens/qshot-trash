@@ -263,9 +263,6 @@ class Page(entity_page.EntityPage):
 
 		images, startAt = [], 0
 		for i, row in enumerate(self.pageGrid.ENTITY_LIST2):
-			img = row['path']
-			#if Path(img).filetype != 'image':
-			#	continue
 			if row['path']==currSelection['path']:
 				startAt = len(images)
 			images.append(row)

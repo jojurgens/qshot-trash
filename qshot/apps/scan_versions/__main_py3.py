@@ -56,11 +56,10 @@ if 1: # TYPE_CHECKING:
 PIPELINE_PATH = 'S:/pipeline'
 ##QSHELL_PATH = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug'
 
-# Import custom libraries and handle environment variables
-if os.getenv('USERNAME') == 'jo.jurgens' or '-wing' in sys.argv:
-	from qshot.lib.qdebug import wing
-	wing()
-	sys.path.pop(0)
+##if os.getenv('USERNAME') == 'jo.jurgens' or '-wing' in sys.argv:
+##	from qshot.lib.qdebug import wing
+##	wing()
+##	sys.path.pop(0)
 
 if os.getenv('ID'):
 	# Stupid hack to force using 'qshot' as username when this runs from Deadline
@@ -227,3 +226,48 @@ def run(project: Union[int, str, Dict, Project, ProjectEntity],
 if __name__ == '__main__':
 	args = _parse_arguments().parse_args()
 	run(**args.__dict__)
+
+
+
+##def _tracefunc(frame, event, arg, skip_sqlalchemy=False):
+##	try:
+##		if event == "call":
+##			filename = frame.f_code.co_filename
+##			funcname = frame.f_globals["__name__"] + "." + frame.f_code.co_name
+##			#if (
+##			#	'qshot' in filename
+##			#	and 'qpath' not in filename
+##			#	and not any(
+##			#		[
+##			#			frame.f_globals["__name__"]
+##			#			in ('qshot.api.entitylist_base', 'qshot.lib.dicts')
+##			#		]
+##			#	)
+##			#	and not any(
+##			#		[
+##			#			funcname
+##			#			in (
+##			#				'qshot.api.cache.__getitem__',
+##			#				'qshot.api.project.__init__',
+##			#				'qshot.api.project._parse_properties',
+##			#				'qshot.api.entitylist.__init__',
+##			#			)
+##			#		]
+##			#	)
+##			#):
+##			if frame.f_globals["__name__"] == 'qshot.apps.scan_versions':
+##				try:
+##					loc = str(frame.f_locals)[:100]
+##					print("call", frame.f_globals["__name__"] + "." + frame.f_code.co_name, loc)
+##				except:
+##					print("call", frame.f_globals["__name__"] + "." + frame.f_code.co_name, '<frame.f_locals>')
+##
+##				#elif event == "return":
+##				#	try:
+##				#		arg = str(arg)[:100]
+##				#		print("return", frame.f_globals["__name__"] + "." + frame.f_code.co_name, arg)
+##				#	except:
+##				#		print("return", frame.f_globals["__name__"] + "." + frame.f_code.co_name, '<arg>')
+##	except:
+##		pass
+##	return _tracefunc

@@ -18,7 +18,7 @@ def test_recipients():
 		                   recipients2 = [m.Recipient(user=user1, read=True),
 		                                  m.Recipient(user=user1, read=True)])
 	if 1:
-		for v in locals().values():
+		for v in locals().copy().values():
 			if isinstance(v, (m.Note, m.User, m.Recipient)):
 				m.Note.session.add(v)
 		#m.Note.session.add(user)

@@ -81,8 +81,8 @@ if 1:
 				else:
 					if entities[0]['entity_type']=='Sequence':
 						# Shithack - we'll fix this in Qshot 3.5 wityh proper relational queries!
-						from qshot.api.cache import SeqShotCache
-						shots = SeqShotCache.get(entities[0]['id'])
+						from qshot.api.cache import _SeqShotCache
+						shots = _SeqShotCache.get(entities[0]['id'])
 						links['shot'].extend([s['id'] for s in shots])
 					else:
 						for entity in entities:

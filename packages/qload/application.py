@@ -136,7 +136,7 @@ class QloadApp(object):
 			current_entities = [entities[0]]
 		if current_entities and not project:
 			project = current_entities[0]['project']
-		args = {k: v for k, v in locals().items() if k not in ('self', 'swallow')}
+		args = {k: v for k, v in locals().copy().items() if k not in ('self', 'swallow')}
 		args.update(**swallow)
 		context = Context(**args)
 		return context

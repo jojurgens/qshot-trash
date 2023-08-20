@@ -9,7 +9,6 @@ import os, time
 from warnings import warn
 import qshot
 from qshot.sql.model import Assetfile as AF
-import qshot.filesys.projectpaths.hacks as prp_hacks
 from qshot import Path
 from qshot import loggers
 from qshot.lib import qdebug
@@ -74,9 +73,12 @@ def create_galleryitem(
            caller = '',
            **kwargs):
 	##LOG(dropped)
+	 # avoid circular imports:
+	import qshot.filesys.projectpaths.hacks as prp_hacks
+	import qshot.thumbnail as thumbnail_party
+
 	if kwargs:
 		qshot.RAISE_HELL('unknown args')
-	import qshot.thumbnail as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
 	if 'qube_label' in kwargs:
@@ -367,6 +369,7 @@ def folder_hierarchy(conditions, flat=True):
 
 def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
+	import qshot.filesys.projectpaths.hacks as prp_hacks # avoid circular import
 
 	# TODO: Pass list of assetfile records
 	if entity['entity_type'] == 'Task':
@@ -438,6 +441,8 @@ def extract_video_thumbnail(f):
 
 def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 	import qshot.thumbnail as thumbnail # avoid importing Qt
+	import qshot.filesys.projectpaths.hacks as prp_hacks # avoid circular import
+
 	if not thumb:
 		# No thumbnail exists for file - probably because it's of an unknown format.
 		# We still want to copy it to the cache though

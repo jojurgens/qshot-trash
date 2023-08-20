@@ -268,8 +268,8 @@ class SeqShotFilters(QtGui.QWidget):
 			return
 		self._currentSequence = parentEntities[0]['id']
 
-		from qshot.api.cache import SeqShotCache
-		shots = SeqShotCache.get(parentEntities[0]['id'])
+		from qshot.api.cache import _SeqShotCache
+		shots = _SeqShotCache.get(parentEntities[0]['id'])
 		self._shots = dict((s['code'].split('_')[-1], s['id']) for s in shots)
 
 		with qshot.qt.BlockAppSignals('SeqShotFilters'):

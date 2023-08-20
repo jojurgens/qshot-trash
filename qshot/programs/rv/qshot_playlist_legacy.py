@@ -12,6 +12,7 @@ import qshot
 from qshot import api, Path, constants, loggers
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.filesys.version_path as version_path
+import qshot.lib.qtemplates as qtp
 import qshot.programs.rv.qshot_playlist_2021 as fuck
 
 LOG = loggers.getLogger(__name__)
@@ -165,9 +166,9 @@ def get_playlist_from_shotlist(entities, options, step='date'):
 	playback_shots = []
 	for e in entities:
 		# debug vars
-		_entity_id = e.get('ID', e.get('id'))
-		_entity_code = e.get('code')
-		_entity_type = e['entity_type']
+		_entity_id = e.get('ID', e.get('id')) # type: ignore
+		_entity_code = e.get('code')          # type: ignore
+		_entity_type = e['entity_type'] # type: ignore
 
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':

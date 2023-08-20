@@ -12,7 +12,6 @@ import os
 import warnings
 import qshot
 from qshot import Path
-import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import filesys
 import qshot.filesys.path_template
@@ -174,10 +173,8 @@ if 1:
 		if not movie and not any([x['path_base'] for x in data]):
 			movie = True
 
-		import qshot.filesys.open_dir_2021 as opdir
 		paths = []
-		all_paths = sorted(set([vp.extract_path(x, movie=movie)
-								for x in data]))
+		all_paths = sorted(set([vp.extract_path(x, movie=movie) for x in data]))
 
 		for path in all_paths:
 			if path:

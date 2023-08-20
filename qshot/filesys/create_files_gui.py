@@ -95,7 +95,7 @@ def taskMenu_seqFileFolderCommands(view, menu):
 		menu.addSeparator()
 
 	if step in ('anim2d', 'vfx', 'render', 'comp'):
-		from qshot.filesys.projectpaths import get_stupid_outputdir_hack_2022
+		from .projectpaths import get_stupid_outputdir_hack_2022
 		pth = get_stupid_outputdir_hack_2022(entity, step)
 
 		dingdangdong = lambda pth: Path(pth).mkdir().startfile()
@@ -169,8 +169,6 @@ def taskMenu_assetFileFolderCommands(view, menu):
 		assets = entities
 	else:
 		asset_ids = [e['asset_id'] for e in entities]
-		from qshot import api
-
 		assets = api.find('Asset', id=asset_ids, map_entity=False)
 
 	asset_stepdirs = [paths.path_from_entity(e, step) for e in assets]

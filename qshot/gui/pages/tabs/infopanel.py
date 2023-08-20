@@ -102,7 +102,7 @@ class InfoPanel(QtGui.QWidget):
 		self._log.debug('Load infoPanel')
 		if parentPageData:
 			entity = parentPageData[0]
-			_entity_name = entity['code'] # debug
+			_entity_name = entity['code'] # type: ignore ## debug
 		else:
 			entity = None
 		if self.vlcWidget:

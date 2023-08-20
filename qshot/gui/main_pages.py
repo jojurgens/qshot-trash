@@ -298,7 +298,7 @@ class PageManager(QtGui.QWidget):
 		standalone_pages  = self.pages['standalone_pages']           # type: list[EntityPage]
 		previous_pagetype = getattr(previous_page, 'page_type', '')  # type: str
 
-		args = {k: v for k, v in locals().items() if k not in ('self', 'previous_page')}
+		args = {k: v for k, v in locals().copy().items() if k not in ('self', 'previous_page')}
 		baffa = self._setPage2__pageAlreadySelected(previous_page=previous_page, **args)
 		if baffa:
 			return baffa

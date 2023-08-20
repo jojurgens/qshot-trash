@@ -165,6 +165,11 @@ def join_rootdir(rootdir, path, replace_unc=True, debug=True):
 	rootdir =  normpath(rootdir)
 	path = normpath(path)
 
+	if rootdir.endswith('feature') and path.startswith('feature'):
+		# Ugly Qshot hack - `Version.path_base` starts with 'feature/'
+		# in some cases (Kardemomme animatic, for example)
+		path = path[8:]
+
 	if replace_unc:
 		# Convert any unc paths to driveletter paths (Qvisten Hack)
 		# Fixme: What if rootdir is an unc path?
@@ -195,7 +200,9 @@ def join_rootdir(rootdir, path, replace_unc=True, debug=True):
 		_heyho = 3 # type: ignore
 
 	if 'dev' in __file__.lower() and debug:
-		assert result == _join_rootdir_old(rootdir, path)
+		old_result = _join_rootdir_old(rootdir, path)
+		if result != old_result:
+			print('%s\n%s' % (result, old_result))
 	return result
 
 

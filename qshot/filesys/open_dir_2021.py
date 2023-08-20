@@ -9,7 +9,7 @@ import qshot
 from qshot import api
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
-import qshot.filesys.version_path as vp
+from . import version_path as vp
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

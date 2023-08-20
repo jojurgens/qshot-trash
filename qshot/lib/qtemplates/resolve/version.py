@@ -3,15 +3,14 @@ from __future__ import print_function
 import re
 
 if __name__=='__main__':
-	# When running this module directly, run unittests for it and exit
+	#//storage.qvisten.no/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache/ cache.qcache
+	#//storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
+	from qshot.lib.qtemplates.resolve import version
+	version._ugly_assetsim_hack()
+	version._test_versiondata()
+	version._test_resolve_version()
+	print('All tests passed')
 	import sys
-	folders = __file__.replace('\\', '/').split('/')
-	testdir = '/'.join(folders[:-3]) + '/tests'
-	sys.path.append(testdir)
-	import unittest
-	import test_resolve # type: ignore
-	suite = unittest.TestLoader().loadTestsFromTestCase(test_resolve.TestResolveProject)
-	unittest.TextTestRunner(verbosity=1).run(suite)
 	sys.exit(1)
 
 
@@ -140,3 +139,170 @@ def resolve_version(path, sqlalchemy=False, **swallow):
 		return versions[-1]
 	else:
 		return versions[0]
+
+
+
+
+
+def _ugly_assetsim_hack():
+	#/storage01.qvisten.no/rendertemp/heltsuper/output/groomdata/q901.0/shots/q901.0_s002.0/v001/cache
+	v = resolve_version('//qfile01.qvisten.no/temp-storage/heltsuper/output/'
+						'assetsim/q901.0/shots/q901.0_s003.0/main/v001/cache/assetsim.usda')
+
+	v = resolve_version(r'N:\spermageddon\feature\output\assetsim\q018.0\shots'
+						r'\q018.0_s002.0\main\v001\preview')
+	assert v.code == 'q018.0_s002.0_cache_anim_v001'
+
+##	v = resolve_version('/storage01.qvisten.no/rendertemp/heltsuper/output/'
+##						'groomdata/q901.0/shots/q901.0_s002.0/v001/cache')
+##	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+
+##	v = resolve_version('storage01/rendertemp/heltsuper/output/groomdata'
+##						'/q901.0/shots/q901.0_s004.0/v001/cache')
+##	assert v.code == 'q901.0_s004.0_cache_anim_v001'
+##
+##	v = resolve_version('//storage.qvisten.no/heltsuper/feature/output/'
+##						'cache_anim/q901.0/shots/q901.0_s002.0/main/v001/cache')
+##	assert v.code == 'q901.0_s002.0_cache_anim_v001'
+
+
+def _test_versiondata():
+	def _do_test(path, **expect):
+		data = get_versiondata(path)
+		for k, v in expect.items():
+			if k=='projectname':
+				assert data['project'].code == v
+			else:
+				if data[k] != v:
+					raise AssertionError(
+						r"%s: Expected '%s, got '%s' (%s)" % (k, v, data[k], path)
+					)
+
+	_do_test(r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003',
+			 projectname='kutoppen3', step='preview', seq='q002.0', shot='q002.0_s002.0', layer='main', version_number='v003')
+
+	_do_test(r'N:\kutoppen3\feature\output\layout\q001.5\shots\q001.5_s001.0\v001\preview',
+			 projectname='kutoppen3', step='layout', seq='q001.5', shot='q001.5_s001.0', layer='main', version_number='v001')
+
+	_do_test(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview',
+			 step='layout', seq='q001.5', shot='q001.5_s001.0', layer='bolle', version_number='v001')
+
+	_do_test(r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview',
+			 step='layout', seq='q001.5', shot='q001.5_s001.0', layer='balle', version_number='v123')
+
+	try:
+		get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+	except ResolvePathError as err:
+		assert str(err).startswith('Incomplete version path')
+	try:
+		get_versiondata(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0')
+	except ResolvePathError as err:
+		assert str(err).startswith('Incomplete version path')
+
+	_do_test(r'\\storage.qvisten.no/film/kutoppen3\\\feature\output\preview\q901\shots\q901_s003\bikkjeburger-v123',
+			 projectname='kutoppen3', step='preview', seq='q901', shot='q901_s003', layer='bikkjeburger', version_number='v123')
+
+	_do_test(r'N:\heltsuper\feature\output\render\q046.0\shots\q046.0_s004.0\bg-v003',
+			 layer='bg', version_number='v003')
+	_do_test(r'n:\heltsuper\feature\output\render\q118.0\shots\q118.0_s007.0\crackedHammer/v003',
+			 layer='crackedHammer', version_number='v003')
+	_do_test(r'N:\heltsuper\feature\output\block\q005.3\shots\q005.3_s001.0\v666',
+			 layer='main', version_number='v666')
+
+
+	_do_test(r"N:\heltsuper\feature\output\anim\q005.3\shots\q005.3_s001.0\v001\preview\q005.3_s001.0_anim_v001.01003.jpg",
+			 step='anim', shot='q005.3_s001.0', version_number='v001')
+
+	# inconsistent cache_anim paths on HeltSuper!
+	_do_test(r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\v001\preview',
+			 step='cache_anim', shot='q005.3_s002.0', layer='main', version_number='v001')
+	_do_test(r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\main\v001\preview',
+			 step='cache_anim', shot='q005.3_s002.0', layer='main', version_number='v001')
+
+	_do_test(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png",
+			 step='cache_anim', shot='q007.0_s003.0', layer='main', version_number='v001',
+			 tail='preview/q007.0_s003.0_cache_anim_v001.03021.png')
+	_do_test(r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+			 step='cache_anim', shot='q027.0_s002.0', layer='main', version_number='v001',
+			 tail='preview')
+
+	multipaths = get_versiondata([r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\v001\preview',
+								  r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001"])
+	assert [x['shot'] for x in multipaths] == ['q005.3_s002.0', 'q007.0_s003.0']
+
+def _test_resolve_version():
+	# ToDo: Some proper unit tests with SqLite. These tests use the actual
+	# database as of August 2022, and will eventually start failing when we
+	# archive projects to different servers
+
+	vrs_api = resolve_version(
+		r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003'
+	)
+
+	vrs_sqa = resolve_version(
+		r'\\storage\film\kutoppen3\feature\output\preview\q002.0\shots\q002.0_s002.0\main-v003', sqlalchemy=True
+	)
+	assert str(vrs_api).startswith('<VersionEntity')
+	assert str(vrs_sqa).startswith('Version(')
+
+	resolve_version(
+		r'N:\kutoppen3\feature\output\layout\q001.5\shots\q001.5_s001.0\v001\preview',
+		projectname='kutoppen3', step='layout', seq='q001.5', shot='q001.5_s001.0',
+		layer='main', version_number='v001')
+
+	assert resolve_version(
+		r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\bolle-v001\preview'
+		) is None
+	assert resolve_version(
+		r'\\storage\film\kutoppen3\\feature\output\layout\q001.5\shots\q001.5_s001.0\balle/v123\preview'
+		) is None
+
+
+	resolve_version(
+		r'N:\heltsuper\feature\output\render\q046.0\shots\q046.0_s004.0\bg-v003',
+		layer='bg', version_number='v003'
+	)
+	resolve_version(
+		r'n:\heltsuper\feature\output\render\q118.0\shots\q118.0_s007.0\crackedHammer/v003',
+		layer='crackedHammer', version_number='v003'
+	)
+	resolve_version(
+		r'N:\heltsuper\feature\output\block\q005.3\shots\q005.3_s001.0\v666',
+		layer='main', version_number='v666'
+	)
+
+	resolve_version(
+		r"N:\heltsuper\feature\output\anim\q005.3\shots\q005.3_s001.0\v001\preview\q005.3_s001.0_anim_v001.01003.jpg",
+		step='anim', shot='q005.3_s001.0', version_number='v001'
+	)
+
+	# inconsistent cache_anim paths on HeltSuper!
+	resolve_version(
+		r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\v001\preview',
+		step='cache_anim', shot='q005.3_s002.0', layer='main', version_number='v001'
+	 )
+	resolve_version(
+		r'N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\main\v001\preview',
+					step='cache_anim', shot='q005.3_s002.0', layer='main', version_number='v001'
+	)
+
+	resolve_version(
+		r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png",
+					step='cache_anim', shot='q007.0_s003.0', layer='main', version_number='v001',
+					tail='preview/q007.0_s003.0_cache_anim_v001.03021.png'
+	)
+	resolve_version(
+		r'\\storage\film\kutoppen3\feature\output\cache_anim\q027.0\shots\q027.0_s002.0\main\v001\preview',
+		step='cache_anim', shot='q027.0_s002.0',
+		layer='main', version_number='v001', tail='preview'
+	)
+
+	multipaths = resolve_version([
+		r"N:\heltsuper\feature\output\cache_anim\q005.3\shots\q005.3_s002.0\main\v001",
+		r'N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview'
+	])
+	print([x.code for x in multipaths] )
+	assert [x.code for x in multipaths] == [
+		'q005.3_s002.0_cache_anim_v001',
+		'q007.0_s003.0_cache_anim_v001'
+	]

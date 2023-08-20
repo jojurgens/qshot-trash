@@ -206,7 +206,7 @@ class NoGroupingStore(RowStore):
 
 	def noGroupStoreSort(self, parent, numcol, direction, is_summary_column=False,
 	                   sortConfigRefactoring=None):
-		args = {k: v for k, v in locals().items() if k != 'self'}
+		args = {k: v for k, v in locals().copy().items() if k != 'self'}
 		assert self.mainStore.items == parent.childItems
 		self._rowStoreSort(**args)
 

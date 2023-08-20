@@ -10,7 +10,6 @@ NOW = dt.datetime.now()
 import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Version
-import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 import qshot.sql.helpers as sqh
 from . import db
 from . import _base
@@ -204,6 +203,7 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 
 def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 	# FIXME: In 2.x, we walk seqmov_dir and resolve the steps, here we check each step folder
+	from  qshot.filesys.projectpaths import resolve_path2 # avoid circular import
 	if not seq.shots:
 		return
 	path_template = seq.shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"

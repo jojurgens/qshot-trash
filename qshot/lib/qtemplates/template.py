@@ -349,7 +349,7 @@ class TemplateEntry(object):
 				raise exc.UnknownArgs(', '.join(kwargs))
 
 		# Dynamic runtime automagic. Now, THIS is the way to get things done!
-		args = {k: v for k, v in locals().items()
+		args = {k: v for k, v in locals().copy().items()
 				if k not in ('self', 'strict', 'secret_debug_hack')}
 		args['projectdir'] = projectdir
 		args.update(kwargs)

@@ -145,11 +145,10 @@ LineEdit = FormLineEdit
 
 
 class DoubleSpinBox(QtGui.QDoubleSpinBox):
-	looseFocus = QtCore.pyqtSignal(object, float)
+	looseFocus = QtCore.pyqtSignal(object, float) # Don't think ths is used anywhere
 
 	def focusOutEvent(self, event):
 		super(DoubleSpinBox, self).focusOutEvent(event)
-		print('focusOutEvent', self.objectName())
 		self.looseFocus.emit(self, self.value())
 
 

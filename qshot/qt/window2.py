@@ -307,7 +307,7 @@ class FunkyCore(qtw.Base):
 						   moveToCursor = False,
 						   moveToWidget = False,
 						   exec_ = True):
-		args = {k: v for k, v in locals().items() if k!='self'}
+		args = {k: v for k, v in locals().copy().items() if k!='self'}
 		return dialogs.showMessageBox2022(self, **args)
 
 	def _showMessagebox(self, level, message, title='',

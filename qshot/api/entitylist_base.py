@@ -17,7 +17,6 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
 
-from qshot import sdict as _sdict
 from .find import _fnd
 from .find import find_one as _find_one
 from .query import QuerySet

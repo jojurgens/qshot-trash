@@ -13,7 +13,7 @@ if __name__=='__main__':
 # -----------------------------------------------------------------------------
 
 from qshot import api, Path
-from qshot.qsix import unicode, range2
+from qshot.qsix import range2
 
 def renumber_frames(v, files, target_date):
 	#if not len(files)==v.length:

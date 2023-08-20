@@ -59,11 +59,6 @@ def open_assdir_hack(widget, versions):
 	                                  'Could not find\n' + '\n'.join(missing),
 	                                  QtGui.QMessageBox.Ok)
 
-def submit_denoise(widget, versions, five_k=False, force=False):
-	import qshot.sm.denoise as denoise
-	for vrs in versions:
-		denoise.submit_knerten_denoise(vrs)
-
 
 def rv_compare(widget, what):
 	import qshot.filesys.version_path as vp

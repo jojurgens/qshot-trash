@@ -145,7 +145,7 @@ def _fnd(entity_type,
 
 	if not REFACTOR['expressions_as_args']:
 		# f18: Deprecated passing SqlA expressions as positional args. Too much magic
-		for v in locals().values():
+		for v in locals().copy().values():
 			if ('BinaryExpression' in str(type(v))
 				or 'BooleanClauseList' in str(type(v))):
 				qshot.exc.ArgumentError('SqlAlchemy expresions must be passed in list,'

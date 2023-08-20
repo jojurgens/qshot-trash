@@ -2,9 +2,7 @@ import time
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.api._base as api
-import qshot.api._base as api_base
 import qshot.sql.model as m
-import qshot.projectpaths.fix_paths as fix_paths
 import qshot.lib.qtemplates as qtp
 
 from qshot import loggers

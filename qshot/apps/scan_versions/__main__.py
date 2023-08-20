@@ -199,8 +199,8 @@ def run(project,  # type: int | str | dict | ProjectEntity | Project
 if __name__ == '__main__':
 	if '-wing' in sys.argv or 'dev' in __file__:
 		import qshot
-
 		qshot.wing()
+
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -227,4 +227,5 @@ if __name__ == '__main__':
 	# --------------------------------------------------------------------------
 
 	args = arseparse().parse_args()
+	sys.settrace(_tracefunc)
 	run(**args.__dict__)
