@@ -6,8 +6,8 @@ import os
 import warnings
 
 import qshot
-from qshot import api, Path, _entity_hash, constants as c
-from qshot.qt import QtGui, QtCore, Qt
+from qshot import api
+from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.filesys.version_path as vp
 

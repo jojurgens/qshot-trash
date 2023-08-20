@@ -13,6 +13,51 @@ except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 	from Deadline.DeadlineConnect import DeadlineCon
 
+
+
+def ugly_animatic_hack__output_path(shot, version):
+	v = version
+	versionnum = v['code'].split('-v')[-1]
+	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
+		versionnum = int(versionnum)+1
+	else:
+		versionnum = 666
+
+	version_code = v['code'].split('-v')[0]
+	fuckme = '_'.join(version_code.split('-')[1:])
+	seqname = shot['seqname']
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
+	outpath = Path(v['project']['path_root'],
+                   'output/animatic', seqname, 'image_sequence',
+	               ('{fuckme}-v{versionnum:03d}/'
+	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	return outpath
+
+def _ugly_animatic_hack__output_shot_path(shot, version):
+	v = version
+	versionnum = v['code'].split('-v')[-1]
+	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
+		versionnum = int(versionnum)+1
+	else:
+		versionnum = 666
+
+	version_code = v['code'].split('-v')[0]
+	fuckme = '_'.join(version_code.split('-')[1:])
+	seqname = shot['seqname']
+	shotname = shot['code']
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
+	outpath = Path(v['project']['path_root'],
+                   'output/animatic', seqname, 'shots',
+	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
+	                '{shotname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
+	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
+	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
+	return outpath
+
+
+
 def submit_animatic_job(projectname, step, source, dest):
 	name = Path(source).stem
 	jobname = '%s: version_mov %s (%%s)'  % (projectname, name)
@@ -77,7 +122,7 @@ if __name__=='__main__':
 		sourcepath = qtp.join_rootdir(v['project']['path_root'], v['path_base'])
 		if '%s' in sourcepath:
 			sourcepath = sourcepath % 'mov'
-		outpath = vp._ugly_animatic_hack__output_path(s, v)
+		outpath = ugly_animatic_hack__output_path(s, v)
 		if sourcepath not in SUBMIT:
 			print(outpath)
 		##submit_job(v, sourcepath, outpath)

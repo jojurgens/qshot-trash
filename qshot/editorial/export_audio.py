@@ -256,7 +256,7 @@ def _create_audiofile_db_record(shot, audio_data, commit=True):
 		Shot.commit()
 	return audiofile, activity
 
-
+"""
 if __name__=='__main__':
 	# Export Knerten 4 shot audio
 	FPS = 25
@@ -289,3 +289,4 @@ if __name__=='__main__':
 		result = export_shot_audio(**ARGS)
 		if result['result']:
 			_create_audiofile_db_record(s, result, commit=True)
+"""

@@ -6,7 +6,7 @@ from qshot.qsix import basestring, reload
 
 import qshot
 import qshot.api as qshot_api
-from qshot.filesys.projectpaths import resolve
+import qshot.lib.qtemplates as qtp
 
 if 'qshot' in __file__:
 	from qshot.lib import qdead
@@ -54,8 +54,8 @@ def get_qshot_metadata(job, outdir=None, return_entity_hash=True):
 		else:
 			outdir = job['OutDir'][0]
 
-	version     = resolve.resolve_version(outdir)
-	versiondata = resolve.get_versiondata(outdir)
+	version     = qtp.resolve.resolve_version(outdir)
+	versiondata = qtp.resolve.get_versiondata(outdir)
 	versiondata['project'] = qshot._entity_hash(versiondata['project'])
 	DATA['versiondata'] = versiondata
 

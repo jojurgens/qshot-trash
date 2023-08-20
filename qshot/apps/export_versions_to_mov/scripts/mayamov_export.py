@@ -125,6 +125,26 @@ def fuckUglyHack(version):
 		return CONVERT, False
 	return CONVERT, CONVERT.endswith('.mov')
 
+
+def ugly_mayamov_hack__output_path(shot, version):
+	v = version
+	versionstr = v['code'].split('_v')[-1]
+	if all([x.isdigit() for x in versionstr]) and len(versionstr)==3:
+		versionstr = 'v'+versionstr
+	else:
+		return
+
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
+	tpl = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}/{versionstr}'
+	       '/preview/{shotname}_{step}_{versionstr}.%05d.jpg')
+	filepath = tpl.format(projectdir = v['project']['path_root'],
+						  versionstr = versionstr,
+						  step = version['step'],
+						  seqname=shot['seqname'],
+						  shotname = shot['code'])
+	return Path(filepath)
+
+
 def run(ids):
 	versions = api.find('Version', id=ids)
 	versions.fetch_shots()
@@ -150,10 +170,10 @@ def run(ids):
 		sourcepath = qtp.join_rootdir(v['project']['path_root'], path_movie)
 		if sourcepath.replace('dnxhd', 'maya').exists():
 			sourcepath = sourcepath.replace('dnxhd', 'maya')
-		outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
+		outpath = ugly_mayamov_hack__output_path(v.shot, v)
 
 		if not outpath: #'photojpg' not in v.code and 'DUPLICATE' not in v.code
-			outpath = vp._ugly_mayamov_hack__output_path(v.shot, v)
+			outpath = ugly_mayamov_hack__output_path(v.shot, v)
 			continue
 
 		if not sourcepath.exists():

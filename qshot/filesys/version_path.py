@@ -240,75 +240,16 @@ def _mov_is_newer(version):
 			return mov.modified().datetime > newest
 	return True
 
-
-from qshot import Path
-def _ugly_animatic_hack__output_path(shot, version):
-	v = version
-	versionnum = v['code'].split('-v')[-1]
-	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
-		versionnum = int(versionnum)+1
-	else:
-		versionnum = 666
-
-	version_code = v['code'].split('-v')[0]
-	fuckme = '_'.join(version_code.split('-')[1:])
-	seqname = shot['seqname']
-	from qshot.filesys import PROJECTPATHS_NEEDFIX
-	outpath = Path(v['project']['path_root'],
-                   'output/animatic', seqname, 'image_sequence',
-	               ('{fuckme}-v{versionnum:03d}/'
-	                '{seqname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
-	return outpath
-
-def _ugly_animatic_hack__output_shot_path(shot, version):
-	v = version
-	versionnum = v['code'].split('-v')[-1]
-	if all([x.isdigit() for x in versionnum]) and len(versionnum)==3:
-		versionnum = int(versionnum)+1
-	else:
-		versionnum = 666
-
-	version_code = v['code'].split('-v')[0]
-	fuckme = '_'.join(version_code.split('-')[1:])
-	seqname = shot['seqname']
-	shotname = shot['code']
-	from qshot.filesys import PROJECTPATHS_NEEDFIX
-	outpath = Path(v['project']['path_root'],
-                   'output/animatic', seqname, 'shots',
-	               ('{shotname}/{fuckme}-v{versionnum:03d}/preview/'
-	                '{shotname}-{fuckme}-v{versionnum:03d}.%05d.jpg').format(**locals()))
-	# N:\kardemommeby\FeaTurE\OutPuT\anim    \q089.0\shots\q089.0_s001.5\v002\preview\q089.0_s001.5_anim_v002.02001.jpg
-	# N:\kardemommeby\FeaTurE\OutPuT\animatic\q065.0\shots\q065.0_s000.5\v003\preview\q065.0_s000.5-animatic03-v003.%%05d.jpg
-	return outpath
-
-def _ugly_mayamov_hack__output_path(shot, version):
-	v = version
-	versionstr = v['code'].split('_v')[-1]
-	if all([x.isdigit() for x in versionstr]) and len(versionstr)==3:
-		versionstr = 'v'+versionstr
-	else:
-		return
-
-	from qshot.filesys import PROJECTPATHS_NEEDFIX
-	tpl = ('{projectdir}/output/{step}/{seqname}/shots/{shotname}/{versionstr}'
-	       '/preview/{shotname}_{step}_{versionstr}.%05d.jpg')
-	filepath = tpl.format(projectdir = v['project']['path_root'],
-						  versionstr = versionstr,
-						  step = version['step'],
-						  seqname=shot['seqname'],
-						  shotname = shot['code'])
-	return Path(filepath)
-
 if __name__=='__main__':
 	knerten_version = {
 	    '_filetypes': u'exr,png',
 	    'path_base': u'animasjon/A005C039_180822_R0QR/727/A005C039_180822_R0QR.%07d.%s',
 	    'path_root': u'N:/knerten5/transfer/toQ/storyline/20190412/plates/PNG',
-	    'project_id': 1006
+	    'project_id': 1006,
+		'step': 'foo'
 	}
 	get_path(knerten_version)
+
 	prj = {'path_root': 'X:/movie'}
 	for root, base in [('N:/movie', 'versions/s001.%01d.%s'),
 	                   ('N:/movie', 'versions\\\\s001.%02d.%s'),
@@ -317,4 +258,11 @@ if __name__=='__main__':
 	                   ('', 'N:/movie/versions\\\\s001.%03d.%s'),
 	                   ('', 'versions\\\\s001.%03d.%s'),
 	                   ]:
-		print(get_path({'path_root':root, 'path_base':base, 'project':prj, '_filetypes':'exr,gif'}))
+		version_data = {
+			'path_root': root,
+			'path_base': base,
+			'project': prj,
+			'_filetypes': 'exr,gif',
+			'step': 'foo',
+		}
+		print(get_path(version_data))

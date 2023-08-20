@@ -1,9 +1,8 @@
 from __future__ import division, print_function
 
 import sys
+from animatic_export import ugly_animatic_hack__output_path, ugly_animatic_hack__output_shot_path
 from qshot import api, Path
-import qshot.filesys.version_path as vp
-import deadline_jobtypes as jobtypes
 from qshot.qsix import range2
 
 if __name__=='__main__':
@@ -25,8 +24,8 @@ if __name__=='__main__':
 		if v.step != STEP:
 			continue
 
-		source_filepath = vp._ugly_animatic_hack__output_path(s, v)
-		dest_filepath   = vp._ugly_animatic_hack__output_shot_path(s, v)
+		source_filepath = ugly_animatic_hack__output_path(s, v)
+		dest_filepath   = ugly_animatic_hack__output_shot_path(s, v)
 		sourcedir = source_filepath.parent
 		source_filename = source_filepath.name
 		dest_filename = source_filepath.name

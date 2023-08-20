@@ -17,7 +17,7 @@ from qshot.qt import QtGui
 from qload import application
 from qload import overrides
 from qload import constants as c
-from qshot import filesys
+from qshot.lib.qtemplates.exceptions import ResolveAssetError
 
 class StandaloneAppTest(application.QloadApp):
 	def __init__(self, projectname):
@@ -98,7 +98,6 @@ AND projectname='{}'""".format(projectname)
 
 def batch_register_projectfiles(projects):
 	from qshot.api import find
-	import qshot.filesys.projectpaths.resolve_path2 as resolve_path2
 
 	class FakeGui(object):
 		# HackFix: Some stuff epects there to be a Qt gui around
@@ -132,7 +131,7 @@ def batch_register_projectfiles(projects):
 					#print('    %s' % f)
 					try:
 						db_projectfile = app.register_file(f, set_context=True)
-					except resolve_path2.ResolveError as err:
+					except ResolveAssetError as err:
 						print(err)
 						continue
 					db_projectfile

@@ -8,8 +8,6 @@ from qshot import Path
 from qshot import loggers
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
-import qshot.projectpaths.resolve_path2 as resolve_path2
-import qshot.projectpaths.resolve as resolve2022
 import qshot.lib.qtemplates as qtp
 from . import entitylist
 from . import _base
