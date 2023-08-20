@@ -6,30 +6,31 @@ import qshot
 if qshot.TYPE_CHECKING:
 	from qshot.sql.model import Asset
 	from qshot.api import AssetEntity, AssetList
-from qshot import Path
 
 PRINT = False
 
 class PathsRefactorError(Exception):
 	pass
 
-def path_from_entity(entity, # type: dict | Asset | AssetEntity | AssetList
-                     step = '',
-					 variation = '',
-					 version = None,
-                     default_devfile = False,
-                     default_pubfile = False,
-					 latest = True,
-					 db = True,
-					 logging=True):
+def path_from_entity(
+	entity, # type: dict | Asset | AssetEntity | AssetList
+	step = '',
+	variation = '',
+	version = None,
+	default_devfile = False,
+	default_pubfile = False,
+	latest = True,
+	db = True,
+	logging=True
+	):
 	"""
-	This function generates a path for a Qshot asset, based on the path template system.
+	Generates a path for a Qshot asset, based on the path template system.
 	Only asset paths supported at this point - it's possible this function will support
 	shots, seqs and versions later on - or there may be separate functions.
 
 	Parameters:
-		entity:            The entity dictionary.
-		step:              The task step (optional).
+		entity:            A dict or Asset entity/db record.
+		step:              Task step (optional).
 		variation/variant: The asset variant.
 		version:           The version of the asset.
 		default_devfile:   If True, default dev file path is used.
@@ -44,17 +45,6 @@ def path_from_entity(entity, # type: dict | Asset | AssetEntity | AssetList
 	"""
 	result = ''
 	if entity['entity_type'] == 'Asset':
-		"""
-		# Legacy old school
-		prp_args = {
-		    'asset': entity,
-		    'step': step,
-		    'default_devfile': default_devfile,
-		    'default_pubfile': default_pubfile,
-		    'db': db
-		}
-		prp_path = assetpath.assetpath_from_entity(**prp_args)
-		"""
 		qtemplates_args = {
 			 'asset': entity['code'],
 			 'type': entity['type'].lower(),
@@ -72,10 +62,6 @@ def path_from_entity(entity, # type: dict | Asset | AssetEntity | AssetList
 
 		# The new funky
 		qtp_path = qtemplates._get_value(what, **qtemplates_args)
-		#if qtp_path != prp_path and step not in ('look', 'groom'):
-		#	print('Mismatch: %s - old: %s' % (what, prp_path))
-		#	print('Mismatch: %s - new: %s' % (what, qtp_path))
-		#	raise PathsRefactorError(what)
 		result = qtp_path
 
 	if logging:
@@ -85,23 +71,23 @@ def path_from_entity(entity, # type: dict | Asset | AssetEntity | AssetList
 		)
 	return result # type: Path
 
-def default_assetfiles(entities, # type: list[dict] | list[Asset] | list[AssetEntity] | AssetList
-					   step = '',
-					   existing_only=False,
-					   missing_only=False,
-					   **kwargs):
+def default_assetfiles(
+	entities, # type: list[dict] | list[Asset] | list[AssetEntity] | AssetList
+	step = '',
+	existing_only = False,
+	missing_only = False,
+	**kwargs
+	):
 	"""
 	Gets default paths for a list of entities.
 
 	Parameters:
-		entities: List of entities.
-		step: The task step.
-		existing_only (bool, optional): If True, returns only existing paths.
-		missing_only (bool, optional): If True, returns only missing paths.
-		**kwargs: Other parameters to be used in path generation.
+		`entities`: List of entities.
+		`step`: The task step.
+		`existing_only`: Return only paths for files that exist on disk.
+		`missing_only`: Return only paths for files that are missing on disk.
 
-	Returns:
-		list[Path]: The list of paths for default asset files.
+	Returns `list[Path]`
 	"""
 	paths = []
 	if entities[0]['entity_type']=='Task':

@@ -16,14 +16,15 @@ def test(ppaths, key, expect, *args, **kwargs):
 		result = result.format(layer='main') # hack
 	if '%0' in result:
 		result = Path(result % 1001)
-	print(
-		'{key:>25}: {path}{match} {exists}'.format(
-			key=key,
-			match=' MISMATCH' if result != expect else '',
-			exists='' if result.exists() else 'MISSING',
-			path=result#.replace(ppaths.projectdir, ''),
+	if result!='Not Implemented':
+		print(
+			'{key:>25}: {path}{match} {exists}'.format(
+				key=key,
+				match=' MISMATCH' if result != expect else '',
+				exists='' if result.exists() else 'MISSING',
+				path=result#.replace(ppaths.projectdir, ''),
+			)
 		)
-	)
 
 def demo():
 	pdir = 'N:/spermageddon/feature'

@@ -1,11 +1,12 @@
 from __future__ import print_function
-import os, time
+import os
 from datetime import datetime
 import subprocess
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring
+
 
 def launch_files(projectname, files, program='', parent=None):
 	if isinstance(files, basestring):
@@ -14,7 +15,7 @@ def launch_files(projectname, files, program='', parent=None):
 
 	if program:
 		qstart_command(program, projectname, filepath)
-	elif filepath.ext2 in ('ma', 'mb'):#, 'nk', 'hip', 'usd'):
+	elif filepath.ext2 in ('ma', 'mb'): # , 'nk', 'hip', 'usd'):
 		qstart_command('maya', projectname, filepath)
 	elif filepath.ext2 == 'hip':
 		qstart_command('houdini', projectname, filepath)
@@ -25,15 +26,20 @@ def launch_files(projectname, files, program='', parent=None):
 	else:
 		filepath.startfile()
 
+
 def qstart_command(app, projectname, filepath, parent=None, show_popup=True):
 	cmd = 'qstart %s %s -file "%s"' % (app, projectname, filepath)
 	print(cmd)
 	subprocess.Popen(cmd, shell=True)
 	if parent and show_popup:
-		parent.app.gui.showPopupThing('Opening %s' % app.capitalize(), 1000, aboveMouse=True)
+		parent.app.gui.showPopupThing(
+		    'Opening %s' % app.capitalize(), 1000, aboveMouse=True
+		)
+
 
 def mayascene(projectname, filepath, parent=None):
 	qstart_command('maya', projectname, filepath)
+
 
 def asset_usd(step, asset, parent=None):
 	"""
@@ -45,8 +51,8 @@ def asset_usd(step, asset, parent=None):
 	"""
 	from qshot.config.debug2 import PROJECTPATHS_REFACTOR # need fix - use projectpaths here!
 	look_tpl = (
-		'{project[path_root]}/asset/{type}/{code}/look/{variation}/'
-		'{version}/{code}_standin.usd'
+	    '{project[path_root]}/asset/{type}/{code}/look/{variation}/'
+	    '{version}/{code}_standin.usd'
 	)
 	model_rig_tpl = '{project[path_root]}/asset/{type}/{code}/{step}/{code}_{step}.usd'
 	path_tpl = look_tpl if step=='look' else model_rig_tpl
@@ -71,6 +77,7 @@ def asset_usd(step, asset, parent=None):
 	path = path_tpl.format(step=step, version=version, variation=variation, **asset)
 	_launch_usdview(parent, asset, path)
 
+
 def cache_usd(what, entity, parent=None):
 	if entity['entity_type']=='Shot':
 		seqname = entity['seqname']
@@ -84,10 +91,12 @@ def cache_usd(what, entity, parent=None):
 
 	from .path_template import PathTemplate
 	from qshot.filesys import constants as ppk
+
 	ptp = PathTemplate(project=entity['project'])
 	cache_rootdir = Path(
-		prp._ppget(ppk.IMSEQ_CACHE, seqname=seqname,
-				   shotname=shotname, version='VERSION').split('VERSION')[0]
+	    ptp._ppget(
+	        ppk.IMSEQ_CACHE, seqname=seqname, shotname=shotname, version='SPLOINK'
+	        ).split('SPLOINK')[0]
 	)
 	if 'main' not in cache_rootdir:
 		cache_rootdir += '/main' # stupid old template
@@ -97,10 +106,9 @@ def cache_usd(what, entity, parent=None):
 		cache_version_dirs.reverse()
 
 		for cache_version_dir in cache_version_dirs:
-			if what=='open_cachedir':
-				cachedir = (cache_version_dir + '/cache')
-				if (cachedir.exists()
-					and (cachedir.files('*.us*'))):
+			if what == 'open_cachedir':
+				cachedir = Path(cache_version_dir, 'cache')
+				if cachedir.exists() and cachedir.files('*.us*'):
 					cachedir.startfile()
 					return
 			else:
@@ -111,25 +119,30 @@ def cache_usd(what, entity, parent=None):
 					_launch_usdview(parent, entity, path)
 					return
 	if parent:
+		qshot._PY3_ERRORS.append('crashes on multiple shows')
 		QtGui.QMessageBox.warning(
-			parent, 'no such luck',
-			'Could not find any cache versions in ' + cache_rootdir
+		    parent, 'No such luck',
+		    'Could not find any cache versions in ' + cache_rootdir,
 		)
+
 
 def _launch_usdview(parent, asset, path):
 	if os.path.exists(path):
 		cmd = 'start qstart usdview %s -file %s' % (asset['project']['code'], path)
 		print(cmd)
-		process = subprocess.Popen(cmd, shell=True)
+		subprocess.Popen(cmd, shell=True)
 
 		app = qshot.core.get_app_from_parent(parent)
 		app.gui.showPopupThing('Opening %s' % parent, 2000, aboveMouse=True)
 	else:
 		QtGui.QMessageBox.warning(parent, 'Damn', 'Could not find file: %s' % path)
 
+
 def assetsim_houdini(which_houdini, shot, parent=None):
-	script = ("import qudini.build_scene.build_scene as bs\n"
-			  "bs.build_scene_helper('%s', saveFile=True)") % shot['code']
+	script = (
+	    "import qudini.build_scene.build_scene as bs\n"
+	    "bs.build_scene_helper('%s', saveFile=True)"
+	    ) % shot['code']
 	tempfile = Path().tempfile(prefix='houdini_assetsim-', suffix='.py')
 	tempfile.write(script)
 
@@ -147,8 +160,10 @@ def assetsim_houdini(which_houdini, shot, parent=None):
 			f.remove()
 
 
+
 def launch_galleryfile(entity, force_external_app=False, rv=False,
-					   parent_widget=None, show_gui_warning=False):
+	                   parent_widget=None, show_gui_warning=False):
+
 	# Only used by gallery
 	import os
 	import subprocess
@@ -166,7 +181,9 @@ def launch_galleryfile(entity, force_external_app=False, rv=False,
 	elif rv or str(entity['format']) == 'imseq':
 		rv = qenv.get_rv()
 		if str(entity['format']) == 'imseq':
-			path = qtp.join_rootdir(entity['project']['path_root'], entity['path_origin'])
+			path = qtp.join_rootdir(
+			    entity['project']['path_root'], entity['path_origin']
+			)
 		if Path(path).exists():
 			if str(entity['format']) == 'imseq':
 				path = Path(path).splitnum('%', join=True)
@@ -175,6 +192,7 @@ def launch_galleryfile(entity, force_external_app=False, rv=False,
 		else:
 			if show_gui_warning and parent_widget:
 				from qshot.gui.widgets import filepath_widgets
+
 				filepath_widgets.show_missing_file_warning(
 					parent = parent_widget,
 					path = path,
@@ -193,6 +211,7 @@ def launch_galleryfile(entity, force_external_app=False, rv=False,
 				return 'missing', path
 
 		import qshot.actions.run_script as acrun
+
 		acrun.play_in_vlc(path)
 		return True, path
 
