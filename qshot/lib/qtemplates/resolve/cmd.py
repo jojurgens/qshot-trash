@@ -1,7 +1,4 @@
 """Resolve paths to Qshot entities on the commandline. Just a demo"""
-
-import sys
-
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
 	import os, imp; x = os.path.dirname(__file__)
@@ -11,7 +8,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 import qshot
-from qshot.projectpaths import resolve
+from qshot.lib.qtemplates import resolve
 
 def main(what, path):
 	import pprint

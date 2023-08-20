@@ -5,6 +5,16 @@
 
 
 
+def _clean_path(path):
+	if path:
+		while path.startswith('/'):
+			path = path[1:]
+		path = os.path.normpath(path)
+		path = path.replace('\\','/')
+		#if path.endswith('/'):
+		#	path = path[:-1]
+	return path
+
 class _SetProjectRoot(object):
 	def __init__(self, projectname, new_root, old_root=''):#, older_paths=None):
 		self.changes = {}

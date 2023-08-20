@@ -7,6 +7,7 @@ import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot import qgrid
 import qshot.lib.qtemplates as qtp
+from qshot.lib.qtemplates.resolve.helpers import expand_basepath
 
 
 
@@ -55,7 +56,6 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 			                          QtGui.QMessageBox.Ok)
 
 	def expandPath(self, entity):
-		from qshot.projectpaths.resolve_path_old import expand_basepath
 		if entity['entity_type']=='Project':
 			return Path(entity[self.first.kolumnConfig.code])
 		project_root = entity['project']['path_root']
@@ -88,7 +88,6 @@ class PathColumn(qgrid.columns.Column):
 					# Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)
 					entry['edit'] = entry['edit'].replace('/', '\\')
 			elif not getattr(colConfigX, 'isFileName', None):
-				from qshot.projectpaths.resolve_path_old import expand_basepath
 				projectdir = (
 					rowDataX['path_root']
 					if rowDataX['entity_type']=='Project'

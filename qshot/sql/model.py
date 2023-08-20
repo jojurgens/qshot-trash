@@ -2020,8 +2020,10 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 		# We extract path_base from it, unless it already has been set
 		value = unicode(value).replace('\\','/')
 		if not self.path_base:
-			import qshot.projectpaths.resolve_path_old as resolve_path_old
-			self.path_base = resolve_path_old.chop_project(value, self.project.path_root)
+			#import qshot.projectpaths.resolve_path_old as resolve_path_old
+			#self.path_base = resolve_path_old.chop_project(value, self.project.path_root)
+			from qshot.lib.qtemplates.resolve import split_projectdir
+			self.path_base = split_projectdir(self.project.path_root, value)[1]
 		return value
 
 # Shot>PublishEvent needs to be m2m, since one file may contain multiple shots

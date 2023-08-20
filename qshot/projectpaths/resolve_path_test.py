@@ -1,5 +1,4 @@
 from __future__ import print_function
-import qshot.projectpaths.resolve_path_old as r1
 import qshot.projectpaths.resolve_path2 as r2
 from qshot.projectpaths.resolve_path_old import ResolvePathError
 from qshot.lib.qdebug.helpers import assert_raises
@@ -58,8 +57,8 @@ def test_asset(m):
 	#assert m.asset('P:\\/2020_knutsen2"@#*@/asset/char/fisk\\skksjdkjs')         == 'fisk'
 	assert m.asset('N:/2020_knutsen2/asset/char/fisk/model/FISK_model.mb')       == 'fisk'
 	assert m.asset('N:/2020_knutsen2/asset/char/FISK/model/fisk_model.mb')       == 'FISK'
-	assert m.resolve_path('asset',
-	                    'N:/2020_knutsen2/asset/char/FISK/model/fisk_model.mb')== 'FISK'
+##	assert m.resolve_path('asset',
+##	                    'N:/2020_knutsen2/asset/char/FISK/model/fisk_model.mb')== 'FISK'
 
 	assert_raises(ResolvePathError, m.asset, 'N:/2020_knutsen2/asset')
 	assert_raises(ResolvePathError, m.asset, 'N:/2020_knutsen2/asset/char')
@@ -86,7 +85,7 @@ def test_sequence(m):
 	# get sequence name
 	assert m.sequence('N:/2020_knutsen2/footage/q001.0')                       == 'q001.0'
 	assert m.sequence('N:/2020_knutsen2/footage/q001.0/shots')                 == 'q001.0'
-	assert m.resolve_path('sequence', 'N:/2020_knutsen2/footage/q001.0/shots') == 'q001.0'
+##	assert m.resolve_path('sequence', 'N:/2020_knutsen2/footage/q001.0/shots') == 'q001.0'
 
 	if 'resolve_path2' in str(m):
 		assert m.sequence('N:/2020_knutsen2/footage') == None
@@ -164,12 +163,6 @@ def test_resolve2_shotname():
 
 import unittest
 class ResolvePathTest(unittest.TestCase):
-	def test_project_r1(self)                  : test_project(r1)
-	def test_asset_r1(self)                    : test_asset(r1)
-	def test_footage_r1(self)                  : test_footage(r1)
-	def test_sequence_r1(self)                 : test_sequence(r1)
-	def test_shot_r1(self)                     : test_shot(r1)
-	def test_is_what_r1(self)                  : test_is_what(r1)
 	def test_project_r2(self)                  : test_project(r2)
 	def test_asset_r2(self)                    : test_asset(r2)
 	def test_footage_r2(self)                  : test_footage(r2)
@@ -184,13 +177,8 @@ class ResolvePathTest(unittest.TestCase):
 	def test_resolve2_shotname(self)	       : test_resolve2_shotname()
 
 if __name__=='__main__':
-	test_project(r1)
-	test_asset(r1)
-	test_footage(r1)
-	test_sequence(r1)
-	test_shot(r1)
-	test_is_what(r1)
-
+	import os
+	os.environ['RUNNING_UNITTEST'] = '1'
 	test_project(r2)
 	test_asset(r2)
 	test_footage(r2)

@@ -6,9 +6,9 @@ import time
 import qshot
 from qshot import constants as c
 from qshot import Path, sdict
-from  qshot.core.exceptions import ArgumentError
-from qshot import filesys
+from qshot.core.exceptions import ArgumentError
 import qshot.sql.schema
+import qshot.lib.qtemplates as qtp
 
 
 class Context(object):
@@ -348,7 +348,7 @@ class Context(object):
 	def _debug_info(self):
 		return {'ERRLOG:context': self._ID}
 
-
+"""
 def _handle_error(message, error_level='strict'):
 	if error_level=='interactive':
 		raw_input(message+'\n')
@@ -358,14 +358,13 @@ def _handle_error(message, error_level='strict'):
 		print(message)
 	elif error_level=='strict':
 		raise ResolveError(message)
-
+"""
 def _extract_from_path(path, errors='warn', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
 	import qshot.projectpaths.resolve_path2 as resolve
-	import qshot.projectpaths.resolve as resolve2022
 	from qshot.api import _fnd, find_one
 
-	project = resolve2022.resolve_project(path)
+	project = qtp.resolve.resolve_project(path)
 
 	if resolve.is_asset(path):
 		entity_type = 'Asset'

@@ -7,7 +7,7 @@ import os
 import warnings
 import qshot
 from qshot import Path
-from qshot.projectpaths import resolve as resolve2022
+import qshot.lib.qtemplates as qtp
 
 class ResolveError(Exception):
 	pass
@@ -40,7 +40,7 @@ def resolve_path(what, path=''):
 	what = what.lower()
 	if what == 'project':
 		qshot.RAISE_HELL('resolve_project')
-		return resolve2022.resolve_project(path)
+		return qtp.resolve.resolve_project(path)
 	elif what in ('assettype', 'asset_type'):
 		return asset_type(path)
 	elif what == 'asset':

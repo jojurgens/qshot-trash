@@ -1,8 +1,6 @@
 from __future__ import print_function
-import os
 import warnings
 
-from qshot.api.entitylist import ProjectEntity
 from .. import util
 from ..exceptions import ResolvePathError, ResolveAssetError
 
@@ -90,3 +88,18 @@ def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEnti
 		raise ResolveAssetError('Unable to fit project root inside given path `{}` with candidates: {}'.format(path_sanitized, proj_roots))
 
 	return path_delta
+
+# qshot only:
+def expand_basepath(project_root, base, entity_root=''):
+	# todo: Fix on Linux, and with UNC paths
+	project_root = _normpath(project_root)
+	base         = _normpath(base)
+	entity_root  = _normpath(entity_root)
+
+	if base and ':/' in base:
+		return base
+	if entity_root and ':/' in entity_root:
+		return entity_root + '/' + base
+	if project_root and base:
+		return project_root + '/' + base
+	return base
