@@ -2,7 +2,6 @@
 from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
-# bukkene 1010, sperm 1439, sabel2 1476
 
 import os, sys, time
 import warnings
@@ -103,6 +102,7 @@ else:
 # ==============================================================================
 
 
+# bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
@@ -672,8 +672,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		try:
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
 		except:
-			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
-			                                    forceHack=True)
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False, forceHack=True)
 
 		if not moviepath:
 			self.showPopup('Could not find movie', 2000)

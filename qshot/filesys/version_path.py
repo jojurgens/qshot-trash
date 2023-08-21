@@ -163,40 +163,44 @@ get_path = extract_path
 
 def movie_path(version, subdir='dnxhd'):
 	"""Returns a movie path according to the default path template for given version"""
-	path = ('{projectdir}/movies/shots/{step}/{seqname}/{subdir}/{version}.mov'
+	from qshot.filesys import PROJECTPATHS_NEEDFIX
+	path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{version}.mov'
 			).format(projectdir = version['project']['path_root'],
 					 step = version['step'],
-					 seqname = version.get('seqname', version['code'].split('_')[0]),
+					 seq = version.get('seqname', version['code'].split('_')[0]),
 					 subdir = subdir,
 					 version = version['code'])
 	return _Path(path)
 
 
-def _mov_path_for_entity(entity, check_exists=False, forceHack=False):
+def _mov_path_for_entity(entity, check_exists=False, forceHack=False, subdir='dnxhd'):
+	import qshot
 	if isinstance(entity, (list, tuple)):
 		entity = entity[0]
 	if forceHack:
 		if entity['entity_type']=='Version':
 			from qshot.filesys import PROJECTPATHS_NEEDFIX
-			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seq = entity['shotname'].split('_')[0],
 							step = entity['step'],
 							code = entity['code']))
 		elif entity['entity_type'] == 'PlayItem':
-			path = ('{projectdir}/movies/shots/{step}/{seq}/dnxhd/{code}.mov'
+			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
 							seq = entity['version']['shotname'].split('_')[0],
 							step = entity['version']['step'],
 							code = entity['version']['code']))
 		else:
-			path = ('{projectdir}/movies/shots/{step}/{seqname}/dnxhd/{code}.mov'
+			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
 					.format(projectdir=entity['project']['path_root'],
-							seqname=entity['seqname'],
+							seq=entity['seqname'],
 							step=entity['version_latest']['step'],
 							code=entity['version_latest']['code']))
 		if not os.path.exists(path):
+			# Probably totally gone by now, evil old Maya mov playblast from HES and KMB
 			path = path.replace('dnxhd', 'maya')
+			qshot.report_message('maya mov', payload_data={'path': path})
 		return _Path(path)
 
 	path = None

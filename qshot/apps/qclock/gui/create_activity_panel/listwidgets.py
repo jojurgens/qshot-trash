@@ -344,9 +344,9 @@ class TaskGroupDefaultList(CategoryList):
 		#rows = super(TaskGroupDefaultList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
-			#if self.guiState['qshotOnly'] and not row.tgrp_is_qshot:
+			#if self.guiState['qshotOnly'] and not row[ck.is_qshot]:
 			#	continue
-			#if self.guiState['qshotNada'] and row.tgrp_is_qshot:
+			#if self.guiState['qshotNada'] and row[ck.is_qshot]:
 			#	continue
 			#if self.guiState['activeOnly'] and row.tgrp_ended:
 			#	continue

@@ -6,26 +6,36 @@ import os, sys, time
 """
 import sys
 print('\n'.join([p for p in sys.path if 'Autodesk' not in p]))
-print(sys.version)
+#print('\n'.join([p for p in sorted(sys.modules) if p.startswith('q')]))
 
-sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages')
-sys.path.append(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
+print(sys.version)
+qshot_release = 'beta' # dev, master, etc
+sys.path.insert(1, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s' % qshot_release)
+sys.path.insert(2, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s\packages' % qshot_release)
+'''
 sys.path.append(r'S:\pipeline\qscripts\qscripts\qscripts-py3')
 sys.path.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-if sys.version_info.major==2:
-	sys.path.append(r'S:\pipeline\qscripts\vendor\python')
-else:
-	sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-
+sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
+'''
+# import qload FIRST while testing with custom QShot package
+import qload
 import qshot
 qshot.wing()
 qshot.qload()
 
-
+import qshot35; print(qshot35)
+import qshot4; print(qshot4)
 import qshot; print(qshot)
-import qload; print(qload)
-qshot.refresh()
+import MySQLdb; print(MySQLdb)
+
+from qshot.qt import getMainWindow
+from qshot.qt.qtawesome.icon_browser import IconBrowser
+mayaWindow = getMainWindow()
+browser = IconBrowser(mayaWindow)
+browser.show()
+
+
 
 """
 _tm = time.time()

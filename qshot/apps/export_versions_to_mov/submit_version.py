@@ -66,7 +66,9 @@ SKIP_STEPS = ['animatic', 'shoot']
 MINIMUM_LENGTH = 5
 MAXIMUM_LENGTH = 3000
 LOOP_SLEEP = 60
+
 MAIN_PROJECTS = ['spermageddon', 'pusling', 'bukkene']
+EXCLUDE = [1007, 1009]
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 	"""Find all versions for project - optionally matching shots, sequences or steps"""
@@ -86,9 +88,11 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 			filters.append(['project_id', 'is', [x['id'] for x in projects]])
 
 		# Add filters for seqs, shots, versions if passed
-		for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
-											   ('shotname', 'shot_id', shots),
-											   ('code', 'id', versions)]:
+		for code_column, id_column, values in [
+			('seqname', 'sequence_id', seqs),
+			('shotname', 'shot_id', shots),
+			('code', 'id', versions)
+			]:
 			if values:
 				if all([isinstance(x, (int, long)) for x in values]):
 					filters.append([id_column, 'is', values])
@@ -100,7 +104,8 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 			filters.append(['step', 'is', steps])
 		if exclude_steps:
 			filters.append(['step', 'is_not', exclude_steps])
-
+	if EXCLUDE:
+		filters.append(['project_id', 'is_not', EXCLUDE])
 	# Do database query
 	versions = api.find('Version', filters)
 
@@ -113,7 +118,8 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 	"""
 	Filter out versions that are too short or long, don't have any image
 	sequence or movie is newer than image sequence. Prints message stating
-	how many versions were skipped and why."""
+	how many versions were skipped and why.
+	"""
 	submit_versions = []# type: list[api.VersionEntity]
 	skipped = {
 		'mov': [],
@@ -125,7 +131,7 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 	} # type: dict[str, api.VersionEntity]
 	for v in versions:
 		if v.seqname=='q901.1' and v.projectname=='heltsuper':
-			# too much trouble with this seq
+			# too much trouble with this seq, which is used for Qshot testing
 			continue
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
@@ -154,7 +160,6 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 			continue
 
 		if not overwrite:
-			#if (v.date_dnxhd and v.date_dnxhd > v.newest) and (v.date_h264 and v.date_h264 > v.newest):
 			if (v.date_dnxhd and v.date_dnxhd > v.newest):
 				#if v.movie_date and v.movie_date >= v.newest: # print('\n%s\n%s' % (v.movie_date, v.newest))
 				#if check_exists:

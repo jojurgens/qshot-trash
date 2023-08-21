@@ -36,3 +36,6 @@ TASK_TYPES = {
     'other': ('Project', 'Studio')
 }
 TASK_TYPES['all'] = [x for x in TASK_TYPES['qshot']] + [x for x in TASK_TYPES['other']]
+
+class columnkeys:
+    is_qshot = 'tgrp_is_qshot'

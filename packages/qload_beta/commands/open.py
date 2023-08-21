@@ -39,7 +39,7 @@ def _tooltip(command, text):
 class OpenCommand(command_manager.Command):
 	_log = loggers.getLogger(__name__+'.OpenCommand')
 
-	def _GO_BABY_GO(self, filepath, variation, options=None):
+	def execute(self, filepath, variation, options=None):
 		if not filepath.exists():
 			raise core.FileMissingError(
 			    core._ERROR_MESSAGES['file_missing'] % filepath

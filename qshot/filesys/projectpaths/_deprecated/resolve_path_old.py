@@ -111,19 +111,19 @@ def _normpath(path):
 		path = path[:-1]
 	return path
 
-##def expand_basepath(project_root, base, entity_root=''):
-##	# todo: Fix on Linux, and with UNC paths
-##	project_root = _normpath(project_root)
-##	base         = _normpath(base)
-##	entity_root  = _normpath(entity_root)
-##
-##	if base and ':/' in base:
-##		return base
-##	if entity_root and ':/' in entity_root:
-##		return entity_root + '/' + base
-##	if project_root and base:
-##		return project_root + '/' + base
-##	return base
+def expand_basepath(project_root, base, entity_root=''):
+	# todo: Fix on Linux, and with UNC paths
+	project_root = _normpath(project_root)
+	base         = _normpath(base)
+	entity_root  = _normpath(entity_root)
+
+	if base and ':/' in base:
+		return base
+	if entity_root and ':/' in entity_root:
+		return entity_root + '/' + base
+	if project_root and base:
+		return project_root + '/' + base
+	return base
 
 
 def project(path, projectdir='', assert_match_envvar=False):

@@ -5,23 +5,22 @@ from sqlalchemy.orm import relationship
 from .. import base
 
 """
-CREATE TABLE `qa_software_pricing` (
-  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
-  `created` timestamp NULL DEFAULT current_timestamp(),
-  `modified` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp(),
-  `name` varchar(64) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `company_id` int(11) DEFAULT NULL,
-  `icon_id` int(11) DEFAULT NULL,
-  `order` int(11) DEFAULT NULL,
-  `code` varchar(16) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `type` varchar(32) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `costNOK` int(11) DEFAULT NULL,
-  `label_no` varchar(32) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `label_en` varchar(32) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `description` varchar(256) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  `supportmail` varchar(256) COLLATE utf8mb4_danish_ci DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=113 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_danish_ci;
+SELECT
+  swa.id,
+  swa.code,
+  swa.status,
+  swa.user_id,
+  swa._username,
+  usr.shortname AS "user.shortname",
+  usr.fm as "user.fm",
+  #swa._softwarename,
+  swa.software_id,
+  sw.code as 'sw.code',
+  swa.*
+
+FROM softwareassignment AS swa
+LEFT OUTER JOIN `User` AS usr ON swa.user_id = usr.id
+LEFT OUTER JOIN Software AS sw ON swa.software_id = sw.id
 
 """
 
@@ -64,3 +63,22 @@ class SoftwareAssignment(base.EntityBase,
 	_softwarename = Column(String(256), default='')
 
 	status = Column(String(256), default='')
+
+
+"""
+from qshot.sql.model import User, Software, SoftwareAssignment
+
+software = Software.find(Software.code=='Mistika')
+assert len(software)==1
+user = User.find_one(User.id==1127)
+
+assign = SoftwareAssignment(
+	code = software[0].code + ' ' + user.shortname,
+	user = user,
+	_username = user.name,
+	software = software[0],
+	_softwarename = software[0].code,
+	status = 'active'
+)
+assign.add_to_session(commit=True)
+"""

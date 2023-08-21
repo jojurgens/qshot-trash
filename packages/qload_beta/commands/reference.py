@@ -20,7 +20,7 @@ if c.MAYA:
 class ReferenceCommand(command_manager.Command):
 	_log = loggers.getLogger(__name__ + '.ReferenceCommand')
 
-	def _GO_BABY_GO(self, filepath, variation, options=None):
+	def execute(self, filepath, variation, options):
 		# def reference_file(self, filepath, variation, operation=c.REFERENCE_DEFAULT):
 		# _LOG.debug('reference_file')
 		if not self._operation:

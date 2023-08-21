@@ -57,15 +57,17 @@ class QTEMPLATES_KEYS:
 
 
 from copy import deepcopy as _deepcopy
-_DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
-                      'thumbnail_fit': '16:9',
-                      'thumbnail_origin': 'bofaa_boffa.png',
-                      'thumbnail_path': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-                      'thumbnail_sizes': [(320, 180)],
-                      'thumbnail_source': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
-                      'thumbnail_source_date': '2016-04-26 17:12:19',
-                      'thumbnail_source_dimensions': (1679, 944),
-                      'thumbnail_source_filesize': 126.8}
+_DEFAULT_THUMBNAIL = {
+	'thumbnail_date': '2016-04-26 17:12:24',
+	'thumbnail_fit': '16:9',
+	'thumbnail_origin': 'bofaa_boffa.png',
+	'thumbnail_path': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+	'thumbnail_sizes': [(320, 180)],
+	'thumbnail_source': _qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+	'thumbnail_source_date': '2016-04-26 17:12:19',
+	'thumbnail_source_dimensions': (1679, 944),
+	'thumbnail_source_filesize': 126.8
+}
 _DEFAULT_THUMBNAIL['thumbnail'] ={
     _k.replace('thumbnail_',''): _v
 	for _k, _v  in _DEFAULT_THUMBNAIL.items()

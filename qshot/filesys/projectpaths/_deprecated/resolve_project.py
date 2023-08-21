@@ -91,6 +91,73 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 _resolve_project = resolve_project
 
 
+def split_projectdir(path, return_data=False):
+	"""
+	Splits the path into two parts - the project root folder and remainder. ::
+
+        >>> split_projectdir('N:/heltsuper/feature/asset')
+        [Path(u'N:/heltsuper/feature/'), 'asset']
+        >>> split_projectdir('//qfile02/heltsuper/feature/asset')
+        [Path(u'//qfile02/heltsuper/feature/'), 'asset']
+        >>> split_projectdir(r'N:\2020_knutsen2\asset')
+        [Path(u'N:/2020_knutsen2'), 'asset']
+        >>> split_projectdir(r'Q:\hunderfossen\2021_dragonride//asset')
+        [Path(u'Q:/hunderfossen/2021_dragonride'), 'asset']
+        >>> split_projectdir(r'K:\aukrust\2020_accellerator/asset')
+        [Path(u'K:/aukrust/2020_accellerator'), 'asset']
+
+	"""
+	# FIXME:
+	# This returns projectdir/uncpath as it is fornatted in Qshot - not the way it is passed.
+	# The remainder of the path is returned lowercase.
+	path = normpath(path)
+	path_simplified = simplify_path(path)
+	if 'rendertemp' in path or 'temp-storage' in path:
+		# _ugly_assetsim_hack()
+		splat = Path(path).splitall(windows=True)
+		if splat[2]=='output':
+			# Different behaviour on Python 3.10? We keep getting different
+			# results with QApi
+			data = {
+				'root': Path(*splat[:2]),
+				'remain': '/'.join(splat[2:])
+			}
+		else:
+			data = {
+				'root': Path(*splat[:3]),
+				'remain': '/'.join(splat[3:])
+			}
+		data['project'], data['is_unc'] = _resolve_project(path, return_is_unc=True)
+	else:
+		project, is_unc = _resolve_project(path, return_is_unc=True)
+
+		data = {'project': project, 'is_unc': is_unc}
+
+		if is_unc:
+			data['root'] = Path(project.path_unc)
+			rootdir_simplified = simplify_path(project.path_unc)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+			elif path.startswith(project.path_unc):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+		else:
+			data['root'] = Path(project.path_root)
+			rootdir_simplified = simplify_path(project.path_root)
+
+			if path_simplified.startswith(rootdir_simplified):
+				data['remain'] = _split_projectdir_get_remain(path, path_simplified, rootdir_simplified)
+
+	if 'remain' not in data:
+		raise ResolvePathError('Failed to split path on projectdir')
+	elif return_data:
+		return data
+	else:
+		return data['root'], data['remain']
+# ugly name for internal use, so that spesific usages of this function is easier to find:
+_r3_split_project = lambda *x, **xx: split_projectdir(secret='gagaga', *x, **xx)
+
+
 def _split_projectdir_get_remain(path, path_simplified, rootdir_simplified):
 	# This is the tricky part: We use a lower case version of the path for matching,
 	# but we want to return with the original case for the none-projectdir part of the path
@@ -131,3 +198,47 @@ def _test_resolve_project():
 
 	assert str(prj_api).startswith('<ProjectEntity')
 	assert str(prj_sqa).startswith('Project(')
+
+	# hm, passing ONLY projectdir as unc wiythout domain,  and getting
+	# correct unc root back WITH domain
+	assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
+
+def _test_split_projectdir():
+	split_projectdir(r"N:\kardemommeby\feature\output\cache_anim\q007.0\shots\q007.0_s003.0\v001\preview\q007.0_s003.0_cache_anim_v001.03021.png") \
+		== ('N:/kardemommeby/feature',
+			'output/cache_anim/q007.0/shots/q007.0_s003.0/v001/preview/q007.0_s003.0_cache_anim_v001.03021.png')
+
+	assert split_projectdir(r'\\storage01\feature/2021_heltsuper\feature/foo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'foo')
+	assert split_projectdir(r'\\storage01.qvisten.no\feature/2021_heltsuper\feature/fOo') \
+		   == ('//storage01.qvisten.no/feature/2021_heltsuper/feature', 'fOo')
+
+	assert split_projectdir(r'N:\2020_knutsen2\\Assets/fooBar') \
+		   == ('N:/2020_knutsen2', 'Assets/fooBar')
+	assert split_projectdir(r'Q:\hunderfossen\2021_dragonride/foo') \
+		   == ('Q:/hunderfossen/2021_dragonride', 'foo')
+	assert split_projectdir(r'K:\aukrust\2020_accellerator/output/foo') \
+		   == ('K:/aukrust/2020_accellerator', 'output/foo')
+	assert split_projectdir('P:/creative_outpost/2020_for_our_air') \
+		   == ('P:/creative_outpost/2020_for_our_air', '')
+	assert split_projectdir('P:/wiseguy/2020_partnertrailer/asset') \
+		   == ('P:/wiseguy/2020_partnertrailer', 'asset')
+	assert split_projectdir(r'k:\aukrust\2021_TIDENDE/asset') \
+		   == ('K:/aukrust/2021_tidende', 'asset')
+	assert split_projectdir(r'K:\aukrust\2021_tidende/') \
+		   == ('K:/aukrust/2021_tidende', '')
+	assert split_projectdir(r'\\stOrage.qviSten.NO/film/kutoppen3\\feature///\\\/') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature', '')
+
+	# and NOW the tricky part
+	assert split_projectdir(r'k:\aukrUst\/2021_TIDENDE/asset/caseSensitivitySucks.ma') \
+		   == ('K:/aukrust/2021_tidende', 'asset/caseSensitivitySucks.ma')
+	assert split_projectdir(r'\\storage.qvisten.no/film/kutoppen3\\feature\output\layout'
+							r'\q001.5\shots\q001.5_s001.0\Bolle-v001\preview') \
+		   == ('//storage.qvisten.no/film/kutoppen3/feature',
+			   'output/layout/q001.5/shots/q001.5_s001.0/Bolle-v001/preview')
+
+if __name__=='__main__':
+	# see top of file
+	pass

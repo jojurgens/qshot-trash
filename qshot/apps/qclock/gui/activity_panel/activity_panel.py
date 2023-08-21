@@ -22,6 +22,8 @@ if qshot.TYPE_CHECKING:
 try:
 	from ... import app_core
 	from ... import api
+	from ...config import columnkeys as ck
+
 except:
 	from qshot.apps.qclock import app_core
 	from qshot.apps.qclock import api
@@ -205,8 +207,8 @@ class ActivityApp(app_core.App):
 				else:
 					self.refresh_context(
 						active_activity = activity,
-						refresh_tasks = activity.tgrp_is_qshot,
-						clear_tasks = not activity.tgrp_is_qshot
+						refresh_tasks = activity[ck.is_qshot],
+						clear_tasks = not activity[ck.is_qshot]
 					)
 			elif args['what'] == 'tasks':
 				self.refresh_context(active_tasks=args['value'])

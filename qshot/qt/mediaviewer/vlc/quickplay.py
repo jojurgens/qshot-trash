@@ -73,8 +73,7 @@ class PopupPlayer(QtGui.QMainWindow):
 		try:
 			moviepath = vp._mov_path_for_entity(entity, check_exists=False)
 		except:
-			moviepath = vp._mov_path_for_entity(entity, check_exists=False,
-												forceHack=True)
+			moviepath = vp._mov_path_for_entity(entity, check_exists=False, forceHack=True)
 
 		if self.curentlyPlaying != moviepath:
 			self.player.openFile(moviepath)

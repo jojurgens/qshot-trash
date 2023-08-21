@@ -4,6 +4,8 @@ from qshot.qsix import unicode
 from qshot import sdict, TYPE_CHECKING
 from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
+from .config import columnkeys as ck
+
 
 if TYPE_CHECKING:
 	import datetime as dt
@@ -170,9 +172,9 @@ class ActivityPanelTaskGroup(sdict):
 		self._data = data
 		self.tgrp_version     = data['version'] # type: str
 		self.tgrp_category    = data['category'] # type hinting gets confused if this is set to str!
-		self.tgrp_code        = (data['tdef_code']
-								 if data['tg_code'] in (None, '', '-')
-								 else data['tg_code'])  # type: str # temp hack
+		self.tgrp_code        = (
+			data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
+		)  # type: str # temp hack
 		self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
 		#self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
@@ -184,6 +186,7 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_ended       = data['ended'] # type: bool
 		self.tgrp_icon        = data['icon'] # type: bool
 
+		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']
 		self.tgrp_is_active = not self.tgrp_ended # fixme: also use starting_date?
 		self.tgrp_is_added  = False # ac['id'] in existing_activities_on_qa_hours

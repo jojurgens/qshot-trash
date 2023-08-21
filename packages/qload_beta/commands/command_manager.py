@@ -153,7 +153,7 @@ class Command(QtCore.QObject):
 		six.reraise(*sys.exc_info())
 
 	def execute(self, filepath, variation):
-		return self._GO_BABY_GO(filepath, variation)
+		raise Exception('Must be implemented on child class')
 
 
 class ImportCommand(Command):

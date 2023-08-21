@@ -42,8 +42,8 @@ LOG_PANEL = True
 CHECK_FILE = True
 SCAN_SNAPSHOT_DIR = False
 
-READER = 'new' # old, new, both, very_new
-READER_TEST = False
+READER = 'very_new' # old, new, both, very_new
+READER_TEST = True
 
 EXPLORER_PANEL = False
 LOG_PANEL = False

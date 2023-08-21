@@ -388,7 +388,6 @@ class FunkyCore(qtw.Base):
 				if message and title and len(title)>len(message):
 					# damnit - stupid backw compatibility
 					message = title
-				self._showMessagebox('warn', message)
 
 	def showTraceback(self, exception, raise_exception=False):
 		"""
