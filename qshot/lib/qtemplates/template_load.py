@@ -217,6 +217,8 @@ def get_template(template=None, cached=True): # type: (str|float|int|None, bool)
 
 	# FIXME: Why are we allowing this passthrough?
 	if isinstance(template, _TemplateCache):
+		from qshot import RAISE_HELL
+		RAISE_HELL('TypeError _TemplateCache')
 		return template
 
 	# No template specified, offer the default version
@@ -231,7 +233,7 @@ def get_template(template=None, cached=True): # type: (str|float|int|None, bool)
 		if '/' in template or '\\' in template:
 			template_path = os.path.normpath(template)
 		elif template.endswith('.yml'):
-			template_path = config.Templates.get_full_path(template)
+			template_path = config._get_full_template_path(template)
 		elif template.startswith('2020'):
 			template_path = config.Templates.template_2020_0
 		elif template in ('2020', '2020.0'):

@@ -92,9 +92,9 @@ def remove_projectdir(path, proj=None, sanitize=True): # type: (str, ProjectEnti
 # qshot only:
 def expand_basepath(project_root, base, entity_root=''):
 	# todo: Fix on Linux, and with UNC paths
-	project_root = _normpath(project_root)
-	base         = _normpath(base)
-	entity_root  = _normpath(entity_root)
+	project_root = util._normpath(project_root)
+	base         = util._normpath(base)
+	entity_root  = util._normpath(entity_root)
 
 	if base and ':/' in base:
 		return base

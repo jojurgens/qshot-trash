@@ -1,5 +1,5 @@
-template_name: template_2020_1
-template_version: 1
+template_name: template_2020.0
+template_version: 0
 
 path_sep: '/'
 file_sep: '_'

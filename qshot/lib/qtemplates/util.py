@@ -80,14 +80,14 @@ def normpath(path, fslash=True): # type: (str, bool) -> str
 	Similar to os.path.normpath, but with additional handling of forward  vs backward slashes.
 	If `fslash` is True (default) or the OS is not Windows, forward slashes are enforced.
 	"""
+	if not path:
+		return path
 	_orig_path = path # Store the original path argument for debugging
 	path = u'{}'.format(path)
 	path = os.path.normpath(path)
 
-	if not path:
-		return ''
-	elif path=='.':
-		# fixme: Not entireky sure about how to handle this
+	if path=='.':
+		# fixme: Not entirely sure about how to handle this
 		raise Exception('path must be expanded first')
 
 	if fslash or os.name!='nt':

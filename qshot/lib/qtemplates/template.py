@@ -544,7 +544,9 @@ class TemplateEntry(object):
 		# Obviously we should use printf formatting here, like {:0>3}, but
 		# zfill is cleaner, since we need to use the value set in
 		# `self.defaults['padding']`
-		version_number_pad = str(version).zfill(self.defaults['version_padding']) # type: ignore
+		# Getting a whole lot of bugs with 2020 template, so just hack it
+		verion_padding = self.defaults.get('version_padding', 3)
+		version_number_pad = str(version).zfill(verion_padding) # type: ignore
 		return 'v' + version_number_pad
 
 	def _expand_frame_numbers(self, frame):
