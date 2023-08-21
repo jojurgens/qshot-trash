@@ -17,6 +17,7 @@ def create_missing_studio_tasks(user_id, # type: int
 								project_code, # type: str
 								category, # type: str
 								label, # type: str
+								error_callback = None
 								):
 	"""Actually creates either studio or project tasks - meaning tasks that
 	aren't linked to any production entities (Asset, Sequence, Shot). This
@@ -58,52 +59,40 @@ def create_missing_studio_tasks(user_id, # type: int
 	_debug_ballz['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False) # type: ignore
 
 	if tasks:
-		if len(tasks) > 1:
-			# OH NOES
+		if len(tasks) > 1: # OH NO!
 			# Some debug data for RollBar
 			taskrecords = Task.find(Task.id.in_([t[0] for t in tasks]))
 			taskrecords_= qshot._entity_hash(taskrecords, extra_columns=['taskgroup_id'])
-			taskworks = []
+			taskworks_by_task = {t.id: None for t in taskrecords}
 			for t in taskrecords:
 				if t.taskwork:
-					taskworks.extend(t.taskwork)
-			taskworks_ = qshot._entity_hash(taskworks, extra_columns=['taskgroup_id'])
+					taskworks_by_task[t.id] = qshot._entity_hash(t.taskwork)
 
+			msg = (
+				'Found {taskcount} duplicate tasks for user {user_id}, taskgroup {taskgroup_id}'
+				.format(taskcount = len(taskrecords), **locals())
+			)
+			if error_callback:
+				error_callback('Database error: ' + msg + '. Please tell pipe.')
+			"""
+			dafasdfasdf
+			# Figure out which task has the most taskworks
+			from qshot.api.retire import retire_task
+			task_w_most_taskworks = (0, [])
+			for task in taskrecords:
+				count = len(task.taskwork)
+				if count > task_w_most_taskworks[0]:
+					task_w_most_taskworks = (count, task)
+			main_task = task_w_most_taskworks[1]
+			for t in taskrecords:
+				if t.id == main_task.id:
+					continue
+				elif t.taskwork:
+					main_task.taskwork.extend(t.taskwork)
+				retire_task(t, commit=False)
+			"""
+			raise RuntimeError(msg)
 
-##			for tw in taskworks:
-##				#print(tw.id, tw.name, tw.project.id, tw.task.id)
-##				#tw.task = taskrecords[correct]
-##				tw._metadata = '{"dupe error": true}'
-##
-##
-####					#t.taskwork.task = tasks[correct]
-####					print(t, t.taskgroup)
-####					for tw in t.taskwork:
-####						#WWtw.task = taskrecords[correct]
-####						print('\t%s - %s - %s' % (tw.username, tw.date, tw.hours))
-####				else:
-####					print(t, 'no shit')
-##			#for t in (taskrecords[0], taskrecords[2])
-##			idx = 0
-##			assert taskrecords[idx].taskwork == []
-##			taskrecords[idx].taskgroup = None
-##			taskrecords[idx].project_id = None
-##			taskrecords[idx].taskworks = None
-##			taskrecords[idx].retired = True
-##			taskrecords[idx].comment = 'taskwork dupe bug'
-##			taskrecords[0].commit()
-##
-##
-##			#_taskgroup = TaskGroup.find(TaskGroup.id==taskgroup_id)
-##			#[1153]
-##			#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1290)
-##			##print(correct_taskgroup)
-##			#_taskrecords[1].taskgroup = correct_taskgroup
-##			#_taskrecords[1].commit()
-			raise Exception('More than one task found for user %s, taskgroup %s'
-							% (user_id, taskgroup_id))
-		assert len(tasks)==1
-		
 		taskdata = {
 			'entity_type': 'Task',
 			'id': tasks[0][0],
@@ -111,8 +100,6 @@ def create_missing_studio_tasks(user_id, # type: int
 			'projectname': tasks[0][2],
 			'new': False
 		}
-		#rest_util.cleanup_entities([sack])
-		#return qshot._entity_hash(task)
 	else:
 		users = User.find(User.id==user_id)
 		args = {
@@ -131,9 +118,6 @@ def create_missing_studio_tasks(user_id, # type: int
 		taskdata = qshot._entity_hash(task)
 		taskdata['new'] = True
 
-	#try:
-	#	return rest_util.cleanup_entities([task])
-	#except:
 	return taskdata
 
 def find_or_create_taskwork(user, # type: int
