@@ -105,7 +105,6 @@ def run(splashscreen=_SPLASHSCREEN):
 	from qshot.apps.qclock import app
 	qclock_app, window = app.show_qclock_window(
 		parent = None,
-		splashscreen = None,
 		exec_ = False,
 		show = False,
 		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,

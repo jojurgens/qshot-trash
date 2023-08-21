@@ -1,24 +1,24 @@
 import datetime as dt
 
-import qshot
 import _qshot_bootstrap
+import qshot
 import qshot.startup
-from qshot.qsix import basestring
 from qshot.lib import qdebug
-
+from qshot.qsix import basestring
 
 if qshot.TYPE_CHECKING:
-	from .app import Context
-	from .app import QClock
+	from .app import Context # type: ignore
+	from .app import QClock # type: ignore
 	from qshot.qt.window import FunkyWindow
 
 if 0:
 	# Classes that inherit from this...
-	from qload.application import QloadApp, QloadGuiApp  # type: ignore
+	from qload.application import QloadApp, QloadGuiApp # type: ignore
 	from qshot.apps.qclock.app import QClock
 	from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import CreateActivityApp # type: ignore
 	from qshot.apps.qclock.gui.activity_panel.activity_panel import ActivityApp # type: ignore
 	from qshot.entities.project.form.create_project_form import CreateProjectApp # type: ignore
+
 
 class CoreApp(object):
 	_name = ''
@@ -26,19 +26,28 @@ class CoreApp(object):
 	_minor_version = 0
 	_log = None # type: qshot.loggers.QshotLogger # type: ignore
 
-	def __init__(self,
-                 attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-                 report_exceptions = _qshot_bootstrap.ERRORLOGGER,
-                 parent_app = None,
-                 running_gui = False,
-                 **swallow):
+	def __init__(
+		self,
+		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+		report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+		parent_app = None,
+		running_gui = False,
+		**swallow
+		):
+		""""
+		`attach_errorlogger`: Whether to attach the error logger to sys.stderr.
+		`report_exceptions`: Whether to report exceptions.
+		`parent_app`: Parent app - usually None, but may be the main QShot app.
+		"""
 		if swallow:
 			qshot.RAISE_HELL('I swallowed')
 		self._id = (self._name, self._version)
-		self._version_str = '%s %s-beta%s' % (self._name, self._version,
-                                              self._minor_version)
+		self._version_str = '%s %s-beta%s' % (
+			self._name,
+			self._version,
+			self._minor_version,
+		)
 		self._running_gui = running_gui
-
 
 		# One app may be connected to another app. In this case, the ActivityApp
 		# is usually connected to the QClock app - though it will work fine in
@@ -54,16 +63,17 @@ class CoreApp(object):
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:
 			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter(project = self._name.lower(),
-                                     environment = '%s-b%s' % (self._version,
-                                                               self._minor_version))
+			self.reporter = Reporter(
+				project = self._name.lower(),
+				environment = '%s-b%s' % (self._version, self._minor_version),
+			)
 		else:
 			self.reporter = None
 		if report_exceptions and self.reporter:
 			self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self.logged_in_user = qshot.startup.LoggedInUser.user
-		#self.report_message('Started {} {}'.format(*self._id))
+		## self.report_message('Started {} {}'.format(*self._id))
 
 		self.context = None # type: Context # type: ignore
 		self.window = None # type: FunkyWindow | None
@@ -72,34 +82,35 @@ class CoreApp(object):
 		self._previous_context = self.context
 
 	def set_context(self, context):
+		"""Sets the current context for the app and pushes the context to all child objects."""
 		self.context = context
 		self.push_context()
 
 	def refresh_context(self):
+		"""Refreshes the context. Must be implemented in the child class."""
 		raise Exception('Must be implemented on child class')
 
 	def push_context(self):
 		"""
-		Each time context changes, we iter through all child objects (usually
-		Qt widgets) that have registered themselves with the app by calling
-		``app.connect()``.
+		Pushes the context to all child objects (usually Qt widgets)
+		connected to the app.
 
-		Any object that has a method named either ``contextChanged`` or
-		``context_changed`` are called with the context. It is then up to each
-		individual child object to update itself with the relevant data.
+		Any child object with a named ``contextChanged`` or ``context_changed``
+		are called with the context. It is then up to each individual child
+		object to update itself with the relevant data.
 
 		We then look for child objects that have registered interest in specific
 		context data, and push it to them if the data in question has changed.
 
-		Note that whereas connected children receive a complete context through
-		``contextChanged`` or ``context_changed``, must decide on their own what
-		to do with it the context data. They receive an updated context every
-		time it is changed, whereas objects that subscribe to specific data,
-		only receive it if the value has changed.
+		Note that children that subscribe to context changes will receive a
+		complete context every time the context is changed, whereas objects that
+		subscribe to specific data, only receive it if the value has changed.
 		"""
 		self._log.debug('*context* Push context `%s`' % self.context)
 		for child in self._children:
-			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
+			func = getattr(
+				child, 'contextChanged', getattr(child, 'context_changed', None)
+			)
 			if func:
 				blocked = None
 				if hasattr(child, 'blockSignals'):
@@ -113,10 +124,11 @@ class CoreApp(object):
 					child.blockSignals(True)
 
 				# Call the contextChanged/context_changed method
-				self._log.nag('Call {}.{}()'.format(
-					str(func).split('of <')[-1].split(' ()')[0],
-					func.__name__
-				))
+				self._log.nag(
+					'Call {}.{}()'.format(
+						str(func).split('of <')[-1].split(' ()')[0], func.__name__
+					)
+				)
 				if 'dev' in __file__:
 					func(self.context)
 				else:
@@ -138,6 +150,10 @@ class CoreApp(object):
 		self._push_to_subscribers()
 
 	def _push_to_subscribers(self):
+		"""
+		Push relevant context data to subscribed child objects.
+        Subscribers receive updates only if the value has changed.
+		"""
 		for child, properties in self._subscribers:
 			if not properties:
 				continue
@@ -147,7 +163,7 @@ class CoreApp(object):
 			blocked = None
 			for prop in properties:
 				if (not self._previous_context
-					or self.context[prop] != self._previous_context[prop]):
+					or self.context[prop]!=self._previous_context[prop]):
 					data[prop] = self.context[prop]
 
 			if data:
@@ -157,10 +173,12 @@ class CoreApp(object):
 				else:
 					blocked = None
 
-				self._log.debug('*context* Push data {} to {}'.format(
-					list(data.keys()),
-					str(child).split('qshot.apps.qclock')[-1].split(' object')[0]
-				))
+				self._log.debug(
+					'*context* Push data {} to {}'.format(
+						list(data.keys()),
+						str(child).split('qshot.apps.qclock')[-1].split(' object')[0],
+					)
+				)
 				data['_pushed'] = dt.datetime.now()
 				child.propsChanged(data)
 
@@ -174,10 +192,10 @@ class CoreApp(object):
 			#	child.propsChanged([])
 
 	_connect_child = lambda slf, *x: slf.connect(secret='kdjdjd', *x)
-	def connect(self, child, secret=''):
+
+	def connect(self, child, secret = ''):
 		"""
-		Children may connect themselves to the app, in order to recieve the
-		context each time it is changed.
+		Connects a child object to the app so that it can receive updates on context changes.
 		"""
 		if not secret:
 			qshot.RAISE_HELL('Use _connect_child()')
@@ -196,11 +214,12 @@ class CoreApp(object):
 		self._connect_child(widget)
 
 	def subscribe(self, widget, keys):
+		"""Subscribes a child object to receive updates for specific keys in the context."""
 		if isinstance(keys, basestring):
 			keys = [keys]
 		self._subscribers.append((widget, keys))
 
-	#def message_from_child(self, what_did, *args, **kwargs):
+	# def message_from_child(self, what_did, *args, **kwargs):
 	#	"""
 	#	Lazy ass alternative to passing signals from a widget all the
 	#	way up to the app, so that we don't have to chain a million QSignals.
@@ -209,34 +228,40 @@ class CoreApp(object):
 	#	"""
 	#	raise Exception('Must be implemented on child class')
 
-	def report_message(self, msg, extra_data=None, payload_data=None,
-                       level='info', prefix=''):
+	def report_message(
+		self, msg = '',
+		extra_data = None, # type: dict | None
+		payload_data = None, # type: dict | None
+		level = 'info',
+		prefix = ''
+		):
 		"""Send data to RollBar - or any other service we may support in the future."""
+		assert msg
 		payload_data = payload_data or {}
 		payload_data.update({
-            'qclock-version': self._version_str,
-			'user': qshot.startup.LoggedInUser.shortname
-        })
+			'qclock-version': self._version_str,
+			'user':           qshot.startup.LoggedInUser.shortname
+		})
 		if prefix:
 			msg = prefix + msg
 
 		args = {
-            'message': msg, 'level': level,
+			'message':  msg, 'level': level,
 			'extra_data': extra_data,
 			'payload_data': payload_data
-        }
+		}
 		if self.reporter:
 			self.reporter.report_message(**args)
 		else:
 			qdebug.report_message(**args)
 
-	def show_message(self, text, timeout=2000):
+	def show_message(self, text='', timeout=2000):
 		"""
 		Shows given text in a popup box when running in gui (not a QmessageBox!),
-		or just prints the message text if running headless."""
+		or just prints the message text if running headless.
+		"""
 		if self._running_gui:
-			self.window.showPopup(text, timeout=timeout,
-								  parent=self.window.header)
+			self.window.showPopup(text, timeout=timeout, parent=self.window.header)
 		else:
 			print(text)
 
