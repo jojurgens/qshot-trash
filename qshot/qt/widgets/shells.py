@@ -125,12 +125,7 @@ def get_namespace(namespace):
 	try:
 		import studio
 	except ImportError:
-		try:
-			import qshot_deploy
-			sys.path.append(qshot_deploy.SYS_PATH['studio'])
-			import studio
-		except:
-			studio = None
+		studio = None
 
 	namespace = namespace or {}
 	namespace.update({

@@ -361,7 +361,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		warnings = []
 		path = __file__.replace('\\','/')
 		dev_version = ''
-		if qshot.deploy_config and qshot.deploy_config.QSHOT3_MASTER not in path:
+		if 'qshot-master' not in path:
 			dev_version = os.path.split(os.path.dirname(os.path.dirname(qshot.__file__)))[-1]
 			warnings.append(dev_version)
 		if QT_VERSION != 'PyQt4':
@@ -386,19 +386,25 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 	def _addGitInfo(self):
 		def setLabel():
 			text = self._gitProcess.readAllStandardOutput().data().decode().strip()
-			if text and text!='master':
+			if text and text != 'master':
 				if text=='develop':
 					text = 'dev'
 				lineBreak = '\n' if self.test_db_warning.text() else ''
-				text =  'Qshot %s version%s%s' % (text, lineBreak, self.test_db_warning.text())
+				text = 'Qshot %s version%s%s' % (text, lineBreak, self.test_db_warning.text())
 				self.test_db_warning.setText(text)
 
-		#git branch --show-current
+		# Walk up from current folder to find the nearest .git folder
+		root = os.path.dirname(__file__)
+		i = 0
+		while not os.path.exists(os.path.join(root, '.git')):
+			root = os.path.dirname(root)
+			i += 1
+			if i > 10:
+				return self.test_db_warning.setText('Unknown git version')
+
 		p = self._gitProcess = QtCore.QProcess()
 		p.readyReadStandardOutput.connect(setLabel)
-		gitdir = (qshot.PACKAGE_ROOT if Path(qshot.PACKAGE_ROOT, '.git').exists()
-				  else _qshot_bootstrap.deploy_config.ROOT)
-		command = 'git -C "%s" branch --show-current' % gitdir
+		command = 'git -C "%s" branch --show-current' % os.path.join(root, '.git')
 		p.start(command)
 
 	def _addProjectMenu(self):

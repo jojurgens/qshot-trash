@@ -249,8 +249,8 @@ class IconicFont(QObject):
 
         if directory is None:
             # Qshot deploy hack
-            from _qshot_bootstrap import deploy_config
-            directory = os.path.join(deploy_config.SHARED, 'fonts')
+            import _qshot_bootstrap
+            directory = os.path.join(_qshot_bootstrap.SHARED_DIR, 'fonts')
 
         # Load font
         if QApplication.instance() is not None:

@@ -276,18 +276,12 @@ del _hostapp
 # This is quite a mess while we move to the new deploy system...
 PACKAGE_ROOT = os.path.dirname(__file__)
 
-__deploy__ = 'unknown'
 try:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
-	import qshot_deploy as deploy_config # type: ignore
-	sys.path.pop(0)
-	for _k in deploy_config._QSHOT_3_DEPLOYS:
-		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
-			__deploy__ = _k
-			break
-	del _k
+	from qshot_deploy import __version__ as __deploy_version__ # type: ignore
 except:
 	deploy_config = None
+sys.path.pop(0)
 
 
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #

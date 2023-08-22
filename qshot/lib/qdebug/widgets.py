@@ -100,21 +100,20 @@ def build_exception_button(parent, parentLayout=None):
 	return build_debug_button('exception', parent, parentLayout)
 
 def show_logwindow(addSocketHandler=False, setLevel=None):
-	from qshot import loggers
-	try:
-		import qshot_deploy
-	except ImportError:
-		sys.path.insert(0, r'C:\qvisten_pipeline\qshot') # fuck it
-		import qshot_deploy # type: ignore
-		sys.path.pop(0)
+	from _qshot_bootstrap import _DEPLOY_ROOT
+	scriptpath = (
+		os.path.normpath(_DEPLOY_ROOT + '/packages/logview/__main__.pyw')
+		if _DEPLOY_ROOT else r"C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw"
+	)
 
+	from qshot import loggers
 	if addSocketHandler:
 		loggers.addSocketHandler()
 	if setLevel:
 		loggers.getLogger('qshot').setLevel(loggers.DEBUG)
-	script = os.path.normpath(qshot_deploy.SYS_PATH['logview'] + '/__main__.pyw')
-	print('Execute ' + script)
-	os.startfile(script)
+
+	print('Execute ' + scriptpath)
+	os.startfile(scriptpath)
 
 def show_logmenu(parent=None):
 	from  qshot import loggers

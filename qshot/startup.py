@@ -301,9 +301,17 @@ def get_environment(sys_path=True, minimal=False):
 	    qt_binding            = '',
 	    qt_binding_path       = '',
 	)
+	try:
+		sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
+	from qshot_deploy import __version__ as __deploy_version__ # type: ignore
+except:
+	__deploy_version__ = None
+
 	if 'qshot_deploy' in __file__:
 		import qshot_deploy # type: ignore
 		data['qshot_deploy'] = qshot_deploy.__version__
+
+
 	try:
 		from qshot.core.credentials import import_credentials
 		database_settings = import_credentials()

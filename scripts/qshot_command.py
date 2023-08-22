@@ -26,8 +26,7 @@ def _import_hacks():
 	return  qshot_root
 
 _qshotpath = _import_hacks()
-
-import qshot_deploy as qs # type: ignore
+from _qshot_bootstrap import _DEPLOY_ROOT
 from qshot.qsix import unicode, basestring, raw_input
 
 def _hello(*x):
@@ -38,7 +37,6 @@ def _hello(*x):
 
 COMMANDS = {
 	'hello':          _hello,
-	'logview':        qs.SYS_PATH['logview'] +  '/__main__.pyw',
     'gui':            _qshotpath + '/qshot_main.pyw',
     'status':         _qshotpath + '/qshot/apps/taskstatus/taskstatus.pyw',
 	'submit_version': _qshotpath + '/qshot/apps/export_versions_to_mov/submit_version.py',
@@ -46,6 +44,10 @@ COMMANDS = {
 	'killdb':         _qshotpath + '/scripts/kill_database_connections.py',
 	'create_user':    _qshotpath + '/scripts/create_user.py',
 	'qore_dupes':     _qshotpath + '/scripts/qore_dupes.py',
+	'logview': (
+		os.path.normpath(_DEPLOY_ROOT + '/packages/logview/__main__.pyw')
+		if _DEPLOY_ROOT else r"C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw"
+		)
 }
 for _k, _v in COMMANDS.items():
 	if isinstance(_v, basestring):
@@ -80,40 +82,23 @@ def command_help(arg_error=False):
 	print('-'*80)
 	return False
 
-def _bootstrap_qload():
-	try:
-		import _qshot_bootstrap
-	except ImportError:
-		sys.path.append(qs.SYS_PATH['qshot'])
-		import _qshot_bootstrap
-
-	if _qshot_bootstrap._PACKAGES_DIR not in sys.path:
-		sys.path.append(_qshot_bootstrap._PACKAGES_DIR)
-	if qs.SYS_PATH['qpath'] not in sys.path:
-		sys.path.append(qs.SYS_PATH['qpath'])
-	if r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha' not in sys.path:
-		sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
-
 def snapshot():
 	if r'S:\pipeline\qscripts\qsnap\qsnap-dev' not in sys.path:
 		sys.path.append(r'S:\pipeline\qscripts\qsnap\qsnap-dev')
-	from qsnap import snapshot # type: ignore
-	if len(sys.argv)==1:
-		print('No file path provided')
-		sys.exit(1)
+	from qsnap import snapshot
 	snapshot.main(sys.argv[2], dialog=True)
 
 def snapshot_history(path=''):
 	import _init_qt, _qshot_bootstrap
 	splash = _init_qt._show_splashscreen("snapshot_history.png")
-	import qshot
-	import qload.gui.publishevents_panel as panel # type: ignore
+	if _qshot_bootstrap.PACKAGES_DIR not in sys.path:
+		sys.path.append(_qshot_bootstrap.PACKAGES_DIR)
+	import qload.gui.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 
 def run_maintenance():
 	import qshot
-	import qshot.sql._maintenance.run_maintenance as run_maintenance
 	for cmd in ('cleanup_projectname',
                 'sequence_task_status',
                 'sequence_summaries',
@@ -198,10 +183,10 @@ def main():
 		snapshot_history()
 		return
 
-	#elif sys.argv[1] == 'resolve_path':
-	#	from qshot.filesys.projectpaths.resolve import cmd
-	#	cmd.main(*sys.argv[2:])
-	#	return
+	elif sys.argv[1] == 'resolve_path':
+		from qshot.filesys.projectpaths.resolve import cmd
+		cmd.main(*sys.argv[2:])
+		return
 
 	if len(sys.argv)==1:
 		arg = 'gui'
