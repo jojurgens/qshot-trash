@@ -1,7 +1,6 @@
 TABLES_JOIN = {}
 """Populated by qshot.sql.helpers.setup_many_to_many()"""
 
-FLASK_SQA_HACK = False
 
 EXCEPTION_CALLBACK = None
 """

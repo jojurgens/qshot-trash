@@ -13,30 +13,25 @@ from ._sqlalchemy_imports import SQA_2
 if TYPE_CHECKING:
 	import sqlalchemy.engine.base
 
-if config.FLASK_SQA_HACK:
-	SESSION = base.FLASK_SQA.session
-	EVENTLOG_SESSION = base.FLASK_SQA.session
-	SQLITE = False
-else:
-	import os, sys, time
-	import datetime as dt
-	import warnings
-	import sys
-	import sqlalchemy
-	import sqlalchemy.orm
-	import qshot
-	import qshot.config
+import os, sys, time
+import datetime as dt
+import warnings
+import sys
+import sqlalchemy
+import sqlalchemy.orm
+import qshot
+import qshot.config
 
-	"""
-	Uncomment the call to ``_override_execute()`` in order to patch into
-	SqlAlchemy so that all queries to the database are printed.
-	There's probably a proper way to do this, but since this is only for
-	testing, this kind of silly hack will do.
-	"""
-	#from helpers import _execute_query_with_print
-	#_execute_query_with_print()
+"""
+Uncomment the call to ``_override_execute()`` in order to patch into
+SqlAlchemy so that all queries to the database are printed.
+There's probably a proper way to do this, but since this is only for
+testing, this kind of silly hack will do.
+"""
+#from helpers import _execute_query_with_print
+#_execute_query_with_print()
 
-	CHARSET = '?charset=utf8'
+CHARSET = '?charset=utf8'
 
 _LOG = loggers.getLogger(__name__)
 
@@ -171,7 +166,7 @@ def setup_session():
 		               sqlite_in_memory = _dbconfig.sqlite_in_memory,
 		               create = True,
 		               echo = False)
-	elif not config.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
+	elif not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config().sqlite:

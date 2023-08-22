@@ -30,22 +30,7 @@ if qshot.TYPE_CHECKING:
 	import sqlalchemy.orm.decl_api
 
 
-if config.FLASK_SQA_HACK:
-	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
-	# Still only testing this. Events not supported
-	tm = time.time()
-	import _flask_sqlalchemy as flsqa # type: ignore
-	FLASK_APP = flsqa.App()
-	# http://flask-sqlalchemy.pocoo.org/2.3/config/
-	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshot4'
-	FLASK_APP.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-	FLASK_SQA = flsqa.SQLAlchemy(FLASK_APP)
-	FLASK_SQA.init_app(FLASK_APP)
-	DeclarativeBase = FLASK_SQA.Model
-	print('setup flask_sqlalchemy', round(time.time()-tm, 3))
-else:
-	DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base
+DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base
 
 
 class RequiredFieldMissing(Exception):
