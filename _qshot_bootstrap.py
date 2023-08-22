@@ -16,7 +16,37 @@ __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = None
 
+# Used when saving qt settings. Only update this when the settings need to be cleared.
+# Not entirely sure if this is used, or if we just use __version__
+__id__ = ['qshot', '3.0']
+__id2__ = 'qshot-3.0'
+
+_hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
+if not any([x in _hostapp for x in ('python', 'wing')]):
+	__id__ = ['qshot-'+_hostapp, '3.0']
+	__id2__ += '-'+_hostapp
+del _hostapp
+
+# =============================================================================
+
 _STARTED = datetime.datetime.now()
+PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
+_DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
+
+# Nornmally, the Qshot source checkout will exist inside a deploy folder,
+# but it MAY be located somewhere else
+if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
+	_DEPLOY_ROOT = ''
+
+_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
+SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
+ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
+DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
+DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
+VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
+PACKAGES_DIR = os.path.normpath(_DEPLOY_ROOT + '/packages')
+EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 MAC = sys.platform=='darwin'
 FAKE_MAC = MAC or os.getenv('USERNAME') == 'jo.jurgens BALLE'
@@ -56,6 +86,8 @@ DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'bet
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
+
+GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
 # =============================================================================
 
@@ -215,9 +247,9 @@ def simple_argparse(echo=False):
 	if 1:
 		y = -1
 		for i in args:
-			if y>len(args)-1:
+			if y > len(args)-1:
 				break
-			if y!=len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
+			if y != len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
 				if echo:
 					print('   ' + args[y])
 				dct[args[y][1:]] = True
@@ -250,57 +282,6 @@ def simple_argstring():
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring
 
-GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
-
-# =============================================================================
-
-
-
-KARDEMOMME_FIXES = False
-CACHE_THUMBNAILS = False # kardemommehack because of Aaneruds idiotic 5g crap
-
-# Used when saving qt settings. Only update this when the settings need to be cleared.
-# Not entirely sure if this is used, or if we just use __version__
-__id__ = ['qshot', '3.0']
-__id2__ = 'qshot-3.0'
-
-_hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
-if not any([x in _hostapp for x in ('python', 'wing')]):
-	__id__ = ['qshot-'+_hostapp, '3.0']
-	__id2__ += '-'+_hostapp
-del _hostapp
-
-# =============================================================================
-
-# QSHOT DEPLOY DRUNKENNESS 2020
-# This is quite a mess while we move to the new deploy system...
-PACKAGE_ROOT = os.path.dirname(__file__)
-
-try:
-	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
-	from qshot_deploy import __version__ as __deploy_version__ # type: ignore
-except:
-	deploy_config = None
-sys.path.pop(0)
-
-
-ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
-if deploy_config:
-	ICONS_DIR    = deploy_config.ICONS_DIR
-	DOCS_DIR     = deploy_config.DOCS_DIR
-	DOCS_API_DIR = deploy_config.DOCS_API_DIR
-	VENDOR_2022  = getattr(deploy_config, 'VENDOR', r'C:\qvisten_pipeline\qshot\vendor')
-else:
-	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'resources/icons').replace('\\', '/')
-	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
-	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
-	VENDOR_2022  = r'C:\qvisten_pipeline\qshot\vendor'
-
-VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
-NEW_VENDOR_DIR= os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
-_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages'))
-EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
-
 # =============================================================================
 
 _SYS_PATH_ORIG = None
@@ -331,13 +312,14 @@ def set_sys_path():
 
 	syspath2 = [sys.path[0], PACKAGE_ROOT]
 
-	syspath2.append(VENDOR_2022)   # ...qshot_deploy\qshot3-x\external
-	syspath2.append(VENDOR_DIR)    # ...qshot_deploy\qshot3-x\external
-	syspath2.append(_PACKAGES_DIR)    # ...qshot_deploy\qshot3-x\external
+	syspath2.append(_VENDOR_2022)  # C:\qvisten_pipeline\qshot\vendor
+	syspath2.append(VENDOR_DIR)    # C:\qvisten_pipeline\qshot\external
+	syspath2.append(PACKAGES_DIR)  # C:\qvisten_pipeline\qshot\packages
+
 	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
 		# DO NOT add qload/qsnap to path unless using the Maya beta release!
 		# This will be removed once 3.5 beta becomes the main branch
-		syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
+		syspath2.append(PACKAGES_DIR)
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
@@ -389,30 +371,25 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	sys.path = poopers + syspath
 
 def _get_executable():
-	EXECUTABLE = 'python'
-	if '2.7' in sys.version:
-		if '64-bit' in sys.version or '64 bit' in sys.version:
-			EXECUTABLE = 'python27-64'
-		else:
-			EXECUTABLE = 'python27-32'
+	executable = 'python'
 
 	if 'mayapy' in sys.executable.lower():
-		EXECUTABLE = 'mayapy'
+		executable = 'mayapy'
 	else:
 		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
 			if _k in sys.executable.lower():
-				EXECUTABLE = _k
-	return EXECUTABLE
+				executable = _k
+	return executable
+
 EXECUTABLE = _get_executable()
+_IS_MAYA    = EXECUTABLE == 'maya'
+_IS_NUKE    = EXECUTABLE == 'nuke'
+_IS_HOUDINI = EXECUTABLE == 'houdini'
+_IS_RV      = EXECUTABLE == 'rv'
 
 PYTHON  = 'C:/python27/python.exe'  if os.name=='nt' else sys.executable
 PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
 
-# Need a way to check if machine is on Qvisten VPN - but for now, just hack it
-if HOSTNAME == 'desktop-28rhs0m':
-	LOCATION = 'jo_at_home'
-else:
-	LOCATION = 'oslo'
 # =============================================================================
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
@@ -440,10 +417,6 @@ if 'pythonw' in sys.executable.lower():
 # =============================================================================
 # Various vars
 _executable = sys.executable.lower()
-_IS_MAYA = 'maya' in _executable
-_IS_NUKE = 'nuke' in _executable
-_IS_HOUDINI = 'houdini' in _executable
-_IS_RV = 'rv' in _executable
 ERRORLOGGER = USERNAME != 'jo.jurgens' or 'master' in __file__
 del _executable
 
@@ -628,7 +601,6 @@ def bootstrap_sqalchemy(echo=True):
 		else:
 			if r'S:\pipeline\qscripts\vendor\python3' not in sys.path:
 				sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-
 
 	import sqlalchemy
 	import sqlalchemy.dialects.mysql

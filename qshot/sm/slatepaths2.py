@@ -61,7 +61,6 @@ ROOT = 'N:/kardemommeby/feature'
 SLATE_DIR = r'//qfile01.qvisten.no/storage/kardemommeby/feature/output/shoot'
 SLATE_DIR_OSLO = SLATE_DIR
 SLATE_DIR_LOCAL = 'D:/LocalShoot'
-OSLO = qshot._KARDEMOMME_FIXES
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 
@@ -90,7 +89,7 @@ class SlatePaths(odict):
 				 hostname = '',
 				 moved = None,
 				 dgn_parent = '',
-				 oslo = qshot._LOCATION=='oslo'):
+				 oslo = True):
 		self._keys = []
 		self._initial_args = locals().copy()
 		args = self.__dict__

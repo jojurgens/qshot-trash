@@ -193,7 +193,7 @@ class UserListMenu(QtGui.QMenu):
 
 	def getUsers(self):
 		entries = self.__class__._users = get_active_users_by_location()
-		mainUsers = entries.pop(qshot._LOCATION, entries.pop('default'))[1]
+		mainUsers = entries.pop('oslo', entries.pop('default'))[1]
 		mainUsers = sorted(mainUsers + entries['external'][1],
 						   key=lambda usr: usr['shortname'].lower())
 		return entries, mainUsers

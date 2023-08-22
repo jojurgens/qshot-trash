@@ -123,7 +123,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	query_select += 'LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id\n'
 
-	if filters['active_projects'] or qshot._LOCATION=='animando':
+	if filters['active_projects']:
 		query_select += 'LEFT OUTER JOIN Project AS Project_1 ON Project_1.id = Note.project_id\n'
 
 	if id_search:
@@ -180,9 +180,6 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 		if filters['active_projects']:
 			query += "\tAND Project_1.status = 'active'\n"
-
-	if qshot._LOCATION == 'animando':
-		query += "\tAND Project_1.tag_str = 'animando'\n"
 
 	if filters['text_search']:
 		query += _text_search(filters['text_search'])

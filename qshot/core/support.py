@@ -1,21 +1,13 @@
 from __future__ import print_function
 from __future__ import absolute_import
-import six
-
-
-__all__ = ['compatibility', 'extract_thumbnail']
 
 import os, sys
-import warnings
-import traceback
 
-import _qshot_bootstrap
 import qshot
 import qshot.constants as c
 
 _PRINT_ERRORS      = True
 _DIE_ON_ALL        = qshot.USERNAME=='jo.jurgens' and 'master' not in __file__
-_DIE_DONT_SWALLOW  = _DIE_ON_ALL
 _DIE_ON_RAISE_HELL = _DIE_ON_ALL and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
@@ -132,6 +124,7 @@ class Environment2(object):
 '''
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
+	qshot.RAISE_HELL('Use qshot.thumbnail.extract_thumbnail')
 	from qshot.thumbnail import extract_thumbnail
 	return extract_thumbnail(*args, **kwargs)
 
@@ -279,18 +272,10 @@ NULL = _NULL()
 
 
 class _Compatibility(object):
-	def copy_data(self, entity):
-		"""Extracts a copy of the __dict__ on an Entity instance, or just copies it
-		if given entity is a dict already"""
-		try:
-			return entity.__dict__.copy()
-		except:
-			return entity.copy()
-
 	def entity_dict(self, entity):
 		if isinstance(entity, dict):
 			return entity
 		qshot.RAISE_HELL('Not a dict')
-		return entity.copy_data()
+		return entity.__dict__.copy()
 
 compatibility = _Compatibility()

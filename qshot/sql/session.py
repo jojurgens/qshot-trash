@@ -115,7 +115,7 @@ def init(database  = _dbconfig.database,
 		events._install_event(session, 'before_flush', None)
 
 	if 1:
-		if config._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
+		if config._SESSION_TIMES_CONNECTED < 3:
 			tm = time.time()
 		#if os.getenv('QSHOT_SQLITE'):
 		#	session._CONNECTION_ID = 1234567890

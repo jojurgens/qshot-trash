@@ -361,18 +361,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
-
-		if qshot._KARDEMOMME_FIXES:
-			localpath = filmstrip_path.replace('\\', '/')\
-				                      .lower()\
-			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
-			if not os.path.exists(localpath) and os.path.exists(filmstrip_path):
-				qshot.Path(filmstrip_path).copy(localpath)
-				#print(localpath)
-			pixmap = QtGui.QImage(localpath)
-		else:
-			pixmap = QtGui.QImage(filmstrip_path)
-
+		pixmap = QtGui.QImage(filmstrip_path)
 
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
 		# fixme 2018-01-07: Combine _getFilmStripFrame/_getFilmstripCropScale?

@@ -112,8 +112,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,
 				       qicons.actions.kill,
-				       tooltip = qhelp.delete_shot,
-				            enabled=qshot._LOCATION!='external')
+				       tooltip = qhelp.delete_shot)
 
 			if isInSlatePage:
 				self.makeAction("Remove Shot From Slate",
@@ -126,8 +125,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.showScanVersionsDialog,
-	                    qicons.actions.search,
-		                enabled=qshot._LOCATION!='external')
+	                    qicons.actions.search)
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
@@ -167,8 +165,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),
 		           tooltip = ("Apply a single audio file to selected shots,\n"
-		                      "and set 'Audio offset' to match 'Edit In'"),
-		           enabled=qshot._LOCATION!='external')
+		                      "and set 'Audio offset' to match 'Edit In'"))
 
 		return editMenu
 

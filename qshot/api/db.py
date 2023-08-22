@@ -151,14 +151,7 @@ def connect(dictcursor=True):
 	if dictcursor:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
-	if qshot._LOCATION=='kristiansand':
-		tm = time.time()
-		connection = MySQLdb.connect(**kwargs)
-		msg = ('API: Connect in {:.2f} seconds {}'
-			       .format(time.time()-tm, _DB_TIMES_CONNECTED))
-		print(msg); LOG.info(msg)
-	else:
-		connection = MySQLdb.connect(**kwargs)
+	connection = MySQLdb.connect(**kwargs)
 
 	return connection
 

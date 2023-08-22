@@ -78,15 +78,9 @@ from qshot import Path, odict
 from qshot.qsix import basestring
 from qshot.qsix import map2
 
-if qshot._LOCATION=='oslo':
-	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
-else:
-	LOCALDIR = 'G:/My Drive/qshot_tests'
+LOCALDIR = 'G:/My Drive/qshot_tests'
 LOCAL_ROOT_UNC = r'//qfile02/{project}/footage/dragonframe/qshot_tests'
 ROOT = 'N:/kardemommeby/FeaTurE'
-
-
-
 
 
 def _get_db_audio(paths, shot, replacement_string):
