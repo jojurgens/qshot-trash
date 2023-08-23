@@ -2339,7 +2339,7 @@ class Ui_MainWindow(object):
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(_translate("MainWindow", "Tree Model/View", None))
+		MainWindow.setWindowTitle(_translate("MainWindow", "Qshot", None))
 		self.pageLink_Project.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Project.setText(_translate("MainWindow", "Projects", None))
 		self.pageLink_User.setWhatsThis(_translate("MainWindow", "top", None))

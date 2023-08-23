@@ -69,7 +69,7 @@ if TYPE_CHECKING:
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
 
-if 'dev' in __file__:
+if 'dev' in __file__ or 'beta' in __file__:
 	_names = [
 		'QuantaVision',
 		'QuirkFlick',
@@ -329,6 +329,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
+		title = title.replace('Qshot', APP_NAME)
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
 	def restart(self):

@@ -161,6 +161,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 				'taskMenu_fileFolderCommands failed - indexAt is invalid',
 				level='debug', extra_data=qshot._entity_hash(entities[0])
 			)
+			if qshot.DEBUGMODE:
+				qth.makeAction(menu, 'underMouse is None')
 			return
 
 		step = underMouse['columnConfig'].step
@@ -173,8 +175,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 
 	asset_stepdirs = [paths.path_from_entity(e, step) for e in assets]
 	asset_stepdirs_exist = [p for p in asset_stepdirs if p.exists()]
-
 	default_paths = paths.default_assetfiles(assets, step)
+
 	files_exists, files_missing = [], []
 	for p in default_paths:
 		if p.exists():
@@ -182,8 +184,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 		else:
 			files_missing.append(p)
 
-	print('\n' + step)
-	print('\n'.join(files_missing))
+	##print('\n' + step)
+	##print('\n'.join(files_missing))
 
 	def EXECUTE(func, *args, **kwargs):
 		func(*args, **kwargs)
@@ -192,7 +194,7 @@ def taskMenu_assetFileFolderCommands(view, menu):
 	# Set file/folders command to enabled depending on whether things exist or not.
 	# We'll have to see if this gets painfully slow
 	qth.makeAction(
-		view, 'Open %s Folder' % step.capitalize(),
+		menu, 'Open %s Folder' % step.capitalize(),
 		lambda *x: EXECUTE(open_dir.open_folders_2023,
 						   asset_stepdirs_exist,
 						   qshot.get_app(view),
@@ -209,7 +211,7 @@ def taskMenu_assetFileFolderCommands(view, menu):
 	##	window = qshot.get_app(parent).window
 
 	qth.makeAction(
-		view, 'Create Files && Folders',
+		menu, 'Create Files && Folders',
 		lambda *x: EXECUTE(batch_create_asset_step_files,
 						   view, menu.selected),
 		icon = qicons.filetypes.folder,

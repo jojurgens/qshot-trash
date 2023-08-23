@@ -8,15 +8,12 @@ from qshot import qgrid
 from qshot import constants as c
 import qshot.icons2 as qicons
 import qshot.gui.info
-import qshot.config.tasks.step_status_config as stepstatconf
-import qshot.reader2 as read
 import qshot.gui.readers.task as reader_tasks
 import qshot.config.tasks as config_tasks
 import qshot.lib.timedate as timedate
 from qshot.sql.helpers import json_decode
 from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
-from qshot import loggers
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)

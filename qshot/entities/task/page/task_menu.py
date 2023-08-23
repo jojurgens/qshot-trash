@@ -82,7 +82,7 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 			or (entityType== 'Task'
 				and data['link_type'] == 'Asset')):
 			try:
-				create_files_gui.taskMenu_assetFileFolderCommands(self)
+				create_files_gui.taskMenu_assetFileFolderCommands(self.parent(), self)
 			except ResolvePathError:
 				qshot.report_exception()
 			self.addSeparator()
