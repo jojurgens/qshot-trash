@@ -39,10 +39,10 @@ def set_sqlite_session(database = 'sqlite',
 
 	qshot.sql.session.EVENTLOG_SESSION = None
 	qshot.sql.events.NO_EVENTS2 = True
-	qshot.sql.events.EventLog._SESSION = SESSION
+	qshot.sql.events.EventLog._session = SESSION
 
 	for table in TABLES.values():
-		table._SESSION = [SESSION]
+		table._session = SESSION
 	return SESSION
 
 if __name__=='__main__':

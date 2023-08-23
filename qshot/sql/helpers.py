@@ -22,11 +22,12 @@ _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
 def execute_query(query_str,
 				  params = None,
-				  as_dict=True,
-				  scoped_session=False,
-				  print_query=False,  print_timing=False,
-				  session=None,
-				  caller='',
+				  as_dict = True,
+				  scoped_session = False,
+				  print_query = False,
+				  print_timing=False,
+				  session = None,
+				  caller = '',
 				  inject = None,
 				  commit = True,
 				  precommit = False):
@@ -65,7 +66,6 @@ def execute_query(query_str,
 	if scoped_session:
 		tm = time.time()
 		session = init(event_logging=False)
-		config._SESSION_COUNT += 1
 		##session.execute('show processlist')
 		## print('Init session %i:' % config._SESSION_COUNT, round(time.time()-tm, 4))
 	elif not session:
@@ -159,11 +159,11 @@ def disaster_recovery(message):
 	except:
 		qshot.report_exception()
 
-def recycle_session(caller='', print_=False, _log_warning=False):
+def recycle_session(caller='', print_=config.PRINT_SESSION_ID, _log_warning=False):
 	"""Replace sessions after they have reached a certain age"""
 	replace_sessions(caller, print_, _log_warning)
 
-def replace_sessions(caller='', print_=False, _log_warning=False):
+def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=False):
 	"""
 	Replaces the current SQL session with a new one.
 
@@ -222,11 +222,8 @@ def replace_sessions(caller='', print_=False, _log_warning=False):
 	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
 	# Update the session objects for the base and event log classes
-	if base.Base._SESSION:
-		base.Base._SESSION[0] = session.SESSION
-	else:
-		base.Base._SESSION = [session.SESSION]
-	events.EventLog._SESSION = session.EVENTLOG_SESSION
+	base.Base._session = session.SESSION
+	events.EventLog._session = session.EVENTLOG_SESSION
 
 	# If SHOW_DIALOG_HACK is set, show a Qt dialog to indicate that the session was lost
 	if SHOW_DIALOG_HACK:
@@ -237,7 +234,7 @@ def replace_sessions(caller='', print_=False, _log_warning=False):
 		    '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>'
 			% (
 				round(time.time()-tm, 3),
-				str(session.SESSION).replace('<','').replace('>',''),
+				str(session.SESSION).replace('<','').replace('>', ''),
 				str(session.EVENTLOG_SESSION).replace('<','').replace('>','')
 			)
 		)
@@ -245,13 +242,8 @@ def replace_sessions(caller='', print_=False, _log_warning=False):
 
 	# Log a message indicating that the session was replaced
 	new_session = str(session.SESSION).split(' at')[-1].split('>')[0]
-	msg = (
-		'%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
-		% (
-			caller, round(time.time()-tm, 3),
-			new_session,
-			old_session
-		)
+	msg = '%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)' % (
+		caller, round(time.time() - tm, 3), new_session, old_session,
 	)
 	if print_:
 		print(msg)

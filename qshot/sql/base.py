@@ -51,7 +51,7 @@ class Base(object):
 	__tablename__ = ''
 
 	_log = loggers.getLogger('qshot.api.sql.model')
-	_SESSION = []
+	_session = None
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
 
@@ -200,17 +200,15 @@ class Base(object):
 	def __session(): pass
 
 	def _get_session(cls):
-		if not cls._SESSION:
+		if not cls._session:
 			from . import session
-			cls._SESSION.append(session.SESSION)
-			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
+			cls._session = session.SESSION
+			msg = 'init session (%s)' % str(cls._session).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
 		if config.PRINT_SESSION_ID:
-			print('get', unicode(cls._SESSION).split(' ')[-1][:-1])
-		if len(cls._SESSION)>1:
-			qshot.RAISE_HELL('Tpoo many sessions')
-		return cls._SESSION[0]
+			print('session get', unicode(cls._session).split(' ')[-1][:-1])
+		return cls._session
 
 	_get_session = classmethod(_get_session)
 
@@ -220,29 +218,22 @@ class Base(object):
 
 	session = _Session(_get_session, None) # type: sqlalchemy.orm.session.Session
 
-	#@classmethod
-	#def scoped_session(cls):
-	#	from . import session
-	#	session = qshot.sql.session(scoped=True)
-
 	@classmethod
 	def _auto_replace_session(cls):
 		if qshot.REST_NO_SQLA:
 			return
-		if cls._SESSION and not cls._SESSION[0].is_active:
+		if cls._session and not cls._session.is_active:
 			pass #cls._replace_sessions(caller='query', print_=True)
 		elif not config.AUTO_REPLACE_SESSION:
 			return
 
 		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
-		if cls._SESSION:
-			session = cls._SESSION[0]
-
-			if not session.is_active:
+		if cls._session:
+			if not cls._session.is_active:
 				sqh.recycle_session('Base._auto_replace_session 2', print_=True)
 
 			# How long has the session been open?
-			session_age = (dt.datetime.now() - session._OPENED).seconds
+			session_age = (dt.datetime.now() - cls._session._OPENED).seconds
 			if session_age > config.MAX_ALLOWED_SESSION_AGE:
 				# Database connection has been open longer than what is allowed.
 				# Replace with a new one
@@ -331,7 +322,7 @@ class Base(object):
 	##	VPN connection is terribly unstable, but may be removed in the future.
 	##	"""
 	##	try:
-	##		cls._SESSION[0].execute("SHOW PROCESSLIST")
+	##		cls.session.execute("SHOW PROCESSLIST")
 	##	except Exception as err:
 	##		# Create a new session. No point committing, since it's - you know - new
 	##		sqh.replace_sessions(caller='query>test_connection', exception=err)
@@ -363,9 +354,6 @@ class Base(object):
 		##    and not qshot.database_config().sqlite
 		##    and not kwargs.get('scoped')):
 		##	cls.test_connection()
-
-		# use existing session or create scoped one
-		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
 
 		precommit = kwargs.get('precommit', qshot.constants.precommit)
 		if precommit and not kwargs.get('scoped'):
@@ -399,9 +387,9 @@ class Base(object):
 
 		# create the query
 		if args: # passing columns or whatever
-			query = session.query(*args)
+			query = cls.session.query(*args)
 		else:
-			query = session.query(cls)
+			query = cls.session.query(cls)
 
 		if not kwargs.get('include_retired') and hasattr(cls, 'retired'):
 			query = query.filter(cls.retired == False)

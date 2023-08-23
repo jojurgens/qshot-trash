@@ -80,7 +80,8 @@ def init(database  = _dbconfig.database,
          sqlite_overwrite = False,
          echo      = False,
          create    = False,
-         event_logging = True
+         event_logging = True,
+		 print_connect = False
 		 ):
 	sqlite = sqlite_in_memory or sqlite_path not in (None, '')
 	if qshot.REST_NO_SQLA and not sqlite:
@@ -132,6 +133,14 @@ def init(database  = _dbconfig.database,
 		session._OPENED = dt.datetime.now()
 	"""
 	config._SESSION_TIMES_CONNECTED += 1
+	if print_connect:
+		print(
+			'Inited session %i: %s'
+			% (
+				config._SESSION_TIMES_CONNECTED,
+				str(session).split(' at')[-1].split('>')[0],
+			)
+		)
 	return session
 
 
@@ -156,19 +165,21 @@ def _init_events(): # huh?
 			print('CONNECTION ERROR')
 
 SESSION, EVENTLOG_SESSION = None, None
-def setup_session():
+def setup_session(print_connect=False):
 	global SESSION, EVENTLOG_SESSION
 	if qshot.REST_NO_SQLA and not _dbconfig.sqlite:
 		return
 	if _dbconfig.sqlite:
-		SESSION = init(database = 'sqlite',
-		               sqlite_path = _dbconfig.sqlite_path,
-		               sqlite_in_memory = _dbconfig.sqlite_in_memory,
-		               create = True,
-		               echo = False)
+		SESSION = init(
+			database = 'sqlite',
+			sqlite_path = _dbconfig.sqlite_path,
+			sqlite_in_memory = _dbconfig.sqlite_in_memory,
+			create = True,
+			echo = False
+		)
 	elif not os.getenv('CREATING_DB', None):
 		# The main session
-		SESSION = init()
+		SESSION = init(print_connect=print_connect)
 		if qshot.database_config().sqlite:
 			if qshot.database_config().sqlite_events:
 				_init_events()
@@ -189,4 +200,4 @@ def setup_session():
 if __name__=='__main__':
 	init(create=True, echo=False)
 else:
-	setup_session()
+	setup_session(print_connect=config.PRINT_SESSION_ID)

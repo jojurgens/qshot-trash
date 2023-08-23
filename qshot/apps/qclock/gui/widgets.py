@@ -60,7 +60,7 @@ class DebugMenu(qtw.QMenu):
 		from qshot.sql import session, base
 		if not session.SESSION:
 			session.setup_session()
-			base.EntityBase._SESSION = [session.SESSION]
+			base.EntityBase._session = session.SESSION
 
 	def useapi(self, url):
 		qshot.REST = True

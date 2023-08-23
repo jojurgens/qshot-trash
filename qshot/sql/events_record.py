@@ -12,7 +12,7 @@ RAW = False
 
 class EventLog(DeclarativeBase):
 	__tablename__ = 'eventlog'
-	_SESSION = None
+	_session = None
 	_ENTITIES = []
 	_force_project = None # maya backwards compatibility hack
 
@@ -47,8 +47,7 @@ class EventLog(DeclarativeBase):
 		if not cls._ENTITIES:
 			return
 		if not RAW:
-			tm = time.time()
-			cls._SESSION.commit()
+			cls._session.commit()
 		else:
 			entries = []
 			for x in cls._ENTITIES:
@@ -57,18 +56,17 @@ class EventLog(DeclarativeBase):
 					if k not in cls.columns():
 						data.pop(k)
 				entries.append(data)
-			tm = time.time()
 			inserts = cls.__table__.insert(entries)
-			cls._SESSION._ENGINE.execute(inserts)
+			cls._session._ENGINE.execute(inserts)
 		del(cls._ENTITIES[:])
 
 	# ---------------------------------------------
 
 	def _get_session(cls):
-		if not cls._SESSION:
+		if not cls._session:
 			from . import session
-			cls._SESSION = session.EVENTLOG_SESSION
-		return cls._SESSION
+			cls._session = session.EVENTLOG_SESSION
+		return cls._session
 
 	_get_session=classmethod(_get_session)
 
