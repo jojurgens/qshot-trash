@@ -72,7 +72,9 @@ class Application(object):
 	             save_settings_on_close=False,
 	             overrides = None,
 	             id_2018 = None,
-	             save_prefs_to_db = False):
+	             save_prefs_to_db = False
+				 ):
+		# = =--=0-0 -0 -09 09 9082389ediwei9we-09 # anchor
 		super(Application, self).__init__()
 		if id_2018:
 			self.id_2018 = id_2018
@@ -124,6 +126,7 @@ class Application(object):
 		else:
 			self._parent_widget = parent_widget
 
+		# = =--=0-0 -0 -09 09 9082389ediwei9we-09 # anchor
 		self.window = None
 
 		self._dbconfig = None
@@ -304,6 +307,7 @@ class Application(object):
 		if operation=='subTabs_lazyWidgetBuilt':
 			# Qload uses this - not sure if we need it
 			return
+		# = =--=0-0 -0 -09 09 9082389ediwei9we-09 # anchor
 
 		func = None
 		if hasattr(self, 'gui') and hasattr(self.gui, operation):
@@ -658,9 +662,14 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		raise TypeError('app is None')
 
 	# this doesnt work properly with restarting:
-	if not isinstance(app, Application) \
-	   and not any([x in str(app) for x in ('PublishApp', 'QcutApp', 'QshotApp',
-											'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp')]):
+	if (
+		not isinstance(app, Application) \
+		and not any([
+			x in str(app)
+			for x in (
+				'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp'
+			)])
+		):
 		raise TypeError('app')
 
 	if not name:

@@ -6,7 +6,7 @@ from qshot import TYPE_CHECKING
 import qshot
 import qshot.constants as c
 from qshot.qt import QtGui, QtCore
-import qshot.core.application
+import qshot.core
 from qshot import loggers
 from qshot import qgrid
 
@@ -28,7 +28,7 @@ class PageGrid(qgrid.Controller):
 	finishedLoadingAllSignal = QtCore.Signal()
 
 	def __init__(self,
-	             APPX,                      # type: qshot.core.application.Application | qshot.application.QshotApp
+	             APPX,                      # type: qshot.core.Application | qshot.application.QshotApp
 	             DADDY,                     # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui
 	             page_type = '',            #
 	             project = None,            # type: dict | None | qshot.api.ProjectEntity
@@ -51,11 +51,16 @@ class PageGrid(qgrid.Controller):
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
-		assert (
-			isinstance(APPX, qshot.core.application.Application)
-			or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'CreateActivityApp',
-											 'QshotApp', 'QClock', 'QloadApp')])
-		)
+		import qshot.core.application2
+		if (
+			not isinstance(APPX, (qshot.core.Application, qshot.core.Application2))
+			and not any([
+				x in str(APPX)
+				for x in (
+					'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp'
+				)])
+			):
+			qshot.RAISE_HELL('app')
 
 		# The methods in GridUpdater really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being

@@ -1,5 +1,6 @@
 from __future__ import absolute_import
 from .application import *
+from .application2 import Application2
 from .preferences import *
 from .support import compatibility
 from _qshot_bootstrap import _IS_MAYA, _IS_NUKE

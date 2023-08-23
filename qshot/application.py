@@ -4,6 +4,7 @@ import warnings
 
 import qshot.core
 import qshot.core.gui
+import qshot.core.application2
 import qshot as _qshot
 try:
 	from qshot.qt import QtGui, QtCore, Qt
@@ -12,7 +13,12 @@ except ImportError:
 from qshot import Path
 from qshot import loggers
 
-class QshotApp(qshot.core.Application):
+if 'dev' in __file__.lower():
+	_base = qshot.core.application2.Application2
+else:
+	_base = qshot.core.Application
+
+class QshotApp(_base):
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
@@ -26,8 +32,9 @@ class QshotApp(qshot.core.Application):
 		assert appx is None
 
 		self.gui_args = gui_args
-		qshot.core.Application.__init__(self, appx, widget, projectname,
-		                                errorlogger=errorlogger, id_2018=id_2018) # super
+		super(QshotApp, self).__init__(
+			appx, widget, projectname, errorlogger=errorlogger, id_2018=id_2018
+		)
 		#self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers

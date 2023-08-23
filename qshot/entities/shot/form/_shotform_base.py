@@ -19,7 +19,7 @@ class DetailsPanelBase(QtGui.QWidget):
 		self.projectname = project['code']
 		self._standalone = standalone
 
-		assert isinstance(APPX, qshot.core.Application)
+		assert isinstance(APPX, (qshot.core.Application, qshot.core.Application2))
 		assert isinstance(mainPage, entity_page.EntityPage)
 
 		self.mainPage = mainPage

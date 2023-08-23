@@ -140,7 +140,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self._log.debug('')
 		self.DICT = self.__dict__
 		#assert parent is not None
-		assert isinstance(APPX, qshot.core.Application)
+		assert isinstance(APPX, (qshot.core.Application, qshot.core.Application2))
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget'+_x) # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
@@ -151,7 +151,6 @@ class ExplorerWidget(QtGui.QWidget):
 		self.NAME = objectName
 		self.setObjectName(objectName)
 
-		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
 		self.entities = None
@@ -375,7 +374,10 @@ class ExplorerWidget(QtGui.QWidget):
 				self.set_url_field(path)
 				return False
 		else:
-			self.appx.gui.hidePopupThing()
+			if hasattr(self.appx.gui, 'hidePopupThing'):
+				self.appx.gui.hidePopupThing()
+			else:
+				self.appx.gui.hidePopup()
 
 		try:
 			self.treewidget.chdir(path)

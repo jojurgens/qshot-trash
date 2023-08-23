@@ -233,19 +233,21 @@ class QshotWindow(qtwindow.FunkyWindow):
 			self._log.debug('OVERRIDE_offset_window hack')
 
 	def _afterShow(self):
-		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
+		timing = getattr(self.app.gui, '_timing', {})
+		timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEBUGMODE:
 			windowTitle = (
 				'{title} (startup: {startup:.1f})'
 				.format(
 					title = self._windowTitle,
-					startup = self.app.gui._timing['startup']
+					startup = timing['startup']
 				)
 			)
 			self.setWindowTitle(windowTitle)
 			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
-		msg = ('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
+		msg = 'STARTED QSHOT in {0:.2f} sec'.format(timing['startup'])
+
 		self._log.notice(msg); print(msg)
 
 		if hasattr(self, 'BUILDING_WINDOW'):

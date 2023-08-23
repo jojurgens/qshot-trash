@@ -255,8 +255,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			if user:
 				user = qshot.LoggedInUser.set_user(user)
 				username = user.shortname.capitalize()
-
-				self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
+				if not isinstance(self.appx, qshot.core.Application2):
+					self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
 				self.login_button.setText(username)
 
 				font = self.login_button.font()
@@ -412,7 +412,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		# dont think this stylesheet works, or it's being set elsewhere as well
-		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
+		if not isinstance(self.appx, qshot.core.Application2):
+			self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 	def _addToolMenu(self, parent):
 		menu = misc.ConfigMenu(parent, self.appx)
