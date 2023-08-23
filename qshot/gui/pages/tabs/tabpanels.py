@@ -5,11 +5,9 @@ import time
 import warnings
 
 from qshot import loggers
-from qshot import Path, api
+from qshot import api
 from qshot import constants as c
-from qshot.qt import QtCore, QtGui, Qt
 from qshot.qgrid import constants as qgconst
-import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
 import qshot.config.projects as config_projects
 import qshot.gui.readers as rd
@@ -446,7 +444,6 @@ class TaskWorkTab(PagePanel):
 	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
 	def loadPanel(self, parentPageData, secretArg=''):
-		from qshot.reader2 import GET_FUCKSHIT
 
 		if self._trf_tabConfig.get('TaskWorkPivot'):
 			taskgroup_ids = list(set([x['id'] for x in parentPageData]))
@@ -457,7 +454,7 @@ class TaskWorkTab(PagePanel):
 			        ['date', 'larger_or_equal',  '{year}-{month}-1'.format(**parentPageData[0])],
 			        ['date', 'smaller_or_equal', '{year}-{month}-31'.format(**parentPageData[0])],
 			    ]
-			data = GET_FUCKSHIT('TaskWork', None, filters)
+			data = rd.get_stuff('TaskWork', None, filters)
 			self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
 		else:
 			#self.content._clearPage()
@@ -476,12 +473,14 @@ class TaskWorkTab(PagePanel):
 				ids = [t['id'] for t in parentPageData[0].get(qshot.RELX+'tasks', [])]
 
 			if ids:
-				from qshot.reader2 import GET_FUCKSHIT
-				data = GET_FUCKSHIT('TaskWork',
-					                project = None,
-					                filters = [[match_column, 'is', ids],
-					                           ['hours', 'larger', 0],
-					                           ['hours', 'is_not', None]])
+				data = rd.get_stuff(
+				    'TaskWork',
+				    project = None,
+				    filters = [
+				        [match_column, 'is', ids],
+				        ['hours', 'larger', 0],
+				        ['hours', 'is_not', None]
+				    ])
 				self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
 			else:
 				self.content._clearPage()

@@ -1,18 +1,16 @@
 from __future__ import division
 from __future__ import print_function
-import time
 import qshot
 qshot._QGRID_ENTITY = False
 
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
 from qshot import api
 import qshot.sql.schema as sch
-#from sqlalchemy.orm import undefer_group, defer, load_only
 from qshot.api.cache import ProjectCache
 
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):
+	# Imprived reader function (2018) that also adds relations to result
 	# Used by reader4.find_gallery()
 	# Use api.find to compile the query, but without executing it
 	entitylist = api._gui_find(entity_type, *args, **kwargs)
@@ -104,11 +102,6 @@ def _add_relatives(entity_type, query, columns=None):
 
 	return query, relatives
 
-def find_gallery(**filters):
-	result = find_2018(entity_type='Assetfile',  execute=True,
-	                   relatives = ['shot', 'asset', 'sequence', 'task'],
-	                  **filters)
-	return result
 
 def __find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	# Use api.find to compile the query, but without executing it

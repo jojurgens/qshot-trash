@@ -104,7 +104,7 @@ class ToolBar(tb3.ToolBar):
 
 		if conditions:
 			# need to wrap in an extra condition dict because the first level gets
-			# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
+			# stripped away at some point (readers.get_stuff passing filters as
 			# **filters)
 			conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
 			#print '#ed23-3 conditions', conditions

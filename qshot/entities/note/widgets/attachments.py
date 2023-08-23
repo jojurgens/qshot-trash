@@ -478,7 +478,6 @@ class LinkedImageButton(QtGui.QPushButton):
 ##		self._log.debug('')
 ##		import qshot.gui.main_config as main_config
 ##		import qshot.programs.rv.rv as rv
-##		import qshot.reader2 as read2
 ##
 ##		self.config_global = main_config.Config(self)
 ##		self.page_type = 'Shot'

@@ -138,8 +138,8 @@ def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
 	if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',
 	                                               'q::GridLoader.load',
 	                                               'q::task.sidebar.BuildBoxQuery')])\
-	   and query_name not in ('q::reader2.load_takes',
-	                          'q::reader2.load_takes>versions',
+	   and query_name not in ('q::readers.load_takes',
+	                          'q::readers.load_takes>versions',
 	                          'q::user.LoadManager.load',
 	                          'q::task.sidebar.BuildBoxQuery',
 	                          'q::entgridload2.DataLoader',
@@ -175,8 +175,8 @@ def validate_project_argument(project, entity_type, query_name, CLS):
                               'q::fetch_children',
                               'q::_fetch_one_to_many',
                               'q::TakeList._fetch_one_to_many_2',
-                              'q::reader2.load_takes',
-                              'q::reader2.load_takes>versions',
+                              'q::readers.load_takes',
+                              'q::readers.load_takes>versions',
                               ):
 		if qshot.debug.EXCEPTIONS['api']:
 			raise RuntimeError('project is None')

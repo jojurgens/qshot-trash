@@ -1,4 +1,5 @@
 from __future__ import absolute_import
+from .readers import shot_fetch_assets, shot_fetch_slates, get_seqnames, get_stuff
 from .task import find_tasks, fetch_linked_tasks
 from .taskwork import _extract_taskwork_metadata
 from .version import add_latest_version_to_shots, get_versions
@@ -6,7 +7,7 @@ from .version import LOAD_COLUMNS as VERSION_LOAD_COLUMNS
 from .stuff import get_shots, _get_play_cut_items
 from . import summaries
 
-# Trying to figure stuff out here...
+# Trying to figure out naming stnandards here...
 """
 Query, find, fetch, get
 

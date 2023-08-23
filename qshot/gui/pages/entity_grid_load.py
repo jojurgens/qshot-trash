@@ -16,10 +16,7 @@ import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.lib.helpers as h
-import qshot.reader2 as read2
 import qshot.gui.readers as rd
-import qshot.reader2
 from _init_qt import SPLASHSCREEN
 from qshot import loggers
 import qshot._timing as _timing
@@ -163,9 +160,10 @@ class GridLoader(object):
 			                        injectDataIntoRows = injectDataIntoRows,
 			                        caller = caller)
 		else:
-			entity_list = self.GET_FUCKSHIT(filters,
-			                                limit = limit,
-			                                query_name = 'q::GridLoader.load %s' % self.pageType)
+			entity_list = self.fetchData(
+			    filters, limit = limit,
+				query_name = 'q::GridLoader.load %s' % self.pageType
+			)
 
 			if entity_list == 'bloody reader_compat.load_takes hack': # take hack
 				#qshot.RAISE_HELL("bloody reader_compat.load_takes hack 2015-07-06 - entity_list2 == 'FUCK OFF'")
@@ -242,10 +240,11 @@ class GridLoader(object):
 		TITS = _TIMING() if _TIMING else None
 		tm = time.time()
 
-		entity_list = self.GET_FUCKSHIT(filters,
-		                                caller = caller + 'PageGrid._loadProgressively > ',
-		                                query_name = ('q::GridLoader._loadProgressively %s'\
-		                                              % self.pageType))
+		entity_list = self.fetchData(
+			filters,
+			caller = caller + 'PageGrid._loadProgressively > ',
+			query_name = ('q::GridLoader._loadProgressively %s' % self.pageType)
+		)
 		x = self._logTiming.loadProgressively(entity_list, entity_type, TITS, tm)
 
 		if not entity_list:
@@ -344,15 +343,18 @@ class GridLoader(object):
 
 		if entity_type=='Shot' and self.project['code'] != 'knutsen': # dbconfig
 			self._loadprog.debug("Do assets")
-			assets = read2.shot_fetch_assets(entity_list, self.injectAssets_callback)
+			rd.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
 		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
-			assets = read2.shot_fetch_slates(entity_list, self.injectSlates_callback)
+			rd.shot_fetch_slates(entity_list, self.injectSlates_callback)
 
 		if entity_type=='Asset':
 			self._loadprog.debug("Get asset/shotcount")
-			assets = rd.summaries.assets_shots(entity_list, self.project.get('fps') or c.FPS_DEFAULT,
-											   self._injectShotCount_callback)
+			rd.summaries.assets_shots(
+				entity_list,
+				self.project.get('fps') or c.FPS_DEFAULT,
+				self._injectShotCount_callback
+			)
 
 		self._selectRowsAfterLoad(emit_selection_changed=True)
 		self.daddyGrid.finishedLoadingAllSignal.emit()
@@ -741,26 +743,26 @@ class GridLoader(object):
 		self.daddyGrid.signal_delayedLoad.emit('shot_count', data)
 
 
-	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name='', caller=''):
+	def fetchData(self, filters, limit=CONFIG.TASK_TOTAL, query_name='', caller=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog.debug('')
 		grid = self.daddyGrid
-		import qshot.reader_compat as reader_compat
+		import qshot.gui.readers.take as readtake
 
 		if self.pageType=='Take':
 			# Totally lame, but load_takes() needs `self`, fix later
-			reader_compat.load_takes(self, self.project['code'], filters,
-									 step = grid.__dict__.get('STEPSTEPSTEP'),
-									 load_id = None)
+			readtake.load_takes(self, self.project['code'], filters,
+								step = grid.__dict__.get('STEPSTEPSTEP'),
+								load_id = None)
 			return 'bloody reader_compat.load_takes hack'
 
-		return qshot.reader2.GET_FUCKSHIT(self.pageType,
-		                                  self.project['code'],
-		                                  filters,
-		                                  query_name = query_name,
-		                                  step = grid.__dict__.get('STEPSTEPSTEP'),
-		                                  limit = limit,
-		                                  caller = caller)
+		return rd.get_stuff(self.pageType,
+							self.project['code'],
+							filters,
+							query_name = query_name,
+							step = grid.__dict__.get('STEPSTEPSTEP'),
+							limit = limit,
+							caller = caller)
 
 
 	"""Dont make new load_id when just reloading""" # ???

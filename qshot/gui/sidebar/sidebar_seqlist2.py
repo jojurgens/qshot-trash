@@ -11,7 +11,7 @@ import qshot.config as CONFIG
 import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.config.tasks as config_tasks
-import qshot.reader2 as qr
+import qshot.gui.readers as rd
 from . import sidebar_box2
 
 
@@ -539,7 +539,7 @@ class SeqListWidget(_ListBase):
 				return []
 		seqlistStep = seqlistStep.lower() or self.seqlistStep
 		seqlistOrderBy = seqlistOrderBy.lower() or self.seqlistOrderBy
-		self.sequences = qr.get_seqnames(self.project,
+		self.sequences = rd.get_seqnames(self.project,
 		                                 task_status = seqlistStep,
 		                                 order_by = seqlistOrderBy,
 		                                 show_omit = show_omit)

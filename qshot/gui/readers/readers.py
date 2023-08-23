@@ -17,16 +17,18 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 if 1:
-	def GET_FUCKSHIT(entity_type, project, filters,
-	                 step = '',
-	                 limit = None,
-	                 caller = '',
-	                 query_name = ''):
+	def get_stuff(entity_type,
+				  project,
+				  filters,
+				  step = '',
+				  limit = None,
+				  caller = '',
+				  query_name = ''):
 		import qshot.gui.readers as rd
 
-		caller += 'reader.GET_FUCKSHIT > '
+		caller += 'reader.get_stuff > '
 		LOG.debug('%s %s' % (entity_type, filters))
-		sqh.replace_sessions(caller='GET_FUCKSHIT') # reconnect before running main QShot gui load
+		sqh.replace_sessions(caller='get_stuff') # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)
@@ -78,11 +80,13 @@ if 1:
 		# TAKE
 		elif entity_type=='Assetfile':
 			# Gotta lazy import this cause it sets qshot._QGRID_ENTITY to False
-			import qshot.reader4 as read4
-			result = read4.find_gallery(project = projectname,
-			                            caller = caller,
-			                            query_name = query_name,
-			                            **filters)
+			import qshot.gui.readers.gallery as readgall
+			result = readgall.find_2018(
+				entity_type='Assetfile',
+				execute=True,
+				relatives = ['shot', 'asset', 'sequence', 'task'],
+				**filters
+			)
 
 		# ASSETFILE
 		elif entity_type=='Take':
