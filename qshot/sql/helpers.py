@@ -187,11 +187,6 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	from . import base
 	tm = time.time()
 
-	# Check if caller is one of the allowed functions, otherwise break for debugging
-	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
-	                  'GET_FUCKSHIT', 'api._update_declara2tive'):
-		qshot._BREAKPOINT # breakpoint helper
-
 	# Log a message indicating that the session is being replaced
 	msg = ("Replace SQL session (caller='%s')" % caller
 	       if caller else "Replace SQL session")

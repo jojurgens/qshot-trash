@@ -17,8 +17,8 @@ Font-Awesome and other iconic fonts for PyQt / PySide applications.
 """
 
 from .iconic_font import IconicFont, set_global_defaults
-from .animation import Pulse, Spin
-from ._version import version_info, __version__
+##from .animation import Pulse, Spin
+##from ._version import version_info, __version__
 from qshot.qt import QtWidgets, QtCore
 
 _resource = { 'iconic': None }

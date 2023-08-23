@@ -9,14 +9,15 @@ import os
 import os.path as osp
 
 # Third party imports
+import _qshot_bootstrap
 from qshot.qt.QtGui import QIcon
 from qshot.qt.QtGui import QStyle, QWidget
 from qshot.qt import qtawesome as qta
-
 _resource = {
-    'directory': r'S:\pipeline\qscripts\vendor3\python\qtawesome\fonts',
+    'directory':  os.path.join(_qshot_bootstrap.SHARED_DIR, 'fonts'),
     'loaded': False,
 }
+
 
 def get_image_path(name, default="not_found.png"):
     """Return image absolute path"""

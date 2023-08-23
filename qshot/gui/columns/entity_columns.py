@@ -7,9 +7,6 @@ import qshot.qt.style as qtstyle
 import qshot.sql.helpers as sqh
 from . import icon_columns
 
-from colour import Color # path may need to be set by qshot.startup(), so import this last
-
-
 class EntityTypeColumn(qgrid.columns.Column):
 	_defaults = {
         'datatype': 'str',

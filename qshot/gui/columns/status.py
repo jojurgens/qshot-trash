@@ -67,7 +67,7 @@ class StatusColumn(qgrid.columns.Column):
 		}
 
 	def statusStepThings(self, rowObjectX):
-		qshot.RAISE_HELL('statusStepThings')
+		#qshot.RAISE_HELL('statusStepThings')
 		key = (rowObjectX['entity_type'], rowObjectX['projectname'])
 		if key not in self._entries_by_code:
 			self._entries_by_code[key] = config_tasks.get_statuses(*key)

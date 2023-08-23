@@ -78,6 +78,15 @@ The above does the following:
 import os, sys
 import argparse
 import qshot.startup
+
+##import time
+##tm = time.time()
+##import qshot
+##import qshot.core
+##import qshot.startup
+##print('Imported main banana: {0:.2f}'.format(time.time()-tm))
+##print(qshot.startup)
+
 from qshot.qsix import unicode
 
 parser = argparse.ArgumentParser()
