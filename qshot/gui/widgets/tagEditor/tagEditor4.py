@@ -16,6 +16,7 @@ import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
 from . import projex_multitagedit
 
+
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -90,7 +91,9 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 			self.setStyleSheet('background-color: rgb(100, 100, 100')
-
+			from . import RESTORE_THIS_CRAP
+			if RESTORE_THIS_CRAP:
+				qshot.RAISE_HELL('RESTORE_THIS_CRAP')
 		##self._lazyLoad = {
 		##    'words': None,
 		##    'reader': None,

@@ -7,23 +7,33 @@ TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially
 
 Please see shotform_assetboxes.py for some leftover code
 """
-KENNETHCRASH = 'dev' not in __file__.lower()
-BETA1 = True
+import os
+RESTORE_THIS_CRAP = 'dev' in __file__.lower() or os.name != 'nt'
+KENNETHCRASH = not RESTORE_THIS_CRAP
+BETA1 = not RESTORE_THIS_CRAP
 
-from qshot.constants import TAG_SEPARATOR as SEPARATOR
-from .tagEditor import TagEditor1, Completer, TagColumn1, AssetColumn, TagCompleter, application_refreshTagWidgets
-from .tagEditor4 import TagEditor4, TagColumn4, TagCompleter4
-from .tagdialog import showTagDialog, TagDialog
+from qshot.constants import TAG_SEPARATOR as SEPARATOR # type: ignore
+from .tagEditor import TagEditor1, Completer, TagColumn1, AssetColumn, TagCompleter, application_refreshTagWidgets # type: ignore
+from .tagdialog import showTagDialog, TagDialog # type: ignore
 
-if KENNETHCRASH:
+if RESTORE_THIS_CRAP:
+	from .tagEditor import TagEditor1 as TagEditor4, TagColumn1 as TagColumn4, TagCompleter as TagCompleter4 # type: ignore
+else:
+	from .tagEditor4 import TagEditor4, TagColumn4, TagCompleter4 # type: ignore
+
+
+if KENNETHCRASH or RESTORE_THIS_CRAP:
 	class CrashyAssetEditor(TagEditor1):
+		pass
+
+	class ShotformTagEditor(TagEditor1):
 		pass
 else:
 	class CrashyAssetEditor(TagEditor4):
 		pass
 
-class ShotformTagEditor(TagEditor4):
-	pass
+	class ShotformTagEditor(TagEditor4):
+		pass
 
 if BETA1:
 	TagEditor1 = TagEditor4
