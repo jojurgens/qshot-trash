@@ -177,7 +177,7 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	- _log_warning (bool):
 	    whether to log a warning message (optional, default is False)
 	"""
-
+	from . import model
 	# Check if QSHOT_SQLITE environment variable is set, if so, do nothing
 	if os.getenv('QSHOT_SQLITE'):
 		return
@@ -219,6 +219,8 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	# Update the session objects for the base and event log classes
 	base.Base._session = session.SESSION
 	events.EventLog._session = session.EVENTLOG_SESSION
+	for table in model.TABLES.values():
+		table._session = session.SESSION
 
 	# If SHOW_DIALOG_HACK is set, show a Qt dialog to indicate that the session was lost
 	if SHOW_DIALOG_HACK:
