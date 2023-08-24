@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.0-beta1c'
+__version__ = '3.12.0-beta2'
 
 
 try:
@@ -49,7 +49,7 @@ PACKAGES_DIR = os.path.normpath(_DEPLOY_ROOT + '/packages')
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or os.getenv('USERNAME') == 'jo.jurgens BALLE'
+FAKE_MAC = MAC or 'mac' in __file__
 
 if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"

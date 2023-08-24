@@ -486,7 +486,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
 			self.hide()
-		else:
+		elif hasattr(self.app, 'shutdown'):
 			self.app.shutdown()
 			event.accept()
 

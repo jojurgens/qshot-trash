@@ -8,7 +8,8 @@ TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially
 Please see shotform_assetboxes.py for some leftover code
 """
 import os
-RESTORE_THIS_CRAP = 'dev' in __file__.lower() or os.name != 'nt'
+import qshot
+RESTORE_THIS_CRAP = 'dev' in __file__.lower() or qshot._MAC or qshot._FAKE_MAC
 KENNETHCRASH = not RESTORE_THIS_CRAP
 BETA1 = not RESTORE_THIS_CRAP
 

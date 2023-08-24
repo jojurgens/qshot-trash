@@ -173,6 +173,7 @@ class Gui(object):
 				self.app.registry.things['popupThing'].hide()
 				self.app.registry.things['popupThing'].deleteLater()
 				self.app.registry.things['popupThing'] = None
+	hidePopup = hidePopupThing
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, aboveMouse=False, point=None, dev=False,
@@ -225,6 +226,7 @@ class Gui(object):
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
 			popup.linkActivated.connect(undo_callback)
 		return popup
+	showPopup = showPopupThing
 
 	def __misc_gui(self): pass
 

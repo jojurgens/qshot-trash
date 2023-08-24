@@ -13,7 +13,7 @@ except ImportError:
 from qshot import Path
 from qshot import loggers
 
-if 'dev' in __file__.lower():
+if 'FUCK YOU' in __file__.lower():
 	_base = qshot.core.application2.Application2
 else:
 	_base = qshot.core.Application
