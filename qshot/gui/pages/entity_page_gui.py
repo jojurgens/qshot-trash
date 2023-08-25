@@ -629,7 +629,7 @@ class EntityPage_Gui(object):
 				parent = tab_details,
 				signal = tab_details.signal_detailsPageLoaded,
 				delay = 0.3,
-				slot = lambda *x: self.page.loadManager.delayedLoadPanels(*x)
+				slot = lambda slected: self.page.loadManager.delayedLoadPanels(slected)
 			) # type: SignalProxy
 
 			selected = self.page._pageSelectedEntities()

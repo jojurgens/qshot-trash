@@ -119,7 +119,11 @@ class LoadManager(object):
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Used only by Shot Details page"""
-		if isinstance(rows[0], list):
+		if isinstance(rows, (list, tuple)):
+			# bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
+			# and maybe other places as well
+			rows = rows[0]
+		if isinstance(rows[0], (list, tuple)):
 			rows = rows[0]
 		self.page.afterGridSelectionChangedSlot(rows)
 
@@ -788,6 +792,8 @@ class EntityPage(object):
 			gridSelectionData = gridSelectionData[0]
 
 		self._log.debug('_after_grid_selection_changed_DATA start')
+##		if isinstance(gridSelectionData, list):
+##			gridSelectionData = gridSelectionData[0] # da fuck - bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 
 		if self.GUI.sub_tabs or self.rightPane:

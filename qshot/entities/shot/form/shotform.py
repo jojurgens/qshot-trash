@@ -48,7 +48,7 @@ if 0:
 
 class DetailsPanel(_shotform_base.DetailsPanelBase):
 	page_type = None
-	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
+	signal_detailsPageLoaded = QtCore.Signal(dict) # 3i93jd QuickScrub
 
 	_log = loggers.getLogger(__name__+'.DetailsPanel')
 
@@ -217,9 +217,11 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		# 3i93jd QuickScrub - shithack
 		gridSelectionData = {
 		    qgconst.SL_ROWDATA: [entity],
-		    qgconst.SL_VIEW: self.formGrid
+		    'FUCKYOU': True
+		    #qgconst.SL_VIEW: self.formGrid
 		}
-		self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
+		#self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
+		self.signal_detailsPageLoaded.emit(gridSelectionData) # crappy hackfix cras
 
 	def load(self, *args, **kwargs):
 		self._loadShotPanel(*args, **kwargs)
