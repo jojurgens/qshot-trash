@@ -302,15 +302,15 @@ class SummaryWidget(qtw.Widget):
 				QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 			)
 
-	def contextChanged(self,
-					   context # type: Context
-					   ):
+	def contextChanged(self, context): # type: (Context) -> None
 		activity_rows = context.qclock_entries # type: list[QClockRow]
 		days = {}
 		total = 0
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
-			hours = sum([(x.qr_days[day]['tw_hours'] or 0)
-						 for x in activity_rows])
+			hours = sum([
+				(x.qr_days[day]['tw_hours'] or 0)
+				for x in activity_rows
+			])
 			days[day] = hours # type: float
 			total += hours
 			self.dayLabels[day].setText(str(hours))
@@ -339,7 +339,6 @@ class SummaryWidget(qtw.Widget):
 				u'<font color=grey>{username}<br>'
 				u'<b>Flexi Hours: </b></font>'
 				u'<font color=yellow>{flex:.1f}</font>'
-
 			)
 		else:
 			hoursStr = (

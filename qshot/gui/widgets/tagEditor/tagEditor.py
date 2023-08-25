@@ -134,22 +134,24 @@ class TagColumn1(qgrid.columns.Column):
 		super(TagColumn1, self).__init__(*args, **kwargs)
 
 	def _defaults(self):
-		return {'datatype': 'tags',
-				'code': 'tagstr',
-				'nicename': 'Tags',
-				'cellDelegateClass': _TagDelegate,
-				'editable': True,
-				'singleClick': False,
-				'html': False,
-				'wordwrap': True,
-				'width': 80,
-				'ASSET_COLUMN_HACK': False,
-				'cellDelegateArgs': {
-		            'listGetter': None,
-		            'allow_custom': True,
-		            'whatsThisThing': 'Tags',
-		            'listWidth': 80
-		        }}
+		return {
+			'datatype': 'tags',
+			'code': 'tagstr',
+			'nicename': 'Tags',
+			'cellDelegateClass': _TagDelegate,
+			'editable': True,
+			'singleClick': False,
+			'html': False,
+			'wordwrap': True,
+			'width': 80,
+			'ASSET_COLUMN_HACK': False,
+			'cellDelegateArgs': {
+				'listGetter': None,
+				'allow_custom': True,
+				'whatsThisThing': 'Tags',
+				'listWidth': 80
+			}
+		}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		tags = rowDataX.get(self.code)

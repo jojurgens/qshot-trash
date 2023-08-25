@@ -42,7 +42,6 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtGui import QListWidgetItem,\
      QItemDelegate,\
      QFontMetrics,\
-     QPixmap,\
      QLineEdit,\
      QCompleter,\
      QColor,\

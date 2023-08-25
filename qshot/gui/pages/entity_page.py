@@ -123,7 +123,7 @@ class LoadManager(object):
 			# bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 			# and maybe other places as well
 			rows = rows[0]
-		if isinstance(rows[0], (list, tuple)):
+		elif isinstance(rows[0], (list, tuple)):
 			rows = rows[0]
 		self.page.afterGridSelectionChangedSlot(rows)
 

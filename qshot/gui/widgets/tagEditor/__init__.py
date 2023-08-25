@@ -9,7 +9,7 @@ Please see shotform_assetboxes.py for some leftover code
 """
 import os
 import qshot
-RESTORE_THIS_CRAP = 'dev' in __file__.lower() or qshot._MAC or qshot._FAKE_MAC
+RESTORE_THIS_CRAP = True #'dev' in __file__.lower() or qshot._MAC or qshot._FAKE_MAC
 KENNETHCRASH = not RESTORE_THIS_CRAP
 BETA1 = not RESTORE_THIS_CRAP
 
