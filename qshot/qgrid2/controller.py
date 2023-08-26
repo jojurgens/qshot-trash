@@ -599,7 +599,9 @@ class Controller(QtCore.QObject):
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)
-		else:
+		elif not qshot._PY3:
+			# I'm not sure, but this MAY be the cause for a lot of problems
+			# with columns grouping/auto-resizing
 			self.MODEL.layoutChanged.emit()
 
 		if newRows:

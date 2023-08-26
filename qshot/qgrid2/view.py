@@ -42,6 +42,7 @@ class _GroupingMixin(object):
 		"""
 		Make a few changes to view when grouping
 		"""
+		self = self # type: TreeView
 		self._log.debug('')
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(True)
 		self.setRootIsDecorated(True) # show expand/collapse arrows
@@ -56,6 +57,7 @@ class _GroupingMixin(object):
 
 	def setGroupingOff(self):
 		self._log.debug('')
+		self = self # type: TreeView
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
@@ -63,11 +65,17 @@ class _GroupingMixin(object):
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(False)
 
 	def _setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(self, show):
+		def _setColumnWidth_signalsBlocked(width):
+			self.blockSignals(True)
+			self.setColumnWidth(0, width)
+			self.blockSignals(False)
+
+		self = self # type: TreeView
 		columns = self.columns()
 		firstColumn = columns.get(0)
-		if firstColumn.code != _qgconf.firstColName:
+		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
-		if _qgconf.firstColAutoHide:
+		if 1:#_qgconf.firstColAutoHide:
 			if show:
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				self.showColumn(_qgconf.firstColName)
@@ -78,21 +86,25 @@ class _GroupingMixin(object):
 				width = _qgconf.firstColWidth
 				extraWidth = 0 #10 if len(columns)==1 else 12
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
-				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+
+				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:
 				self.hideColumn(_qgconf.firstColName)
+		"""
 		else:
 			if show:
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				width = _qgconf.firstColWidth
 				extraWidth = 0#10 if len(columns)==1 else 12
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
-				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:
-				self.setColumnWidth(0, 1)
+				_setColumnWidth_signalsBlocked(1)
+		"""
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
+		self = self # type: TreeView
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
@@ -130,12 +142,14 @@ class _GroupingMixin(object):
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
 	def expandGroups(self, matchText=''):
+		self = self # type: TreeView
 		self._log.debug('')
 		indexes = self.getIndexes('expandGroups')
 		for index in indexes:
 			self.expand(index)
 
 	def collapseGroups(self, matchText=''):
+		self = self # type: TreeView
 		self._log.debug('')
 		if qshot.qt.QT_VERSION=='PySide2':
 			# Seems only collapseAll works in PySide2. Using that is okay, except it
