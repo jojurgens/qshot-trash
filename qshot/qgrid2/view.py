@@ -29,9 +29,9 @@ from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
-from .delegates import delegates_base
 from . import view_header
 from . config import LOGLEVELS
+from . import view_plugins
 
 
 # ==============================================================================
@@ -76,20 +76,20 @@ class _GroupingMixin(object):
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
 		if 1:#_qgconf.firstColAutoHide:
-			if show:
-				groupLevelCount = len(self.CONTROLLER.gridGrouping())
-				self.showColumn(_qgconf.firstColName)
-				#width = _qgconf.firstColWidth
-				#extraWidth = 10 if len(columns)==1 else 12
-				#indentPerColumn = _qgconf.firstColAutoHide
-				#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
-				width = _qgconf.firstColWidth
-				extraWidth = 0 #10 if len(columns)==1 else 12
-				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+		if show:
+			groupLevelCount = len(self.CONTROLLER.gridGrouping())
+			self.showColumn(_qgconf.firstColName)
+			#width = _qgconf.firstColWidth
+			#extraWidth = 10 if len(columns)==1 else 12
+			#indentPerColumn = _qgconf.firstColAutoHide
+			#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
+			width = _qgconf.firstColWidth
+			extraWidth = 0 #10 if len(columns)==1 else 12
+			offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
 
-				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
-			else:
-				self.hideColumn(_qgconf.firstColName)
+			_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
+		else:
+			self.hideColumn(_qgconf.firstColName)
 		"""
 		else:
 			if show:
@@ -308,8 +308,8 @@ class _DragDropMixin(QtCore.QObject):
 					#if cellUncerCursorChanged:
 					self.header().repaint()
 
-		if self._resizingColumns:
-			self._updateThumbnailSize()
+		if self._resizeHelper and self._resizingColumns:
+			self._resizeHelper._updateThumbnailSize()
 
 		if _qgrid_config.PAINT_GRIDLINE_CELL_UNDERCURSOR:
 			self.repaint()
@@ -721,7 +721,7 @@ class _DragDropMixin(QtCore.QObject):
 
 # ==============================================================================
 
-
+'''
 class _ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x):
@@ -824,12 +824,12 @@ class _ResizeImage_mixin(object):
 					return sizes[i][0]
 		return sizes[-1][0]
 
-
 	def resizableImage(self):
 		for c in self.columns():
 			if c.datatype in ('thumbnail', 'filmstrip'):
 				return c
 
+'''
 # ==============================================================================
 
 class _ViewBase(_DragDropMixin):
@@ -1508,7 +1508,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 # ==============================================================================
 
 
-class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
+class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
@@ -1547,6 +1547,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		QtGui.QTreeView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
 						  groupBy, sortBy, objectName2018)
+
+		self._resizeHelper = view_plugins.ResizeThumbnails(self)
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1637,7 +1639,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		# should be connected by controller?
 		header = self.header()
-		header.sectionResized.connect(self.onColumnResized)
+		if self._resizeHelper:
+			header.sectionResized.connect(self._resizeHelper.onColumnResized)
 
 		header.setSortIndicatorShown(True)
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
@@ -1743,8 +1746,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.delegates = {}
 		tm = TIME_TOTAL = time.time()
 
-		if self.resizableImage():
-			thumbnailWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
+		if self._resizeHelper and self._resizeHelper.resizableImage():
+			thumbnailWidth, rowHeight, thumbSize = \
+				self._resizeHelper.getInitialThumbnailSize()
 
 			self.gridConfig['delegates'].update({
 				'thumbnailWidth': thumbnailWidth,
@@ -1985,7 +1989,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 					pass
 				break
 
-		self._updateThumbnailSize()
+		if self._resizeHelper:
+			self._resizeHelper._updateThumbnailSize()
 		self._resizingColumns = False
 
 	def wheelEvent(self, event):
