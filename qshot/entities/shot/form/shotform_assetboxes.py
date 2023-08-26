@@ -194,17 +194,11 @@ class AssetBox(QtGui.QWidget):
 		self.assetType = assetType
 		self._inited = True
 
-		self.headerLabel = self.getWidget('headerLabel')
-		self.selectCombo = self.getWidget('selectCombo')
-		self.pasteButton = self.getWidget('pasteAsset')
-		self.clearButton = self.getWidget('clearAssetBox')
-		self.tagEditor   = self.getWidget('tagEditor')
-
-		isinstance(self.headerLabel, QtGui.QLabel)
-		isinstance(self.selectCombo, QtGui.QComboBox)
-		isinstance(self.pasteButton, QtGui.QPushButton)
-		isinstance(self.clearButton, QtGui.QPushButton)
-		isinstance(self.tagEditor,   tagEditor.TagEditor1)
+		self.headerLabel = self.getWidget('headerLabel')   # type: QtGui.QLabel
+		self.selectCombo = self.getWidget('selectCombo')   # type: QtGui.QComboBox
+		self.pasteButton = self.getWidget('pasteAsset')    # type: QtGui.QPushButton
+		self.clearButton = self.getWidget('clearAssetBox') # type: QtGui.QPushButton
+		self.tagEditor   = self.getWidget('tagEditor')     # type: tagEditor.TagEditor1
 		# .......................................................................
 
 		# setup tag editor (the main bunny)

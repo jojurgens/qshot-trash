@@ -1,5 +1,8 @@
 # Bootstrap pyblish, qshot and site-packages paths for testing
 import sys
+if sys.version_info.major==2:
+	raise Exception('Tests can only run in Python 3')
+
 paths = [
 	r'C:\Python37\Lib\site-packages',
 	r'S:\pipeline\qscripts\vendor\python'

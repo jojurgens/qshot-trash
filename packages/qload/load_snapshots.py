@@ -114,16 +114,16 @@ if 1:
 			else:
 				thumbnail = ''
 			publishevents2.append({
-				'entity_type': 'PublishEvent',
-				'code': snap.name,
-				'id': id(snap),
-				'path_full': path_full,
-				'snapshot_dir': snap.replace(path_full, ''),
-				'snapshot_dir_full_path': Path(path_full, snap.replace(path_full, '')),
-				'message': '-Snippetty SNOP',
-				'created_at': Path(snap, filename).created().datetime,
+				'entity_type':    'PublishEvent',
+				'code':            snap.name,
+				'id':              id(snap) * -1,
+				'path_full':       path_full,
+				'snapshot_dir':    snap.replace(path_full, ''),
+				'message':         'Unknown Snapshot (not registered in database)',
+				'created_at':      Path(snap, filename).created().datetime,
 				'created_by_str': 'Unknown User',
-				'_thumbnail': thumbnail
+				'_thumbnail':      thumbnail,
+				'snapshot_dir_full_path': Path(path_full, snap.replace(path_full, '')),
 			})
 			if return_missing_hack:
 				publishevents2[-1]['REGISTERED'] = False

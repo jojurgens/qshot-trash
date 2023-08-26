@@ -5,7 +5,8 @@ from .. import template, template_load, config, util
 from ..models import ResolveKeys, AssetResolveResult
 from ..exceptions import ResolveAssetError, ResolveKeyError
 
-if 0:
+if 0: 
+	# only needed for type hinting
 	from qshot.api.entitylist import ProjectEntity
 
 def compare_path_to_template(path, template_key, template_version=None, proj=None, strict=True, sanitize=True): # type: (str, str, str|float|int|None, ProjectEntity|None, bool, bool) -> AssetResolveResult

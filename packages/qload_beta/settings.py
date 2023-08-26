@@ -43,7 +43,7 @@ CHECK_FILE = True
 SCAN_SNAPSHOT_DIR = False
 
 READER = 'very_new' # old, new, both, very_new
-READER_TEST = True
+READER_TEST = False
 
 EXPLORER_PANEL = False
 LOG_PANEL = False

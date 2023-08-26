@@ -450,7 +450,8 @@ class QloadApp(object):
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
 		# Not sure if any of this is needed
-		self.gui.__dict__ = {}
+		if hasattr(self, 'gui'):
+			self.gui.__dict__ = {}
 		#self.registry.__dict__ = {}
 		self.__dict__  = {}
 		try:

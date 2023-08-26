@@ -44,8 +44,8 @@ SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
 ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
 DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
 DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
+PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
 VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
-PACKAGES_DIR = os.path.normpath(_DEPLOY_ROOT + '/packages')
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
 MAC = sys.platform=='darwin'
@@ -316,10 +316,10 @@ def set_sys_path():
 	syspath2.append(VENDOR_DIR)    # C:\qvisten_pipeline\qshot\external
 	syspath2.append(PACKAGES_DIR)  # C:\qvisten_pipeline\qshot\packages
 
-	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
-		# DO NOT add qload/qsnap to path unless using the Maya beta release!
-		# This will be removed once 3.5 beta becomes the main branch
-		syspath2.append(PACKAGES_DIR)
+	#if 'qshot-3.5-' in __file__ or not _IS_MAYA:
+	#	# DO NOT add qload/qsnap to path unless using the Maya beta release!
+	#	# This will be removed once 3.5 beta becomes the main branch
+	#	syspath2.append(PACKAGES_DIR)
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':

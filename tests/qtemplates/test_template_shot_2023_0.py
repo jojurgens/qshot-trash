@@ -76,23 +76,25 @@ class TestTemplate(unittest.TestCase):
 		key = 'shotdir'
 
 		self.assertEqual(
-			'<projectdir>/footage/<seq>/shots/<shot>',
+			'<projectdir>/footage/<seq>/anim/<shot>',
 			tp.get(
 				key=key,
 				template=self.template,
 				projectdir='<projectdir>',
 				seq='<seq>',
-				shot='<shot>'
+				shot='<shot>',
+				step='anim'
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'//storage.qvisten.no/film/whatever/feature/footage/q001.0/shots/q001.0_s001.0',
+			'//storage.qvisten.no/film/whatever/feature/footage/q001.0/FOO/q001.0_s001.0',
 			tp.get(
 				key=key,
 				template=self.template,
 				projectdir='//storage.qvisten.no/film/whatever/feature',
 				seq='q001.0',
-				shot='q001.0_s001.0'
+				shot='q001.0_s001.0',
+				step='FOO'
 			).str # type: ignore
 		)
 		with self.assertRaises(exc.MissingTemplateValue):
@@ -103,7 +105,17 @@ class TestTemplate(unittest.TestCase):
 				seq='<seq>'
 				# Missing `shot`
 			)
-
+		with self.assertRaises(exc.MissingTemplateValue):
+			tp.get(
+				key=key,
+				template=self.template,
+				projectdir='<projectdir>',
+				seq='<seq>',
+				shot='q001.0_s001.0'
+				# Missing `step`
+			)
+	# shot_workdir is identical to shotdir now, so this test is rendundant
+	"""
 	def test_shot_workdir(self):
 		key = 'shot_workdir'
 
@@ -139,12 +151,13 @@ class TestTemplate(unittest.TestCase):
 				shot='<shot>'
 				# Missing `step`
 			)
+	"""
 
 	def test_productdir(self):
 		key = 'productdir'
 
 		self.assertEqual(
-			'<rootdir>/<type>/<step>/<seq>/shots/<shot>',
+			'<rootdir>/<type>/<step>/<seq>/<shot>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -156,7 +169,7 @@ class TestTemplate(unittest.TestCase):
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/shots/q001.0_s001.0',
+			'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/q001.0_s001.0',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -173,7 +186,7 @@ class TestTemplate(unittest.TestCase):
 
 		# `productdir` med `type` override
 		self.assertEqual(
-			'<rootdir>/output/<step>/<seq>/shots/<shot>',
+			'<rootdir>/output/<step>/<seq>/<shot>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -189,7 +202,7 @@ class TestTemplate(unittest.TestCase):
 
 		# `productdir` med `type` override
 		self.assertEqual(
-			'<rootdir>/cache/<step>/<seq>/shots/<shot>',
+			'<rootdir>/cache/<step>/<seq>/<shot>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -204,7 +217,7 @@ class TestTemplate(unittest.TestCase):
 		key = 'versiondir'
 
 		self.assertEqual(
-			'<rootdir>/<type>/<step>/<seq>/shots/<shot>/<layer>/<version>',
+			'<rootdir>/<type>/<step>/<seq>/<shot>/<layer>/<version>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -218,7 +231,7 @@ class TestTemplate(unittest.TestCase):
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'<rootdir>/<type>/<step>/<seq>/shots/<shot>/main/v001',
+			'<rootdir>/<type>/<step>/<seq>/<shot>/main/v001',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -231,7 +244,7 @@ class TestTemplate(unittest.TestCase):
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/shots/q001.0_s001.0/thelayer/v123',
+			'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/q001.0_s001.0/thelayer/v123',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -249,7 +262,7 @@ class TestTemplate(unittest.TestCase):
 		key = 'output_versiondir'
 
 		self.assertEqual(
-			'<rootdir>/output/<step>/<seq>/shots/<shot>/<layer>/<version>',
+			'<rootdir>/output/<step>/<seq>/<shot>/<layer>/<version>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -262,7 +275,7 @@ class TestTemplate(unittest.TestCase):
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'<rootdir>/output/<step>/<seq>/shots/<shot>/main/v001',
+			'<rootdir>/output/<step>/<seq>/<shot>/main/v001',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -278,7 +291,7 @@ class TestTemplate(unittest.TestCase):
 		key = 'cache_versiondir'
 
 		self.assertEqual(
-			'<rootdir>/cache/<step>/<seq>/shots/<shot>/<layer>/<version>',
+			'<rootdir>/cache/<step>/<seq>/<shot>/<layer>/<version>',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -291,7 +304,7 @@ class TestTemplate(unittest.TestCase):
 			).str # type: ignore
 		)
 		self.assertEqual(
-			'<rootdir>/cache/<step>/<seq>/shots/<shot>/main/v001',
+			'<rootdir>/cache/<step>/<seq>/<shot>/main/v001',
 			tp.get(
 				key=key,
 				template=self.template,
@@ -446,7 +459,7 @@ class TestTemplate(unittest.TestCase):
 
 		for key in keys:
 			self.assertEqual(
-				'<rootdir>/output/<step>/<seq>/shots/<shot>/<layer>/<version>/<shot>-<step>-<layer>-<version>-<extra>-<aov>-<eye>.<frame>.<ext>',
+				'<rootdir>/output/<step>/<seq>/<shot>/<layer>/<version>/<shot>-<step>-<layer>-<version>-<extra>-<aov>-<eye>.<frame>.<ext>',
 				tp.get(
 					key=key,
 					template=self.template,
@@ -464,7 +477,7 @@ class TestTemplate(unittest.TestCase):
 				).str # type: ignore
 			)
 			self.assertEqual(
-				'//storage.qvisten.no/film/whatever/feature/output/anim/q001.0/shots/q001.0_s001.0/main/v002/q001.0_s001.0-anim-main-v002.01234.jpg',
+				'//storage.qvisten.no/film/whatever/feature/output/anim/q001.0/q001.0_s001.0/main/v002/q001.0_s001.0-anim-main-v002.01234.jpg',
 				tp.get(
 					key=key,
 					template=self.template,
@@ -484,7 +497,7 @@ class TestTemplate(unittest.TestCase):
 
 		for key in keys:
 			self.assertEqual(
-				'<rootdir>/cache/<step>/<seq>/shots/<shot>/<layer>/<version>/<shot>-<step>-<layer>-<version>-<extra>.<ext>',
+				'<rootdir>/cache/<step>/<seq>/<shot>/<layer>/<version>/<shot>-<step>-<layer>-<version>-<extra>.<ext>',
 				tp.get(
 					key=key,
 					template=self.template,
@@ -499,7 +512,7 @@ class TestTemplate(unittest.TestCase):
 				).str # type: ignore
 			)
 			self.assertEqual(
-				'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/shots/q001.0_s001.0/main/v002/q001.0_s001.0-anim-main-v002.usd',
+				'//storage.qvisten.no/film/whatever/feature/cache/anim/q001.0/q001.0_s001.0/main/v002/q001.0_s001.0-anim-main-v002.usd',
 				tp.get(
 					key=key,
 					template=self.template,

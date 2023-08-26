@@ -683,8 +683,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid._gridUpdateRows(list(inject.values()),
-									   caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(list(inject.values()), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def injectSlates_callback(self, data):

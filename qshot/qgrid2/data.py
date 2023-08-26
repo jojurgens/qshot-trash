@@ -292,12 +292,11 @@ class DisplayData(_dataClass):
 		"""
 		##if not secret:
 		##	qshot.RAISE_HELL('Dont call Rowdata.update directly')
-
-		# navigation helpers...
-		from .controller import Controller
-		Controller.updateRows, Controller._gridUpdateRows
-		RowDataX.update, RowDataX._rowDataUpdate
-		DisplayData.updateRows, DisplayData._dataUpdateRows
+		if 0:
+			from .controller import Controller # nav helper
+			Controller.updateRows, Controller._gridUpdateRows # nav helper
+			RowDataX.update, RowDataX._rowDataUpdate # nav helper
+			DisplayData.updateRows, DisplayData._dataUpdateRows # nav helper
 		# ..................................................
 
 		self._log.debug('Update %i rows' % len(rows))

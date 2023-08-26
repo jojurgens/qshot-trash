@@ -538,7 +538,8 @@ class Controller(QtCore.QObject):
 
 	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 
-	def updateRows(self, rowData, insertNew=False,
+	def updateRows(self, rowData, # type: list[dict]
+				   insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
 		"""
@@ -562,10 +563,10 @@ class Controller(QtCore.QObject):
 
 		if 0:
 			# navigation helpers...
-			from .data import RowDataX, DisplayData
-			Controller.updateRows, Controller._gridUpdateRows
-			RowDataX.update, RowDataX._rowDataUpdate
-			DisplayData.updateRows, DisplayData._dataUpdateRows
+			from .data import RowDataX, DisplayData # nav helper
+			Controller.updateRows, Controller._gridUpdateRows # nav helper
+			RowDataX.update, RowDataX._rowDataUpdate # nav helper
+			DisplayData.updateRows, DisplayData._dataUpdateRows # nav helper
 		# ..................................................
 
 		##print('reloadRefactor updateRows')

@@ -4,7 +4,8 @@ import warnings
 from .. import util
 from ..exceptions import ResolvePathError, ResolveAssetError
 
-if 0: # only neded for type hinting
+if 0: 
+	# only needed for type hinting
 	from qshot.api.entitylist import ProjectEntity
 
 # FIXME: Get rid of these dependencies
