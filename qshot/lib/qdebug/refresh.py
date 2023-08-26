@@ -171,21 +171,23 @@ def ignore_hack(module):
     modname = module.__name__
     modfile = module.__file__
 
-    if any([x in modname for x in ('entities.version.model', '_winghome',
-                                   'sql.model', 'sql.base')]):
+    if any([
+            x in modname
+            for x in ('entities.version.model', '_winghome', 'sql.model', 'sql.base')
+        ]):
         return True
 
-    if any([x in modfile for x in ('Python2', 'Python3')]):
-        return True
-    if any([x in modfile.lower() for x in ('autodesk',)]):
+    if any([x in modfile.lower() for x in ('python2', 'python3', 'autodesk')]):
         return True
 
     if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*',)]):
         return True
 
-    return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
-                modname.startswith('pymel.'),
-                modname.startswith('maya.')])
+    return any([
+        modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
+        modname.startswith('pymel.'),
+        modname.startswith('maya.')
+    ])
 
 #############################################################################
 # Public functions
