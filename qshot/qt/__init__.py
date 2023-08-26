@@ -342,25 +342,30 @@ _DISPLAYED_WARNINGS = {}
 def _patch_qt_logging():
 	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
 	SKIP = [
-		'*known incorrect sRGB profile*',\
+		'*known incorrect sRGB profile*',
 	]
 	def installMessageHandler():
 		"""Qt logging - so that we can set breakpoints on Qt warnings"""
-		def messy(mode, context, message):
-			#if message.startswith('QLayout: Attempting to add QLayout'):
-			#	return
-			if mode == QtCore.QtInfoMsg:
+		def messageHandler(mode, context, message):
+			mode = int(mode) # qt5
+			if message.startswith('QLayout: Attempting to add QLayout'):
+				return
+			if mode == 4:
 				mode = 'Info'
-			elif mode == QtCore.QtWarningMsg:
+			elif mode == 1:
 				mode = 'Warning'
-			elif mode == QtCore.QtCriticalMsg:
-				mode = 'critical'
-			elif mode == QtCore.QtFatalMsg:
-				mode = 'fatal'
+			elif mode == 2:
+				mode = 'Critical'
+			elif mode == 3:
+				mode = 'Fatal'
 			else:
 				mode = 'Debug'
 			if mode=='Warning':
-				key = (message, context.file, context.line)
+				if context:
+					key = (message, context.file, context.line) # qt5
+				else:
+					key = '%s: %s' % (mode, message) # qt4
+
 				if key in _DISPLAYED_WARNINGS:
 					_DISPLAYED_WARNINGS[key] += 1
 					return
@@ -369,25 +374,44 @@ def _patch_qt_logging():
 
 			if _qshot.DEBUGMODE or _qshot.EXECUTABLE != 'python':
 				if not any ([fnmatch(message, x) for x in SKIP]):
-					print("QT: %s: %s (%s:%d, %s)" % (mode, message, context.file,
-													  context.line, context.file))
+					if context: # qt5
+						print(
+							"QT {md}: {msg} ({file}:{line}, {line})"
+							.format(md=mode, msg=message, file=context.file, line=context.line)
+						)
+					else:
+						print("QT: {md}: {msg}".format(md=mode, msg=message))
+
 
 		if hasattr(QtCore, 'qInstallMessageHandler'):
-			QtCore.qInstallMessageHandler(messy)
-		#elif hasattr(QtCore, 'qInstallMsgHandler'): # pyqt4 - different function name and signature
-		#	QtCore.qInstallMsgHandler(messy)
+			QtCore.qInstallMessageHandler(messageHandler)
+
+		elif hasattr(QtCore, 'qInstallMsgHandler') and 'dev' in __file__.lower():
+			QtCore.qInstallMsgHandler(
+				lambda level, message: messageHandler(level, None, message)
+			)
 
 	try:
 		installMessageHandler()
 		def _showAllWarning(*args):
 			if _DISPLAYED_WARNINGS and _qshot.DEBUGMODE:
-				print('\nSwallowed %i different types of warnings while app was running:'
-					  % len(_DISPLAYED_WARNINGS))
+				print(
+					'\nSwallowed %i different types of warnings while app was running:'
+					  % len(_DISPLAYED_WARNINGS)
+				)
 				for w in sorted(_DISPLAYED_WARNINGS):
-					message, filepath, linenum = w
-					count = _DISPLAYED_WARNINGS[w]
-					print('   {count:>4} warnings: {message} ({filepath}, {linenum})'
-						  .format(**locals()))
+					if hasattr(QtCore, 'qInstallMessageHandler'):
+						message, filepath, linenum = w
+						count = _DISPLAYED_WARNINGS[w]
+						print(
+							'   {count:>4} warnings: {message} ({filepath}, {linenum})'
+							.format(**locals())
+						)
+					else:
+						print(
+							'   {count:>4} warnings: {text}'
+							.format(count=_DISPLAYED_WARNINGS[w], text=w[2:])
+						)
 				print('\n')
 		if QtGui.QApplication.instance():
 			QtGui.QApplication.instance().aboutToQuit.connect(_showAllWarning)
