@@ -64,7 +64,7 @@ class XMultiTagItem(QListWidgetItem):
 
     def __init__( self, text, parent ):
         _dbgprnt('XMultiTagDelegate.__init__ parent: %s/%s' % (parent.objectName(), parent.objectName()))
-        super(XMultiTagItem, self).__init__(text)
+        super(XMultiTagItem, self).__init__(text, parent)
         self._parent = parent
         try:
             self._globalConfig = parent.topLevelWidget().config_global
@@ -73,7 +73,7 @@ class XMultiTagItem(QListWidgetItem):
         _dbgprnt('XMultiTagItem.__init__ 2')
 
         # set default properties
-        self.setText(text)
+        self.setText(text) # redundant
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.setFlags(self.flags() | Qt.ItemIsEditable)
 

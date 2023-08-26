@@ -7,7 +7,7 @@ TagEditor4 is a refactor, but we got some bad Qt crashes with, so it's partially
 
 Please see shotform_assetboxes.py for some leftover code
 """
-KENNETHCRASH = 'dev' not in __file__.lower()
+KENNETHCRASH = False #'dev' not in __file__.lower()
 BETA1 = True
 
 from qshot.constants import TAG_SEPARATOR as SEPARATOR

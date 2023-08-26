@@ -22,7 +22,7 @@ TEXT_OFFSET_LEFT = 5
 TEXT_BORDER_RIGHT = (3, 11)
 X_OFFSET_RIGHT = 14 # originally 14
 X_COLOR = (181, 209, 244)
-COPY_PASTE_TAGS = True
+COPY2_PASTE_TAGS = True
 
 LOGGING = True
 from qshot import loggers
@@ -243,6 +243,10 @@ class XMultiTagEdit(XListWidget):
     def __init__( self, parent = None ):
         XListWidget.__init__(self, parent)
         self._log.debug('')
+        import qshot
+        from qshot.gui.widgets import tagEditor
+        if tagEditor.BETA1 and not tagEditor.KENNETHCRASH:
+            qshot.RAISE_HELL('TagEditor1')
 
         # define custom properties
         self._createItem     = None

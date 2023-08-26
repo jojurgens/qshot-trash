@@ -54,6 +54,11 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(TagEditor1, self).__init__(parent)
+		import qshot
+		from qshot.gui.widgets import tagEditor
+		if tagEditor.BETA1 and not tagEditor.KENNETHCRASH:
+			qshot.RAISE_HELL('TagEditor1')
+
 		self.DICT = self.__dict__
 		self._log.debug('')
 		if APPX:
