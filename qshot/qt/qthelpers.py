@@ -3,16 +3,13 @@
 from qshot.qsix import basestring, unicode, long
 from qshot.qsix import range2
 
-__all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
-           'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
-           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground']
 import datetime as dt
 
 from qshot.qt import QtCore, QtGui
 import qshot.gui.tooltips
 from qshot import loggers
 LOG = loggers.getLogger('qshot.qt.qthelpers')
-from qshot.qt.widgets.misc import createSpacer # backwards compatibility
+from qshot.qt.widgets.misc import createSpacer # type: ignore # backwards compatibility
 
 def makeAction2(*args, **kwargs): # stupid PySIde compatibility stupidity
 	kwargs['noBool'] = True
@@ -523,3 +520,11 @@ def widgetInDialog(parent, cls, *args, **kwargs):
 			self.mainLayout.addWidget(self.widget)
 			self.mainLayout.setContentsMargins(0, 0, 0, 0)
 	return Dialog(parent)
+
+def clipboardMimeData():
+	"""Helper to get hold of clipboard's QMimeData. Avoids errors in PySide2"""
+	# Save clipboard to var first. Doing it in one operation with QApplication.clipboard().mimeData()
+	# may raise "Internal C++ object (PySide2.QtCore.QMimeData) already deleted." in PySide2
+	clipboard = QtGui.QApplication.clipboard()
+	mimedata = clipboard.mimeData()
+	return mimedata # type: QtCore.QMimeData

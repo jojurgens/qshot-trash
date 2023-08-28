@@ -20,7 +20,7 @@ import qshot.core
 import qshot.context
 import qshot.application
 from qshot import Path
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, qthelpers as qth
 
 if __name__=='__main__':
 	from _init_qt import _show_splashscreen
@@ -847,7 +847,8 @@ class AttachmentManager(object):
 		self.app.gui.setArrowCursor()
 
 	def paste_image(self, silent=True):
-		mimedata = QtGui.QApplication.clipboard().mimeData()
+		mimedata = qth.clipboardMimeData()
+
 		if mimedata.hasImage():
 			path = (Path().tempdir() / 'pasted_image.png').append_date(now=True)
 			image = QtGui.QApplication.clipboard().image()

@@ -75,7 +75,7 @@ class _GroupingMixin(object):
 		firstColumn = columns.get(0)
 		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
-		if 1:#_qgconf.firstColAutoHide:
+
 		if show:
 			groupLevelCount = len(self.CONTROLLER.gridGrouping())
 			self.showColumn(_qgconf.firstColName)
@@ -343,7 +343,7 @@ class _DragDropMixin(QtCore.QObject):
 		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
-		"""Mostly Qshot specific code"""
+		# type: (list[dict], QtCore.QModelIndex) -> tuple[QtCore.QMimeData, QtGui.QPixmap]
 		import qshot.gui.pages.qgrid_dragdrop as dnd
 		from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK as dragOptions
 
@@ -352,13 +352,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
-		try:
-			mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
-		except:
-			# Py3/PySide2 bugfix. Not thoroughly tested
-			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray str')
-			mimeData.setData('application/qgrid_dragdrop',
-							 bytes(qshot.__version__.encode()))
+		mimeData._setData_py23('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
 		selectionData = []
@@ -372,28 +366,17 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					cleaned[k] = unicode(v)
 			selectionData.append(cleaned)
-		try:
-			mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
-		except:
-			# Py3/PySide2 bugfix. Not thoroughly tested
-			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray pickle')
-			mimeData.setData('droppedEntities', cPickle.dumps(selectionData))
+
+		mimeData._setData_py23('droppedEntities', cPickle.dumps(selectionData))
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
-		try:
-			mimeData.setData('dragSource', str(id(self)))
-		except:
-			# zzzzzzz
-			mimeData.setData('dragSource', bytes(str(id(self)).encode()))
+		mimeData._setData_py23('dragSource', id(self))
 
 
 		# Bit redundant, but hey...
 		entity_type = slected[0]['entity_type']
-		try:
-			mimeData.setData('entity_type', entity_type)
-		except:
-			mimeData.setData('entity_type', bytes(entity_type.encode()))
+		mimeData._setData_py23('entity_type', entity_type)
 
 		##if not (entity_type in ('Shot', 'Take', 'Version')
 		##        and dragOptions['Shot']=='nukeReadNode'):
@@ -600,22 +583,20 @@ class _DragDropMixin(QtCore.QObject):
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
-		draggedType = str(event.mimeData().data('entity_type'))
-		#qshot._PY3_ERRORS.append('bytestr')
-		##if draggedType.startswith('"b\''):
-		##	# data may return bytestr, deal w later
-		##	draggedType = draggedType.split("'")[1]
+		mimeData = event.mimeData() # type: QtCore.QMimeData
+		draggedType = mimeData._data_py23('entity_type')
+		dragSource = mimeData._data_py23('dragSource')
 
 		try:
 			pageType = self.CONTROLLER.page_type
 		except:
+			qshot.RAISE_HELL('self.CONTROLLER.page_type')
 			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
 
-		if (str(event.mimeData().data('dragSource')) == str(id(self))
-			and (draggedType, pageType) != ('Slate', 'Slate')):
+		if dragSource == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
 			# Mouse is over view that drag originated from.
 			return False
-		elif event.mimeData().hasUrls():
+		elif mimeData.hasUrls():
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
 		else:
@@ -658,8 +639,12 @@ class _DragDropMixin(QtCore.QObject):
 					localFile = url.toLocalFile()
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
-						import urllib
-						localFile = urllib.unquote(urlString)
+						if qshot._PY3:
+							import urllib.parse
+							urllib.parse.unquote(urlString)
+						else:
+							import urllib
+							localFile = urllib.unquote(urlString)
 					if localFile:
 						filepaths.append(localFile)
 			else:

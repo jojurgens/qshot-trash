@@ -350,7 +350,7 @@ class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 		self._log.debug('')
 		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
 		l = []
-		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
+		for url in urls: # todo: fix unicode errors w strangely named files
 			l.append(url.toLocalFile()) # url.toEncoded()
 
 		self.signal_receivedDrop.emit(l) # @30i90edi

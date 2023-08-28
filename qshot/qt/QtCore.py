@@ -1,6 +1,7 @@
 # pyright: reportGeneralTypeIssues=false, reportMissingImports=false, reportUndefinedVariable=false
 
 import _init_qt
+from qshot.qsix import unicode, basestring
 
 # os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'...miniconda\Library\plugins\platforms'
 # Deleted various debugging functionality, mainly borrowed from Tank.
@@ -31,6 +32,16 @@ else:
 	pyqtSlot = Slot
 	pyqtProperty = Property
 	QDate.toPyDate = QDate.toPython
+
+class QMimeData(QMimeData):
+
+	def _data_py23(self, key):
+		return self.data(key).data().decode('utf-8')
+
+	def _setData_py23(self, key, value):
+		if not isinstance(value, basestring):
+			value = unicode(value)
+		self.setData(key, value.encode('utf-8'))
 
 
 ##from qshot import loggers as _loggers

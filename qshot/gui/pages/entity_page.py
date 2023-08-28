@@ -16,7 +16,7 @@ ttm = time.time
 
 import qshot
 from qshot import Path, constants as c, icons2 as qicons
-from qshot.qt import QtCore, QtGui, _import_qtest
+from qshot.qt import QtCore, QtGui, _import_qtest, qthelpers as qth
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
@@ -304,8 +304,8 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-##		self._doBuildPage(subtabNameHack)
-##		return
+		self._doBuildPage(subtabNameHack)
+		return
 		if 'dev' in __file__ and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
 		else:
@@ -1195,8 +1195,7 @@ class EntityPage(object):
 
 		elif operation==c.PASTE_IMAGE:
 			paths = []
-			mimedata = QtGui.QApplication.clipboard().mimeData()
-			qshot._PY3_ERRORS.append('Internal C++ object (PySide2.QtCore.QMimeData) already deleted')
+			mimedata = qth.clipboardMimeData()
 			if mimedata.hasImage():
 				paths = Path(Path().tempdir(),
 				             'qshot_pasted_images/img.png').append_date(now=True) # type: Path
