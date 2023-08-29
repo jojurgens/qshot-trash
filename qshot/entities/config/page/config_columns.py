@@ -1,5 +1,5 @@
 import qshot
-import qshot import qgrid
+from qshot import qgrid
 
 class ColumnConfig(qgrid.columns.ColumnConfig):
 

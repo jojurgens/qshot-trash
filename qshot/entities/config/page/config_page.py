@@ -119,11 +119,12 @@ class ConfigWindow(QtGui.QMainWindow):
 		    'config_global': self.config_global}
 
 		tm = TM = time.time()
-		self.page = Page(self, self.app18,
-		                 objectName2018 = 'ConfigGrid',
-		                 project = CONFIG.default_projects['kutoppen'],
-		                 gridConfig = {'defaultGrouping': 'category'}
-		                 )
+		self.page = Page(
+			self, self.app18,
+			objectName2018 = 'ConfigGrid',
+			project = CONFIG.default_projects['bukkene'],
+			gridConfig = {'defaultGrouping': 'category'}
+		)
 		self.page.buildPage()
 ##		self.applyColorScheme()
 		self.setCentralWidget(self.page.widget)

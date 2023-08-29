@@ -3,7 +3,6 @@ import os, sys
 import qshot
 import qshot.config
 from qshot.qt import Qt, QtCore, QtGui, QApplicationContext, QT_VERSION
-import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
 from qshot.qt.delayedSignalProxy import SignalProxy
 import qshot.icons2 as qicons
