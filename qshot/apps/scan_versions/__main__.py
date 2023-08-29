@@ -227,5 +227,4 @@ if __name__ == '__main__':
 	# --------------------------------------------------------------------------
 
 	args = arseparse().parse_args()
-	sys.settrace(_tracefunc)
 	run(**args.__dict__)

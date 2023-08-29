@@ -9,47 +9,8 @@ from __future__ import print_function, absolute_import, division
 from qshot.qsix	import basestring, unicode
 
 if __name__=='__main__':
-	import qshot.lib.qpath.file_sequence as qpseq
-	import qshot.apps.scan_versions.filesystem_version as fsv
-	import qshot.apps.scan_versions.find_versions_on_disk as fvd
-
-	rootdir_sperm = fvd.get_render_rootdir(
-		'spermageddon', 'q401.0', 'q401.0_s001.0',
-		 projectdir='N:/spermageddon/feature',
-		 step='render', check_exists=False
-	)
-	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
-
-	rootdir_sabel = fvd.get_render_rootdir(
-		'sabeltann2', 'q401.0', 'q401.0_s001.0',
-		 projectdir='N:/sabeltann2/feature',
-		 step='render', check_exists=False
-	)
-	assert rootdir_sabel=='N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0'
-
-
-	files = []
-	for filename in [
-		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
-		u'q020.0_s002.0-main-v004.%05d.exr',
-		u'q020.0_s002.0-main-v004.%05d.jpg',
-		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
-		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
-		u'q020.0_s002.0-main-v004-emission.%05d.exr',
-		u'q020.0_s002.0-main-v004-Z.%05d.exr'
-		]:
-		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
-
-	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
-	passes = fvd.extract_render_passes(imseqs)
-
-	assert list(sorted(passes[0].keys())) \
-		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
-	assert str(passes[1][0]) \
-		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
-	assert str(passes[1][1]) \
-		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
-
+	import qshot.apps.scan_versions.find_versions_on_disk as this
+	this._test()
 	import sys
 	sys.exit(0)
 
@@ -553,3 +514,44 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				return
 	print('-'*100)
 """
+
+def _test():
+	import qshot.lib.qpath.file_sequence as qpseq
+	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+
+	rootdir_sperm = fvd.get_render_rootdir(
+		'spermageddon', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/spermageddon/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
+
+	rootdir_sabel = fvd.get_render_rootdir(
+		'sabeltann2', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/sabeltann2/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sabel=='N:/sabeltann2/feature/output/render/q401.0/q401.0_s001.0'
+
+
+	files = []
+	for filename in [
+		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.jpg',
+		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
+		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
+		u'q020.0_s002.0-main-v004-emission.%05d.exr',
+		u'q020.0_s002.0-main-v004-Z.%05d.exr'
+		]:
+		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+
+	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
+	passes = fvd.extract_render_passes(imseqs)
+
+	assert list(sorted(passes[0].keys())) \
+		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
+	assert str(passes[1][0]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
+	assert str(passes[1][1]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
