@@ -8,11 +8,7 @@ from qshot import Path, __version__
 if sys.version_info.major==3:
 	print('Deadline not available for Python 3')
 else:
-	try:
-		from Deadline.DeadlinesConnect import DeadlineCon
-	except ImportError:
-		sys.path.append(r'\\qfile02\repository\api\python')
-		from Deadline.DeadlineConnect import DeadlineCon
+	from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
 
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
@@ -67,8 +63,6 @@ def submit_rvio_job(jobname, # type: str
 	""" # chatgpt
 	if not dry_run:
 		# Import the DeadlineCon class from the Deadline.DeadlineConnect module
-		from Deadline.DeadlineConnect import DeadlineCon
-		# Instantiate a DeadlineCon object with the specified hostname and port
 		con = DeadlineCon('deadline.qvisten.no', 8082)
 
 	# Create copies of jobdata and plugindata to override later
@@ -174,12 +168,10 @@ def submit_rvio_job(jobname, # type: str
 
 	# Call before_submit method of visitor object if it exists
 	if visitor:
-		visitor.before_submit(None, jobdata, plugindata)
+		visitor.before_submit(None, jobdata, plugindata, dry_run=dry_run)
 
 	# Return jobdata and plugindata if dry_run is True
 	if dry_run:
-		if visitor:
-			visitor.before_submit(None, jobdata, plugindata, dry_run=True)
 		return (jobdata, plugindata)
 
 	# Submit job to Deadline and store the result in rvio_job variable
@@ -256,11 +248,13 @@ def execute_rvio_job(source, # type: Path
 		return False
 	try:
 		import subprocess
-		process = subprocess.Popen(cmd,
-								   stdin=subprocess.PIPE,
-								   stdout=subprocess.PIPE,
-								   stderr=subprocess.STDOUT,
-								   creationflags=0x08000000)
+		process = subprocess.Popen(
+			cmd,
+			stdin=subprocess.PIPE,
+			stdout=subprocess.PIPE,
+			stderr=subprocess.STDOUT,
+			creationflags=0x08000000
+		)
 
 		# print a limited amount
 		progress = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
@@ -302,17 +296,19 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 
 	rviojob_id = None if dry_run else rvio_job['_id']
 
-	qshot_args = (' -deadline_job {rviojob_id}'
-				  ' -version {version_id}'
-				  ' -width 1920'
-				  ' -height 1080'
-				  ' -fps {fps}'
-				  ' -codec dnxhd'
-				  ' -params "pix_fmt=yuv422p vcc:b=36000000"'
-				  '{audio_args}'
-				  ' -qshot_version {qshot_version}'
-				  ' -source "{source}"'
-				  ' -dest "{dest}"').format(qshot_version='3.8.0', **locals())
+	qshot_args = (
+		' -deadline_job {rviojob_id}'
+		' -version {version_id}'
+		' -width 1920'
+		' -height 1080'
+		' -fps {fps}'
+		' -codec dnxhd'
+		' -params "pix_fmt=yuv422p vcc:b=36000000"'
+		'{audio_args}'
+		' -qshot_version {qshot_version}'
+		' -source "{source}"'
+		' -dest "{dest}"'
+		).format(qshot_version='3.8.0', **locals())
 
 	jobdata = _JOB_DEFAULTS.copy()
 	jobdata.update({
@@ -328,7 +324,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		jobdata['OnJobComplete'] = 'Delete'
 
 	plugindata = {
-		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-3.9.0\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
+		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot-master\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
 		'Arguments': qshot_args,
 		'Version': 2.7
 	}
@@ -389,8 +385,6 @@ def _get_extra_info(version):
 def submit_rv_session_job(sessionfile, output, jobname='rvio',
 						  batchname='Rvio2', codec='h264', fps=24, dry_run=False):
 	if not dry_run:
-		from Deadline.DeadlineConnect import DeadlineCon
-		con = DeadlineCon('deadline.qvisten.no', 8082)
 		con = DeadlineCon('deadline.qvisten.no', 8082)
 
 	sessionfile, output = Path(sessionfile), Path(output)

@@ -48,12 +48,15 @@ if __name__=='__main__':
 
 
 import qshot
+if qshot._PY3:
+	raise RuntimeError('py2 only')
 from qshot.qsix import long
 from qshot import Path, api, NULL, constants
 import qshot.filesys.projectpaths as pp
 import qshot.filesys.version_path as vp
 import qshot.apps.export_versions_to_mov.deadline_jobtypes as jobtypes # from .
 import qshot.apps.export_versions_to_mov.util as util # from .
+from qshot.apps.export_versions_to_mov._import_deadline import DeadlineCon
 
 if qshot.TYPE_CHECKING:
 	from qshot.api import VersionEntity, ProjectEntity
@@ -141,6 +144,7 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 		if not v.path_base:
 			skipped['path_base'].append(v)
 			LOG.nag('Skip version with empty path_base: %s' % v.code)
+			continue
 
 		if (v.path_movie and 'maya' in v.path_movie) \
 		   or (v.path_base and v.path_base.endswith('mov')):
@@ -183,7 +187,7 @@ def filter_versions(versions, # type: list[api.VersionEntity]
 	if any([sk for sk in skipped.values()]):
 		msg = ["\nFound nothing to submit."] if not submit_versions else []
 		for key, reason in (
-			('path_base', {'path_base is empty'}),
+			('path_base', 'path_base is empty'),
 			('short', '{it_they} {is_are} less than %i frames' % minimum_length),
 			('long', '{it_they} {is_are} more than than %i frames' % maximum_length),
 			('date', 'a mov already exist{s} and -overwrite is False'),
@@ -227,7 +231,10 @@ def submit_version_movs(
 	LOG.info('Submit jobs for %s' % version)
 
 	# Names of active Rvio jobs in Deadline
-	active_jobs_names = [x['Props']['Name'] for x in active_jobs]
+	if active_jobs:
+		active_jobs_names = [x['Props']['Name'] for x in active_jobs]
+	else:
+		active_jobs_names = []
 
 	# If the version is a dictionary, resolve it to a VersionEntity
 	if isinstance(version, (dict, int, long)):
@@ -313,6 +320,8 @@ def submit_version_movs(
 	    'visitor':     visitor,
 	    'delete_when_done': True
 	}
+	if dry_run:
+		return rvio_args
 
 	# Process RVIO job locally or submit to the farm.
 	if run_local:
@@ -348,7 +357,6 @@ def submit_version_movs(
 	return result
 
 def _get_active_jobs():
-	from Deadline.DeadlineConnect import DeadlineCon
 	con = DeadlineCon('deadline.qvisten.no', 8082)
 	jobs = con.Jobs.GetJobsInState(state='Active')
 	rvio_jobs = [x for x in jobs if 'rvio' in x['Props']['Name']]
@@ -399,7 +407,7 @@ def _get_audio(v):
 
 def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', jobname='', batch_name='',
-		overwrite=False, batch_suffix=None, moviepath='',
+		overwrite=False, batch_suffix='', moviepath='',
 		ignore_filters=False, skip_qshot_job=False, run_qshot_job=False,
 		minimum_length=MINIMUM_LENGTH, maximum_length=MAXIMUM_LENGTH,
 		dry_run=False, force=False, run_local=False, **swallow):
@@ -452,15 +460,17 @@ def run(project, steps=None, seqs='', shots='', versions='',
 							batch_suffix = (' # %s' % batch_suffix) if batch_suffix else '')
 				)
 
-			jobs = submit_version_movs(v,
-									   batchname = batch_name,
-									   dry_run = dry_run,
-									   submit_qshot_job = not skip_qshot_job,
-									   run_qshot_job = run_qshot_job,
-									   active_jobs = active_deadline_jobs,
-									   run_local = run_local,
-									   number = i+1,
-									   total_count = len(submit_versions))
+			jobs = submit_version_movs(
+				v,
+				batchname = batch_name,
+				dry_run = dry_run,
+				submit_qshot_job = not skip_qshot_job,
+				run_qshot_job = run_qshot_job,
+				active_jobs = active_deadline_jobs,
+				run_local = run_local,
+				number = i+1,
+				total_count = len(submit_versions)
+			)
 			if jobs:
 				all_jobs.extend(jobs)
 
