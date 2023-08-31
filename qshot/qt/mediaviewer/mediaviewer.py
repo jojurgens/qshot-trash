@@ -248,7 +248,14 @@ class MediaViewer(QtGui.QWidget):
 			self.currentEntity = {
 			    'path': self.currentEntity
 			}
-		imageFormats = map2(str, QtGui.QImageReader.supportedImageFormats())
+		if qshot._PY3:
+			imageFormats = [
+			    x.data().decode('utf-8')
+			    for x in QtGui.QImageReader.supportedImageFormats()
+			]
+		else:
+			imageFormats = map2(str, QtGui.QImageReader.supportedImageFormats())
+
 		path = self.imagePath(num)
 		ext = os.path.splitext(path)[-1][1:]
 		self._log.info("setMedia %i: '%s'" % (num, path))
@@ -271,6 +278,7 @@ class MediaViewer(QtGui.QWidget):
 			# Handle formats the ImageViewer can't display
 			import qshot.qt.mediaviewer.vlc as vlc
 			if ext.lower() in vlc.VLC_FORMATS:
+				# Show movie in Vlc widget
 				self._log.debug('Show in Vlc')
 				if not self.vlcPlayer:
 					self.buildPlayer()
@@ -278,6 +286,8 @@ class MediaViewer(QtGui.QWidget):
 				self.vlcPlayer.openFile(path)
 				return
 			else:
+				# Unsupported fornat. Show the entity's thumbnail overlayed
+				# on the default placeholder image
 				self._log.debug('Show image placeholder')
 				pix1 = QtGui.QPixmap(PLACEHOLDER)
 				thumbnail = qshot.thumbnail.extract_thumbnail(self.currentEntity)
