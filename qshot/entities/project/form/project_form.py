@@ -20,12 +20,14 @@ class ProjectForm(entity_form.Form):
 			tabWidget = self.widget.gui.tabWidget
 			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
 
-			self.taskgroupPage = taskgroup_page.Page(
+			self.taskgroupPage = taskgroup_page.ProjectPage_TaskGroupTab(
 			    self.widget,
 			    self.appx,
 			    default_projects['NO_PROJECT'],
-			    objectName2018='ProjectForm/TaskGroup',
-			    has_sidebar=False,
+			    objectName2018 = 'ProjectForm/TaskGroup',
+			    has_sidebar = False,
+				has_subtabs = False,
+				has_right_sidebar = False
 			)
 			self.taskgroupPage.buildPage()
 
@@ -49,6 +51,8 @@ class ProjectForm(entity_form.Form):
 				            }]
 				    }
 				}
+				self.taskgroupPage.project = rows[0]
+				self._log.debug('Force reload of Activities sub-page')
 				self.taskgroupPage._on_sidebar_filters_changed(
 				    caller='ProjectForm.loadForm', filters=conditionHack
 				)
