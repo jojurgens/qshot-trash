@@ -325,6 +325,7 @@ class FormWidget(qg.QFrame):
 	# LOAD FORM
 
 	def populate(self, values):
+		self._log.debug('Populate form widget')
 		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True

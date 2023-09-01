@@ -2109,6 +2109,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		QtGui.QListView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
 						   '', '', objectName2018)
+		self._resizeHelper = None
 
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)

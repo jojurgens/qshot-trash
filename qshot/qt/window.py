@@ -369,7 +369,7 @@ class FunkyCore(qtw.Base):
 		if isinstance(message, Exception):
 			if not title:
 				self._showMessagebox(
-					'critical', message.message, message.__class__.__name__
+					'critical', unicode(message), message.__class__.__name__
 				)
 			else:
 				self._showMessagebox('critical', repr(message), title)

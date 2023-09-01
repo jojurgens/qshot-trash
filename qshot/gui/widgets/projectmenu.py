@@ -346,7 +346,7 @@ class _DataLoader(loader.LoaderThread):
 		                 constants.LONG_NAME_ROLE)
 
 			self._model.appendRow(item)
-		LOG.debug('OmniBar QThread got %i in %s' % (len(entities), time.time()-tm))
+		LOG.debug('OmniBar QThread got projects %i in %s' % (len(entities), time.time()-tm))
 
 
 class ProjectMenuButton(qtw.PushButton):

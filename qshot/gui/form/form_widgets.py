@@ -197,7 +197,7 @@ class FormComboBox(qshot.gui.widgets.combo.EntityCombo3):
 
 	def onIndexChanged(self, value):
 		text = self.currentText()
-		self._log.debug(text)
+		self._log.nag(text)
 		self.formValueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
