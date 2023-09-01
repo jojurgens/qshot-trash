@@ -15,13 +15,22 @@ def startup():
 	if not _qshot_bootstrap.__started__:
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
-
-		if sys.version_info.major==3:
-			# Evil hacking - having problems with loading correct version of yaml
-			# in py3 vs py2. Will deal woith this later
-			sys.path.insert(0, r'S:\pipeline\qscripts\vendor\python3')
+		try:
 			import yaml
-			sys.path.pop(0)
+		except:
+			if sys.version_info.major==3:
+				# Evil hacking - having problems with loading correct version of yaml
+				# in py3 vs py2. Will deal with this later
+				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
+				import yaml
+				sys.path.pop(0)
+			else:
+				try:
+					sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
+					import yaml
+					sys.path.pop(0)
+				except Exception as err:
+					print('CATASTROPIC ERROR: Unable to import yaml: %s' % repr(err))
 
 # ------------------------------------------------------------------------------
 _USER_REST_TEST = False # 'dev' in __file__
