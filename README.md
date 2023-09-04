@@ -8,6 +8,7 @@ Now with new and better bugs
 
 ###ProjectPaths
 Mega refactor - use Qtemplates for most things
+* BRUTALLY deprecate old ProjectPaths; replacing with filesys.PathTemplate
 * Updated templates to match reality
 * Query both ugly old system and QTemplates when getting paths
 * New QTemplates template_2020_1 with basic version support. Works with projectpaths_new.
@@ -22,7 +23,7 @@ Mega refactor - use Qtemplates for most things
 * ProjectPaths keys
 
 ###QLoad
-BUnch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
+Bunch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Show old and new gui in split or tabs
 * Main Explorer panel
 * QLoad 5 beta backported from QShot 4
@@ -35,11 +36,23 @@ BUnch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Deprecate old gui class
 * Use snapshot thumbnails when ProjectFile has no thumbnails.
 
-Stuff:
+###Stuff:
 * SQL: Bugfix repr (py2/3 encoding issues)
 * Formatting
 * QLoad: Fixed task filtering (again)
 * Added -print_imports flag; print SqlAlchemy/PyMysql info
+* Scan versions unittests
+* QCLock: Fix dupe tasks hack
+* Submit Version unittests
+* Qt QMimeData fixes, drag'n drop
+* Qt logging
+* QGrid: Maybe possibly fixed that resize/grouping bug in py3
+* Disable TagEditor1
+* Start replacing core.Application with simplified Application2
+* SQL: Cleanup creating sessions - renamed _session attr; printing
+* SQL: Removed old Flask session hack
+* Cleaned _qshot_bootstrap.py, removed some redundant globals; removed qshot_deploy dependency
+* Moved icons back into main QShot repo
 
     
 

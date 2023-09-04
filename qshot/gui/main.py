@@ -136,6 +136,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# select what to show initially
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
+		self.setWindowTitle()
 
 		# Qt options:
 		# Show tooltips when hovering, even if window doesn't have focus
@@ -275,7 +276,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		if not title:
+		if title in (None, '', 'Qshot'):
 			pageType = (
 				self.pageManager.currentPage().page_type
 				if hasattr(self, 'pageManager') else ''
@@ -298,6 +299,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
 		QtGui.QMainWindow.setWindowTitle(self, title)
+		return title
 
 	def restart(self):
 		self._log.debug('')

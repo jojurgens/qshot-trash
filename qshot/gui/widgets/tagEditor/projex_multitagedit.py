@@ -347,6 +347,10 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
+        # Takes the text from create_item and makes a new tag item, that
+        # is inserted BEFORE the create_item. (having a lot of strange
+        # bugs with this - the new tag is inserted AFTER the create_item
+        # instead)
         _dbgprnt('XMultiTagEdit.addTag 1')
         self._log.debug(tag)
         if ( not (tag and self.isTagValid(tag)) ):
@@ -595,6 +599,18 @@ class XMultiTagEdit(XListWidget):
         elif self.isTagValid(tag):
             _dbgprnt('XMultiTagEdit.finishEditing7')
             curr_item.setText(tag)
+
+        # Activate editing of the create_item
+        #self.createItem()
+        #for row in range(self.count()):
+        #	item = self.item(row)
+        #	print(item)
+        #
+        #	if isinstance(item, XMultiTagCreateItem):
+        #		#current_tags.append(item.text())
+        #		index = self.model().index(row)
+        #		self.edit(index)
+        #		break
 
     def handleTagChange( self, item ):
         """

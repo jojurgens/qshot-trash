@@ -77,6 +77,8 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 
 		self.gui = megaform_ui.Ui_Form()
 		self.gui.setupUi(self)
+		self.gui.label.hide()
+		self.gui.clearAssetButton.hide()
 
 		# Compatibility hack to make older uis work
 		if not hasattr(self.gui, 'assetTab'):

@@ -291,6 +291,10 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
+        # Takes the text from create_item and makes a new tag item, that
+        # is inserted BEFORE the create_item. (having a lot of strange
+        # bugs with this - the new tag is inserted AFTER the create_item
+        # instead)
         self._log.debug(tag)
         if ( not (tag and self.isTagValid(tag)) ):
             return False

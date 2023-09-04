@@ -413,7 +413,9 @@ def _demo():
 			assert button.getValue()['id'] == project['id']
 		else:
 			label.setText('<no project>')
+	api.find('Project', code='foo')
 
+	tm = time.time()
 	qapp = QtGui.QApplication([])
 	with qtw.Widget() as mainWidget:
 		with qtw.VBoxLayout(mainWidget):
@@ -430,6 +432,8 @@ def _demo():
 			qtw.PushButton('Clear',
 						   clicked = button.clearProject)
 		mainWidget.show()
+	print('Built project menu in {:.1f} seconds'.format(time.time()-tm))
 	qapp.exec_()
+
 if __name__=='__main__':
 	_demo()
