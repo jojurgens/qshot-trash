@@ -15,6 +15,7 @@ from qshot import qgrid
 import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
 from . import projex_multitagedit
+from .projex_multitagedit import _dbgprnt
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -22,18 +23,18 @@ LOG = loggers.getLogger(__name__)
 
 class CompleterPopup4(QtGui.QListView):
 	def showEvent(self, event):
-		print('CompleterPopup4.showEvent 1')
+		_dbgprnt(3, 'CompleterPopup4.showEvent 1')
 		if self.verticalScrollBar().isVisible():
-			print('CompleterPopup4.showEvent 2')
+			_dbgprnt(3, 'CompleterPopup4.showEvent 2')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
-			print('CompleterPopup4.showEvent 3')
+			_dbgprnt(3, 'CompleterPopup4.showEvent 3')
 		else:
-			print('CompleterPopup4.showEvent 5')
+			_dbgprnt(3, 'CompleterPopup4.showEvent 5')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
-			print('CompleterPopup4.showEvent 6')
+			_dbgprnt(3, 'CompleterPopup4.showEvent 6')
 		##self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup4, self).showEvent(event)
-		print('CompleterPopup4.showEvent 7')
+		_dbgprnt(3, 'CompleterPopup4.showEvent 7')
 
 
 class TagCompleter4(QtGui.QCompleter):
@@ -57,6 +58,7 @@ class TagCompleter4(QtGui.QCompleter):
 
 	def addWord(self, word):
 		if word not in self._words:
+			_dbgprnt(1, '*** TagCompleter4.addWord')
 			self._words.append(word)
 			self.model().setStringList(self._words)
 			if self._loader:
@@ -69,11 +71,11 @@ class TagLoader4(object):
 		del self._loaderArgs['self']
 
 	def get_tags(self):
-		print('TagLoader4.get_tags 1')
+		_dbgprnt(1, '*** TagLoader4.get_tags 1')
 		from qshot import api
 		# self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
 		self.values = api.TagCacheNew.get_tags(**self._loaderArgs)
-		print('TagLoader4.get_tags 2')
+		_dbgprnt(1, '*** TagLoader4.get_tags 2')
 		return self.values
 
 	def clear_tags(self):
@@ -152,6 +154,7 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		projex_multitagedit.XMultiTagEdit.setCompleter(self, completer) # super
 
 	def setValue(self, value, blockSignals=True):
+		_dbgprnt(1, '*** setValue')
 		LOG.debug('')
 		self._defaultValue = value
 		self.clear()
@@ -162,10 +165,12 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
+		_dbgprnt(1, '*** _emitValueChanged')
 		LOG.debug('')
 		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
 
 	def afterTagCreated(self, tag):
+		_dbgprnt(1, '*** afterTagCreated')
 		if tag not in self._completer._words:
 			self._completer.addWord(tag)
 		##if tag not in self._words:
