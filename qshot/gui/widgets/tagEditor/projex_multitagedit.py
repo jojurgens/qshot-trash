@@ -338,6 +338,7 @@ class XMultiTagEdit(XListWidget):
         self.itemChanged.connect(self.handleTagChange)
         _dbgprnt('XMultiTagEdit.init 15')
 
+    _DESPERATE_BUGFIX_ATTEMPT = False
     @Slot(str)
     def addTag( self, tag ):
         """
@@ -348,9 +349,10 @@ class XMultiTagEdit(XListWidget):
         :return     <bool>
         """
         # Takes the text from create_item and makes a new tag item, that
-        # is inserted BEFORE the create_item. (having a lot of strange
-        # bugs with this - the new tag is inserted AFTER the create_item
+        # is inserted BEFORE the create_item. (trying to fix a lot of strange
+        # bugs with this - the new tag was inserted AFTER the create_item
         # instead)
+        """
         _dbgprnt('XMultiTagEdit.addTag 1')
         self._log.debug(tag)
         if ( not (tag and self.isTagValid(tag)) ):
@@ -375,6 +377,10 @@ class XMultiTagEdit(XListWidget):
         _dbgprnt('XMultiTagEdit.addTag 7')
 
         return False
+        """
+        import qshot.scratch
+        reload(qshot.scratch)
+        return qshot.scratch.fuckingTagWidgetPoop(self, tag)
 
     def borderColor( self ):
         """
@@ -598,19 +604,30 @@ class XMultiTagEdit(XListWidget):
 
         elif self.isTagValid(tag):
             _dbgprnt('XMultiTagEdit.finishEditing7')
+            if curr_item:
+                _dbgprnt(1, 'XMultiTagEdit.finishEditing7 - set text on current item')
             curr_item.setText(tag)
+            else:
+                _dbgprnt(1, 'XMultiTagEdit.finishEditing7b - NO CURRENT ITEM')
+        else:
+            _dbgprnt(1, 'XMultiTagEdit.finishEditing8 - INVALID TAG')
+            self.activateEditor()
 
+
+    def activateEditor(self):
         # Activate editing of the create_item
-        #self.createItem()
-        #for row in range(self.count()):
-        #	item = self.item(row)
-        #	print(item)
-        #
-        #	if isinstance(item, XMultiTagCreateItem):
-        #		#current_tags.append(item.text())
-        #		index = self.model().index(row)
-        #		self.edit(index)
-        #		break
+        cr = self.createItem()
+        cr.setText('activateEditor')
+        for row in range(self.count()):
+            item = self.item(row)
+            print(item)
+
+            if isinstance(item, XMultiTagCreateItem):
+                #current_tags.append(item.text())
+                index = self.model().index(row)
+                self.edit(index)
+                break
+
 
     def handleTagChange( self, item ):
         """
@@ -1001,7 +1018,7 @@ class XMultiTagEdit(XListWidget):
             count -= 1
 
         return [
-            self.item(row).text() for row in range2(count) if self.item(row).text()
+            self.item(row).text() for row in range(count) if self.item(row).text()
         ]
 
     def takeTag( self, tag ):
