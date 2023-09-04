@@ -27,6 +27,7 @@ class NicelySortedProjects(object):
 	def __init__(self):
 		import qshot.api.cache as api_cache # lazy import
 		self.projects = api_cache.ProjectCache2()._all
+		self._icons = {}
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
 		self.alphabetized_all = {}
@@ -178,24 +179,30 @@ class ProjectMenu(QtGui.QMenu):
 		self.setObjectName(objectName)
 		self.setTearOffEnabled(True)
 		self.button = button
+		self._icons = {}
 
 		if button:
 			self.button.setMenu(self)
+		LOG.info('ProjectMenu 2')
 
 		insertFirst = insertFirst or []
 		self.projectlist = NicelySortedProjects()
 		self.selectedProject = None
-
+		LOG.info('ProjectMenu 3')
 
 		self.omnibar = self._buildOmniBar()
+		LOG.info('ProjectMenu 4')
 		wac = QtGui.QWidgetAction(self)
+		LOG.info('ProjectMenu 5')
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)
 
 		if insertFirst:
+			LOG.info('ProjectMenu 6')
 			self._addProjectActions(self, insertFirst)
 			self.addSeparator()
 
+		LOG.info('ProjectMenu 7')
 		for label, projects in self.projectlist.ordered:
 			if label in ('alphabetized', 'error'):
 				continue
@@ -236,7 +243,7 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setText(_projectText(self.selectedProject)+' ')
 			icon = self._getIcon(self.selectedProject)
 			if icon:
-				self.button.setIcon(icon.getQIcon())
+				self.button.setIcon(icon)
 		return self.selectedProject
 
 	def project(self):
@@ -275,20 +282,25 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _getIcon(self, prj):
 		# move up to NicelySortedProjects
-		try:
+		if 1:
 			icon =  api.project.get_project_icon(prj)
+			if icon in self._icons:
+				return self._icons[icon]
+			else:
 			if not icon:
 				if prj['department']==2: # drama
-					return qicons.Icon(self._projectTypes['Short Film']['icon'])
+						icon = qicons.Icon(self._projectTypes['Short Film']['icon'])
 				elif prj['department']==2: # xtnd
-					return qicons.Icon(self._projectTypes['Commercial']['icon'])
+						icon = qicons.Icon(self._projectTypes['Commercial']['icon'])
 				elif prj['department']==1: # drift
-					return qicons.Icon(self._projectTypes['Qvisten']['icon'])
+						icon = qicons.Icon(self._projectTypes['Qvisten']['icon'])
 				else:
-					return qicons.Icon(self._projectTypes['Web/App']['icon'])
+						icon = qicons.Icon(self._projectTypes['Web/App']['icon'])
+				icon = icon.QIcon
+				self._icons[icon] = icon
 			return icon
-		except:
-			qshot.report_exception()
+##		except:
+##			qshot.report_exception()
 
 	def _projectSelected(self, project, icon):
 		LOG.debug('Selected %s' % _projectText(project))
