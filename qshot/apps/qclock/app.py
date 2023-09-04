@@ -410,6 +410,66 @@ class QClock(app_core.App):
 		elif action=='failRequest':
 			print('failRequest', kwargs)
 
+		elif action=='force_tidsbanken_sync':
+			"""
+			{'date': '2023-08-28',
+			'task': {'_HASH': {'code': 'Post - TESTER/DELIVERIES',
+							   'entity_type': 'Task',
+							   'id': 326763},
+					 'code': 'Post - TESTER/DELIVERIES',
+					 'entity_type': 'Task',
+					 'id': 326763},
+			'taskgroup': 1378,
+			'user': {'_HASH': {'code': 'Jo_Jurgens',
+							   'entity_type': 'User',
+							   'id': 15,
+							   'login': 'jo.jurgens',
+							   'name': 'Jo Jurgens',
+							   'shortname': 'Jo'},
+					 'code': 'Jo_Jurgens',
+					 'entity_type': 'User',
+					 'id': 15,
+					 'login': 'jo.jurgens',
+					 'name': 'Jo Jurgens',
+					 'shortname': 'Jo'},
+			'value': 22.0,
+			'what': 'hours'}
+			"""
+			day = kwargs['day']
+			from qshot.sql.model import TidsBiffen
+			tb = TidsBiffen(
+				code = u'{pname}/{code}/{uname}/{date}/FORCE'.format(
+					pname = day.tw_project_code or '<unknown project>',
+					code = day.tw_code,
+					uname = self.context.user['shortname'] or '<unknown user>',
+					date=kwargs['day'].tw_date,
+				),
+				column = 'FORCE SYNC',
+				value = "FORCE SYNC",
+				taskwork_id = day.tw_id,
+				user_id = self.context.user['id'],
+			)
+			tb.add_to_session(commit=True)
+##
+##
+####			day = kwargs['day']
+##			self.syncer._weekview_edited(
+##				what = 'hours',
+##				value = kwargs['day'].tw_hours,
+##				daystr = kwargs['day'].tw_date.strftime('%a').lower(),
+##				rows = [kwargs['row']]
+##			)
+##
+##
+####			params = {
+####				'date': day.tw_date,
+####				'task': qshot._entity_hash(day.tw_task),
+####				'taskgroup': day.tw_taskgroup['id'],
+####				'user': qshot._entity_hash(self.context.user),
+####				'value': day.tw_hours,
+####				'what': 'hours'
+####			}
+####			self.syncer._trigger_tidsbanken_sync(params)
 		else:
 			raise Exception('Unknown operation: %s' % action)
 
@@ -688,10 +748,10 @@ class CallbackHell(object):
 	_log = loggers.getLogger(__name__ + '.CallbackHell')
 
 	def __init__(self, app, window): # type: (QClock, win.QClockWindow) -> None
-		self.app, self.window = app, window
+		self.app = app # type: QClock
+		self.window = window # type: win.QClockWindow
 
-	def _weekview_edited(
-		self, what, value, daystr, rows):
+	def _weekview_edited(self, what, value, daystr, rows):
 		# type: (str, float | str, str, list[QClockRow]) -> None
 		"""
 		Various checks, validations, and actions to perform the edit
@@ -699,6 +759,7 @@ class CallbackHell(object):
 		handling errors, triggering sync operations, and refreshing the UI. This
 		is a disgusting load of shit screaming fora refactor.
 		"""
+		# eg ('hours', 2.0, 'mon', [<QClockRow 'kutoppen3 / Tester / TESTER/DELIVERIES - Jo (2023-08-28)'>])
 		self.context = self.app.context  # hack
 		user = self.context.user
 		if not user or user['code'] == 'unknown_user':
