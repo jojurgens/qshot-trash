@@ -27,7 +27,7 @@ TEXT_OFFSET_LEFT = 5
 TEXT_BORDER_RIGHT = (3, 11)
 X_OFFSET_RIGHT = 11 # originally 14
 X_COLOR = (181, 209, 244)
-COPY_PASTE_TAGS = False
+COPY_PASTE_TAGS = True
 
 LOGGING = True
 from qshot import loggers
@@ -527,6 +527,9 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool> | consumed
         """
+        import qshot.scratch
+        return qshot.scratch.TagEventFFFFFFILTERr(self, object, event)
+    """
         if event.type() == event.KeyPress:
             _dbgprnt(
                 2, 'XMultiTagEdit.eventFilter.keyPress 1 %s %s'
@@ -535,10 +538,15 @@ class XMultiTagEdit(XListWidget):
             if event.key() == Qt.Key_Backspace:
                 self._log.debug('Qt.Key_Backspace')
                 is_line_edit = isinstance(object, QLineEdit)
+                removed_tags = False
                 if not (is_line_edit and object.text()):
                     if self.count() > 1:
                         self.takeItem(self.count() - 2)
-                        object.setFocus()
+                        #object.setFocus()
+                        removed_tags = True
+                if removed_tags:
+                    self.tagRemoved.emit('poop')
+                    self.activateEditor()
 
             elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
                 self._log.debug('Qt.Key_Return, Qt.Key_Enter')
@@ -546,32 +554,32 @@ class XMultiTagEdit(XListWidget):
                 self.finishEditing(object.text())
                 _dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 3, True')
                 return True
+##
+            elif COPY_PASTE_TAGS:
+                if ( event.key() == Qt.Key_A and \
+                     event.modifiers() == Qt.ControlModifier ):
+                    self._log.debug('keyPressEvent Control+A')
+                    self.selectAll()
+                    #event.accept()
+                    return True
+
+                elif ( event.key() == Qt.Key_C and \
+                     event.modifiers() == Qt.ControlModifier ):
+                    #self._log.debug('keyPressEvent Control+A')
+                    self.copy()
+                    #event.accept()
+                    return True
 
 ##            elif event.key() in (Qt.Key_Tab, Qt.Key_Backtab):
 ##                self._log.debug('Qt.Key_Tab')
 ##                self.completer.complete()
 ##                self.finishEditing(object.text())
 ##                return True
-##
-##            elif COPY_PASTE_TAGS:
-##                if ( event.key() == Qt.Key_A and \
-##                     event.modifiers() == Qt.ControlModifier ):
-##                    self._log.debug('keyPressEvent Control+A')
-##                    self.selectAll()
-##                    #event.accept()
-##                    return True
-##
-##                elif ( event.key() == Qt.Key_C and \
-##                     event.modifiers() == Qt.ControlModifier ):
-##                    #self._log.debug('keyPressEvent Control+A')
-##                    self.copy()
-##                    #event.accept()
-##                    return True
 
 
         _dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 4, False')
         return False
-
+"""
     def finishEditing(self, tag):
         """
         Finishes editing the current item.
@@ -585,9 +593,9 @@ class XMultiTagEdit(XListWidget):
         _dbgprnt(1, 'XMultiTagEdit.finishEditing - closed create_item')
 
         if curr_item == create_item:
-            _dbgprnt('XMultiTagEdit.finishEditing 5')
-            self.addTag(tag)
-            _dbgprnt('XMultiTagEdit.finishEditing 6')
+            for t in tag.split(','):
+                if t:
+                    self.addTag(t.strip())
 
         elif self.isTagValid(tag):
             if curr_item:
@@ -603,10 +611,10 @@ class XMultiTagEdit(XListWidget):
     def activateEditor(self):
         # Activate editing of the create_item
         cr = self.createItem()
-        cr.setText('activateEditor')
+        #cr.setText('activateEditor')
         for row in range(self.count()):
             item = self.item(row)
-            print(item)
+##            print(item)
 
             if isinstance(item, XMultiTagCreateItem):
                 #current_tags.append(item.text())

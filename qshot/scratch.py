@@ -72,7 +72,7 @@ def copyGalleryRvLinkShitHack(entity, widget):
 	path, exists = resolve_gallery_path(entity)
 	if exists is False:
 		QtGui.QMessageBox.warning(widget, 'No such thing', "Couldn't find %s" % path,
-		                          QtGui.QMessageBox.Ok)
+                                  QtGui.QMessageBox.Ok)
 		return ''
 	else:# http://qlink/?
 		if entity['format'] in ('mov', 'imseq'):
@@ -163,10 +163,10 @@ if 1:
 		if PARENT_TO_WINDOW:
 			window = parent.parent().APP_HACK.window
 			self.widget = cmpl.CompleterWidget(window,
-				                               option, index,
-				                               nodes=self.listGetter(parent, option, index),
-				                               default_value=index.data(),
-			                                   auto_resize=True)
+                                               option, index,
+                                               nodes=self.listGetter(parent, option, index),
+                                               default_value=index.data(),
+                                               auto_resize=True)
 
 			#get, cell_coordinates relative to viewport, move widget
 			coords = option.rect.getCoords()
@@ -174,9 +174,9 @@ if 1:
 			self.widget.move(window.mapFromGlobal(point))
 		else:
 			self.widget = cmpl.CompleterWidget(parent, option, index,
-				                               nodes=self.listGetter(parent, option, index),
-				                               default_value=index.data(),
-			                                   auto_resize=True)
+                                               nodes=self.listGetter(parent, option, index),
+                                               default_value=index.data(),
+                                               auto_resize=True)
 
 			#get, cell_coordinates relative to viewport, move widget
 			coords = option.rect.getCoords()
@@ -290,10 +290,149 @@ def show_multi_edit_gui(parent_menu):
 		print('SAVE', value)
 		entity_type = parent_menu.first.sourcedata['entity_type']
 		entities = [(entity_type,x.sourcedata['id']) \
-				    for x in parent_menu.selected]
+                    for x in parent_menu.selected]
 		parent_menu.signal_command.emit('save_multiple_sep2014',
-				                        {'entities':entities,
-				                         'key':columnConfig.code,
-				                         'value':value['value'],
-		                                 'hello': 'show_multi_edit_gui-32313'})
+                                        {'entities':entities,
+                                         'key':columnConfig.code,
+                                         'value':value['value'],
+                                         'hello': 'show_multi_edit_gui-32313'})
 	dialog.goBaby.connect(save)
+
+if 1:
+	from gui.widgets.tagEditor.projex_multitagedit import XMultiTagItem, COPY_PASTE_TAGS, _dbgprnt, XMultiTagCreateItem
+
+	def fuckingTagWidgetPoop( self, tag ):
+		"""
+		Adds a new tag to the edit.
+
+		:param      tag | <str>
+
+		:return     <bool>
+		"""
+		self._DESPERATE_BUGFIX_ATTEMPT = True
+		_dbgprnt(1, 'XMultiTagEdit.addTag 1: %s' % tag)
+		self._log.debug(tag)
+		if ( not (tag and self.isTagValid(tag)) ):
+			if self._DESPERATE_BUGFIX_ATTEMPT:
+				self.createItem()
+				count = self.count()
+				index = self.model().index(count-1)
+				self.edit(index)
+			return False
+		if self._DESPERATE_BUGFIX_ATTEMPT:
+			current_tags = []
+			count = self.count()
+			for row in range(count):
+				item = self.item(row)
+				if not isinstance(item, XMultiTagCreateItem):
+					current_tags.append(item.text())
+			current_tags.append(tag)
+
+			self.blockSignals(True)
+			self.clear()
+			self.setTags(current_tags)
+##            typingItem = self.item(self.count()-1)
+##            typingItem.setFocus()
+
+		else:
+			_dbgprnt(1, '  addTag 2')
+			create_item = self.createItem()
+			_dbgprnt(1, '  addTag 3')
+			if create_item:
+				# The item used for typing into already exists. Insert new tag BEFORE it
+				insert_into_row = self.row(create_item)
+				insert_into_row = self.count()
+				if insert_into_row > 0:
+					insert_into_row -= 1
+				print(1, '  addTag 4 - insert item at: %s' % insert_into_row)
+				self.insertItem(insert_into_row, XMultiTagItem(tag, self))
+				_dbgprnt(1, '  addTag 5 - create_item done')
+				create_item.setText('zzzz')
+			else:
+				# The item used for typing into does NOT exist. Simpy insert
+				# the tag, the typing item will be created later when it's
+				# needed
+				_dbgprnt(1, '  addTag 6 - addItem, no create: %s' % tag)
+				self.addItem(XMultiTagItem(tag, self))
+
+		self.blockSignals(False)
+
+		if ( not self.signalsBlocked() ):
+			_dbgprnt(1, '  addTag 7 - emit tagCreated')
+			self.tagCreated.emit(tag)
+		_dbgprnt(1, '  addTag 8 done')
+
+		if self._DESPERATE_BUGFIX_ATTEMPT:
+			self.createItem()
+			count = self.count()
+			index = self.model().index(count-1)
+			self.edit(index)
+
+		return False
+
+	from qshot.qt.QtGui import QLineEdit
+	def TagEventFFFFFFILTERr(self, object, event):
+		"""
+		Filters the key press event on the editor object to look for backspace
+		key strokes on blank editors to remove previous tags.
+
+		:param      object | <QObject>
+		            event | <QEvent>
+
+		:return     <bool> | consumed
+		"""
+		if event.type() == event.KeyPress:
+			_dbgprnt(
+                2, 'XMultiTagEdit.eventFilter.keyPress 1 %s %s'
+                % (event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab))
+            )
+			if event.key() == Qt.Key_Backspace:
+				self._log.debug('Qt.Key_Backspace')
+				is_line_edit = isinstance(object, QLineEdit)
+				removed_tags = False
+				if not (is_line_edit and object.text()):
+					if self.count() > 1:
+						self.takeItem(self.count() - 2)
+						#object.setFocus()
+						removed_tags = True
+				if removed_tags:
+					self.tagRemoved.emit('poop')
+					self.activateEditor()
+
+			elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
+				self._log.debug('Qt.Key_Return, Qt.Key_Enter')
+				_dbgprnt(1, 'XMultiTagEdit.eventFilter.keyPress 2 Qt.Key_Return/Key_Enter')
+				self.finishEditing(object.text())
+				_dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 3, True')
+				return True
+
+			elif event.modifiers() == Qt.ControlModifier:
+				if event.key() == Qt.Key_A:
+					self._log.debug('keyPressEvent Control+A')
+					self.selectAll()
+					#event.accept()
+					return True
+
+				elif event.key() == Qt.Key_C:
+					self.copy()
+					#event.accept()
+					return True
+
+				elif event.key() == Qt.Key_V:
+					clipboard = QtGui.QApplication.clipboard()
+					for tag in clipboard.text().split(','):
+						self.addTag(tag)
+					#self._log.debug('keyPressEvent Control+A')
+					#self
+					#event.accept()
+					return True
+
+##            elif event.key() in (Qt.Key_Tab, Qt.Key_Backtab):
+##                self._log.debug('Qt.Key_Tab')
+##                self.completer.complete()
+##                self.finishEditing(object.text())
+##                return True
+
+
+		_dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 4, False')
+		return False
