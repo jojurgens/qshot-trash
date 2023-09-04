@@ -854,7 +854,10 @@ class XMultiTagEdit(XListWidget):
         if ( item is self._createItem ):
             count -= 1
 
-        return [nativestring(self.item(row).text()) for row in range2(count)]
+        return [
+            self.item(row).text() for row in range(count) if self.item(row).text()
+        ]
+
 
     def takeTag( self, tag ):
         """

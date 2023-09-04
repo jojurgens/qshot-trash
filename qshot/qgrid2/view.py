@@ -584,8 +584,8 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dragAcceptable(self, event):
 		mimeData = event.mimeData() # type: QtCore.QMimeData
-		draggedType = mimeData._data_py23('entity_type')
-		dragSource = mimeData._data_py23('dragSource')
+		draggedType = mimeData.data('entity_type').data().decode('utf-8')
+		dragSource = mimeData.data('dragSource').data().decode('utf-8')
 
 		try:
 			pageType = self.CONTROLLER.page_type
