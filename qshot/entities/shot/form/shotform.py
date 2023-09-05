@@ -955,7 +955,7 @@ class Form(_FormBase):
 				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
 			elif isinstance(widget, tagEditor.TagEditor4):
-				assert tagEditor.BETA1
+##				assert tagEditor.BETA1
 				widget.valueChanged.connect(
 				    lambda widget, value: self._widgetLostFocus(widget, value))
 

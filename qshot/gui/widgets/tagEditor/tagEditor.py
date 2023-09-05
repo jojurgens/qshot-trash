@@ -14,7 +14,8 @@ Please see shotform_assetboxes.py for some leftover code
 import qshot
 from qshot import api
 from qshot import qgrid
-from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
+from qshot.qt import Qt, QtGui, QtCore
+from qshot.qt.QtGui import QBrush, QPalette, QColor
 import qshot.qt.style as qtstyle
 import qshot.constants as c
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
@@ -54,11 +55,6 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(TagEditor1, self).__init__(parent)
-		import qshot
-		from qshot.gui.widgets import tagEditor
-		if tagEditor.BETA1 and not tagEditor.KENNETHCRASH:
-			qshot.RAISE_HELL('TagEditor1')
-
 		self.DICT = self.__dict__
 		self._log.debug('')
 		if APPX:
@@ -69,7 +65,6 @@ class TagEditor1(xmultitagedit.XMultiTagEdit):
 
 		#self.minimumCompletionLength = 1
 
-		from qshot.qt.QtGui import QBrush, QPalette, QColor
 		palette = self.palette()
 		palette.setBrush(QPalette.Highlight, QBrush(QColor(60, 60, 60)))
 		self.setPalette(palette)
@@ -275,8 +270,7 @@ class _TagDelegate(qgrid.delegates.HtmlDelegate):
 		self.eeditor.setFocus()
 
 		palette = self.eeditor.palette()
-		palette.setBrush(QtGui.QPalette.Light,
-		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
+		palette.setBrush(QPalette.Light, QBrush(QColor(50,50,50)))
 		self.eeditor.setPalette(palette)
 		self.eeditor.show()
 

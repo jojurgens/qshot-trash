@@ -15,9 +15,8 @@ class TagDialog(QtGui.QDialog):
 	             project_id = None,
 	             dataClass = None,
 	             setDefaultCompleter = True, **kwargs):
-		super(TagDialog, self).__init__(parent)
 		from . import TagEditor1, TagEditor4
-
+		super(TagDialog, self).__init__(parent)
 		if APPX is None:
 			# FixMe: Do we actually need app here? It's being passed to TagEditor4
 			APPX = qshot.core.get_app_from_parent(self)

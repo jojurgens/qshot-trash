@@ -299,7 +299,7 @@ def show_multi_edit_gui(parent_menu):
 	dialog.goBaby.connect(save)
 
 if 1:
-	from gui.widgets.tagEditor.projex_multitagedit import XMultiTagItem, COPY_PASTE_TAGS, _dbgprnt, XMultiTagCreateItem
+	from qshot.gui.widgets.tagEditor.projex_multitagedit import XMultiTagItem, COPY_PASTE_TAGS, _dbgprnt, XMultiTagCreateItem
 
 	def fuckingTagWidgetPoop( self, tag ):
 		"""
@@ -310,7 +310,7 @@ if 1:
 		:return     <bool>
 		"""
 		self._DESPERATE_BUGFIX_ATTEMPT = True
-		_dbgprnt(1, 'XMultiTagEdit.addTag 1: %s' % tag)
+		## _dbgprnt(1, 'XMultiTagEdit.addTag 1: %s' % tag)
 		self._log.debug(tag)
 		if ( not (tag and self.isTagValid(tag)) ):
 			if self._DESPERATE_BUGFIX_ATTEMPT:
@@ -335,9 +335,9 @@ if 1:
 ##            typingItem.setFocus()
 
 		else:
-			_dbgprnt(1, '  addTag 2')
+			## _dbgprnt(1, '  addTag 2')
 			create_item = self.createItem()
-			_dbgprnt(1, '  addTag 3')
+			## _dbgprnt(1, '  addTag 3')
 			if create_item:
 				# The item used for typing into already exists. Insert new tag BEFORE it
 				insert_into_row = self.row(create_item)
@@ -346,21 +346,21 @@ if 1:
 					insert_into_row -= 1
 				print(1, '  addTag 4 - insert item at: %s' % insert_into_row)
 				self.insertItem(insert_into_row, XMultiTagItem(tag, self))
-				_dbgprnt(1, '  addTag 5 - create_item done')
+				## _dbgprnt(1, '  addTag 5 - create_item done')
 				create_item.setText('zzzz')
 			else:
 				# The item used for typing into does NOT exist. Simpy insert
 				# the tag, the typing item will be created later when it's
 				# needed
-				_dbgprnt(1, '  addTag 6 - addItem, no create: %s' % tag)
+				## _dbgprnt(1, '  addTag 6 - addItem, no create: %s' % tag)
 				self.addItem(XMultiTagItem(tag, self))
 
 		self.blockSignals(False)
 
 		if ( not self.signalsBlocked() ):
-			_dbgprnt(1, '  addTag 7 - emit tagCreated')
+			## _dbgprnt(1, '  addTag 7 - emit tagCreated')
 			self.tagCreated.emit(tag)
-		_dbgprnt(1, '  addTag 8 done')
+		## _dbgprnt(1, '  addTag 8 done')
 
 		if self._DESPERATE_BUGFIX_ATTEMPT:
 			self.createItem()
@@ -382,10 +382,10 @@ if 1:
 		:return     <bool> | consumed
 		"""
 		if event.type() == event.KeyPress:
-			_dbgprnt(
-                2, 'XMultiTagEdit.eventFilter.keyPress 1 %s %s'
-                % (event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab))
-            )
+			## _dbgprnt(
+            ##    2, 'XMultiTagEdit.eventFilter.keyPress 1 %s %s'
+            ##    % (event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab))
+            ##)
 			if event.key() == Qt.Key_Backspace:
 				self._log.debug('Qt.Key_Backspace')
 				is_line_edit = isinstance(object, QLineEdit)
@@ -401,9 +401,9 @@ if 1:
 
 			elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
 				self._log.debug('Qt.Key_Return, Qt.Key_Enter')
-				_dbgprnt(1, 'XMultiTagEdit.eventFilter.keyPress 2 Qt.Key_Return/Key_Enter')
+				## _dbgprnt(1, 'XMultiTagEdit.eventFilter.keyPress 2 Qt.Key_Return/Key_Enter')
 				self.finishEditing(object.text())
-				_dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 3, True')
+				## _dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 3, True')
 				return True
 
 			elif event.modifiers() == Qt.ControlModifier:
@@ -434,5 +434,5 @@ if 1:
 ##                return True
 
 
-		_dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 4, False')
+		## _dbgprnt(3, 'XMultiTagEdit.eventFilter.keyPress 4, False')
 		return False
