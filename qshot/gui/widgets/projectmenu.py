@@ -208,7 +208,9 @@ class ProjectMenu(QtGui.QMenu):
 			elif not label:
 				self._addProjectActions(self, projects, showYear=False)
 			elif projects:
-				subMenu = ProjectSubMenu(self, label, projects, showYear=True)
+				subMenu = ProjectSubMenu(
+					self, label, projects, self.button, showYear=True
+				)
 				self.addMenu(subMenu)
 
 		self.addSeparator()
@@ -220,7 +222,9 @@ class ProjectMenu(QtGui.QMenu):
 			self.addMenu(bolle)
 			for letter in sorted(alphabetized.keys()):
 				projects = alphabetized[letter]
-				letterSubMenu = ProjectSubMenu(bolle, letter, projects, showYear=True)
+				letterSubMenu = ProjectSubMenu(
+					bolle, letter, projects, self.button, showYear=True
+				)
 				bolle.addMenu(letterSubMenu)
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
@@ -326,7 +330,7 @@ class ProjectMenu(QtGui.QMenu):
 
 
 class ProjectSubMenu(ProjectMenu):
-	def __init__(self, parent, title, projects, showYear=False, forceShowYear=False):
+	def __init__(self, parent, title, projects, button, showYear=False, forceShowYear=False):
 		QtGui.QMenu.__init__(self, parent)
 		self.setTearOffEnabled(True)
 		self.setTitle(title)
@@ -335,6 +339,7 @@ class ProjectSubMenu(ProjectMenu):
 		self._forceShowYear = forceShowYear
 		self._built = False
 		self._icons = IconCache()
+		self.button = button
 
 	def showEvent(self, event):
 		if not self._built:
