@@ -9,7 +9,7 @@ from qshot.qsix import basestring, unicode, long, range2, map2, reload, cPickle
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
-import inspect
+import json
 
 import qshot
 from qshot import loggers
@@ -367,7 +367,10 @@ class _DragDropMixin(QtCore.QObject):
 					cleaned[k] = unicode(v)
 			selectionData.append(cleaned)
 
-		mimeData._setData_py23('droppedEntities', cPickle.dumps(selectionData))
+		mimeData.setData(
+			'droppedEntities',
+			json.dumps(selectionData).encode('utf-8')
+		)
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
@@ -660,12 +663,14 @@ class _DragDropMixin(QtCore.QObject):
 		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
 			# Drag originates from another qgrid
-			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
+			droppedEntities = json.loads(
+				event.mimeData().data('droppedEntities').data().decode('utf-8')
+			)
 
 		dropData = {
 	        'droppedFiles': filepaths,
 	        'droppedEntities': droppedEntities,
-	        'entity_type': str(event.mimeData().data('entity_type')),
+	        'entity_type': event.mimeData().data('entity_type').data().decode('utf-8')
 	    }
 		self._log.debug(
 			'Received %i files, %i files'
