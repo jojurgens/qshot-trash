@@ -42,6 +42,7 @@ from qshot.qt import QtGui, QtCore
 from qshot.qt.QtGui import QListWidgetItem,\
      QItemDelegate,\
      QFontMetrics,\
+     QPixmap,\
      QLineEdit,\
      QCompleter,\
      QColor,\
@@ -56,7 +57,7 @@ class XMultiTagItem(QListWidgetItem):
         return id(self) == id(other)
 
     def __init__( self, text, parent ):
-        super(XMultiTagItem, self).__init__(text, parent)
+        super(XMultiTagItem, self).__init__(text)
         self._parent = parent
         try:
             self._globalConfig = parent.topLevelWidget().config_global
@@ -64,7 +65,7 @@ class XMultiTagItem(QListWidgetItem):
             self._globalConfig = None
 
         # set default properties
-        self.setText(text) # redundant
+        self.setText(text)
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.setFlags(self.flags() | Qt.ItemIsEditable)
 
@@ -101,7 +102,7 @@ class XMultiTagCreateItem(QListWidgetItem):
         return id(self) == id(other)
 
     def __init__( self, parent ):
-        super(XMultiTagCreateItem, self).__init__(parent)
+        super(XMultiTagCreateItem, self).__init__()
         self._log.info('')
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
@@ -850,11 +851,7 @@ class XMultiTagEdit(XListWidget):
         if ( item is self._createItem ):
             count -= 1
 
-        return [
-            self.item(row).text().strip()
-            for row in range2(count)
-            if self.item(row).text().strip()
-        ]
+        return [nativestring(self.item(row).text()) for row in range2(count)]
 
     def takeTag( self, tag ):
         """

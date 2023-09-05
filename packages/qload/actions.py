@@ -164,7 +164,6 @@ class CommandManager(QtCore.QObject):
 			c.OPEN_FILE:          self._open_file,
 			c.LAUNCH_FILE:        self._launch_file,
 			c.CREATE_FILE:        self._create_file,
-			c.CREATE_VARIATION:   self._create_variation,
 			c.SAVE_AS:            self._save_as,
 			c.SAVE_SNAPSHOT:      self._save_snapshot,
 		    c.IMPORT_FILE:        self._import_file,
@@ -175,6 +174,7 @@ class CommandManager(QtCore.QObject):
 		    c.LOAD_REFERENCE:     self._load_reference,
 		    c.UNLOAD_REFERENCE:   self._unload_reference,
 		    c.REMOVE_REFERENCE:   self._remove_reference,
+			c.CREATE_VARIATION:   self._create_variation,
 			c.REGISTER_DEFAULT_FILE:  self._register_file,
 			c.REGISTER_EXISTING_FILE: self._register_file,
 		}
@@ -818,22 +818,30 @@ def enabled_actions(projectfile, context):
 			enabled.extend('register')
 
 	if projectfile['dev']['exists']:
-		enabled.extend([c.LAUNCH_FILE,
-		                c.CREATE_VARIATION,
-		                c.CREATE_THUMBNAIL])
+		enabled.extend([
+		    c.LAUNCH_FILE,
+		    c.CREATE_VARIATION,
+		    c.CREATE_THUMBNAIL
+		])
 		if current_selected:
 			# Current file is selected in gui
-			enabled.extend([c.OPEN_FILE,
-			                c.SAVE_SNAPSHOT,])
+			enabled.extend([
+			    c.OPEN_FILE,
+			    c.SAVE_SNAPSHOT
+			])
 		else:
 			if c.MAYA or c.MOCK_MAYA:
 				if projectfile['dev']['exists']:
-					enabled.extend([c.REFERENCE_WORKFILE,
-				                    c.OPEN_FILE,
-				                    c.SAVE_AS])
+					enabled.extend([
+					    c.REFERENCE_WORKFILE,
+					    c.OPEN_FILE,
+					    c.SAVE_AS
+					])
 				if projectfile['pub']['exists']:
-					enabled.extend([c.REFERENCE_PUBFILE,
-					                c.IMPORT_FILE])
+					enabled.extend([
+					    c.REFERENCE_PUBFILE,
+					    c.IMPORT_FILE
+					])
 
 	elif projectfile['pub']['exists']:
 		enabled.append(c.CREATE_THUMBNAIL)

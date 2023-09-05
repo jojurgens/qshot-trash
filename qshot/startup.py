@@ -30,7 +30,7 @@ def startup():
 					import yaml
 					sys.path.pop(0)
 				except Exception as err:
-					print('CATASTROPIC ERROR: Unable to import yaml: %s' % repr(err))
+					print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
 
 # ------------------------------------------------------------------------------
 _USER_REST_TEST = False # 'dev' in __file__

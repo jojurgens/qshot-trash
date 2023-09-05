@@ -619,8 +619,9 @@ class ProjectCache2(object):
 		tm = time.time()
 		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
 		projects.execute()
+		tm = time.time()
 		projects.fetch_custom_columns(all_entities=True)
-
+		LOG.debug('Fetched custom columns in {:1f} seconds'.format(time.time()-tm))
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}
 		cls._by_id = {pr.id: pr for pr in projects}

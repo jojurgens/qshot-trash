@@ -58,6 +58,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('fm',                  '',                     'int',      False,  {'hidden': True}),
             task_columns.TaskStepColumn(gridConfig=gridConfig),
             ('status',              'Sync Status',          'str',      True,   {'hidden': True}),
+            ('sync_status',              'Sync Status2',          'str',      True,   {'hidden': True}),
+            ('sync_errors',              '',          'str',      True,   {'hidden': True}),
 
             ('taskgroup.category',  'Activity\nCategory',   'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),
             ('taskgroup.label',     'Activity\nLabel',      'str',      False,  {'columnGroup': 'Activity', 'wordwrap': True,  'hidden': True}),

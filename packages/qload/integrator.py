@@ -213,7 +213,8 @@ class SceneOperation(object):
 		if operation==c.REFERENCE_PUBFILE and variation.step=='rig':
 			namespace = variation.assetname
 		else:
-			namespace = '%s_%s' % (variation.assetname, variation.step)
+			#namespace = '%s_%s' % (variation.assetname, variation.step)
+			namespace = filepath.stem
 
 		if c.MAYA or c.MOCK_MAYA:
 			if not c.MAYA:
