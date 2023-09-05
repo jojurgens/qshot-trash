@@ -2,7 +2,6 @@ import qshot
 from qshot.constants import TAG_SEPARATOR as SEPARATOR
 from qshot.qt import QtGui as QtGui, QtCore as QtCore
 # Tageditor12 really IS tageEditor 1 here!
-from . import TagEditor1, TagEditor4
 
 
 class TagDialog(QtGui.QDialog):
@@ -17,6 +16,8 @@ class TagDialog(QtGui.QDialog):
 	             dataClass = None,
 	             setDefaultCompleter = True, **kwargs):
 		super(TagDialog, self).__init__(parent)
+		from . import TagEditor1, TagEditor4
+
 		if APPX is None:
 			# FixMe: Do we actually need app here? It's being passed to TagEditor4
 			APPX = qshot.core.get_app_from_parent(self)

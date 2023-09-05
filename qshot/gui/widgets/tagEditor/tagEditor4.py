@@ -22,19 +22,22 @@ LOG = loggers.getLogger(__name__)
 
 
 class CompleterPopup4(QtGui.QListView):
+	def __init__(self, parent):
+		super(CompleterPopup4, self).__init__(parent)
+
 	def showEvent(self, event):
-		_dbgprnt(3, 'CompleterPopup4.showEvent 1')
+		## _dbgprnt(3, 'CompleterPopup4.showEvent 1')
 		if self.verticalScrollBar().isVisible():
-			_dbgprnt(3, 'CompleterPopup4.showEvent 2')
+			## _dbgprnt(3, 'CompleterPopup4.showEvent 2')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
-			_dbgprnt(3, 'CompleterPopup4.showEvent 3')
+			## _dbgprnt(3, 'CompleterPopup4.showEvent 3')
 		else:
-			_dbgprnt(3, 'CompleterPopup4.showEvent 5')
+			## _dbgprnt(3, 'CompleterPopup4.showEvent 5')
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
-			_dbgprnt(3, 'CompleterPopup4.showEvent 6')
+			## _dbgprnt(3, 'CompleterPopup4.showEvent 6')
 		##self.setMinimumHeight(self.sizeHint().height())
 		super(CompleterPopup4, self).showEvent(event)
-		_dbgprnt(3, 'CompleterPopup4.showEvent 7')
+		## _dbgprnt(3, 'CompleterPopup4.showEvent 7')
 
 
 class TagCompleter4(QtGui.QCompleter):
@@ -58,7 +61,7 @@ class TagCompleter4(QtGui.QCompleter):
 
 	def addWord(self, word):
 		if word not in self._words:
-			_dbgprnt(1, '*** TagCompleter4.addWord')
+			## _dbgprnt(1, '*** TagCompleter4.addWord')
 			self._words.append(word)
 			self.model().setStringList(self._words)
 			if self._loader:
@@ -71,11 +74,11 @@ class TagLoader4(object):
 		del self._loaderArgs['self']
 
 	def get_tags(self):
-		_dbgprnt(1, '*** TagLoader4.get_tags 1')
+		## _dbgprnt(1, '*** TagLoader4.get_tags 1')
 		from qshot import api
 		# self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
 		self.values = api.TagCacheNew.get_tags(**self._loaderArgs)
-		_dbgprnt(1, '*** TagLoader4.get_tags 2')
+		## _dbgprnt(1, '*** TagLoader4.get_tags 2')
 		return self.values
 
 	def clear_tags(self):
@@ -88,7 +91,7 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 
 	def __init__(self, parent):#, words=None, loader=None, loaderArgs=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
-		projex_multitagedit.XMultiTagEdit.__init__(self, parent) # super
+		super(TagEditor4, self).__init__(parent) # super
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 			self.setStyleSheet('background-color: rgb(100, 100, 100')
@@ -154,7 +157,7 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		projex_multitagedit.XMultiTagEdit.setCompleter(self, completer) # super
 
 	def setValue(self, value, blockSignals=True):
-		_dbgprnt(1, '*** setValue')
+		## _dbgprnt(1, '*** setValue')
 		LOG.debug('')
 		self._defaultValue = value
 		self.clear()
@@ -165,12 +168,12 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
-		_dbgprnt(1, '*** _emitValueChanged')
+		## _dbgprnt(1, '*** _emitValueChanged')
 		LOG.debug('')
 		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
 
 	def afterTagCreated(self, tag):
-		_dbgprnt(1, '*** afterTagCreated')
+		## _dbgprnt(1, '*** afterTagCreated')
 		if tag not in self._completer._words:
 			self._completer.addWord(tag)
 		##if tag not in self._words:
@@ -325,3 +328,69 @@ class TagDelegate4(qgrid.delegates.HtmlDelegate):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
+
+
+
+
+import qshot.qt.style as qtstyle
+
+# Fixme: Identical code for setting asset name colors:
+#        qshot.gui.columns.entity_columns.AssetCodeColumn
+#        qshot.gui.tagEditor2.AssetColumn
+class AssetColumn(TagColumn4):
+	_emptyPlaceholder = {
+			'value': '',
+			'display': '',
+			'edit': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,
+	        'hello': '30iedo93ui',
+		    'cellValuePlaceholder': True}
+	def _defaults(self):
+		x = super(AssetColumn, self)._defaults()
+		x.update({'code': qshot.RELX+'assets',
+		          'nicename': 'Assets',
+		          'html': True})
+		return x
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		colors = qtstyle.colors.asset_cell
+		tags = rowDataX.get(self.code) # type: dict
+		if not tags:
+			return self._emptyPlaceholder
+		if isinstance(tags, basestring):
+			raise TypeError('this has been refactored, dude')
+
+		display = []
+		for x in tags:
+			text = x.get('shortname') or x['code']
+			asstype = x.get('type').lower()
+			if asstype in ('char', 'animal'):
+				text = '<font color=%s>%s</font>' % (colors.char, text)
+			elif asstype.startswith('prop'):
+				text = '<font color=%s>%s</font>' % (colors.prop2, text)
+			elif asstype == 'set':
+				text = '<font color=%s>%s</font>' % (colors.set2, text)
+			elif asstype == 'vfx':
+				text = '<font color=%s>%s</font>' % (colors.vfx, text)
+			elif asstype in ('setdress', 'setprop'):
+				text = '<font color=%s>%s</font>' % (colors.setdress, text)
+			elif asstype.startswith('vehicle'):
+				text = '<font color=%s>%s</font>' % (colors.vehicle, text)
+			else:
+				text = '<font color=%s>%s</font>' % (colors.default, text)
+			display.append(text)
+		entry = {
+	        'value':   tags,
+	        'display': ' '.join(display),
+	        'edit':    tags,
+	        'group':   ' '.join(display),
+	        'sort':    ', '.join(display).lower(),
+		    'hello':   '233r43262t663udsgf'
+	    }
+		return entry
+
+	def serializeColumnValue(self, row):
+		values = self.dataSetter(None, None, None, row)
+		return ', '.join([x['code'] for x in values['value']])
