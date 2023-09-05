@@ -186,40 +186,40 @@ class SceneOperation(object):
 
 	def reference_file(self, filepath, variation, operation=c.REFERENCE_DEFAULT):
 		_LOG.debug('reference_file')
-		if operation==c.REFERENCE_DEFAULT or (operation==c.REFERENCE_PUBFILE
-												  and '/dev/' in filepath):
+		if (
+			operation == c.REFERENCE_DEFAULT
+			or (operation == c.REFERENCE_PUBFILE and '/dev/' in filepath)
+			):
 			# Reference the rig mb file, for the active asset, regardless of which
 			# file happens to be selected in the gui. This is a cheap hack - we
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			expected_path = filesys.path_from_entity(variation.entity,
-													 variation.step,
-													 default_pubfile=True)
+			expected_path = filesys.path_from_entity(
+				variation.entity, variation.step, default_pubfile=True
+			)
 			if variation.pub_path != expected_path:
-				qshot.RAISE_HELL('variation.dev_path != expected_path')
+				qshot.RAISE_HELL('variant.pub_path != expected_path')
 			operation = c.REFERENCE_PUBFILE
 
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
-		namespace = Path(filepath.stem)
 		if operation==c.REFERENCE_PUBFILE\
 		   and filepath.ext2=='ma':
 			filepath = self._ma_mb_hack(filepath)
 
-		if operation==c.REFERENCE_PUBFILE and '_rig' in filepath:
-			namespace = variation.entity['code']
-
-		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
-		       % (filepath, namespace))
+		if operation==c.REFERENCE_PUBFILE and variation.step=='rig':
+			namespace = variation.assetname
+		else:
+			namespace = '%s_%s' % (variation.assetname, variation.step)
 
 		if c.MAYA or c.MOCK_MAYA:
 			if not c.MAYA:
 				Path(filepath).selectfile()
 			else:
-				qcm.createReference(str(filepath))
+				qcm.createReference(str(filepath), namespace)
 
 		if c.MAYA or c.MOCK_MAYA:
 			return True
