@@ -4,35 +4,29 @@ if __name__ == '__main__':
 	import os, imp
 
 	startdir = os.path.dirname(__file__)
-	##print('* startdir', startdir)
-
 	if not startdir or ('/' not in startdir and '\\' not in startdir):
-		##print('* __file__', __file__)
-		##print('* curdir:', os.curdir)
 		startdir = os.path.abspath('.')
-		##print('startdir2', startdir)
 	else:
 		startdir = os.path.dirname(startdir)
-		##print('startdir:', startdir)
 
 	while os.path.basename(startdir) != 'qshot':
 		startdir = os.path.dirname(startdir)
-	##print('there:', startdir)
 	imp.load_module('startup', *imp.find_module('startup', [startdir])).startup()
 	del startdir, imp
 
 import os
 import qshot
 from qshot.api import project as api_project
+from qshot.api.project import validate
+from qshot.core import app_2022
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore
 
 from qshot.gui.form import entity_form
 from qshot.gui.widgets import value_widgets2
-from qshot.entities.project.form.ui import create_project_form_ui
 from qshot.qt.window import FunkyDialog
-from qshot.apps.qclock import app_core
 from qshot.qt import style
+from qshot.qt.spyder import icon_manager as ima
 from qshot import icons2 as qicons
 from qshot.sql.schema import SCHEMA
 from qshot.gui.widgets import value_widgets2
@@ -45,18 +39,18 @@ import qshot.qt.qthelpers as qth
 from qshot.lib.helpers import str_safe
 
 
-class CreateProjectApp(app_core.App):
+class CreateProjectApp(app_2022.CoreApp):
 	"""
 	Handles the core functionalities for creating a project.
 	"""
 
 	def validate(self, values):
 		"""Returns list of existing projects with similar name or code"""
-		return api_project._validate_project(values)
+		return validate.ValidateProject(values)
 
 	def check_similar_names(self, name='', code=''):
 		"""Validates the project values using `qshot.api.project.validate`"""
-		return api_project.check_similar_names(name, code)
+		return validate.check_similar_names(name, code)
 
 	def _get_code(self, name):
 		"""Generates a code for the project based on the name."""
@@ -83,10 +77,10 @@ class CreateProjectApp(app_core.App):
 
 		# Return the formatted directory path
 		return template.format(
-		    project_type=project_type or '{project_type}',
-		    brand=str_safe(brand).lower() if brand else '{brand}',
-		    year=year or '{year}',
-		    code=code or '{code}',
+		    project_type = project_type or '{project_type}',
+		    brand = str_safe(brand).lower() if brand else '{brand}',
+		    year = year or '{year}',
+		    code = code or '{code}',
 		)
 
 	def save(self, data):
@@ -102,8 +96,8 @@ class CreateProjectApp(app_core.App):
 		else:
 			project = api_project.create_project(**data)
 		if thumbnail:
-			from qshot.thumbnail.create_thumbnail import create
-			create(project, source=thumbnail)
+			from qshot.thumbnail.create_thumbnail import create_thumbnail
+			create_thumbnail(project, source=thumbnail)
 		return project
 
 
@@ -140,6 +134,8 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	def build(self, *x):
 		"""Constructs the GUI layout and initializes components."""
+		from qshot.entities.project.form.ui import create_project_form_ui # avoid circular import
+
 		self.mainLayout = qw.QHBoxLayout(self)
 		self.widget = qw.QWidget(self)
 		self.mainLayout.addWidget(self.widget)
@@ -164,6 +160,15 @@ class CreateProjectWidget(entity_form.FormWidget):
 		if os.name != 'nt':
 			self.ui.thumbnailButton.setText("Drop thumbnail here\n(Doesn't work on Mac yet, sorry)")
 			self.ui.thumbnailButton.setDisabled(True)
+
+		self._validationIcons = {
+			k.replace('valid_', ''): wdg
+			for k, wdg in self.gui.__dict__.items()
+			if k.startswith('valid_')
+		}
+
+		self.gui.warnCode.hide()
+		self.gui.hasServerFolderCheckBox.hide()
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -246,6 +251,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 	def validate(self, values):
 		"""Validate the form data, normally using `qshot.api.project.validate`."""
 		validated = self.app.validate(values)
+		self._clearValidationMessages()
+		for column, messages in validated.errors.items():
+			self._validationIcons[column].setError('\n'.join(messages))
 		name_check_warnings = []
 		names = (
 		    self.app.check_similar_names(name=values['name']) if values['name'] else ''
@@ -269,20 +277,42 @@ class CreateProjectWidget(entity_form.FormWidget):
 					    % (len(codes), 's' if len(codes) > 1 else '', ', '.join(codes))
 					)
 		if name_check_warnings:
-			validated['text'] += (
-			    '\n\nSIMILAR NAMES:\n' if validated['text'] else 'SIMILAR NAMES:\n'
+			validated.text += (
+			    '\n\nSIMILAR NAMES:\n' if validated.text else 'SIMILAR NAMES:\n'
 			)
-			validated['text'] += '\n'.join(name_check_warnings)
+			validated.text += '\n'.join(name_check_warnings)
+
 
 		# Set text in dialog
-		if validated['text']:
-			self.ui.plainTextEdit.setPlainText(validated['text'])
-		self.ui.buttonBox.setEnabled(validated['valid'])
+		if validated.text:
+			self.ui.plainTextEdit.setPlainText(validated.text)
+		self.ui.buttonBox.setEnabled(validated.valid or False)
 
 		if values['code'] and values['code'] != values['name']:
 			codes = self.app.check_similar_names(code=values['code'])
 		else:
 			codes = ''
+		self._setCodeWarnings(validated)
+
+	def _setCodeWarnings(self, validated):
+		if 'Code contains illegal characters.' in validated.errors.get('code', []):
+			self.gui.warnCode.show()
+			self.gui.warnCodeChars.show()
+			self.gui.warnDupeCode.hide()
+		elif 'Code is already used by another project.' in validated.errors.get('code', []):
+			self.gui.warnCode.show()
+			self.gui.warnCodeChars.hide()
+			self.gui.warnDupeCode.show()
+		else:
+			self.gui.warnCode.hide()
+			self.gui.warnCodeChars.hide()
+			self.gui.warnDupeCode.hide()
+
+	def _clearValidationMessages(self):
+		self.gui.warnCode.hide()
+		for k, v in self.gui.__dict__.items():
+			if k.startswith('valid_'):
+				v.clear()
 
 	def save(self):
 		"""Save the form data and notify the user."""
@@ -316,6 +346,23 @@ class CreateProjectDialog(FunkyDialog):
 		self.mainLayout.addWidget(self.widget)
 		self.setLayout(self.mainLayout)
 		self.widget.ui.buttonBox.rejected.connect(self.close)
+
+
+class ValidationMessage(QtGui.QPushButton):
+	def setError(self, message):
+		self.setIcon(ima.icon2('fa.warning', color=QtGui.QColor('yellow')))
+		self.setToolTip(message)
+		self.setStatusTip(message)
+
+	def setWarning(self, message):
+		self.setIcon(ima.icon2('fa.warning', color=QtGui.QColor('yellow')))
+		self.setToolTip(message)
+		self.setStatusTip(message)
+
+	def clear(self):
+		self.setIcon(qicons.gui.transparent.QIcon)
+		self.setToolTip('')
+		self.setStatusTip('')
 
 
 def dialog_factory(parent = None,
