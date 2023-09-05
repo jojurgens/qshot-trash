@@ -737,7 +737,7 @@ class _FormBase(object):
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if self._saved_popupmessage:
 			self._saved_popupmessage.hide()
-		w = self.gui.widget
+		w = getattr(self.gui, 'widget', None) or getattr(self.gui, 'titleHeader_widget', None)
 		self._saved_popupmessage = PopupMessageWidget(w)
 		self._saved_popupmessage.showMessage('<br>'.join(lines) + '#9a2gre', timeout=timeout)
 		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()//2),0))

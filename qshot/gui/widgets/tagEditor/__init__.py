@@ -47,6 +47,7 @@ else:
 	RESTORE_THIS_CRAP = False
 	KENNETHCRASH = False #'dev' not in __file__.lower()
 	BETA1 = True
+	from .tagEditor import application_refreshTagWidgets
 
 	from qshot.constants import TAG_SEPARATOR as SEPARATOR
 	from .tagEditor4 import TagEditor4, TagColumn4, TagCompleter4, AssetColumn
