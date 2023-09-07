@@ -176,3 +176,14 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
+"""
+class ProjectType(_b.EntityBase, _b.DeclarativeBase):
+	__tablename__ =  'ProjectRequirement'
+	name       = sq.Column(sq.String(128), default='', server_default='')
+	icon       = sq.Column(sq.String(128), default='', server_default='')
+	brand      = sq.Column(sq.Boolean, default=False, server_default=False)
+	fps        = sq.Column(sq.Boolean, default=False, server_default=False)
+	resolution = sq.Column(sq.Boolean, default=False, server_default=False)
+	default_fps= sq.Column(sq.Integer, default=0, server_default=0)
+	default_res= sq.Column(sq.Integer, default=0, server_default=0)
+"""

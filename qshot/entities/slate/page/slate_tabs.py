@@ -1,11 +1,3 @@
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.qtwidgets as qtw
-import qshot.icons2 as qicons
-from qshot.config import default_projects
-import qshot.qt.spyder.icon_manager as ima
-from qshot.qgrid.controller import Controller
-from qload import requests
 import qshot.gui.pages.tabs as tabs
 
 

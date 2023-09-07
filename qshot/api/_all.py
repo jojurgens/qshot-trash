@@ -104,7 +104,7 @@ from . import cache
 from . import gallery
 from . import movie
 from . import note
-from . import project
+##from . import project
 from . import retire
 from . import publish
 from . import sequence

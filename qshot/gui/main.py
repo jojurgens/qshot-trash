@@ -487,7 +487,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 			event.ignore()
 			self.hide()
 		else:
-			self.app.shutdown()
+			if hasattr(self.app, 'shutdown'):
+				self.app.shutdown()
 			event.accept()
 
 	@qshot.catch_errors

@@ -402,7 +402,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def show_message(self, text='', timeout=1000, closable=True):
 		self._log.debug(text)
-		self.appx.gui.hidePopupThing()
+		self.appx.gui.hidePopup()
 
 		popup = self.appx.gui.showPopupThing(text,
 		                                     point=QtCore.QPoint(0,0),
