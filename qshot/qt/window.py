@@ -416,6 +416,7 @@ class FunkyCore(qtw.Base):
 			if not isdeleted(self.things['popupThing']):
 				self.things['popupThing'].hide()
 				self.things['popupThing'].deleteLater()
+	hidePopupThing = hidePopup
 
 	def showPopup(self, message, timeout=4000, parent=None,
 				  underMouse=False, aboveMouse=False, point=None, dev=False,
@@ -472,6 +473,7 @@ class FunkyCore(qtw.Base):
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
 			popup.linkActivated.connect(undo_callback)
 		return popup
+	showPopupThing =  showPopup
 
 	if 0:
 		def _MISC__________________________________________________(self): self
