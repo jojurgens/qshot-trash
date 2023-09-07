@@ -211,7 +211,7 @@ class SceneOperation(object):
 			filepath = self._ma_mb_hack(filepath)
 
 		if operation==c.REFERENCE_PUBFILE and variation.step=='rig':
-			namespace = variation.assetname
+			namespace = variation.entity['code']
 		else:
 			#namespace = '%s_%s' % (variation.assetname, variation.step)
 			namespace = filepath.stem
