@@ -18,7 +18,7 @@ from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
-	from ..app import Context
+	from ..app import Context, QClock
 	from ..api.reader import QClockRow
 
 class TaskWorkFrame(QtGui.QFrame):
@@ -44,8 +44,9 @@ class TaskWorkFrame(QtGui.QFrame):
 			self.setLayout(self.mainLayout)
 			with qtw.HBoxLayout() as self.topHorizontalLayout:
 				#self._makeLabel(self._title)
-				self.topHorizontalLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-																   QtGui.QSizePolicy.Minimum))
+				self.topHorizontalLayout.addItem(
+					QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+				)
 				self.toogleToolbarButton = qtw.PushButton(self, clicked=self.toggleToolbar)
 
 			self.innerLayout = QtGui.QVBoxLayout()
@@ -108,10 +109,12 @@ class TaskWorkFrame(QtGui.QFrame):
 	def _modelDataEdited(self, data):
 		LOG.info('_modelDataEdited')
 		assert data['rows'][0]['entity_type']=='TaskWork'
-		result = self.app.set_taskwork_value(ids = [x['id'] for x in data['rows']],
-											 column = data['column'],
-											 value = data['value'],
-											 return_type = 'dict')
+		result = self.app.set_taskwork_value(
+			ids = [x['id'] for x in data['rows']],
+			column = data['column'],
+			value = data['value'],
+			return_type = 'dict'
+		)
 		"""
 		# Move this to app: Returning only the changed columns AS WELL AS any
 		# other affected columns - eg frames/seconds when changing cut_in/out
@@ -185,8 +188,9 @@ class ShinyNewGui(TaskWorkFrame):
 
 	def propsChanged(self, props):
 		LOG.debug("*context* propsChanged: '%s' (%s)" % (self.objectName(), self))
-		self.page.pageGrid.LOADER.fillGrid(props[self._subscribe_props],
-										   selectRowsAfterLoad=False)
+		self.page.pageGrid.LOADER.fillGrid(
+			props[self._subscribe_props], selectRowsAfterLoad=False
+		)
 
 	def toggleToolbar(self, show=None, hide=None):
 		pass
@@ -194,7 +198,6 @@ class ShinyNewGui(TaskWorkFrame):
 	def _modelDataEdited(self, data):
 		app = qshot.get_app(self)
 		app.message_from_child(const.EDIT_WEEKVIEW, data)
-
 
 	if SHOW_COMMENT_POPUP:
 		def gridSelectionChanged(self, data):
@@ -278,7 +281,7 @@ class Grid(gr.PageGrid):
 class SummaryWidget(qtw.Widget):
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: qclock_app.QClock
 		app._app_connect(self)
 		self.setMaximumHeight(40)
 		with qtw.HBoxLayout(self) as self.mainLayout:
@@ -286,18 +289,20 @@ class SummaryWidget(qtw.Widget):
 			self.mainLayout.setContentsMargins(30,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			self.flexHoursLabel = qtw.Label('', width=360, visible=QCLOCK_DEV)
+			self.flexHoursLabel = qtw.Label('', width=360)
 
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',
 						'fri', 'sat', 'sun', 'total']:
-				with qtw.VBoxLayout(contentsMargins=[0,0,0,0]):
-					qtw.Label(day,
-							  styleSheet = 'font-weight: bold; color:rgb(150,150,150)', #, background-color:yellow
-							  alignment = QtCore.Qt.AlignRight)
-					self.dayLabels[day] = qtw.Label('7.5',
-													width=50,
-													alignment = QtCore.Qt.AlignRight)
+				with qtw.VBoxLayout(contentsMargins=[0, 0, 0, 0]):
+					qtw.Label(
+						day,
+						styleSheet = 'font-weight: bold; color:rgb(150,150,150)', #, background-color:yellow
+						alignment = QtCore.Qt.AlignRight
+					)
+					self.dayLabels[day] = qtw.Label(
+						'7.5', width=50, alignment = QtCore.Qt.AlignRight
+					)
 			self.mainLayout.addItem(
 				QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 			)

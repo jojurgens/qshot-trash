@@ -397,15 +397,8 @@ class QClock(app_core.App):
 			self.set_task_status(**kwargs)
 
 		elif action=='sentRequest':
-			# if 0 and FLEXHOURS: # request done, update context
 			if kwargs['operation']=='refresh_user_flexi_hours':
-				if FLEXHOURS=='refresh_context':
-					self.refresh_context(
-						why='refresh_user_flexi_hours',
-						flex_hours=kwargs['response']['balance'],
-					)
-				elif FLEXHOURS=='inject_context':
-					self.update_context('flex_hours', kwargs['response']['balance'])
+				self._show_flex_hours(kwargs)
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
@@ -710,6 +703,15 @@ class QClock(app_core.App):
 			value = value / len(rows)
 		self.syncer._weekview_edited(what='hours', daystr='mon', value=value, rows=rows)
 		self.window.newGui.grid.VIEW.repaint()
+
+	def _show_flex_hours(self, kwargs):
+		if FLEXHOURS=='refresh_context':
+			self.refresh_context(
+				why='refresh_user_flexi_hours',
+				flex_hours=kwargs['response']['balance'],
+			)
+		elif FLEXHOURS=='inject_context':
+			self.update_context('flex_hours', kwargs['response']['balance'])
 
 	if 0:
 		def ____GUI_MESSAGES_____________________________________________(self):
