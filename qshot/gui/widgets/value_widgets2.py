@@ -35,8 +35,10 @@ class ValueWidgetBase(object):
 		self._entity_type      = self.getProperty('entity_type', '')         # type: str
 		self._column           = self.getProperty('column', '')              # type: str
 		self._populateCallable = self.getProperty('populateCallable', '')    # type: str
-		self._populateDefaults = self.getProperty('populateDefaults', None)  # type: bool
+		#self._populateDefaults = self.getProperty('populateDefaults', None) # type: bool
 		self._showCompleter    = self.getProperty('showCompleter', None)     # type: bool
+		self._firstEmpty       = self.getProperty('firstEmpty', True)        # type: bool
+		self._defaultValue     = self.getProperty('defaultValue', None)      # type: bool | str
 
 		if self.getProperty('displayKey') and not self._displayKey:
 			self._displayKey = self.getProperty('displayKey')
@@ -56,26 +58,37 @@ class ValueWidgetBase(object):
 		For example, if the widget has a custom attr named _foo,
 		we add the setter foo() and the getter setFoo().
 
-		Daniel's gonna love this if he ever sees it...
-		"""
+ 		"""
 		def magicGetAttr(name):
 			return getattr(self, name)
 
 		def magicSetAttr(name, value):
 			setattr(self, name, value)
 
-		magicAttrs = [k for k in self.__dict__.keys()
-		              if k.startswith('_') and k not in ('_displayKey', '_valueKey')]
+		magicAttrs = [
+			k for k in self.__dict__.keys()
+			if k.startswith('_') and k not in ('_displayKey', '_valueKey')
+		]
 		for attr in magicAttrs:
 			# setter
-			setattr(self, 'set%s%s' % (attr[1].upper(), attr[2:]),
-					lambda value, atr=attr: magicSetAttr(atr, value))
+			setattr(self,
+				'set%s%s' % (attr[1].upper(), attr[2:]),
+				lambda value, atr=attr: magicSetAttr(atr, value),
+			)
 
 			# getter
-			setattr(self, attr[1:],
-					lambda atr=attr: magicGetAttr(atr))
+			setattr(
+				self, attr[1:],
+				lambda atr=attr: magicGetAttr(atr)
+			)
 
-	def _getData(self):
+
+	def _getVoodooProperties(self):
+		"""Looks for a `pupulateCallable` attr on the widget (this is usually set
+		as a custom property on widgets in ui files). It can be a callable, the
+		name of a function in `value_widget_getters` (for example `years()`,
+		`project_fps()`), or the import path to a custom function"""
+		values, default = None, None
 		if self._populateCallable:
 			if '.' in self._populateCallable:
 				importfile = '.'.join(self._populateCallable.split('.')[:-1])
@@ -92,13 +105,16 @@ class ValueWidgetBase(object):
 				default = values.get('default')
 				values = values['values']
 			else:
-				default = {}
+				default = None
 
 		return values, default # type: list, int
 
 	def showEvent(self, e):
 		if not self._shown:
-			self.populate()
+			try:
+				self.populate(firstEmpty=True) # fix this
+			except:
+				self.populate()
 		self._shown = True
 		super(ValueWidgetBase, self).showEvent(e)
 

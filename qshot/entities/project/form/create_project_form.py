@@ -136,6 +136,18 @@ class CreateProjectWidget(entity_form.FormWidget):
 		"""Constructs the GUI layout and initializes components."""
 		from qshot.entities.project.form.ui import create_project_form_ui # avoid circular import
 
+		# Most of the widgets used in the form are instances of widgets from
+		# qshot.gui.widgets.value_widgets2. These are auto populated using lots
+		# of dark voodoo., based on various custom properties that are set in
+		# the ui file
+		if 0:
+			# ide navigation helpers
+			from qshot.gui.form.form_widgets import FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore
+			from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore
+			from qshot.gui.widgets.combo2 import FunkyComboBox
+			ValueWidgetBase._settersAndGettersFactory
+			ValueWidgetBase._getVoodooProperties
+
 		self.mainLayout = qw.QHBoxLayout(self)
 		self.widget = qw.QWidget(self)
 		self.mainLayout.addWidget(self.widget)

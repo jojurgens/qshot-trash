@@ -15,10 +15,10 @@ class ValidateProject(object):
 		if not lazy:
 			self.validate()
 
-	def validate(self):
+	def validate(self, check_unique_code=True):
 		self.validate_name()
 		self.validate_department()
-		self.validate_code()
+		self.validate_code(check_unique_code)
 		self.validate_year()
 		self.validate_brand()
 		self.validate_fps()
@@ -44,24 +44,33 @@ class ValidateProject(object):
 		self.errors.setdefault(key, [])
 		self.errors[key].append(message)
 
+	def validate_code(self, check_unique_code=True):
+		if not self.values['code']:
+			self._add_error('code', "Missing required value 'Code'.")
+		else:
+			code_safe = str_safe(self.values['code']).lower()
+			if check_unique_code:
+				all_codes =  [pr.code.lower() for pr in ProjectCache2.all()]
+				if code_safe in all_codes:
+					self._add_error('code', "Code is already used by another project.")
+			if code_safe != self.values['code'].lower():
+				self._add_error('code', "Code contains illegal characters.")
+			if code_safe.isdigit():
+				self._add_error('code', "Code cannot start with a number.")
+
 	def validate_name(self):
+		"""
+		Project `name` is the readavle version, and can have any types of
+		letters, spaces etc - unlike code, which has much stricter rules.
+		We generally use `code` for the nbame of the prioject root folder.
+		"""
+		# FixMe: Possibly warn about excessive project name length
 		if not self.values['name']:
 			self._add_error('name', "Missing required value 'Name'.")
 
 	def validate_department(self):
 		if not self.values['department']:
 			self._add_error('department', "Missing required value 'Department'.")
-
-	def validate_code(self):
-		if not self.values['code']:
-			self._add_error('code', "Missing required value 'Code'.")
-		else:
-			if str_safe(self.values['code']).lower() in [pr.code for pr in ProjectCache2.all()]:
-				self._add_error('code', "Code is already used by another project.")
-			if str_safe(self.values['code']).lower() != self.values['code'].lower():
-				self._add_error('code', "Code contains illegal characters.")
-			if self.values['code'][0].isdigit():
-				self._add_error('code', "Code cannot start with a number.")
 
 	def validate_year(self):
 		if not self.values.get('year'):

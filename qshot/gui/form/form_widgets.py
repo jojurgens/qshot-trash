@@ -466,8 +466,12 @@ class ThumbnailButton(QtGui.QPushButton):
 			else:
 				path = thumbnail['thumbnail_path']
 			self.setImage(path)
+			self.setText('')
+			self.setFlat(True)
 		else:
-			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
+			self.setImage(qicons.gui.transparent.QIcon)
+			self.setText('Drop thumbnail here')
+			self.setFlat(False)
 
 	def setImage(self, path):
 		self._log.debug('')

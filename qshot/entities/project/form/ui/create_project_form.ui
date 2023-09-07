@@ -698,6 +698,9 @@
               <property name="valueKey" stdset="0">
                <string/>
               </property>
+              <property name="firstEmpty" stdset="0">
+               <bool>true</bool>
+              </property>
              </widget>
             </item>
             <item>
@@ -801,6 +804,9 @@
               </property>
               <property name="valueKey" stdset="0">
                <string/>
+              </property>
+              <property name="firstEmpty" stdset="0">
+               <bool>false</bool>
               </property>
              </widget>
             </item>
@@ -909,6 +915,9 @@
               <property name="valueKey" stdset="0">
                <string/>
               </property>
+              <property name="firstEmpty" stdset="0">
+               <bool>true</bool>
+              </property>
               <item>
                <property name="text">
                 <string/>
@@ -1007,7 +1016,7 @@
                <string notr="true">status</string>
               </property>
               <property name="populateDefaults" stdset="0">
-               <bool>true</bool>
+               <bool>false</bool>
               </property>
               <property name="populateCallable" stdset="0">
                <string>qshot.config.projects.project_statuses</string>
@@ -1017,6 +1026,9 @@
               </property>
               <property name="valueKey" stdset="0">
                <string/>
+              </property>
+              <property name="firstEmpty" stdset="0">
+               <bool>true</bool>
               </property>
               <item>
                <property name="text">
@@ -1180,6 +1192,9 @@
               </property>
               <property name="valueKey" stdset="0">
                <string/>
+              </property>
+              <property name="firstEmpty" stdset="0">
+               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -1370,6 +1385,9 @@
                   <property name="valueKey" stdset="0">
                    <string/>
                   </property>
+                  <property name="defaultValue" stdset="0">
+                   <string>1920x1080</string>
+                  </property>
                  </widget>
                 </item>
                 <item>
@@ -1461,6 +1479,9 @@
                   </property>
                   <property name="valueKey" stdset="0">
                    <string/>
+                  </property>
+                  <property name="defaultValue" stdset="0">
+                   <string>25</string>
                   </property>
                  </widget>
                 </item>

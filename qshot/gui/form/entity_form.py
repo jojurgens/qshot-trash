@@ -106,6 +106,8 @@ class Form(object):
 						lambda fp, w=w: self.droppedThumbnail(w, fp)
 					)
 		self.populateWidgets()
+		# type hinting hacks:
+		self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
 
 	def parent(self):
 		return self._parent
@@ -343,11 +345,9 @@ class FormWidget(qg.QFrame):
 		if hasattr(self.gui, 'titleLabel'):
 			self.gui.titleLabel.setText(values[self._titleColumn])
 
-		if (
-		    'thumbnail' in values
+		if ('thumbnail' in values
 		    and values['thumbnail'] != 'not_extracted'
-		    and hasattr(self.gui, 'thumbnailButton')
-		    ):
+		    and hasattr(self.gui, 'thumbnailButton')):
 			self.gui.thumbnailButton.setThumbnail(values['thumbnail'])
 
 		self._loadingForm = False
@@ -482,7 +482,10 @@ class FormWidget(qg.QFrame):
 				elif self.schema[name]['type']=='Float':
 					values[name] = float(comboValue)
 				else:
-					values[name] = int(comboValue)
+					if comboValue=='':
+						values[name] = None
+					else:
+						values[name] = int(comboValue)
 
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
