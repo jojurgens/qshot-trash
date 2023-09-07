@@ -166,11 +166,22 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
+	def showEditProject(self):
+		from qshot.entities.project.form import edit_project_form
+		app, dialog = edit_project_form.dialog_factory(self.widget)
+		dialog.widget.createdProject.connect(
+			lambda prj: self.entitiesCreated([prj])
+		)
+		dialog.setProject(self.selectedEntities()[0])
+		self.projectDialog = dialog
+		return dialog
+
 	def _qtTest(self):
 		box = self.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
 		self._qtTest_createButton()
+
 def pretty_number(n):
 	"""
 	Converts a number to a nicely formatted string. For example: 6874 => '6,874'."""

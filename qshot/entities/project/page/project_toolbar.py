@@ -26,6 +26,13 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		)
 		self.button_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 
+		self.button_edit = QtGui.QPushButton(self)
+		self.button_edit.setText('Edit Project')
+		self.button_edit.clicked[bool].connect(
+		    lambda: self.signal_command.emit('showEditProject', {})
+		)
+		self.button_edit.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['grey'])
+
 		self.button_open = QtGui.QPushButton(self)
 		self.button_open.setText('Open')
 		self.button_open.clicked[bool].connect(lambda: self.sig_project_toolbar_opendir.emit())
@@ -36,6 +43,8 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.button_open.setFlat(True)
 
 		self.mainLayout.addWidget(self.button_create)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.button_edit)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.button_open)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
