@@ -12,7 +12,7 @@ if __name__=='__main__':
 
 import sys, time
 import datetime as dt
-
+import pprint
 _total_time = time.time()
 
 import qshot
@@ -470,26 +470,12 @@ class QClock(app_core.App):
 	execute_command = message_from_child
 
 	def add_weekview_activity(self, taskgroup, tasks, create_missing_tasks=False):
-		# type: (list[datatypes.TaskGroupDataData], list[datatypes.ActivityPanelTask], bool) -> None
+		# type: (list[datatypes.ActivityPanelTaskGroup], list[datatypes.ActivityPanelTask], bool) -> None
 		"""
 		Assign current user to given taskgroup (activity).
 
 		If `create_missing_tasks` is True, missing studio tasks are created if the
 		given task group is a studio activity. Default is False. Not sure why...
-
-		Returns:
-		- None: No explicit return, but method will usually update `app.context`.
-
-		Notes:
-		- Checks if the task group has ended, and if so, it aborts.
-		- For Qshot TaskGroups, the method checks if tasks are provided; if not, a warning is displayed.
-		- Determines the date to add tasks to. If the context week is the current week,
-		  the tasks are added for today. Otherwise, they are added for Monday of the
-		  active week.
-		- If tasks are not provided and the task group is a studio activity,
-		  missing studio tasks are created.
-		- For each task, a "TaskWork" entry is either fetched or created.
-		- After processing all tasks, the context is refreshed.
 		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
 
@@ -498,17 +484,18 @@ class QClock(app_core.App):
 			return
 
 		# For Qshot TaskGroups, abort if no task specified
+		# FixMe: Maybe auto create those tasks as well - but we'll need to modify
+		#        Activity gui to show missing tasks first
 		if taskgroup[ck.is_qshot] and not tasks:
 			self.show_warning('No tasks selected')
 			return
 
-		# Determine the date to add the tasks to - use current day, or Monday
-		# if user is on a different week
+		# Determine the date to add the TaskWork to.
 		if self.context.week==dt.date.today().isocalendar()[1]:
-			# Context is current week, so just create a TaskWork entry for today
+			# Context.week is current week, so just create a TaskWork entry for today
 			date = dt.date.today()
 		else:
-			# Get the first day of active week
+			# Adding to another week than the current one. Add a TaskWOrk record for Monday in that week
 			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 
@@ -520,9 +507,9 @@ class QClock(app_core.App):
 		if not tasks:
 			# If given TaskGroup is a studio activity (meaning it's not connected
 			# to any production entities asset, sequence etc), we will create the
-			# corresponding studio task if it doesn't exist. For production
-			# activities, QClock only supports adding timelogs to tasks that
-			# already exist, though this may change in the future
+			# corresponding studio task if it doesn't exist.
+			# For production activities, QClock only supports adding timelogs to tasks
+			# that already exist, though this may change in the future
 			tasks = [self._create_missing_studio_tasks(taskgroup, tasks)]
 		else:
 			# ugly hacking neccesitated by ugly column naming - fix later
@@ -536,8 +523,18 @@ class QClock(app_core.App):
 				'user': qshot._entity_hash(self.context.user),
 				'task': qshot._entity_hash(task),
 				'date': date.strftime('%Y-%m-%d'),
-				'taskgroup': taskgroup.tgrp_id
+				'taskgroup': taskgroup.tgrp_id,
+				'taskgroup_id': taskgroup.tgrp_id
 			}
+			try:
+				params['_taskgroup_data'] = {
+						k: taskgroup._data[k] for k in [
+							'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
+						]
+					}
+			except:
+				params['_taskgroup_data'] = 'ERROR'
+
 			# Fetch or create TaskWork entries for given tasks
 			if qshot.REST: # use the intewebz
 				result = qshot._api_request('qclock/find_or_create_taskwork', params)
@@ -545,7 +542,6 @@ class QClock(app_core.App):
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
 
-		import pprint
 
 		pprint.pprint(result)
 		self._log.debug(
