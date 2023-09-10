@@ -221,8 +221,10 @@ class ActivityPanelTaskGroup(sdict):
 	__getitem__ = __getattr__
 
 	def __repr__(self):
-		text = (u'<ActivityPanelTaskGroup {projectname}: {_nfi_category} / {_nfi_name}'
-				u' ({_nfi_number})'.format(**self._data))
+		text = (
+		    u'<ActivityPanelTaskGroup {project_code}: {category} / {label} ({number})'
+		    .format(**self._data)
+		)
 		return text
 
 class TaskGroupDefaultCategory(sdict):

@@ -64,8 +64,8 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		} # type: ignore
 
 		msg = (
-			u"TaskWork save* Find or create TaskWork entry on {date}\n  with task='{task}',"
-			u"\n       entity = '{entity},'\n       user = '{user}'".format(
+			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+			u" entity = '{entity},' user = '{user}'".format(
 			   date = date,
 			   task = (task if isinstance(task, (int, long))
 					   else (qshot._entity_hash(task) if task else 'NA')),
@@ -74,11 +74,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 					   else (user['shortname'] if user else 'NA'))
 			)
 		)
-		try:
-			print(msg)
-		except:
-			pass
-		LOG.info(msg.replace('\n', ' ').replace('\n', ' '))
+		LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
 	except:
 		qshot.report_exception()
 	# ................................................................
@@ -106,13 +102,15 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
+		# NOte that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
 		assert step
+		LOG.info('[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
 			task, task_is_new = task
-			LOG.debug('Created new task %s' % task)
+			LOG.debug('[tw save] Created new task %s' % task)
 	else:
-		LOG.debug('Use existing task %s' % task)
+		LOG.debug('[tw save] Use existing task: %s/%s' % (task.code, task.id))
 
 	if not step:
 		step = task.step
@@ -163,10 +161,10 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		work = work[0]
 		new = False
 		assert work.step==task.step
-		LOG.debug('Found existing entry: %s' % work)
+		LOG.debug('[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
 	else:
 		# Nah, it didn't. Create it
-		groupname, name = _get_taskwork_name(task, entity, user, date)
+		groupname, name = _get_taskwork_name_ANOOZ(task, entity, user, date)
 
 		save_data = {
 			'code':         task.code.replace('_'+task.step, ''),
@@ -190,8 +188,10 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True
-		LOG.debug('Created %s' % work)
-
+		LOG.notice(
+			"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
+			.format(**work.__dict__)
+		)
 	if return_type=='declarative' or commit is False:
 		return work
 	else:

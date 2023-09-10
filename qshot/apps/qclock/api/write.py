@@ -22,9 +22,10 @@ def create_missing_studio_tasks(user_id, # type: int
 	"""
 	Actually creates either studio or project tasks - meaning tasks that
 	aren't linked to any production entities (Asset, Sequence, Shot). This
-	is equuivalent to what we used to call Activities in Qore. Still haven't
+	is equivalent to what we used to call Activities in Qore. Still haven't
 	decided on the naming conventions here.
 	"""
+	LOG.debug('/START create studio tasks')
 	try:
 		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
 			   u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
@@ -72,7 +73,6 @@ def create_missing_studio_tasks(user_id, # type: int
 	if tasks:
 		if len(tasks) > 1:
 			_handle_dupe_task_errors(tasks, error_callback, _debug_ballz)
-
 		taskdata = {
 			'entity_type': 'Task',
 			'id': tasks[0][0],
@@ -80,6 +80,7 @@ def create_missing_studio_tasks(user_id, # type: int
 			'projectname': tasks[0][2],
 			'new': False
 		}
+		LOG.debug('Found existing task: %s ' % taskdata)
 	else:
 		users = User.find(User.id==user_id)
 		args = {
@@ -92,12 +93,15 @@ def create_missing_studio_tasks(user_id, # type: int
 			'link_type'   : 'Qore',
 			#'status'      : 'fin' if taskgroup_ended else 'ip'
 		}
+		LOG.info("Creating new task: '{code}' for {usernames} on project '{projectname}'".format(**args))
 		task = Task(**args)
 		task.add_to_session()
 		task.commit()
+		LOG.info('Created task %i' % task.id)
 		taskdata = qshot._entity_hash(task)
 		taskdata['new'] = True
 
+	LOG.debug('/END create studio tasks')
 	return taskdata
 
 def _handle_dupe_task_errors(tasks, error_callback, _debug_ballz):
@@ -162,9 +166,10 @@ def save_taskworks(what, # type: str
 				   callback=None
 				   ):
 
+	LOG.debug('[tw save] START')
 	try:
 		msg = (
-			u"save_taskworks(what='{what}', user={usr},"
+			u"[tw save] save_taskworks(what='{what}', user={usr},"
 			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
 				usr={'id': user['id'], 'login': user['login']} if user else None,
 				tsk={'id': task['id'], 'login': user['login']} if task else None,
@@ -190,21 +195,28 @@ def save_taskworks(what, # type: str
 									   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
-		LOG.info('*TaskWork save* Set hours=%s on %s' % (value, work))
+		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
 		work.hours = value  # type: ignore
 	else:
-		LOG.info('*TaskWork save* Set comment on %s' % work)
+		LOG.notice('[tw save] Set comment on %s' % work)
 		work.comment = value # type: ignore
+
+	has_id = work.id is not None
 	work.commit()
+	if not has_id:
+		LOG.debug('[tw save] Added and committed new TaskWork %s' % work.id)
+	else:
+		LOG.debug('[tw save] Updated TaskWork %s' % work.id)
 
 	# Prefetch
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
-		'task':qshot._entity_hash(work.task),
+		'task': qshot._entity_hash(work.task),
 		'taskgroup': qshot._entity_hash(work.taskgroup),
 		'project': qshot._entity_hash(work.project),
 		'user': qshot._entity_hash(work.user)
 	})
+	LOG.debug('[tw save] END')
 	return data
 
 if __name__=='__main__':

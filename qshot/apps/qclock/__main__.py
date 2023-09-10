@@ -17,7 +17,7 @@ def _showSplashScreen():
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
-	DEV = True
+	DEV = False
 	sys.argv.extend([
 		'-log_broadcast',
 		'-loglevel', 'INFO',
@@ -51,44 +51,9 @@ if MAC or FAKE_MAC:
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
 qslog.setLevel(loggers.DEBUG)
+
 LOG_FORMAT_TEMPLATE = '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
 
-if not DEV:
-	now = datetime.datetime.now()
-	if 1:
-		# Add logging handlers to write log messages to the console, and to broadcast
-		# them on the network (for use in LogWindow)
-		if '-log_broadcast' in sys.argv:
-			loggers.addSocketHandler(qslog)
-		else:
-			loggers.addStdoutHandler(qslog, format_template=LOG_FORMAT_TEMPLATE)
-
-		# Also write log to a text file
-		if _qshot_bootstrap.MAC:
-			LOGDIR = os.path.join(os.getenv("HOME"), 'logs', 'qclock-3',
-								  now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'))
-		else:
-			LOGDIR = os.path.join(_qshot_bootstrap.PACKAGE_ROOT,
-								  'logs', 'qclock-3', now.strftime('%Y-%m-%d'))
-		if not os.path.exists(LOGDIR):
-			os.makedirs(LOGDIR)
-
-		stdout_file = (LOGDIR + '/%s_output.txt'
-					   % datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
-		print('Writing output to %s' % os.path.normpath(stdout_file))
-		print('-'*100)
-		sys.stdout = open(stdout_file, 'w')
-
-		log_file = (LOGDIR + '/%s_log.txt'
-					% datetime.datetime.now().strftime('%Y-%m-%d__%H.%M.%S'))
-		loggers.addFileHandler(None, log_file,
-							   format_template=LOG_FORMAT_TEMPLATE)
-
-		if not MAC:
-			# Connect to RollBar so all exceptions are logged there
-			from qshot.lib.qdebug import Reporter
-			rollbar = Reporter('qclock')
-			rollbar.attach_rollbar()
 
 def run(splashscreen=_SPLASHSCREEN):
 	import qshot
@@ -107,8 +72,8 @@ def run(splashscreen=_SPLASHSCREEN):
 		parent = None,
 		exec_ = False,
 		show = False,
-		attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
-		report_exceptions = _qshot_bootstrap.ERRORLOGGER,
+		#attach_errorlogger = True,
+		report_exceptions = False,
 	)
 
 	if _SPLASHSCREEN:

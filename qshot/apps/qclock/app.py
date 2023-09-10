@@ -271,7 +271,7 @@ class QClock(app_core.App):
 			assert not data
 
 		self.ctx = self.context
-		msg = u'*context* Set Context `{}` in {:.1f} seconds'.format(
+		msg = u'[context] Set Context `{}` in {:.1f} seconds'.format(
 			self.context, time.time() - tm
 		)
 		self._log.info(msg)
@@ -296,8 +296,8 @@ class QClock(app_core.App):
 		- recent_tasks: Not implemented.
 		- flex_hours: Update current context with flex hours fetched from tidsBanken'.
 		"""
-		LOG.debug(
-			'*context* Refresh Context - tasks: {tasks}, qclock: {qclock_entries},'
+		self._log.debug(
+			'[context] Refresh Context - tasks: {tasks}, qclock: {qclock_entries},'
 			' usrtasks: {user_tasks}, recent:{recent_tasks}'.format(**locals())
 		)
 		tm = time.time()
@@ -312,7 +312,7 @@ class QClock(app_core.App):
 			data['flex_hours'] = flex_hours
 		self.set_context(**data)
 		self._log.debug(
-			'*context* Refreshed context in {:.1f} seconds'.format(time.time() - tm)
+			'[context] Refreshed context in {:.1f} seconds'.format(time.time() - tm)
 		)
 
 	if FLEXHOURS=='inject_context':
@@ -343,7 +343,7 @@ class QClock(app_core.App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		self._log.debug('Received message %s' % action)
+		self._log.debug('[app] Received message %s' % action)
 		if args:
 			assert len(args)==1
 			assert isinstance(args[0], dict)
@@ -481,28 +481,33 @@ class QClock(app_core.App):
 
 		# Abort if the taskgroup has ended
 		if self._check_activity_ended(taskgroup):
+			self._log.debug('Abort creating taskgrouop; activity has ended')
 			return
 
 		# For Qshot TaskGroups, abort if no task specified
 		# FixMe: Maybe auto create those tasks as well - but we'll need to modify
 		#        Activity gui to show missing tasks first
 		if taskgroup[ck.is_qshot] and not tasks:
+			self._log.debug('Abort creating taskgrouop; no Qshot task selected')
 			self.show_warning('No tasks selected')
 			return
 
+		self._log.debug('/START app.add_weekview_activity')
+
 		# Determine the date to add the TaskWork to.
 		if self.context.week==dt.date.today().isocalendar()[1]:
-			# Context.week is current week, so just create a TaskWork entry for today
+			# Context.week is current week, so add a TaskWork entry for today
 			date = dt.date.today()
 		else:
-			# Adding to another week than the current one. Add a TaskWOrk record for Monday in that week
+			# Using another week than the current one, so just add a TaskWork record for Monday in that week
 			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 
-		count = len(tasks)
-		self._log.debug(
-			'Start creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
-		)
+		#count = len(tasks)
+		#self._log.debug(
+		#	'Begin adding/updating %i TaskWork entr%s on %s'
+		#	% (count, 'y' if count==1 else 'ies', date)
+		#)
 
 		if not tasks:
 			# If given TaskGroup is a studio activity (meaning it's not connected
@@ -517,6 +522,7 @@ class QClock(app_core.App):
 
 			_task_ids = [t['tt_id'] for t in tasks]
 			tasks = Task.find(Task.id.in_(_task_ids))
+			LOG.debug('Using tasks %s' % tasks)
 
 		for task in tasks:
 			params = {
@@ -537,16 +543,19 @@ class QClock(app_core.App):
 
 			# Fetch or create TaskWork entries for given tasks
 			if qshot.REST: # use the intewebz
+				self._log.debug('Crate TaskGroup on the internetz')
 				result = qshot._api_request('qclock/find_or_create_taskwork', params)
 			else: # Use direct db connection
+				self._log.debug('Create TaskGroup directly')
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
-
 
 		pprint.pprint(result)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
 		)
+		self._log.debug('/END app.add_weekview_activity')
+
 		self.refresh_context(
 			why=const.ADD_WEEKVIEW_ACTIVITY, qclock_entries=True
 		)
@@ -764,7 +773,7 @@ class CallbackHell(object):
 			raise Exception('Unknown user')
 
 		row = rows[0]
-		self._log.debug(u'*TaskWork save* %s %s %s' % (what, value, daystr))
+		#self._log.debug(u'[tw save] %s changed to %s on %s' % (what, value, daystr))
 
 		# The activity/day we're actually syncing
 		dayEntry = row.qr_days[daystr]  # type: TaskWorkEntry
@@ -772,18 +781,20 @@ class CallbackHell(object):
 
 		if not dayEntry['activity']:
 			# Error if missing TaskGroup
-			self.app.show_error(
-				'This timelog entry has no connected activity. Please tell pipe!'
-			)
+			msg = 'This timelog entry has no connected activity. Please tell pipe!'
+			self.app.show_error(msg)
+			LOG.error('[tw save]' + msg)
 			return
 
 		if dayEntry.tw_status == 'locked':
 			# Show warning message if the timelog entry is locked. NOt actually
 			# implemented yet, I think... FixMe: Check for ended activity
-			self.app.show_warning(
+			msg = (
 				'This timelog entry has been locked.'
 				' Please talk to your line producer if you need to edit it.'
 			)
+			self.app.show_warning(msg)
+			LOG.warn('[tw save]' + msg)
 			return
 
 		# Args that will be passed to QClock api for saving the TaskWork
@@ -805,10 +816,10 @@ class CallbackHell(object):
 
 		if work:
 			# HAPPY
-			LOG.debug('TaskWork save* Saved %i' % work['id'])
+			LOG.debug('[tw save] Saved %i' % work['id'])
 		else:
 			# DISSAPPOINTED
-			LOG.critical('TaskWork save* Not happy... NOT happy at ALL!')
+			LOG.critical('[tw save] Not happy... NOT happy at ALL!')
 			# Show a popup message indicating that something went wrong
 			self.window.showPopup(
 				'Something went wrong...', timeout=3000, parent=self.window.header
@@ -881,7 +892,7 @@ class CallbackHell(object):
 						)
 						return
 					self._log.debug(
-						'TaskWork save* Set %s on %s for %s'
+						'[tw save] Set %s on %s for %s'
 						% (what, daystr.capitalize(), taskweekrow)
 					)
 					if what=='hours':
@@ -1010,7 +1021,7 @@ def show_qclock_window(
 	date = None,    # type: dt.datetime | None
 	week = None,    # type: int | None
 	filters = None, # type: list | dict | None
-	attach_errorlogger = _qshot_bootstrap.ERRORLOGGER,
+	attach_errorlogger = True,
 	report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	exec_ = True,
 	show = True
