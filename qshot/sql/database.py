@@ -219,9 +219,13 @@ class DatabaseConfig(object):
 	def url(self, show_password=False):
 		"""
 		Returns the URL of the database configuration. Leaves out passowrd unless `show_password` is True"""
+		if not self._inited:
+			self._init_database()
 		pw = self.password if show_password else '<password>'
-		return ('mysql://{user}:{pw} {hostname}:{port}/{db_name}'
-				.format(pw=pw, **self.__dict__))
+		return (
+			'mysql://{user}:{pw} {hostname}:{port}/{db_name}'
+			.format(pw=pw, **self.__dict__)
+		)
 
 
 def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):

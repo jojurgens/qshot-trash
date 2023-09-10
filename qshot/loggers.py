@@ -471,13 +471,10 @@ def logLevelMenu(parent):
 
 	return LogLevelMenu(parent)
 
+"""
 import _qshot_bootstrap
 _SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
-if _SIMPLE_ARGS.get('loglevel'):
-	QSHOT_LOGGER.level = _levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
-else:
-	QSHOT_LOGGER.level = _getDefaultLevel()
 
 if _SIMPLE_ARGS.get('logwindow'):
 	# Deal with this later
@@ -491,7 +488,13 @@ if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
 if _SIMPLE_ARGS.get('log_print'):
 	addStdoutHandler()
 
+if _SIMPLE_ARGS.get('loglevel'):
+	QSHOT_LOGGER.level = _levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
+else:
+	QSHOT_LOGGER.level = _getDefaultLevel()
+"""
 
+"""
 def _demo(log, prefix='', echo=True):
 	def log_stuff(log):
 		log.debug('debug message (%i)' %  DEBUG)
@@ -554,3 +557,4 @@ if __name__ == '__main__':
 	_logger0.critical( '_logger0 critical')
 	_logger1.critical( '_logger1 critical')
 
+"""

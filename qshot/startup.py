@@ -272,6 +272,7 @@ def create_default_user(name='', commit=False):
 def get_environment(sys_path=True, minimal=False):
 	import sys
 	import qshot
+	import qshot.api # must have finished importing before we run the rest of this function
 	import sqlalchemy
 	import datetime as dt
 
@@ -310,13 +311,16 @@ def get_environment(sys_path=True, minimal=False):
 	    sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	    syspath               = '    ' + '\n    '.join(sys.path),
 	    syspath2              = syspath2,
-	    mysql_host            = qshot.database_config().url(),
 	    hostname              = _qshot_bootstrap.HOSTNAME,
 	    username              = _qshot_bootstrap.USERNAME,
 	    user                  = '',
 	    qt_binding            = '',
 	    qt_binding_path       = '',
 	)
+	try:
+		data['mysql_host'] = qshot.database_config().url()
+	except:
+		data['mysql_host'] = 'N/A'
 	try:
 		sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
 		from qshot_deploy import __version__ as __deploy_version__ # type: ignore
