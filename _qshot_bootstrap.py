@@ -27,27 +27,9 @@ if not any([x in _hostapp for x in ('python', 'wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
+
 # =============================================================================
-
-_STARTED = datetime.datetime.now()
-PACKAGE_ROOT = os.path.dirname(__file__)
-ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
-_DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
-
-# Nornmally, the Qshot source checkout will exist inside a deploy folder,
-# but it MAY be located somewhere else
-if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
-	_DEPLOY_ROOT = ''
-
-_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
-SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
-ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
-DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
-DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
-PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
-VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
-EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
-
+# Security through stupidity
 MAC = sys.platform=='darwin'
 FAKE_MAC = MAC or 'mac' in __file__
 
@@ -67,11 +49,38 @@ elif FAKE_MAC:
 		USERNAME = ''
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-"""
-if 'dev' in __file__.lower():
-	# Geir Testbruker, gugge, gaga@qvisten.no
-	USERNAME = 'gaga'
-"""
+
+##if 'dev' in __file__.lower():
+##	# Geir Testbruker, gugge, gaga@qvisten.no
+##	USERNAME = 'susanne.tjotta'
+# =============================================================================
+
+_STARTED = datetime.datetime.now()
+# STASJON109-2023-09-08_16.19.49_49.203000
+# STASJON109-1694182807.81
+
+# Unique identifyer for each Qshot session. This is added to log files, RollBar reports
+# and EventLog entries to make it easier to find corresponding entries for each
+SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
+
+PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
+_DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
+
+# Nornmally, the Qshot source checkout will exist inside a deploy folder,
+# but it MAY be located somewhere else
+if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
+	_DEPLOY_ROOT = ''
+
+_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
+SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
+ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
+DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
+DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
+PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
+VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
+EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
