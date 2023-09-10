@@ -1,20 +1,25 @@
 from __future__ import print_function, absolute_import
+import os, sys
 import six
+import traceback
+import logging
+
 try:
 	from .qsix import reload, basestring
 	from . import config
+	from .helpers import simple_traceback
 except:
 	import sys
 	sys.path.append('/Users/jojurgens/Documents/GitHub/qshot')
 	from qshot.qsix import reload, basestring
 	from qshot.lib.qdebug import config
+	from qshot.lib.qdebug.helpers import simple_traceback
 
 __all__ = ['Reporter', 'report_exception', 'report_message', 'import_rollbar']
 
-import os, sys
 
 _PRINT_ERRORS = True
-
+_LOG = logging.getLogger(__name__)
 
 # Store the last part of traceback in REPORTED, so that we can avoid
 # hammering RollBar with the same error thoudands of times within the
@@ -84,13 +89,20 @@ class Reporter(object):
 	def attach_rollbar(self, raise_exceptions=False):
 		if not ENABLE:
 			print('Rollbar disabled, abort attaching')
-		sys.excepthook = lambda *x: self.report_exception(x, print_=True,
-														  raise_exception=raise_exceptions)
+		sys.excepthook = lambda *x: self.report_exception(
+			x, print_=True, raise_exception=raise_exceptions
+		)
 
-	def report_exception(self, exc_info=None, extra_data=None,
-                         request=None, payload_data=None, level=None,
-                         print_=_PRINT_ERRORS, ignore_if_attached=False,
-                         raise_exception = False, force=False):
+	def report_exception(self,
+						 exc_info = None, # type: None | tuple # sys.exc_info()
+						 extra_data = None, # type: dict | None
+                         request = None, # type: dict | None
+						 payload_data = None, # type: dict | None
+						 level = '',
+                         print_ = _PRINT_ERRORS,
+						 ignore_if_attached = False,
+                         raise_exception = False,
+						 force = False):
 		"""
         Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -130,14 +142,28 @@ class Reporter(object):
 		if exc_info is None:
 			exc_info = sys.exc_info()
 
+		#if print_:
+		#	from .error_handling import print_error
+		#	#from .format_traceback import format_traceback
+		#	#print('\n'.join(format_traceback(exc_info[1], show_locals=True)))
+		#	print_error('Reporter.report_rollbar_exception', exc_info)
+		dick_tracy = traceback.format_exception(*exc_info)
 		if print_:
-			from .error_handling import print_error
-			print_error('Reporter.report_rollbar_exception', exc_info)
+			print(
+				'{0}\nCaught exception:\n{1}'.format(
+					'.'*100, '\n'.join(dick_tracy[2:])
+			))
+		#W_LOG.error(
+		#W	'Caught exception: %s\n# %s' % (dick_tracy[-1], '\n# '.join(dick_tracy[2:-1]))
+		#W)
+		_LOG.error(
+			'Caught exception: %s # %s' % (
+				dick_tracy[-1], ' # '.join(simple_traceback()))
+		)
 
 		# Store the last part of traceback in _REPORTED, so that we can avoid
-		# hammering RollBar with the same error thoudands of times within the
-		# same session
-		import traceback
+		# hammering RollBar with the same error thousands of times within the
+		# same session. This can be a problem at times, particularly with QT delegates
 		tb = [x for x in traceback.extract_stack()
 			  if 'wing' not in x[0].lower()
 			  and x[2] not in ('report_message', 'catch_errors_wrapper')]
@@ -148,18 +174,24 @@ class Reporter(object):
 		)
 		REPORTED.setdefault(key, 0)
 		if REPORTED[key] > config.ROLLBAR_MAX_REPORTS:
-			print(
-				'Too many occurrences (%i) of this error in current session.'
-				' It will not be reported to the errorlogging system' % REPORTED[key]
-			)
+			if print_:
+				print(
+					'Too many occurrences (%i) of this error in current session.'
+					' It will not be reported to the errorlogging system' % REPORTED[key]
+				)
+				print('.'*100)
 			return
+
+		if print_:
+			print('.'*100)
 		REPORTED[key] += 1
 
 		payload_data = self._get_extra_data(payload_data) # or should it be extra_data?
 
 		instance = self.rollbar
-		result = instance.report_exc_info(exc_info, request, extra_data,
-										  payload_data, level)
+		result = instance.report_exc_info(
+			exc_info, request, extra_data, payload_data, level
+		)
 
 		if raise_exception:
 			six.reraise(*exc_info)
@@ -315,6 +347,9 @@ def _no_rollbar_fallback(thing=None):
 		_printed_rollbar_disabled_message = True
 	if isinstance(thing, basestring):
 		print('RollBar message: %s' % thing)
+	else:
+		from .error_handling import print_error
+		print_error('Reporter.report_rollbar_exception', thing)
 	#else:
 	#	#import six
 	#	#six.reraise(*sys.exc_info())
