@@ -99,6 +99,17 @@ if __prnt__: tm = _print_time('requests', tm)
 
 from .update import set_column_value, batch_update2, _set_record_value
 
+# Moving project.py to subfolder. Deal with outdated pycs
+#from importlib.util import cache_from_source as _cache_from_source
+_here = os.path.dirname(__file__)
+for _wrong_pyc in (
+	_here + '/project/__init__.py',
+	_here + '/project/__init__.pyc'
+	):
+	if os.path.exists(_wrong_pyc):
+		print('Deleting outdated pyc: %s' % _wrong_pyc)
+		os.remove(_wrong_pyc)
+
 from . import asset
 from . import cache
 from . import gallery

@@ -334,8 +334,9 @@ def unknownUserWarning(parent):
 	    )
 		try:
 			import socket
-			raise Exception('Unknown user: %s on %s'
-							% (qshot.USERNAME, socket.gehostname()))
+			raise Exception(
+				'Unknown user: %s on %s' % (qshot.USERNAME, socket.gethostname())
+			)
 		except:
 			qshot.report_exception()
 

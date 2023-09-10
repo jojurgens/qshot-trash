@@ -139,6 +139,7 @@ class PageConfig(qshot.sdict):
 			if k not in self:
 				self[k] = v
 
+		# ..............................................................................
 		# Apply entity_type specific overrides
 		for k, ent_types in CONFIGS.items():
 			if k not in self:
@@ -147,6 +148,35 @@ class PageConfig(qshot.sdict):
 					self[k] = self.page_type in ent_types
 				else:
 					self[k] = override
+
+		# Repeat the above, just so that type hinting and autocomplete works better.
+		# Will refactor this eventualy
+		self.auto_load                   = self.auto_load                   # type: bool
+		self.grid_acceptDrop             = self.grid_acceptDrop             # type: bool
+		self.grid_acceptEntityDrop       = self.grid_acceptEntityDrop       # type: bool
+		self.grid_enableDrag             = self.grid_enableDrag             # type: bool
+		self.grid_thumbnailRatio         = self.grid_thumbnailRatio         # type: bool
+		self.has_add_entity              = self.has_add_entity              # type: bool
+		self.has_editMenu                = self.has_editMenu                # type: bool
+		self.has_edit_entity             = self.has_edit_entity             # type: bool
+		self.has_movie                   = self.has_movie                   # type: bool
+		self.has_notes                   = self.has_notes                   # type: bool
+		self.has_open_dir                = self.has_open_dir                # type: bool
+		self.has_retire                  = self.has_retire                  # type: bool
+		self.has_sidebar                 = self.has_sidebar                 # type: bool
+		self.has_subtabs                 = self.has_subtabs                 # type: bool
+		self.has_tabs                    = self.has_tabs                    # type: bool
+		self.has_text_search             = self.has_text_search             # type: bool
+		self.page_without_filters        = self.page_without_filters        # type: bool
+		self.show_all_when_no_filters    = self.show_all_when_no_filters    # type: bool
+		self.subtabs_explorer            = self.subtabs_explorer            # type: bool
+		self.subtabs_gallery             = self.subtabs_gallery             # type: bool
+		self.subtabs_info                = self.subtabs_info                # type: bool
+		self.subtabs_linked_asset_shot   = self.subtabs_linked_asset_shot   # type: bool
+		self.subtabs_tasks               = self.subtabs_tasks               # type: bool
+		self.subtabs_versions            = self.subtabs_versions            # type: bool
+		self.subtabs_work                = self.subtabs_work                # type: bool
+		# ..............................................................................
 
 		for k, v in self._defaultValues.items():
 			if k not in self:

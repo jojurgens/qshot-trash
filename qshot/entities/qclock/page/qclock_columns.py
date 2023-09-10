@@ -62,24 +62,40 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			DayColumn('sat'),
 			DayColumn('sun'),
 
-			('total',                 'Total',          'funkyfloat', False,   {'dataSetter': self._sumRow,
-		                                                                       	'cellDelegateClass': DayDelegate}),
+			('total',                       'Total',           'funkyfloat', False,   {'dataSetter': self._sumRow,
+		                                                                            	'cellDelegateClass': DayDelegate}),
 
-			('id',                    '',                'id',        False,    audit),
-			('source',                ' ',               'str',       False,   {'hidden': True}),
-			('qr_project_name',       'FM Project',      'str',       False,   debug),
-			('qr_projectname',        'QS Project',      'str',       False,   debug),
-			('qr_taskgroup_category', 'Task\nCategory',  'str',       False,   {'hidden': True}),
-			('qr_taskgroup_label',    'Task\nGroup',     'str',       False,   debug),
-			('qr_name',               'Name',            'str',       False,   debug),
-			('qr_week',               'Week',            'int',       False,   debug),
-			('qr_fetched',            'Fetched',         'datetime',  False,   debug),
-			('qr_asset_type',         'Asset Type',      'str',       False,    {'hidden': True}),
+			('id',                          '',                   'id',       False,    audit),
+			('source',                      ' ',                  'str',      False,   {'hidden': True}),
+			('qr_project_name',             'FM Project',         'str',      False,   debug),
+			('qr_projectname',              'QS Project',         'str',      False,   debug),
+##			('qr_taskgroup_category',       'Task\nCategory',     'str',      False,   {'hidden': True}),
+			('qr_taskgroup_label',          'Task\nGroup',        'str',      False,   debug),
+			('qr_name',                     'Name',               'str',      False,   debug),
+			('qr_week',                     'Week',               'int',      False,   debug),
+			('qr_fetched',                  'Fetched',            'datetime', False,   debug),
+			('qr_asset_type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
-			('qr_number',             'Nfi Number',          'int',   False,   {'hidden': True}),
-			('qr_data_type',          'Type',                'str',   False,   {'columnGroup': 'Auditing', 'hidden': True}),
-			('code',                  'SortColumn',          'str',   False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
+			('qr_number',                   'Nfi Number',         'int',      False,   {'hidden': True}),
+			('qr_data_type',                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+			('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
+
+		    ('qr_task_status',              'Task\nStatus',       'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_usernames',           'Task\nUser',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_code',                'Task\nCode',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_retired',             'Task\nRetired',      'bool',     False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_step',                'Task\nStep',         'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_id',                  'Task\nId',           'int',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_task_link_type',           'Task\nLinkType',     'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
+		    ('qr_taskgroup_category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    ('qr_taskgroup_category_number','Activity\nCat Num',  'str',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    ('qr_taskgroup_ended',          'Activity\nEnded',    'bool',     False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    ('qr_taskgroup_id',             'Activity\nId',       'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    ('qr_taskgroup_label2',         'Activity\nLabel',    'str',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+		    ('qr_taskgroup_number',         'Activity\nNumber',   'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
+
+
 		]
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):

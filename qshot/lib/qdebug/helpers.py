@@ -98,8 +98,12 @@ def simple_traceback(print_=False, full_path=True):
 	tb = [x for x in traceback.extract_stack()
           if ('Wing' not in x[0]
 	          and 'wingide' not in x[0]
-	          and x[2] not in ('simple_traceback', '_print_error',
-	                           'report_message', 'catch_errors_wrapper'))]
+			  and 'reporter.py' not in x[0]
+			  and 'error_handling.py' not in x[0]
+	          and x[2] not in (
+				  'simple_traceback', '_print_error', 'report_message', 'catch_errors_wrapper'
+			  ))
+		  ]
 	simpletrace = []
 	for x in tb: # x = tb[0]
 		if not full_path:

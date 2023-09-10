@@ -163,28 +163,19 @@ class ShinyNewGui(TaskWorkFrame):
 			#self.grid.signal_gridSelectionChanged.connect(self.gridSelectionChanged2)
 
 	from qshot.entities.qclock.page.qclock_page import Page as _pageClass
-	def buildPage(self, app):
+	def buildPage(self, app): # type: (QClock) -> None
 		super(ShinyNewGui, self).buildPage(app)
 		self.grid.setGroupingNEW('qr_data_type')
 		self.mainLayout.addWidget(SummaryWidget(self))
 
 	def _addPageToLayout(self):
-##		self.splitter = QtGui.QSplitter(self)
 		self.innerLayout.addWidget(self.page.widget)
-##		self.splitter.addWidget(self.page.widget)
-##		self.splitter.addWidget(QtGui.QPushButton('skdjsksjd'))
-##		self.innerLayout.addWidget(self.grid.VIEW)
 
 		# Some stupid page arg bug - fix later
-##		if self.page.gui.rightPane:
 		self.page.gui.rightPane.show()
 
 		if self._hideToolBar:
 			self.toggleToolbar(hide=True)
-
-	#def contextChanged(self, context):
-	#	self.page.pageGrid.LOADER.fillGrid(context.qclock_entries,
-	#									   selectRowsAfterLoad=False)
 
 	def propsChanged(self, props):
 		LOG.debug("[context] propsChanged: '%s' (%s)" % (self.objectName(), self))
@@ -196,7 +187,7 @@ class ShinyNewGui(TaskWorkFrame):
 		pass
 
 	def _modelDataEdited(self, data):
-		app = qshot.get_app(self)
+		app = qshot.get_app(self) # type: QClock
 		app.message_from_child(const.EDIT_WEEKVIEW, data)
 
 	if SHOW_COMMENT_POPUP:
@@ -206,9 +197,6 @@ class ShinyNewGui(TaskWorkFrame):
 		def hidePopups(self):
 			self.editorPopup.hide()
 			self.bubblePopup.hide()
-
-	#def gridSelectionChanged2(self, data):
-	#	self.hidePopups()
 
 
 class Grid(gr.PageGrid):
