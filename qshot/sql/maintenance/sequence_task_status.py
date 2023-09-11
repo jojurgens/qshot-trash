@@ -151,13 +151,15 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			changelist_entry = {}
 			for k, new_value in VALUES.items():
 				old_value = getattr(seqtask, k)
+				if k=='_metadata' and old_value:
+					old_value = sqh.json_decode(old_value)
 
 				if old_value != new_value:
 					if k in ['status', 'usernames']:
 						_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 
 					if not dry_run:
-						setattr(seqtask, k, new_value)
+						seqtask.setattr(k, new_value)
 					changelist_entry[k] = (old_value, new_value)
 				del(k,old_value,new_value)
 
@@ -211,8 +213,8 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
 		"""
 
+		if seq.status != 'omt' and seq.status != seq_status:
 		if not dry_run:
-			if seq.status!='omt':
 				seq.setattr('status', seq_status)
 				changed_seq_status = True
 
