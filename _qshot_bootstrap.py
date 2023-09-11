@@ -434,7 +434,7 @@ if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOU
 # =============================================================================
 # Various vars
 _executable = sys.executable.lower()
-ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or getattr(sys, 'FOFFFFF')
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FOFFFFF')
 del _executable
 
 # =============================================================================
