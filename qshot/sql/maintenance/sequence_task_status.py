@@ -60,11 +60,13 @@ def find_tasks(projectname, seqname=None):
 CHANGES = {}
 CHANGE_SEQSTATUS = {}
 def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
+	if dry_run:
+		print('Running with dry_run=True. No changes will be saved')
 	if not TASKS:
 		print('Warning: No tasks')
 		return
 
-	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks
+	_ptable = pretty.PrettyTable(["Task code", "Column", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks
 	_debug_data = []
 	changed_seq_status = False
 
@@ -148,15 +150,16 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			_debug_data[-1]['seq_task'] = seqtask
 			del(step_code, seq_stepdata)
 
+
 			changelist_entry = {}
 			for k, new_value in VALUES.items():
 				old_value = getattr(seqtask, k)
 				if k=='_metadata' and old_value:
 					old_value = sqh.json_decode(old_value)
 
-				if old_value != new_value:
-					if k in ['status', 'usernames']:
-						_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+				if old_value != new_value: # print('%s\n%s' % (old_value, new_value))
+					if k in ['status', 'usernames', 'bid_days']:
+						_ptable.add_row([seqtask.code, k, old_value, new_value])
 
 					if not dry_run:
 						seqtask.setattr(k, new_value)
@@ -219,7 +222,26 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 				changed_seq_status = True
 
 	if CHANGES:
+		print('Changes:')
 		print(_ptable)
+
+		print('\nChange summary:')
+		table2 = pretty.PrettyTable(["Seq", "Step", "User", "Status", "Bid"])
+		for taskname in sorted(CHANGES):
+			entry = CHANGES[taskname]
+			if any([
+				entry.get(k) is not None
+				for k in ('bid_days', 'usernames', 'status')
+				]):
+				table2.add_row([
+					entry['__code'].split('_')[0],
+					'_'.join(entry['__code'].split('_')[1:]),
+					entry.get('usernames') or '',
+					entry.get('status') or '',
+					entry.get('bid_days') or '',
+				])
+		print(table2)
+
 
 	if (CHANGES or changed_seq_status) and commit and not dry_run:
 		api.batch_update2(list(CHANGES.values()))
