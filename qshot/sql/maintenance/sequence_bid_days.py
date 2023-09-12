@@ -66,11 +66,20 @@ def update_bid_days(project, sequences=None, update_seq_lengths=True, commit=Tru
 
 	do_final_piff_paff(project, changes, commit, tm)
 
+from qshot.lib.prettytable import PrettyTable
 
 def set_seq_bid(i, seq, changes):
 	# All shots on sequence, excluding omitted ones and those that have no length
-	seqshots = [s for s in seq.shots
-				if s.cut_duration > 0 and s.status!='omt']
+	seqshots = []
+	skip_omitted = []
+	skip_nolength = []
+	for s in seq.shots:
+		if s.cut_duration in (None, 0):
+			skip_nolength.append(s.code)
+		elif s.status=='omy':
+			skip_omitted.append(s.code)
+		else:
+			seqshots.append(s)
 
 	# Find the anim task on the seq, or create it
 	seq_animtasks = m.Task.find(m.Task.sequence_id==seq.id,
@@ -91,29 +100,86 @@ def set_seq_bid(i, seq, changes):
 			  % (seq.project.code, qshot.constants.FPS_DEFAULT))
 		fps = qshot.constants.FPS_DEFAULT
 
+
 	# Calculate length of (shots / fps) / sec per day
 	# Sec per day is set by line producer or supe on each shot in Qshot
-	shot_bid_days = [(s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
-					 for s in seqshots]
-
+	shot_bid_days = [
+		(s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+		for s in seqshots
+	]
 	# The combined value gives us the bid day value that we'll set on the seq
-	bid_days = sum(shot_bid_days)
+	seq_bid_days = sum(shot_bid_days)
+
+
+	if 1:
+		if 1:
+			table_columns = ['name', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
+			TABLE = PrettyTable(table_columns)
+			for c in table_columns:
+				TABLE.align[c] = 'r'
+
+			for s in seqshots:
+				result = (s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+				booger = {
+					'name':        s.code,
+					'length':      s.cut_duration,
+					'seconds':     round(s.cut_duration / fps, 3),
+					'sec/day':     s.sec_per_day or ANIM_SEC_PER_DAY,
+					'calculation': (
+						'({cut} / {fps}) / {sec_per_day}'.format(
+							cut = s.cut_duration,
+							fps = fps,
+							sec_per_day = (s.sec_per_day or ANIM_SEC_PER_DAY),
+						)
+					),
+					'result': '{:.3f}'.format(result),
+				}
+				#print(
+				#	'{name}: length: {length} - \t'
+				#	'length/fps: {seconds}- \t'
+				#	'length/fps/sec_perday ({calculation}\t = {result}'.format(**booger)
+				#)
+				TABLE.add_row([booger[c] for c in table_columns])
+
+			TABLE.add_row([
+				'',
+				'{} fr'.format(sum([s.cut_duration for s in seqshots])), # length
+				'{:.3} sec'.format(
+					sum([s.cut_duration / fps for s in seqshots])
+					), # length / fps
+				'',
+				'',
+				'{:.3f} days'.format(seq_bid_days)
+			])
+			print('Sequence bid days:')
+			print(TABLE)
+			if skip_nolength:
+				print('Skipped shots with no length: ' % ', '.join(skip_nolength))
+			if skip_omitted:
+				print('Skipped shots with status Omit: ' % ', '.join(skip_omitted))
+
+			if round(seq_bid_days, 3) != round(task.bid_days or 0, 3):
+				print('Change bid days on %s from %s to %s' % (
+					task.code, task.bid_days, seq_bid_days
+				))
+			else:
+				print('No change to bid days on %s (%s)' % (task.code, task.bid_days))
 
 	#if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
 
 	#if not task.bid_days or round(bid_days, 4) != round(task.bid_days, 4):
-	if not very_equal(task.bid_days, bid_days):
+	if not very_equal(task.bid_days, seq_bid_days):
 		msg = (
 			'Anim: Change bid days on sequence/{task_code}'
 			' from {initial_bid_days:.4f} to {final_bid_days:.4f}'
 			).format(
 				task_code=task.code,
 				initial_bid_days=(task.bid_days or 0),
-				final_bid_days=bid_days)
+				final_bid_days=seq_bid_days)
 		print(CYAN + msg)
 		changes.append(msg)
 		LOG.info(msg)
-		_set_value(task, 'bid_days', bid_days)
+		_set_value(task, 'bid_days', seq_bid_days)
 
 	elif task.bid_days is None:
 		changes.append('Set bid_days to 0 on sequence/%s' % task)
@@ -238,6 +304,15 @@ def very_equal(first, second, treshold=0.001):
 	diff = (first or 0) - (second or 0)
 	return diff > (treshold * -1) and diff < treshold
 
+
 if __name__=='__main__':
-	update_bid_days(sys.argv[1])
-	print('Done')
+	import _qshot_bootstrap
+	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
+	parser.add_argument('-project', type=str.lower)
+	parser.add_argument('-seqs', type=str.lower, default='')
+	args = parser.parse_args()
+
+	if not args.project:
+		raise Exception('-project arg missing')
+
+	update_bid_days(args.project, [x.strip() for x in args.seqs.split(',')])
