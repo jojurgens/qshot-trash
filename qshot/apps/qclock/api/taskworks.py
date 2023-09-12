@@ -257,7 +257,7 @@ def _fetch_qs_hours(user_id = None, # type int | long
 		else:
 			printable_query = \
 				queries.TASKWORK_QUERY.replace(':start_date', "'%s'" % dates[0])\
-					                  .replace(':end_date', "'%s'" % dates[1])\
+					                  .replace(':end_date', "'%s'" % dates[-1])\
 					                  .replace(':user_id', "'%s'" % user_id)
 
 		for row in response:

@@ -37,9 +37,15 @@ class DebigWidget(QtGui.QWidget):
 		data['qr_task'] = qshot._entity_hash(data['qr_task'])
 		data['TASKGROUP'] = data.pop('qr_taskgroup')
 
+		# and then some
+		data2 = {}
+		for k, v in data.items():
+			data2[k.replace('qr_', '')] = v
+
+
 		import pprint
 		text = '%s\n%s\n%s' % (
-			pprint.pformat(data).replace("u'", "'").replace('L,', ',').replace('\t', '    '),
+			pprint.pformat(data2).replace("u'", "'").replace('L,', ',').replace('\t', '    '),
 			'*' * 50,
 			sql_query.replace('`', '')
 		)
@@ -81,7 +87,7 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 
-	if qclock_config.QCLOCK_DEV:
+	if 1 or qclock_config.QCLOCK_DEV:
 		_config_overrides['pageConfig2017']['side_tabs'].append(
 			('Debug', {
 				'class': DebigWidget,

@@ -56,11 +56,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('username',            '',                     'str',      False,  {'textColor': Color2('#FED8B1')}),
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'textColor': Color2('#FFFFE0')}),
-            ('fm',                  '',                     'int',      False,  {'hidden': True}),
+            #('fm',                  '',                     'int',      False,  {'hidden': True}),
             task_columns.TaskStepColumn(gridConfig=gridConfig),
-            ('status',              'Sync Status',          'str',      True,   {'hidden': True}),
-            ('sync_status',              'Sync Status2',          'str',      True,   {'hidden': True}),
-            ('sync_errors',              '',          'str',      True,   {'hidden': True}),
+            #('status',              'Sync Status',          'str',      True,   {'hidden': True}),
+            ('sync_status',              'Sync\nStatus',     'str',      True,   {'hidden': True}),
+            ('sync_errors',              'Sync\nErrors',     'str',      True,   {'hidden': True}),
 
 
             ('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
@@ -92,7 +92,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
             ('tw_project',          '',                     'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('#BAA793')}),
             ('tw_project_id',       '',                     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('#BAA793')}),
-            ('stupidError',         'Stupid Errors',        'str',      False,   {'columnGroup': 'Auditing', 'hidden': False, 'textColor': Color2('pink')}),
+            ('stupidError',         'Stupid\nErrors',       'str',      False,   {'columnGroup': 'Auditing', 'hidden': False, 'textColor': Color2('pink')}),
             ('comment',             '',                     'str',      True,    {}),
         ]
 
