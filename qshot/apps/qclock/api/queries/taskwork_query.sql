@@ -10,6 +10,8 @@ SELECT
 	TaskGroupDefault.number AS "taskgroup.number",
 	TaskGroup.id            AS "taskgroup.id",
 	TaskGroup.ended         AS "taskgroup.ended",
+	TaskGroup.project_id    AS "taskgroup.project_id",
+	TaskGroup.projectname   AS "taskgroup.project",
 	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
 	TaskWork.created_by_str,
@@ -26,6 +28,8 @@ SELECT
 	TaskWork._metadata,
 	TaskWork.sync_status,
 	TaskWork.sync_errors,
+	TaskWork.projectname as "tw_project",
+	TaskWork.project_id  as "tw_project_id",
 
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",
@@ -48,6 +52,8 @@ SELECT
 	Task.status        AS "task.status",
 	Task.link_type     AS "task.link_type",
 	Task.usernames     AS "task.usernames",
+	Task.projectname   AS "task.project",
+	Task.project_id    AS "task.project_id",
 
 	Sequence.id        AS "sequence.id",
 	Sequence.code      AS "sequence.code",

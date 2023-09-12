@@ -103,7 +103,7 @@ class BoxState(qshot.sdict):
 			self.start_date = dt.date(today.year, 1, 1)
 			self.end_date = today
 		else:
-			items = ('January', 'February', 'March', 'April', 'May', 'June', 'July')
+			items = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')
 			month = items.index(what)+1
 			self.start_date = dt.date(today.year, month, 1)
 			last_in_month = calendar.monthrange(today.year, month)[-1]

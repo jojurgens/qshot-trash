@@ -129,6 +129,8 @@ class QClockRow(sdict): # qr
 		self.qr_task_step                   = data['tw_task']['step']
 		self.qr_task_id                     = data['tw_task']['id']
 		self.qr_task_link_type              = data['tw_task']['link_type']
+		self.qr_task_project                = data['tw_task']['project']
+		self.qr_task_project_id             = data['tw_task']['project_id']
 
 		self.qr_taskgroup_category           = data['tw_taskgroup']['category']
 		self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
@@ -136,6 +138,8 @@ class QClockRow(sdict): # qr
 		self.qr_taskgroup_id                 = data['tw_taskgroup']['id']
 		self.qr_taskgroup_label2             = data['tw_taskgroup']['label']
 		self.qr_taskgroup_number             = data['tw_taskgroup']['number']
+		self.qr_taskgroup_project            = data['tw_taskgroup']['project']
+		self.qr_taskgroup_project_id         = data['tw_taskgroup']['project_id']
 
 
 		#for k in data.tw_task.keys():
