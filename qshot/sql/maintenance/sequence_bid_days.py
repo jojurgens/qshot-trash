@@ -183,12 +183,13 @@ def copy_seq_to_shot(projectname, commit=True):
 	shots = seqs.shots
 	seq_tasks = seqs.tasks # prefetch
 	shot_tasks = shots.tasks
+	anim_layout_tasks = [t for t in shot_tasks if t.step in ('layout', 'anim')]
 
 	def compare_float(a, b, rounding=ROUND):
 		if a is None or b is None or round(a, rounding) != round(b, rounding):
 			return True
 	UPDATES = []
-	for shottask in shot_tasks: # shottask = shot_task[0]
+	for shottask in anim_layout_tasks: # shottask = shot_task[0]
 		# find task on parent seq with same step as current shot task
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
