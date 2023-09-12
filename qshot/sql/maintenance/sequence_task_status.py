@@ -3,7 +3,7 @@
 
 from __future__ import print_function, division
 import time
-
+print(__file__)
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import os,sys,imp
@@ -118,14 +118,13 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 			"""
 			seq_stepdata = seqtasks_all[step_code]
 
-##			def _get_values(seq_stepdata, step_code, _debug_data):
 			VALUES = {
-		        # all users that have worked on any step-tasks in seq
-		        'usernames': _get_usernames(seq_stepdata),
-		        'bid_days':  seq_stepdata['_bid_days'],
-		        '_seqname': seq.code,
-		        '_step': seq.code,
-		    }
+				# all users that have worked on any step-tasks in seq
+				'usernames': _get_usernames(seq_stepdata),
+				'bid_days':  seq_stepdata['_bid_days'],
+				'_seqname': seq.code,
+				'_step': seq.code,
+			}
 			if step_code=='editorial':
 				VALUES['usernames'] = ''
 
@@ -136,39 +135,37 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 			# this is where the main magic happens:
 			status_count, status_sorted, lowest_status = get_seqtask_data(seq_stepdata)
 			_debug_data.append({
-		        'lowest_shot_status': lowest_status,
-		        'seqname':            seq_stepdata['_seq'].code,
-		        'step':               step_code,
-		        'shot_statuses':     [x[0].code for x in seq_stepdata['status']]
-		    })
+				'lowest_shot_status': lowest_status,
+				'seqname':            seq_stepdata['_seq'].code,
+				'step':               step_code,
+				'shot_statuses':     [x[0].code for x in seq_stepdata['status']]
+			})
 
 			start_date, due_date = start_due_shit(seq_stepdata, status_count)
 			VALUES.update({
-		        'start_date': start_date['first'],
-		        'due_date':   due_date['first'],
-		        'status':     lowest_status,
-		        '_metadata':  status_sorted # Task._metadata
-		        })
+				'start_date': start_date['first'],
+				'due_date':   due_date['first'],
+				'status':     lowest_status,
+				'_metadata':  status_sorted # Task._metadata
+			})
 
-##			VALUES = _get_values(seq_stepdata, step_code)
-##			# .............................................................
-##			def get_seqtask(seq_stepdata, _debug_data):
+
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
 			seqtask = [x for x in seq_stepdata['_seq'].tasks if x.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
-				# No task exists on seq for this step yet, so create it
-				# unless the seq itself is set to Omit, in wich case we'll just skip it
-				if not all_shot_statuses or all([st=='omt' for st in all_shot_statuses]):
+				# No task exists on seq for this step yet, so create it, as long as shots
+				#  belonging to seq have corresponding tasks
+				# FIXME: Shouldnt all_shot_statuses be only for current step?
+				if not seq_stepdata['_tasks'] or DRY_RUN:
 					continue
 				seqtask = api._create_task(seq, step_code, commit=True)
 				print('CREATE TASK %s %s' % (seqname, step_code))
 			_debug_data[-1]['seq_task'] = seqtask
 			del(step_code, seq_stepdata)
-##			seqtask = get_seqtask(seq_stepdata, _debug_data)
-##			# .............................................................
+
 
 
 			changelist_entry = {}
@@ -176,6 +173,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 				if k in ('_seqname', '_step'):
 					continue
 				old_value = getattr(seqtask, k)
+
 				if k == 'bid_days':
 					old_value = round(old_value or 0, ROUND)
 					new_value = round(new_value or 0, ROUND)
@@ -184,8 +182,13 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 						# ignore tiny rounding differences
 						continue
 
-				if k=='_metadata' and old_value:
-					old_value = sqh.json_decode(old_value)
+				if k=='_metadata':
+					if old_value:
+						old_value = sqh.json_decode(old_value)
+						old_value = sorted(old_value)
+					if new_value:
+						new_value = sorted(new_value)
+
 
 				if (old_value, new_value) == (0.0, None):
 					continue
