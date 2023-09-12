@@ -79,7 +79,7 @@ TaskWork.step,
 	#Project.due_date   AS "project.due_date",
 
 	User.id          AS "user.id",
-	#User.tb          AS "user.tb",
+	User.tb          AS "user.tb",
 	User.shortname   AS "user.shortname"
 
 FROM TaskWork
