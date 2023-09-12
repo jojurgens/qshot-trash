@@ -17,67 +17,6 @@ LOG = loggers.getLogger(__name__)
 
 TASKWORK_QUERY = Path(Path(__file__).parent, 'taskwork_query.sql').read().strip()
 
-def _megaquery_sqla_test():
-	from sqlalchemy import func
-	from qshot.sql.model import (Project, User, TaskGroupDefault, TaskGroup, TaskWork,
-								 Task, Asset, Sequence)
-
-	def get_columns(table, columnnames, label=False):
-		columns = []
-		for col in columnnames:
-			attribute = getattr(table, col)
-			if label:
-				attribute = attribute.label(table.__tablename__.lower() + '.category')
-			columns.append(attribute)
-		return columns
-
-	columns = [
-		func.if_(func.length(TaskGroup.c.category) > 0,
-				 TaskGroup.c.category,
-				 TaskGroup.c.category_label
-				 ).label('taskgroup.category'),
-		func.if_(func.length(TaskGroup.c.label) > 0,
-				 TaskGroup.c.label,
-				 TaskGroup.c.label
-				 ).label('taskgroup.label'),
-		TaskGroupDefault.number.label('taskgroup.number')
-	]
-	columns.extend(
-		get_columns(TaskGroup, ('number', 'id', 'start_date', 'end_date', 'ended'), False) + \
-		get_columns(TaskWork, ('created_by_str', 'taskgroup_id', 'id', 'code',
-							   'name', 'date', 'username', 'step', 'hours',
-							   'comment', '_metadata'), False) + \
-		get_columns(Project, ('id', 'code', 'name', 'tb', 'fm',
-							  'start_date', 'due_date'), True) + \
-		get_columns(Project, ('id', '_thumbnail', 'code', 'step', 'retired',
-							  'status', 'bid_days', 'days_adjust', 'worked',
-							  'remaining', 'link_type'), True) + \
-		get_columns(User, ('id', 'tb', 'shortname'), True) + \
-		get_columns(Sequence, ('id', 'code'), True) + \
-		get_columns(Asset, ('id', 'code'), True)
-	)
-
-
-	# Build the query
-	query = (
-		TaskWork.query(*columns) \
-		.outerjoin(Project, TaskWork.project_id == Project.id)
-		.outerjoin(User, TaskWork.user_id == User.id)
-		.outerjoin(Task, TaskWork.task_id == Task.id)
-		.outerjoin(Sequence, Task.sequence_id == Sequence.id)
-		.outerjoin(Asset, Task.asset_id == Asset.id)
-		.outerjoin(TaskGroup, TaskWork.taskgroup_id == TaskGroup.id)
-		.outerjoin(TaskGroupDefault, TaskGroup.taskgroupdefault_id == TaskGroupDefault.id)
-		.filter(TaskWork.retired == False,
-				Task.retired == False,
-				TaskWork.date >= start_date,
-				TaskWork.date <= end_date,
-				User.id == user_id)
-		.group_by(TaskWork.id)
-		.order_by(TaskWork.code.desc())
-	)
-
-
 if qshot.database_config().sqlite:
 	TASKWORK_QUERY  = TASKWORK_QUERY.replace('IF', 'IIF')
 
@@ -156,6 +95,20 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		if row['task.thumbnail']:
 			row['task.thumbnail'] = \
 				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'], minimal=True)
+		if not row['taskgroup.project_id']:
+			row['stupidError'] = 'No project on Activity'
+		elif row['taskgroup.project_id'] != row['tw_project_id']:
+			row['stupidError'] = 'Wrong project on Activity'
+		elif not row['task.project_id']:
+			row['stupidError'] = 'No project on Task'
+		elif row['task.project_id'] != row['tw_project_id']:
+			row['stupidError'] = 'Wrong project on Task'
+		else:
+			row['stupidError'] = ''
+
+		if row['date']:
+			row['year']  = row['date'].year
+			row['month'] = row['date'].month
 
 	if return_query:
 		return querystr, result

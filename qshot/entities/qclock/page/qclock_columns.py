@@ -154,9 +154,15 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		else:
 			html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
 
+		if not data.qr_task_project == data.qr_taskgroup_project == data.qr_projectname:
+			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
+		else:
+			messages = ''
+
 		html = html_tpl.format(
 			prname          = data.qr_project_name,
 			taskgroup_label = data.qr_taskgroup_label,
+		    messages        = messages,
 			headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
 			textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
 			**data
