@@ -8,7 +8,7 @@ SHOW_QSHOT_ACTIVITIES = True
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Work'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskWork)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskWork)')
 
 	def _boxConfig2018(self):
 		fmHours = qore_readers.get_hours(qshot_activities=SHOW_QSHOT_ACTIVITIES)

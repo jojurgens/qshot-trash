@@ -15,7 +15,7 @@ PROJECTCACHE = api.cache.ProjectCache()
 
 class QueryThread(QtCore.QThread):
 	gotResult = QtCore.Signal(list)
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.QueryThread')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.QueryThread')
 
 	def __init__(self, parent, query_string):
 		super(QueryThread, self).__init__(parent)
@@ -32,7 +32,7 @@ class QueryThread(QtCore.QThread):
 
 
 class BoxLoader(QtCore.QObject):
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.BoxLoader')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.BoxLoader')
 	gotData = QtCore.Signal(list)
 
 	def __init__(self, parent, what, taskSidebarGuiValues,

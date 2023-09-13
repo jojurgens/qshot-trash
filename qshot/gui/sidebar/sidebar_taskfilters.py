@@ -31,7 +31,7 @@ class UsersPerStepThread(NoCrashThread):
 class TaskFilters(QtGui.QWidget):
 	taskFiltersChanged = QtCore.pyqtSignal()
 
-	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilters')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskFilters')
 
 	def __init__(self, parent, entity_type, steps, project='',
 	             useBoringCombo=False, lazy=False, objectName='', appPrefsPassToBox=None):
@@ -233,7 +233,7 @@ class _ClearButton(QtGui.QPushButton):
 
 
 class TaskFilterRow(QtGui.QWidget):
-	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilterRow')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskFilterRow')
 	taskFilterRowChanged = QtCore.pyqtSignal() # decrepating
 
 	def __init__(self, parent, entity_type, step, projectname, users,
@@ -404,7 +404,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
-	_log = loggers.getLogger('qshot.SIDEBAR.TaskStatusCombo')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskStatusCombo')
 
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)

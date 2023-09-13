@@ -41,7 +41,7 @@ _debugButtons = False
 _moreDebugButtons = False
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
-    'button_logwindow':  _debugButtons,
+    'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _debugButtons,
     'button_reload':     _moreDebugButtons,
     'button_restart':    _moreDebugButtons,

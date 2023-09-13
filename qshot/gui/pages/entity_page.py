@@ -40,7 +40,6 @@ from qshot import loggers
 # RENAME _pageSelectedEntities
 # MOVE selectRows
 class LoadManager(object):
-	_log    = loggers.getLogger(__name__+'.LoadManager')
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
 	LOADS = {}
 
@@ -67,7 +66,9 @@ class LoadManager(object):
 			if locals()[arg]:
 				print('arg IS used: ' + arg)
 
-		self._logload.debug("gigaLoad %s - caller: %s" % (filters, caller))
+		loggers.maybeLog(
+		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
+		)
 		caller += 'gigaLoad > '
 		if swallow:
 			qshot.RAISE_HELL('swallow')
@@ -100,7 +101,7 @@ class LoadManager(object):
 		h.setStyleSheet('')
 		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
-		self._logload.debug(self.__class__.__name__+".load() done")
+		self._logload.nag(self.__class__.__name__+".load() done")
 
 	def managerReload(self, caller='',
 	                  clear = False,
@@ -136,7 +137,7 @@ class LoadManager(object):
 					pane.loadVisibleTabs(rows)
 
 	def clearSubtabs(self):
-		self._log.nag('')
+		self._logload.nag('')
 		for pane in (self.page.sub_tabs, self.page.rightPane):
 			if pane:
 				pane.clearTabs()
@@ -148,11 +149,11 @@ class LoadManager(object):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:
-			self._log.debug('call load on NotePanel')
+			self._logload.debug('call load on NotePanel')
 			if sourcedata:
 				noteApp.set_context(sourcedata)
 			else:
-				self._log.debug('Clear NoteApp context')
+				self._logload.debug('Clear NoteApp context')
 				self.page.noteApp().clear_context()
 
 	def loadMoviePanel(self, sourcedata):
@@ -498,7 +499,7 @@ class EntityPage(object):
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
-		self._logload.debug('EntityPage.getPageFilters')
+		self._logload.nag('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters(caller)
@@ -507,7 +508,7 @@ class EntityPage(object):
 
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
-		self._logload.debug('EntityPage.hasFilters')
+		self._logload.nag('EntityPage.hasFilters')
 		#if self.sidebar:
 		#	filters = self.sidebar.getSidebarFilters('Page.hasFilters')
 		#elif hasattr(self.toolBar, 'get_filters'):

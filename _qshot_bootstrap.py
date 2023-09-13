@@ -618,7 +618,7 @@ def setup_logging_output(name = '',
 
 	log_format_template = (
 		log_format_template
-		or '%(levelname)7s %(asctime)s %(name)50s - %(funcName)40s %(lineno)4s: %(message)s'
+		or '%(levelname)7s %(asctime)s %(name)50s - `%(funcName)40s` %(lineno)4s: %(message)s'
 	)
 
 	#qslog = loggers.getLogger('qshot')
@@ -634,7 +634,7 @@ def setup_logging_output(name = '',
 	if not logdir:
 		if _qshot_bootstrap.MAC:
 			logdir = os.path.join(
-				os.getenv("HOME"), 'logs', 'qclock',
+				os.getenv("HOME"), 'logs', name,
 				now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
 			)
 		else:
@@ -649,26 +649,26 @@ def setup_logging_output(name = '',
 	# contains hostname, start time and qshot version. The session names are
 	# added to EventLog records and RollBar reports, to make it easier to
 	# locate the corresponding log file
-	logname = '{session}_%s.txt'.format(
+	logname = '{session}_%s.%s'.format(
 		session = _qshot_bootstrap.SESSION_NAME
 	)
 	if echo:
 		print('Writing logs to %s' % logdir)
 		print('-'*100)
 
-	sys.stdout = open(os.path.join(logdir, logname % 'output'), 'w')
+	sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
 	if not attach_error_reporter:
-		sys.stderr = open(os.path.join(logdir, logname % 'errors'), 'w')
+		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'md')), 'w')
 
 	loggers.addFileHandler(
 		logger = None,
-		logfile = os.path.join(logdir, logname % 'log'),
+		logfile = os.path.join(logdir, logname % ('log', 'ts')),
 		format_template = log_format_template
 	)
 
 	from qshot.startup import get_environment
 	env = get_environment()
-	with open(os.path.join(logdir, logname % 'env'), 'w') as f:
+	with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
 		f.write(env['text'])
 
 
@@ -694,9 +694,7 @@ def setup_test_environment(username='', sqlite=True):
 	e.NO_EVENTS2 = True
 	return user
 
-"""import qshot4; print(qshot4)
-import qshot; print(qshot)
-import MySQLdb; print(MySQLdb)"""
+
 _BOOTSTRAPPED_SQL = False
 def bootstrap_sqalchemy(echo=True):
 	def _prnt(msg):

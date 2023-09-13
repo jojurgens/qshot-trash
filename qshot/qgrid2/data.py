@@ -229,7 +229,7 @@ else:
 class DisplayData(_dataClass):
 	if CRASHY.dataEmitLayoutChanged:# False
 		emitLayoutChanged = QtCore.pyqtSignal() # tells the model to emit layoutChanged
-	_log = loggers.getLogger('qshot.LOADING.DisplayData')
+	_log = loggers.getLogger('qshot.gui.LOAD.DisplayData')
 
 	def __init__(self,
 				 sourceData, # type: list[dict] # type: ignore

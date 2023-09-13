@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long
+from qshot.qsix import basestring, long, unicode
 
 __all__ = ['find', 'find_one', 'repr_']
 
@@ -125,7 +125,10 @@ def _fnd(entity_type,
     Returns:
     A list of records matching the search criteria.
     """ # ai doc
-	_log.debug('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
+	loggers.maybeLog(
+		_log, loggers.DEBUG, 'FIND %s, %s, %s, %s',
+		(entity_type, magic, fancyfilters, conditions),
+	)
 
 	if map_entity is None:
 		##if not qshot._QGRID_ENTITY and qshot.DEV:

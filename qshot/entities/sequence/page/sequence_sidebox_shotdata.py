@@ -20,7 +20,7 @@ LOG = loggers.getLogger(__name__)
 
 
 class Box_ShotData(shot_sidebox_shotdata.Box_ShotData):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_ShotData')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_ShotData')
 
 	def buildBox(self):
 		self._log.nag('')

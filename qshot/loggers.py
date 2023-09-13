@@ -11,12 +11,8 @@ from logging import DEBUG, INFO, WARN, ERROR, CRITICAL
 import _qshot_bootstrap
 #import qshot
 from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
-from qshot.qsix import basestring
+from qshot.qsix import basestring, unicode
 
-if sys.version_info.major==3:
-	_levelNames = logging._nameToLevel # type: ignore
-else:
-	from logging import _levelNames
 
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
@@ -28,19 +24,25 @@ logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
 logging.addLevelName(DEBUG2, "DEBUG2")
 
+if sys.version_info.major==3:
+	_levelNames = logging._nameToLevel # type: ignore
+	_levelNames.update({v: k for k, v in _levelNames.items()})
+else:
+	from logging import _levelNames # type: ignore
+
 _NULLHANDLER = logging.NullHandler
 _FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 _FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
 
 
 EXTRA_LOGGERS_NAMES = {
-    'prefs': 'qshot.PREFS',
-    'note': 'qshot.NOTE',
-    'sidebar': 'qshot.SIDEBAR',
-    'build': 'qshot.BUILD',
-    'load': 'qshot.LOAD',
-    'qgrid': 'qshot.qgrid',
-    'explorer': 'qshot.EXPLORER',
+    'prefs':    'qshot.gui.PREFS',
+    'note':     'qshot.gui.NOTE',
+    'sidebar':  'qshot.gui.SIDEBAR',
+    'build':    'qshot.gui.BUILD',
+    'load':     'qshot.gui.LOAD',
+    'qgrid':    'qshot.gui.qgrid',
+    'explorer': 'qshot.gui.EXPLORER',
     'explorer_old': 'qshot.EXPLORER_OLD'
 }
 _EXTRA_LOGGERS = [x.replace('qshot.', '') for x in EXTRA_LOGGERS_NAMES]
@@ -263,10 +265,29 @@ if 'dev' in __file__:
 # logging on things we usually don't need to see
 getLogger('qshot.PREFS', WARN)
 
-LOADLOG = getLogger('qshot.LOADING.load', WARN)
+LOADLOG = getLogger('qshot.gui.LOAD.load', WARN)
 
 for x in _EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
+
+def maybeLog(logger, level, message='', args=None):
+	"""Limit length of log statements"""
+	if logger.getEffectiveLevel() <= level:
+		if args:
+			args2 = []
+			for arg in args:
+				if arg in (None, ''):
+					args2.append(arg)
+				else:
+					arg_str = unicode(arg)
+					arg_str = arg_str.replace("{'conditions': {'conditions': [{'conditions': ", '..cond: ')
+					arg_str = arg_str.replace("'operator': ", 'op:').replace("'conditions':", 'cond:')[:200]
+					args2.append(arg_str)
+			if '%' in message:
+				message = message.replace('%s', '{}').format(*args2)
+			else:
+				message = message.format(*args)
+		logger._log(level, message, None)
 
 def setLevel(level):
 	import qshot
@@ -470,6 +491,7 @@ def logLevelMenu(parent):
 				getLogger(logname).setLevel(level)
 
 	return LogLevelMenu(parent)
+
 
 """
 import _qshot_bootstrap

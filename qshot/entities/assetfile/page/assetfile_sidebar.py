@@ -147,15 +147,15 @@ else:
 	SideBar = MainSideBar
 
 class StepBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.StepBox(Assetfile)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.StepBox(Assetfile)')
 
 
 class LayerBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.LayerBox(Assetfile)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox(Assetfile)')
 
 
 class StatusBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.StatusBox(Assetfile)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.StatusBox(Assetfile)')
 
 	def buildBox(self):
 		super(StatusBox, self).buildBox()

@@ -1,5 +1,4 @@
-from qshot import loggers
-LOTSALOG = True#loggers.LOGLEVEL <= loggers._LEVELS['NAG']
+LOTSALOG = False # qshot.loggers.LOGLEVEL <= loggers._LEVELS['NAG']
 
 LOTSALOG_AND_THEN_SOME = False
 SUBJECT_MAX_LENGTH = 40
@@ -17,7 +16,7 @@ import qshot as _qshot
 from qshot import Path as _Path
 
 def _getLogName(path):
-	return 'qshot.NOTE.' +  _Path(path).stem
+	return 'qshot.gui.NOTE.' +  _Path(path).stem
 
 
 # -----------------------------------------------------------------------------

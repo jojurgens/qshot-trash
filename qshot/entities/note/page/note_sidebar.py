@@ -93,7 +93,7 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 class SideBar(sidebar.SideBar):
 	_guiClass = SideBarUi
 	page_type = 'Task'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Shot)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Shot)')
 
 
 	def _boxConfig2018(self):
@@ -132,5 +132,5 @@ class SideBar(sidebar.SideBar):
 		}
 		return filters
 
-	def appPrefs_sidebarGetState(self, *args, **kwargs): 
+	def appPrefs_sidebarGetState(self, *args, **kwargs):
 		return

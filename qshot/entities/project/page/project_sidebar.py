@@ -85,8 +85,8 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 
 
 class SideBar(sidebar.SideBar):
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Project)')
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Project)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
 	_guiClass = _SideBarGui_hack
 
 	def __init__(self, *args , **kwargs):

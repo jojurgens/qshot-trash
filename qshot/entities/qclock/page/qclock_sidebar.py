@@ -66,7 +66,7 @@ def funky_sqla_select(columns, **filters):
 
 class SideBar(sidebar.SideBar):
 	page_type = qshot.constants.QCLOCK_DATA
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(QClock)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(QClock)')
 
 	def __init__(self, *args, **kwargs):
 		self.getterArgs = None

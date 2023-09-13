@@ -21,7 +21,7 @@ import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 from qshot import loggers
-_log = loggers.getLogger('qshot.SIDEBAR.task_sidebar_load')
+_log = loggers.getLogger('qshot.gui.SIDEBAR.task_sidebar_load')
 LOG = loggers.getLogger('SIDEBAR.task_sidebar_load')
 
 def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):

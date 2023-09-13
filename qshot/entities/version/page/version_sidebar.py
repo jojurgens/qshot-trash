@@ -286,15 +286,15 @@ class SideBar(sidebar.SideBar):
 
 
 class StepBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.StepBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.StepBox')
 
 
 class LayerBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.LayerBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox')
 
 
 class StatusBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.StatusBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.StatusBox')
 	def __init__(self, *args, **kwargs):
 		super(StatusBox, self).__init__(*args, **kwargs)
 

@@ -711,7 +711,7 @@ def get(
 	# Remove _NONE instances from kwargs
 	for k in [x for x in kwargs.keys()]:
 		if kwargs[k] == _NONE:
-			LOG.debug('Removing unused arg `%s`', k)
+			#LOG.debug('Removing unused arg `%s`', k)
 			kwargs.pop(k)
 
 	if template_text:

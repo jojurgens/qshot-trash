@@ -100,7 +100,7 @@ class PageManager(QtGui.QWidget):
 	signal_afterGridSelectionChanged = QtCore.Signal(object)
 	signal_showDialog                = QtCore.Signal(str, object)
 
-	_log = loggers.getLogger('qshot.BUILD.PageManager')
+	_log = loggers.getLogger('qshot.gui.BUILD.PageManager')
 
 	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
@@ -502,7 +502,7 @@ class PageManager(QtGui.QWidget):
 
 
 class SecondaryTab(QtGui.QWidget):
-	_log = loggers.getLogger('qshot.BUILD.SecondaryTab')
+	_log = loggers.getLogger('qshot.gui.BUILD.SecondaryTab')
 	secondaryTabShown = QtCore.Signal(object, object)
 
 	def __init__(self, parent, pageType, project):
@@ -524,7 +524,7 @@ class SecondaryTab(QtGui.QWidget):
 
 
 class PageSet(QtGui.QTabWidget):
-	_log = loggers.getLogger('qshot.BUILD.PageSet')
+	_log = loggers.getLogger('qshot.gui.BUILD.PageSet')
 	secondaryTabAdded = QtCore.Signal(object, str, object, int, object)
 
 	# signals emitted by each page that need to be passed on to widgets shared by all members of a pageSet

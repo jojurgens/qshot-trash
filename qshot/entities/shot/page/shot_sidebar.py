@@ -26,7 +26,7 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
 
 	def __init__(self, *args, **kwargs):
 		tm = time.time()

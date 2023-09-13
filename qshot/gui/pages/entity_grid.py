@@ -180,7 +180,7 @@ class PageGrid(qgrid.Controller):
 
 
 class GridUpdater(object): # QGRID_UPDATEROWS: Renamed from GridInject
-	_log = loggers.getLogger('qshot.LOADING.GridUpdater')
+	_log = loggers.getLogger('qshot.gui.LOAD.GridUpdater')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 

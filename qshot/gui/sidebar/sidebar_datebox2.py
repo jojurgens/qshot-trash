@@ -139,7 +139,7 @@ class DateBox2(sidebar_box2.Box2):
 	]
 	_filterColumn = None
 
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, *args, **kwargs):
 		self.guiState = BoxState()

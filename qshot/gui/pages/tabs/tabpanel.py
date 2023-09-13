@@ -252,7 +252,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	@qshot.catch_errors
 	def setGrouping(self, colName, parentEntityIds):
 		"""Only use grouping when showing data for more than one parent entity"""
-		self._log.debug('')
+		self._log.nag('Group by %s' % colName)
 		grid = self.content.pageGrid
 		groupColumns = grid.gridGrouping()
 		if groupColumns:
