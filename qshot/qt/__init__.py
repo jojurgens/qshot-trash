@@ -413,6 +413,10 @@ def _patch_qt_logging():
 							.format(count=_DISPLAYED_WARNINGS[w], text=w[2:])
 						)
 				print('\n')
+
+			from _qshot_bootstrap import VerboseSysPath
+			print('\n'.join(VerboseSysPath._changes))
+
 		if QtGui.QApplication.instance():
 			QtGui.QApplication.instance().aboutToQuit.connect(_showAllWarning)
 	except:

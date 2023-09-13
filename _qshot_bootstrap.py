@@ -4,6 +4,15 @@ import os, sys, socket, time, datetime, argparse as _argparse
 __version__ = '3.12.1-beta1'
 
 
+def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
+	# pretty important stuff and evil hacks
+	global __started__
+	set_sys_path()
+	sys.path = VerboseSysPath(sys.path)
+	_evil_yaml_hack()
+	setup_logging()
+	__started__ = _STARTED # groan
+
 try:
 	__major_version__ = __version__[:5]
 except:
@@ -52,12 +61,10 @@ else:
 
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'susanne.tjotta'
+##	USERNAME = 'juliette.barraux'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
-# STASJON109-2023-09-08_16.19.49_49.203000
-# STASJON109-1694182807.81
 
 # Unique identifyer for each Qshot session. This is added to log files, RollBar reports
 # and EventLog entries to make it easier to find corresponding entries for each
@@ -300,15 +307,15 @@ def set_sys_path():
 	if __started__:
 		return
 
-	if 'qshot' + '-4' in __file__ and (
-	    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
-	    ):
-		# Don't do anything here. All paths should have been set by main QShot already
-		import _qshot_bootstrap
-		if not _qshot_bootstrap._STARTED:
-			import qshot.startup
-			qshot.startup()
-			return
+	#if 'qshot' + '-4' in __file__ and (
+	#    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
+	#    ):
+	#	# Don't do anything here. All paths should have been set by main QShot already
+	#	import _qshot_bootstrap
+	#	if not _qshot_bootstrap._STARTED:
+	#		import qshot.startup
+	#		qshot.startup()
+	#		return
 
 	if (os.getenv('QSHOT_DEV')=='1'
 		or os.getenv('QSHOT_BETA')=='1'
@@ -342,6 +349,26 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+
+def _evil_yaml_hack():
+	try:
+		import yaml
+	except:
+		if sys.version_info.major==3:
+			# Evil hacking - having problems with loading correct version of yaml
+			# in py3 vs py2. Will deal with this later
+			sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
+			import yaml
+			sys.path.pop(0)
+		else:
+			try:
+				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
+				import yaml
+				sys.path.pop(0)
+			except Exception as err:
+				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
+
+
 
 def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	"""
@@ -541,7 +568,7 @@ def setup_logging(loglevel = 0,
 
 
 	if loglevel:
-		loggers.getLogger('qshot').setLevel(level)
+		loggers.getLogger('qshot').setLevel(loglevel)
 
 	if log_broadcast:
 		loggers.addSocketHandler()
@@ -782,9 +809,49 @@ def validate_install():
 	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
 	print('-'*80)
 
+class VerboseSysPath(list):
+	_changes = []
+	def croak(self, action, args):
+		frame = sys._getframe(2)
+		self._changes.append(
+			'sys.path.{}{} from {}:{}'.format(
+				action, args, frame.f_code.co_filename, frame.f_lineno)
+		)
+		print(self._changes[-1])
 
-# call setup_logging() so that logging starts as soon as possible
-setup_logging()
+	def insert(self, *args):
+		self.croak('insert', args)
+		return super(VerboseSysPath, self).insert(*args)
+
+	def append(self, *args):
+		self.croak('append', args)
+		return super(VerboseSysPath, self).append(*args)
+
+	def extend(self, *args):
+		self.croak('extend', args)
+		return super(VerboseSysPath, self).extend(*args)
+
+	def pop(self, *args):
+		self.croak('pop', args)
+		return super(VerboseSysPath, self).pop(*args)
+
+	def remove(self, *args):
+		self.croak('remove', args)
+		return super(VerboseSysPath, self).remove(*args)
+
+	def __delitem__(self, *args):
+		self.croak('__delitem__', args)
+		return super(VerboseSysPath, self).__delitem__(*args)
+
+	def __setitem__(self, *args):
+		self.croak('__setitem__', args)
+		return super(VerboseSysPath, self).__setitem__(*args)
+
+
+
+__THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED()
+
+
 
 if __name__ == '__main__':
 	validate_install()

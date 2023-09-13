@@ -7,30 +7,19 @@ if sys.version_info.major==3:
 	basestring = str
 
 opd = os.path.dirname
-sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
+_qshot_top = opd(opd(__file__))
+if _qshot_top not in sys.path:
+	sys.path.insert(0, _qshot_top) # sys.path hack allowed
 import _qshot_bootstrap
-sys.path.pop(0) # sys.path hack allowed
+##if sys.path[0] in sys.path[1:]:
+##	sys.path.pop(0) # sys.path hack allowed
 
 def startup():
-	if not _qshot_bootstrap.__started__:
+	if not _qshot_bootstrap._SYS_PATH_ORIG:
+		if 'dev' in __file__.lower() and 'python' in sys.executable:
+			ow3dujdiwesweihjd
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
-		try:
-			import yaml
-		except:
-			if sys.version_info.major==3:
-				# Evil hacking - having problems with loading correct version of yaml
-				# in py3 vs py2. Will deal with this later
-				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
-				import yaml
-				sys.path.pop(0)
-			else:
-				try:
-					sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
-					import yaml
-					sys.path.pop(0)
-				except Exception as err:
-					print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
 
 # ------------------------------------------------------------------------------
 _USER_REST_TEST = False # 'dev' in __file__
