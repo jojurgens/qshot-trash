@@ -22,21 +22,15 @@ The following events are used:
    * TODO: Screw old/new value fields - we need datatypes
    * TODO: Use pickle for meta (faster than eval, less searchable)
 
-Maybe use formatted string for text: less space; allows html formatting.
-::
 
-  ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
-  {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
-
-# Actually, then we don't need description at all
-# Nah, less work to search, and readable directly in database.
-# Deal with it later when we have a million database records.
-# Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
+# Edit 2015-01-12: Now we have almost 4 million records.
 # Edit 2016-11-30: 8 million
 # Edit 2016-11-30: 8 million
 # Edit 2020-12-05: All time total 113 million, though deleted most so real number
                    at the moment is 37 million
+# Edit 2023-09-13: All time total 155, current number 36 million
 """
+
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, unicode, long
 
@@ -50,7 +44,7 @@ import qshot
 
 from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase, RequiredFieldMissing
-from .events_record import EventLog, DISABLE_META_COLUMN
+from .events_record import EventLog
 
 if qshot.database_config().sqlite:
 	NO_EVENTS2 = True #not qshot.database_config().sqlite_events
@@ -199,25 +193,6 @@ def before_insert(mapper, connection, target):
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
-
-# Apr 29, 2014
-##		d = target.__dict__
-##		if isinstance(target.description, list):
-##			if len(target.description)==1:
-##				target.description = target.description # when where why
-##			else:
-##				target.description = target.description[0] % target.description[1] # when where why
-##			entity = target.ENTITY
-##			target.entity_id = entity.id
-##			target.entity_name = entity.code[:127]
-##			target.project_name = getattr(entity, 'projectname', None)
-##
-####			target.new_value = ','.join(['%s(id=%i)' % (e.__tablename__, e.id) \
-####			                             for e in target.new_value])
-####			target.old_value = ','.join(['%s(id=%i)' % (e.__tablename__, e.id) \
-####			                             for e in target.old_value])
-##
-##		return
 
 	columnnames = target.__table__.columns
 
@@ -435,8 +410,10 @@ def after_commit(session):
 
 	for event in pending_events['create']:
 		if event.ENTITY.code:
+			""" # deprecated description, but keeping for reference until we refactor this
 			event.description = event.description.replace('ENTITY_NAME',
 			                                              event.ENTITY.code)
+			"""
 		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['update']:
@@ -446,28 +423,36 @@ def after_commit(session):
 
 	for event in pending_events['set_one2many']:
 		if 'unlinked' in event.description:
+			""" # deprecated description, but keeping for reference until we refactor this
 			# 2014-03-30 changed events on remove o2m
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
 			# print event.description # Apr 29, 2014
+			"""
 			if not event.ENTITY:
 				# Apr 29, 2014:
 				# Extra trouble with shot.scene = None - but only on Shot side
 				# print 'old child is entity (%s)' % event.OLD_CHILD
 				event.ENTITY = event.OLD_CHILD
+		"""
 		else:
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
+		"""
 		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['append_many2many']:
+		"""
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
+		"""
 		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['remove_many2many']:
+		"""
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
+		"""
 		# remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
 		# 2.6.3 _set_ids_names(event, event.ENTITY)
 		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
@@ -492,7 +477,7 @@ def write_cache(events):
 				return True
 
 
-def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, meta=None):
+def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
 		                   % locals())
 	# todo: only save latest edit when doing multiple on one attr
@@ -512,9 +497,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	else:
 		username = get_user2()
 
-	if meta and DISABLE_META_COLUMN:
-		qshot.RAISE_HELL('meta')
-	meta = meta or {}
 	#old_value = getattr(entity, attribute_name)
 	if isinstance(old_value, str) and not qshot._PY3:
 		old_value = unicode(old_value, 'latin1')
@@ -525,29 +507,10 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	else:
 		ent_name = entity.code
 
-	if not DISABLE_META_COLUMN:
-		# 2019-05-14: Don't store meta on EventLog record- it just takes up a lot
-		# of db space If we want to implement undo or something in the future, casting
-		# old/new_value back to proper type should work just fine ho hey
-		meta.update({
-			'old_value': old_value,
-			'new_value': new_value
-		})
-
-	if event_type=='update':
-		old_value_str = ("'%s'" % old_value) if isinstance(old_value, basestring) else old_value
-		new_value_str = ("'%s'" % new_value) if isinstance(new_value, basestring) else new_value
-		description = (u"%(username)s changed '%(attribute_name)s' on %(entity_type)s "
-				       "'%(ent_name)s' from %(old_value_str)s to %(new_value_str)s") % locals()
-	else:
-		description = (u"%(username)s created %(entity_type)s 'ENTITY_NAME'") % locals()
-
-
 	args = dict(
 		created_at = dt.datetime.now(),
 	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 		user = username,
-		description = description,
 		event_type = event_type,
 		entity_type = entity_type,
 		entity_name = entity.code[:127] if entity.code else '',
@@ -558,8 +521,6 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		old_value = old_value,
 		new_value = new_value
 	)
-	if not DISABLE_META_COLUMN:
-		args['meta'] = unicode(meta)
 
 	event =  EventLog(**args)
 	event.ENTITY = entity
@@ -630,7 +591,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 			created_at = dt.datetime.now(),
 			#created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 			user = user,
-			description = description1,
 			event_type = what+'_one2many',
 			entity_type = parent.__tablename__,
 			#entity_name = parent.code[:127],
@@ -669,7 +629,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 			#'entity_id': child.id,# Apr 29, 2014
 			'entity_type': tablename,
 			#'entity_name': child.code[:127],# Apr 29, 2014
-			'description': description2,
 			#'projectname': getattr(child, 'projectname', None),# Apr 29, 2014
 			'attribute_name': key
 		})
@@ -782,17 +741,17 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 ##			description = [(u"%(username)s linked %(parent)s.%(key)s "
 ##						    "and %(child)s.%(back_populates)s") % locals()]
 
+		""" # deprecated description, but keeping for reference until we refactor this
 		if what == 'remove':
 			description = (u"%(username)s unlinked %%(parent)s.%(key)s "
 						    "and %%(child)s.%(back_populates)s") % locals()
 		else:
 			description = (u"%(username)s linked %%(parent)s.%(key)s "
 						    "and %%(child)s.%(back_populates)s") % locals()
-
+		"""
 		args1 = dict(
 			created_at = dt.datetime.now(),
 			user = user,
-			description = description,
 			event_type = what+'_many2many',
 			entity_type = child.__tablename__,
 			#entity_id = child,
