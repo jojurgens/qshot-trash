@@ -34,7 +34,7 @@ LAYOUT_SEC_PER_DAY = {
 ANIM_SEC_PER_DAY = 4.5 # heltsuper
 ROUND = 2
 
-def update_bid_days(project, sequences=None, update_seq_lengths=True, commit=True):
+def update_bid_days(project, sequences=None, update_seq_lengths=True, echo=False, commit=True):
 	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
 	tm = tm_total = time.time()
 
@@ -60,7 +60,7 @@ def update_bid_days(project, sequences=None, update_seq_lengths=True, commit=Tru
 
 	changes = []
 	for i, seq in enumerate(seqs):
-		set_seq_bid(i, seq, changes)
+		set_seq_bid(i, seq, changes, echo)
 	for i, seq in enumerate(seqs):
 		set_layout_bid(i, seq, changes)
 
@@ -68,7 +68,7 @@ def update_bid_days(project, sequences=None, update_seq_lengths=True, commit=Tru
 
 from qshot.lib.prettytable import PrettyTable
 
-def set_seq_bid(i, seq, changes):
+def set_seq_bid(i, seq, changes, echo=False):
 	# All shots on sequence, excluding omitted ones and those that have no length
 	seqshots = []
 	skip_omitted = []
@@ -111,8 +111,7 @@ def set_seq_bid(i, seq, changes):
 	seq_bid_days = sum(shot_bid_days)
 
 
-	if 1:
-		if 1:
+	if echo:
 			table_columns = ['name', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
 			TABLE = PrettyTable(table_columns)
 			for c in table_columns:

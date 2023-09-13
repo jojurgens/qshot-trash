@@ -100,8 +100,8 @@ def snapshot_history(path=''):
 def run_maintenance():
 	import qshot
 	for cmd in ('cleanup_projectname',
-                #'sequence_task_status',
-                #'sequence_summaries',
+                'sequence_task_status',
+                'sequence_summaries',
                 'sequence_bid_days',
                 'sequence_set_thumbnail',
                 'note_set_links',

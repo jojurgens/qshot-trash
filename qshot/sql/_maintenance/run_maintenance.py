@@ -38,6 +38,24 @@ import qshot
 import qshot.sql._maintenance.maintenance as maint
 import qshot.sql.helpers as sqh
 
+COMMANDS = (
+	'cleanup_projectname',
+	'sequence_bid_days',
+	'sequence_task_status',
+	'sequence_summaries',
+	'sequence_set_thumbnail',
+	'note_set_links',
+	'task_set_notecount',
+	'sequence_set_notecount',
+	'cleanup_task_users',
+	'note_set_thumbnail',
+	'task_set_thumbnail_asset',
+	'task_set_thumbnail_shot',
+	'version_set_shotseqname',
+	'version_set_sizes',
+	'set_taskwork_groupname',
+	'set_entity_counts'
+)
 def main():
 	print(sys.argv)
 	TM = time.time()
@@ -58,14 +76,19 @@ def main():
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		PRINT('\n%s - %s'  % (now, ' '.join(what)))
 
-	#if 'find_dupe_tasks' in what:#1 # or what==['all']:
-	#	PRINT('find_dupe_tasks')
-	#	APP.find_dupe_tasks()
+	if 'find_dupe_tasks' in what:# or what==['all']:
+		PRINT('find_dupe_tasks')
+		APP.find_dupe_tasks()
 
-	if 'cleanup_projectname' in what or what==['all']: # 2
+	if 'cleanup_projectname' in what: ## or what==['all']: # 2
+		# Maybe deprecate this...
 		PRINT('cleanup_projectname,')
 		APP.cleanup_projectname()
 		replace_sessions()
+
+	if 'sequence_bid_days' in what or what==['all']:
+		PRINT('sequence_bid_days')
+		APP.sequence_bid_days()
 
 	# sequence
 	if 'sequence_task_status' in what or what==['all']:
@@ -75,10 +98,6 @@ def main():
 	if 'sequence_summaries' in what or what==['all']:
 		PRINT('sequence_summaries')
 		APP.sequence_summaries()
-
-	if 'sequence_bid_days' in what or what==['all']:
-		PRINT('sequence_bid_days')
-		APP.sequence_bid_days()
 
 	if 'sequence_set_thumbnail' in what or what==['all']:
 		PRINT('sequence_set_thumbnail')
@@ -90,12 +109,16 @@ def main():
 		replace_sessions()
 
 	if 'task_set_notecount' in what or what==['all']:
+		if 0:
+			from qshot.sql._maintenance.set_notecount import set_task_notecount, set_notecount # type: ignore
 		# Must run note_set_links first!
 		PRINT('task_set_notecount')
 		APP.task_set_notecount()
 		replace_sessions()
 
 	if 'sequence_set_notecount' in what or what==['all']:
+		if 0:
+			from qshot.sql._maintenance.set_notecount import set_sequence_notecount, set_notecount # type: ignore
 		# Must run note_set_links first!
 		PRINT('sequence_set_notecount')
 		APP.sequence_set_notecount()
@@ -103,6 +126,8 @@ def main():
 
 	# heavy!
 	if 'cleanup_task_users' in what or what==['all']:
+		if 0:
+			from qshot.sql._maintenance.cleanup_task_users import cleanup_task_users # type: ignore
 		PRINT('cleanup_task_users')
 		APP.cleanup_task_users()
 
@@ -122,15 +147,21 @@ def main():
 
 	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
 		PRINT('task_set_thumbnail_shot')
+		if 0:
+			maint.task_set_thumbnail_shot
 		APP.task_set_thumbnail_shot()
 		replace_sessions()
 
 	if 'version_set_shotseqname' in what or what==['all']:
 		PRINT('version_set_shotseqname')
+		if 0:
+			maint.version_set_shotseqname
 		APP.version_set_shotseqname()
 
 	if 'version_set_sizes' in what or what==['all']:
 		PRINT('version_set_sizes')
+		if 0:
+			from qshot.entities.version.mediainfo import basj
 		APP.version_set_sizes()
 
 	if 'set_taskwork_groupname' in what or what==['all']:
@@ -150,6 +181,7 @@ def main():
 		PRINT(' - %s' % round(time.time()-TM, 3))
 
 	PRINT('Ran %s in %s seconds' % (what[0], round(time.time()-TM, 3)))
+
 
 ##	print '-'*80
 ##	for k, v in TIMING.items():

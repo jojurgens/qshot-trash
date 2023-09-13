@@ -16,7 +16,6 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # -----------------------------------------------------------------------------
 
-from qshot import api
 from qshot.sql.model import Project, Sequence
 from qshot.sql.maintenance import sequence_bid_days as seq_bid
 from qshot.sql.maintenance import sequence_task_status_cls_refactor as seq_status
@@ -42,11 +41,25 @@ def seq_flow(projectname):
 	seq_status.run(projectname)
 
 if __name__=='__main__':
+	import time
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
 	parser.add_argument('-project', type=str.lower)
 
 	args = parser.parse_args()
 	if not args.project:
-		raise Exception('-project arg missing')
-	seq_flow(args.project)
+		while 1:
+			from qshot.sql.helpers import recycle_session
+			seq_flow('bukkene')
+			recycle_session()
+
+			seq_flow('spermageddon')
+			recycle_session()
+
+			seq_flow('pusling')
+			recycle_session()
+
+			time.sleep(600)
+		#raise Exception('-project arg missing')
+	else:
+		seq_flow(args.project)

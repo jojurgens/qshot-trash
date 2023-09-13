@@ -66,12 +66,15 @@ def find_tasks(projectname, seqname=None):
 
 CHANGES = {}
 CHANGE_SEQSTATUS = {}
-DRY_RUN = True
+DRY_RUN = False
 ROUND = 5
 
 def _set_value(entity, column, value, dry_run=DRY_RUN):
 	if not dry_run:
-		entity.setattr(ccolumn, value)
+		if hasattr(entity, 'setattr'):
+			entity.setattr(column, value)
+		else:
+			entity[column] = value
 
 def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 	if dry_run:
@@ -212,7 +215,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 				for k, v in changelist_entry.items():
 					CHANGES[changekey][k] = v[1]
 
- 			_debug_data[-1]['changes'] = {
+			_debug_data[-1]['changes'] = {
 				k: v for k, v in changelist_entry.items() if k != '_metadata'
 			}
 
@@ -523,6 +526,8 @@ def run(projectname, seqname=None):
 	tm = time.time()
 
 	TASKS = find_tasks(projectname, seqname)
+	if not TASKS:
+		return
 	do_the_shit(TASKS, projectname, commit=True)
 
 	seqs = api.find('Sequence', projectname=projectname)

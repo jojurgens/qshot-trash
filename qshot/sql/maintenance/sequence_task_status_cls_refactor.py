@@ -72,7 +72,10 @@ ROUND = 5
 
 def _set_value(entity, column, value, dry_run=DRY_RUN):
 	if not dry_run:
-		entity.setattr(column, value)
+		if hasattr(entity, 'setattr'):
+			entity.setattr(column, value)
+		else:
+			entity[column] = value
 
 def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
 	if dry_run:
