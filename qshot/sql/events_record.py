@@ -101,7 +101,7 @@ class EventLog(DeclarativeBase):
 		return value
 
 	@sq.orm.validates('entity_name')
-	def validate_attribute_name(self, key, value):
+	def validate_entity_name(self, key, value):
 		if value:
 			return value[:127]
 		return value
@@ -116,8 +116,8 @@ class EventLog(DeclarativeBase):
 		# Deprecated column - takes up way too much disk space
 		return ''
 
-	@sq.orm.validates('old_value', 'new_value', 'meta')
-	def validate_attribute_name(self, key, value):
+	@sq.orm.validates('old_value', 'new_value')
+	def validate_value(self, key, value):
 		if isinstance(value, basestring) and len(value)>2047:
 			value = value[:2047]
 		return value
