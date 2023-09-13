@@ -105,7 +105,7 @@ TABLE_IDS = {
     'UserService':         50,
 }
 
-attribute_idS = {
+ATTRIBUTE_KEYS = {
     'asset_id':           1,  # UPDATE EventLog SET attribute_id =  1  WHERE attribute_name ='asset_id'      AND attribute_id IS NULL;
     'assets':             2,  # UPDATE EventLog SET attribute_id =  2  WHERE attribute_name ='assets'        AND attribute_id IS NULL;
     'audio':              3,  # UPDATE EventLog SET attribute_id =  3  WHERE attribute_name ='audio'         AND attribute_id IS NULL;

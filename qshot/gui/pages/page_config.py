@@ -43,7 +43,7 @@ has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
                    c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
-has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'Sequence', 'TaskWork']
+has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'Sequence', 'TaskWork', 'Task']
 ##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
 ##	menu_retire.append('Sequence')
 has_editMenu    = ['Shot']

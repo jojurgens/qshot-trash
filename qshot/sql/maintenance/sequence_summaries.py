@@ -71,7 +71,7 @@ def assets_timeofday(projectname_or_seqs=None):
 		seq.commit()
 	qshot.sql.events.NO_EVENTS2 = no_events
 	return updates
-
+"""
 def shotnames_shotlengths(projectname, commit=not DRY_RUN, events=False):
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
@@ -87,10 +87,10 @@ def shotnames_shotlengths(projectname, commit=not DRY_RUN, events=False):
 	if commit:
 		m.Sequence.commit()
 	qshot.sql.events.events = False
-
+"""
 
 def run(projectname):
-	shotnames_shotlengths(projectname)
+	#shotnames_shotlengths(projectname)
 	assets_timeofday(projectname)
 
 

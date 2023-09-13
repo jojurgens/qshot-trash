@@ -45,7 +45,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
 			IconColumn('qr_icon'),
-			TrueStepColumn('qr_step', gridConfig=gridConfig),
+			FuckStepColumn('qr_step', gridConfig=gridConfig),
 
 			('title',                 'Project/Activity',  'str',    True,     {'html': True,
 		                                                                        'dataSetter': self.titleDataSetter,
@@ -343,7 +343,6 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
 class FuckStepColumn(TaskStepColumn):
-
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
 			return qclock_columns_scratch.FuckSHitFuck(

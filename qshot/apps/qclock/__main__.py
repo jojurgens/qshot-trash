@@ -17,7 +17,6 @@ def _showSplashScreen():
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
-	DEV = False
 	sys.argv.extend([
 		'-log_broadcast',
 		'-loglevel', 'INFO',
@@ -37,7 +36,6 @@ if __name__=='__main__':
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
 	_SPLASHSCREEN = None
-	DEV = False
 
 import qshot
 import _qshot_bootstrap
@@ -46,7 +44,6 @@ from _qshot_bootstrap import MAC, FAKE_MAC
 if MAC or FAKE_MAC:
 	qshot.REST = True
 	qshot.REST_NO_SQLA = True
-	DEV = False
 
 from qshot import loggers
 qslog = loggers.getLogger('qshot')
