@@ -68,7 +68,12 @@ _STARTED = datetime.datetime.now()
 
 # Unique identifyer for each Qshot session. This is added to log files, RollBar reports
 # and EventLog entries to make it easier to find corresponding entries for each
-SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
+##SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
+SESSION_NAME = '%s_%s_%s' % (
+	socket.gethostname().lower().replace('stasjon', 'st'),
+	datetime.datetime.now().strftime('%y%m%d-%H%M%S'),
+	__version__.replace('beta', 'b'),
+)
 
 PACKAGE_ROOT = os.path.dirname(__file__)
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot')

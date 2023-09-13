@@ -194,11 +194,7 @@ class App(object):
 	def report_message(self, msg, extra_data=None, payload_data=None,
                        level='info', prefix=''):
 		"""Send data to RollBar - or any other service we may support in the future."""
-		payload_data = payload_data or {}
-		payload_data.update({
-            'qclock-version': self._version_str,
-			'user': qshot.startup.LoggedInUser.shortname
-        })
+		## payload_data.update({'app_user': qshot.startup.LoggedInUser.shortname})
 		if prefix:
 			msg = prefix + msg
 

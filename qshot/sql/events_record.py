@@ -36,6 +36,12 @@ class EventLog(DeclarativeBase):
 	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)
+	session_name   = sq.Column(sq.String(64))
+
+
+	def __init__(self, *args, **kwargs):
+		super(EventLog, self).__init__(*args, **kwargs)
+		self.session_name = qshot._SESSION_NAME
 
 	def add_to_session(self):
 		self._ENTITIES.append(self)

@@ -233,8 +233,14 @@ class Reporter(object):
 
 	def _get_extra_data(self, extra_data):
 		try:
-
+			import qshot
 			extra_data = extra_data or {}
+			extra_data.update({
+				'qshot': qshot.__version__,
+				'session': qshot._SESSION_NAME,
+				'user': qshot.USERNAME,
+				'python': sys.version.split(' ')[0]
+			})
 			if 'maya' in sys.executable.lower():
 				import pymel.all as p
 				qscripts_version, studio_version = 'NA', 'NA'
@@ -248,22 +254,8 @@ class Reporter(object):
 					'qscripts_version': qscripts_version,
 					'studio_version': studio_version,
 				})
-			else:
-				import qshot
-				extra_data.update({
-					'qshot': qshot.__version__,
-					'user': qshot.USERNAME,
-					'python': sys.version.split(' ')[0]
-				})
 		except:
 			pass
-			##import qshot
-			##env = qshot.get_environment()
-			##extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
-			##                                       'python_version'))
-			##extra_data['uptime'] = env['uptime_pretty']
-			####extra_data['qshot_version'] = extra_data.pop('qshot_version')
-			##extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
 		return extra_data
 
 def report_message(message, # type: str
