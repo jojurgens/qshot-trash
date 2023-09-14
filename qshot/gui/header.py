@@ -307,7 +307,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 		if _OPTIONS['button_qclock']:
 			self.qclockButton = button(qicons.launcher.clock.QIcon, 'QClock', None)
-			self.qclockButton.clicked.connect(lambda: toggleQclock(self.appx, self.qclockButton))
+			self.qclockButton.clicked.connect(
+				lambda: self.signal_command.emit('showQClock', {'toggle': True}))
 
 		if _OPTIONS['button_qlaunch']:
 			self.qlaunchButton = button(qicons.qvisten.qvisten_bw.QIcon, 'QLaunch', None)
@@ -1011,40 +1012,6 @@ def _setupRestartWarning(window):
 	window._checkVersionThread = VersionCheckThread(window)
 	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)
 	window._checkVersionThread.start()
-
-
-def toggleQclock(qshot_app, button):
-	if not getattr(qshot_app.window, 'qclock', None):
-		from qshot.apps.qclock import app as qclockapp
-		qclock_app, window = qclockapp.show_qclock_window(
-			parent=qshot_app.window,
-			user=None,
-			date=None,
-			week=None,
-			filters=None,
-			splashscreen=False,
-			attach_errorlogger=False,
-			report_exceptions=False,
-			exec_=False,
-			show=False)
-
-		# Ugly initial positioning hack (doesn't really work)
-		#pos = button.pos()
-		#pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13,
-		#					 pos.y() + 20)
-		#window.move(pos2)
-		qshot_app.window.qclock = window
-		def close(slf):
-			slf.hide()
-		window.close = close
-	else:
-		window = qshot_app.window.qclock
-
-	if window.isVisible():
-		window.hide()
-	else:
-		window.show()
-
 
 
 def toggleQlaunch(app, button):

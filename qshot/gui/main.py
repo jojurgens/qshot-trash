@@ -671,6 +671,36 @@ class QshotWindow(qtwindow.FunkyWindow):
 		player.setEntities(entities, selected, force=True)
 		player.show()
 
+	def showQClock(self, user=None, date=None, week=None, toggle=False):
+		if not hasattr(self, '_qclockDialog'):
+			from qshot.apps.qclock import app as qclockapp
+			qclock_app, window = qclockapp.show_qclock_window(
+				parent = self,
+				attach_errorlogger = False,
+				report_exceptions = False,
+				exec_ = False,
+				show = False
+			)
+			# Ugly initial positioning hack (doesn't really work)
+			#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
+			self._qclock = (qclock_app, window)
+			def close(slf):
+				slf.hide()
+			window.close = close
+		else:
+			qclock_app, window = self._qclock
+
+		if user:
+			window.header.ui.userCombo.hide()
+			window.header.ui.reloadButton.setText(user['shortname'])
+			window.setWindowTitle('QCLock - %s' % user['shortname'])
+			qclock_app.set_context(user=user, week=week, date=date)
+
+		if window.isVisible() and toggle:
+			window.hide()
+		else:
+			window.show()
+
 	def runTest(self, what, state=None):
 		from qshot.gui import _qt_tests
 		#reload(_qt_tests)

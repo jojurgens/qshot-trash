@@ -8,6 +8,20 @@ import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.makeAction(
+			'Show in QClock...',
+			lambda: self.signal_command.emit(
+				'showQClock', {
+					'user': self.firstEntity['user'],
+					'date': self.firstEntity.get(
+						'date', dt.datetime(
+							self.firstEntity['year'], self.firstEntity['month'], 1
+						)
+					)
+				}
+			),
+			qicons.launcher.clock.QIcon
+		)
+		self.makeAction(
 			'Show Tidsbanken Report...',
 			lambda: self.showInTidsbanken('report'),
 		)
