@@ -1054,7 +1054,12 @@ def show_qclock_window(
 		if qshot._MAC:
 			import qshot.icons2 as qicons
 			qapp.setWindowIcon(qicons.launcher.clock.QIcon)
-	args = _argparser().parse_args().__dict__ # experimental
+
+	if parent is None:
+		# Ignore sys.argv if QClock is parented to another gui (usually QShot window),
+		args = _argparser().parse_args().__dict__ # experimental
+	else:
+		args = {}
 	args.update({'user': user, 'date': date, 'week': week})
 
 	qclock_app = QClock(

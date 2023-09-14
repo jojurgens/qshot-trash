@@ -164,7 +164,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		LOG.debug('[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
 	else:
 		# Nah, it didn't. Create it
-		groupname, name = _get_taskwork_name_ANOOZ(task, entity, user, date)
+		groupname, name = _get_taskwork_name(task, entity, user, date)
 
 		save_data = {
 			'code':         task.code.replace('_'+task.step, ''),
@@ -189,7 +189,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			work.add_to_session(commit)
 		new = True
 		LOG.notice(
-			"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
+			u"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
 			.format(**work.__dict__)
 		)
 	if return_type=='declarative' or commit is False:

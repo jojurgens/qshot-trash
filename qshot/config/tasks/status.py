@@ -118,6 +118,21 @@ class Status(qshot.sdict):
 		return {'code': self.code, 'name': self.name,
 		        'entity_type': 'Status', 'id': self.id}
 
+	"""
+	Fix later - sorting list of statuses etc
+	def __gt__(self, other):
+		self
+
+	def __gte__(self, other):
+		self
+
+	def __lt__(self, other):
+		self
+
+	def __lte__(self, other):
+		self
+	"""
+
 	@property
 	def ID(self):
 		qshot.RAISE_HELL('Status.ID')

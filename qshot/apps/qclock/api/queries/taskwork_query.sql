@@ -30,6 +30,7 @@ SELECT
 	TaskWork.sync_errors,
 	TaskWork.projectname as "tw_project",
 	TaskWork.project_id  as "tw_project_id",
+	TaskWork.updated_at,
 
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",

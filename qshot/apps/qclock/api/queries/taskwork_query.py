@@ -95,7 +95,9 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		if row['task.thumbnail']:
 			row['task.thumbnail'] = \
 				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'], minimal=True)
-		if not row['taskgroup.project_id']:
+		if row['task.retired']:
+			row['stupidError'] = 'Task deleted'
+		elif not row['taskgroup.project_id']:
 			row['stupidError'] = 'No project on Activity'
 		elif row['taskgroup.project_id'] != row['tw_project_id']:
 			row['stupidError'] = 'Wrong project on Activity'
