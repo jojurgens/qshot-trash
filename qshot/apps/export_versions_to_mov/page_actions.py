@@ -20,13 +20,37 @@ def exportMovie(self,      # type: shot_page.Page
                 outputdir, # type: str | qshot.Path
                 filename,  # type: str
                 run_where, # type: str # local, deadline
-                how        # type: str # all, single
+                how,       # type: str # all, single
+				dry_run = False
                 ):
 	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
 	if how=='individual':
-		_exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how)
+		return _exportIndividualMovs(self, what, codec, outputdir, filename, run_where, how, dry_run)
 	else:
-		_exportSingleMov(self, what, codec, outputdir, filename, run_where, how)
+		return _exportSingleMov(self, what, codec, outputdir, filename, run_where, how, dry_run)
+
+def showRvioCommand(page, **args):
+	args['run_where'] = 'local'
+	# ToDo: Standardize returns from the various submit functions
+	result = exportMovie(page, dry_run=True, **args)
+	if isinstance(result, basestring):
+		text = result
+	elif isinstance(result, list):
+		text = '\n\n'.join(result)
+	else:
+		assert isinstance(result, dict)
+		text = text = '\n\n'.join(result['commands'])
+
+	import qshot.qt.widgets.dialogs as dlgs
+	dlg = dlgs.TextDialog2(
+		page.widget,
+		text = text,
+		html = False,
+		width = 900,
+		height = 230
+	)
+	dlg.plainTextEdit.setWordWrapMode(QtGui.QTextOption.WrapAnywhere)
+	dlg.exec_()
 
 def _exportIndividualMovs(self,        # type: shot_page.Page
                           what,        # type: str
@@ -34,7 +58,8 @@ def _exportIndividualMovs(self,        # type: shot_page.Page
                           outputdir,   # type: str | qshot.Path
                           filename,    # type: str
                           run_where,   # type: str
-                          how          # type: str
+                          how,         # type: str
+						  dry_run = False
                 ):
 	# FixMe: Maybe gotta merge _exportIndividualMovs and _exportSingleMov
 
@@ -86,6 +111,7 @@ def _exportIndividualMovs(self,        # type: shot_page.Page
 			                    width=version['width'],
 			                    height=version['height'],
 			                    fps=self.project.fps)
+				dry_run     = dry_run
 			jobs.append(job['_id'])
 		else:
 			# For local runs, we'll build a bat file with Rvio commands and execute that
@@ -102,8 +128,10 @@ def _exportIndividualMovs(self,        # type: shot_page.Page
 	if run_where=='deadline':
 		_dialog1(self.widget, jobs, jobname, job, session)
 	else:
-		_do_mov_submit(sub_rv.batch_run_local,
-		               local_jobs, outputdir, codec)
+		result = _do_mov_submit(
+			sub_rv.batch_run_local, local_jobs, outputdir, codec, dry_run=dry_run
+		)
+	return result
 
 
 def _exportSingleMov(self,        # type: shot_page.Page
@@ -113,6 +141,7 @@ def _exportSingleMov(self,        # type: shot_page.Page
                      filename,    # type: str
                      run_where,   # type: str
                      how          # type: str
+					 dry_run = False
                 ):
 	# FixMe: totally gotta merge _exportIndividualMovs and _exportSingleMov
 
@@ -142,12 +171,14 @@ def _exportSingleMov(self,        # type: shot_page.Page
 		                     Path(outputdir, filename.replace('.mov', '')+'.mov'),
 		                     jobname=jobname, codec=codec,
 		                     width=width, height=height, fps=self.project.fps)
+			dry_run     = dry_run
 
 		_dialog2(self.widget, session, job, jobname)
 	else:
 		_do_mov_submit(sub.run_local,
 		               session, Path(outputdir, filename.replace('.mov', '')+'.mov'),
 		               codec=codec, width=width, height=height, fps=self.project.fps)
+			dry_run     = dry_run
 
 
 

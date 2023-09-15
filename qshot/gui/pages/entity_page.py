@@ -1083,7 +1083,11 @@ class EntityPage(object):
 
 			dlg = gui.SubmitDialog(self.widget, self)
 			dlg.submitSessionDialogAccepted.connect(
-			    lambda x: page_actions.exportMovie(self, **x))
+			    lambda x: page_actions.exportMovie(self, **x)
+			)
+			dlg.showRvioCommand.connect(
+			    lambda x: page_actions.showRvioCommand(self, **x)
+			)
 			dlg.show()
 
 		elif what == c.EXPORT_EDITORIAL_MOV:

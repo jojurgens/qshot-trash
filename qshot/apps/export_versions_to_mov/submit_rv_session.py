@@ -123,8 +123,9 @@ def rvio_command(sessionfile, output, codec='h264',
 			height = height // 2 * 2
 			codec_str += ' -outres %i %i ' % (width, height)
 	else:
-		codec_str = ('-codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000'
-					 ' -outres 1920 1080 ')
+		codec_str = (
+			'-codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000 -outres 1920 1080 '
+		)
 
 	command = [
 		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
@@ -143,15 +144,18 @@ def batch_run_local(local_jobs, outputdir, codec='h264', dry_run=False):
 		cmd = rvio_command(entry['sessionfile'], Path(outputdir, entry['filename']), codec,
 						   entry['width'], entry['height'], entry['fps'])
 		commands.append(cmd)
+	print('\n'.join(commands))
 
-	# Write a bat file with all commands and execute it
-	outputdir = Path(outputdir)
-	outputdir.mkdir()
+	if not dry_run:
+		# Write a bat file with all commands and execute it
+		outputdir = Path(outputdir)
+		outputdir.mkdir()
 
-	bat = Path().tempfile(prefix='qshot_rvio_batch_', suffix='.bat')
-	bat.write('\n'.join(commands))
-	bat.startfile()
-	outputdir.startfile()
+		bat = Path().tempfile(prefix='qshot_rvio_batch_', suffix='.bat')
+		bat.write('\n'.join(commands))
+		bat.startfile()
+		outputdir.startfile()
+	return commands
 
 
 def run_local(sessionfile, output, codec='h264',
