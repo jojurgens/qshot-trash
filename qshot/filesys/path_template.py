@@ -84,7 +84,7 @@ class PathTemplate(object):
 			if what.startswith('output_'):
 				step = what.split('output_')[1]
 				if template_version == 2020:
-					what2 = 'output_version_compatibility_ugliness'
+					what2 = 'version_root'
 				else:
 					what2 = 'productdir'
 					product_type = 'output'

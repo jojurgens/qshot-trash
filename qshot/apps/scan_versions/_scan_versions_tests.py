@@ -167,36 +167,36 @@ class TestFindFilesystemVersions2(unittest.TestCase):
 
 
 class TestFileSequence(unittest.TestCase):
-	def test_extract_render_passes(self):
-		import qshot.lib.qpath.file_sequence as qpseq
-		import qshot.apps.scan_versions.filesystem_version as fsv
-		import qshot.apps.scan_versions.find_versions_on_disk as fvd
-		files = []
-		for filename in [
-				u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
-				u'q020.0_s002.0-main-v004.%05d.exr',
-				u'q020.0_s002.0-main-v004.%05d.jpg',
-				u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
-				u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
-				u'q020.0_s002.0-main-v004-emission.%05d.exr',
-				u'q020.0_s002.0-main-v004-Z.%05d.exr'
-				]:
-			files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+    def test_extract_render_passes(self):
+        import qshot.lib.qpath.file_sequence as qpseq
+        import qshot.apps.scan_versions.filesystem_version as fsv
+        import qshot.apps.scan_versions.find_versions_on_disk as fvd
+        files = []
+        for filename in [
+                    u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
+                                u'q020.0_s002.0-main-v004.%05d.exr',
+                                u'q020.0_s002.0-main-v004.%05d.jpg',
+                                u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
+                                u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
+                                u'q020.0_s002.0-main-v004-emission.%05d.exr',
+                                u'q020.0_s002.0-main-v004-Z.%05d.exr'
+                                ]:
+            files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
 
-		imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
-		passes = fvd.extract_render_passes(imseqs)
-		self.assertEqual(
-		    list(sorted(passes[0].keys())),
-		    ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
-		)
-		self.assertEqual(
-		    str(passes[1][0]),
-		    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
-		)
-		self.assertEqual(
-		    str(passes[1][1]),
-		    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
-		)
+        imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
+        passes = fvd.extract_render_passes(imseqs)
+        self.assertEqual(
+                    list(sorted(passes[0].keys())),
+                    ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
+                )
+        self.assertEqual(
+                    str(passes[1][0]),
+                    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
+                )
+        self.assertEqual(
+                    str(passes[1][1]),
+                    '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
+                )
 
 
 
@@ -204,13 +204,37 @@ class TestFindVersions(unittest.TestCase):
     def test_find_versions_on_disk(self):
         find_versions_on_disk_test()
 
+    @patch('os.listdir')
+    @patch('qshot.lib.qpath.qpath._isdir')
+    @patch('qshot.lib.qpath.qpath.Path.exists')
+    @patch('qshot.apps.scan_versions.find_versions_on_disk.LOG')
+    def test_get_subdirs_old_basic(self, mock_log, mock_isdir,  mock_exists, mock_listdir):
+        mock_listdir.side_effect = [
+            ['main'],  # Return subdirectories for first call
+            ['v001']   # Return subdirectories for second call
+        ]
+        mock_isdir.side_effect = [True, True, True]
+        mock_exists.side_effect = [True, True, True]
+
+        result = qshot.apps.scan_versions.find_versions_on_disk._get_subdirs_old(
+            'crowdsim', 'N:/myMovie/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+        )
+
+        expected_result = [Path('N:/myMovie/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
+        self.assertEqual(result, expected_result)
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
 import unittest
 from unittest.mock import patch, Mock
 from qshot.apps.scan_versions import __main_py3 as main
 
 class Test_main(unittest.TestCase):
-	# Some quick ChatGPT tests, mainly to assert that __main__ actually gets
-	# imported and runs properly
+        # Some quick ChatGPT tests, mainly to assert that __main__ actually gets
+        # imported and runs properly
 
     @patch("qshot.apps.scan_versions.__main_py3.path_mapping.driveletter")
     @patch("qshot.apps.scan_versions.__main_py3.LOG.debug")
@@ -249,7 +273,7 @@ class Test_main(unittest.TestCase):
         mock_scan_shot,
         mock_resolve_entities,
         mock_api_resolve
-	    ):
+        ):
         # Mock values
         mock_project = Mock()
         mock_project.id = 1

@@ -49,26 +49,21 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
     If ``check_exists`` is True, then it checks whether the parent of version dir
     exists and returns None if it does not exist. ::
 
-
        >>> get_render_rootdir(
        ...     'sabeltann2', 'q401.0', 'q401.0_s001.0',
        ...      projectdir='N:/sabeltann2/feature',
        ...      step='render', path_template='',
        ...      check_exists=False)
        Path('N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0/main')
-       ...
-	   ...
-       >>> get_render_rootdir(
-       ...     'spermageddon', 'q401.0', 'q401.0_s001.0',
-       ...      projectdir='N:/spermageddon/feature',
-       ...      step='render', path_template='',
-       ...      check_exists=False)
-    Path('N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0/main-VERSION/q401.0_s001.0-main-VERSION.%05d.jpg')
 	"""
 	#print("get_render_rootdir('{projectname}', '{seqname}', '{shotname}',"
 	#	  " projectdir='{projectdir}', step='{step}', check_exists={check_exists})".format(**locals()))
 
 	ppaths = PathTemplate(projectname, projectdir=projectdir)
+	ppaths._ppget('output_anim', seqname, shotname, step)
+	ppaths._ppget('output_assetsim', seqname, shotname, step)
+	ppaths._ppget('output_comp', seqname, shotname, step)
+
 	renderdir = ppaths._ppget(
 		fsc.OUTPUT + '_' + step,
 		seqname = seqname,
@@ -84,7 +79,7 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
 		return renderdir
 
 
-def get_subdirs(step, renderdir, dirname_match):
+def get_subdirs(step, renderdir, dirname_match=''):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -125,8 +120,11 @@ def get_subdirs(step, renderdir, dirname_match):
 	LOG.debug('Found %i render subdirs to scan' % len(version_dirs))
 	return version_dirs
 
+def _is_versiondir(pth):
+	name = pth.name
+	return len(name)==4 and name[0]=='v' and all([x.isdigit() for x in name[1:]])
 
-def _get_subdirs_old(step, renderdir, dirname_match):
+def _get_subdirs_old(step, renderdir, dirname_match=''):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -135,38 +133,31 @@ def _get_subdirs_old(step, renderdir, dirname_match):
 	according to the old or new style. Otherwise, it returns the
 	subdirectories of the render directory. If ``dirname_match`` is given,
 	it only returns the subdirectories that match the pattern.
+
+	Old path template 1:
+	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+	   result: [
+	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v001'),
+	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v002'),
+	   ]
+
+	Old path template 2:
+	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+	   result: [Path(u'N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
 	"""
-	# Splitting find_filesystem_versions() into several functions but doing it in
-	# this ugly way to preserve diffing until refactor is done
-	if step in ('cache_anim', 'assetsim'):
-		# This was changed on Kardemomme and is now the new default:
-		# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
-		# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
-
-		render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
-		if not render_subdirs[0].exists():
-			# old style - can probably skip this, but keeping it just so that
-			# we can still find very old versions
-			render_subdirs = [Path(renderdir, 'v001/preview')]
-
-		# Also add Raymond's new spline thing (kardemomme 2021)
-		if 'kardemommeby' in renderdir:
-			render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
-
-	else:
-		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
-
-		# NEWS TRUCTURE
-		if step in ('vfx', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
-					'layout', 'block', 'anim'): # dammit, need a config for this!
-			subdirs2 = []
-			for subdir in render_subdirs:
-				if (subdir / 'preview').exists():
-					subdirs2.append(subdir / 'preview')
-				else:
-					subdirs2.append(subdir)
-			render_subdirs = subdirs2
-			LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
+	render_subdirs = []
+	for subdir in Path(renderdir).dirs():
+		# for example:
+		if _is_versiondir(subdir):
+			subdir_preview = Path(subdir, 'preview')
+			if subdir_preview.exists():
+				render_subdirs.append(subdir_preview)
+			else:
+				render_subdirs.append(subdir)
+		else:
+			for subsubdir in subdir.dirs():
+				if _is_versiondir(subsubdir):
+					render_subdirs.append(subsubdir / 'preview')
 
 	if dirname_match:
 		if '*' not in dirname_match:
@@ -423,7 +414,7 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			if main[0].frameranges['existing'] != main[1].frameranges['existing']:
 				return handle_error(
 					'exr/jpg frames mismatch (%i/%i)'
-				                    % (len(main[0].frameranges['existing']),
+					% (len(main[0].frameranges['existing']),
 					   len(main[1].frameranges['existing'])),
 					locals()
 				)
@@ -435,7 +426,7 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			if beauty[0].frameranges['existing'] != beauty[1].frameranges['existing']:
 				return handle_error(
 					'exr/jpg frames mismatch (%i/%i)'
-				                    % (len(beauty[0].frameranges['existing']),
+					% (len(beauty[0].frameranges['existing']),
 					   len(beauty[1].frameranges['existing'])),
 					locals()
 				)
