@@ -402,11 +402,6 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			else:
 				main.append(imq)
 		else:
-			## Wrogly formatted name: q020.0_s001.0-crypto_asset.%05d.exr
-			#hyphen_split = imq.name.split('-')
-			#if len(hyphen_split)==2:
-			#	split_aov_version = hyphen_split[1].split('.')
-
 			### Try again with older regex that used to work until someone suddenly changed
 			### render filename scheme, at some point in spring 2023
 			##search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
@@ -426,35 +421,43 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 1', locals())
 			if main[0].frameranges['existing'] != main[1].frameranges['existing']:
-				return handle_error('exr/jpg frames mismatch (%i/%i)'
+				return handle_error(
+					'exr/jpg frames mismatch (%i/%i)'
 				                    % (len(main[0].frameranges['existing']),
-				                       len(main[1].frameranges['existing'])), locals())
+					   len(main[1].frameranges['existing'])),
+					locals()
+				)
 			return aovs, main
 
 		elif len(main)==1 and len(beauty)==2:
 			if not sorted([x.filetype for x in beauty]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 2', locals())
 			if beauty[0].frameranges['existing'] != beauty[1].frameranges['existing']:
-				return handle_error('exr/jpg frames mismatch (%i/%i)'
+				return handle_error(
+					'exr/jpg frames mismatch (%i/%i)'
 				                    % (len(beauty[0].frameranges['existing']),
-				                       len(beauty[1].frameranges['existing'])), locals())
+					   len(beauty[1].frameranges['existing'])),
+					locals()
+				)
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
-			#if main[0].name == 'q009.0_s021.0-char_line02-v001':
-			#	return [], []
 			if not len(main[0].files) == len(beauty[0].files):
 				return handle_error('Total Fail 8981', locals())
+
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
 				return handle_error('Total Fail 1221', locals())
+
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
 				return handle_error('this_is_just_madness 1', locals())
 				#this_is_just_fucking_madness(main[0], beauty[0])
+
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
 				return handle_error('this_is_just_madness 2', locals())
 				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
 				return handle_error('Unknown error 7356', locals())
+
 	elif main:
 		filetypes = sorted([x.filetype for x in main])
 		# fixme:
