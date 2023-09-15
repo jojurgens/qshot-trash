@@ -8,7 +8,7 @@ import json
 
 if __name__=='__main__':
 	import _qshot_bootstrap
-	_qshot_bootstrap.setup_logging(1)
+	_qshot_bootstrap.setup_logging(loglevel=1)
 
 import qshot
 from qshot import constants as c

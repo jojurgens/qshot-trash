@@ -212,6 +212,7 @@ class ProjectMenu(QtGui.QMenu):
 					self, label, projects, self.button, showYear=True
 				)
 				self.addMenu(subMenu)
+				subMenu.projectMenuChanged.connect(self._projectSelected)
 
 		self.addSeparator()
 		for label, alphabetized in (
@@ -225,6 +226,7 @@ class ProjectMenu(QtGui.QMenu):
 				letterSubMenu = ProjectSubMenu(
 					bolle, letter, projects, self.button, showYear=True
 				)
+				letterSubMenu.projectMenuChanged.connect(self._projectSelected)
 				bolle.addMenu(letterSubMenu)
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
@@ -330,6 +332,8 @@ class ProjectMenu(QtGui.QMenu):
 
 
 class ProjectSubMenu(ProjectMenu):
+	projectMenuChanged = QtCore.pyqtSignal(object, object)
+
 	def __init__(self, parent, title, projects, button, showYear=False, forceShowYear=False):
 		QtGui.QMenu.__init__(self, parent)
 		self.setTearOffEnabled(True)
@@ -347,6 +351,9 @@ class ProjectSubMenu(ProjectMenu):
 				self, self._projects, self._showYear, self._forceShowYear
 			)
 			self._built = True
+
+	def _projectSelected(self, project, icon):
+		self.projectMenuChanged.emit(project, icon)
 
 
 class _DataLoader(loader.LoaderThread):

@@ -127,7 +127,7 @@ MAIN_TIMING = {
         'mouseHovering': [0,0]
         },
 
-    'HtmlDelegate_timing': True,
+    'HtmlDelegate_timing': False,
 
     'FilmStripDelegate-newTiming': {
         '_timing': {},

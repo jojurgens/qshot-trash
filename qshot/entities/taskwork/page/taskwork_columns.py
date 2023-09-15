@@ -92,7 +92,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
             ('tw_project',          '',                     'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('#BAA793')}),
             ('tw_project_id',       '',                     'int',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('#BAA793')}),
-            ('stupidError',         'Stupid\nErrors',       'str',      False,   {'columnGroup': 'Auditing', 'hidden': False, 'textColor': Color2('pink')}),
+            ('stupidError',         'Stupid\nErrors',       'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
             ('comment',             '',                     'str',      True,    {}),
         ]
 

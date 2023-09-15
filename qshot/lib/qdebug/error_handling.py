@@ -64,7 +64,7 @@ def catch_errors(func):
 if config.REPORT_RAISED_HELL:
 	_raise_hell_reporter = None
 
-def RAISE_HELL(message, force=False, exception_class=None, echo=False):
+def RAISE_HELL(message, force=False, exception_class=None, echo=True):
 	"""
 	Raise an exception when running in dev mode. Otherwise, just keep on
 	truckin'. This is mainly to catch none-critical errors, for example refactor
@@ -88,7 +88,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 		if echo:
 			_log.warn('Debug error: '+message)
-			print('Debug error: '+message)
+			print('Debug warning: '+message)
 
 def raise_exception(err):
 	"""

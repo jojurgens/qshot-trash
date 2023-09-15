@@ -22,12 +22,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qicons.launcher.clock.QIcon
 		)
 		self.makeAction(
-			'Show Tidsbanken Report...',
-			lambda: self.showInTidsbanken('report'),
-		)
-		self.makeAction(
 			'Show User in Tidsbanken...',
 			lambda: self.showInTidsbanken('user'),
+		)
+		self.makeAction(
+			'Show Tidsbanken Report...',
+			lambda: self.showInTidsbanken('report'),
 		)
 
 	def showInTidsbanken(self, what):

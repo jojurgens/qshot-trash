@@ -213,10 +213,10 @@ if __name__ == '__main__':
 
 	_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 	_qshot_bootstrap.setup_logging(
-        level=_SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
-        add_socket_handler=True,
-        add_stdout_handler=True,
-        format_template='%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
+        loglevel = _SIMPLE_ARGS.get('loglevel', loggers.DEBUG),
+        log_broadcast = True,
+        log_print = True,
+        format_template = '%(levelname)6s: %(message)s # %(filename)s, %(funcName)s(), line %(lineno)s',
     )
 	LOG.debug('Imported Qshot: %s' % qshot)
 
