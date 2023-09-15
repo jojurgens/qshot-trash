@@ -113,6 +113,9 @@ class QuerySet(object):
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
+
+		if conditions:
+			query_debug.cleanup_and_validate_conditions(conditions)
 		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original

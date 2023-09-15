@@ -3,6 +3,7 @@ from qshot.qsix import basestring
 
 import os
 import pprint
+import warnings
 import qshot
 from qshot.config.debug2 import PRINT_CALLS
 from ._base import QueryRefactorError
@@ -121,6 +122,70 @@ def check_initial_args_OLD(entity_type = '',
 	if query_magic:
 		raise RuntimeError('query_magic')
 
+
+from ._base import Operators as op
+ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
+	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
+)
+
+def validate_fancyfilters(fancyfilters):# move to find - 3.5filters
+	if fancyfilters is None: # pragma: no cover
+		return []
+	if len(fancyfilters)==3 \
+	   and isinstance(fancyfilters[0], basestring) and isinstance(fancyfilters[1], basestring):
+		fancyfilters = [fancyfilters]
+	if not isinstance(fancyfilters, list): # pragma: no cover
+		raise TypeError('fancyfilters argument must be a list')
+	return fancyfilters
+
+def warny_warn(message):
+	if os.getenv('RUNNING_UNITTEST'):
+		raise Exception(message)
+	else:
+		warnings.warn(message)
+		qshot.RAISE_HELL(message)
+
+
+def cleanup_and_validate_conditions(condition):
+	operator = op.FILTER_OPERATOR
+	if operator not in condition:
+		# Silently add default operator to condition
+		condition[operator] = ALL
+
+	elif condition[operator] == 'and':
+		# just fix quietly in 3x - more strict in 4x
+		# warny_warn("filter_operator should be 'all', not 'and': %s" % condition)
+		condition[operator] = ALL
+
+	elif condition[operator] == 'or':
+		# just fix quietly in 3x - more strict in 4x
+		# warny_warn("filter_operator should be 'all', not 'and': %s" % condition)
+		condition[operator] = ANY
+
+	elif condition[operator] not in (ALL, ANY):
+		raise qshot.exc.FilterError(
+			"filter_operator is '%s' - must be '%s' or '%s'"
+			% (condition[operator], ALL, ANY)
+		)
+	_validate_sub_condition(condition[CONDITIONS])
+	#return condition
+
+def _validate_sub_condition(condition):  # type: (dict) -> dict
+	if isinstance(condition, list):
+		for x in condition:
+			if (
+				isinstance(x, list)
+				and isinstance(x[0], basestring)
+				and isinstance(x[1], basestring)
+			):
+				if x[1] not in op._operators:
+					qshot.RAISE_HELL(
+						"filter operator is '%s' - must be one of %s"
+						% (', '.join(op._operators))
+					)
+			else:
+				_validate_sub_condition(x)
+		return
 
 
 def debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
