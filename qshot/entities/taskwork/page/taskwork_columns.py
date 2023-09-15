@@ -144,7 +144,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             'columnGroup': 'Task',
             'wordwrap': False,
             'hidden': True,
-            'textColor': Color2('#9fffaa')
+            'textColor': Color2('#C1E1C1')
         }
         conf.update(kwargs)
         return conf

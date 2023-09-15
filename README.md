@@ -3,6 +3,31 @@ qshot
 
 Now with new and better bugs
 
+##3.12.1
+
+* QClock: 
+  - Tidsbanken rightclick commands
+  - Debugging TaskGroup.project bug
+  - QClock/TasWork columns
+  - Create TaskWork/Group debug & docs
+* Sequence Bid Days
+  - General claning
+  - Print calculations
+  - Ensure we only set bid on anim & layout tasks
+* Sequence Status - Drastic refactor
+* Startup
+  - Added qshot.SESSION_NAME; include in logs, RollBar reports, EventLog records
+  - Improved logging to file a lot
+  - Ensure set_sys_path(), yaml hack, setiup_logging() called at startup
+  - Avoid calling set_sys_path() getting called multiple times
+  - VerboseSysPath hack
+  - General cleaning.
+* EventLog: 
+  - Removed description, meta columns - disabled description setters but keeping for reference
+  - Fix validators (attribute_name etc)
+* QDebug: Improved printing and added logging when reporting exceptions
+* Improved `Copy Data to Python Dict` command
+
 
 ##3.12.0
 
