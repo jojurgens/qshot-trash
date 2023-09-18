@@ -188,10 +188,14 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True
-		LOG.notice(
-			u"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
-			.format(**work.__dict__)
-		)
+		try:
+			LOG.notice(
+				u"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
+				.format(**work.__dict__)
+			)
+		except:
+			LOG.notice("[tw save] Created taskwork")
+
 	if return_type=='declarative' or commit is False:
 		return work
 	else:

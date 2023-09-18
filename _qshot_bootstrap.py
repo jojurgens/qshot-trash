@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.1-beta1'
+__version__ = '3.12.1-beta2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():

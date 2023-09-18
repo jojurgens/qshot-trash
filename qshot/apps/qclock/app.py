@@ -551,6 +551,7 @@ class QClock(app_core.App):
 				result = write.find_or_create_taskwork(**params)
 
 		pprint.pprint(result)
+		count = len(tasks)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
 		)
