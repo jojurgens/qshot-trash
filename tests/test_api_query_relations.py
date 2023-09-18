@@ -152,6 +152,61 @@ class AssetQueryTest_o2m(_base):
 
 def run():
 	run_test(AssetQueryTest_CompareToOld)
+	def test_multiple_relations(self):
+		self._doDingDang()
+
+		seqs = {
+		    'q1': m.Sequence('seq1', title='foo', project=self.p1),
+		    'q2': m.Sequence('q002', title='bar', project=self.p2),
+		    'q3': m.Sequence('s3',   title='bar', tagstr='poof', project=self.p3),
+		}
+		[x.add_to_session() for x in (self.p1, self.p2, self.p3)]
+		self.p1.commit()
+
+		#from qshot.sql.model import Project, Asset, Sequence
+		#query = Project.query(
+		#    ).join(
+		#        Project.assets,
+		#        Project.sequences
+		#        ).filter(
+		#            Asset.type=='Set',
+		#            Sequence.title=='bar'
+		#        )
+		#query.all()
+		#qshot.sql.helpers.print_query(query)
+
+		# multiple clauses, ALL/AND
+		conditions = {
+		    'conditions': [
+		        {
+		            'join_path': 'assets.Asset',
+		            'operator': 'all',
+		            'conditions': [['type', 'is', 'Set']],
+		        }, {
+		            'join_path': 'sequences.Sequence',
+		            'operator': 'all',
+		            'conditions': [['title', 'is', 'bar']],
+		        },
+		    ],
+		    'operator': 'all',
+		}
+		query2 = qshot.api.find('Project', conditions.copy())
+		assert [prj.code for prj in query2.execute()]== ['p2', 'p3']
+
+		conditions['conditions'][1]['conditions'].append(['tagstr', 'is', 'poof'])
+		query3 = qshot.api.find('Project', conditions.copy())
+		assert [prj.code for prj in query3.execute()]== ['p3']
+
+		"""
+		'conditions': [
+			['assets', 'is', [['type', 'is', 'Set']]],
+			['sequence', 'is', [['title', 'is', 'bar']]]
+		],
+		'conditions': [
+			['assets.type', 'is', 'Set'],
+			['sequence.title', 'is', 'bar']]
+		],
+		"""
 
 if __name__=='__main__':
 	run()
