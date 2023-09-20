@@ -248,7 +248,7 @@ def show_multi_edit_gui(parent_menu):
 	class Dialog(QtGui.QDialog):
 		goBaby = QtCore.Signal(dict)
 
-		def __init__(self, parent):
+		def __init__(self, parent, value):
 			super(Dialog, self).__init__(parent)
 			layout = QtGui.QVBoxLayout(self)
 			self.setLayout(layout)
@@ -259,6 +259,8 @@ def show_multi_edit_gui(parent_menu):
 				self.inputField.setMaximum(999999999)
 			elif columnConfig.datatype=='float':
 				self.inputField = QtGui.QDoubleSpinBox()
+				self.inputField.setMinimum(-999999999.999)
+				self.inputField.setMaximum(999999999.999)
 			elif columnConfig.datatype in ('str','tags'):
 				if columnConfig.lineBreaks:
 					self.inputField = QtGui.QPlainTextEdit()
@@ -268,6 +270,13 @@ def show_multi_edit_gui(parent_menu):
 			elif columnConfig.datatype == 'date':
 				self.inputField = QtGui.QDateEdit()
 
+			if value is not	None:
+				from qshot.qt.qthelpers import setValue
+				setValue(self.inputField, value)
+			try:
+				self.inputField.selectAll()
+			except:
+				pass
 			self.butt = QtGui.QPushButton('Save')
 			self.butt.clicked.connect(self.save)
 
@@ -280,7 +289,14 @@ def show_multi_edit_gui(parent_menu):
 			self.goBaby.emit({'value': qth.getValue(self.inputField)})
 			self.close()
 
-	dialog = Dialog(parent_menu.parent())
+	values = [x[columnConfig.code] for x in parent_menu.selectedEntities()]
+	values = list(set(values))
+	if len(values)==1:
+		value = values[0]
+	else:
+		value = None
+
+	dialog = Dialog(parent_menu.parent(), value)
 	pos = QtGui.QCursor.pos()
 	dialog.move(pos)
 	dialog.setModal(True)
