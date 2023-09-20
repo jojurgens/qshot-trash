@@ -2532,6 +2532,15 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 
+class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ = 'Stuff'
+
+	text = sq.Column(sq.Text)
+	data = sq.Column(sq.JSON)
+	number = sq.Column(sq.Float)
+	entity_type = sq.Column(sq.String(32))
+
+
 _HAS_CUSTOM_COLUMNS = ['Project', 'Asset', 'Sequence', 'Shot', 'Version', 'Take']
 def _setup_custom_columns():
 	for typ in _HAS_CUSTOM_COLUMNS:
