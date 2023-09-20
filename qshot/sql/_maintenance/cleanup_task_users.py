@@ -5,12 +5,11 @@ import time
 import qshot
 from qshot import api as api
 from qshot.sql import model as m
-from . import maintenance as maint
 from .maintenance import PRINT
 
-_TASK_USERS_API_TEST = True
 
 _TASK_USERS_API_TEST = False
+
 def _cleanup_task_users_get_stuff(projectname):
 	tm = time.time()
 	if projectname:
@@ -61,7 +60,6 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	errors = []
 	for i, t in enumerate(tasks):
 		task_usernames = t.usernames.lower()
-		task_user_records = t.users
 		##if _TASK_USERS_API_TEST:
 		##	t2 = api_tasks[t.id]
 		##	assert sorted([x.id for x in t.users]) == sorted([x.id for x in t2.users])

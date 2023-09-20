@@ -3,10 +3,10 @@ from __future__ import absolute_import
 import os as _os
 import sys as _sys
 
-import _qshot_bootstrap
+##import _qshot_bootstrap
 from qshot.qsix import reload
-if not _qshot_bootstrap._SYS_PATH_ORIG:
-	_qshot_bootstrap.set_sys_path()
+##if not _qshot_bootstrap.__started__:
+##	_qshot_bootstrap.set_sys_path()
 
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
@@ -23,7 +23,8 @@ from _qshot_bootstrap import (
     MAC as _MAC,
     FAKE_MAC as _FAKE_MAC,
     PYTHON as _PYTHON,
-    PYTHONW as _PYTHONW
+    PYTHONW as _PYTHONW,
+	SESSION_NAME as _SESSION_NAME
 ) # type: ignore
 
 __detailed_version__ = __version__ # backwards compatibility hack
@@ -67,8 +68,8 @@ def database_config():
 	return _database_config
 
 
-_startup.startup()
-del _startup
+##_startup.startup()
+##del _startup
 
 # ==============================================================================
 

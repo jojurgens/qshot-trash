@@ -11,7 +11,7 @@ if 1:
 	def getSidebarFilters(self, caller, extraFilters=None): # Main filter method!
 		msg = ('%s-SideBar.getSidebarFilters() - called from %s' \
 		       % (self.config_page['page_type'], caller))
-		self._log.info(msg)
+		self._log.debug(msg)
 		extraFilters = extraFilters or []
 
 		if self.gui.customSearch.checkBox.isChecked():

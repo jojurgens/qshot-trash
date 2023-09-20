@@ -86,13 +86,9 @@ class _BaseMenu(object):
 
 		if not data['dev']['exists']:
 			self.createAction(c.CREATE_FILE, self.single)
-		else:
-			self.createAction(c.CREATE_VARIATION, self.single)
 
-
-		if 1:#data['id'] is None:
-			self.createAction(c.REGISTER_EXISTING_FILE, self.single)
-			self.addSeparator()
+		self.createAction(c.REGISTER_EXISTING_FILE, self.single)
+		self.addSeparator()
 
 		if data['dev']['exists']:
 			self.createAction(c.LAUNCH_FILE)
@@ -107,7 +103,9 @@ class _BaseMenu(object):
             [c.REFERENCE_PUBFILE,  None, 'Reference Published File (mb)'],
             ['','',''],
             [c.SAVE_AS,  None, 'Save As...'],
-            ['','','']]
+			[c.CREATE_VARIATION, self.single, 'Create Variant'],
+            ['','','']
+		]
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 

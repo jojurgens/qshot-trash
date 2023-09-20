@@ -1,8 +1,17 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.0-beta1b'
+__version__ = '3.12.1-beta3'
 
+
+def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
+	# pretty important stuff and evil hacks
+	global __started__
+	set_sys_path()
+	sys.path = VerboseSysPath(sys.path)
+	_evil_yaml_hack()
+	setup_logging()
+	__started__ = _STARTED # groan
 
 try:
 	__major_version__ = __version__[:5]
@@ -27,29 +36,11 @@ if not any([x in _hostapp for x in ('python', 'wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
+
 # =============================================================================
-
-_STARTED = datetime.datetime.now()
-PACKAGE_ROOT = os.path.dirname(__file__)
-ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
-_DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
-
-# Nornmally, the Qshot source checkout will exist inside a deploy folder,
-# but it MAY be located somewhere else
-if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
-	_DEPLOY_ROOT = ''
-
-_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
-SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
-ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
-DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
-DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
-VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
-PACKAGES_DIR = os.path.normpath(_DEPLOY_ROOT + '/packages')
-EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
-
+# Security through stupidity
 MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or os.getenv('USERNAME') == 'jo.jurgens BALLE'
+FAKE_MAC = MAC or 'mac' in __file__
 
 if MAC:
 	auth_file = os.getenv("HOME") + "/qnameset.txt"
@@ -67,11 +58,41 @@ elif FAKE_MAC:
 		USERNAME = ''
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-"""
-if 'dev' in __file__.lower():
-	# Geir Testbruker, gugge, gaga@qvisten.no
-	USERNAME = 'gaga'
-"""
+
+##if 'dev' in __file__.lower():
+##	# Geir Testbruker, gugge, gaga@qvisten.no
+##	USERNAME = 'juliette.barraux'
+# =============================================================================
+
+_STARTED = datetime.datetime.now()
+
+# Unique identifyer for each Qshot session. This is added to log files, RollBar reports
+# and EventLog entries to make it easier to find corresponding entries for each
+##SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
+SESSION_NAME = '%s_%s_%s' % (
+	socket.gethostname().lower().replace('stasjon', 'st'),
+	datetime.datetime.now().strftime('%y%m%d-%H%M%S'),
+	__version__.replace('beta', 'b'),
+)
+
+PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
+_DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
+
+# Nornmally, the Qshot source checkout will exist inside a deploy folder,
+# but it MAY be located somewhere else
+if not os.path.exists(_DEPLOY_ROOT + '/qshot_deploy.py'):
+	_DEPLOY_ROOT = ''
+
+_VENDOR_2022 = r'C:\qvisten_pipeline\qshot\vendor'
+SHARED_DIR   = r'C:\qvisten_pipeline\qshot\shared'
+ICONS_DIR    = os.path.normpath(PACKAGE_ROOT + '/resources/icons')
+DOCS_DIR     = os.path.normpath(PACKAGE_ROOT + '/docs/')
+DOCS_API_DIR = os.path.normpath(DOCS_DIR + '/docs_api')
+PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
+VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
+EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+
 HOSTNAME = socket.gethostname().lower()
 
 # The DEV property enables some experimental functionality, and avoids
@@ -291,15 +312,15 @@ def set_sys_path():
 	if __started__:
 		return
 
-	if 'qshot' + '-4' in __file__ and (
-	    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
-	    ):
-		# Don't do anything here. All paths should have been set by main QShot already
-		import _qshot_bootstrap
-		if not _qshot_bootstrap._STARTED:
-			import qshot.startup
-			qshot.startup()
-			return
+	#if 'qshot' + '-4' in __file__ and (
+	#    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
+	#    ):
+	#	# Don't do anything here. All paths should have been set by main QShot already
+	#	import _qshot_bootstrap
+	#	if not _qshot_bootstrap._STARTED:
+	#		import qshot.startup
+	#		qshot.startup()
+	#		return
 
 	if (os.getenv('QSHOT_DEV')=='1'
 		or os.getenv('QSHOT_BETA')=='1'
@@ -316,10 +337,10 @@ def set_sys_path():
 	syspath2.append(VENDOR_DIR)    # C:\qvisten_pipeline\qshot\external
 	syspath2.append(PACKAGES_DIR)  # C:\qvisten_pipeline\qshot\packages
 
-	if 'qshot-3.5-' in __file__ or not _IS_MAYA:
-		# DO NOT add qload/qsnap to path unless using the Maya beta release!
-		# This will be removed once 3.5 beta becomes the main branch
-		syspath2.append(PACKAGES_DIR)
+	#if 'qshot-3.5-' in __file__ or not _IS_MAYA:
+	#	# DO NOT add qload/qsnap to path unless using the Maya beta release!
+	#	# This will be removed once 3.5 beta becomes the main branch
+	#	syspath2.append(PACKAGES_DIR)
 
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
@@ -333,6 +354,26 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+
+def _evil_yaml_hack():
+	try:
+		import yaml
+	except:
+		if sys.version_info.major==3:
+			# Evil hacking - having problems with loading correct version of yaml
+			# in py3 vs py2. Will deal with this later
+			sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
+			import yaml
+			sys.path.pop(0)
+		else:
+			try:
+				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
+				import yaml
+				sys.path.pop(0)
+			except Exception as err:
+				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
+
+
 
 def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	"""
@@ -392,9 +433,14 @@ PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
 
 # =============================================================================
 
-# If running from a pyw file, disable stdout, as this can sometimes cause
-# 'Bad File Descriptor' errors.
-if 'pythonw' in sys.executable.lower():
+
+
+def _disable_stdout():
+	"""
+	If running from a pyw file, disable stdout, as this can sometimes cause
+	'Bad File Descriptor' errors.
+	Actually, I have no idea if this is still a problem, but why take the risk
+	"""
 	class _SwallowStdX(object):
 		def write(self, string):
 			string #breakpoint
@@ -414,10 +460,13 @@ if 'pythonw' in sys.executable.lower():
 			warnings.filterwarnings("ignore")
 	swallow_stdout()
 
+if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOUT'):
+	_disable_stdout()
+
 # =============================================================================
 # Various vars
 _executable = sys.executable.lower()
-ERRORLOGGER = USERNAME != 'jo.jurgens' or 'master' in __file__
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FOFFFFF')
 del _executable
 
 # =============================================================================
@@ -507,40 +556,134 @@ def background_import(no_thread=False):
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def setup_logging(level=0,
-                  add_socket_handler = False,
-                  add_stdout_handler = False,
-                  stdout_to_logger = False,
-                  format_template = ''):
-	# Start logging as early as possible
-	if not level and '-logging' in sys.argv:
-		# SYS.ARGV DISABLED! @93483027u
-		try:
-			level = simple_argparse().get('logging', int, 0)
-		except:
-			import qshot
-			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
-
+def setup_logging(loglevel = 0,
+				  log_broadcast = False,
+				  log_print = False,
+				  logwindow = False,
+				  stdout_to_logger = False,
+				  format_template = '',
+				  ):
 	from qshot import loggers
-	if level:
-		loggers.getLogger('').setLevel(level)
-		loggers.QSHOT_LOGGER.setLevel(level)
 
-		if add_socket_handler:
-			loggers.addSocketHandler()
+	sysargv = simple_argparse()
+	loglevel      = sysargv.get('loglevel') or loglevel
+	log_broadcast = sysargv.get('log_broadcast') or log_broadcast
+	log_print     = sysargv.get('log_print') or log_print
+	logwindow     = sysargv.get('logwindow') or logwindow
 
-		if stdout_to_logger:
-			# Redirect printing to logger - this is mainly to help us locate
-			# print statements we can't find the source of
-			sys._original_sys_stdout = sys.stdout
-			sys.stdout = loggers.getLogger('qshot.PRINT')
 
-		if add_stdout_handler:
-			loggers.addStdoutHandler(
-			    logger = 'qshot',
-			    format_template = format_template or loggers._FORMATTING_TEMPLATE,
+	if loglevel:
+		loggers.getLogger('qshot').setLevel(loglevel)
+
+	if log_broadcast:
+		loggers.addSocketHandler()
+
+	if log_print:
+		loggers.addStdoutHandler(
+			logger = 'qshot',
+			format_template = format_template or loggers._FORMATTING_TEMPLATE,
+		)
+
+	if stdout_to_logger:
+		# Redirect printing to logger - this is mainly to help us locate
+		# annoying print statements that we can't find the source of
+		sys._original_sys_stdout = sys.stdout
+		sys.stdout = loggers.getLogger('qshot.PRINT')
+
+	if logwindow:
+		# Hard coded hack - deal with this later
+		pyw = 'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw'
+		if os.name=="nt" and os.path.exists(pyw):
+			os.startfile(pyw)
+
+
+def setup_logging_output(name = '',
+						 echo = True,
+						 log_format_template = '',
+						 attach_error_reporter = ERRORLOGGER,
+						 logdir = ''
+						 ):
+	"""
+    Configure log output for a script or app - usually Qshot or QClock.
+
+    This sets up logging to various outputs, including the console,
+    separate log files for stderr, stdout and Python logging. The logging directory and
+    filenames are dynamically determined based on the current date and qshot session name. session details.
+
+    If `broadcast` is True (default is False), log statements are broadcast
+    on the network, usually for display in the Qt LogView gui.
+
+	If `attach_error_reporter` is True (default), `sys.excepthook` is connected to RollBar
+    """
+
+	import datetime
+	import _qshot_bootstrap
+	from qshot import loggers
+	now = datetime.datetime.now()
+
+	log_format_template = (
+		log_format_template
+		or '%(levelname)7s %(asctime)s %(name)50s - `%(funcName)40s` %(lineno)4s: %(message)s'
+	)
+
+	#qslog = loggers.getLogger('qshot')
+	#qslog.setLevel(loggers.DEBUG)
+
+	# Add logging handlers to write log messages to the console, and to broadcast
+	# them on the network (for use in LogWindow)
+	##if '-log_broadcast' in sys.argv:
+	##	loggers.addSocketHandler(qslog)
+	##else:
+	##	loggers.addStdoutHandler(qslog, format_template=log_format_template)
+
+	if not logdir:
+		if _qshot_bootstrap.MAC:
+			logdir = os.path.join(
+				os.getenv("HOME"), 'logs', name,
+				now.strftime('%Y-%m-%d'), now.strftime('%H-%M-%S'),
 			)
-	return level
+		else:
+			logdir = os.path.join(
+				_qshot_bootstrap.PACKAGE_ROOT,
+				'logs', name, now.strftime('%Y-%m-%d_%H.%M.%S')
+			)
+	if not os.path.exists(logdir):
+		os.makedirs(logdir)
+
+	# Log filenames are made up of date and Qshot session name - which
+	# contains hostname, start time and qshot version. The session names are
+	# added to EventLog records and RollBar reports, to make it easier to
+	# locate the corresponding log file
+	logname = '{session}_%s.%s'.format(
+		session = _qshot_bootstrap.SESSION_NAME
+	)
+	if echo:
+		print('Writing logs to %s' % logdir)
+		print('-'*100)
+
+	sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
+	if not attach_error_reporter:
+		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'md')), 'w')
+
+	loggers.addFileHandler(
+		logger = None,
+		logfile = os.path.join(logdir, logname % ('log', 'ts')),
+		format_template = log_format_template
+	)
+
+	from qshot.startup import get_environment
+	env = get_environment()
+	with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+		f.write(env['text'])
+
+
+	if not _qshot_bootstrap.MAC and attach_error_reporter:
+		# Connect to RollBar so all exceptions are automatically logged there.
+		# We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
+		from qshot.lib.qdebug import Reporter
+		rollbar = Reporter(name)
+		rollbar.attach_rollbar()
+
 
 def setup_test_environment(username='', sqlite=True):
 	from qshot.sql.database import DatabaseConfig
@@ -556,9 +699,7 @@ def setup_test_environment(username='', sqlite=True):
 	e.NO_EVENTS2 = True
 	return user
 
-"""import qshot4; print(qshot4)
-import qshot; print(qshot)
-import MySQLdb; print(MySQLdb)"""
+
 _BOOTSTRAPPED_SQL = False
 def bootstrap_sqalchemy(echo=True):
 	def _prnt(msg):
@@ -670,6 +811,49 @@ def validate_install():
 	print("\nPYTHONPATH='%s'" % os.getenv('PYTHONPATH'))
 	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
 	print('-'*80)
+
+class VerboseSysPath(list):
+	_changes = []
+	def croak(self, action, args):
+		frame = sys._getframe(2)
+		self._changes.append(
+			'sys.path.{}{} from {}:{}'.format(
+				action, args, frame.f_code.co_filename, frame.f_lineno)
+		)
+		print(self._changes[-1])
+
+	def insert(self, *args):
+		self.croak('insert', args)
+		return super(VerboseSysPath, self).insert(*args)
+
+	def append(self, *args):
+		self.croak('append', args)
+		return super(VerboseSysPath, self).append(*args)
+
+	def extend(self, *args):
+		self.croak('extend', args)
+		return super(VerboseSysPath, self).extend(*args)
+
+	def pop(self, *args):
+		self.croak('pop', args)
+		return super(VerboseSysPath, self).pop(*args)
+
+	def remove(self, *args):
+		self.croak('remove', args)
+		return super(VerboseSysPath, self).remove(*args)
+
+	def __delitem__(self, *args):
+		self.croak('__delitem__', args)
+		return super(VerboseSysPath, self).__delitem__(*args)
+
+	def __setitem__(self, *args):
+		self.croak('__setitem__', args)
+		return super(VerboseSysPath, self).__setitem__(*args)
+
+
+
+__THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED()
+
 
 
 if __name__ == '__main__':

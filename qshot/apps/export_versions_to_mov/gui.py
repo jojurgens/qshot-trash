@@ -31,6 +31,7 @@ class _OutputSettingsWidget(scan_gui._OutputSettingsWidget):
 
 class SubmitDialog(QtGui.QDialog):
 	submitSessionDialogAccepted = QtCore.Signal(dict)
+	showRvioCommand = QtCore.Signal(dict)
 	_exportWhat = 'all'
 	_exportHow = 'single'
 	_quality = 'h264'
@@ -42,7 +43,7 @@ class SubmitDialog(QtGui.QDialog):
 		self.setWindowTitle('Mov Export Thingy')
 		self.setWindowIcon(qicons.launcher.QuickTime.QIcon)
 
-		with qtw.Widget() as widget:
+		with qtw.Widget():
 			with qtw.VBoxLayout(objectName='1') as lay1:
 				self.setLayout(lay1)
 				qtw.Label('Export:')
@@ -69,7 +70,6 @@ class SubmitDialog(QtGui.QDialog):
 				self.rb_h264 = qtw.RadioButton(self, 'h264 (normal size/quality)',
 											   checked=self._quality=='h264')
 				qtw.Label('')
-
 				buttGroup3 = QtGui.QButtonGroup(self)
 				buttGroup3.addButton(self.rb_dnxhd)
 				buttGroup3.addButton(self.rb_h264)
@@ -96,6 +96,8 @@ class SubmitDialog(QtGui.QDialog):
 				self.outWidget = _OutputSettingsWidget(self, self._page.project,
 													   showFilename=True)
 				lay1.addWidget(self.outWidget)
+
+				qtw.PushButton(self, 'Show Rvio Commands...', clicked=self.showCommand)
 
 				self.bbox = QtGui.QDialogButtonBox(QtGui.QDialogButtonBox.Ok
 												   |QtGui.QDialogButtonBox.Cancel)
@@ -124,7 +126,7 @@ class SubmitDialog(QtGui.QDialog):
 	def values(self, validate=False):
 		SubmitDialog._exportWhat = 'all' if self.rb_all.isChecked() else 'selected'
 		SubmitDialog._quality    = 'dnxhd' if self.rb_dnxhd.isChecked() else 'h264'
-		SubmitDialog._runWhere  = 'local' if self.rb_local.isChecked() else 'deadline'
+		SubmitDialog._runWhere   = 'local' if self.rb_local.isChecked() else 'deadline'
 		SubmitDialog._exportHow  = 'single' if self.rb_single.isChecked() else 'individual'
 
 		values = {
@@ -138,7 +140,6 @@ class SubmitDialog(QtGui.QDialog):
 
 		if validate:
 			values['valid'] = True
-			filename = self.outWidget.fileName()
 			if not values['filename'] and values['how']=='single':
 				QtGui.QMessageBox.warning(self, 'Warning', 'Please enter file name')
 				values['valid'] = False
@@ -152,11 +153,14 @@ class SubmitDialog(QtGui.QDialog):
 						values['valid'] = False
 		return values
 
-	def accept(self):
+	def showCommand(self):
 		values = self.values(validate=True)
 		if values.pop('valid'):
-			self.submitSessionDialogAccepted.emit(values)
-			# self.close() optional?
+			self.showRvioCommand.emit(values)
+
+	def accept(self):
+		values = self.values(validate=True)
+		self.submitSessionDialogAccepted.emit(values)
 
 	def reject(self):
 		self.values() # call this so that gui settings are stored (hack)

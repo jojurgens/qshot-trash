@@ -230,7 +230,8 @@ def _entity_hash(entities,  # type: list | dict # EntityList etc
 				hush['projectname'] = data['projectname']
 
 			if entity_type=='User':
-				hush['login'] = data['login']
+				if 'login' in data:
+					hush['login'] = data['login']
 				hush['shortname'] = data['shortname']
 				if not qshot.DEBUGMODE:
 					hush['fm'] = data.get('fm')

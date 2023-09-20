@@ -1,4 +1,5 @@
-_LOGNAME = 'qshot.EXPLORER1'
+from qshot.loggers import EXTRA_LOGGERS_NAMES
+_LOGNAME = EXTRA_LOGGERS_NAMES['explorer']
 _ADRESSBAR = False
 _CONTEXT_LABEL = 'dev' in __file__.lower()
 _x = ''

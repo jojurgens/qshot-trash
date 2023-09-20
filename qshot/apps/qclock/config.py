@@ -11,7 +11,8 @@ PRINT_SQL_QUERIES = False
 
 import _qshot_bootstrap
 YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2023))
-QCLOCK_DEV = _qshot.USERNAME in ('jo.jurgens', 'daniel.skovli', 'raymond.kreppene')
+QCLOCK_DEV = _qshot.USERNAME in ('jo.jurgens', 'henrik.linnes', 'raymond.kreppene')
+
 class constants:
     ITEM_CLICKED          = 'item_clicked'
     REFRESH_PROJECTLIST   = 'refresh_projectlist'

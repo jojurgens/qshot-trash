@@ -484,11 +484,11 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self._log.notice('END Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self._log.notice('/END Build %sPage - %s sec' % (self.page_type, ttm()-tm))
 		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
-		self._log.notice('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
-		self._log.debug('/END Build %sPage' % self.page_type)
+		#self._log.debug('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
+		#self._log.debug('/END Build %sPage' % self.page_type)
 
 	def _hideStuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
@@ -629,7 +629,7 @@ class EntityPage_Gui(object):
 				parent = tab_details,
 				signal = tab_details.signal_detailsPageLoaded,
 				delay = 0.3,
-				slot = lambda *x: self.page.loadManager.delayedLoadPanels(*x)
+				slot = lambda slected: self.page.loadManager.delayedLoadPanels(slected)
 			) # type: SignalProxy
 
 			selected = self.page._pageSelectedEntities()

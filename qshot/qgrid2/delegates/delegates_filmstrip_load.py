@@ -84,14 +84,15 @@ class _PixmapThread(QtCore.QThread):
 					## imageReader.setScaledSize(QtCore.QSize(320,240))
 					## pixmap = imageReader.read()
 
-					pixmap = QtGui.QImage(path)##str(path).replace('\\','/').replace('jpeg','jpg'))
-					# check what happens with disconnected drives!
-					if (pixmap.width(),pixmap.height()) == (0,0):
+					pixmap = QtGui.QImage(path)
+					# FixMe: check what happens with disconnected drives!
+
+					if (pixmap.width(), pixmap.height()) == (0, 0):
 						LOADLOG.nag('LoadThread - No image found: %s' % path)
 						self.loadedPixmap.emit(None, 0, row, col)
 						self.LOADED[key] = False
 					else:
-						LOADLOG.nag2('LoadThread - Emit: %s' % pathTemplate)
+						## LOADLOG.nag2('LoadThread - Emit: %s' % pathTemplate)
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
 						if qgridconfig.USE_QIMAGE:
 							self.LOADED[key] = pixmap
@@ -145,15 +146,14 @@ class PixmapRefreshThread(QtCore.QThread):
 				# `self.timePassed` yet, so nothing to do
 				if _DEBUG_PRINTING['timePassed']:
 					print('timePassed is 0 (%i) %s' % ((i+1), self))
-				#time.sleep(1)
 				if isVisible and _DEBUG_PRINTING['killThread']:
-					print('DIE MOTHAFUCKA 1')
+					print('PIXMAPDIE 1')
 				break
 			else:
 				timePassed = time.time() - self.timePassed
 				if timePassed > 5:
 					if isVisible and _DEBUG_PRINTING['killThread']:
-						print('DIE MOTHAFUCKA 2')
+						print('PIXMAPDIE 2')
 					self.timePassed = 0
 					break
 
@@ -165,7 +165,9 @@ class PixmapRefreshThread(QtCore.QThread):
 				elif isVisible:
 					#if timePassed < 6:
 					if _DEBUG_PRINTING['emit']:
-						print('RefreshThread %i - Emit refresh (%s) %s' % (i+1, timePassed, self))
+						print('RefreshThread %i - Emit refresh (%s) %s' % (
+							i+1, timePassed, self
+						))
 					self.goBaby.emit(timePassed)
 
 					if timePassed < 0.45:
@@ -214,11 +216,7 @@ class ThumbnailBaseClass(BaseDelegate):
 
 	fuckYou = []
 	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-		view = self.parent()
-		##print('Delegate - loaded %s  (<%s>, %i/%i)'
-        ##      % (Path(pathTemplate).name, view.objectName(), row, column))
-		#LOADLOG.nag('Delegate - loaded %s  (<%s>, %i/%i)'
-        #            % (Path(pathTemplate).name, view.objectName(), row, column))
+		##print('Delegate - loaded %s  (<%s>, %i/%i)' % (Path(pathTemplate).name, view.objectName(), row, column))
 		if '%' in pathTemplate:
 			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
 		else:
@@ -232,10 +230,9 @@ class ThumbnailBaseClass(BaseDelegate):
 			# scrolling trogh a lot of rows
 			self.parent().model().dataChanged.emit(index, index)
 
-		LOADLOG.nag2('Reset RefreshThread timer')
+		## LOADLOG.nag2('Reset RefreshThread timer')
 		if self._pixmapRefreshThread.timePassed == 0:
 			self._pixmapRefreshThread.timePassed = time.time()
-			##print('START THREAD')
 			self._pixmapRefreshThread.start()
 		else:
 			self._pixmapRefreshThread.timePassed = time.time()
@@ -258,8 +255,7 @@ class ThumbnailBaseClass(BaseDelegate):
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'
 			          .format(timePassed, view.CONTROLLER.objectName()))
-		else:
-			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
+			## else: LOADLOG.nag2('View hidden: <%s>' % view.objectName())
 
 	def _getPixmap(self, index, thumbnail, thumbOrigWidth): # HtmlBox
 		if self._showTestImage:
@@ -270,40 +266,40 @@ class ThumbnailBaseClass(BaseDelegate):
 		# thumbnail['path'], is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (thumbnail['path'], thumbOrigWidth)
 
-		if 1:## self._guiType == 'QStyledItemDelegate':
-			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
-			# When this is called by a delegate, the QPixmap loading *may* be
-			# done in a separate thread.
-			# Note that we also use instaLoad in subTabs, as there are some
-			# gui refresh issues with threaded loading
-			if (self.delegateConfig['instaLoadThumbnails']
-			    or not self._globalGridOptions2018['pixmap_thread']):
-				path = _getThumbnailPath(thumbnail, thumbOrigWidth,
-				                         self._globalGridOptions2018)
-				img = _QImageOrPixmap(path)
-				if key not in self._loadedPixmaps:
-					self._loadedPixmaps[key] = img
-			else:
-				# Threaded thumbnail loading
-				if key in self._loadedPixmaps:
-					if qgridconfig.USE_QIMAGE:
-						# Use the QImage that already has been instanced by _PixmapThread
-						img = self._loadedPixmaps[key]
-					else:
-						# QPixMap can't be created in a thread, so the cache
-						# only contains QImage instances. Create the QPixmap now.
-						# Presumably this *may* still be faster because the image has
-						# already been loaded (or perhaps cached by the server's
-						# file system, but haven't really tested this)
-						##TNEW['] = time.time()
-						img = QtGui.QPixmap(self._loadedPixmaps[key])
+		# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
+		# When this is called by a delegate, the QPixmap loading *may* be
+		# done in a separate thread.
+		# Note that we also use instaLoad in subTabs, as there are some
+		# gui refresh issues with threaded loading
+		if (self.delegateConfig['instaLoadThumbnails']
+		    or not self._globalGridOptions2018['pixmap_thread']):
+			path = _getThumbnailPath(
+				thumbnail, thumbOrigWidth, self._globalGridOptions2018
+			)
+			img = _QImageOrPixmap(path)
+			if key not in self._loadedPixmaps:
+				self._loadedPixmaps[key] = img
+		else:
+			# Threaded thumbnail loading
+			if key in self._loadedPixmaps:
+				if qgridconfig.USE_QIMAGE:
+					# Use the QImage that already has been instanced by _PixmapThread
+					img = self._loadedPixmaps[key]
 				else:
-					# Insert the thumbnail path into load queue
-					entry = [thumbnail.copy(), thumbOrigWidth, index.row(), index.column()]
-					##if entry in self._pixmapThread.PENDING: pass; else:
-					self._pixmapThread.PENDING.insert(0, entry)
-					# Show a transparent image until the real one is ready
-					img = self._placeholderImage
+					# QPixMap can't be created in a thread, so the cache
+					# only contains QImage instances. Create the QPixmap now.
+					# Presumably this *may* still be faster because the image has
+					# already been loaded (or perhaps cached by the server's
+					# file system, but haven't really tested this)
+					##TNEW['] = time.time()
+					img = QtGui.QPixmap(self._loadedPixmaps[key])
+			else:
+				# Insert the thumbnail path into load queue
+				entry = [thumbnail.copy(), thumbOrigWidth, index.row(), index.column()]
+				##if entry in self._pixmapThread.PENDING: pass; else:
+				self._pixmapThread.PENDING.insert(0, entry)
+				# Show a transparent image until the real one is ready
+				img = self._placeholderImage
 		##else:
 		##	# Used in widget; no threaded image loading
 		##	if qgridconfig.THUMBNAIL_PROXY \

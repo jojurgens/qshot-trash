@@ -232,8 +232,6 @@ class ActivityApp(app_core.App):
 				    self.window, self, dont_close=True
 				)
 			self._createActivitiesDialog.show()
-				##self._activitiesDialog._restoreSelectionOnLoad()
-                #
 				## Move dialog away from main QClock window, so that we can see it
 				## behind the ActivityDialog. Makes it clearer to user that activities are added t main gui
 				## when doing it in ActivityDialog

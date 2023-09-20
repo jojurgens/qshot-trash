@@ -161,6 +161,57 @@ def str_random(min_length=5, max_length=12, lowercase=False, prefix='', suffix='
 		text = '%s%s' % (text, suffix)
 	return text
 
+def lorem_ipsum(count=None, capitalize=False, start='Lorem ipsum'):
+	"""
+	https://raw.githubusercontent.com/TheAbhijeet/lorem_text/master/lorem_text/lorem.py
+	"""
+	import random
+	if count is None:
+		count = random.randint(1, 5)
+
+	WORDS = (
+		'exercitationem perferendis perspiciatis laborum eveniet sunt iure nam nobis '
+		'eum cum officiis excepturi odio consectetur quasi aut quisquam vel eligendi '
+		'itaque non odit tempore quaerat dignissimos facilis neque nihil expedita '
+		'vitae vero ipsum nisi animi cumque pariatur velit modi natus iusto eaque '
+		'sequi illo sed ex et voluptatibus tempora veritatis ratione assumenda '
+		'incidunt nostrum placeat aliquid fuga provident praesentium rem '
+		'necessitatibus suscipit adipisci quidem possimus voluptas debitis sint '
+		'accusantium unde sapiente voluptate qui aspernatur laudantium soluta amet '
+		'quo aliquam saepe culpa libero ipsa dicta reiciendis nesciunt doloribus '
+		'autem impedit minima maiores repudiandae ipsam obcaecati ullam enim totam '
+		'delectus ducimus quis voluptates dolores molestiae harum dolorem quia '
+		'voluptatem molestias magni distinctio omnis illum dolorum voluptatum ea quas '
+		'quam corporis quae blanditiis atque deserunt laboriosam earum consequuntur '
+		'hic cupiditate quibusdam accusamus ut rerum error minus eius ab ad nemo '
+		'fugit officia at in id quos reprehenderit numquam iste fugiat sit inventore '
+		'beatae repellendus magnam recusandae quod explicabo doloremque aperiam '
+		'consequatur asperiores commodi optio dolor labore temporibus repellat veniam '
+		'architecto est esse mollitia nulla a similique eos alias dolore tenetur '
+		'deleniti porro facere maxime corrupti').split(' ')
+
+	def words(count, capitalize=True):
+		word_list = []
+		c = len(word_list)
+		if count > c:
+			count -= c
+			while count > 0:
+				c = min(count, len(WORDS))
+				count -= c
+				word_list += random.sample(WORDS, c)
+		else:
+			word_list = word_list[:count]
+		if capitalize:
+			result = " ".join([x.capitalize() for x in word_list])
+		else:
+			result = " ".join(word_list)
+		if start:
+			return start + ' ' + result
+		else:
+			return result
+
+	return words(count, capitalize)
+
 
 def strip_silly(text, scandinavian=False):
 	'''Return string with all none-English letters removed.'''

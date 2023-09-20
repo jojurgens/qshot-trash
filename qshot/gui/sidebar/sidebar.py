@@ -23,7 +23,7 @@ accordion.AccordionWidget.NoDragDrop = True
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 class SideBarGui(_SideBarGui_base):
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBarGui')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui')
 	showClearButton = True
 
 	sidebar_filters_changed = QtCore.pyqtSignal()
@@ -210,7 +210,7 @@ class SideBar(object):
 	page_type = None
 	_searchTextTip = ''
 	_defaultCollapseState = None
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
 
@@ -479,7 +479,7 @@ class SideBar(object):
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
-		self._log.info('Sidebar._emit_filters_changed()')
+		self._log.debug('Sidebar._emit_filters_changed()')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
 
@@ -518,7 +518,7 @@ class SideBar(object):
 
 
 class CustomSearchWidget(QtGui.QWidget):
-	_log = loggers.getLogger('qshot.SIDEBAR.CustomSearchWidget')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.CustomSearchWidget')
 	setCustomSearchState = QtCore.Signal(bool)
 
 	def __init__(self, parent):
@@ -582,7 +582,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 	loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
-	for logname in  ('qshot', 'qshot.SIDEBAR'):
+	for logname in  ('qshot', 'qshot.gui.SIDEBAR'):
 		loggers.getLogger(logname).setLevel(loggers.NAG2)
 	qslogger = loggers.getLogger('qshot')
 	if not qslogger.handlers:

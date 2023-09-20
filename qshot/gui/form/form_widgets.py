@@ -197,7 +197,7 @@ class FormComboBox(qshot.gui.widgets.combo.EntityCombo3):
 
 	def onIndexChanged(self, value):
 		text = self.currentText()
-		self._log.debug(text)
+		self._log.nag(text)
 		self.formValueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
@@ -493,7 +493,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self._log.debug('')
 		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
 		l = []
-		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files
+		for url in urls: # todo: fix unicode errors w strangely named files
 			l.append(url.toLocalFile()) # url.toEncoded()
 
 		self.receivedDrop.emit(l[0]) # @30i90edi

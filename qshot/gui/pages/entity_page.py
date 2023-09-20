@@ -16,7 +16,7 @@ ttm = time.time
 
 import qshot
 from qshot import Path, constants as c, icons2 as qicons
-from qshot.qt import QtCore, QtGui, _import_qtest
+from qshot.qt import QtCore, QtGui, _import_qtest, qthelpers as qth
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.gui.menus
@@ -40,7 +40,6 @@ from qshot import loggers
 # RENAME _pageSelectedEntities
 # MOVE selectRows
 class LoadManager(object):
-	_log    = loggers.getLogger(__name__+'.LoadManager')
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
 	LOADS = {}
 
@@ -67,7 +66,9 @@ class LoadManager(object):
 			if locals()[arg]:
 				print('arg IS used: ' + arg)
 
-		self._logload.debug("gigaLoad %s - caller: %s" % (filters, caller))
+		loggers.maybeLog(
+		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
+		)
 		caller += 'gigaLoad > '
 		if swallow:
 			qshot.RAISE_HELL('swallow')
@@ -100,7 +101,7 @@ class LoadManager(object):
 		h.setStyleSheet('')
 		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
-		self._logload.debug(self.__class__.__name__+".load() done")
+		self._logload.nag(self.__class__.__name__+".load() done")
 
 	def managerReload(self, caller='',
 	                  clear = False,
@@ -119,7 +120,11 @@ class LoadManager(object):
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Used only by Shot Details page"""
-		if isinstance(rows[0], list):
+		if isinstance(rows, (list, tuple)):
+			# bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
+			# and maybe other places as well
+			rows = rows[0]
+		elif isinstance(rows[0], (list, tuple)):
 			rows = rows[0]
 		self.page.afterGridSelectionChangedSlot(rows)
 
@@ -132,7 +137,7 @@ class LoadManager(object):
 					pane.loadVisibleTabs(rows)
 
 	def clearSubtabs(self):
-		self._log.nag('')
+		self._logload.nag('')
 		for pane in (self.page.sub_tabs, self.page.rightPane):
 			if pane:
 				pane.clearTabs()
@@ -144,11 +149,11 @@ class LoadManager(object):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
 		if noteApp:
-			self._log.debug('call load on NotePanel')
+			self._logload.debug('call load on NotePanel')
 			if sourcedata:
 				noteApp.set_context(sourcedata)
 			else:
-				self._log.debug('Clear NoteApp context')
+				self._logload.debug('Clear NoteApp context')
 				self.page.noteApp().clear_context()
 
 	def loadMoviePanel(self, sourcedata):
@@ -300,8 +305,8 @@ class EntityPage(object):
 		return self.objectName2018
 
 	def buildPage(self, subtabNameHack=False):
-		#self._doBuildPage(subtabNameHack)
-		#return
+		self._doBuildPage(subtabNameHack)
+		return
 		if 'dev' in __file__ and not getattr(self.app18.window, 'BUILDING_WINDOW', False):
 			self._doBuildPage(subtabNameHack)
 		else:
@@ -494,7 +499,7 @@ class EntityPage(object):
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
-		self._logload.debug('EntityPage.getPageFilters')
+		self._logload.nag('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters(caller)
@@ -503,7 +508,7 @@ class EntityPage(object):
 
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
-		self._logload.debug('EntityPage.hasFilters')
+		self._logload.nag('EntityPage.hasFilters')
 		#if self.sidebar:
 		#	filters = self.sidebar.getSidebarFilters('Page.hasFilters')
 		#elif hasattr(self.toolBar, 'get_filters'):
@@ -735,7 +740,7 @@ class EntityPage(object):
 				lambda *x: self.appCommand(*x))
 
 		if hasattr(menu, 'signal_thumbnail_command'):
-			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
+			menu.signal_thumbnail_command.connect(self.thumbnailCommand)
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu) # type: ignore
@@ -788,6 +793,8 @@ class EntityPage(object):
 			gridSelectionData = gridSelectionData[0]
 
 		self._log.debug('_after_grid_selection_changed_DATA start')
+##		if isinstance(gridSelectionData, list):
+##			gridSelectionData = gridSelectionData[0] # da fuck - bug on qshot.entities.shot.form.shotform.DetailsPanel.signal_detailsPageLoaded
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 
 		if self.GUI.sub_tabs or self.rightPane:
@@ -1076,7 +1083,11 @@ class EntityPage(object):
 
 			dlg = gui.SubmitDialog(self.widget, self)
 			dlg.submitSessionDialogAccepted.connect(
-			    lambda x: page_actions.exportMovie(self, **x))
+			    lambda x: page_actions.exportMovie(self, **x)
+			)
+			dlg.showRvioCommand.connect(
+			    lambda x: page_actions.showRvioCommand(self, **x)
+			)
 			dlg.show()
 
 		elif what == c.EXPORT_EDITORIAL_MOV:
@@ -1194,8 +1205,7 @@ class EntityPage(object):
 
 		elif operation==c.PASTE_IMAGE:
 			paths = []
-			mimedata = QtGui.QApplication.clipboard().mimeData()
-			qshot._PY3_ERRORS.append('Internal C++ object (PySide2.QtCore.QMimeData) already deleted')
+			mimedata = qth.clipboardMimeData()
 			if mimedata.hasImage():
 				paths = Path(Path().tempdir(),
 				             'qshot_pasted_images/img.png').append_date(now=True) # type: Path
@@ -1212,28 +1222,55 @@ class EntityPage(object):
 			# functionality. A bit ugly, but gets the job done
 			self.receivedDrop(None, selected[0].sourcedata, paths)
 
-	def cmd_thumbnail_command(self, operation):
-		self._log.info('Thumbnail command: %s' % operation)
-		entities = self._pageSelectedEntities()
-		#if 'dev' in __file__.lower():
-		#	if not hasattr(self, '_thumbnailProcess'):
-		#		import qshot.thumbnail.create_thumbnail_thread as thr
-		#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
-		#		self._thumbnailProcess.thumbnailCreated.connect(
-		#			self.pageGrid.gridUpdater.updateThumbnail)
-        #
-		#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
-		#else:
-		try:
-			for ent in entities:
-				callback = (self.pageGrid.gridUpdater.updateThumbnail
-			                if operation=='crop' else None)
-				result = self.app18.thumbnail_command(operation, [ent], callback)
-				if result:
-					self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
-		except Exception as err:
-			self.app18.gui.show_error(err)
-			self.app18.raise_exception(err)
+	def thumbnailCommand(self, operation, **kwargs):
+		if operation=='add':
+			entity = kwargs['entity']
+			paths = kwargs['paths']
+
+			if isinstance(paths, (list, tuple)):
+				qshot.RAISE_HELL('SHoulda been str')
+				paths = paths[0]
+			qshot._DND
+			if self.page_type in ('Asset', 'User'):
+				w,h, fit = 320, 320, 'square' # Get this from config, AND set it in qshot.thumbnail
+			else:
+				w,h, fit = 320, 180, '16:9'
+
+			self._log.debug('Create thumbnail')
+			import qshot.thumbnail as thm
+
+			thumbnail_data = thm.create_from_drop(
+				projectname = self.projectname,
+				entity_type = self.page_type,
+				entity_id = entity['id'],
+				source = paths,
+				fit = fit,
+				error_callback = lambda *x: self.app18.gui.show_error(*x),
+				target_width = w,
+				target_height = h
+			)
+			self.pageGrid.gridUpdater.updateThumbnail(entity['id'],  thumbnail_data)
+		else:
+			self._log.info('Thumbnail command: %s' % operation)
+			entities = self._pageSelectedEntities()
+			#if 'dev' in __file__.lower():
+			#	if not hasattr(self, '_thumbnailProcess'):
+			#		import qshot.thumbnail.create_thumbnail_thread as thr
+			#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
+			#		self._thumbnailProcess.thumbnailCreated.connect(
+			#			self.pageGrid.gridUpdater.updateThumbnail)        #
+			#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
+			#else:
+			try:
+				for ent in entities:
+					callback = (self.pageGrid.gridUpdater.updateThumbnail
+								if operation=='crop' else None)
+					result = self.app18.thumbnail_command(operation, [ent], callback)
+					if result:
+						self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
+			except Exception as err:
+				self.app18.gui.show_error(err)
+				self.app18.raise_exception(err)
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):

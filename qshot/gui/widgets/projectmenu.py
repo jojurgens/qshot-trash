@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-from qshot.qsix import basestring, UserList
 import time
 import datetime as dt
 import qshot
@@ -17,9 +16,13 @@ from qshot.config.projects import project_departments, project_types
 
 
 LOG = loggers.getLogger(__name__)
-
 START_YEAR = 2023
 CURRENT_YEAR = dt.date.today().year
+
+class IconCache(qshot.sdict):
+	_shared_state = {}
+	def __init__(self):
+		self.__dict__ = self._shared_state
 
 class NicelySortedProjects(object):
 	_departments = None
@@ -34,7 +37,6 @@ class NicelySortedProjects(object):
 		if not self.__class__._departments:
 			self.__class__._departments = project_departments()
 		self._departments_by_key = {dep['value']: dep for dep in self._departments}
-
 		projects_sorted = self._initialSort()
 
 		self.ordered = [
@@ -83,8 +85,10 @@ class NicelySortedProjects(object):
 			else:
 				inactive.append(p)
 
-		for projects, targetlist, split in ((active, self.alphabetized_active, False),
-									 (inactive, self.alphabetized_inactive, True)):
+		for projects, targetlist, split in (
+			(active, self.alphabetized_active, False),
+			(inactive, self.alphabetized_inactive, True)
+			):
 			for p in projects:
 				name   = (p.name or p.code or 'ZZZZ').upper()
 				letter = (p.name or p.code or 'ZZZZ')[0].upper()
@@ -170,7 +174,7 @@ class ProjectMenu(QtGui.QMenu):
 	_projectTypes = project_types(as_dict=True)
 
 	def __init__(self, parent, button=None, insertFirst=None, objectName='ProjectMenu'):
-		LOG.nag('')
+		LOG.debug('Build ProjectMenu')
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
@@ -178,6 +182,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.setObjectName(objectName)
 		self.setTearOffEnabled(True)
 		self.button = button
+		self._icons = IconCache()
 
 		if button:
 			self.button.setMenu(self)
@@ -185,7 +190,6 @@ class ProjectMenu(QtGui.QMenu):
 		insertFirst = insertFirst or []
 		self.projectlist = NicelySortedProjects()
 		self.selectedProject = None
-
 
 		self.omnibar = self._buildOmniBar()
 		wac = QtGui.QWidgetAction(self)
@@ -204,11 +208,11 @@ class ProjectMenu(QtGui.QMenu):
 			elif not label:
 				self._addProjectActions(self, projects, showYear=False)
 			elif projects:
-				subMenu = QtGui.QMenu(self)
-				subMenu.setTearOffEnabled(True)
-				subMenu.setTitle(label)
+				subMenu = ProjectSubMenu(
+					self, label, projects, self.button, showYear=True
+				)
 				self.addMenu(subMenu)
-				self._addProjectActions(subMenu, projects, showYear=True)
+				subMenu.projectMenuChanged.connect(self._projectSelected)
 
 		self.addSeparator()
 		for label, alphabetized in (
@@ -219,11 +223,11 @@ class ProjectMenu(QtGui.QMenu):
 			self.addMenu(bolle)
 			for letter in sorted(alphabetized.keys()):
 				projects = alphabetized[letter]
-				subMenu = QtGui.QMenu(bolle)
-				subMenu.setTitle(letter) #'%s (%i)' % (letter, len(projects)))
-				subMenu.setTearOffEnabled(True)
-				bolle.addMenu(subMenu)
-				self._addProjectActions(subMenu, projects, forceShowYear=True)
+				letterSubMenu = ProjectSubMenu(
+					bolle, letter, projects, self.button, showYear=True
+				)
+				letterSubMenu.projectMenuChanged.connect(self._projectSelected)
+				bolle.addMenu(letterSubMenu)
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
 		if isinstance(project, dict):
@@ -231,12 +235,11 @@ class ProjectMenu(QtGui.QMenu):
 		else:
 			self.selectedProject = self.findProject(project)
 
-		LOG.nag(self.selectedProject['code'])
 		if self.button and setButtonText:
 			self.button.setText(_projectText(self.selectedProject)+' ')
 			icon = self._getIcon(self.selectedProject)
 			if icon:
-				self.button.setIcon(icon.getQIcon())
+				self.button.setIcon(icon)
 		return self.selectedProject
 
 	def project(self):
@@ -256,7 +259,8 @@ class ProjectMenu(QtGui.QMenu):
 			return qshot.config.default_projects['default']
 
 	def _addProjectActions(self, parent, projects, showYear=False, forceShowYear=False):
-
+		# type: (QtGui.QMenu, list[qshot.api.ProjectEntity], bool, bool) -> None
+		tm = time.time()
 		def add_action(self, parent, prj):
 			name = _projectText(prj)
 			if prj['year'] and (forceShowYear or (showYear and prj['year'] != CURRENT_YEAR)):
@@ -272,21 +276,30 @@ class ProjectMenu(QtGui.QMenu):
 				parent.addSeparator()
 			else:
 				add_action(self, parent, prj)
+		print(
+			"Added {} actions to menu '{}' in {:.1f} seconds"
+			.format(len(projects), parent.title(), time.time()-tm)
+		)
 
 	def _getIcon(self, prj):
 		# move up to NicelySortedProjects
 		try:
 			icon =  api.project.get_project_icon(prj)
-			if not icon:
-				if prj['department']==2: # drama
-					return qicons.Icon(self._projectTypes['Short Film']['icon'])
-				elif prj['department']==2: # xtnd
-					return qicons.Icon(self._projectTypes['Commercial']['icon'])
-				elif prj['department']==1: # drift
-					return qicons.Icon(self._projectTypes['Qvisten']['icon'])
-				else:
-					return qicons.Icon(self._projectTypes['Web/App']['icon'])
-			return icon
+			if icon in self._icons:
+				return self._icons[icon]
+			else:
+				if not icon:
+					if prj['department']==2: # drama
+						icon = qicons.Icon(self._projectTypes['Short Film']['icon'])
+					elif prj['department']==2: # xtnd
+						icon = qicons.Icon(self._projectTypes['Commercial']['icon'])
+					elif prj['department']==1: # drift
+						icon = qicons.Icon(self._projectTypes['Qvisten']['icon'])
+					else:
+						icon = qicons.Icon(self._projectTypes['Web/App']['icon'])
+				icon = icon.QIcon
+				self._icons[icon] = icon
+				return icon
 		except:
 			qshot.report_exception()
 
@@ -297,6 +310,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _buildOmniBar(self):
 		# Same code in qshot.gui.widgets.loginWidget, qshot.gui.widgets.projectmenu
+		tm = time.time()
 		self._omniBarLoader = _DataLoader()
 		bar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		bar._view.setMinimumWidth(250)
@@ -308,11 +322,38 @@ class ProjectMenu(QtGui.QMenu):
 			slef.hide()
 
 		bar.somethingSelected.connect(lambda x: somethingSelected(self, x))
+		LOG.nag('Built OmniBar in {:.1f} seconds'.format(time.time()-tm))
 		return bar
 
 	def showEvent(self, e):
 		self.omnibar.setFocus()
 		super(ProjectMenu, self).showEvent(e)
+
+
+
+class ProjectSubMenu(ProjectMenu):
+	projectMenuChanged = QtCore.pyqtSignal(object, object)
+
+	def __init__(self, parent, title, projects, button, showYear=False, forceShowYear=False):
+		QtGui.QMenu.__init__(self, parent)
+		self.setTearOffEnabled(True)
+		self.setTitle(title)
+		self._projects = projects
+		self._showYear = showYear
+		self._forceShowYear = forceShowYear
+		self._built = False
+		self._icons = IconCache()
+		self.button = button
+
+	def showEvent(self, event):
+		if not self._built:
+			self._addProjectActions(
+				self, self._projects, self._showYear, self._forceShowYear
+			)
+			self._built = True
+
+	def _projectSelected(self, project, icon):
+		self.projectMenuChanged.emit(project, icon)
 
 
 class _DataLoader(loader.LoaderThread):
@@ -342,11 +383,11 @@ class _DataLoader(loader.LoaderThread):
 			item = QtGui.QStandardItem(subject)
 			item.setData(subject.lower(), constants.FILTER_ROLE)
 			item.setData(ent, constants.DATA_ROLE)
-			item.setData('{project_type}/{technique} - {year}'.format(**ent),
-		                 constants.LONG_NAME_ROLE)
-
+			item.setData(
+				'{project_type}/{technique} - {year}'.format(**ent), constants.LONG_NAME_ROLE
+			)
 			self._model.appendRow(item)
-		LOG.debug('OmniBar QThread got %i in %s' % (len(entities), time.time()-tm))
+		LOG.nag('OmniBar QThread got %i projects in %s' % (len(entities), time.time()-tm))
 
 
 class ProjectMenuButton(qtw.PushButton):
@@ -355,17 +396,18 @@ class ProjectMenuButton(qtw.PushButton):
 	def __init__(self, parent, defaultText='Select Project', insertFirst=None):
 		assert parent is not None
 		super(ProjectMenuButton, self).__init__(parent)
-		LOG.debug('')
 		self.setObjectName('ProjectMenuButton')
 		self.setText(defaultText)
 		self._defaultText = defaultText
-
+		tm = time.time()
 		self.menu = ProjectMenu(self, self, insertFirst)
+		LOG.nag('ProjectMenuButton: Built menu in {:1f} seconds'.format(time.time()-tm))
+
 		self.setMenu(self.menu)
 		self.menu.projectMenuChanged.connect(self.setProject)
 
 	def setProject(self, project, blockSignals=False):
-		LOG.debug(str(project))
+		LOG.nag('Set project: %s' % project)
 		project = self.menu.setProject(project, blockSignals=True, setButtonText=False)
 		if not project:
 			self.setText(self._defaultText)
@@ -374,14 +416,14 @@ class ProjectMenuButton(qtw.PushButton):
 			self.setText(_projectText(project)+' ')
 			icon = self.menu._getIcon(project)
 			if icon:
-				self.setIcon(icon.getQIcon())
+				self.setIcon(icon)
 
 		if not blockSignals:
 			self.changed.emit(project)
 		return project
 
 	def clearProject(self, blockSignals=False):
-		LOG.debug('')
+		LOG.nag('')
 		self.menu.clearProject()
 		self.setText(self._defaultText)
 		self.setIcon(QtGui.QIcon())
@@ -413,7 +455,9 @@ def _demo():
 			assert button.getValue()['id'] == project['id']
 		else:
 			label.setText('<no project>')
+	api.find('Project', code='foo')
 
+	tm = time.time()
 	qapp = QtGui.QApplication([])
 	with qtw.Widget() as mainWidget:
 		with qtw.VBoxLayout(mainWidget):
@@ -421,15 +465,14 @@ def _demo():
 			button.changed.connect(lambda prj: callback(label, button, prj))
 			label = qtw.Label(mainWidget)
 
-			# To set a project programatically, call `button.setProject()` with the project
-			# code (not the same as project name; check Qshot if unsure)
-			button.setProject({'code': 'kardemommeby',
-							   'id': 1008,
-							   'name': 'Karde & Momme',})
-
-			qtw.PushButton('Clear',
-						   clicked = button.clearProject)
+			# To set a project programatically, call `button.setProject()` with the
+			# project code (not the same as project name; check Qshot if unsure)
+			button.setProject(
+				{'code': 'kardemommeby', 'id': 1008, 'name': 'Karde & Momme'}
+			)
+			qtw.PushButton('Clear', clicked = button.clearProject)
 		mainWidget.show()
+	print('Built ProjectMenu in {:.1f} seconds'.format(time.time()-tm))
 	qapp.exec_()
 if __name__=='__main__':
 	_demo()

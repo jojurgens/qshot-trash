@@ -16,6 +16,7 @@ import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
 from . import projex_multitagedit
 
+
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
@@ -90,7 +91,9 @@ class TagEditor4(projex_multitagedit.XMultiTagEdit):
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 			self.setStyleSheet('background-color: rgb(100, 100, 100')
-
+			from . import RESTORE_THIS_CRAP
+			if RESTORE_THIS_CRAP:
+				qshot.RAISE_HELL('RESTORE_THIS_CRAP')
 		##self._lazyLoad = {
 		##    'words': None,
 		##    'reader': None,
@@ -320,3 +323,69 @@ class TagDelegate4(qgrid.delegates.HtmlDelegate):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
+
+
+
+
+import qshot.qt.style as qtstyle
+
+# Fixme: Identical code for setting asset name colors:
+#        qshot.gui.columns.entity_columns.AssetCodeColumn
+#        qshot.gui.tagEditor2.AssetColumn
+class AssetColumn(TagColumn4):
+	_emptyPlaceholder = {
+			'value': '',
+			'display': '',
+			'edit': '',
+			'group': 'none',
+			'sort': 'zzzzz',
+			'pixmap': None,
+	        'hello': '30iedo93ui',
+		    'cellValuePlaceholder': True}
+	def _defaults(self):
+		x = super(AssetColumn, self)._defaults()
+		x.update({'code': qshot.RELX+'assets',
+		          'nicename': 'Assets',
+		          'html': True})
+		return x
+
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		colors = qtstyle.colors.asset_cell
+		tags = rowDataX.get(self.code) # type: dict
+		if not tags:
+			return self._emptyPlaceholder
+		if isinstance(tags, basestring):
+			raise TypeError('this has been refactored, dude')
+
+		display = []
+		for x in tags:
+			text = x.get('shortname') or x['code']
+			asstype = x.get('type').lower()
+			if asstype in ('char', 'animal'):
+				text = '<font color=%s>%s</font>' % (colors.char, text)
+			elif asstype.startswith('prop'):
+				text = '<font color=%s>%s</font>' % (colors.prop2, text)
+			elif asstype == 'set':
+				text = '<font color=%s>%s</font>' % (colors.set2, text)
+			elif asstype == 'vfx':
+				text = '<font color=%s>%s</font>' % (colors.vfx, text)
+			elif asstype in ('setdress', 'setprop'):
+				text = '<font color=%s>%s</font>' % (colors.setdress, text)
+			elif asstype.startswith('vehicle'):
+				text = '<font color=%s>%s</font>' % (colors.vehicle, text)
+			else:
+				text = '<font color=%s>%s</font>' % (colors.default, text)
+			display.append(text)
+		entry = {
+	        'value':   tags,
+	        'display': ' '.join(display),
+	        'edit':    tags,
+	        'group':   ' '.join(display),
+	        'sort':    ', '.join(display).lower(),
+		    'hello':   '233r43262t663udsgf'
+	    }
+		return entry
+
+	def serializeColumnValue(self, row):
+		values = self.dataSetter(None, None, None, row)
+		return ', '.join([x['code'] for x in values['value']])

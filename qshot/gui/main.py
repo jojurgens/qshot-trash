@@ -68,37 +68,6 @@ if TYPE_CHECKING:
 	import qshot.gui.pages.entity_page
 	_SPLASHSCREEN = None # type: QtGui.QSplashScreen | None # set by manage.py
 
-
-if 'dev' in __file__ or 'beta' in __file__:
-	_names = [
-		'QuantaVision',
-		'QuirkFlick',
-		'Cinematrix Control',
-		'AnimaEdit Hub',
-		'FrameSymphony Orchestrator',
-		'SceneCraft Navigator',
-		'Animatrix Maestro',
-		'ChronoFrame Commander',
-		'Animix Director Pro',
-		'ChronoFrame Control',
-		'FilmSync Odyssey',
-		'AniDandy SplashVibe',
-		'DazzleToon HydroBeat',
-		'AnimWave AquaFunk',
-		'ToonTub FusionJam',
-		'AnimationTubex',
-		'Qvistarooni WorkflowTub',
-		'ToonTub Nexus',
-		'MegaFlix SlowGun Bazooka',
-		'DandySync ToonFlow',
-		'AnimaQ BathToon Pro',
-		'PipeControl MegaFlix Pro with Cheese'
-	]
-	from random import choice
-	APP_NAME = choice(_names)
-else:
-	APP_NAME = 'Qshot'
-
 # ==============================================================================
 
 
@@ -167,6 +136,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 		# select what to show initially
 		self.setProject(setPage=False)
 		self.pageLoader._setInitialPage()
+		self.setWindowTitle()
 
 		# Qt options:
 		# Show tooltips when hovering, even if window doesn't have focus
@@ -306,7 +276,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def setWindowTitle(self, title=''):
-		if not title:
+		if title in (None, '', 'Qshot'):
 			pageType = (
 				self.pageManager.currentPage().page_type
 				if hasattr(self, 'pageManager') else ''
@@ -315,22 +285,21 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 			version = qshot.__version__.replace('_', ' ')
 			formatArgs = {
-				'name': APP_NAME,
 				'version': version,
 				'pageType': pageType,
 				'project': (' -%s- ' % project) if project else ''
 			}
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = u'{name} {version} - {pageType}s'.format(**formatArgs)
+				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 			elif pageType:
-				title = u'{name} {version}{project} {pageType}s'.format(**formatArgs)
+				title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
 			else:
-				title = u'{name} {version}{project}'.format(**formatArgs)
+				title = u'Qshot {version}{project}'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
-		title = title.replace('Qshot', APP_NAME)
 		QtGui.QMainWindow.setWindowTitle(self, title)
+		return title
 
 	def restart(self):
 		self._log.debug('')
@@ -701,6 +670,36 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		player.setEntities(entities, selected, force=True)
 		player.show()
+
+	def showQClock(self, user=None, date=None, week=None, toggle=False):
+		if not hasattr(self, '_qclockDialog'):
+			from qshot.apps.qclock import app as qclockapp
+			qclock_app, window = qclockapp.show_qclock_window(
+				parent = self,
+				attach_errorlogger = False,
+				report_exceptions = False,
+				exec_ = False,
+				show = False
+			)
+			# Ugly initial positioning hack (doesn't really work)
+			#pos = moveTo.pos(); pos2 = QtCore.QPoint(pos.x() - (window.width() // 2) + 13, pos.y() + 20)
+			self._qclock = (qclock_app, window)
+			def close(slf):
+				slf.hide()
+			window.close = close
+		else:
+			qclock_app, window = self._qclock
+
+		if user:
+			window.header.ui.userCombo.hide()
+			window.header.ui.reloadButton.setText(user['shortname'])
+			window.setWindowTitle('QCLock - %s' % user['shortname'])
+			qclock_app.set_context(user=user, week=week, date=date)
+
+		if window.isVisible() and toggle:
+			window.hide()
+		else:
+			window.show()
 
 	def runTest(self, what, state=None):
 		from qshot.gui import _qt_tests

@@ -222,6 +222,7 @@ def run(project: Union[int, str, Dict, Project, ProjectEntity],
 		for err in ERRORS:
 			print(err[0])
 		raise RuntimeError('Scanning versions failed')
+	return found_versions
 
 if __name__ == '__main__':
 	args = _parse_arguments().parse_args()

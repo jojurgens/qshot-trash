@@ -374,10 +374,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		def logLevels():
 			from qshot import loggers
-
-			levels = [(k, v) for k, v in sorted(loggers._levelNames.items())
-			          if isinstance(k, int) and k>0]
-			self._log.info(', '.join([x[1] for x in levels]))
+			levels = sorted([
+				(k, v) for k, v in loggers._levelNames.items()
+				if isinstance(k, int) and k > 0
+			])
+			LOG.info(', '.join([x[1] for x in levels]))
 			for level, name in levels:
 				func = getattr(LOG, name.lower())
 				func('%s (%i)' % (name, level))
@@ -677,7 +678,7 @@ def test_database_connection(parent):
 		return True
 	try:
 		processes = _sq_exe('SHOW PROCESSLIST', scoped_session=True)
-		LOG.debug(str(processes))
+		LOG.debug('Found %i processes' % len(processes))
 		return True
 	except Exception as err:
 		show_database_error(parent, 'connection', err)

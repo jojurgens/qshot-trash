@@ -106,7 +106,7 @@ class CoreApp(object):
 		complete context every time the context is changed, whereas objects that
 		subscribe to specific data, only receive it if the value has changed.
 		"""
-		self._log.debug('*context* Push context `%s`' % self.context)
+		self._log.debug('[context] Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(
 				child, 'contextChanged', getattr(child, 'context_changed', None)
@@ -174,7 +174,7 @@ class CoreApp(object):
 					blocked = None
 
 				self._log.debug(
-					'*context* Push data {} to {}'.format(
+					'[context] Push data {} to {}'.format(
 						list(data.keys()),
 						str(child).split('qshot.apps.qclock')[-1].split(' object')[0],
 					)

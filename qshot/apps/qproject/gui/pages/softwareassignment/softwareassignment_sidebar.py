@@ -13,7 +13,7 @@ import sqlalchemy as sqa
 
 class SideBar(sidebar.SideBar):
 	page_type = 'UserService'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskGroup)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskGroup)')
 
 	def _boxConfig2018(self):
 

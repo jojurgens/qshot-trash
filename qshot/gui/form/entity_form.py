@@ -107,7 +107,8 @@ class Form(object):
 					)
 		self.populateWidgets()
 		# type hinting hacks:
-		self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
+##		if hasattr(self.ui, 'thumbnailButton'):
+##			self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
 
 	def parent(self):
 		return self._parent
@@ -327,6 +328,7 @@ class FormWidget(qg.QFrame):
 	# LOAD FORM
 
 	def populate(self, values):
+		self._log.debug('Populate form widget')
 		self.current_entity = values
 		self._initialValues = values
 		self._loadingForm = True

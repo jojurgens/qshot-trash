@@ -12,7 +12,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
 class SideBar(sidebar.SideBar):
 	page_type = 'VaginaMonokkel'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(PlayItem)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(PlayItem)')
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()

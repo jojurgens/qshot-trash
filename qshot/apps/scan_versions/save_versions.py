@@ -105,12 +105,13 @@ def save_versions(
 	return db_versions_new, db_versions_updated
 
 _NEW_VERSIONS = [] # [v.code for v in _NEW_VERSIONS]
-def save_version(filesystem_version, # type: FileSystemVersion
-				 db_versions_new, # type: list[Version]
-				 db_versions_updated, # type: list[Version]
-				 data,  # type: dict
-				 db_version_dict # type: dict
-				 ):
+def save_version(
+    filesystem_version, # type: FileSystemVersion
+    db_versions_new, # type: list[Version]
+    db_versions_updated, # type: list[Version]
+    data,  # type: dict
+    db_version_dict # type: dict
+    ):
 	"""
 	Save the given filesystem version to the database. Returns the saved
 	or updated database version.
@@ -149,8 +150,11 @@ def save_version(filesystem_version, # type: FileSystemVersion
 				'shotname': args['shot'].code
 			})
 			db_version = create_new_version(
-				args['project'], args['sequence'], args['shot'], args['take'],
-				fv, args['code'], args['name'], args['layer'], step)
+				args['project'], args['sequence'],
+			    args['shot'], args['take'],
+				fv, args['code'], args['name'],
+			    args['layer'], step
+			)
 
 			# Add the version to the list of new versions
 			db_versions_new.append(db_version)
@@ -163,8 +167,9 @@ def save_version(filesystem_version, # type: FileSystemVersion
 			# 2023 hack: Check if the step is 'crowdsim' and the version code doesn't
 			# contain '_v'. If so, update the version code, name, and layer
 			if step == 'crowdsim' and '_v' not in db_version.code:
-				name, code, layer = CODE(args['project'].code,
-				                         step, shot.code, fv.path_base)
+				name, code, layer = CODE(
+					args['project'].code, step, shot.code, fv.path_base
+				)
 				db_version.code = code
 				db_version.name = name
 				db_version.layer = layer
@@ -214,16 +219,18 @@ def save_version(filesystem_version, # type: FileSystemVersion
 
 		# Update the newest and oldest dates of the version if they differ from the current values
 		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
-			if not db_version.newest \
-			   or (v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')\
-				   != db_version.newest.strftime('%Y-%m-%d %H.%M.%S')):
+			if not db_version.newest or (
+				v.dates['newest'].strftime('%Y-%m-%d %H.%M.%S')
+				!= db_version.newest.strftime('%Y-%m-%d %H.%M.%S')
+			):
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
-			if not db_version.oldest \
-			   or (v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')\
-				   != db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')):
+			if not db_version.oldest or (
+				v.dates['oldest'].strftime('%Y-%m-%d %H.%M.%S')
+				!= db_version.oldest.strftime('%Y-%m-%d %H.%M.%S')
+			):
 				db_version.oldest = v.dates['oldest']
 				UPDATES.append(('oldest', v.dates['oldest']))
 
@@ -243,10 +250,12 @@ def save_version(filesystem_version, # type: FileSystemVersion
 						UPDATES.append(('render_passes', passes))
 						db_version._render_passes = passes
 
+		# Da fok was this good for?
+		"""
 		if db_version._filetypes in ('exr', 'jpg') and fv.filetypes==[u'exr', u'jpg']:
 			# 2022 shithack
 			db_version.REFRESH_FUCKING_THUMBNAIL = True
-
+		"""
 		# Update the database version with the values from version_args
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
@@ -255,8 +264,8 @@ def save_version(filesystem_version, # type: FileSystemVersion
 
 				# Check if the current database version value for the key is different from the value
 				# and if both values are not empty (not None or empty strings)
-				if db_version[key] != value\
-				   and not (not db_version[key] and not value):
+				if (db_version[key] != value
+				    and not (not db_version[key] and not value)):
 					# Set new value on db version
 					db_version[key] = value
 					UPDATES.append((key, value))
@@ -353,11 +362,17 @@ def set_master(versions, step, take=None, commit=False):
 			if v.layer == 'main':
 				if v.status in ('purge','purged','omt','missing'):
 					if v.master:
-						LOG.info('set_master: Unset master on version with status %s: %s)' % (v.status,v))
+						LOG.info(
+							'set_master: Unset master on version with status %s: %s)'
+							% (v.status, v)
+						)
 				else:
 					if found_master:
 						if v.master is True:
-							LOG.info('set_master: Unset old master on %s; new master is %s' % (v, current_master))
+							LOG.info(
+								'set_master: Unset old master on %s; new master is %s'
+								% (v, current_master)
+							)
 							v.master = False
 					else:
 						# first decent version
@@ -398,19 +413,23 @@ def create_new_version(
 	if (name,code,layer) == (None, None, None):
 		name, code, layer = CODE(project.code, step, shot.code,
 		                         filesystem_version.path_base)
-	db_version_args = dict(code = code,
-                           name = name,
-                           layer = layer,
-                           step = step,
-                           project = project,
-                           sequence = sequence,
-                           shot = shot,
-	                       take = take)
+	db_version_args = dict(
+	    code = code,
+	    name = name,
+	    layer = layer,
+	    step = step,
+	    project = project,
+	    sequence = sequence,
+	    shot = shot,
+	    take = take
+	)
 	db_version = Version(**db_version_args)
 
-	LOG.info(("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
-	          " project='{project.code}', shot='{shot.code}', take={take}")
-	         .format(**db_version_args))
+	LOG.info(
+		"CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+		" project='{project.code}', shot='{shot.code}', take={take}"
+	    .format(**db_version_args)
+	)
 
 	Version.session.add(db_version)
 	return db_version

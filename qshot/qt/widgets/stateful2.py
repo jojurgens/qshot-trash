@@ -27,7 +27,7 @@ class StatefulWidget(object):
 	_log = loggers.getLogger(__name__+'.StatefulWidget')
 
 	def __init__(self, parent, app, objectName):
-		self._log.debug(objectName)
+		self._log.nag(objectName)
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		qshot.qt.setStrictObjectName(self, objectName)
 
@@ -758,5 +758,3 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	w = _splitterDemo(QtGui.QTabWidget.East)
 	qapp.exec_()
-
-

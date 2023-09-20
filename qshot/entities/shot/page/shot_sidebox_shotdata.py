@@ -17,7 +17,7 @@ LOG = loggers.getLogger(__name__)
 
 
 class Box_ShotData(sidebar_box2.ComboFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_ShotData')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
 		projectname = kwargs['config_page']['projectname']

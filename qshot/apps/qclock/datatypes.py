@@ -119,6 +119,32 @@ class QClockRow(sdict): # qr
 		self.qr_number              = data['tw_number'] # type: dict
 		self.qr_days = {} # type: dict[str, TaskWorkEntry]
 
+
+
+		self.qr_task_status                 = data['tw_task']['status']
+		self.qr_task_usernames              = data['tw_task']['usernames']
+		self.qr_task_code                   = data['tw_task']['code']
+		self.qr_task_retired                = data['tw_task']['retired']
+		self.qr_task_thumbnail              = data['tw_task']['thumbnail']
+		self.qr_task_step                   = data['tw_task']['step']
+		self.qr_task_id                     = data['tw_task']['id']
+		self.qr_task_link_type              = data['tw_task']['link_type']
+		self.qr_task_project                = data['tw_task']['project']
+		self.qr_task_project_id             = data['tw_task']['project_id']
+
+		self.qr_taskgroup_category           = data['tw_taskgroup']['category']
+		self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
+		self.qr_taskgroup_ended              = data['tw_taskgroup']['ended']
+		self.qr_taskgroup_id                 = data['tw_taskgroup']['id']
+		self.qr_taskgroup_label2             = data['tw_taskgroup']['label']
+		self.qr_taskgroup_number             = data['tw_taskgroup']['number']
+		self.qr_taskgroup_project            = data['tw_taskgroup']['project']
+		self.qr_taskgroup_project_id         = data['tw_taskgroup']['project_id']
+
+
+		#for k in data.tw_task.keys():
+		#	print("self.qr_task%s = data['tg_task']['%s']" % (k, k))
+        #
 	def __repr__(self):
 		try:
 			name = str(self.qr_name)
@@ -221,8 +247,10 @@ class ActivityPanelTaskGroup(sdict):
 	__getitem__ = __getattr__
 
 	def __repr__(self):
-		text = (u'<ActivityPanelTaskGroup {projectname}: {_nfi_category} / {_nfi_name}'
-				u' ({_nfi_number})'.format(**self._data))
+		text = (
+		    u'<ActivityPanelTaskGroup {project_code}: {category} / {label} ({number})'
+		    .format(**self._data)
+		)
 		return text
 
 class TaskGroupDefaultCategory(sdict):

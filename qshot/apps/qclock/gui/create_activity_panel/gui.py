@@ -1,7 +1,7 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
-
+import time
 import pprint
 
 import qshot
@@ -13,6 +13,8 @@ import qshot.qt.window as qtwindow
 from qshot.qt.widgets.separator import Separator
 from qshot.apps.qproject.gui.pages.taskgroup.form import taskgroup_form
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 BUTTON_CSS = qtstyle.STYLESHEET.BUTTON_CSS
 
@@ -27,7 +29,7 @@ except:
 
 from . import listwidgets
 
-SHOW_DEBUGPANEL = QCLOCK_DEV
+SHOW_DEBUGPANEL = False
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
@@ -38,8 +40,8 @@ TOOLTIPS = {
 class ActivityDialog(qtwindow.FunkyDialog):
 	somethingHappened = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, app, dont_close=False, build=True):
-		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog')
+	def __init__(self, parent, app, dont_close=False, build=True, **kwargs):
+		super(ActivityDialog, self).__init__(parent, windowId='ActivityDialog', **kwargs)
 		# Aboslutely not: self.setAttribute(Qt.WA_DeleteOnClose)
 		self._dont_close = dont_close
 		self.setWindowTitle('Create Activity BETA')
@@ -62,6 +64,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 	def buildWidgets(self):
 		settings = self.settings()
 
+		tm = time.time()
 		self.categoryList = listwidgets.CategoryList(
 			parent = self,
 			what = 'categories',
@@ -70,7 +73,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		)
 		self.categoryList.build()
 		self.categoryList.setMaximumWidth(300)
+		LOG.debug('Built CategoryList in {:1f} sec'.format(time.time()-tm))
 
+		tm = time.time()
 		self.taskGroupDefaultList = listwidgets.TaskGroupDefaultList(
 			parent = self,
 			what = 'activities',
@@ -78,18 +83,24 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			guiState = settings.get('taskGroupDefaultList')
 		)
 		self.taskGroupDefaultList.build()
+		LOG.debug('Built TaskGroupDefaultList in {:1f} sec'.format(time.time()-tm))
 
+		tm = time.time()
 		if _ACTIVITY_PAGE:
 			from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
 			from qshot.config.projects import default_projects
 			#self.taskPage =
-			self.taskList = taskgroup_page.Page(self, self.app,
-												objectName2018 = 'fuckDolly',
-												project = default_projects['NO_PROJECT'],
-												has_sidebar = False)
+			self.taskList = taskgroup_page.Page(
+				self, self.app,
+				objectName2018 = 'fuckDolly',
+				project = default_projects['NO_PROJECT'],
+				has_sidebar = False
+			)
 			self.taskList.buildPage()
+			LOG.debug('Built taskgroup_page in {:1f} sec'.format(time.time()-tm))
 		else:
 			self.taskList = ActivityForm(self, self.app)
+			LOG.debug('Built ActivityForm in {:1f} sec'.format(time.time()-tm))
 
 		if SHOW_DEBUGPANEL:
 			self.toggleDebugPanelButton = qtw.PushButton(
@@ -103,8 +114,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.debugPanel.hide()
 			self.debugBaby.hide()
 
+		tm = time.time()
 		self.projectButton = ProjectMenuButton(self)
 		self.projectButton.changed.connect(self.projectSelected)
+		LOG.debug('Built ProjectMenuButton in {:1f} sec'.format(time.time()-tm))
 
 		self.addButton = AddButton(
 			self, text='Add Activity to Project',

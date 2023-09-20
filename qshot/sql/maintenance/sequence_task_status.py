@@ -3,7 +3,7 @@
 
 from __future__ import print_function, division
 import time
-import datetime as dt
+print(__file__)
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import os,sys,imp
@@ -14,16 +14,16 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot.qsix import unicode
+if qshot._PY3:
+	raise RuntimeError('Py2 only')
 import qshot.api as api
 from qshot.config.tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 import qshot.sql.model as m
 import qshot.lib.prettytable as pretty
-
+import qshot.sql.helpers as sqh
 
 def find_tasks(projectname, seqname=None):
-	seqs = api._fnd('Sequence',
-					projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname)
 
 	shots = seqs.shots
 	tasks = shots.tasks
@@ -35,17 +35,23 @@ def find_tasks(projectname, seqname=None):
 		for s in q.shots:
 			if s.status=='omt':
 				continue
+
 			for t in s.tasks:
 				all_tasks.append(t)
-				TASKS[q.code].setdefault(t.step, {'status':[],
-					                              'users':[],
-					                              'due':[],
-					                              'start':[],
-					                              '_seq': q,
-					                              '_bid_days': t.bid_days,
-				                                  '_tasks': [],
-				                                  '_shot': s
-					                              })
+
+				TASKS[q.code].setdefault(
+				    t.step, {
+				        'status':[],
+				        'users':[],
+				        'due':[],
+				        'start':[],
+				        '_seq': q,
+				        '_bid_days': t.bid_days,
+				        '_bid_days_all': [],
+				        '_tasks': [],
+				        '_shot': s
+				    }
+				)
 
 				status = STATUSES.get(t.status, STATUSES.get('wtg'))
 				length = s.cut_duration or 0
@@ -53,18 +59,31 @@ def find_tasks(projectname, seqname=None):
 				TASKS[q.code][t.step]['users'].append(t.usernames)
 				TASKS[q.code][t.step]['due'].append(t.due_date)
 				TASKS[q.code][t.step]['start'].append(t.start_date)
+				TASKS[q.code][t.step]['_bid_days_all'].append(t.bid_days)
 				TASKS[q.code][t.step]['_tasks'].append(t)
 	return TASKS
 
 
 CHANGES = {}
 CHANGE_SEQSTATUS = {}
-def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
+DRY_RUN = False
+ROUND = 5
+
+def _set_value(entity, column, value, dry_run=DRY_RUN):
+	if not dry_run:
+		if hasattr(entity, 'setattr'):
+			entity.setattr(column, value)
+		else:
+			entity[column] = value
+
+def do_the_shit(TASKS, projectname, commit=False, dry_run=DRY_RUN):
+	if dry_run:
+		print('Running with dry_run=True. No changes will be saved')
 	if not TASKS:
 		print('Warning: No tasks')
 		return
 
-	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks
+	_ptable = pretty.PrettyTable(["Task code", "Column", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks
 	_debug_data = []
 	changed_seq_status = False
 
@@ -103,13 +122,14 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			seq_stepdata = seqtasks_all[step_code]
 
 			VALUES = {
-			     # all users that have worked on any step-tasks in seq
-			     'usernames': _get_usernames(seq_stepdata),
-			     'bid_days':  seq_stepdata['_bid_days'],
+				# all users that have worked on any step-tasks in seq
+				'usernames': _get_usernames(seq_stepdata),
+				'bid_days':  seq_stepdata['_bid_days'],
+				'_seqname': seq.code,
+				'_step': seq.code,
 			}
 			if step_code=='editorial':
 				VALUES['usernames'] = ''
-
 
 			# `all_shot_statuses` contains list of all statuses, for all steps,
 			# on shottasks in seq. This is used to add up the final seq status at the end
@@ -126,39 +146,63 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 
 			start_date, due_date = start_due_shit(seq_stepdata, status_count)
 			VALUES.update({
-			    'start_date': start_date['first'],
-			    'due_date':   due_date['first'],
-			    'status':     lowest_status,
-			    '_metadata':  status_sorted # Task._metadata
-				})
+				'start_date': start_date['first'],
+				'due_date':   due_date['first'],
+				'status':     lowest_status,
+				'_metadata':  status_sorted # Task._metadata
+			})
 
-			del(lowest_status, status_sorted, status_count, start_date, due_date)
+
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
 			seqtask = [x for x in seq_stepdata['_seq'].tasks if x.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
 			else:
-				# No task exists on seq for this step yet, so create it
-				# unless the seq itself is omit, in wich case we'll just skip
-				if not all_shot_statuses or all([st=='omt' for st in all_shot_statuses]):
+				# No task exists on seq for this step yet, so create it, as long as shots
+				#  belonging to seq have corresponding tasks
+				# FIXME: Shouldnt all_shot_statuses be only for current step?
+				if not seq_stepdata['_tasks'] or DRY_RUN:
 					continue
 				seqtask = api._create_task(seq, step_code, commit=True)
 				print('CREATE TASK %s %s' % (seqname, step_code))
 			_debug_data[-1]['seq_task'] = seqtask
 			del(step_code, seq_stepdata)
 
+
+
 			changelist_entry = {}
 			for k, new_value in VALUES.items():
+				if k in ('_seqname', '_step'):
+					continue
 				old_value = getattr(seqtask, k)
 
-				if old_value != new_value:
-					if k in ['status', 'usernames']:
-						_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+				if k == 'bid_days':
+					old_value = round(old_value or 0, ROUND)
+					new_value = round(new_value or 0, ROUND)
+					diff = old_value - new_value
+					if diff > -0.001 and diff < 0.001:
+						# ignore tiny rounding differences
+						continue
 
-					if not dry_run:
-						setattr(seqtask, k, new_value)
+				if k=='_metadata':
+					if old_value:
+						old_value = sqh.json_decode(old_value)
+						old_value = sorted(old_value)
+					if new_value:
+						new_value = sorted(new_value)
+
+
+				if (old_value, new_value) == (0.0, None):
+					continue
+
+				if old_value != new_value: # print('%s\n%s' % (old_value, new_value))
+					if k in ['status', 'usernames', 'bid_days']:
+						_ptable.add_row([seqtask.code, k, old_value, new_value])
+
+					_set_value(seqtask, k, new_value, dry_run)
 					changelist_entry[k] = (old_value, new_value)
+
 				del(k,old_value,new_value)
 
 			if changelist_entry and list(changelist_entry.keys()) != ['_metadata']:
@@ -172,10 +216,8 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 					CHANGES[changekey][k] = v[1]
 
 			_debug_data[-1]['changes'] = {
-				k: v
-				for k, v in changelist_entry.items()
-				if k != '_metadata' # Task._metadata
-				}
+				k: v for k, v in changelist_entry.items() if k != '_metadata'
+			}
 
 			del VALUES, changelist_entry, seqtask
 		del(seqname, seqtasks_all)
@@ -189,8 +231,9 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			seq_status = 'fin'
 		else:
 			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
-			if seq_status in ('omt', 'hld', 'paused'):
-				seq_status2 = get_sequence_status(all_shot_statuses, seq.projectname)
+			#if seq_status in ('omt', 'hld', 'paused'):
+			#	# set breakpoint here if you wanna debug
+			#	seq_status2 = get_sequence_status(all_shot_statuses, seq.projectname)
 
 		"""
 		seq_tags = seq.tagstr.split('#')
@@ -211,17 +254,37 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
 		"""
 
-		if not dry_run:
-			if seq.status!='omt':
-				seq.setattr('status', seq_status)
-				changed_seq_status = True
+		if seq.status != 'omt' and seq.status != seq_status:
+			print('set seq status - %s: %s > %s' % (seq.code, seq.status, seq_status))
+			_set_value(seq, 'status', seq_status, dry_run)
+			changed_seq_status = True
 
 	if CHANGES:
+		print('\nCHANGES (%s):' % projectname)
 		print(_ptable)
+
+		print('\nCHANGE SUMMARY (%s):' % projectname)
+		table2 = pretty.PrettyTable(["Seq", "Step", "User", "Status", "Bid"])
+		for taskname in sorted(CHANGES):
+			entry = CHANGES[taskname]
+			if any([
+				entry.get(k) is not None
+				for k in ('bid_days', 'usernames', 'status')
+				]):
+				table2.add_row([
+					entry['__code'].split('_')[0],
+					'_'.join(entry['__code'].split('_')[1:]),
+					entry.get('usernames') or '',
+					entry.get('status') or '',
+					entry.get('bid_days') or '',
+				])
+		print(table2)
+	else:
+		print("NO CHANGES on project '%s'" % projectname)
 
 	if (CHANGES or changed_seq_status) and commit and not dry_run:
 		api.batch_update2(list(CHANGES.values()))
-	if changed_seq_status:
+	if changed_seq_status and not dry_run:
 		seq.commit()
 
 	changes = CHANGES
@@ -307,9 +370,9 @@ def start_due_shit(step, status_count):
 	# not sure why this returns tuples of first and last entry for each
 	due = sorted([x for x in step['due'] if x])
 	if not due:
-		due = {'first': None,'last': None}
+		due = {'first': None, 'last': None}
 	else:
-		due = {'first':due[0],'last':due[-1]}
+		due = {'first':due[0], 'last':due[-1]}
 ##	elif len(due)==1:
 ##		due = {'first':due[0],'last':due[0]}
 ##	else:
@@ -460,10 +523,11 @@ def run(projectname, seqname=None):
 	LoggedInUser.set_user('qshot')
 	qshot.sql.events.NO_EVENTS2 = True
 
-	import time
 	tm = time.time()
 
 	TASKS = find_tasks(projectname, seqname)
+	if not TASKS:
+		return
 	do_the_shit(TASKS, projectname, commit=True)
 
 	seqs = api.find('Sequence', projectname=projectname)
@@ -484,7 +548,8 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		run(sys.argv)
 	else:
-		#run('kardemommeby')
-		#run('rekorden')
+		run('bukkene')
+		run('spermageddon')
+		run('pusling')
+		run('kardemommeby')
 		run('heltsuper')
-		#run('jul21')

@@ -7,7 +7,7 @@ from qshot import loggers
 
 class SideBar(sidebar.SideBar):
 	page_type = 'SmLightSetup'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Movie)')
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page

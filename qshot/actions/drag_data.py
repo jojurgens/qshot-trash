@@ -4,7 +4,7 @@ import pprint
 import qshot
 from qshot import api, Path
 from qshot import filesys
-from qshot.config.tasks.step import get_steps_all
+from qshot.config.tasks.step import get_steps, get_steps_all
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -72,7 +72,7 @@ def getMayaDragData(entities):
 	# be executed when the user releases the mouse button.
 	LOG.info('Create drop data for %s' % ', '.join([e['code'] for e in entities]))
 	entity_data = []
-	steps =  get_steps_all()
+	steps =  {st.code: st for st in get_steps('Asset', e['project']['code'])}
 	for e in entities:
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,

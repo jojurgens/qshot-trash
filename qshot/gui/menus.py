@@ -2,6 +2,7 @@ from __future__ import print_function
 import os, sys, time
 from functools import partial
 import warnings
+import pprint
 
 import qshot
 from qshot import constants as c
@@ -23,6 +24,10 @@ from qshot import loggers
 from qshot.qsix import long
 from qshot.qsix import unicode
 from qshot.qsix import map2
+
+if qshot.TYPE_CHECKING:
+	import qshot.gui.pages.entity_page
+	import qshot.gui.pages.page_config
 
 class MainMenuBar(object):
 
@@ -150,113 +155,46 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	"""A signal that is passed all the way up to the App and executed there. Not really in use"""
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
-	if 'dev' in __file__.lower():
-		def __init__(self, parent, refactor2023=False):
-			tm = time.time()
-			self._log.nag('menu init start')
-			if qshot.DEBUGMODE:
-				self.DICT = self.__dict__
-			##if secret:
-			##	qshot.RAISE_HELL('ViewContextMenu secret')
-			##if APPX:
-			##	qshot.RAISE_HELL('app passed to ViewContextMenu')
-            ##
-			## self.app = qshot.get_app(self)
 
-			guiWidget = parent.CONTROLLER.parent()
-			self.parentPage = getattr(guiWidget, 'page', None)
-			#assert hasattr(self.parentPage, 'pageGrid')
+	def __init__(self, parent):
+		tm = time.time()
+		self._log.nag('menu init start')
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 
-			self._mouseClickPosition = QtGui.QCursor.pos()
-			super(ViewContextMenu, self).__init__(parent)
+		guiWidget = parent.CONTROLLER.parent()
+		self.parentPage = getattr(guiWidget, 'page', None) # type: qshot.gui.pages.entity_page.Page
 
-			self.hovered.connect(self.showActionToolTip)
+		self._mouseClickPosition = QtGui.QCursor.pos()
+		super(ViewContextMenu, self).__init__(parent)
 
-			# Remove darkened background on disabled menu items
-			self._dontDarkenDisabled()
+		self.hovered.connect(self.showActionToolTip)
 
-			self.selected = parent.getSelected()
-			self.selectedItems = parent.getSelectedItems()
-			self.single = len(self.selected)==1
-			self.first = self.selected and self.selected[0] or {}
-			self.firstItem = self.selectedItems and self.selectedItems[0] or None
-			self.something_selected = len(self.selected)>0
+		# Remove darkened background on disabled menu items
+		self._dontDarkenDisabled()
 
-			if self.first: # hack
-				self.firstEntity = self.first.sourcedata
-				if not refactor2023:
-					self.entity_type = self.firstEntity['entity_type']
-			else:
-				self.firstEntity = {}
-				if not refactor2023:
-					self.entity_type = ''
+		self.selected = parent.getSelected() # type: list[dict]
+		self.selectedItems = parent.getSelectedItems() # list: qshot.qgrid.model.TreeItem
+		self.single = len(self.selected)==1
+		self.first = self.selected and self.selected[0] or {}
+		self.firstItem = self.selectedItems and self.selectedItems[0] or None
+		self.something_selected = len(self.selected)>0
 
-			self.add_items_first()
-			self.add_items()
-			self.add_items_last()
+		if self.first: # hack
+			self.firstEntity = self.first.sourcedata
+			self.entity_type = self.firstEntity['entity_type']
+		else:
+			self.firstEntity = {}
+			self.entity_type = ''
 
-			if qshot.LoggedInUser.data['code']=='unknown_user':
-				self.setDisabled(True)
+		self.add_items_first()
+		self.add_items()
+		self.add_items_last()
 
-			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
-	else:
-		def __init__(self, parent, APPX=None, secret=''):
-			tm = time.time()
-			self._log.nag('menu init start')
-			if qshot.DEBUGMODE:
-				self.DICT = self.__dict__
-			#if secret:
-			#	qshot.RAISE_HELL('ViewContextMenu secret')
-			if APPX:
-				qshot.RAISE_HELL('app passed to ViewContextMenu')
-			## self.app = qshot.get_app(self)
+		if qshot.LoggedInUser.data['code']=='unknown_user':
+			self.setDisabled(True)
 
-			guiWidget = parent.CONTROLLER.parent()
-			self.parentPage = getattr(guiWidget, 'page', None)
-			#assert hasattr(self.parentPage, 'pageGrid')
-
-			self._mouseClickPosition = QtGui.QCursor.pos()
-			super(ViewContextMenu, self).__init__(parent)
-
-			self.hovered.connect(self.showActionToolTip)
-
-			# Remove darkened background on disabled menu items
-			self._dontDarkenDisabled()
-
-			self.selected = parent.getSelected()
-			self.selectedItems = parent.getSelectedItems()
-			self.single = len(self.selected)==1
-			self.first = self.selected and self.selected[0] or {}
-			self.firstItem = self.selectedItems and self.selectedItems[0] or None
-			self.something_selected = len(self.selected)>0
-
-			if self.first: # hack
-				self.firstEntity = self.first.sourcedata
-				self.entity_type = self.firstEntity['entity_type']
-			else:
-				self.firstEntity = {}
-				self.entity_type = ''
-
-			self.add_items_first()
-			self.add_items()
-			self.add_items_last()
-
-			if qshot.LoggedInUser.data['code']=='unknown_user':
-				self.setDisabled(True)
-
-			self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
-
-	##@property
-	##def app(self):
-	##	"""
-	##	Some ViewContextMenu methods and sub classes depend on qshot.core.Application.
-	##	That's completely stupid - a menu should just send a signal upstairs or
-	##	have the required data or callbacks passed to it. Getting rid of this will
-	##	take a while, so for now, we just run without app on menu in dev mode, and
-	##	deal with any errors that pop up before completely removing app
-	##	"""
-	##	#qshot.RAISE_HELL('_menuApp')
-	##	return qshot.get_app(self)
+		self._log.nag('menu init done: %s s' % round(time.time()-tm, 3))
 
 	@property
 	def _menuApp(self):
@@ -267,7 +205,6 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		take a while, so for now, we just run without app on menu in dev mode, and
 		deal with any errors that pop up before completely removing app
 		"""
-		##qshot.RAISE_HELL('_menuApp')
 		return qshot.get_app(self)
 
 	@property
@@ -447,7 +384,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	        lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
 
-		if self.parentPage.config_page.has_retire:
+		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
+		if pageconf.has_retire:
 			self.addSeparator()
 			entity_type_names = {
 			    'TaskWork': 'Task Hours Entry'
@@ -498,7 +436,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			)
 
 	def parent_is_subtab(self):
-		return self.parentPage.config_page['is_subtab']
+		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
+		return pageconf.is_subtab
 
 	def showAppMessage(self, level, title, message):
 		self._log.debug('emit appCommand %s' % c.signal_showAppMessage)
@@ -862,7 +801,6 @@ class SelectionMenu(QtGui.QMenu):
 
 	def __init__(self, parent, config_page):
 		super(SelectionMenu, self).__init__(parent)
-		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		self.actions = {
@@ -907,21 +845,16 @@ class CopyMenu(QtGui.QMenu):
 
 	def __init__(self, parent, config_page):
 		super(CopyMenu, self).__init__(parent)
-		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
-		view = self.parent().parent() # damnit
 
 		if self.page_type in ('Shot', 'Version', 'Sequence', 'Take', 'Task'):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
 			                                    lambda x: self.signal_copyUrl.emit('rv'),
 			                                    icon = qicons.apps.rv)
 		elif self.page_type=='Assetfile':
-			ent = self.parent()._menuSelectedEntities()[0]
-			##if ent['format'] in ('imseq', 'movie'):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
 		                                        lambda x: self.signal_copyUrl.emit('rv'),
 		                                        icon = qicons.apps.rv)
-		#ac.setShortcut('Ctrl+L')
 		self.addSeparator()
 
 		makeAction(self, 'Copy %s Names' % self.page_type,
@@ -955,13 +888,18 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 		makeAction(self, 'Copy SQL Command',
 		           self.copySqlCommand)
+		self.addSeparator()
+
 		makeAction(self, 'Copy Names to Python List',
 		           lambda *x: self.copyPythonList('code'))
 		makeAction(self, 'Copy Ids to Python List',
 		           lambda *x: self.copyPythonList('id_list'))
 		makeAction(self, 'Copy Ids as Text',
 		           lambda *x: self.copyPythonList('id_str'))
-		makeAction(self, 'Copy Data to Python Dict', self.copyPythonDict)
+		self.addSeparator()
+
+		makeAction(self, 'Copy Data to Python Dict', self.copyPythonCleanDict)
+		makeAction(self, 'Copy Complete Data to Python Dict', self.copyPythonDict)
 		self.addSeparator()
 
 		self.copyOptions = {}
@@ -1037,14 +975,16 @@ class CopyMenu(QtGui.QMenu):
 	def copyPythonDict(self):
 		def clean_dict(row):
 			row = row.copy()
-			for k in ('_HASH', '_custom_columns',
-			          '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
-			          '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
-			          '_html_summary_data', '_html_summary_dates', '_html_summary_frames',
-			          '_thumbnail2', '_note_count'):
+			for k in (
+			    '_HASH', '_custom_columns',
+			    '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
+			    '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
+			    '_html_summary_data', '_html_summary_dates', '_html_summary_frames',
+			    '_thumbnail2', '_note_count', 'hello', 'hello-defer',
+			    ) or k.startswith('asset:'):
 				row.pop(k, None)
 
-			for k, v in row.items():
+			for k, v in row.copy().items():
 				try:
 					if k=='entity' and row['entity_type']=='Task':
 						row[k] = qshot._entity_hash(row['project'])
@@ -1079,8 +1019,43 @@ class CopyMenu(QtGui.QMenu):
 		for row in self.getData():
 			rows.append(clean_dict(row))
 
-		import pprint
 		text = pprint.pformat(rows)
+		self.setClipBoard(text)
+		return rows
+
+
+	def copyPythonCleanDict(self):
+		rows = self.copyPythonDict()
+		rows2 = []
+		for row in rows:
+			data = {}
+			for k, v in row.items():
+				if v not in (None, ''):
+					if isinstance(v, dict) and 'entity_type' in v.keys():
+						data[k] = qshot._entity_hash(v)
+					elif (
+						isinstance(v, list)
+						and v
+						and isinstance(v[0], dict)
+						and 'entity_type' in v[0]
+						):
+						if v[0]['entity_type'] == 'Task':
+							data[k] = [
+								qshot._entity_hash(
+								    x,
+								    extra_columns=['usernames', 'status'],
+								    include_projectname=False,
+								)
+								for x in v
+							]
+						else:
+							data[k] = [
+								qshot._entity_hash(x, include_projectname=False) for x in v
+							]
+					else:
+						data[k] = v
+			rows2.append(data)
+		text = pprint.pformat(rows2)
 		self.setClipBoard(text)
 
 	def copyPaths(self, what):

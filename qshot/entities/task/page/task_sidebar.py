@@ -30,7 +30,7 @@ import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 class SideBarGui(sidebar.SideBarGui):
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBarGui(Task)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui(Task)')
 	showClearButton = False # already have a cusom one on this class
 
 	def buildSidebar(self):
@@ -168,7 +168,7 @@ class SideBarGui(sidebar.SideBarGui):
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
 	_guiClass = SideBarGui
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Task)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Task)')
 
 	def __init__(self, *args, **kwargs):
 		self.loading = False

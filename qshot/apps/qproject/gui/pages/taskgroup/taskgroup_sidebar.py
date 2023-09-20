@@ -26,7 +26,7 @@ class ProkofievBox(sidebar_box_projex2.XTreeFilterBox2):
 			}
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskGroup'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskGroup)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskGroup)')
 
 	def _boxConfig2018(self):
 

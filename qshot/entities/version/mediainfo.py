@@ -10,9 +10,11 @@ def basj(projectname, versions=None, events=False, commit=True):
 	event_state = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = not events
 	if not versions:
-		versions = api.find('Version', [['projectname', 'is', projectname],
-										['width', 'is', 0]
-										])
+		versions = api.find(
+			'Version', [
+			['projectname', 'is', projectname],
+			['width', 'is', 0]]
+		)
 	result = []
 	count = 0
 	info = None
@@ -38,9 +40,9 @@ def basj(projectname, versions=None, events=False, commit=True):
 	qshot.sql.events.NO_EVENTS2 = event_state
 	return result
 
-def set_version_info(v, # type: Version
-					 path='' # type: Path
+def set_version_info(v, path='' # type: Path
 					 ):
+	# type: (Version, Path|str) -> None
 	if path:
 		path = Path(path)
 	else:

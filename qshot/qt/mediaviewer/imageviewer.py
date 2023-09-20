@@ -354,6 +354,7 @@ class ImageViewer(QtGui.QFrame):
 
 		if qshot.qt._QT5:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem()
+			self._scene.addItem(self._pixmapItem)
 		else:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)
 		if pixmap:
@@ -756,3 +757,12 @@ class ImageViewer(QtGui.QFrame):
 ##			self.fitToWindow(True)
 ##		else:
 ##			self.parent().showFullScreen()
+if __name__ == '__main__':
+	qapp = QtGui.QApplication([])
+
+	gui = ImageViewer(
+		parent = None,
+		pixmap = r"N:\2019_sabeltann\asset\char\oldSailor\design\Pirate_Jo_turnaround_05_SN.jpg"
+	)
+	gui.show()
+	qapp.exec_()

@@ -21,7 +21,7 @@ from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
 import qshot.core
-from qshot.qgrid3.controller import Controller
+from qshot.qgrid.controller import Controller
 import qshot.qt.qtwidgets2 as qtw
 from qshot.gui.widgets.projectmenu import ProjectMenuButton
 

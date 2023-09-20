@@ -17,13 +17,7 @@ class ToolBar(toolbar3.ToolBar):
 		qtw.PushButton(
 			self, '  Add Activities to Project ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
-			clicked = self.doDingDongDang,
+			clicked = lambda: self.signal_command.emit('showCreateActivityPanel', {}),
 			icon = qicons.icons.bug.QIcon,
 			parentLayout = self.mainLayout
 		)
-
-	def doDingDongDang(self):
-		from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import make_dialog
-		dialog = make_dialog(self, None)
-		dialog.show()
-		self.dingDong = dialog

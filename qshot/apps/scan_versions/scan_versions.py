@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import unicode, basestring, map2
+from qshot.qsix import basestring
 
 SAVED_NEW = []
 import os, sys, time
@@ -50,19 +50,22 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 		shotnames = []
 
 	# find ALL versions belonging to project. TODO: Restrict to given shots
-	db_versions = m.Version.query().filter(m.Version.project==project,
-	                                       m.Version.step==step)
+	db_versions = m.Version.query().filter(
+		m.Version.project == project, m.Version.step == step
+	)
 
 	if shotnames:
-		shot_ids = m.Shot.query(m.Shot.id).filter(m.Shot.project==project,
-		                                          m.Shot.code.in_(shotnames))
+		shot_ids = m.Shot.query(m.Shot.id).filter(
+			m.Shot.project == project, m.Shot.code.in_(shotnames)
+		)
 		shot_ids = [s[0] for s in shot_ids]
 		db_versions.filter(m.Version.shot_id.in_(shot_ids))
+
 	db_versions = dict((v.path_base, v) for v in db_versions.all())
 
 	# find ALL seqs belonging to project. TODO: Restrict to given shots
 	seqs = m.Sequence.query(joinedload=['shots'])\
-	    .filter(m.Sequence.project==project)
+	                 .filter(m.Sequence.project==project)
 	if seqname:
 		seqs = seqs.filter(m.Sequence.code==seqname)
 	# todo: limit seq query if shotnames
@@ -72,9 +75,9 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	found_versions = [] # only used for return
 	for seq in seqs:
 		# run scan_sequence on each seq
-		updated_and_new_versions = scan_sequence(project, step, seq,
-		                                         db_versions, shotnames,
-		                                         callback=None)
+		updated_and_new_versions = scan_sequence(
+			project, step, seq, db_versions, shotnames, callback=None
+		)
 		if updated_and_new_versions:
 			found_versions.extend(updated_and_new_versions)
 
@@ -202,10 +205,9 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 		'step':     step
 	}
 
-	filesystem_versions, files =\
-		find_filesystem_versions(step,
-								 render_subdirs=render_dirs,
-								 metadata=metadata)
+	filesystem_versions, files = find_filesystem_versions(
+		step, render_subdirs=render_dirs, metadata=metadata
+	)
 
 	sys.stdout.flush()
 
@@ -281,10 +283,10 @@ def _extract_data_from_manifest(versions, manifest):
 				metadata = {'metadata_decode_error': True}
 			metadata.setdefault('rendersubmit', [])
 			if not any([
-				x.get('arnold_job', x.get('arnjob')) == qshot_info.get(
-					'arnold_job', qshot_info.get('arnjob')
-				)
-				for x in metadata['rendersubmit']]):
+					x.get('arnold_job', x.get('arnjob'))
+					== qshot_info.get('arnold_job', qshot_info.get('arnjob'))
+					for x in metadata['rendersubmit']
+				]):
 				# Only store complete data for the last submit - metadata just gets too big otherwise
 				metadata['rendersubmit'] = [
 					{'arnold_job': x.get('arnold_job'), 'date': x.get('date')}
@@ -357,7 +359,7 @@ def I_HATE_THUMBNAILS(create_thumbnails,  # type: bool | None
 				thumb = qshot.thumbnail.extract_thumbnail(v)
 				if not thumb:
 					create_refresh_thumbnails(v, 'No thumbnail data')
-				if 'filmstrip_path' not in thumb:
+				elif 'filmstrip_path' not in thumb:
 					create_refresh_thumbnails(v, 'filmstrip_path missing')
 				elif 'thumbnail_path' not in thumb:
 					create_refresh_thumbnails(v, 'thumbnail_path missing')

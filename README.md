@@ -3,11 +3,37 @@ qshot
 
 Now with new and better bugs
 
+##3.12.1
+
+* QClock: 
+  - Tidsbanken rightclick commands
+  - Debugging TaskGroup.project bug
+  - QClock/TasWork columns
+  - Create TaskWork/Group debug & docs
+* Sequence Bid Days
+  - General claning
+  - Print calculations
+  - Ensure we only set bid on anim & layout tasks
+* Sequence Status - Drastic refactor
+* Startup
+  - Added qshot.SESSION_NAME; include in logs, RollBar reports, EventLog records
+  - Improved logging to file a lot
+  - Ensure set_sys_path(), yaml hack, setiup_logging() called at startup
+  - Avoid calling set_sys_path() getting called multiple times
+  - VerboseSysPath hack
+  - General cleaning.
+* EventLog: 
+  - Removed description, meta columns - disabled description setters but keeping for reference
+  - Fix validators (attribute_name etc)
+* QDebug: Improved printing and added logging when reporting exceptions
+* Improved `Copy Data to Python Dict` command
+
 
 ##3.12.0
 
 ###ProjectPaths
 Mega refactor - use Qtemplates for most things
+* BRUTALLY deprecate old ProjectPaths; replacing with filesys.PathTemplate
 * Updated templates to match reality
 * Query both ugly old system and QTemplates when getting paths
 * New QTemplates template_2020_1 with basic version support. Works with projectpaths_new.
@@ -22,7 +48,7 @@ Mega refactor - use Qtemplates for most things
 * ProjectPaths keys
 
 ###QLoad
-BUnch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
+Bunch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Show old and new gui in split or tabs
 * Main Explorer panel
 * QLoad 5 beta backported from QShot 4
@@ -35,11 +61,23 @@ BUnch of improvements, compatibility with Qshot 4/QLoad 5. Uses Qtemplates
 * Deprecate old gui class
 * Use snapshot thumbnails when ProjectFile has no thumbnails.
 
-Stuff:
+###Stuff:
 * SQL: Bugfix repr (py2/3 encoding issues)
 * Formatting
 * QLoad: Fixed task filtering (again)
 * Added -print_imports flag; print SqlAlchemy/PyMysql info
+* Scan versions unittests
+* QCLock: Fix dupe tasks hack
+* Submit Version unittests
+* Qt QMimeData fixes, drag'n drop
+* Qt logging
+* QGrid: Maybe possibly fixed that resize/grouping bug in py3
+* Disable TagEditor1
+* Start replacing core.Application with simplified Application2
+* SQL: Cleanup creating sessions - renamed _session attr; printing
+* SQL: Removed old Flask session hack
+* Cleaned _qshot_bootstrap.py, removed some redundant globals; removed qshot_deploy dependency
+* Moved icons back into main QShot repo
 
     
 

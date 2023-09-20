@@ -6,6 +6,7 @@ from qshot.entities import note as note_init
 from qshot import loggers
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.qt.widgets import auto_resizing_text_edit
+from qshot.qt import qthelpers as qth
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
 
@@ -69,7 +70,7 @@ class _Mixin_EditWidget(object):
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
 				self._log.debug('Control+V')
-				mimedata = QtGui.QApplication.clipboard().mimeData()
+				mimedata = qth.clipboardMimeData()
 				if mimedata.hasImage() or mimedata.hasUrls():
 					self.pasteImage.emit()
 					event.ignore()

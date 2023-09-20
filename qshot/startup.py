@@ -7,12 +7,17 @@ if sys.version_info.major==3:
 	basestring = str
 
 opd = os.path.dirname
-sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
+_qshot_top = opd(opd(__file__))
+if _qshot_top not in sys.path:
+	sys.path.insert(0, _qshot_top) # sys.path hack allowed
 import _qshot_bootstrap
-sys.path.pop(0) # sys.path hack allowed
+##if sys.path[0] in sys.path[1:]:
+##	sys.path.pop(0) # sys.path hack allowed
 
 def startup():
-	if not _qshot_bootstrap.__started__:
+	if not _qshot_bootstrap._SYS_PATH_ORIG:
+		if 'dev' in __file__.lower() and 'python' in sys.executable:
+			ow3dujdiwesweihjd
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
@@ -256,6 +261,7 @@ def create_default_user(name='', commit=False):
 def get_environment(sys_path=True, minimal=False):
 	import sys
 	import qshot
+	import qshot.api # must have finished importing before we run the rest of this function
 	import sqlalchemy
 	import datetime as dt
 
@@ -294,13 +300,16 @@ def get_environment(sys_path=True, minimal=False):
 	    sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	    syspath               = '    ' + '\n    '.join(sys.path),
 	    syspath2              = syspath2,
-	    mysql_host            = qshot.database_config().url(),
 	    hostname              = _qshot_bootstrap.HOSTNAME,
 	    username              = _qshot_bootstrap.USERNAME,
 	    user                  = '',
 	    qt_binding            = '',
 	    qt_binding_path       = '',
 	)
+	try:
+		data['mysql_host'] = qshot.database_config().url()
+	except:
+		data['mysql_host'] = 'N/A'
 	try:
 		sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
 		from qshot_deploy import __version__ as __deploy_version__ # type: ignore

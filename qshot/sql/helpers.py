@@ -38,7 +38,8 @@ def execute_query(query_str,
 		replace_sessions('_sq_exe')
 	if precommit:
 		qshot.RAISE_HELL('precommit')
-	_LOG.info(query_str)
+
+	_LOG.debug(query_str.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')[:200])
 	from qshot.sql.session import SESSION, init
 
 	typecheck(query_str, basestring)
@@ -110,6 +111,16 @@ def execute_query(query_str,
 				data.append(record)
 			result = data
 
+	"""
+		print('``sql\n%s\n```' % query_str)
+	if 1:
+		if caller:
+			print('Executed query in %s sec - called from - %s' % (round(time.time()-tm, 3), caller))
+		else:
+			print('Executed query in %s sec' % (round(time.time()-tm, 3), caller))
+	else:
+		query_start
+	"""
 	if print_query:
 		if caller:
 			print('%s, %s - %s' % (caller, round(time.time()-tm, 3), query_str))
@@ -177,7 +188,7 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	- _log_warning (bool):
 	    whether to log a warning message (optional, default is False)
 	"""
-
+	from . import model
 	# Check if QSHOT_SQLITE environment variable is set, if so, do nothing
 	if os.getenv('QSHOT_SQLITE'):
 		return
@@ -219,6 +230,8 @@ def replace_sessions(caller='', print_=config.PRINT_SESSION_ID, _log_warning=Fal
 	# Update the session objects for the base and event log classes
 	base.Base._session = session.SESSION
 	events.EventLog._session = session.EVENTLOG_SESSION
+	for table in model.TABLES.values():
+		table._session = session.SESSION
 
 	# If SHOW_DIALOG_HACK is set, show a Qt dialog to indicate that the session was lost
 	if SHOW_DIALOG_HACK:
@@ -680,7 +693,7 @@ def _execute_query_with_print():
 		try:
 			statement_str = (statement % parameters).replace('`','')
 			if ECHO and not ignore:
-				print(u'\n%s;' % statement_str)
+				print('```sql\n%s\n```' % statement)
 		except:
 			statement_str = 'TypeError: not all arguments converted during string formatting'
 
@@ -698,7 +711,7 @@ def _execute_query_with_print():
 
 		if ECHO:
 			try:
-				print('\ndo_executemany %s %s' % self, statement)
+				print('```sql\n%s\n```' % statement)
 			except:
 				pass
 		result = cursor.execute(statement, parameters)

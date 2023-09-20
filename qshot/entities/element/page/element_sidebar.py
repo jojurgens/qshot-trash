@@ -12,7 +12,7 @@ get_stuff = api.requests._element_sidebar__get_stuff
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Element'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Element)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Element)')
 
 	def _boxConfig2018(self):
 		self = self

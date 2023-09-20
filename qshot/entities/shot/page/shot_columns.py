@@ -38,7 +38,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                 'columnGroup': 'Auditing'}
 
 		self._columns_config = [
-		    (' ',              '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
+		    ('hack',           '.',         'str',      False,  {'width':15, 'hidden':True, 'private':True}),
 		    ('thumbnail',      '',          'filmstrip',False,  {'width':128}),
 			('id',             '',          'int',      False,  {'hidden': True,
 		                                                         'textColor': Color2('grey')}),

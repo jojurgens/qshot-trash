@@ -13,12 +13,12 @@ from qshot.qt.qtwidgets import DateEdit
 LABEL_WIDTH = 65 # move to config
 
 from qshot import loggers
-_LOG = loggers.getLogger('qshot.SIDEBAR.'+__name__)
+_LOG = loggers.getLogger('qshot.gui.SIDEBAR.'+__name__)
 
 
 class _DateOperatorMenu(q.QMenu):
 	signal_changed = QtCore.Signal()
-	_log = loggers.getLogger('qshot.SIDEBAR._DateOperatorMenu')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR._DateOperatorMenu')
 
 	def __init__(self, parent, defaultValue='DATE_ON'):
 		self._debug3('')
@@ -52,7 +52,7 @@ class _DateOperatorMenu(q.QMenu):
 
 class DateFilter(q.QWidget):
 	signal_changed = QtCore.Signal()
-	_log = loggers.getLogger('qshot.SIDEBAR.DateFilter')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.DateFilter')
 
 	def __init__(self, parent, config):
 		super(DateFilter, self).__init__(parent)

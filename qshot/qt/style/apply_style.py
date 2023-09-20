@@ -1,11 +1,11 @@
 from __future__ import print_function
 from __future__ import absolute_import
 __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
-import os, sys, time
+import sys, time
 
 import _qshot_bootstrap
 import qshot
-from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _QT5
+from qshot.qt import QtGui, QT_VERSION, _QT5
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.STYLE')
 

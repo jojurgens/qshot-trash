@@ -200,19 +200,20 @@ sequence_workdir:
     template: '@sequencedir/{step}'
     type: folder
 
+
 shotdir:
     <<: *SHOT
-    template: '@sequencedir/@shots_root_name/{shot}'
+    template: '@sequence_workdir/{shot}'
     type: folder
 
 shot_workdir:
     <<: *SHOT
-    template: '@shotdir/{step}'
+    template: '@sequence_workdir/{shot}'
     type: folder
 
 productdir: &PRODUCTDIR
     <<: *SHOT
-    template: '{rootdir}/{type}/{step}/{seq}/@shots_root_name/{shot}'
+    template: '{rootdir}/{type}/{step}/{seq}/{shot}'
     type: folder
 
 outputdir: &OUTPUT

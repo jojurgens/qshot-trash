@@ -64,3 +64,28 @@ RENDERJOB_PRIORITY = True
 API_ITER_FIX = True
 API_GETITEM_FIX = False
 MM_PRINT = False
+
+PRODUCT_NAMES = [
+	'QuantaVision',
+	'QuirkFlick',
+	'Cinematrix Control',
+	'AnimaEdit Hub',
+	'FrameSymphony Orchestrator',
+	'SceneCraft Navigator',
+	'Animatrix Maestro',
+	'ChronoFrame Commander',
+	'Animix Director Pro',
+	'ChronoFrame Control',
+	'FilmSync Odyssey',
+	'AniDandy SplashVibe',
+	'DazzleToon HydroBeat',
+	'AnimWave AquaFunk',
+	'ToonTub FusionJam',
+	'AnimationTubex',
+	'Qvistarooni WorkflowTub',
+	'ToonTub Nexus',
+	'MegaFlix SlowGun Bazooka',
+	'DandySync ToonFlow',
+	'AnimaQ BathToon Pro',
+	'PipeControl MegaFlix Pro with Cheese'
+]

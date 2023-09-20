@@ -23,25 +23,24 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events
 
-##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
-SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03'
-                 ' amnesty_international aukrust_maaneferd idun_mindre_sukker'
-                 ' kongsberg_ics kongsberg_kda kongsberg_uae solan2_animatic4 solan_temp'
-                 ' big_buck_bunny dmt assetlib_demo hakkebakke_purgatory storplate_tagon sorlandschips2013'
-                 ' hakkebakke_pilot solan2_animatic solan2_animatic2 solan2_animatic3 solan2_animatic35'
-                 ' pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck kutoppen_tv test_project'
-                 ' coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn'
-                 ' jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
-                 ' aukrust_maaneferd atkins_2012_advantage pelle1_kill'
-                 ' elias_animatic olsenbanden_2016 stratos_melky'
-                 ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
-                 ' kongsberg_protector nsb_app_2017 olsenbanden_2017 pondus qvisten'
-                 ' elias festlig_film fps_test solan2_animatic2x knutsen2_pitch'
-                 ' skyggeprosjekt prj solan3_purgatory tmp'
-                 ' kutoppen solan3 sabeltann knutsen2 kutoppen2 knerten4 knerten5'
-                 ).split(' ') #
+SKIP_PROJECTS = (
+	'amnesty_international assetlib_demo atkins_2012_advantage '
+	'aukrust_maaneferd aukrust_maaneferd aukrust_maaneferd big_buck_bunny boblemix coop_bygg_container'
+	' coop_bygg_truck dmt elias elias elias_animatic elkjop_2010_jul festlig_film festlig_film'
+	' fjordland_alver fps_test fps_test hakkebakke hakkebakke_pilot hakkebakke_purgatory'
+	' hunderfossen_felleskjopet hydro_seeds idun_mindre_sukker jotun knerten4 knerten4 knerten5 knerten_02 knerten_03'
+	' knutsen knutsen2 knutsen2_pitch knutsen2_pitch kongsberg kongsberg_ics kongsberg_kda kongsberg_protector kongsberg_uae'
+	' kutoppen kutoppen2 kutoppen_tv matrevolusjon nsb_app_2017 odd olsenbanden_2016 olsenbanden_2017'
+	' pelle1_kill pelle2 pelle2_animatic1 pombar_2010_watermonster pondus prj qvisten rulletrappen'
+	' sabeltann skyggeprosjekt slipphaminn solan solan2 solan2_animatic solan2_animatic2 solan2_animatic2x'
+	' solan2_animatic2x solan2_animatic3 solan2_animatic35 solan2_animatic4 solan3 solan3_purgatory solan_temp'
+	' sorlandschips2013 storplate_tagon stratos_madcon stratos_melky test_project tmp'
+	' kardemommeby heltsuper'
+).split(' ') #
+
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
 SKIP_PROJECT_IDS = [int(e['id']) for e in api.execute_query('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
+del _SKIP_PROJECTS2
 _TIMING = {}
 
 def PRINT(x):
@@ -65,7 +64,9 @@ class MaintenanceApp(qshot.core.Application):
 		                " FROM Project WHERE (`status`='active' OR id=943) AND retired=0"
 		                " ORDER BY NAME")
 		self.projects = api.execute_query(projectquery)
-		self.projectnames = [x['code'] for x in self.projects]
+		self.projectnames = [
+			x['code'] for x in self.projects if x['code'] not in SKIP_PROJECTS
+		]
 
 		if errorlogging:
 			from qshot.core.application import _add_errorlogger
@@ -167,31 +168,41 @@ class MaintenanceApp(qshot.core.Application):
 			maintenance_files.set_shot_thumbnail(prj)
 
 
+
 def cleanup_projectname(events=False, commit=True):
+	# Maybe deprecate this...
 	def clean(table):
-		if table.__tablename__ == 'media':
+		if table.__tablename__ in ('media', 'CustomColumn'):
 			return
-		print(' cleanup_projectname: '+table.__tablename__)
-		result = api._fnd(table.__tablename__,
-				          expressions=[table.projectname == None,
-		                               m.not_(table.project_id.in_(SKIP_PROJECT_IDS))])
+		print(' cleanup_projectname: ' + table.__tablename__)
+		result = api._fnd(
+			table.__tablename__,
+			expressions=[
+				m.or_(table.projectname == '', table.projectname == None),
+				m.not_(table.project_id.in_(SKIP_PROJECT_IDS)),
+			],
+		)
 		entities = result.execute()
 
 		CHANGED = []
 		for e in entities:
 			if e['project']:
 				if e['projectname'] != e['project']['code']:
-					PRINT("%s('%s', %s) - '%s'/'%s'" \
-						  % (e['entity_type'], e['code'][:20], e['id'],
-							 e['projectname'], e['project']['code']))
+					PRINT(
+						"%s('%s', %s) - '%s'/'%s'"
+						% (e['entity_type'], e['code'][:20], e['id'],
+							e['projectname'], e['project']['code'])
+					)
 					CHANGED.append([e['entity_type'], e['project']['code'], e['id']])
 
 		if CHANGED:
 			PRINT('-' * 80)
 			statements = []
 			for entity_type, projectname, id in CHANGED:
-				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i;" \
-								  % (entity_type, projectname, id))
+				statements.append(
+					"UPDATE %s SET projectname='%s' WHERE id=%i;"
+					% (entity_type, projectname, id)
+				)
 			PRINT('\n'.join(statements))
 			if commit:
 				for statement in statements:
@@ -199,9 +210,6 @@ def cleanup_projectname(events=False, commit=True):
 
 	for table in m._PROJECTABLE:
 		clean(table)
-
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('cleanup_projectname')
 
 
 def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
@@ -420,10 +428,10 @@ def task_set_thumbnail_shot(projectname = '',
 
 			# Set the version thumbnail on the task if the thumbnails differ
 			if thumb_date_task != thumb_date_vers:
-				task.setattr('_thumbnail', version_thumb)
+ 				task.setattr('_thumbnail', version_thumb)
 				changes.append((task, version_thumb))
 				if printt:
-					PRINT('Set version thumbnail on', api.repr_(task))
+					PRINT('Set version thumbnail on %s' % api.repr_(task))
 
 	if changes:
 		api.TaskEntity.commit()
@@ -533,10 +541,6 @@ def note_set_links(projectname='', skip_projects=None,
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-	if _DEBUG_RAISE_ON_ALL:
-		raise MaintenanceError('note_set_links')
-
-
 
 def _link_note_to_task(linked_type, note, print_=True): # move to api?
 	"""Used by note_set_links"""
@@ -610,11 +614,11 @@ def version_set_shotseqname(projectname, events=False):
 	for s in shots:
 		for v in s.versions:
 			# faen!
-			if projectname=='solan3' and v.step=='animatic':
-				if 'animatic4' in v.path_base:
-					v.layer = 'animatic4'
-					v.name = 'animatic4'
-					v.code = v.shotname + '_animatic4'
+			#if projectname=='solan3' and v.step=='animatic':
+			#	if 'animatic4' in v.path_base:
+			#		v.layer = 'animatic4'
+			#		v.name = 'animatic4'
+			#		v.code = v.shotname + '_animatic4'
 			if v.seqname != s.seqname:# or s.code!=v.shotname:
 				PRINT("Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname))
 				setattr(v, 'seqname', s.seqname)
@@ -671,9 +675,12 @@ def find_dupe_tasks(app=None, project_ids=None):
 	if dupes:
 		# _delete_dupe_tasks(dupes)
 		PRINT('Found duplicate tasks')
-		#for dupe_set in dupes:
-		#	print(sorted(set(['%s/%s/%s' % (x.projectname, x.code, x.taskgroup_id) for x in dupe_set])))
-		#	PRINT(dupe_set)
+		for dupe_set in dupes:
+			if list(set([t.link_type for t in dupe_set])) in (['Asset'], ['Shot']):
+				print(sorted(set(
+				    [u'%s/%s/%s' % (x.projectname, x.code, x.taskgroup_id) for x in dupe_set]
+				)))
+			#PRINT(dupe_set)
 		PRINT('')
 		all_ids = []
 		for dupe_set in dupes:

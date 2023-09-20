@@ -30,7 +30,7 @@ class Box2(q.QFrame):
 
 	def __init__(self, parent, boxObjectName, config_page,
 	             appPrefsPassToBox=None, height=None, **swallow):
-		self._log = loggers.getLogger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger('qshot.gui.SIDEBAR.Box2.%s' % self.__class__.__name__)
 		super(Box2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.widgets = []
@@ -92,7 +92,7 @@ class Box2(q.QFrame):
 	def __misc(self): pass
 
 	def onChanged(self, *x):
-		self._log.info('')
+		self._log.debug('')
 		self.signal_box_changed_2015.emit('abcde')
 
 	def clearSelection(self, blockSignals=False):
@@ -448,7 +448,7 @@ class ListFilterBox(Box2):
 		              boxObjectName = boxObjectName,
 		              appPrefsPassToBox = appPrefsPassToBox)
 
-		self._log = loggers.getLogger('qshot.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger('qshot.gui.SIDEBAR.ListFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('ListFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount:
@@ -567,7 +567,7 @@ class ListFilterBox(Box2):
 class _ListFilterWidget(QtGui.QListWidget):
 	"""This class is just total shit"""
 	signal_selectionChanged = QtCore.pyqtSignal(str)
-	_log = loggers.getLogger('qshot.SIDEBAR._ListFilterWidget')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR._ListFilterWidget')
 
 	def __init__(self, parent, what, values):
 		super(_ListFilterWidget, self).__init__(parent)
@@ -685,7 +685,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 
 
 class TaskFilterBox(Box2):
-	_log = loggers.getLogger('qshot.SIDEBAR.TaskFilterBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskFilterBox')
 
 	def __init__(self, *args, **kwargs):
 		self.entity_type = kwargs.get('entity_type') or kwargs['config_page']['page_type']

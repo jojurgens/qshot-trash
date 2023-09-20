@@ -70,8 +70,7 @@ class RequestThread(QThread):
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
 					response = _api_request(
-						'qclock/fleskesaldo',
-						{
+						'qclock/fleskesaldo', {
 							"user_id": params['user_tb'],
 							"start": "1940-04-09",
 							"end": str(dt.date.today())
@@ -80,13 +79,15 @@ class RequestThread(QThread):
 
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
-
-				qshot.report_message(
-					'Got flex@hours for %s: %s'
-					% (qshot.LoggedInUser.shortname, response['balance']),
-					payload_data=response,
-					level='debug'
-				)
+				"""
+				if operation=='refresh_user_flexi_hours':
+					qshot.report_message(
+						'Got flex@hours for %s: %s'
+						% (qshot.LoggedInUser.shortname, response['balance']),
+						payload_data=response,
+						level='debug'
+					)
+				"""
 				LOG.debug('*Request thread* Got response: %s' % response)
 			except Exception as err:
 				print('MISERABLE FAILURE')

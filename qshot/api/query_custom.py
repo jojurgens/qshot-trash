@@ -1,8 +1,12 @@
 from __future__ import print_function, absolute_import
 import qshot.config as CONFIG
 from .db import execute_query
-from ._base import Operators as op
 from qshot.qsix import map2
+
+from ._base import Operators as op
+ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
+	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
+)
 
 # asset search hack $9383df
 def filter_shots_by_assets(filters, project_id, previous_result=None, caller=''):
@@ -67,7 +71,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				if not seqs:
 					# hack: Query result is nada, so mess up the query made by
 					# caller in order to return nada zip ingenting
-					return  [['id', op.IS, -1]]
+					return  [['id', IS, -1]]
 
 				shot_query = 'SELECT id FROM Shot WHERE sequence_id IN (%s)' % ','.join(map2(str, seqs))
 				if print_queries:
@@ -100,7 +104,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 			else:
 				# hack: Query result is nada, so mess up the query made by
 				# caller in order to return nada zip ingenting
-				return [['id', op.IS, -1]]
+				return [['id', IS, -1]]
 
 	def shots_that_match_all(all_shots):
 		if len(all_shots)==1:
@@ -120,7 +124,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 ##	print 'shots_include: %s, shots_exclude: %s' % (shots_include, shots_exclude)
 ##	print '-'*100
 	if not shots_include and not shots_exclude:
-		return [['id', op.IS, -1]]
+		return [['id', IS, -1]]
 
 	#exclude_ids = set([x['id'] for x in shots_exclude])
 	if not shots_include and shots_exclude:
@@ -139,4 +143,4 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 ##	shots_ids_with_max_count = [x for x in shots_ids_with_max_count
 ##		                        if x not in exclude_ids]
 	shot_ids = [x for x in shots_include if x not in shots_exclude]
-	return [['id', op.IS, shot_ids]]
+	return [['id', IS, shot_ids]]

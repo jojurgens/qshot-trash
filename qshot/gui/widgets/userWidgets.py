@@ -140,7 +140,7 @@ def SgTag_UserWidget(*args, **kwargs):
 class UserTagWidget(TagEditor4, _Base):
 	"""
 	A tag widget with completer for selecting users. Not in use, but this
-	has no license restrictions - inlike the SHotgun widget we do use
+	has no license restrictions - unlike the SHotgun widget we do use
 	"""
 	def __init__(self, parent):
 		super(UserTagWidget, self).__init__(parent)

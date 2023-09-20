@@ -19,10 +19,13 @@ def create_missing_studio_tasks(user_id, # type: int
 								label, # type: str
 								error_callback = None
 								):
-	"""Actually creates either studio or project tasks - meaning tasks that
+	"""
+	Actually creates either studio or project tasks - meaning tasks that
 	aren't linked to any production entities (Asset, Sequence, Shot). This
-	is equuivalent to what we used to call Activities in Qore. Still haven't
-	decided on the naming conventions here."""
+	is equivalent to what we used to call Activities in Qore. Still haven't
+	decided on the naming conventions here.
+	"""
+	LOG.debug('/START create studio tasks')
 	try:
 		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
 			   u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
@@ -37,6 +40,17 @@ def create_missing_studio_tasks(user_id, # type: int
 		'user':      qshot._entity_hash(resolve('User', user_id, precommit=False)),
 		'taskgroup': qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
 	}
+	# Find task for current user that are linked to given TaskGroup.
+	# There should only be ONE task for each user/taskgroup combination
+
+	##   SELECT Task.id, Task.code, Task.projectname FROM Task
+	##   	INNER JOIN x_Task_User AS x_Task_User_1 ON Task.id = x_Task_User_1.Task_id
+	##   	INNER JOIN User ON User.id = x_Task_User_1.User_id
+	##   	INNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id
+	##   	INNER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	##   WHERE Task.retired = false
+	##   	AND User.id = 43
+	##   	AND TaskGroup.id = 1253
 
 	task_query = (
 		Task.query(
@@ -52,47 +66,13 @@ def create_missing_studio_tasks(user_id, # type: int
 					TaskGroup.id==taskgroup_id
 				)
 	)
-	# Little Bobby Tables!
-	#ball = format_query(task_query); execute_query(ball)
 	tasks = task_query.all()
 	_taskrecords = Task.find(Task.id.in_([t.id for t in tasks]))
-	_debug_ballz['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False) # type: ignore
+	_debug_ballz['tasks'] = qshot._entity_hash(_taskrecords, update_entity=False)
 
 	if tasks:
-		if len(tasks) > 1: # OH NO!
-			# Some debug data for RollBar
-			taskrecords = Task.find(Task.id.in_([t[0] for t in tasks]))
-			taskrecords_= qshot._entity_hash(taskrecords, extra_columns=['taskgroup_id'])
-			taskworks_by_task = {t.id: None for t in taskrecords}
-			for t in taskrecords:
-				if t.taskwork:
-					taskworks_by_task[t.id] = qshot._entity_hash(t.taskwork)
-
-			msg = (
-				'Found {taskcount} duplicate tasks for user {user_id}, taskgroup {taskgroup_id}'
-				.format(taskcount = len(taskrecords), **locals())
-			)
-			if error_callback:
-				error_callback('Database error: ' + msg + '. Please tell pipe.')
-			"""
-			dafasdfasdf
-			# Figure out which task has the most taskworks
-			from qshot.api.retire import retire_task
-			task_w_most_taskworks = (0, [])
-			for task in taskrecords:
-				count = len(task.taskwork)
-				if count > task_w_most_taskworks[0]:
-					task_w_most_taskworks = (count, task)
-			main_task = task_w_most_taskworks[1]
-			for t in taskrecords:
-				if t.id == main_task.id:
-					continue
-				elif t.taskwork:
-					main_task.taskwork.extend(t.taskwork)
-				retire_task(t, commit=False)
-			"""
-			raise RuntimeError(msg)
-
+		if len(tasks) > 1:
+			_handle_dupe_task_errors(tasks, error_callback, _debug_ballz)
 		taskdata = {
 			'entity_type': 'Task',
 			'id': tasks[0][0],
@@ -100,6 +80,7 @@ def create_missing_studio_tasks(user_id, # type: int
 			'projectname': tasks[0][2],
 			'new': False
 		}
+		LOG.debug('Found existing task: %s ' % taskdata)
 	else:
 		users = User.find(User.id==user_id)
 		args = {
@@ -112,22 +93,65 @@ def create_missing_studio_tasks(user_id, # type: int
 			'link_type'   : 'Qore',
 			#'status'      : 'fin' if taskgroup_ended else 'ip'
 		}
+		LOG.info("Creating new task: '{code}' for {usernames} on project '{projectname}'".format(**args))
 		task = Task(**args)
 		task.add_to_session()
 		task.commit()
+		LOG.info('Created task %i' % task.id)
 		taskdata = qshot._entity_hash(task)
 		taskdata['new'] = True
 
+	LOG.debug('/END create studio tasks')
 	return taskdata
+
+def _handle_dupe_task_errors(tasks, error_callback, _debug_ballz):
+	# OH NO! There should only be ONE task for each user/taskgroup combo,
+	# but some times we get duplicate tasks, which is bad bad bad
+	# Some debug data for RollBar
+	taskrecords = Task.find(Task.id.in_([t[0] for t in tasks]))
+	taskrecords_= qshot._entity_hash(taskrecords, extra_columns=['taskgroup_id'])
+	taskworks_by_task = {t.id: None for t in taskrecords}
+	for t in taskrecords:
+		if t.taskwork:
+			taskworks_by_task[t.id] = qshot._entity_hash(t.taskwork)
+
+	msg = (
+		'Found {taskcount} duplicate tasks for user {user_id}, taskgroup {taskgroup_id}'
+		.format(taskcount = len(taskrecords), **locals())
+	)
+	if error_callback:
+		error_callback('Database error: ' + msg + '. Please tell pipe.')
+	"""
+	Some code to repair this. Must be run manually:
+
+	# Figure out which task has the most taskworks
+	from qshot.api.retire import retire_task
+	task_w_most_taskworks = (0, [])
+	for task in taskrecords:
+		count = len(task.taskwork)
+		if count > task_w_most_taskworks[0]:
+			task_w_most_taskworks = (count, task)
+	main_task = task_w_most_taskworks[1]
+	for t in taskrecords:
+		if t.id == main_task.id:
+			continue
+		elif t.taskwork:
+			main_task.taskwork.extend(t.taskwork)
+		retire_task(t, commit=False)
+	"""
+	raise RuntimeError(msg)
+
 
 def find_or_create_taskwork(user, # type: int
 							task, # type: dict | int
 							date, # type: dt.date
 							taskgroup, # type: dict | int
-							return_type = 'dict'
+							return_type = 'dict',
+							**swallow
 							):
-	result = api_taskwork.find_or_create(user=user, task=task,
-										 date=date, taskgroup=taskgroup)
+	result = api_taskwork.find_or_create(
+		user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
+	)
 	return rest_util.cleanup_entities([result])[0]
 
 def save_taskworks(what, # type: str
@@ -142,9 +166,10 @@ def save_taskworks(what, # type: str
 				   callback=None
 				   ):
 
+	LOG.debug('[tw save] START')
 	try:
 		msg = (
-			u"save_taskworks(what='{what}', user={usr},"
+			u"[tw save] save_taskworks(what='{what}', user={usr},"
 			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
 				usr={'id': user['id'], 'login': user['login']} if user else None,
 				tsk={'id': task['id'], 'login': user['login']} if task else None,
@@ -170,21 +195,28 @@ def save_taskworks(what, # type: str
 									   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
-		LOG.info('*TaskWork save* Set hours=%s on %s' % (value, work))
+		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
 		work.hours = value  # type: ignore
 	else:
-		LOG.info('*TaskWork save* Set comment on %s' % work)
+		LOG.notice('[tw save] Set comment on %s' % work)
 		work.comment = value # type: ignore
+
+	has_id = work.id is not None
 	work.commit()
+	if not has_id:
+		LOG.debug('[tw save] Added and committed new TaskWork %s' % work.id)
+	else:
+		LOG.debug('[tw save] Updated TaskWork %s' % work.id)
 
 	# Prefetch
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
-		'task':qshot._entity_hash(work.task),
+		'task': qshot._entity_hash(work.task),
 		'taskgroup': qshot._entity_hash(work.taskgroup),
 		'project': qshot._entity_hash(work.project),
 		'user': qshot._entity_hash(work.user)
 	})
+	LOG.debug('[tw save] END')
 	return data
 
 if __name__=='__main__':
@@ -206,3 +238,15 @@ if __name__=='__main__':
 
 	# kristina.a [Task(code='Animasjon - Tech issues (with comment)', id=316504, Task(code='q047.0_anim', id=284964]
 	create_missing_studio_tasks(user_id=1130, taskgroup_id=1381, project_id=1439, project_code='spermageddon', category='Animasjon', label='Tech issues (with comment)')
+
+"""
+SELECT `Task`.id, `Task`.code, `Task`.projectname
+FROM `Task`
+	INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+	INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+	INNER JOIN `TaskGroup` ON `Task`.taskgroup_id = `TaskGroup`.id
+	INNER JOIN `TaskGroupDefault` ON `TaskGroup`.taskgroupdefault_id = `TaskGroupDefault`.id
+WHERE `Task`.retired = false
+	AND `User`.id = 43
+	AND `TaskGroup`.id = 1253
+"""

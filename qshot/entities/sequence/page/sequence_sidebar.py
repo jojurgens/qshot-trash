@@ -29,7 +29,7 @@ import qshot.gui.sidebar.sidebar_filters as sbf
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar')
 
 	def _boxConfig2018(self):
 		self._log.nag('')

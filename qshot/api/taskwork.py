@@ -33,7 +33,8 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 				   return_type = 'gui',
 				   debug = None, # type: dict | None
 				   add_to_session = True,
-				   commit = True):
+				   commit = True,
+				   **swallow):
 	"""
     Creates or finds an existing TaskWork entry for a given task, user, and date.
 
@@ -63,21 +64,17 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		} # type: ignore
 
 		msg = (
-			u"TaskWork save* Find or create TaskWork entry on {date}, with task='{task}',"
-			u" entity='{entity}', user='{user}'".format(
+			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+			u" entity = '{entity},' user = '{user}'".format(
 			   date = date,
 			   task = (task if isinstance(task, (int, long))
-					   else (task['code'] if task else 'NA')),
-			   entity = entity['code'] if entity else 'NA',
+					   else (qshot._entity_hash(task) if task else 'NA')),
+			   entity = qshot._entity_hash(entity) if entity else 'NA',
 			   user = (user if isinstance(user, (int, long))
 					   else (user['shortname'] if user else 'NA'))
-			).replace('\n', ' ')
+			)
 		)
-		try:
-			print(msg)
-		except:
-			pass
-		LOG.info(msg)
+		LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
 	except:
 		qshot.report_exception()
 	# ................................................................
@@ -85,7 +82,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	debug = debug or {}
 	task_is_new = True
 
-	# Resolve the given task or entity to their corresponding object types
+	# Resolve the given task or entity to their corresponding sqa records
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
 		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
@@ -95,7 +92,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			entity = api_task.linked_entity(task) # type: Asset | Sequence  # type: ignore
 			LOG.debug(u'Resolved entity %s' % entity)
 		task_is_new = False
-
+		#assert task.taskgroup.id == taskgroup
 	elif task.link_type != c.QORE_TASK_LINKTYPE:
 		# Entity will be asset or sequence
 		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
@@ -105,13 +102,15 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
+		# NOte that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
 		assert step
+		LOG.info('[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug)
 		if debug.get('return_new'):
 			task, task_is_new = task
-			LOG.debug('Created new task %s' % task)
+			LOG.debug('[tw save] Created new task %s' % task)
 	else:
-		LOG.debug('Use existing task %s' % task)
+		LOG.debug('[tw save] Use existing task: %s/%s' % (task.code, task.id))
 
 	if not step:
 		step = task.step
@@ -162,12 +161,12 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		work = work[0]
 		new = False
 		assert work.step==task.step
-		LOG.debug('Found existing entry: %s' % work)
+		LOG.debug('[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
 	else:
 		# Nah, it didn't. Create it
 		groupname, name = _get_taskwork_name(task, entity, user, date)
 
-		data = {
+		save_data = {
 			'code':         task.code.replace('_'+task.step, ''),
 			'name':         name,
 			'task':         task,
@@ -180,7 +179,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
-		work = TaskWork(**data)
+		work = TaskWork(**save_data)
 		work.__NEW = True
 
 		if task.link_type != 'Qore':
@@ -189,7 +188,13 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		if add_to_session or commit:
 			work.add_to_session(commit)
 		new = True
-		LOG.debug('Created %s' % work)
+		try:
+			LOG.notice(
+				u"[tw save] Created taskwork: '{code}' on '{projectname} for {username}/{date}"
+				.format(**work.__dict__)
+			)
+		except:
+			LOG.notice("[tw save] Created taskwork")
 
 	if return_type=='declarative' or commit is False:
 		return work

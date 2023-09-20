@@ -9,47 +9,8 @@ from __future__ import print_function, absolute_import, division
 from qshot.qsix	import basestring, unicode
 
 if __name__=='__main__':
-	import qshot.lib.qpath.file_sequence as qpseq
-	import qshot.apps.scan_versions.filesystem_version as fsv
-	import qshot.apps.scan_versions.find_versions_on_disk as fvd
-
-	rootdir_sperm = fvd.get_render_rootdir(
-		'spermageddon', 'q401.0', 'q401.0_s001.0',
-		 projectdir='N:/spermageddon/feature',
-		 step='render', check_exists=False
-	)
-	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
-
-	rootdir_sabel = fvd.get_render_rootdir(
-		'sabeltann2', 'q401.0', 'q401.0_s001.0',
-		 projectdir='N:/sabeltann2/feature',
-		 step='render', check_exists=False
-	)
-	assert rootdir_sabel=='N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0'
-
-
-	files = []
-	for filename in [
-		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
-		u'q020.0_s002.0-main-v004.%05d.exr',
-		u'q020.0_s002.0-main-v004.%05d.jpg',
-		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
-		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
-		u'q020.0_s002.0-main-v004-emission.%05d.exr',
-		u'q020.0_s002.0-main-v004-Z.%05d.exr'
-		]:
-		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
-
-	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
-	passes = fvd.extract_render_passes(imseqs)
-
-	assert list(sorted(passes[0].keys())) \
-		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
-	assert str(passes[1][0]) \
-		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
-	assert str(passes[1][1]) \
-		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'
-
+	import qshot.apps.scan_versions.find_versions_on_disk as this
+	this._test()
 	import sys
 	sys.exit(0)
 
@@ -88,26 +49,21 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
     If ``check_exists`` is True, then it checks whether the parent of version dir
     exists and returns None if it does not exist. ::
 
-
        >>> get_render_rootdir(
        ...     'sabeltann2', 'q401.0', 'q401.0_s001.0',
        ...      projectdir='N:/sabeltann2/feature',
        ...      step='render', path_template='',
        ...      check_exists=False)
        Path('N:/sabeltann2/feature/output/render/q401.0/shots/q401.0_s001.0/main')
-       ...
-	   ...
-       >>> get_render_rootdir(
-       ...     'spermageddon', 'q401.0', 'q401.0_s001.0',
-       ...      projectdir='N:/spermageddon/feature',
-       ...      step='render', path_template='',
-       ...      check_exists=False)
-    Path('N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0/main-VERSION/q401.0_s001.0-main-VERSION.%05d.jpg')
 	"""
 	#print("get_render_rootdir('{projectname}', '{seqname}', '{shotname}',"
 	#	  " projectdir='{projectdir}', step='{step}', check_exists={check_exists})".format(**locals()))
 
 	ppaths = PathTemplate(projectname, projectdir=projectdir)
+	ppaths._ppget('output_anim', seqname, shotname, step)
+	ppaths._ppget('output_assetsim', seqname, shotname, step)
+	ppaths._ppget('output_comp', seqname, shotname, step)
+
 	renderdir = ppaths._ppget(
 		fsc.OUTPUT + '_' + step,
 		seqname = seqname,
@@ -123,7 +79,7 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
 		return renderdir
 
 
-def get_subdirs(step, renderdir, dirname_match):
+def get_subdirs(step, renderdir, dirname_match=''):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -164,8 +120,11 @@ def get_subdirs(step, renderdir, dirname_match):
 	LOG.debug('Found %i render subdirs to scan' % len(version_dirs))
 	return version_dirs
 
+def _is_versiondir(pth):
+	name = pth.name
+	return len(name)==4 and name[0]=='v' and all([x.isdigit() for x in name[1:]])
 
-def _get_subdirs_old(step, renderdir, dirname_match):
+def _get_subdirs_old(step, renderdir, dirname_match=''):
 	"""
 	Returns the subdirectories of the render directory based on the given step,
 	renderdir, and dirname_match.
@@ -174,38 +133,31 @@ def _get_subdirs_old(step, renderdir, dirname_match):
 	according to the old or new style. Otherwise, it returns the
 	subdirectories of the render directory. If ``dirname_match`` is given,
 	it only returns the subdirectories that match the pattern.
+
+	Old path template 1:
+	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+	   result: [
+	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v001'),
+	       Path(u'N:/spermageddon/feature/output/anim/q047.8/shots/q047.8_s005.0/v002'),
+	   ]
+
+	Old path template 2:
+	   step='crowdsim',  renderdir='N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0'
+	   result: [Path(u'N:/spermageddon/feature/output/crowdsim/q047.8/shots/q047.8_s005.0/main/v001/preview')]
 	"""
-	# Splitting find_filesystem_versions() into several functions but doing it in
-	# this ugly way to preserve diffing until refactor is done
-	if step in ('cache_anim', 'assetsim'):
-		# This was changed on Kardemomme and is now the new default:
-		# OLD: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/v001/preview
-		# NEW: N:/kutoppen3/feature/output/cache_anim/q006.0/shots/q006.0_s005.0/main/v001/preview
-
-		render_subdirs = [Path(renderdir, 'main/v001/preview')] # new style
-		if not render_subdirs[0].exists():
-			# old style - can probably skip this, but keeping it just so that
-			# we can still find very old versions
-			render_subdirs = [Path(renderdir, 'v001/preview')]
-
-		# Also add Raymond's new spline thing (kardemomme 2021)
-		if 'kardemommeby' in renderdir:
-			render_subdirs.append(Path(renderdir, 'step_vs_spline/v001/preview'))
-
-	else:
-		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
-
-		# NEWS TRUCTURE
-		if step in ('vfx', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
-					'layout', 'block', 'anim'): # dammit, need a config for this!
-			subdirs2 = []
-			for subdir in render_subdirs:
-				if (subdir / 'preview').exists():
-					subdirs2.append(subdir / 'preview')
-				else:
-					subdirs2.append(subdir)
-			render_subdirs = subdirs2
-			LOG.nag2('Cheap vfx/assetsim hack 2 - subirs: %s' % ', '.join(render_subdirs))
+	render_subdirs = []
+	for subdir in Path(renderdir).dirs():
+		# for example:
+		if _is_versiondir(subdir):
+			subdir_preview = Path(subdir, 'preview')
+			if subdir_preview.exists():
+				render_subdirs.append(subdir_preview)
+			else:
+				render_subdirs.append(subdir)
+		else:
+			for subsubdir in subdir.dirs():
+				if _is_versiondir(subsubdir):
+					render_subdirs.append(subsubdir / 'preview')
 
 	if dirname_match:
 		if '*' not in dirname_match:
@@ -441,11 +393,6 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			else:
 				main.append(imq)
 		else:
-			## Wrogly formatted name: q020.0_s001.0-crypto_asset.%05d.exr
-			#hyphen_split = imq.name.split('-')
-			#if len(hyphen_split)==2:
-			#	split_aov_version = hyphen_split[1].split('.')
-
 			### Try again with older regex that used to work until someone suddenly changed
 			### render filename scheme, at some point in spring 2023
 			##search = re.search("(?<=-v\d{3}\.)[\w-]+", imq.name)
@@ -465,35 +412,43 @@ def extract_render_passes(imseqs): # type: (list[FileSequence]) -> tuple[list, l
 			if not sorted([x.filetype for x in main]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 1', locals())
 			if main[0].frameranges['existing'] != main[1].frameranges['existing']:
-				return handle_error('exr/jpg frames mismatch (%i/%i)'
-				                    % (len(main[0].frameranges['existing']),
-				                       len(main[1].frameranges['existing'])), locals())
+				return handle_error(
+					'exr/jpg frames mismatch (%i/%i)'
+					% (len(main[0].frameranges['existing']),
+					   len(main[1].frameranges['existing'])),
+					locals()
+				)
 			return aovs, main
 
 		elif len(main)==1 and len(beauty)==2:
 			if not sorted([x.filetype for x in beauty]) == ['exr', 'jpg']:
 				return handle_error('Not exr/jpg 2', locals())
 			if beauty[0].frameranges['existing'] != beauty[1].frameranges['existing']:
-				return handle_error('exr/jpg frames mismatch (%i/%i)'
-				                    % (len(beauty[0].frameranges['existing']),
-				                       len(beauty[1].frameranges['existing'])), locals())
+				return handle_error(
+					'exr/jpg frames mismatch (%i/%i)'
+					% (len(beauty[0].frameranges['existing']),
+					   len(beauty[1].frameranges['existing'])),
+					locals()
+				)
 			return aovs, beauty
 
 		elif len(main)==1 and len(beauty)==1:
-			#if main[0].name == 'q009.0_s021.0-char_line02-v001':
-			#	return [], []
 			if not len(main[0].files) == len(beauty[0].files):
 				return handle_error('Total Fail 8981', locals())
+
 			if not main[0].frameranges['existing']  == beauty[0].frameranges['existing']:
 				return handle_error('Total Fail 1221', locals())
+
 			if main[0].filetype=='exr' and beauty[0].filetype=='jpg':
 				return handle_error('this_is_just_madness 1', locals())
 				#this_is_just_fucking_madness(main[0], beauty[0])
+
 			elif main[0].filetype=='jpg' and beauty[0].filetype=='exr':
 				return handle_error('this_is_just_madness 2', locals())
 				#this_is_just_fucking_madness(beauty[0], main[0], DO_IT=True)
 			else:
 				return handle_error('Unknown error 7356', locals())
+
 	elif main:
 		filetypes = sorted([x.filetype for x in main])
 		# fixme:
@@ -553,3 +508,44 @@ def this_is_just_fucking_madness(EXR, JPG, DO_IT=True):
 				return
 	print('-'*100)
 """
+
+def _test():
+	import qshot.lib.qpath.file_sequence as qpseq
+	import qshot.apps.scan_versions.find_versions_on_disk as fvd
+
+	rootdir_sperm = fvd.get_render_rootdir(
+		'spermageddon', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/spermageddon/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sperm=='N:/spermageddon/feature/output/render/q401.0/shots/q401.0_s001.0'
+
+	rootdir_sabel = fvd.get_render_rootdir(
+		'sabeltann2', 'q401.0', 'q401.0_s001.0',
+		 projectdir='N:/sabeltann2/feature',
+		 step='render', check_exists=False
+	)
+	assert rootdir_sabel=='N:/sabeltann2/feature/output/render/q401.0/q401.0_s001.0'
+
+
+	files = []
+	for filename in [
+		u'q020.0_s002.0-main-v004-crypto_asset.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.exr',
+		u'q020.0_s002.0-main-v004.%05d.jpg',
+		u'q020.0_s002.0-main-v004-crypto_material.%05d.exr',
+		u'q020.0_s002.0-main-v004-crypto_object.%05d.exr',
+		u'q020.0_s002.0-main-v004-emission.%05d.exr',
+		u'q020.0_s002.0-main-v004-Z.%05d.exr'
+		]:
+		files.extend([('N:/spermageddon/feature/' + filename % i) for i in range(20)])
+
+	imseqs = qpseq.extract_sequences(files, get_stats=False) # type: list[FileSequence]
+	passes = fvd.extract_render_passes(imseqs)
+
+	assert list(sorted(passes[0].keys())) \
+		   == ['Z', 'crypto_asset', 'crypto_material', 'crypto_object', 'emission']
+	assert str(passes[1][0]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.exr 0-19>'
+	assert str(passes[1][1]) \
+		   == '<FileSequence N:/spermageddon/feature/q020.0_s002.0-main-v004.%05d.jpg 0-19>'

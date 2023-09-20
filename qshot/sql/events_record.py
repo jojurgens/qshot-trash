@@ -2,10 +2,10 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 import time
+import qshot
 from . import _sqlalchemy_imports as sq
 from .base import DeclarativeBase
 from qshot.qsix import basestring
-DISABLE_META_COLUMN = True
 from .config import ATTRIBUTE_KEYS, TABLE_IDS
 
 RAW = False
@@ -18,7 +18,7 @@ class EventLog(DeclarativeBase):
 
 	id = sq.Column(sq.Integer, primary_key=True)
 	user           = sq.Column(sq.String(128), nullable=True)
-	description    = sq.Column(sq.VARCHAR(2048), nullable=True)
+	# description    = sq.Column(sq.VARCHAR(2048), nullable=True) # deprecated 2023-09-13
 
 	event_type     = sq.Column(sq.String(64), nullable=True)
 	entity_type    = sq.Column(sq.String(64), nullable=True)
@@ -31,11 +31,15 @@ class EventLog(DeclarativeBase):
 
 	created_at     = sq.Column(sq.DateTime, nullable=True)
 	created_by     = sq.Column(sq.String(128), nullable=True)
-	if not DISABLE_META_COLUMN:
-		meta           = sq.Column(sq.VARCHAR(2048))
 	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)
+	session_name   = sq.Column(sq.String(64))
+
+
+	def __init__(self, *args, **kwargs):
+		super(EventLog, self).__init__(*args, **kwargs)
+		self.session_name = qshot._SESSION_NAME
 
 	def add_to_session(self):
 		self._ENTITIES.append(self)
@@ -95,7 +99,7 @@ class EventLog(DeclarativeBase):
 		return value
 
 	@sq.orm.validates('entity_name')
-	def validate_attribute_name(self, key, value):
+	def validate_entity_name(self, key, value):
 		if value:
 			return value[:127]
 		return value
@@ -105,13 +109,8 @@ class EventLog(DeclarativeBase):
 		self.table_id = TABLE_IDS.get(value)
 		return value
 
-	@sq.orm.validates('description')
-	def validate_description(self, key, value):
-		# Deprecated column - takes up way too much disk space
-		return ''
-
-	@sq.orm.validates('old_value', 'new_value', 'meta')
-	def validate_attribute_name(self, key, value):
+	@sq.orm.validates('old_value', 'new_value')
+	def validate_value(self, key, value):
 		if isinstance(value, basestring) and len(value)>2047:
 			value = value[:2047]
 		return value

@@ -42,9 +42,9 @@ _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger whe
 
 
 class GridLoader(object):
-	_loadlog = loggers.getLogger('qshot.LOADING.load')
-	_loadprog = loggers.getLogger('qshot.LOADING.loadprog')
-	_loadtime = loggers.getLogger('qshot.LOADING.time')
+	_loadlog = loggers.getLogger('qshot.gui.LOAD.load')
+	_loadprog = loggers.getLogger('qshot.gui.LOAD.loadprog')
+	_loadtime = loggers.getLogger('qshot.gui.LOAD.time')
 
 	def __init__(self,
 				 grid,     # type: entity_grid.PageGrid
@@ -683,8 +683,7 @@ class GridLoader(object):
 		else:
 			self.daddyGrid.gridUpdater.injectColumn2017('location', locations, 'GridLoader.injectAssets_callback')
 
-		self.daddyGrid._gridUpdateRows(list(inject.values()),
-									   caller='GridLoader.injectAssets_callback')
+		self.daddyGrid._gridUpdateRows(list(inject.values()), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
 
 	def injectSlates_callback(self, data):
@@ -1141,7 +1140,7 @@ class _LogTiming:
 	"""
 	Moving functionality for timing logging to here. Only implemented one
 	method, but works fine, so let's do it properly when we have the time."""
-	log = loggers.getLogger('qshot.LOADING.time')
+	log = loggers.getLogger('qshot.gui.LOAD.time')
 
 	def __init__(self, pageType):
 		self.pageType = pageType

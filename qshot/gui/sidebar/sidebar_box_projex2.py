@@ -75,7 +75,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		    appPrefsPassToBox=appPrefsPassToBox,
 		)
 
-		self._log = loggers.getLogger('qshot.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
+		self._log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('XTreeFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount and values:
@@ -216,7 +216,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 
 class XTreeFilterWidget2(xtree.XTreeWidget):
 	# signal_selectionChanged = QtCore.Signal(str)
-	_log = loggers.getLogger('qshot.SIDEBAR.XTreeFilterWidget2')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget2')
 
 	def __init__(self, parent, what, values):
 		super(XTreeFilterWidget2, self).__init__(parent)

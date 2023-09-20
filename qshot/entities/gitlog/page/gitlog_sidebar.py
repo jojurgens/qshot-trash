@@ -5,7 +5,7 @@ from qshot.qsix import range2
 
 class SideBar(sb.SideBar):
 	page_type = 'GitLog'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(GitLog)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(GitLog)')
 
 	def __init__(self, *args, **kwargs):
 		self.getterArgs = None

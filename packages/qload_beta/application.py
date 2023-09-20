@@ -636,7 +636,7 @@ class QloadApi(object):
 
 			template = 2023 if entities[0]['project'].path_template == 2023 else 2020
 
-			if settings.READER != 'new' or settings.READER_TEST:
+			if settings.READER != 'very_new' or settings.READER_TEST:
 				# Use various deprecated read methods, testing only
 				from ._deprecated import mega_gigaload
 				files = mega_gigaload(data, filters, template)

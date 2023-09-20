@@ -48,7 +48,7 @@ if 0:
 
 class DetailsPanel(_shotform_base.DetailsPanelBase):
 	page_type = None
-	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
+	signal_detailsPageLoaded = QtCore.Signal(dict) # 3i93jd QuickScrub
 
 	_log = loggers.getLogger(__name__+'.DetailsPanel')
 
@@ -77,6 +77,8 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 
 		self.gui = megaform_ui.Ui_Form()
 		self.gui.setupUi(self)
+		self.gui.label.hide()
+		self.gui.clearAssetButton.hide()
 
 		# Compatibility hack to make older uis work
 		if not hasattr(self.gui, 'assetTab'):
@@ -217,9 +219,11 @@ class DetailsPanel(_shotform_base.DetailsPanelBase):
 		# 3i93jd QuickScrub - shithack
 		gridSelectionData = {
 		    qgconst.SL_ROWDATA: [entity],
-		    qgconst.SL_VIEW: self.formGrid
+		    'FUCKYOU': True
+		    #qgconst.SL_VIEW: self.formGrid
 		}
-		self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
+		#self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
+		self.signal_detailsPageLoaded.emit(gridSelectionData) # crappy hackfix cras
 
 	def load(self, *args, **kwargs):
 		self._loadShotPanel(*args, **kwargs)
@@ -733,7 +737,7 @@ class _FormBase(object):
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if self._saved_popupmessage:
 			self._saved_popupmessage.hide()
-		w = self.gui.widget
+		w = getattr(self.gui, 'widget', None) or getattr(self.gui, 'titleHeader_widget', None)
 		self._saved_popupmessage = PopupMessageWidget(w)
 		self._saved_popupmessage.showMessage('<br>'.join(lines) + '#9a2gre', timeout=timeout)
 		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()//2),0))
@@ -951,7 +955,7 @@ class Form(_FormBase):
 				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
 			elif isinstance(widget, tagEditor.TagEditor4):
-				assert tagEditor.BETA1
+##				assert tagEditor.BETA1
 				widget.valueChanged.connect(
 				    lambda widget, value: self._widgetLostFocus(widget, value))
 

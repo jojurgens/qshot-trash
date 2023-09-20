@@ -11,7 +11,7 @@ import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskGroupDefault'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskGroupDefault)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskGroupDefault)')
 
 	def _boxConfig2018(self):
 
@@ -113,7 +113,7 @@ class MiscBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
 
 	def buildBox(self):
 		self._log.debug('')

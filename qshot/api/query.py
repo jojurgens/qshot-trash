@@ -113,6 +113,9 @@ class QuerySet(object):
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
+
+		if conditions:
+			query_debug.cleanup_and_validate_conditions(conditions)
 		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
@@ -259,8 +262,8 @@ class QuerySet(object):
 				assert len(joins)==1
 				self.query = self.query
 			if cond_joins:
-				assert len(cond_joins)==1
-				self.query = self.query.join(cond_joins[0])
+				for instr_attr in cond_joins:
+					self.query = self.query.join(instr_attr)
 		# ----------------------------------------------------------------------
 
 		if qq_group_by: # this should be in Base.query()  (task_sidebar_load)

@@ -45,13 +45,14 @@ class App(object):
 		# FixMe> Make child apps inherit from main app (QClock > ActivityApp)
 		if attach_errorlogger:
 			from qshot.lib.qdebug import Reporter
-			self.reporter = Reporter(project = self._name.lower(),
-                                     environment = '%s-b%s' % (self._version,
-                                                               self._minor_version))
+			self.reporter = Reporter(
+				project = self._name.lower(),
+				environment = self._version
+			)
+			if report_exceptions:
+				self.reporter.attach_rollbar(raise_exceptions=True)
 		else:
 			self.reporter = None
-		if report_exceptions and self.reporter:
-			self.reporter.attach_rollbar(raise_exceptions=True)
 
 		self.logged_in_user = qshot.startup.LoggedInUser.user
 		#self.report_message('Started {} {}'.format(*self._id))
@@ -89,7 +90,7 @@ class App(object):
 		time it is changed, whereas objects that subscribe to specific data,
 		only receive it if the value has changed.
 		"""
-		self._log.debug('*context* Push context `%s`' % self.context)
+		self._log.debug('[context] Push context `%s`' % self.context)
 		for child in self._children:
 			func = getattr(child, 'contextChanged', getattr(child, 'context_changed', None))
 			if func:
@@ -149,7 +150,7 @@ class App(object):
 				else:
 					blocked = None
 
-				self._log.debug('*context* Push data {} to {}'.format(
+				self._log.debug('[context] Push data {} to {}'.format(
 					list(data.keys()),
 					str(child).split('qshot.apps.qclock')[-1].split(' object')[0]
 				))
@@ -193,11 +194,7 @@ class App(object):
 	def report_message(self, msg, extra_data=None, payload_data=None,
                        level='info', prefix=''):
 		"""Send data to RollBar - or any other service we may support in the future."""
-		payload_data = payload_data or {}
-		payload_data.update({
-            'qclock-version': self._version_str,
-			'user': qshot.startup.LoggedInUser.shortname
-        })
+		## payload_data.update({'app_user': qshot.startup.LoggedInUser.shortname})
 		if prefix:
 			msg = prefix + msg
 

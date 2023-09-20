@@ -25,7 +25,8 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
     ) AS "taskgroup.label",
     TaskGroupDefault.category AS "tdef.category",
     TaskGroupDefault.number AS "tdef.number",
-    TaskGroup.id            AS "taskgroup.id"
+    TaskGroup.id            AS "taskgroup.id",
+    TaskGroup.step          AS "taskgroup.step"
 
     FROM TaskGroup
         LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
@@ -37,6 +38,8 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
 
 import qshot.qt.qthelpers as qth
 from qshot.qt import QtGui
+from qshot.config.tasks.step import STEPS3
+
 class ActivityMenu(value_widgets.SimpleCellValueMenu):
 	def __init__(self, parent, column, entities, values, **swallow):
 		QtGui.QMenu.__init__(self, parent)
@@ -59,8 +62,12 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			activities = sorted(values[category], key=lambda ac: ac['code'])
 			for ac in activities:
 				prefix = '' if addSections else '   '
-				qth.makeAction(self, prefix + ac['code'],
-							   lambda x, v=ac: self.emitSave(v))
+				step = STEPS3._all.get(ac['step'])
+				qth.makeAction(
+				    self, prefix + ac['code'],
+				    lambda x, v=ac: self.emitSave(v),
+				    step.icon.QIcon if step else None
+				)
 
 	def emitSave(self, value):
 		args = {
@@ -137,7 +144,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			#if not boom:
 			entries[category].append({
 				'id': tg['taskgroup.id'],
-				'code': taskgroup_name
+				'code': taskgroup_name,
+			    'step': tg['taskgroup.step']
 			})
 		return entries
 

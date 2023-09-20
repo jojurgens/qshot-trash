@@ -2,8 +2,7 @@
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt
-import qshot.icons2 as qicon
+from qshot.qt import QtCore, QtGui, Qt, qthelpers as qth
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import CSS
 
@@ -199,7 +198,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 		if event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_V:
-				mimedata = QtGui.QApplication.clipboard().mimeData()
+				mimedata = qth.clipboardMimeData()
 				if mimedata.hasImage() or mimedata.hasUrls():
 					self.pasteImageOnUnsavedNote.emit()
 					event.ignore()

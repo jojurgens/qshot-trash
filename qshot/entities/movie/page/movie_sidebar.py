@@ -8,7 +8,7 @@ from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Movie'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Movie)')
 
 	def _boxConfig2018(self):
 		pageConf = self.config_page
@@ -86,7 +86,7 @@ class SideBar(shot_sidebar.SideBar):
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
@@ -97,7 +97,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 
 
 class Box_Step(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Step')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Step')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

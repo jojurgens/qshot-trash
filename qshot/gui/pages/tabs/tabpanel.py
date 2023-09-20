@@ -4,6 +4,7 @@ import time
 
 import qshot
 from qshot import constants as c
+from qshot.api._base import Operators as op
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
@@ -211,9 +212,12 @@ class PagePanel(stateful2.StatefulSplitter):
 
 		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
 			shot_ids = [x['id'] for x in data]
-			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', shot_ids]],
-				'operator': 'and'}}
+			filters = {
+				'conditions': {
+					'conditions': [['shot_id', op.IS, shot_ids]],
+					'operator': op.ALL,
+				}
+			}
 			if '/SubTabs-bottom/%s' % circlejerk.TABNAMES.version in self.objectName():
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
@@ -223,24 +227,31 @@ class PagePanel(stateful2.StatefulSplitter):
 					# hack @982392 - checkBoxes are broken
 					steps = [self.content.GUI.toolBar.stepCombo.text()]
 				if steps:
-					filters['conditions']['conditions'].append(['step', 'is', steps])
+					filters['conditions']['conditions'].append(['step', op.IS, steps])
 			self.setGrouping('shotname', shot_ids)
 
 			if self.content.GUI.toolBar.skipPurged.isChecked():
 				filters['conditions']['conditions'].append(
-			        ['status', 'is_not', ['purge', 'purged']])
+					['status', op.IS_NOT, ['purge', 'purged']]
+				)
 
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
-			filters = {'conditions': {
-			    'conditions': [['shot_id', 'is', shot_ids]],
-			    'operator': 'and'}}
+			filters = {
+				'conditions': {
+					'conditions': [['shot_id', op.IS, shot_ids]],
+					'operator': op.ALL,
+				}
+			}
 			self.setGrouping('shotname', shot_ids)
 
 		else:
-			filters = {'conditions': {
-				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
-				'operator': 'and'}}
+			filters = {
+				'conditions': {
+					'conditions': [['take_id', op.IS, [d['id'] for d in data]]],
+					'operator': op.ALL,
+				}
+			}
 
 		self.content.loadManager.gigaLoad(filters, clear=False,
 		                                  caller='EntityTabWidget')
@@ -252,7 +263,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	@qshot.catch_errors
 	def setGrouping(self, colName, parentEntityIds):
 		"""Only use grouping when showing data for more than one parent entity"""
-		self._log.debug('')
+		self._log.nag('Group by %s' % colName)
 		grid = self.content.pageGrid
 		groupColumns = grid.gridGrouping()
 		if groupColumns:

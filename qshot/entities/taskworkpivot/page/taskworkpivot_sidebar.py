@@ -10,7 +10,7 @@ import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_si
 
 class SideBar(sidebar.SideBar):
 	page_type = 'TaskWork'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(TaskWork)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(TaskWork)')
 
 	def _boxConfig2018(self):
 		bx18 = odict()

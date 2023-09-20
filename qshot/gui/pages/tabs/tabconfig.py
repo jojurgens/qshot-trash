@@ -10,18 +10,22 @@ from .circlejerk import *
 from .circlejerk import _GALLERY
 from . import tabpanels as panels
 
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages import page_config
+	from . import tabwidget
+
 
 class TabConfig(splitTabManager.SplitTabManager):
-	def __init__(self, daddy):
+	def __init__(self, daddy): # type: (tabwidget.EntityTabWidget) -> None
 		self.daddy = daddy
 		from .tabwidget import EntityTabWidget
 		isinstance(daddy, EntityTabWidget)
 
-		self._pageConfig = self.daddy.config_page
-		self._pageType = daddy.parentPageType
+		self._pageConfig = self.daddy.config_page # type: page_config.PageConfig
+		self._pageType = daddy.parentPageType # type: str
 		assert self._pageType == self._pageConfig['page_type']
 
-		self._project = self._pageConfig['project']
+		self._project = self._pageConfig['project'] # type: dict
 		self._stopMotion = self._project.get('technique')=='Stop Motion'
 
 		self.tabs = {'bottom': [], 'right': []} # FIXME: make this a class with arg validation
@@ -51,7 +55,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 						  'icon': qicons.apps.deadline_grey.QIcon,
 						  'trf_hello': '1ee1e'}])
 
-		if pageType=='Asset':# and qshot.DEBUGMODE and 'deploy' in __file__.lower():
+		if pageType=='Asset' and not any([qshot._MAC, qshot._FAKE_MAC]):
 			self._addQload()
 
 		if pageType in ('Asset', 'Shot', 'Element'):
@@ -86,6 +90,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		# LinkedTasks
 		if pconf.subtabs_tasks:
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
+
 		if pconf.subtabs_work:
 			TABS.append([TABNAMES.taskWork, self._addTaskWorkTab])
 

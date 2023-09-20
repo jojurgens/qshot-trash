@@ -221,7 +221,7 @@ class Box_Slate(sidebar_box2.ListFilterBox):
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedShitBang()
@@ -237,7 +237,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 
 
 class Box_Layer(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Layer')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Layer')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

@@ -14,7 +14,7 @@ from qshot.qsix import map2
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Slate'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Movie)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Movie)')
 	_defaultCollapseState = {'status': True, c.sb_date2: True}
 
 	_searchTextTip = """<p>Search for slates or shots belonging to slates. (Control+F)
@@ -147,7 +147,7 @@ class Box_SlateSeqList(sidebar_seqlist.Box_SeqList):
 		return []
 
 class Box_Status(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Status')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Status')
 
 	def get_selected(self):
 		statuses = self.listWidget.selectedItems()
@@ -156,7 +156,7 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		return statuses
 
 class Box_Lens(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_Layer')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_Layer')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()

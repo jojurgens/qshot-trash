@@ -34,12 +34,14 @@ class CreateActivityApp(app_core.App):
 	_minor_version = 'a'
 	_log = loggers.getLogger(_LOGNAME + '.CreateActivityApp')
 
-	def __init__(self,
-                 attach_errorlogger = False,
-                 report_exceptions = 'dev' not in __file__.lower(),
-                 parent_app = None,
-                 running_gui = False,
-                 **swallow):
+	def __init__(
+		self,
+		attach_errorlogger = False,
+		report_exceptions = 'dev' not in __file__.lower(),
+		parent_app = None,
+		running_gui = False,
+		**swallow
+		):
 		super(CreateActivityApp, self).__init__(
             attach_errorlogger = attach_errorlogger,
             report_exceptions = report_exceptions,
@@ -67,18 +69,19 @@ class CreateActivityApp(app_core.App):
 			self._log.info(msg)
 		self.push_context()
 
-	def refresh_context(self,
-						refresh_projects = False,
-						refresh_activities = False,
-						refresh_tasks = False,
-						categories = None,  # type: list[ActivityPanelProject] | None
-						activities = None, # type: list[ActivityPanelTaskGroup] | None
-						project_taskgroups = None, # type: list[ActivityPanelTask] | None
-						active_category = None, # type: ActivityPanelProject | None
-						active_taskgroup_default = None, # type: ActivityPanelTaskGroup | None
-						active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
-						active_project = None, # type: ProjectEntity | None
-						):
+	def refresh_context(
+		self,
+		refresh_projects = False,
+		refresh_activities = False,
+		refresh_tasks = False,
+		categories = None,  # type: list[ActivityPanelProject] | None
+		activities = None, # type: list[ActivityPanelTaskGroup] | None
+		project_taskgroups = None, # type: list[ActivityPanelTask] | None
+		active_category = None, # type: ActivityPanelProject | None
+		active_taskgroup_default = None, # type: ActivityPanelTaskGroup | None
+		active_tasks = None, # type: list[ActivityPanelTaskGroup] | None
+		active_project = None, # type: ProjectEntity | None
+		):
 		"""Update or refetch data for an existing context. """
 		self._log.debug('App refreshing context...')
 		self._previous_context = self.context
@@ -172,10 +175,7 @@ class CreateActivityApp(app_core.App):
 			widgets that also need to work with the Qshot version of this class"""
 			self._app_connect(widget)
 
-	def message_from_child(
-			self, what, # type: str
-			args # type: dict
-			):
+	def message_from_child(self, what, args): # type: (str, dict) -> None
 		"""
 		Lazy ass alternative to passing signals from an widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
@@ -237,7 +237,7 @@ class CreateActivityApp(app_core.App):
 
 		shitfuck = _create_taskgroup(
 			taskgroupdefault_id = self.context.active_taskgroup_default.id,
-			project_id = self.context.active_project.id,
+			project_id = self.context.active_project['id'],
 			category = merged_category,
 			label = merged_label,
 			qshot_type = qshot_type,
@@ -353,14 +353,14 @@ def get_app(widget, require_app=True):
 		raise RuntimeError('Could not get app from parent')
 	return app # type: CreateActivityApp
 
-def make_dialog(parent, parent_app, dont_close=False):
+def make_dialog(parent, parent_app, dont_close=False, **dialogArgs):
 	from .gui import ActivityDialog
 
 	app = CreateActivityApp(parent_app=parent_app, running_gui=True)
-	dialog = ActivityDialog(parent, app, dont_close=dont_close)
+	dialog = ActivityDialog(parent, app, dont_close=dont_close, **dialogArgs)
 	dialog.resize(1000, 900)
 	app.window = dialog # type: ActivityDialog # type: ignore
 
 	app.set_context()
 	dialog._restoreListSelections()
-	return dialog
+	return app, dialog

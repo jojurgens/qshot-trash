@@ -12,7 +12,7 @@ get_stuff = api.requests._asset_sidebar__get_stuff
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Asset'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Asset)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Asset)')
 
 	def _boxConfig2018(self):
 		self = self

@@ -45,7 +45,7 @@ class TaskFilterBox(QtGui.QFrame):
 	signal_box_is_dirty = QtCore.Signal(bool)
 	signal_reloadBox = QtCore.Signal(str) # Reload individual box. Debug only
 
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.TaskFilterBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.TaskFilterBox')
 
 	_colorOverrides2019 = {'rowLight': (50,50,50),
 		                   'rowDark':  (45,45,45),}
@@ -321,7 +321,7 @@ def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.ShowWhatBoxes')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.ShowWhatBoxes')
 
 	def __init__(self, parent, accordions, boxes, filtersChanged, saved_settings):
 		self._log.debug('')
@@ -428,7 +428,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.StatusBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.StatusBox')
 
 	def buildBox(self):
 		self._log.debug('')
@@ -454,14 +454,14 @@ class StatusBox(TaskFilterBox):
 
 
 class UserBox(TaskFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.UserBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.UserBox')
 
 class ProjectBox(TaskFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.ProjectBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.ProjectBox')
 
 	def loadBox(self, taskSidebarGuiValues, blockSignals):
 		self._log.debug('')
 		super(ProjectBox, self).loadBox(taskSidebarGuiValues, blockSignals)
 
 class StepBox(TaskFilterBox):
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.StepBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.StepBox')

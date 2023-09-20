@@ -66,7 +66,7 @@ def funky_sqla_select(columns, **filters):
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Skattefunn'
-	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Skattefunn)')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Skattefunn)')
 
 	def __init__(self, *args, **kwargs):
 		self.getterArgs = None

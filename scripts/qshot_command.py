@@ -116,7 +116,7 @@ def run_maintenance():
                 'sequence_task_status',
 				#'sequence_set_thumbnail',
 				'set_taskwork_groupname',
-				'set_entity_counts'
+				#'set_entity_counts'
                 ):
 		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 	           .format(root=qshot.ROOT, cmd=cmd))

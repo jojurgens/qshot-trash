@@ -32,7 +32,7 @@ class DateBox(sidebar_box2.Box2):
 	]
 	_filterColumn = None
 
-	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
 
 	def buildBox(self):
 		self._log.debug('')

@@ -496,11 +496,14 @@ def randomIcon():
 _STUPID_ICONS = []
 def _stupidIcon():
 	global _STUPID_ICONS
-	if not _STUPID_ICONS:
-		_STUPID_ICONS = [Icon(f) for f in (_ROOT + '/icons/stupid').files('*png')]
-	from random import randint
-	rand = randint(0, len(_STUPID_ICONS)-1)
-	return _STUPID_ICONS.pop(randint(0, rand))
+	stupid = _ROOT + '/icons/stupid'
+	if stupid.exists():
+		if not _STUPID_ICONS:
+			_STUPID_ICONS = [Icon(f) for f in stupid.files('*png')]
+		from random import randint
+		rand = randint(0, len(_STUPID_ICONS)-1)
+		return _STUPID_ICONS.pop(randint(0, rand))
+	return Icon('')
 
 if __name__=='__main__':
 	_stupidIcon()

@@ -4,9 +4,9 @@ from qshot.qsix import map2
 
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
-import os, time
-import datetime as dt
-import warnings
+import time
+##import datetime as dt
+##import warnings
 import MySQLdb
 
 import qshot

@@ -9,7 +9,7 @@ LOG = loggers.getLogger(__name__)
 
 
 class Box_SlateData(shotbox.Box_ShotData):
-	_log = loggers.getLogger('qshot.SIDEBAR.Box_SlateData')
+	_log = loggers.getLogger('qshot.gui.SIDEBAR.Box_SlateData')
 
 	def _getFilterRowConfigs(self):
 		"""Config for what combos to show in box"""
