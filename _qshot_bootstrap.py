@@ -61,7 +61,7 @@ else:
 
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'juliette.barraux'
+##USERNAME = 'aase.royset'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
@@ -675,8 +675,13 @@ def setup_logging_output(name = '',
 
 	from qshot.startup import get_environment
 	env = get_environment()
-	with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-		f.write(env['text'])
+	try:
+		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+			f.write(env['text'].encode('utf-8'))
+	except:
+		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+			f.write('Python 2 can go fuck itself')
+
 
 
 	if not _qshot_bootstrap.MAC and attach_error_reporter:

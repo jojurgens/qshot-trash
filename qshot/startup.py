@@ -338,7 +338,7 @@ def get_environment(sys_path=True, minimal=False):
 	except:
 		pass
 
-	message = '\n'.join((
+	message = u'\n'.join((
 	    u'Qshot {qshot_version})',
 	    u'{qshot_path}',
 	    u'Qshot Deploy: {qshot_deploy}',
@@ -396,7 +396,7 @@ def get_environment(sys_path=True, minimal=False):
 	]
 
 	if sys_path:
-		message += '\n\nSYS.PATH:\n{syspath}'.format(**data)
+		message += u'\n\nSYS.PATH:\n{syspath}'.format(**data)
 		html.append(tr('sys.path:', sys.path[0]))
 		for p in sys.path[1:]:
 			html.append(tr('', p))
@@ -405,7 +405,7 @@ def get_environment(sys_path=True, minimal=False):
 		                          'pysideqt_version', 'sqlalchemy_path',)]
 	html.append('</table>')
 	data['text'] = message
-	data['html'] = '\n'.join(html)
+	data['html'] = u'\n'.join(html)
 
 	#env = {k: env.get(k) for k in env if k not in ('html', 'text', 'syspath')}
 	if minimal:
