@@ -562,7 +562,9 @@ def setup_logging(loglevel = 0,
 				  logwindow = False,
 				  stdout_to_logger = False,
 				  format_template = '',
+				  **swallow
 				  ):
+
 	from qshot import loggers
 
 	sysargv = simple_argparse()

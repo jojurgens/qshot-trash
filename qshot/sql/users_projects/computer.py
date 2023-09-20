@@ -1,5 +1,5 @@
 from sqlalchemy.orm import relationship
-from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey
+from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey, JSON
 from .. import base
 
 
@@ -38,6 +38,7 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	gpu                    = Column(String(200),   default='')
 	workspace_id           = Column(Integer)
 	monthly_price          = Column(Integer)
+##	data                   = Column(JSON)
 
 	user_id = Column('user_id',
 					 Integer,

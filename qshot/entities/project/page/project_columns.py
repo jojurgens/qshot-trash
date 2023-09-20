@@ -21,10 +21,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 ##		self._log.debug('')
 		cellValueMenu = {
 		    'alwaysVisible': True,
-			'cellContextMenu': value_widgets.CellValueMenu,
-			'cellContextMenuArgs': {
-				'showAddAction': False
-			}
+		            'cellContextMenu': value_widgets.CellValueMenu,
+		                'cellContextMenuArgs': {
+		                    'showAddAction': False
+		                }
 		}
 		columns = [
 		    # code                name            type         editable  config
