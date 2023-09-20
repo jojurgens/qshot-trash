@@ -1,5 +1,5 @@
 def prettyNumberGrouping(item, rowObject, colConfig, rowData):
-	value = rowData[colConfig.code]
+	value = rowData[colConfig.code] or 0
 	result = {
         'value': value,
         'sort': value,

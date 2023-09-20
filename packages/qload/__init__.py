@@ -1,4 +1,4 @@
-__version__ = '4.2-beta1'
+__version__ = '4.2.0'
 
 def launch():
 	from .launch import launch
