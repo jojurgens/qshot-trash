@@ -97,7 +97,7 @@ def sync_fm_users():
 	command = r'C:\Python27\python.exe %s' % pyscript
 	_run(command, start=True)
 
-def _run(command, start=False, append_default_args=False):
+def _run(command, start=False, append_default_args=False, copy_to_clipboard=qshot.DEBUGMODE):
 	LOG._log(loggers.INFO, command, None)
 	print(command)
 
@@ -109,7 +109,8 @@ def _run(command, start=False, append_default_args=False):
 		command += _qshot_bootstrap.simple_argstring()
 
 	# Copy command to clipboard
-	_copy_command(command)
+	if copy_to_clipboard:
+		_copy_command(command)
 
 	if os.name=='nt' and start:
 		# Open in command prompt. How do we do this on Linux?

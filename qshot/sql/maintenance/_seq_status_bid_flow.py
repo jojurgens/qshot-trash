@@ -35,7 +35,7 @@ def seq_flow(projectname):
 	set_length(project.code, seqs, CYAN=CYAN, RESET=RESET)
 
 	# 2: Do biddarooni
-	seq_bid.update_bid_days(project, seqs, update_seq_lengths=False, commit=True)
+	seq_bid.update_bid_days(project, seqs, update_seq_lengths=False, commit=True, echo=False)
 
 	# 3: Set seq task stuff
 	seq_status.run(projectname)
@@ -45,6 +45,7 @@ if __name__=='__main__':
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse(['database', 'logging'])
 	parser.add_argument('-project', type=str.lower)
+	parser.add_argument('-keep_open', action='store_true')
 
 	args = parser.parse_args()
 	if not args.project:
@@ -59,7 +60,12 @@ if __name__=='__main__':
 			seq_flow('pusling')
 			recycle_session()
 
+			seq_flow('sabeltann2')
+			recycle_session()
+
 			time.sleep(600)
 		#raise Exception('-project arg missing')
 	else:
 		seq_flow(args.project)
+		if args.keep_open:
+			raw_input('\nDone\n')

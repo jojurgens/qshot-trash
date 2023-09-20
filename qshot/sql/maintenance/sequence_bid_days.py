@@ -143,7 +143,7 @@ def set_seq_bid(i, seq, changes, echo=False):
 			TABLE.add_row([
 				'',
 				'{} fr'.format(sum([s.cut_duration for s in seqshots])), # length
-				'{:.3} sec'.format(
+				'{:.3f} sec'.format(
 					sum([s.cut_duration / fps for s in seqshots])
 					), # length / fps
 				'',
@@ -238,8 +238,9 @@ def do_final_piff_paff(project, changes, commit, tm):
 	projectname = project.code
 	copy_seq_to_shot(project.code, commit=commit)
 
-	LOG.debug('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
-	print('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
+	msg = 'Finished update_bid_days on {} in {:.1f} sec '.format(projectname, time.time()-tm)
+	LOG.debug(msg)
+	print(msg)
 
 def copy_seq_to_shot(projectname, commit=True):
 	LOG.nag('copy_seq_to_shot() - Copy seq values to shots...')
