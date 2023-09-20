@@ -167,6 +167,9 @@ class Page(entity_page.EntityPage):
 		self._cmd_open_thing('root folder')
 
 	def showEditProject(self):
+		if not self.selectedEntities():
+			self.showAppMessage('Nothing Selevcted')
+			return
 		from qshot.entities.project.form import edit_project_form
 		app, dialog = edit_project_form.dialog_factory(self.widget)
 		dialog.widget.createdProject.connect(
@@ -175,6 +178,18 @@ class Page(entity_page.EntityPage):
 		dialog.setProject(self.selectedEntities()[0])
 		self.projectDialog = dialog
 		return dialog
+
+	def _on_hotkey_pressed(self, hotkey):
+		if hotkey == 'Ctrl+N':
+			self._command_delegator('showCreateProject', {})
+		elif hotkey == 'Ctrl+E':
+			self.showEditProject()
+		elif hotkey == 'Ctrl+O':
+			self.cmd_open_folder()
+		else:
+			super(Page, self)._on_hotkey_pressed(hotkey)
+
+
 
 	def _qtTest(self):
 		box = self.sidebar.boxes['status']

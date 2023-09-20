@@ -20,19 +20,25 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1127, 752)
+		Form.resize(828, 722)
 
-		self.verticalLayout_3 = QtGui.QVBoxLayout(Form)
-		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(Form)
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.horizontalLayout = QtGui.QHBoxLayout()
-		self.horizontalLayout.setSpacing(6)
+		self.frame = QtGui.QFrame(Form)
+		self.frame.setMinimumSize(QtCore.QSize(0, 450))
+		self.frame.setFrameShape(QtGui.QFrame.StyledPanel)
+		self.frame.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame.setObjectName(_fromUtf8("frame"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.frame)
+		self.horizontalLayout.setContentsMargins(0, 0, -1, -1)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.groupBox_2 = QtGui.QGroupBox(Form)
+		self.groupBox_2 = QtGui.QGroupBox(self.frame)
 		self.groupBox_2.setMinimumSize(QtCore.QSize(0, 10))
 		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
@@ -244,51 +250,6 @@ class Ui_Form(object):
 		self.l_name_3.setObjectName(_fromUtf8("l_name_3"))
 		self.horizontalLayout_5.addWidget(self.l_name_3)
 		self.verticalLayout.addLayout(self.horizontalLayout_5)
-
-		self.horizontalLayout_6 = QtGui.QHBoxLayout()
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
-		self.l_agency = QtGui.QLabel(self.groupBox_2)
-		self.l_agency.setMinimumSize(QtCore.QSize(68, 0))
-		self.l_agency.setMaximumSize(QtCore.QSize(75, 16777215))
-
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		self.l_agency.setFont(font)
-		self.l_agency.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
-		self.l_agency.setObjectName(_fromUtf8("l_agency"))
-		self.horizontalLayout_6.addWidget(self.l_agency)
-
-		self.w_agency = SmartLineEdit(self.groupBox_2)
-		self.w_agency.setMinimumSize(QtCore.QSize(0, 25))
-
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		self.w_agency.setFont(font)
-		self.w_agency.setText(_fromUtf8(""))
-		self.w_agency.setProperty("entity_type", _fromUtf8("Project"))
-		self.w_agency.setProperty("column", _fromUtf8("agency"))
-		self.w_agency.setProperty("populateDefaults", False)
-		self.w_agency.setProperty("populateCallable", _fromUtf8(""))
-		self.w_agency.setProperty("showCompleter", True)
-		self.w_agency.setProperty("displayKey", _fromUtf8(""))
-		self.w_agency.setProperty("valueKey", _fromUtf8(""))
-		self.w_agency.setObjectName(_fromUtf8("w_agency"))
-		self.horizontalLayout_6.addWidget(self.w_agency)
-
-		self.l_name_4 = QtGui.QLabel(self.groupBox_2)
-		self.l_name_4.setMinimumSize(QtCore.QSize(25, 25))
-		self.l_name_4.setMaximumSize(QtCore.QSize(25, 25))
-
-		font = QtGui.QFont()
-		font.setPointSize(10)
-		self.l_name_4.setFont(font)
-		self.l_name_4.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.l_name_4.setText(_fromUtf8(""))
-		self.l_name_4.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_name_4.setObjectName(_fromUtf8("l_name_4"))
-		self.horizontalLayout_6.addWidget(self.l_name_4)
-		self.verticalLayout.addLayout(self.horizontalLayout_6)
 
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
@@ -538,15 +499,47 @@ class Ui_Form(object):
 		self.l_name_5.setObjectName(_fromUtf8("l_name_5"))
 		self.horizontalLayout_11.addWidget(self.l_name_5)
 		self.verticalLayout.addLayout(self.horizontalLayout_11)
+
+		self.horizontalLayout_21 = QtGui.QHBoxLayout()
+		self.horizontalLayout_21.setContentsMargins(-1, -1, 33, -1)
+		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
+
+		self.verticalLayout_8 = QtGui.QVBoxLayout()
+		self.verticalLayout_8.setObjectName(_fromUtf8("verticalLayout_8"))
+
+		self.l_status_5 = QtGui.QLabel(self.groupBox_2)
+		self.l_status_5.setMinimumSize(QtCore.QSize(75, 0))
+		self.l_status_5.setMaximumSize(QtCore.QSize(75, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.l_status_5.setFont(font)
+		self.l_status_5.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.l_status_5.setWhatsThis(_fromUtf8(""))
+		self.l_status_5.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_status_5.setObjectName(_fromUtf8("l_status_5"))
+		self.verticalLayout_8.addWidget(self.l_status_5)
+
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_8.addItem(spacerItem)
+		self.horizontalLayout_21.addLayout(self.verticalLayout_8)
+
+		self.plainTextEdit_5 = QtGui.QPlainTextEdit(self.groupBox_2)
+		self.plainTextEdit_5.setObjectName(_fromUtf8("plainTextEdit_5"))
+		self.horizontalLayout_21.addWidget(self.plainTextEdit_5)
+		self.verticalLayout.addLayout(self.horizontalLayout_21)
+
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem1)
 		self.horizontalLayout.addWidget(self.groupBox_2)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
-		spacerItem = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_4.addItem(spacerItem)
+		spacerItem2 = QtGui.QSpacerItem(6, 6, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_4.addItem(spacerItem2)
 
-		self.thumbnailButton = ThumbnailButton(Form)
+		self.thumbnailButton = ThumbnailButton(self.frame)
 		self.thumbnailButton.setMaximumSize(QtCore.QSize(290, 163))
 		self.thumbnailButton.setFocusPolicy(QtCore.Qt.NoFocus)
 
@@ -561,11 +554,9 @@ class Ui_Form(object):
 		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
 		self.verticalLayout_4.addWidget(self.thumbnailButton)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem1)
-
-		self.groupBox = QtGui.QGroupBox(Form)
-		self.groupBox.setMinimumSize(QtCore.QSize(0, 10))
+		self.groupBox = QtGui.QGroupBox(self.frame)
+		self.groupBox.setMinimumSize(QtCore.QSize(0, 93))
+		self.groupBox.setMaximumSize(QtCore.QSize(16777215, 127))
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
 
 		self.verticalLayout_5 = QtGui.QVBoxLayout(self.groupBox)
@@ -680,8 +671,59 @@ class Ui_Form(object):
 		self.verticalLayout_6.addLayout(self.horizontalLayout_15)
 		self.verticalLayout_5.addLayout(self.verticalLayout_6)
 		self.verticalLayout_4.addWidget(self.groupBox)
+
+		self.toolBox = QtGui.QGroupBox(self.frame)
+		self.toolBox.setEnabled(False)
+		self.toolBox.setMinimumSize(QtCore.QSize(300, 0))
+		self.toolBox.setObjectName(_fromUtf8("toolBox"))
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout(self.toolBox)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.horizontalLayout_16 = QtGui.QHBoxLayout()
+		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
+
+		self.pushButton = QtGui.QPushButton(self.toolBox)
+		self.pushButton.setObjectName(_fromUtf8("pushButton"))
+		self.horizontalLayout_16.addWidget(self.pushButton)
+
+		self.checkBox = QtGui.QCheckBox(self.toolBox)
+		self.checkBox.setEnabled(False)
+		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+		self.horizontalLayout_16.addWidget(self.checkBox)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_16)
+
+		self.horizontalLayout_18 = QtGui.QHBoxLayout()
+		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
+
+		self.pushButton_2 = QtGui.QPushButton(self.toolBox)
+		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
+		self.horizontalLayout_18.addWidget(self.pushButton_2)
+
+		self.checkBox_2 = QtGui.QCheckBox(self.toolBox)
+		self.checkBox_2.setEnabled(False)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
+		self.horizontalLayout_18.addWidget(self.checkBox_2)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_18)
+
+		self.horizontalLayout_19 = QtGui.QHBoxLayout()
+		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
+
+		self.pushButton_3 = QtGui.QPushButton(self.toolBox)
+		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
+		self.horizontalLayout_19.addWidget(self.pushButton_3)
+
+		self.checkBox_3 = QtGui.QCheckBox(self.toolBox)
+		self.checkBox_3.setEnabled(False)
+		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
+		self.horizontalLayout_19.addWidget(self.checkBox_3)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_19)
+		self.verticalLayout_4.addWidget(self.toolBox)
 		self.horizontalLayout.addLayout(self.verticalLayout_4)
-		self.verticalLayout_2.addLayout(self.horizontalLayout)
+		self.verticalLayout_2.addWidget(self.frame)
+
+		self.formAreaLayout = QtGui.QVBoxLayout()
+		self.formAreaLayout.setObjectName(_fromUtf8("formAreaLayout"))
 
 		self.groupBox_5 = QtGui.QGroupBox(Form)
 
@@ -782,8 +824,8 @@ class Ui_Form(object):
 		self.valid_path_unc.setObjectName(_fromUtf8("valid_path_unc"))
 		self.horizontalLayout_34.addWidget(self.valid_path_unc)
 		self.verticalLayout_19.addLayout(self.horizontalLayout_34)
-		self.verticalLayout_2.addWidget(self.groupBox_5)
-		self.verticalLayout_3.addLayout(self.verticalLayout_2)
+		self.formAreaLayout.addWidget(self.groupBox_5)
+		self.verticalLayout_2.addLayout(self.formAreaLayout)
 
 		self.label = QtGui.QLabel(Form)
 
@@ -793,7 +835,7 @@ class Ui_Form(object):
 		font.setWeight(75)
 		self.label.setFont(font)
 		self.label.setObjectName(_fromUtf8("label"))
-		self.verticalLayout_3.addWidget(self.label)
+		self.verticalLayout_2.addWidget(self.label)
 
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
 
@@ -803,20 +845,33 @@ class Ui_Form(object):
 		self.plainTextEdit.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.plainTextEdit.setPlainText(_fromUtf8(""))
 		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
-		self.verticalLayout_3.addWidget(self.plainTextEdit)
+		self.verticalLayout_2.addWidget(self.plainTextEdit)
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout()
-		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+		self.buttonsLayout = QtGui.QHBoxLayout()
+		self.buttonsLayout.setObjectName(_fromUtf8("buttonsLayout"))
 
-		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem2)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.buttonsLayout.addItem(spacerItem3)
+
+		self.randomButton = QtGui.QPushButton(Form)
+		self.randomButton.setObjectName(_fromUtf8("randomButton"))
+		self.buttonsLayout.addWidget(self.randomButton)
+
+		self.defaultsButton = QtGui.QPushButton(Form)
+		self.defaultsButton.setObjectName(_fromUtf8("defaultsButton"))
+		self.buttonsLayout.addWidget(self.defaultsButton)
+
+		self.clearButton = QtGui.QPushButton(Form)
+		self.clearButton.setObjectName(_fromUtf8("clearButton"))
+		self.buttonsLayout.addWidget(self.clearButton)
 
 		self.buttonBox = QtGui.QDialogButtonBox(Form)
 		self.buttonBox.setMaximumSize(QtCore.QSize(172, 16777215))
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
 		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
-		self.horizontalLayout_2.addWidget(self.buttonBox)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
+		self.buttonsLayout.addWidget(self.buttonBox)
+		self.verticalLayout_2.addLayout(self.buttonsLayout)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_2)
 		self.label.raise_()
 		self.plainTextEdit.raise_()
 		self.l_code_2.setBuddy(self.w_code)
@@ -827,6 +882,7 @@ class Ui_Form(object):
 		self.l_project_type_2.setBuddy(self.w_project_type)
 		self.l_status_2.setBuddy(self.w_status)
 		self.l_technique_3.setBuddy(self.w_technique)
+		self.l_status_5.setBuddy(self.w_status)
 		self.l_path_root.setBuddy(self.w_path_root)
 		self.l_projectunc.setBuddy(self.w_path_unc)
 
@@ -842,8 +898,7 @@ class Ui_Form(object):
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.w_code, self.w_brand)
 		Form.setTabOrder(self.w_brand, self.w_campaign)
-		Form.setTabOrder(self.w_campaign, self.w_agency)
-		Form.setTabOrder(self.w_agency, self.w_department)
+		Form.setTabOrder(self.w_campaign, self.w_department)
 		Form.setTabOrder(self.w_department, self.w_year)
 		Form.setTabOrder(self.w_year, self.w_project_type)
 		Form.setTabOrder(self.w_project_type, self.w_status)
@@ -862,8 +917,7 @@ class Ui_Form(object):
 		self.warnDupeCode.setText(_translate("Form", "A project with the same code already exists", None))
 		self.warnCodeChars.setText(_translate("Form", "Illegal characters  in code", None))
 		self.l_brand_2.setText(_translate("Form", "Brand", None))
-		self.l_campaign_2.setText(_translate("Form", "Campaign", None))
-		self.l_agency.setText(_translate("Form", "Agency", None))
+		self.l_campaign_2.setText(_translate("Form", "Agency", None))
 		self.l_department.setText(_translate("Form", "Department", None))
 		self.l_year_2.setText(_translate("Form", "Year", None))
 		self.w_year.setProperty("populateCallable", _translate("Form", "years", None))
@@ -881,6 +935,7 @@ class Ui_Form(object):
 		self.w_status.setItemText(8, _translate("Form", "Test", None))
 		self.l_technique_3.setText(_translate("Form", "Technique", None))
 		self.w_technique.setProperty("populateCallable", _translate("Form", "qshot.config.projects.techniques", None))
+		self.l_status_5.setText(_translate("Form", "Description", None))
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
 		self.thumbnailButton.setText(_translate("Form", "drop thumbnail here", None))
 		self.groupBox.setTitle(_translate("Form", "Tech", None))
@@ -891,6 +946,19 @@ class Ui_Form(object):
 		self.w_fps.setProperty("populateCallable", _translate("Form", "project_fps", None))
 		self.w_fps.setProperty("defaultValue", _translate("Form", "25", None))
 		self.l_tb.setText(_translate("Form", "24/7 id", None))
+		self.toolBox.setTitle(_translate("Form", "Tools", None))
+		self.pushButton.setToolTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
+		self.pushButton.setStatusTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
+		self.pushButton.setText(_translate("Form", "Send 24/7 mail", None))
+		self.checkBox.setText(_translate("Form", "Mail sent", None))
+		self.pushButton_2.setToolTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
+		self.pushButton_2.setStatusTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
+		self.pushButton_2.setText(_translate("Form", "Send mail to IT", None))
+		self.checkBox_2.setText(_translate("Form", "Mail sent", None))
+		self.pushButton_3.setToolTip(_translate("Form", "Tell people the project has been created", None))
+		self.pushButton_3.setStatusTip(_translate("Form", "Tell people the project has been created", None))
+		self.pushButton_3.setText(_translate("Form", "Tell People", None))
+		self.checkBox_3.setText(_translate("Form", "Mail sent", None))
 		self.groupBox_5.setTitle(_translate("Form", "Paths", None))
 		self.hasServerFolderCheckBox.setText(_translate("Form", "Has Server Folder", None))
 		self.l_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
@@ -900,13 +968,15 @@ class Ui_Form(object):
 		self.l_projectunc.setText(_translate("Form", "ProjectUNC", None))
 		self.w_path_unc.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.label.setText(_translate("Form", "Messages", None))
+		self.randomButton.setText(_translate("Form", "Random", None))
+		self.defaultsButton.setText(_translate("Form", "Defaults", None))
+		self.clearButton.setText(_translate("Form", "Clear", None))
 
 from qshot.entities.project.form.create_project_form import ValidationMessage
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
 from qshot.gui.form.form_widgets import ThumbnailButton
 from qshot.gui.widgets.combo2 import FunkyComboBox
 from qshot.gui.widgets.value_widgets2 import SmartLineEdit
-import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

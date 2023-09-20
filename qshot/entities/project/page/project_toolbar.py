@@ -26,6 +26,13 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		)
 		self.button_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 
+		self.button_dupe = QtGui.QPushButton(self)
+		self.button_dupe.setText('Duplicate Project')
+		self.button_dupe.clicked[bool].connect(
+		    lambda: self.signal_command.emit('showCreateProject', {})
+		)
+		self.button_dupe.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['grey'])
+
 		self.button_edit = QtGui.QPushButton(self)
 		self.button_edit.setText('Edit Project')
 		self.button_edit.clicked[bool].connect(
@@ -43,6 +50,8 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.button_open.setFlat(True)
 
 		self.mainLayout.addWidget(self.button_create)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		self.mainLayout.addWidget(self.button_dupe)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
 		self.mainLayout.addWidget(self.button_edit)
 		self.mainLayout.addWidget(QtGui.QLabel('   '))
@@ -76,3 +85,6 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.checkBox_fullscreen.setStatusTip('Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)')
 		self.mainLayout.addWidget(self.checkBox_fullscreen)
 		self.checkBox_vlc.cbClicked[bool].connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
+
+		self.checkBox_vlc.hide()
+		self.checkBox_fullscreen.hide()

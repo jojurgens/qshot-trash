@@ -15,10 +15,15 @@ class ValidateProject(object):
 		if not lazy:
 			self.validate()
 
-	def validate(self, check_unique_code=True):
-		self.validate_name()
+	def validate(self, check_unique_code=True, check_name=True, check_code=True):
+		if check_code:
+			self.validate_code(check_unique_code)
+		if check_name:
+			# running the name and code validators usually doesn't nmake sense
+			# AFTER the project has been created
+			self.validate_name()
+
 		self.validate_department()
-		self.validate_code(check_unique_code)
 		self.validate_year()
 		self.validate_brand()
 		self.validate_fps()
@@ -60,7 +65,7 @@ class ValidateProject(object):
 
 	def validate_name(self):
 		"""
-		Project `name` is the readavle version, and can have any types of
+		Project `name` is the readable version, and can have any types of
 		letters, spaces etc - unlike code, which has much stricter rules.
 		We generally use `code` for the nbame of the prioject root folder.
 		"""

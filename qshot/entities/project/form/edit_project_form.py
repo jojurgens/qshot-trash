@@ -15,6 +15,7 @@ if __name__ == '__main__':
 	del startdir, imp
 
 import os
+import datetime as dt
 import qshot
 from qshot.api import project as api_project
 from qshot.api.project import validate
@@ -47,7 +48,7 @@ class EditProjectApp(app_2022.CoreApp):
 	def validate(self, values, check_unique_code=False, check_similar_codes=False):
 		"""Returns list of existing projects with similar name or code"""
 		val = validate.ValidateProject(values, lazy=True)
-		val.validate(check_unique_code=False)
+		val.validate(check_name=False, check_code=False)
 		return val
 
 	def check_similar_names(self, name='', code=''):
@@ -146,7 +147,6 @@ class EditProjectWidget(entity_form.FormWidget):
 			# ide navigation helpers
 			from qshot.gui.form.form_widgets import FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore
 			from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore
-			from qshot.gui.widgets.combo2 import FunkyComboBox
 			ValueWidgetBase._settersAndGettersFactory
 			ValueWidgetBase._getVoodooProperties
 
@@ -166,6 +166,9 @@ class EditProjectWidget(entity_form.FormWidget):
 		self.ui.w_brand.textChanged.connect(self._autoSetPaths)
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
+		self.ui.randomButton.clicked.connect(self.fillRandom)
+		self.ui.clearButton.clicked.connect(self.clear)
+		self.ui.defaultsButton.clicked.connect(self.setDefaults)
 		self.ui.buttonBox.accepted.connect(self.save)
 		self.ui.thumbnailButton.receivedDrop.connect(self.droppedThumbnail)
 
@@ -183,6 +186,10 @@ class EditProjectWidget(entity_form.FormWidget):
 
 		self.gui.warnCode.hide()
 		self.gui.hasServerFolderCheckBox.hide()
+		if not qshot.DEBUGMODE:
+			self.ui.randomButton.hide()
+			self.ui.defaultsButton.hide()
+			self.ui.clearButton.hide()
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -223,15 +230,16 @@ class EditProjectWidget(entity_form.FormWidget):
 			if isinstance(widget, (combo2.FunkyComboBox, value_widgets2.SmartLineEdit)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
-				widget.formValueChanged.connect(lambda *x: self.formChanged())
+				widget.formValueChanged.connect(lambda *x: self.formChanged(widget))
 			elif isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged.connect(lambda *x: self.formChanged())
+				widget.currentIndexChanged.connect(lambda *x: self.formChanged(widget))
 
-	def formChanged(self, *x):
+	def formChanged(self, widget):
 		"""Callback when form values change. Calls `validate()`"""
-		values = self._getFormWidgetValues(force=True)
-		if values:
-			self.validate(values)
+		if not QtGui.QApplication.instance().signalsBlocked() or widget.signalsBlocked():
+			values = self._getFormWidgetValues(force=True)
+			if values:
+				self.validate(values)
 
 	def _autoSetCode(self, name):
 		"""If code hasn't been edited by user, auto-generate and set it
@@ -336,11 +344,13 @@ class EditProjectWidget(entity_form.FormWidget):
 		"""Save the form data and notify the user."""
 		data = self._getFormWidgetValues(force=True)
 		project = self.app.save(data)
+		"""
 		QtGui.QMessageBox.information(
 		    self, 'Happy',
-		    ('Editd Project.\nYou may need to restart Qshot before it '
+		    ('Edited Project.\nYou may need to restart Qshot before it '
 		     'shows up in menus and stuff like that.')
 		)
+		"""
 		self.ui.buttonBox.setEnabled(False)
 		self.createdProject.emit(project)
 
@@ -350,9 +360,30 @@ class EditProjectWidget(entity_form.FormWidget):
 		self.ui.thumbnailButton.setText('')
 		self.ui.thumbnailButton.setFlat(True)
 
-	def setProject(self, data):
-		self.populate(data)
+	def setDefaults(self):
+		with qshot.qt.BlockAppSignals():
+			qth.setValue(self.ui.w_department, 'Xtnd')
+			qth.setValue(self.ui.w_year, str(dt.date.today().year))
+			qth.setValue(self.ui.w_project_type, 'Commercial')
+			qth.setValue(self.ui.w_technique, '3d')
+			qth.setValue(self.ui.w_status, 'Pitch')
+			qth.setValue(self.ui.w_resolution, '1920x1080')
+			qth.setValue(self.ui.w_fps, '25')
+		self.validate(self._getFormWidgetValues(force=True))
 
+	def fillRandom(self):
+		from random import randint
+		from qshot.lib.helpers import lorem_ipsum, str_safe
+		name = lorem_ipsum(count=2)
+		with qshot.qt.BlockAppSignals():
+			qth.setValue(self.ui.w_name, name)
+			qth.setValue(self.ui.w_code, str_safe(name))
+			qth.setValue(self.ui.w_brand, lorem_ipsum(count=1, start='', capitalize=True))
+
+			for w in self.ui.__dict__.values(): # type: QtGui.QComboBox
+				if isinstance(w, QtGui.QComboBox):
+					w.setCurrentIndex(randint(1, w.model().rowCount()+1))
+		self.validate(self._getFormWidgetValues(force=True))
 
 class EditProjectDialog(FunkyDialog):
 	def __init__(self, parent, app):
@@ -369,7 +400,7 @@ class EditProjectDialog(FunkyDialog):
 		self.widget.ui.buttonBox.rejected.connect(self.close)
 
 	def setProject(self, data):
-		self.widget.setProject(data)
+		self.widget.populate(data)
 
 
 class ValidationMessage(QtGui.QPushButton):
@@ -391,7 +422,6 @@ class ValidationMessage(QtGui.QPushButton):
 
 def dialog_factory(parent = None,
 				   project = None, # type: qshot.api.ProjectEntity | dict | int | str | None
-				   splashscreen = True,
 				   attach_errorlogger = False, #'dev' not in __file__.lower(),
 				   report_exceptions = False, #'dev' not in __file__.lower(),
 				   exec_ = True,
@@ -437,67 +467,36 @@ if __name__=='__main__':
 	project = {
 		'anim_sec_per_day': 30,
 		'brand': u'odd',
-		'campaign': u'',
-		'category': u'',
+		'campaign': u'KAMPANAJE',
+		'category': u'Short Film',
 		'code': u'odd_feature',
-		'count_assets': 0,
-		'count_notes': 0,
-		'count_projectfiles': 0,
-		'count_publishevents': 0,
-		'count_sequences': 0,
-		'count_shots': 0,
-		'count_taskgroups': 3,
-		'count_tasks': 2,
-		'count_taskworks': 9,
-		'count_users': 0,
-		'count_versions': 0,
 		'created_at': datetime.datetime(2023, 9, 6, 10, 24, 18),
-		'created_by_id': None,
-		'created_by_str': u'Jo',
 		'department': 2,
 		'description': u'',
 		'due_date': None,
 		'entity_type': 'Project',
-		'fm': 0L,
-		'fps': 24L,
-		'id': 1711L,
-		'layout_sec_per_day': None,
-		'mtoa_version': u'My Happy MTOA version',
+		'fm': 0,
+		'fps': 60,
 		'name': u'Odd er et egg (Feature pitch)\n',
 		'path_movie': u'',
 		'path_offline': u'',
 		'path_online': u'',
 		'path_root': u'Q:/odd/2023_odd_feature',
-		'path_template': 2020.0,
+		'path_template': 2023.0,
 		'path_unc': u'//storage.qvisten.no/reklamefilm/odd/2023_odd_feature',
 		'pitch': 0,
-		'project_type': u'Pitch/Development',
-		'properties': u'',
+		'project_type': u'Feature Film',
 		'qshot': 1,
 		'resolution': u'1920x1080',
 		'retired': 0,
-		'rv_playlist_2022': False,
-		'shortname': u'BALLE',
-		'show_first_in_projectmenu': False,
-		'show_in_main_projectmenu': False,
-		'show_in_old_projects_menu': False,
-		'show_in_toolsmenu': False,
-		'show_taskstatusgui': False,
-		'show_taskstatusgui_asset': False,
-		'show_taskstatusgui_seq': False,
-		'stage': u'',
 		'start_date': None,
 		'status': u'Pitch',
 		'submenu': u'',
 		'tag_str': u'',
-		'tb': 9042L,
+		'tb': 9042,
 		'technique': u'3d',
-		'test_project': False,
 		'thumbnail': 'not_extracted',
-		'updated_at': datetime.datetime(2023, 9, 6, 16, 55, 35),
-		'updated_by_id': None,
-		'updated_by_str': u'Arnfinn',
-		'year': 2023L
+		'year': 2023
 	}
 	app, dialog = dialog_factory(
 		project = project,

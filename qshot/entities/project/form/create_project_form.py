@@ -15,6 +15,7 @@ if __name__ == '__main__':
 	del startdir, imp
 
 import os
+import datetime as dt
 import qshot
 from qshot.api import project as api_project
 from qshot.api.project import validate
@@ -44,9 +45,11 @@ class CreateProjectApp(app_2022.CoreApp):
 	Handles the core functionalities for creating a project.
 	"""
 
-	def validate(self, values):
+	def validate(self, values, check_unique_code=True, check_similar_codes=False):
 		"""Returns list of existing projects with similar name or code"""
-		return validate.ValidateProject(values)
+		val = validate.ValidateProject(values, lazy=True)
+		val.validate(check_unique_code=False)
+		return val
 
 	def check_similar_names(self, name='', code=''):
 		"""Validates the project values using `qshot.api.project.validate`"""
@@ -80,7 +83,7 @@ class CreateProjectApp(app_2022.CoreApp):
 		    project_type = project_type or '{project_type}',
 		    brand = str_safe(brand).lower() if brand else '{brand}',
 		    year = year or '{year}',
-		    code = code or '{code}',
+		    code = str_safe(code) or '{code}',
 		)
 
 	def save(self, data):
@@ -144,7 +147,6 @@ class CreateProjectWidget(entity_form.FormWidget):
 			# ide navigation helpers
 			from qshot.gui.form.form_widgets import FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore
 			from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore
-			from qshot.gui.widgets.combo2 import FunkyComboBox
 			ValueWidgetBase._settersAndGettersFactory
 			ValueWidgetBase._getVoodooProperties
 
@@ -162,8 +164,14 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.w_name.textChanged.connect(self._autoSetCode)
 		self.ui.w_code.textChanged.connect(self._codeChanged)
 		self.ui.w_brand.textChanged.connect(self._autoSetPaths)
+
 		self.ui.w_year.currentIndexChanged.connect(self._autoSetPaths)
 		self.ui.w_project_type.currentIndexChanged.connect(self._autoSetPaths)
+
+		self.ui.randomButton.clicked.connect(self.fillRandom)
+		self.ui.clearButton.clicked.connect(self.clear)
+		self.ui.defaultsButton.clicked.connect(self.setDefaults)
+
 		self.ui.buttonBox.accepted.connect(self.save)
 		self.ui.thumbnailButton.receivedDrop.connect(self.droppedThumbnail)
 
@@ -181,6 +189,8 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 		self.gui.warnCode.hide()
 		self.gui.hasServerFolderCheckBox.hide()
+		if not qshot.DEBUGMODE:
+			self.ui.randomButton.hide()
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -221,15 +231,16 @@ class CreateProjectWidget(entity_form.FormWidget):
 			if isinstance(widget, (combo2.FunkyComboBox, value_widgets2.SmartLineEdit)):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
-				widget.formValueChanged.connect(lambda *x: self.formChanged())
+				widget.formValueChanged.connect(lambda *x: self.formChanged(widget))
 			elif isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged.connect(lambda *x: self.formChanged())
+				widget.currentIndexChanged.connect(lambda *x: self.formChanged(widget))
 
-	def formChanged(self, *x):
+	def formChanged(self, widget):
 		"""Callback when form values change. Calls `validate()`"""
-		values = self._getFormWidgetValues(force=True)
-		if values:
-			self.validate(values)
+		if not QtGui.QApplication.instance().signalsBlocked() or widget.signalsBlocked():
+			values = self._getFormWidgetValues(force=True)
+			if values:
+				self.validate(values)
 
 	def _autoSetCode(self, name):
 		"""If code hasn't been edited by user, auto-generate and set it
@@ -344,6 +355,31 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.thumbnailButton.setText('')
 		self.ui.thumbnailButton.setFlat(True)
 
+	def setDefaults(self):
+		with qshot.qt.BlockAppSignals():
+			qth.setValue(self.ui.w_department, 'Xtnd')
+			qth.setValue(self.ui.w_year, str(dt.date.today().year))
+			qth.setValue(self.ui.w_project_type, 'Commercial')
+			qth.setValue(self.ui.w_technique, '3d')
+			qth.setValue(self.ui.w_status, 'Pitch')
+			qth.setValue(self.ui.w_resolution, '1920x1080')
+			qth.setValue(self.ui.w_fps, '25')
+		self.validate(self._getFormWidgetValues(force=True))
+
+	def fillRandom(self):
+		from random import randint
+		from qshot.lib.helpers import lorem_ipsum, str_safe
+		name = lorem_ipsum(count=2)
+		with qshot.qt.BlockAppSignals():
+			qth.setValue(self.ui.w_name, name)
+			qth.setValue(self.ui.w_code, str_safe(name))
+			qth.setValue(self.ui.w_brand, lorem_ipsum(count=1, start='', capitalize=True))
+
+			for w in self.ui.__dict__.values(): # type: QtGui.QComboBox
+				if isinstance(w, QtGui.QComboBox):
+					w.setCurrentIndex(randint(1, w.model().rowCount()+1))
+		self.validate(self._getFormWidgetValues(force=True))
+
 
 class CreateProjectDialog(FunkyDialog):
 	def __init__(self, parent, app):
@@ -379,15 +415,13 @@ class ValidationMessage(QtGui.QPushButton):
 
 def dialog_factory(parent = None,
 				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
-				   date  = None, # type: dt.datetime | None
-				   week  = None, # type: int | None
-				   filters = None,
 				   splashscreen = True,
 				   attach_errorlogger = False, #'dev' not in __file__.lower(),
 				   report_exceptions = False, #'dev' not in __file__.lower(),
 				   exec_ = True,
 				   show = True,
-				   add_debug_hotkeys = False
+				   add_debug_hotkeys = False,
+				   copy_from_project = None
 				   ):
 	if not parent:
 		qapp = qw.QApplication.instance() or qw.QApplication([])
@@ -418,6 +452,7 @@ def dialog_factory(parent = None,
 		qapp.exec_() # type: ignore
 
 	return app, window
+
 
 
 if __name__=='__main__':
