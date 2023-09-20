@@ -740,7 +740,7 @@ class EntityPage(object):
 				lambda *x: self.appCommand(*x))
 
 		if hasattr(menu, 'signal_thumbnail_command'):
-			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
+			menu.signal_thumbnail_command.connect(self.thumbnailCommand)
 
 		if hasattr(self, '_mixin__on_show_contextmenu'):
 			self._mixin__on_show_contextmenu(menu) # type: ignore
@@ -1217,28 +1217,55 @@ class EntityPage(object):
 			# functionality. A bit ugly, but gets the job done
 			self.receivedDrop(None, selected[0].sourcedata, paths)
 
-	def cmd_thumbnail_command(self, operation):
-		self._log.info('Thumbnail command: %s' % operation)
-		entities = self._pageSelectedEntities()
-		#if 'dev' in __file__.lower():
-		#	if not hasattr(self, '_thumbnailProcess'):
-		#		import qshot.thumbnail.create_thumbnail_thread as thr
-		#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
-		#		self._thumbnailProcess.thumbnailCreated.connect(
-		#			self.pageGrid.gridUpdater.updateThumbnail)
-        #
-		#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
-		#else:
-		try:
-			for ent in entities:
-				callback = (self.pageGrid.gridUpdater.updateThumbnail
-			                if operation=='crop' else None)
-				result = self.app18.thumbnail_command(operation, [ent], callback)
-				if result:
-					self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
-		except Exception as err:
-			self.app18.gui.show_error(err)
-			self.app18.raise_exception(err)
+	def thumbnailCommand(self, operation, **kwargs):
+		if operation=='add':
+			entity = kwargs['entity']
+			paths = kwargs['paths']
+
+			if isinstance(paths, (list, tuple)):
+				qshot.RAISE_HELL('SHoulda been str')
+				paths = paths[0]
+			qshot._DND
+			if self.page_type in ('Asset', 'User'):
+				w,h, fit = 320, 320, 'square' # Get this from config, AND set it in qshot.thumbnail
+			else:
+				w,h, fit = 320, 180, '16:9'
+
+			self._log.debug('Create thumbnail')
+			import qshot.thumbnail as thm
+
+			thumbnail_data = thm.create_from_drop(
+				projectname = self.projectname,
+				entity_type = self.page_type,
+				entity_id = entity['id'],
+				source = paths,
+				fit = fit,
+				error_callback = lambda *x: self.app18.gui.show_error(*x),
+				target_width = w,
+				target_height = h
+			)
+			self.pageGrid.gridUpdater.updateThumbnail(entity['id'],  thumbnail_data)
+		else:
+			self._log.info('Thumbnail command: %s' % operation)
+			entities = self._pageSelectedEntities()
+			#if 'dev' in __file__.lower():
+			#	if not hasattr(self, '_thumbnailProcess'):
+			#		import qshot.thumbnail.create_thumbnail_thread as thr
+			#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
+			#		self._thumbnailProcess.thumbnailCreated.connect(
+			#			self.pageGrid.gridUpdater.updateThumbnail)        #
+			#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
+			#else:
+			try:
+				for ent in entities:
+					callback = (self.pageGrid.gridUpdater.updateThumbnail
+								if operation=='crop' else None)
+					result = self.app18.thumbnail_command(operation, [ent], callback)
+					if result:
+						self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
+			except Exception as err:
+				self.app18.gui.show_error(err)
+				self.app18.raise_exception(err)
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
