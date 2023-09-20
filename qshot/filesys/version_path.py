@@ -179,24 +179,25 @@ def _mov_path_for_entity(entity, check_exists=False, forceHack=False, subdir='dn
 		entity = entity[0]
 	if forceHack:
 		if entity['entity_type']=='Version':
-			from qshot.filesys import PROJECTPATHS_NEEDFIX
-			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
-					.format(projectdir=entity['project']['path_root'],
-							seq = entity['shotname'].split('_')[0],
-							step = entity['step'],
-							code = entity['code']))
+			version = entity
+			shotname = version['shotname']
 		elif entity['entity_type'] == 'PlayItem':
-			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
-					.format(projectdir=entity['project']['path_root'],
-							seq = entity['version']['shotname'].split('_')[0],
-							step = entity['version']['step'],
-							code = entity['version']['code']))
+			version = entity['version']
+			shotname = version['shotname']
 		else:
-			path = ('{projectdir}/movies/shots/{step}/{seq}/{subdir}/{code}.mov'
-					.format(projectdir=entity['project']['path_root'],
-							seq=entity['seqname'],
-							step=entity['version_latest']['step'],
-							code=entity['version_latest']['code']))
+			version = entity['version_latest']
+			shotname = entity['code']
+
+		args = {
+			'format': 'dnxhd',
+			'projectdir': entity['project']['path_root'],
+			'seq': shotname.split('_')[0],
+			'step': version['step'],
+			'code': version['code']
+		}
+		from qshot.filesys import PROJECTPATHS_NEEDFIX
+		path = '{projectdir}/movies/shots/{step}/{seq}/{format}/{code}.mov'.format(**args)
+
 		if not os.path.exists(path):
 			# Probably totally gone by now, evil old Maya mov playblast from HES and KMB
 			path = path.replace('dnxhd', 'maya')

@@ -160,7 +160,8 @@ class SubmitDialog(QtGui.QDialog):
 
 	def accept(self):
 		values = self.values(validate=True)
-		self.submitSessionDialogAccepted.emit(values)
+		if values.pop('valid'):
+			self.submitSessionDialogAccepted.emit(values)
 
 	def reject(self):
 		self.values() # call this so that gui settings are stored (hack)
