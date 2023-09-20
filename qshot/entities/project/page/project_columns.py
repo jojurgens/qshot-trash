@@ -21,10 +21,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 ##		self._log.debug('')
 		cellValueMenu = {
 		    'alwaysVisible': True,
-		            'cellContextMenu': value_widgets.CellValueMenu,
-		                'cellContextMenuArgs': {
-		                    'showAddAction': False
-		                }
+			'cellContextMenu': value_widgets.CellValueMenu,
+			'cellContextMenuArgs': {
+				'showAddAction': False
+			}
 		}
 		columns = [
 		    # code                name            type         editable  config
@@ -37,8 +37,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 		    ProjectTypeColumn(gridConfig=self.gridConfig),
 		    ('brand',            '',               'str',      True,     cellValueMenu),
-		    ('campaign',          '',              'str',      True,     cellValueMenu),
-		    ('client',            'Client (old)',  'str',      True,     {'hidden': True, 'private': True}),
+		    #('campaign',          'Campaign (old)','str',      True,     {'hidden': True, 'private': True}),
+		    #('client',            'Client (old)',  'str',      True,     {'hidden': True, 'private': True}),
 		    ('agency',            '',              'str',      True,     cellValueMenu),
 		    ('name',              'Name',          'str',      True,     {'textColor': color.Color2('lightblue')}),
 		    ('code',              'Code',          'str',      True,     {'alwaysVisible': True}),

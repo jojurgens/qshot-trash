@@ -454,7 +454,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		if not value:
 			self.seconds = 0
 		else:
-			self.seconds = round(value / self.project.fps or qshot.constants.FPS_DEFAULT, 2)
+			self.seconds = round(value / (self.project.fps or qshot.constants.FPS_DEFAULT), 2)
 		return value
 
 	@sq.orm.validates('_note_count')
