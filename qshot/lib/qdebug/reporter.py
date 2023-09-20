@@ -94,15 +94,15 @@ class Reporter(object):
 		)
 
 	def report_exception(self,
-						 exc_info = None, # type: None | tuple # sys.exc_info()
-						 extra_data = None, # type: dict | None
+                         exc_info = None, # type: None | tuple # sys.exc_info()
+                         extra_data = None, # type: dict | None
                          request = None, # type: dict | None
-						 payload_data = None, # type: dict | None
-						 level = '',
+                         payload_data = None, # type: dict | None
+                         level = '',
                          print_ = _PRINT_ERRORS,
-						 ignore_if_attached = False,
+                         ignore_if_attached = False,
                          raise_exception = False,
-						 force = False):
+                         force = False):
 		"""
         Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
