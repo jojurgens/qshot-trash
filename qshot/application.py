@@ -43,8 +43,8 @@ class QshotApp(_base):
 
 
 	def thumbnail_command(self, operation, entities, callback=None):
-		print('old app thumbnail_command()')
-		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
+		qshot.RAISE_HELL('old app thumbnail_command()')
+		#self.__log.debug(u"EntityPage.thumbnailCommand(operation='%s')" % operation)
 		import qshot.thumbnail as thm
 		entity_type = self.get_entity_type(entities)
 
