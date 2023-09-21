@@ -129,7 +129,7 @@ class Page(entity_page.EntityPage):
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
 		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
-			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(**x))
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(x))
 
 
 

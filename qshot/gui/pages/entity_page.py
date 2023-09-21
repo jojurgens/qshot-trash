@@ -495,7 +495,7 @@ class EntityPage(object):
 		# so that we can update data in grid when it is canged in form.
 		# ToDo: Make things go the other way as well.
 		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
-			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(**x))
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(x))
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')

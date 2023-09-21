@@ -151,7 +151,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 						   hello = 'e2dq2qdd',
 						   caller = 'details_scratch.save_MULTI_SHITBANG')
 
-	self.formGrid._onDataChanged(**dataChangedArgs)
+	self.formGrid._onDataChanged(dataChangedArgs)
 	name = self.formGrid.COLUMNS[colname]['nicename']
 	try:
 		if len(ids)==1:
