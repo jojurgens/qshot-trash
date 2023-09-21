@@ -1,6 +1,7 @@
 import os, sys
 
 ROLLBAR = True
+ROLLBAR_MAX_REPORTS = 10
 ROLLBAR_TOKENS = {
     'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
     'studio': '86a3776776ee401f97a1991a08f70d00',
@@ -15,11 +16,15 @@ ROLLBAR_TOKENS = {
 	'qapi': 'a07d6cc92abc4c2ba98a23c72aae43d5',
 	'qsync': 'd6200a5f293e434ba65151eb0329d4c9'
 }
-ROLLBAR_MAX_REPORTS = 5 # Stop reporting when this number has been reached for an error in a single session
 
+RAISE_CAUGHT_EXCEPTIONS = (
+	'dev' in __file__.lower() and os.getenv('RAISE_CAUGHT_EXCEPTIONS') != '0'
+) or os.getenv('RAISE_CAUGHT_EXCEPTIONS') == '1'
+"""
+ Always raise caught exceptions if running with qdebug dev or env var is 1
+ """
 
-RAISE_CAUGHT_EXCEPTIONS = 'dev' in __file__.lower() or os.getenv('RAISE_CAUGHT_EXCEPTIONS')=='1'
-REPORT_CAUGHT_EXCEPTIONS = False
+REPORT_CAUGHT_EXCEPTIONS = True
 PRINT_CAUGHT_EXCEPTIONS  = True
 
 DIE_ON_RAISE_HELL = 'dev' in __file__.lower()

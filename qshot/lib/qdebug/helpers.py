@@ -98,12 +98,12 @@ def simple_traceback(print_=False, full_path=True):
 	tb = [x for x in traceback.extract_stack()
           if ('Wing' not in x[0]
 	          and 'wingide' not in x[0]
-			  and 'reporter.py' not in x[0]
-			  and 'error_handling.py' not in x[0]
+	          and 'reporter.py' not in x[0]
+	          and 'error_handling.py' not in x[0]
 	          and x[2] not in (
-				  'simple_traceback', '_print_error', 'report_message', 'catch_errors_wrapper'
-			  ))
-		  ]
+	              'simple_traceback', '_print_error', 'report_message', 'catch_errors_wrapper'
+	          ))
+	    ]
 	simpletrace = []
 	for x in tb: # x = tb[0]
 		if not full_path:
@@ -300,12 +300,27 @@ def print_sys_argv(indent=10):
 	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
 
 
-def compare_dicts(a, b, prefix, raise_on_error=False,
+def compare_dicts(a, b, prefix='', raise_on_error=False,
 				  ignore_missing_1=False, ignore_missing_2=False):
+	"""
+    ::
+
+          >>> compare_dicts(
+                  {'a': 1, 'b': {'foo': 'bar'}},
+                  {'a': 2, 'b': {'foo': 'barf'}},
+                  prefix = 'dict'
+          )
+
+          - Mismatch:   dict.a:
+          -   Expected: 1
+          -   Got:      2
+
+          - Mismatch:   dict.b.foo:
+          -   Expected: bar
+          -   Got:      barf
+
+	"""
 	def report_error(key, expect, result, errors=None, raise_on_errors=True):
-		if key.endswith('.cpus') or key.endswith('.priority'):
-			# Oh, never mind
-			return
 		print ('\n* Mismatch:   %s:'
 			   '\n*   Expected: %s'
 			   '\n*   Got:      %s' % (key, expect, result))
@@ -345,13 +360,13 @@ def compare_dicts(a, b, prefix, raise_on_error=False,
 		elif '!' in token:
 			result = token.replace('!', '/') in full_text.replace('\\', '/')
 		else:
-			result = token in full_text
+			result = token == full_text
 		return result
 
 	def do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2):
 		for k in sorted(a.keys()):
 			if isinstance(a[k], dict):
-				compare_dicts(a[k], b[k], errors, prefix+'.'+k)
+				compare_dicts(a[k], b[k], prefix=prefix+'.'+k)
 			else:
 				##if isinstance(a[k], basestring):
 				##	a[k] = a[k].replace('  ',' ') # Couldn't get rid of an extra space in Arnold cmdline
@@ -377,7 +392,6 @@ def compare_dicts(a, b, prefix, raise_on_error=False,
 	return errors
 
 def stupid_unicode_printer(text):
-	chars = list(text)
 	text2 = []
 	for x in list(text):
 		try:
@@ -396,3 +410,7 @@ def stupid_unicode_printer(text):
 #	__all__ = sorted([x[0] for x in list_callable(__file__)])
 #except exception as err:
 #	print('Swallowed error: ' + err) # fails in houdini
+
+if __name__=='__main__':
+	compare_dicts({'a': 1, 'b': {'foo': 'bar'}}, {'a': 2, 'b': {'foo': 'barf'}}, prefix='dict')
+

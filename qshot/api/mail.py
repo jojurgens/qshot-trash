@@ -7,17 +7,6 @@ import pprint
 import datetime
 import time
 import sys
-
-if __name__ == '__main__':
-	from qshot.api.mail import send_mail
-	send_mail({
-		"to": "jo@qvisten.no, jojurgens@gmail.com",
-		"subject": "Filthy bunnies",
-		"body": "Hey ho, lets go",
-		"cc": 'thefrogflip@gmail.com'
-	})
-	sys.exit(0)
-
 import qshot
 import qshot.api.note as api_note
 from qshot import Path

@@ -495,7 +495,7 @@ class EntityPage(object):
 		# so that we can update data in grid when it is canged in form.
 		# ToDo: Make things go the other way as well.
 		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
-			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(**x))
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(x))
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
@@ -1253,21 +1253,14 @@ class EntityPage(object):
 		else:
 			self._log.info('Thumbnail command: %s' % operation)
 			entities = self._pageSelectedEntities()
-			#if 'dev' in __file__.lower():
-			#	if not hasattr(self, '_thumbnailProcess'):
-			#		import qshot.thumbnail.create_thumbnail_thread as thr
-			#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
-			#		self._thumbnailProcess.thumbnailCreated.connect(
-			#			self.pageGrid.gridUpdater.updateThumbnail)        #
-			#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
-			#else:
 			try:
 				for ent in entities:
 					callback = (self.pageGrid.gridUpdater.updateThumbnail
 								if operation=='crop' else None)
 					result = self.app18.thumbnail_command(operation, [ent], callback)
-					if result:
-						self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])
+					self.pageGrid.gridUpdater.updateThumbnail(
+						ent['id'], result[0] if result else None
+					)
 			except Exception as err:
 				self.app18.gui.show_error(err)
 				self.app18.raise_exception(err)

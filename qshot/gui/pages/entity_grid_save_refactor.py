@@ -308,8 +308,12 @@ def _uglyOldMultiSaveShots(self, colname, ids, value):
 		data.append({'entity_type': 'Shot', 'id': id})
 
 	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
-	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
-	                                      caller = 'details_scratch.save_MULTI_SHITBANG')
+	goToHellYouPieceOfShit._onDataChanged({
+		'column': colname,
+		'rows': data,
+		'value': value,
+		'caller': 'details_scratch.save_MULTI_SHITBANG'
+	})
 	try:
 		name = self.formGrid.COLUMNS[colname]['nicename']
 		try:
@@ -367,7 +371,7 @@ def saveTask2018(self, args, refreshPage=True):
 
 	if 'status' in args['values']:
 		import qshot.entities.note.create_task_status_notes as crnote
-		crnote.showNoteDialog(page=self, 
-							  entities=currentSelection,							  
+		crnote.showNoteDialog(page=self,
+							  entities=currentSelection,
 							  step = args['step'],
 							  status = args['values']['status'])

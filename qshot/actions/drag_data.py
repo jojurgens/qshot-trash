@@ -72,7 +72,7 @@ def getMayaDragData(entities):
 	# be executed when the user releases the mouse button.
 	LOG.info('Create drop data for %s' % ', '.join([e['code'] for e in entities]))
 	entity_data = []
-	steps =  {st.code: st for st in get_steps('Asset', e['project']['code'])}
+	steps =  {st.code: st for st in get_steps('Asset', entities[0]['project']['code'])}
 	for e in entities:
 		if e['entity_type']=='Asset':
 			entry = qshot._entity_hash(e, include_projectname=False,

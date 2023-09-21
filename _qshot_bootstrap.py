@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.1-beta3'
+__version__ = '3.12.2-beta1'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -61,7 +61,9 @@ else:
 
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'juliette.barraux'
+##	USERNAME = 'aase.royset'
+##	USERNAME = 'julian.santiago'
+
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
@@ -357,18 +359,18 @@ def set_sys_path():
 
 def _evil_yaml_hack():
 	try:
-		import yaml
+		import yaml # type: ignore
 	except:
 		if sys.version_info.major==3:
 			# Evil hacking - having problems with loading correct version of yaml
 			# in py3 vs py2. Will deal with this later
 			sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
-			import yaml
+			import yaml # type: ignore
 			sys.path.pop(0)
 		else:
 			try:
 				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
-				import yaml
+				import yaml # type: ignore
 				sys.path.pop(0)
 			except Exception as err:
 				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
@@ -466,7 +468,7 @@ if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOU
 # =============================================================================
 # Various vars
 _executable = sys.executable.lower()
-ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FOFFFFF')
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
 del _executable
 
 # =============================================================================
@@ -562,7 +564,9 @@ def setup_logging(loglevel = 0,
 				  logwindow = False,
 				  stdout_to_logger = False,
 				  format_template = '',
+				  **swallow
 				  ):
+
 	from qshot import loggers
 
 	sysargv = simple_argparse()
@@ -673,8 +677,13 @@ def setup_logging_output(name = '',
 
 	from qshot.startup import get_environment
 	env = get_environment()
-	with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-		f.write(env['text'])
+	try:
+		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+			f.write(env['text'].encode('utf-8'))
+	except:
+		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+			f.write('Python 2 can go fuck itself')
+
 
 
 	if not _qshot_bootstrap.MAC and attach_error_reporter:

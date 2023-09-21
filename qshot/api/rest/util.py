@@ -9,18 +9,14 @@ def cleanup_entities(entities):
     for ent in entities:
         if isinstance(ent, m.Base):
             ent = ent.extract()
-
-        data = {k: v for k, v in ent.items()}# if not k.startswith('_')}
-        _remove_debug_data(data)
-        if '_thumbnail' in data or 'thumbnail' in data:
-            try:
-                extract_thumbnail(data, in_place=True)
-            except Exception as err:
-               data['thumbnail'] = 'error'
-
+        _remove_debug_data(ent)
+        try:
+            extract_thumbnail(ent)
+        except Exception as err:
+            ent['thumbnail'] = 'error'
+        data = {k: v for k, v in ent.items() if not k.startswith('_')}
         if 'project' in data:
             data['project'] = qshot._entity_hash(data['project'])
-        data = {k: v for k, v in data.items() if not k.startswith('_')}
         entity_data.append(data)
     return entity_data
 
@@ -54,7 +50,7 @@ def extract_thumbnail(data, in_place=True):
     else:
         thumb2.pop('thumbnail_sizes')
 
-    if in_place and not isinstance(data, (m.DeclarativeBase, qshot.api.Entity)):
+    if in_place:
         data['thumbnail'] = thumb2
         data.pop('_thumbnail', None)
         data.pop('_thumbnail2', None)

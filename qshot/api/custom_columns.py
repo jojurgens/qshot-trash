@@ -149,29 +149,29 @@ def get_schema(project, link_type, code, datatype='', name='', category='',
     Retrieve or create a ColumnSchema object based on the provided parameters.
 
     :param project:
-        Project code or entity that the schema belongs to.
+        Project code or entity that the custom column belongs to.
     :param link_type: ``str``
-        The link type of the schema, e.g. "Shot".
+        The link type of the column, e.g. "Shot".
     :param code: ``str``
-        The unique code of the schema, e.g. "Shot/simulation/start_time".
+        The unique code of the column, e.g. "Shot/simulation/start_time".
     :param datatype: str, optional
-        The datatype of the schema, e.g. "float".
+        The datatype of the column, e.g. 'float', 'bool', 'list'.
     :param name: ``str, optional``
-        The display name of the schema, e.g. "Start Time".
+        The display name of the column, e.g. "Start Time".
     :param category: ``str, optional``
-        The category that the schema belongs to, e.g. "Simulation".
+        The category that the column belongs to, e.g. "Simulation".
     :param default_value: ``str or None, optional``
-        The default value of the schema.
+        The default value of the column.
     :param default_visible: ``bool, optional``
-        Whether the schema is visible by default in the GUI.
+        Whether the column is visible by default in the GUI.
     :param gui_visible: ``bool, optional``
-        Whether the schema is visible in the GUI.
+        Whether the column is visible at all in the GUI.
     :param description: ``str, optional``
-        The description of the schema.
+        A helpful description for the column.
     :param list_values: ``List[str] or None, optional``
-        A list of allowed values for the schema if the datatype is a list.
+        A list of allowed values for the column if the datatype is a list.
     :param create_missing: ``bool, optional``
-        Whether to create a new ColumnSchema if one with the given code does not exist.
+        Whether to create a new column if one with the given code does not exist.
     :param commit: ``bool, optional``
         Whether to commit the new schema to the database.
     :param sqla_record: ``bool, optional``

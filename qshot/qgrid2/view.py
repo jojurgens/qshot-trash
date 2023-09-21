@@ -1310,10 +1310,25 @@ class _ViewBase(_DragDropMixin):
 				cellContextMenuArgs = first.kolumnConfig.cellContextMenuArgs.copy() or {}
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
-				menu = menuClass(parent = self,
-								 column = first.kolumnConfig,
-								 entities = [x.sourcedata for x in selected],
-								 **cellContextMenuArgs)
+				try:
+					menu = menuClass(
+						parent = self,
+						column = first.kolumnConfig,
+						entities = [x.sourcedata for x in selected],
+						**cellContextMenuArgs
+					)
+					if str(menuClass) not in (
+						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						):
+						qshot.RAISE_HELL('Marvellous!')
+				except TypeError:
+					menu = menuClass(
+						parent = self,
+						columnConfig = first.kolumnConfig,
+						entities = [x.sourcedata for x in selected],
+						**cellContextMenuArgs
+					)
+
 			else:
 				try:
 					menu = menuClass(self)

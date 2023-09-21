@@ -398,9 +398,12 @@ class CreateColumnSchema(CreateEntity):
 		if values['link_type']=='Project':
 			assert 'Project' not in values
 		values['datatype'] = self.dataType()
-		for typ in ('str', 'int', 'float', 'bool', 'list'):
-			if self.dataType()==typ:
-				values['default_value'] = qth.getValue(getattr(self.gui, 'default_' + typ))
+		if values['datatype'] == 'list':
+			values['list_values'] = qth.getValue(getattr(self.gui, 'default_list'))
+		else:
+			for typ in ('str', 'int', 'float', 'bool'):
+				if self.dataType()==typ:
+					values['default_value'] = qth.getValue(getattr(self.gui, 'default_' + typ))
 		return values
 
 	def saveEntities(self):
@@ -410,26 +413,31 @@ class CreateColumnSchema(CreateEntity):
 		values = self._beforeSave()
 		project = api.resolve_one('Project', values['project'])
 
-		entity = custcol.ColumnSchemaCache.get(values['link_type'], project,
-		                                       column_name=values['code'], refresh=True)
+		entity = custcol.ColumnSchemaCache.get(
+			values['link_type'], project, column_name=values['code'], refresh=True
+		)
 		if entity:
-			QtGui.QMessageBox.warning(self, 'Column Exists',
-			                          ("A column named '%s' already exists on"
-									   " this project" % values['code']),
-			                          QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(
+				self, 'Column Exists', (
+					"A column named '%s' already exists on"
+					" this project" % values['code']
+				), QtGui.QMessageBox.Ok,
+			)
 			self._restoreAfterSave()
 			return
 
-		args = {k: values[k] for k in ('code', 'project', 'name', 'category',
-									   'link_type', 'default_value', 'description')}
+		args = {
+			k: values.get(k) for k in (
+				'code', 'project', 'name', 'category', 'list_values',
+				'link_type', 'default_value', 'description'
+			)}
 		args.update({
 		    'datatype':        self.dataType(),
 		    'default_visible': values['default_visible'] and not values['gui_hidden'],
 		    'gui_visible':     not values.pop('gui_hidden'),
 		})
 		try:
-			entity = custcol.get_schema(create_missing=True,
-										commit=True, **args)
+			entity = custcol.get_schema(create_missing=True, commit=True, **args)
 		except Exception as err:
 			QtGui.QMessageBox.critical(self, 'Create Column Error', str(err))
 			qshot.lib.qdebug.raise_exception(err)
@@ -437,10 +445,13 @@ class CreateColumnSchema(CreateEntity):
 			return
 
 		if self._showRestartMessage:
-			QtGui.QMessageBox.information(self, 'Created Column',
-		                              ("Created %s\n\n"
-									   "You might need to restart Qshot in order to make the new column visible") % entity,
-		                              QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.information(
+				self, 'Created Column', (
+					"Created %s\n\n"
+					"You might need to restart Qshot in order to make the new column visible"
+					) % entity,
+				QtGui.QMessageBox.Ok
+			)
 		self._afterSave(entity, showMessage=not self._showRestartMessage)
 
 	def test(self):

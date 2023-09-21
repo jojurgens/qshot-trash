@@ -339,8 +339,9 @@ class IconicFont(QObject):
         for name in names:
             if name.startswith('fa-'):
                 name = 'fa.'+name[3:]
-            elif not name.startswith('fa.'):
-                name = 'fa.'+name
+            elif not name.startswith('fa.') and '.' not in name:
+                # fails on ph. etc
+                name = 'fa.' + name
             if '.' in name:
                 prefix, n = name.split('.')
                 if prefix in self.charmap:

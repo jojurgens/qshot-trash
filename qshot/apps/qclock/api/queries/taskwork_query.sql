@@ -55,6 +55,7 @@ SELECT
 	Task.usernames     AS "task.usernames",
 	Task.projectname   AS "task.project",
 	Task.project_id    AS "task.project_id",
+	Task.taskgroup_id  AS "task.taskgroup_id",
 
 	Sequence.id        AS "sequence.id",
 	Sequence.code      AS "sequence.code",

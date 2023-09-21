@@ -103,6 +103,33 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			tbrecord = TidsBiffen(**tb_args)
 			tbrecord.add_to_session(commit=True)
 
+		# FAEN I HELVETE
+		from qshot.sql.model import Task, TaskGroup
+		correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
+		task_ids = [e['task.id'] for e in self._entities]
+		tasks = Task.find(Task.id.in_(task_ids))
+		changes = {
+		    'taskworks': qshot._entity_hash(self._entities),
+		    'changes': []
+		}
+		for t in tasks:
+			if t.taskgroup != correct_taskgroup:
+				changes['changes'].append({
+				    'task':     qshot._entity_hash(t),
+				    'previous_taskgroup': qshot._entity_hash(t.taskgroup),
+				    'new_taskgroup': qshot._entity_hash(correct_taskgroup),
+				})
+				#t.taskgroup = correct_taskgroup
+
+		if changes['changes']:
+			#Task.commit()
+			qshot.report_message(
+			    'Need to fix task on taskgroup',
+			    level = 'warn',
+			    payload_data=changes
+			)
+
+
 	@classmethod
 	def getTaskGroups(cls, taskworks):
 		project_id = taskworks[0]['project.id']

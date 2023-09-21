@@ -86,6 +86,7 @@ class Page(entity_page.EntityPage):
 			self.showCreateActivityPanel()
 		else:
 			super(Page, self)._command_delegator(what, args)
+
 	def showCreateActivityPanel(self, *x):
 		if not self.createActivitiesDialog:
 			tm = time.time()

@@ -169,7 +169,8 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 	  Photoshop only - convert *all* layers rather than just the first flattened one.
 	'''
 	# TODO: How to handle overwrite/existing file?
-	# FIXME: Converts everything when source is an animated gif. Should just convert one flattened frame
+	# FIXME: Converts everything when source is an animated gif.
+	# Should just convert one flattened frame
 	# FIXME: This overlaps with qshot.thumbnail.convert.imagemagick_convert()
 	source = Path(source)
 	dest = Path(dest)

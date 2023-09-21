@@ -454,7 +454,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		if not value:
 			self.seconds = 0
 		else:
-			self.seconds = round(value / self.project.fps or qshot.constants.FPS_DEFAULT, 2)
+			self.seconds = round(value / (self.project.fps or qshot.constants.FPS_DEFAULT), 2)
 		return value
 
 	@sq.orm.validates('_note_count')
@@ -2501,11 +2501,15 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self):
 		try:
-			return unicode("%s('%s'='%s', id=%i)" \
-		               % (self.__tablename__, self.code, self.value, self.id))
+			return unicode(
+			    "%s('%s'='%s', id=%s)" \
+			    % (self.__tablename__, self.code, self.value, self.id)
+			)
 		except UnicodeEncodeError:
-			return ("%s('%s'=<unicode>, id=%i)" \
-		            % (self.__class__.__name__, self.code, self.id))
+			return (
+			    "%s('%s'=<unicode>, id=%s)" \
+			    % (self.__class__.__name__, self.code, self.id)
+			)
 
 	@sq.orm.validates('value')
 	def validate_value(self, key, value):

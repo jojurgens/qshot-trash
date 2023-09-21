@@ -23,8 +23,12 @@ else:
 		del _file, _text, _opd, _sys
 	except:
 		__version__ = '0.0'
-
-from . refresh import refresh
+try:
+	from . refresh import refresh
+except Exception as err:
+	print('Importing qdebug.refresh failed: %s' % repr(err))
+	def refresh():
+		pass
 from . reporter import *
 from . error_handling import *
 from . helpers import *

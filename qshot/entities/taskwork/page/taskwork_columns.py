@@ -85,9 +85,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('task.code',           'Task\nCode',           'str',      False,  self._taskGroup()),
             ('task.id',             'Task\nid',             'int',      False,  self._taskGroup()),
             ('task.status',         'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
+            ('task.step',           'Task\nStep',           'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
+            ('task.retired',        'Task\nRetired',        'int',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
+            ('task.link_type',       'Task\nLinkType',      'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
             ('task.usernames',      'Task\nUsers',          'str',      False,  self._taskGroup()),
             ('task.project',        'Task\nProject',        'str',      False,  self._taskGroup()),
-            ('task.project_id',     'Task\nProject Id',     'id',       False,  self._taskGroup()),
+            ('task.project_id',     'Task\nProject Id',     'int',       False,  self._taskGroup()),
+            ('task.taskgroup_id',     'Task\nActv Id',      'int',       False,  self._taskGroup()),
 
 
             ('tw_project',          '',                     'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('#BAA793')}),

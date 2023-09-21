@@ -182,8 +182,12 @@ def run():
 
 	failed = False
 	for func in (
-		get_qshot_version, get_rv_version, get_python_deploy,
-		get_maya_version, get_logged_in_user, set_last_used_qshot
+		get_qshot_version,
+		get_rv_version,
+		get_python_deploy,
+		get_maya_version,
+		get_logged_in_user,
+		set_last_used_qshot
 		):
 		if DEV or MAC:
 			func()
@@ -200,7 +204,14 @@ def run():
 	except Exception as err:
 		ERRORS.append(_get_traceback())
 		print('set_value(sys.version) failed:\n%s' % err)
-		failed = True2
+		failed = True
+
+##	# trying some stuff
+##	from qshot.sql.model import Computer, Stuff
+##	stuffs = Stuff.find()
+##	pooter = Computer.find_one(Computer.code==HOSTNAME)
+##	pooter
+
 
 
 	if failed:

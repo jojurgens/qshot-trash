@@ -1,12 +1,10 @@
-import sys
-import qshot
-
 import sqlalchemy
-from sqlalchemy import not_, or_, and_, or_
 from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
-from sqlalchemy import Table, Column, BigInteger, Integer, Float, String, Boolean, JSON
-from sqlalchemy import Unicode, Text, Date, DateTime, PickleType, ForeignKey
-from sqlalchemy import and_, or_, __version__, func
+from sqlalchemy import (
+	Table, Column, BigInteger, Integer, Float, String, Boolean,
+	Unicode, Text, Date, DateTime, PickleType, ForeignKey, JSON,
+	not_, or_, and_, __version__, func
+) # type: ignore
 from sqlalchemy.dialects.mysql import VARCHAR
 import sqlalchemy.orm as orm
 import sqlalchemy.sql as sql
