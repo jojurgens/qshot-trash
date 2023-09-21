@@ -3,6 +3,9 @@ qshot
 
 Now with new and better bugs
 
+##3.12.2
+
+
 ##3.12.1
 
 * QClock: 
@@ -27,6 +30,13 @@ Now with new and better bugs
   - Fix validators (attribute_name etc)
 * QDebug: Improved printing and added logging when reporting exceptions
 * Improved `Copy Data to Python Dict` command
+* More fixes:
+  - Create CustomColumn bugfixes (list columns), list column display & saving
+  - Sync QDebug 1.2.1
+  - QGrid Edit Selected: Set big limits on float fields, set same value if all rows have same value, select text
+
+
+
 
 
 ##3.12.0
