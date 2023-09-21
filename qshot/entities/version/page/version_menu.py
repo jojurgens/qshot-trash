@@ -15,7 +15,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
-		entity = self.selected[0].sourcedata
 		selEntities = self.selectedEntities
 		if not self.parent_is_subtab():
 			self.makeAction("Jump to ShotList",
@@ -41,7 +40,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction("Purge Frames",
-	                    lambda *x: vact.purge(self, 'purge', selEntities()),
+	                    lambda *x: vact.purge(self.parent(), 'purge', selEntities()),
 	                    icon = qicons2.actions.kill,
 		                actionName = 'version_purge_files')
 		self.addSeparator()
