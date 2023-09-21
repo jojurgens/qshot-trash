@@ -1,7 +1,13 @@
 import sys
 import logging
 
+sys._DONT_REROUTE_STDOUT = True
+sys.FORCE_ERRORLOGGER = True
+
 import _qshot_bootstrap
+del sys._DONT_REROUTE_STDOUT
+del sys.FORCE_ERRORLOGGER
+
 import _init_qt
 
 if __name__=='__main__':

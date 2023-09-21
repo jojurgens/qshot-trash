@@ -1317,7 +1317,10 @@ class _ViewBase(_DragDropMixin):
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					qshot.RAISE_HELL('Marvellous!')
+					if str(menuClass) not in (
+						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						):
+						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					menu = menuClass(
 						parent = self,
