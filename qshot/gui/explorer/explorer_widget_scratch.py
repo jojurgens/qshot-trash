@@ -452,7 +452,13 @@ class GetShotPath(object):
 			if not path.exists() and (prpaths._ppget(ppk.SEQDIR)+'/anim').exists():
 				path = prpaths._ppget(ppk.SEQDIR)+'/anim'
 		else:
-			path = prpaths._ppget(VATT)
+			if VATT=='shotdir':
+				try:
+					path = prpaths._ppget('shotdir')
+				except:
+					path = prpaths._ppget('seqdir')
+			else:
+				path = prpaths._ppget(VATT)
 
 		if 'solan2' in self.projectname:
 			path = Path(drives.feature+'solan2_animatic2/FooTagE/%s/anim'%shotname)

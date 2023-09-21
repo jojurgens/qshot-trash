@@ -1,6 +1,7 @@
 import os, sys
 
 ROLLBAR = True
+ROLLBAR_MAX_REPORTS = 10
 ROLLBAR_TOKENS = {
     'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
     'studio': '86a3776776ee401f97a1991a08f70d00',
