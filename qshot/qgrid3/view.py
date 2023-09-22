@@ -9,7 +9,7 @@ from qshot.qsix import basestring, unicode, long, range2, map2, reload, cPickle
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
 import os, time
-import inspect
+import json
 
 import qshot
 from qshot import loggers
@@ -29,9 +29,9 @@ from . import config as _qgconf
 from . import columns as qgrid_columns
 from . import methods as qgrid_methods
 from . import constants as qconst
-from .delegates import delegates_base
 from . import view_header
 from . config import LOGLEVELS
+from . import view_plugins
 
 
 # ==============================================================================
@@ -42,6 +42,7 @@ class _GroupingMixin(object):
 		"""
 		Make a few changes to view when grouping
 		"""
+		self = self # type: TreeView
 		self._log.debug('')
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(True)
 		self.setRootIsDecorated(True) # show expand/collapse arrows
@@ -56,6 +57,7 @@ class _GroupingMixin(object):
 
 	def setGroupingOff(self):
 		self._log.debug('')
+		self = self # type: TreeView
 		self.setRootIsDecorated(False)
 		self.setUniformRowHeights(True)
 		self.setIndentation(0)
@@ -63,36 +65,46 @@ class _GroupingMixin(object):
 		self._setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(False)
 
 	def _setStupidHackColunmVisibilityThisDoesntFuckingWorkInQt5(self, show):
+		def _setColumnWidth_signalsBlocked(width):
+			self.blockSignals(True)
+			self.setColumnWidth(0, width)
+			self.blockSignals(False)
+
+		self = self # type: TreeView
 		columns = self.columns()
 		firstColumn = columns.get(0)
-		if firstColumn.code != _qgconf.firstColName:
+		if firstColumn.code not in (_qgconf.firstColName, _qgconf.firstColNameDeprecated):
 			return
-		if _qgconf.firstColAutoHide:
-			if show:
-				groupLevelCount = len(self.CONTROLLER.gridGrouping())
-				self.showColumn(_qgconf.firstColName)
-				#width = _qgconf.firstColWidth
-				#extraWidth = 10 if len(columns)==1 else 12
-				#indentPerColumn = _qgconf.firstColAutoHide
-				#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
-				width = _qgconf.firstColWidth
-				extraWidth = 0 #10 if len(columns)==1 else 12
-				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
-				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
-			else:
-				self.hideColumn(_qgconf.firstColName)
+
+		if show:
+			groupLevelCount = len(self.CONTROLLER.gridGrouping())
+			self.showColumn(_qgconf.firstColName)
+			#width = _qgconf.firstColWidth
+			#extraWidth = 10 if len(columns)==1 else 12
+			#indentPerColumn = _qgconf.firstColAutoHide
+			#self.setColumnWidth(0, (width + offsetPerGroupLevel + extraWidth))
+			width = _qgconf.firstColWidth
+			extraWidth = 0 #10 if len(columns)==1 else 12
+			offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
+
+			_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
+		else:
+			self.hideColumn(_qgconf.firstColName)
+		"""
 		else:
 			if show:
 				groupLevelCount = len(self.CONTROLLER.gridGrouping())
 				width = _qgconf.firstColWidth
 				extraWidth = 0#10 if len(columns)==1 else 12
 				offsetPerGroupLevel = _qgconf.firstColIndentation * groupLevelCount
-				self.setColumnWidth(0, width + offsetPerGroupLevel + extraWidth)
+				_setColumnWidth_signalsBlocked(width + offsetPerGroupLevel + extraWidth)
 			else:
-				self.setColumnWidth(0, 1)
+				_setColumnWidth_signalsBlocked(1)
+		"""
 
 	def spanAll(self, state):
 		'''Span all top level entries (grouping rows).'''
+		self = self # type: TreeView
 		model = self.model()
 
 		def iterChildren(self, parentIndex):
@@ -130,12 +142,14 @@ class _GroupingMixin(object):
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
 	def expandGroups(self, matchText=''):
+		self = self # type: TreeView
 		self._log.debug('')
 		indexes = self.getIndexes('expandGroups')
 		for index in indexes:
 			self.expand(index)
 
 	def collapseGroups(self, matchText=''):
+		self = self # type: TreeView
 		self._log.debug('')
 		if qshot.qt.QT_VERSION=='PySide2':
 			# Seems only collapseAll works in PySide2. Using that is okay, except it
@@ -294,8 +308,8 @@ class _DragDropMixin(QtCore.QObject):
 					#if cellUncerCursorChanged:
 					self.header().repaint()
 
-		if self._resizingColumns:
-			self._updateThumbnailSize()
+		if self._resizeHelper and self._resizingColumns:
+			self._resizeHelper._updateThumbnailSize()
 
 		if _qgrid_config.PAINT_GRIDLINE_CELL_UNDERCURSOR:
 			self.repaint()
@@ -329,7 +343,8 @@ class _DragDropMixin(QtCore.QObject):
 		drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 	def _setMimeData(self, slected, indexAt):
-		"""Mostly Qshot specific code"""
+		# type: (list[dict], QtCore.QModelIndex) -> tuple[QtCore.QMimeData, QtGui.QPixmap]
+		"""This method is completely refactored in the dnd branch"""
 		import qshot.gui.pages.qgrid_dragdrop as dnd
 		from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK as dragOptions
 
@@ -338,13 +353,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		# This will tell the drop handlers that drop originates from Qshot
 		# (meaning it's not files,  text from another application, or similar)
-		try:
-			mimeData.setData('application/qgrid_dragdrop', qshot.__version__)
-		except:
-			# Py3/PySide2 bugfix. Not thoroughly tested
-			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray str')
-			mimeData.setData('application/qgrid_dragdrop',
-							 bytes(qshot.__version__.encode()))
+		mimeData._setData_py23('application/qgrid_dragdrop', qshot.__version__)
 
 		# Store selection data as pickle
 		selectionData = []
@@ -358,28 +367,20 @@ class _DragDropMixin(QtCore.QObject):
 				else:
 					cleaned[k] = unicode(v)
 			selectionData.append(cleaned)
-		try:
-			mimeData.setData('droppedEntities', str(cPickle.dumps(selectionData)))
-		except:
-			# Py3/PySide2 bugfix. Not thoroughly tested
-			qshot._PY3_ERRORS.append('dragNdrop QtCore.QByteArray pickle')
-			mimeData.setData('droppedEntities', cPickle.dumps(selectionData))
+
+		mimeData.setData(
+			'droppedEntities',
+			json.dumps(selectionData).encode('utf-8')
+		)
 
 		# We store the object id for this grid, so that we can reject dropEvents
 		# originating from the same grid
-		try:
-			mimeData.setData('dragSource', str(id(self)))
-		except:
-			# zzzzzzz
-			mimeData.setData('dragSource', bytes(str(id(self)).encode()))
+		mimeData._setData_py23('dragSource', id(self))
 
 
 		# Bit redundant, but hey...
 		entity_type = slected[0]['entity_type']
-		try:
-			mimeData.setData('entity_type', entity_type)
-		except:
-			mimeData.setData('entity_type', bytes(entity_type.encode()))
+		mimeData._setData_py23('entity_type', entity_type)
 
 		##if not (entity_type in ('Shot', 'Take', 'Version')
 		##        and dragOptions['Shot']=='nukeReadNode'):
@@ -427,6 +428,7 @@ class _DragDropMixin(QtCore.QObject):
 		return dr.getMayaDragData(slected)
 
 	def _getDragImage(self, slected, indexAt):
+		"""This method is mega refactored in the dnd branch"""
 		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
 		                                   QtCore.QRect, QtGui.QColor)
 		offsetIncrease_X = 3
@@ -586,22 +588,20 @@ class _DragDropMixin(QtCore.QObject):
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
-		draggedType = str(event.mimeData().data('entity_type'))
-		#qshot._PY3_ERRORS.append('bytestr')
-		##if draggedType.startswith('"b\''):
-		##	# data may return bytestr, deal w later
-		##	draggedType = draggedType.split("'")[1]
+		mimeData = event.mimeData() # type: QtCore.QMimeData
+		draggedType = mimeData.data('entity_type').data().decode('utf-8')
+		dragSource = mimeData.data('dragSource').data().decode('utf-8')
 
 		try:
 			pageType = self.CONTROLLER.page_type
 		except:
+			qshot.RAISE_HELL('self.CONTROLLER.page_type')
 			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
 
-		if (str(event.mimeData().data('dragSource')) == str(id(self))
-			and (draggedType, pageType) != ('Slate', 'Slate')):
+		if dragSource == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
 			# Mouse is over view that drag originated from.
 			return False
-		elif event.mimeData().hasUrls():
+		elif mimeData.hasUrls():
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
 		else:
@@ -628,6 +628,7 @@ class _DragDropMixin(QtCore.QObject):
 			}
 
 	def _dropEvent(self, event):
+		"""This method is completely refactored in the dnd branch"""
 		if not self._dragAcceptable(event):
 			return
 		# Removed cheap hacks for drag'n dropping notes (4279fada9771ebf85793d4c820ec635983f956cb)
@@ -644,8 +645,12 @@ class _DragDropMixin(QtCore.QObject):
 					localFile = url.toLocalFile()
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
-						import urllib
-						localFile = urllib.unquote(urlString)
+						if qshot._PY3:
+							import urllib.parse
+							urllib.parse.unquote(urlString)
+						else:
+							import urllib
+							localFile = urllib.unquote(urlString)
 					if localFile:
 						filepaths.append(localFile)
 			else:
@@ -661,12 +666,14 @@ class _DragDropMixin(QtCore.QObject):
 		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
 			# Drag originates from another qgrid
-			droppedEntities = cPickle.loads(str(event.mimeData().data('droppedEntities')))
+			droppedEntities = json.loads(
+				event.mimeData().data('droppedEntities').data().decode('utf-8')
+			)
 
 		dropData = {
 	        'droppedFiles': filepaths,
 	        'droppedEntities': droppedEntities,
-	        'entity_type': str(event.mimeData().data('entity_type')),
+	        'entity_type': event.mimeData().data('entity_type').data().decode('utf-8')
 	    }
 		self._log.debug(
 			'Received %i files, %i files'
@@ -707,7 +714,7 @@ class _DragDropMixin(QtCore.QObject):
 
 # ==============================================================================
 
-
+'''
 class _ResizeImage_mixin(object):
 
 	def onColumnResized(self, colnum, width, *x):
@@ -810,12 +817,12 @@ class _ResizeImage_mixin(object):
 					return sizes[i][0]
 		return sizes[-1][0]
 
-
 	def resizableImage(self):
 		for c in self.columns():
 			if c.datatype in ('thumbnail', 'filmstrip'):
 				return c
 
+'''
 # ==============================================================================
 
 class _ViewBase(_DragDropMixin):
@@ -1306,10 +1313,25 @@ class _ViewBase(_DragDropMixin):
 				cellContextMenuArgs = first.kolumnConfig.cellContextMenuArgs.copy() or {}
 				if 'values' not in cellContextMenuArgs:
 					cellContextMenuArgs['values'] = None
-				menu = menuClass(parent = self,
-								 column = first.kolumnConfig,
-								 entities = [x.sourcedata for x in selected],
-								 **cellContextMenuArgs)
+				try:
+					menu = menuClass(
+						parent = self,
+						column = first.kolumnConfig,
+						entities = [x.sourcedata for x in selected],
+						**cellContextMenuArgs
+					)
+					if str(menuClass) not in (
+						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						):
+						qshot.RAISE_HELL('Marvellous!')
+				except TypeError:
+					menu = menuClass(
+						parent = self,
+						columnConfig = first.kolumnConfig,
+						entities = [x.sourcedata for x in selected],
+						**cellContextMenuArgs
+					)
+
 			else:
 				try:
 					menu = menuClass(self)
@@ -1494,7 +1516,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 # ==============================================================================
 
 
-class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
+class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	_log = loggers.getLogger('qshot.qgrid.store..TreeView')
 	_log.setLevel(_qgrid_config.LOGLEVELS['qshot.qgrid.view'])
 
@@ -1533,6 +1555,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		QtGui.QTreeView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
 						  groupBy, sortBy, objectName2018)
+
+		self._resizeHelper = view_plugins.ResizeThumbnails(self)
 
 		self._log.debug('')
 		self.DELEGATE_WITH_EDITOR = None
@@ -1623,7 +1647,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		# should be connected by controller?
 		header = self.header()
-		header.sectionResized.connect(self.onColumnResized)
+		if self._resizeHelper:
+			header.sectionResized.connect(self._resizeHelper.onColumnResized)
 
 		header.setSortIndicatorShown(True)
 		header.setClickable(True) # pyqt5 deprecated? Use setSectionsClickable?
@@ -1729,8 +1754,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.delegates = {}
 		tm = TIME_TOTAL = time.time()
 
-		if self.resizableImage():
-			thumbnailWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
+		if self._resizeHelper and self._resizeHelper.resizableImage():
+			thumbnailWidth, rowHeight, thumbSize = \
+				self._resizeHelper.getInitialThumbnailSize()
 
 			self.gridConfig['delegates'].update({
 				'thumbnailWidth': thumbnailWidth,
@@ -1791,6 +1817,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 			elif col['datatype'] in ('entity', 'entitylist'):
 				delegate = delegates.EntityDelegate(**args)
+
+			elif col['datatype'] == 'url':
+				delegate = delegates.UrlDelegate(**args)
 
 			else:
 				delegate = delegates.BaseDelegate(**args)
@@ -1971,7 +2000,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 					pass
 				break
 
-		self._updateThumbnailSize()
+		if self._resizeHelper:
+			self._resizeHelper._updateThumbnailSize()
 		self._resizingColumns = False
 
 	def wheelEvent(self, event):
@@ -2105,6 +2135,7 @@ class ListView(QtGui.QListView, _ViewBase):
 		QtGui.QListView.__init__(self, parent)
 		_ViewBase.__init__(self, controller, gridConfig, classes,
 						   '', '', objectName2018)
+		self._resizeHelper = None
 
 		self._classes = classes or {}
 		self.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerItem)

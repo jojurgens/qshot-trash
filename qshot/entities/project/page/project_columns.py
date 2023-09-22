@@ -74,6 +74,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 		    ('path_root_exists',  '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
 		    ('path_movie_exists', '',            'bool',     False, {'hidden': True, 'private': True, 'columnGroup': 'Paths'}),
+		    ('url',               '',            'url',      True,  {}),
 
 		]
 		return columns

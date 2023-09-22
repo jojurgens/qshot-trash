@@ -137,7 +137,7 @@ class RowStore(object):
 				tm = time.time()
 
 			# Call getRowData directly, rather than going through item.rowInfo
-			x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
+			x = item.rowObject.getRowData(None, item, colConfig)
 			cellDataX = x[-1] # item, colConfigX, rowDataX, cellDataX
 
 			if _TIMING:

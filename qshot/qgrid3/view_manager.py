@@ -46,7 +46,7 @@ class ViewManager(object):
 		self.currentViewType = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None # type: _qgrid_view.TreeView|_qgrid_view.ListView
-		
+
 		self._parentName2018 = parentName2018
 
 		self.setupTreeViews()
@@ -69,11 +69,12 @@ class ViewManager(object):
 		    }
 		klass = self.classes['View'] # type: _qgrid_view.ListView|_qgrid_view.TreeView
 		self.gridView = klass(
-			objectName2018=self._parentName2018+'/TrView', 
+			objectName2018=self._parentName2018+'/TrView',
 			**args) # type: _qgrid_view.TreeView
 
 		self.controller.MODEL.initialLoad = False
-		self.gridView._updateThumbnailSize()
+		if self.gridView._resizeHelper:
+			self.gridView._resizeHelper._updateThumbnailSize()
 
 		self.boxView = _qgrid_view.ListView(
 			objectName2018=self._parentName2018+'/LstView',
