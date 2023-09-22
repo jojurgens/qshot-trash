@@ -2,9 +2,15 @@ import sqlalchemy
 from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
 from sqlalchemy import (
 	Table, Column, BigInteger, Integer, Float, String, Boolean,
-	Unicode, Text, Date, DateTime, PickleType, ForeignKey, JSON,
+	Unicode, Text, Date, DateTime, PickleType, ForeignKey,
 	not_, or_, and_, __version__, func
 ) # type: ignore
+
+if sqlalchemy.__version__.startswith('0'):
+	from sqlalchemy.dialects.mysql import LONGTEXT as JSON
+else:
+	from sqlalchemy import JSON
+
 from sqlalchemy.dialects.mysql import VARCHAR
 import sqlalchemy.orm as orm
 import sqlalchemy.sql as sql

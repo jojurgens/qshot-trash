@@ -1,6 +1,9 @@
+import os
 from datetime import datetime# as real_datetime
 import unittest
 from unittest.mock import patch, Mock, call
+
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 from qshot import Path, sdict
 from qshot.apps.export_versions_to_mov import submit_version as sub

@@ -678,9 +678,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		painter.setPen(pen)
 		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
 		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
+		painter.save()
 
 		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-		painter.save()
 
 		# set text offset
 		topLeft = option.rect.topLeft()
@@ -698,7 +698,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			header = view.header()
 			groupColSummary = index.internalPointer().itemData.groupColSummary
 			if not groupColSummary:
+				painter.restore()
 				return
+
 			for col, sumValue in groupColSummary.items():
 				if sumValue is None:
 					continue
