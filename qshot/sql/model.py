@@ -1224,7 +1224,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
 	qvisten_custom      = _column('qvisten_custom', sq.Integer,
 	                              doc='NOT an NFI Activity')        # type: int # type: ignore
-	description         = _column('description',    sq.String(128)) # type: str # type: ignore
+	description         = _column('description',    sq.String(1024)) # type: str # type: ignore
 	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
 	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore

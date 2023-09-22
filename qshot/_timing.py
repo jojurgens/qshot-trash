@@ -11,8 +11,8 @@ QGRID_STORE = 'qgrid_store'
 QGRID_DATA = 'qgrid_data'
 
 OPTIONS = {
-    QGRID_DATA:                   True,
-    QGRID_STORE:                  True,
+    QGRID_DATA:                   False,
+    QGRID_STORE:                  False,
     'tx_delegates':               False,
     'tx_delegates-getColor':      False,
     'tx-task_summary':            1,

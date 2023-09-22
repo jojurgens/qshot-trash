@@ -344,6 +344,7 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _setMimeData(self, slected, indexAt):
 		# type: (list[dict], QtCore.QModelIndex) -> tuple[QtCore.QMimeData, QtGui.QPixmap]
+		"""This method is completely refactored in the dnd branch"""
 		import qshot.gui.pages.qgrid_dragdrop as dnd
 		from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK as dragOptions
 
@@ -427,6 +428,7 @@ class _DragDropMixin(QtCore.QObject):
 		return dr.getMayaDragData(slected)
 
 	def _getDragImage(self, slected, indexAt):
+		"""This method is mega refactored in the dnd branch"""
 		QImage, QPainter, QRect, QColor = (QtGui.QImage, QtGui.QPainter,
 		                                   QtCore.QRect, QtGui.QColor)
 		offsetIncrease_X = 3
@@ -626,6 +628,7 @@ class _DragDropMixin(QtCore.QObject):
 			}
 
 	def _dropEvent(self, event):
+		"""This method is completely refactored in the dnd branch"""
 		if not self._dragAcceptable(event):
 			return
 		# Removed cheap hacks for drag'n dropping notes (4279fada9771ebf85793d4c820ec635983f956cb)

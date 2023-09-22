@@ -105,7 +105,6 @@ class HtmlDelegate(BaseDelegate):
 			doc.drawContents(
 			    painter, QtCore.QRectF(option.rect.translated(-option.rect.topLeft()))
 			)
-
 		painter.restore()
 
 		if self._timing:
@@ -648,7 +647,7 @@ class ComboDelegate(BaseDelegate):
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
 
-
+'''
 class _Combo(QtGui.QComboBox):
 	comboChanged = QtCore.Signal(str)
 
@@ -715,7 +714,7 @@ class _Combo(QtGui.QComboBox):
 			return True
 		else:
 			return super(_Combo, self).event(event)
-
+'''
 
 def _show_message(widget, text, timeout=2000):
 	'''Display overlay messages. Debug only'''
