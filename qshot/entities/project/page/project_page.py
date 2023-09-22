@@ -166,12 +166,12 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
-	def showEditProject(self):
+	def showEditProject(self, **args):
 		if not self.selectedEntities():
 			self.showAppMessage('Nothing Selevcted')
 			return
-		from qshot.entities.project.form import edit_project_form
-		app, dialog = edit_project_form.dialog_factory(self.widget)
+		from qshot.entities.project.form import create_project_form
+		app, dialog = create_project_form.dialog_factory(self.widget, mode='edit')
 		dialog.widget.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)

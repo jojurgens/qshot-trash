@@ -45,10 +45,10 @@ class CreateProjectApp(app_2022.CoreApp):
 	Handles the core functionalities for creating a project.
 	"""
 
-	def validate(self, values, check_unique_code=True, check_similar_codes=False):
+	def validate(self, values, check_unique_code=True, check_name=True):
 		"""Returns list of existing projects with similar name or code"""
 		val = validate.ValidateProject(values, lazy=True)
-		val.validate(check_unique_code=False)
+		val.validate(check_name=check_name, check_unique_code=check_unique_code)
 		return val
 
 	def check_similar_names(self, name='', code=''):
@@ -83,11 +83,11 @@ class CreateProjectApp(app_2022.CoreApp):
 		    project_type = project_type or '{project_type}',
 		    brand = str_safe(brand).lower() if brand else '{brand}',
 		    year = year or '{year}',
-		    code = str_safe(code) or '{code}',
+		    code = code or '{code}',
 		)
 
 	def save(self, data):
-		"""Creates a new project."""
+		"""Creates a new project or updates an existing one."""
 		data = data.copy()
 		thumbnail = data.pop('thumbnail_path', '')
 		if self.window:
@@ -111,12 +111,14 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	createdProject = QtCore.Signal(object)
 
-	def __init__(self, parent, app, build=True, **kwargs):
+	def __init__(self, parent, app, build=True, mode='',  **kwargs):
 		qg.QFrame.__init__(self, parent)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
 		self.app = app # type: CreateProjectApp
+		self.createMode = mode=='create'
+		self.editMode = mode=='edit'
 
 		self._widgets = {}
 		self._popupMessageWidget = None
@@ -134,6 +136,24 @@ class CreateProjectWidget(entity_form.FormWidget):
 		# Disable if unknown user
 		if qshot.LoggedInUser._userdata['code'] == 'unknown_user':
 			self.setDisabled(True)
+
+	def setProject(self, data):
+		if self.createMode:
+			raise Exception('Cannot set project when in create mode')
+		self.populate(data)
+
+	def save(self):
+		"""Save the form data and notify the user."""
+		data = self._getFormWidgetValues(force=True)
+		project = self.app.save(data)
+		if self.createMode:
+			QtGui.QMessageBox.information(
+			    self, 'Happy',
+			    ('Created Project.\nYou may need to restart Qshot before it '
+			     'shows up in menus and stuff like that.')
+			)
+		self.ui.buttonBox.setEnabled(False)
+		self.createdProject.emit(project)
 
 	def build(self, *x):
 		"""Constructs the GUI layout and initializes components."""
@@ -188,9 +208,31 @@ class CreateProjectWidget(entity_form.FormWidget):
 		}
 
 		self.gui.warnCode.hide()
-		self.gui.hasServerFolderCheckBox.hide()
-		if not qshot.DEBUGMODE:
+		self.gui.hasServerFolderCheckBox.hide
+
+		self.ui.modeCreate.setChecked(self.createMode)
+		self.ui.modeEdit.setChecked(self.editMode)
+		self.ui.modeCreate.clicked.connect(lambda: self.setMode('create'))
+		self.ui.modeEdit.clicked.connect(lambda: self.setMode('edit'))
+
+		self.setMode('create' if self.createMode else 'edit')
+
+		self.ui.w_tag_str.setCompleter(loaderArgs={
+			'column': 'tag_str',
+			'entity_type': 'Project',
+			'project_id': None
+		})
+
+	def setMode(self, mode):
+		self.editMode = mode=='edit'
+		self.createMode = mode=='create'
+
+		if mode=='edit' or not qshot.DEBUGMODE:
 			self.ui.randomButton.hide()
+
+		self.ui.defaultsButton.setVisible(mode=='create')
+		self.ui.clearButton.setVisible(mode=='create')
+		self.ui.toolBox.setEnabled(mode=='edit')
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -273,49 +315,55 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 	def validate(self, values):
 		"""Validate the form data, normally using `qshot.api.project.validate`."""
-		validated = self.app.validate(values)
+		validated = self.app.validate(
+			values,
+			check_unique_code = self.createMode,
+			check_name = self.createMode,
+		)
 		self._clearValidationMessages()
 		for column, messages in validated.errors.items():
 			self._validationIcons[column].setError('\n'.join(messages))
-		name_check_warnings = []
-		names = (
-		    self.app.check_similar_names(name=values['name']) if values['name'] else ''
-		)
 
-		# Show warnings if there are similarly named projects
-		if names:
-			name_check_warnings.append(
-			    'Found %i project%s with similar names: %s'
-			    % (len(names), 's' if len(names) > 1 else '', ', '.join(names))
+		if self.createMode:
+			name_check_warnings = []
+			names = (
+				self.app.check_similar_names(name=values['name']) if values['name'] else ''
 			)
 
-		if values['code'] and values['code'] != values['name']:
-			codes = self.app.check_similar_names(code=values['code'])
-			if codes:
-				# names_compare_to_codes = [self.app._get_code(name) for name in names]
-				# codes = [x for x in codes if x not in names_compare_to_codes]
+			# Show warnings if there are similarly named projects
+			if names:
+				name_check_warnings.append(
+					'Found %i project%s with similar names: %s'
+					% (len(names), 's' if len(names) > 1 else '', ', '.join(names))
+				)
+
+			if values['code'] and values['code'] != values['name']:
+				codes = self.app.check_similar_names(code=values['code'])
 				if codes:
-					name_check_warnings.append(
-					    'Found %i project%s with similar codes: %s'
-					    % (len(codes), 's' if len(codes) > 1 else '', ', '.join(codes))
-					)
-		if name_check_warnings:
-			validated.text += (
-			    '\n\nSIMILAR NAMES:\n' if validated.text else 'SIMILAR NAMES:\n'
-			)
-			validated.text += '\n'.join(name_check_warnings)
-
+					# names_compare_to_codes = [self.app._get_code(name) for name in names]
+					# codes = [x for x in codes if x not in names_compare_to_codes]
+					if codes:
+						name_check_warnings.append(
+							'Found %i project%s with similar codes: %s'
+							% (len(codes), 's' if len(codes) > 1 else '', ', '.join(codes))
+						)
+			if name_check_warnings:
+				validated.text += (
+					'\n\nSIMILAR NAMES:\n' if validated.text else 'SIMILAR NAMES:\n'
+				)
+				validated.text += '\n'.join(name_check_warnings)
 
 		# Set text in dialog
 		if validated.text:
 			self.ui.plainTextEdit.setPlainText(validated.text)
 		self.ui.buttonBox.setEnabled(validated.valid or False)
 
-		if values['code'] and values['code'] != values['name']:
-			codes = self.app.check_similar_names(code=values['code'])
-		else:
-			codes = ''
-		self._setCodeWarnings(validated)
+		if self.createMode:
+			if values['code'] and values['code'] != values['name']:
+				codes = self.app.check_similar_names(code=values['code'])
+			else:
+				codes = ''
+			self._setCodeWarnings(validated)
 
 	def _setCodeWarnings(self, validated):
 		if 'Code contains illegal characters.' in validated.errors.get('code', []):
@@ -336,18 +384,6 @@ class CreateProjectWidget(entity_form.FormWidget):
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('valid_'):
 				v.clear()
-
-	def save(self):
-		"""Save the form data and notify the user."""
-		data = self._getFormWidgetValues(force=True)
-		project = self.app.save(data)
-		QtGui.QMessageBox.information(
-		    self, 'Happy',
-		    ('Created Project.\nYou may need to restart Qshot before it '
-		     'shows up in menus and stuff like that.')
-		)
-		self.ui.buttonBox.setEnabled(False)
-		self.createdProject.emit(project)
 
 	def droppedThumbnail(self, filepath):
 		self._thumbnailPath = filepath
@@ -382,18 +418,32 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 
 class CreateProjectDialog(FunkyDialog):
-	def __init__(self, parent, app):
+	def __init__(self, parent, app, mode):
 		super(CreateProjectDialog, self).__init__(parent, app)
+		if not mode:
+			raise qshot.ArgumentError('Must specify mode - create or edit')
+		self.createMode = mode=='create'
+		self.editMode = mode=='edit'
+
 		self.buildWindow()
 		self.setMinimumHeight(750)
 
 	def buildWindow(self):
-		self.widget = CreateProjectWidget(self.parent(), self.app)
+		self.widget = CreateProjectWidget(
+			self.parent(),
+			self.app,
+			mode = 'create' if self.createMode else 'edit'
+		)
 		# self.widget.resize(750, 750)
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.mainLayout.addWidget(self.widget)
 		self.setLayout(self.mainLayout)
 		self.widget.ui.buttonBox.rejected.connect(self.close)
+
+	def setProject(self, data):
+		if self.createMode:
+			raise Exception('Cannot set project when in create mode')
+		self.widget.populate(data)
 
 
 class ValidationMessage(QtGui.QPushButton):
@@ -414,7 +464,8 @@ class ValidationMessage(QtGui.QPushButton):
 
 
 def dialog_factory(parent = None,
-				   user  = None, # type: qshot.api.UserEntity | dict | int | str | None
+				   mode = '',
+				   project = None, # type: qshot.api.ProjectEntity | dict | int | str | None
 				   splashscreen = True,
 				   attach_errorlogger = False, #'dev' not in __file__.lower(),
 				   report_exceptions = False, #'dev' not in __file__.lower(),
@@ -423,6 +474,8 @@ def dialog_factory(parent = None,
 				   add_debug_hotkeys = False,
 				   copy_from_project = None
 				   ):
+	if not mode:
+		raise qshot.ArgumentError('Must specify mode - create or edit')
 	if not parent:
 		qapp = qw.QApplication.instance() or qw.QApplication([])
 
@@ -434,7 +487,7 @@ def dialog_factory(parent = None,
 	if not parent:
 		style.applyQshotStyle()
 
-	window = CreateProjectDialog(parent, app)
+	window = CreateProjectDialog(parent, app, mode=mode)
 	window.app = app
 	app.window = window
 	window.setWindowTitle('Create Project')
@@ -445,6 +498,8 @@ def dialog_factory(parent = None,
 		from qshot.lib.qdebug.widgets import make_debug_hotkeys
 		make_debug_hotkeys(window)
 
+	if project:
+		window.widget.setProject(project)
 	if show:
 		window.show()
 
@@ -456,4 +511,4 @@ def dialog_factory(parent = None,
 
 
 if __name__=='__main__':
-	app, dialog = dialog_factory(add_debug_hotkeys='dev' in __file__.lower())
+	app, dialog = dialog_factory(mode='create', add_debug_hotkeys='dev' in __file__.lower())

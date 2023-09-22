@@ -22,21 +22,21 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.button_create = QtGui.QPushButton(self)
 		self.button_create.setText('Create Project')
 		self.button_create.clicked[bool].connect(
-		    lambda: self.signal_command.emit('showCreateProject', {})
+		    lambda: self.signal_command.emit('showCreateProject')
 		)
 		self.button_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 
 		self.button_dupe = QtGui.QPushButton(self)
 		self.button_dupe.setText('Duplicate Project')
 		self.button_dupe.clicked[bool].connect(
-		    lambda: self.signal_command.emit('showCreateProject', {})
+		    lambda: self.signal_command.emit('showEditProject', {mode: 'duplicate'})
 		)
 		self.button_dupe.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['grey'])
 
 		self.button_edit = QtGui.QPushButton(self)
 		self.button_edit.setText('Edit Project')
 		self.button_edit.clicked[bool].connect(
-		    lambda: self.signal_command.emit('showEditProject', {})
+		    lambda: self.signal_command.emit('showEditProject', {'mode': 'duplicate'})
 		)
 		self.button_edit.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['grey'])
 

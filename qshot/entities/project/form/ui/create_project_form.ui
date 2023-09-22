@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>828</width>
-    <height>722</height>
+    <width>809</width>
+    <height>724</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -1147,6 +1147,92 @@
             </layout>
            </item>
            <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_20">
+             <property name="rightMargin">
+              <number>33</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_11">
+               <item>
+                <widget class="QLabel" name="positionLabel_8">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>75</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>68</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                   <weight>50</weight>
+                   <bold>false</bold>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Tags</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_4">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="TagEditor4" name="w_tag_str">
+               <property name="enabled">
+                <bool>true</bool>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>40</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>50</height>
+                </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>8</pointsize>
+                </font>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::ClickFocus</enum>
+               </property>
+               <property name="tabKeyNavigation">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
             <layout class="QHBoxLayout" name="horizontalLayout_21">
              <property name="rightMargin">
               <number>33</number>
@@ -1244,6 +1330,37 @@
            </spacer>
           </item>
           <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_6">
+            <item>
+             <widget class="QRadioButton" name="modeCreate">
+              <property name="text">
+               <string>Create</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QRadioButton" name="modeEdit">
+              <property name="text">
+               <string>Edit</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_2">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
            <widget class="ThumbnailButton" name="thumbnailButton">
             <property name="maximumSize">
              <size>
@@ -1289,7 +1406,7 @@
             <property name="minimumSize">
              <size>
               <width>0</width>
-              <height>93</height>
+              <height>149</height>
              </size>
             </property>
             <property name="maximumSize">
@@ -1519,6 +1636,12 @@
                  </item>
                  <item>
                   <widget class="QSpinBox" name="w_tb">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>25</height>
+                    </size>
+                   </property>
                    <property name="maximum">
                     <number>999999999</number>
                    </property>
@@ -1550,13 +1673,76 @@
                </item>
               </layout>
              </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_28">
+               <item>
+                <widget class="QLabel" name="l_tb_5">
+                 <property name="minimumSize">
+                  <size>
+                   <width>52</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <pointsize>10</pointsize>
+                  </font>
+                 </property>
+                 <property name="text">
+                  <string>Qshot id</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="w_id">
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>25</height>
+                  </size>
+                 </property>
+                 <property name="readOnly">
+                  <bool>true</bool>
+                 </property>
+                 <property name="maximum">
+                  <number>999999999</number>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="ValidationMessage" name="valid_tb_3">
+                 <property name="maximumSize">
+                  <size>
+                   <width>25</width>
+                   <height>25</height>
+                  </size>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="iconSize">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="flat">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
             </layout>
            </widget>
           </item>
           <item>
            <widget class="QGroupBox" name="toolBox">
             <property name="enabled">
-             <bool>false</bool>
+             <bool>true</bool>
             </property>
             <property name="minimumSize">
              <size>
@@ -1571,7 +1757,7 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_16">
                <item>
-                <widget class="QPushButton" name="pushButton">
+                <widget class="QPushButton" name="mail247Button">
                  <property name="toolTip">
                   <string>Send a mail to Hans Kristian, so that he can add the project to 24/7</string>
                  </property>
@@ -1584,10 +1770,7 @@
                 </widget>
                </item>
                <item>
-                <widget class="QCheckBox" name="checkBox">
-                 <property name="enabled">
-                  <bool>false</bool>
-                 </property>
+                <widget class="QCheckBox" name="mail247Button_2">
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1598,7 +1781,7 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_18">
                <item>
-                <widget class="QPushButton" name="pushButton_2">
+                <widget class="QPushButton" name="buttonMailIT">
                  <property name="toolTip">
                   <string>Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.</string>
                  </property>
@@ -1612,9 +1795,6 @@
                </item>
                <item>
                 <widget class="QCheckBox" name="checkBox_2">
-                 <property name="enabled">
-                  <bool>false</bool>
-                 </property>
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1639,9 +1819,6 @@
                </item>
                <item>
                 <widget class="QCheckBox" name="checkBox_3">
-                 <property name="enabled">
-                  <bool>false</bool>
-                 </property>
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1980,8 +2157,6 @@
    </item>
   </layout>
   <zorder></zorder>
-  <zorder>label</zorder>
-  <zorder>plainTextEdit</zorder>
  </widget>
  <customwidgets>
   <customwidget>
@@ -2008,6 +2183,11 @@
    <class>ValidationMessage</class>
    <extends>QPushButton</extends>
    <header>qshot.entities.project.form.create_project_form</header>
+  </customwidget>
+  <customwidget>
+   <class>TagEditor4</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>
  </customwidgets>
  <tabstops>
