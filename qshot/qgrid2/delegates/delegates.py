@@ -30,8 +30,6 @@ class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 
 	_minimumWrapHeight = 30
-	_manualWordWrap = False
-
 	_timing = (
 	    loggers.MAIN_TIMING['HtmlDelegate']
 		if loggers.MAIN_TIMING['HtmlDelegate_timing']
@@ -48,151 +46,23 @@ class HtmlDelegate(BaseDelegate):
 		self._vertical_align = Qt.AlignTop
 		self._wrappedTextCache = {}
 
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-	                  fontColor, marginLeft=0, marginRight=0,
-					  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		if self._manualWordWrap and not colConfigX.html:
-			# Caculate wordwrap with QFontMetrics rather than using a QTextDocument.
-			self.__paintText_wordWrap(
-			    painter, option, index, colConfigX, rowDataX, cellDataX, fontColor
-			)
-		else:
-			# Paint text with QTextDocument
-			try:
-				self._paintText_Qdoc(
-				    painter, option, colConfigX, fontColor, cellDataX['display']
-				)
-			except Exception as err:
-				self._paintText_Qdoc(painter, option, colConfigX, fontColor, repr(err))
-
-	def __paintText_wordWrap(self, painter, option, index,
-							 colConfigX, rowDataX, cellDataX, fontColor):
-		"""
-		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
-		for wordwrap. This appears to be signifantly faster, but is currently
-		disabled, because it's a bit too buggy
-
-		Html is not supported, so the delegate will switch to _paintText_Qdoc
-		automatically when needed.
-
-		TODO:
-		  * Deal with backslah/forward slash
-		  * Allow breaking anywhere when only one word on line (Qt default)
-		  * Consider supporting som kind of word wrap library?
-		  * Line breaks!
-		"""
-		if self._timing:
-			tm_total = time.time()
-		colName = colConfigX.code
-		rect = option.rect
-
-		painter.setPen(fontColor.toRgb())
-		if not self._metrics:
-			# Store metrics for painter's font the first time this method is called
-			self._metrics = QtGui.QFontMetrics(painter.font())
-			self._lineHeight = self._metrics.height()
-		metrics = self._metrics
-
-		rectWidth = rect.width() - self._margin_left - self._margin_right
-		rectHeight = rect.height()
-
-		wrappedText = self.__wrapText(
-		    rectHeight, metrics, rectWidth, colConfigX, rowDataX, cellDataX['display']
-		)
-
-		textRect = QtCore.QRect(
-		    rect.x() + self._margin_left, rect.y() + 2, rectWidth, rectHeight
-		)
-
-		painter.drawText(
-			textRect,
-		    self._vertical_align | self._horizontal_align,
-		    wrappedText
-		)
-		if self._timing:
-			self._timing['wrap-calls'] += 1
-			self._timing['wrap-total'] += time.time() - tm_total
-
-	def __wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
-		tm = time.time()
-		if not rowSourceData:
-			return ''
-		# Should have gotten item and/or rowObject down here in order to store
-		# cached wrap result on Row._cachedAttributes, instead of having a separate cache onthis delegate. But it works, so leave it for now.
-		key = (
-			rowSourceData['entity_type'],
-			columnConfig.code,
-			rowSourceData['id'],
-			rectWidth
-		)
-		if key in self._wrappedTextCache and text == self._wrappedTextCache[key][0]:
-			return self._wrappedTextCache[key][1]
-
-		maxLines = rectHeight // self._lineHeight
-		wordWidths = []
-		if ':' in text and ('/' in text or '\\' in text):
-			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
-			text = text.replace('/', '\\') # if nt
-			separatorWidth = metrics.width('\\')
-			for x in text.split('\\'):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth + separatorWidth, wordWidth, x + '\\'])
-			wordWidths[-1][2] = wordWidths[-1][2][:-1]
-		elif ' ' in text:
-			separatorWidth = metrics.width(' ') # separatorWIdth is width of single space
-			for x in text.split(' '):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth + separatorWidth, wordWidth, x + ' '])
-		elif '_' in text:
-			separatorWidth = metrics.width('_')
-			for x in text.split('_'):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth + separatorWidth, wordWidth, x + ' '])
-			wordWidths[-1][2] = wordWidths[-1][2][:-1]
-		else:
-			for x in list(text):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth, wordWidth, x])
-
-		LINES = []
-		currentLine = []
-		currentLineWidth = 0
-		for i, (wordWidth, wordWidthNoSpace, word) in enumerate(wordWidths):
-			if currentLineWidth + wordWidth <= rectWidth:
-				currentLine.append(word)
-				currentLineWidth += wordWidth
-			elif currentLineWidth + wordWidthNoSpace <= rectWidth:
-				# last word will fit when leaving out trailing space
-				currentLine.append(word)
-				# currentLineWidth += wordWidth
-				if len(LINES) == maxLines:
-					break
-				LINES.append(''.join(currentLine))
-				currentLine = []
-				currentLineWidth = 0
-			elif len(LINES) == 0 and i == 0:
-				# first word is too long
-				currentLine.append(word)
-				currentLineWidth += wordWidth
-			else:
-				if len(LINES) == maxLines:
-					break
-				LINES.append(''.join(currentLine))
-				currentLine = [word]
-				currentLineWidth = wordWidth
-		LINES.append(''.join(currentLine))
-		if self._timing:
-			self._timing['getWrapText'] += time.time() - tm
-		result = '\n'.join(LINES)
-		self._wrappedTextCache[key] = [text, result]
-		return result
-
 	_qTextDoumentsCount = 0
+	def paintText2019(self,
+					  painter, # type: qg.QPainter
+					  option, # type: qc.QStyleOptionViewItemV4
+					  index, # type: qc.QModelIndex
+					  columnConfig, # type: Column
+					  rowDataX, # type: dict
+					  cellDataX, # type: dict
+					  fontColor, # type: qg.QColor
+					  marginLeft = 3,
+					  marginRight = 0,
+					  horizontalAlign = None,
+					  verticalAlign = Qt.AlignTop
+					  ):
 
-	def _paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
-		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		tm = time.time()
-
+		text = cellDataX['display']
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 
