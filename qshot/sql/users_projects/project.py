@@ -74,6 +74,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_root_exists    = _DEFERRED(sq.Column(sq.Boolean, default=False))
 	path_movie_exists   = _DEFERRED(sq.Column(sq.Boolean, default=False))
+	url                 = sq.Column(sq.String(256)) #uc - nonull
 
 	#maya_version         = sq.Column(sq.String(16), default='',                # deprecate 2022
 	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))

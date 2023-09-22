@@ -1815,6 +1815,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			elif col['datatype'] in ('entity', 'entitylist'):
 				delegate = delegates.EntityDelegate(**args)
 
+			elif col['datatype'] == 'url':
+				delegate = delegates.UrlDelegate(**args)
+
 			else:
 				delegate = delegates.BaseDelegate(**args)
 

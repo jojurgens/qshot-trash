@@ -6,13 +6,14 @@ from qshot.qsix import range2
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
 		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
-		   'FunkyFloatDelegate']
+		   'FunkyFloatDelegate', 'UrlDelegate']
 
 import time
 import warnings
 import pprint
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+qg, qc = QtGui, QtCore
 from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
@@ -899,3 +900,43 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		diff = fontMetrics.width(html) - fontMetrics.width(plainText)
 
 		return size - QtCore.QSize(diff, 0)
+
+
+class UrlDelegate(BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(UrlDelegate, self).__init__(*args, **kwargs)
+		self.hoveredRow = None
+		self._icon = qicons.icons.publish.QPixmap
+		self._icon = qicons.icons.publish.QPixmap.scaled(16, 16)
+##				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
+##				                       *THUMBNAIL_CONFIG['quality'])
+
+	def paint(self, painter, option, index):
+		super(UrlDelegate, self).paint(painter, option, index)  # Paint text
+		text = self.parent().model().data(index, Qt.DisplayRole)
+		if option.state & qg.QStyle.State_MouseOver and text:
+			self.hoveredRow = index.row()
+			iconSize = 16
+			iconRect = qc.QRect(
+			    option.rect.right() - iconSize - 7,
+			    option.rect.top() + (option.rect.height() - iconSize) / 2,
+			    iconSize, iconSize
+			)
+			painter.drawPixmap(iconRect.left(), iconRect.top(), self._icon)
+
+
+	def editorEvent(self, event, model, option, index):
+		import webbrowser
+		if event.type() == qc.QEvent.MouseButtonRelease:
+			text = self.parent().model().data(index, Qt.DisplayRole)
+			if text:
+				iconSize = 16
+				iconRect = qc.QRect(
+					option.rect.right() - iconSize - 7,
+					option.rect.top() + (option.rect.height() - iconSize) / 2,
+					iconSize, iconSize
+				)
+				if iconRect.contains(event.pos()) and self.hoveredRow == index.row():
+					webbrowser.open(index.data())
+					return True
+		return super(UrlDelegate, self).editorEvent(event, model, option, index)

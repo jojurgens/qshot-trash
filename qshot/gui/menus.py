@@ -400,7 +400,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		url = self.first.sourcedata.get('url', '')
 
 		if url:
-			self.makeAction('Load Web Page',
+			self.makeAction('Open Web Page',
 			                lambda x, url=url: self.load_url(url),
 			                qicons.icons.publish)
 		self.addSeparator()
