@@ -6,13 +6,14 @@ from qshot.qsix import range2
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
 		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
-		   'FunkyFloatDelegate']
+		   'FunkyFloatDelegate', 'UrlDelegate']
 
 import time
 import warnings
 import pprint
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+qg, qc = QtGui, QtCore
 from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
@@ -398,7 +399,6 @@ class FunkyFloatDelegate(SpinBoxDelegate):
 
 
 class CheckBoxDelegate(ImageDelegate):
-	_CHECKBOX_DEBUG = False
 
 	def __init__(self, *args, **kwargs):
 		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
@@ -408,17 +408,16 @@ class CheckBoxDelegate(ImageDelegate):
 		self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
 
 	def paint(self, painter, option, index):
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		del(itemX, rowDataX)
-
+		_, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		view = self.parent()
+
 		cbRect, cursorLocalPos, hovering = None, None, None
 		underCursor = view._underCursor['index']
-		if underCursor\
-	       and (underCursor.row(),underCursor.column()) == (index.row(),index.column())\
-	       and (option.state & QtGui.QStyle.State_MouseOver):
+		if underCursor and option.state & QtGui.QStyle.State_MouseOver:
+			underCursorRowColumn = (underCursor.row(), underCursor.column())
+			indexRowColumn = (index.row(), index.column())
+			if underCursorRowColumn == indexRowColumn:
 				cbRect, cursorLocalPos, hovering = checkBoxRect(view, option.rect)
-		# moved some code to qgrid\_deprecated\deprecated_2018_delegates.py
 
 		icon = self.iconOff
 		if cellDataX['value']:
@@ -435,17 +434,16 @@ class CheckBoxDelegate(ImageDelegate):
 		self.paintBackground(painter, option, index, colConfigX)
 		super(CheckBoxDelegate, self)._paintIcon(painter, option, icon, iconIsPixmap=True)
 
-		if hovering and self._CHECKBOX_DEBUG:
-			pen = QtGui.QPen(QtGui.QColor('white'))
-			painter.setPen(pen)
-
-			text = '%s  - %s/%s' % (hovering, index.row(), index.column())
-			text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(),cursorLocalPos.y())
-			text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(),option.rect.y(),option.rect.width(),option.rect.height())
-			text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(),
-		                                       cbRect.width(),cbRect.height())
-
-			painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+		# old debug code
+		##if hovering:
+		##	pen = QtGui.QPen(QtGui.QColor('white'))
+		##	painter.setPen(pen)
+		##	text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+		##	text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(), cursorLocalPos.y())
+		##	text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(), option.rect.y(), option.rect.width(),option.rect.height())
+		##	text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(), cbRect.width(),cbRect.height())
+        ##
+		##	painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()
@@ -453,16 +451,17 @@ class CheckBoxDelegate(ImageDelegate):
 			return self.sizeHint_groupRow(option, index)
 		if item.isGroupingRow:
 			return self.sizeHint_groupRow(option, index)
-
 		return QtCore.QSize(1, 20)
 
-def checkBoxRect(view, rect): # 2.6.5 gridCheckBox
+def checkBoxRect(view, rect):
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
-	cursorLocalPos = QtCore.QPoint(cursorLocalPos.x(),
-                                   cursorLocalPos.y() - view.header().height())
+	cursorLocalPos2 = QtCore.QPoint(
+		cursorLocalPos.x(),
+		cursorLocalPos.y() - view.header().height()
+	)
 	middle = int(rect.width() // 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
-	return checkBoxRect, cursorLocalPos, checkBoxRect.contains(cursorLocalPos)
+	return checkBoxRect, cursorLocalPos2, checkBoxRect.contains(cursorLocalPos2)
 
 
 # =============================================================================
@@ -901,3 +900,43 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		diff = fontMetrics.width(html) - fontMetrics.width(plainText)
 
 		return size - QtCore.QSize(diff, 0)
+
+
+class UrlDelegate(BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(UrlDelegate, self).__init__(*args, **kwargs)
+		self.hoveredRow = None
+		self._icon = qicons.icons.publish.QPixmap
+		self._icon = qicons.icons.publish.QPixmap.scaled(16, 16)
+##				               .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
+##				                       *THUMBNAIL_CONFIG['quality'])
+
+	def paint(self, painter, option, index):
+		super(UrlDelegate, self).paint(painter, option, index)  # Paint text
+		text = self.parent().model().data(index, Qt.DisplayRole)
+		if option.state & qg.QStyle.State_MouseOver and text:
+			self.hoveredRow = index.row()
+			iconSize = 16
+			iconRect = qc.QRect(
+			    option.rect.right() - iconSize - 7,
+			    option.rect.top() + (option.rect.height() - iconSize) / 2,
+			    iconSize, iconSize
+			)
+			painter.drawPixmap(iconRect.left(), iconRect.top(), self._icon)
+
+
+	def editorEvent(self, event, model, option, index):
+		import webbrowser
+		if event.type() == qc.QEvent.MouseButtonRelease:
+			text = self.parent().model().data(index, Qt.DisplayRole)
+			if text:
+				iconSize = 16
+				iconRect = qc.QRect(
+					option.rect.right() - iconSize - 7,
+					option.rect.top() + (option.rect.height() - iconSize) / 2,
+					iconSize, iconSize
+				)
+				if iconRect.contains(event.pos()) and self.hoveredRow == index.row():
+					webbrowser.open(index.data())
+					return True
+		return super(UrlDelegate, self).editorEvent(event, model, option, index)

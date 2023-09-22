@@ -538,7 +538,8 @@ class Controller(QtCore.QObject):
 
 	_gridUpdateRows = lambda slf, *x, **xx: slf.updateRows(secret=xx.pop('secret', 'skdjkdj'), *x, **xx)
 
-	def updateRows(self, rowData, insertNew=False,
+	def updateRows(self, rowData, # type: list[dict]
+				   insertNew=False,
 				   selectNewRows=True, scrollToNewRows=True,
 				   highlight=False, emitSelectionChanged=None, caller='', secret=None):
 		"""
@@ -562,10 +563,10 @@ class Controller(QtCore.QObject):
 
 		if 0:
 			# navigation helpers...
-			from .data import RowDataX, DisplayData
-			Controller.updateRows, Controller._gridUpdateRows
-			RowDataX.update, RowDataX._rowDataUpdate
-			DisplayData.updateRows, DisplayData._dataUpdateRows
+			from .data import RowDataX, DisplayData # nav helper
+			Controller.updateRows, Controller._gridUpdateRows # nav helper
+			RowDataX.update, RowDataX._rowDataUpdate # nav helper
+			DisplayData.updateRows, DisplayData._dataUpdateRows # nav helper
 		# ..................................................
 
 		##print('reloadRefactor updateRows')
@@ -599,7 +600,9 @@ class Controller(QtCore.QObject):
 			# Force a reload of the grid model. We kind'a don't need to do this,
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)
-		else:
+		elif not qshot._PY3:
+			# I'm not sure, but this MAY be the cause for a lot of problems
+			# with columns grouping/auto-resizing
 			self.MODEL.layoutChanged.emit()
 
 		if newRows:
