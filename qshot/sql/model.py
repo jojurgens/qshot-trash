@@ -37,6 +37,7 @@ from .users_projects import (
         Project, User, Department, Role, Position, Client, Computer, ProjectCost,
         Software, SoftwareAssignment, Service, UserService, ProjectService
     ) # type: ignore
+from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work
 
 from .helpers import _capitalize as cap
 from .base import DeclarativeBase, Base, EntityBase
@@ -1163,8 +1164,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
-
-
+'''
+if not TASK_REFACTOR:
 def _make_column(key, type, conf, **kwargs):
 	"""
 	Experiment with creating columns using various default configs.
@@ -1714,7 +1715,7 @@ class TidsBiffen(_b.Base, DeclarativeBase):
 
 	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
 	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
-	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
+	created_at     = sq.Column(sq.DateTime,   nullable=  True, info={'no_events': True})
 	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
 sqh.setup_one_to_many(TaskWork, TidsBiffen, backref='taskwork') # sets taskgroup, taskgroup_id
 
@@ -1761,7 +1762,7 @@ for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
-
+'''
 # =============================================================================
 
 class Movie(_b.EntityBase, DeclarativeBase,
@@ -2809,4 +2810,3 @@ s.cut_in = 'STRING VALUE'
 s.cut_out = 123
 
 """
-
