@@ -50,7 +50,8 @@ if qshot.TYPE_CHECKING:
     import sqlalchemy.exc
 _noevents = {'no_events': True}
 
-def _make_column(key, type, conf, **kwargs):
+
+def _make_column(key, coltype, conf, no_events=False, **kwargs):
 	"""
 	Experiment with creating columns using various default configs.
 	Makes the actual column declarations cleaner, and is more efficient to maintain
@@ -71,11 +72,38 @@ def _make_column(key, type, conf, **kwargs):
 		if not sqlalchemy.__version__.startswith('0'):
 			kwargs['comment'] = conf['docstrings'][key]
 
-	if key in conf.get('default_str'):
-		kwargs['default'] = ''
-		kwargs['server_default'] = ''
+	default_all = conf.get('default_all')
+	if 'default' in kwargs:
+		if 'server_default' not in kwargs:
+			kwargs['server_default'] = kwargs['default']
 
-	col = sq.Column(key, type, **kwargs)
+		elif ((default_all or kwargs.get('default_str'))
+		      and isinstance(coltype, (sq.String, sq.VARCHAR, sq.Unicode))):
+			if isinstance(coltype,sq.Unicode):
+				kwargs['default'] = kwargs['server_default'] = u''
+			else:
+				kwargs['default'] = kwargs['server_default'] = ''
+
+		elif ((default_all or kwargs.get('default_int'))
+		      and  isinstance(coltype, sq.Integer)):
+			kwargs['default'] = kwargs['server_default'] = 0
+
+		elif ((default_all or kwargs.get('default_float'))
+		      and  isinstance(coltype, sq.Float)):
+			kwargs['default'] = kwargs['server_default'] = 0.0
+
+		elif ((default_all or kwargs.get('default_bool'))
+		      and  isinstance(coltype, sq.Boolean)):
+			kwargs['default'] = kwargs['server_default'] = False
+
+		elif not isinstance(coltype, (sq.Date, sq.DateTime)):
+			qshot.RAISE_HELL('foo')
+
+	if no_events:
+		kwargs.setdefault('info', {})
+		kwargs['info']['no_events'] = True
+
+	col = sq.Column(key, coltype, **kwargs)
 	col._creation_args = kwargs # type: ignore
 	return col
 
@@ -86,73 +114,44 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 		'docstrings': {
 		   'category':       'NFI category',
 		   'category_label': 'Readable NFI category',
-		   'code':           'NFI code',
+		   'code':           'Original NFI code',
 		   'label':          'Readable NFI code',
 		   'number':         'NFI number',
 		   'fm':             'Qore database id',
 		   'version':        'NFI accounts version',
+	       'qshot_type':     'Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
+	       'asset_type':     'Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks',
+	       'step':           'Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
 		},
-		'default_str': ['category_label', 'label', 'description'],
+		#'default_str': ['category_label', 'label', 'description'],
+		'default_all': True,
 
 	}
-	_column = lambda key, type, cnf=_column_config, **kwargs: \
-		_make_column(key, type, cnf, **kwargs)
+	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
 
-	code                = _column('code',           sq.String(128)) # type: str # type: ignore
-	label               = _column('label',          sq.String(128)) # type: str # type: ignore
-	category            = _column('category',       sq.String(128)) # type: str # type: ignore
-	category_number     = _column('category_number',sq.Integer)     # type: int # type: ignore
-	category_label      = _column('category_label', sq.String(128)) # type: str # type: ignore
-	number              = _column('number',         sq.Integer)     # type: int # type: ignore
-	version             = _column('version',        sq.Integer)     # type: int # type: ignore
-	#disabled           = _column('disabled',        sq.Boolean)     # type: bool # type: ignore
-	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
-	qvisten_custom      = _column('qvisten_custom', sq.Integer,
-	                              doc='NOT an NFI Activity')        # type: int # type: ignore
-	description         = _column('description',    sq.String(1024)) # type: str # type: ignore
-	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
-	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
-	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
-	important           = sq.Column(sq.Boolean)       # type: bool # type: ignore
-	taskgroup_count     = sq.Column(sq.Integer)       # type: int # type: ignore
+	code                = _column('code',            sq.String(128))  # type: str # type: ignore
+	label               = _column('label',           sq.String(128))  # type: str # type: ignore
+	category            = _column('category',        sq.String(128))  # type: str # type: ignore
+	category_number     = _column('category_number', sq.Integer)      # type: int # type: ignore
+	category_label      = _column('category_label',  sq.String(128))  # type: str # type: ignore
+	number              = _column('number',          sq.Integer)      # type: int # type: ignore
+	version             = _column('version',         sq.Integer)      # type: int # type: ignore
+	fm                  = _column('fm',              sq.Integer)      # type: int # type: ignore
+	description         = _column('description',     sq.String(1024)) # type: str # type: ignore
+	qshot_type          = _column('qshot_type',      sq.String(32))   # type: str # type: ignore
+	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
+	step                = _column('step',            sq.String(16))   # type: str # type: ignore
+	important           = _column('important',       sq.Boolean)      # type: bool # type: ignore
+	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, id=%s, fm=%s)"\
-				   % (self.__class__.__name__,
-		              self.code, self.category, self.id, self.fm)
-
+		return u"{cls}(code='{code}', category={category), id={id}, fm={fm})".format(
+			cls=self.__class__.__name__, **self.__dict__
+		)
 	__str__ = __repr__
 
-del TaskGroupDefault._column_config
-del TaskGroupDefault._column
-
-
-class _Col(sq.Column):
-	def __init__(self, coltype, doc='', default=None, **kwargs):
-		# Trying a different way than on TaskGroupDefault
-		if not sqlalchemy.__version__.startswith('0'):
-			kwargs['comment'] = doc
-
-		if isinstance(coltype, (sq.String, sq.VARCHAR, sq.Unicode)):
-			if not default:
-				kwargs['default'] = ''
-			if not kwargs.get('server_default'):
-				kwargs['server_default'] = kwargs['default']
-		else:
-			if default is not None and kwargs.get('server_default') is None:
-				if default is True:
-					kwargs['server_default'] = '1'
-				elif default is False:
-					kwargs['server_default'] = '0'
-				else:
-					kwargs['server_default'] = str(default)
-
-		#if isinstance(coltype, (sq.Integer, sq.Float)):
-		#	kwargs['default'] = ''
-		#	kwargs['server_default'] = ''
-		super(_Col, self).__init__(coltype, doc=doc, **kwargs)
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
@@ -162,94 +161,85 @@ class TaskGroup(EntityBase,
 	"""
 	__tablename__ = 'TaskGroup'
 
-	fm              = _Col(sq.Integer,
-	                       'Filemaker/Qore id')                                # type: int # type: ignore
-	tb              = _Col(sq.Integer,
-	                       'Tidsbanken id')                                    # type: int # type: ignore
+	_column_config = {
+		'docstrings': {
+			'fm':                'Filemaker/Qore id',
+			'tb':                'Tidsbanken id',
+			'category':          'Overrides of TaskGroupDefault.category',
+			'category_override': 'DEPRECATE? True if TaskGroupDefault.category has been overriden',
+			'code':              'Overrides of TaskGroupDefault.code.',
+			'label':             'Overrides of TaskGroupDefault.label',
+			'label_override':    'DEPRECATE? True if TaskGroupDefault.label has been overriden',
+			'_nfi_number':       'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
+			'_fm_number':        'DEPRECATED! NFI number from Qore qa_hours. Debug only',
+			'_nfi_category':     'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
+			'_nfi_name':         'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
+			'start_date':        None,
+			'end_date':          None,
+			'ended':             None,
+			'sync_status':       'Tidsbanken sync status: ignore, synced, new, updated, error',
+			'sync_date':         'Date of last sync with Tidsbanken',
+			'qshot_type':        'Entity type. Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
+			'asset_type':        'Required on TaskGroups where related TaskWorks are connected to asset tasks',
+			'step':              'Required on TaskGroups where related TaskWorks are connected to Qshot tasks',
+			'taskwork_count':    'Number of TaskWorks using this TaskGroup',
+			'taskwork_total':    'Number of TaskWorks using this TaskGroup',
+			'created_by_str':    'Cached username',
+			'updated_by_str':    'Cached username',
+			'created_at':        None,
+			'updated_at':        None,
+			'order':             'DEPRECATED! Maybe use for ordering in gui?',
+			'billable':          'Some Qore thing. Not sure...',
+			'errors':            'Various Qore sync errors',
+			'comment':           'Various Qore sync errors',
+			'label_override':    None,
+			'ended':             None,
+			'custom1':           None,
+			'custom2':           None,
+			'custom3':           None
+		},
+		'default_all': True
+	}
+	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
 
-	category        = _Col(sq.String(128),
-	                       'Overrides of TaskGroupDefault.category')           # type: str # type: ignore
-	code            = _Col(sq.String(128),
-	                       'Overrides of TaskGroupDefault.code.')              # type: str # type: ignore
-	label           = _Col(sq.String(128),
-	                       'Overrides of TaskGroupDefault.label')              # type: str # type: ignore
-	_nfi_number     = _Col(sq.Integer,
-	                       'Cached TaskGroupDefault/NFI value.'
-	                       'Do not use in production')                         # type: int # type: ignore
-	_fm_number     = _Col(sq.Integer,
-	                      'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
 
-	_nfi_category   = _Col(sq.String(128),
-	                       'Cached TaskGroupDefault/NFI value.'
-	                       'Do not use in production')                         # type: str # type: ignore
-	_nfi_name       = _Col(sq.String(128),
-	                       'Cached TaskGroupDefault/NFI value.'
-	                       'Do not use in production')                         # type: str # type: ignore
-
-	start_date      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
-	end_date        = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
-	ended           = _Col(sq.Boolean,
-	                       default=False, server_default='0')                  # type: bool # type: ignore
-
-	sync_status     = _Col(sq.String(128),
-	                       "Tidsbanken sync status: ignore, synced,"
-	                       " new, updated, error")                             # type: str # type: ignore
-	sync_date       = _Col(sq.DateTime,
-	                       "Date of last sync with Tidsbanken")                # type: dt.datetime # type: ignore
-
-	qshot_type      = _Col(sq.String(32),
-	                       'Entity type. Required on TaskGroups'
-	                       ' where related TaskWorks are connected'
-	                       ' to Qshot tasks')                                  # type: str # type: ignore
-	asset_type      = _Col(sq.String(64),
-	                       'Required on TaskGroups where related '
-	                       ' TaskWorks are connected to asset tasks')          # type: str # type: ignore
-	step            = _Col(sq.String(16),
-	                       'Required on TaskGroups where related'
-	                       ' TaskWorks are connected to Qshot tasks')          # type: str # type: ignore
-	taskwork_count  = _Col(sq.Integer,
-	                       default = 0,
-	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: int # type: ignore
-	taskwork_total  = _Col(sq.Float,
-	                       default = 0,
-	                       doc = 'Number of TaskWorks using this TaskGroup')   # type: float # type: ignore
-
-	created_by_str  = _Col(sq.String(64),
-	                       'Cached username')                                  # type: str # type: ignore
-	updated_by_str  = _Col(sq.String(64),
-	                       'Cached username')                                  # type: str # type: ignore
-	created_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
-	updated_at      = _Col(sq.DateTime)                                        # type: dt.datetime # type: ignore
-
-	order           = _Col(sq.Integer,
-	                       'Maybe use for ordering in gui?',
-	                       default=0, server_default='0')                      # type: int # type: ignore
-	billable        = _Col(sq.Integer,
-	                       default=0, server_default='0',
-	                       doc='Some Qore thing. Not sure...')                 # type: int # type: ignore
-	errors          = _Col(sq.String(2222),
-	                       'Various Qore sync errors')                         # type: str # type: ignore
-	comment        = _Col(sq.String(2222),
-	                      'Various Qore sync errors')                          # type: str # type: ignore
-
-	category_override = _Col(sq.Boolean,
-	                         default=False, server_default='0')                # type: bool # type: ignore
-	label_override    = _Col(sq.Boolean,
-	                         default=False, server_default='0')                # type: bool # type: ignore
-	ended           = _Col(sq.Boolean,
-	                       default=False, server_default='0')                  # type: bool # type: ignore
-	custom1        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-	custom2        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-	custom3        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-
+	fm               = _column('fm',               sq.Integer)         # type: int   # type: ignore
+	tb               = _column('tb',               sq.Integer)         # type: int   # type: ignore
+	category         = _column('category',         sq.String(128))     # type: str   # type: ignore
+	code             = _column('code',             sq.String(128))     # type: str   # type: ignore
+	label            = _column('label',            sq.String(128))     # type: str   # type: ignore
+	_nfi_number      = _column('_nfi_number',      sq.Integer)         # type: int   # type: ignore
+	_fm_number       = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
+	_nfi_category    = _column('_nfi_category',    sq.String(128))     # type: str   # type: ignore
+	_nfi_name        = _column('_nfi_name',        sq.String(128))     # type: str   # type: ignore
+	start_date       = _column('start_date',       sq.DateTime)        # type: dt.datetime  # type: ignore
+	end_date         = _column('end_date',         sq.DateTime)        # type: dt.datetime  # type: ignore
+	ended            = _column('ended',            sq.Boolean)         # type: bool  # type: ignore
+	sync_status      = _column('sync_status',      sq.String(128))     # type: str   # type: ignore
+	sync_date        = _column('sync_date',        sq.DateTime)        # type: dt.datetime  # type: ignore
+	qshot_type       = _column('qshot_type',       sq.String(32))      # type: str   # type: ignore
+	asset_type       = _column('asset_type',       sq.String(64))      # type: str   # type: ignore
+	step             = _column('step',             sq.String(16))      # type: str   # type: ignore
+	taskwork_count   = _column('taskwork_count',   sq.Integer)         # type: int   # type: ignore
+	taskwork_total   = _column('taskwork_total',   sq.Float)           # type: float # type: ignore
+	created_by_str   = _column('created_by_str',   sq.String(64))      # type: str   # type: ignore
+	updated_by_str   = _column('updated_by_str',   sq.String(64))      # type: str   # type: ignore
+	created_at       = _column('created_at',       sq.DateTime)        # type: dt.datetime  # type: ignore
+	updated_at       = _column('updated_at',       sq.DateTime)        # type: dt.datetime  # type: ignore
+	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
+	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
+	errors           = _column('errors',           sq.String(2222))    # type: str   # type: ignore
+	comment          = _column('comment',          sq.String(2222))    # type: str   # type: ignore
+	category_override = _column('category_override', sq.Boolean)       # type: bool  # type: ignore
+	label_override   = _column('label_override',     sq.Boolean)       # type: bool  # type: ignore
+	custom1          = _column('custom1',          sq.Text)            # type: str   # type: ignore
+	custom2          = _column('custom2',          sq.Text)            # type: str   # type: ignore
+	custom3          = _column('custom3',          sq.Text)            # type: str   # type: ignore
 
 	# auto completion hacks -
 	# these will be set after class has been declared:
-	taskwork               = []                                                # type: list[TaskWork]
-	taskgroupdefault      = None                                               # type: TaskGroupDefault | None
+	taskwork          = []                                             # type: list[TaskWork]
+	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
 		return (
@@ -292,69 +282,115 @@ class TaskGroup(EntityBase,
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
-"""
-DELETE FROM eventlog WHERE attribute_name='bid_days' AND `user` IN ('jo', 'qshot', 'Unknown User') AND entity_name LIKE 'q%' LIMIT 100000;
-"""
+
+class _DUMMY:
+	pass
+_dummy = _DUMMY()
+
 class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
-	__tablename__ =  cap('Task')
+	__tablename__ = 'Task'
 
-	def __init__(self, *args, **kwargs):
-		super(Task, self).__init__(*args, **kwargs)
-		if 'users' not in kwargs:
+	_column_config = {
+	    'docstrings': {
+	        'bid_days'    : _HELP.Task.bid_days,
+	        'days_adjust' : _HELP.Task.days_adjust,
+	        'worked'      : _HELP.Task.worked,
+	        'remaining'   : _HELP.Task.remaining
+	    },
+	    'default_all': True,
+		}
+	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
+
+
+	code              = _column('code',              sq.Unicode(2048))              # type: str
+	step              = _column('step',              sq.String(32))                 # type: str
+	status            = _column('status',            sq.String(10), default='wtg')  # type: str
+	status_changed    = _column('status_changed',    sq.DateTime)                   # type: datetime
+	status_changed_by = _column('status_changed_by', sq.String(62), no_events=True) # type: str
+	usernames         = _column('usernames',         sq.Unicode(128))               # type: str
+	start_date        = _column('start_date',        sq.DateTime)                   # type: datetime
+	due_date          = _column('due_date',          sq.DateTime)                   # type: datetime
+	bid_days          = _column('bid_days',          sq.Float)                      # type: float
+	days_adjust       = _column('days_adjust',       sq.Float)                      # type: float
+	worked            = _column('worked',            sq.Float)                      # type: float
+	remaining         = _column('remaining',         sq.Float)                      # type: float
+	priority          = _column('priority',          sq.Integer)                    # type: int
+	link_type         = _column('link_type',         sq.String(32))                 # type: str
+	asset_type        = _column('asset_type',        sq.String(32))                 # type: str
+	custom_task       = _column('custom_task',       sq.Boolean)                    # type: bool
+	master_task       = _column('master_task',       sq.Boolean)                    # type: bool
+	comment           = _column('comment',           sq.Unicode(2048))              # type: str
+	_note_count       = _column('_note_count',       sq.String(256), no_events=True)# type: str
+	tb                = _column('tb',                sq.Integer, no_events=True)    # type: int
+
+	#if _dbconf.db_name.startswith('qshot5'):
+	#	_metadata   =_column('_metadata', sq.Text, info={'no_events': True})
+	_metadata   = _column('_metadata', sq.VARCHAR(9000), info={'no_events': True})
+
+	# Auto completion hacks - these will be set after class has been declared:
+	asset_id = shot_id = sequence_id = slate_id = taskgroup_id = taskwork_id = None # type: int
+	asset     = _dummy # type: Asset | None
+	sequence  = _dummy # type: Sequence | None
+	shot      = _dummy # type: Shot | None
+	slate     = _dummy # type: Shot | None
+	notes     = _dummy # type: list[Note] | None
+	taskgroup = _dummy # type: TaskGroup | None
+	taskwork  = _dummy # type: TaskWork | None
+	users     = _dummy # type: User | None
+
+
+	def __init__(
+	    self,
+	    code              = None,  # type str
+	    step              = None,  # type: Optional[str]
+	    status            = 'wtg', # type: str
+	    status_changed    = None,  # type: Optional[datetime]
+	    status_changed_by = None,  # type: Optional[str]
+	    usernames         = None,  # type: Optional[str]
+	    start_date        = None,  # type: Optional[datetime]
+	    due_date          = None,  # type: Optional[datetime]
+	    bid_days          = None,  # type: Optional[float]
+	    days_adjust       = None,  # type: Optional[float]
+	    worked            = None,  # type: Optional[float]
+	    remaining         = None,  # type: Optional[float]
+	    priority          = None,  # type: Optional[int]
+	    link_type         = None,  # type: Optional[str]
+	    asset_type        = None,  # type: Optional[str]
+	    custom_task       = None,  # type: Optional[bool]
+	    master_task       = None,  # type: Optional[bool]
+	    comment           = None,  # type: Optional[str]
+	    _note_count       = None,  # type: Optional[str]
+	    tb                = None,  # type: Optional[int]
+	    project           = None,  # type: Optional[Project]
+	    asset             = None,  # type: Optional[Asset]
+	    sequence          = None,  # type: Optional[Sequence]
+	    shot              = None,  # type: Optional[Shot]
+	    slate             = None,  # type: Optional[Shot]
+	    notes             = None,  # type: Optional[list[Note]]
+	    taskgroup         = None,  # type: Optional[TaskGroup]
+	    taskwork          = None,  # type: Optional[TaskWork]
+	    users             = None,  # type: Optional[list[User]]
+	    _metadata         = None,  # type: Optional[list[str]]
+	    **kwargs
+	    ):
+		if not users:
 			# Looks like default value isnt being set
-			self.usernames = ''
+			usernames = ''
 			self._usernames_debug = 'before_insert 0'
 
-		if not self.link_type:
+		if not link_type:
 			# Let's just assume this is a project activity task - so that we avoid
 			# errors in QCLock. Need to clean this up later
-			self.link_type = 'Qore'
+			link_type = 'Qore'
 
-	code        = sq.Column(sq.Unicode(2048))
-	step        = sq.Column(sq.String(32), default='')
-	status      = sq.Column(sq.String(10), default='wtg') # need to count empty, so not null
-	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
-	status_changed_by = sq.Column(sq.String(62), info={'no_events': True})
-
-	# fixme: is this really unicode
-	usernames   = sq.Column(sq.Unicode(128), default=u'')
-	start_date  = sq.Column(sq.DateTime, nullable=True)
-	due_date    = sq.Column(sq.DateTime, nullable=True)
-
-	bid_days    = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.bid_days)
-	days_adjust = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.days_adjust)
-	worked      = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.worked)
-	remaining   = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.remaining)
-
-##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
-##	bid_adjust2  = sq.Column(sq.Float, default=0)
-##	worked2      = sq.Column(sq.Float, default=0)
-##	remaining2   = sq.Column(sq.Float, default=0)
-
-	priority    = sq.Column(sq.Integer, default=0)
-	link_type   = sq.Column(sq.String(32), default='')
-	asset_type  = sq.Column(sq.String(32), default='')
-	custom_task = sq.Column(sq.Boolean, default=0)
-	master_task = sq.Column(sq.Boolean)
-	comment     = sq.Column(sq.Unicode(2048))
-	taskgroup_id= None
-	#int1        = sq.Column(sq.Integer) # Ms Unique Id
-
-	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
-	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
-	if _dbconf.db_name.startswith('qshot5'):
-		_metadata   = sq.Column(sq.Text, info={'no_events': True})
-	else:
-		_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
-
-	tb = sq.Column(sq.Integer, info={'no_events': True})
+		kwargs.update({k: v for k, v in locals().items() if k not in ('self', 'kwargs')})
 
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
 	def _set_days(self, key, value):
+		# 2017
 		value = self._validate_float(value) # print '%s+%s-%s' % (bid_days, days_adjust, worked)
 		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
 		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
@@ -366,6 +402,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
+		# 2016
 		if value:
 			if not isinstance(value, basestring):
 				if isinstance(value, dict):
@@ -378,7 +415,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 		return value
 
 	def _set_usernames(self, caller):# test 938328 - not in use
-
+		# 2016
 		# Validators on list-like attributes are called once per item in list,
 		# so can't use that for auto-setting username
 		# Called by events.before_insert(), before_update()
@@ -415,6 +452,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@property
 	def entity(self):
+		# 2015
 		if self.link_type == 'stupid_tasknote_hack':
 			return None
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
@@ -423,6 +461,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('status')
 	def _validate_status(self, key, value):
+		# 2016
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
@@ -498,23 +537,30 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.Thumbnail_mixin):
 	__tablename__ = 'TaskWork'
 
-	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
-	code      = sq.Column(sq.String(256), info={'no_events': True})
-	name      = sq.Column(sq.String(256), info={'no_events': True})
-	taskgroup_name = sq.Column(sq.String(255), info={'no_events': True})
-	date      = sq.Column(sq.Date, info={'no_events': True})
-	link_type = sq.Column(sq.String(16), info={'no_events': True})
-	asset_type = sq.Column(sq.String(64), info={'no_events': True})
-	username  = sq.Column(sq.String(256), info={'no_events': True})
-	step      = sq.Column(sq.String(32), info={'no_events': True})
-	hours     = sq.Column(sq.Float) # type: float # type: ignore
-	comment   = sq.Column(sq.Unicode(1024))
-	fm        = sq.Column(sq.Integer, info={'no_events': True})
-	status    = sq.Column(sq.String(32), info={'no_events': True})
-	groupname = sq.Column(sq.String(128), info={'no_events': True})
-	taskgroup_name = sq.Column(sq.String(256), info={'no_events': True})
-	_metadata = sq.Column(sq.Text) # TaskWork._metadata
-	## DELETE FROM eventlog where  entity_type='TaskWork'  and attribute_name IN ('_metadata', 'projectname', 'project_id', 'STATUS', 'taskgroup_id', 'task_id', 'user_id', '_metadata')
+	_column_config = {
+	    'docstrings': {
+
+	    },
+	    'default_all': True,
+		}
+	_column = lambda k, t, cnf=_column_config, **kwargs: _make_column(k, t, cnf, **kwargs)
+
+	#id              = _column('id',              sq.Integer,
+	#                          primary_key=True, no_events=True) # type: int
+	#code            = _column('code',            sq.String(256),  no_events=True)   # type: str
+	name            = _column('name',            sq.String(256),  no_events=True)   # type: str
+	taskgroup_name  = _column('taskgroup_name',  sq.String(255),  no_events=True)   # type: str
+	date            = _column('date',            sq.Date,         no_events=True)   # type: date
+	link_type       = _column('link_type',       sq.String(16),   no_events=True)   # type: str
+	asset_type      = _column('asset_type',      sq.String(64),   no_events=True)   # type: str
+	username        = _column('username',        sq.String(256),  no_events=True)   # type: str
+	step            = _column('step',            sq.String(32),   no_events=True)   # type: str
+	hours           = _column('hours',           sq.Float)                          # type: float
+	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
+	fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
+	status          = _column('status',          sq.String(32),  no_events=True)    # type: str
+	groupname       = _column('groupname',       sq.String(128), no_events=True)    # type: str
+	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:
@@ -646,3 +692,34 @@ for i in range2(1, 32):
 	# Ugly hack to be able to query against Sam's shitty schema in FileMaker
 	column = sq.Column('sheet_day %i' % i, DECIMAL(11, 2))
 	setattr(Work, 'sheet_day_%i'%i, column)
+
+
+
+"""
+import inspect
+from sqlalchemy.orm.attributes import InstrumentedAttribute
+
+def validate_columns_and_init(cls):
+    # Get all InstrumentedAttributes from the class
+    columns = [
+	    attr for attr, value in cls.__dict__.items()
+	    if isinstance(value, (InstrumentedAttribute, _DUMMY))
+	]
+
+    # Get arguments from the __init__ method
+    init_args = inspect.getargspec(cls.__init__).args
+    init_args.remove('self')  # Removing self from the arguments
+
+    # Check if there are any __init__ args that don't have a matching InstrumentedAttribute
+    for arg in init_args:
+        if arg not in columns:
+            print(f"Warning: Argument '{arg}' in __init__ doesn't have a matching column attribute.")
+
+    # Check if there are any InstrumentedAttribute attributes that aren't in the __init__ args
+    for column in columns:
+        if column not in init_args:
+            print(f"Warning: Column '{column}' doesn't have a matching argument in __init__.")
+
+# Test with your class
+validate_columns_and_init(Task)
+"""
