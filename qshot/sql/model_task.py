@@ -1,54 +1,27 @@
 from __future__ import division, absolute_import
-from qshot.qsix import basestring, unicode, long, map2, range2
+from qshot.qsix import basestring, range2
 
-
-__all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
-           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
-
-
-# -----------------------------------------------------------------------------
-import os, time, sys
+import os
 import datetime as dt
-import warnings
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
-from sqlalchemy import DECIMAL, Date, TIMESTAMP
-from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
-from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
+from sqlalchemy import DECIMAL
 
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
-import qshot.gui.tooltips as tooltips
-from qshot.lib.helpers import str_safe as _str_safe
-import qshot.lib.qpath as _qpath
-
-from qshot.entities.version.model import Version
-
-from . import config
-from .users_projects import Project, User
-from .users_projects import (
-        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
-        Software, SoftwareAssignment, Service, UserService, ProjectService
-    ) # type: ignore
-
-from .helpers import _capitalize as cap
-from .base import DeclarativeBase, Base, EntityBase
+from .base import DeclarativeBase, EntityBase
 from . import base as _b
 from . import events as _events
 from . import helpers as sqh
-from . import validators
-from .config import LAZYLOAD as _LAZYLOAD
-from .schema import SCHEMA
 
 if qshot.TYPE_CHECKING:
     import qshot.thumbnail
     import sqlalchemy.orm
     import sqlalchemy.exc
+
 _noevents = {'no_events': True}
+from .users_projects import User
 
 
 def _make_column(key, coltype, conf, no_events=False, **kwargs):
@@ -385,7 +358,10 @@ class Task(_b.EntityBase, DeclarativeBase,
 			# errors in QCLock. Need to clean this up later
 			link_type = 'Qore'
 
-		kwargs.update({k: v for k, v in locals().items() if k not in ('self', 'kwargs')})
+		kwargs.update({
+		    k: v for k, v in locals().items() if k not in ('self', 'kwargs', '__class__')
+		})
+		super(Task, self).__init__(**kwargs)
 
 
 	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
@@ -408,7 +384,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 				if isinstance(value, dict):
 					value = value['code']
 				elif hasattr(value, 'code'):
-					value = value.code
+					value = value.code # type: ignore
 				else:
 					raise TypeError('step - expected string')
 			value = value.lower()
@@ -453,6 +429,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@property
 	def entity(self):
 		# 2015
+		from .model import TASKABLE_ENTITIES
 		if self.link_type == 'stupid_tasknote_hack':
 			return None
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
