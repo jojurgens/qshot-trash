@@ -30,21 +30,27 @@ The following events are used:
                    at the moment is 37 million
 # Edit 2023-09-13: All time total 155, current number 36 million
 """
+# pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import unicode
 
 
 # 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
 
-import os, time
+import os
 import datetime as dt
 import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
-import qshot
 
+import qshot
 from . import _sqlalchemy_imports as sq
-from .base import DeclarativeBase, RequiredFieldMissing
+from .base import RequiredFieldMissing
 from .events_record import EventLog
+
+if qshot.TYPE_CHECKING:
+	from datetime import datetime, date # type: ignore
+	import sqlalchemy.event, sqlalchemy.orm.attributes, sqlalchemy.orm.session, sqlalchemy.orm.unitofwork
+	from qshot.sql.base import DeclarativeBase, Base, EntityBase
 
 if qshot.database_config().sqlite:
 	NO_EVENTS2 = True #not qshot.database_config().sqlite_events
@@ -57,7 +63,7 @@ _FORCE_PROJECT = False
 _FUCKING_USERNAME_HACKSHIT = ''
 _INSTALLED_EVENTS = False
 EVENTLOG_LOGGING = False
-CRAZY_LOGGING = EVENTLOG_LOGGING or False
+_logalot = EVENTLOG_LOGGING or False
 
 if EVENTLOG_LOGGING:
 	from qshot import loggers
@@ -84,11 +90,15 @@ def get_user2():
 	return username
 
 def _is_admin(username):
-	return username and (username.lower().startswith('qshot')
-                         or username.lower().startswith('qclean'))
+	return username and (
+		username.lower().startswith('qshot')
+		or username.lower().startswith('qclean')
+	)
 
-
-def before_update(mapper, connection, target):
+def before_update(mapper, # type: sqlalchemy.orm.mapper
+				  connection,  # type: sqlalchemy.engine.base.Connection
+				  target # type: DeclarativeBase | Base | EntityBase
+				  ):
 	"""
 	Receive an object instance before an UPDATE statement is emitted
 	corresponding to that instance.
@@ -100,46 +110,34 @@ def before_update(mapper, connection, target):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
 	"""
 	# object_session(instance).is_modified(instance, include_collections=False)
-	##if hasattr(target, 'created_by_str'):
-	##	username, user = get_user()
-	##	if not _is_admin(username):
-	##		if CRAZY_LOGGING:
-	##			log.nag('Set updated_by_str', classname='events')
-	##		target.updated_by_str = username
 
 	if target.__tablename__=='Task':
-		if CRAZY_LOGGING:
-			log.nag('Call Task._set_usernames', classname='events')
+		if _logalot: log.nag('Call Task._set_usernames', classname='events')
 		target._set_usernames('before_update')
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
-		log.nag('Call Task._set_usernames', classname='events')
+		if _logalot: log.nag('Call Task._set_usernames', classname='events')
 		set_count_notes(target)
 
 	if _COUNT_NOTES:
 		if hasattr(target, '__BEFORE_UPDATE__'):
 			#for func, args in target.__BEFORE_UPDATE__:
-			log.nag('__BEFORE_UPDATE__', classname='events')
+			if _logalot: log.nag('__BEFORE_UPDATE__', classname='events')
 			func, args = target.__BEFORE_UPDATE__
 			func(*args)
 			del(target.__BEFORE_UPDATE__)
 
-	##if not _is_admin(username):
-	##	if CRAZY_LOGGING:
-	##		log.nag2('Set target.updated_at', classname='events')
-	##	target.updated_at = dt.datetime.now()
-
 	if not os.getenv('DONT_SET_USER'):
 		username, user = get_user()
 		if not _is_admin(username):
-			##if CRAZY_LOGGING:
-			##	log.nag2('Set target.updated_at', classname='events')
+			##if _logalot: log.nag2('Set target.updated_at', classname='events')
 			#if hasattr(target, 'created_by_str'):
 			target.updated_at = dt.datetime.now()
 			target.updated_by_str = username
 
 
 def before_flush(session):
+	# type: (sqlalchemy.orm.session.Session) -> None
 	"""Execute before flush process has started.
 
 	:param session: The target :class:`.Session`.
@@ -152,13 +150,16 @@ def before_flush(session):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.before_flush
 	"""
 	@sqlalchemy.event.listens_for(session, 'before_flush')
-	def _flushed_away(session, flush_context, instances):
-		log.nag('', classname='events')
+	def _flushed_away(session,  # type: sqlalchemy.orm.session.Session
+	                  flush_context, # type: sqlalchemy.orm.unitofwork.UOWTransaction
+	                  instances
+	                  ):
 		session
 
-
-
-def before_insert(mapper, connection, target):
+def before_insert(mapper,
+				  connection,
+				  target # type: # type: DeclarativeBase | Base | EntityBase
+				  ):
 	"""
 	Receive an object instance before an INSERT statement is emitted
 	corresponding to that instance.
@@ -180,18 +181,10 @@ def before_insert(mapper, connection, target):
 	"""
 
 	if isinstance(target, EventLog):
-		"""
-		if target.project_id==1000\
-		   and target.attribute_name=='assets' \
-		   and target.ENTITY.__tablename__=='Shot'\
-		   and target.PARENT_ENTITY.__tablename__=='Asset':
-			# This SERIOUSLY belongs somewhere else, but I couldnt figure it out
-			set_puppet_count(target.ENTITY)
-		"""
 		return
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
-		log.nag('set_count_notes', classname='events')
+		if _logalot: log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
 
 	columnnames = target.__table__.columns
@@ -203,37 +196,15 @@ def before_insert(mapper, connection, target):
 	if not isinstance(target, qshot.sql.base.EntityBase):
 		return
 
-	# If ``project_id`` is not set on the target, and a project is required,
-	# ``RequiredFieldMissing`` is raised.
-# 2016-12-20:
-##	if 'project_id' in columnnames and not target.__tablename__=='Project'\
-##	   and not target.project \
-##	   and target._force_project and _FORCE_PROJECT:
-##		raise RequiredFieldMissing("%s: 'project' not set" % target)
+	# removed in QShot 4:
 	if target._force_project and _FORCE_PROJECT and not target.project \
 	   and target._force_project and _FORCE_PROJECT:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
 
 	if target.__tablename__=='Task':
-		log.nag('_set_usernames', classname='events')
+		if _logalot: log.nag('_set_usernames', classname='events')
 		target._set_usernames('before_insert')
-##		# todo: need this on all not_null columns
-##		if target.usernames is None:
-##			target.usernames = ''
-##			target._usernames_debug = 'before_insert 1'
-##		elif target.users==[] and target.usernames != '': # test 938328
-##			##if _RAISE_HELL:
-##			##	qshot.RAISE_HELL("target.usernames = ''")
-##			target.usernames = ''
-##			target._usernames_debug = 'before_insert 2'
-##		elif target.users:
-##			target.usernames = ','.join([x.shortname for x in target.users])
-##			target._usernames_debug = 'before_insert 3'
 
-##		if target.usernames is None:
-##			##if _RAISE_HELL:
-##			##	qshot.RAISE_HELL("target.usernames = ''")
-##			target.usernames = ''
 		if target.status is None:
 			##if _RAISE_HELL:
 			##	qshot.RAISE_HELL("target.status = ''")
@@ -242,17 +213,31 @@ def before_insert(mapper, connection, target):
 	if not target.created_at:
 		# __init__ won't be called if class inherits DeclarativeBase
 		#  BEFORE Base/EntityBase.
-		qshot.RAISE_HELL(('`created_at` not set. Most likely, `__init__` has'
-						  ' not been called on %s. Please check class inheritance order')
-						 % str(target.__class__).split("'")[1])
+		qshot.RAISE_HELL(
+		    '`created_at` not set. Most likely, `__init__` has'
+		    ' not been called on %s. Please check class inheritance order'
+			% str(target.__class__).split("'")[1]
+		)
 
 	if not NO_EVENTS2:
-		event = eventlog_entry(target, None, 'create', None, None)
+		eventlog_entry(
+			entity = target,
+			attribute_name = None,
+			event_type = 'create',
+			old_value = None,
+			new_value = None
+		)
 
 
-def set_(target, new_value, old_value, initiator):
+def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
+         new_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
+         old_value, # type str | bool | int | float | datetime | date # or ay other type supported by SqlAlchemy
+         initiator # type: sqlalchemy.orm.attributes.Event | sqlalchemy.orm.attributes.AttributeEvent
+         ):
+
 	"""
-	Receive a scalar set event.
+    Receive a scalar set event. This is called immediately when any attribute
+	is set on a record, but after any validators have been called.
 
 	Args:
 		target (table object): The object instance receiving the event.
@@ -276,16 +261,18 @@ def set_(target, new_value, old_value, initiator):
 	* **old_value** = ``None``
 	* **initiator** - ``initiator.key`` = *'code'*
 
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.set
+    https://docs.sqlalchemy.org/en/20/orm/events.html#sqlalchemy.orm.AttributeEvents.set
 	"""
-	from . import model as m
+
 	creating_new_record = target.id is None
 	key = initiator.key
 
 	if (qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='event'
 		and target.__tablename__ == 'Note'
 	    and target.linked_entity_type != 'Sequence'
-		and key == 'step'):
+		and key == 'step'
+		):
+		# Current default is validator
 		import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 		set_note_tasks.oh_my_god_what_a_mess(target, new_value)
 
@@ -295,13 +282,13 @@ def set_(target, new_value, old_value, initiator):
 		if target.__tablename__ == 'Note'\
 		   and key in ('closed','type'):
 			for t in target.tasks:
-				log.nag('_COUNT_NOTES - target.__BEFORE_UPDATE__', classname='events')
+				if _logalot: log.nag('_COUNT_NOTES - target.__BEFORE_UPDATE__', classname='events')
 				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
 
 	# --------------------------------------------------------------------------
-	# Check if we need, and/or are supposed to, create an Event record. Return if not
+	# Get out'a here if event logging is disabled
 	if NO_EVENTS2:
-		log.nag2('No set_ events', classname='events')
+		if _logalot: log.nag2('No set_ events', classname='events')
 		return new_value
 
 	# Don't store events for auditing attributes
@@ -315,7 +302,7 @@ def set_(target, new_value, old_value, initiator):
 	# Skip certain default values when creating new EvbentLog records
 	# TODO: Isn't this reduntant - info=no_events:true
 	if creating_new_record and key == 'retired':
-		log.nag2('Ignore default value - retired', classname='events')
+		if _logalot: log.nag2('Ignore default value - retired', classname='events')
 		return new_value
 
 	# --------------------------------------------------------------------------
@@ -323,7 +310,7 @@ def set_(target, new_value, old_value, initiator):
 	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
 		# Dont save event entries for pickletype.
 		# TODO: Do save, but maybe not the value?
-		log.nag2('Dont save events for PickleType', classname='events')
+		if _logalot: log.nag2('Dont save events for PickleType', classname='events')
 		return new_value
 
 # Apr 29, 2014
@@ -358,15 +345,22 @@ def set_(target, new_value, old_value, initiator):
 		# Apr 29, 2014 - dont generate event when value hasnt changed
 		# Apr 29, 2014 - todo: set obj.changed
 		# todo 2016-12: possible mismatches with datetime may register a new event even if the value hasn't changed
-		if CRAZY_LOGGING:
-			log.nag2("Value hasn't changed", classname='events')
+		if _logalot: log.nag2("Value hasn't changed")
 		return new_value
+
 	log.debug('Create Event: %s = %s > %s' % (key, old_value, new_value), classname='events')
-	event = eventlog_entry(target, key, 'update', old_value, new_value)
+	eventlog_entry(
+		entity = target,
+		attribute_name = key,
+		event_type = 'update',
+		old_value = old_value,
+		new_value = new_value
+	)
 	return new_value
 
 
 def after_commit(session):
+	# type: (sqlalchemy.orm.session.Session) -> None
 	"""
 	Execute after a commit has occurred. Note that this may not be per-flush
 	if a longer running transaction is ongoing.
@@ -378,7 +372,7 @@ def after_commit(session):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.after_commit
 	"""
 	if NO_EVENTS2:
-		log.nag2('NO_EVENTS2', classname='events')
+		if _logalot: log.nag2('NO_EVENTS2', classname='events')
 		return
 
 	def _set_ids_names(event, entity):
@@ -392,27 +386,28 @@ def after_commit(session):
 	pending_events = {}
 	# ``Session.new``: The set of all instances marked as 'new' within this ``Session``.
 	new_instances = [e for e in EventLog.session.new]
-	_dirty = EventLog.session.dirty
+	#_dirty = EventLog.session.dirty
 
 	got_events = False # deprecate this
 	for event_type in ('create', 'update', 'set_one2many',
 	                   'append_many2many', 'remove_many2many'):
-		pending_events[event_type] = [e for e in new_instances
-		                              if e.event_type==event_type]
+		[e.event_type for e in new_instances if e.event_type==event_type
+		]
+		pending_events[event_type] = [
+			e for e in new_instances if e.event_type==event_type
+		]
 		if pending_events[event_type]:
 			got_events = True # deprecate this
 
 	assert any([e!=[] for e in pending_events.values()]) == got_events  # deprecate this
 	if not any([e!=[] for e in pending_events.values()]):
-		log.nag2('No pending events', classname='events')
+		if _logalot: log.nag2('No pending events', classname='events')
 		return
-
 
 	for event in pending_events['create']:
 		if event.ENTITY.code:
 			""" # deprecated description, but keeping for reference until we refactor this
-			event.description = event.description.replace('ENTITY_NAME',
-			                                              event.ENTITY.code)
+			event.description = event.description.replace('ENTITY_NAME', event.ENTITY.code)
 			"""
 		_set_ids_names(event, event.ENTITY)
 
@@ -477,10 +472,14 @@ def write_cache(events):
 				return True
 
 
-def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
+def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
+                   attribute_name, # type str
+                   event_type, # type: str
+                   old_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
+                   new_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
+                   ):
 	eventlog_key = unicode(
-		'%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s'
-		% locals()
+		'{event_type} {entity}.{attribute_name}: {old_value} > {new_value}'.format(**locals())
 	)
 	# todo: only save latest edit when doing multiple on one attr
 	if new_value in (None, '') and old_value in (None, ''):
@@ -503,21 +502,14 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
 	if isinstance(old_value, str) and not qshot._PY3:
 		old_value = unicode(old_value, 'latin1')
 
-	projectname = getattr(entity, 'projectname', None)
-	if projectname:
-		ent_name = '%s/%s' % (projectname, entity.code)
-	else:
-		ent_name = entity.code
-
 	args = dict(
 		created_at = dt.datetime.now(),
-	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 		user = username,
 		event_type = event_type,
 		entity_type = entity_type,
 		entity_name = entity.code[:127] if entity.code else '',
 		entity_id = entity.id,
-		projectname = projectname,
+	    projectname = getattr(entity, 'projectname', None),
 	    project_id = getattr(entity, 'project_id', None),
 		attribute_name = attribute_name,
 		old_value = old_value,
@@ -525,6 +517,12 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
 	)
 
 	event =  EventLog(**args)
+
+	# For records that are being inserted, we won't be able to add its id to the
+	# corresponding records until the record has been committed. Store the actual entity
+	# this event refers to on the EventLog instance, so that after_commit() can add the
+	# id when needed
+	# committed ()
 	event.ENTITY = entity
 	event.add_to_session()
 
@@ -557,11 +555,11 @@ class ChildrenAttributeExtension(AttributeExtension):
 		raise Exception('nah')
 
 	def set(self, state, child, oldchild, initiator):
-		log.nag('', classname='events')
+		if _logalot: log.nag('', classname='events')
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def make_event(self, what, state, child, oldchild, initiator):
-		log.nag('', classname='events')
+		if _logalot: log.nag('', classname='events')
 		hello = []
 		if NO_EVENTS2:
 			return child
@@ -576,6 +574,8 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		username, user = get_user()
 
+		"""
+		# @2023-04-10 deprecating description
 		if child is None:
 			description1 = (u"%(username)s unlinked %(parent)s.%(key)s "
 						    "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
@@ -588,6 +588,8 @@ class ChildrenAttributeExtension(AttributeExtension):
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
 						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(2)
+		"""
+
 
 		args1 = dict(
 			created_at = dt.datetime.now(),
@@ -599,7 +601,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 			#entity_id = parent.id,
 			#projectname = getattr(parent, 'projectname', None),
 			attribute_name = back_populates,
-		    # todo: restore; pickle meta
 			#old_value = 'old_value',
 			#new_value = str(child),
 			#meta = unicode(meta)
@@ -694,15 +695,15 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 	active_history = False
 
 	def append(self, state, child, initiator):
-		log.nag('', classname='events')
+		if _logalot: log.nag('', classname='events')
 		return self.make_event('append', state, child, None, initiator)
 
 	def set(self, state, child, oldchild, initiator):
-		log.nag('', classname='events')
+		if _logalot: log.nag('', classname='events')
 		return self.make_event('set', state, child, oldchild, initiator)
 
 	def remove(self, state, child, initiator):
-		log.nag('', classname='events')
+		if _logalot: log.nag('', classname='events')
 		parent = state.obj()
 		return self.make_event('remove', state, child, None, initiator)
 
@@ -751,14 +752,13 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			description = (u"%(username)s linked %%(parent)s.%(key)s "
 						    "and %%(child)s.%(back_populates)s") % locals()
 		"""
-		args1 = dict(
-			created_at = dt.datetime.now(),
-			user = user,
-			event_type = what+'_many2many',
-			entity_type = child.__tablename__,
-			#entity_id = child,
-			attribute_name = key
-		)
+		args1 = {
+			'created_at':     dt.datetime.now(),
+			'user':           user,
+			'event_type':     what + '_many2many',
+			'entity_type':    child.__tablename__,
+			'attribute_name': key,
+		}
 # Apr 29, 2014
 ##		EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
 ##		prinxt description[0] % description[1]
@@ -805,9 +805,31 @@ def _append(target, value, initiator):
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.AttributeEvents.append
 	"""
-	log.nag('', classname='events')
+	if _logalot: log.nag('', classname='events')
 	target
 
+
+'''
+def before_flush(session):
+	# type: (sqlalchemy.orm.session.Session) -> None
+	"""Execute before flush process has started.
+
+	:param session: The target :class:`.Session`.
+	:param flush_context: Internal :class:`.UOWTransaction` object
+	 which handles the details of the flush.
+	:param instances: Usually ``None``, this is the collection of
+	 objects which can be passed to the :meth:`.Session.flush` method
+	 (note this usage is deprecated).
+
+	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.before_flush
+	"""
+	@sqlalchemy.event.listens_for(session, 'before_flush')
+	def _flushed_away(session,  # type: sqlalchemy.orm.session.Session
+	                  flush_context, # type: sqlalchemy.orm.unitofwork.UOWTransaction
+	                  instances
+	                  ):
+		session
+'''
 
 def set_count_notes(target):
 	log.debug('', classname='events')
@@ -817,7 +839,10 @@ def set_count_notes(target):
 	del(target.__TASK__CHANGED_NOTES__)
 
 
-def _install_event(target, event_name, fn):
+def _install_event(session, # type: sqlalchemy.orm.session.Session
+				   event_name,  # type: str
+				   fn # type: function
+				   ):
 	"""Define events for object attributes.
 
     Listeners have the option to return a possibly modified version
@@ -843,9 +868,10 @@ def _install_event(target, event_name, fn):
 	sqlalchemy.orm.events.SessionEvents.before_flush # wing shortcut
 
 	if event_name=='before_flush':
-		before_flush(target)
+		#before_flush(session)
+		pass
 	else:
-		sqlalchemy.event.listen(target, event_name, fn)
+		sqlalchemy.event.listen(session, event_name, fn)
 
 
 def _install_table_events(TABLES):
