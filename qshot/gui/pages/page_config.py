@@ -1,5 +1,6 @@
 import types
 import qshot
+from qshot.qsix import basestring
 from qshot import constants as c
 import qshot.sql.model
 import qshot.config
@@ -93,9 +94,11 @@ subtabs_work = []
 
 CONFIGS = {}
 for _k, _v in globals().copy().items():
-	if (not _k.startswith('_')
+	if (
+		not _k.startswith('_')
 		and not isinstance(_v, types.ModuleType)
-		and _k not in ('absolute_import', )):
+		and _k not in ('absolute_import', 'basestring')
+	):
 		CONFIGS[_k] = _v
 CONFIGS['HAS_NOTES'] = has_notes
 
@@ -278,11 +281,13 @@ class PageConfig(qshot.sdict):
 class DefaultPageConfig(qshot.sdict):
 	def __init__(self,
 				 has_sidebar       = False,
-				 side_tabs         = None,
+				 side_tabs         = None, # type: Optional[list]
 				 has_right_sidebar = False,
 				 sidebar_width     = 300,
 				 auto_load         = False,
-				 rightTabs2023     = None
+				 rightTabs2023     = None, # type: Optional[list[tuple(str, dict)]]
+				 mainTabs2023      = None, # type: Optional[list[dict]]
+				 addDataPanel      = False
 				 ):
 		self.has_sidebar       = has_sidebar
 		self.has_right_sidebar = has_right_sidebar
@@ -290,6 +295,40 @@ class DefaultPageConfig(qshot.sdict):
 		self.auto_load         = auto_load
 		self.rightTabs2023     = rightTabs2023 or []
 		self.side_tabs         = side_tabs or []
+		self.mainTabs2023      = mainTabs2023 or []
+
+		if mainTabs2023:
+			if not isinstance(mainTabs2023, (tuple, list)):
+				raise qshot.ArgumentError('mainTabs2023 wrong format')
+			if not all([isinstance(x, dict) for x in mainTabs2023]):
+				raise qshot.ArgumentError('mainTabs2023 wrong format')
+
+		if rightTabs2023:
+			if not isinstance(rightTabs2023, (tuple, list)):
+				raise qshot.ArgumentError('rightTabs2023 wrong format')
+			for x in rightTabs2023:
+				if (
+					not len(x) == 2
+					and not isinstance(x[0], basestring)
+					and not isinstance(x[1], dict)
+				):
+					raise qshot.ArgumentError('rightTabs2023 wrong format')
+
+		if addDataPanel:
+			from qshot.gui.form import datatree
+			dataPanelConf = (
+					'Data',
+					{
+						'class': datatree.DataTreeWidget,
+						'code': 'datatree',
+						'name': 'Data',
+						'icon': "qicons.actions.edit_document",
+					}
+				)
+			if isinstance(addDataPanel, int):
+				self.rightTabs2023.insert(addDataPanel, dataPanelConf)
+			else:
+				self.rightTabs2023.append(dataPanelConf)
 
 
 ##
