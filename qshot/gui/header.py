@@ -573,9 +573,8 @@ class ProjectNavBar(object):
 		def _projectSelected(self, project, icon):
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
-	def __init__(self,
-				 header # type: qshot.gui.header.Header
-				 ):
+	def __init__(self, header):
+		# type: (qshot.gui.header.Header) -> None
 		self._header = header
 		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
 
@@ -713,7 +712,7 @@ class ProjectNavBar(object):
 
 	def contextMenuEvent(self, entity_type, event, button):
 		if _STUPID_CSS_CRAP:
-			self._stupidStyleSheetFix()
+			FucCSS()
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
 
@@ -747,14 +746,7 @@ class ProjectNavBar(object):
 			ui.widget.setFixedHeight(100)
 			self._mainWindow.setUpdatesEnabled(True)
 
-	if _STUPID_CSS_CRAP:
-		def _stupidStyleSheetFix(self):
-			import qshot.gui.header as hore
-			reload(hore)
-			hore.FucCSS(self)
-
 def FucCSS(self):
-	reload(qtstyle.STYLESHEET)
 	headerStyle = qtstyle.STYLESHEET.headerStyle
 
 	##for butt in self._mainHeaderButtons.values():

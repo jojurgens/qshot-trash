@@ -1,4 +1,5 @@
 import qshot
+from qshot.qsix import unicode
 from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -10,6 +11,8 @@ from . import value_widget_getters
 LOG = loggers.getLogger(__name__)
 
 SAVE_ROLE = Qt.UserRole + 1
+if qshot.TYPE_CHECKING:
+	from qshot.qgrid import TreeView, ListView, Column
 
 class ValueWidgetBase(object):
 
@@ -184,31 +187,46 @@ class SimpleCellValueMenu(QtGui.QMenu):
 	REFACTOR_MENUS_2022 = True
 	signal_command = QtCore.pyqtSignal(str, dict)
 
-	def __init__(self, parent, column, entities, values,
-	             addNew=False, addNewLabel='Add...', **kwargs):
+	def __init__(self,
+				 parent, # type: TreeView | ListView | QtGui.QWidget
+				 columnConfig, # type: Column
+				 entities, # type: list[dict]
+				 values, # type: list # callable
+				 addNew = False,
+				 addNewLabel = 'Add...',
+				 **swallow
+				 ):
 		super(SimpleCellValueMenu, self).__init__(parent)
-		self._column = column
+		self._columnConfig = columnConfig
 		self._entities = entities
 		self._addNewLabel = addNewLabel
 
 		for val in values:
-			qth.makeAction(self, val['code'],
-						   lambda x, v=val['code']: self.emitSave(v),
-						   icon = val['icon'])
+			if isinstance(val, dict):
+				val = val['code']
+				icon = val.get('icon')
+			else:
+				icon = None
+			qth.makeAction(
+				self, unicode(val),
+				lambda x, v=val: self.emitSave(v),
+				icon = icon
+			)
 
 		self.addSeparator()
 		if addNew:
 			qth.makeAction(self, addNewLabel, self.addValue)
 
 	def addValue(self):
-		text, ok = QtGui.QInputDialog.getText(self, self._addNewLabel,
-											  'Enter text:')
+		text, ok = QtGui.QInputDialog.getText(
+			self, self._addNewLabel, 'Enter text:'
+		)
 		if ok:
 			self.emitSave(text)
 
 	def emitSave(self, value):
 		args = {
-			'colname': self._column.code,
+			'colname': self._columnConfig.code,
 			'ids': [e['id'] for e in self._entities],
 			'value': value
 		}

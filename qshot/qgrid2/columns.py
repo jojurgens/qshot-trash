@@ -699,7 +699,7 @@ class Column(DictMixin):
 	# Undocumented:
 	# cellContextMenu_args customColumn dataGetter dataSetter delegate forceVisible
 	# showMenuOnSingleClick showTooltip toolTipSetter2019 tooltip validateColumn
-	# visible yet_another_color_config
+	# visible yet_another_color_config showMenuOnSingleClickWhenMultipleSelected
 
 	_emptyPlaceholder = {
 			'value': '',

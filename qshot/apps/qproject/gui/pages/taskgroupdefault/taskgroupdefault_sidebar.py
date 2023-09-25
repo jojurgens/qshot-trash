@@ -1,12 +1,11 @@
-from qshot.qsix import basestring
-from qshot import odict, loggers, api
-import qshot.config.tasks as config_tasks
+from qshot.qsix import basestring, unicode
+from qshot import odict, loggers
+from qshot.qt import QtGui, QtCore
+import qshot.sql.model as m
+import sqlalchemy as sqa
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
 
 
 class SideBar(sidebar.SideBar):
@@ -27,9 +26,16 @@ class SideBar(sidebar.SideBar):
 		bx18['category'] = {
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Category',
-			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['category'], **xx),
+			'dataGetter': self._categorySetter,
 		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 400
+		    'maximumHeight': 200
+		}
+		bx18['version'] = {
+		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxTitle': 'Version',
+			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['version'], **xx),
+		    'boxSuper': 'ListFilterBox',
+		    'maximumHeight': 80
 		}
 
 		bx18['qshot_type'] = {
@@ -37,9 +43,26 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Qshot Type',
 			'dataGetter': lambda **xx: funky_sqla_select('TaskGroupDefault', ['qshot_type'], **xx),
 		    'boxSuper': 'ListFilterBox',
-		    'maximumHeight': 200
+		    'maximumHeight': 50
 		}
+
 		return bx18
+
+	def _categorySetter(self, *x):
+		data = funky_sqla_select('TaskGroupDefault', ['category'])
+		default = [
+			{'code': '43 ANIMASJON'},
+			{'code': '45 STOPMOTION'},
+			{'code': '46 ANIMASJON'},
+			{'code': '666 QVISTEN CUSTOM'},
+			{'code': ''}
+		]
+		result = default[:]
+		result.extend([x for x in data if x not in default])
+
+		for x in result:
+			x['code'] = ' '.join([y.capitalize() for y in x['code'].split(' ')])
+		return result
 
 	def _afterSideBarBuild(self):
 		self.populateBoxes()
@@ -56,11 +79,6 @@ class SideBar(sidebar.SideBar):
 		self.getterArgs = getterArgs
 
 
-from qshot.qt import QtGui, QtCore
-import qshot.icons2 as qicons
-import qshot.apps.qclock.gui.activity_panel.listwidgets as qclock_listwidgets
-import qshot.sql.model as m
-import sqlalchemy as sqa
 
 # feeble refactor attempt. this will have to wait...
 
@@ -71,11 +89,11 @@ def funky_sqla_select(table='TaskGroup', columns=None, **filters):
 	columns = columns or ['id', 'projectname']
 	select_columns = [getattr(table, col) for col in columns]
 
-	query = (sqa.select(select_columns)
-			           .group_by(select_columns[0]))
+	query = sqa.select(select_columns)\
+		       .group_by(select_columns[0])
 
 	for filter_column, value in filters.items():
-		filter_column = getattr(m.Role, filter_column)
+		filter_column = getattr(table, filter_column)
 		query = query.where(filter_column==value)
 
 	resultproxy = table.session.execute(query)
@@ -86,25 +104,7 @@ def funky_sqla_select(table='TaskGroup', columns=None, **filters):
 		print(row)
 		if value is None:
 			continue
-		entry = {'code': value}
-		if columns==['projectname']:
-			projectname = value
-			icon = None
-
-			project = api.ProjectCache.get(projectname, None)
-			icon = api.project.get_project_icon(project)
-
-			if not icon:
-				if 'kardemomme' in projectname.lower():
-					icon = api.project.get_project_icon({'code': 'kardemommeby'})
-				elif 'kutoppen' in projectname.lower():
-					icon = api.project.get_project_icon({'code': 'kutoppen'})
-				elif 'aukrust' in projectname.lower():
-					icon = api.project.get_project_icon({'code': 'aukrust'})
-				else:
-					icon = qicons.shotgun.Project
-			if icon:
-				entry['icon'] = icon.QIcon
+		entry = {'code': unicode(value)}
 		result.append(entry)
 	return result
 
@@ -131,12 +131,7 @@ class MiscBox(sidebar_box2.Box2):
 			self.w_number.funkyTextEditDone.connect(self.onChanged)
 			self.mainLayout.addWidget(self.w_number)
 
-			self.w_version = qtw.CheckBox('Version 2 Only',
-										  clicked=self.onChanged)
-			#self.w_important = qtw.CheckBox('Main Only',
-			#							  clicked=self.onChanged)
-			self.w_used = qtw.CheckBox('Only Show Used',
-									   clicked=self.onChanged)
+			self.w_used = qtw.CheckBox('Only Show Used', clicked=self.onChanged)
 
 
 	def onChanged(self, *x):
@@ -150,10 +145,6 @@ class MiscBox(sidebar_box2.Box2):
 			values['name'] = self.w_name.text()
 		if self.w_number.text():
 			values['number'] = self.w_number.text()
-		#if self.w_important.isChecked():
-		#	values['important'] = True
-		if self.w_version.isChecked():
-			values['version'] = True
 		if self.w_used.isChecked():
 			values['used'] = True
 		return values
@@ -182,12 +173,11 @@ class MiscBox(sidebar_box2.Box2):
 	def hasFilters(self):
 		return self.getGuiValues() != {}
 
-	def clearSelection(self, *x):
+	def clearSelection(self, *x, **xx):
 		self.blockSignals(True)
 		self.w_name.setText('')
-		self.w_numbers.setText('')
-		self.w_important.setChecked(False)
-		self.w_version.setChecked(False)
+		self.w_number.setText('')
+		self.w_used.setChecked(False)
 		self.blockSignals(False)
 		self._emitSignal(force=True)
 
@@ -197,5 +187,5 @@ class MiscBox(sidebar_box2.Box2):
 			return
 		if hasattr(self, '_blockingSignal'):
 			return
-		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
+		self.signal_box_is_dirty.emit(self.getCondition() != {})
 		self.signal_box_changed_2015.emit()

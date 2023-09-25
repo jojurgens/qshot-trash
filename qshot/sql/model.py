@@ -102,7 +102,7 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
 	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
-	retired           = sq.Column(sq.Boolean,         default=0)
+	retired           = sq.Column(sq.Boolean,         default=False)
 	job_ad            = sq.Column(sq.Unicode(859) ,   default=u'',  doc='We currently have these positions available')
 	category          = sq.Column(sq.Unicode(128) ,   default=u'')
 	interest          = sq.Column(sq.Unicode(128) ,   default=u'')
@@ -142,10 +142,12 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	__str__ = __repr__
 
 # ==============================================================================
-
+# from . import model_mixins
+# model_mixins._AssetMixin,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
-            _b.Thumbnail_mixin):
+            _b.Thumbnail_mixin
+            ):
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -161,7 +163,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	technique   = sq.Column(sq.String(32),
 		                    doc='3d, 3d rig, stop motion, etc')
 	status      = sq.Column(sq.String(16), default='')
-	description = sq.Column(sq.Unicode(1000))
+	description = sq.Column(sq.Unicode(1000)) # type: str
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
@@ -202,6 +204,21 @@ class Asset(_b.EntityBase, DeclarativeBase,
 			if self.path_root:
 				value = value.replace(self.path_root,'')
 		return value
+
+	# auto completion helpers:
+	@classmethod
+	def find(cls, *filters, **kwargs):
+		# type: (list, dict) -> Asset
+		return Base.find(cls, *filters, **kwargs)
+	@classmethod
+	def find_by(cls, *filters, **kwargs):
+		# type: (list, dict) -> Asset
+		return Base.find_one(cls, *filters, **kwargs)
+	@classmethod
+	def find_one(cls, *filters, **kwargs):
+		# type: (list, dict) -> Asset
+		return Base.find_one(cls, *filters, **kwargs)
+
 
 # =============================================================================
 
@@ -1370,16 +1387,15 @@ if not TASK_REFACTOR:
 		taskwork               = []                                                # type: list[TaskWork]
 		taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
-		def __repr__(self, columns=None):
-			return (
-				"{cls}(code='{code}', id={id}, tb={tb})"
-				.format(
-				    cls=self.__class__.__name__,
-				    code=(self.code or '').encode(errors='replace'),
-				    id=self.id,
-				    tb=self.tb,
-				)
-			)
+	def __repr__(self, columns=None):
+		return (
+		    "TaskGroup(code='{code}', id={id}".format(
+		        code = (
+		            self.code or '' if qshot._PY3
+		            else (self.code or '').encode(errors='replace')
+		        ),
+		        id = self.id
+		    ))
 		__str__ = __repr__
 
 
@@ -2427,7 +2443,7 @@ class GitLog(Base, DeclarativeBase):
 	id          = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	repo        = sq.Column(sq.String(16))
 	code        = sq.Column(sq.String(256))
-	retired	    = sq.Column(sq.Boolean, default=0)
+	retired	    = sq.Column(sq.Boolean, default=False)
 	sha         = sq.Column(sq.String(256))
 	author      = sq.Column(sq.String(64))
 	date        = sq.Column(sq.DateTime)
@@ -2461,7 +2477,7 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	column_name = sq.Column(sq.String(64))
 	datatype    = sq.Column(sq.String(64))
 	values      = sq.Column(sq.Text)
-	retired     = sq.Column(sq.Boolean)
+	retired     = sq.Column(sq.Boolean, default=False)
 
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):

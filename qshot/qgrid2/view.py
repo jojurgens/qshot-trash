@@ -208,13 +208,13 @@ class _DragDropMixin(QtCore.QObject):
 		# Activate editor immediately if clicking with left button and
 		# `singleClick` is True on clicked column
 		if event.button() == Qt.LeftButton and indexAt.isValid():
-			item = indexAt.internalPointer()
-			if item and not item.isGroupingRow:
-				colConfig = item.columnConfig(indexAt)
-				if colConfig.code == 'PLACEHOLDER':
-					colConfig = item.columnConfig(indexAt)
+			columnConfig = itemAt.columnConfig(indexAt)
+			if itemAt and not itemAt.isGroupingRow:
+				if columnConfig.get('showMenuOnSingleClickWhenMultipleSelected'):
+					self.contextMenu(None)
+				if columnConfig.code == 'PLACEHOLDER':
 					raise TypeError('placeholder')
-				elif colConfig.singleClick:
+				elif columnConfig.singleClick:
 					self.edit(indexAt)
 
 		# Emit mousePressed *after* super().mousePressEvent has been called
@@ -1325,13 +1325,21 @@ class _ViewBase(_DragDropMixin):
 						):
 						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
+					# stupid debugging:
+					if qshot.TYPE_CHECKING:
+						# navigation helpers
+						from qshot.gui.widgets.value_widgets2 import SimpleCellValueMenu # type: ignore
+					if str(menuClass) not in (
+						"<class 'qshot.gui.widgets.value_widgets2.SimpleCellValueMenu'>",
+						):
+						qshot.RAISE_HELL('Splendid!')
+
 					menu = menuClass(
 						parent = self,
 						columnConfig = first.kolumnConfig,
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-
 			else:
 				try:
 					menu = menuClass(self)

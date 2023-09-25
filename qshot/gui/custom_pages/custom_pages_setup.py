@@ -112,13 +112,11 @@ class QProjectPagesMenu(CustomPagesMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self._header = header
 		if what=='services':
-			for k in ('Service', 'ProjectService', 'UserService'):
-				qth.makeAction(self, k+'s',
-				               lambda x, k=k: self._setPageHack(k, None))
+			for k in ('Service', 'ProjectService', 'UserService', 'ProjectCost'):
+				qth.makeAction(self, k + 's', lambda x, k=k: self._setPageHack(k, None))
 		else:
 			for k in ('Department', 'Role', 'Client'):
-				qth.makeAction(self, k+'s',
-				               lambda x, k=k: self._setPageHack(k, None))
+				qth.makeAction(self, k + 's', lambda x, k=k: self._setPageHack(k, None))
 
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 

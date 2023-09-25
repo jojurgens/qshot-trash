@@ -51,7 +51,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	             listGetter = None,
 	             listWidth = None,
 	             whatsThisThing = ''
-				 ):
+	             ):
 		assert parent is not None
 		if TIMING:
 			tm = time.time()
