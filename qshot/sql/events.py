@@ -40,7 +40,7 @@ from qshot.qsix import unicode
 
 import os
 import datetime as dt
-import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
+import sqlalchemy, sqlalchemy.orm, sqlalchemy.orm.base, sqlalchemy.util.langhelpers
 
 import qshot
 from . import _sqlalchemy_imports as sq
@@ -59,7 +59,6 @@ else:
 
 _COUNT_NOTES = False
 _RAISE_HELL = True
-_FORCE_PROJECT = False
 _FUCKING_USERNAME_HACKSHIT = ''
 _INSTALLED_EVENTS = False
 EVENTLOG_LOGGING = False
@@ -135,27 +134,6 @@ def before_update(mapper, # type: sqlalchemy.orm.mapper
 			target.updated_at = dt.datetime.now()
 			target.updated_by_str = username
 
-
-def before_flush(session):
-	# type: (sqlalchemy.orm.session.Session) -> None
-	"""Execute before flush process has started.
-
-	:param session: The target :class:`.Session`.
-	:param flush_context: Internal :class:`.UOWTransaction` object
-	 which handles the details of the flush.
-	:param instances: Usually ``None``, this is the collection of
-	 objects which can be passed to the :meth:`.Session.flush` method
-	 (note this usage is deprecated).
-
-	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.SessionEvents.before_flush
-	"""
-	@sqlalchemy.event.listens_for(session, 'before_flush')
-	def _flushed_away(session,  # type: sqlalchemy.orm.session.Session
-	                  flush_context, # type: sqlalchemy.orm.unitofwork.UOWTransaction
-	                  instances
-	                  ):
-		session
-
 def before_insert(mapper,
 				  connection,
 				  target # type: # type: DeclarativeBase | Base | EntityBase
@@ -179,35 +157,32 @@ def before_insert(mapper,
 
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_insert
 	"""
-
 	if isinstance(target, EventLog):
+		# Don't save events for EventLog
 		return
-
+	if not isinstance(target, qshot.sql.base.EntityBase):
+		qshot.RAISE_HELL('what up')
+		return
+	"""
+	# this is added by AttributeExtension_ManyToMany.make_event, so dead at the moment
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		if _logalot: log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
-
+	"""
 	columnnames = target.__table__.columns
 
-	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
+	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised
 	if 'code' in columnnames and not target.code:
 		# make config option?: and getattr(conf, '_require_code', True)
 		raise RequiredFieldMissing("%s: 'code' not set" % target)
-	if not isinstance(target, qshot.sql.base.EntityBase):
-		return
-
-	# removed in QShot 4:
-	if target._force_project and _FORCE_PROJECT and not target.project \
-	   and target._force_project and _FORCE_PROJECT:
-		raise RequiredFieldMissing("%s: 'project' not set" % target)
 
 	if target.__tablename__=='Task':
 		if _logalot: log.nag('_set_usernames', classname='events')
 		target._set_usernames('before_insert')
 
 		if target.status is None:
-			##if _RAISE_HELL:
-			##	qshot.RAISE_HELL("target.status = ''")
+			if _RAISE_HELL:
+				qshot.RAISE_HELL("target.status = ''")
 			target.status = ''
 
 	if not target.created_at:
@@ -239,51 +214,53 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
     Receive a scalar set event. This is called immediately when any attribute
 	is set on a record, but after any validators have been called.
 
-	Args:
-		target (table object): The object instance receiving the event.
-		new_value (mixed): The value being set.
-		old_value (mixed): The previous value being replaced.
-		initiator (object): An instance of :class:`sqlalchemy.orm.attributes.Event`.
-			In the current implementation, we only use ``initiator.key``, which
-			represents the column name.
+    Args:
+        target (table object): The object instance receiving the event.
+        new_value (mixed): The value being set.
+        old_value (mixed): The previous value being replaced.
+        initiator (object): An instance of :class:`sqlalchemy.orm.attributes.Event`.
+            In the current implementation, we only use ``initiator.key``, which
+            represents the column name.
 
-	Returns: The given value, or a new effective value.
+    Returns: The given value, or a new effective value.
 
-	----------------------------------------------------------------------------
+    ----------------------------------------------------------------------------
 
-	shot = Shot('test')
-	shot.add_to_session()
-	shot.commit()
+    shot = Shot('test')
+    shot.add_to_session()
+    shot.commit()
 
-	# In the above example, the following values will be passed to ``set``
-	* **target** = ``Shot(code='None', id=None``
-	* **new_value** = *'test'*
-	* **old_value** = ``None``
-	* **initiator** - ``initiator.key`` = *'code'*
+    # In the above example, the following values will be passed to ``set``
+    * **target** = ``Shot(code='None', id=None``
+    * **new_value** = *'test'*
+    * **old_value** = ``None``
+    * **initiator** - ``initiator.key`` = *'code'*
 
     https://docs.sqlalchemy.org/en/20/orm/events.html#sqlalchemy.orm.AttributeEvents.set
-	"""
+    """
+	if 0:
+		# Notes are linked to tasks by Note._validate_step(); while count notes is
+		# done by a maintenance script. This is all waiting for an agressive
+		# refactor, but keeping this here as a reminder
+		if (qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='event'
+			and target.__tablename__ == 'Note'
+			and target.linked_entity_type != 'Sequence'
+			and key == 'step'
+			):
+			# Current default is validator
+			qshot.RAISE_HELL("AUTO_LINK_NOTE_TASKS == 'event'")
+			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
+			set_note_tasks.oh_my_god_what_a_mess(target, new_value)
 
-	creating_new_record = target.id is None
-	key = initiator.key
-
-	if (qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='event'
-		and target.__tablename__ == 'Note'
-	    and target.linked_entity_type != 'Sequence'
-		and key == 'step'
-		):
-		# Current default is validator
-		import qshot.sql._maintenance.set_note_tasks as set_note_tasks
-		set_note_tasks.oh_my_god_what_a_mess(target, new_value)
-
-	if _COUNT_NOTES:
-		# Do this regardless of whether NO_EVENTS2 is True
-		# Todo: Check if this actually has any effect when events are off
-		if target.__tablename__ == 'Note'\
-		   and key in ('closed','type'):
-			for t in target.tasks:
-				if _logalot: log.nag('_COUNT_NOTES - target.__BEFORE_UPDATE__', classname='events')
-				target.__BEFORE_UPDATE__ = (set_count_notes, [t])
+		if _COUNT_NOTES:
+			# Do this regardless of whether NO_EVENTS2 is True
+			# Todo: Check if this actually has any effect when events are off
+			if target.__tablename__ == 'Note'\
+			   and key in ('closed','type'):
+				qshot.RAISE_HELL("Count notes")
+				for t in target.tasks:   # type: ignore # reportGeneralTypeIssues
+					if _logalot: log.nag('_COUNT_NOTES - target.__BEFORE_UPDATE__', classname='events')
+					target.__BEFORE_UPDATE__ = (set_count_notes, [t])  # type: ignore # reportGeneralTypeIssues
 
 	# --------------------------------------------------------------------------
 	# Get out'a here if event logging is disabled
@@ -291,64 +268,65 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
 		if _logalot: log.nag2('No set_ events', classname='events')
 		return new_value
 
-	# Don't store events for auditing attributes
-	# TODO: Why is set_() called on these? They alread have no_events=True
-	if key in ('created_by', 'created_at', 'created_by_str', 'id',
-	           'updated_by', 'updated_by_str', 'updated_at', 'retired'):
-		#qshot.RAISE_HELL('auditing attributes')
-		log.warn('Trying to create event on auditing column %s' % key)
-		return
+	key = initiator.key
+	if old_value is sqlalchemy.orm.base.NO_VALUE:
+		old_value = None
+	elif old_value.__class__.__name__== 'symbol': # huh?
+		qshot.RAISE_HELL('Old value is <symbol>')
+		old_value = None
 
-	# Skip certain default values when creating new EvbentLog records
-	# TODO: Isn't this reduntant - info=no_events:true
-	if creating_new_record and key == 'retired':
-		if _logalot: log.nag2('Ignore default value - retired', classname='events')
+	# Don't store events for auditing attributes
+	if old_value is None and key in (
+		'created_by', 'created_at', 'created_by_str', 'id', 'retired'
+		):
+		# Most of the time, these attributes are defined on EntityBase and already
+		# have no_events=True, so we never make it here. But it may be missing from
+		# tables that only inherit from DeclarativeBase or Base
+		return new_value
+	elif key in ('updated_by', 'updated_by_str', 'updated_at'): # Never eany events on these columns
 		return new_value
 
+	if new_value is None and target.__tablename__=='Task' and key in ('usernames', 'status'):
+		qshot.RAISE_HELL('bah')
+		new_value = ''
 	# --------------------------------------------------------------------------
-	columnn_property = sq.orm.class_mapper(target.__class__).get_property(key)
-	if columnn_property.columns[0].type.__class__.__name__ == 'PickleType':
+	columns = sq.orm.class_mapper(target.__class__).get_property(key).columns
+	if columns[0].type.__class__.__name__ == 'PickleType':
 		# Dont save event entries for pickletype.
 		# TODO: Do save, but maybe not the value?
-		if _logalot: log.nag2('Dont save events for PickleType', classname='events')
+		log.nag2('Dont save events for PickleType')
 		return new_value
 
-# Apr 29, 2014
-##	if isinstance(target, m.Task):
-##		if key=='asset_id':
-##			target.link_type = (None,'Asset')[new_value is not None]
-##		elif key=='shot_id':
-##			target.link_type = (None,'Shot')[new_value is not None]
-
-	if new_value is None:
-		# why are we doing this.
-		if target.__tablename__=='Task':
-			if key in ('usernames', 'status'):
-				new_value = ''
-			##if _RAISE_HELL:
-			##	qshot.RAISE_HELL('bah')
-
-	if old_value.__class__.__name__== 'symbol': # huh?
-		log.warn('Old value is <symbol>', classname='events')
-		old_value = None
+	if (
+		len(columns) == 1
+		and old_value is None
+		and columns[0].default
+		and columns[0].default.arg==new_value
+		):
+		print(
+			"Don't save events when setting default values %s.%s='%s'"
+			% (columns[0].name, columns[0].table.name)
+		)
+		return new_value
 
 	if isinstance(old_value, str) and not qshot._PY3:
 		# ahem - is this something we want?
-		# This has been here for 8 years, but doesn't work with Python 3
+		# This has been here for 9 years, but doesn't work with Python 3
 		old_value = unicode(old_value, 'latin1')
 
 	if isinstance(new_value, str) and not qshot._PY3:
-		# I really have no clue...
+		# I really have no idea...
 		new_value = unicode(new_value, 'latin1')
 
 	if old_value == new_value:
-		# Apr 29, 2014 - dont generate event when value hasnt changed
 		# Apr 29, 2014 - todo: set obj.changed
 		# todo 2016-12: possible mismatches with datetime may register a new event even if the value hasn't changed
 		if _logalot: log.nag2("Value hasn't changed")
 		return new_value
 
-	log.debug('Create Event: %s = %s > %s' % (key, old_value, new_value), classname='events')
+	# Create EventLog entries and add them to session.
+	# They will *not* be committed at this point.
+	log.debug('Create Event: %s = %s > %s' % (key, old_value, new_value))
 	eventlog_entry(
 		entity = target,
 		attribute_name = key,
@@ -357,7 +335,6 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
 		new_value = new_value
 	)
 	return new_value
-
 
 def after_commit(session):
 	# type: (sqlalchemy.orm.session.Session) -> None
@@ -373,7 +350,7 @@ def after_commit(session):
 	"""
 	if NO_EVENTS2:
 		if _logalot: log.nag2('NO_EVENTS2', classname='events')
-		return
+		return # you sure?
 
 	def _set_ids_names(event, entity):
 		event.entity_id   = entity.id
@@ -482,7 +459,8 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 		'{event_type} {entity}.{attribute_name}: {old_value} > {new_value}'.format(**locals())
 	)
 	# todo: only save latest edit when doing multiple on one attr
-	if new_value in (None, '') and old_value in (None, ''):
+	if new_value in (None, '') and old_value in (None, '') and event_type != 'create':
+		qshot.RAISE_HELL('How did we make it here?')
 		return
 
 	entity_type = entity.__tablename__
@@ -503,17 +481,17 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 		old_value = unicode(old_value, 'latin1')
 
 	args = dict(
-		created_at = dt.datetime.now(),
-		user = username,
-		event_type = event_type,
-		entity_type = entity_type,
-		entity_name = entity.code[:127] if entity.code else '',
-		entity_id = entity.id,
+	    created_at = dt.datetime.now(),
+	    user = username,
+	    event_type = event_type,
+	    entity_type = entity_type,
+	    entity_name = entity.code[:127] if entity.code else '',
+	    entity_id = entity.id,
 	    projectname = getattr(entity, 'projectname', None),
 	    project_id = getattr(entity, 'project_id', None),
-		attribute_name = attribute_name,
-		old_value = old_value,
-		new_value = new_value
+	    attribute_name = attribute_name,
+	    old_value = old_value,
+	    new_value = new_value
 	)
 
 	event =  EventLog(**args)
@@ -538,14 +516,14 @@ else:
 
 class ChildrenAttributeExtension(AttributeExtension):
 	"""
-    .. warning::
+	.. warning::
 
-       :class:`.AttributeExtension` is deprecated.   Please
-       refer to :func:`.event.listen` as well as
-       :class:`.AttributeEvents`.
+	   :class:`.AttributeExtension` is deprecated.   Please
+	   refer to :func:`.event.listen` as well as
+	   :class:`.AttributeEvents`.
 
 	Created by ``qshot.sql.helpers.setup_one_to_many``.
-    """
+	"""
 	active_history = True
 
 	def append(self, state, child, initiator):
@@ -578,32 +556,32 @@ class ChildrenAttributeExtension(AttributeExtension):
 		# @2023-04-10 deprecating description
 		if child is None:
 			description1 = (u"%(username)s unlinked %(parent)s.%(key)s "
-						    "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
+			                "from %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s unlinked %%(child)s.%(back_populates)s "
-						    "from %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
+			                "from %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(1)
 		else:
 			description1 = (u"%(username)s linked %%(parent)s.%(key)s "
-						    "to %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
+			                "to %%(child)s.%(back_populates)s") % locals() #  - old child: %(oldchild)s
 			description2 = (u"%(username)s linked %%(child)s.%(back_populates)s "
-						    "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
+			                "to %%(parent)s.%(key)s") % locals() #  - old child: %(oldchild)s
 			hello.append(2)
 		"""
 
 
 		args1 = dict(
-			created_at = dt.datetime.now(),
-			#created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
-			user = user,
-			event_type = what+'_one2many',
-			entity_type = parent.__tablename__,
-			#entity_name = parent.code[:127],
-			#entity_id = parent.id,
-			#projectname = getattr(parent, 'projectname', None),
-			attribute_name = back_populates,
-			#old_value = 'old_value',
-			#new_value = str(child),
-			#meta = unicode(meta)
+		    created_at = dt.datetime.now(),
+		    #created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
+		    user = user,
+		    event_type = what+'_one2many',
+		    entity_type = parent.__tablename__,
+		    #entity_name = parent.code[:127],
+		    #entity_id = parent.id,
+		    #projectname = getattr(parent, 'projectname', None),
+		    attribute_name = back_populates,
+		    #old_value = 'old_value',
+		    #new_value = str(child),
+		    #meta = unicode(meta)
 		)
 
 		args2 = args1.copy()
@@ -629,11 +607,11 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		args2.update({
 		    #'ENTITY': child, # Apr 29, 2014
-			#'entity_id': child.id,# Apr 29, 2014
-			'entity_type': tablename,
-			#'entity_name': child.code[:127],# Apr 29, 2014
-			#'projectname': getattr(child, 'projectname', None),# Apr 29, 2014
-			'attribute_name': key
+		    #'entity_id': child.id,# Apr 29, 2014
+		    'entity_type': tablename,
+		    #'entity_name': child.code[:127],# Apr 29, 2014
+		    #'projectname': getattr(child, 'projectname', None),# Apr 29, 2014
+		    'attribute_name': key
 		})
 
 		event1 =  EventLog(**args1)
