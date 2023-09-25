@@ -2,6 +2,7 @@ import qshot
 from qshot import qgrid
 from qshot.sql.schema import SCHEMA
 from qshot.sql.model import TaskGroupDefault
+from qshot.gui.widgets import value_widgets2
 
 """
 from qshot.qt import QtGui
@@ -102,11 +103,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				hidden.append(k)
 
 		datatypes = {
-	        'Boolean': 'bool',
+	        'Boolean':  'bool',
 	        'DateTime': 'datetime',
-	        'Integer': 'int',
-	        'String': 'str',
-	        'Unicode': 'str'
+	        'Integer':  'int',
+	        'String':   'str',
+	        'Unicode':  'str'
 	    }
 		for colname in order:
 			if colname not in self.schema:
@@ -114,27 +115,39 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				continue
 			if colname=='retired':
 				continue
+
 			colschema = self.schema[colname]
 			if colschema['type']=='RelationshipProperty':
 				continue
+
 			label = labels.get(colname)
 			if not label:
 				label = self.get_nicename(colname)
-			audit = colname in settings.get('audit', {}) \
-				or colname in  ('created_by_str', 'updated_by_str',
-								'created_by_id', 'updated_by_id',
-								'created_at', 'updated_at')
+
+			audit = colname in settings.get('audit', {}) or colname in (
+				'created_by_str', 'updated_by_str', 'created_by_id',
+				'updated_by_id', 'created_at', 'updated_at',
+			)
+
 			entry = self._create_column_entry(
-				code = colname,
-				name = label,
-				hidden = colname in hidden or audit,
-				width = widths.get(colname, 60),
-				datatype = datatypes[colschema['type']],
-				editable = editable==[] or colname in editable, # stupid
+				code          = colname,
+				name          = label,
+				hidden        = colname in hidden or audit,
+				width         = widths.get(colname, 60),
+				datatype      = datatypes[colschema['type']],
+				editable      = editable==[] or colname in editable, # stupid
 				headerToolTip = docstrings.get(colname, ''),
-				columnGroup = 'Auditing' if audit else None,
+				columnGroup   = 'Auditing' if audit else None,
 				cellDelegateClass = settings.get('delegates', {}).get(colname)
 			)
+			if colname=='version':
+				entry.update({
+					'showMenuOnSingleClick': True,
+					'showMenuOnSingleClickWhenMultipleSelected': True,
+					'cellContextMenu': value_widgets2.SimpleCellValueMenu,
+					'cellContextMenuArgs': {'values':  [0, 1, 2, 3]}
+				})
 			self._columns_config.append(entry)
+
 		self.args = {}
 		self.do_that_thing()

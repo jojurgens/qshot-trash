@@ -23,7 +23,7 @@ _parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
 ARGS, _ = _parser.parse_known_args()
 del _parser, _
 # ------------------------------------------------------------------------------
-
+# extract: model.py -> model.task
 import qshot
 import qshot.api
 

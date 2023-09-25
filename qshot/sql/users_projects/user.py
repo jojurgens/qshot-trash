@@ -56,11 +56,11 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	qshot_user    = sq.Column(sq.Boolean,     default=1)
 	email         = sq.Column(sq.String(64),  default='')
 	email_private = sq.Column(sq.String(64),  default='')
-	retired       = sq.Column(sq.Boolean,     default=0)
+	retired       = sq.Column(sq.Boolean,     default=False)
 	info          = sq.Column(sq.String(256), default='')
 	location      = sq.Column(sq.String(64),  default='')
 	phone         = sq.Column(sq.String(16),  default='')
-	long_gone     = sq.Column(sq.Boolean,     default=0)
+	long_gone     = sq.Column(sq.Boolean,     default=False)
 	_read_notes   = sq.Column(sq.String(6666))
 	if qshot.database_config().test_db:
 		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')

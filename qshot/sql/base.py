@@ -28,10 +28,13 @@ from . import config
 
 if qshot.TYPE_CHECKING:
 	import sqlalchemy.orm.decl_api
+	import datetime
+	from .model import User, Project, Shot
 
 
-DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base
+DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base # type: ignore
 
+_RAISE_ON_UNKNOWN_COLUMNS = qshot.DEV2022
 
 class RequiredFieldMissing(Exception):
 	"""Raised when attempting to commit a record with required values not set
@@ -73,8 +76,6 @@ class Base(object):
 		# maybe move this to insert event?
 		if 'created_at' in columns and not self.created_at:
 			self.created_at = dt.datetime.now()
-			#if os.getenv('QSHOT_SQLITE'):
-			#	self.created_at = str(self.created_at)
 
 		if 'retired' in columns and self.retired is None:
 			# Why? Are we missing default column value in some places maybe?
@@ -86,6 +87,8 @@ class Base(object):
 			self.created_by_str = qshot.LoggedInUser.name
 
 		for k, v in kwargs.items():
+			if v is None:
+				continue
 			if k not in columns and _RAISE_ON_UNKNOWN_COLUMNS:
 				qshot.RAISE_HELL("'%s' is not a column on %s table" % (k, self.__tablename__))
 			# sq.Column config for each entry passed as named argument
@@ -326,7 +329,7 @@ class Base(object):
 	##		# Create a new session. No point committing, since it's - you know - new
 	##		sqh.replace_sessions(caller='query>test_connection', exception=err)
 
-	def __query(): pass
+	def __query(self): pass
 
 	@classmethod
 	def query(cls, *args, **kwargs):
@@ -424,13 +427,11 @@ class Base(object):
 					query = query.options(function(name))
 		return query
 
-
 	@classmethod
 	def _query_default_order_by(cls, query):
 		if hasattr(cls, 'code'):
 			return query.order_by(cls.code)
 		return query
-
 
 	@classmethod
 	def find(cls, *filters, **kwargs):
@@ -478,7 +479,7 @@ class Base(object):
 				six.reraise(*sys.exc_info())
 
 
-	def __misc(): pass
+	def __misc(self): pass
 
 	@classmethod
 	def columns(class_, relationships=True, columns=True):
@@ -516,7 +517,6 @@ class Base(object):
 			if 'InstrumentedAttribute' in str(type(attr)):
 				svette[k] = attr
 		return svette
-
 
 	@classmethod
 	def _get_column_info(cls, column=None, detailed=False, print_=False):
@@ -618,22 +618,23 @@ class EntityBase(Base):
 	# from DeclarativeBase
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 
-	code = sq.Column(sq.String(256),
-					 doc=('String(256) - The entity\'s name. This is required on '
-	                      'all entity types, and usually must be unique on a per '
-	                      'project basis. Lower case is reccomended.'))
+	code = sq.Column(
+		sq.String(256),
+		doc = (
+			"String(256) - The entity's name. This is required on all entity types,"
+			" and usually must be unique on a per project basis."
+			)
+		) # type: str
 
-	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
-	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True})
-	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True})
-
-	retired	= sq.Column(sq.Boolean, default=False, server_default='0')
-
+	created_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True}) # type: str
+	updated_by_str = sq.Column(sq.String(64), nullable=True, info={'no_events': True}) # type: str
+	created_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True}) # type: datetime.datetime
+	updated_at     = sq.Column(sq.DateTime,   nullable=True, info={'no_events': True}) # type: datetime.datetime
+	retired	= sq.Column(sq.Boolean, default=False, server_default='0') # type: bool
 
 	@sq.declared_attr
 	def created_by_id(cls):
-		return cls._one_to_many__remote_id('created_by', cap('User'))
+		return cls._one_to_many__remote_id('created_by', cap('User')) # type: int
 
 	@sq.declared_attr
 	def created_by(cls):
@@ -644,12 +645,12 @@ class EntityBase(Base):
 
 	@sq.declared_attr
 	def updated_by_id(cls):
-		return cls._one_to_many__remote_id('updated_by', cap('User'))
+		return cls._one_to_many__remote_id('updated_by', cap('User')) # type: int
 
 	@sq.declared_attr
 	def updated_by(cls):
 		return sq.relationship(cap('User'),
-							   primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
+			primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
 							   post_update = True, uselist=False)
 
 	@classmethod
@@ -664,24 +665,6 @@ class EntityBase(Base):
 		if project:
 			kwargs['project'] = project
 		super(EntityBase, self).__init__(code=code, add_to_session=add_to_session, **kwargs)
-
-##		columns = self.__table__.columns._data
-
-##		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
-##		if project:
-##			if 'project_id' in columns:
-##				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
-##					raise TypeError("'project' must be instance of Project")
-##				self.project = project
-##			else:
-##				raise ValueError('%s has no relations to Project' % self.__tablename__)
-##
-##		##if code:
-##		##	if 'code' in columns:
-##		##		self.code = code
-##		##	else:
-##		##		raise ValueError("This table doesn't have a 'code' column")
-
 
 	@sq.orm.reconstructor
 	def init_on_load(self):
@@ -758,7 +741,7 @@ class ProjectLink_mixin(object):
 	__tablename__ = '' # stupid PyLance, shut up
 	_force_project = True
 
-	projectname = sq.Column(sq.Unicode(64), default=u'')
+	projectname = sq.Column(sq.Unicode(64), default=u'') # type: str
 
 	# todo: maybe we should use have corresponding column on project - ie Project.shots <> Shot.project
 	# lazy though
@@ -777,7 +760,7 @@ class ProjectLink_mixin(object):
 							   post_update = True, # for project itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
-							   backref = h.str_plural(tablename.lower()))
+							   backref = h.str_plural(tablename.lower())) # type: Project | sqlalchemy.orm.attributes.InstrumentedAttribute
 
 	@sq.orm.validates('project')
 	def _validate_project(self, key, project):
@@ -817,13 +800,13 @@ class SequenceLink_mixin(object):
 	__tablename__ = '' # stupid PyLance, shut up
 	_force_sequence = True
 
-	seqname = sq.Column(sq.Unicode(64), nullable=True)
+	seqname = sq.Column(sq.Unicode(64), nullable=True) # type: str
 
 	@sq.declared_attr
 	def sequence_id(cls):
 		return sq.Column('sequence_id', sq.Integer,
 						 sq.ForeignKey(cap('Sequence.id'), use_alter=True,
-									   name='fk_'+cls.__tablename__+'_sequence_id'))
+									   name='fk_'+cls.__tablename__+'_sequence_id')) # type: int
 
 	@sq.declared_attr
 	def sequence(cls):
@@ -833,12 +816,11 @@ class SequenceLink_mixin(object):
 							   post_update = True, # for sequence itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
-							   backref = h.str_plural(tablename.lower()))
+							   backref = h.str_plural(tablename.lower())) # type: Sequence | sqlalchemy.orm.attributes.InstrumentedAttribute
 
 
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, sequence):
-		'''sq.validates the given sequence value'''
 		self._log.debug('')
 		if sequence in (None, ''):
 			return None
@@ -846,7 +828,6 @@ class SequenceLink_mixin(object):
 			raise TypeError('sequence must be an instance of the Sequence class')
 
 		self.seqname = sequence.code
-		#events.set(self, sequence.id, self.sequence_id, 'sequence_id')
 		return sequence
 
 
@@ -860,7 +841,7 @@ class ShotLink_mixin(object):
 	def shot_id(cls):
 		return sq.Column('shot_id', sq.Integer,
 						 sq.ForeignKey(cap('Shot.id'), use_alter=True,
-									   name='fk_'+cls.__tablename__+'_shot_id'))
+									   name='fk_'+cls.__tablename__+'_shot_id')) # type: int
 
 	@sq.declared_attr
 	def shot(cls):
@@ -870,7 +851,8 @@ class ShotLink_mixin(object):
 							   post_update = True, # for shot itself
 							   uselist = False,
 							   #extension = events.ChildrenAttributeExtension(),
-							   backref = h.str_plural(tablename.lower()))
+							   backref = h.str_plural(tablename.lower())
+							   ) # type: Shot | sqlalchemy.orm.attributes.InstrumentedAttribute
 
 
 	@sq.orm.validates('shot')
@@ -883,7 +865,6 @@ class ShotLink_mixin(object):
 		if not isinstance(shot, EntityBase) or shot.__tablename__ != cap('Shot'):
 			raise TypeError('shot must be an instance of the Shot class')
 		self.shotname = shot.code
-		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
 
 class Thumbnail_mixin(object):

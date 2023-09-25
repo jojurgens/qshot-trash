@@ -28,7 +28,7 @@ SELECT /* hello: 2ee21 */
 	prj.name AS project_name,
 	tg.fm , tg.start_date , tg.end_date , tg.ended , tg.errors , tg.billable , tg.errors ,
 	tg.project_id , tg.tb , tg.created_at , tg.updated_at , tg.created_by_str , tg.updated_by_str,
-	tg.category_override, tg.label_override, tg.custom1, tg.custom2
+	tg.category_override, tg.label_override, tg.custom1, tg.custom2, tg.taskgroupdefault_id
 FROM
 	taskgroup AS tg
 	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id

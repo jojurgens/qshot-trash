@@ -11,7 +11,7 @@ class Page(entity_page.EntityPage):
         c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
         'pageConfig2017': DefaultPageConfig(
 	        has_sidebar       = False,
-	        has_right_sidebar = False,
-	        auto_load         =  True
+	        auto_load         = True,
+            addDataPanel      = True
         ),
     }

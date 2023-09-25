@@ -5,20 +5,26 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qthelpers as qth
 from qshot.qt.widgets import lineEdit
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
-from qshot.apps.qproject.gui.pages.userservice import userservice_columns as columns
+from qshot.entities.taskwork.page import taskwork_columns as columns
+
+if qshot.TYPE_CHECKING:
+	from qshot import qgrid
 
 _LOG = loggers.getLogger(__name__)
 
-class SearchListWidget(QtGui.QWidget):
-	def __init__(self, parent, *x, **xx):
-		super(SearchListWidget, self).__init__(parent)
+class DataTreeWidget(QtGui.QWidget):
+	def __init__(self, parent, app, config_page, *x, **xx):
+		super(DataTreeWidget, self).__init__(parent)
+		self._entity_type = config_page.page_type
+		self._columns = self.gridColumns()
+
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
 
 		self.searchLine = lineEdit.ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')
 
-		widget = JobListWidget(self, None)
+		widget = DataListWIdget(self, None, self._columns)
 		isinstance(widget, xtreewidget.XTreeWidget)
 		self.listWidget = widget
 
@@ -38,13 +44,19 @@ class SearchListWidget(QtGui.QWidget):
 
 	def clear(self):
 		self.listWidget.clear()
+
+	def gridColumns(self):
+		from qshot.gui.pages import get_page_module
+		module = get_page_module(self._entity_type.lower(), 'NO_PROJECT', 'columns')
+		return module.ColumnConfig(None, None) # type: qgrid.ColumnConfig | qgrid.ColumnConfig2 | qgrid.ColumnConfig3 # type: ignore
+
 	clearForm = clear
 
 _VALUE_COLUMN = 2 if qshot.DEBUGMODE else 1
 
-class JobListWidget(xtreewidget.XTreeWidget):
-	def __init__(self, parent, APPX):
-		super(JobListWidget, self).__init__(parent)
+class DataListWIdget(xtreewidget.XTreeWidget):
+	def __init__(self, parent, APPX, gridColumns):
+		super(DataListWIdget, self).__init__(parent)
 		if qshot.DEBUGMODE:
 			headerItem = QtGui.QTreeWidgetItem(['Name', 'Code', 'Value'])
 		else:
@@ -74,7 +86,7 @@ class JobListWidget(xtreewidget.XTreeWidget):
 		#self._contextMenu = JobContextMenu(self)
 		#self._contextMenu.copySelection.connect(self.copySelection)
 
-		self.gridColumns = columns.ColumnConfig(None, None)
+		self.gridColumns = gridColumns
 
 
 	def load(self, data):
@@ -86,7 +98,7 @@ class JobListWidget(xtreewidget.XTreeWidget):
 		for col in self.gridColumns.columns:
 			code, name, private, columnGroup = (
 				col['code'],
-				col['nicename'].replace('\n', ' '),
+				col['nicename'],
 				col['private'],
 				(col.get('treeGroup') or col.get('columnGroup')),
 			)

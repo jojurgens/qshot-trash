@@ -39,6 +39,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('number',            'NFI\nNumber',              'int',   False,   {}),
 			('id',                'Database\nId',             'int',   False,   hidden),
 			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
+			('taskgroupdefault_id', 'NFI\nId',                'int',   False,   auditing),
 			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
 			('default_category',  'NFI\nCategory',            'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
