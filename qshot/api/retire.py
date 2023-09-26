@@ -477,7 +477,7 @@ class RetireEntity(object):
 				for x in getattr(rec, col):
 					func(x, False)
 					assert getattr(self.record, col) == default_value
-			else:
+			elif rec[col] != default_value:
 				setattr(rec, col, default_value)
 
 	def _create_retiree(self, add_to_session=True, **kwargs):
