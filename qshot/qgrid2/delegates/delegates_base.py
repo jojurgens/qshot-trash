@@ -13,6 +13,7 @@ import qshot.qt.style as qtstyle
 from qshot import loggers
 import qshot._timing
 from . import editors as qgrid_editors
+from .. import config as qgrid_config
 
 if qshot.qt._QT5:
 	QLine_F = QtCore.QLineF
@@ -556,6 +557,16 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				backgroundColor = COLORS['cachedColors_rowLightRefactor']
 				self.__colorWhere = 11
+
+		if qgrid_config.HIGHLIGHT_ACTIVE_CELL:
+			if self.delegateConfig.get('activeCell') == 	[index.row(), index.column()]:
+				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
+
+		if qgrid_config.HIGHLIGHT_VERTICAL:
+			verticalHighlight = self.delegateConfig['verticalHighlight']
+			if verticalHighlight and colConfigX and colConfigX.code==verticalHighlight:
+				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
+
 		if cellDataX and cellDataX['display'] == 'col not in rowDataX':
 			return fontColor, QtGui.QBrush(QtGui.QColor('pink'))
 		return fontColor, backgroundColor.qbrush

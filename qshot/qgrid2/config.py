@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui, Qt, _QT5 # temp
 import qshot.icons2 as qicons
 
@@ -17,6 +18,10 @@ HTML_HEADERS = {
 }
 PAINT_GRIDLINE_CELL_UNDERCURSOR = False
 _CRASHING_IS_BAD = True
+
+# beta functionality
+HIGHLIGHT_ACTIVE_CELL = '#546b3b' if qshot.DEBUGMODE else False
+HIGHLIGHT_VERTICAL    = '#44617b' if qshot.DEBUGMODE else False
 
 class CRASHY:
 	dataIsQObject = False

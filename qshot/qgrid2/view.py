@@ -1071,15 +1071,15 @@ class _ViewBase(_DragDropMixin):
 		##	# Just emit, regardless of which mousebutton is pressed - for now
 		##	self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
 
-	if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
+	if _qgrid_config.HIGHLIGHT_ACTIVE_CELL:
 		def setActiveCell(self, index):
 			if len(self.getSelectedIndexes()) != 1:
-				self.ACTIVE_ITEM = None
+				self.gridConfig['delegates']['activeCell'] = None
 			else:
 				row, col = index.row(), index.column()
-				if self.ACTIVE_ITEM != [row, col]:
-					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
-					self.model().layoutChanged.emit()
+				if self.gridConfig['delegates'].get('activeCell') != [row, col]:
+					self.gridConfig['delegates']['activeCell'] = [row, col] #, item, columnConfig
+					self.repaint()
 					# self.model()._emitLayoutChanged() NOOOOOO
 
 	def _emitSelectionChange(self, what, caller):
@@ -1713,7 +1713,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			self.contextMenu(None)
 			return
 
-		if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
+		if _qgrid_config.HIGHLIGHT_ACTIVE_CELL:
 			self.setActiveCell(index)
 
 		if self.DELEGATE_WITH_EDITOR \
@@ -1747,7 +1747,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		if keyboardModifiers == int(Qt.ControlModifier | Qt.AltModifier):
 			# hide clicked column
 			self.hideColumn(code)
-		elif keyboardModifiers == Qt.ControlModifier:
+		elif keyboardModifiers == Qt.ControlModifier and _qgrid_config.HIGHLIGHT_VERTICAL:
 			# Vertical column highlight
 			if self.gridConfig['delegates']['verticalHighlight']==code:
 				self.gridConfig['delegates']['verticalHighlight'] = None
