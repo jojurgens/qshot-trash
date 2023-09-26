@@ -607,9 +607,10 @@ class CompleterDelegate(BaseDelegate):
 			self.setModelData(text)
 			return
 		if not self.allow_custom:
-			QtGui.QMessageBox.question(self.parent(),
-			                           'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
-			                           QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.question(
+				qshot.get_app(self).window, 
+				'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
+			)
 			return
 
 		message = ("No previous entry for %s '%s' exists. Do you want to add it?" \

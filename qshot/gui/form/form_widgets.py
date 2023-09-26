@@ -128,9 +128,10 @@ class FormLineEdit(QtGui.QLineEdit):
 				" on the server yet, it should be safe. If in doubt, ask Pipe!"
 			)
 			reply = QtGui.QMessageBox.question(
-			    self.parent(), 'Careful!', project_code_warning,
-			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			    QtGui.QMessageBox.Yes)
+				self, 'Careful!',
+				project_code_warning,
+			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+			)
 			if reply == QtGui.QMessageBox.No:
 				self.setText(self._defaultValue)
 				return

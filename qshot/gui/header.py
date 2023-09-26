@@ -1005,9 +1005,10 @@ def _setupRestartWarning(window):
 		gui.restartButton_2.clicked.connect(lambda *x: window.restart())
 		gui.restartDismissButton_2.clicked.connect(lambda *x: gui.restartWarningWidget.hide())
 
-		QtGui.QMessageBox.warning(window, 'Restart',
-				                  'Qshot has been updated. Please restart as soon as possible.',
-				                  QtGui.QMessageBox.Ok)
+		QtGui.QMessageBox.warning(
+			window, 'Restart',
+			'Qshot has been updated. Please restart as soon as possible.',
+		)
 		# -----------------------------------------------------
 	window._checkVersionThread = VersionCheckThread(window)
 	window._checkVersionThread.showUpdateWarning.connect(showUpdateMessage)

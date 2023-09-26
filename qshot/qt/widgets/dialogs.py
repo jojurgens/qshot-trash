@@ -39,8 +39,9 @@ def filepath_unicode_check(widget, path):
 			pass
 
 		if widget:
-			QtGui.QMessageBox.critical(widget, "You KNOW that's not allowed!",
-				                       message, QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(
+				widget, "You KNOW that's not allowed!"
+			)
 		else:
 			raise ValueError('Illegal characters inb path')
 		return False
