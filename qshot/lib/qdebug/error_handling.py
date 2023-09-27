@@ -1,7 +1,10 @@
 from __future__ import print_function, absolute_import
 import six
 
-__all__ = ['catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error', 'DebugError', 'HandledError', 'report_errors']
+__all__ = [
+	'catch_errors', 'RAISE_HELL', 'raise_exception', 'print_error',
+	'DebugError', 'HandledError', 'report_errors', 'debugAssert'
+]
 
 import sys
 import traceback
@@ -90,6 +93,10 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		if echo:
 			_log.warn('Debug error: '+message)
 			print('Debug error: '+message)
+
+def debugAssert(first, second, message='AssertionError'):
+	if first != second:
+		RAISE_HELL(message)
 
 def raise_exception(err):
 	"""

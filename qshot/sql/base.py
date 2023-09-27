@@ -89,7 +89,7 @@ class Base(object):
 		for k, v in kwargs.items():
 			if v is None:
 				continue
-			if k not in columns and _RAISE_ON_UNKNOWN_COLUMNS:
+			if k not in columns:
 				qshot.RAISE_HELL("'%s' is not a column on %s table" % (k, self.__tablename__))
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included

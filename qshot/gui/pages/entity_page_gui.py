@@ -1,4 +1,4 @@
-# pyright: reportGeneralTypeIssues=true
+# pyright: reportGeneralTypeIssues=false
 
 """
 The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
@@ -11,11 +11,11 @@ from __future__ import print_function
 from qshot.qsix import range2
 
 import sys, time
-from qshot import TYPE_CHECKING
+import qshot
 ttm = time.time
 
 
-if TYPE_CHECKING:
+if qshot.TYPE_CHECKING:
 	import qshot.gui.main
 	import qshot.qt
 	import qshot.gui.main_config
@@ -27,12 +27,12 @@ if TYPE_CHECKING:
 	import qshot.gui.sidebar.sidebar
 	import qshot.gui.pages.tabs.tabwidget
 	import qshot.qt.widgets.stateful2
-	import qshot.entities.shot.form, qshot.entities.project.form._deprecated.project_details
-	import qshot.qt.widgets.stateful2
+	import qshot.entities.shot.form
+	import qshot.entities.project.form._deprecated.project_details
 	import qshot.entities.shot.form.shotform
 	import qshot.gui.pages.page_layout
-	import qshot.gui.pages.page_layout
-	import qshot.entities.shot.form.shotform
+	import qshot.apps.qclock.gui.panels
+import qshot.apps.qclock.gui.panels
 
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
@@ -46,6 +46,7 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
 from qshot import loggers
+from qshot.lib import qdebug
 
 from . import get_page_module
 from . import entity_grid as entity_grid
@@ -73,10 +74,10 @@ class PanelManager(object):
 	# locate usages of them throughout the Qshot code. Each private method has
 	# a public property method with a friendly official name. These should
 	# never be used internally in the Qshot code.
-
-	def __init__(self, page):
+	def __init__(self, page, gui):
+		# type: (entity_page.EntityPage, EntityPage_Gui) -> None
 		self.page = page
-		self.gui = page.GUI
+		self.gui = gui
 
 	def _allPageTabs(self):
 		_ = qshot.sdict
@@ -93,17 +94,15 @@ class PanelManager(object):
 		if gui.hasMainTabs():
 			tabWidget = gui.page_layout.centerTabWidget
 			tabs['main'] = _({
-					'tab': tabWidget.children()[0],
-					'location': 'center',
-					'tabWidget': tabWidget,
-				}
-			)
+				'tab': tabWidget.children()[0],
+				'location': 'center',
+				'tabWidget': tabWidget,
+				})
 			tabs['details'] = _({
-					'tab': tabWidget.children()[1],
-					'location': 'center',
-					'tabWidget': tabWidget,
-				}
-			)
+				'tab': tabWidget.children()[1],
+				'location': 'center',
+				'tabWidget': tabWidget,
+				})
 		return tabs
 	tabs = _allPageTabs
 
@@ -113,16 +112,20 @@ class PanelManager(object):
 		return widget
 	mainWindow = property(_mainWindow) # qshot.gui.main.QshotWindow
 
-	def _mainPage(self): # oh what the hell to call this - mainPage?
+	def _assertType(self, widget, expect):
+		if not isinstance(widget, expect):
+			qshot.RAISE_HELL('widget is unexpected type: %s' % widget)
+
+	def _mainPage(self): # type (PanelManager) -> entity_page.EntityPage
+		# oh what the hell to call this - mainPage?
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
-			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage
-			widget = self.gui._parentPage
+			assert self.page.PARENT_DETAILS_PAGE.mainPage == self.gui._parentPage # type: ignore
+			return self.gui._parentPage # type: ignore
 		else:
-			widget = self.page
-		return widget # type: entity_page.EntityPage
+			return self.page
 	mainPage = property(_mainPage)
 
-	def _centerTabWidget(self):
+	def _centerTabWidget(self): # type: (PanelManager) -> qshot.qt.widgets.stateful2.StatefulTabWidget | None
 		"""
 		Returns the center tabWidget (where applicable) that holds the
 		ShotList and ShotDetails tabs. This will return the same widget whether
@@ -132,41 +135,44 @@ class PanelManager(object):
 		try:
 			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
 			widget = getattr(pageLayout, 'centerTabWidget')
+			self._assertType(widget, qshot.qt.widgets.stateful2.StatefulTabWidget)
 		except:
+			#qshot.RAISE_HELL('failed to get _centerTabWidget')
 			widget = None
 		return widget
-	centerTabWidget = property(_centerTabWidget) # type: qshot.qt.widgets.stateful2.StatefulTabWidget
 
-	def _mainGrid(self): # oh what the hell to call all this
-		widget = self._mainPage().pageGrid # type: entity_grid.PageGrid
+	centerTabWidget = property(_centerTabWidget)
+
+	def _mainGrid(self):  # type (PanelManager) -> entity_grid.PageGrid | qshot.apps.qclock.gui.panels.Grid
+		# oh what the hell to call all this
+		widget = self._mainPage().pageGrid
+		self._assertType(widget, (entity_grid.PageGrid, qshot.apps.qclock.gui.panels.Grid))
 		return widget
-	mainGrid = property(_mainGrid) # type: entity_grid.PageGrid
+	mainGrid = property(_mainGrid)
 
-	def _detailsTab(self):
-		qshot._debughelpers.DETAIL_PANEL = 'getDetailsTab'
-		page = self._mainPage()
-		widget = page.GUI.panels.get('entityMainForm')
-		# Help Wing with syntax completion. Note that older movies use the old
-		# ShitForm, so this will give wrong results in som cases maybe but so be it
+	def _detailsTab(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel | None
+		widget = self._mainPage().GUI.panels.get('entityMainForm')
+		if widget:
+			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
 		return widget
-	detailsTab = property(_detailsTab) # type: qshot.entities.shot.form.shotform.DetailsPanel
+	detailsTab = property(_detailsTab)
 
-	def _detailsPage(self):
-		qshot._debughelpers.DETAIL_PANEL = 'getDetailsPage'
-		tab = self._detailsTab()
-		if tab:
-			return tab.entity_page
+	def _detailsPage(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel
+		widget = self._detailsTab()
+		if widget:
+			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
+			self._assertType(widget.entity_page, entity_page.EntityPage)
+			return widget.entity_page
 	detailsPage = property(_detailsPage)
 
-	def _detailsGrid(self):
-		qshot._debughelpers.DETAIL_PANEL = 'getDetailsGrid'
+	def _detailsGrid(self): # type (PanelManager) -> entity_grid.PageGrid
 		detailsPage = self._detailsPage()
-		#widget = None
 		if detailsPage:
 			widget = detailsPage.pageGrid
 			assert widget == self._detailsTab().formGrid
-			return widget # type: entity_grid.PageGrid
-	detailsGrid = property(_detailsGrid) # type: entity_grid.PageGrid
+			self._assertType(widget, entity_grid.PageGrid)
+			return widget
+	detailsGrid = property(_detailsGrid)
 
 	def _detailsForm(self):
 		tab = self._detailsTab()
@@ -174,35 +180,40 @@ class PanelManager(object):
 			return tab.form
 	detailsForm = property(_detailsForm)
 
-	def _sideBar(self):
+	def _sideBar(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBar
 		widget = self._mainPage().sidebar
+		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBar)
 		return widget
-	sideBar = property(_sideBar) # type: qshot.gui.sidebar.sidebar.SideBar
+	sideBar = property(_sideBar)
 
-	def _sideBarWidget(self):
+	def _sideBarWidget(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBarGui
 		widget = self._sideBar().sideBarWidget
+		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBarGui)
 		return widget
-	sideBarWidget = property(_sideBarWidget) # type: qshot.gui.sidebar.sidebar.SideBarGui
+	sideBarWidget = property(_sideBarWidget)
 
-	def _bottomPane(self):
+	def _bottomPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.sub_tabs
+		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
 		return widget
-	bottomPane = property(_bottomPane) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+	bottomPane = property(_bottomPane)
 
-	def _rightPane(self):
+	def _rightPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.rightPane
+		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
 		return widget
-	rightPane = property(_rightPane) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+	rightPane = property(_rightPane)
 
-	def _currentPage(self):
+	def _currentPage(self): # type (PanelManager) -> entity_page.EntityPage
 		tabw = self._centerTabWidget()
 		widget = None
 		if tabw is None or tabw.currentIndex()==0:
 			widget = self._mainPage()
 		else:
 			widget = self._detailsPage()
+		self._assertType(widget, entity_page.EntityPage)
 		return widget
-	currentPage = property(_currentPage) # type: entity_page.EntityPage
+	currentPage = property(_currentPage)
 
 	def goToMainTab(self):
 		tabw = self._centerTabWidget()
@@ -238,7 +249,7 @@ class PanelManager(object):
 		widget.setStyleSheet("background-color: %s" % color)
 		widget.repaint()
 		QtCore.QTimer.singleShot(1000, lambda: widget.setStyleSheet(''))
-
+'''
 	def injectWidget(self, side, widget):
 		"""Silly helper method that will put given widget on one of the sides of the page layout"""
 		#if side=='left':
@@ -263,6 +274,7 @@ class PanelManager(object):
 			self.gui.page_layout.mainPageLayout.insertWidget(0, widget)
 		elif side=='right':
 			self.gui.page_layout.mainPageLayout.addWidget(widget)
+'''
 
 class HappyPanels(object):
 	"""
@@ -271,10 +283,8 @@ class HappyPanels(object):
 	Any methods that manipulate these belong on EntityPage_Gui
 	"""
 
-	def __init__(self,
-	             page, # type: entity_page.EntityPage
-	             gui   # type: EntityPage_Gui
-	             ):
+	def __init__(self, page, gui):
+		# type: (entity_page.EntityPage, EntityPage_Gui) -> None
 		self.page = page
 		self.gui = gui
 
@@ -357,7 +367,7 @@ class EntityPage_Gui(object):
 	             ):
 		self._log.debug('Init EntityPage_Gui')
 
-		if TYPE_CHECKING:
+		if qshot.TYPE_CHECKING:
 			self.projectname = ''
 			self.config_global = None # type: qshot.gui.main_config.GuiConfig | None
 			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
@@ -372,6 +382,7 @@ class EntityPage_Gui(object):
 		self.parentName2018 = parentName2018
 		self.objectName2018 = qshot.qt.setStrictObjectName(self, parentName2018 + '/PageGui-t60')
 		self.app2018 = qshot.core.connect_to_app2(self, APPX, self.objectName2018)
+		self.panelManager = PanelManager(page, self)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
 		          'project', 'projectname', 'widget', '_parentPage'):
@@ -404,22 +415,24 @@ class EntityPage_Gui(object):
 		# The above is a lie
 		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page
-		pg = page_layout.PageLayout(self.widget, self.app2018,
-		                            objectName2018 = self.objectName2018+'/pageLayout-7f2',
-		                            projectname    = pageConfig['projectname'],
-		                            page_type      = pageConfig['page_type'],
-		                            sidebar_width  = pageConfig['sidebar_width'],
-		                            hasMainTabs    = self.hasMainTabs(),
-		                            has_text_search = pageConfig['has_text_search'],
-		                            mainTabs2023   = pageConfig.get('mainTabs2023'))
+		pg = page_layout.PageLayout(
+			self.widget, self.app2018,
+			objectName2018 = self.objectName2018+'/pageLayout-7f2',
+			projectname    = pageConfig['projectname'],
+			page_type      = pageConfig['page_type'],
+			sidebar_width  = pageConfig['sidebar_width'],
+			hasMainTabs    = self.hasMainTabs(),
+			has_text_search = pageConfig['has_text_search'],
+			mainTabs2023   = pageConfig.get('mainTabs2023')
+		)
 		self.page_layout = pg
 
 		if self.hasMainTabs() and not self.isSubTab():
-			qshot._debughelpers.DETAIL_PANEL = 'connect currentChanged > _onSwitchMainTab'
 			#qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			with BlockAppSignals():
 				self.page_layout.centerTabWidget.currentChanged.connect(
-				    lambda *x: self._onSwitchMainTab(*x))
+				    lambda tabIndex, slf=self: slf._onSwitchMainTab(tabIndex)
+				)
 
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
@@ -499,22 +512,28 @@ class EntityPage_Gui(object):
 
 	def _buildRightPane(self):
 		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
-		cls = self._get_module(c.PAGE_SUBTABS).EntityTabWidget
-		panel = cls(self.widget, self.app2018,
-		            side = 'right',
-		            SUBTAB_ARGS = {'config_page':self.config_page,
-		                           'projectname': self.config_page['projectname'],
-		                           'page_type': self.config_page['page_type'],
-		                           'app_id': self.config_global['app_id'],
-		                           'config_global': self.config_global},
-		            parentSplitter = self.page_layout.mainSplitter,
-		            HACK_SHIT_daddy_Page = self.page) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+		module = self._get_module(c.PAGE_SUBTABS)
+		cls = module.EntityTabWidget # type: qshot.gui.pages.tabs.EntityTabWidget # type: ignore
+		panel = cls(
+			self.widget, self.app2018,
+			side = 'right',
+			SUBTAB_ARGS = {
+				'config_page':self.config_page,
+				'projectname': self.config_page['projectname'],
+				'page_type': self.config_page['page_type'],
+				'app_id': self.config_global['app_id'],
+				'config_global': self.config_global
+			},
+			parentSplitter = self.page_layout.mainSplitter,
+			HACK_SHIT_daddy_Page = self.page
+		) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		panel.setTabPosition(QtGui.QTabWidget.East)
 		self.page_layout.insertSidePanel(panel)
 
 		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
 		self._log.debug('/END _buildRightPane (%s)' % (self.parentName2018))
+
 		return panel
 
 	def _buildSubTabs(self):
@@ -528,19 +547,23 @@ class EntityPage_Gui(object):
 		if self.config_page['has_subtabs']:
 			tm = ttm()
 			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
-			SUBTAB_ARGS = {'projectname': self.projectname,
-				           'page_type':   self.page_type,
-				           'config_page': self.config_page,
-				           'config_global': self.config_global}
+
 			module = self._get_module(c.PAGE_SUBTABS)
-			cls = module.EntityTabWidget
-			subTabs = cls(self.widget,
-			              self.app2018, SUBTAB_ARGS,
-			              HACK_SHIT_daddy_Page = self.page,
-			              hideOnTearOff = parentWidget,
-			              parentSplitter = self.page_layout.centerSplitter,
-			              positionInLayout = 0
-			            ) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+			cls = module.EntityTabWidget # type: qshot.gui.pages.tabs.EntityTabWidget # type: ignore
+			subTabs = cls(
+				self.widget,
+				self.app2018,
+				SUBTAB_ARGS = {
+					'projectname': self.projectname,
+					'page_type':   self.page_type,
+					'config_page': self.config_page,
+					'config_global': self.config_global
+				  },
+				HACK_SHIT_daddy_Page = self.page,
+				hideOnTearOff = parentWidget,
+				parentSplitter = self.page_layout.centerSplitter,
+				positionInLayout = 0
+			) # type: qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 			self.page_layout.insertSubTabs(subTabs)
 
 			subTabs.signal_subTabs_lazyWidgetBuilt.connect(
@@ -566,9 +589,9 @@ class EntityPage_Gui(object):
 		self._log.debug('/START _buildSideBar (%s)' % (self.parentName2018))
 		module = self._get_module('sidebar')
 		if not module:
-			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
+			raise ImportError('Could not find module for %s sidebar' % self.page_type)
 		tm = ttm()
-		cls = module.SideBar
+		cls = module.SideBar # type: qshot.gui.sidebar.sidebar.SideBar # type: ignore
 		sidebar = cls(
 		    self.widget,
 		    config_page = self.config_page,
@@ -576,7 +599,7 @@ class EntityPage_Gui(object):
 		    SEARCH_FIELD_UGLY_HACK = self.page_layout.sidebarParent.search_lineedit_UGLY,
 		    secretArgument = 92232372309,
 		    APPX=self.app2018
-		) # type: qshot.gui.sidebar.sidebar.SideBar
+		) # type: qshot.gui.sidebar.sidebar.SideBar # type: ignore
 
 		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
@@ -597,7 +620,6 @@ class EntityPage_Gui(object):
 			import qshot # stupid python
 			conf = self.config_page
 			if conf.get('mainTabs2023'):
-				qshot._debughelpers.DETAIL_PANEL = 'BUILD DETAILS TAB'
 				DetailsPanel = conf.mainTabs2023[1]['class']
 			else:
 				# Big time hacking while we implement Project Details
@@ -608,18 +630,20 @@ class EntityPage_Gui(object):
 				else:
 					raise Exception('no details here')
 
-			tab_details = DetailsPanel(self.widget, self.app2018,
-			                           self.project, self.page)
+			tab_details = DetailsPanel(
+				self.widget, self.app2018, self.project, self.page
+				) # type: qshot.entities.shot.form.shotform.DetailsPanel
 			if self.page_type=='Project':
 				tab_details.form.widget._DISABLE_SAVE_HACK_BOING = True
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
-			tab_details.TAB_NAME = 'entityForm'
+			tab_details.TAB_NAME = 'entityForm' # type: ignore
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
-				qshot.qgrid.gridCombo.connectComboToGrid(self.guiGrid,
-				                                         tab_details.gui.gridCombo)
+				qshot.qgrid.gridCombo.connectComboToGrid(
+					self.guiGrid,  tab_details.gui.gridCombo
+				)
 
 			loggers.timing('Build', 'details_tab', tm)
 
@@ -630,7 +654,7 @@ class EntityPage_Gui(object):
 				signal = tab_details.signal_detailsPageLoaded,
 				delay = 0.3,
 				slot = lambda slected: self.page.loadManager.delayedLoadPanels(slected)
-			) # type: SignalProxy
+			)
 
 			selected = self.page._pageSelectedEntities()
 			if selected:
@@ -641,11 +665,8 @@ class EntityPage_Gui(object):
 				tab_details._clearShotPanel()
 
 			self._log.debug('/END _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
-
-			self.panels
 			return tab_details
 		# ------------------------------------------------------------------------------
-		qshot._debughelpers.DETAIL_PANEL = 'Add details tab'
 		if self.config_page.get('mainTabs2023'):
 			tabLabel = self.config_page['mainTabs2023'][1]['label']
 		else:
@@ -664,11 +685,11 @@ class EntityPage_Gui(object):
 			self.tab_details.hide()
 		return self.tab_details
 
-	def _onSwitchMainTab(self, tabnum):
+	def _onSwitchMainTab(self, tabIndex):
 		# Some kind'a thing for switching back and forth between grid and details tabs.
 		# I think... - Similar to a lot of stuff that exists on main Page class
 		# Called when self.page_layout.centerTabWidget.currentChanged is emitted
-		if tabnum==0:
+		if tabIndex==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasn't been built?
 				self.tab_details._clearShotPanel()
@@ -925,7 +946,6 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		qshot._debughelpers.DETAIL_PANEL = 'hasMainTabs'
 		conf = self.config_page
 		if conf.get('mainTabs2023'):
 			if not self.config_page['is_subtab']:
@@ -948,7 +968,10 @@ class EntityPage_Gui(object):
 			if errors=='strict':
 				raise qshot.exc.UserError('This page has no mainTabs')
 		else:
-			curr = self.panels['main'].page_layout.centerTabWidget.currentIndex() # this need refactor, oh man
+			tabw = self.panels['main'].page_layout.centerTabWidget
+			qdebug.debugAssert(tabw, self.panelManager.centerTabWidget)
+			curr = tabw.currentIndex() # this need refactor, oh man
+
 			if curr==0:
 				return self
 			else:
@@ -1026,29 +1049,29 @@ class PageDebugMenu(QtGui.QMenu):
 	def __init__(self, parent, window):
 		super(PageDebugMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
-		self.window = window
+		self.window = window # type: qshot.gui.main.QshotWindow
 		self._built = False
+		self._sillyIcons = qshot.Path(qicons.ICONS, 'icons/silly').files('*png')
 
-	def _icon(self, name):
-		from random import randint
-		names = name.split(' ')
-		name = names[randint(0, len(names)-1)]
-		return qicons.Icon(qicons.ICONS, 'silly/%s.png' % name).QIcon
+	def _icon(self):
+		from random import choice
+		name = choice(self._sillyIcons)
+		return qicons.Icon(qicons.ICONS, 'icons/silly/%s.png' % name).QIcon
 
 	@property
-	def page(self):
+	def page(self): # type: (PageDebugMenu) -> entity_page.EntityPage
 		return self.window.page()
 
 	@property
-	def panels(self):
+	def panels(self): # type: (PageDebugMenu) -> PanelManager
 		return self.window.page().PANELS
 
 	@property
-	def pageGui(self):
-		return self.window.page().GUI # type:
+	def pageGui(self): # type: (PageDebugMenu) -> EntityPage_Gui
+		return self.window.page().GUI
 
 	@property
-	def pageLayout(self):
+	def pageLayout(self): # type: (PageDebugMenu) -> page_layout.PageLayout
 		return self.window.page().GUI.page_layout
 
 	def showEvent(self, event):
@@ -1062,9 +1085,9 @@ class PageDebugMenu(QtGui.QMenu):
 		self._addToolActions()
 		self.addSeparator()
 
-		self.pageName = \
-		    qth.makeAction(self, self.page.objectName()+':', enabled=False)
-
+		self.pageName = qth.makeAction(
+			self, self.page.objectName() + ':', enabled=False
+		)
 		self._addToggleWidgetsActions()
 		self.addSeparator()
 
@@ -1072,15 +1095,21 @@ class PageDebugMenu(QtGui.QMenu):
 		self.addSeparator()
 
 	def _addToolActions(self):
-		qth.makeAction(self, 'Add Gui Tooltips',
-		               lambda *x: qth.addWidgetToolTips(self.window),
-		               qicons.icons.info_12,
-		               tooltip = ("Add tooltips to every widget, showing their"
-		                          "objectName and parent hierarchy."))
+		qth.makeAction(
+			self, 'Add Gui Tooltips',
+			lambda *x: qth.addWidgetToolTips(self.window),
+			qicons.icons.info_12,
+			tooltip=(
+				"Add tooltips to every widget, showing their"
+				"objectName and parent hierarchy."
+			),
+		)
 
-		qth.makeAction(self, 'Adjust Margins...',
-		               lambda *x: self.adjustMarginsDialog(),
-		               self._icon('animal ape apes icon macaco monkey monkeys'))
+		qth.makeAction(
+			self, 'Adjust Margins...',
+			lambda *x: self.adjustMarginsDialog(),
+			self._icon(),
+		)
 
 		subMenu = QtGui.QMenu(self)
 		subMenu.setTitle('Window Size')
@@ -1099,137 +1128,157 @@ class PageDebugMenu(QtGui.QMenu):
 		qth.makeAction(subMenu, 'Toggle FullScreen', toggleFullscreen)
 		qth.makeAction(subMenu, 'Presentation Mode', veryFullScreen)
 
-		for w, h in [(1366,738), (1680,1000), (1920, 1160), (2560, 1160)]:
-			qth.makeAction(subMenu, 'Resize %ix%i' % (w, h),
-				           lambda x, w=w, h=h: self.window.resize(w,h))
+		for w, h in [(1366, 738), (1680, 1000), (1920, 1160), (2560, 1160)]:
+			qth.makeAction(
+				subMenu, 'Resize %ix%i' % (w, h),
+				lambda x, w=w, h=h: self.window.resize(w, h),
+			)
+
+	def _makeAction(self, label, callback, enabled=True, tooltip=''):
+		return qth.makeAction(
+			self, label, callback,
+		    tooltip = tooltip,
+		    enabled = enabled,
+			icon = self._icon()
+		)
+
 
 	def _addToggleWidgetsActions(self):
 		ic = self._icon
-		qth.makeAction(self, 'Toggle Header',
-	                   lambda: self.toggleHeader(),
-	                   ic('animal cachorro dog dogs icon'))
+		hasDetails = self.pageGui.hasMainTabs()
+		self._makeAction(
+		    'Toggle Header',
+			lambda: self.toggleHeader()
+		)
 
-		self.toggleSideBar = \
-			qth.makeAction(self, 'Toggle SideBar',
-		                   lambda: self.pageGui.togglePane(sideBar=True),
-			               ic('animal cachorro dog dogs icon'),
-			               checkable=True)
+		self.toggleSideBar = self._makeAction(
+		    'Toggle SideBar',
+			lambda: self.pageGui.togglePane(sideBar=True),
+		    tooltip='self.window.page().gui.togglePane(sideBar=True)'
+		)
 
-		self.toggleRightPane = \
-			qth.makeAction(self, 'Toggle Right Pane',
-			               lambda: self.pageGui.togglePane(editPane=True),
-			               ic('animal coelho icon rabbit rabbits'),
-			               checkable=True)
+		self.toggleRightPane = self._makeAction(
+		    'Toggle Right Pane',
+			lambda: self.pageGui.togglePane(editPane=True),
+		    tooltip='self.window.page().gui.togglePane(editPane=True)'
+		)
 
-		self.toggleBottomPane = \
-			qth.makeAction(self, 'Toggle Bottom Pane',
-		                   lambda: self.pageGui.togglePane(subTabs=True),
-		                   ic('animal cow cows icon milk vaca'),
-			               checkable=True)
+		self.toggleBottomPane = self._makeAction(
+		    'Toggle Bottom Pane',
+			lambda: self.pageGui.togglePane(subTabs=True),
+		    tooltip='self.window.page().gui.togglePane(subTabs=True))'
+		)
 
-		qth.makeAction(self, 'Toggle All Panes',
-		               lambda: self.pageGui.toggleAllPanes(),
-		               ic('animal duck ducks icon pato'),
-		               checkable=True)
+		self._makeAction(
+		    'Toggle All Panes',
+			lambda: self.pageGui.toggleAllPanes(),
+		    tooltip='self.window.page().gui.toggleAllPanes())'
+		)
 		self.addSeparator()
 
-		##qth.makeAction(self, 'Select MainTab',
-	    ##               lambda: self.panels.goToMainTab())
-		###              enabled=hasDetails)
+		self._makeAction(
+		    'Select MainTab',
+			lambda: self.panels.goToMainTab(),
+			enabled=hasDetails,
+		    tooltip='self.window.page().PANELS.goToMainTab()'
+		)
 
-		##qth.makeAction(self, 'Select DetailsTab',
-		##               lambda: self.panels.goToDetailsTab())
-		###              enabled=hasDetails)
+		self._makeAction(
+		    'Select DetailsTab',
+		    lambda: self.panels.goToDetailsTab(),
+		    enabled=hasDetails,
+		    tooltip='self.window.page().PANELS.goToDetailsTab()'
+		)
 
-		##qth.makeAction(self, 'Reveal Right Pane',
-		##               lambda: self.pageGui.revealRightPane())
-		###              enabled=self.pageGui.hasPane(editPane=True))
+		self._makeAction(
+		    'Reveal Right Pane',
+			lambda: self.pageGui.showPane(editPane=True),
+			enabled=self.pageGui.hasPane(editPane=True),
+		    tooltip='self.window.page().gui.showPane(editPane=True)'
+		)
 
-		##qth.makeAction(self, 'Collapse Right Pane',
-		##               lambda: self.pageGui.collapseRightPane())
-		###              enabled=self.pageGui.hasPane(editPane=True))
+		self._makeAction(
+		    'Collapse Right Pane',
+			lambda: self.pageGui.hidePane(editPane=True),
+			enabled=self.pageGui.hasPane(editPane=True),
+		    tooltip='self.window.page().gui.hidePane(editPane=True)'
+		)
 
-		self.revealNotes = \
-			qth.makeAction(self, 'Reveal Notes',
-		               lambda: self.pageGui._ensureNotepanelVisible())
+		self.revealNotes = self._makeAction(
+		    'Reveal Notes',
+		    lambda: self.pageGui._ensureNotepanelVisible(),
+		    tooltip='self.window.page().gui._ensureNotepanelVisible())'
+		)
 
 	def _addHighlightActions(self):
-		ic = self._icon
+		hilite = self.highlightWidget
 		qth.makeAction(self, 'HIGHLIGHT WIDGETS:', enabled=False)
 
-		self.highlightCenterTabWidget = \
-		    qth.makeAction(self, 'centerTabWidget',
-		               lambda: self.highlightWidget('centerTabWidget', 'yellow'),
-		               ic('if_073-nauseated-face-1_3099479'),
-		               checkable = True)
+		self.highlightCenterTabWidget = self._makeAction(
+		    'centerTabWidget',
+			lambda: hilite('centerTabWidget', 'yellow')
+		)
 
-		qth.makeAction(self, 'mainPage',
-	               lambda: self.highlightWidget('mainPage', 'brown'),
-	               ic('if_Smile_SH_131553'),
-		           checkable = True)
+		self._makeAction(
+		    'mainPage', lambda: hilite('mainPage', 'brown')
+		)
 
-		qth.makeAction(self, 'mainGrid',
-	               lambda: self.highlightWidget('mainGrid', 'blue'),
-	               ic('christmas deco'),
-		           checkable = True)
+		self._makeAction(
+		    'mainGrid', lambda: hilite('mainGrid', 'blue')
+		)
 		self.addSeparator()
 
-		self.highlightSidebar = \
-		    qth.makeAction(self, 'sidebar',
-	               lambda: self.highlightWidget('sideBar', 'maroon'),
-	               ic('if_090-ghost_3099462'),
-		           checkable = True)
+		self.highlightSidebar = self._makeAction(
+		    'sidebar', lambda: hilite('sideBar', 'maroon')
+		)
 
-		self.highlightBottomPane = \
-		    qth.makeAction(self, 'bottomPane',
-	               lambda: self.highlightWidget('bottomPane', 'pink'),
-	               ic('if_Pumpkin_205622'),
-		           checkable = True)
+		self.highlightBottomPane = self._makeAction(
+		    'bottomPane', lambda: hilite('bottomPane', 'pink')
+		)
 
-		self.highlightRightPane = \
-		    qth.makeAction(self, 'rightPane',
-	               lambda: self.highlightWidget('rightPane', 'orange'),
-	               ic('if_212-Santa-Claus-1_3099535'),
-		           checkable = True)
+		self.highlightRightPane = self._makeAction(
+		    'rightPane', lambda: hilite('rightPane', 'orange')
+		)
 		self.addSeparator()
 
-		self.highlightDetailsTab = \
-		    qth.makeAction(self, 'detailsTab',
-	               lambda: self.highlightWidget('detailsTab', 'green'),
-	               ic('christmas clot'),
-		           checkable = True)
+		self.highlightDetailsTab = self._makeAction(
+		    'detailsTab', lambda: hilite('detailsTab', 'green'),
+		)
 
-		self.highlightDetailsPage = \
-		    qth.makeAction(self, 'detailsPage',
-	               lambda: self.highlightWidget('detailsPage', 'red'),
-	               ic('christmas deco'),
-		           checkable = True)
+		self.highlightDetailsPage = self._makeAction(
+		    'detailsPage', lambda: hilite('detailsPage', 'red'),
+		)
 
-		self.highlightDetailsGrid = \
-		    qth.makeAction(self, 'detailsGrid',
-	               lambda: self.highlightWidget('detailsGrid', 'orange'),
-	               ic('if_079-clown-face_3099473'),
-		           checkable = True)
+		self.highlightDetailsGrid = self._makeAction(
+		    'detailsGrid', lambda: hilite('detailsGrid', 'orange')
+		)
 
-		##qth.makeAction(self, 'detailsForm',
-	    ##           lambda: self.highlightWidget('detailsForm', 'fuchsia'),
-	    ##           ic('if_090-ghost_3099462'),
-	    ##               enabled = hasDetails)
 		self.addSeparator()
 
 		qth.makeAction(self, 'PAGE LAYOUT:', enabled=False)
-		qth.makeAction(self, 'mainSplitter', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.mainSplitter, 'maroon'))
-		qth.makeAction(self, 'centerSplitter', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.centerSplitter, 'green'))
-		qth.makeAction(self, 'centerSplitter_topContentWidget', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.centerSplitter_topContentWidget, 'pink'))
-		qth.makeAction(self, 'centerSplitter_bottomContentWidget', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.centerSplitter_bottomContentWidget, 'yellow'))
-		qth.makeAction(self, 'mainSplitter_contentLeft', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.mainSplitter_contentLeft, 'brown'))
-		qth.makeAction(self, 'mainSplitter_contentRight', checkable=True,
-		               callback=lambda: self.highlightWidget(self.pageLayout.mainSplitter_contentRight, 'red'))
+		PG = self.pageLayout
+		qth.makeAction(
+		    self, 'mainSplitter', callback=lambda: hilite(PG.mainSplitter, 'maroon')
+		)
+		qth.makeAction(
+		    self, 'centerSplitter', callback=lambda: hilite(PG.centerSplitter, 'green')
+		)
+		qth.makeAction(
+		    self, 'centerSplitter_topContentWidget',
+		    callback=lambda: hilite(PG.centerSplitter_topContentWidget, 'pink')
+		)
+		qth.makeAction(
+		    self, 'centerSplitter_bottomContentWidget',
+		    callback=lambda: hilite(PG.centerSplitter_bottomContentWidget, 'yellow')
+		)
+		qth.makeAction(
+		    self, 'mainSplitter_contentLeft',
+		    callback=lambda: hilite(PG.mainSplitter_contentLeft, 'brown')
+		)
+		qth.makeAction(
+		    self, 'mainSplitter_contentRight',
+		    callback=lambda: hilite(PG.mainSplitter_contentRight, 'red')
+		)
 
 	def refreshEnabled(self):
 		self.pageName.setText(self.page.objectName()+':')
@@ -1256,39 +1305,16 @@ class PageDebugMenu(QtGui.QMenu):
 		if w.isVisible():
 			w.hide()
 			if showWarning:
-				if QtGui.QMessageBox.question(self.window, 'Where did things go?',
-				                          'Restore Header',
-				                          QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
-				                          QtGui.QMessageBox.Ok) \
-				   == QtGui.QMessageBox.Ok:
+				if QtGui.QMessageBox.question(
+						self.window,
+						'Where did things go?',
+						'Restore Header',
+						QtGui.QMessageBox.Ok | QtGui.QMessageBox.Cancel,
+					) == QtGui.QMessageBox.Ok:
 					w.show()
 		else:
 			w.show()
 
-		##gui = self.mainWindow.gui
-		##state = not gui.subTopBar.isVisible()
-		##gui.subTopBar.setVisible(state)
-		##gui.top_navBar_scrollArea.setVisible(state)
-	"""
-	def adjustMarginsDialog(self):
-		lay = self.pageGui.page_layout
-		for name, widget in lay.__dict__.items():
-			if hasattr(widget, 'setContentsMargins'):
-				widget.setContentsMargins(0,0,0,0)
-
-		# And then set the margins we want
-		if self.pageGui.isSubTab():
-			self.page.widget.setContentsMargins(7,10,0,0)
-		else:
-			self.page.widget.setContentsMargins(7,0,0,0)
-			lay.centerSplitter.setContentsMargins(9,1,6,0)
-			lay.centerSplitter_topContentWidget.setContentsMargins(0,0,0,4)
-			lay.centerSplitter_bottomContentWidget.setContentsMargins(0,4,0,0)
-			lay.grid_mainLayout.setContentsMargins(0,4,0,0)
-			lay.sidebarParent.setContentsMargins(0,2,0,0)
-
-		self.adjustMarginsDialog()
-	"""
 	def adjustMarginsDialog(self):
 		"""
 		Build a dialog with spinboxes for changing the spacing and margins for
@@ -1331,23 +1357,31 @@ class PageDebugMenu(QtGui.QMenu):
 				with qtw2.HBoxLayout():
 					qtw2.Label(dlg, name, minimumWidth=120)
 					if hasattr(widget, 'setStyleSheet'):
-						qtw2.PushButton(dlg, '', fixedWidth=30, checkable=True,
-					                    clicked=lambda w=widget, *x: setStyleSheet(w))
+						qtw2.PushButton(
+						    dlg, '',
+						    fixedWidth=30,
+						    checkable=True,
+						    clicked=lambda w=widget, *x: setStyleSheet(w)
+						)
 
 					# contentsmargins
 					qtw2.Label(dlg, 'ltrb', fixedWidth=20, styleSheet='color:grey')
 					for i in range2(4):
-						qtw2.SpinBox(dlg,
-					                 value=margins[i],
-					                 fixedWidth=35,
-					                 valueChanged=lambda v, i=i, w=widget: spinBoxCallback(w, i, v))
+						qtw2.SpinBox(
+						    dlg,
+						    value=margins[i],
+						    fixedWidth=35,
+						    valueChanged=lambda v, i=i, w=widget: spinBoxCallback(w, i, v)
+						)
 					# spacing
 					qtw2.Label(dlg, 'sp:', fixedWidth=16, styleSheet='color:grey')
 					if hasattr(widget, 'setSpacing'):
-						qtw2.SpinBox(dlg,
-					                 value=widget.spacing(),
-					                 fixedWidth=30,
-					                 valueChanged = lambda v, i=i, w=widget: w.setSpacing(v))
+						qtw2.SpinBox(
+							dlg,
+							value=widget.spacing(),
+							fixedWidth=30,
+							valueChanged=lambda v, i=i, w=widget: w.setSpacing(v),
+						)
 					else:
 						qtw2.SpinBox(dlg, fixedWidth=30, enabled=False)
 		dlg.show()

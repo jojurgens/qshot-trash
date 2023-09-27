@@ -237,6 +237,8 @@ class SideBar(object):
 		# EntityPage_Gui._buildSideBar()
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
 		self.SEARCH_FIELD_UGLY_HACK.setToolTip(self._searchTextTip)
+		self.SEARCH_FIELD_UGLY_HACK.setMinimumHeight(25)
+
 
 		if not objectName2018:
 			qshot.RAISE_HELL('objectname')

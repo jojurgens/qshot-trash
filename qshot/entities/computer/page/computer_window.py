@@ -50,12 +50,13 @@ class Window(QtGui.QMainWindow):
 		self.app18.window = self
 
 	def _build(self):
-		tm = TM = time.time()
 		no_project = default_projects['NO_PROJECT']
-		self.page = page.Page(None, self.app18,
-							  objectName2018='PuterPage',
-							  project = no_project,
-							  gridConfig = {})
+		self.page = page.Page(
+			None, self.app18,
+			objectName2018='PuterPage',
+			project = no_project,
+			gridConfig = {}
+		)
 		self.page.buildPage()
 
 		scheme.applyScheme(self)
@@ -67,7 +68,6 @@ class Window(QtGui.QMainWindow):
 		if not qshot.DEBUGMODE:
 			# Temp hide right tabs until form actually works
 			self.page.GUI.page_layout.mainSplitter_contentRight.hide()
-
 
 	def view(self):
 		return self.page.pageGrid.view3()

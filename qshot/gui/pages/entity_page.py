@@ -15,7 +15,7 @@ ttm = time.time
 
 
 import qshot
-from qshot import Path, constants as c, icons2 as qicons
+from qshot import constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui, _import_qtest, qthelpers as qth
 import qshot.application
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -25,7 +25,6 @@ from qshot.qgrid import constants as qgconst
 if qshot.TYPE_CHECKING:
 	import qshot.qt
 	import qshot.gui.main_config
-	import qshot.gui.pages.page_config
 	import qshot.gui.pages.entity_page_gui
 
 from . import _stuff
@@ -48,7 +47,7 @@ class LoadManager(object):
 		self.page = page
 		self.PAGEDADDY = page
 
-		self.pageConfig = self.page.config_page     # type: qshot.gui.pages.page_config.PageConfig | None
+		self.pageConfig = self.page.config_page     # type: page_config.PageConfig | None
 		self.globalConfig = self.page.config_global # type: qshot.gui.main_config.GuiConfig
 		if hasattr(self, 'load'):
 			qshot.RAISE_HELL('class has load method')
@@ -280,7 +279,7 @@ class EntityPage(object):
 
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
-			self.config_page = None   # type: qshot.gui.pages.page_config.PageConfig | None
+			self.config_page = None   # type: page_config.PageConfig | None
 			self.widget = None        # type: QtGui.QWidget | None
 			self.sidebar_right = None
 			self.page_type = ''
@@ -344,7 +343,7 @@ class EntityPage(object):
 		self.bottomPane = self.GUI.sub_tabs # oh, what a mess
 		self.detailsTab = self.GUI.details
 
-		self.PANELS = entity_page_gui.PanelManager(self)
+		self.PANELS = entity_page_gui.PanelManager(self, self.GUI)
 
 		self._init_slots_after_build()
 		self._internal['built'] = True
@@ -474,7 +473,6 @@ class EntityPage(object):
 		    self.GUI.hasMainTabs()
 		    and hasattr(self.PANELS.detailsTab, '_loadSameAsMainPanel')
 		    ):
-			qshot._debughelpers.DETAIL_PANEL = 'finishedLoadingGrid > _loadSameAsMainPanel'
 			loadDetailsPanel = self.PANELS.detailsTab._loadSameAsMainPanel
 
 		if loadDetailsPanel:
@@ -1202,8 +1200,11 @@ class EntityPage(object):
 			paths = []
 			mimedata = qth.clipboardMimeData()
 			if mimedata.hasImage():
-				paths = Path(Path().tempdir(),
-				             'qshot_pasted_images/img.png').append_date(now=True) # type: Path
+				from qshot import Path
+				paths = Path(
+					Path().tempdir(), 'qshot_pasted_images/img.png'
+					).append_date(now=True) # type: Path
+
 				paths.parent.mkdir()
 				image = QtGui.QApplication.clipboard().image()
 				image.save(paths)

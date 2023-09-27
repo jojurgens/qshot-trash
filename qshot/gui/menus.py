@@ -114,9 +114,11 @@ class MainMenuBar(object):
 		notebook_path = ''
 		notebook_path = r"C:\Python27\Scripts\jupyter-notebook.exe"
 		if not os.path.exists(notebook_path):
-			QtGui.QMessageBox.warning(self, 'Missing required modules',
-			                          'Jupyter has not been installed on this machine.',
-			                          QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(
+			    qshot.get_app(self).window,
+			    'Missing required modules',
+			    'Jupyter has not been installed on this machine.'
+			)
 			return
 		# Windows only?
 		os.system('start %s  --notebook-dir="%s"'
@@ -467,6 +469,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	def _delete_or_purge(self, operation):
 		self._log.debug(operation)
 		import qshot.api.retire as retire
+		window = qshot.get_app(self).window
 
 		slected = self._menuSelectedEntities()
 		entity_type = slected[0]['entity_type']
@@ -481,27 +484,33 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		title =  '<h1>Danger!</h1>'
 		if len(self.selected)==1:
 			title += '<b>This is your only warning:</b><br>'
-		reply = QtGui.QMessageBox.warning(self,
-		                'Delete '+entity_type,
-		                 title+'<br>'+message,
-		                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                 QtGui.QMessageBox.Yes)
+		reply = QtGui.QMessageBox.warning(
+		    window,
+		    'Delete '+entity_type,
+		    title+'<br>'+message,
+		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+		)
 
 		if reply==QtGui.QMessageBox.Yes:
 			if len(self.selected)>10:
-				message2 = (('Are you really absolutely sure that<br>'
-				            'you want to %s <b><font size=5>%i</font></b> items?')\
-				            % (operation, len(self.selected)))
+				message2 = (
+				    'Are you really absolutely sure that<br>'
+				    'you want to %s <b><font size=5>%i</font></b> items?'
+				    % (operation, len(self.selected))
+				)
 
 				if self.first.sourcedata['entity_type']=='Sequence':
-					message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
-						         "sequence, and all tasks, notes and versions that are linked "
-						         "to those shots.")
-				reply = QtGui.QMessageBox.warning(self,
-					            'Careful, young Skywalker',
-					             message2,
-					             QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-					             QtGui.QMessageBox.Yes)
+					message2 += (
+					    "\n\nDoing this will DELETE ALL SHOTS that are linked to this "
+					    "sequence, and all tasks, notes and versions that are linked "
+					    "to those shots."
+					)
+				reply = QtGui.QMessageBox.warning(
+				    window,
+				    'Careful, young Skywalker',
+				    message2,
+				    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				)
 
 			if reply==QtGui.QMessageBox.Yes:
 				if operation=='delete':
@@ -509,13 +518,16 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 						retire.retire(entity_type, slected)
 					except Exception as err:
 						if str(err) == 'Cannot retire a slate that has takes':
-							msg = ('Slate has takes.'
-								   '\n\nDeleting this slate may cause a shitload of problems.'
-								   '\n\nPlease dont do it unless youre absolutely certain.'
-								   '\n\nAre you sure you want to continue?')
-							reply = QtGui.QMessageBox.warning(self, 'DANGER!', msg,
-															  QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-															  QtGui.QMessageBox.Yes)
+							msg = (
+							    'Slate has takes.'
+							    '\n\nDeleting this slate may cause a shitload of problems.'
+							    '\n\nPlease dont do it unless youre absolutely certain.'
+							    '\n\nAre you sure you want to continue?'
+							)
+							reply = QtGui.QMessageBox.warning(
+							    window, 'DANGER!', msg,
+							    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+							)
 							if reply==QtGui.QMessageBox.Yes:
 								retire.retire(entity_type, slected, force=True)
 							else:
@@ -1083,13 +1095,13 @@ class CopyMenu(QtGui.QMenu):
 			self.setClipBoard('\n'.join(paths))
 			self._log.debug(','.join(paths)[:100])
 		else:
-			QtGui.QMessageBox.information(self,
-			                              'Fuck No', 'Blaaaarrgghhmmppfft',
-			                              QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.information(
+			    qshot.get_app(self).window,
+			    'Fuck No', 'Blaaaarrgghhmmppfft'\
+			)
 
 	def copyThumbnails(self):
 		from qshot import Path
-		import datetime
 		files = []
 		for entity in self.getData():
 			etype = entity['entity_type']
