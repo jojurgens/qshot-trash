@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import os
 import datetime as dt
 import qshot
@@ -27,11 +28,12 @@ def create_missing_studio_tasks(user_id, # type: int
 	"""
 	LOG.debug('/START create studio tasks')
 	try:
-		msg = (u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-			   u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-			   .format(**locals()))
-		LOG.info(msg)
-	except:
+		LOG.info(
+			u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
+			u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+			.format(**locals())
+		)
+	except: # זרו
 		qshot.report_exception()
 
 	replace_sessions('create_missing_studio_tasks')
@@ -80,7 +82,11 @@ def create_missing_studio_tasks(user_id, # type: int
 			'projectname': tasks[0][2],
 			'new': False
 		}
-		LOG.debug('Found existing task: %s ' % taskdata)
+		try:
+			LOG.debug('Found existing task: %s ' % taskdata)
+		except: # זרו
+			LOG.debug('Found existing task  %s' % taskdata['id'])
+
 	else:
 		users = User.find(User.id==user_id)
 		args = {
@@ -93,7 +99,14 @@ def create_missing_studio_tasks(user_id, # type: int
 			'link_type'   : 'Qore',
 			#'status'      : 'fin' if taskgroup_ended else 'ip'
 		}
-		LOG.info("Creating new task: '{code}' for {usernames} on project '{projectname}'".format(**args))
+		try:
+			LOG.info(
+				"Creating new task: '{code}' for {usernames} on project '{projectname}'"
+				.format(**args)
+			)
+		except: # זרו
+			LOG.info('Creating new task')
+
 		task = Task(**args)
 		task.add_to_session()
 		task.commit()
