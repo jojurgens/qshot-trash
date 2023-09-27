@@ -37,7 +37,7 @@ page_without_filters = ['Sequence']
 
 has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE, c.DEADLINE_PAGETYPE]
 has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version',
-                   'Slate', c.DEADLINE_PAGETYPE]#, 'Deadline']
+				   'Slate', c.DEADLINE_PAGETYPE, 'Computer']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
