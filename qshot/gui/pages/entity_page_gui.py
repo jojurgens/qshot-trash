@@ -31,7 +31,8 @@ if qshot.TYPE_CHECKING:
 	import qshot.entities.project.form._deprecated.project_details
 	import qshot.entities.shot.form.shotform
 	import qshot.gui.pages.page_layout
-
+	import qshot.apps.qclock.gui.panels
+import qshot.apps.qclock.gui.panels
 
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
@@ -111,6 +112,10 @@ class PanelManager(object):
 		return widget
 	mainWindow = property(_mainWindow) # qshot.gui.main.QshotWindow
 
+	def _assertType(self, widget, expect):
+		if not isinstance(widget, expect):
+			qshot.RAISE_HELL('widget is unexpected type: %s' % widget)
+
 	def _mainPage(self): # type (PanelManager) -> entity_page.EntityPage
 		# oh what the hell to call this - mainPage?
 		if hasattr(self.page, 'PARENT_DETAILS_PAGE'):
@@ -130,28 +135,34 @@ class PanelManager(object):
 		try:
 			pageLayout  = self._mainPage().GUI.panels['main'].page_layout
 			widget = getattr(pageLayout, 'centerTabWidget')
+			self._assertType(widget, qshot.qt.widgets.stateful2.StatefulTabWidget)
 		except:
-			qshot.RAISE_HELL('failed to get _centerTabWidget')
+			#qshot.RAISE_HELL('failed to get _centerTabWidget')
 			widget = None
 		return widget
 
 	centerTabWidget = property(_centerTabWidget)
 
-	def _mainGrid(self):  # type (PanelManager) -> entity_grid.PageGrid
+	def _mainGrid(self):  # type (PanelManager) -> entity_grid.PageGrid | qshot.apps.qclock.gui.panels.Grid
 		# oh what the hell to call all this
 		widget = self._mainPage().pageGrid
+		self._assertType(widget, (entity_grid.PageGrid, qshot.apps.qclock.gui.panels.Grid))
 		return widget
 	mainGrid = property(_mainGrid)
 
-	def _detailsTab(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel
-		page = self._mainPage()
-		return page.GUI.panels.get('entityMainForm')
+	def _detailsTab(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel | None
+		widget = self._mainPage().GUI.panels.get('entityMainForm')
+		if widget:
+			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
+		return widget
 	detailsTab = property(_detailsTab)
 
-	def _detailsPage(self):
-		tab = self._detailsTab()
-		if tab:
-			return tab.entity_page
+	def _detailsPage(self): # type (PanelManager) -> qshot.entities.shot.form.shotform.DetailsPanel
+		widget = self._detailsTab()
+		if widget:
+			self._assertType(widget, qshot.entities.shot.form.shotform.DetailsPanel)
+			self._assertType(widget.entity_page, entity_page.EntityPage)
+			return widget.entity_page
 	detailsPage = property(_detailsPage)
 
 	def _detailsGrid(self): # type (PanelManager) -> entity_grid.PageGrid
@@ -159,6 +170,7 @@ class PanelManager(object):
 		if detailsPage:
 			widget = detailsPage.pageGrid
 			assert widget == self._detailsTab().formGrid
+			self._assertType(widget, entity_grid.PageGrid)
 			return widget
 	detailsGrid = property(_detailsGrid)
 
@@ -170,21 +182,25 @@ class PanelManager(object):
 
 	def _sideBar(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBar
 		widget = self._mainPage().sidebar
+		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBar)
 		return widget
 	sideBar = property(_sideBar)
 
 	def _sideBarWidget(self): # type (PanelManager) -> qshot.gui.sidebar.sidebar.SideBarGui
 		widget = self._sideBar().sideBarWidget
+		self._assertType(widget, qshot.gui.sidebar.sidebar.SideBarGui)
 		return widget
 	sideBarWidget = property(_sideBarWidget)
 
 	def _bottomPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.sub_tabs
+		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
 		return widget
 	bottomPane = property(_bottomPane)
 
 	def _rightPane(self): # type (PanelManager) -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
 		widget = self._mainPage().GUI.rightPane
+		self._assertType(widget, qshot.gui.pages.tabs.tabwidget.EntityTabWidget)
 		return widget
 	rightPane = property(_rightPane)
 
@@ -195,6 +211,7 @@ class PanelManager(object):
 			widget = self._mainPage()
 		else:
 			widget = self._detailsPage()
+		self._assertType(widget, entity_page.EntityPage)
 		return widget
 	currentPage = property(_currentPage)
 
@@ -414,7 +431,7 @@ class EntityPage_Gui(object):
 			#qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			with BlockAppSignals():
 				self.page_layout.centerTabWidget.currentChanged.connect(
-				    lambda slf=self, *x: slf._onSwitchMainTab(*x)
+				    lambda tabIndex, slf=self: slf._onSwitchMainTab(tabIndex)
 				)
 
 		if self.sidebar_right:
@@ -628,7 +645,6 @@ class EntityPage_Gui(object):
 					self.guiGrid,  tab_details.gui.gridCombo
 				)
 
-
 			loggers.timing('Build', 'details_tab', tm)
 
 			from qshot.qt.delayedSignalProxy import SignalProxy
@@ -669,11 +685,11 @@ class EntityPage_Gui(object):
 			self.tab_details.hide()
 		return self.tab_details
 
-	def _onSwitchMainTab(self, tabnum):
+	def _onSwitchMainTab(self, tabIndex):
 		# Some kind'a thing for switching back and forth between grid and details tabs.
 		# I think... - Similar to a lot of stuff that exists on main Page class
 		# Called when self.page_layout.centerTabWidget.currentChanged is emitted
-		if tabnum==0:
+		if tabIndex==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasn't been built?
 				self.tab_details._clearShotPanel()
@@ -1043,7 +1059,7 @@ class PageDebugMenu(QtGui.QMenu):
 		return qicons.Icon(qicons.ICONS, 'icons/silly/%s.png' % name).QIcon
 
 	@property
-	def page(self): # type: (PageDebugMenu) -> entity_page.Page
+	def page(self): # type: (PageDebugMenu) -> entity_page.EntityPage
 		return self.window.page()
 
 	@property

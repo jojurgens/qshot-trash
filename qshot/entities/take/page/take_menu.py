@@ -235,17 +235,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		results = []
 		for t in self.selected:
 			if 1:
-				result = scan.scan_takedir(t.sourcedata,
-								           return_refactor = True,
-								           force = force,
-								           refresh_thumbnail=['maybe',True][force])
+				result = scan.scan_takedir(
+				    t.sourcedata,
+				    return_refactor = True,
+				    force = force,
+				    refresh_thumbnail = ['maybe', True][force]
+				)
 				results.append(result)
 				self.signal_reloadData.emit()
 
 		if errors:
 			QtGui.QMessageBox.critical(
 				qshot.get_app(self).window,
-						               'Scan Takes Error',
+				'Scan Takes Error',
 				'Errors occurred:<br><br> '
 				+ '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1])) for x in errors]),
 			)
@@ -297,7 +299,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				messages.append(
 					makemessage((
 							"File count on %i takeSSS hasn't changed, "
-								 "so skipped updating. Use 'Force Refresh Take' "
+							"so skipped updating. Use 'Force Refresh Take' "
 							"to override this"
 						),
 						result_dict['filecount_unchanged'],

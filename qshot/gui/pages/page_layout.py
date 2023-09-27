@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 _NEW_SPLITTER = True
 _DEBUG_LABEL = False
-_DEBUG_COLORS = 1
+_DEBUG_COLORS = False
 _DEMO = False
 
 # This decides space between PageSet tab and contents - usually the sidebar
@@ -52,8 +52,9 @@ if _DEBUG_COLORS:
 		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
 			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-		widget.setStyleSheet('background-color: rgb(%s)' \
-	                         % ','.join(map2(str, color)))
+		widget.setStyleSheet(
+			'background-color: rgb(%s)' % ','.join(map2(str, color))
+		)
 		_COLORS['color_index'] += 1
 else:
 	_debugColor = lambda x: x
@@ -167,7 +168,6 @@ class PageLayout(_Widget):
 			# Add the shotlist/shot deatils tabwidget.
 			# This is parented later, but we need it BEFORE building grids,
 			# in order to hook up signals (how silly)
-			qshot._debughelpers.DETAIL_PANEL = 'Build centerTabWidget'
 			self.centerTabWidget = \
 			    StatefulTabWidget(self, self.appx,
 								  self.objectName() + '/centerTabWidget',
@@ -177,12 +177,13 @@ class PageLayout(_Widget):
 		with qtw2.HBoxLayout(self, objectName='mainPageLayout') as self.mainPageLayout:
 			if _DEBUG_LABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
-			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
-			                                         self._config['projectname'],
-			                                         self._config['has_text_search'],
-			                                         self._config['sidebar_width'],
-			                                         self.objectName() + '/SidebarParentWidget')
-			_debugColor(self.sidebarParent)
+			self.sidebarParent = SidebarParentWidget(
+				self, self._config['page_type'],
+				self._config['projectname'],
+				self._config['has_text_search'],
+				self._config['sidebar_width'],
+				self.objectName() + '/SidebarParentWidget'
+			)
 
 			if _DEBUG_LABEL:
 				x,y = _box(self, u'sidebarParent', self.mainPageLayout,
@@ -297,7 +298,6 @@ class PageLayout(_Widget):
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
 		if self._config['mainTabs2023']:
-			qshot._debughelpers.DETAIL_PANEL = 'Insert main tab'
 			firstTab = self._config['mainTabs2023'][0]
 			self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 
@@ -454,6 +454,7 @@ class SidebarParentWidget(_Widget):
 				parentLayout = self._sidebar_layout,
 				direction = 'horizontal'
 			)
+			_debugColor(self.search_frame)
 
 			if WITH(self.search_layout):
 				if not _DEBUG_LABEL:

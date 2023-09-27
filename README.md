@@ -10,7 +10,14 @@ Now with new and better bugs
   - Trying to fix problems with assigning tasks correctly after taskgroup has changed on taskwork
   - Run Update Bid Days/Status from Seq toolbar
   - Added Stuff table
-  - Page.thumbnailCommand     
+  - Page.thumbnailCommand  
+  + Computer page cleaning
+  + Computer page text search
+  + Page gui debug menu, type hints, cleaning
+  + QMessageBox parenting (avoids PySide2 crashes)
+  + ∆ÿ≈
+  + retire: Avoid error from EventRecord when detaching tasks from parents
+
 
 ##3.12.1
 
