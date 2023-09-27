@@ -128,9 +128,10 @@ class FormLineEdit(QtGui.QLineEdit):
 				" on the server yet, it should be safe. If in doubt, ask Pipe!"
 			)
 			reply = QtGui.QMessageBox.question(
-			    self.parent(), 'Careful!', project_code_warning,
-			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			    QtGui.QMessageBox.Yes)
+				self, 'Careful!',
+				project_code_warning,
+			    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+			)
 			if reply == QtGui.QMessageBox.No:
 				self.setText(self._defaultValue)
 				return
@@ -473,11 +474,14 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.setText('Drop thumbnail here')
 			self.setFlat(False)
 
-	def setImage(self, path):
+	def setImage(self, iconOrPath):
 		self._log.debug('')
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(path))
-		self.setIcon(icon1)
+		if isinstance(iconOrPath, basestring):
+			icon = QtGui.QIcon()
+			icon.addPixmap(QtGui.QPixmap(iconOrPath))
+		else:
+			icon = iconOrPath
+		self.setIcon(icon)
 		QtGui.QApplication.processEvents()
 
 	def dragEnterEvent(self, event):

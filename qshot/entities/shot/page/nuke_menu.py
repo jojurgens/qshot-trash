@@ -176,7 +176,7 @@ class NukeActions(QtCore.QObject):
 								   icon = icon)
 
 	def _createAndLaunch(self, parentMenu, step, **args):
-##		reply = QtGui.QMessageBox.question(parentMenu,
+##		reply = QtGui.QMessageBox.question(qshot.get_app(self).window, ,
 ##	                            'File does not exist',
 ##	                            'Do you want to create the Nuke file now?',
 ##	                            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,

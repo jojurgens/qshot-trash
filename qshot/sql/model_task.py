@@ -26,9 +26,10 @@ from .users_projects import User
 
 def _make_column(key, coltype, conf, no_events=False, **kwargs):
 	"""
-	Experiment with creating columns using various default configs.
-	Makes the actual column declarations cleaner, and is more efficient to maintain
+	Create column on a table using various default configs.
+	Makes the actual column declarations cleaner, and is more efficient to maintain.
 	"""
+	# Check if a column with the same name has already been created
 	conf.setdefault('created', [])
 	if key in conf['created']:
 		from qshot.core.exceptions import UniqueNameError
@@ -37,38 +38,33 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 		conf['created'].append(key)
 
 	if key in conf.get('docstrings'):
-		# SqlAlchemy Column doc properties are "Used by the ORM or similar to document
-		# attributes on the Python side. This attribute does not render SQL comments;
-		# use the Column.comment parameter for this purpose."
-		# Just auto set the comment to be the same as the doc string
+		# Check if there is a docstring for the column in the config and assign it
 		kwargs['doc'] = conf['docstrings'][key]
+		# Check if SQLAlchemy version is not starting with 0 and set SQL comment as well
 		if not sqlalchemy.__version__.startswith('0'):
 			kwargs['comment'] = conf['docstrings'][key]
 
 	default_all = conf.get('default_all')
 	if 'default' in kwargs:
 		if 'server_default' not in kwargs:
+			# If `default` value is provided but not `server_default`, set the
+			# set `server_default` to be the same as `default`
 			kwargs['server_default'] = kwargs['default']
 
+		# Set default values based on config and type if needed
 		elif ((default_all or kwargs.get('default_str'))
 		      and isinstance(coltype, (sq.String, sq.VARCHAR, sq.Unicode))):
-			if isinstance(coltype,sq.Unicode):
+			if isinstance(coltype, sq.Unicode):
 				kwargs['default'] = kwargs['server_default'] = u''
 			else:
 				kwargs['default'] = kwargs['server_default'] = ''
-
-		elif ((default_all or kwargs.get('default_int'))
-		      and  isinstance(coltype, sq.Integer)):
+		elif ((default_all or kwargs.get('default_int')) and isinstance(coltype, sq.Integer)):
 			kwargs['default'] = kwargs['server_default'] = 0
-
-		elif ((default_all or kwargs.get('default_float'))
-		      and  isinstance(coltype, sq.Float)):
+		elif ((default_all or kwargs.get('default_float')) and isinstance(coltype, sq.Float)):
 			kwargs['default'] = kwargs['server_default'] = 0.0
-
-		elif ((default_all or kwargs.get('default_bool'))
-		      and  isinstance(coltype, sq.Boolean)):
+		elif ((default_all or kwargs.get('default_bool')) and isinstance(coltype, sq.Boolean)):
 			kwargs['default'] = kwargs['server_default'] = False
-
+		# If column type is neither Date nor DateTime and no default has been set, raise an error
 		elif not isinstance(coltype, (sq.Date, sq.DateTime)):
 			qshot.RAISE_HELL('foo')
 
@@ -76,7 +72,9 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 		kwargs.setdefault('info', {})
 		kwargs['info']['no_events'] = True
 
+	# Create and return the actual SQLAlchemy column with the given configuration
 	col = sq.Column(key, coltype, **kwargs)
+	# Store the creation arguments on the column itself (useful for introspection later) Deprecate?
 	col._creation_args = kwargs # type: ignore
 	return col
 

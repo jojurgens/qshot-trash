@@ -148,7 +148,7 @@ class PageGrid(qgrid.Controller):
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')
-		self.model().layoutChanged.emit()
+		self.model()._emitLayoutChanged()
 
 	def data(self):
 		qshot.RAISE_HELL('grid.data()')

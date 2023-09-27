@@ -71,13 +71,13 @@ def create(entity_type,
     entity_type (str):
 	    The type of entity to create.
     code (str):
-	     The code for the new entity. Must be unique within the project if the
-		 entity type requires it.
-    project (str or Project):
-	    The project to which the new entity belongs. Required for entity types
-		that are linked to the Project table.
+	     The code for the new entity. Some entity types - like  Project and User - require
+	     that the code is unique, while many other types - Asset, Sequence, Shot etc - require that
+	      the code be unique within the project it belongs to.
+    project (str, int or Project):
+	    Required for entity types that are linked to projects.
     assert_unique (bool):
-	    If True, ensure that the code for the new entity is unique within the
+	    Ensure that the code for the new entity is unique within the
 		project. Defaults to True for entity types that require unique codes,
 		and False for those that don't.
     validate_columns_exist (bool):
@@ -221,3 +221,9 @@ def _do_create_entity(entity_type, project, code, **kwargs):
 			record[col] = linked_entities
 
 	return record # type: m.EntityBase
+
+if 0:
+	from qshot.api.project import create
+	create(
+		des
+	)

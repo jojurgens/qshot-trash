@@ -510,18 +510,18 @@ class CompleterDelegate(BaseDelegate):
 			return
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(
-				self.parent(), 'Error',
-				"Unknown %s: '%s'" % (self.whatsThisThing, text),
-				QtGui.QMessageBox.Ok
+			    qshot.get_app(self).window,
+			    'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
 			)
 			return
 
-		message = ("No previous entry for %s '%s' exists. Do you want to add it?" \
-				   % (self.whatsThisThing, text))
 		reply = QtGui.QMessageBox.question(
-			self.parent(), 'Unknown Value', message,
-			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			QtGui.QMessageBox.Yes
+		    qshot.get_app(self).window,
+		    'Unknown Value',
+		    "No previous entry for %s '%s' exists. Do you want to add it?" % (
+		        self.whatsThisThing, text
+		    ),
+		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
 		)
 
 		self.parent().DELEGATE_WITH_EDITOR = None
@@ -616,20 +616,19 @@ class ComboDelegate(BaseDelegate):
 	def onUnknownEntered(self, index, text):
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(
-			    self.parent(), 'Error',
-				"Unknown %s: '%s'" % (self.whatsThisThing, text),
-				QtGui.QMessageBox.Ok,
+				qshot.get_app(self).window,
+			    'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
 			)
 			return
 
-		message = "No previous entry for %s '%s' exists. Do you want to add it?" % (
-		    self.whatsThisThing, text,
-		)
 		reply = QtGui.QMessageBox.question(
-		    self.parent(),
-			'Unknown Value', message,
-		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		    QtGui.QMessageBox.No,
+				qshot.get_app(self).window,
+		        'Unknown Value',
+		        "No previous entry for %s '%s' exists. Do you want to add it?"  % (
+		            self.whatsThisThing, text
+		            ),
+		        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		        QtGui.QMessageBox.No
 		)
 
 		self.parent().DELEGATE_WITH_EDITOR = None

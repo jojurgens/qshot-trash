@@ -73,7 +73,6 @@ SHOW_DUPE_BUTTON = True
 TASK_TOTAL = [0, 666][True]
 
 
-HIGHLIGHT_ACTIVE_CELL = _qshot.DEBUGMODE
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 

@@ -122,11 +122,14 @@ class ShotEditorGui(QtGui.QDialog):
 
 	def updateCuts(self, startFrame):
 		if startFrame == -1:
-			QtGui.QMessageBox.warning(self, 'Start Frame', 'Please set Start Frame', QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(self, 'Start Frame', 'Please set Start Frame')
 			return
 		slected = self.grid.selectedData()
 		if any([ s['cut_duration'] < 1 for s in slected ]):
-			QtGui.QMessageBox.warning(self, 'Cuts a bit short maybe?', 'Some of the selected shots are 0 frames', QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(
+				self, 'Cuts a bit short maybe?',
+				'Some of the selected shots are 0 frames'
+			)
 			return
 		self.shotController.apply_shot_lengths(startFrame, slected)
 		self._updateShotListGui()
@@ -136,12 +139,17 @@ class ShotEditorGui(QtGui.QDialog):
 		changed_name = [s.orig_code for s in self.shotController
 		                if s.code!=s.orig_code]
 		if changed_name:
-			msg = ("Are you sure that you want to rename %s? If any files exist"
-			       " on disk for this shot, this may lead to a lot of strange bugs "
-			       " and some rather annoyed coworkers. If the shot only exists"
-			       " in Qshot at this point, it's probably okay." % ', '.join(changed_name))
-			naggyNanny = QtGui.QMessageBox.question(self, 'Renaming shots', msg,
-													QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+			msg = (
+				"Are you sure that you want to rename %s? If any files exist"
+				" on disk for this shot, this may lead to a lot of strange bugs "
+				" and some rather annoyed coworkers. If the shot only exists"
+				" in Qshot at this point, it's probably okay."
+				% ', '.join(changed_name)
+			)
+			naggyNanny = QtGui.QMessageBox.question(
+				self, 'Renaming shots', msg,
+				QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+			)
 			if naggyNanny==QtGui.QMessageBox.No:
 				return
 

@@ -52,8 +52,9 @@ if _DEBUG_COLORS:
 		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
 			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-		widget.setStyleSheet('background-color: rgb(%s)' \
-	                         % ','.join(map2(str, color)))
+		widget.setStyleSheet(
+			'background-color: rgb(%s)' % ','.join(map2(str, color))
+		)
 		_COLORS['color_index'] += 1
 else:
 	_debugColor = lambda x: x
@@ -167,7 +168,6 @@ class PageLayout(_Widget):
 			# Add the shotlist/shot deatils tabwidget.
 			# This is parented later, but we need it BEFORE building grids,
 			# in order to hook up signals (how silly)
-			qshot._debughelpers.DETAIL_PANEL = 'Build centerTabWidget'
 			self.centerTabWidget = \
 			    StatefulTabWidget(self, self.appx,
 								  self.objectName() + '/centerTabWidget',
@@ -177,12 +177,13 @@ class PageLayout(_Widget):
 		with qtw2.HBoxLayout(self, objectName='mainPageLayout') as self.mainPageLayout:
 			if _DEBUG_LABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
-			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
-			                                         self._config['projectname'],
-			                                         self._config['has_text_search'],
-			                                         self._config['sidebar_width'],
-			                                         self.objectName() + '/SidebarParentWidget')
-			_debugColor(self.sidebarParent)
+			self.sidebarParent = SidebarParentWidget(
+				self, self._config['page_type'],
+				self._config['projectname'],
+				self._config['has_text_search'],
+				self._config['sidebar_width'],
+				self.objectName() + '/SidebarParentWidget'
+			)
 
 			if _DEBUG_LABEL:
 				x,y = _box(self, u'sidebarParent', self.mainPageLayout,
@@ -297,7 +298,6 @@ class PageLayout(_Widget):
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
 		if self._config['mainTabs2023']:
-			qshot._debughelpers.DETAIL_PANEL = 'Insert main tab'
 			firstTab = self._config['mainTabs2023'][0]
 			self.centerSplitter_topContentLayout.addWidget(self.centerTabWidget)
 
@@ -421,11 +421,10 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 	return lab
 
 
+from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 class SidebarParentWidget(_Widget):
-	_log = loggers.getLogger(__name__+'.SidebarParentWidget')
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
-		self._log.debug('')
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
 		qshot.qt.setStrictObjectName(self, objectName)
 
@@ -437,59 +436,60 @@ class SidebarParentWidget(_Widget):
 		self.setLayout(self.sidebarWidgetMainLayout)
 		_debugColor(self)
 
-		self.sidebar_tab, self._sidebar_layout = \
-		    _box(self, 'sidebar_tab', self.sidebarWidgetMainLayout)
-		if _DEBUG_LABEL:
-			self.sidebar_tab.setMaximumWidth(250)
-		self.sidebar_tab.setContentsMargins(0,0,0,0)
-		self._sidebar_layout.setContentsMargins(0,0,0,0)
+		self.sidebar_tab, self._sidebar_layout = _box(
+			parent = self,
+			objectName = 'sidebar_tab',
+			parentLayout = self.sidebarWidgetMainLayout,
+			direction = 'vertical'
+		)
+		if WITH(self._sidebar_layout):
+			if _DEBUG_LABEL:
+				self.sidebar_tab.setMaximumWidth(250)
+			self.sidebar_tab.setContentsMargins(0, _TOP_SPACE, 0, 0) # ltrb
+			self._sidebar_layout.setContentsMargins(0, 0, 0, 0)
 
-		self.search_frame, self.search_layout = \
-            _box(self, 'search_frame', self._sidebar_layout, 'horizontal')
+			self.search_frame, self.search_layout = _box(
+				parent = self,
+				objectName = 'search_frame',
+				parentLayout = self._sidebar_layout,
+				direction = 'horizontal'
+			)
+			_debugColor(self.search_frame)
 
-		if WITH(self.search_layout):
-			if not _DEBUG_LABEL:
-				self.search_layout.setContentsMargins(
-				    *_GUI_DEFAULTS['searchBoxSpace']) # search lineEdit area
+			if WITH(self.search_layout):
+				if not _DEBUG_LABEL:
+					self.search_layout.setContentsMargins(
+						*_GUI_DEFAULTS['searchBoxSpace']
+					) # search lineEdit area
+				self.search_layout.setSpacing(10)
 
-			# HACK $$af212: The search lineEdit and button are built by
-			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
-			# EntityPage_Gui._buildSideBar()
-			b = qtw2.PushButton(parent,
-								maximumSize = (16, 16),
-								flat = True,
-								parentLayout = self.search_layout,
-								objectName = self.objectName()+'/SearchButton',
-								icon = qicons.actions.search.QIcon)
-			self.searchButton_UGLY = b
-			_spacer(self.search_layout, 6, 1)
+				# HACK $$af212: The search lineEdit and button are built by
+				# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
+				# EntityPage_Gui._buildSideBar()
+				self.searchButton_UGLY  = qtw2.PushButton(
+					parent,
+					maximumSize = (16, 16),
+					flat = True,
+					parentLayout = self.search_layout,
+					objectName = self.objectName() + '/SearchButton',
+					icon = qicons.actions.search.QIcon,
+					visible = has_text_search
+				)
+				_spacer(self.search_layout, 6, 1)
 
-			self._buildSearchField(page_type, projectname, has_text_search)
-			self.search_layout.addWidget(self.search_lineedit_UGLY)
-
-		self.sidebar_tab.setContentsMargins(0, _TOP_SPACE, 0, 0) # ltrb
-
-
-	def _buildSearchField(self, page_type, projectname, has_text_search):
-		# HACK $$af213: The search lineEdit and button are built by
-		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
-		# EntityPage_Gui._buildSideBar()
-		prj = projectname
-		##if page_type in ('Shot', 'Asset') and omnibar_shotsearch:
-		##	from qshot.qt.omnibar import entitybar
-		##	w = entitybar.buildEntityBar(self, page_type, projectname,
-		##	                             showSearchIcon=False)
-		##	self.search_lineedit_UGLY = w
-		##else:
-		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
-		self.search_lineedit_UGLY = FunkyLineEdit(self)
-
-		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
-		self.search_lineedit_UGLY.setObjectName(self.objectName()+'/search_lineedit_UGLY')
-
-		if not has_text_search:
-			self.search_lineedit_UGLY.hide()
-
+				# HACK $$af213: The search lineEdit and button are built by
+				# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
+				# EntityPage_Gui._buildSideBar()
+				self.search_lineedit_UGLY = FunkyLineEdit(
+					self,
+					minimumHeight = 25,
+					placeholderText ='Search (Control-F)',
+					parentLayout = self.search_layout,
+					objectName = self.objectName() + '/search_lineedit_UGLY',
+					visible = has_text_search
+				)
+				self.search_layout.addWidget(self.searchButton_UGLY)
+				self.search_layout.addWidget(self.search_lineedit_UGLY)
 
 
 class _MainSplitterRight(_Widget):

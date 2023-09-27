@@ -691,9 +691,11 @@ class _DragDropMixin(QtCore.QObject):
 		)
 
 		ext = url.lower().split('.')[-1]
-		if ext not in ('png','jpg','jpeg','gif'):
-			QtGui.QMessageBox.information(self,
-		        'Error', message, QtGui.QMessageBox.Ok)
+		if ext not in ('png', 'jpg', 'jpeg', 'gif'):
+			QtGui.QMessageBox.information(
+				qshot.get_app(self).window,
+				'Error', message
+			)
 			return
 		if qshot._PY3:
 			from urllib.request import urlretrieve
@@ -706,8 +708,10 @@ class _DragDropMixin(QtCore.QObject):
 		try:
 			urlretrieve(url, tempdir+'/'+filename)
 		except:
-			QtGui.QMessageBox.information(self,
-		        'Error', message, QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.information(
+				qshot.get_app(self).window,
+		        'Error', message
+			)
 			return
 		return tempdir+'/'+filename
 
@@ -762,7 +766,7 @@ class _ResizeImage_mixin(object):
 		SizeHint role when 'layoutChanged'; by default this only happens when
 		initing the model)"""
 		if _qgrid_config.SIGNALS:
-			self.model().layoutChanged.emit()
+			self.model()._emitLayoutChanged()
 
 		"""Set resizingColumns to True while resizing columns. When dragging is
 		done, the view.mouseMoveEvent will emit a final 'layoutChanged' signal, to
@@ -943,7 +947,7 @@ class _ViewBase(_DragDropMixin):
 															   'rows':   [rowDataX],
 															   'value':  not cellDataX['value'],
 															   'caller': 'Model.setData'})
-							self.model().layoutChanged.emit()
+							self.model()._emitLayoutChanged()
 			elif self._focused==2 and isinstance(self, TreeView):
 				# Possible bug: What happens if releasing a drop
 				# self._focused==2 means that this is the second time user clicks the grid.
@@ -962,7 +966,7 @@ class _ViewBase(_DragDropMixin):
 														   'rows':   [rowDataX],
 														   'value':  not cellDataX['value'],
 														   'caller': 'Model.setData'})
-						self.model().layoutChanged.emit()
+						self.model()._emitLayoutChanged()
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
@@ -1046,7 +1050,7 @@ class _ViewBase(_DragDropMixin):
 			self._emitSelectionChange('afterSelectionChanged', caller=caller or 'View.selectRows')
 
 		if _qgrid_config.SIGNALS:
-			self.model().layoutChanged.emit()
+			self.model()._emitLayoutChanged()
 
 	def _selectionChanged(self, deselected, selected):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
@@ -1071,15 +1075,16 @@ class _ViewBase(_DragDropMixin):
 		##	# Just emit, regardless of which mousebutton is pressed - for now
 		##	self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
 
-	if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
+	if _qgrid_config.HIGHLIGHT_ACTIVE_CELL:
 		def setActiveCell(self, index):
 			if len(self.getSelectedIndexes()) != 1:
-				self.ACTIVE_ITEM = None
+				self.gridConfig['delegates']['activeCell'] = None
 			else:
 				row, col = index.row(), index.column()
-				if self.ACTIVE_ITEM != [row, col]:
-					self.ACTIVE_ITEM = [row, col]#, item, columnConfig
-					self.model().layoutChanged.emit()
+				if self.gridConfig['delegates'].get('activeCell') != [row, col]:
+					self.gridConfig['delegates']['activeCell'] = [row, col] #, item, columnConfig
+					self.repaint()
+					# self.model()._emitLayoutChanged() NOOOOOO
 
 	def _emitSelectionChange(self, what, caller):
 		"""
@@ -1712,7 +1717,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			self.contextMenu(None)
 			return
 
-		if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
+		if _qgrid_config.HIGHLIGHT_ACTIVE_CELL:
 			self.setActiveCell(index)
 
 		if self.DELEGATE_WITH_EDITOR \
@@ -1746,14 +1751,14 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		if keyboardModifiers == int(Qt.ControlModifier | Qt.AltModifier):
 			# hide clicked column
 			self.hideColumn(code)
-		elif keyboardModifiers == Qt.ControlModifier:
+		elif keyboardModifiers == Qt.ControlModifier and _qgrid_config.HIGHLIGHT_VERTICAL:
 			# Vertical column highlight
 			if self.gridConfig['delegates']['verticalHighlight']==code:
 				self.gridConfig['delegates']['verticalHighlight'] = None
 			else:
 				self.gridConfig['delegates']['verticalHighlight'] = code
 			if _qgrid_config.SIGNALS:
-				self.model().layoutChanged.emit()
+				self.model()._emitLayoutChanged()
 
 	def __select(): pass
 
@@ -1945,7 +1950,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 			else:
 				self.hideColumn(name)
 		if _qgrid_config.SIGNALS:
-			self.model().layoutChanged.emit()
+			self.model()._emitLayoutChanged()
 
 	def hideColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
@@ -2183,7 +2188,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			# firstRow is top of view when we scroll back to it
 			self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
 			self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
-		self.model().layoutChanged.emit()
+		self.model()._emitLayoutChanged()
 
 	def wheelEvent(self, event):
 		self._wheelEventHappened = time.time()
@@ -2195,7 +2200,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			if _qgrid_config.SIGNALS and not _qgrid_config.CRASHY.disableMousePressSignalsFromView: # False
 				self.signal_requestResize.emit(size)
 			self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
-			self.model().layoutChanged.emit()
+			self.model()._emitLayoutChanged()
 		else:
 			super(ListView, self).wheelEvent(event)
 

@@ -118,12 +118,13 @@ def text_search(self, entity_type, text, hacky_args=None):
 			return q
 
 	q = self.query
-	text_orig = text
-##	text = text.replace(' ', ',').replace('\n', ',')
 	if entity_type != 'Shot':
 		text = text.replace(',,',',')
 		if ',' in text:
 			codes = [x.strip() for x in text.split(',')]
+			#if entity_type=='Computer':
+			#	q = q.filter(or_(self.table.code.in_(codes), self.table.username.in_(codes)))
+			#else:
 			q = q.filter(or_(self.table.code.in_(codes)))
 			return q
 		elif '\n' in text:
@@ -156,6 +157,20 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
+
+	elif entity_type=='Computer':
+		text = text.replace('*', '%')
+		#text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+		q = q.filter(
+			m.or_(
+				m.Computer.code.like(text),
+				m.Computer.username.like(text),
+				m.Computer.last_login.like(text),
+				m.Computer.processor_type.like(text),
+			)
+		)
 
 	elif entity_type=='Take':
 		text_wc = text.replace('*','%')

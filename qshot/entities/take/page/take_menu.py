@@ -235,20 +235,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		results = []
 		for t in self.selected:
 			if 1:
-				result = scan.scan_takedir(t.sourcedata,
-								           return_refactor = True,
-								           force = force,
-								           refresh_thumbnail=['maybe',True][force])
+				result = scan.scan_takedir(
+				    t.sourcedata,
+				    return_refactor = True,
+				    force = force,
+				    refresh_thumbnail = ['maybe', True][force]
+				)
 				results.append(result)
 				self.signal_reloadData.emit()
 
 		if errors:
-			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
-						              for x in errors])
-			QtGui.QMessageBox.critical(self.parent(),
-						               'Scan Takes Error',
-						               'Errors occurred:<br><br>'+error_text,
-						               QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(
+				qshot.get_app(self).window,
+				'Scan Takes Error',
+				'Errors occurred:<br><br> '
+				+ '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1])) for x in errors]),
+			)
 
 		if results:
 			result_dict = {
@@ -270,33 +272,45 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 			if result_dict['updated']:
 				messages.append(
-					makemessage('Refreshed %i takeSSS',  result_dict['updated']))
+					makemessage('Refreshed %i takeSSS', result_dict['updated'])
+				)
 
 			if result_dict['missing_folder']:
 				messages.append(
-					makemessage('Could not find take folder for %i takeSSS',
-								result_dict['missing_folder']))
+					makemessage(
+						'Could not find take folder for %i takeSSS',
+						result_dict['missing_folder'],
+					)
+				)
 
 			if result_dict['no_shots']:
 				messages.append(
-					makemessage('%i takeSSS have no shots',
-								result_dict['no_shots']))
+					makemessage('%i takeSSS have no shots', result_dict['no_shots'])
+				)
 
 			if result_dict['no_files_found']:
 				messages.append(
-					makemessage('Found %i empty take folderSSS',
-								result_dict['no_files_found']))
+					makemessage(
+						'Found %i empty take folderSSS', result_dict['no_files_found']
+					)
+				)
 
 			if result_dict['filecount_unchanged']:
 				messages.append(
-					makemessage(("File count on %i takeSSS hasn't changed, "
-								 "so skipped updating. Use 'Force Refresh Take' "
-								 "to override this"),
-								result_dict['filecount_unchanged']))
+					makemessage((
+							"File count on %i takeSSS hasn't changed, "
+							"so skipped updating. Use 'Force Refresh Take' "
+							"to override this"
+						),
+						result_dict['filecount_unchanged'],
+					)
+				)
 
-			message = '\n\n'.join(messages).strip()
-			QtGui.QMessageBox.information(self.parent(), 'Scan Takes', message,
-						                  QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.information(
+				qshot.get_app(self).window,
+			    'Scan Takes',
+			    '\n\n'.join(messages).strip()
+			)
 
 		if errors:
 			six.reraise(*sys.exc_info())
