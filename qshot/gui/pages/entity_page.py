@@ -1158,13 +1158,15 @@ class EntityPage(object):
 		args['page'] = self
 		self.app18.app_command(what, args)
 
-	def showAppMessage(self, what, title='', message=''):
+	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
 			self.app18.window.showPopupThing(message)
 		else:
-			self.app18.app_command(c.signal_showAppMessage,
-				                 {'level':what, 'title':title, 'message':message})
+			self.app18.app_command(
+				c.signal_showAppMessage,
+				{'level': what, 'title': title, 'message': message},
+			)
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		"""

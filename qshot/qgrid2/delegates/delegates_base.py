@@ -563,7 +563,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
 
 		if qgrid_config.HIGHLIGHT_VERTICAL:
-			verticalHighlight = self.delegateConfig['verticalHighlight']
+			verticalHighlight = self.delegateConfig.get('verticalHighlight')
 			if verticalHighlight and colConfigX and colConfigX.code==verticalHighlight:
 				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
 

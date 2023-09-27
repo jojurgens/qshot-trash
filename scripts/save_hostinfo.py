@@ -215,7 +215,10 @@ def run():
 
 
 	if failed:
-		print('Could not save Qshot deploy info to database. Not important, but tell Jo if you keep seeing this error')
+		print(
+			'Could not save Qshot deploy info to database.'
+			' Not important, but tell Jo if you keep seeing this error'
+		)
 
 
 if __name__=='__main__':

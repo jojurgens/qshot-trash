@@ -431,11 +431,17 @@ def showMessageBox2022(
 	moveToCursor = False,
 	moveToWidget = False,
 	exec_ = True
-):
+	):
 	"""The box factory that makes nice boxes for all purposes"""
 	# FixMe: showMessageBox2022 and showMessageBox2022 are very similar
 
 	# text
+	if level and level not in ('info', 'warning', 'warn', 'error', 'critical'):
+		if not title and not text:
+			title = 'info'
+			text = level
+			level = 'info'
+
 	if title and not text:
 		text = title
 		title = level.capitalize()
