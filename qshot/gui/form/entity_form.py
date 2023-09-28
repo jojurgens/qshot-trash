@@ -14,7 +14,6 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot import constants as c
-from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
@@ -69,7 +68,7 @@ class Form(object):
 	def __init__(self, parent, app=None, lazy=False, **swallow):
 		self._parent = parent
 		self.appx = app or qshot.get_app(self)
-		self.schema = SCHEMA.get(self.entity_type)
+		self._schema = SCHEMA.get(self.entity_type)
 		self.current_entity = None # is this used?
 		self._initialValues = None
 		self._columns = {}
@@ -93,7 +92,7 @@ class Form(object):
 		"""Inits `self._formWidgetClass` (normally
 		`qshot.gui.form.entity_form.FormWidget`, which will build the gui."""
 		self.widget = self._formWidgetClass(
-		    parent, self,  self.uiClass, self.entity_type, self.schema,
+		    parent, self,  self.uiClass, self.entity_type, self._schema,
 		    self._objectName + '/FormWidget'
 		)
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
@@ -110,11 +109,6 @@ class Form(object):
 ##		if hasattr(self.ui, 'thumbnailButton'):
 ##			self.gui.thumbnailButton = self.gui.thumbnailButton # type: qshot.gui.form.form_widgets.ThumbnailButton
 
-	def parent(self):
-		return self._parent
-
-	def objectName(self):
-		return self._objectName
 
 	def loadForm(self, rows, **xx):
 		# This gets called in two ways:
@@ -175,7 +169,7 @@ class Form(object):
 		values = values or self.widget._getFormWidgetValues()
 		changed_values = {}
 		for k, v in values.items():
-			if k not in self.schema:
+			if k not in self._schema:
 				qshot.PRINT('Column %s not in schema (value: %s)' % (k, v))
 				continue
 
@@ -213,6 +207,13 @@ class Form(object):
 				self.loadForm(self.current_entity)
 			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(changed_columns)))
 
+	def parent(self):
+		return self._parent
+
+	def objectName(self):
+		#return self._objectName
+		return self.widget.objectName()
+
 	def show(self):
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(self.widget)
@@ -228,9 +229,6 @@ class Form(object):
 
 	def height(self):
 		return self.widget.height()
-
-	def objectName(self):
-		return self.widget.objectName()
 
 	@property
 	def content(self):
@@ -282,10 +280,11 @@ class FormWidget(qg.QFrame):
 		self.DADDY = daddy
 		isinstance(daddy, Form)
 		self.setObjectName(objectName)
+
+		self.entity_type = entity_type
 		self._popupMessageWidget = None
 		self._loadingForm = False
-		self.entity_type = entity_type
-		self.schema = schema or SCHEMA.get(self.entity_type)
+		self._schema = schema or SCHEMA.get(self.entity_type)
 		self._initialValues = None
 		self._thumbnailPath = ''
 
@@ -411,7 +410,7 @@ class FormWidget(qg.QFrame):
 			if value in (None, '', ' ', '  ', '   '):
 				widget.setCurrentIndex(0)
 			else:
-				if self.schema[name]['type'] in ('Integer', 'TinyInt', 'Float'):
+				if self._schema[name]['type'] in ('Integer', 'TinyInt', 'Float'):
 					value = str(value)
 				if hasattr(widget, 'setValue2023'):
 					# Project>department combo only for now
@@ -454,7 +453,7 @@ class FormWidget(qg.QFrame):
 		changedValues = {}
 		changedValuesDetailed = {}
 		for name, widget in self.widgets.items():
-			columnSchema = self.schema.get(name)
+			columnSchema = self._schema.get(name)
 			if not columnSchema and schemaShitOnly:
 				# print('Unknown column: ' + name)
 				continue
@@ -468,7 +467,7 @@ class FormWidget(qg.QFrame):
 					values[name] = qth.getValue(widget)
 			elif (
 				isinstance(widget, qg.QComboBox)
-				  and self.schema[name]['type'] in ('Integer', 'Float')
+				  and self._schema[name]['type'] in ('Integer', 'Float')
 				  ):
 				if hasattr(widget, 'getValue'):
 					comboValue = widget.getValue()
@@ -481,7 +480,7 @@ class FormWidget(qg.QFrame):
 
 				if comboValue is None:
 					values[name] = None
-				elif self.schema[name]['type']=='Float':
+				elif self._schema[name]['type']=='Float':
 					values[name] = float(comboValue)
 				else:
 					if comboValue=='':
@@ -491,6 +490,9 @@ class FormWidget(qg.QFrame):
 
 			elif isinstance(widget, SgTagsEditorWidget):
 				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
+
+			elif isinstance(widget, TagEditor4):
+				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 
 			elif hasattr(widget, 'getValue'):
 				values[name] = widget.getValue()

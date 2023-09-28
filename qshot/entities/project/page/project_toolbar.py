@@ -22,7 +22,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.button_create = QtGui.QPushButton(self)
 		self.button_create.setText('Create Project')
 		self.button_create.clicked[bool].connect(
-		    lambda: self.signal_command.emit('showCreateProject')
+		    lambda: self.signal_command.emit('showCreateProject', {})
 		)
 		self.button_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 

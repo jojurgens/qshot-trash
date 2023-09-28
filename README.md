@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+3.13.0 (create user/project)
+* EventLog: Cleanup set_()
+* EventLog cleaning & formatting
+* Merge create/edit project form
+* Mega update Create/Edit Project form
+* Merge branch 'dev' into feature/create-project
+* Fixes
+* Create project form fixes
+* Command delegator: Look for method with same name on page
+* Added Edit Project dialog
+* Create Project gui niceness & validation
+* ValidateProject class
+* Move api.project into separate files in subfolder
+
+
+
 3.12.3
 * Experimenting with highkighting active cell & control-click top highlight column
 * Track calls to model.layoutChanged(); avoid updates that messes with column widths

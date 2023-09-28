@@ -168,7 +168,7 @@ class Page(entity_page.EntityPage):
 
 	def showEditProject(self, mode='edit'):
 		if not self.selectedEntities():
-			self.showAppMessage('Nothing Selevcted')
+			self.showAppMessage('warn', '', 'Nothing Selected')
 			return
 
 		from qshot.entities.project.form import create_project_form

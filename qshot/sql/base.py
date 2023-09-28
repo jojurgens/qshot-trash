@@ -333,7 +333,11 @@ class Base(object):
 	def __query(self): pass
 
 	@classmethod
-	def query(cls, *args, **kwargs):
+	def query(cls,
+			  include_retired = False,
+			  joinedload = False,
+			  *args, **kwargs
+			  ):
 		"""
 		    :param bool scoped:
 		    :param list/str defer:
@@ -435,12 +439,21 @@ class Base(object):
 		return query
 
 	@classmethod
-	def find(cls, *filters, **kwargs):
+	def find(cls,
+			 include_retired = False,
+			 joinedload = False,
+			 *filters, **query_args
+			 ):
 		tm = time.time()
-		limit = kwargs.pop('limit', None)
+		limit = query_args.pop('limit', None)
 
-		query = cls.query(**kwargs).filter(*filters)
+		query = cls.query(
+			include_retired = include_retired,
+			joinedload = joinedload,
+			**query_args
+		).filter(*filters)
 		query = cls._query_default_order_by(query)
+
 		if limit:
 			query = query.limit(limit)
 		result = query.all()
@@ -453,10 +466,17 @@ class Base(object):
 		return result
 
 	@classmethod
-	def find_by(cls, **kwargs):
+	def find_by(cls,
+				include_retired = False,
+				joinedload = False,
+				*args, **kwargs
+				):
 		tm = time.time()
 
-		query = cls.query(**kwargs).filter_by(**kwargs)
+		query = cls.query(
+			include_retired=include_retired, joinedload=joinedload,
+			**kwargs
+		).filter_by(**kwargs)
 		query = cls._query_default_order_by(query)
 		result = query.all()
 		msg = ('Found %i %s%s in %s seconds'

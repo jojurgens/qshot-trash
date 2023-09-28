@@ -736,6 +736,8 @@ def _return_entitity(entity, return_type='record'):
 		elif return_type=='entity':
 			from .find import find_one
 			return find_one(entity.entity_type, id=entity.id)
+		elif return_type=='dict':
+			return entity.extract()
 		else:
 			raise NotImplemented('return type: %s' % return_type)
 	else:

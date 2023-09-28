@@ -16,9 +16,10 @@ from . import events as _events
 from . import helpers as sqh
 
 if qshot.TYPE_CHECKING:
-    import qshot.thumbnail
-    import sqlalchemy.orm
-    import sqlalchemy.exc
+	import qshot.thumbnail
+	import sqlalchemy.orm
+	import sqlalchemy.exc
+	from typing import Any
 
 _noevents = {'no_events': True}
 from .users_projects import User
@@ -224,6 +225,10 @@ class TaskGroup(EntityBase,
 		)
 	__str__ = __repr__
 
+	#@classmethod
+	#def find(cls, *args, **kwargs):
+	#	# type: (Any) -> [TaskGroup]
+	#	return _b.Base.find(cls, *args, **kwargs)
 
 	@sq.orm.validates('category')
 	def _validate_category(self, key, value):

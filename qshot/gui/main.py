@@ -1003,7 +1003,7 @@ class CreateEntityDialogs(object):
 
 	def showCreateProject(self):
 		from qshot.entities.project.form import create_project_form
-		app, dialog = create_project_form.dialog_factory(self.window)
+		app, dialog = create_project_form.dialog_factory(self.window, 'create')
 		dialog.widget.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)
@@ -1074,7 +1074,10 @@ class CreateEntityDialogs(object):
 		# Look for any existing pages and reload them with the new entities
 		entity_type = entities[0]['entity_type']
 		if entity_type in ('Project', 'User'):
-			pages = [p for p in self.window.pageManager._allPages if p.page_type==entity_type]
+			pages = [
+				p for p in self.window.pageManager._allPages
+				if p.page_type==entity_type
+			]
 		else:
 			pages = [
 				p for p in self.window.pageManager._allPages
@@ -1090,7 +1093,7 @@ class CreateEntityDialogs(object):
 			from qshot.api import ProjectCache, ProjectCache2
 			ProjectCache._clear_projectcache()
 			ProjectCache2._clear_projectcache()
-			self.window.setPage('Overview', entities[0].extract())
+			self.window.setPage('Overview', entities[0])
 
 
 def launch(**kwargs):

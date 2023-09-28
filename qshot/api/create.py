@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import qshot
 import qshot.constants as c
 import qshot.sql.model as m
@@ -43,7 +44,6 @@ REQUIRED_COLUMNS = {
 	'Version': ['shot']
 }
 
-from qshot import wing
 def _handle_error(exception_class, message, callback):
 	if callback:
 		callback(message)
@@ -98,7 +98,6 @@ def create(entity_type,
     Returns:
     The newly created entity, in the format specified by `return_type`.
     """ # ai doc
-	wing()
 	debug = debug or {}
 	entity_type = entity_type.capitalize()
 	#called_from_create_function = kwargs.pop('called_from_create_function', None)
@@ -180,7 +179,7 @@ def create(entity_type,
 	#	func = CUSTOM_CREATE_FUNCTIONS[entity_type]
 	#	record = func(**args) # type: m.EntityBase
 	#else:
-		record = _do_create_entity(entity_type, project, code, **kwargs)
+	record = _do_create_entity(entity_type, project, code, **kwargs)
 
 	if add_to_session or commit:
 		record.add_to_session(commit)
