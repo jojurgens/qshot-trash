@@ -166,16 +166,29 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
-	def showEditProject(self, **args):
+	def showEditProject(self, mode='edit'):
 		if not self.selectedEntities():
 			self.showAppMessage('Nothing Selevcted')
 			return
+
 		from qshot.entities.project.form import create_project_form
-		app, dialog = create_project_form.dialog_factory(self.widget, mode='edit')
-		dialog.widget.createdProject.connect(
-			lambda prj: self.entitiesCreated([prj])
-		)
-		dialog.setProject(self.selectedEntities()[0])
+		app, dialog = create_project_form.dialog_factory(self.widget, mode=mode)
+
+		if mode=='edit':
+			dialog.widget.createdProject.connect(
+				lambda prj: self.entitiesCreated([prj])
+			)
+			project = self.selectedEntities()[0]
+		else:
+			project = self.selectedEntities()[0].copy()
+			project.update({
+				'id': None,
+				'tb': None,
+				'code': project['code'] + '_DUPLICATE',
+				'name': project['name'] + ' DUPLICATE'
+			})
+
+		dialog.setProject(project)
 		self.projectDialog = dialog
 		return dialog
 
@@ -188,8 +201,6 @@ class Page(entity_page.EntityPage):
 			self.cmd_open_folder()
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-
-
 
 	def _qtTest(self):
 		box = self.sidebar.boxes['status']

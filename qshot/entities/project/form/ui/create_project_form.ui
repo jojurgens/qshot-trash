@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>809</width>
-    <height>724</height>
+    <height>773</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -52,7 +52,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_12">
              <item>
-              <widget class="QLabel" name="l_name_2">
+              <widget class="QLabel" name="l_name">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -65,13 +65,16 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::TabFocus</enum>
                </property>
                <property name="text">
-                <string>Name</string>
+                <string>&amp;Name</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               </property>
+               <property name="buddy">
+                <cstring>w_name</cstring>
                </property>
               </widget>
              </item>
@@ -122,6 +125,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -141,7 +147,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_3">
              <item>
-              <widget class="QLabel" name="l_code_2">
+              <widget class="QLabel" name="l_code">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -160,10 +166,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::TabFocus</enum>
                </property>
                <property name="text">
-                <string>Code</string>
+                <string>&amp;Code</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -219,6 +225,9 @@
                  <width>25</width>
                  <height>25</height>
                 </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
                 <string/>
@@ -279,9 +288,6 @@
                 <property name="alignment">
                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                 </property>
-                <property name="buddy">
-                 <cstring>w_code</cstring>
-                </property>
                </widget>
               </item>
               <item>
@@ -324,6 +330,9 @@
                   <height>18</height>
                  </size>
                 </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
                 <property name="text">
                  <string/>
                 </property>
@@ -344,7 +353,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_4">
              <item>
-              <widget class="QLabel" name="l_brand_2">
+              <widget class="QLabel" name="l_brand">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -363,10 +372,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::TabFocus</enum>
                </property>
                <property name="text">
-                <string>Brand</string>
+                <string>&amp;Brand</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -420,6 +429,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -439,7 +451,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_5">
              <item>
-              <widget class="QLabel" name="l_campaign_2">
+              <widget class="QLabel" name="l_campaign">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -458,10 +470,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::TabFocus</enum>
                </property>
                <property name="text">
-                <string>Agency</string>
+                <string>&amp;Agency</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -563,11 +575,17 @@
                  <pointsize>10</pointsize>
                 </font>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::ClickFocus</enum>
+               </property>
                <property name="text">
-                <string>Department</string>
+                <string>&amp;Department</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+               </property>
+               <property name="buddy">
+                <cstring>w_department</cstring>
                </property>
               </widget>
              </item>
@@ -627,6 +645,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -646,7 +667,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_8">
              <item>
-              <widget class="QLabel" name="l_year_2">
+              <widget class="QLabel" name="l_year">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -665,10 +686,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::ClickFocus</enum>
                </property>
                <property name="text">
-                <string>Year</string>
+                <string>&amp;Year</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -734,6 +755,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -753,7 +777,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_9">
              <item>
-              <widget class="QLabel" name="l_project_type_2">
+              <widget class="QLabel" name="l_project_type">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -772,10 +796,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::ClickFocus</enum>
                </property>
                <property name="text">
-                <string>Project Type</string>
+                <string>Project T&amp;ype</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -849,6 +873,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -868,7 +895,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_10">
              <item>
-              <widget class="QLabel" name="l_status_2">
+              <widget class="QLabel" name="l_status">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -887,13 +914,13 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::ClickFocus</enum>
                </property>
                <property name="whatsThis">
                 <string/>
                </property>
                <property name="text">
-                <string>Status</string>
+                <string>&amp;Status</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1033,6 +1060,9 @@
                  <height>25</height>
                 </size>
                </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -1052,7 +1082,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_11">
              <item>
-              <widget class="QLabel" name="l_technique_3">
+              <widget class="QLabel" name="l_technique">
                <property name="minimumSize">
                 <size>
                  <width>75</width>
@@ -1071,10 +1101,10 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
+                <enum>Qt::StrongFocus</enum>
                </property>
                <property name="text">
-                <string>Technique</string>
+                <string>T&amp;echnique</string>
                </property>
                <property name="alignment">
                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1154,7 +1184,7 @@
              <item>
               <layout class="QVBoxLayout" name="verticalLayout_11">
                <item>
-                <widget class="QLabel" name="positionLabel_8">
+                <widget class="QLabel" name="positionLabel">
                  <property name="enabled">
                   <bool>true</bool>
                  </property>
@@ -1177,11 +1207,17 @@
                    <bold>false</bold>
                   </font>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::StrongFocus</enum>
+                 </property>
                  <property name="text">
-                  <string>Tags</string>
+                  <string>&amp;Tags</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                 </property>
+                 <property name="buddy">
+                  <cstring>w_tag_str</cstring>
                  </property>
                 </widget>
                </item>
@@ -1223,7 +1259,7 @@
                 </font>
                </property>
                <property name="focusPolicy">
-                <enum>Qt::ClickFocus</enum>
+                <enum>Qt::TabFocus</enum>
                </property>
                <property name="tabKeyNavigation">
                 <bool>true</bool>
@@ -1240,7 +1276,7 @@
              <item>
               <layout class="QVBoxLayout" name="verticalLayout_8">
                <item>
-                <widget class="QLabel" name="l_status_5">
+                <widget class="QLabel" name="l_description">
                  <property name="minimumSize">
                   <size>
                    <width>75</width>
@@ -1259,19 +1295,19 @@
                   </font>
                  </property>
                  <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
+                  <enum>Qt::StrongFocus</enum>
                  </property>
                  <property name="whatsThis">
                   <string/>
                  </property>
                  <property name="text">
-                  <string>Description</string>
+                  <string>D&amp;escription</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                  </property>
                  <property name="buddy">
-                  <cstring>w_status</cstring>
+                  <cstring>w_description</cstring>
                  </property>
                 </widget>
                </item>
@@ -1291,7 +1327,11 @@
               </layout>
              </item>
              <item>
-              <widget class="QPlainTextEdit" name="plainTextEdit_5"/>
+              <widget class="QPlainTextEdit" name="w_description">
+               <property name="tabChangesFocus">
+                <bool>true</bool>
+               </property>
+              </widget>
              </item>
             </layout>
            </item>
@@ -1313,6 +1353,9 @@
         </item>
         <item>
          <layout class="QVBoxLayout" name="verticalLayout_4">
+          <property name="spacing">
+           <number>12</number>
+          </property>
           <item>
            <spacer name="verticalSpacer_2">
             <property name="orientation">
@@ -1412,7 +1455,7 @@
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>127</height>
+              <height>149</height>
              </size>
             </property>
             <property name="title">
@@ -1436,11 +1479,17 @@
                      <pointsize>10</pointsize>
                     </font>
                    </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::WheelFocus</enum>
+                   </property>
                    <property name="text">
-                    <string>Resolution</string>
+                    <string>&amp;Resolution</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                   </property>
+                   <property name="buddy">
+                    <cstring>w_resolution</cstring>
                    </property>
                   </widget>
                  </item>
@@ -1500,6 +1549,9 @@
                      <height>25</height>
                     </size>
                    </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
                    <property name="text">
                     <string/>
                    </property>
@@ -1531,11 +1583,17 @@
                      <pointsize>10</pointsize>
                     </font>
                    </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::WheelFocus</enum>
+                   </property>
                    <property name="text">
-                    <string>FPS</string>
+                    <string>&amp;FPS</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                   </property>
+                   <property name="buddy">
+                    <cstring>w_fps</cstring>
                    </property>
                   </widget>
                  </item>
@@ -1595,6 +1653,9 @@
                      <height>25</height>
                     </size>
                    </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
                    <property name="text">
                     <string/>
                    </property>
@@ -1626,11 +1687,17 @@
                      <pointsize>10</pointsize>
                     </font>
                    </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::WheelFocus</enum>
+                   </property>
                    <property name="text">
                     <string>24/7 id</string>
                    </property>
                    <property name="alignment">
                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                   </property>
+                   <property name="buddy">
+                    <cstring>w_tb</cstring>
                    </property>
                   </widget>
                  </item>
@@ -1654,6 +1721,9 @@
                      <width>25</width>
                      <height>25</height>
                     </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
                    </property>
                    <property name="text">
                     <string/>
@@ -1688,11 +1758,17 @@
                    <pointsize>10</pointsize>
                   </font>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::WheelFocus</enum>
+                 </property>
                  <property name="text">
                   <string>Qshot id</string>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                 </property>
+                 <property name="buddy">
+                  <cstring>w_id</cstring>
                  </property>
                 </widget>
                </item>
@@ -1719,6 +1795,9 @@
                    <width>25</width>
                    <height>25</height>
                   </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
                   <string/>
@@ -1747,7 +1826,13 @@
             <property name="minimumSize">
              <size>
               <width>300</width>
-              <height>0</height>
+              <height>120</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>120</height>
              </size>
             </property>
             <property name="title">
@@ -1758,6 +1843,9 @@
               <layout class="QHBoxLayout" name="horizontalLayout_16">
                <item>
                 <widget class="QPushButton" name="mail247Button">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="toolTip">
                   <string>Send a mail to Hans Kristian, so that he can add the project to 24/7</string>
                  </property>
@@ -1771,6 +1859,9 @@
                </item>
                <item>
                 <widget class="QCheckBox" name="mail247Button_2">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1782,6 +1873,9 @@
               <layout class="QHBoxLayout" name="horizontalLayout_18">
                <item>
                 <widget class="QPushButton" name="buttonMailIT">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="toolTip">
                   <string>Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.</string>
                  </property>
@@ -1795,6 +1889,9 @@
                </item>
                <item>
                 <widget class="QCheckBox" name="checkBox_2">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1806,6 +1903,9 @@
               <layout class="QHBoxLayout" name="horizontalLayout_19">
                <item>
                 <widget class="QPushButton" name="pushButton_3">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="toolTip">
                   <string>Tell people the project has been created</string>
                  </property>
@@ -1819,6 +1919,9 @@
                </item>
                <item>
                 <widget class="QCheckBox" name="checkBox_3">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string>Mail sent</string>
                  </property>
@@ -1879,7 +1982,7 @@
                <string>single_entity_save</string>
               </property>
               <property name="text">
-               <string>ProjectDir</string>
+               <string>Pr&amp;ojectDir</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1945,6 +2048,9 @@
                 <height>25</height>
                </size>
               </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
+              </property>
               <property name="text">
                <string/>
               </property>
@@ -1986,7 +2092,7 @@
                <string>single_entity_save</string>
               </property>
               <property name="text">
-               <string>ProjectUNC</string>
+               <string>Project&amp;UNC</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -2051,6 +2157,9 @@
                 <width>25</width>
                 <height>25</height>
                </size>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::NoFocus</enum>
               </property>
               <property name="text">
                <string/>
@@ -2132,6 +2241,13 @@
         </widget>
        </item>
        <item>
+        <widget class="QPushButton" name="resetButton">
+         <property name="text">
+          <string>Reset</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="clearButton">
          <property name="text">
           <string>Clear</string>
@@ -2191,6 +2307,7 @@
   </customwidget>
  </customwidgets>
  <tabstops>
+  <tabstop>w_name</tabstop>
   <tabstop>w_code</tabstop>
   <tabstop>w_brand</tabstop>
   <tabstop>w_campaign</tabstop>
@@ -2199,9 +2316,33 @@
   <tabstop>w_project_type</tabstop>
   <tabstop>w_status</tabstop>
   <tabstop>w_technique</tabstop>
+  <tabstop>w_tag_str</tabstop>
+  <tabstop>w_description</tabstop>
+  <tabstop>hasServerFolderCheckBox</tabstop>
   <tabstop>w_path_root</tabstop>
   <tabstop>w_path_unc</tabstop>
+  <tabstop>w_resolution</tabstop>
+  <tabstop>w_fps</tabstop>
+  <tabstop>w_tb</tabstop>
+  <tabstop>w_id</tabstop>
+  <tabstop>clearButton</tabstop>
   <tabstop>buttonBox</tabstop>
+  <tabstop>resetButton</tabstop>
+  <tabstop>defaultsButton</tabstop>
+  <tabstop>randomButton</tabstop>
+  <tabstop>resolutionLabel</tabstop>
+  <tabstop>positionLabel</tabstop>
+  <tabstop>fPSLabel</tabstop>
+  <tabstop>l_name</tabstop>
+  <tabstop>l_tb</tabstop>
+  <tabstop>l_code</tabstop>
+  <tabstop>l_tb_5</tabstop>
+  <tabstop>l_campaign</tabstop>
+  <tabstop>l_brand</tabstop>
+  <tabstop>modeEdit</tabstop>
+  <tabstop>modeCreate</tabstop>
+  <tabstop>l_technique</tabstop>
+  <tabstop>l_description</tabstop>
  </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>
@@ -2214,12 +2355,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>56</x>
-     <y>436</y>
+     <x>77</x>
+     <y>557</y>
     </hint>
     <hint type="destinationlabel">
-     <x>67</x>
-     <y>466</y>
+     <x>89</x>
+     <y>589</y>
     </hint>
    </hints>
   </connection>
@@ -2230,12 +2371,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>45</x>
-     <y>439</y>
+     <x>66</x>
+     <y>557</y>
     </hint>
     <hint type="destinationlabel">
-     <x>52</x>
-     <y>499</y>
+     <x>74</x>
+     <y>622</y>
     </hint>
    </hints>
   </connection>
@@ -2246,12 +2387,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>28</x>
-     <y>433</y>
+     <x>49</x>
+     <y>557</y>
     </hint>
     <hint type="destinationlabel">
-     <x>140</x>
-     <y>495</y>
+     <x>236</x>
+     <y>622</y>
     </hint>
    </hints>
   </connection>
@@ -2262,12 +2403,12 @@
    <slot>setEnabled(bool)</slot>
    <hints>
     <hint type="sourcelabel">
-     <x>37</x>
-     <y>434</y>
+     <x>58</x>
+     <y>557</y>
     </hint>
     <hint type="destinationlabel">
-     <x>120</x>
-     <y>461</y>
+     <x>216</x>
+     <y>589</y>
     </hint>
    </hints>
   </connection>

@@ -2,6 +2,7 @@ import qshot
 import qshot.constants as c
 import qshot.sql.model as m
 import qshot.lib.helpers as h
+import qshot.api.project
 
 from .project  import create_project  as _create_project # will be deprecated
 from .asset    import create_asset    as _create_asset # will be deprecated
@@ -21,7 +22,7 @@ ENFORCE_SAFE_CODE = ('Project', 'Asset', 'Sequence', 'Shot')
 ALLOW_DUPLICATE_NAMES = ('Slate',) #'Project', 'Asset', 'Sequence', 'Shot')
 
 CUSTOM_CREATE_FUNCTIONS = {
-	#'Project': _create_project,
+	'Project': _create_project,
 	'Slate':   _create_slate,
 	'Take':    _create_take,
 	'Task':    _create_task,
@@ -100,8 +101,11 @@ def create(entity_type,
 	wing()
 	debug = debug or {}
 	entity_type = entity_type.capitalize()
+	#called_from_create_function = kwargs.pop('called_from_create_function', None)
 
-	if entity_type in CUSTOM_CREATE_FUNCTIONS:
+	if (entity_type in CUSTOM_CREATE_FUNCTIONS
+		and not kwargs.pop('called_from_create_function', None)
+		):
 		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
 		record = func(debug=debug, **kwargs)
 		result = _base._return_entitity(record, return_type)
@@ -172,10 +176,10 @@ def create(entity_type,
 	if entity_type in m._PROJECTABLE:
 		args['project'] = project
 
-	if entity_type in CUSTOM_CREATE_FUNCTIONS:
-		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
-		record = func(**args) # type: m.EntityBase
-	else:
+	#if entity_type in CUSTOM_CREATE_FUNCTIONS:
+	#	func = CUSTOM_CREATE_FUNCTIONS[entity_type]
+	#	record = func(**args) # type: m.EntityBase
+	#else:
 		record = _do_create_entity(entity_type, project, code, **kwargs)
 
 	if add_to_session or commit:

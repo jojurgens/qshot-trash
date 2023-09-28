@@ -15,10 +15,10 @@ class ValidateProject(object):
 		if not lazy:
 			self.validate()
 
-	def validate(self, check_unique_code=True, check_name=True, check_code=True):
-		if check_code:
-			self.validate_code(check_unique_code)
-		if check_name:
+	def validate(self, validate_code=True, validate_name=True, assert_unique=True, ):
+		if validate_code:
+			self.validate_code(assert_unique)
+		if validate_name:
 			# running the name and code validators usually doesn't nmake sense
 			# AFTER the project has been created
 			self.validate_name()
@@ -49,17 +49,23 @@ class ValidateProject(object):
 		self.errors.setdefault(key, [])
 		self.errors[key].append(message)
 
-	def validate_code(self, check_unique_code=True):
+	def validate_code(self, assert_unique=True):
 		if not self.values['code']:
 			self._add_error('code', "Missing required value 'Code'.")
 		else:
+			if self.values['code'] != self.values['code'].lower():
+				self._add_error('code', "Code can only have lowercase characters.")
+
 			code_safe = str_safe(self.values['code']).lower()
-			if check_unique_code:
+			if assert_unique:
+				# Assert code isn't in use
 				all_codes =  [pr.code.lower() for pr in ProjectCache2.all()]
 				if code_safe in all_codes:
 					self._add_error('code', "Code is already used by another project.")
+
 			if code_safe != self.values['code'].lower():
 				self._add_error('code', "Code contains illegal characters.")
+
 			if code_safe.isdigit():
 				self._add_error('code', "Code cannot start with a number.")
 

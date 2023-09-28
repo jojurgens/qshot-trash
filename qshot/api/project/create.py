@@ -1,55 +1,53 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
 from datetime import date
 import re
 
 import qshot
-from qshot.core.exceptions import UniqueNameError
+import qshot.core.exceptions
 import qshot.config as CONFIG
-import qshot.lib.helpers as h
-import qshot.sql.model as m
 from qshot.lib.helpers import str_safe
-from .. import db
-from .. import cache
-##from .cache import ProjectCache2
+from ..cache import ProjectCache, ProjectCache2
 
 def create_project(code,
-                   name         = '',
-                   #client       = '',
-                   project_type = '',
-                   technique    = '',
-                   status       = '',
-                   description  = '',
-                   tag_str      = '',
-                   start_date   = None, # type: date | None
-                   due_date     = None, # type: date | None
-                   year         = None, # type: int | None
-                   agency       = '',
-                   pitch        = False,
-                   resolution   = '',
-                   fps          = 24,
-                   add_to_session = True,
-                   commit       = True,
-				   **kwargs):
+				   name           = '',
+				   fps            = qshot.constants.FPS_DEFAULT,
+				   year           = date.today().year,
+				   assert_unique  = True,
+				   path_template  = 2020.0,
+				   add_to_session = True,      # Add the project to the current SqlAlchemy session.
+				   force          = False,     # Force creation without certain validations.
+				   commit         = True,      # Commit the creation to the database.
+				   return_type    = 'record',  # The format/type of the return value.
+				   **kwargs
+				   ): # pyi
+	# ToDo: Run validators here. Currently, only done CreateProjectApp/Form do that
+	if kwargs.get('id') and not force:
+		raise qshot.core.exceptions.CreateEntityError(
+			'Project id specified (%s) and `force` not True' % kwargs.get('id')
+		)
 	if 'project' in kwargs:
 		# Pretty common error. Just pop it and pretend like nothing happened
 		kwargs.pop('project')
+
 	kwargs.update(**locals())
-	[kwargs.pop(k) for k in ('code', 'name', 'add_to_session', 'commit', 'kwargs')]
+	[kwargs.pop(k) for k in ('code', 'name', 'kwargs', 'force')]
 
 	if not name:
 		if not code:
 			raise qshot.exc.ArgumentError('Must specify name or code')
 		name = code
-		code = h.str_safe(code.lower())
+		if not force:
+			code = str_safe(code.lower())
 	if not code:
-		code = h.str_safe(name.lower())
+		code = str_safe(name.lower())
 
-	entity = m.Project(code=code, name=name, **kwargs)
-	if add_to_session or commit:
-		entity.add_to_session(commit=commit)
-	return entity
-
+	from .. import create # avoid circular import in py2
+	project = create.create(
+		'Project', code=code, name=name, called_from_create_function=True, **kwargs
+	)
+	#ProjectCache.clear()
+	#ProjectCache2.clear()
+	return project
 
 
 def create_default_project():
