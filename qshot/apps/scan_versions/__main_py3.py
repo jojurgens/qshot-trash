@@ -211,7 +211,7 @@ def run(project: Union[int, str, Dict, Project, ProjectEntity],
 				try:
 					result = scan.scan_shot(**scan_args)
 					found_versions.extend(result)
-				except (ExtractAovError, qshot.core.exceptions.NothingFoundError) as err:
+				except (ExtractAovError, qshot.exc.NothingFoundError) as err:
 					ERRORS.append((unicode(err), scan_args))
 
 		# Reconnect to the database for each shot, as the `scan_shot` function may run for a long time

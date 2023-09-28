@@ -8,6 +8,7 @@ import _qshot_bootstrap
 _qshot_bootstrap.setup_test_environment()
 
 import qshot
+import qshot.core.exceptions
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api
@@ -60,7 +61,7 @@ class test_Api_Asset(unittest.TestCase):
 		try:
 			ass3 = api.asset.create_asset('fish', project=prj)
 			raise Exception('Shoulda raised')
-		except api_base.UniqueNameError:
+		except qshot.core.exceptions.UniqueNameError:
 			return
 		raise Exception('Shoulda raised')
 

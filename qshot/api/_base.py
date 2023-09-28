@@ -14,9 +14,6 @@ from sqlalchemy.orm.base import instance_state
 import qshot
 import qshot.constants as c
 import qshot.sql
-from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
-                                   QueryError, QueryRefactorError, FindOneError,
-                                   NothingFoundError)
 from qshot.lib.qdebug import typecheck
 if qshot.TYPE_CHECKING:
     from qshot.sql.model import EntityBase
@@ -267,7 +264,7 @@ def resolve_one(entity_type, patterns, project=None, records=None, errors='stric
 	entities = resolve_entities(**locals())
 
 	if len(entities)>1:
-		raise FindOneError('Found more than one matching entity')
+		raise qshot.exc.FindOneError('Found more than one matching entity')
 
 	return entities[0] # type: EntityBase
 
@@ -314,7 +311,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 
        >>> resolve_entity('Asset', 'rabbit')
        Traceback (most recent call last):
-       _base.FindOneError: Found more than one record matching clause Asset.code==rabbit
+       qshot.exc.FindOneError: Found more than one record matching clause Asset.code==rabbit
        >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
        Asset(code='rabbit', id=1367)
        >>>
@@ -333,7 +330,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
        >>> resolve_entity('User', 'jo jurgens')
        User(name='Jo Jurgens', code='Jo_Jurgens', id=15)
        >>> resolve_entity('User', 'jo@qvisten.no')
-       _base.FindOneError: No user named 'jo@qvisten.no' could be found
+       qshot.exc.FindOneError: No user named 'jo@qvisten.no' could be found
 
     :param mixed records:
       NOT IMPLEMENTED!
@@ -426,7 +423,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				pattern['entity_type'] = 'TaskGroupDefault' # fuuuck
 			if pattern.get('entity_type') not in (None, entity_type, 'Taskwork'):
 				raise ValueError("pattern['entity_type'] != entity_type")
-			# handle NothingFoundError, FindOneError
+			# handle qshot.exc.NothingFoundError, FindOneError
 			ent = _find_one(table, table.id, pattern['id'], project_id,
 			                errors, joinedload, precommit, declarative, connection)
 			resolved.append(ent)
@@ -573,7 +570,7 @@ def _find_one(table, key, value, project_id=None,
 			                                           equals, project_id)
 		if len(result) == 0:
 			if errors=='strict':
-				raise NothingFoundError('Found no records matching clause ' + print_clauses)
+				raise qshot.exc.NothingFoundError('Found no records matching clause ' + print_clauses)
 			elif errors=='warn':
 				print('Found no records matching clause ' + print_clauses)
 			return None
@@ -582,7 +579,7 @@ def _find_one(table, key, value, project_id=None,
 			msg = 'Found more than one record matching clause `%s`' % print_clauses
 			if not project_id and table.__tablename__ != 'Project':
 				msg += '. Try specifying the parent project as well'
-			raise FindOneError(msg)
+			raise qshot.exc.FindOneError(msg)
 	return result[0]
 
 def resolve_user(pattern, records=None, errors='strict'):
@@ -626,7 +623,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 		if user_entity:
 			return m.User.find_one(m.User.id==user_entity['id'])
 		if errors=='strict':
-			raise FindOneError("No user matching pattern '%s' could be found"%pattern)
+			raise qshot.exc.FindOneError("No user matching pattern '%s' could be found"%pattern)
 		else:
 			return None
 
