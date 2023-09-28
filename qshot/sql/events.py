@@ -33,7 +33,7 @@ The following events are used:
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import unicode
+from qshot.qsix import unicode, basestring
 
 
 # 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
@@ -297,15 +297,23 @@ def set_(target, # type: # type: DeclarativeBase | Base | EntityBase
 		log.nag2('Dont save events for PickleType')
 		return new_value
 
+	if old_value in (None, '') and new_value in (None, ''):
+		return new_value
+
 	if (
 		len(columns) == 1
 		and old_value is None
-		and columns[0].default
+		and columns[0].default is not None
 		and columns[0].default.arg==new_value
 		):
 		print(
-			"Don't save events when setting default values %s.%s='%s'"
-			% (columns[0].name, columns[0].table.name)
+			"Don't save events when setting default values:"
+			" {table}.{attr} = {old_value} > {new_value}".format(
+				table = columns[0].table.name,
+				attr = columns[0].name,
+				old_value = "'%s'" if isinstance(old_value, basestring) else old_value,
+				new_value = "'%s'" if isinstance(new_value, basestring) else new_value
+			)
 		)
 		return new_value
 
@@ -455,9 +463,19 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
                    old_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
                    new_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
                    ):
-	eventlog_key = unicode(
-		'{event_type} {entity}.{attribute_name}: {old_value} > {new_value}'.format(**locals())
-	)
+	try:
+		msg = unicode(
+			'eventlog_entry {event_type}: {entity}.{attribute_name}: {old_value_str} > {new_value_str}'
+			.format(
+				old_value_str = "'%s'" % old_value if isinstance(old_value, basestring) else old_value,
+				new_value_str = "'%s'" % new_value if isinstance(new_value, basestring) else new_value,
+				**locals()
+			)
+		)
+		print(msg)
+	except:
+		print('eventlog_entry: {event_type} {entity[entity_type]}.{attribute_name}'.format(**locals()))
+
 	# todo: only save latest edit when doing multiple on one attr
 	if new_value in (None, '') and old_value in (None, '') and event_type != 'create':
 		qshot.RAISE_HELL('How did we make it here?')
@@ -494,7 +512,7 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 	    new_value = new_value
 	)
 
-	event =  EventLog(**args)
+	event = EventLog(**args)
 
 	# For records that are being inserted, we won't be able to add its id to the
 	# corresponding records until the record has been committed. Store the actual entity
