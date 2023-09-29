@@ -90,7 +90,6 @@ class Header(qtw.QWidget):
 		self.ui.logoButton.customContextMenuRequested.connect(self.showDebugMenu)
 		self.debugMenu = DebugMenu(self)
 
-
 		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		import webbrowser
 		self.ui.helpButton.clicked.connect(

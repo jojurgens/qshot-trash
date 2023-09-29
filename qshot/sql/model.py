@@ -1368,12 +1368,13 @@ class TaskGroup(EntityBase,
 
 	def __repr__(self, columns=None):
 		return (
-		    "{cls}(code='{code}', id={id}, tb={tb})"
+		    "{cls}(code='{code}', projectname='{projectname}', id={id}, tb={tb})"
 		    .format(
 		        cls=self.__class__.__name__,
 		        code=(self.code or '').encode(errors='replace'),
-		        id=self.id,
-		        tb=self.tb,
+		        id = self.id,
+		        tb = self.tb,
+		        projectname = self.projectname
 		    )
 		)
 	__str__ = __repr__

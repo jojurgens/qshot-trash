@@ -323,7 +323,7 @@ def save_taskworks(what, # type: str
 if __name__=='__main__':
 	args = {
 		'category': u'Animasjon', 'user_id': 1106, 'label': u'Vfx supervisor',
-		'taskgroup_id': 1242L, 'project_id': 1439L, 'project_code': u'spermageddon'
+		'taskgroup_id': 1242, 'project_id': 1439, 'project_code': u'spermageddon'
 	}
 	create_missing_studio_tasks(**args)
 	#user_id, # type: int
