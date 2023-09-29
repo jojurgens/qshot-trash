@@ -528,3 +528,10 @@ def clipboardMimeData():
 	clipboard = QtGui.QApplication.clipboard()
 	mimedata = clipboard.mimeData()
 	return mimedata # type: QtCore.QMimeData
+
+def reprWidget(widget):
+	address = str(hex(id(widget)).upper().replace('X', 'x'))[0:-1]
+	if getattr(widget, 'objectName', None):
+		return "<%s '%s' object at %s>" % (widget.__class__.__name__, widget.objectName(), address)
+	else:
+		return "<%s object at %s>" % (widget.__class__.__name__, address)

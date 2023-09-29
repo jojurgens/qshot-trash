@@ -271,7 +271,7 @@ class ViewButton(QtGui.QPushButton):
 		self.setToolTip(doc)
 		self.setStatusTip(doc)
 		set_view_icon(self, icon)
-
+ViewButton.__repr__ = qth.reprWidget
 
 class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):#, viewButtonRow):
