@@ -26,6 +26,7 @@ def create_missing_studio_tasks(user_id, # type: int
 	is equivalent to what we used to call Activities in Qore. Still haven't
 	decided on the naming conventions here.
 	"""
+	print(locals())
 	LOG.debug('/START create studio tasks')
 	try:
 		LOG.info(
@@ -33,7 +34,7 @@ def create_missing_studio_tasks(user_id, # type: int
 			u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
 			.format(**locals())
 		)
-	except: # æøå
+	except: # Ã¸l bÃ¦sj Ã¥l
 		qshot.report_exception()
 
 	replace_sessions('create_missing_studio_tasks')
@@ -74,17 +75,27 @@ def create_missing_studio_tasks(user_id, # type: int
 
 	if tasks:
 		if len(tasks) > 1:
-			_handle_dupe_task_errors(tasks, error_callback, _debug_ballz)
-		taskdata = {
-			'entity_type': 'Task',
-			'id': tasks[0][0],
-			'code': tasks[0][1],
-			'projectname': tasks[0][2],
-			'new': False
-		}
+			main_task = _handle_dupe_task_errors(
+				tasks, error_callback, _debug_ballz
+			)
+			taskdata = {
+				'entity_type': 'Task',
+				'id': main_task.id,
+				'code': main_task.code,
+				'projectname': main_task.project.code,
+				'new': False
+			}
+		else:
+			taskdata = {
+				'entity_type': 'Task',
+				'id': tasks[0][0],
+				'code': tasks[0][1],
+				'projectname': tasks[0][2],
+				'new': False
+			}
 		try:
 			LOG.debug('Found existing task: %s ' % taskdata)
-		except: # æøå
+		except: # ï¿½ï¿½ï¿½
 			LOG.debug('Found existing task  %s' % taskdata['id'])
 
 	else:
@@ -104,7 +115,7 @@ def create_missing_studio_tasks(user_id, # type: int
 				"Creating new task: '{code}' for {usernames} on project '{projectname}'"
 				.format(**args)
 			)
-		except: # æøå
+		except: # ï¿½ï¿½ï¿½
 			LOG.info('Creating new task')
 
 		task = Task(**args)
@@ -121,39 +132,116 @@ def _handle_dupe_task_errors(tasks, error_callback, _debug_ballz):
 	# OH NO! There should only be ONE task for each user/taskgroup combo,
 	# but some times we get duplicate tasks, which is bad bad bad
 	# Some debug data for RollBar
+	from qshot.lib.helpers import list_unique
+	taskgroup = TaskGroup.find_one(TaskGroup.id==_debug_ballz['taskgroup']['id'])
+
 	taskrecords = Task.find(Task.id.in_([t[0] for t in tasks]))
-	taskrecords_= qshot._entity_hash(taskrecords, extra_columns=['taskgroup_id'])
+	_debug_taskrecords = []
+	_debug_users = []
+	taskgroup_ids = []
+	for t in taskrecords:
+		taskgroup_ids.append('%s:%s' % (t.taskgroup.code, t.taskgroup_id))
+		_debug_taskrecords.append(
+			'{code}/{id} {taskgroup_id}'.format(**t.__dict__)
+		)
+		for usr in t.users:
+			_debug_users.append(usr.shortname)
+
 	taskworks_by_task = {t.id: None for t in taskrecords}
 	for t in taskrecords:
 		if t.taskwork:
 			taskworks_by_task[t.id] = qshot._entity_hash(t.taskwork)
 
+	ballsacks, main_task = _fix_FUCKING_BUG(taskgroup, taskrecords, DO_IT=False)
+
 	msg = (
-		'Found {taskcount} duplicate tasks for user {user_id}, taskgroup {taskgroup_id}'
-		.format(taskcount = len(taskrecords), **locals())
+		'Found {taskcount} duplicate tasks for user {users}, taskgroup: {taskgroup_str}\n\n{ballsacks} - please tell pipe'
+		.format(
+			users = ', '.join(list_unique(_debug_users)),
+			taskcount = len(taskrecords),
+			taskgroup_str = ' '.join(map(str, list_unique(taskgroup_ids))),\
+			ballsacks = '\n'.join(ballsacks)
+		)
 	)
 	if error_callback:
 		error_callback('Database error: ' + msg + '. Please tell pipe.')
-	"""
-	Some code to repair this. Must be run manually:
+	try:
+		raise RuntimeError(msg)
+	except:
+		for t_id, tws in taskworks_by_task.items():
+			taskworks_by_task[t_id] = ','.join([str(tw['id']) for tw in tws])
+		qshot.report_exception(level='critical', force=True)
+	return main_task
 
+def _fix_FUCKING_BUG(taskgroup, taskrecords, DO_IT): # DO_IT = True
+	print('-'*100)
 	# Figure out which task has the most taskworks
 	from qshot.api.retire import retire_task
-	task_w_most_taskworks = (0, [])
-	for task in taskrecords:
-		count = len(task.taskwork)
-		if count > task_w_most_taskworks[0]:
-			task_w_most_taskworks = (count, task)
-	main_task = task_w_most_taskworks[1]
-	for t in taskrecords:
-		if t.id == main_task.id:
-			continue
-		elif t.taskwork:
-			main_task.taskwork.extend(t.taskwork)
-		retire_task(t, commit=False)
-	"""
-	raise RuntimeError(msg)
+	task_w_taskworks = []
+	ballsacks = []
+	for task in taskrecords: # taskrecords = [taskrecords[1]]
+		taskrecords[0].taskwork[1].hours
+		taskworks = sorted(task.taskwork, key=lambda x: x.id)
+		for fuck in taskworks:
+			print(fuck, fuck.date, fuck.hours)
+		ballsacks.append(
+			'task: {task_created}: {task[code]}'
+			'\n   {count} taskworks from {start} to {end}'
+			.format(task_created = task.created_at.strftime('%b %d, %y'),
+					count = len(taskworks),
+					start = taskworks[0].created_at.strftime('%b %d, %y'),
+					end = taskworks[-1].created_at.strftime('%b %d, %y'),
+					**locals())
+		)
+		task_w_taskworks.append((task.taskwork, task))
 
+	print('\n'.join(ballsacks))
+	task_w_taskworks = sorted(task_w_taskworks, key=lambda x: len(x[0]))
+	main_task = task_w_taskworks[-1][1]
+	print('\nmain_task:', main_task)
+	# len(t.taskwork), len(main_task.taskwork)
+	FORCE = False
+	if DO_IT:
+		for t in taskrecords: # t = taskrecords[1]
+			if t.id == main_task.id:
+				continue
+			elif t.taskwork:
+				for tw in t.taskwork:
+					if tw.taskgroup == taskgroup or FORCE:
+						main_task.taskwork.append(tw)
+					else:
+						tw
+
+				if t.taskwork:
+					t.comment = 'TaskGroup bug'
+					t.commit()
+				else:
+					retire_task(t, commit=False)
+	return ballsacks, main_task
+
+if __name__=='__main__':
+	#tasks = Task.find(Task.id.in_([310697, 319083]))
+	#_handle_dupe_task_errors(tasks, None, {})
+	I_HATE_MY_LIFE = {
+		'user_id': 1106,
+		'taskgroup_id': 1242,
+		'project_id': 1439,
+		'project_code': 'spermageddon',
+		'category': 'Animasjon',
+		'label': 'Vfx supervisor',
+		'error_callback': None
+	}
+	create_missing_studio_tasks(**I_HATE_MY_LIFE)
+
+# FUCK
+"""
+task: Apr 03, 23: Animasjon - Vfx supervisor
+   133 taskworks from Jan 10, 23 to Sep 15, 23
+task: Jun 06, 23: q041.0_crowdsim
+   12 taskworks from Sep 06, 23 to Sep 26, 23
+
+main_task: Task(code='Animasjon - Vfx supervisor', id=310697)
+"""
 
 def find_or_create_taskwork(user, # type: int
 							task, # type: dict | int
@@ -233,7 +321,11 @@ def save_taskworks(what, # type: str
 	return data
 
 if __name__=='__main__':
-	##create_missing_studio_tasks(1072, 1915, 1439, 'spermageddon', 1439, 'Shot TD')
+	goddamnit = {
+		'category': u'Animasjon', 'user_id': 1106, 'label': u'Vfx supervisor',
+		'taskgroup_id': 1242L, 'project_id': 1439L, 'project_code': u'spermageddon'
+	}
+	create_missing_studio_tasks(**goddamnit)
 	#user_id, # type: int
 	#taskgroup_id, # type: int
 	#project_id, # type: int
