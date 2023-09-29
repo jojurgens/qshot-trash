@@ -2,6 +2,34 @@
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
+if __name__=='__main__':
+	import sys, qshot.api.retire
+	qshot.api.retire.retire_task(334382, raise_if_retired=1)
+	sys.exit(0)
+"""
+[<TaskEntity q016.0_comp (sabeltann2/335299)>, <TaskEntity q016.0_comp (sabeltann2/335300)>]
+[<TaskEntity q016.0_light (sabeltann2/335301)>, <TaskEntity q016.0_light (sabeltann2/335302)>]
+[<TaskEntity q016.0_render (sabeltann2/335303)>, <TaskEntity q016.0_render (sabeltann2/335304)>]
+[<TaskEntity q016.0_vfx (sabeltann2/335305)>, <TaskEntity q016.0_vfx (sabeltann2/335306)>]
+[<TaskEntity q025.0_assetsim (sabeltann2/335307)>, <TaskEntity q025.0_assetsim (sabeltann2/335308)>]
+[<TaskEntity q025.0_cache_anim (sabeltann2/335309)>, <TaskEntity q025.0_cache_anim (sabeltann2/335310)>]
+[<TaskEntity q025.0_comp (sabeltann2/335311)>, <TaskEntity q025.0_comp (sabeltann2/335312)>]
+[<TaskEntity q025.0_light (sabeltann2/335313)>, <TaskEntity q025.0_light (sabeltann2/335314)>]
+[<TaskEntity q025.0_render (sabeltann2/335315)>, <TaskEntity q025.0_render (sabeltann2/335316)>]
+[<TaskEntity q025.0_vfx (sabeltann2/335317)>, <TaskEntity q025.0_vfx (sabeltann2/335318)>]
+[<TaskEntity q026.0_assetsim (sabeltann2/335319)>, <TaskEntity q026.0_assetsim (sabeltann2/335320)>]
+[<TaskEntity q026.0_cache_anim (sabeltann2/335321)>, <TaskEntity q026.0_cache_anim (sabeltann2/335322)>]
+[<TaskEntity q026.0_comp (sabeltann2/335323)>, <TaskEntity q026.0_comp (sabeltann2/335324)>]
+[<TaskEntity q026.0_light (sabeltann2/335325)>, <TaskEntity q026.0_light (sabeltann2/335326)>]
+[<TaskEntity q026.0_render (sabeltann2/335327)>, <TaskEntity q026.0_render (sabeltann2/335328)>]
+[<TaskEntity q026.0_vfx (sabeltann2/335329)>, <TaskEntity q026.0_vfx (sabeltann2/335330)>]
+
+[<TaskEntity skull_model (sabeltann2/334455)>, <TaskEntity skull_model (sabeltann2/334456)>]
+[<TaskEntity q411.0_s002.0_light (sabeltann2/333034)>, <TaskEntity q411.0_s002.0_light (sabeltann2/333035)>]
+[<TaskEntity q061.5_s020.5_editorial (spermageddon/334382)>, <TaskEntity q061.5_s020.5_editorial (spermageddon/334383)>]
+"""
+
+
 from qshot import loggers
 import qshot
 from qshot.sql.model import *
@@ -518,7 +546,7 @@ class RetireTask(RetireEntity):
 			       ('sequence',    None, {'o2m': True, 'link_type': 'Sequence'}),
 			       ('project',     None, {'o2m': True, 'link_type': 'Project'}),
 			       ('files',       []  , {'m2m': True, 'link_type': 'Assetfile'}),
-			       ('users',       []  , {'m2m': True, 'link_type': 'User'}),
+			       #('users',       []  , {'m2m': True, 'link_type': 'User'}),
 
 		           # FixMe 2022: Should we retire notes when retiring tasks?
 		           # Or keep the note linked to the entity...
@@ -530,11 +558,24 @@ class RetireTask(RetireEntity):
 			                              'retire_children': retire_note}))
 		return columns
 
-	def retire(self, commit=True):
+	def retire(self, commit=True, raise_if_retired=True):
 		rec = self.record
 		if self.record.retired:
-			raise qshot.exc.QshotError('Record is retired already')
+			msg = 'Record %s is retired already'
+			if raise_if_retired:
+				raise qshot.exc.QshotError(msg)
+			else:
+				print(msg)
+			return
+
+		# disconnect users first, some weird stuff hapopening otherwise
+		#sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush; consider using a session.no_autoflush block if this flush is occurring prematurely)
+		usernames = self.record.usernames
+		self.record.users = []
+		self.record.commit()
+
 		self.data = self._get_data()
+		self.data['usernames'] = usernames
 		retiree = self._create_retiree(**self.data)
 
 		DEBUG = {
@@ -549,6 +590,7 @@ class RetireTask(RetireEntity):
 
 		if commit:
 			rec.commit(catch_errors=False)
+		return retiree
 
 	def restore(self, commit=True):
 		retiree = self.get_retiree()
@@ -593,9 +635,9 @@ class RetireTask(RetireEntity):
 				if current_value != retiree_value:
 					setattr(record, col, retiree_value)
 
-def retire_task(record, commit=True):
+def retire_task(record, commit=True, raise_if_retired=True):
 	ret = RetireTask(record)
-	ret.retire(commit)
+	ret.retire(commit, raise_if_retired)
 	return ret
 
 def restore_task(record, commit=True):

@@ -1560,7 +1560,12 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sequence', 'sequence_id', 'shot', 'shot_id')
 	def _validate_seqshot(self, key, value):
-		if key.startswith('shot') and (self.asset or self.sequence):
+		if value is None:
+			if self.link_type.lower()==key.replace('_id', ''):
+				self.link_type = ''
+			return None
+
+		if key.startswith('shot') and (self.asset_id or self.sequence):
 			from qshot.core.exceptions import SchemaError
 			raise SchemaError('This task is already connected to an asset or a sequence')
 		elif key.startswith('sequence') and (self.asset or self.shot):
