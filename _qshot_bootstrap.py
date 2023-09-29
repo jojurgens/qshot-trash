@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.1g'
+__version__ = '3.12.1i'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -61,7 +61,9 @@ else:
 
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
-##USERNAME = 'aase.royset'
+##	USERNAME = 'aase.royset'
+##	USERNAME = 'johan.bogeberg'
+##	USERNAME = 'eva.jansson'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
