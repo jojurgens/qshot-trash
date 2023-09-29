@@ -154,29 +154,32 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 	if not _STUPID_CSS_CRAP:
 		def _stupidButtonStyleSheetFix(self):
-			mainHeaderButtons = [self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages]
+			mainHeaderButtons = [
+				self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages
+			]
 			if not qsconfig.QPROJECT_HEADER:
-				mainHeaderButtons.extend([self.pageLink_Project,
-										  self.pageLink_User])
+				mainHeaderButtons.extend([
+					self.pageLink_Project, self.pageLink_User
+				])
 
 			for butt in mainHeaderButtons:
 				butt.setAutoFillBackground(True)
-				butt.setStyleSheet("""
-	                     QPushButton{
-	                          color:rgb(74,74,74);
-							  background-color: rgb(245,245,245);
-							  border: 0px solid transparent;
-	                      }
-	                      QPushButton:hover{
-	                          color:orange;
-	                      }
-	                      QPushButton:checked{
-	                          color: blue;
-	                      }
-	                      QPushButton:focus:pressed {
-	                           color:orange;
-	                      }
-					""")
+##				butt.setStyleSheet("""
+##	                     QPushButton{
+##	                          color:rgb(74,74,74);
+##							  background-color: rgb(245,245,245);
+##							  border: 0px solid transparent;
+##	                      }
+##	                      QPushButton:hover{
+##	                          color:orange;
+##	                      }
+##	                      QPushButton:checked{
+##	                          color: blue;
+##	                      }
+##	                      QPushButton:focus:pressed {
+##	                           color:orange;
+##	                      }
+##					""")
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -470,16 +473,17 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
 
 			for k, widget in self.__dict__.items():
-				if isinstance(widget, QtGui.QPushButton)\
-				   and widget.whatsThis() == 'top':
+				if (
+					isinstance(widget, QtGui.QPushButton)
+					and widget.whatsThis() == 'top'
+				):
 					widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
 			self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
 
 			# This makes ToolButton menu dark when torn off:
-			self.top_navBar_scrollAreaWidgetContents\
-				.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
-					           .format(*qtstyle.Colors.window))
-
+			self.top_navBar_scrollAreaWidgetContents.setStyleSheet(
+				'QMenu{{background-color:rgb({},{},{})}}'.format(*qtstyle.Colors.window)
+			)
 
 	def _updateProjectButton(self, project, icon=None, showCow=True, setIcon=True):
 		if project:
