@@ -62,7 +62,7 @@ config = {
         'children': ['Version'],
         },
     'TaskWork': {
-        'parents': ['Task', 'User'],
+        'parents': ['Task', 'User', 'TaskGroup'],
         },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
@@ -229,17 +229,20 @@ def retire(entity_type, records, force=False):
 	return records
 
 def retire_taskwork(rec, commit=True):
-	rec = resolve_entity('TaskWork', rec)
-	isinstance(rec, m.TaskWork)
+	rec = resolve_entity('TaskWork', rec) # type: m.TaskWork
 
-	retire = Retired(entity_type = rec.__tablename__,
-	                 entity_id = rec.id,
-	                 code = rec.code,
-	                 projectname = rec.projectname,
-	                 data = {'project_id': rec.project_id,
-	                         'task_id':  rec.task_id,
-	                         'user_id': rec.user_id,
-	                         'environment': qshot.get_environment(minimal=True) })
+	retire = Retired(
+	    entity_type = rec.__tablename__,
+	    entity_id   = rec.id,
+	    code        = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'project_id':  rec.project_id,
+	        'task_id':     rec.task_id,
+	        'user_id':     rec.user_id,
+	        'taskgroup_id': rec.taskgroup_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    })
 	retire.add_to_session()
 	rec.project = None
 	rec.task = None
