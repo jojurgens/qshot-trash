@@ -177,7 +177,7 @@ class QuerySet(object):
 		# **********************************************************************
 		# DO INITIAL QUERY
 		columns = query_helpers.cleanup_columns_argument(self.table, columns)
-		self.query = CLS.query(include_retired=include_retired, *columns)
+		self.query = CLS.query(*columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
 		##                     joinedload = joinedload,

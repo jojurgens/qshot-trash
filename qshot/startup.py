@@ -288,6 +288,7 @@ def get_environment(sys_path=True, minimal=False):
 
 	data = dict(
 	    qshot_version         = qshot.__version__,
+	    qshot_session         = qshot._SESSION_NAME,
 	    qshot_deploy          = 'N/A',
 	    started               = _qshot_bootstrap._STARTED,
 	    uptime_seconds        = uptime,
@@ -410,7 +411,7 @@ def get_environment(sys_path=True, minimal=False):
 	#env = {k: env.get(k) for k in env if k not in ('html', 'text', 'syspath')}
 	if minimal:
 		keys = [
-		    'hostname', 'mysql_host', 'python_version', 'qshot_path',
+		    'hostname', 'mysql_host', 'python_version', 'qshot_path', 'qshot_session',
 		    'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds'
 		]
 		for k in list(data.keys()):

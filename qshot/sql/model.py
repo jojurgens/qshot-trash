@@ -1387,17 +1387,18 @@ if not TASK_REFACTOR:
 		taskwork               = []                                                # type: list[TaskWork]
 		taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
-	def __repr__(self, columns=None):
-		return (
-		    "TaskGroup(code='{code}', id={id}".format(
-		        code = (
-		            self.code or '' if qshot._PY3
-		            else (self.code or '').encode(errors='replace')
-		        ),
-		        id = self.id
-		    ))
+		def __repr__(self, columns=None):
+			return (
+				"{cls}(code='{code}', projectname='{projectname}', id={id}, tb={tb})"
+				.format(
+				    cls = self.__class__.__name__,
+				    code = (self.code or '').encode(errors='replace'),
+				    id = self.id,
+				    tb = self.tb,
+				    projectname = self.projectname
+				)
+			)
 		__str__ = __repr__
-
 
 		@sq.orm.validates('category')
 		def _validate_category(self, key, value):
@@ -1580,6 +1581,11 @@ if not TASK_REFACTOR:
 
 		@sq.orm.validates('sequence', 'sequence_id', 'shot', 'shot_id')
 		def _validate_seqshot(self, key, value):
+			if value is None:
+				if self.link_type.lower()==key.replace('_id', ''):
+					self.link_type = ''
+				return None
+
 			if key.startswith('shot') and (self.asset or self.sequence):
 				from qshot.core.exceptions import SchemaError
 				raise SchemaError('This task is already connected to an asset or a sequence')

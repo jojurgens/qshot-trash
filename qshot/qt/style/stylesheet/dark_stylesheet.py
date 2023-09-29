@@ -39,32 +39,42 @@ def headerStyle(what):
     # Had to make this a function to avoid circular import
     from qshot.qt.style import Colors
     styles = {
-        'header': '''
-            background-color: rgb(245, 245, 245);
-            border-bottom-color: rgb(0,0,0);''',
+        'header': (
+            'background-color: rgb(245, 245, 245);'
+            'border-bottom-color: rgb(0,0,0);'
+        ),
 
         'header_subBar': 'background-color: rgb(23,23,23);',
 
         'header_buttons': '''
             QPushButton{
-                color:rgb(54,54,54);
-                background-color: transparent;}
+                color: rgb(54,54,54);
+                background-color: transparent;
+                border: 0px solid transparent;
+            }
             QPushButton:hover{
-                color:orange;}
+                color: orange;
+            }
             QPushButton:checked{
-                color:rgb(2,31,208);}
+                color: rgb(2,31,208);
+            }
             QPushButton:focus:pressed {
-                 color:orange;}''',
+                 color: orange;
+            }''',
 
         'subheader_buttons': '''
-            QPushButton{color: rgb(180,180,180);
-                        background-color: transparent;
-                        padding-bottom: 0px;
-                        border-color: transparent;}
+            QPushButton{
+                color: rgb(180,180,180);
+                background-color: transparent;
+                padding-bottom: 0px;
+                border-color: transparent;
+            }
             QPushButton:hover{color:orange}
-            QPushButton:checked{color: rgb(230,230,230);
-                        padding-bottom: 1px;
-                        font-weight: bold}''',
+            QPushButton:checked{
+                color: rgb(230,230,230);
+                padding-bottom: 1px;
+                font-weight: bold
+            }''',
 
         'headerMenu': """
             QMenu {
@@ -81,7 +91,7 @@ def headerStyle(what):
             }""" % css_color(Colors.base)
     }
     return styles[what]
-
+'''
 def stupidQtCrap(what, a=1):
     # Had to make this a function to avoid circular import
     from qshot.qt.style import Colors
@@ -90,7 +100,7 @@ def stupidQtCrap(what, a=1):
         'entityBarColor':    'rgb(13,13,13)',
         'adminBarColor':     'rgb(255,23,23)',
         'topHeaderColor':    'rgb(245, 245, 245)',
-        }
+    }
 
 
     styles = {
@@ -127,7 +137,7 @@ def stupidQtCrap(what, a=1):
             }""" % colors,
 
 
-        'entityTypeButton': '''
+        'entityTypeButton': """
             QPushButton{
                 color: rgb(180,180,180);
                 background-color: %(entityBarColor)s;
@@ -141,7 +151,7 @@ def stupidQtCrap(what, a=1):
                 color: rgb(230,230,230);
                 padding-bottom: 1px;
                 font-weight: bold
-            }''' % colors,
+            }""" % colors,
 
         'qprojectButton': """
             QPushButton{
@@ -174,7 +184,7 @@ def stupidQtCrap(what, a=1):
             }""" % css_color(Colors.base)
     }
     return styles[what]
-
+'''
 
 class ScrollBar(_QtGui.QScrollBar):
     def sliderChange(self, *x):
@@ -323,28 +333,36 @@ buttonMenu_noIndicator = """
         left: 6px;
     }"""
 
-
+# fixme: Gradient doesn't seem to work, and should perhaps be removed in any case
 viewButtons = \
     """
-    QPushButton {
+    QPushButton {{
         border: 1px solid BASE;
         %s
         min-width: 30px;
         min-height: 18px;
-        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
-                               stop: 0 rgb(70,70,70),stop: 1 rgb(60,60,60));
-    }
-    QPushButton::menu-indicator {
+        background-color: qlineargradient(
+            x1: 0, y1: 0, x2: 0,y2: 1,
+            stop: 0 rgb({buttonStop0}),
+            stop: 1 rgb({buttonStop1}));
+    }}
+    QPushButton::menu-indicator {{
         image: url(:ice.png);
         subcontrol-origin: padding;
         subcontrol-position: right bottom;
         left: 6px;
-    }
-    QPushButton:checked {
-        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
-                                          stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-    }"""
-
+    }}
+    QPushButton:checked {{
+        background-color: qlineargradient(
+            x1: 0,y1: 0, x2: 0, y2: 1,
+            stop: 0 rgb({buttonCheckedStop0}),
+            stop: 1 rgb({buttonCheckedStop1});
+    }}""".format(
+             buttonStop0 = '70, 70, 70',
+                buttonStop1 = '60, 60, 60',
+                buttonCheckedStop0 = '1, 53, 253',
+                buttonCheckedStop1 = '45, 45, 45',
+         )
 
 tagListWidget = (
     "QListWidget::item{"

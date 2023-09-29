@@ -1,25 +1,23 @@
 # pyright: reportGeneralTypeIssues=false
 # pyright: reportOptionalMemberAccess=false
 
-from qshot.qsix import unicode
 import datetime as dt
 import qshot
-from qshot.qt import Qt
-from qshot import qgrid
 from qshot import application
+import qshot.lib.helpers as h
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
 from .. import config
-from ..config import constants as const, SHOW_COMMENT_POPUP, QCLOCK_DEV
+from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
-from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from ..app import Context, QClock
 	from ..api.reader import QClockRow
+	from qshot import qgrid
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
@@ -324,25 +322,27 @@ class SummaryWidget(qtw.Widget):
 			self.dayLabels['total'].setStyleSheet('color:yellow')
 
 		if context.flex_hours is None:
-			hoursStr = (
-				u'<font color=grey>{username}<br>'
-			)
+			hoursStr = ''
 		elif context.flex_hours:
 			hoursStr = (
-				u'<font color=grey>{username}<br>'
+				u'<font color=lightgrey><br>'
 				u'<b>Flexi Hours: </b></font>'
 				u'<font color=yellow>{flex:.1f}</font>'
+				u'<font color=grey>{date}</font>'
 			)
 		else:
-			hoursStr = (
-				u'<font color=grey>{username}<br>'
-				u'<font color=grey>'
-				u'<b>Flexi Hours:</b> 0'
-				u'</font>'
-			)
+			hoursStr = '<font color=grey><b>Flexi Hours:</b> 0</font>'
+
+		last_day_in_week = h.days_in_week(context.date.year, context.week)[1]
+		if last_day_in_week > dt.date.today():
+			last_day_in_week = ''
+		else:
+			last_day_in_week = ' (%s)' % last_day_in_week.strftime('%b %d')
+
 		self.flexHoursLabel.setText(
 			hoursStr.format(
 				username = context.user['shortname'],
-				flex = context.flex_hours
+				flex = context.flex_hours,
+				date = last_day_in_week
 			)
 		)

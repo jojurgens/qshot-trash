@@ -39,7 +39,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 class RequestThread(QThread):
-	_secondsSleep = 10
+	_secondsSleep = 1
 	sentRequest = Signal(str, object, object, float) # operation, response, params, time
 	failRequest = Signal(str, object, object, object, float) # operation, exception, params, time
 
@@ -55,7 +55,7 @@ class RequestThread(QThread):
 		super(RequestThread, self).sleep(self._secondsSleep)
 
 	def run(self):
-		"""Run any _requests in queue and pop them. If no _requests remaining, sleep."""
+		"""Run any 2_requests in queue and pop them. If no _requests remaining, sleep."""
 		while True:
 			self.doIt()
 			time.sleep(self._secondsSleep)
@@ -69,11 +69,16 @@ class RequestThread(QThread):
 					response = _api_request('qsync/trigger-tidsbanken-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
+					print({
+						"user_id": params['user_tb'],
+						"start": "1940-04-09",
+						"end": params['date'].strftime('%Y-%m-%d')
+						})
 					response = _api_request(
 						'qclock/fleskesaldo', {
 							"user_id": params['user_tb'],
 							"start": "1940-04-09",
-							"end": str(dt.date.today())
+							"end": params['date'].strftime('%Y-%m-%d')
 						}
 					)
 

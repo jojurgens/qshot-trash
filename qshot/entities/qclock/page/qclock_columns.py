@@ -154,7 +154,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		else:
 			html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
 
-		if not data.qr_task_project == data.qr_taskgroup_project == data.qr_projectname:
+		if not data.qr_task_project_id == data.qr_taskgroup_project_id == data.qr_project['id']:
 			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
 		else:
 			messages = ''

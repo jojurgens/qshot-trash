@@ -38,6 +38,19 @@ from qshot.gui.widgets import combo2
 import qshot.qt.qthelpers as qth
 from qshot.lib.helpers import str_safe
 
+##class Ui_Form(Ui_Form):
+##	def setupUi(self, Form):
+##		super(Ui_Form, self).setupUi(Form)
+##
+##		# trying something out:
+##		from qshot.qt.qthelpers import reprWidget
+##		for name, widget in self.__dict__.items():
+##			if hasattr(widget, 'objectName'):
+##				# this doesnt seem to work:
+##				widget.__repr__ = reprWidget #lambda w=widget: reprWidget(w)
+##				widget.__str__ = lambda w=widget: reprWidget(w)
+
+
 if qshot.TYPE_CHECKING:
 	from typing import Any
 

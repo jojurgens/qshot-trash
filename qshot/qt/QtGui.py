@@ -140,3 +140,21 @@ class QMessageBox(QMessageBox):
 	@classmethod
 	def question(cls, parent, *args, **kwargs):
 		return cls._doDingDong(parent, _qmsg_question, *args, **kwargs)
+"""
+if 'dev' in __file__.lower():
+	class QWidget(QWidget):
+		def __repr__(self):
+			address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
+			if hasattr(self, 'objectName'):
+				return "<%s '%s' object at %s>" % (
+					self.__class__.__name__.replace(
+						'qshot.qt.QtGui', 'QtGui'
+						).replace(
+							'qshot.qt.QtWidgets', 'QtWidgets'
+							),
+					self.objectName(),
+					address
+				)
+			else:
+				return "<%s object at %s>" % (self.__class__.__name__, address)
+"""

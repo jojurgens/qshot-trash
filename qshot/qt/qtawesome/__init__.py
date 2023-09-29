@@ -15,11 +15,12 @@ Font-Awesome and other iconic fonts for PyQt / PySide applications.
    font
    set_defaults
 """
+import qshot
+from qshot.qt import QtWidgets, QtCore, QtGui
 
 from .iconic_font import IconicFont, set_global_defaults
 ##from .animation import Pulse, Spin
 ##from ._version import version_info, __version__
-from qshot.qt import QtWidgets, QtCore
 
 _resource = { 'iconic': None }
 
@@ -158,10 +159,21 @@ def icon(*names, **kwargs):
     the glyph specified for the ``Normal`` mode will be used.
 
     """
+    if 'color' not in kwargs:
+        if qshot._GUI_STYLE=='light':
+            kwargs.update({
+                'color': QtGui.QColor(40, 40, 40),
+                'color_disabled': QtGui.QColor(100, 100, 100)
+            })
+        else:
+            kwargs = {
+                'color': QtGui.QColor(200, 200, 200),
+                'color_disabled': QtGui.QColor(150, 150, 150)
+            }
+
     try:
         return _instance().icon(*names, **kwargs)
     except:
-        import qshot
         qshot.report_exception()
         return None
 

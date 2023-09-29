@@ -98,15 +98,24 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		if row['task.retired']:
 			row['stupidError'] = 'Task deleted'
 		elif row['task.taskgroup_id'] != row['taskgroup_id']:
-			row['stupidError'] = 'Task activity mismatch'
+			row['stupidError'] = (
+				'Task activity mismatch: Task.taskgroup_id/TaskWork.taskgroup_id: (%s, %s)'
+				% (row['task.taskgroup_id'], row['taskgroup_id'])
+			)
 		elif not row['taskgroup.project_id']:
 			row['stupidError'] = 'No project on Activity'
 		elif row['taskgroup.project_id'] != row['tw_project_id']:
-			row['stupidError'] = 'Wrong project on Activity'
+			row['stupidError'] = (
+				'Wrong project on Activity (%s, %s)'
+				% (row['taskgroup.project_id'], row['tw_project_id'])
+			)
 		elif not row['task.project_id']:
 			row['stupidError'] = 'No project on Task'
 		elif row['task.project_id'] != row['tw_project_id']:
-			row['stupidError'] = 'Wrong project on Task'
+			row['stupidError'] = (
+				'Wrong project on Task (%s, %s)'
+				% (row['task.project_id'], row['tw_project_id'])
+			)
 		else:
 			row['stupidError'] = ''
 
