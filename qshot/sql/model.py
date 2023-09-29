@@ -5,11 +5,19 @@ from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
 
-__all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
-           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
+__all__ = [
+    'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'ColumnSchema', 'Config',
+    'CustomColumn', 'CutItem', 'Cutlist', 'GitLog', 'Media', 'Movie', 'Note', 'PlayItem',
+    'Playlist', 'ProcessedEvent', 'ProjectFile', 'PublishEvent', 'Renderjob', 'Reply',
+    'Retired', 'Scene', 'SchemaColumnDefault', 'Sequence', 'Shot', 'Shotgroup', 'Skattefunn',
+    'Slate', 'SmLightSetup', 'Stuff', 'Take', 'Thumbnail',
+    'commit', 'TABLES', 'TASKABLE_ENTITIES',
+
+    'Project', 'User', 'Department', 'Role', 'Position', 'Client', 'Computer', 'ProjectCost',
+    'Software', 'SoftwareAssignment', 'Service', 'UserService', 'ProjectService',
+
+    'Task', 'TaskGroup', 'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'Work'
+]
 
 
 # -----------------------------------------------------------------------------
@@ -1398,7 +1406,12 @@ if not TASK_REFACTOR:
 				    projectname = self.projectname
 				)
 			)
-		__str__ = __repr__
+	__str__ = __repr__
+
+	@classmethod
+	def find(cls, *args, **kwargs):
+		# type: (Any) -> [TaskGroup]
+		return _b.Base.find(*args, **kwargs)
 
 		@sq.orm.validates('category')
 		def _validate_category(self, key, value):
@@ -2835,3 +2848,5 @@ s.cut_in = 'STRING VALUE'
 s.cut_out = 123
 
 """
+
+
