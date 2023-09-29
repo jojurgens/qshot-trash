@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.2-beta2'
+__version__ = '3.12.2-beta3'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -59,10 +59,11 @@ elif FAKE_MAC:
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 
-##if 'dev' in __file__.lower():
-##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'aase.royset'
-
+if 'dev' in __file__.lower():
+	# Geir Testbruker, gugge, gaga@qvisten.no
+	USERNAME = 'aase.royset'
+	USERNAME = 'eva.jansson'
+	USERNAME = 'johan.bogeberg'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
