@@ -105,9 +105,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		datatypes = {
 	        'Boolean':  'bool',
 	        'DateTime': 'datetime',
+	        'Date': 'datetime',
 	        'Integer':  'int',
+	        'Float':  'int',
 	        'String':   'str',
-	        'Unicode':  'str'
+	        'Unicode':  'str',
+			'VARCHAR':  'str'
 	    }
 		for colname in order:
 			if colname not in self.schema:

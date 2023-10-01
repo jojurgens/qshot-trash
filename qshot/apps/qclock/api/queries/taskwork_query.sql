@@ -10,6 +10,7 @@ SELECT
 	TaskGroupDefault.number AS "taskgroup.number", /* taskwork.taskgroup.taskgroup_default.number */
 	TaskGroup.id            AS "taskgroup.id",
 	TaskGroup.code          AS "taskgroup.code",
+	TaskGroup.code2         AS "taskgroup.code2",
 	TaskGroup.ended         AS "taskgroup.ended",
 	TaskGroup.project_id    AS "taskgroup.project_id",
 	TaskGroup.projectname   AS "taskgroup.project",
@@ -49,7 +50,7 @@ SELECT
 	User.shortname     AS "user.shortname",
 
 	Task.id            AS "task.id",
-	Task._thumbnail    AS "task.thumbnail",
+	Task._thumbnail    AS "_thumbnail",
 	Task.code          AS "task.code",
 	Task.step          AS "task.step",
 	Task.retired       AS "task.retired",
@@ -59,20 +60,25 @@ SELECT
 	Task.projectname   AS "task.project",
 	Task.project_id    AS "task.project_id",
 	Task.taskgroup_id  AS "task.taskgroup_id",
+
 	Task_TgDefault.id AS "task.taskgroupdefault_id", /* task.taskgroup.taskgroup_default.number */
 	Task_TgDefault.number AS "task.number", /* task.taskgroup.taskgroup_default.number */
 
-
-	Sequence.id        AS "sequence.id",
-	Sequence.code      AS "sequence.code",
+	/* some repeats here, but cleanup later...*/
+	Task_TGroup.id       AS "task_taskgroup.id",
+	Task_TGroup.code     AS "task_taskgroup.code",
+	Task_TGroup.code2    AS "task_taskgroup.code2",
+	Task_TGroup.taskgroupdefault_id AS "task_taskgroup.taskgroupdefault_id",
 
 	Asset.id           AS "asset.id",
 	Asset.code         AS "asset.code",
 	Asset.type         AS "asset.type",
+	Sequence.id        AS "sequence.id",
+	Sequence.code      AS "sequence.code",
 	Sequence.title     AS "sequence.title",
 
-	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1)   AS "taskgroup.taskgroup_default.category_number",
-	SUBSTRING_INDEX(Task_TgDefault.category, ' ', 1)     AS "task.taskgroup_default.category_number",
+	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1)   AS "taskgroup.category_number",
+	SUBSTRING_INDEX(Task_TgDefault.category, ' ', 1)     AS "task.category_number",
 
 	CASE WHEN Taskwork.project_id       = Task.project_id         THEN true ELSE false END AS "match_project_id",
 	CASE WHEN TaskGroupDefault.number   = Task_TgDefault.number   THEN true ELSE false END AS "match_number"

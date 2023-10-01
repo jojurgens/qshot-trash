@@ -6,50 +6,27 @@ from qshot.qt import qthelpers as qth
 from qshot.qt.widgets import lineEdit
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
 from qshot.entities.taskwork.page import taskwork_columns as columns
+from qshot.gui.form import datatree
 
 _LOG = loggers.getLogger(__name__)
 
-class SearchListWidget(QtGui.QWidget):
+class DataTreeWidget(QtGui.QWidget):
 	_taskgroups = {}
 
-	def __init__(self, parent, *x, **xx):
-		super(SearchListWidget, self).__init__(parent)
-		self.setContentsMargins(0,0,0,0)
-		lay = QtGui.QVBoxLayout(self)
-
-		self.searchLine = lineEdit.ClearableLineEdit(self)
-		self.searchLine.setPlaceholderText('Filter Items')
-
-		widget = JobListWidget(self, None)
-		isinstance(widget, xtreewidget.XTreeWidget)
-		self.listWidget = widget
-
-		self.searchLine.textChanged.connect(self._onTextChanged)
-		lay.addWidget(self.searchLine)
-		lay.addWidget(self.listWidget)
-
-	def _onTextChanged(self, text):
-		text = text.split(',')
-		text = ', '.join(x.strip() for x in text)
-		_LOG.nag('_onTextChanged > listWidget.filterItems')
-		self.listWidget.filterItems(text, filterColumnsHack=[0])
-
 	def loadPanel(self, parentPageData, secretArg):
-		assert secretArg=='strutsetryne'
 		data = parentPageData[0].copy()
-		if data['entity_type'] == 'TaskWork':
-			data['task'] = u'{id}: {code} (projectname)'.format(**data['task'])
-			if data['asset.code']:
-				data['entity'] = u'Asset: %s/%s' % (data['asset.code'], data['asset.id'])
-			elif data['sequence.code']:
-				data['entity'] = u'Seq: %s/%s' % (data['sequence.code'], data['sequence.id'])
-			else:
-				data['entity'] = ''
-			taskgroup = self.taskgroup(data['task.taskgroup_id'])
-			if taskgroup:
-				data['task.taskgroup.project'] = taskgroup['projectname']
-			else:
-				data['task.taskgroup.project'] = ''
+		data['task'] = u'{id}: {code} (projectname)'.format(**data['task'])
+		if data['asset.code']:
+			data['entity'] = u'Asset: %s/%s' % (data['asset.code'], data['asset.id'])
+		elif data['sequence.code']:
+			data['entity'] = u'Seq: %s/%s' % (data['sequence.code'], data['sequence.id'])
+		else:
+			data['entity'] = ''
+		taskgroup = self.taskgroup(data['task.taskgroup_id'])
+		if taskgroup:
+			data['task.taskgroup.project'] = taskgroup['projectname']
+		else:
+			data['task.taskgroup.project'] = ''
 
 		self.listWidget.load(data)
 
@@ -59,16 +36,13 @@ class SearchListWidget(QtGui.QWidget):
 			self._taskgroups = {tg['id']: tg for tg in taskgroups}
 		return self._taskgroups.get(id)
 
-	def clear(self):
-		self.listWidget.clear()
-	clearForm = clear
 
 _SHOW_CODE_COLUMN = False # qshot.DEBUGMODE
 _VALUE_COLUMN = 2 if _SHOW_CODE_COLUMN else 1
 
-class JobListWidget(xtreewidget.XTreeWidget):
+class DataListWIdget(xtreewidget.XTreeWidget):
 	def __init__(self, parent, APPX):
-		super(JobListWidget, self).__init__(parent)
+		super(DataListWIdget, self).__init__(parent)
 		if _SHOW_CODE_COLUMN:
 			headerItem = QtGui.QTreeWidgetItem(['Name', 'Code', 'Value'])
 		else:
@@ -154,13 +128,17 @@ class JobListWidget(xtreewidget.XTreeWidget):
 					parentItem = QtGui.QTreeWidgetItem(self)
 					parentItem.setText(0, columnGroup)
 
-					if columnGroup in ('Project', 'Task'):
+					if columnGroup in ('Proje2ct', 'Task') and data['entity_type'] == 'TaskWork':
 						#parentItem.setText(_VALUE_COLUMN, data['project.name'] or '')
 						parentItem.setExpanded(True)
+					elif columnGroup=='Project':
+						parentItem.setText(
+							_VALUE_COLUMN, data.get('project.name', data.get('projectname')) or ''
+						)
 					elif columnGroup == 'Activity':
 						parentItem.setText(
 							_VALUE_COLUMN, '%s %s: %s (%s)' % (
-								data['taskgroup.taskgroup_default.category_number'],
+								data['taskgroup.category_number'],
 								data['taskgroup.category'],
 								data['taskgroup.label'],
 								data['taskgroup.number']

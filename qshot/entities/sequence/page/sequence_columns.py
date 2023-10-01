@@ -1,14 +1,12 @@
 import sys
 import qshot
 from qshot import qgrid
-import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.status
 import qshot.gui.widgets.tagEditor as tagEditor
-import qshot.icons2 as qicons
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
@@ -50,25 +48,27 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 	def getSettingsData(self):
 		settings = {
-		    'defaultColumnWidths': {' ': 0,
-		                            'char_names': 228,
-		                            'code': 68,
-		                            'cut_duration': 48,
-		                            'description': 222,
-		                            'hack': 0,
-		                            'id': 31,
-		                            'location': 123,
-		                            'seconds': 36,
-		                            'shot_count': 49,
-		                            'status': 30,
-		                            'task:cleanup': 27,
-		                            'task:comp': 27,
-		                            'task:shoot': 27,
-		                            'task:vfx': 27,
-		                            'thumbnail': 50,
-		                            'time_of_day': 75,
-		                            'title': 173}
-		    }
+		    'defaultColumnWidths': {
+				' ': 0,
+				'char_names': 228,
+				'code': 68,
+				'cut_duration': 48,
+				'description': 222,
+				'hack': 0,
+				'id': 31,
+				'location': 123,
+				'seconds': 36,
+				'shot_count': 49,
+				'status': 30,
+				'task:cleanup': 27,
+				'task:comp': 27,
+				'task:shoot': 27,
+				'task:vfx': 27,
+				'thumbnail': 50,
+				'time_of_day': 75,
+				'title': 173
+			}
+		}
 		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols

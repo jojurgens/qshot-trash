@@ -8,12 +8,12 @@ from qshot.entities.taskwork.page import taskwork_cell
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
 
-class ColumnConfig(qgrid.columns.ColumnConfig):
-    def __init__(self, project, gridConfig):
+class ColumnConfig(qgrid.columns.ColumnConfig2023):
+    def getColumnsData(self):
 
-        self._columns_config = [
-            ('task.thumbnail',      '',                     'filmstrip',False,  {'width':32}),
-            ('id',                  '',                     'id',       False,  {'hidden': True}),
+        return [
+            ('thumbnail',      '',                     'filmstrip',False,  {'width':32}),
+            ('id',              '',                     'id',       False,  {'hidden': True}),
 
             task_columns.TaskProjectColumn(
                 code='project.name', nicename='Project\nName',
@@ -37,9 +37,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		        nicename = 'Category\nNumber',
 		        hidden = True,
 		        columns = [
-		            'taskgroup.taskgroup_default.category_number',
-		            'task.taskgroup_default.category_number'
-
+		            'taskgroup.category_number',
+		            'task.category_number'
 		        ]
 		    ),
 
@@ -69,6 +68,16 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		        columns = [
 		            'taskgroup.taskgroupdefault_id',
 		            'task.taskgroupdefault_id'
+		        ]
+		    ),
+
+		    CompareColumn(
+		        code = 'match_taskgroup_code',
+		        nicename = 'Activity\nCode',
+		        hidden = True,
+		        columns = [
+		            'taskgroup.code2',
+		            'task_taskgroup.code2'
 		        ]
 		    ),
 
@@ -116,12 +125,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('sync_errors',              'Sync\nErrors',     'str',      True,   {'hidden': True}),
             ('stupidError',         'Stupid\nErrors',        'str',      False,  {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
 
+            ('taskgroup.code2',     'Activity\nCode',    'str',      False,  self._activityGroup(wordwrap=True)),
             ('taskgroup.category',  'Activity\nCategory',    'str',      False,  self._activityGroup(wordwrap=True)),
-            #('taskgroup.category_number',
-            #                        'Tg Category\nNumber',   'int',      False,  self._activityGroup()),
             ('taskgroup.label',     'Activity\nLabel',       'str',     False,  self._activityGroup(wordwrap=True)),
             ('taskgroup.ended',     'Activity\nEnded',       'bool',    False,   self._activityGroup()),
             ('taskgroup.number',    'Activity\nNumber',      'int',      False,  self._activityGroup()),
+            ('taskgroup.id',        'Activity\nId',      'int',      False,  self._activityGroup()),
 
             ('asset.code',          'Asset\nName',           'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.id',            'Asset\nid',             'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
@@ -134,10 +143,20 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
             ('task.code',           'Task\nCode',            'str',      False,  self._taskGroup()),
             ('task.id',             'Task\nid',              'int',      False,  self._taskGroup()),
             ('task.status',         'Task\nStatus',          'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
-            ('task.step',           'Task\nStep',            'str',      False,  self._taskGroup(hidden=True)),
-            ('task.retired',        'Task\nRetired',         'int',      False,  self._taskGroup(hidden=True)),
+            ('task.step',           'Task\nStep',            'str',      False,  self._taskGroup()),
+            ('task.retired',        'Task\nRetired',         'int',      False,  self._taskGroup()),
             ('task.link_type',      'Task\nLinkType',        'str',      False,  self._taskGroup(hidden=False)),
             ('task.usernames',      'Task\nUsers',           'str',      False,  self._taskGroup()),
+            ('task.project',    'Task\nProject',         'int',      False,  self._taskGroup()),
+            ('task.project_id',     'Task\nProject Id',     'int',      False,  self._taskGroup()),
+
+
+		    ('task_taskgroup.id',        'Task Activity\nId',       'str',     False,  self._taskGroup(wordwrap=True)),
+		    ('task_taskgroup.code',      'Task Activity\nCode',       'str',     False,  self._taskGroup(wordwrap=True)),
+            ('task.category_number',
+		                                  'Task Activity\nNumber',      'int',      False,  self._taskGroup()),
+            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id',      'int',      False,  self._taskGroup()),
+
 
             ('comment',             '',                           'str',      True,    {}),
 		]
@@ -247,8 +266,10 @@ class CompareColumn(qgrid.columns.Column):
 			    'groupValue': 'Ok',
 			}
 		else:
+			if colConfigX.datatype=='int':
+				values = map(int, values)
 			return {
-			    'value': values,
+			    'value': tuple(values),
 			    'tooltip': u'<br>'.join(u'%s: <b>%s</b>' % (col, rowDataX[col]) for col in self._columns),
 			    'groupValue': 'Fail',
 			    'display':   u'<font color=%s>%s</font>' % (

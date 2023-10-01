@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 
-import os, imp
+import os, imp, sys
 os.environ['CREATING_DB'] = '1'
 
 if __name__=='__main__':
@@ -44,5 +44,7 @@ def init(database  = _dbconfig.database,
 
 
 if __name__=='__main__':
-	# -database mysql://root:a@localhost:3306/qshot4
+	with open(__file__.replace('.py', '_url.txt')) as f:
+		url = f.read().strip()
+	sys.argv.extend(['-database', url])
 	init()

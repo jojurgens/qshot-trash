@@ -21,39 +21,45 @@ class CustomPagesMenu(QtGui.QMenu):
 
 		self._header = header
 
-		qth.makeAction(self, 'Custom Columns',
-	                   lambda: self._setPageHack('ColumnSchema', None))
-
-		qth.makeAction(self, 'Qvisten Assets',
-				       lambda: self._setPageHack('Asset',
-										qshot.config.default_projects['qvisten_assets']))
-
-		qth.makeAction(self, 'All Versions (beta)',
-				       lambda: self._setPageHack('Version',
-										qshot.config.default_projects['all_versions']))
-
-
-		qth.makeAction(self, 'Computers',
-	                   lambda: self._setPageHack('Computer', None))
+		qth.makeAction(
+		    self, 'Custom Columns',
+		    lambda: self._setPageHack('ColumnSchema', None)
+		)
+		qth.makeAction(
+		    self, 'Qvisten Assets',
+		    lambda: self._setPageHack(
+		        'Asset', qshot.config.default_projects['qvisten_assets'])
+		)
+		qth.makeAction(
+		    self, 'All Versions (beta)',
+		    lambda: self._setPageHack(
+		        'Version', qshot.config.default_projects['all_versions'])
+		)
+		qth.makeAction(
+		    self, 'Computers',
+		    lambda: self._setPageHack('Computer', None)
+		)
 		self.addSeparator()
-
-		#qth.makeAction(self, 'KMB Light Setup/HDRI',
-	    #               lambda: self._setPageHack('SmLightSetup', None))
-
 
 		if qshot.USERNAME in qshot.config.SUPERUSERS:
 			self._addQCLockPages()
 
-			qth.makeAction(self, '    ShittyFun',
-				           lambda: self._setPageHack('Skattefunn', None),
-				           qicons.icons.heart.QIcon)
-			qth.makeAction(self, '    Git Log',
+			qth.makeAction(
+				self, '    ShittyFun',
+				lambda: self._setPageHack('Skattefunn', None),
+				qicons.icons.heart.QIcon
+			)
+			qth.makeAction(
+				self, '    Git Log',
 				lambda: self._setPageHack('GitLog', None),
-				ima.icon2('github'))
+				ima.icon2('github')
+			)
 			self.addSeparator()
 
-			qth.makeAction(self, 'Job Applications',
-						   lambda: self._setPageHack('Candidate', None))
+			qth.makeAction(
+				self, 'Job Applications',
+				lambda: self._setPageHack('Candidate', None)
+			)
 
 		##qth.makeAction(self, 'Api Documentation',
 		##		       lambda: self._setPageHack('api_docs', False, newStyleCustomPage2017=True))
@@ -64,17 +70,24 @@ class CustomPagesMenu(QtGui.QMenu):
 		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
 	def _addQCLockPages(self):
-		qth.makeAction(self, '    QClock TimeLogs',
-	                   lambda: self._setPageHack('TaskWork', None),
-	                   qicons.launcher.clock.QIcon)
-		qth.makeAction(self, '    QClock TimeLogs Month',
-	                   lambda: self._setPageHack('TaskWorkPivot', None),
-	                   qicons.launcher.clock.QIcon)
-		qth.makeAction(self, '    QClock Activities',
-	                   lambda: self._setPageHack('TaskGroup', None),
-	                   qicons.launcher.clock.QIcon)
-		qth.makeAction(self, '    Nfi Accounts',
-	                   lambda: self._setPageHack('TaskGroupDefault', None),
+		qth.makeAction(
+		    self, '    QClock TimeLogs',
+		    lambda: self._setPageHack('TaskWork', None),
+		    qicons.launcher.clock.QIcon
+		)
+		qth.makeAction(
+		    self, '    QClock TimeLogs Month',
+		    lambda: self._setPageHack('TaskWorkPivot', None),
+		    qicons.launcher.clock.QIcon
+		)
+		qth.makeAction(
+		    self, '    QClock Activities',
+		    lambda: self._setPageHack('TaskGroup', None),
+		    qicons.launcher.clock.QIcon
+		)
+		qth.makeAction(
+		    self, '    Nfi Accounts',
+		    lambda: self._setPageHack('TaskGroupDefault', None),
 	                   qicons.launcher.clock.QIcon)
 
 	def _addQProjectPages(self):

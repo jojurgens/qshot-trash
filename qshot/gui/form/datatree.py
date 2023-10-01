@@ -75,20 +75,20 @@ class DataTreeWidget(QtGui.QWidget):
 		return module.ColumnConfig(None, None) # type: qgrid.ColumnConfig | qgrid.ColumnConfig2 | qgrid.ColumnConfig3 # type: ignore
 
 	clearForm = clear
-
-_VALUE_COLUMN = 2 if qshot.DEBUGMODE else 1
+_SHOW_CODE_COLUMN = False # qshot.DEBUGMODE
+_VALUE_COLUMN = 2 if _SHOW_CODE_COLUMN else 1
 
 class DataListWIdget(xtreewidget.XTreeWidget):
 	def __init__(self, parent, APPX, gridColumns):
 		super(DataListWIdget, self).__init__(parent)
-		if qshot.DEBUGMODE:
+		if _SHOW_CODE_COLUMN:
 			headerItem = QtGui.QTreeWidgetItem(['Name', 'Code', 'Value'])
 		else:
 			headerItem = QtGui.QTreeWidgetItem(['Property','Value'])
 		self.setHeaderItem(headerItem)
 
 		self.setMouseTracking(True)
-		if qshot.DEBUGMODE:
+		if _SHOW_CODE_COLUMN:
 			self.setColumnEditingEnabled(0, True)
 			self.setColumnEditingEnabled(1, True)
 			self.setColumnEditingEnabled(2, True)
@@ -113,43 +113,46 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 		self.gridColumns = gridColumns
 
 
-	def load(self, data, *xx):
+	def load(self, data):
 		if isinstance(data, (tuple, list)):
 			data = data[0]
 		self.clear()
 		groups = {}
-		nameColumn = 'code' if qshot.DEBUGMODE else 'nicename'
+		nameColumn = 'code' if _SHOW_CODE_COLUMN else 'nicename'
 		columnsByLabel = {c[nameColumn]: c for c in self.gridColumns.columns}
-
 		columns = self.gridColumns.columns[:]
-		"""
+
 		if data['entity_type'] == 'TaskWork':
-			for i, debugCol in enumerate(
-				[
-					#'asset.code', 'asset.id',
-					'code',
-					'name',
-					'entity',
-					'task',
+			for i, debugCol in enumerate([
+					'project.code',
 					'task.project',
-					'task.taskgroup_id',
-					'task.taskgroup.project',
+
+					'taskgroup.category_number',
+					'task.category_number',
+
 					'taskgroup.id',
-					'taskgroup.label',
-					'taskgroup.project',
-					'taskgroup.project_id',
-					'taskgroup_name',
-					'task.usernames',
-				]
-			):
+					'task.taskgroup_id',
+
+					'taskgroup.code2',
+					'task_taskgroup.code2',
+
+					#'task.taskgroup_id',
+					#'task.taskgroup.project',
+					#'taskgroup.id',
+					#'taskgroup.label',
+					#'taskgroup.project',
+					#'taskgroup.project_id',
+					#'taskgroup_name',
+					#'task.usernames',
+				]):
 				columns.insert(i, {
 					'code': debugCol,
 					'columnGroup': '_DEBUG',
 					'datatype': 'str',
 					'private': False,
-					'nicename': debugCol.replace('.', ' ').replace('_', ' ').replace('taskgroup', 'tg').capitalize(),
+					'nicename': debugCol#.replace('.', ' ').replace('_', ' ').replace('taskgroup', 'tg').capitalize(),
 				})
-		"""
+
 		for col in columns:
 			code, name, private, columnGroup = (
 				col['code'],
@@ -166,7 +169,30 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 					parentItem = QtGui.QTreeWidgetItem(self)
 					parentItem.setText(0, columnGroup)
 					#if columnGroup in ('Auditing', 'Debug'):
-					parentItem.setExpanded(True)
+
+					# Hard coded folding - gonna make it dynamic and nice, promise
+					if columnGroup in ('_DEBUG', 'Task') and data['entity_type'] == 'TaskWork':
+						#parentItem.setText(_VALUE_COLUMN, data['project.name'] or '')
+						parentItem.setExpanded(True)
+					elif columnGroup=='Project':
+						parentItem.setText(
+							_VALUE_COLUMN, data.get('project.name', data.get('projectname')) or ''
+						)
+					elif columnGroup == 'Activity':
+						parentItem.setText(
+							_VALUE_COLUMN, '%s %s: %s (%s)' % (
+								data['taskgroup.category_number'],
+								data['taskgroup.category'],
+								data['taskgroup.label'],
+								data['taskgroup.number']
+							)
+						)
+					elif columnGroup in ('Asset', 'Sequence', 'Task'):
+						parentItem.setText(_VALUE_COLUMN, data[columnGroup.lower()+'.code'] or '')
+					elif columnGroup == 'Auditing':
+						parentItem.setText(
+							_VALUE_COLUMN, 'Last update: {updated_by_str}, {updated_at}'.format(**data)
+						)
 					#parentItem.setExpanded(True) # expand all for now
 					if columnGroup in columnsByLabel:
 						# Column with same name as group exists. Show it as value on group item
@@ -184,7 +210,7 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 
 			item = QtGui.QTreeWidgetItem(parentItem)
 			item.setText(0, name)
-			if qshot.DEBUGMODE:
+			if _SHOW_CODE_COLUMN:
 				item.setText(1, code)
 				valueColumn = 2
 			else:
@@ -194,20 +220,21 @@ class DataListWIdget(xtreewidget.XTreeWidget):
 				value = data[code]
 				if value is None:
 					value = ''
-				item.setText(valueColumn, unicode(value))
+				item.setText(_VALUE_COLUMN, unicode(value))
 			else:
-				item.setText(valueColumn, '???')
-			"""
+				item.setText(_VALUE_COLUMN, '???')
+
 			if data['entity_type'] == 'TaskWork':
 				pairs = (
 					('task.taskgroup_id', 'taskgroup.id', 'yellow'),
-					('task.project', 'task.taskgroup.project', 'orange')
+					('taskgroup.category_number', 'task.category_number', 'pink'),
+					('project.id', 'taskgroup.project_id', 'orange'),
+					('taskgroup.code2', 'task_taskgroup.code2', 'lightgreen')
 				)
 				for pair in pairs:
 					if code in pair and data[pair[0]] != data[pair[1]]:
 						item.setForeground(1, QtGui.QColor(pair[2]))
 						item.setForeground(2, QtGui.QColor(pair[2]))
-			"""
 ##
 ##
 ##

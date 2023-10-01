@@ -165,6 +165,7 @@ class QuerySet(object):
 			raise ArgumentError('fancyfilters') # pragma: no cover
 
 
+
 		# **********************************************************************
 		# PROJECT SPECIFIC
 		# We may want to modify the query based on which project it is being done
@@ -181,6 +182,7 @@ class QuerySet(object):
 		# DO INITIAL QUERY
 		columns = query_helpers.cleanup_columns_argument(self.table, columns)
 
+
 		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
@@ -192,6 +194,7 @@ class QuerySet(object):
 		# ADD STUFF TO QUERY
 		# last edit 2016-05
 		"""
+		del q_columns, q_group_by, include_retired
 		del q_columns, q_group_by, include_retired
 		if custom_filters: # this shoulda be done with conditions
 			log.rai

@@ -250,10 +250,10 @@ def _fetch_qs_hours(user_id = None, # type int | long
 	if raw_data:
 		if qshot_filters is not None:
 			for row in rows:
-				row['user_id'] = row['user.id']
+				row['user_id']      = row['user.id']
 				row['taskgroup_id'] = row['taskgroup.id']
-				row['project_id'] = row['project.id']
-				row['projectname'] = row['project.code']
+				row['project_id']   = row['project.id']
+				row['projectname']  = row['project.code']
 		response = rows
 	else:
 		response = list(map(datatypes.TaskWorkEntry, rows)) # type: list[TaskWorkEntry]

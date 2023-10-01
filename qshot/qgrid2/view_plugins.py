@@ -10,7 +10,7 @@ class ResizeThumbnails(object):
 		self.gridConfig = view.gridConfig
 
 	def onColumnResized(self, colnum, width, *x):
-		# {x: v for x, v in self.getColumnWidths().items() if v not in (0, 50)}
+		# {x: v for x, v in self.view.getColumnWidths().items() if v not in (0, 50)}
 		if LOGLEVELS['TreeView.onColumnResized']:
 			self.view._log.nag2('onColumnResized')
 
