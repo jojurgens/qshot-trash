@@ -13,10 +13,13 @@ has_sidebar = ['Asset', 'Cut', c.DEADLINE_PAGETYPE, 'Element', 'Movie',
                'Note', 'Playlist', 'Project', 'Sequence', 'Shot', 'Take',
                'Task', 'Version']
 
-has_subtabs = ['Asset', 'Assetfile', 'Computer', c.DEADLINE_PAGETYPE,
+has_subtabs = [
+	'Asset', 'Assetfile', 'Computer', c.DEADLINE_PAGETYPE,
                'Element', 'Movie', 'Note', 'Playlist', 'Project', 'PublishFile',
                'QClock', c.PLAYLIST_PAGETYPE, 'Render', 'Sequence', 'Shot',
-               'Skattefunn', 'Slate', 'SmLightSetup', 'Task', 'Task', 'User', 'Version']
+               'Skattefunn', 'Slate', 'SmLightSetup', 'User', 'Version',
+			   'TaskWork'
+			   ]
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
@@ -37,7 +40,7 @@ page_without_filters = ['Sequence']
 
 has_movie       = ['Movie', 'Cut', 'Task', c.PLAYLIST_PAGETYPE, c.DEADLINE_PAGETYPE]
 has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version',
-				   'Slate', c.DEADLINE_PAGETYPE, 'Computer']
+				   'Slate', c.DEADLINE_PAGETYPE, 'Computer', 'TaskGroup', 'TaskWork']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',

@@ -656,3 +656,47 @@ class DeadJobTab(PagePanel):
 		trf_gridConfig.setdefault('defaultSortColumn', 'Date')
 		trf_gridConfig.setdefault('defaultGrouping', 'Batch')
 		return trf_gridConfig
+
+class TaskWorkLinks(PagePanel):
+	_log = loggers.getLogger(__name__+'.TaskWorkLinks')
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		parentSelection = self.parentSelectedEntities()
+		filters = []
+		if parentSelection:
+			parentSelection = parentSelection[0]
+
+			if self._trf_pageType=='Sequence' and parentSelection['sequence.id']:
+				filters = [['sequence_id', 'is', parentSelection['sequence.id']]]
+
+			elif self._trf_pageType=='Asset' and parentSelection['asset.id']:
+				filters = [['id', 'is', parentSelection['asset.id']]]
+
+			elif self._trf_pageType=='Task':
+				if parentSelection['task.id']:
+					filters.append(['id', 'is', parentSelection['task.id']])
+				if parentSelection['sequence.id']:
+					filters.append(['sequence_id', 'is', parentSelection['sequence.id']])
+				if parentSelection['asset.id']:
+					filters.append(['asset_id', 'is', parentSelection['asset.id']])
+
+			elif self._trf_tabConfig.get('foo'):
+				filters.extend([
+				    ['user_id', 'is', parentSelection['user.id']],
+				    ['date', 'is', parentSelection['date']],
+				    ])
+
+			elif self._trf_pageType=='TaskWork':
+				if parentSelection['task.id']:
+					filters.append(['task_id', 'is', parentSelection['task.id']])
+
+		if filters:
+			self.content.loadManager.gigaLoad({
+			    'conditions': {
+			        'conditions': filters,
+			        'operator': 'and'
+			        }
+			    }
+			)
+		else:
+			self.content.clear()

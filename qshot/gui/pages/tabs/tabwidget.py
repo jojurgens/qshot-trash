@@ -178,17 +178,17 @@ class EntityTabWidget(stateful2.StatefulTabWidget):
 			if isinstance(function_or_config, dict):
 				config = function_or_config
 				config = config.copy()
-				self.addLazyTab(class_ = config.pop('class'),
-				                tabname = config['code'],
-				                label = config.get('title',
-				                            config.get('name',
-				                                 config.get('code'))),
-								icon = config.get('icon'),
-								trf_pageType = config.get('trf_pageType',
-				                                          config.get('code')),
-				                trf_tabConfig = config.get('trf_tabConfig'))
-				allow  = ['trf_pageType', 'code', 'icon', 'title',
-				          'trf_tabConfig','trf_hello']
+				self.addLazyTab(
+					class_        = config.pop('class'),
+					tabname       = config.get('code', code),
+					label         = config.get('title', config.get('name', config.get('code', code))),
+					icon          = config.get('icon'),
+					trf_pageType  = config.get('trf_pageType', config.get('code', code)),
+					trf_tabConfig = config.get('trf_tabConfig'),
+				)
+				allow  = [
+					'trf_pageType', 'code', 'icon', 'title', 'trf_tabConfig','trf_hello'
+				]
 				fail = []
 				for k in config.keys():
 					if k not in allow:
