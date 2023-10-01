@@ -158,6 +158,37 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
 
+	elif entity_type=='TaskGroup':
+		text = text.replace('*','%')
+		if all([x.isdigit() for x in text]):
+			q = q.filter(
+				m.or_(
+					m.TaskGroup.id==text,
+					m.TaskGroup._nfi_number==text
+				)
+			)
+		else:
+			q = q.filter(
+				m.or_(
+					m.TaskGroup.code.like(         '%' + text + '%'),
+					m.TaskGroup.label.like(        '%' + text + '%'),
+					m.TaskGroup._nfi_category.like('%' + text + '%'),
+					m.TaskGroup._nfi_name.like(    '%' + text + '%')
+				)
+			)
+
+	elif entity_type=='TaskWork':
+		text = text.replace('*','%')
+		if all([x.isdigit() for x in text]):
+			q = q.filter(
+				m.or_(
+					m.TaskWork.id==text,
+					m.TaskWork.taskgroup_id==text
+				)
+			)
+		else:
+			q = q.filter(m.TaskWork.name.like(        '%' + text + '%'))
+
 	elif entity_type=='Computer':
 		text = text.replace('*', '%')
 		#text = expand_shotname(text)
