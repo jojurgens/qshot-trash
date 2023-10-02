@@ -29,7 +29,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
 		hidden = {'hidden': True}
 		auditing = {'columnGroup': 'Auditing', 'hidden': True}
-		DEV = qshot.USERNAME == 'jo.jurgens!'
+		DEV = qshot.USERNAME == '!jo.jurgens!'
 		EDIT = True # qshot.USERNAME in ('jo.jurgens', 'EDITinn.moseng')
 		columns = [
 		    # code                name                         type    editable  config
@@ -41,18 +41,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('tb',                'TidsBanken\nId',           'int',   False,   auditing),
 			('code',              'Qshot\nCode',              'str',   False,   auditing),
 
-			('default_category',  'NFI\nCategory',            'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
-			('default_category_label','NFI Category\nLabel',  'str',   False,  {'treeGroup': 'Category', 'hidden': True}),
-			('category',           'OVERRIDE\nCATEGORY',      'str',   False,  {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
-			('merged_category',    '\nCategory',              'str',   EDIT,   {'treeGroup': 'Category', 'hidden': False}),
-			#('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
-			#('custom1',            'Category\nSync',          'str',   EDIT,    {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('category_str',       '\nCategory',              'str',   False,   {'treeGroup': 'Category', 'hidden': False}),
+			('default_category_label','NFI\nCategory',        'str',   False,   {'treeGroup': 'Category', 'hidden': True}),
+			('category',           'OVERRIDE\nCATEGORY',      'str',   False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('merged_category',    '\nCategory',              'str',   EDIT,    {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('category_override',  'Category\nOverriden',     'bool',  False,   {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
+			('custom1',            'Category\nSync',          'str',   EDIT,    {'treeGroup': 'Category', 'hidden': True, 'private': not DEV}),
 
-			('default_name',      'NFI\nName',                'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
-			('default_label',     'NFI\nLabel',               'str',   False,   {'treeGroup': 'Label', 'hidden': True}),
+			('default_name',      'NFI\nName',                'str',   False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			('default_label',     'NFI\nLabel',               'str',   False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 			('label',             'OVERRIDE\nNAME',           'str',   False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 			('merged_label',      'Name',                     'str',   EDIT,    {'treeGroup': 'Label', 'hidden': False}),
-			#('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
+			('label_override',    'Name\nOverriden',          'bool',  False,   {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 			#('custom2',           'Name\nSync',               'str',   EDIT,    {'treeGroup': 'Label', 'hidden': True, 'private': not DEV}),
 
 			('default_qshot_type', 'Default\nQShot Type',     'str',   False,   {'treeGroup': 'Qshot Types', 'hidden': True}),

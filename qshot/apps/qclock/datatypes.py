@@ -202,7 +202,7 @@ class ActivityPanelTaskGroup(sdict):
 			data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
 		)  # type: str # temp hack
 		self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
-		#self.tgrp_number      = data['number']
+		self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
 		self.tgrp_project_code= data['project_code']
@@ -211,6 +211,7 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_step        = data['step'] # type: str
 		self.tgrp_ended       = data['ended'] # type: bool
 		self.tgrp_icon        = data['icon'] # type: bool
+		self.tgrp_category_number = data['category_number'] # type: int
 
 		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']

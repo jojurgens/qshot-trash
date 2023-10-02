@@ -37,6 +37,11 @@ def get_activity_taskgroups(project_id):
 	data = _sq_exe(TASKGROUP_QUERY, {'project_id': project_id})
 	for row in data:
 		row['project_id'] = project_id
+		try:
+			row['category_number'] = int(row['tgdef_category'].split(' ')[0])
+		except:
+			row['category_number'] = -1
+
 	return data
 
 def get_taskgroups_with_filters(filters):
@@ -53,6 +58,7 @@ def get_taskgroups_with_filters(filters):
 
 	for x in data:
 		x['entity_type'] = 'TaskGroup'
+		x['category_str'] = x['default_category'].split(' ')[0] + ' ' + x['merged_category']
 		x['project'] = {
 			'entity_type': 'Project',
 			'name': x['project_name'],
