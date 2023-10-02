@@ -140,7 +140,8 @@ class QMessageBox(QMessageBox):
 	@classmethod
 	def question(cls, parent, *args, **kwargs):
 		return cls._doDingDong(parent, _qmsg_question, *args, **kwargs)
-
+"""
+# probably a bad idea...
 if 'dev' in __file__.lower():
 	class QWidget(QWidget):
 		def __repr__(self):
@@ -157,3 +158,4 @@ if 'dev' in __file__.lower():
 				)
 			else:
 				return "<%s object at %s>" % (self.__class__.__name__, address)
+"""

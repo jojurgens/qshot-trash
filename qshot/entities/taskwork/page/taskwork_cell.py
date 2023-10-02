@@ -85,11 +85,11 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		self.signal_command.emit('save_multiple', args2)
 
 		args3 = {
-			'colname': 'status',
+		    'colname': 'status',
 			'ids': [e['id'] for e in self._entities],
 			'value': 'taskgroupfix'
 		}
-		self.signal_command.emit('save_multiple', args2)
+		self.signal_command.emit('save_multiple', args3)
 
 		from qshot.sql.model import TidsBiffen
 		for e in self._entities:
@@ -119,15 +119,24 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 				    'previous_taskgroup': qshot._entity_hash(t.taskgroup),
 				    'new_taskgroup': qshot._entity_hash(correct_taskgroup),
 				})
-				#t.taskgroup = correct_taskgroup
+				t.taskgroup = correct_taskgroup
 
 		if changes['changes']:
-			#Task.commit()
+			Task.commit()
 			qshot.report_message(
-			    'Need to fix task on taskgroup',
+			    'Updated taskgroup on task',
 			    level = 'warn',
-			    payload_data=changes
+			    payload_data = changes,
+			    force = True
 			)
+		else:
+			qshot.report_message(
+			    'Changed taskgroups',
+			    level = 'warn',
+			    payload_data = changes,
+			    force = True
+			)
+
 
 
 	@classmethod

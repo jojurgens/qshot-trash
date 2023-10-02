@@ -38,11 +38,11 @@ class SearchListWidget(QtGui.QWidget):
 		assert secretArg=='strutsetryne'
 		data = parentPageData[0].copy()
 		if data['entity_type'] == 'TaskWork':
-			data['task'] = '{id}: {code} (projectname)'.format(**data['task'])
+			data['task'] = u'{id}: {code} (projectname)'.format(**data['task'])
 			if data['asset.code']:
-				data['entity'] = 'Asset: %s/%s' % (data['asset.code'], data['asset.id'])
+				data['entity'] = u'Asset: %s/%s' % (data['asset.code'], data['asset.id'])
 			elif data['sequence.code']:
-				data['entity'] = 'Seq: %s/%s' % (data['sequence.code'], data['sequence.id'])
+				data['entity'] = u'Seq: %s/%s' % (data['sequence.code'], data['sequence.id'])
 			else:
 				data['entity'] = ''
 			taskgroup = self.taskgroup(data['task.taskgroup_id'])
