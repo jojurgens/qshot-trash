@@ -394,6 +394,12 @@ class ActivityList(ProjectList):
 
 	def _displayValue(self, data):
 		# type: (ActivityPanelTaskGroup) -> str
+		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
+			return u'{label} ({number})'.format(
+				label = data.tgrp_label,
+				number = data.tgrp_number
+			)
+		else:
 			return data.tgrp_label
 
 	def _getIcon(self, data):
