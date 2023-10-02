@@ -1,18 +1,7 @@
 import qshot
-from qshot import constants as c
-from qshot.qt import QtGui, QtCore, Qt
-from qshot import loggers
-import qshot.lib.helpers as h
-import qshot.qt.qthelpers as qth
-import qshot.qt.qtwidgets2 as qtw
-import qshot.icons2 as qicons
-import qshot.api.db as db
 from qshot.api.cache import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
-import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):
@@ -63,43 +52,13 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 
-	##ef buildSidebar(self, parent, objectName2018): # SideBar
-	##	super(SideBar, self).buildSidebar(parent, objectName2018)
-	##	self.qubeOnlyButton = qtw.PushButton(self.gui,
-	##										 'Show Qube Workers only',
-	##										 checkable=True,
-	##										 styleSheet=("""
-	##										    QPushButton {
-	##										        padding: 7px;
-	##										        font-weight: bold;
-	##												color: white;
-	##										        background: rgb(100,100,100);
-	##										        border: solid 1px #20538D;
-	##										        border-radius: 4px;
-	##											}
-	##										    QPushButton::hover {background: rgb(140,140,140)}
-	##										    QPushButton::checked {background: orange;}"""),
-	##										 clicked=self.gui.sidebar_filters_changed,
-	##										 icon=qicons.apps.qube.QIcon)
-	##	self.gui.mainLayout.insertWidget(1, self.qubeOnlyButton)
-
-	##def getSidebarFilters(self, caller=''): # overridden by task_sidebar
-	##	filters = super(SideBar, self).getSidebarFilters(caller)
-	##	##if self.qubeOnlyButton.isChecked():
-	##	##	if filters:
-	##	##		filters['conditions']['conditions'][0]['conditions'].append(['tagstr', 'is_not', ''])
-	##	##	else:
-	##	filters = {'conditions': {
-	##        'conditions': [
-	##            {'_hello': u'PuterPage/SideBar/3w93w973ew9y3ewdy',
-	##             'conditions': [['tagstr', 'is_not', '']],
-	##             'operator': 'all'}]}}
-	##	return filters
-
 
 if __name__ == '__main__':
-	sidebar._demo(SideBar, {'projectname': 'solan2',
-	                        'project': {'code':'solan2','id':409, 'technique':'3d'},
-	                        'name':'solan2',
-	                        'page_type':'Version'},
-	              )
+	sidebar._demo(
+		SideBar, {
+			'projectname': 'solan2',
+			'project': {'code':'solan2','id':409, 'technique':'3d'},
+			'name':'solan2',
+			'page_type':'Version'
+		},
+	)

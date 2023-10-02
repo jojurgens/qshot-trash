@@ -1224,7 +1224,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	fm                  = _column('fm',             sq.Integer)     # type: int # type: ignore
 	qvisten_custom      = _column('qvisten_custom', sq.Integer,
 	                              doc='NOT an NFI Activity')        # type: int # type: ignore
-	description         = _column('description',    sq.String(128)) # type: str # type: ignore
+	description         = _column('description',    sq.String(1024)) # type: str # type: ignore
 	qshot_type          = sq.Column(sq.String(32),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
 	asset_type          = sq.Column(sq.String(64),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot asset tasks') # type: str # type: ignore
 	step                = sq.Column(sq.String(16),  doc='Required on TaskGroups where related TaskWorks are connected to Qshot tasks')       # type: str # type: ignore
@@ -2540,6 +2540,15 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		return unicode(value)
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
+
+class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ = 'Stuff'
+
+	text = sq.Column(sq.Text)
+	data = sq.Column(sq.JSON)
+	number = sq.Column(sq.Float)
+	entity_type = sq.Column(sq.String(32))
+
 
 _HAS_CUSTOM_COLUMNS = ['Project', 'Asset', 'Sequence', 'Shot', 'Version', 'Take']
 def _setup_custom_columns():

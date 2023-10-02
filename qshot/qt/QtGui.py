@@ -1,6 +1,7 @@
 # pyright: reportGeneralTypeIssues=false, reportMissingImports=false
 
 import _init_qt
+from qshot import RAISE_HELL as _RAISE_HELL
 from qshot.config import DISABLE_SCROLLWHEEL_VALUECHANGE
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
@@ -104,3 +105,38 @@ if DISABLE_SCROLLWHEEL_VALUECHANGE:
 			if DISABLE_SCROLLWHEEL_VALUECHANGE:
 				return
 			return super(QComboBox, self).wheelEvent(event)
+
+# ......................................................................................
+
+# QMessageBOxes can be parented to all sorts of silly things in PyQt4, like menus,
+#  but this will cause instant crashes in PySide2. So let's try to avoid that
+
+_qmsg_info     = QMessageBox.information
+_qmsg_warn     = QMessageBox.warning
+_qmsg_critical = QMessageBox.critical
+_qmsg_question = QMessageBox.question
+
+class QMessageBox(QMessageBox):
+
+	@classmethod
+	def _doDingDong(self, parent, func, *args, **kwargs):
+		if isinstance(parent, QMenu):
+			_RAISE_HELL('parent is QMenu')
+		return func(parent, *args, **kwargs)
+
+	@classmethod
+	def information(cls, parent, *args, **kwargs):
+		return cls._doDingDong(parent, _qmsg_info, *args, **kwargs)
+
+	@classmethod
+	def warning(cls, parent, *args, **kwargs):
+		return cls._doDingDong(parent, _qmsg_warn, *args, **kwargs)
+	warn = warning
+
+	@classmethod
+	def critical(cls, parent, *args, **kwargs):
+		return cls._doDingDong(parent, _qmsg_critical, *args, **kwargs)
+
+	@classmethod
+	def question(cls, parent, *args, **kwargs):
+		return cls._doDingDong(parent, _qmsg_question, *args, **kwargs)

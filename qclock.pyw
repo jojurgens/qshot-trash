@@ -1,11 +1,11 @@
 import os, sys
 
 sys._DONT_REROUTE_STDOUT = True
-sys.FOFFFFF = True
+sys.FORCE_ERRORLOGGER = True
 import _qshot_bootstrap
-_qshot_bootstrap.ERRORLOGGER = True
+
 del sys._DONT_REROUTE_STDOUT
-del sys.FOFFFFF
+del sys.FORCE_ERRORLOGGER
 
 if __name__=='__main__' and (_qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC):
 	os.environ['QSHOT_REST'] = '1'

@@ -8,17 +8,19 @@ import qshot.api.version as version
 from qshot.qsix import unicode
 from qshot.qsix import map2
 
-def purge(widget, action, versions):
+def purge(parent, action, versions):
 	ids = [v['id'] for v in versions]
 	purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
 	command = '%s %s %s' % (purgepy, action,  ' '.join(map2(str, ids)))
 	print(command)
 
-	reply = QtGui.QMessageBox.critical(widget, 'Death Murder Kill',
-                                ('Are you absolutely sure about this?\n'
-                                 'The files will be REMOVED from the main server!'),
-                                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-                                QtGui.QMessageBox.No)
+	reply = QtGui.QMessageBox.critical(
+		parent, 'Death Murder Kill',
+		('Are you absolutely sure about this?\n'
+		 'The files will be REMOVED from the main server!'),
+		QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		QtGui.QMessageBox.No
+	)
 
 	if reply==QtGui.QMessageBox.Yes:
 		os.system('start '+command)
@@ -60,9 +62,9 @@ def open_assdir_hack(widget, versions):
 	                                  QtGui.QMessageBox.Ok)
 
 
-def rv_compare(widget, what):
+def rv_compare(menu, what):
 	import qshot.filesys.version_path as vp
-	slected = widget.selectedEntities()
+	slected = menu.selectedEntities()
 	from qshot.sql.model import Version
 	versions = Version.find(Version.id.in_([x['id'] for x in slected]))
 

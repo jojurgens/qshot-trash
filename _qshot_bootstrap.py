@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.1i'
+__version__ = '3.12.2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -62,7 +62,6 @@ else:
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
 ##	USERNAME = 'aase.royset'
-##	USERNAME = 'johan.bogeberg'
 ##	USERNAME = 'eva.jansson'
 # =============================================================================
 
@@ -359,18 +358,18 @@ def set_sys_path():
 
 def _evil_yaml_hack():
 	try:
-		import yaml
+		import yaml # type: ignore
 	except:
 		if sys.version_info.major==3:
 			# Evil hacking - having problems with loading correct version of yaml
 			# in py3 vs py2. Will deal with this later
 			sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py3')
-			import yaml
+			import yaml # type: ignore
 			sys.path.pop(0)
 		else:
 			try:
 				sys.path.insert(0, r'C:\qvisten_pipeline\qshot\vendor\py2')
-				import yaml
+				import yaml # type: ignore
 				sys.path.pop(0)
 			except Exception as err:
 				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
@@ -468,7 +467,7 @@ if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOU
 # =============================================================================
 # Various vars
 _executable = sys.executable.lower()
-ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FOFFFFF')
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
 del _executable
 
 # =============================================================================

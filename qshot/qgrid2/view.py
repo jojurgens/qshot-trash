@@ -688,9 +688,11 @@ class _DragDropMixin(QtCore.QObject):
 		)
 
 		ext = url.lower().split('.')[-1]
-		if ext not in ('png','jpg','jpeg','gif'):
-			QtGui.QMessageBox.information(self,
-		        'Error', message, QtGui.QMessageBox.Ok)
+		if ext not in ('png', 'jpg', 'jpeg', 'gif'):
+			QtGui.QMessageBox.information(
+				qshot.get_app(self).window,
+				'Error', message
+			)
 			return
 		if qshot._PY3:
 			from urllib.request import urlretrieve
@@ -703,8 +705,10 @@ class _DragDropMixin(QtCore.QObject):
 		try:
 			urlretrieve(url, tempdir+'/'+filename)
 		except:
-			QtGui.QMessageBox.information(self,
-		        'Error', message, QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.information(
+				qshot.get_app(self).window,
+		        'Error', message
+			)
 			return
 		return tempdir+'/'+filename
 
@@ -1317,7 +1321,10 @@ class _ViewBase(_DragDropMixin):
 						entities = [x.sourcedata for x in selected],
 						**cellContextMenuArgs
 					)
-					qshot.RAISE_HELL('Marvellous!')
+					if str(menuClass) not in (
+						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						):
+						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:
 					menu = menuClass(
 						parent = self,

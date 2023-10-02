@@ -605,17 +605,20 @@ class CompleterDelegate(BaseDelegate):
 			self.setModelData(text)
 			return
 		if not self.allow_custom:
-			QtGui.QMessageBox.question(self.parent(),
-			                           'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
-			                           QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.question(
+				qshot.get_app(self).window,
+			    'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
+			)
 			return
 
-		message = ("No previous entry for %s '%s' exists. Do you want to add it?" \
-		           % (self.whatsThisThing,text))
-		reply = QtGui.QMessageBox.question(self.parent(),
-		                                   'Unknown Value', message,
-		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                                   QtGui.QMessageBox.Yes)
+		reply = QtGui.QMessageBox.question(
+			qshot.get_app(self).window,
+			'Unknown Value',
+		    "No previous entry for %s '%s' exists. Do you want to add it?" % (
+		        self.whatsThisThing, text
+		    ),
+			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+		)
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
@@ -704,17 +707,21 @@ class ComboDelegate(BaseDelegate):
 
 	def onUnknownEntered(self, index, text):
 		if not self.allow_custom:
-			QtGui.QMessageBox.question(self.parent(),
-		                        'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text),
-		                        QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.question(
+				qshot.get_app(self).window,
+			    'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
+			)
 			return
 
-		message = ("No previous entry for %s '%s' exists. Do you want to add it?" \
-		           % (self.whatsThisThing,text))
-		reply = QtGui.QMessageBox.question(self.parent(),
-		                        'Unknown Value', message,
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
+		reply = QtGui.QMessageBox.question(
+				qshot.get_app(self).window,
+		        'Unknown Value',
+		        "No previous entry for %s '%s' exists. Do you want to add it?"  % (
+		            self.whatsThisThing, text
+		            ),
+		        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		        QtGui.QMessageBox.No
+		)
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)

@@ -121,15 +121,14 @@ def showTagDialog(menu, entities, column, caller):
 					                      'key':column,
 					                      'value': tagstr,
 					                      'hello': 'tagDialog/editorCallback-2e13'})
-
-		##try:
-		##	afterDelegateSetValue(menu.parent(), taglist)
-		##except Exception as err:
-		##	print(repr(err))
-
+				
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = qshot.get_app(menu)
-	project_id = None if entities[0]['entity_type']=='Computer' else entities[0]['project_id']
+	project_id = (
+		None 
+		if entities[0]['entity_type'] in ('Computer', 'Project') 
+		else entities[0]['project_id']
+	)
 	widget = menu.tagEditor = TagDialog(menu, app, column,
 										entities[0]['entity_type'],
 										project_id)
@@ -142,21 +141,3 @@ def showTagDialog(menu, entities, column, caller):
 	if editItem:
 		widget.tagEdit.setCurrentItem(editItem)
 		widget.tagEdit.editItem(editItem)
-
-
-##def afterDelegateSetValue(view, tags):
-##	qshot.RAISE_HELL('This IS used')
-##	return
-##	boxes = view.topLevelWidget().currentPage().sidebar.boxes
-##	if 'tags' not in boxes:
-##		return
-##	box = boxes['tags']
-##	currentTags = box.listWidget.values
-##	currentTagsLen = len(currentTags)
-##	#if any([t not in currentTags for t in tags]):
-##	for t in tags:
-##		currentTags.append(t)
-##	currentTags = sorted(set(currentTags))
-##	if len(currentTags) != currentTagsLen:
-##		# this won't remove tags
-##		view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)

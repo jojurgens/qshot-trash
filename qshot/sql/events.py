@@ -478,8 +478,10 @@ def write_cache(events):
 
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
-	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
-		                   % locals())
+	eventlog_key = unicode(
+		'%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s'
+		% locals()
+	)
 	# todo: only save latest edit when doing multiple on one attr
 	if new_value in (None, '') and old_value in (None, ''):
 		return

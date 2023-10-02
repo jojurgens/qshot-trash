@@ -34,13 +34,15 @@ LAYOUT_SEC_PER_DAY = {
 ANIM_SEC_PER_DAY = 4.5 # heltsuper
 ROUND = 2
 
-def update_bid_days(project, sequences=None, update_seq_lengths=True, echo=False, commit=True):
+def update_bid_days(project, sequences=None, update_seq_lengths=True,
+					echo=False, commit=True, get_calculations=False
+					):
 	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
 	tm = tm_total = time.time()
 
 	project = api.resolve('Project', project)
 	LOG.info("update_bid_days on %s" % project.code)
-	print("update_bid_days on %s" % project.code)
+	if echo: print("update_bid_days on %s" % project.code)
 
 	if sequences:
 		seqs = api.resolve('Sequence', sequences, project=project)
@@ -59,16 +61,22 @@ def update_bid_days(project, sequences=None, update_seq_lengths=True, echo=False
 		api.sequence.set_length(project.code, seqs, CYAN=CYAN, RESET=RESET)
 
 	changes = []
+	anim_bids, layout_bids = [], []
 	for i, seq in enumerate(seqs):
-		set_seq_bid(i, seq, changes, echo)
+		anim_bids.append(
+			set_seq_bid(i, seq, changes, echo, get_calculations)
+		)
 	for i, seq in enumerate(seqs):
-		set_layout_bid(i, seq, changes)
+		layout_bid = set_layout_bid(i, seq, changes)
+
+	if get_calculations:
+		return '\n\n\n\n'.join(anim_bids)
 
 	do_final_piff_paff(project, changes, commit, tm)
 
 from qshot.lib.prettytable import PrettyTable
 
-def set_seq_bid(i, seq, changes, echo=False):
+def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 	# All shots on sequence, excluding omitted ones and those that have no length
 	seqshots = []
 	skip_omitted = []
@@ -110,59 +118,64 @@ def set_seq_bid(i, seq, changes, echo=False):
 	# The combined value gives us the bid day value that we'll set on the seq
 	seq_bid_days = sum(shot_bid_days)
 
+	if echo or get_calculations:
+		table_columns = ['name', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
+		TABLE = PrettyTable(table_columns)
+		for c in table_columns:
+			TABLE.align[c] = 'r'
 
-	if echo:
-			table_columns = ['name', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
-			TABLE = PrettyTable(table_columns)
-			for c in table_columns:
-				TABLE.align[c] = 'r'
+		for s in seqshots:
+			result = (s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
+			booger = {
+				'name':        s.code,
+				'length':      s.cut_duration,
+				'seconds':     round(s.cut_duration / fps, 3),
+				'sec/day':     s.sec_per_day or ANIM_SEC_PER_DAY,
+				'calculation': (
+					'({cut} / {fps}) / {sec_per_day}'.format(
+						cut = s.cut_duration,
+						fps = fps,
+						sec_per_day = (s.sec_per_day or ANIM_SEC_PER_DAY),
+					)
+				),
+				'result': '{:.3f}'.format(result),
+			}
+			#print(
+			#	'{name}: length: {length} - \t'
+			#	'length/fps: {seconds}- \t'
+			#	'length/fps/sec_perday ({calculation}\t = {result}'.format(**booger)
+			#)
+			TABLE.add_row([booger[c] for c in table_columns])
 
-			for s in seqshots:
-				result = (s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
-				booger = {
-					'name':        s.code,
-					'length':      s.cut_duration,
-					'seconds':     round(s.cut_duration / fps, 3),
-					'sec/day':     s.sec_per_day or ANIM_SEC_PER_DAY,
-					'calculation': (
-						'({cut} / {fps}) / {sec_per_day}'.format(
-							cut = s.cut_duration,
-							fps = fps,
-							sec_per_day = (s.sec_per_day or ANIM_SEC_PER_DAY),
-						)
-					),
-					'result': '{:.3f}'.format(result),
-				}
-				#print(
-				#	'{name}: length: {length} - \t'
-				#	'length/fps: {seconds}- \t'
-				#	'length/fps/sec_perday ({calculation}\t = {result}'.format(**booger)
-				#)
-				TABLE.add_row([booger[c] for c in table_columns])
+		TABLE.add_row([
+			'',
+			'{} fr'.format(sum([s.cut_duration for s in seqshots])), # length
+			'{:.3f} sec'.format(
+				sum([s.cut_duration / fps for s in seqshots])
+				), # length / fps
+			'',
+			'',
+			'{:.3f} days'.format(seq_bid_days)
+		])
+		text = [
+			'ANIM Bid Days (%s/%s):' % (seq.projectname, seq.code) ,
+			str(TABLE)
+		]
+		if skip_nolength:
+			text.append('Skipped shots with no length: ' % ', '.join(skip_nolength))
+		if skip_omitted:
+			text.append('Skipped shots with status Omit: ' % ', '.join(skip_omitted))
 
-			TABLE.add_row([
-				'',
-				'{} fr'.format(sum([s.cut_duration for s in seqshots])), # length
-				'{:.3} sec'.format(
-					sum([s.cut_duration / fps for s in seqshots])
-					), # length / fps
-				'',
-				'',
-				'{:.3f} days'.format(seq_bid_days)
-			])
-			print('Sequence bid days:')
-			print(TABLE)
-			if skip_nolength:
-				print('Skipped shots with no length: ' % ', '.join(skip_nolength))
-			if skip_omitted:
-				print('Skipped shots with status Omit: ' % ', '.join(skip_omitted))
-
-			if round(seq_bid_days, 3) != round(task.bid_days or 0, 3):
-				print('Change bid days on %s from %s to %s' % (
-					task.code, task.bid_days, seq_bid_days
-				))
-			else:
-				print('No change to bid days on %s (%s)' % (task.code, task.bid_days))
+		if round(seq_bid_days, 3) != round(task.bid_days or 0, 3):
+			text.append('Bid days on %s need to be changed from %s to %s' % (
+				task.code, task.bid_days, seq_bid_days
+			))
+		else:
+			text.append('No change to bid days on %s (%s)' % (task.code, task.bid_days))
+		if echo:
+			print('\n'.join(text))
+		if get_calculations:
+			return '\n'.join(text)
 
 	#if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
 
@@ -238,8 +251,9 @@ def do_final_piff_paff(project, changes, commit, tm):
 	projectname = project.code
 	copy_seq_to_shot(project.code, commit=commit)
 
-	LOG.debug('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
-	print('Finished update_bid_days on %s in %s sec ' % (round(time.time()-tm, 3), projectname))
+	msg = 'Finished update_bid_days on {} in {:.1f} sec '.format(projectname, time.time()-tm)
+	LOG.debug(msg)
+	print(msg)
 
 def copy_seq_to_shot(projectname, commit=True):
 	LOG.nag('copy_seq_to_shot() - Copy seq values to shots...')

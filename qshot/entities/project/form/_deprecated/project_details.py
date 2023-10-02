@@ -11,7 +11,7 @@ import qshot.application
 import qshot.icons2 as qicons2
 from . import project_details_base
 from .. import project_form
-from ..ui import project_details_ui
+from .ui import project_details_ui
 
 from qshot import loggers
 

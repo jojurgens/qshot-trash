@@ -16,80 +16,71 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		self.makeAction('Copy Emails', self.copyEmails, qshot.icons2.actions.mail)
+		self.makeAction(
+			'Copy Emails',
+			lambda: actions.copy_emails(
+				parent = qshot.get_app(self).window,
+				entities = self._menuSelectedEntities()
+			),
+			qshot.icons2.actions.mail
+		)
 		self.addSeparator()
-		self.makeAction("Delete Computer",
-		                self.retire,
-		                icon = qicons.actions.kill)
+
+		self.makeAction(
+			"Delete Computer",
+			lambda: actions.retire_pooter(
+				qshot.get_app(self).window,
+				entities = self._menuSelectedEntities(),
+				callback = self.signal_reloadData.emit
+			),
+			icon = qicons.actions.kill
+		)
 
 		self.addSeparator()
-		self.makeAction("ssh",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()]),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("qshot update",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
-											  r'C:\qvisten_pipeline\qshot\qshot.bat update'),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("save_hostinfo",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
-											  r'C:\qvisten_pipeline\qshot\qshot.bat update'),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("git cleanup",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
-											  r'qshot save_hostinfo'),
-		                icon = qicons.icons.command_prompt_16)
-##		self.makeAction("rv update",
-##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()],
-##											  r'C:\qvisten_pipeline\qshot\qshot.bat rvupdate'),
-##		                icon = qicons.icons.command_prompt_16)
-##		self.makeAction("qshot swith master",
-##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], r'C:\qvisten_pipeline\qshot\qshot.bat update'),
-##		                icon = qicons.icons.command_prompt_16)
-##		self.makeAction("qshot swith beta",
-##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
-##		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("git log",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git log'),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("git pull",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git pull'),
-		                icon = qicons.icons.command_prompt_16)
+		self.makeAction(
+			"ssh",
+			lambda x: actions.ssh(self._codes()),
+			icon = qicons.icons.command_prompt_16
+		)
+		self.makeAction(
+			"qshot update",
+			lambda x: actions.ssh(
+				self._codes(), r'C:\qvisten_pipeline\qshot\qshot.bat update'
+				),
+			icon = qicons.icons.command_prompt_16
+		)
+		self.makeAction(
+			"save_hostinfo",
+			lambda x: actions.ssh(
+				self._codes(), r'C:\qvisten_pipeline\qshot\qshot.bat update'
+				),
+			icon = qicons.icons.command_prompt_16
+		)
+		self.makeAction(
+			"git cleanup",
+			lambda x: actions.ssh(self._codes(), r'qshot save_hostinfo'),
+			icon = qicons.icons.command_prompt_16
+		)
+
+		self.makeAction(
+			"git log",
+			lambda x: actions.ssh(self._codes(), 'git log'),
+			icon = qicons.icons.command_prompt_16
+		)
+		self.makeAction(
+			"git pull",
+			lambda x: actions.ssh(self._codes(), 'git pull'),
+			icon = qicons.icons.command_prompt_16
+		)
 		self.addSeparator()
-		self.makeAction('Open in Explorer',
-		                lambda x: actions.explorer([c['code'] for c in self._menuSelectedEntities()], self),
-						qshot.icons2.folder_open)
+		self.makeAction(
+			'Open in Explorer',
+			lambda x: actions.explorer(self._codes(), self),
+			qshot.icons2.folder_open
+		)
 
-	def retire(self):
-		from qshot.api import find, resolve_entities
-		names = [x['code'] for x in self._menuSelectedEntities()]
-		computers = find('Computer', [['code','is', names]])
-		computers = resolve_entities('Computer', computers)
-		for puter in computers:
-			puter.retired = True
-		puter.commit()
-		self.signal_reloadData.emit()
-
-	def copyEmails(self):
-		usernames = []
-		for pooter in self.selectedEntities():
-			usernames.append(pooter['primary_owner_name'])
-
-		from qshot.api import resolve_user
-		mails, wrongenesses = [], []
-		for usrname in usernames:
-			if usrname.lower() in ('admin', 'unit'):
-				continue
-			user = resolve_user(usrname, errors='ignore')
-			if user and user.email and user.email not in mails:
-				mails.append(user.email)
-			else:
-				wrongenesses.append(usrname)
-		if wrongenesses:
-			QtGui.QMessageBox.warning(self, 'Wrongnesses',
-									  u'Failed on %s' % ', '.join(sorted(set(wrongenesses))))
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(', '.join(mails))
-		print(mails)
+	def _codes(self):
+		return [c['code'] for c in  self._menuSelectedEntities()]
 
 
 
