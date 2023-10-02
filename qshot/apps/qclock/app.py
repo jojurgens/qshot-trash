@@ -594,12 +594,20 @@ class QClock(app_core.App):
 			'category':     taskgroup.tgrp_category,
 			'label':        taskgroup.tgrp_label,
 		}
+		def miserableFailure(text):
+			from qshot.qt.widgets.dialogs import TextDialog2
+			TextDialog2(
+				self.window,
+				title='Miserable Failure',
+				text = text
+			).exec_()
+
 		if qshot.REST:
 			result = qshot._api_request('qclock/create_missing_studio_tasks', **params)
 		else:
 			from .api import write
 			result = write.create_missing_studio_tasks(
-				error_callback=self.window.showError, **params
+				error_callback=miserableFailure, **params
 			)
 		return result
 
