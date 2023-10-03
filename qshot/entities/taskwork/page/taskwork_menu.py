@@ -74,7 +74,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		slected = self._menuSelectedEntities()
 		if any([sl['hours'] for sl in slected]):
 			QtGui.QMessageBox.warning(
-				self, 'Nope, sorry', 'Cannot delete entries that have hours'
+				qshot.get_app(self).window,
+				'Nope, sorry', 'Cannot delete entries that have hours'
 			)
 			return
 		super(ViewContextMenu, self)._delete_or_purge(operation)

@@ -480,14 +480,17 @@ class SidebarParentWidget(_Widget):
 				# HACK $$af213: The search lineEdit and button are built by
 				# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 				# EntityPage_Gui._buildSideBar()
+				from qshot.gui.tooltips import TextSearch
 				self.search_lineedit_UGLY = FunkyLineEdit(
 					self,
 					minimumHeight = 25,
 					placeholderText ='Search (Control-F)',
 					parentLayout = self.search_layout,
 					objectName = self.objectName() + '/search_lineedit_UGLY',
-					visible = has_text_search
+					visible = has_text_search,
+					tip = getattr(TextSearch, page_type, '')
 				)
+
 				self.search_layout.addWidget(self.searchButton_UGLY)
 				self.search_layout.addWidget(self.search_lineedit_UGLY)
 

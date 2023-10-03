@@ -53,7 +53,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
-	_megalog1(locals().copy())
+	_megalog(1, locals().copy())
 	# ..................................................................................
 
 	debug_args = debug or {}
@@ -143,7 +143,12 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			LOG.notice("[tw save] Created taskwork")
 
 	# ..................................................................................
-	_DEBUG_DATA = _megalog2(locals().copy()) # type: ignore
+	task      = entyhash(task     )
+	taskgroup = entyhash(taskgroup)
+	work2     = entyhash(work )
+	user      = entyhash(user     )
+
+	_megalog(2, locals().copy()) # type: ignore
 
 	if return_type=='declarative' or commit is False:
 		return work
@@ -153,46 +158,36 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-def _megalog1(loc):
-	try:
-		LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
-		task, entity, user = loc['task'], loc['entity'], loc['user']
-		msg = (
-			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-			u" entity = '{entity},' user = '{user}'".format(
-			   date = loc['date'],
-			   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
-			   entity = qshot._entity_hash(entity) if entity else 'NA',
-			   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+def _megalog(wat, loc):
+	if wat==1:
+		if 1:
+			LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+			task, entity, user = loc['task'], loc['entity'], loc['user']
+			msg = (
+				u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+				u" entity = '{entity},' user = '{user}'".format(
+				   date = loc['date'],
+				   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+				   entity = qshot._entity_hash(entity) if entity else 'NA',
+				   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+				)
 			)
-		)
-		LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
-	except:
-		qshot.report_exception()
-
-def _megalog2(loc):
-	try:
-		loc.update({
-			'task':      entyhash(loc['task']),
-			'taskgroup': entyhash(loc['taskgroup']),
-			'taskwork':  entyhash(loc['work']),
-			'user':      entyhash(loc['user']),
-			'entity':    entyhash(loc['entity']),
-		})
-
-		qshot.report_message(
-			u"Saved taskwork: '{code}'/{id} on '{projectname} for {username}/{date}"
-			.format(**loc['work'].__dict__).replace(" u'", " '").replace(" u'", " '"),
-			extra_data = loc,
-			level = 'debug'
-		)
-		LOG.notice(
-			u"Saved taskwork: '{code}'/{id} on '{projectname} for {username}/{date}:\n{loc}"
-			.format(loc=pprint.pformat(locals()), **loc['work'].__dict__),
-		)
-	except:
-		qshot.report_exception()
-	return _DEBUG_DATA
+			LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
+##		except:
+##			qshot.report_exception()
+	else:
+		if 1:
+			message = (
+				u"Saved taskwork: '{work[code]}'/{work[id]}"
+				u" on '{work[projectname]}' for {user[shortname]}/{date}"
+				.format(**loc)
+			)
+			qshot.report_message(message, extra_data=loc, level='debug')
+			LOG.notice('%s:\n%s' % (
+				message, pprint.pformat(locals()).replace(" u'", " '").replace(" u'", " '")
+			))
+		#except:
+		#	qshot.report_exception()
 
 def _resolve_rask(task, entity):
 	if task or (entity and entity['entity_type']=='Task') \

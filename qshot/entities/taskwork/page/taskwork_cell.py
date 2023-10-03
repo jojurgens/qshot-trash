@@ -134,17 +134,17 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		    'changes': []
 		}
 		"""[Task(code='Regi - Regiss?r', id=311667)]
-		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)
-		TaskGroup(code='KLIPPER*', projectname='pusling', id=1334, tb=523110)
-		Task(code='Animasjon - Asset supervisor', id=316619)]"""
-		for t in tasks:
-			if t.taskgroup != correct_taskgroup:
-				changes['changes'].append({
-				    'task':     qshot._entity_hash(t),
-				    'previous_taskgroup': qshot._entity_hash(t.taskgroup),
-				    'new_taskgroup': qshot._entity_hash(correct_taskgroup),
-				})
-				t.taskgroup = correct_taskgroup
+		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)"""
+		SATAN = False
+		if SATAN:
+			for t in tasks:
+				if t.taskgroup != correct_taskgroup:
+					changes['changes'].append({
+						'task':     qshot._entity_hash(t),
+						'previous_taskgroup': qshot._entity_hash(t.taskgroup),
+						'new_taskgroup': qshot._entity_hash(correct_taskgroup),
+					})
+					t.taskgroup = correct_taskgroup
 
 		if changes['changes']:
 			Task.commit()

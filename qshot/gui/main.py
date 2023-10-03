@@ -791,7 +791,7 @@ class PageLoader(object):
 			project = None
 			# if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
 			# Switch  project based on which entity is selected
-			if 'project' in selected:
+			if selected.get('project'):
 				project = qshot.api.ProjectCache.get(selected['project'])
 			elif selected['entity_type'] == 'Project':
 				project = selected

@@ -308,7 +308,7 @@ def save_taskworks(what, # type: str
 									   date = date,
 									   add_to_session = True,
 									   return_type = 'declarative',
-									   commit = False
+									   commit = True
 									   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
@@ -317,9 +317,9 @@ def save_taskworks(what, # type: str
 	else:
 		LOG.notice('[tw save] Set comment on %s' % work)
 		work.comment = value # type: ignore
+	work.commit()
 
 	has_id = work.id is not None
-	work.commit()
 	if not has_id:
 		LOG.debug('[tw save] Added and committed new TaskWork %s' % work.id)
 	else:
@@ -340,7 +340,7 @@ if __name__=='__main__':
 	args = {
 		'category': u'Ferie, syk, etc', 'user_id': 70, 'label': u'1 Egen sykdom (egenmelding) (hele dager)',
 
-		'taskgroup_id': 1669L, 'project_id': 1630L, 'project_code': u'ferie_fravaer'}
+		'taskgroup_id': 1669, 'project_id': 1630, 'project_code': u'ferie_fravaer'}
 
 	create_missing_studio_tasks(**args)
 """

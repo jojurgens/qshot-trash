@@ -48,9 +48,10 @@ from .config import LAZYLOAD as _LAZYLOAD
 from .schema import SCHEMA
 
 if qshot.TYPE_CHECKING:
-    import qshot.thumbnail
-    import sqlalchemy.orm
-    import sqlalchemy.exc
+	import qshot.thumbnail
+	import sqlalchemy.orm
+	import sqlalchemy.exc
+	from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 _noevents = {'no_events': True}
 
@@ -1285,7 +1286,7 @@ class TaskGroup(EntityBase,
 	category        = _Col(sq.String(128),
 	                       'Overrides of TaskGroupDefault.category')           # type: str # type: ignore
 	code            = _Col(sq.String(128),
-	                       'Overrides of TaskGroupDefault.code.')              # type: str # type: ignore
+	                       'Overrides of TaskGroupDefault.code.')              # type: InstrumentedAttribute | sxtr # type: ignore
 	label           = _Col(sq.String(128),
 	                       'Overrides of TaskGroupDefault.label')              # type: str # type: ignore
 	_nfi_number     = _Col(sq.Integer,
