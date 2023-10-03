@@ -501,3 +501,18 @@ for cls in (PlaybackTips, DebugMenuTips):
 ##	print wordwrap(delete_entity, 50, True)
 ##	print '-'*80
 ##	print wordwrap(delete_entity, 60, True)
+
+class TextSearch:
+	TaskGroup = """
+Filter by Activity database id, NFI number, name or category.
+You can search for multiple numbers, separated by spaces or commas.
+Text searches may include wildcards (*) or "quotes" for exact matches
+""".strip()
+
+	TaskWork = """
+Filter by TimeLog name, database id, Activity database id or NFI number.
+You can search for multiple numbers, separated by spaces or commas.
+Text searches may include wildcards (*) or "quotes" for exact matches
+""".strip()
+
+	Computer = 'Filter by name, user name, last logged in user or processor type.'

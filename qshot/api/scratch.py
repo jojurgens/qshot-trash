@@ -1,5 +1,6 @@
 import time
 import re
+from fnmatch import fnmatch
 from sqlalchemy import or_
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -117,6 +118,10 @@ def text_search(self, entity_type, text, hacky_args=None):
 				q = q.filter(m.TABLES[entity_type].code.like(wildcard_text+'%'))
 			return q
 
+	elif entity_type in ('TaskGroup', 'TaskWork'):
+		return _textsearch_tg_tw(entity_type, text, q)
+
+
 	q = self.query
 	if entity_type != 'Shot':
 		text = text.replace(',,',',')
@@ -157,37 +162,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 		q = q.filter(m.Task.code.like(text))
-
-	elif entity_type=='TaskGroup':
-		text = text.replace('*','%')
-		if all([x.isdigit() for x in text]):
-			q = q.filter(
-				m.or_(
-					m.TaskGroup.id==text,
-					m.TaskGroup._nfi_number==text
-				)
-			)
-		else:
-			q = q.filter(
-				m.or_(
-					m.TaskGroup.code.like(         '%' + text + '%'),
-					m.TaskGroup.label.like(        '%' + text + '%'),
-					m.TaskGroup._nfi_category.like('%' + text + '%'),
-					m.TaskGroup._nfi_name.like(    '%' + text + '%')
-				)
-			)
-
-	elif entity_type=='TaskWork':
-		text = text.replace('*','%')
-		if all([x.isdigit() for x in text]):
-			q = q.filter(
-				m.or_(
-					m.TaskWork.id==text,
-					m.TaskWork.taskgroup_id==text
-				)
-			)
-		else:
-			q = q.filter(m.TaskWork.name.like(        '%' + text + '%'))
 
 	elif entity_type=='Computer':
 		text = text.replace('*', '%')
@@ -242,4 +216,73 @@ def text_search(self, entity_type, text, hacky_args=None):
 		                 m.Version.path_root.like(text)))
 
 	sqh.print_query(q)
+	return q
+
+
+def _searchstring_is_digits(text):
+	numbers = []
+	if text[0].isdigit() and all([x in list('01234567890, ') for x in list(text)]):
+		if ', ' in text:
+			numbers = [x.strip() for x in text.split(',') if x]
+		else:
+			numbers = [x for x in text.split(' ') if x]
+	elif all([x.isdigit() for x in text]):
+		numbers = [text]
+	return map(int, numbers)
+
+
+
+def _textsearch_tg_tw(entity_type, text, q):
+	# Newer and improveder text search, only on tw/tg in this version
+	text = text.strip().replace('*','%')
+	numbers = _searchstring_is_digits(text)
+	if not numbers and fnmatch(text, '[*]') or fnmatch(text, '(*)'):
+		numbers = _searchstring_is_digits(text[1:-1])
+
+	if numbers:
+		if entity_type=='TaskWork':
+			q = q.join(
+				m.TaskWork.taskgroup
+			).filter(
+				m.or_(
+					m.TaskWork.id.in_(numbers),
+					m.TaskWork.taskgroup_id.in_(numbers),
+					m.TaskGroup._nfi_number.in_(numbers)
+				)
+			)
+		else:
+			q = q.filter(
+				m.or_(
+					m.TaskGroup.id.in_(numbers),
+					m.TaskGroup._nfi_number.in_(numbers)
+				)
+			)
+	else:
+		exact = fnmatch(text, "'*'") or fnmatch(text, '"*"')
+		text = text[1:-1] if exact else text
+		if entity_type=='TaskWork':
+			if exact:
+				q = q.filter(m.TaskWork.name.is_(text))
+			else:
+				q = q.filter(m.TaskWork.name.like('%' + text + '%'))
+		else:
+			# Gonna optimize this:
+			if exact:
+				q = q.filter(
+					m.or_(
+						#m.TaskGroup.code.__eq__(         text),
+						m.TaskGroup.label.__eq__(        text),
+						#m.TaskGroup._nfi_category.__eq__(text),
+						m.TaskGroup._nfi_name.__eq__(    text)
+					)
+				)
+			else:
+				q = q.filter(
+					m.or_(
+						m.TaskGroup.code.like(         '%' + text + '%'),
+						m.TaskGroup.label.like(        '%' + text + '%'),
+						#m.TaskGroup._nfi_category.like('%' + text + '%'),
+						m.TaskGroup._nfi_name.like(    '%' + text + '%')
+					)
+				)
 	return q
