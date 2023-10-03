@@ -70,12 +70,25 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 				)
 
 	def emitSave(self, value):
-		args = {
+		_debug = {
+		    'entities': [],
+		    'value': value,
+		    'biffer': []
+		}
+		for e in self._entities:
+			data = qshot._entity_hash(e)
+			if e['taskgroup']:
+				data['orig_taskgroup'] = e['taskgroup'].copy()
+			if e['task']:
+				data['task'] = e['task'].copy()
+			_debug['entities'].append(data)
+
+		args1 = {
 			'colname': 'taskgroup_id',
 			'ids': [e['id'] for e in self._entities],
 			'value': value['id']
 		}
-		self.signal_command.emit('save_multiple', args)
+		self.signal_command.emit('save_multiple', args1)
 
 		args2 = {
 			'colname': 'taskgroup_name',
@@ -89,7 +102,32 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			'ids': [e['id'] for e in self._entities],
 			'value': 'taskgroupfix'
 		}
-		self.signal_command.emit('save_multiple', args2)
+		self.signal_command.emit('save_multiple', args3)
+
+		### Force update of Activity column - way too hard with all this shit code
+		##for e in self._entities:
+		##	#from qshot.api import resolve_one
+		##	#from qshot.api.taskwork import _get_taskwork_name
+		##	#task = resolve_one('Task', e['task'])
+        ##    #
+		##	#groupname, tw_name = _get_taskwork_name(
+		##	#    task = task,
+		##	#    entity = task.asset or task.sequence,
+		##	#    user = resolve_one('User', e['user']),
+		##	#    date = e['date']
+		##	#)
+		##	self.signal_command.emit('refreshCellOhMyGod', {
+		##		'colname': 'taskgroup.category_number',
+		##		'id': e['id'], 'value': value['number']
+		##	})
+		##	self.signal_command.emit('refreshCellOhMyGod', {
+		##		'colname': 'taskgroup.label',
+		##		'id': e['id'], 'value': value['code']
+		##	})
+		##	self.signal_command.emit('refreshCellOhMyGod', {
+		##		'colname': 'code',
+		##		'id': e['id'], 'value': e['code']
+		##	})
 
 		from qshot.sql.model import TidsBiffen
 		for e in self._entities:
@@ -102,32 +140,35 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			)
 			tbrecord = TidsBiffen(**tb_args)
 			tbrecord.add_to_session(commit=True)
+			_debug['biffer'].append(tbrecord.id)
 
 		# FAEN I HELVETE
-		from qshot.sql.model import Task, TaskGroup
-		correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
-		task_ids = [e['task.id'] for e in self._entities]
-		tasks = Task.find(Task.id.in_(task_ids))
-		changes = {
-		    'taskworks': qshot._entity_hash(self._entities),
-		    'changes': []
-		}
-		for t in tasks:
-			if t.taskgroup != correct_taskgroup:
-				changes['changes'].append({
-				    'task':     qshot._entity_hash(t),
-				    'previous_taskgroup': qshot._entity_hash(t.taskgroup),
-				    'new_taskgroup': qshot._entity_hash(correct_taskgroup),
-				})
-				#t.taskgroup = correct_taskgroup
+		#from qshot.sql.model import Task, TaskGroup
+		#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
+		#task_ids = [e['task.id'] for e in self._entities]
+		#tasks = Task.find(Task.id.in_(task_ids))
+		#changes = {
+		#    'taskworks': qshot._entity_hash(self._entities),
+		#    'changes': []
+		#}
+		#for t in tasks:
+		#	if t.taskgroup != correct_taskgroup:
+		#		changes['changes'].append({
+		#		    'task':     qshot._entity_hash(t),
+		#		    'previous_taskgroup': qshot._entity_hash(t.taskgroup),
+		#		    'new_taskgroup': qshot._entity_hash(correct_taskgroup),
+		#		})
+		#		#t.taskgroup = correct_taskgroup
 
-		if changes['changes']:
-			#Task.commit()
-			qshot.report_message(
-			    'Need to fix task on taskgroup',
-			    level = 'warn',
-			    payload_data=changes
-			)
+		#if changes['changes']:
+		#	#Task.commit()
+		qshot.report_message(
+	        'Need to fix task on taskgroup',
+	        level = 'warn',
+	        payload_data = _debug,
+		    force = True
+	    )
+		self.signal_command.emit('save_multiple', args3)
 
 
 	@classmethod
@@ -170,9 +211,11 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 			#if not boom:
 			entries[category].append({
-				'id': tg['taskgroup.id'],
-				'code': taskgroup_name,
-			    'step': tg['taskgroup.step']
+				'id':       tg['taskgroup.id'],
+				'code':     taskgroup_name,
+			    'category': tg['taskgroup.category'],
+			    'number':   tg['tdef.number'],
+			    'step':     tg['taskgroup.step']
 			})
 		return entries
 
@@ -205,6 +248,7 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
 
 
 def activityCellData(_, __, colConfig, rowData): # dataGetter
+	import time
 	html = (
 	    u'<b><font color=lightgreen>{label}</b></font>'
 	    u'<br>'
@@ -214,7 +258,6 @@ def activityCellData(_, __, colConfig, rowData): # dataGetter
 	        catg_num = rowData['taskgroup.category_number'],
 	        category = rowData['taskgroup.category'],
 	        label = rowData['taskgroup.label'],
-	        username = rowData['username'],
 	        nfi_number = rowData['taskgroup.number'],
 	    )
 	)
