@@ -3,26 +3,26 @@
 from qshot.qsix import long
 
 
-__all__ = ['find_or_create']
+__all__ = ['find_or_create', 'copy_previous_week']
 
-
+import pprint
 from datetime import datetime, date, timedelta
 
 import qshot
+from qshot import loggers
 import qshot.constants as c
 from qshot.sql.model import TaskWork
 from . find import find
 from . import _base
 from . import task as api_task
 from .find import _gui_find_one
+
 if qshot.TYPE_CHECKING:
 	from qshot.sql.model import *
 
-
-from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-
+entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
 
 def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
 				   task = None,  # type: dict | Task # type: ignore
@@ -53,96 +53,38 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
     Returns:
         Returns TaskWork entry for given task, user, and date.
 	"""
-	entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
-	try:
-		_DEBUG_DATA = {
-			'args': locals().copy(),
-			'task': entyhash(task),
-			'taskgroup': entyhash(taskgroup),
-			'user': entyhash(user),
-			'entity': entyhash(entity),
-		} # type: ignore
+	_megalog1(locals().copy())
+	# ..................................................................................
 
-		msg = (
-			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-			u" entity = '{entity},' user = '{user}'".format(
-			   date = date,
-			   task = (task if isinstance(task, (int, long))
-					   else (qshot._entity_hash(task) if task else 'NA')),
-			   entity = qshot._entity_hash(entity) if entity else 'NA',
-			   user = (user if isinstance(user, (int, long))
-					   else (user['shortname'] if user else 'NA'))
-			)
-		)
-		LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
-	except:
-		qshot.report_exception()
-	# ................................................................
-
-	debug = debug or {}
+	debug_args = debug or {}
+	del debug
 	task_is_new = True
 
 	# Resolve the given task or entity to their corresponding sqa records
-	if task or (entity and entity['entity_type']=='Task') \
-	   or (entity is None and task):
-		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
-		if task.link_type==c.QORE_TASK_LINKTYPE:
-			assert entity is None
-		else:
-			entity = api_task.linked_entity(task) # type: Asset | Sequence  # type: ignore
-			LOG.debug(u'Resolved entity %s' % entity)
-		task_is_new = False
-		#assert task.taskgroup.id == taskgroup
-	elif task.link_type != c.QORE_TASK_LINKTYPE:
-		# Entity will be asset or sequence
-		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
-		if task:
-			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
-			task_is_new = False
+	task, entity, task_is_new = _resolve_rask(task, entity) # type: (task, Asset | Sequence, bool)
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
 		# NOte that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
 		assert step
 		LOG.info('[tw save] Created new task on %s / %s' % (entity, step))
-		task = api_task.find_or_create(entity, step, debug=debug)
-		if debug.get('return_new'):
+		task = api_task.find_or_create(entity, step, debug=debug_args)
+		if debug_args.get('return_new'):
 			task, task_is_new = task
 			LOG.debug('[tw save] Created new task %s' % task)
 	else:
-		LOG.debug('[tw save] Use existing task: %s/%s' % (task.code, task.id))
+		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))
 
-	if not step:
-		step = task.step
-
-	user = _base.resolve('User', user)
-	try:
-		taskgroup = _base.resolve('TaskGroup', taskgroup)
-	except:
-		qshot.report_exception()
-		taskgroup = None
-
-	try:
-		_DEBUG_DATA2 = {
-			'task': entyhash(task),
-			'taskgroup': entyhash(taskgroup),
-			'user': entyhash(user),
-			'entity': entyhash(entity),
-		} # type: ignore
-
-		import pprint
-		pprint.pprint({
-			'task': (task),
-			'taskgroup': (taskgroup),
-			'user': (user),
-			'entity': (entity),
-		})
-	except:
-		qshot.report_exception()
+	step      = step or task.step # type: str
+	user      = _base.resolve('User', user)  # type: User
+	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:
 		if not task.taskgroup_id:
+			LOG.info(u'[tw save] Set taskgroup on task: %s/%s > %s/%s' % (
+				task.code, task.id, taskgroup.code, taskgroup.id
+			))
 			task.taskgroup = taskgroup
 		elif task.taskgroup_id != taskgroup.id:
 			try:
@@ -154,9 +96,12 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		date = datetime.now().date()
 
 	# See if a TaskWork entry exists for given task/user/day
-	work = TaskWork.find(TaskWork.task_id==task['id'],
-						 TaskWork.user_id==user['id'],
-						 TaskWork.date==date) # type: TaskWork
+	work = TaskWork.find(
+		TaskWork.task_id==task['id'],
+		TaskWork.user_id==user['id'],
+		TaskWork.date==date
+	) # type: TaskWork
+
 	if work:
 		work = work[0]
 		new = False
@@ -179,6 +124,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
+		LOG.info('Saving taskwork\n%s' % pprint.pformat(save_data))
 		work = TaskWork(**save_data)
 		work.__NEW = True
 
@@ -196,25 +142,84 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		except:
 			LOG.notice("[tw save] Created taskwork")
 
+	# ..................................................................................
+	_DEBUG_DATA = _megalog2(locals().copy()) # type: ignore
+
 	if return_type=='declarative' or commit is False:
 		return work
 	else:
-		if debug.get('return_new'):
+		if debug_args.get('return_new'):
 			return _gui_find_one('TaskWork', id=work.id), new
 		else:
 			return _gui_find_one('TaskWork', id=work.id, map_entity=return_type!='dict')
 
-def _get_taskwork_name(task, entity, user, date):
-	##if task.link_type=='':
-	##	# This is a big bad bug, but let's assume it is a Qore task, so that we avoid problems in QCLock at the moment
-	##	import os
-	##	if not os.getenv('QSHOT_SQLITE'):
-	##		try:
-	##			task_missing_linktype_error()
-	##		except:
-	##			qshot.report_exception()
-	##	return 'PISS', "PUNK"
+def _megalog1(loc):
+	try:
+		LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+		task, entity, user = loc['task'], loc['entity'], loc['user']
+		msg = (
+			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+			u" entity = '{entity},' user = '{user}'".format(
+			   date = loc['date'],
+			   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+			   entity = qshot._entity_hash(entity) if entity else 'NA',
+			   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
+			)
+		)
+		LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
+	except:
+		qshot.report_exception()
 
+def _megalog2(loc):
+	try:
+		loc.update({
+			'task':      entyhash(loc['task']),
+			'taskgroup': entyhash(loc['taskgroup']),
+			'taskwork':  entyhash(loc['work']),
+			'user':      entyhash(loc['user']),
+			'entity':    entyhash(loc['entity']),
+		})
+
+		qshot.report_message(
+			u"Saved taskwork: '{code}'/{id} on '{projectname} for {username}/{date}"
+			.format(**loc['work'].__dict__).replace(" u'", " '").replace(" u'", " '"),
+			extra_data = loc,
+			level = 'debug'
+		)
+		LOG.notice(
+			u"Saved taskwork: '{code}'/{id} on '{projectname} for {username}/{date}:\n{loc}"
+			.format(loc=pprint.pformat(locals()), **loc['work'].__dict__),
+		)
+	except:
+		qshot.report_exception()
+	return _DEBUG_DATA
+
+def _resolve_rask(task, entity):
+	if task or (entity and entity['entity_type']=='Task') \
+	   or (entity is None and task):
+		LOG.debug('[tw save] Resolving task - passed task: %s, entity: %s' % (
+			'yes' if task else 'no', 'yes' if entity else 'no',
+		))
+		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
+		LOG.debug(u'Resolved task %s' % task)
+		if task.link_type==c.QORE_TASK_LINKTYPE:
+			assert entity is None
+		else:
+			entity = api_task.linked_entity(task) # type: Asset | Sequence  # type: ignore
+			LOG.debug(u'[tw save] Resolved entity %s' % entity)
+		task_is_new = False
+		#assert task.taskgroup.id == taskgroup
+	elif task.link_type != c.QORE_TASK_LINKTYPE:
+		# Entity will be asset or sequence
+		entity  = _base.resolve(entity['entity_type'], entity) # type: Asset | Sequence # type: ignore
+		LOG.debug(u'[tw save] Resolved entity %s' % entity)
+		if task:
+			task  = _base.resolve_one('Task', task) # type: Task  # type: ignore
+			LOG.debug(u'[tw save] Resolved task %s' % entity)
+			task_is_new = False
+	return task, entity, task_is_new
+
+def _get_taskwork_name(task, entity, user, date):
 	if task.link_type == c.QORE_TASK_LINKTYPE:
 		try:
 			groupname = (
@@ -330,11 +335,13 @@ def copy_previous_week(user, week=None):
 		if entry.qr_taskgroup['ended']:
 			result['ended'].append(entry)
 		else:
-			record = find_or_create(user=user,
-									task=entry.qr_task,
-									date=date,
-									taskgroup=(entry.qr_taskgroup or {}).get('id'),
-									commit=False)
+			record = find_or_create(
+				user=user,
+				task=entry.qr_task,
+				date=date,
+				taskgroup=(entry.qr_taskgroup or {}).get('id'),
+				commit=False
+			)
 			if hasattr(record, '__NEW'):
 				result['new'].append(record)
 				del record.__NEW
