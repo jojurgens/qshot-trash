@@ -26,7 +26,8 @@ SELECT IF (LENGTH(TaskGroup.category) > 0,
     TaskGroupDefault.category AS "tdef.category",
     TaskGroupDefault.number AS "tdef.number",
     TaskGroup.id            AS "taskgroup.id",
-    TaskGroup.step          AS "taskgroup.step"
+    TaskGroup.step          AS "taskgroup.step",
+    TaskGroup.ended         AS "taskgroup.ended"
 
     FROM TaskGroup
         LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
@@ -51,23 +52,42 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			qshot.RAISE_HELL('Not supposed to get this argument')
 
 		values = self.getTaskGroups(entities)
-		addSections = hasattr(self, 'addSection')
-		for category in sorted(values):
-			if addSections:
-				self.addSection(category)
-			else:
-				self.addSeparator()
-				#qth.makeAction(self, category.upper(), enabled=False)
+		active = {}
+		ended = {}
+		for category, taskgroups in values.items():
+			for tg in taskgroups:
+				if tg['ended']:
+					ended.setdefault(category, [])
+					ended[category].append(tg)
+				else:
+					active.setdefault(category, [])
+					active[category].append(tg)
 
-			activities = sorted(values[category], key=lambda ac: ac['code'])
-			for ac in activities:
-				prefix = '' if addSections else '   '
-				step = STEPS3._all.get(ac['step'])
-				qth.makeAction(
-				    self, prefix + ac['code'],
-				    lambda x, v=ac: self.emitSave(v),
-				    step.icon.QIcon if step else None
-				)
+		addSections = hasattr(self, 'addSection')
+		def addActions(menu, values):
+			for category in sorted(values):
+				if addSections:
+					menu.addSection(category)
+				else:
+					menu.addSeparator()
+					#qth.makeAction(self, category.upper(), enabled=False)
+
+				activities = sorted(values[category], key=lambda ac: ac['code'])
+				for ac in activities:
+					prefix = '' if addSections else '   '
+					step = STEPS3._all.get(ac['step'])
+					qth.makeAction(
+						menu, prefix + ac['code'],
+						lambda x, v=ac: self.emitSave(v),
+						step.icon.QIcon if step else None
+					)
+		addActions(self, active)
+		if ended:
+			endedMenu = QtGui.QMenu(self)
+			endedMenu.setTitle('Ended')
+			self.addMenu(endedMenu)
+			addActions(endedMenu, ended)
+
 
 	def emitSave(self, value):
 		args = {
@@ -90,18 +110,19 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			'value': 'taskgroupfix'
 		}
 		self.signal_command.emit('save_multiple', args3)
-
-		from qshot.sql.model import TidsBiffen
-		for e in self._entities:
-			tb_args = dict(
-				code='Change Activity on TaskWork %s' % e['id'],
-				column='taskgroup_id',
-				value=value.get('id'),
-				taskwork_id=e['id'],
-				user_id=e['user_id'],
-			)
-			tbrecord = TidsBiffen(**tb_args)
-			tbrecord.add_to_session(commit=True)
+		TIFFBIFF = False
+		if TIFFBIFF:
+			from qshot.sql.model import TidsBiffen
+			for e in self._entities:
+				tb_args = dict(
+					code='Change Activity on TaskWork %s' % e['id'],
+					column='taskgroup_id',
+					value=value.get('id'),
+					taskwork_id=e['id'],
+					user_id=e['user_id'],
+				)
+				tbrecord = TidsBiffen(**tb_args)
+				tbrecord.add_to_session(commit=True)
 
 		# FAEN I HELVETE
 		from qshot.sql.model import Task, TaskGroup
@@ -112,6 +133,10 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		    'taskworks': qshot._entity_hash(self._entities),
 		    'changes': []
 		}
+		"""[Task(code='Regi - Regiss?r', id=311667)]
+		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)
+		TaskGroup(code='KLIPPER*', projectname='pusling', id=1334, tb=523110)
+		Task(code='Animasjon - Asset supervisor', id=316619)]"""
 		for t in tasks:
 			if t.taskgroup != correct_taskgroup:
 				changes['changes'].append({
@@ -143,6 +168,7 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 	def getTaskGroups(cls, taskworks):
 		project_id = taskworks[0]['project.id']
 		query = TASKWORK_QUERY % project_id
+		#query += ' AND TaskGroup.ended=0'
 		from qshot.sql.helpers import execute_query
 		taskgroups = execute_query(query)
 		entries = {}
@@ -181,7 +207,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			entries[category].append({
 				'id': tg['taskgroup.id'],
 				'code': taskgroup_name,
-			    'step': tg['taskgroup.step']
+			    'step': tg['taskgroup.step'],
+			    'ended': tg['taskgroup.ended']
 			})
 		return entries
 
@@ -214,24 +241,28 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
 
 
 def activityCellData(_, __, colConfig, rowData): # dataGetter
+	num = str(rowData['taskgroup.number']) or 'xxxxxx'
 	html = (
 	    u'<b><font color=lightgreen>{label}</b></font>'
 	    u'<br>'
-	    u'<font color=grey>{catg_num}: </font>'
-	    u'<font color=lightblue>{category}:</font>'
+	    u'<font color=#B4B4B4>{number}: </font>'
+	    u'<font color=lightblue>{category}</font>'
 	    .format(
-	        catg_num = rowData['taskgroup.category_number'],
+	        #number = num[0:2] + ' ' + num[2:4] + ' ' + num[4:],
+	        number = rowData['taskgroup.number'],
 	        category = rowData['taskgroup.category'],
 	        label = rowData['taskgroup.label'],
 	        username = rowData['username'],
-	        nfi_number = rowData['taskgroup.number'],
 	    )
 	)
 	# '- <font color=#EEE8AA>{username}</b></font>'
 	# <><font color=grey>({nfi_number})</font>'
 
 	return {
-	    'value': rowData['task.code'],
+	    'value': u'{number} - {actv}'.format(
+	        number = rowData['taskgroup.number'],
+	        actv = rowData['taskgroup.label']
+	    ),
 	    'display': html
     }
 
