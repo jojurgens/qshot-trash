@@ -38,7 +38,7 @@ if 1:
 
 		elif not entities:
 			self.pageGrid._clearGrid()
-			return
+			1
 		else:
 			if entities[0]['entity_type']=='Project':
 				cond = {
@@ -130,7 +130,8 @@ if 1:
 			else:
 				conditions = link_conditions
 
-		if not conditions:
+		if not conditions or conditions=={'conditions': [], 'operator': 'any'}:
+			#2023-10 bug/change - suddenly not getting empty conditions
 			self.pageGrid._clearGrid()
 		else:
 			# fixMe: @3038309230 Page._loadGalleryPage has already cleared page
