@@ -15,6 +15,7 @@ SELECT
 	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
 	TaskWork.created_by_str,
+	TaskWork.created_at,
 	TaskWork.taskgroup_id,
 	TaskWork.taskgroup_name,
 	TaskWork.id,
@@ -31,6 +32,7 @@ SELECT
 	TaskWork.projectname as "tw_project",
 	TaskWork.project_id  as "tw_project_id",
 	TaskWork.updated_at,
+	TaskWork.updated_by_str,
 
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",

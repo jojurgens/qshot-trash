@@ -3,7 +3,37 @@ qshot
 
 Now with new and better bugs
 
+Merge remote-tracking branch 'remotes/origin/fix/3.12.2-beta1'
+
+* remotes/origin/fix/3.12.2-beta1:
+  Separate ended activities in TaskWork activity menu
+  OVerride RollBar max reports setting when force=True
+  Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
+  Lots and lots of logging and some cleaning
+  Desperate Taskwork/Task taskgroup bug fixing
+  TaskGroup/TaskGroupDefault columns
+  Re-enabled private columns
+  Show NFI number in Add Activity panel
+  Fixes
+  Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
+  TaskWork/TaskGroup text search
+  TaskWork debug data in DataTree
+  .
+  valueWidgets _getData() dont fail if no data in _populateCallable
+  Cleanup QGrid ViewButtons
+  Widget repr() experiment - include objectName in str
+  StyleSheet fixes
+  QClock: Show per-week flex hours
+  Disconnect taskgroup when retiring taskwork
+
+# Conflicts:
+#	_qshot_bootstrap.py
+#	qshot/apps/qclock/api/write.py
+#	qshot/entities/taskwork/page/taskwork_cell.py
+
+
 ##3.12.2
+  
   - Create CustomColumn bugfixes (list columns), list column display & saving
   - Sync QDebug 1.2.1
   - QGrid Edit Selected: Set big limits on float fields, set same value if all rows have same value, select text
@@ -11,13 +41,14 @@ Now with new and better bugs
   - Run Update Bid Days/Status from Seq toolbar
   - Added Stuff table
   - Page.thumbnailCommand  
-  + Computer page cleaning
-  + Computer page text search
-  + Page gui debug menu, type hints, cleaning
-  + QMessageBox parenting (avoids PySide2 crashes)
-  + ∆ÿ≈
-  + retire: Avoid error from EventRecord when detaching tasks from parents
-
+  - Computer page cleaning
+  - Computer page text search
+  - Page gui debug menu, type hints, cleaning
+  - QMessageBox parenting (avoids PySide2 crashes)
+  - ∆ÿ≈
+  - retire: Avoid error from EventRecord when detaching tasks from parents
+  - SideBar search filter input pretty
+  - Show seq bid calculations
 
 ##3.12.1
 
