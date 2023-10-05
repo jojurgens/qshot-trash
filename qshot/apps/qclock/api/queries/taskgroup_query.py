@@ -58,7 +58,6 @@ def get_taskgroups_with_filters(filters):
 
 	for x in data:
 		x['entity_type'] = 'TaskGroup'
-		x['category_str'] = x['default_category'].split(' ')[0] + ' ' + x['merged_category']
 		x['project'] = {
 			'entity_type': 'Project',
 			'name': x['project_name'],

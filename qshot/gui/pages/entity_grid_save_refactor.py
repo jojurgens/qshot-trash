@@ -127,60 +127,37 @@ def GRID_onDataChanged(self,     # type: entity_grid.EntityGrid
 	self._log.debug('%s - Tell app to save stuff on %s/%s'
 	                % (self._logName, entity_type, ids))
 
-	if entity_type=='TaskGroup' and column in ('merged_label', 'merged_category'):
-		# Really havent figured this out yet, so just doing it here
-		# All the saving stuff needs an absolutely total refactor anyway
-		result = api.set_column_value(entity_type = 'TaskGroup',
-		                              ids = ids,
-		                              column = 'label' if column=='merged_label' else 'category',
-		                              value = value,
-		                              return_type = 'dict')
-		changed = []
-		for ent in result:
-			if column=='merged_label':
-				changed.append({
-				    'entity_type': 'TaskGroup',
-				    'id': ent['id'],
-				    'label': value + '*DYNAMIC UPDATE*',
-				    'merged_label': value,
-				})
-			else:
-				changed.append({
-				    'entity_type': 'TaskGroup',
-				    'id': ent['id'],
-				    'category': value + '*DYNAMIC UPDATE*',
-				    'merged_category': value,
-				})
-	else:
-		result = api.set_column_value(entity_type = entity_type,
-		                              ids = ids,
-		                              column = column,
-		                              value = value,
-		                              return_type = 'dict')
+	result = api.set_column_value(
+		entity_type = entity_type,
+		ids = ids,
+		column = column,
+		value = value,
+		return_type = 'dict'
+	)
 
-		# Move this to app: Returning only the changed columns AS WELL AS any
-		# other affected columns - eg frames/seconds when changing cut_in/out
-		changed = []
-		for ent in result:
-			if column in ent:
+	# Move this to app: Returning only the changed columns AS WELL AS any
+	# other affected columns - eg frames/seconds when changing cut_in/out
+	changed = []
+	for ent in result:
+		if column in ent:
+			changed.append({
+				'entity_type': ent['entity_type'],
+				'id': ent['id'],
+				column: ent[column],
+			})
+		else:
+			custom_column = [
+				x for x in ent[c.CUSTOM_COLUMNS]
+				if x['code'].endswith('/' + column)
+			]
+			if custom_column:
 				changed.append({
-				    'entity_type': ent['entity_type'],
-				    'id': ent['id'],
-				    column: ent[column],
+					'entity_type': ent['entity_type'],
+					'id': ent['id'],
+					column: custom_column[0]['value'],
 				})
 			else:
-				custom_column = [
-				    x for x in ent[c.CUSTOM_COLUMNS]
-				    if x['code'].endswith('/' + column)
-				]
-				if custom_column:
-					changed.append({
-					    'entity_type': ent['entity_type'],
-					    'id': ent['id'],
-					    column: custom_column[0]['value'],
-					})
-				else:
-					qshot.RAISE_HELL('custom column travesty')
+				qshot.RAISE_HELL('custom column travesty')
 
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells

@@ -1235,9 +1235,9 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, id=%s, fm=%s)"\
-				   % (self.__class__.__name__,
-		              self.code, self.category, self.id, self.fm)
+		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
+		    self.__class__.__name__, self.code, self.category, self.number, self.id
+		)
 
 	__str__ = __repr__
 
@@ -1292,8 +1292,8 @@ class TaskGroup(EntityBase,
 	_nfi_number     = _Col(sq.Integer,
 	                       'Cached TaskGroupDefault/NFI value.'
 	                       'Do not use in production')                         # type: int # type: ignore
-	_fm_number     = _Col(sq.Integer,
-	                      'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
+	##_fm_number     = _Col(sq.Integer,
+	##                      'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
 
 	_nfi_category   = _Col(sq.String(128),
 	                       'Cached TaskGroupDefault/NFI value.'
@@ -1348,19 +1348,18 @@ class TaskGroup(EntityBase,
 	comment        = _Col(sq.String(2222),
 	                      'Various Qore sync errors')                          # type: str # type: ignore
 
-	category_override = _Col(sq.Boolean,
-	                         default=False, server_default='0')                # type: bool # type: ignore
-	label_override    = _Col(sq.Boolean,
-	                         default=False, server_default='0')                # type: bool # type: ignore
+	##  category_override = _Col(sq.Boolean, default=False, server_default='0')  # type: bool # type: ignore
+	##  label_override    = _Col(sq.Boolean, default=False, server_default='0')  # type: bool # type: ignore
 	ended           = _Col(sq.Boolean,
 	                       default=False, server_default='0')                  # type: bool # type: ignore
-	custom1        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-	custom2        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-	custom3        = _Col(sq.Text,
-	                      info={'no_events': True})                            # type: str # type: ignore
-
+	# TGCOLCLEAN
+	##custom1        = _Col(sq.Text,
+	##                      info={'no_events': True})                            # type: str # type: ignore
+	##custom2        = _Col(sq.Text,
+	##                      info={'no_events': True})                            # type: str # type: ignore
+	##custom3        = _Col(sq.Text,
+	##                      info={'no_events': True})                            # type: str # type: ignore
+    ##
 
 	# auto completion hacks -
 	# these will be set after class has been declared:
@@ -1369,43 +1368,15 @@ class TaskGroup(EntityBase,
 
 	def __repr__(self, columns=None):
 		return (
-		    "{cls}(code='{code}', projectname='{projectname}', id={id}, tb={tb})"
+		    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
 		    .format(
-		        cls=self.__class__.__name__,
-		        code=(self.code or '').encode(errors='replace'),
-		        id = self.id,
-		        tb = self.tb,
-		        projectname = self.projectname
+		        cls = self.__class__.__name__,
+		        code_encode = (self.code or '').encode(errors='replace'),
+		        **self.__dict__
 		    )
 		)
 	__str__ = __repr__
 
-
-	@sq.orm.validates('category')
-	def _validate_category(self, key, value):
-		if not self.id:
-			# record not created yet
-			return value
-		if value in (None, '') or value == self.taskgroupdefault.category:
-			self.category_override = False
-			self.custom1 = 'reset_category' if self.category != '' else ''
-		else:
-			self.category_override = True
-			self.custom1 = 'override_category'
-		return value
-
-	@sq.orm.validates('label')
-	def _validate_label(self, key, value):
-		if not self.id:
-			# record not created yet
-			return value
-		if value in (None, '') or value == self.taskgroupdefault.label:
-			self.label_override = False
-			self.custom2 = 'reset_label' if self.label != '' else ''
-		else:
-			self.label_override = True
-			self.custom2 = 'override_label'
-		return value
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
