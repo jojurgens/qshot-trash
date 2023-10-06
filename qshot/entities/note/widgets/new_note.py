@@ -213,8 +213,11 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		super(NewNoteLineEdit, self).returnPressed(*x)
 
 import qshot.entities.note.ui.reply_ui as reply_ui
+
+##_GOBSCHMACK = ['red', 'green', 'yellow', 'blue', 'brown', 'fuchsia', 'maroon', 'pink']
 class ReplyWidget(QtGui.QWidget):
 	log = loggers.getLogger(_NOTES_LOGNAME+'.ReplyWidget')
+	#_debugColor = 0
 
 	def __init__(self, parent):
 		super(ReplyWidget, self).__init__(parent)
@@ -236,13 +239,35 @@ class ReplyWidget(QtGui.QWidget):
 		gui.f_content.setText(reply['content'])
 
 		self.show()
+##		#QtGui.QApplication.processEvents() # damnit
+##		if 1:
+##			self.setToolTip('height: %i' % self.height())
+##			print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
+##			#self.setStyleSheet('background-color: %s' % _GOBSCHMACK[ReplyWidget._debugColor])
+##			#if ReplyWidget._debugColor == len(_GOBSCHMACK)-1:
+##			#	ReplyWidget._debugColor = 0
+##			#else:
+##			#	ReplyWidget._debugColor += 1
+		self.adjustSizes()
+
+	def adjustSizes(self, processEvents=True):
+		self.setMinimumHeight(12345)
+		self.setMaximumHeight(12345)
+		##if processEvents:
+		##	QtGui.QApplication.processEvents()
+		gui = self.gui
 		size = gui.f_content.sizeHint()
 		gui.f_content.setMinimumHeight(size.height()+20)
 		self.setMinimumHeight(size.height() + 30)
 		self.setMaximumHeight(size.height() + 30)
-		if qshot.DEBUGMODE:
-			self.setToolTip('height: %i' % self.height())
-			print('NISSE', size.height(), self.gui.f_content.toPlainText(), self)
+##		gui.f_author.setText(gui.f_author.text() + ' %ipx' % size.height())
+
+##	def resizeEvent(self, e):
+##		self.adjustSizes()
+##		super(ReplyWidget, self).resizeEvent(e)
+
+##	def resetSizes(self):
+
 
 
 """

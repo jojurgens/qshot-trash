@@ -491,8 +491,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			box.gui.f_content.setText('')
 
 		# then show those that we need and fill
+		self.setUpdatesEnabled(False)
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].loadReply(reply)
+		self.setUpdatesEnabled(True)
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
 		self._log.debug('Clear NoteEdit')
