@@ -773,10 +773,16 @@ class _FlatGroupList(object):
 				_TIMING['getGroupValue > getRowData'][0] += 1
 				_TIMING['getGroupValue > getRowData'][1] += time.time()-tm
 
-			groupValue = cellDataX.get('group', cellDataX['display'])
+			groupValue = (
+				cellDataX.get('group')
+				or cellDataX.get('groupValue')
+				or cellDataX.get('display')
+				or cellDataX.get('value')
+				or 'Grouping Error'
+			)
 
 			# get the value to sort current group level by
-			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort'))  or groupValue
+			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort')) or groupValue
 			if colConfig.datatype == 'int':
 				if groupSortValue:
 					try:

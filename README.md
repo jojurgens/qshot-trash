@@ -3,9 +3,43 @@ qshot
 
 Now with new and better bugs
 
-Merge remote-tracking branch 'remotes/origin/fix/3.12.2-beta1'
+3.13.4 (create project branch)
+* EventLog: Cleanup set_()
+* EventLog cleaning & formatting
+* pyi experiment
+* Don't save events when setting default values, or old and new values are None
+* Command delegator: Look for method with same name on page
 
-* remotes/origin/fix/3.12.2-beta1:
+* Create Project - duplicate project; edit fixes; saving and validation
+* Merge create/edit project form
+* Mega update Create/Edit Project form
+* Create project form fixes
+* Added Edit Project dialog
+* Create Project gui niceness & validation
+* ValidateProject class
+* Move api.project into separate files in subfolder
+
+
+3.12.4 (?) dev branch
+* Fixes
+* Experimenting with highighting active cell & control-click top highlight column
+* Track calls to model.layoutChanged(); avoid updates that messes with column widths
+* Merge TaskGroupDefault records
+* DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
+* Combine datatable modules into one (qadmin pages)
+* dev
+* Switch to new model_task.py
+* Cleanup Task classes - type hinting, column declaration
+* Move task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work)
+* Removed custom wordwrap delegate
+* Formatting
+* Added Project url column; UrlDelegate
+
+
+3.12.3
+(fix/3.12 branch) TaskGroup/TaskWork fixes
+* QCLock: Cleanup api rest requests; avoid crash by updating flex too much
+  Avoid infinite megaload when empty conditions
   Separate ended activities in TaskWork activity menu
   OVerride RollBar max reports setting when force=True
   Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
@@ -18,18 +52,12 @@ Merge remote-tracking branch 'remotes/origin/fix/3.12.2-beta1'
   Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
   TaskWork/TaskGroup text search
   TaskWork debug data in DataTree
-  .
-  valueWidgets _getData() dont fail if no data in _populateCallable
+  valueWidgets `_getData()` dont fail if no data in _populateCallable
   Cleanup QGrid ViewButtons
   Widget repr() experiment - include objectName in str
   StyleSheet fixes
   QClock: Show per-week flex hours
   Disconnect taskgroup when retiring taskwork
-
-# Conflicts:
-#	_qshot_bootstrap.py
-#	qshot/apps/qclock/api/write.py
-#	qshot/entities/taskwork/page/taskwork_cell.py
 
 
 ##3.12.2
@@ -45,7 +73,7 @@ Merge remote-tracking branch 'remotes/origin/fix/3.12.2-beta1'
   - Computer page text search
   - Page gui debug menu, type hints, cleaning
   - QMessageBox parenting (avoids PySide2 crashes)
-  - ∆ÿ≈
+  - √Ü√ò√Ö
   - retire: Avoid error from EventRecord when detaching tasks from parents
   - SideBar search filter input pretty
   - Show seq bid calculations

@@ -105,6 +105,11 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	if work:
 		work = work[0]
 		new = False
+		"""
+		FUCKFAIL:
+		<TaskWork b'spermageddon / q041.0_crowdsim - Johan b. (2023-09-19)' (142057) at 0x1deda97b388>
+		Task(code='Animasjon - Vfx supervisor', id=310697)
+		"""
 		assert work.step==task.step
 		LOG.debug('[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
 	else:

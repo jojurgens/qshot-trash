@@ -103,6 +103,7 @@ class QuerySet(object):
 		query_debug.validate_project_argument(project, entity_type,
 		                                           query_name, m.TABLES[entity_type])
 		columns = columns or []
+		del secret_argument
 
 		for x in ('include_ids', 'custom_filters',
 		          'joinedload', 'lazyload', 'query_magic'):
