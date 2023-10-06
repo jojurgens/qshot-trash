@@ -62,7 +62,8 @@ else:
 ##if 'dev' in __file__.lower():
 ##	# Geir Testbruker, gugge, gaga@qvisten.no
 ##	USERNAME = 'aase.royset'
-
+##	USERNAME = 'eva.jansson'
+##	USERNAME = 'johan.bogeberg'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()

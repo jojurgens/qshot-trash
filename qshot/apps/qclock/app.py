@@ -53,6 +53,7 @@ if TYPE_CHECKING:
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
+_REFRESH_FLEXHOURS_AFTER_EDIT = False
 
 
 class QClock(app_core.App):
@@ -408,6 +409,9 @@ class QClock(app_core.App):
 		elif action=='sentRequest':
 			if kwargs['operation']=='refresh_user_flexi_hours':
 				self._show_flex_hours(kwargs)
+
+		elif action=='refresh_user_flexi_hours':
+			self.syncer._refresh_user_flex_hours(self.context.user, self.context.week)
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
@@ -863,7 +867,8 @@ class CallbackHell(object):
 		self._refresh_grid_after_save(what, daystr, value, rows)
 
 		# And the flexhours
-		self._refresh_user_flex_hours(self.context.user, self.context.week)
+		if _REFRESH_FLEXHOURS_AFTER_EDIT:
+			self._refresh_user_flex_hours(self.context.user, self.context.week)
 
 	def _trigger_tidsbanken_sync(self, params):
 		if self.app._request_thread:

@@ -5,6 +5,7 @@ import datetime as dt
 import qshot
 from qshot import application
 import qshot.lib.helpers as h
+import qshot.icons2 as qicons
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
@@ -265,6 +266,18 @@ class Grid(gr.PageGrid):
 
 
 class SummaryWidget(qtw.Widget):
+
+	_flexHelp = (
+		'Shows how many hours of flexi time that you have,'
+		'\nup until and including the current day.'
+		'\nValues are shown per-week, so that you can'
+		'\nstep back to previous weeks and see the status'
+		'\nyou had at that point.'
+		'\nNote that if you have just changed your hours,'
+		'\nit may take up to a few minutes before the'
+		'\nflexi hours number has been updated'
+	)
+
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
 		app = qshot.get_app(self) # type: qclock_app.QClock
@@ -275,7 +288,17 @@ class SummaryWidget(qtw.Widget):
 			self.mainLayout.setContentsMargins(30,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			self.flexHoursLabel = qtw.Label('', width=360)
+			with qtw.VBoxLayout():
+				qtw.Label('', maximumHeight=10, toolTip=self._flexHelp)
+				self.flexHoursRefreshButton = qtw.PushButton(
+					'',
+					size = [20, 20],
+					flat = True,
+					clicked = self._requestRefresh,
+					icon = qicons.actions.reload.QIcon,
+					toolTip = self._flexHelp
+				)
+			self.flexHoursLabel = qtw.Label('', width=334)
 
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',
@@ -346,3 +369,7 @@ class SummaryWidget(qtw.Widget):
 				date = last_day_in_week
 			)
 		)
+
+	def _requestRefresh(self):
+		app = qshot.get_app(self)
+		app.message_from_child('refresh_user_flexi_hours')
