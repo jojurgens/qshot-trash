@@ -7,17 +7,19 @@ SELECT
 	     TaskGroup.label,
 		 TaskGroupDefault.label ) AS "taskgroup.label",
 
-	TaskGroupDefault.number AS "taskgroup.number",
+	TaskGroupDefault.number AS "taskgroup.number", /* taskwork.taskgroup.taskgroup_default.number */
 	TaskGroup.id            AS "taskgroup.id",
+	TaskGroup.code          AS "taskgroup.code",
 	TaskGroup.ended         AS "taskgroup.ended",
 	TaskGroup.project_id    AS "taskgroup.project_id",
 	TaskGroup.projectname   AS "taskgroup.project",
-	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
+	TaskGroup.taskgroupdefault_id   AS "taskgroup.taskgroupdefault_id",
+	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) AS "taskgroup.category_number",
 
 	TaskWork.created_by_str,
 	TaskWork.created_at,
 	TaskWork.taskgroup_id,
-	TaskWork.taskgroup_name,
+	TaskWork.taskgroup_name AS tw_cached_tg_name,
 	TaskWork.id,
 	TaskWork.code,
 	TaskWork.name,
@@ -29,8 +31,7 @@ SELECT
 	TaskWork._metadata,
 	TaskWork.sync_status,
 	TaskWork.sync_errors,
-	TaskWork.projectname as "tw_project",
-	TaskWork.project_id  as "tw_project_id",
+	TaskWork.projectname AS "tw_project",
 	TaskWork.updated_at,
 	TaskWork.updated_by_str,
 
@@ -58,23 +59,36 @@ SELECT
 	Task.projectname   AS "task.project",
 	Task.project_id    AS "task.project_id",
 	Task.taskgroup_id  AS "task.taskgroup_id",
+	Task_TgDefault.id AS "task.taskgroupdefault_id", /* task.taskgroup.taskgroup_default.number */
+	Task_TgDefault.number AS "task.number", /* task.taskgroup.taskgroup_default.number */
+
 
 	Sequence.id        AS "sequence.id",
 	Sequence.code      AS "sequence.code",
-	Sequence.title     AS "sequence.title",
 
 	Asset.id           AS "asset.id",
 	Asset.code         AS "asset.code",
-	Asset.type         AS "asset.type"
+	Asset.type         AS "asset.type",
+	Sequence.title     AS "sequence.title",
+
+	SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1)   AS "taskgroup.taskgroup_default.category_number",
+	SUBSTRING_INDEX(Task_TgDefault.category, ' ', 1)     AS "task.taskgroup_default.category_number",
+
+	CASE WHEN Taskwork.project_id       = Task.project_id         THEN true ELSE false END AS "match_project_id",
+	CASE WHEN TaskGroupDefault.number   = Task_TgDefault.number   THEN true ELSE false END AS "match_number"
+
 
 FROM TaskWork
-	LEFT OUTER JOIN Project          ON TaskWork.project_id = Project.id
-	LEFT OUTER JOIN User             ON TaskWork.user_id    = User.id
-	LEFT OUTER JOIN Task             ON TaskWork.task_id    = Task.id
-	LEFT OUTER JOIN Sequence         ON Task.sequence_id    = Sequence.id
-	LEFT OUTER JOIN Asset            ON Task.asset_id       = Asset.id
-	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
-	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	LEFT OUTER JOIN Project                            ON TaskWork.project_id   = Project.id
+	LEFT OUTER JOIN User                               ON TaskWork.user_id      = User.id
+	LEFT OUTER JOIN Task                               ON TaskWork.task_id      = Task.id
+	LEFT OUTER JOIN Sequence                           ON Task.sequence_id      = Sequence.id
+	LEFT OUTER JOIN Asset                              ON Task.asset_id         = Asset.id
+	LEFT OUTER JOIN TaskGroup                          ON Taskwork.taskgroup_id = TaskGroup.id
+	LEFT OUTER JOIN TaskGroupDefault                   ON TaskGroup.taskgroupdefault_id   = TaskGroupDefault.id
+	LEFT OUTER JOIN TaskGroup        AS Task_TGroup    ON Task.taskgroup_id               = Task_TGroup.id
+	LEFT OUTER JOIN TaskGroupDefault AS Task_TgDefault ON Task_TGroup.taskgroupdefault_id = Task_TgDefault.id
+
 WHERE
 	TaskWork.retired = FALSE
 	AND TaskWork.date >= :start_date

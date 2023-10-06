@@ -36,15 +36,18 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_task = {}
 		self.tw_taskgroup = {}
 		self.tw_user = {}
-		discard = {}
 
 		for k, v in data.items():
 			if '.' in k:
+				if k in (
+				    'task.taskgroup_default.category_number',
+				    'taskgroup.taskgroup_default.category_number',
+				    'taskgroup_id=Task.taskgroup_id'
+				):
+					continue
 				k1, k2 = k.split('.')
 				self['tw_' + k1][k2] = v
 				self['tw_' + k1]['entity_type'] = k1.capitalize()
-			else:
-				discard[k] = v
 
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
@@ -73,6 +76,7 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_fetched            = data.pop('fetched')
 		self.tw_asset_type         = data['asset.type']
 		self.tw_number         = data['taskgroup.number']
+
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
 			u' / {tw_taskgroup_label} / {task}'

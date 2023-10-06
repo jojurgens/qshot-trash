@@ -110,12 +110,12 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		}
 		self.signal_command.emit('save_multiple', args1)
 
-		args2 = {
-			'colname': 'taskgroup_name',
-			'ids': [e['id'] for e in self._entities],
-			'value': value['code']
-		}
-		self.signal_command.emit('save_multiple', args2)
+		#args2 = {
+		#	'colname': 'taskgroup_name',
+		#	'ids': [e['id'] for e in self._entities],
+		#	'value': value['code']
+		#}
+		#self.signal_command.emit('save_multiple', args2)
 
 		args3 = {
 		    'colname': 'status',
@@ -266,6 +266,7 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
 		)
 	else:
 		html = ''
+
 	html = html.format(
 	    seqname = rowData['sequence.code'] or rowData['asset.code'],
 	    assetname = rowData['asset.code'] or rowData['asset.code'],
@@ -274,7 +275,7 @@ def taskCellData(_, __, colConfig, rowData): # dataGetter
 	)
 	# <><font color=grey>({nfi_number})</font>'
 	return {
-	    'value': rowData['taskgroup_name'],
+	    'value': rowData['sequence.code'] or rowData['asset.code'] or '',
 	    'display': html
     }
 

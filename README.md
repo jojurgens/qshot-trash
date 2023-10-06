@@ -3,7 +3,7 @@ qshot
 
 Now with new and better bugs
 
-3.13.4 (create project branch)
+3.13.0 (create project branch)
 * EventLog: Cleanup set_()
 * EventLog cleaning & formatting
 * pyi experiment
@@ -21,19 +21,25 @@ Now with new and better bugs
 
 
 3.12.4 (?) dev branch
-* Fixes
-* Experimenting with highighting active cell & control-click top highlight column
+* Experimenting with highkighting active cell & control-click top highlight column
 * Track calls to model.layoutChanged(); avoid updates that messes with column widths
 * Merge TaskGroupDefault records
 * DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
 * Combine datatable modules into one (qadmin pages)
-* dev
 * Switch to new model_task.py
 * Cleanup Task classes - type hinting, column declaration
 * Move task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work)
 * Removed custom wordwrap delegate
 * Formatting
 * Added Project url column; UrlDelegate
+* Show seq bid calculations
+* Trying to fix problems with assigning tasks correctly after taskgroup has changed on taskwork
+* Fixes
+* Run Update Bid Days/Status from Seq toolbar
+* Sync QDebug 1.2.1
+* Fixes
+* Added Stuff table
+* Page.thumbnailCommand
 
 
 3.12.3
@@ -58,6 +64,7 @@ Now with new and better bugs
   StyleSheet fixes
   QClock: Show per-week flex hours
   Disconnect taskgroup when retiring taskwork
+
 
 
 ##3.12.2
