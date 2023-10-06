@@ -9,7 +9,7 @@ import qshot.icons2 as qicons
 from qshot.qsix import unicode
 
 """
-FUCK MAya 2022
+Maya 2022
 
 from PySide2 import QtWidgets
 line = QtWidgets.QLineEdit()

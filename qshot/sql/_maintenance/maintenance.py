@@ -428,7 +428,7 @@ def task_set_thumbnail_shot(projectname = '',
 
 			# Set the version thumbnail on the task if the thumbnails differ
 			if thumb_date_task != thumb_date_vers:
- 				task.setattr('_thumbnail', version_thumb)
+				task.setattr('_thumbnail', version_thumb)
 				changes.append((task, version_thumb))
 				if printt:
 					PRINT('Set version thumbnail on %s' % api.repr_(task))
@@ -697,6 +697,13 @@ def find_dupe_tasks(app=None, project_ids=None):
 			  " updated_at from Task WHERE id IN (%s)"
 			  % ','.join(map2(str, all_ids)))
 
+		task_ids = []
+		for poop in ('asset_id', 'sequence_id', 'shot_id', 'slate_id'):
+			for dupe_set in dupes:
+				t = dupe_set[0]
+				if all([getattr(t, poop) for t in dupe_set]):
+					print(dupe_set)
+					task_ids.append([t.id for t in dupe_set])
 		raise MaintenanceError('Duplicate tasks: %s' % all_ids)
 	else:
 		PRINT('Found no dupe tasks')
@@ -725,7 +732,7 @@ def _commit():
 
 
 if __name__=='__main__':
+	find_dupe_tasks()
 	task_set_thumbnail_shot()
 	#task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})
-	find_dupe_tasks()
 	#cleanup_projectname()

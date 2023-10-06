@@ -142,7 +142,7 @@ class TaskGroup(EntityBase,
 			'label':             'Overrides of TaskGroupDefault.label',
 			'label_override':    'DEPRECATE? True if TaskGroupDefault.label has been overriden',
 			'_nfi_number':       'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
-			'_fm_number':        'DEPRECATED! NFI number from Qore qa_hours. Debug only',
+			#'_fm_number':        'DEPRECATED! NFI number from Qore qa_hours. Debug only',
 			'_nfi_category':     'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
 			'_nfi_name':         'DEPRECATED! Cached TaskGroupDefault/NFI value. Do not use in production',
 			'start_date':        None,
@@ -180,7 +180,7 @@ class TaskGroup(EntityBase,
 	code             = _column('code',             sq.String(128))     # type: str   # type: ignore
 	label            = _column('label',            sq.String(128))     # type: str   # type: ignore
 	_nfi_number      = _column('_nfi_number',      sq.Integer)         # type: int   # type: ignore
-	_fm_number       = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
+	#_fm_number      = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
 	_nfi_category    = _column('_nfi_category',    sq.String(128))     # type: str   # type: ignore
 	_nfi_name        = _column('_nfi_name',        sq.String(128))     # type: str   # type: ignore
 	start_date       = _column('start_date',       sq.DateTime)        # type: dt.datetime  # type: ignore
@@ -201,11 +201,11 @@ class TaskGroup(EntityBase,
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
 	errors           = _column('errors',           sq.String(2222))    # type: str   # type: ignore
 	comment          = _column('comment',          sq.String(2222))    # type: str   # type: ignore
-	category_override = _column('category_override', sq.Boolean)       # type: bool  # type: ignore
-	label_override   = _column('label_override',     sq.Boolean)       # type: bool  # type: ignore
-	custom1          = _column('custom1',          sq.Text)            # type: str   # type: ignore
-	custom2          = _column('custom2',          sq.Text)            # type: str   # type: ignore
-	custom3          = _column('custom3',          sq.Text)            # type: str   # type: ignore
+	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore
+	#label_override = _column('label_override',    sq.Boolean)         # type: bool  # type: ignore
+	#custom1        = _column('custom1',           sq.Text)            # type: str   # type: ignore
+	#custom2        = _column('custom2',           sq.Text)            # type: str   # type: ignore
+	#custom3        = _column('custom3',           sq.Text)            # type: str   # type: ignore
 
 	# auto completion hacks -
 	# these will be set after class has been declared:
@@ -214,17 +214,16 @@ class TaskGroup(EntityBase,
 
 	def __repr__(self, columns=None):
 		return (
-		    "{cls}(code='{code}', id={id}, tb={tb})"
+		    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
 		    .format(
-		        cls=self.__class__.__name__,
-		        code=(self.code or '').encode(errors='replace'),
-		        id=self.id,
-		        tb=self.tb,
+		        cls = self.__class__.__name__,
+		        code_encode = (self.code or '').encode(errors='replace'),
+		        **self.__dict__
 		    )
 		)
 	__str__ = __repr__
 
-
+	"""
 	@sq.orm.validates('category')
 	def _validate_category(self, key, value):
 		if not self.id:
@@ -250,6 +249,7 @@ class TaskGroup(EntityBase,
 			self.label_override = True
 			self.custom2 = 'override_label'
 		return value
+	"""
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
@@ -459,12 +459,15 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sequence', 'sequence_id', 'shot', 'shot_id')
 	def _validate_seqshot(self, key, value):
-		if key.startswith('shot') and (self.asset or self.sequence):
+		if value is None:
+			if self.link_type.lower()==key.replace('_id', ''):
+				self.link_type = ''
+			return None
+
+		if key.startswith('shot') and (self.asset_id or self.sequence_id):
 			from qshot.core.exceptions import SchemaError
 			raise SchemaError('This task is already connected to an asset or a sequence')
-		elif key.startswith('sequence') and (self.asset or self.shot):
-			from qshot.core.exceptions import SchemaError
-			raise SchemaError('This task is already connected to an asset or a shot')
+			
 		self.asset_type = ''
 		if value:
 			self.link_type = 'Shot' if key.startswith('shot') else 'Sequence'

@@ -46,11 +46,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('days_adjust',  'Adjust',       'float',      True,   {'hidden': True}),
 			# Disabled until updated for QClock:
 
-			('worked1_days', 'Worked\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-			('remain1_days', 'Remain\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-
-			('worked2_days',  'Worked\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
-			('remain2_days',  'Remain\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+##			('worked1_days', 'Worked\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+##			('remain1_days', 'Remain\n(Ttrptx)',  'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+##
+##			('worked2_days',  'Worked\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
+##			('remain2_days',  'Remain\n(Qore)',   'float', True,   {'dataSetter': roundedFloatSetter, 'hidden': True, 'columnGroup': 'Hours debug'}),
 
 			(c.TASK_WORKED,   'Worked',           'float', True,   {'dataSetter': roundedFloatSetter}),
 			(c.TASK_REMAIN,   'Remain',           'float', True,   {'dataSetter': roundedFloatSetter}),

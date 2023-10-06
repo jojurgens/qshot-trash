@@ -37,63 +37,74 @@ QSPLITTER       = ''
 """
 
 def headerStyle(what):
-	# Had to make this a function to avoid circular import
-	from qshot.qt.style import Colors
-	styles = {
-	    'header': '''
-	        background-color: rgb(210, 212, 215);
-	        border-bottom-color: rgb(0,0,0);''',
+    # Had to make this a function to avoid circular import
+    from qshot.qt.style import Colors
+    styles = {
+        'header': (
+            'background-color: rgb(240, 240, 240);'
+            'border-bottom-color: rgb(0, 0, 0);'
+        ),
 
-	    'header_subBar': 'background-color: rgb(220, 222, 225);',
+        'header_subBar': 'background-color: rgb(23,23,23);',
 
-	    'header_buttons': '''
-	        QPushButton{
-	            color:rgb(54,54,54);
-	            background-color: transparent;}
-	        QPushButton:hover{
-	            color:orange;}
-	        QPushButton:checked{
-	            color:blue;}
-	        QPushButton:focus:pressed {
-	             color:orange;}''',
+        'header_buttons': '''
+            #
+            QPushButton{
+                color: fuchsia;
+                background-color: transparent;
+                border: 0px solid transparent;
+            }
+            QPushButton:hover{
+                color:pink;
+            }
+            QPushButton:checked{
+                color:rgb(2,31,208);
+            }
+            QPushButton:focus:pressed {
+                 color:orange;
+            }''',
 
-	    'subheader_buttons': '''
-	        QPushButton{color: rgb(22,22,22);
-	                    background-color: transparent;
-	                    padding-bottom: 0px;
-	                    border-color: transparent;}
-	        QPushButton:hover{color:orange}
-	        QPushButton:checked{color: rgb(22,22,22);
-	                    padding-bottom: 1px;
-	                    font-weight: bold}''',
+        'subheader_buttons': '''
+            QPushButton{
+                color: rgb(22, 22, 22);
+                background-color: transparent;
+                padding-bottom: 0px;
+                border-color: transparent;
+            }
+            QPushButton:hover{color:orange}
+            QPushButton:checked{
+                color: green;
+                padding-bottom: 1px;
+                font-weight: bold
+            }''',
 
-		'headerMenu': """
-		    QMenu {
-		       background-color: %s;
-		       margin: 2px; /* some spacing around the menu */
-		    }
-		    QMenu::item {
-		       padding: 8px 30px 10px 10px; /*trbl*/
-		       font-size: 12px;
-		       /*border-bottom: 1px solid rgb(60,60,60);*/
-		    }
-		    QMenu::item:selected {
-		        color: orange;
-		    }""" % css_color(Colors.base)
-	}
-	return styles[what]
+        'headerMenu': """
+            QMenu {
+               background-color: %s;
+               margin: 2px; /* some spacing around the menu */
+            }
+            QMenu::item {
+               padding: 8px 30px 10px 10px; /*trbl*/
+               font-size: 12px;
+               /*border-bottom: 1px solid rgb(60,60,60);*/
+            }
+            QMenu::item:selected {
+                color: orange;
+            }""" % css_color(Colors.base)
+    }
+    return styles[what]
 
 
 class ScrollBar(_QtGui.QScrollBar):
-	def sliderChange(self, *x):
-		style = self.styleSheet()
-		if self.maximum() == 0:
-			style = DARK_SCROLLBAR.replace('background-color: rgb(78,78,178);/*dritten*/',
-			                               'background-color: rgb(65,65,165);/*dritten*/')
-		else:
-			style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
-			#                               'background-color: rgb(78,78,78);/*dritten*/')
-		self.setStyleSheet(style)
+    def sliderChange(self, *x):
+        style = self.styleSheet()
+        if self.maximum() == 0:
+            style = DARK_SCROLLBAR.replace('background-color: rgb(78,78,178);/*dritten*/',
+                                           'background-color: rgb(65,65,165);/*dritten*/')
+        else:
+            style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
+            #                               'background-color: rgb(78,78,78);/*dritten*/')
+        self.setStyleSheet(style)
 '''
 APPLICATION_STYLESHEET = """
 QStatusBar::item {
@@ -101,13 +112,13 @@ QStatusBar::item {
 }
 
  QMenu::separator{
-	height:1px;
-	background:rgb(80,80,80);
-	margin-left:5px;
-	margin-right:5px;
-	margin-top:3px;
-	margin-bottom:3px;
-	}
+    height:1px;
+    background:rgb(80,80,80);
+    margin-left:5px;
+    margin-right:5px;
+    margin-top:3px;
+    margin-bottom:3px;
+    }
 
 """
 
@@ -149,8 +160,8 @@ noteCountLabel = """border-radius: 5px;
                     margin-bottom: 9px;
                     padding: 2px"""
 def loginButton(**kwargs):
-	return """QPushButton{
-			       color:rgb(40,40,40);
+    return """QPushButton{
+                   color:rgb(40,40,40);
                    background-color: transparent;}
                    QPushButton:hover{color:orange;}"""# % _css_color(colors.text)
 
@@ -168,31 +179,31 @@ header_toolButton = """
 
 
 greyButton = """
-	QPushButton {
-	        padding-left:    7px;
-	        padding-right:  10px;
-	        padding-top:     4px;
-	        padding-bottom:  4px;
-	        font-weight: bold;
-	        /*background: #4479BA;*/
-	        background: rgb(100,100,100);
-	        color:  white;
-	        border: 1px solid rgb(20,20,20);
-	        border-radius: 4px;
-	    }
-	    QPushButton::hover {
-	        background: rgb(130,130,130);
-	    }
-	    QPushButton::disabled {
-	        background:  rgb(85,85,85);
-	        color:  rgb(125,125,125);
-	    }
-	    QPushButton::menu-indicator {
-	        subcontrol-origin: padding;
-	        subcontrol-position: right center;
-	        left:0px;
-	        right:4px;
-	    }"""
+    QPushButton {
+            padding-left:    7px;
+            padding-right:  10px;
+            padding-top:     4px;
+            padding-bottom:  4px;
+            font-weight: bold;
+            /*background: #4479BA;*/
+            background: rgb(100,100,100);
+            color:  white;
+            border: 1px solid rgb(20,20,20);
+            border-radius: 4px;
+        }
+        QPushButton::hover {
+            background: rgb(130,130,130);
+        }
+        QPushButton::disabled {
+            background:  rgb(85,85,85);
+            color:  rgb(125,125,125);
+        }
+        QPushButton::menu-indicator {
+            subcontrol-origin: padding;
+            subcontrol-position: right center;
+            left:0px;
+            right:4px;
+        }"""
 
 
 #  Stuff moved from dark.config._LOOKDICT
@@ -219,33 +230,43 @@ buttonMenu_noIndicator = """
     }"""
 
 
+'''
+# fixme: Gradient doesn't seem to work, and should perhaps be removed in any case
 viewButtons = \
     """
-    QPushButton {
+    QPushButton {{
         border: 1px solid BASE;
         %s
         min-width: 30px;
         min-height: 18px;
-        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
-                               stop: 0 rgb(70,70,70),stop: 1 rgb(60,60,60));
-    }
-    QPushButton::menu-indicator {
+        background-color: qlineargradient(
+            x1: 0, y1: 0, x2: 0,y2: 1,
+            stop: 0 rgb({buttonStop0}),
+            stop: 1 rgb({buttonStop1}));
+    }}
+    QPushButton::menu-indicator {{
         image: url(:ice.png);
         subcontrol-origin: padding;
         subcontrol-position: right bottom;
         left: 6px;
-    }
-    QPushButton:checked {
-        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
-                                          stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-    }"""
+    }}
+    QPushButton:checked {{
+        background-color: qlineargradient(
+            x1: 0,y1: 0, x2: 0, y2: 1,
+            stop: 0 rgb({buttonCheckedStop0}),
+            stop: 1 rgb({buttonCheckedStop1});
+    }}""".format(
+             buttonStop0 = '250, 250, 250',
+             buttonStop1 = '240, 240, 240',
+             buttonCheckedStop0 = '220, 220, 220',
+             buttonCheckedStop1 = '200, 200, 200',
+         )
 
-'''
 
 tagListWidget = (
-	"QListWidget::item{"
-	"     background-color: rgb(220,220,220); "
-	"     border: 1px solid rgb(200,200,200);}"
-	"QListWidget::item:selected{"
-	"     background-color: rgb(237, 241, 214); "
-	"     border: 1px solid rgb(150,0,0);}")
+    "QListWidget::item{"
+    "     background-color: rgb(220,220,220); "
+    "     border: 1px solid rgb(200,200,200);}"
+    "QListWidget::item:selected{"
+        "     background-color: rgb(237, 241, 214); "
+        "     border: 1px solid rgb(150,0,0);}")

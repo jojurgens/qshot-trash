@@ -12,30 +12,19 @@ from qshot.core.exceptions import (ArgumentError, FilterError, FindOneError,
                                    QueryError, QueryRefactorError)
 
 import qshot as _qshot
-import qshot
+from qshot import loggers as _loggers
 from qshot import constants as c
-import qshot.config as _CONFIG
-import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
-
 from ._all import REFACTOR
-from . import db
 from . import query as _api_query
 from . import cache as api_cache
-from ._base import Keywords
 
-from qshot import loggers
-_log = loggers.getLogger(__name__)
-
+_log = _loggers.getLogger(__name__)
 NULL = _qshot.NULL
-_DEFAULT_EXPIRE = True
 
-
-class MapEntityError(qshot.exc.QshotError):
-	"""Debugging stupidity"""
-	pass
 
 def find_one(entity_type, *args, **kwargs):
+	# type: (Any) -> entitylist.Entity
 	"""Returns a single ``Entity`` matching filters. Raises ``qshot.exc.FindOneError``
 	if no records, or more than one record, is found in database"""
 	entitylist = _fnd(entity_type, *args, **kwargs)
@@ -47,6 +36,7 @@ def find_one(entity_type, *args, **kwargs):
 	return entitylist[0]
 
 def _gui_find_one(*args, **kwargs):
+	# type: (Any) -> list[dict]
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
@@ -76,6 +66,7 @@ def _fnd(entity_type,
          add_custom_columns = False,
          **kwargs
          ):
+	# type: (Any) -> entitylist.EntityList
 	"""
     Search for and return records of the specified entity type.
 
@@ -125,22 +116,22 @@ def _fnd(entity_type,
     Returns:
     A list of records matching the search criteria.
     """ # ai doc
-	loggers.maybeLog(
-		_log, loggers.DEBUG, 'FIND %s, %s, %s, %s',
+	_loggers.maybeLog(
+		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)
 
 	if map_entity is None:
-		##if not qshot._QGRID_ENTITY and qshot.DEV:
+		##if not _qshot._QGRID_ENTITY and qshot.DEV:
 		##	raise MapEntityError(entity_type)
-		map_entity = qshot._QGRID_ENTITY
+		map_entity = _qshot._QGRID_ENTITY
 	# ....................................................
 
 	# Deprecating a whole lot of arguments to this function. Just need to wait a while
 	for x in ('precommit', 'asset', 'shot', 'sequences',
 	          'custom_filters', 'joinedload', 'retired'):
 		if x in kwargs:
-			qshot.RAISE_HELL('Deprecated argument to api.find(): %s' % x)
+			_qshot.RAISE_HELL('Deprecated argument to api.find(): %s' % x)
 	del x
 	# lazy bastard - remove these args once we know it's safe
 	custom_filters = kwargs.get('custom_filters')
@@ -151,8 +142,10 @@ def _fnd(entity_type,
 		for v in locals().copy().values():
 			if ('BinaryExpression' in str(type(v))
 				or 'BooleanClauseList' in str(type(v))):
-				qshot.exc.ArgumentError('SqlAlchemy expresions must be passed in list,'
-				                        ' not as positional arguments')
+				_qshot.exc.ArgumentError(
+					'SqlAlchemy expresions must be passed in list,'
+					' not as positional arguments'
+				)
 	tm = time.time()
 	if 'operator' in kwargs:
 		# conditions dict have been passed wrongly somewhere upstairs
@@ -183,7 +176,7 @@ def _fnd(entity_type,
 		# Move to Query - no, let's have a cleanup conditions function
 		conditions['operator'] = 'all'
 
-	if project in (qshot._NO_VALUE, 0, -1, ''):
+	if project in (_qshot._NO_VALUE, 0, -1, ''):
 		raise ArgumentError('project')
 	elif (entity_type!='Skattefunn'
 		  and project
@@ -224,7 +217,7 @@ def _fnd(entity_type,
 	initial_args = _sanitize_find_arguments(initial_args)
 
 	if entity_type not in m.TABLES:
-		raise qshot.exc.SchemaError('Unknown entity/table type: %s' % entity_type)
+		raise _qshot.exc.SchemaError('Unknown entity/table type: %s' % entity_type)
 	TABLE = m.TABLES[entity_type]
 
 	ARGS = {}
@@ -261,7 +254,7 @@ def _fnd(entity_type,
 		# f1: Resolve kwargs -ie find(code='blargh')
 		_make_binary_expressions_from_keyword_args(column_kwargs, TABLE, QUERY_ARGS, entity_type)
 	elif column_kwargs:
-		qshot.RAISE_HELL('Unknown columns: %s' % ','.join(column_kwargs))
+		_qshot.RAISE_HELL('Unknown columns: %s' % ','.join(column_kwargs))
 
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
@@ -280,9 +273,11 @@ def _fnd(entity_type,
 	# Return EntityList
 	from . import entitylist # avoid circular import
 	queryresult_class = entitylist._get_class(entity_type)
-	result = queryresult_class(queryset, initial_args, columns,
-	                           load_id, extract_thumbnails,
-	                           map_entity=map_entity)
+	result = queryresult_class(
+		queryset, initial_args, columns,
+		load_id, extract_thumbnails,
+		map_entity=map_entity
+	)
 
 	if add_custom_columns and entity_type in m._HAS_CUSTOM_COLUMNS:
 		c.CUSTOM_COLUMNS
@@ -301,20 +296,20 @@ def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
 		tname = TABLE.__name__
 		if (tname,k) not in [('Task',c.t_dates)]:
 			if k not in TABLE.columns():
-				qshot.RAISE_HELL("No column named '%s.%s'" % (tname,k))
+				_qshot.RAISE_HELL("No column named '%s.%s'" % (tname,k))
 	return column_kwargs
 
 def find(*args, **kwargs):
 	# The public function is `find`, but internally we use `_fnd`.
 	# This is to make it easier to locate usages in the code, since `find`
 	# is a farly standard word.
-	##qshot.RAISE_HELL('api.find') make a config for this!
+	##_qshot.RAISE_HELL('api.find') make a config for this!
 	return _fnd(*args, **kwargs)
 
 def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):
 	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 	if 'expression' in kwargs:
-		raise qshot.exc.ArgumentError("'expressions', not 'expression'")
+		raise _qshot.exc.ArgumentError("'expressions', not 'expression'")
 	elif expressions is None:
 		expressions = []
 	elif not isinstance(expressions, (list,tuple)):
@@ -380,7 +375,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 			if not any([expressions, fancyfilters, conditions, text_search]):
 				msg = ('Unable to extract text_search, conditions'
 				       ' or fancyfilters from first positional argument')
-				qshot.RAISE_HELL(msg)
+				_qshot.RAISE_HELL(msg)
 		include_ids_2021 = magic.pop('include_ids_2021', None)
 
 	elif isinstance(magic, list):
@@ -399,7 +394,7 @@ def _gui_find(*args, **kwargs):
 def _gui_find_one(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	#if 'map_entity' in kwargs:
-	#	raise qshot.ArgumentError('Cannot pass map_entity to _gui_find')
+	#	raise _qshot.ArgumentError('Cannot pass map_entity to _gui_find')
 	kwargs.pop('map_entity', None)
 	return find_one(gui_query=True, *args, **kwargs)
 
@@ -430,12 +425,12 @@ def _sanitize_find_arguments(args):
 				args['fancyfilters'] = [args['fancyfilters']]
 				warnings.warn('filters should be a list of lists')
 			else:
-				raise qshot.exc.FilterError('fix_un_nested_filters')
+				raise _qshot.exc.FilterError('fix_un_nested_filters')
 
 		filtered_filters = []
 		for entry in args['fancyfilters']:
 			if not isinstance(entry, (list, tuple)): # FixMe 2018
-				raise qshot.exc.FilterError("All members of 'filters' must be lists")
+				raise _qshot.exc.FilterError("All members of 'filters' must be lists")
 
 			query_condition._check_comparision_argument(entry[1])
 
@@ -446,7 +441,7 @@ def _sanitize_find_arguments(args):
 					# We need this in Retool, and it might be quite useful in any case
 					filtered_filters.append(entry[:3])
 			elif not len(entry)==3:
-				raise qshot.exc.FilterError("'filters' entry has wrong length")
+				raise _qshot.exc.FilterError("'filters' entry has wrong length")
 			else:
 				filtered_filters.append(entry)
 			args['fancyfilters'] = filtered_filters

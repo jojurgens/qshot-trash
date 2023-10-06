@@ -79,6 +79,7 @@ class ValueWidgetBase(object):
 					lambda atr=attr: magicGetAttr(atr))
 
 	def _getData(self):
+		values, default = [], -1
 		if self._populateCallable:
 			if '.' in self._populateCallable:
 				importfile = '.'.join(self._populateCallable.split('.')[:-1])

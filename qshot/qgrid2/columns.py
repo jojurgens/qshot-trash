@@ -818,8 +818,9 @@ class ColumnList(DictMixin):
 				c = Column(gridConfig=gridConfig, **c)
 			# wtf: This messes up thumb aspect ratio on shot page ???!!!
 			# Reverted from commit 9b783b8ad4f864bf9bbd89f0971ee11082ea4158
-			##if c.private and not _SHOW_PRIVATE_COLUMNS:
-			##	continue
+			# "QGrid Columns: Fixed private columns; made all silly Version mov columns private; fixed some duplicate columns issues"
+			if c.get('private') and not _SHOW_PRIVATE_COLUMNS:
+				continue
 			c.num = i
 			self._columns_.append(c)
 
