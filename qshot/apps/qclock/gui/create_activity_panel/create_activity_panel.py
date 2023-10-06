@@ -216,12 +216,12 @@ class CreateActivityApp(app_core.App):
 			self.create_taskgroup(**values)
 			self.window.showPopup(
 				"Created Activity '%s'. Please reload the Activity list in QShot"
-				% values['merged_label']
+				% values['code']
 			)
 
 	def create_taskgroup(self,
-		merged_category, # type: str
-		merged_label, # type: str
+		category, # type: str
+		label, # type: str
 		qshot_type, # type: str
 		asset_type, # type: str
 		step, # type: str
@@ -238,8 +238,8 @@ class CreateActivityApp(app_core.App):
 		shitfuck = _create_taskgroup(
 			taskgroupdefault_id = self.context.active_taskgroup_default.id,
 			project_id = self.context.active_project['id'],
-			category = merged_category,
-			label = merged_label,
+			category = category,
+			label = label,
 			qshot_type = qshot_type,
 			asset_type = asset_type,
 			step = step,

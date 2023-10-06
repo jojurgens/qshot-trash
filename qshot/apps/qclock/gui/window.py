@@ -174,13 +174,15 @@ class HotKeys(object):
 		self._hotkeyActions = [
 			('Ctrl+Left',  lambda: self.setWeek('previous'),  'Go to previous week'),
 			('Ctrl+Right', lambda: self.setWeek('next'),      'Go to next week'),
-			('Ctrl+Up',    lambda: self.setUser('previous'),  'Go to previous user'),
-			('Ctrl+Down',  lambda: self.setUser('next'),      'Go to next user'),
 			('Ctrl++',     lambda: self.showActivityWindow(), 'Show Add Activities window'),
 			('Ctrl+N',     lambda: self.showActivityWindow(), 'Show Add Activities window'),
 			('F1',         lambda: self.showHelp(),           'This window here'),
 		]
-
+		if qshot.USERNAME in qshot.config.SUPERUSERS:
+			self._hotkeyActions.extend((
+				('Ctrl+Up',    lambda: self.setUser('previous'),  'Go to previous user'),
+				('Ctrl+Down',  lambda: self.setUser('next'),      'Go to next user'),
+		))
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:
 			if hotkey != '-' and callback is not None:

@@ -61,9 +61,10 @@ from .config import LAZYLOAD as _LAZYLOAD
 from .schema import SCHEMA
 
 if qshot.TYPE_CHECKING:
-    import qshot.thumbnail
-    import sqlalchemy.orm
-    import sqlalchemy.exc
+	import qshot.thumbnail
+	import sqlalchemy.orm
+	import sqlalchemy.exc
+	from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 _noevents = {'no_events': True}
 
@@ -1262,10 +1263,10 @@ if not TASK_REFACTOR:
 
 		taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
-		def __repr__(self, columns=None):
-			return u"%s(code='%s', category=%s, id=%s, fm=%s)"\
-				       % (self.__class__.__name__,
-				          self.code, self.category, self.id, self.fm)
+	def __repr__(self, columns=None):
+		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
+		    self.__class__.__name__, self.code, self.category, self.number, self.id
+		)
 
 		__str__ = __repr__
 
@@ -1320,8 +1321,8 @@ if not TASK_REFACTOR:
 		_nfi_number     = _Col(sq.Integer,
 			                   'Cached TaskGroupDefault/NFI value.'
 			                   'Do not use in production')                         # type: int # type: ignore
-		_fm_number     = _Col(sq.Integer,
-			                  'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
+		##_fm_number     = _Col(sq.Integer,
+		##                      'NFI number from Qore qa_hours. Debug only')         # type: int # type: ignore
 
 		_nfi_category   = _Col(sq.String(128),
 			                   'Cached TaskGroupDefault/NFI value.'
@@ -1376,19 +1377,18 @@ if not TASK_REFACTOR:
 		comment        = _Col(sq.String(2222),
 			                  'Various Qore sync errors')                          # type: str # type: ignore
 
-		category_override = _Col(sq.Boolean,
-			                     default=False, server_default='0')                # type: bool # type: ignore
-		label_override    = _Col(sq.Boolean,
-			                     default=False, server_default='0')                # type: bool # type: ignore
+		##  category_override = _Col(sq.Boolean, default=False, server_default='0')  # type: bool # type: ignore
+		##  label_override    = _Col(sq.Boolean, default=False, server_default='0')  # type: bool # type: ignore
 		ended           = _Col(sq.Boolean,
-			                   default=False, server_default='0')                  # type: bool # type: ignore
-		custom1        = _Col(sq.Text,
-			                  info={'no_events': True})                            # type: str # type: ignore
-		custom2        = _Col(sq.Text,
-			                  info={'no_events': True})                            # type: str # type: ignore
-		custom3        = _Col(sq.Text,
-			                  info={'no_events': True})                            # type: str # type: ignore
-
+		                       default=False, server_default='0')                  # type: bool # type: ignore
+		# TGCOLCLEAN
+		##custom1        = _Col(sq.Text,
+		##                      info={'no_events': True})                            # type: str # type: ignore
+		##custom2        = _Col(sq.Text,
+		##                      info={'no_events': True})                            # type: str # type: ignore
+		##custom3        = _Col(sq.Text,
+		##                      info={'no_events': True})                            # type: str # type: ignore
+	    ##
 
 		# auto completion hacks -
 		# these will be set after class has been declared:
@@ -1397,47 +1397,15 @@ if not TASK_REFACTOR:
 
 		def __repr__(self, columns=None):
 			return (
-				"{cls}(code='{code}', projectname='{projectname}', id={id}, tb={tb})"
-				.format(
-				    cls = self.__class__.__name__,
-				    code = (self.code or '').encode(errors='replace'),
-				    id = self.id,
-				    tb = self.tb,
-				    projectname = self.projectname
-				)
+			    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
+			    .format(
+			        cls = self.__class__.__name__,
+			        code_encode = (self.code or '').encode(errors='replace'),
+			        **self.__dict__
+			    )
 			)
-	__str__ = __repr__
+		__str__ = __repr__
 
-	@classmethod
-	def find(cls, *args, **kwargs):
-		# type: (Any) -> [TaskGroup]
-		return _b.Base.find(*args, **kwargs)
-
-		@sq.orm.validates('category')
-		def _validate_category(self, key, value):
-			if not self.id:
-				# record not created yet
-				return value
-			if value in (None, '') or value == self.taskgroupdefault.category:
-				self.category_override = False
-				self.custom1 = 'reset_category' if self.category != '' else ''
-			else:
-				self.category_override = True
-				self.custom1 = 'override_category'
-			return value
-
-		@sq.orm.validates('label')
-		def _validate_label(self, key, value):
-			if not self.id:
-				# record not created yet
-				return value
-			if value in (None, '') or value == self.taskgroupdefault.label:
-				self.label_override = False
-				self.custom2 = 'reset_label' if self.label != '' else ''
-			else:
-				self.label_override = True
-				self.custom2 = 'override_label'
-			return value
 
 	sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
@@ -1477,10 +1445,10 @@ if not TASK_REFACTOR:
 		worked      = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.worked)
 		remaining   = sq.Column(sq.Float, nullable=True, doc=_HELP.Task.remaining)
 
-	##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
-	##	bid_adjust2  = sq.Column(sq.Float, default=0)
-	##	worked2      = sq.Column(sq.Float, default=0)
-	##	remaining2   = sq.Column(sq.Float, default=0)
+		##	bid2        = sq.Column(sq.Float, default=0) # Sylvia's old hack from Sabeltann
+		##	bid_adjust2  = sq.Column(sq.Float, default=0)
+		##	worked2      = sq.Column(sq.Float, default=0)
+		##	remaining2   = sq.Column(sq.Float, default=0)
 
 		priority    = sq.Column(sq.Integer, default=0)
 		link_type   = sq.Column(sq.String(32), default='')
@@ -1599,7 +1567,7 @@ if not TASK_REFACTOR:
 					self.link_type = ''
 				return None
 
-			if key.startswith('shot') and (self.asset or self.sequence):
+			if key.startswith('shot') and (self.asset_id or self.sequence_id):
 				from qshot.core.exceptions import SchemaError
 				raise SchemaError('This task is already connected to an asset or a sequence')
 			elif key.startswith('sequence') and (self.asset or self.shot):

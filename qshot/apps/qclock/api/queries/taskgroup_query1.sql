@@ -1,7 +1,9 @@
-SELECT /* hello: 23djk028 */
+SELECT /* hello: 23djk028e */
 	tgdef.version AS "version",
 	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
 	tgdef.code AS tdef_code,
+	tgdef.category AS tgdef_category,
+	tgdef.number AS number,
 	tg.code AS tg_code,
 	IF(LENGTH(tg.label)>0, tg.label, tgdef.label) AS "label",
 	tgdef.number,

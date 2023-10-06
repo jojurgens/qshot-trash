@@ -91,7 +91,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	#   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
 	#   'tw_week': (13,)}
 	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
-	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date)
+	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
 
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
@@ -111,6 +111,14 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	merged_rows = {}    # type: dict[int, QClockRow]
 
 	for qs_row in qs_rows:
+		try:
+			daystr = qs_row.tw_date.strftime('%a').lower()
+		except:
+			qshot.report_exception()
+			# WHAT?
+			# SELECT * FROM taskwork WHERE id=1686  -- 2021-10-00
+			continue
+
 		task_id = qs_row.tw_task_id
 		# If the task ID is not already in merged_rows, create a new QClockRow object
 		# and add it to merged_rows, setting qr_days to default_days_dict
@@ -126,7 +134,6 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 			entry = merged_rows[task_id]
 
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
-		daystr = qs_row.tw_date.strftime('%a').lower()
 		entry['qr_days'][daystr] = qs_row
 
 	## Create a list of taskwork IDs for each QClockRow object by iterating through the

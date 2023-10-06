@@ -46,39 +46,64 @@ class SoftwareAssignment(base.EntityBase,
 						 base.DeclarativeBase):
 	__tablename__ = "SoftwareAssignment"
 
-	user = relationship('User',
-						lazy = False,
-	                    backref='software',
-	                    primaryjoin='SoftwareAssignment.user_id==User.id')
-	user_id = Column(Integer,
-					 ForeignKey('User.id'))
+	user = relationship(
+		'User',
+		lazy = False,
+		backref = 'software',
+		primaryjoin = 'SoftwareAssignment.user_id==User.id'
+	)
+	user_id   = Column(Integer,  ForeignKey('User.id'))
 	_username = Column(String(256), default='')
 
-	software = relationship('Software',
-							lazy = False,
-							backref='software',
-							primaryjoin='SoftwareAssignment.software_id==Software.id')
-	software_id = Column(Integer,
-						 ForeignKey('Software.id'))
+	software = relationship(
+		'Software',
+		lazy = False,
+		backref = 'software',
+		primaryjoin = 'SoftwareAssignment.software_id==Software.id'
+	)
+	software_id   = Column(Integer, ForeignKey('Software.id'))
 	_softwarename = Column(String(256), default='')
 
 	status = Column(String(256), default='')
 
 
+# temp code for ray:
 """
 from qshot.sql.model import User, Software, SoftwareAssignment
 
 software = Software.find(Software.code=='Mistika')
 assert len(software)==1
-user = User.find_one(User.id==1127)
+user = User.find_one(User.login=='jo.jurgens')
 
-assign = SoftwareAssignment(
-	code = software[0].code + ' ' + user.shortname,
-	user = user,
-	_username = user.name,
-	software = software[0],
-	_softwarename = software[0].code,
-	status = 'active'
+assignments = SoftwareAssignment.find(
+	SoftwareAssignment.user_id==user.id,
+	SoftwareAssignment.software_id==software[0].id,
+	include_retired = True
 )
-assign.add_to_session(commit=True)
+
+# to retire an entry:
+
+#assignments[0].retired = True
+#SoftwareAssignment.commit()
+
+
+if assignments:
+	if assignments[0].retired:
+		print('Unretired existing entry')
+		assignments[0].retired = False
+		SoftwareAssignment.commit()
+	else:
+		print('%s already assigned to %s' % (user.login, software.code))
+else:
+	assign = SoftwareAssignment(
+		code = software[0].code + ' ' + user.shortname,
+		user = user,
+		_username = user.name,
+		software = software[0],
+		_softwarename = software[0].code,
+		status = 'active'
+	)
+	assign.add_to_session(commit=True)
+	print(u'Created %s' % assign)
+
 """

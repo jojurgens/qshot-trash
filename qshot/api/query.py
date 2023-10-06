@@ -103,6 +103,7 @@ class QuerySet(object):
 		query_debug.validate_project_argument(project, entity_type,
 		                                           query_name, m.TABLES[entity_type])
 		columns = columns or []
+		del secret_argument
 
 		for x in ('include_ids', 'custom_filters',
 		          'joinedload', 'lazyload', 'query_magic'):
@@ -132,8 +133,8 @@ class QuerySet(object):
 		if isinstance(fancyfilters, list) and fancyfilters:
 			if not isinstance(fancyfilters[0], list): # pragma: no cover
 				# fancyfilters should always be passed as a list containing
-				# individual expressions - eg [[id,is,1]]. If user passed a single
-				# expression - eg ['id','is',1] just change it quietly
+				# individual expressions - eg [[id,is,1]]. If user passed a 
+				# single expression - eg ['id','is',1] just change it quietly
 				fancyfilters = [fancyfilters]
 
 			# Debug: fancyfilters shouldn't change
@@ -177,6 +178,7 @@ class QuerySet(object):
 		# **********************************************************************
 		# DO INITIAL QUERY
 		columns = query_helpers.cleanup_columns_argument(self.table, columns)
+
 		self.query = CLS.query(*columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
@@ -188,6 +190,7 @@ class QuerySet(object):
 		# ADD STUFF TO QUERY
 		# last edit 2016-05
 		"""
+		del q_columns, q_group_by, include_retired
 		if custom_filters: # this shoulda be done with conditions
 			log.rai
 			if custom_filters.get('with_thumbnail'):

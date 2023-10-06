@@ -368,56 +368,16 @@ class ActivityForm(taskgroup_form.Form):
 		self.widget.setEnabled(True)
 
 		## Do this properly later. Quedrying api directly from gui is bad
-		tgdef =  qshot.api.find_one('TaskGroupDefault',
-									[['id', 'is', context.active_taskgroup_default['id']]])
-		BALLE = {
-			#'_HASH': {'code': 'avspasering', 'entity_type': 'TaskGroup', 'id': 1674},
-			 'asset_type': tgdef['asset_type'],
-			 #'billable': tgdef.bill,
-			 'category': tgdef['category_label'],
-			 'code': 'CODE',
-			 #'created_at': datetime.datetime(2023, 4, 2, 21, 39, 7),
-			 #'created_by_str': 'Jo',
-			 'default_asset_type': tgdef['asset_type'],
-			 'default_category': tgdef['category'],
-			 'default_category_label': tgdef['category_label'],
-			 'default_label': tgdef['label'],
-			 #'default_name': tgdef['NAME'],
-			 'default_qshot_type': tgdef['qshot_type'],
-			 'default_step': tgdef['step'],
-			 #'end_date': None,
-			 #'ended': 0,
-			 'entity_type': 'TaskGroup',
-			 #'errors': '',
-			 #'fm': tgdef['fm'],
-			 # 'icon': Icon('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/shotgun/entities/icon_Task.png'),
-			 #'id': 1674,
-			 'label': tgdef['label'],
-
-			 'merged_category': tgdef['category'],
-			 'merged_label': tgdef['label'],
-
-			 'number': tgdef['number'],
-			 #'project': {'_HASH': {'code': 'ferie_fravaer',
-			 #					   'entity_type': 'Project',
-			 #					   'fm': None,
-			 #					   'id': 1630,
-			 #					   'name': 'Ferie, frav23r, ammefri, etc'},
-			 #			 'code': 'ferie_fravaer',
-			 #			 'entity_type': 'Project',
-			 #			 'id': 1630,
-			 #			 'name': 'Ferie, frav23, ammefri, etc'},
-			 #'project_code': 'ferie_fravaer',
-			 #'project_id': 1630,
-			 #'project_name': 'Ferie, fra3qwdfri, etc',
-			 'qshot_type': tgdef['qshot_type'],
-			 #'start_date': None,
-			 'step': tgdef['step'],
-			 #'taskwork_count': 153,
-			 #'taskwork_total': 969.0,
-			 #'tb': 666,
-			 #'updated_at': None,
-			 #'updated_by_str': '',
-			 'version': tgdef['version']
-			 }
-		self.loadForm([BALLE])
+		tgdef =  qshot.api.find_one(
+			'TaskGroupDefault',
+			[['id', 'is', context.active_taskgroup_default['id']]],
+			map_entity = False
+		)
+		loadData = tgdef.copy()
+		loadData['category'] = loadData.pop('category_label')
+		loadData['label'] = loadData.pop('label')
+		loadData.update({
+			'tgdef.'+k: v for k, v in tgdef.items()
+		})
+		loadData['tgdef.id'] = loadData.pop('id')
+		self.loadForm([loadData])

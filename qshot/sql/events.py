@@ -185,7 +185,7 @@ def before_insert(mapper,
 				qshot.RAISE_HELL("target.status = ''")
 			target.status = ''
 
-	if not target.created_at:
+	if hasattr(target, 'created_at') and not target.created_at:
 		# __init__ won't be called if class inherits DeclarativeBase
 		#  BEFORE Base/EntityBase.
 		qshot.RAISE_HELL(

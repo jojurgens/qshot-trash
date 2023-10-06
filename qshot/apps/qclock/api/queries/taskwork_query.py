@@ -51,11 +51,13 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		from qshot.api import find
 		taskworkFind = find('TaskWork', qshot_filters)
 		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
+		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
+		## debug: qshot_clauses = qshot_clauses.replace("`TaskWork`.retired = false", "`TaskWork`.retired = false AND TaskWork.project_id!=1630")
 		querystr = (
 			u'{megaquery} WHERE {qshot_clauses}'
 			.format(
 				megaquery = TASKWORK_QUERY.split('WHERE')[0],
-				qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
+				qshot_clauses = qshot_clauses
 			)
 		)
 		params = {}
@@ -93,31 +95,43 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 	for row in result:
 		# Extract thumbnail information from the task data
 		if row['task.thumbnail']:
-			row['task.thumbnail'] = \
+			row['_thumbnail'] = \
 				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'], minimal=True)
+
 		if row['task.retired']:
 			row['stupidError'] = 'Task deleted'
+
 		elif row['task.taskgroup_id'] != row['taskgroup_id']:
 			row['stupidError'] = (
 				'Task activity mismatch: Task.taskgroup_id/TaskWork.taskgroup_id: (%s, %s)'
 				% (row['task.taskgroup_id'], row['taskgroup_id'])
 			)
+
 		elif not row['taskgroup.project_id']:
 			row['stupidError'] = 'No project on Activity'
-		elif row['taskgroup.project_id'] != row['tw_project_id']:
+
+		elif row['taskgroup.project_id'] != row['project.id']:
 			row['stupidError'] = (
 				'Wrong project on Activity (%s, %s)'
-				% (row['taskgroup.project_id'], row['tw_project_id'])
+				% (row['taskgroup.project_id'], row['project.id'])
 			)
+
 		elif not row['task.project_id']:
 			row['stupidError'] = 'No project on Task'
-		elif row['task.project_id'] != row['tw_project_id']:
+
+		elif row['task.project_id'] != row['project.id']:
 			row['stupidError'] = (
 				'Wrong project on Task (%s, %s)'
-				% (row['task.project_id'], row['tw_project_id'])
+				% (row['task.project_id'], row['project.id'])
 			)
 		else:
 			row['stupidError'] = ''
+
+		row['match_project_id'] = row['project.id'] == row['taskgroup.project_id'] == row['task.project_id']
+		row['match_nfi_category'] = row['taskgroup.taskgroup_default.category_number'] == row['task.taskgroup_default.category_number']
+		row['match_number'] = row['taskgroup.number'] == row['task.number']
+		row['match_taskgroup_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
+		row['match_taskgroupdefault_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
 
 		if row['date']:
 			row['year']  = row['date'].year

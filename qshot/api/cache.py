@@ -455,7 +455,7 @@ class ProjectCache(object):
 
 			if code not in cls.projects:
 				result = cls._execute_query(
-				                  "SELECT %s FROM Project WHERE code='%s'"\
+					"SELECT %s FROM Project WHERE code='%s'"\
 				                  % (', '.join(cls._columns), code),
 				                  query_name = 'q::ProjectCache.get')
 				if result:
@@ -650,6 +650,8 @@ class ProjectCache2(object):
 	def get(cls, arg, default=_memo):
 		# type: (int | str, memo)
 		"""Get a single project using its id or code as argument"""
+		# ToDo: Avoid hammering db with requests for deleted projects that still
+		# have orphaned project-less children here and there
 		if not cls._all:
 			cls._fetch()
 

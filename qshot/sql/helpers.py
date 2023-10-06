@@ -560,59 +560,59 @@ def format_query(statement, bind=None, pretty=True):
 		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
 		statement.statement
 		compiled = statement.statement.compile(compile_kwargs={"literal_binds": True})
-		return compiled.string.replace('"', '`')
+		text = compiled.string.replace('"', '`')
+	else:
+		import warnings
+		from sqlalchemy import exc as sa_exc
+		from sqlalchemy.orm import Query
 
-	import warnings
-	from sqlalchemy import exc as sa_exc
-	from sqlalchemy.orm import Query
+		with warnings.catch_warnings():
+			a = 1
+			if a:
+				warnings.simplefilter("ignore", category=sa_exc.SAWarning)
+			if isinstance(statement, Query):
+				if bind is None:
+					try:
+						bind = statement.session.get_bind(
+							statement._mapper_zero_or_none()
+						)
+					except AttributeError:
+						def _mapper_zero_or_none(slef):
+							# `_mapper_zero_or_none` was removed from slalchemy
+							# at some point after v 0.9.8
+							if slef._primary_entity:
+								# <sqlalchemy.orm.query._MapperEntity> - fails in SQlAlchemy 1.4
+								return slef._primary_entity.mapper
+							else:
+								return None
+						bind = statement.session.get_bind(
+							_mapper_zero_or_none(statement)
+						)
+				statement = statement.statement
+			elif bind is None:
+				bind = statement.bind
 
-	with warnings.catch_warnings():
-		a = 1
-		if a:
-			warnings.simplefilter("ignore", category=sa_exc.SAWarning)
-		if isinstance(statement, Query):
-			if bind is None:
-				try:
-					bind = statement.session.get_bind(
-						statement._mapper_zero_or_none()
+			dialect = bind.dialect
+			compiler = statement._compiler(dialect)
+			class LiteralCompiler(compiler.__class__):
+				def visit_bindparam(self, bindparam, within_columns_clause=False,
+				                    literal_binds=False, **kwargs):
+					return super(LiteralCompiler, self).render_literal_bindparam(
+						bindparam, within_columns_clause=within_columns_clause,
+						literal_binds=literal_binds, **kwargs
 					)
-				except AttributeError:
-					def _mapper_zero_or_none(slef):
-						# `_mapper_zero_or_none` was removed from slalchemy
-						# at some point after v 0.9.8
-						if slef._primary_entity:
-							# <sqlalchemy.orm.query._MapperEntity> - fails in SQlAlchemy 1.4
-							return slef._primary_entity.mapper
-						else:
-							return None
-					bind = statement.session.get_bind(
-						_mapper_zero_or_none(statement)
-					)
-			statement = statement.statement
-		elif bind is None:
-			bind = statement.bind
 
-		dialect = bind.dialect
-		compiler = statement._compiler(dialect)
-		class LiteralCompiler(compiler.__class__):
-			def visit_bindparam(self, bindparam, within_columns_clause=False,
-			                    literal_binds=False, **kwargs):
-				return super(LiteralCompiler, self).render_literal_bindparam(
-					bindparam, within_columns_clause=within_columns_clause,
-					literal_binds=literal_binds, **kwargs
-				)
+			compiler = LiteralCompiler(dialect, statement)
+			text = compiler.process(statement)
 
-		compiler = LiteralCompiler(dialect, statement)
-		text = compiler.process(statement)
-
-	if 'SQLite' in str(dialect):
-		from . import model as m
-		for tablename in m.TABLES.keys():
-			# This is such a hack
-			text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
-		text = text.replace('"Asset"', 'Asset')
-		text = text.replace('"Asset"', 'Asset')
-	elif pretty:
+		if 'SQLite' in str(dialect):
+			from . import model as m
+			for tablename in m.TABLES.keys():
+				# This is such a hack
+				text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
+			text = text.replace('"Asset"', 'Asset')
+			text = text.replace('"Asset"', 'Asset')
+	if pretty:
 		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')\
 		           .replace(' INNER JOIN ', '\n\tINNER JOIN ')\
 		           .replace(' LEFT OUTER JOIN ', '\n\tLEFT OUTER JOIN ')\

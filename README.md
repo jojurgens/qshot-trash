@@ -3,23 +3,24 @@ qshot
 
 Now with new and better bugs
 
-3.13.0 (create user/project)
+3.13.0 (create project branch)
 * EventLog: Cleanup set_()
 * EventLog cleaning & formatting
+* pyi experiment
+* Don't save events when setting default values, or old and new values are None
+* Command delegator: Look for method with same name on page
+
+* Create Project - duplicate project; edit fixes; saving and validation
 * Merge create/edit project form
 * Mega update Create/Edit Project form
-* Merge branch 'dev' into feature/create-project
-* Fixes
 * Create project form fixes
-* Command delegator: Look for method with same name on page
 * Added Edit Project dialog
 * Create Project gui niceness & validation
 * ValidateProject class
 * Move api.project into separate files in subfolder
 
 
-
-3.12.3
+3.12.3  - dev branch
 * Experimenting with highkighting active cell & control-click top highlight column
 * Track calls to model.layoutChanged(); avoid updates that messes with column widths
 * Merge TaskGroupDefault records
@@ -41,7 +42,33 @@ Now with new and better bugs
 * Page.thumbnailCommand
 
 
+3.12.3 - fix branch (now merged to dev)
+(fix/3.12 branch) TaskGroup/TaskWork fixes
+* QCLock: Cleanup api rest requests; avoid crash by updating flex too much
+  Avoid infinite megaload when empty conditions
+  Separate ended activities in TaskWork activity menu
+  OVerride RollBar max reports setting when force=True
+  Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
+  Lots and lots of logging and some cleaning
+  Desperate Taskwork/Task taskgroup bug fixing
+  TaskGroup/TaskGroupDefault columns
+  Re-enabled private columns
+  Show NFI number in Add Activity panel
+  Fixes
+  Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
+  TaskWork/TaskGroup text search
+  TaskWork debug data in DataTree
+  valueWidgets `_getData()` dont fail if no data in _populateCallable
+  Cleanup QGrid ViewButtons
+  Widget repr() experiment - include objectName in str
+  StyleSheet fixes
+  QClock: Show per-week flex hours
+  Disconnect taskgroup when retiring taskwork
+
+
+
 ##3.12.2
+  
   - Create CustomColumn bugfixes (list columns), list column display & saving
   - Sync QDebug 1.2.1
   - QGrid Edit Selected: Set big limits on float fields, set same value if all rows have same value, select text
@@ -49,13 +76,14 @@ Now with new and better bugs
   - Run Update Bid Days/Status from Seq toolbar
   - Added Stuff table
   - Page.thumbnailCommand  
-  + Computer page cleaning
-  + Computer page text search
-  + Page gui debug menu, type hints, cleaning
-  + QMessageBox parenting (avoids PySide2 crashes)
-  + ∆ÿ≈
-  + retire: Avoid error from EventRecord when detaching tasks from parents
-
+  - Computer page cleaning
+  - Computer page text search
+  - Page gui debug menu, type hints, cleaning
+  - QMessageBox parenting (avoids PySide2 crashes)
+  - √Ü√ò√Ö
+  - retire: Avoid error from EventRecord when detaching tasks from parents
+  - SideBar search filter input pretty
+  - Show seq bid calculations
 
 ##3.12.1
 
