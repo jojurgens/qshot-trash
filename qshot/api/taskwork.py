@@ -22,6 +22,13 @@ if qshot.TYPE_CHECKING:
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
+"""
++		FUCKFAIL:
++		<TaskWork b'spermageddon / q041.0_crowdsim - Johan b. (2023-09-19)' (142057) at 0x1deda97b388>
++		Task(code='Animasjon - Vfx supervisor', id=310697)
++
+"""
+
 
 
 def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
