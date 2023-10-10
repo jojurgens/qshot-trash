@@ -88,7 +88,13 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(
 		    self, '    Nfi Accounts',
 		    lambda: self._setPageHack('TaskGroupDefault', None),
-	                   qicons.launcher.clock.QIcon)
+		    qicons.launcher.clock.QIcon)
+
+		# unused tidsbaken table/page 
+		# qth.makeAction(self, '    TidsBanken',
+		#    lambda: self._setPageHack('TidsBanken', None),
+		#    qicons.launcher.clock.QIcon
+		# )
 
 	def _addQProjectPages(self):
 		self.addSeparator()
