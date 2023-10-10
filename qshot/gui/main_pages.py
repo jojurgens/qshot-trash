@@ -44,7 +44,8 @@ PAGES = {
 		'Candidate',
 		'SmLightSetup',
 		'Work',
-		'Skattefunn'
+		'Skattefunn',
+		# unused tidsbaken table/page 'TIdsBanken'
 		],
 	'autoSwitchProject': [
 		'Task',
@@ -224,8 +225,10 @@ class PageManager(QtGui.QWidget):
 		sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
+
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
 		if entity_type=='Help':
 			import qshot.gui.misc
 			page = qshot.gui.misc.HelpPage(self)

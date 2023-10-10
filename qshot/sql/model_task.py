@@ -179,6 +179,7 @@ class TaskGroup(EntityBase,
 	tb               = _column('tb',               sq.Integer)         # type: int   # type: ignore
 	category         = _column('category',         sq.String(128))     # type: str   # type: ignore
 	code             = _column('code',             sq.String(128))     # type: str   # type: ignore
+	code2            = _column('code2',            sq.String(666))     # type: str   # type: ignore
 	label            = _column('label',            sq.String(128))     # type: str   # type: ignore
 	_nfi_number      = _column('_nfi_number',      sq.Integer)         # type: int   # type: ignore
 	#_fm_number      = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
@@ -608,6 +609,48 @@ sqh.setup_one_to_many(TaskGroup, TaskWork, backref='taskwork') # sets taskgroup,
 sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task_id
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
 
+
+# unused tidsbaken table/page 
+"""
+class TidsBanken(_b.Base, DeclarativeBase):
+	__tablename__ = 'TidsBanken'
+
+	id                 = sq.Column(sq.Integer, primary_key=True, autoincrement=True)
+	code               = sq.Column(sq.String(512))
+	date               = sq.Column(sq.Date)
+	prosjekt_id        = sq.Column(sq.Integer)
+	prosjekt_navn      = sq.Column(sq.String(512))
+	prosjektlinje_id   = sq.Column(sq.Integer)
+	prosjektlinje_navn = sq.Column(sq.String(512))
+	aktivitet_id       = sq.Column(sq.Integer)
+	aktivitet_navn     = sq.Column(sq.String(512))
+	ansatt_id          = sq.Column(sq.Integer)
+	ansatt_navn        = sq.Column(sq.String(512))
+	timer              = sq.Column(sq.Float)
+	tillegg            = sq.Column(sq.Float)
+	updated_at         = sq.Column(sq.DateTime)
+	key                = sq.Column(sq.String(512))
+	complete_key       = sq.Column(sq.Boolean)
+	_qs_user           = sq.Column(sq.String(512))
+	_qs_project        = sq.Column(sq.String(512))
+	_qs_taskgroup      = sq.Column(sq.String(512))
+	_qs_taskwork       = sq.Column(sq.String(512))
+
+	def __repr__(self):
+		try:
+			code = str(self.code)
+		except:
+			code = self.code.encode(errors='replace') # py2 pain
+		return (
+			"{cls}(code='{code}', id={id})"
+			.format(cls=self.__class__.__name__, code=code, id =self.id)
+		)
+
+sqh.setup_one_to_many(TaskWork, TidsBanken, backref='tidsbanken')
+sqh.setup_one_to_many(TaskGroup, TidsBanken, backref='tidsbanken')
+sqh.setup_one_to_many(Task, TidsBanken, backref='tidsbanken')
+sqh.setup_one_to_many(User, TidsBanken, backref='tidsbanken')
+"""
 
 class TidsBiffen(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBiffen'

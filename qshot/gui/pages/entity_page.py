@@ -1308,9 +1308,10 @@ class EntityPage(object):
 		if self.page_type in ('User', 'Asset'):
 			self.widget.signal_command.emit('showCreate'+self.page_type, {})
 		else:
-			if self.page_type=='Shot':
+			# Add Sequence page in toolbar
+			if self.page_type!='Sequence':
 				qshot.RAISE_HELL('foo')
-			qshot.RAISE_HELL("DIGGEDY DOO")
+			#qshot.RAISE_HELL("DIGGEDY DOO")
 
 			def callback(records):
 				self._log.debug('After save callback')

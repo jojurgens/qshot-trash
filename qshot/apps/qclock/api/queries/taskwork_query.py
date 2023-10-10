@@ -93,11 +93,6 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		connection.close()
 
 	for row in result:
-		# Extract thumbnail information from the task data
-		if row['task.thumbnail']:
-			row['_thumbnail'] = \
-				qshot.thumbnail.extract_thumbnail(row['task.thumbnail'], minimal=True)
-
 		if row['task.retired']:
 			row['stupidError'] = 'Task deleted'
 
@@ -128,7 +123,7 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 			row['stupidError'] = ''
 
 		row['match_project_id'] = row['project.id'] == row['taskgroup.project_id'] == row['task.project_id']
-		row['match_nfi_category'] = row['taskgroup.taskgroup_default.category_number'] == row['task.taskgroup_default.category_number']
+		row['match_nfi_category'] = row['taskgroup.category_number'] == row['task.category_number']
 		row['match_number'] = row['taskgroup.number'] == row['task.number']
 		row['match_taskgroup_id'] = row['taskgroup_id'] == row['task.taskgroup_id']
 		row['match_taskgroupdefault_id'] = row['taskgroup_id'] == row['task.taskgroup_id']

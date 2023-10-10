@@ -1,21 +1,26 @@
 import os, sys
-
-ROLLBAR = True
-ROLLBAR_MAX_REPORTS = 10
-ROLLBAR_TOKENS = {
-    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
-    'studio': '86a3776776ee401f97a1991a08f70d00',
-    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb',
-	'qdebug': '931f5c38905d40ccb58ed5c1196492bb',
-	'mayatest': '2ca4576fe031454188ed898a0b34641c',
-	'test': '45193e65873447efb55c26fe7bd3ce8f',
-	'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
-	'qclock': '2022ac7ea2f34071a723a18bd1839c62',
-	'qpublish': 'deada200aafc4c5aac146427ff33a2ce',
-	'qudini': 'e8c12bcd5e7a40ffae69d4a60c324687',
-	'qapi': 'a07d6cc92abc4c2ba98a23c72aae43d5',
-	'qsync': 'd6200a5f293e434ba65151eb0329d4c9'
-}
+try:
+	import studio.config2
+	ROLLBAR             = studio.config2.rollbar_enabled
+	ROLLBAR_MAX_REPORTS = studio.config2.rollbar_max_reports
+	ROLLBAR_TOKENS      = studio.config2.rollbar_tokens
+except:
+	ROLLBAR = True
+	ROLLBAR_MAX_REPORTS = 10
+	ROLLBAR_TOKENS = {
+		'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
+		'studio': '86a3776776ee401f97a1991a08f70d00',
+		'qscripts': 'ac72ab5a436641f5bca72d850699fdfb',
+		'qdebug': '931f5c38905d40ccb58ed5c1196492bb',
+		'mayatest': '2ca4576fe031454188ed898a0b34641c',
+		'test': '45193e65873447efb55c26fe7bd3ce8f',
+		'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
+		'qclock': '2022ac7ea2f34071a723a18bd1839c62',
+		'qpublish': 'deada200aafc4c5aac146427ff33a2ce',
+		'qudini': 'e8c12bcd5e7a40ffae69d4a60c324687',
+		'qapi': 'a07d6cc92abc4c2ba98a23c72aae43d5',
+		'qsync': 'd6200a5f293e434ba65151eb0329d4c9'
+	}
 
 RAISE_CAUGHT_EXCEPTIONS = (
 	'dev' in __file__.lower() and os.getenv('RAISE_CAUGHT_EXCEPTIONS') != '0'

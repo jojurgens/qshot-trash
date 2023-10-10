@@ -163,6 +163,7 @@ class QuerySet(object):
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters') # pragma: no cover
 
+
 		# **********************************************************************
 		# PROJECT SPECIFIC
 		# We may want to modify the query based on which project it is being done
@@ -178,6 +179,7 @@ class QuerySet(object):
 		# **********************************************************************
 		# DO INITIAL QUERY
 		columns = query_helpers.cleanup_columns_argument(self.table, columns)
+
 
 		self.query = CLS.query(*columns)
 		##                     defer = defer,

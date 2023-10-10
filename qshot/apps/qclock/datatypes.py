@@ -40,8 +40,8 @@ class TaskWorkEntry(sdict): # tw
 		for k, v in data.items():
 			if '.' in k:
 				if k in (
-				    'task.taskgroup_default.category_number',
-				    'taskgroup.taskgroup_default.category_number',
+				    'task.category_number',
+				    'taskgroup.category_number',
 				    'taskgroup_id=Task.taskgroup_id'
 				):
 					continue
