@@ -176,9 +176,9 @@ class PagePanel(stateful2.StatefulSplitter):
 			qshot.RAISE_HELL('publishevents_panel')
 		else:
 			from qshot.gui.pages import get_page_module
-			page_module = get_page_module(self._trf_pageType,
-										  self.trf_parentPageConfig['projectname'],
-										  'page')
+			page_module = get_page_module(
+				self._trf_pageType, self.trf_parentPageConfig['projectname'], 'page'
+			)
 
 		args = self._pageArgs()
 

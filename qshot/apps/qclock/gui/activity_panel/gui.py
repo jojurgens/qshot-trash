@@ -27,7 +27,7 @@ from . import listwidgets
 if 0:# type checking helper hack
 	from . import ActivityApp
 
-SHOW_DEBUGPANEL = QCLOCK_DEV
+SHOW_DEBUGPANEL = qshot.DEBUGMODE
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',

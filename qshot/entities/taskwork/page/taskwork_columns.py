@@ -8,78 +8,81 @@ from qshot.entities.taskwork.page import taskwork_cell
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
 
-class ColumnConfig(qgrid.columns.ColumnConfig2023):
-    def getColumnsData(self):
+class ColumnConfig(qgrid.columns.ColumnConfig3):
+	#def getColumnsData(self):
+	#
+	#    return [
+	def __init__(self, project, gridConfig):
 
-        return [
+		self._columns_config = [
             ('thumbnail',      '',                     'filmstrip',False,  {'width':32}),
             ('id',              '',                     'id',       False,  {'hidden': True}),
 
             task_columns.TaskProjectColumn(
                 code='project.name', nicename='Project\nName',
                 wordwrap=True, columnGroup='Project', editable=False
-            ),
+                ),
 
-		    CompareColumn(
-		        code = 'match_project_id',
-		        nicename = 'Project\nid',
-		        hidden = True,
-		        columns = [
-		            'project.id',
-		            'taskgroup.project_id',
-		            'task.project_id'
+            CompareColumn(
+                code = 'match_project_id',
+                nicename = 'Project\nid',
+                hidden = True,
+                columns = [
+                    'project.id',
+                    'taskgroup.project_id',
+                    'task.project_id'
 
-		        ]
-		    ),
+                ]
+                ),
 
-		    CompareColumn(
-		        code = 'match_nfi_category',
-		        nicename = 'Category\nNumber',
-		        hidden = True,
-		        columns = [
-		            'taskgroup.category_number',
-		            'task.category_number'
-		        ]
-		    ),
+            CompareColumn(
+                code = 'match_nfi_category',
+                nicename = 'Category\nNumber',
+                hidden = True,
+                columns = [
+                    'taskgroup.category_number',
+                    'task.category_number'
+                ]
+                ),
 
-		    CompareColumn(
-		        code = 'match_number',
-		        nicename = 'Number',
-		        columns = [
-		            'taskgroup.number',
-		            'task.number' # task.taskgroup.taskgroup_default.number
-		        ]
-		    ),
+            CompareColumn(
+                code = 'match_number',
+                nicename = 'Number',
+                columns = [
+                    'taskgroup.number',
+                    'task.number' # task.taskgroup.taskgroup_default.number
+                ]
+                ),
 
-		    CompareColumn(
-		        code = 'match_taskgroup_id',
-		        nicename = 'Activity\nid',
-		        hidden = True,
-		        columns = [
-		            'taskgroup_id',
-		            'task.taskgroup_id'
-		        ]
-		    ),
+            CompareColumn(
+                code = 'match_taskgroup_id',
+                nicename = 'Activity\nid',
+                hidden = True,
+                columns = [
+                    'taskgroup_id',
+                    'task.taskgroup_id'
+                ]
+                ),
 
-		    CompareColumn(
-		        code = 'match_taskgroupdefault_id',
-		        nicename = 'Nfi\nid',
-		        hidden = True,
-		        columns = [
-		            'taskgroup.taskgroupdefault_id',
-		            'task.taskgroupdefault_id'
-		        ]
-		    ),
+            CompareColumn(
+                code = 'match_taskgroupdefault_id',
+                nicename = 'Nfi\nid',
+                hidden = True,
+                columns = [
+                    'taskgroup.taskgroupdefault_id',
+                    'task.taskgroupdefault_id'
+                ]
+                ),
 
-		    CompareColumn(
-		        code = 'match_taskgroup_code',
-		        nicename = 'Activity\nCode',
-		        hidden = True,
-		        columns = [
-		            'taskgroup.code2',
-		            'task_taskgroup.code2'
-		        ]
-		    ),
+            CompareColumn(
+                code = 'match_taskgroup_code',
+                nicename = 'Activity\nCode',
+                hidden = True,
+                columns = [
+                    'taskgroup.code2',
+                    'task_taskgroup.code2'
+                ]
+			),
 
             ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
                                                                                  'dataSetter': projcol.departmentDataSetter,
@@ -87,39 +90,39 @@ class ColumnConfig(qgrid.columns.ColumnConfig2023):
                                                                                  'columnGroup': 'Project',
                                                                                  'showMenuOnDoubleClick': True,}),
 
-			('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+            ('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
 
-			projcol.ProjectTypeColumn(
+            projcol.ProjectTypeColumn(
                 code='project.type',   nicename='Project\nType',
                 columnGroup='Project', editable=False, hidden=True
-            ),
-			projcol.ProjectStatusColumn(
+                ),
+            projcol.ProjectStatusColumn(
                 code='project.status', nicename='Project\nStatus',
                 columnGroup='Project', editable=False, hidden=True
-            ),
+                ),
             ('code',               'Activity',              'str',      False,  {'wordwrap': True,
-		                                                                         'listValues': taskwork_cell.getFuckadoodle,
-		                                                                         'cellContextMenu': taskwork_cell.ActivityMenu,
-		                                                                         'dataSetter': taskwork_cell.activityCellData,
-		                                                                         'html': True,
-		                                                                         'cellContextMenuArgs': {
-		                                                                             'addNew': False,
-		                                                                             'addNewLabel': 'Add new type...',
-		                                                                            'values':  []
-		                                                                        }}),
-            ('task',                'Seq/Asset',            'str',      False,  {'wordwrap': True,
-		                                                                         'dataSetter': taskwork_cell.taskCellData,
-		                                                                         'html': True
-		                                                                         }),
+                                                                                 'listValues': taskwork_cell.getFuckadoodle,
+                                                                                 'cellContextMenu': taskwork_cell.ActivityMenu,
+                                                                                 'dataSetter': taskwork_cell.activityCellData,
+                                                                                 'html': True,
+                                                                                 'cellContextMenuArgs': {
+                                                                                     'addNew': False,
+                                                                                     'addNewLabel': 'Add new type...',
+                                                                                     'values':  []
+                                                                                    }}),
+            ('entity_name',         'Seq/Asset',            'str',      False,  {'wordwrap': True,
+                                                                                 'dataSetter': taskwork_cell.taskCellData,
+                                                                                 'html': True
+                                                                                 }),
             ('date',                '',                     'date',     False,  {'html': True,
-		                                                                         'dataSetter': taskwork_cell.dateCellData}),
+                                                                                 'dataSetter': taskwork_cell.dateCellData}),
             ('year',                '',                     'int',      False,  {'hidden': True}),
             ('month',               '',                     'int',      False,  {'hidden': True}),
             ('week',                '',                     'int',      False,  {}),
             ('username',            '',                     'str',      False,  {'textColor': Color2('#FED8B1')}),
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'textColor': Color2('#FFFFE0')}),
-            task_columns.TaskStepColumn(gridConfig=gridConfig),
+            task_columns.TaskStepColumn(),
             #('status',              'Sync Status',          'str',      True,   {'hidden': True}),
             ('sync_status',              'Sync\nStatus',     'str',      True,   {'hidden': True}),
             ('sync_errors',              'Sync\nErrors',     'str',      True,   {'hidden': True}),
@@ -151,104 +154,103 @@ class ColumnConfig(qgrid.columns.ColumnConfig2023):
             ('task.project_id',     'Task\nProject Id',     'int',      False,  self._taskGroup()),
 
 
-		    ('task_taskgroup.id',        'Task Activity\nId',       'str',     False,  self._taskGroup(wordwrap=True)),
-		    ('task_taskgroup.code',      'Task Activity\nCode',       'str',     False,  self._taskGroup(wordwrap=True)),
-            ('task.category_number',
-		                                  'Task Activity\nNumber',      'int',      False,  self._taskGroup()),
-            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id',      'int',      False,  self._taskGroup()),
+            ('task_taskgroup.id',        'Task Activity\nId',         'str',     False,  self._taskGroup(wordwrap=True)),
+            ('task_taskgroup.code',      'Task Activity\nCode',       'str',     False,  self._taskGroup(wordwrap=True)),
+            ('task.category_number',    'Task Activity\nNumber',      'int',     False,  self._taskGroup()),
+            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id',   'int',     False,  self._taskGroup()),
 
 
             ('comment',             '',                           'str',      True,    {}),
-		]
-        self.args = {
+        ]
+		self.args = {
             'gridConfig': gridConfig or {},
             'no_grouping': [],
             'defaultColumnWidths': {
-		        'code': 150,
-		        'comment': 122,
-		        'created_by_str': 56,
-		        'date': 89,
-		        'hours': 57,
-		        'name': 184,
-		        'task': 120,
-				'project.code': 100,
-				'project.brand': 86,
-				'project.department': 73,
-				'project.name': 126,
-				'project.status': 69,
-				'project.type': 117,
-		        'sequence.title': 126,
-		        'step': 71,
-		        'task.code': 175,
-		        'task.usernames': 49,
-		        'taskgroup.category': 80,
-		        'taskgroup.category_number': 35,
-		        'taskgroup.label': 87,
-		        'tw_cached_tg_name': 204,
-		        'thumbnail': 35,
-		        'username': 68
-		        },
+                'code': 150,
+                'comment': 122,
+                'created_by_str': 56,
+                'date': 89,
+                'hours': 57,
+                'name': 184,
+                'task': 120,
+                'project.code': 100,
+                'project.brand': 86,
+                'project.department': 73,
+                'project.name': 126,
+                'project.status': 69,
+                'project.type': 117,
+                'sequence.title': 126,
+                'step': 71,
+                'task.code': 175,
+                'task.usernames': 49,
+                'taskgroup.category': 80,
+                'taskgroup.category_number': 35,
+                'taskgroup.label': 87,
+                'taskgroup_name': 204,
+                'thumbnail': 35,
+                'username': 68
+                },
             'columns_hide': {},
             'tooltips': {}
         }
-        self.do_that_thing()
+		self.do_that_thing()
 
-    def _activityGroup(self, **kwargs):
-        conf = {
+	def _activityGroup(self, **kwargs):
+		conf = {
             'columnGroup': 'Activity',
             'wordwrap': False,
             'textColor': Color2('lightBlue')
         }
-        conf.update(kwargs)
-        return conf
+		conf.update(kwargs)
+		return conf
 
-    def _debugGroup(self, dlg=None, **kwargs):
-        conf = {
+	def _debugGroup(self, dlg=None, **kwargs):
+		conf = {
             'columnGroup': 'Debug',
             'wordwrap': False,
             'hidden': True,
-		    'cellDelegateClass': dlg,
+            'cellDelegateClass': dlg,
             'textColor': Color2('#BAA793')
         }
-        conf.update(kwargs)
-        return conf
+		conf.update(kwargs)
+		return conf
 
-    def _taskGroup(self, **kwargs):
-        conf = {
+	def _taskGroup(self, **kwargs):
+		conf = {
             'columnGroup': 'Task',
             'wordwrap': False,
             'hidden': True,
             'textColor': Color2('#C1E1C1')
         }
-        conf.update(kwargs)
-        return conf
+		conf.update(kwargs)
+		return conf
 
-    def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-        if rowDataX['_metadata']: # TaskWork._metadata
-            meta = json.loads(rowDataX['_metadata'])  # TaskWork._metadata
-            text = '<pre>%s</pre>' % pprint.pformat(meta) # TaskWork._metadata
-            return {
-                 'value': text,
+	def metadata_dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		if rowDataX['_metadata']: # TaskWork._metadata
+			meta = json.loads(rowDataX['_metadata'])  # TaskWork._metadata
+			text = '<pre>%s</pre>' % pprint.pformat(meta) # TaskWork._metadata
+			return {
+                'value': text,
                  'display': text
-        }
-        else:
-            return qgrid.columns.EMPTY_CELL
+            }
+		else:
+			return qgrid.columns.EMPTY_CELL
 
 
 from qshot import qgrid
 
 class CompareColumn(qgrid.columns.Column):
 	_defaults = {
-	    'datatype':   'str',
-	    'html':       True,
-	    'wordwrap':   False,
-	    'editable':   1,
-	    'copyText':   False,
-	    'width':      100,
-	    'showCellTooltip':True,
-	    'columnGroup': 'Compare',
-		'colorRefactor2023': True
-	}
+        'datatype':   'str',
+        'html':       True,
+        'wordwrap':   False,
+        'editable':   1,
+        'copyText':   False,
+        'width':      100,
+        'showCellTooltip':True,
+        'columnGroup': 'Compare',
+        'colorRefactor2023': True
+    }
 
 	def __init__(self, *args, **kwargs):
 		self._separator = unicode(kwargs.pop('separator', '') or '<br>')
@@ -260,19 +262,19 @@ class CompareColumn(qgrid.columns.Column):
 		values = [rowDataX[col] for col in self._columns]
 		if all([v==values[0] for v in values[1:]]):
 			return {
-			    'display':     unicode(values[0]) if values else '',
-			    'value':      ', '.join('%s: %s' % (col, rowDataX[col]) for col in self._columns),
-			    'tooltip': u'<br>'.join(self._columns),
-			    'groupValue': 'Ok',
-			}
+                'display':     unicode(values[0]) if values else '',
+                'value':      ', '.join('%s: %s' % (col, rowDataX[col]) for col in self._columns),
+                'tooltip': u'<br>'.join(self._columns),
+                'groupValue': 'Ok',
+            }
 		else:
 			if colConfigX.datatype=='int':
 				values = map(int, values)
 			return {
-			    'value': tuple(values),
-			    'tooltip': u'<br>'.join(u'%s: <b>%s</b>' % (col, rowDataX[col]) for col in self._columns),
-			    'groupValue': 'Fail',
-			    'display':   u'<font color=%s>%s</font>' % (
-			        self._color, self._separator.join(map(unicode, values))
-			    )
-			}
+                'value': tuple(values),
+                'tooltip': u'<br>'.join(u'%s: <b>%s</b>' % (col, rowDataX[col]) for col in self._columns),
+                'groupValue': 'Fail',
+                'display':   u'<font color=%s>%s</font>' % (
+                    self._color, self._separator.join(map(unicode, values))
+                )
+            }

@@ -140,9 +140,11 @@ if 1:
 			return merge.get_weekview_hours({'fm': 375, 'id': 15}, this_week)
 
 		elif entity_type=='TidsBanken':
-			import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page as fuckyou
-			return fuckyou.doDangDang(filters)
-
+			if filters:
+				import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page as fuckyou
+				return fuckyou.doDangDang(filters)
+			else:
+				return []
 		elif entity_type=='TaskWork':
 			from qshot.apps.qclock.api.taskworks import _fetch_qs_hours
 			twhack = _fetch_qs_hours(qshot_filters=filters, raw_data=True)

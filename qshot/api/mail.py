@@ -3,17 +3,28 @@ from qshot.qsix import basestring
 
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail']
 
-import pprint
-import datetime
+
+if __name__=='__main__':
+	import qshot.api.mail as elektronisk_brev
+	elektronisk_brev.send_mail({
+		'attachments': [{
+			'name': 'Asset thumbnail',
+			'path': 'S:/pipeline/qshot_storage2/thumbnails/pipepath/Asset/12888/thumbnail_320.png'
+			}],
+		'body': 'foo!',
+		'subject': '[QSHOT TEST] poofer',
+		'to': '"BALLE" <jo@qvisten.no>'
+	})
+	import sys
+	sys.exit(1)
+
 import time
-import sys
 import qshot
 import qshot.api.note as api_note
 from qshot import Path
 from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl
 from ._base import resolve
-
 QAPI = True
 if not QAPI:
 	SMTP_SERVER = '10.1.0.1'
