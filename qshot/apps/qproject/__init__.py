@@ -12,7 +12,7 @@ SIMPLE_PAGES = [
 	'UserService',
 	'ProjectCost',
 	'SoftwareAssignment',
-	# unused tidsbaken table/page 'TidsBanken'
+	'TidsBanken'
 ]
 
 ENTITY_TYPES = [
