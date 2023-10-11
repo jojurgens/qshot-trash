@@ -19,7 +19,7 @@ import datetime as dt
 import qshot
 from qshot.api import project as api_project
 from qshot.api.project import validate
-from qshot.core import app_2022
+from qshot.apps.qproject.app import ProjectApp
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore
 
@@ -32,127 +32,11 @@ from qshot import icons2 as qicons
 from qshot.sql.schema import SCHEMA
 from qshot.gui.widgets import value_widgets2
 from qshot.gui.widgets import combo2
-
-##import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
-##from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.qt.qthelpers as qth
 from qshot.lib.helpers import str_safe
 
-##class Ui_Form(Ui_Form):
-##	def setupUi(self, Form):
-##		super(Ui_Form, self).setupUi(Form)
-##
-##		# trying something out:
-##		from qshot.qt.qthelpers import reprWidget
-##		for name, widget in self.__dict__.items():
-##			if hasattr(widget, 'objectName'):
-##				# this doesnt seem to work:
-##				widget.__repr__ = reprWidget #lambda w=widget: reprWidget(w)
-##				widget.__str__ = lambda w=widget: reprWidget(w)
-
-
 if qshot.TYPE_CHECKING:
 	from typing import Any
-
-
-class CreateProjectApp(app_2022.CoreApp):
-	"""
-	Handles the core functionalities for creating a project.
-	"""
-	_validateProject = lambda slf, *x, **xx: slf.validate(*x, **xx)
-
-	def validate(self, values, mode, validate_name=None, validate_code=None, assert_unique=None, ):
-		"""Returns list of existing projects with similar name or code"""
-		values2 = {
-			k: v for k, v in values.items() if k in [
-				'brand', 'code', 'department', 'fps', 'name', 'path_root', 'path_unc',
-				'project_type', 'resolution', 'status', 'technique', 'year'
-			]}
-		validator = validate.ValidateProject(values2, lazy=True)
-		validator.validate(
-			validate_code  = mode == 'create' if validate_code is None else validate_code,
-			validate_name  = mode == 'create' if assert_unique is None else assert_unique,
-			assert_unique  = mode == 'create' if validate_name is None else validate_name
-		)
-		return validator
-
-	def check_similar_names(self, name='', code=''):
-		"""Validates the project values using `qshot.api.project.validate`"""
-		return validate.check_similar_names(name, code)
-
-	def _get_code(self, name):
-		"""Generates a code for the project based on the name."""
-		return str_safe(name).lower()
-
-	def _get_projectdir(self, project_type='', brand='', year=None, code='', unc=False, **swallow):
-		"""
-		Generates the directory path for the project based on various criteria.
-		"""
-
-		# Define the directory template based on project type
-		if project_type in ('Feature Film', 'Short Film'):
-			template = (
-			    u'//storage.qvisten.no/film/{code}/feature'
-			    if unc
-			    else u'N:/{code}/feature'
-			)
-		else:
-			template = (
-			    u'//storage.qvisten.no/reklamefilm/{brand}/{year}_{code}'
-			    if unc
-			    else u'Q:/{brand}/{year}_{code}'
-			)
-
-		# Return the formatted directory path
-		return template.format(
-		    project_type = project_type or '{project_type}',
-		    brand = str_safe(brand).lower() if brand else '{brand}',
-		    year = year or '{year}',
-		    code = code or '{code}',
-		)
-
-	def save(self, data):
-		"""Creates a new project or updates an existing one."""
-		data = data.copy()
-		if 'id' in data and data['id'] == 0:
-			data.pop('id')
-		thumbnail = data.pop('thumbnail_path', '')
-		if self.window:
-			try:
-				project = api_project.create_project(
-					assert_unique=False, return_type='dict', **data
-				)
-			except Exception as err:
-				from qshot.lib.qdebug.widgets import showTracebackDialog
-				showTracebackDialog(self.window, err, exec_=True)
-		else:
-			project = api_project.create_project(return_type='dict', **data)
-		if thumbnail:
-			from qshot.thumbnail.create_thumbnail import create
-			create(project, source=thumbnail)
-		return project
-
-
-class _ProjectForm(entity_form.Form):
-
-	def buildForm(self, parent):
-		pass
-	def parent(self):
-		pass
-	def objectName(self):
-		pass
-	def loadForm(self, rows, **xx):
-		pass
-	def clearForm(self):
-		pass
-	def saveForm(self, values=None):
-		pass
-	# show isVisible width height objectName content
-	def populateWidgets(self):
-		pass
-	def droppedThumbnail(self, widget, filepath):
-		pass
-
 
 class CreateProjectWidget(entity_form.FormWidget):
 	"""
@@ -163,12 +47,12 @@ class CreateProjectWidget(entity_form.FormWidget):
 	editedProject = QtCore.Signal(object)
 
 	def __init__(self, parent, app, build=True, mode='',  **kwargs):
-		# type: (QtGui.QWidget, CreateProjectApp, bool, str, Any) -> None
+		# type: (QtGui.QWidget, ProjectApp, bool, str, Any) -> None
 		qg.QFrame.__init__(self, parent)
 		if qshot.DEBUGMODE:
 			self.DICT = self.__dict__
 
-		self.app = app # type: CreateProjectApp
+		self.app = app # type: ProjectApp
 		self.createMode = mode=='create'
 		self.editMode = mode=='edit'
 
@@ -259,6 +143,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.randomButton.clicked.connect(self.fillRandom)
 		self.ui.clearButton.clicked.connect(self.clear)
 		self.ui.defaultsButton.clicked.connect(self.setDefaults)
+		self.ui.resetButton.clicked.connect(self.revert)
 
 		self.ui.buttonBox.accepted.connect(self.save)
 		self.ui.thumbnailButton.receivedDrop.connect(self.droppedThumbnail)
@@ -586,7 +471,7 @@ def dialog_factory(parent = None,
 	if not parent:
 		qapp = qw.QApplication.instance() or qw.QApplication([])
 
-	app = CreateProjectApp(
+	app = ProjectApp(
 		report_exceptions = report_exceptions,
 		attach_errorlogger = attach_errorlogger,
 		running_gui = True
