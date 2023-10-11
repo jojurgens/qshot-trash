@@ -84,16 +84,27 @@ class CreateProjectWidget(entity_form.FormWidget):
 		"""Save the form data and notify the user."""
 		data = self._getFormWidgetValues(
 			force = self.createMode,  # Retrieve all values, ignoring any comparisons to self._initialValues
-			changed = self.editedMode # Only get values that differ from self._initialValues
+			changed = self.editMode # Only get values that differ from self._initialValues
 		)
+		if self.editMode:
+			data['id'] = self.ui.w_id.value()
+			if not data['id']:
+				QtGui.QMessageBox.critical(
+					self, 'Oh no, this has wrongness', 'Qshot database id missing.'
+		)
+			self.app.update(data)
+			self._initialValues.update(data)
+			#QtGui.QMessageBox.information(self, 'Happy Happy', 'Updated Project')
+			self.showPopupMessage('Updated project')
+			self.editedProject.emit(data)
+			self.highlightChanged(None)
+		else:
 		project = self.app.save(data)
-		if self.createMode:
 			QtGui.QMessageBox.information(
 			    self, 'PartyTime',
 			    ('Created Project.\nYou may need to restart Qshot before it '
 			     'shows up in menus and stuff like that.')
 			)
-		else:QtGui.QMessageBox.information(self, 'Happy Happy', 'Updated Project')
 
 		self.ui.buttonBox.setEnabled(False)
 		self.ui.w_id.setValue(project['id'])
@@ -104,8 +115,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 				from qshot.gui.main import CreateEntityDialogs
 				CreateEntityDialogs.entitiesCreated
 			self.createdProject.emit(project)
-		else:
-			self.editedProject.emit(data)
+			qth.setValue(self.ui.w_id, project['id'])
+			self.setMode('edit')
+			self._initialValues = project
 
 	def build(self, *x):
 		"""Constructs the GUI layout and initializes components."""
@@ -244,6 +256,12 @@ class CreateProjectWidget(entity_form.FormWidget):
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.currentIndexChanged.connect(lambda *x: self.formChanged(widget))
 
+	def _getFormWidgetValues(self, changed=False, changedDetailed=False,
+							 force=False, schemaShitOnly=False, secret=''):
+		args = {k: v for k, v in locals().copy().items() if k!='self'}
+		# [k for k in self.values(force=True, schemaShitOnly=False) if k not in self.values(force=True, schemaShitOnly=True)]
+		return self.values(**args)
+
 	def formChanged(self, widget):
 		"""Callback when form values change. Calls `validate()`"""
 		if QtGui.QApplication.instance().signalsBlocked() or widget.signalsBlocked():
@@ -370,6 +388,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 	def revert(self):
 		if self.editMode:
 			self.populate(self._initialValues)
+			self.highlightChanged()
 
 	def setDefaults(self):
 		with qshot.qt.BlockAppSignals():

@@ -118,3 +118,19 @@ class ProjectApp(app_2022.CoreApp):
 			from qshot.thumbnail.create_thumbnail import create
 			create(project, source=thumbnail)
 		return project
+	def update(self, data):
+		from qshot.api.update import batch_update
+		projectcode = data.pop('code', 'some project')
+		batch_update(
+			'Project', [data],
+			activity={
+				'group': 'create_project_app',
+				'entity_code': projectcode,
+				'projectname': projectcode,
+				'text': 'Updated  %s' % ', '.join([
+					k for k in data if k not in ('id', 'entity_type')
+					]),
+				'project_id': data['id'],
+			},
+			commit_for_real=True,
+		)
