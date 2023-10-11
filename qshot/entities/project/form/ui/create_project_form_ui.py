@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(809, 773)
+		Form.resize(827, 724)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -40,6 +40,7 @@ class Ui_Form(object):
 
 		self.groupBox_2 = QtGui.QGroupBox(self.frame)
 		self.groupBox_2.setMinimumSize(QtCore.QSize(0, 10))
+		self.groupBox_2.setMaximumSize(QtCore.QSize(16777215, 500))
 		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
 		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox_2)
@@ -583,29 +584,33 @@ class Ui_Form(object):
 		self.verticalLayout.addItem(spacerItem2)
 		self.horizontalLayout.addWidget(self.groupBox_2)
 
-		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setSpacing(12)
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+		self.frame_2 = QtGui.QFrame(self.frame)
+		self.frame_2.setMinimumSize(QtCore.QSize(320, 500))
+		self.frame_2.setMaximumSize(QtCore.QSize(320, 500))
+		self.frame_2.setFrameShape(QtGui.QFrame.StyledPanel)
+		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_2.setObjectName(_fromUtf8("frame_2"))
 
-		spacerItem3 = QtGui.QSpacerItem(6, 6, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_4.addItem(spacerItem3)
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.frame_2)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		self.modeCreate = QtGui.QRadioButton(self.frame)
+		self.modeCreate = QtGui.QRadioButton(self.frame_2)
 		self.modeCreate.setObjectName(_fromUtf8("modeCreate"))
 		self.horizontalLayout_6.addWidget(self.modeCreate)
 
-		self.modeEdit = QtGui.QRadioButton(self.frame)
+		self.modeEdit = QtGui.QRadioButton(self.frame_2)
 		self.modeEdit.setObjectName(_fromUtf8("modeEdit"))
 		self.horizontalLayout_6.addWidget(self.modeEdit)
 
-		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem4)
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem3)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_6)
 
-		self.thumbnailButton = ThumbnailButton(self.frame)
+		self.thumbnailButton = ThumbnailButton(self.frame_2)
+		self.thumbnailButton.setMinimumSize(QtCore.QSize(290, 163))
 		self.thumbnailButton.setMaximumSize(QtCore.QSize(290, 163))
 		self.thumbnailButton.setFocusPolicy(QtCore.Qt.NoFocus)
 
@@ -620,7 +625,7 @@ class Ui_Form(object):
 		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
 		self.verticalLayout_4.addWidget(self.thumbnailButton)
 
-		self.groupBox = QtGui.QGroupBox(self.frame)
+		self.groupBox = QtGui.QGroupBox(self.frame_2)
 		self.groupBox.setMinimumSize(QtCore.QSize(0, 149))
 		self.groupBox.setMaximumSize(QtCore.QSize(16777215, 149))
 		self.groupBox.setObjectName(_fromUtf8("groupBox"))
@@ -776,7 +781,7 @@ class Ui_Form(object):
 		self.verticalLayout_5.addLayout(self.horizontalLayout_28)
 		self.verticalLayout_4.addWidget(self.groupBox)
 
-		self.toolBox = QtGui.QGroupBox(self.frame)
+		self.toolBox = QtGui.QGroupBox(self.frame_2)
 		self.toolBox.setEnabled(True)
 		self.toolBox.setMinimumSize(QtCore.QSize(300, 120))
 		self.toolBox.setMaximumSize(QtCore.QSize(16777215, 120))
@@ -827,7 +832,7 @@ class Ui_Form(object):
 		self.horizontalLayout_19.addWidget(self.checkBox_3)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_19)
 		self.verticalLayout_4.addWidget(self.toolBox)
-		self.horizontalLayout.addLayout(self.verticalLayout_4)
+		self.horizontalLayout.addWidget(self.frame_2)
 		self.verticalLayout_2.addWidget(self.frame)
 
 		self.formAreaLayout = QtGui.QVBoxLayout()
@@ -843,15 +848,15 @@ class Ui_Form(object):
 		self.verticalLayout_19 = QtGui.QVBoxLayout(self.groupBox_5)
 		self.verticalLayout_19.setObjectName(_fromUtf8("verticalLayout_19"))
 
-		self.hasServerFolderCheckBox = QtGui.QCheckBox(self.groupBox_5)
-		self.hasServerFolderCheckBox.setObjectName(_fromUtf8("hasServerFolderCheckBox"))
-		self.verticalLayout_19.addWidget(self.hasServerFolderCheckBox)
+		self.w_has_server_folder = QtGui.QCheckBox(self.groupBox_5)
+		self.w_has_server_folder.setObjectName(_fromUtf8("w_has_server_folder"))
+		self.verticalLayout_19.addWidget(self.w_has_server_folder)
 
 		self.horizontalLayout_33 = QtGui.QHBoxLayout()
 		self.horizontalLayout_33.setObjectName(_fromUtf8("horizontalLayout_33"))
 
 		self.l_path_root = QtGui.QLabel(self.groupBox_5)
-		self.l_path_root.setEnabled(True)
+		self.l_path_root.setEnabled(False)
 		self.l_path_root.setMinimumSize(QtCore.QSize(68, 0))
 
 		font = QtGui.QFont()
@@ -863,7 +868,7 @@ class Ui_Form(object):
 		self.horizontalLayout_33.addWidget(self.l_path_root)
 
 		self.w_path_root = SmartLineEdit(self.groupBox_5)
-		self.w_path_root.setEnabled(True)
+		self.w_path_root.setEnabled(False)
 		self.w_path_root.setMinimumSize(QtCore.QSize(0, 25))
 
 		font = QtGui.QFont()
@@ -895,7 +900,7 @@ class Ui_Form(object):
 		self.horizontalLayout_34.setObjectName(_fromUtf8("horizontalLayout_34"))
 
 		self.l_projectunc = QtGui.QLabel(self.groupBox_5)
-		self.l_projectunc.setEnabled(True)
+		self.l_projectunc.setEnabled(False)
 		self.l_projectunc.setMinimumSize(QtCore.QSize(68, 0))
 
 		font = QtGui.QFont()
@@ -907,7 +912,7 @@ class Ui_Form(object):
 		self.horizontalLayout_34.addWidget(self.l_projectunc)
 
 		self.w_path_unc = SmartLineEdit(self.groupBox_5)
-		self.w_path_unc.setEnabled(True)
+		self.w_path_unc.setEnabled(False)
 		self.w_path_unc.setMinimumSize(QtCore.QSize(0, 25))
 
 		font = QtGui.QFont()
@@ -937,15 +942,15 @@ class Ui_Form(object):
 		self.formAreaLayout.addWidget(self.groupBox_5)
 		self.verticalLayout_2.addLayout(self.formAreaLayout)
 
-		self.label = QtGui.QLabel(Form)
+		self.messagesLabel = QtGui.QLabel(Form)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		font.setBold(True)
 		font.setWeight(75)
-		self.label.setFont(font)
-		self.label.setObjectName(_fromUtf8("label"))
-		self.verticalLayout_2.addWidget(self.label)
+		self.messagesLabel.setFont(font)
+		self.messagesLabel.setObjectName(_fromUtf8("messagesLabel"))
+		self.verticalLayout_2.addWidget(self.messagesLabel)
 
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
 
@@ -960,8 +965,8 @@ class Ui_Form(object):
 		self.buttonsLayout = QtGui.QHBoxLayout()
 		self.buttonsLayout.setObjectName(_fromUtf8("buttonsLayout"))
 
-		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.buttonsLayout.addItem(spacerItem5)
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.buttonsLayout.addItem(spacerItem4)
 
 		self.randomButton = QtGui.QPushButton(Form)
 		self.randomButton.setObjectName(_fromUtf8("randomButton"))
@@ -1009,10 +1014,10 @@ class Ui_Form(object):
 		self.w_year.setCurrentIndex(-1)
 		self.w_resolution.setCurrentIndex(-1)
 		self.w_fps.setCurrentIndex(-1)
-		QtCore.QObject.connect(self.hasServerFolderCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_path_root.setEnabled)
-		QtCore.QObject.connect(self.hasServerFolderCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_projectunc.setEnabled)
-		QtCore.QObject.connect(self.hasServerFolderCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_unc.setEnabled)
-		QtCore.QObject.connect(self.hasServerFolderCheckBox, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_root.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_path_root.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_projectunc.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_unc.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_root.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.w_name, self.w_code)
 		Form.setTabOrder(self.w_code, self.w_brand)
@@ -1024,8 +1029,8 @@ class Ui_Form(object):
 		Form.setTabOrder(self.w_status, self.w_technique)
 		Form.setTabOrder(self.w_technique, self.w_tag_str)
 		Form.setTabOrder(self.w_tag_str, self.w_description)
-		Form.setTabOrder(self.w_description, self.hasServerFolderCheckBox)
-		Form.setTabOrder(self.hasServerFolderCheckBox, self.w_path_root)
+		Form.setTabOrder(self.w_description, self.w_has_server_folder)
+		Form.setTabOrder(self.w_has_server_folder, self.w_path_root)
 		Form.setTabOrder(self.w_path_root, self.w_path_unc)
 		Form.setTabOrder(self.w_path_unc, self.w_resolution)
 		Form.setTabOrder(self.w_resolution, self.w_fps)
@@ -1085,7 +1090,7 @@ class Ui_Form(object):
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
 		self.thumbnailButton.setText(_translate("Form", "drop thumbnail here", None))
 		self.groupBox.setTitle(_translate("Form", "Tech", None))
-		self.resolutionLabel.setText(_translate("Form", "&Resolution", None))
+		self.resolutionLabel.setText(_translate("Form", "Resol&ution", None))
 		self.w_resolution.setProperty("populateCallable", _translate("Form", "qshot.config.projects.resolutions", None))
 		self.w_resolution.setProperty("defaultValue", _translate("Form", "1920x1080", None))
 		self.fPSLabel.setText(_translate("Form", "&FPS", None))
@@ -1107,14 +1112,14 @@ class Ui_Form(object):
 		self.pushButton_3.setText(_translate("Form", "Tell People", None))
 		self.checkBox_3.setText(_translate("Form", "Mail sent", None))
 		self.groupBox_5.setTitle(_translate("Form", "Paths", None))
-		self.hasServerFolderCheckBox.setText(_translate("Form", "Has Server Folder", None))
+		self.w_has_server_folder.setText(_translate("Form", "Has Server Folder", None))
 		self.l_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_path_root.setText(_translate("Form", "Pr&ojectDir", None))
 		self.w_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_projectunc.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_projectunc.setText(_translate("Form", "Project&UNC", None))
 		self.w_path_unc.setWhatsThis(_translate("Form", "single_entity_save", None))
-		self.label.setText(_translate("Form", "Messages", None))
+		self.messagesLabel.setText(_translate("Form", "Messages", None))
 		self.randomButton.setText(_translate("Form", "Random", None))
 		self.defaultsButton.setText(_translate("Form", "Defaults", None))
 		self.resetButton.setText(_translate("Form", "Reset", None))

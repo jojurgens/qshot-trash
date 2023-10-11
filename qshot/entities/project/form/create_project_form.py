@@ -173,7 +173,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		}
 
 		self.gui.warnCode.hide()
-		self.gui.hasServerFolderCheckBox.hide
+		self.ui.plainTextEdit.hide()
 
 		self.ui.modeCreate.setChecked(self.createMode)
 		self.ui.modeEdit.setChecked(self.editMode)
@@ -255,6 +255,13 @@ class CreateProjectWidget(entity_form.FormWidget):
 				widget.formValueChanged.connect(lambda *x: self.formChanged(widget))
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.currentIndexChanged.connect(lambda *x: self.formChanged(widget))
+
+		self.ui.w_has_server_folder.clicked.connect(
+			lambda *x: self.formChanged(self.ui.w_has_server_folder)
+		)
+		self.ui.w_tb.valueChanged.connect(
+			lambda *x: self.formChanged(self.ui.w_has_server_folder)
+		)
 
 	def _getFormWidgetValues(self, changed=False, changedDetailed=False,
 							 force=False, schemaShitOnly=False, secret=''):
