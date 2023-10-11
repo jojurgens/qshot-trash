@@ -136,8 +136,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 							  #self.userTasksButton,
 							  #self.copyButton
 			                  ]
-			if qshot.DEV2022:
+			if SHOW_DEBUGPANEL:
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
+
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
 

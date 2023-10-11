@@ -45,7 +45,7 @@ PAGES = {
 		'SmLightSetup',
 		'Work',
 		'Skattefunn',
-		# unused tidsbaken table/page 'TIdsBanken'
+		'TidsBanken'
 		],
 	'autoSwitchProject': [
 		'Task',

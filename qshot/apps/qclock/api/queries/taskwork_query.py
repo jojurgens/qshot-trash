@@ -122,6 +122,9 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		else:
 			row['stupidError'] = ''
 
+		row['entity_name'] = row['asset.code'] or row['sequence.code'] or ''
+
+
 		row['match_project_id'] = row['project.id'] == row['taskgroup.project_id'] == row['task.project_id']
 		row['match_nfi_category'] = row['taskgroup.category_number'] == row['task.category_number']
 		row['match_number'] = row['taskgroup.number'] == row['task.number']

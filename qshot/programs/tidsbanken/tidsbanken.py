@@ -128,20 +128,20 @@ class TidsLogg(Ansatt):
 def hent_alle_forpulte_data():
 	import time
 	tm = time.time()
-	with open(r'C:\Users\jo\Downloads\tidsbanken-employees.json', 'r') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-employees.json', 'r') as f:
 		_ansatte = list(map(Ansatt, json.load(f)))
 		ansatte = {ans.Ansattnummer: ans for ans in _ansatte}
 		assert len(_ansatte) == len(ansatte)
 
-	with open(r'C:\Users\jo\Downloads\tidsbanken-aktiviteter.json', 'r') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-aktiviteter.json', 'r') as f:
 		_aktiviteter = list(map(Aktivitet, json.load(f)))
 		aktiviteter = {akt.JobbNr: akt for akt in _aktiviteter}
 		assert len(_aktiviteter) == len(aktiviteter)
 
-	with open(r'C:\Users\jo\Downloads\tidsbanken2.json', 'r') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken2.json', 'r') as f:
 		tidslogger = list(map(TidsLogg, json.load(f)))
 
-##	with open(r'C:\Users\jo\Downloads\prosjekter.json', 'r') as f:
+##	with open(r'S:\Schedule\qshot\tidsbanken_csv\prosjekter.json', 'r') as f:
 ##		prosjekter = list(map(Prosjekt, json.load(f)))
 
 

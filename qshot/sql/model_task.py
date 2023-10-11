@@ -86,7 +86,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 		'docstrings': {
 		   'category':       'NFI category',
 		   'category_label': 'Readable NFI category',
-		   'code':           'Original NFI code',
+           'code':           'NFI code',
 		   'label':          'Readable NFI code',
 		   'number':         'NFI number',
 		   'fm':             'Qore database id',
@@ -119,9 +119,9 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 	def __repr__(self, columns=None):
-		return u"{cls}(code='{code}', category={category), id={id}, fm={fm})".format(
-			cls=self.__class__.__name__, **self.__dict__
-		)
+		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
+	        self.__class__.__name__, self.code, self.category, self.number, self.id
+	    )
 	__str__ = __repr__
 
 
@@ -201,6 +201,7 @@ class TaskGroup(EntityBase,
 	updated_at       = _column('updated_at',       sq.DateTime)        # type: dt.datetime  # type: ignore
 	order            = _column('order',            sq.Integer)         # type: int   # type: ignore
 	billable         = _column('billable',         sq.Integer)         # type: int   # type: ignore
+
 	errors           = _column('errors',           sq.String(2222))    # type: str   # type: ignore
 	comment          = _column('comment',          sq.String(2222))    # type: str   # type: ignore
 	#category_override=_column('category_override',sq.Boolean)         # type: bool  # type: ignore
@@ -224,34 +225,6 @@ class TaskGroup(EntityBase,
 		    )
 		)
 	__str__ = __repr__
-
-	"""
-	@sq.orm.validates('category')
-	def _validate_category(self, key, value):
-		if not self.id:
-			# record not created yet
-			return value
-		if value in (None, '') or value == self.taskgroupdefault.category:
-			self.category_override = False
-			self.custom1 = 'reset_category' if self.category != '' else ''
-		else:
-			self.category_override = True
-			self.custom1 = 'override_category'
-		return value
-
-	@sq.orm.validates('label')
-	def _validate_label(self, key, value):
-		if not self.id:
-			# record not created yet
-			return value
-		if value in (None, '') or value == self.taskgroupdefault.label:
-			self.label_override = False
-			self.custom2 = 'reset_label' if self.label != '' else ''
-		else:
-			self.label_override = True
-			self.custom2 = 'override_label'
-		return value
-	"""
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
 
@@ -610,7 +583,7 @@ sqh.setup_one_to_many(Task, TaskWork, backref='taskwork')      # sets task, task
 sqh.setup_one_to_many(User, TaskWork, backref='taskwork')      # sets user, user_id
 
 
-# unused tidsbaken table/page 
+# unused tidsbaken table/page
 """
 class TidsBanken(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBanken'

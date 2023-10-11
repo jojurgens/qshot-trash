@@ -35,46 +35,44 @@ def remove_empty_keys(list_of_dicts, extra_keys=None):
 			d.pop(k, None)
 
 	return list_of_dicts
-##data = {
-##    "Tm_Stemple_inn": "2023-08-30T06:00:00",
-##	"Tm_Stemple_ut": "2023-08-30T07:00:00",
-##	"Tm_Virk_inn": "2023-08-30T06:00:00",
-##	"Tm_Virk_ut": "2023-08-30T07:00:00",
-##}
-##
-##timedeltas = get_timedelta(data)
-##print(timedeltas)
+
 
 def save_projects():
 	projects = dritten.getProjects()
 	projects = [x for x in json.loads(projects)]
-	with open(r'C:\Users\jo\Downloads\tidsbanken-prosjekter.json', 'w') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-prosjekter.json', 'w') as f:
 		json.dump(projects, f, indent=4, sort_keys=True)
 
 def save_employees():
 	employees = dritten.getEmployees()
 	employees = [empl for empl in json.loads(employees)]
-	with open(r'C:\Users\jo\Downloads\tidsbanken-employees.json', 'w') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-employees.json', 'w') as f:
 		json.dump(employees, f, indent=4, sort_keys=True)
 
 def save_activities():
 	_activities = [x for x in json.loads(dritten.getProjectsActivites())]
-	with open(r'C:\Users\jo\Downloads\tidsbanken-aktiviteter.json', 'w') as f:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-aktiviteter.json', 'w') as f:
 		json.dump(_activities, f, indent=4, sort_keys=True)
 
 
 def save_timelogs():
-	with open(r'C:\Users\jo\Downloads\tidsbanken.json', 'r') as f:
-		timelogs = json.loasasdasdad(f)
+	_timelister = [x for x in json.loads(dritten.getProjectsHours())]
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken.json', 'r') as f:
+		timelogs = [x for x in json.loads(dritten.getProjectsActivites())]
 	for tml in timelogs:
 		hours = get_timedelta(tml)
 		tml.update(hours)
 
 		# remove data from timelogs
 		timelogs_reduced = remove_empty_keys(timelogs, ['TidsBankenMelding'])
-		with open(r'C:\Users\jo\Downloads\tidsbanken2.json', 'w') as f:
+		with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken2.json', 'w') as f:
 			json.dump(timelogs_reduced, f, indent=4, sort_keys=True)
 
+if __name__=='__main__':
+	save_projects()
+	save_employees()
+	save_activities()
+	save_timelogs()
 
 """
 
@@ -82,10 +80,10 @@ def save_timelogs():
 
 
 
-with open(r'C:\Users\jo\Downloads\tidsbanken.json', 'r') as f:
+with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken.json', 'r') as f:
 	timelogs = json.load(f)
 
-with open(r'C:\Users\jo\Downloads\tidsbanken-employees.json', 'r') as f:
+with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken-employees.json', 'r') as f:
 	employees = json.load(f)
 	employee_dict = {x['Ansattnummer']: x for x in employees}
 
@@ -152,7 +150,7 @@ json
 ##	#getProjectsHours("?$filter=Dato gt 2023-01-31 and Dato lt 2016-02-02")
 ##	getProjectsHours("?$filter{_}eq{_}Ansattnummer{_}%1".format(_='%20lt', ))
 ##)]
-##with open(r'C:\Users\jo\Downloads\tidsbanken.json', 'w') as f:
+##with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken.json', 'w') as f:
 ##	json.dump(_hours, f, indent=4, sort_keys=True)
 ##json.dumps(_hours)
 ##HOURS = {int(x['id']): x for x in _activities}

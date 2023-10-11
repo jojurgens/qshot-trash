@@ -100,6 +100,25 @@ def getProjectsHours():
 	#data['$Select'] = 'tm_stemple_inn,tm_stemple_ut,tm_virk_inn,tm_virk_ut'
 
 	url = '%s/Timelister/Finn' % base_url
+	from urllib import quote
+
+	"""
+	https://api.tidsbanken.net/dok/Dok/Generelt
+
+	http://api.tidsbanken.net/dev/Timelister/Finn?$filter=Dato gt datetime('2016-01-31') and Dato lt datetime('2016-03-01')
+	http://api.tidsbanken.net/dev/Timelister/Finn?$filter=Dato gt datetime('2023-01-01') and Dato lt datetime('2023-01-01')
+	"""
+
+	#url += "?$filter=" + quote("Dato eq datetime('2023-01-01')") # )# and Dato lt datetime('2023-01-03')"))
+	#url += ( "?$filter=" + quote("Dato gt 2023-01-01 and Dato lt 2023-01-02"))
+	#print(url)
+
+	#http://api.tidsbanken.net/dev/Timelister/Finn?Dato__gt=2016-01-31&Dato__lt=2016-03-01
+	#htpp://api.qvisten.no/qshot/v1/find
+	#POST PARAMS = [['Dato', 'gt', '2016-01-31'], ['Dato', 'lt', '2016-01-31']]
+	#eller [['Dato', 'larger', '2016-01-31'], ['Dato', 'smaller', '2016-01-31']]
+
+
 	r = restFactory(url, data)
 
 	# extracting data in json format
