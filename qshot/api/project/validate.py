@@ -10,6 +10,7 @@ class ValidateProject(object):
 		self.values = values
 		self.errors = {}
 		self.warnings = []
+		self.minor_problems = []
 		self.valid = None
 		self.text = ''
 		if not lazy:
@@ -39,11 +40,14 @@ class ValidateProject(object):
 			('errors', self.errors),
 			('messages', {'foo': self.warnings})):
 			if entries:
-				text.append('\n%s' % key.upper())
+				#text.append('\n%s' % key.upper())
 				for column in sorted(entries.keys()):
 					column_messages = entries[column]
 					text.extend(column_messages)
+		#if text[0] == '\nMESSAGES':
+		#	text.pop(0) # not sure where this is from
 		self.text = '\n'.join(text)
+
 
 	def _add_error(self, key, message):
 		self.errors.setdefault(key, [])
@@ -73,7 +77,7 @@ class ValidateProject(object):
 		"""
 		Project `name` is the readable version, and can have any types of
 		letters, spaces etc - unlike code, which has much stricter rules.
-		We generally use `code` for the nbame of the prioject root folder.
+		We generally use `code` for the name of the project root folder.
 		"""
 		# FixMe: Possibly warn about excessive project name length
 		if not self.values['name']:
@@ -94,47 +98,70 @@ class ValidateProject(object):
 
 	def validate_brand(self):
 		"""Brand is required, unnless the project is a feature or short"""
-		if not self._branding_is_for_cattle() and not self.values['brand']:
-				self._add_error('brand', "Missing required value 'Brand'.")
+		if self._requires_brand() and not self.values['brand']:
+			self._add_error('brand', "Missing required value 'Brand'.")
 
-	def validate_fps(self):
-		if (self.values['project_type'] in qshot.config.projects.HAS_FOOTAGE
-			and not self.values['fps']):
-			self.warnings.append("Missing required value 'Fps'.")
+	def validate_fps(self, key='fps'):
+		if not self.values[key] and (
+			self.values['project_type'] in qshot.config.projects.HAS_FOOTAGE
+			or self.values['technique']
+			in ('3d', '2d Digital', '2d Hand Drawn', 'Stop Motion')
+		):
+			self.minor_problems.append(key)
 
 	def validate_resolution(self):
-		if (self.values['project_type'] in qshot.config.projects.HAS_FOOTAGE
-			and not self.values['resolution']):
-			self._add_error('brand', "Missing required value 'Fps'.")
+		self.validate_fps('resolution')
 
 	def validate_others(self):
-		not_so_important = [
-		    k for k, v in self.values.items()
-		    if k not in ('code', 'name', 'year', 'department', 'agency', 'campaign')
-		]
-		if self._branding_is_for_cattle():
-			not_so_important.append('brand')
+		if not self.values['project_type']:
+			self._add_error('year', "Missing required value 'Project Type'")
+		if not self.values['status']:
+			self._add_error('status', "Missing required value 'Status'")
 
-		missing = []
-		for k in not_so_important:
-			if self.values[k] in (None, ''):
-				if k == 'tb':
-					missing.append('24/7 id')
-				else:
-					missing.append(k)
-		if missing:
+		#for k in ('status', ):
+		#	self.minor_problems.append(k)
+
+		if not self.values['tb']:
 			self.warnings.append(
-			    'Missing values for %s.\nThese can be set later, but you will'
-			    ' not be allowed to start the project until this has been done.'
-			    % ', '.join(missing)
+			    'Missing 24/7 id. Hours will not sync to Tidsbanken until 24/7 id has been set'
 			)
-			if '24/7 id' in missing:
-				self.warnings.append(
-				    'Hours will not sync to Tidsnbanken until 24/7 id has been set'
+		if self.minor_problems:
+			single = len(self.minor_problems)==1
+			self.warnings.append(
+			    'Missing values for {missing}. {this_these} can be set later,'
+			    ' but in some cases, you will not be allowed to start the project until'
+			    ' {it_this} has been done.'.format(
+			        missing = ', '.join(self.minor_problems),
+			        this_these = 'This ' if single else 'These',
+					it_this = 'it' if single else 'this'
 				)
+			)
 
-	def _branding_is_for_cattle(self):
-		return self.values['project_type'] in ('Feature Film', 'Short Film')
+
+##		missing = []
+##		for k in []:
+##			if self.values[k] in (None, ''):
+##				if k == 'tb':
+##					missing.append('24/7 id')
+##				else:
+##					missing.append(k)
+##		if missing:
+##			self.warnings.append(
+##			    'Missing values for %s.\nThese can be set later, but you will'
+##			    ' not be allowed to start the project until this has been done.'
+##			    % ', '.join(missing)
+##			)
+##			if '24/7 id' in missing:
+##				self.warnings.append(
+##				    'Hours will not sync to Tidsnbanken until 24/7 id has been set'
+##				)
+
+	def _requires_brand(self):
+		if (self.values['project_type'] in ('Feature Film', 'Short Film')
+			or not self.values['has_server_folder']):
+			return False
+		else:
+			return True
 
 
 

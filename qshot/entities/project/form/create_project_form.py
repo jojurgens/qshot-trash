@@ -274,8 +274,9 @@ class CreateProjectWidget(entity_form.FormWidget):
 		if QtGui.QApplication.instance().signalsBlocked() or widget.signalsBlocked():
 			return
 		values = self._getFormWidgetValues(force=True)
+
 		if values:
-			self._validateProjectForm(values)
+			self.validate(values)
 		if self.editMode:
 			changedValues = self._getFormWidgetValues(changed=True)
 			import pprint
@@ -312,10 +313,12 @@ class CreateProjectWidget(entity_form.FormWidget):
 		qth.setValue2(self.ui.w_path_root, projectdir)
 		qth.setValue2(self.ui.w_path_unc, uncpath)
 
-	_validateProjectForm = lambda slf, *x, **xx: slf.validate(*x, **xx)
+	#validate = lambda slf, *x, **xx: slf.validate(*x, **xx)
 	def validate(self, values): # move up
 		"""Validate the form data, normally using `qshot.api.project.validate`."""
-		validated = self.app._validateProject(values, 'edit' if self.editMode else 'create')
+		validated = self.app.validate(
+			values, mode='edit' if self.editMode else 'create'
+		)
 		self._clearValidationMessages()
 		for column, messages in validated.errors.items():
 			self._validationIcons[column].setError('\n'.join(messages))
@@ -351,7 +354,10 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 		# Set text in dialog
 		if validated.text:
+			self.ui.plainTextEdit.show()
 			self.ui.plainTextEdit.setPlainText(validated.text)
+		else:
+			self.ui.plainTextEdit.hide()
 
 		if self.createMode:
 			self.ui.buttonBox.setEnabled(validated.valid or False)
@@ -406,7 +412,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 			qth.setValue(self.ui.w_status, 'Pitch')
 			qth.setValue(self.ui.w_resolution, '1920x1080')
 			qth.setValue(self.ui.w_fps, '25')
-		self._validateProjectForm(self._getFormWidgetValues(force=True))
+		self.validate(self._getFormWidgetValues(force=True))
 
 	def fillRandom(self):
 		print('-'*100)
@@ -420,13 +426,15 @@ class CreateProjectWidget(entity_form.FormWidget):
 
 			for w in self.ui.__dict__.values(): # type: QtGui.QComboBox
 				if isinstance(w, QtGui.QComboBox):
-					w = w # type: QtGui.QComboBox
-					idx = randint(1, w.model().rowCount())
-					print(w.objectName(), w.model().rowCount(), idx)
+					w = w # type: QtGui.QComboBox # type: ignore
+					#idx = randint(1, w.model().rowCount())
+					#print(w.objectName(), w.model().rowCount(), idx)
 					w.setCurrentIndex(randint(1, w.model().rowCount()-1))
-		self._validateProjectForm(self._getFormWidgetValues(force=True))
+		values = self._getFormWidgetValues(force=True)
+		self.validate(values)
 
-	def highlightChanged(self, values):
+	def highlightChanged(self, values=None):
+		values = values or self._getFormWidgetValues(changed=True)
 		for name, label in self.labels.items():
 			if name in values:
 				label.setStyleSheet('color: yellow')
