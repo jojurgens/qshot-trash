@@ -29,10 +29,21 @@ MAIL = {
 }
 
 
+
+
+class _bckwComptbltHack(object):
+	# backwards compatinbility with Qshot gui
+	savedQsettings = {'qgrid': {}}
+	preferences2018 = None
+
 class ProjectApp(app_2022.CoreApp):
 	"""
 	Handles the core functionalities for creating a project.
 	"""
+
+	global_config = _bckwComptbltHack() # backwards compatinbility with Qshot gui
+	preferences2018 = None
+
 	def virtual_hanskristian(self):
 		print('foo')
 
@@ -118,6 +129,7 @@ class ProjectApp(app_2022.CoreApp):
 			from qshot.thumbnail.create_thumbnail import create
 			create(project, source=thumbnail)
 		return project
+
 	def update(self, data):
 		from qshot.api.update import batch_update
 		projectcode = data.pop('code', 'some project')
