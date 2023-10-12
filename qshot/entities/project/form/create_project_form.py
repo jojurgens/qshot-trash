@@ -473,123 +473,6 @@ class CreateProjectDialog(FunkyDialog):
 	def setProject(self, data):
 		if self.createMode:
 			raise Exception('Cannot set project when in create mode')
-		self.widget.populate(data)
-
-
-class MegaProjectDialog(FunkyDialog):
-	def __init__(self, parent, app, mode):
-		super(MegaProjectDialog, self).__init__(parent, app)
-		if not mode:
-			raise qshot.ArgumentError('Must specify mode - create or edit')
-		self.createMode = mode=='create'
-		self.editMode = mode=='edit'
-
-		self.projectForm = CreateProjectWidget(
-			self.parent(),
-			self.app,
-			mode = 'create' if self.createMode else 'edit'
-		)
-		self.projectForm.createdProject.connect(
-		    lambda prj: self._createdProject(prj)
-		)
-		self.mainLayout = QtGui.QHBoxLayout(self)
-
-		self.widget = QtGui.QTabWidget(self)
-		self.widget.addTab(self.projectForm, ' Create Project ')
-		self.widget.addTab(QtGui.QPushButton(), ' Assign Users ')
-
-		#from qshot.gui.pages.tabs.tabwidget import LazyWidget
-		#self.createTaskGroupsTab = LazyWidget(
-		#    self, self._addCreateTaskGroupForm, ' Add Activities '
-		#)
-		#self.editTaskGroupsTab = LazyWidget(
-		#    self, self._addTaskGroupPage, ' Edit Activities '
-		#)
-
-		self.createTaskGroupsTab = self._addCreateTaskGroupForm()
-		self.editTaskGroupsTab = self._addTaskGroupPage()
-
-		self.widget.addTab(self.createTaskGroupsTab, ' Add Activities ')
-		self.widget.addTab(self.editTaskGroupsTab.widget, ' Edit Activities ')
-		self.mainLayout.addWidget(self.widget)
-
-		self.setLayout(self.mainLayout)
-		self.projectForm.ui.buttonBox.rejected.connect(self.close)
-
-	def setProject(self, project, updateForm=True):
-		if self.createMode:
-			raise Exception('Cannot set project when in create mode')
-		if updateForm:
-			self.projectForm.populate(project)
-
-		#if self.createTaskGroupsTab.content:
-		self.updateCreateTaskGroupForm(project)
-		self.updateTaskGroupPage(project)
-
-	def _createdProject(self, project):
-		self.editMode = True
-		self.createMode = False
-		self.setProject(project, updateForm=False)
-
-	def _addProjectForm(self):
-		return CreateProjectWidget(
-			self.parent(),
-			self.app,
-			mode = 'create' if self.createMode else 'edit'
-		)
-
-	def _addCreateTaskGroupForm(self, *x):
-		from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import CreateActivityApp
-		from qshot.apps.qclock.gui.create_activity_panel.gui import ActivityDialog
-
-		app = CreateActivityApp(parent_app=self.app, running_gui=True)
-		dialog = ActivityDialog(self, app)
-		#dialog.resize(1000, 900)
-		app.window = dialog # type: ActivityDialog # type: ignore
-
-		app.set_context()
-		dialog._restoreListSelections()
-
-
-		return dialog
-
-	def updateCreateTaskGroupForm(self, project):
-		self.createTaskGroupsTab.projectButton.setProject(project)
-
-	def _addTaskGroupPage(self):
-		from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
-		from qshot.config.projects import default_projects
-
-		self.taskgroupPage = taskgroup_page.ProjectPage_TaskGroupTab(
-			self,
-			self.app,
-			default_projects['NO_PROJECT'],
-			objectName2018 = 'ProjectForm/TaskGroup',
-			has_sidebar = False,
-			has_subtabs = False,
-			has_right_sidebar = False
-		)
-		self.taskgroupPage.buildPage()
-
-		#icon = QtGui.QIcon()
-		#icon.addPixmap(QtGui.QPixmap(":/entities/Project"))
-		#self.widget.addTab(self.taskgroupPage.widget, icon, ' Activities ')
-		return self.taskgroupPage
-
-	def updateTaskGroupPage(self, project):
-		conditionHack = {
-			'conditions': {
-				'conditions': [{
-						'_hello': u'dfwpfouwhfeu',
-						'conditions': [['project_id', 'is', project['id']]],
-						'operator': 'all',
-					}]
-			}
-		}
-		self.taskgroupPage.project = project
-		self.taskgroupPage._on_sidebar_filters_changed(
-			caller='ProjectForm.loadForm', filters=conditionHack
-		)
 
 
 class ValidationMessage(QtGui.QPushButton):
@@ -633,12 +516,11 @@ def dialog_factory(parent = None,
 	if not parent:
 		style.applyQshotStyle()
 
-	window = MegaProjectDialog(parent, app, mode=mode)
+	window = CreateProjectDialog(parent, app, mode=mode)
 	window.app = app
 	app.window = window
 	window.setWindowTitle('Create Project')
 	window.setWindowIcon(qicons.shotgun.Project.QIcon)
-	#window.resize(750, 800)
 
 	if add_debug_hotkeys:
 		from qshot.lib.qdebug.widgets import make_debug_hotkeys

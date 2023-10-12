@@ -1,3 +1,4 @@
+import qshot
 from qshot.core import app_2022
 from qshot.api import project as api_project
 from qshot.api.project import validate
@@ -40,12 +41,20 @@ class ProjectApp(app_2022.CoreApp):
 	"""
 	Handles the core functionalities for creating a project.
 	"""
+	def __init__(self, *args, **kwargs):
+		super(ProjectApp, self).__init__(*args, **kwargs)
+		self.context = Context()
 
 	global_config = _bckwComptbltHack() # backwards compatinbility with Qshot gui
 	preferences2018 = None
 
 	def virtual_hanskristian(self):
 		print('foo')
+
+	def refresh_context(self, project=None):
+		"""Refreshes the context with the given project."""
+		self.context.project = project
+		self.push_context()
 
 	def validate(self, values, mode, validate_name=None, validate_code=None, assert_unique=None, ):
 		"""Returns list of existing projects with similar name or code"""
@@ -128,6 +137,8 @@ class ProjectApp(app_2022.CoreApp):
 		if thumbnail:
 			from qshot.thumbnail.create_thumbnail import create
 			create(project, source=thumbnail)
+
+		self.refresh_context(project=project)
 		return project
 
 	def update(self, data):
@@ -146,3 +157,18 @@ class ProjectApp(app_2022.CoreApp):
 			},
 			commit_for_real=True,
 		)
+		self.context.project.update(data)
+		self.refresh_context(project=self.context.project)
+
+	def something_happened(self, action, args):
+		if action=='created_taskgroup':
+			# Do this better later
+			self.window.editTaskGroups.refresh()
+		else:
+			qshot.RAISE_HELL('something_happened: %s' % action)
+
+
+class Context(qshot.sdict):
+	def __init__(self, *args, **kwargs):
+		super(Context, self).__init__(*args, **kwargs)
+		self.project = None
