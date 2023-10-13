@@ -1,12 +1,11 @@
 import sys
 import logging
 
-sys._DONT_REROUTE_STDOUT = True
+#sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True
 
 import _qshot_bootstrap
-del sys._DONT_REROUTE_STDOUT
-del sys.FORCE_ERRORLOGGER
+#del sys._DONT_REROUTE_STDOUT
 
 import _init_qt
 
@@ -17,24 +16,33 @@ if __name__=='__main__':
 			splashscreen._showSplashMessage('Starting...')
 
 	if _qshot_bootstrap.MAC:
+		# I hate Macs
 		import qshot.icons2 as qicons
 		qapp.setWindowIcon(qicons.qshot_logo.QIcon)
 		qapp.setApplicationDisplayName('QShat')
 		qapp.setApplicationName('QShit!!')
 
+	# Write loggers to file. We used to also write stdout, but we're getting
+	# 'Bad File Descriptors' errors with pythonw, so it's currently disabled
 	_qshot_bootstrap.setup_logging_output(
 		name='qshot', attach_error_reporter=True,
 	)
 	logging.getLogger('qshot').setLevel(logging.DEBUG)
 	logging.getLogger('qshot.gui').setLevel(logging.INFO)
 
+	# Checks if the most important packages required
+	# by Qshot are available, and prints various Python path info.
+	# FixMe: Move this to setup_logging_output()
 	_qshot_bootstrap.validate_install()
-	import qshot.gui.manage
 
+	# Liftoff
+	import qshot.gui.manage
 	app, gui = qshot.gui.manage.launch(
-		parent=None, splashscreen=splashscreen, errorlogger=_qshot_bootstrap.ERRORLOGGER
+		parent=None, splashscreen=splashscreen,
+		errorlogger=_qshot_bootstrap.ERRORLOGGER
 	)
 	qapp.exec_()
+
 	gui.deleteLater()
 	for c in qapp.children():
 		c.deleteLater()
