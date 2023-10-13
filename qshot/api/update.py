@@ -59,17 +59,20 @@ def batch_update(entity_type,
 	run and EventLog records are created.
 	::
 
-       batch_update('Shot', [{'entity_type': 'Shot', 'id': 1,
-                            'description': 'New description 1'},
-                            {'entity_type': 'Shot', 'id': 2,
-                             'description': 'New description 2'}],
-                   activity = {'group':'update_desciption',
-                               'projectname': 'my_movie',
-                               'text': 'Updated descriptions on My Movie',
-                               'project_id': 123},
-                   events = False,
-                   callback = <function after_descriptions_changed at 0x02EFA470>,
-                   commit_for_real = True)
+       batch_update('Project', [{
+               'agency': 'CIA',
+               'description': 'foo:barf',
+               'entity_type': 'Project',
+               'id': 1636
+		   }],
+           activity = {
+		       'group':'boofers',
+                'projectname': 'my_movie',
+                'text': 'Updated stuff on My Movie',
+                'project_id': 123
+		    },
+            commit_for_real = True
+		)
 	"""
 	# deprecated:
     ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
@@ -106,11 +109,13 @@ def batch_update(entity_type,
 
 	if result[qc.api_changedvalue] and activity:
 		# Is this ever used? Perhaps overkill to support this here
-		qshot.RAISE_HELL('So... we ARE creating activities from api.db.batch_update')
+		#qshot.RAISE_HELL('So... we ARE creating activities from api.db.batch_update')
 		activity = activity.copy()
 		activity.setdefault('data',{})
-		activity['data']['changes'] = sorted(result[qc.api_changedvalue].values(),
-		                                     key=lambda x: (x[qc.ENTITY_TYPE], x['code']))
+		activity['data']['changes'] = sorted(
+			result[qc.api_changedvalue],
+			key=lambda x: (x[qc.ENTITY_TYPE], x['code']),
+		)
 		if not activity.get('name') and not activity.get('code'):
 			activity['code'] = activity['group']
 			activity['name'] = activity['group']
@@ -214,8 +219,32 @@ def batch_update2(changes,
 	return result
 
 
-def _update_declarative(entity_type, changes, events, commit, precommit):
-	"""Perform given changes, using qshot.sql.model."""
+def _update_declarative(entity_type, changes, events=True, commit=True, precommit=False):
+	"""
+	Perform given changes, using qshot.sql.model. ::
+
+        >>> _update_declarative('Project', [{
+            'agency': 'CIA',
+            'description': 'foo:barf',
+            'entity_type': 'Project',
+            'id': 1636}],
+            True, True, False
+        )
+        {'changed_value': [{'code': '12',
+                            'columns': {'description': {'new_value': 'foo:barf',
+                                                        'old_value': 'foo'}},
+                            'custom_column': False,
+                            'entity_type': 'Project',
+                            'id': 1636,
+                            'record': Project(code='12', id=1636, name='Testings 12')}],
+         'entity_type': 'Project',
+         'events_logged': True,
+         'unchanged-x': [{'code': '12',
+                          'columns': {'agency': 'CIA'},
+                          'entity_type': 'Project',
+                          'id': 1636,
+                          'record': Project(code='12', id=1636, name='Testings 12')}]}
+	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 
