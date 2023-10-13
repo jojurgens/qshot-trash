@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(827, 724)
+		Form.resize(827, 895)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -39,7 +39,7 @@ class Ui_Form(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.groupBox_2 = QtGui.QGroupBox(self.frame)
-		self.groupBox_2.setMinimumSize(QtCore.QSize(0, 10))
+		self.groupBox_2.setMinimumSize(QtCore.QSize(0, 480))
 		self.groupBox_2.setMaximumSize(QtCore.QSize(16777215, 500))
 		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
 
@@ -585,29 +585,14 @@ class Ui_Form(object):
 		self.horizontalLayout.addWidget(self.groupBox_2)
 
 		self.frame_2 = QtGui.QFrame(self.frame)
-		self.frame_2.setMinimumSize(QtCore.QSize(320, 500))
-		self.frame_2.setMaximumSize(QtCore.QSize(320, 500))
+		self.frame_2.setMinimumSize(QtCore.QSize(320, 480))
+		self.frame_2.setMaximumSize(QtCore.QSize(320, 480))
 		self.frame_2.setFrameShape(QtGui.QFrame.StyledPanel)
 		self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
 		self.frame_2.setObjectName(_fromUtf8("frame_2"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.frame_2)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
-
-		self.horizontalLayout_6 = QtGui.QHBoxLayout()
-		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
-
-		self.modeCreate = QtGui.QRadioButton(self.frame_2)
-		self.modeCreate.setObjectName(_fromUtf8("modeCreate"))
-		self.horizontalLayout_6.addWidget(self.modeCreate)
-
-		self.modeEdit = QtGui.QRadioButton(self.frame_2)
-		self.modeEdit.setObjectName(_fromUtf8("modeEdit"))
-		self.horizontalLayout_6.addWidget(self.modeEdit)
-
-		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem3)
-		self.verticalLayout_4.addLayout(self.horizontalLayout_6)
 
 		self.thumbnailButton = ThumbnailButton(self.frame_2)
 		self.thumbnailButton.setMinimumSize(QtCore.QSize(290, 163))
@@ -624,6 +609,62 @@ class Ui_Form(object):
 		self.thumbnailButton.setProperty("populateDefaults", True)
 		self.thumbnailButton.setObjectName(_fromUtf8("thumbnailButton"))
 		self.verticalLayout_4.addWidget(self.thumbnailButton)
+
+		self.toolBox = QtGui.QGroupBox(self.frame_2)
+		self.toolBox.setEnabled(True)
+		self.toolBox.setMinimumSize(QtCore.QSize(300, 120))
+		self.toolBox.setMaximumSize(QtCore.QSize(16777215, 120))
+		self.toolBox.setObjectName(_fromUtf8("toolBox"))
+
+		self.verticalLayout_3 = QtGui.QVBoxLayout(self.toolBox)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.horizontalLayout_16 = QtGui.QHBoxLayout()
+		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
+
+		self.mail247Button = QtGui.QPushButton(self.toolBox)
+		self.mail247Button.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mail247Button.setObjectName(_fromUtf8("mail247Button"))
+		self.horizontalLayout_16.addWidget(self.mail247Button)
+
+		self.mail247Button_2 = QtGui.QCheckBox(self.toolBox)
+		self.mail247Button_2.setEnabled(False)
+		self.mail247Button_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mail247Button_2.setObjectName(_fromUtf8("mail247Button_2"))
+		self.horizontalLayout_16.addWidget(self.mail247Button_2)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_16)
+
+		self.horizontalLayout_18 = QtGui.QHBoxLayout()
+		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
+
+		self.mailSysAdminButton = QtGui.QPushButton(self.toolBox)
+		self.mailSysAdminButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mailSysAdminButton.setObjectName(_fromUtf8("mailSysAdminButton"))
+		self.horizontalLayout_18.addWidget(self.mailSysAdminButton)
+
+		self.checkBox_2 = QtGui.QCheckBox(self.toolBox)
+		self.checkBox_2.setEnabled(False)
+		self.checkBox_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
+		self.horizontalLayout_18.addWidget(self.checkBox_2)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_18)
+
+		self.horizontalLayout_19 = QtGui.QHBoxLayout()
+		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
+
+		self.mailPeopleButton = QtGui.QPushButton(self.toolBox)
+		self.mailPeopleButton.setEnabled(False)
+		self.mailPeopleButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.mailPeopleButton.setObjectName(_fromUtf8("mailPeopleButton"))
+		self.horizontalLayout_19.addWidget(self.mailPeopleButton)
+
+		self.checkBox_3 = QtGui.QCheckBox(self.toolBox)
+		self.checkBox_3.setEnabled(False)
+		self.checkBox_3.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
+		self.horizontalLayout_19.addWidget(self.checkBox_3)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_19)
+		self.verticalLayout_4.addWidget(self.toolBox)
 
 		self.groupBox = QtGui.QGroupBox(self.frame_2)
 		self.groupBox.setMinimumSize(QtCore.QSize(0, 149))
@@ -668,7 +709,7 @@ class Ui_Form(object):
 		self.horizontalLayout_13.addWidget(self.w_resolution)
 
 		self.valid_resolution = ValidationMessage(self.groupBox)
-		self.valid_resolution.setMaximumSize(QtCore.QSize(25, 25))
+		self.valid_resolution.setMaximumSize(QtCore.QSize(30, 25))
 		self.valid_resolution.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.valid_resolution.setText(_fromUtf8(""))
 		self.valid_resolution.setIconSize(QtCore.QSize(20, 20))
@@ -709,7 +750,7 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.w_fps)
 
 		self.valid_fps = ValidationMessage(self.groupBox)
-		self.valid_fps.setMaximumSize(QtCore.QSize(25, 25))
+		self.valid_fps.setMaximumSize(QtCore.QSize(30, 25))
 		self.valid_fps.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.valid_fps.setText(_fromUtf8(""))
 		self.valid_fps.setIconSize(QtCore.QSize(20, 20))
@@ -738,14 +779,13 @@ class Ui_Form(object):
 		self.w_tb.setObjectName(_fromUtf8("w_tb"))
 		self.horizontalLayout_15.addWidget(self.w_tb)
 
-		self.valid_tb = ValidationMessage(self.groupBox)
-		self.valid_tb.setMaximumSize(QtCore.QSize(25, 25))
-		self.valid_tb.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.valid_tb.setText(_fromUtf8(""))
-		self.valid_tb.setIconSize(QtCore.QSize(20, 20))
-		self.valid_tb.setFlat(True)
-		self.valid_tb.setObjectName(_fromUtf8("valid_tb"))
-		self.horizontalLayout_15.addWidget(self.valid_tb)
+		self.setTbButton = ValidationMessage(self.groupBox)
+		self.setTbButton.setMaximumSize(QtCore.QSize(30, 25))
+		self.setTbButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.setTbButton.setIconSize(QtCore.QSize(20, 20))
+		self.setTbButton.setFlat(False)
+		self.setTbButton.setObjectName(_fromUtf8("setTbButton"))
+		self.horizontalLayout_15.addWidget(self.setTbButton)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_15)
 		self.verticalLayout_5.addLayout(self.verticalLayout_6)
 
@@ -771,7 +811,7 @@ class Ui_Form(object):
 		self.horizontalLayout_28.addWidget(self.w_id)
 
 		self.valid_tb_3 = ValidationMessage(self.groupBox)
-		self.valid_tb_3.setMaximumSize(QtCore.QSize(25, 25))
+		self.valid_tb_3.setMaximumSize(QtCore.QSize(30, 25))
 		self.valid_tb_3.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.valid_tb_3.setText(_fromUtf8(""))
 		self.valid_tb_3.setIconSize(QtCore.QSize(20, 20))
@@ -780,58 +820,6 @@ class Ui_Form(object):
 		self.horizontalLayout_28.addWidget(self.valid_tb_3)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_28)
 		self.verticalLayout_4.addWidget(self.groupBox)
-
-		self.toolBox = QtGui.QGroupBox(self.frame_2)
-		self.toolBox.setEnabled(True)
-		self.toolBox.setMinimumSize(QtCore.QSize(300, 120))
-		self.toolBox.setMaximumSize(QtCore.QSize(16777215, 120))
-		self.toolBox.setObjectName(_fromUtf8("toolBox"))
-
-		self.verticalLayout_3 = QtGui.QVBoxLayout(self.toolBox)
-		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
-
-		self.horizontalLayout_16 = QtGui.QHBoxLayout()
-		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
-
-		self.mail247Button = QtGui.QPushButton(self.toolBox)
-		self.mail247Button.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.mail247Button.setObjectName(_fromUtf8("mail247Button"))
-		self.horizontalLayout_16.addWidget(self.mail247Button)
-
-		self.mail247Button_2 = QtGui.QCheckBox(self.toolBox)
-		self.mail247Button_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.mail247Button_2.setObjectName(_fromUtf8("mail247Button_2"))
-		self.horizontalLayout_16.addWidget(self.mail247Button_2)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_16)
-
-		self.horizontalLayout_18 = QtGui.QHBoxLayout()
-		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
-
-		self.buttonMailIT = QtGui.QPushButton(self.toolBox)
-		self.buttonMailIT.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.buttonMailIT.setObjectName(_fromUtf8("buttonMailIT"))
-		self.horizontalLayout_18.addWidget(self.buttonMailIT)
-
-		self.checkBox_2 = QtGui.QCheckBox(self.toolBox)
-		self.checkBox_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.checkBox_2.setObjectName(_fromUtf8("checkBox_2"))
-		self.horizontalLayout_18.addWidget(self.checkBox_2)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_18)
-
-		self.horizontalLayout_19 = QtGui.QHBoxLayout()
-		self.horizontalLayout_19.setObjectName(_fromUtf8("horizontalLayout_19"))
-
-		self.pushButton_3 = QtGui.QPushButton(self.toolBox)
-		self.pushButton_3.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
-		self.horizontalLayout_19.addWidget(self.pushButton_3)
-
-		self.checkBox_3 = QtGui.QCheckBox(self.toolBox)
-		self.checkBox_3.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.checkBox_3.setObjectName(_fromUtf8("checkBox_3"))
-		self.horizontalLayout_19.addWidget(self.checkBox_3)
-		self.verticalLayout_3.addLayout(self.horizontalLayout_19)
-		self.verticalLayout_4.addWidget(self.toolBox)
 		self.horizontalLayout.addWidget(self.frame_2)
 		self.verticalLayout_2.addWidget(self.frame)
 
@@ -942,16 +930,6 @@ class Ui_Form(object):
 		self.formAreaLayout.addWidget(self.groupBox_5)
 		self.verticalLayout_2.addLayout(self.formAreaLayout)
 
-		self.messagesLabel = QtGui.QLabel(Form)
-
-		font = QtGui.QFont()
-		font.setPointSize(9)
-		font.setBold(True)
-		font.setWeight(75)
-		self.messagesLabel.setFont(font)
-		self.messagesLabel.setObjectName(_fromUtf8("messagesLabel"))
-		self.verticalLayout_2.addWidget(self.messagesLabel)
-
 		self.plainTextEdit = QtGui.QPlainTextEdit(Form)
 
 		font = QtGui.QFont()
@@ -965,8 +943,20 @@ class Ui_Form(object):
 		self.buttonsLayout = QtGui.QHBoxLayout()
 		self.buttonsLayout.setObjectName(_fromUtf8("buttonsLayout"))
 
-		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.buttonsLayout.addItem(spacerItem4)
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.modeCreate = QtGui.QRadioButton(Form)
+		self.modeCreate.setObjectName(_fromUtf8("modeCreate"))
+		self.horizontalLayout_6.addWidget(self.modeCreate)
+
+		self.modeEdit = QtGui.QRadioButton(Form)
+		self.modeEdit.setObjectName(_fromUtf8("modeEdit"))
+		self.horizontalLayout_6.addWidget(self.modeEdit)
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem3)
+		self.buttonsLayout.addLayout(self.horizontalLayout_6)
 
 		self.randomButton = QtGui.QPushButton(Form)
 		self.randomButton.setObjectName(_fromUtf8("randomButton"))
@@ -1085,10 +1075,21 @@ class Ui_Form(object):
 		self.w_technique.setProperty("populateCallable", _translate("Form", "qshot.config.projects.techniques", None))
 		self.positionLabel.setText(_translate("Form", "&Tags", None))
 		self.l_description.setText(_translate("Form", "D&escription", None))
-		self.modeCreate.setText(_translate("Form", "Create", None))
-		self.modeEdit.setText(_translate("Form", "Edit", None))
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
 		self.thumbnailButton.setText(_translate("Form", "drop thumbnail here", None))
+		self.toolBox.setTitle(_translate("Form", "Tools", None))
+		self.mail247Button.setToolTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
+		self.mail247Button.setStatusTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
+		self.mail247Button.setText(_translate("Form", "Send 24/7 mail", None))
+		self.mail247Button_2.setText(_translate("Form", "Mail sent", None))
+		self.mailSysAdminButton.setToolTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
+		self.mailSysAdminButton.setStatusTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
+		self.mailSysAdminButton.setText(_translate("Form", "Send mail to IT", None))
+		self.checkBox_2.setText(_translate("Form", "Mail sent", None))
+		self.mailPeopleButton.setToolTip(_translate("Form", "Tell people the project has been created", None))
+		self.mailPeopleButton.setStatusTip(_translate("Form", "Tell people the project has been created", None))
+		self.mailPeopleButton.setText(_translate("Form", "Tell People", None))
+		self.checkBox_3.setText(_translate("Form", "Mail sent", None))
 		self.groupBox.setTitle(_translate("Form", "Tech", None))
 		self.resolutionLabel.setText(_translate("Form", "Resol&ution", None))
 		self.w_resolution.setProperty("populateCallable", _translate("Form", "qshot.config.projects.resolutions", None))
@@ -1097,20 +1098,8 @@ class Ui_Form(object):
 		self.w_fps.setProperty("populateCallable", _translate("Form", "project_fps", None))
 		self.w_fps.setProperty("defaultValue", _translate("Form", "25", None))
 		self.l_tb.setText(_translate("Form", "24/7 id", None))
+		self.setTbButton.setText(_translate("Form", "Get ", None))
 		self.l_tb_5.setText(_translate("Form", "Qshot id", None))
-		self.toolBox.setTitle(_translate("Form", "Tools", None))
-		self.mail247Button.setToolTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
-		self.mail247Button.setStatusTip(_translate("Form", "Send a mail to Hans Kristian, so that he can add the project to 24/7", None))
-		self.mail247Button.setText(_translate("Form", "Send 24/7 mail", None))
-		self.mail247Button_2.setText(_translate("Form", "Mail sent", None))
-		self.buttonMailIT.setToolTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
-		self.buttonMailIT.setStatusTip(_translate("Form", "Ask IT to do the IT stuff. This is required if the project needs to have a folder on the server.", None))
-		self.buttonMailIT.setText(_translate("Form", "Send mail to IT", None))
-		self.checkBox_2.setText(_translate("Form", "Mail sent", None))
-		self.pushButton_3.setToolTip(_translate("Form", "Tell people the project has been created", None))
-		self.pushButton_3.setStatusTip(_translate("Form", "Tell people the project has been created", None))
-		self.pushButton_3.setText(_translate("Form", "Tell People", None))
-		self.checkBox_3.setText(_translate("Form", "Mail sent", None))
 		self.groupBox_5.setTitle(_translate("Form", "Paths", None))
 		self.w_has_server_folder.setText(_translate("Form", "Has Server Folder", None))
 		self.l_path_root.setWhatsThis(_translate("Form", "single_entity_save", None))
@@ -1119,7 +1108,8 @@ class Ui_Form(object):
 		self.l_projectunc.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_projectunc.setText(_translate("Form", "Project&UNC", None))
 		self.w_path_unc.setWhatsThis(_translate("Form", "single_entity_save", None))
-		self.messagesLabel.setText(_translate("Form", "Messages", None))
+		self.modeCreate.setText(_translate("Form", "Create", None))
+		self.modeEdit.setText(_translate("Form", "Edit", None))
 		self.randomButton.setText(_translate("Form", "Random", None))
 		self.defaultsButton.setText(_translate("Form", "Defaults", None))
 		self.resetButton.setText(_translate("Form", "Reset", None))

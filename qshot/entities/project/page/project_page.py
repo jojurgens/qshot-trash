@@ -171,15 +171,15 @@ class Page(entity_page.EntityPage):
 			self.showAppMessage('warn', '', 'Nothing Selected')
 			return
 
-		from qshot.entities.project.form import create_project_form
-		app, dialog = create_project_form.dialog_factory(self.widget, mode=mode)
+		from qshot.apps.qproject.dialog import dialog_factory
+		app, dialog = dialog_factory(self.widget, mode=mode)
 
 		if mode=='edit':
 			dialog.widget.createdProject.connect(
 				lambda prj: self.entitiesCreated([prj])
 			)
 			project = self.selectedEntities()[0]
-		else:
+		elif mode=='duplicate':
 			project = self.selectedEntities()[0].copy()
 			project.update({
 				'id': None,
@@ -187,8 +187,10 @@ class Page(entity_page.EntityPage):
 				'code': project['code'] + '_DUPLICATE',
 				'name': project['name'] + ' DUPLICATE'
 			})
+		else:
+			raise Exception('Da fok wat')
 
-		dialog.setProject(project)
+		dialog.setProject(project, updateForm=True)
 		self.projectDialog = dialog
 		return dialog
 

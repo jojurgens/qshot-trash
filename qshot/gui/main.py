@@ -1002,9 +1002,9 @@ class CreateEntityDialogs(object):
 		self.dialogs = {}
 
 	def showCreateProject(self):
-		from qshot.entities.project.form import create_project_form
-		app, dialog = create_project_form.dialog_factory(self.window, 'create')
-		dialog.widget.createdProject.connect(
+		from qshot.apps.qproject.dialog import dialog_factory
+		app, dialog = dialog_factory(self.window, 'create')
+		dialog.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)
 		self._trackDialog('project', dialog)

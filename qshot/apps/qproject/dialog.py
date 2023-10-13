@@ -45,22 +45,27 @@ if qshot.TYPE_CHECKING:
 
 
 class MegaProjectDialog(FunkyDialog):
+	createdProject = QtCore.Signal(object)
+	editedProject = QtCore.Signal(object)
+
 	def __init__(self, parent, app, mode):
 		super(MegaProjectDialog, self).__init__(parent, app)
 		if not mode:
 			raise qshot.ArgumentError('Must specify mode - create or edit')
-		self.createMode = mode=='create'
+		self.createMode = mode in ('create', 'duplicate')
 		self.editMode = mode=='edit'
 		app._connect_child(self)
 
 		self.projectForm = CreateProjectWidget(
-			self.parent(),
-			self.app,
-			mode = 'create' if self.createMode else 'edit'
+			self.parent(), self.app, mode=mode
 		)
+		self.projectForm.createdProject.connect(self.createdProject)
+		self.projectForm.editedProject.connect(self.editedProject)
+
 		#self.projectForm.createdProject.connect(
 		#    lambda prj: self._createdProject(prj)
 		#)
+		self.positions = Positions(self, self.app)
 		self.createTaskGroups = CreateTaskGroups(self, self.app)
 		self.editTaskGroups = EditTaskGroups(self, self.app)
 
@@ -68,9 +73,7 @@ class MegaProjectDialog(FunkyDialog):
 		self.widget = QtGui.QTabWidget(self)
 
 		self.widget.addTab(self.projectForm, ' Create Project ')
-		self.widget.addTab(QtGui.QPushButton(), ' Assign Users ')
-
-
+		self.widget.addTab(self.positions.widget, ' Assign Users ')
 		self.widget.addTab(self.createTaskGroups, ' Add Activities ')
 		self.widget.addTab(self.editTaskGroups.widget, ' Edit Activities ')
 		self.mainLayout.addWidget(self.widget)
@@ -87,14 +90,20 @@ class MegaProjectDialog(FunkyDialog):
 		self.setProject(context.project, setEditMode=True)
 
 	def setProject(self, project, updateForm=False, setEditMode=False):
-		if self.createMode:
-			raise Exception('Cannot set project when in create mode')
+		if self.createMode and not setEditMode:
+			# need this when duplicating project, deal with later:
+			if 0:
+				raise Exception('Cannot set project when in create mode')
 		if updateForm:
 			self.projectForm.populate(project)
 
 		self.createTaskGroups.setProject(project)
 		self.editTaskGroups.setProject(project)
 		self.editTaskGroups.refresh() # force correct load, fix later
+
+		if setEditMode:
+			self.editMode = True
+			self.createMode = False
 
 	def _createdProject(self, project):
 		self.editMode = True
@@ -140,17 +149,16 @@ class EditTaskGroups(QtGui.QWidget):
 		from qshot.apps.qproject.gui.pages.taskgroup import taskgroup_page
 		from qshot.config.projects import default_projects
 
-		self.taskgroupPage = taskgroup_page.ProjectPage_TaskGroupTab(
-			parent,
-			app,
+		self.page = taskgroup_page.ProjectPage_TaskGroupTab(
+			parent, app,
 			default_projects['NO_PROJECT'],
-			objectName2018='ProjectForm/TaskGroup',
-			has_sidebar=False,
-			has_subtabs=False,
-			has_right_sidebar=False
+			objectName2018 = 'ProjectForm/TaskGroup',
+			has_sidebar = False,
+			has_subtabs = False,
+			has_right_sidebar = False
 		)
-		self.taskgroupPage.buildPage()
-		self.widget = self.taskgroupPage.widget
+		self.page.buildPage()
+		self.widget = self.page.widget
 
 	def setProject(self, project):
 		conditionHack = {
@@ -162,13 +170,33 @@ class EditTaskGroups(QtGui.QWidget):
 				}]
 			}
 		}
-		self.taskgroupPage.project = project
-		self.taskgroupPage._on_sidebar_filters_changed(
+		self.page.project = project
+		self.page._on_sidebar_filters_changed(
 			caller='ProjectForm.loadForm', filters=conditionHack
 		)
 
 	def refresh(self):
-		self.taskgroupPage.reloadGridFromPage()
+		self.page.reloadGridFromPage()
+
+
+class Positions(QtGui.QWidget):
+	def __init__(self, parent, app):
+		super(Positions, self).__init__(parent)
+		from qshot.apps.qproject.gui.pages.position import position_page
+		from qshot.config.projects import default_projects
+
+		self.page = position_page.Page(
+			parent, app,
+			default_projects['NO_PROJECT'],
+			objectName2018 = 'ProjectForm/Position',
+			has_sidebar = False,
+			has_subtabs = False,
+			has_right_sidebar = False,
+			side_tabs = []
+		)
+		self.page.buildPage()
+		self.page.reloadGridFromPage()
+		self.widget = self.page.widget
 
 
 def dialog_factory(parent = None,

@@ -503,7 +503,7 @@ class FormWidget(qg.QFrame):
 
 		if not self._initialValues and not force:
 			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
-			return
+			return {}
 
 		if self._thumbnailPath:
 			values['thumbnail_path'] = self._thumbnailPath

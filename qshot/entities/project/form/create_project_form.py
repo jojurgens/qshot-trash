@@ -21,8 +21,9 @@ import os
 import datetime as dt
 
 import qshot
-from qshot.api import project as api_project
-from qshot.api.project import validate
+from qshot.qsix import unicode, reload
+##from qshot.api import project as api_project
+##from qshot.api.project import validate
 from qshot.apps.qproject.app import ProjectApp
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore
@@ -37,10 +38,40 @@ from qshot.sql.schema import SCHEMA
 from qshot.gui.widgets import value_widgets2
 from qshot.gui.widgets import combo2
 import qshot.qt.qthelpers as qth
-from qshot.lib.helpers import str_safe
+##from qshot.lib.helpers import str_safe
 
 if qshot.TYPE_CHECKING:
 	from typing import Any
+
+
+
+class CreateProjectDialog(FunkyDialog):
+	def __init__(self, parent, app, mode):
+		super(CreateProjectDialog, self).__init__(parent, app)
+		if not mode:
+			raise qshot.ArgumentError('Must specify mode - create or edit')
+		self.createMode = mode=='create'
+		self.editMode = mode=='edit'
+
+		self.buildWindow()
+		self.setMinimumHeight(750)
+
+	def buildWindow(self):
+		self.widget = CreateProjectWidget(
+			self.parent(),
+			self.app,
+			mode = 'create' if self.createMode else 'edit'
+		)
+		# self.widget.resize(750, 750)
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.mainLayout.addWidget(self.widget)
+		self.setLayout(self.mainLayout)
+		self.widget.ui.buttonBox.rejected.connect(self.close)
+
+	def setProject(self, data):
+		if self.createMode:
+			raise Exception('Cannot set project when in create mode')
+
 
 class CreateProjectWidget(entity_form.FormWidget):
 	"""
@@ -57,7 +88,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 			self.DICT = self.__dict__
 
 		self.app = app # type: ProjectApp
-		self.createMode = mode=='create'
+		self.createMode = mode in ('create', 'duplicate')
 		self.editMode = mode=='edit'
 
 		self.entity_type = 'Project'
@@ -207,7 +238,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.ui.clearButton.setVisible(mode=='create')
 		self.ui.resetButton.setVisible(mode=='edit')
 		self.ui.randomButton.setVisible(mode=='create')
-		self.ui.toolBox.setEnabled(mode=='edit')
+##		self.ui.toolBox.setEnabled(mode=='edit')
 
 	def _setWidgetProperties(self):
 		"""Set properties for the UI widgets."""
@@ -265,6 +296,12 @@ class CreateProjectWidget(entity_form.FormWidget):
 		)
 		self.ui.w_tb.valueChanged.connect(
 			lambda *x: self.formChanged(self.ui.w_has_server_folder)
+		)
+		self.ui.mail247Button.clicked.connect(
+			lambda: self.showMailDialog('24/7')
+		)
+		self.ui.mailSysAdminButton.clicked.connect(
+			lambda: self.showMailDialog('it')
 		)
 
 	def _getFormWidgetValues(self, changed=False, changedDetailed=False,
@@ -445,34 +482,17 @@ class CreateProjectWidget(entity_form.FormWidget):
 			else:
 				label.setStyleSheet('')
 
+	def showMailDialog(self, what):
+		from qshot.apps.qproject import mail
+		reload(mail)
+		mailer = mail.ProjectMail(
+			project = self._getFormWidgetValues(force=True),
+ 		)
+		mailData = mailer.get_data(what)
 
-
-class CreateProjectDialog(FunkyDialog):
-	def __init__(self, parent, app, mode):
-		super(CreateProjectDialog, self).__init__(parent, app)
-		if not mode:
-			raise qshot.ArgumentError('Must specify mode - create or edit')
-		self.createMode = mode=='create'
-		self.editMode = mode=='edit'
-
-		self.buildWindow()
-		self.setMinimumHeight(750)
-
-	def buildWindow(self):
-		self.widget = CreateProjectWidget(
-			self.parent(),
-			self.app,
-			mode = 'create' if self.createMode else 'edit'
-		)
-		# self.widget.resize(750, 750)
-		self.mainLayout = QtGui.QHBoxLayout(self)
-		self.mainLayout.addWidget(self.widget)
-		self.setLayout(self.mainLayout)
-		self.widget.ui.buttonBox.rejected.connect(self.close)
-
-	def setProject(self, data):
-		if self.createMode:
-			raise Exception('Cannot set project when in create mode')
+		dlg = mail.MailDialog(parent=self, **mailData)
+		dlg.sendMail.connect(lambda x: mailer.send(**x))
+		dlg.exec_()
 
 
 class ValidationMessage(QtGui.QPushButton):
