@@ -160,7 +160,7 @@ def before_insert(mapper,
 	if isinstance(target, EventLog):
 		# Don't save events for EventLog
 		return
-	if not isinstance(target, qshot.sql.base.EntityBase):
+	if not isinstance(target, qshot.sql.base.Base):
 		qshot.RAISE_HELL('what up')
 		return
 	"""
@@ -463,6 +463,7 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
                    old_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
                    new_value, # type str | bool | int | float | datetime | date # or any other type supported by SqlAlchemy
                    ):
+	"""
 	try:
 		msg = unicode(
 			'eventlog_entry {event_type}: {entity}.{attribute_name}: {old_value_str} > {new_value_str}'
@@ -475,7 +476,7 @@ def eventlog_entry(entity, # type: DeclarativeBase | Base | EntityBase
 		print(msg)
 	except:
 		print('eventlog_entry: {event_type} {entity[entity_type]}.{attribute_name}'.format(**locals()))
-
+	"""
 	# todo: only save latest edit when doing multiple on one attr
 	if new_value in (None, '') and old_value in (None, '') and event_type != 'create':
 		qshot.RAISE_HELL('How did we make it here?')

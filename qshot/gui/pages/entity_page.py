@@ -700,7 +700,8 @@ class EntityPage(object):
 			self._logload.debug('clear page')
 			self.clear()
 		else:
-			self.app18.gui.setBusyCursor(3000)
+			if hasattr(self.app18, 'gui'):
+				self.app18.gui.setBusyCursor(3000)
 			##self.clear()
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
@@ -708,8 +709,9 @@ class EntityPage(object):
 			QtGui.QApplication.processEvents()
 			self.loadManager.gigaLoad(filters=filters,
 			                          caller=caller)
-			#self.pageGrid.view3().setDisabled(False)
-			self.app18.gui.setArrowCursor()
+
+			if hasattr(self.app18, 'gui'):
+				self.app18.gui.setArrowCursor()
 
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(False)

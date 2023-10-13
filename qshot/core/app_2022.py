@@ -49,6 +49,10 @@ class CoreApp(object):
 		)
 		self._running_gui = running_gui
 
+		if self._log is None:
+			from qshot.loggers import getLogger
+			self._log = getLogger('%s.App (%s)' % (__name__ , self.__class__.__name__))
+
 		# One app may be connected to another app. In this case, the ActivityApp
 		# is usually connected to the QClock app - though it will work fine in
 		# standalone mode. Parent apps do not currently serve any purpose, but

@@ -74,3 +74,5 @@ daniels_funky_credentials.py
 packages/qload/app_gui.py
 /packages/qload_beta/_deprecated
 /packages/qload_beta/_standalone.py
+/qshot/apps/qproject/_trash
+/qshot/apps/qproject/gui/pages/taskgroup/form/_trash.ui
