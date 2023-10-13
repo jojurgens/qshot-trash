@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.3b'
+__version__ = '3.12.3c'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -440,7 +440,6 @@ def _disable_stdout():
 	"""
 	If running from a pyw file, disable stdout, as this can sometimes cause
 	'Bad File Descriptor' errors.
-	Actually, I have no idea if this is still a problem, but why take the risk
 	"""
 	class _SwallowStdX(object):
 		def write(self, string):
@@ -604,7 +603,9 @@ def setup_logging_output(name = '',
 						 echo = True,
 						 log_format_template = '',
 						 attach_error_reporter = ERRORLOGGER,
-						 logdir = ''
+						 logdir = '',
+						 stdout = False,
+						 stderr = False
 						 ):
 	"""
     Configure log output for a script or app - usually Qshot or QClock.
@@ -664,8 +665,9 @@ def setup_logging_output(name = '',
 		print('Writing logs to %s' % logdir)
 		print('-'*100)
 
-	sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
-	if not attach_error_reporter:
+	if stdout:
+		sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
+	if stderr and not attach_error_reporter:
 		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'md')), 'w')
 
 	loggers.addFileHandler(
@@ -683,11 +685,10 @@ def setup_logging_output(name = '',
 		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
 			f.write('Python 2 can go fuck itself')
 
-
-
 	if not _qshot_bootstrap.MAC and attach_error_reporter:
 		# Connect to RollBar so all exceptions are automatically logged there.
-		# We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
+		# ToDo: We have our own qclock reporter, but it gets mixed up with QShot reporter a lot, needs fixing
+		# FixMe: Is this disabled on Mac? If so, why?
 		from qshot.lib.qdebug import Reporter
 		rollbar = Reporter(name)
 		rollbar.attach_rollbar()
