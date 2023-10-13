@@ -24,15 +24,15 @@ class FunkyCore(qtw.Base):
 	_windowIcon = ''
 
 	def __init__(self,
-				 parent=None,
-				 app = None,
-				 windowId = None,
-				 icon = None,
+				 parent = None, # type: QtGui.QWidget | None
+				 app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
+				 windowId = None, # type: tuple | list | basestring | None
+				 icon = None, # type: QtGui.QIcon | basestring
 				 buildWindow = False,
 				 centered = False,
 				 hideOnClose = False,
 				 showWindow = False,
-				 processGroupId = None,
+				 processGroupId = '',
 				 autoSaveSettings = False,
 				 autoRestoreSettings = False,
 				 *args, **kwargs):
@@ -124,7 +124,10 @@ class FunkyCore(qtw.Base):
 		self.setCentralWidget(b) # type: ignore
 
 	@classmethod
-	def launch(self, parent=None, qapp=None, plastique=False, dark=False, show=True,
+	def launch(self,
+			   parent=None, # type: QtGui.QWidget | None
+			   qapp=None, # type: QtGui.QApplication | None
+			   plastique=False, dark=False, show=True,
 			   child=None, sysexit=True, exec_=True, *args, **kwargs):
 		"""
 		Creates a new QApplication or uses the one that is already running,
@@ -169,11 +172,13 @@ class FunkyCore(qtw.Base):
 		return self
 
 	def showEvent(self, event):
+		# type: (QtCore.QEvent) -> None
 		'''Called *after* window is shown'''
 		self._super.showEvent(self, event)
 		self.afterShown.emit(self)
 
 	def closeEvent(self, event):
+		# type: (QtCore.QEvent) -> None
 		"""
 		If the window is maximized, saves the unmaximized size. If
 		``hideOnClose`` is True, hides the window and ignores the event.
@@ -269,6 +274,7 @@ class FunkyCore(qtw.Base):
 		return QtCore.QSettings(*self._windowId)
 
 	def settings(self):
+		# type: () -> dict
 		"""Get all QSettings data translated to a nice Python dict"""
 		settings = {}
 		qsettings = self.qsettings()
@@ -282,6 +288,7 @@ class FunkyCore(qtw.Base):
 		return settings
 
 	def saveWindowSettings(self):
+		# type: () -> QtCore.QSettings
 		if not self._windowId:
 			return
 		qsettings = self.qsettings()
@@ -418,7 +425,7 @@ class FunkyCore(qtw.Base):
 				self.things['popupThing'].deleteLater()
 	hidePopupThing = hidePopup
 
-	def showPopup(self, message, timeout=4000, parent=None,
+	def showPopup(self, message='', timeout=4000, parent=None,
 				  underMouse=False, aboveMouse=False, point=None, dev=False,
 				  closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
@@ -612,10 +619,10 @@ class FunkyWindow(FunkyCore, QtGui.QMainWindow):
 	afterShown = QtCore.Signal(object)
 	afterClosed = QtCore.Signal(object)
 	def __init__(self,
-				 parent=None,
-				 app = None,
-				 windowId = None,
-				 icon = None,
+				 parent=None, # type: QtGui.QWidget | None
+				 app = None, # type: qshot.core.app.Application | qshot.core.app22022.CoreApp
+				 windowId = None, # type: tuple | list | basestring | None
+				 icon = None, # type: QtGui.QIcon | basestring
 				 buildWindow = False,
 				 centered = False,
 				 hideOnClose = False,

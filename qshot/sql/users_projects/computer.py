@@ -38,7 +38,7 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	gpu                    = Column(String(200),   default='')
 	workspace_id           = Column(Integer)
 	monthly_price          = Column(Integer)
-##	data                   = Column(JSON)
+##	data                   = Colum+n(JSON)
 
 	user_id = Column('user_id',
 					 Integer,
