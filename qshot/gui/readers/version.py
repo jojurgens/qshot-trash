@@ -71,9 +71,26 @@ LOAD_COLUMNS = {
 
 class ShotVersions(object):
 	"""Fetch versions on shot"""
-	def __init__(self, shots, step, inject=False, inject_thumbnail=None,
-	             columns=None, map_entity = False, caller='', strategy='',
-	             show_selected_step_only=None, show_master_only=False, **swallow):
+
+	def __init__(self,
+				 #project_id = None, # type: int
+				 shots, # type: list[int]
+				 #shot_ids, # type: list[int]
+				 step, # type: str
+				 inject = False,
+				 inject_thumbnail = False,
+				 columns = None, # type: list[str]
+				 map_entity = False,
+				 caller = '',
+				 strategy = '',
+				 show_selected_step_only = False,
+				 show_master_only = False,
+				 lazy = False,
+				 **swallow
+				 ):
+		"""
+		"""
+		# Debug: Reduce `shots` to the barest minimum of data that we need
 		if swallow:
 			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
@@ -110,12 +127,14 @@ class ShotVersions(object):
 			# Exclude anything that isnt an animation step
 			filters.append(['step', 'is', ['light', 'preview', 'render', 'comp']])
 
-		versions_all = api._fnd('Version', filters,
+		tm = time.time()
+		versions_all = api._fnd(
+			'Version',
+			filters,
 								columns = self.columns,
-								project = self.shots[0]['project'],
 								query_name = 'q::reader.add_latest_version_to_shot',
-								map_entity = self.options['map_entity'])
-		##versions_all = elist.execute(expire=False, query_name=self.options['caller'])
+			map_entity = self.options['map_entity']
+		).execute()
 
 		# Always decide which versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if none exists for selected step
@@ -134,8 +153,8 @@ class ShotVersions(object):
 				# Only fetching a couple of columns, so need to add project here, as
 				# it is not done by api:
 				v['project'] = shots_by_id[v['shot_id']]['project']
-				v['projectname'] = v['project'].code
-				v['project_id'] = v['project'].id
+				v['projectname'] = v['project']['code']
+				v['project_id']  = v['project']['id']
 		del versions_all
 
 		versions_by_date = {}
@@ -146,8 +165,9 @@ class ShotVersions(object):
 
 		# This is where the pigs get their wings:
 		# Figure out which version to show if prioritizing by date or step
-		shot_id, shot_versions, v, newest_step_version, step_versions \
-		    = [None for i in range2(5)]
+		shot_id, shot_versions, v, newest_step_version, step_versions = [
+			None for i in range2(5)
+		]
 
 		if self.step in ('date', 'animsteps', 'rendersteps'):
 			# Figure out which version to show if prioritizing by date
@@ -161,9 +181,9 @@ class ShotVersions(object):
 			for shot_id, shot_versions in all_versions_by_shot.items():
 				newest_step_version = None
 				step_versions = [v for v in shot_versions if v['step']==self.step]
+
 				if step_versions:
-					newest_step_version = \
-						self._select_version_by_date(step_versions)
+					newest_step_version = self._select_version_by_date(step_versions)
 				if newest_step_version:
 					versions.append(newest_step_version)
 					newest_step_version[c.VERSION_HACK_this_is_the_step_we_want] = True
@@ -178,7 +198,7 @@ class ShotVersions(object):
 			_add_data_to_versions(versions, extract_errors=True,
 			                      get_summary=True, set_project=False)
 
-		all_versions_by_shot_id = dict((v['shot_id'],v) for v in versions)
+		self.all_versions_by_shot_id = {v['shot_id']: v for v in versions}
 		versions = []
 		for shot_id, shot in shots_by_id.items():
 			v = all_versions_by_shot_id.get(shot_id)
@@ -212,7 +232,7 @@ class ShotVersions(object):
 
 		# How to prioritize versionstypes when showing versionstypes by date in shotlist
 		priority_order = ['master', 'not_master', 'test_renders', 'excluded_steps']
-		versionstypes = dict((pr, []) for pr in priority_order)
+		versionstypes = {pr: [] for pr in priority_order}
 
 		# FixMe: This fails if sorting by date and it is None
 		shot_versions = sorted(shot_versions, key=lambda v: v['newest'] or 0)
@@ -273,19 +293,18 @@ class ShotVersions(object):
 		return versions
 
 
-def add_latest_version_to_shots(shots,
-							  step = 'date',
+def add_latest_version_to_shots(
+	shots, # type: list[dict] | qshot.api.ShotList
+	step, # type: str
 							  inject = False,
-							  columns = None,
+	inject_thumbnail = False,
+	columns = None, # type: list[str]
+	map_entity = False,
 							  caller = '',
-							  map_entity = None,
-							  strategy = 'all',
-							  show_master_only = False,
+	strategy = '',
 							  show_selected_step_only = False,
-							  **swallow):
-	args = locals().copy(); del args['swallow']
 	shotversions = ShotVersions(**args)
-	return dict((v['shot_id'], v) for v in shotversions.data)
+	return {v['shot_id']: v for v in shotversions.data}
 
 
 def get_versions(filters, query_name='q::READ_find_versions'):
@@ -309,20 +328,25 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 
-	versions = api._gui_find('Version',
+	versions = api._gui_find(
+		'Version',
 	                         conditions = filters['conditions'],
 	                         project = filters['project'],
 	                         qq_linked = filters.get('qq_linked'),
 	                         query_name = query_name,
-	                         text_search = filters.get('text_search'))
-
+		text_search = filters.get('text_search')
+	)
 	_add_data_to_versions(versions, get_summary=True)
 	return versions
 
 
-def _add_data_to_versions(versions, set_project=False, get_summary=False,
+def _add_data_to_versions(
+	versions, # type: list[dict] | qshot.api.VersionList
+	set_project = False,
+	get_summary = False,
                           add_linked_shots = False,
-                          extract_errors=False):
+	extract_errors = False
+	):
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
 	Used by ``ShotVersions``, ``get_versions`` and ``find_playlist``."""
