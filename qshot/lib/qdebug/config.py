@@ -1,5 +1,5 @@
 import os, sys
-try:
+
 try:
 	import studio.config2
 	ROLLBAR             = studio.config2.rollbar_enabled

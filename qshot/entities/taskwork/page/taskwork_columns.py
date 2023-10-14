@@ -123,9 +123,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'textColor': Color2('#FFFFE0')}),
             task_columns.TaskStepColumn(),
-            #('status',              'Sync Status',          'str',      True,   {'hidden': True}),
-            ('sync_status',              'Sync\nStatus',     'str',      True,   {'hidden': True}),
-            ('sync_errors',              'Sync\nErrors',     'str',      True,   {'hidden': True}),
+            ('status',              'Debug',          'str',      True,   {'hidden': True}),
+            ('sync_status',         'Sync\nStatus',     'str',      True,   {'hidden': True}),
+            ('sync_errors',         'Sync\nErrors',     'str',      True,   {'hidden': True}),
             ('stupidError',         'Stupid\nErrors',        'str',      False,  {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
 
             ('taskgroup.code2',     'Activity\nCode',    'str',      False,  self._activityGroup(wordwrap=True)),

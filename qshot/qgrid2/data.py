@@ -2,7 +2,7 @@ from __future__ import print_function, absolute_import
 
 from qshot.qsix import basestring, unicode
 
-__all__ = ['DisplayData', 'GroupingRow', 'Cell'] # not Row
+__all__ = ['RowDataX', 'DisplayData', 'GroupingRow', 'Cell']
 
 import time
 import datetime as dt

@@ -33,7 +33,6 @@ LOAD_COLUMNS = {
                  'Version.newest',
                  'Version.oldest',
                  'Version._thumbnail',
-                 #'Version.missing_frameranges',
                  'Version.size',
                  'Version.length',
 				 'Version.rotate',
@@ -44,7 +43,6 @@ LOAD_COLUMNS = {
                  'Version.path_base',
 				 'Version.path_movie',
 				 'Version.movie_date',
-				 #'Version.movie_outdated',
                  'Version._filetypes',
                  'Version._errors',
                  'Version.master',
@@ -65,15 +63,12 @@ LOAD_COLUMNS = {
                  ]
     }
 }
-##if CONFIG.VERSIONS_IN_SHOTLIST:
-##	LOAD_COLUMNS['Version']['main'].append('Version.movie_path')
 
 
 class ShotVersions(object):
 	"""Fetch versions on shot"""
 
 	def __init__(self,
-				 #project_id = None, # type: int
 				 shots, # type: list[int]
 				 #shot_ids, # type: list[int]
 				 step, # type: str
@@ -111,14 +106,18 @@ class ShotVersions(object):
 		    'show_selected_step_only': show_selected_step_only,
 			'show_master_only': show_master_only
 		}
-		self.data = self.main()
+		self.all_versions_by_shot_id = None # type: dict(id, dict)
+		if lazy:
+			self.data = None
+		else:
+			self.data = self.main()
 
 	def main(self):
-		tm = time.time()
 		##qtm = time.time() # Fetch versions - filtered by shot ids
 		filters = [['shot_id', 'is', [s['id'] for s in self.shots]]]
-		if self.options['show_master_only']: # Limit to master versions (is this used?)
-			filters.append(['master', 'is', True])
+		if self.options['show_master_only']:
+			# Limit to master versions (is this used?)
+			qshot.RAISE_HELL('Yeah, its used'); filters.append(['master', 'is', True])
 
 		if self.step=='animsteps':
 			# Exclude anything that isnt an animation step
@@ -127,14 +126,15 @@ class ShotVersions(object):
 			# Exclude anything that isnt an animation step
 			filters.append(['step', 'is', ['light', 'preview', 'render', 'comp']])
 
-		tm = time.time()
+		##tm = time.time()
 		versions_all = api._fnd(
 			'Version',
 			filters,
-								columns = self.columns,
-								query_name = 'q::reader.add_latest_version_to_shot',
+			columns = self.columns,
+			query_name = 'q::reader.add_latest_version_to_shot',
 			map_entity = self.options['map_entity']
-		).execute()
+		)
+		##.execute() print('Fetched versions in {:1f} sec'.format(time.time()-tm))
 
 		# Always decide which versions to display when prioritizing by date, so
 		# that we can fall back to the latest version if none exists for selected step
@@ -152,7 +152,7 @@ class ShotVersions(object):
 			if self.options['strategy']=='thumbnails':
 				# Only fetching a couple of columns, so need to add project here, as
 				# it is not done by api:
-				v['project'] = shots_by_id[v['shot_id']]['project']
+				v['project']     = shots_by_id[v['shot_id']]['project']
 				v['projectname'] = v['project']['code']
 				v['project_id']  = v['project']['id']
 		del versions_all
@@ -201,7 +201,7 @@ class ShotVersions(object):
 		self.all_versions_by_shot_id = {v['shot_id']: v for v in versions}
 		versions = []
 		for shot_id, shot in shots_by_id.items():
-			v = all_versions_by_shot_id.get(shot_id)
+			v = self.all_versions_by_shot_id.get(shot_id)
 			if v:
 				versions.append(v)
 			else:
@@ -254,7 +254,7 @@ class ShotVersions(object):
 				# Version.master has been set to False. We only show these when no
 				# masters can be found
 				if self.options['show_master_only']:
-					self
+					qshot._BREAKPOINT
 				versionstypes['not_master'].append(v)
 
 		for prio in priority_order:
@@ -296,13 +296,29 @@ class ShotVersions(object):
 def add_latest_version_to_shots(
 	shots, # type: list[dict] | qshot.api.ShotList
 	step, # type: str
-							  inject = False,
+	inject = False,
 	inject_thumbnail = False,
 	columns = None, # type: list[str]
 	map_entity = False,
-							  caller = '',
+	caller = '',
 	strategy = '',
-							  show_selected_step_only = False,
+	show_selected_step_only = False,
+	show_master_only = False,
+	**swallow
+	):
+	"""
+	Injects latest version into each shot.
+	"""
+	args = {k: v for k, v in locals().copy().items() if k != 'swallow'}
+	# Reduce `shots` arguments to only what wee need, for cleaner debugging and testing.
+	# No! Stop! We'll be injecting the versions into the shots. Deal with this on next cleanup
+	## shots2 = []
+	## for s in shots:
+	## 	shots2.append({
+	## 		'id': s['id'],
+	## 		'project': {'id': s['project']['id'], 'code': s['project']['code']}
+	## 	})
+	## args['shots'] = shots2
 	shotversions = ShotVersions(**args)
 	return {v['shot_id']: v for v in shotversions.data}
 
@@ -316,24 +332,26 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 	if qq_linked:
 		# OH GOD, such free and spirited hacking. Just you WAIT for Qshot 4!
 
-		# When running this from Version page (when filtering by Shot/Tasks), we get this SqlAlchemy error:
-		# "Don't know how to join from Shot.id; please use select_from() to establish the left entity/selectable of this join"
-		#shots = api.QuerySet('Shot', qq_linked=qq_linked,
-		#                     #columns=['Shot.id'],
-		#                     query_name='q::findVersions_filterShotTasks',
-		#                     secret_argument='findVersions_filterShotTasks')
-		#shot_ids = [s[0] for s in shots.query_all()]
-		#shot_ids = [s['id'] for s in shots.query_all()]
+		# 2019: When running this from Version page (when filtering by Shot/Tasks),
+		#  we get this SqlAlchemy error:
+		#    "Don't know how to join from Shot.id; please use select_from()
+		#     to establish the left entity/selectable of this join"
+		## shots = api.QuerySet('Shot', qq_linked=qq_linked,
+		##                      #columns=['Shot.id'],
+		##                      query_name='q::findVersions_filterShotTasks',
+		##                      secret_argument='findVersions_filterShotTasks')
+		## shot_ids = [s[0] for s in shots.query_all()]
+		## shot_ids = [s['id'] for s in shots.query_all()]
 		shots = api._fnd('Shot', qq_linked=qq_linked, map_entity=False)
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 
 	versions = api._gui_find(
 		'Version',
-	                         conditions = filters['conditions'],
-	                         project = filters['project'],
-	                         qq_linked = filters.get('qq_linked'),
-	                         query_name = query_name,
+		conditions  = filters['conditions'],
+		project     = filters['project'],
+		qq_linked   = filters.get('qq_linked'),
+		query_name  = query_name,
 		text_search = filters.get('text_search')
 	)
 	_add_data_to_versions(versions, get_summary=True)
@@ -344,7 +362,7 @@ def _add_data_to_versions(
 	versions, # type: list[dict] | qshot.api.VersionList
 	set_project = False,
 	get_summary = False,
-                          add_linked_shots = False,
+	add_linked_shots = False,
 	extract_errors = False
 	):
 	"""
@@ -375,7 +393,7 @@ def _add_data_to_versions(
 		if 'path_root' in v:
 			v['path_proxy']   = version_path.get_path(v, fullres=False)
 			v['path_fullres'] = version_path.get_path(v, fullres=True)
-		#if not v.get(''):
+
 		if  v.get('path_movie'):
 			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		else:

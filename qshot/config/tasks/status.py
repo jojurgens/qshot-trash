@@ -199,7 +199,7 @@ class Statuses(qshot.sdict):
 		self._status_by_name['none'] = self._status_by_code['none']
 		self._status_by_weight.append(self._status_by_code['none'])
 
-		self._icons = {st.code: st.icon for st in self._status_by_code.values()}
+		self._icons = {st.code: st.icon for st in self._status_by_code.values()} # type: dict[str, _qicons.Icon]
 		# add all step icons
 		self._icons.update(get_step_icon(None))
 
