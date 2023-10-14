@@ -10,37 +10,56 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def __init__(self, project, gridConfig):
-		self._log.debug('')
-		fm = 'Filemaker '
+		"""
+		NEW COLUMNS 2023-10:
+		    title         = sq.Column(sq.Unicode(255),default=u'')
+		    remote        = sq.Column(sq.Boolean,     default=0)
+		    postcode      = sq.Column(sq.Integer)
+		    address       = sq.Column(sq.Unicode(256),default=u'')
+		    city          = sq.Column(sq.Unicode(87), default=u'')
+		    country       = sq.Column(sq.Unicode(16), default=u'')
+		    nationality   = sq.Column(sq.Unicode(32), default=u'')
+		    languages     = sq.Column(sq.Unicode(128), default=u'')
+		    start_date    = sq.Column(sq.DateTime)
+		    end_date      = sq.Column(sq.DateTime)
+		    payment_type  = sq.Column(sq.String(13))
+		"""
+
+
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',       'thumbnail',  False,    {}),
 			('id',            'Database id',  'int',  False,    {'hidden': True, 'columnGroup': 'Database'}),
-			('fm',            fm+'id',        'int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
-			('tb',            'TiffBiffen id','int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
-			('fm_shortname',  fm+'Shortname', 'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
-			('fm_nickname',   fm+'Nickname',  'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
+			#('fm',           fm+'id',        'int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
+			('tb',            'TidsBanken id','int',  True,     {'hidden': True, 'columnGroup': 'Database'}),
+			#('fm_shortname', fm+'Shortname', 'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
+			#('fm_nickname',  fm+'Nickname',  'str',  True,     {'hidden': True, 'columnGroup': 'Database'}),
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
-		    ('code',          '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
+		    #('code',         '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    ('shortname',     'Shortname',    'str',  True,     {'hidden': False,'multiEdit':False}),
-		    ('aliases',       '',             'str',  True,     {'hidden': True, 'multiEdit':True}),
-		    #('signature',     'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
-			('email',         '',            'str',   True,     {'multiEdit':True}),
+			('login',         'Computer Login','str', True,     {'hidden':False}),
+		    #('aliases',      '',             'str',  True,     {'hidden': True, 'multiEdit':True}),
+		    #('signature',    'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
+			('email',         '',             'str',  True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),
 			('phone',         '',             'str',  True,     {'multiEdit':True}),
-			#('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
-			#('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
+			#('shotgun_status''',             'str',  True,     {'hidden': not IS_DEV}),
+			#('tag_str',      'Tags',         'str',  True,     {'wordwrap':True}),
+			('title',         '',             'str',   True,     {'multiEdit':True}),
 			('active',        '',             'bool',  True,    None),
-		    ('long_gone',     '',             'bool',  True,    {}),
+			('start_date',    '',             'date',  True,    {'hidden': True, 'multiEdit':False}),
+			('end_date',      '',             'date',  True,    {'hidden': True, 'multiEdit':False}),
+		    ('long_gone',     '',             'bool',  True,    {'hidden': True}),
 		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('qshot_user',    '',             'bool',  True,    {}),
+		    ('remote',        '',             'bool',  True,    {}),
 		    ('location',      '',             'str',   True,    {}),
-			('login',         'Computer Login',   'str', True, {'hidden':False}),
 			#('name_os',       'Computer Username','str', True, {'hidden':True}),
 		    ('info',          '',                 'str', True, {'wordwrap':True})
+
 		]
 
 		columns_width = {'active': 44,
@@ -64,7 +83,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 
 		self.columns = []
-		columnconfig = []
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry

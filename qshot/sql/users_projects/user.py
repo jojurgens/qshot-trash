@@ -44,24 +44,34 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	middlename    = sq.Column(sq.Unicode(96), default=u'')
 	lastname      = sq.Column(sq.Unicode(96), default=u'')
 	shortname     = sq.Column(sq.Unicode(64), default=u'')
-	fm_shortname  = sq.Column(sq.Unicode(96), default=u'')
-	fm_nickname   = sq.Column(sq.Unicode(96), default=u'')
-	login         = sq.Column(sq.String(256),
-	                          default='',
-	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
-	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), default=u'')
-	active        = sq.Column(sq.Boolean,     default=1)
-	assign_tasks  = sq.Column(sq.Boolean,     default=1)
-	qshot_user    = sq.Column(sq.Boolean,     default=1)
+	fm_shortname  = sq.Column(sq.Unicode(96), default=u'') # deprecate
+	fm_nickname   = sq.Column(sq.Unicode(96), default=u'') # deprecate
+	login         = sq.Column(sq.String(256), default='')
+	active        = sq.Column(sq.Boolean,     default=True)
+	title         = sq.Column(sq.Unicode(255),default=u'')
+	assign_tasks  = sq.Column(sq.Boolean,     default=True)
+	qshot_user    = sq.Column(sq.Boolean,     default=True)
 	email         = sq.Column(sq.String(64),  default='')
 	email_private = sq.Column(sq.String(64),  default='')
 	retired       = sq.Column(sq.Boolean,     default=False)
-	info          = sq.Column(sq.String(256), default='')
-	location      = sq.Column(sq.String(64),  default='')
-	phone         = sq.Column(sq.String(16),  default='')
+	info          = sq.Column(sq.Text, default='')
+	remote        = sq.Column(sq.Boolean,     default=0)
+	location      = sq.Column(sq.String(64),  default='') # oslo, grini, kristiansand, remote
 	long_gone     = sq.Column(sq.Boolean,     default=False)
 	_read_notes   = sq.Column(sq.String(6666))
+	phone         = sq.Column(sq.String(16),  default='')
+	postcode      = sq.Column(sq.Integer)
+	address       = sq.Column(sq.Unicode(256),default=u'')
+	# longest city name is 87 chars: Taumatawhakatangihangakoauauo tamateaturipukakapikimaungahoronuku pokaiwhenuakitanatahu
+	city          = sq.Column(sq.Unicode(87), default=u'')
+	country       = sq.Column(sq.Unicode(16), default=u'')
+	nationality   = sq.Column(sq.Unicode(32), default=u'')
+	languages     = sq.Column(sq.Unicode(128), default=u'')
+	start_date    = sq.Column(sq.DateTime)
+	end_date      = sq.Column(sq.DateTime)
+	payment_type  = sq.Column(sq.String(13)) # longest country name is Lichtenstein, unless someone insists on using The United Kingdom of Great Britain and Northern Ireland
+
 	if qshot.database_config().test_db:
 		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
 		#sync_status = sq.Column(sq.String(128), doc = "ignore, synced, new, updated, error")
