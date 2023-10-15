@@ -4,8 +4,6 @@ json files rather than being written to registry. If ``ENABLED`` is true,
 Qshot will replace the original class with this one.
 """
 import os as _os
-import sys as _sys
-import datetime as _dt
 import pprint
 import imp
 import time
@@ -15,7 +13,7 @@ from qshot.qt import QtCore
 from qshot.qt.delayedSignalProxy import SignalProxy
 
 # If ENABLED, the QSettingsHack class will completely replace QtCOre.QSettings
-ENABLED = False # os.path.exists(os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
+ENABLED = False # _os.path.exists(os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
 FORMAT = 'pickle'
 
 class QSettingsHack(QtCore.QObject):

@@ -25,7 +25,7 @@ if qshot.TYPE_CHECKING:
 	from qshot.gui.pages.page_config import PageConfig
 
 
-class XTreeFilterBox2(sidebar_box2.Box2):
+class XTreeFilterBox(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone
 
@@ -68,6 +68,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
+		self._populated = False
 
 		sidebar_box2.Box2.__init__(
 		    self,
@@ -94,11 +95,11 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-			
+
 	def __repr__(self):
 		text = super(XTreeFilterBox, self).__repr__().split(' object ')
 		return "%s '%s' %s" % (text[0], self.what, text[-1])
-		
+
 	def populate(self, values=None, dataGetter=None, **kwargs):
 		values = values or []
 		if not values:
