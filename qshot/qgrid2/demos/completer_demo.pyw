@@ -3,7 +3,6 @@ The Completer widget is a piece of shit and needs to be updated or replaced.
 """
 from __future__ import absolute_import
 import _bootstrap
-from _bootstrap import Controller, GroupingControl, GroupingDialog
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -241,7 +240,7 @@ class Window(QtGui.QMainWindow):
 		self.sourceView.setModel(model)
 
 
-def run(exec_=True):
+def main(exec_=True):
 	if exec_:
 		qapp = QtGui.QApplication([])
 	window = Window()
@@ -251,4 +250,7 @@ def run(exec_=True):
 	return window
 
 if __name__ == '__main__':
-	run()
+	qapp = QtGui.QApplication([])
+	main()
+	import sys
+	sys.exit(qapp.exec_())

@@ -4,7 +4,7 @@ from _bootstrap import Controller, qgrid_toolbar
 import qshot
 import _qshot_bootstrap
 import qshot.core
-from qshot.qt import QtGui, Qt, QtCore
+from qshot.qt import QtGui
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 

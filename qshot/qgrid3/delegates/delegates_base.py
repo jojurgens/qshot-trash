@@ -13,6 +13,7 @@ import qshot.qt.style as qtstyle
 from qshot import loggers
 import qshot._timing
 from . import editors as qgrid_editors
+from .. import config as qgrid_config
 
 if qshot.qt._QT5:
 	QLine_F = QtCore.QLineF
@@ -51,7 +52,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	             listGetter = None,
 	             listWidth = None,
 	             whatsThisThing = ''
-				 ):
+	             ):
 		assert parent is not None
 		if TIMING:
 			tm = time.time()
@@ -385,13 +386,10 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 					  horizontalAlign = None,
 					  verticalAlign = Qt.AlignTop
 					  ):
+		if cellDataX=='':
+			return
 		if TIMING:
 			tm = time.time()
-		if cellDataX=='':
-			if qshot.DEBUGMODE:
-				qshot.RAISE_HELL('paintText2019>cellDataX == "" ')
-			else:
-				return
 		value, value_display = cellDataX, cellDataX['display']
 		rect = option.rect
 		height = rect.height()
@@ -556,6 +554,16 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			else:
 				backgroundColor = COLORS['cachedColors_rowLightRefactor']
 				self.__colorWhere = 11
+
+		if qgrid_config.HIGHLIGHT_ACTIVE_CELL:
+			if self.delegateConfig.get('activeCell') == 	[index.row(), index.column()]:
+				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
+
+		if qgrid_config.HIGHLIGHT_VERTICAL:
+			verticalHighlight = self.delegateConfig.get('verticalHighlight')
+			if verticalHighlight and colConfigX and colConfigX.code==verticalHighlight:
+				return fontColor, QtGui.QBrush(QtGui.QColor(qgrid_config.HIGHLIGHT_ACTIVE_CELL))
+
 		if cellDataX and cellDataX['display'] == 'col not in rowDataX':
 			return fontColor, QtGui.QBrush(QtGui.QColor('pink'))
 		return fontColor, backgroundColor.qbrush
@@ -678,9 +686,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		painter.setPen(pen)
 		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))
 		painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
+		painter.save()
 
 		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-		painter.save()
 
 		# set text offset
 		topLeft = option.rect.topLeft()
@@ -698,7 +706,9 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			header = view.header()
 			groupColSummary = index.internalPointer().itemData.groupColSummary
 			if not groupColSummary:
+				painter.restore()
 				return
+
 			for col, sumValue in groupColSummary.items():
 				if sumValue is None:
 					continue

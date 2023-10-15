@@ -5,12 +5,10 @@ import time
 import datetime as dt
 import uuid
 import _bootstrap
-from qshot import constants as c
-from qshot.qt import QtGui, Qt, QtCore
+from _bootstrap import Controller
+from qshot.qt import QtGui
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.core
-from qshot.qgrid3.controller import Controller
-from qshot.qgrid3.columns import Column
 import qshot.qt.qtwidgets2 as qtw
 
 def _now():
