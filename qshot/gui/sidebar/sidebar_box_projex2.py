@@ -26,9 +26,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone.
 
-	Version 1 was written for Skattefunn page, and is now used in
-	multiple places. Doing a new refactor here, ho hey
-
+	Version 1 was written for the Skattefunn page, and is now used in
+	multiple places. Doing a refactor in sidebar_box_projex2.py, ho hey
 	"""
 
 	signal_boxfilters_changed = QtCore.pyqtSignal()
@@ -92,7 +91,11 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-
+			
+	def __repr__(self):
+		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
+		return "%s '%s' %s" % (text[0], self.what, text[-1])
+		
 	def populate(self, values=None, dataGetter=None, **kwargs):
 		values = values or []
 		if not values:
@@ -156,7 +159,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 
 		if self.showFilterBar:
 			self.searchLine.textChanged.connect(
-			    lambda x: self.listWidget.filterItems(x)
+				lambda x: self.listWidget.filterItems(x)
 			)
 
 	def clearSelection(self, blockSignals):
@@ -348,7 +351,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			selectedData = sorted(
-			    [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
+				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)
 			self._selectionChanged.emit(selectedData)
 			return
@@ -368,7 +371,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 			if len(selectedText) == 1 and selectedText != self.previous_selection:
 				self.clearSelection()
 				self.selectionModel().select(
-				    selectedIndexes[0], QtGui.QItemSelectionModel.Select
+					selectedIndexes[0], QtGui.QItemSelectionModel.Select
 				)
 
 		# qt4/5 - Emitting layoutChanged caused crashing in PySide at some point.

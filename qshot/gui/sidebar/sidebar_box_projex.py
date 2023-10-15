@@ -21,26 +21,37 @@ from . import sidebar_box2
 MAIN_COLUMN = 1
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
-class XTreeFilterBox(sidebar_box2.Box2):
+if qshot.TYPE_CHECKING:
+	from qshot.gui.pages.page_config import PageConfig
+
+
+class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone
+
+	Version 1 was written for the Skattefunn page, and is now used in
+	multiple places. Doing a refactor in sidebar_box_projex2.py, ho hey
 	"""
+
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	def __init__(self, parent,
-	             what = '',
-	             values = None,
-	             dataGetter = None,
-	             height = None,
-	             boxObjectName = '',
-	             setHeightFromItemCount = True,
-	             setHeightFromItemCount_heightFactorDamnit = 16,
-	             maximumHeight = None,
-	             appPrefsPassToBox = None,
-	             config_page = None,
-	             showFilterBar = True,
-	             **kwargs):
-		if qshot.DEBUGMODE: self.DICT = self.__dict__
+	def __init__(self,
+				 parent,
+				 what = '',
+				 values = None,
+				 dataGetter = None,
+				 height = None,
+				 boxObjectName = '',
+				 setHeightFromItemCount = True,
+				 setHeightFromItemCount_heightFactorDamnit = 16,
+				 maximumHeight = None, # type: int
+				 appPrefsPassToBox = None, # type: dict
+				 config_page = None, # type: PageConfig
+				 showFilterBar = True,
+				 **kwargs
+				 ):
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
@@ -57,20 +68,21 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
-		self._populated = False
 
-		sidebar_box2.Box2.__init__(self,
-								   parent = parent, # super
-								   config_page = config_page,
-								   boxObjectName = boxObjectName,
-								   appPrefsPassToBox = appPrefsPassToBox)
+		sidebar_box2.Box2.__init__(
+		    self,
+		    parent=parent,  # super
+		    config_page=config_page,
+		    boxObjectName=boxObjectName,
+		    appPrefsPassToBox=appPrefsPassToBox,
+		)
 
 		self._log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterBox.%s' % self.__class__.__name__)
 		self._log.debug('XTreeFilterBox/%s.__init__' % self.__class__.__name__)
 
 		if setHeightFromItemCount and values:
 			height = len(values) * 17
-			if maximumHeight and height>maximumHeight:
+			if maximumHeight and height > maximumHeight:
 				height = maximumHeight
 		elif maximumHeight:
 			if height is None:
@@ -82,7 +94,10 @@ class XTreeFilterBox(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-
+			
+	def __repr__(self):
+		text = super(XTreeFilterBox, self).__repr__().split(' object ')
+		return "%s '%s' %s" % (text[0], self.what, text[-1])
 		
 	def populate(self, values=None, dataGetter=None, **kwargs):
 		values = values or []
@@ -131,15 +146,16 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			return # Cant remember what this is for
 		self._log.debug('')
 		if state is None:
-		   self.dirty = len(self.listWidget.selectedItems()) > 0
+			self.dirty = len(self.listWidget.selectedItems()) > 0
 		else:
-		   self.dirty = state
+			self.dirty = state
 
 	def hasFilters(self):
 		self._log.debug('')
 		return len(self.listWidget.selectedItems()) > 0
 
 	def selectedText(self):
+		# qshot.RAISE_HELL('Okay, so I guess this IS used')
 		return [x.text(MAIN_COLUMN) for x in self.listWidget.selectedItems()]
 
 	def onSelectionChanged(self, data):
@@ -148,7 +164,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 	def buildBox(self):
 		super(XTreeFilterBox, self).buildBox()
 		self._log.debug('')
-		self.mainLayout.setContentsMargins(5,15,5,5)
+		self.mainLayout.setContentsMargins(5, 15, 5, 5)
 
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
 
@@ -163,7 +179,9 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.mainLayout.addWidget(self.listWidget)
 
 		if self.showFilterBar:
-			self.searchLine.textChanged.connect(lambda x: self.listWidget.filterItems(x))
+			self.searchLine.textChanged.connect(
+				lambda x: self.listWidget.filterItems(x)
+			)
 
 	def loadListFilterBox(self, values):
 		qshot.RAISE_HELL("Hey, you")
@@ -188,8 +206,10 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 	def _getSettingsData(self):
 		_PREFSLOG.debug('Get prefs on %s' % self)
-		selected = [x.data(MAIN_COLUMN, Qt.UserRole)
-		            for x in self.listWidget.selectedItems()]
+		selected = [
+		    x.data(MAIN_COLUMN, Qt.UserRole)
+		    for x in self.listWidget.selectedItems()
+		]
 		selected2 = []
 		for entry in selected:
 			if isinstance(entry, basestring):
@@ -263,8 +283,8 @@ class XTreeFilterWidget(xtree.XTreeWidget2):
 		for entry in values:
 			if entry in (None, ''):
 				continue
-				#name = 'unknown'
-				#iconpath = None
+				# name = 'unknown'
+				# iconpath = None
 			elif isinstance(entry, basestring):
 				name = entry
 				iconpath = None
@@ -290,11 +310,12 @@ class XTreeFilterWidget(xtree.XTreeWidget2):
 				item.setIcon(0, icon)
 
 			# This has the same effect
-			#item.setData(0, Qt.DisplayRole, entry)
-			#item.setData(1, Qt.EditRole, entry)
-			#item.setData(0, Qt.UserRole, {'code': entry})
+			# item.setData(0, Qt.DisplayRole, entry)
+			# item.setData(1, Qt.EditRole, entry)
+			# item.setData(0, Qt.UserRole, {'code': entry})
 			# second columns is used for filtering??
-			#item.setData(1, Qt.DisplayRole, entry)
+			# item.setData(1, Qt.DisplayRole, entry)
+
 	_populateXListFilterWidget = lambda slf, *x: slf.populate(*x)
 
 	def load(self, values):
@@ -326,7 +347,9 @@ class XTreeFilterWidget(xtree.XTreeWidget2):
 		if modifiers == QtCore.Qt.ShiftModifier:
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
-			selectedData = sorted([x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()])
+			selectedData = sorted(
+				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
+			)
 			self._selectionChanged.emit(selectedData)
 			return
 		else:
@@ -340,17 +363,17 @@ class XTreeFilterWidget(xtree.XTreeWidget2):
 
 			selectedIndexes = self.selectedIndexes()
 			selectedText = sorted([x.text(MAIN_COLUMN) for x in self.selectedItems()])
-			selectedData = [x.data(MAIN_COLUMN, Qt.UserRole)
-			                for x in self.selectedItems()]
+			selectedData = [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			try:
 				selectedData = sorted(selectedData)
 			except:
 				print('XTreeFilterWidget.selectionChanged sort error')
 
-			if len(selectedText)==1 and selectedText!=self.previous_selection:
+			if len(selectedText) == 1 and selectedText != self.previous_selection:
 				self.clearSelection()
-				self.selectionModel().select(selectedIndexes[0],
-											 QtGui.QItemSelectionModel.Select)
+				self.selectionModel().select(
+					selectedIndexes[0], QtGui.QItemSelectionModel.Select
+				)
 
 		# qt4/5 - Emitting layoutChanged caused crashing in PySide at some point.
 		self.model().layoutChanged.emit()
