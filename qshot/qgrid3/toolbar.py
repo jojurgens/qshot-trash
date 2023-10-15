@@ -9,7 +9,9 @@ __all__ = ['ViewButtonsController']
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore as qc, Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.qt.style as qtstyle
@@ -201,7 +203,7 @@ class ViewButtonRow(QtGui.QFrame):
 				self.setMaximum(512)
 				self.setPageStep(1)
 				self.setValue(200)
-				self.setOrientation(QtCore.Qt.Horizontal)
+				self.setOrientation(Qt.Horizontal)
 
 			def mousePressEvent(self, event):
 				super(ViewSlider, self).mousePressEvent(event)
@@ -237,41 +239,39 @@ class ViewButtonRow(QtGui.QFrame):
 		super(ViewButtonRow, self).setVisible(state)
 
 
-class ViewButton(QtGui.QPushButton):
-	def __init__(self, parent, icon, doc, flat=_FLAT, size=_ICON_SIZE):
-		super(ViewButton, self).__init__(parent)
+class ViewButton(qtw.PushButton):
+	def __init__(self, parent, icon, flat, size=_ICON_SIZE, **kwargs):
+		super(ViewButton, self).__init__(parent, **kwargs)
 		self.DICT = self.__dict__
-		self._flat = flat
-		self.setStyleSheet(qtstyle.STYLESHEET.buttonMenu_noIndicator)
+##		self._flat = flat
+		#self.setStyleSheet(qtstyle.STYLESHEET.buttonMenu_noIndicator)
 		if flat:
 			self.setMouseTracking(True)
 		if size=='large':
 			if flat:
-				self.setMaximumSize(QtCore.QSize(20, 20))
+				self.setMaximumSize(qc.QSize(20, 20))
 			else:
-				self.setMaximumSize(QtCore.QSize(25, 25))
-			self.setIconSize(QtCore.QSize(16, 16))
+				self.setMaximumSize(qc.QSize(25, 25))
+			self.setIconSize(qc.QSize(16, 16))
 		else:
 			if icon=='sort_az':
-				self.setMaximumSize(QtCore.QSize(20, 25))
-				self.setIconSize(QtCore.QSize(16, 16))
+				self.setMaximumSize(qc.QSize(20, 25))
+				self.setIconSize(qc.QSize(16, 16))
 			elif 'grouping' in icon or 'columnVisibility' in icon:
-				self.setMaximumSize(QtCore.QSize(20, 25))
-				self.setIconSize(QtCore.QSize(18, 10))
+				self.setMaximumSize(qc.QSize(20, 25))
+				self.setIconSize(qc.QSize(18, 10))
 			elif flat:
-				self.setMaximumSize(QtCore.QSize(20, 25))
-				self.setIconSize(QtCore.QSize(10, 10))
+				self.setMaximumSize(qc.QSize(20, 25))
+				self.setIconSize(qc.QSize(10, 10))
 			else:
-				self.setMaximumSize(QtCore.QSize(15, 25))
-				self.setIconSize(QtCore.QSize(10, 10))
+				self.setMaximumSize(qc.QSize(15, 25))
+				self.setIconSize(qc.QSize(10, 10))
 		self.setFlat(flat)
 
-		self.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.setCheckable(False)
-		self.setToolTip(doc)
-		self.setStatusTip(doc)
+		self.setFocusPolicy(Qt.NoFocus)
+		#self.setCheckable(False)
 		set_view_icon(self, icon)
-
+ViewButton.__repr__ = qth.reprWidget
 
 class ViewMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):#, viewButtonRow):
@@ -382,29 +382,43 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 
 	buttons = {}
 	widgets = [
-		('setView_grid',       'columns-darkbg.png',         'Show grid view',                     False, buttonLayout, True),
-		('setviewLayout_box',  'thumbnails-darkbg.png',      'Show thumbnails view',               False, buttonLayout, True),
-		('setView_cards',      'cards_darkbg.png',           'Show card view (Thumbnail/Info boxes))', False, buttonLayout, True),
-		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
-		('setSorting',         'sort_az',                    'Set sorting',                        True, layout, False),
-		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
-		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
+		# objectName            icon                         doc                       flat    parentLayout   checkable
+		('setView_grid',        'columns-darkbg.png',        'Show grid view',         False,  buttonLayout,  True),
+		('setviewLayout_box',   'thumbnails-darkbg.png',     'Show thumbnails view',   False,  buttonLayout,  True),
+		('setView_cards',       'cards_darkbg.png',          ('Show card view'),       False,  buttonLayout,  True),
+		('setColumnVisibility', ('columnVisibility'
+								 '-darkbg-arrow.png'),       'Set columns visibility',  True,  layout,        False),
+		('setSorting',          'sort_az',                   'Set sorting',             True,  layout,        False),
+		('setGrouping',         'grouping-darkbg-arrow.png', 'Set grouping',            True,  layout,        False),
+		('reload',              'reload.png',                'Reload',                  True,  layout,        False)]
 
 	for objectName, icon, doc, flat, parentLayout, checkable in widgets:
-		butt = ViewButton(slef, icon, doc, flat=flat)
-		butt.setCheckable(checkable)
+		butt = ViewButton(
+			slef, icon=icon, tip=doc, flat=flat,
+			checkable = checkable,
+			objectName = objectName,
+			minimumWidth = 30
+		)
+##		butt.setCheckable(checkable)
+##		butt.setObjectName(objectName)
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
 	buttons['setView_grid'].setChecked(True)
 
 	buttonGroup = QtGui.QButtonGroup(slef)
-	for i, butt in enumerate(
-		['setView_grid', 'setviewLayout_box', 'setView_cards']):
-		buttonGroup.addButton(buttons[butt])
+	for i, objectName in enumerate([
+		'setView_grid', 'setviewLayout_box', 'setView_cards'
+		]):
+		button = buttons[objectName]
+		buttonGroup.addButton(button)
 		radius = (
 			'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
 			'',
-			'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')[i]
-		buttons[butt].setStyleSheet(qtstyle.STYLESHEET.viewButtons % radius)
+			'border-top-right-radius: 4px;border-bottom-right-radius: 4px;'
+		)[i]
+		##from qshot.qt.style.stylesheet import dark_stylesheet
+		##reload(dark_stylesheet)
+		##button.setStyleSheet(dark_stylesheet.viewButtons % radius)
+		button.setStyleSheet(qtstyle.STYLESHEET.viewButtons % radius)
 
 	return buttons

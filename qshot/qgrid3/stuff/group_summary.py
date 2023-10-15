@@ -55,8 +55,16 @@ def doGroupColSummary(columnNames, ROWDATA):
 				qshot.constants.TASK_WORKED,
 				qshot.constants.TASK_REMAIN)
 		for k in keys:
-			result[k] = sum([x[k] for x in ROWDATA if x[k]])
-			result[k] = round(result[k], 1)
+			if k=='worked_total_days' and qshot.__version__.startswith('4'):
+				try:
+					result[k] = sum([x[k] for x in ROWDATA if x[k]])
+					result[k] = round(result[k], 1)
+				except:
+					print('worked_total_days error')
+					result[k] = -1
+			else:
+				result[k] = sum([x[k] for x in ROWDATA if x[k]])
+				result[k] = round(result[k], 1)
 
 	elif entity_type=='TaskWork':
 		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
@@ -80,8 +88,11 @@ def doGroupColSummary(columnNames, ROWDATA):
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
-			result[day] = sum([x['days'][day].get('tw_hours') or 0
-							   for x in ROWDATA])
+			key = 'qr_days' if 'qr_days' in ROWDATA[0] else 'days'
+			result[day] = sum([
+				x[key][day].get('tw_hours') or 0 for x in ROWDATA
+			])
+
 
 	elif entity_type=='Skattefunn':
 		result['skattehours'] = sum([x['skattehours'] for x in ROWDATA if x['skattehours']])

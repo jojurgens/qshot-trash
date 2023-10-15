@@ -4,7 +4,7 @@ http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
 from __future__ import print_function, absolute_import, division
-from qshot.qsix import basestring, unicode, long, range2, map2, reload, cPickle
+from qshot.qsix import basestring, unicode, long, range2, map2
 
 __all__ = ['TreeView', 'ListView', '_ViewBase']
 
@@ -21,7 +21,7 @@ from qshot.qt.QtGui import QTreeView
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
-# import qshot.qt.tank.debug as qtdb - Old Shitgun/Tank debug code
+
 from . import menus
 from . import delegates
 from . import config as _qgrid_config
@@ -103,7 +103,7 @@ class _GroupingMixin(object):
 		"""
 
 	def spanAll(self, state):
-		'''Span all top level entries (grouping rows).'''
+		"""Span all top level entries (grouping rows)."""
 		self = self # type: TreeView
 		model = self.model()
 
@@ -165,7 +165,7 @@ class _GroupingMixin(object):
 class _DragDropMixin(QtCore.QObject):
 
 	def _mousePressEvent(self, event):
-		'''Start drag and drop operation.'''
+		"""Start drag and drop operation."""
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		self._selectedOnMousePress = [item.sourceData['id']
@@ -223,8 +223,8 @@ class _DragDropMixin(QtCore.QObject):
 			self.mousePressed.emit(event)
 
 	def _mouseMoveEvent(self, event):
-		'''If mouse is over thumbnail's drag area, start drag and drop operation
-		OR show ForbiddenCursor.'''
+		"""If mouse is over thumbnail's drag area, start drag and drop operation
+		OR show ForbiddenCursor."""
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 		_CRAZYLOG = False
 
@@ -556,7 +556,7 @@ class _DragDropMixin(QtCore.QObject):
 			return curPos.y() < y + 100 #or curPos.x() < x + 10
 
 	def isDraggable(self, event, indexAt, itemAt):
-		'''Returns True if currently selected cell can be dragged.
+		"""Returns True if currently selected cell can be dragged.
 
 		Usually at least one of the following has to be true for a cell to be
 		draggable:
@@ -564,7 +564,7 @@ class _DragDropMixin(QtCore.QObject):
 		 * The view is a QListView.
 		 * The middle mouse button is down.
 		 * The user is hovering the upper 20 pixels of the thumbnail cell.
-		 '''
+		 """
 		if not self.gridConfig['enableDragXXX']:
 			return False
 		if event.button() == Qt.MiddleButton:
@@ -1171,7 +1171,7 @@ class _ViewBase(_DragDropMixin):
 		return self.getRowData()
 
 	def visibleIndexes(self):
-		'''Returns QModelIndexes for currenty visible rows'''
+		"""Returns QModelIndexes for currenty visible rows"""
 		# use first visible column, or we won't be able to get the visualRect
 		# this is not enough? v=self;(v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
 		if isinstance(self, ListView):
@@ -1271,7 +1271,7 @@ class _ViewBase(_DragDropMixin):
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
 
 	def contextMenu(self, position):
-		'''Builds the right click menu for the view.'''
+		"""Builds the right click menu for the view."""
 		self._log.debug('')
 
 		if not position:
@@ -1676,7 +1676,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self.horizontalScrollBar().setValue(hor)
 
 	def onClicked(self, index):
-		'''
+		"""
 		The ``clicked`` signal - which calls
 		this method - is emitted for every single click when the
 		mouse is *released* - and *not* when drag selecting.
@@ -1689,7 +1689,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		mouse is *pressed* on a new row. If the user hold down the mouse, or
 		``selectionChanged`` initiates loading of data, ``onClicked`` may
 		end up being called quite a bit later. Therefore, we may want to implement
-		some custom mousePress/mouseReleaseEvent stuff later'''
+		some custom mousePress/mouseReleaseEvent stuff later"""
 		# some kinda bug here; only called on doubleClick
 		# CLEANUP THIS:
 		# Call order is _mouseReleaseEvent > super > this (this method is
@@ -1880,10 +1880,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		#self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
 	def _columnHideHack(self, hidden=None): # devcrepate argument?
-		'''Stupid hack: can't show columns that are initially hidden, unless
+		"""Stupid hack: can't show columns that are initially hidden, unless
 		they're *all* shown first. Deal with later. We could do insertColumns at
 		the point where they're first displayed, but that just gets way too
-		complicated for silly little me.'''
+		complicated for silly little me."""
 		self._log.debug('')
 		hidden = hidden or self.columns().getHidden() # [h['name'] for h in hidden]
 		for col in hidden:
@@ -1973,10 +1973,10 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		self._log.nag('')
 		columns = {}
 		for column in self.columns().getColumns(hidden=True):
-			''' mega refactor
+			""" mega refactor
 			Ask for columns WITH index and shit on model()
 			Get col index by name()
-			'''
+			"""
 			num = self.columns().getColNum(column['name'])
 			columns[column['name']] = self.columnWidth(num)
 		return columns
@@ -2041,7 +2041,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 		return ordered
 
 	def getSelectedLevel(self):
-		'''Returns how deep in the tree hierarchy currently (last?) selected item is.'''
+		"""Returns how deep in the tree hierarchy currently (last?) selected item is."""
 		self._log.debug('')
 		indexes = self.selectedIndexes()
 		if len(indexes) == 0:

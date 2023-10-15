@@ -1633,7 +1633,7 @@ if not TASK_REFACTOR:
 		comment   = sq.Column(sq.Unicode(1024))
 		fm        = sq.Column(sq.Integer, info={'no_events': True})
 		status    = sq.Column(sq.String(32), info={'no_events': True})
-		groupname = sq.Column(sq.String(128), info={'no_events': True})
+		#groupname = sq.Column(sq.String(128), info={'no_events': True})
 		taskgroup_name = sq.Column(sq.String(256), info={'no_events': True})
 		_metadata = sq.Column(sq.Text) # TaskWork._metadata
 		## DELETE FROM eventlog where  entity_type='TaskWork'  and attribute_name IN ('_metadata', 'projectname', 'project_id', 'STATUS', 'taskgroup_id', 'task_id', 'user_id', '_metadata')

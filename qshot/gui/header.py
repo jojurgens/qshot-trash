@@ -37,16 +37,16 @@ LOG = loggers.getLogger(__name__)
 _STUPID_CSS_CRAP = False
 _DISABLE_HEADER_ON_PAGE_SWITCH = False
 
-_debugButtons = False
-_moreDebugButtons = False
+_debugButtons = qshot.DEBUGMODE
+_moreDebugButtons = qshot.DEBUGMODE
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
     'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _debugButtons,
-    'button_reload':     _moreDebugButtons,
+    'button_reload':     False,
     'button_restart':    _moreDebugButtons,
-    'button_save':       _debugButtons,
-    'button_wing':       _moreDebugButtons,
+    'button_save':       qshot.DEBUGMODE,
+    'button_wing':       False,
     'button_debugMenu':  False,
 	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
@@ -423,7 +423,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu = misc.ConfigMenu(parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(self._parent.config_global.save)
+		menu.signal_save_settings.connect(lambda: self._parent.config_global.save())
+		menu.signal_save_settings.connect(lambda: self.appx.preferences2018.save_preferences())
 
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))

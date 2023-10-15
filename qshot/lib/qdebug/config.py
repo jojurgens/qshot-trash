@@ -1,4 +1,5 @@
 import os, sys
+
 try:
 	import studio.config2
 	ROLLBAR             = studio.config2.rollbar_enabled
@@ -8,18 +9,18 @@ except:
 	ROLLBAR = True
 	ROLLBAR_MAX_REPORTS = 10
 	ROLLBAR_TOKENS = {
-		'qshot':    'f976dc84a1d047af9051fe37d5dbaf1f',
-		'studio':   '86a3776776ee401f97a1991a08f70d00',
-		'qscripts': 'ac72ab5a436641f5bca72d850699fdfb',
-		'qdebug':   '931f5c38905d40ccb58ed5c1196492bb',
-		'mayatest': '2ca4576fe031454188ed898a0b34641c',
-		'test':     '45193e65873447efb55c26fe7bd3ce8f',
-		'deadline': 'b3edf02f067f44d09fdeeae20040d9b5',
-		'qclock':   '2022ac7ea2f34071a723a18bd1839c62',
-		'qpublish': 'deada200aafc4c5aac146427ff33a2ce',
-		'qudini':   'e8c12bcd5e7a40ffae69d4a60c324687',
-		'qapi':     'a07d6cc92abc4c2ba98a23c72aae43d5',
-		'qsync':    'd6200a5f293e434ba65151eb0329d4c9'
+		'qshot':    '2a29e69d5e0a41259a9d2ca1743011c6',
+		'studio':   '490d57ced429454780c9695cd4613c66',
+		'qscripts': '57547325d92f43138478382a6d17a6de',
+		'qdebug':   '772748c688f84c0d8a745af5a21ef518',
+		'mayatest': '079386c2d3f84cbea9c107067d66d4cf',
+		'test':     '83869637e8fd452bbf791ab26cfaeaae',
+		'deadline': '11d3b5e0eaf2466ca78b85de2b7be0b6',
+		'qclock':   '1350f328be4649fdbf8133092f5d6c74',
+		'qpublish': 'e13142cad87742648d5dc5d92f5ee156',
+		'qudini':   '8bfed6a4af7349d0aa2e9056ae5ed474',
+		'qapi':     '27fc3401d03f4b84b6e1f6d15afff40e',
+		'qsync':    '63b68e3bbdab4333a7ff3ac803306139'
 	}
 
 RAISE_CAUGHT_EXCEPTIONS = (

@@ -361,7 +361,7 @@ class Resources(object):
 	def get(cls, name):
 		cls._init()
 		if name not in cls.__shared_state:
-			_qshot.RAISE_HELL('Missing resource: %s' % name)
+			print('Missing resource: %s' % name)
 			return None
 		return cls.__shared_state[name]
 

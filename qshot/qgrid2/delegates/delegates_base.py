@@ -386,13 +386,10 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 					  horizontalAlign = None,
 					  verticalAlign = Qt.AlignTop
 					  ):
+		if cellDataX=='':
+			return
 		if TIMING:
 			tm = time.time()
-		if cellDataX=='':
-			if qshot.DEBUGMODE:
-				qshot.RAISE_HELL('paintText2019>cellDataX == "" ')
-			else:
-				return
 		value, value_display = cellDataX, cellDataX['display']
 		rect = option.rect
 		height = rect.height()

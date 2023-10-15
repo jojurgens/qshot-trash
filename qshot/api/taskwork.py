@@ -117,7 +117,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		groupname, name = _get_taskwork_name(task, entity, user, date)
 
 		save_data = {
-			'code':         task.code.replace('_'+task.step, ''),
+			'code':         task.code.replace('_' + (task.step or ''), ''),
 			'name':         name,
 			'task':         task,
 			'user_id':      user.id, # Must set user_id, not just user, for this to work

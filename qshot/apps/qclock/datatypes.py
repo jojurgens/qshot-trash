@@ -45,9 +45,12 @@ class TaskWorkEntry(sdict): # tw
 				    'taskgroup_id=Task.taskgroup_id'
 				):
 					continue
-				k1, k2 = k.split('.')
-				self['tw_' + k1][k2] = v
-				self['tw_' + k1]['entity_type'] = k1.capitalize()
+				try:
+					k1, k2 = k.split('.')
+					self['tw_' + k1][k2] = v
+					self['tw_' + k1]['entity_type'] = k1.capitalize()
+				except:
+					self
 
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
@@ -129,7 +132,10 @@ class QClockRow(sdict): # qr
 		self.qr_task_usernames              = data['tw_task']['usernames']
 		self.qr_task_code                   = data['tw_task']['code']
 		self.qr_task_retired                = data['tw_task']['retired']
-		self.qr_task_thumbnail              = data['tw_task']['thumbnail']
+		try:
+			self.qr_task_thumbnail          = data['tw_task']['thumbnail']
+		except:
+			self.qr_task_thumbnail         = {}
 		self.qr_task_step                   = data['tw_task']['step']
 		self.qr_task_id                     = data['tw_task']['id']
 		self.qr_task_link_type              = data['tw_task']['link_type']
@@ -137,7 +143,10 @@ class QClockRow(sdict): # qr
 		self.qr_task_project_id             = data['tw_task']['project_id']
 
 		self.qr_taskgroup_category           = data['tw_taskgroup']['category']
-		self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
+		try:
+			self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
+		except :
+			self.qr_taskgroup_category_number = -666
 		self.qr_taskgroup_ended              = data['tw_taskgroup']['ended']
 		self.qr_taskgroup_id                 = data['tw_taskgroup']['id']
 		self.qr_taskgroup_label2             = data['tw_taskgroup']['label']

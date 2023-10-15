@@ -1,5 +1,5 @@
 import _bootstrap
-from _bootstrap import Controller, GroupingControl, GroupingDialog
+from _bootstrap import Controller, GroupingControl
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.icons2 as qicons
@@ -53,9 +53,7 @@ for i, row in enumerate(DATA):
 	row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
 	row['id'] = str(i)
 
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-
+def main(parent=None):
 	app = qshot.core.DemoApplication(id_2018=[qshot.__id2__,'Demo/QGriD-GroupingxZ'])
 	grid = Controller(None,
 		APPX = app,
@@ -80,7 +78,7 @@ if __name__=='__main__':
 		]
 	  )
 
-	dialog = QtGui.QDialog()
+	dialog = QtGui.QDialog(parent)
 	dialog.setWindowIcon(qicons.view.grouping.QIcon)
 	lay = QtGui.QHBoxLayout(dialog)
 	dialog.setLayout(lay)
@@ -106,7 +104,11 @@ if __name__=='__main__':
 
 
 	##grid.VIEW.closeEvent = lambda x: grid.savedSettings.saveGridSettings()
+	return dialog
 
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	main()
 	import sys
 	sys.exit(qapp.exec_())
 

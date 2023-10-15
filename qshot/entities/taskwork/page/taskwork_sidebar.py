@@ -1,3 +1,4 @@
+import qshot
 from qshot import odict, loggers, api
 from qshot.qt import QtGui
 from qshot.api import Keywords as op
@@ -53,6 +54,15 @@ class SideBar(sidebar.SideBar):
 			'boxCollapse': True,
 			'height': 150
 		}
+		if qshot.USERNAME=='jo.jurgens':
+			bx18['debug'] = {
+				'boxClass': sidebar_box_projex.XTreeFilterBox,
+				'boxTitle': 'Fuckups',
+				'dataGetter': lambda **xx: self._getDebug(),
+				'boxSuper': 'ListFilterBox',
+				'boxCollapse': True,
+				'height': 150
+			}
 		return bx18
 
 	def _afterSideBarBuild(self):
@@ -82,11 +92,14 @@ class SideBar(sidebar.SideBar):
 		return steps
 
 	def _getUsers(self):
-		users = api.execute_query(
-			'SELECT username FROM TaskWork'
-			' WHERE retired=0'
-		)
+		users = api.execute_query('SELECT username FROM TaskWork WHERE retired=0')
 		return sorted(set([x['username'] for x in users if x['username']]))
+
+	def _getDebug(self):
+		poofers = api.execute_query(
+			"SELECT debug FROM TaskWork WHERE retired=0 and debug > ''"
+		)
+		return sorted(set([x['debug'] for x in poofers]))
 
 	def _getTaskgroupNames(self):
 		from qshot.sql.helpers import _sq_exe
@@ -112,12 +125,12 @@ class SideBar(sidebar.SideBar):
 
 		if self.hideZero.isChecked():
 			cond['conditions']['conditions'].append({
-					op.conditions: [
-						['hours', 'larger', 0],
-						['hours', 'is_not', None],
-					],
-					'operator': op.all_,
-				})
+				op.conditions: [
+					['hours', 'larger', 0],
+					['hours', 'is_not', None],
+				],
+				'operator': op.all_,
+			})
 
 		if self.noActivity.isChecked():
 			cond['conditions']['conditions'].append(

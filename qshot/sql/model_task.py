@@ -511,9 +511,10 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	hours           = _column('hours',           sq.Float)                          # type: float
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
 	fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
-	status          = _column('status',          sq.String(32),  no_events=True)    # type: str
-	groupname       = _column('groupname',       sq.String(128), no_events=True)    # type: str
+	#status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
+	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
+	debug           = _column('debug',           sq.Text)                           # type: str
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:
@@ -523,15 +524,15 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	taskgroup_id = task_id = user_id = 0
 
 	def __repr__(self, columns=None):
-			return (
-			    '<{cls} {name} ({id}) at {address}>'
-			    .format(
-			        cls = self.__class__.__name__,
-			        name = (self.name or self.code or '').encode(errors='replace'),
-			        id = self.id,
-			        address = hex(id(self))
-			    )
-			)
+		return (
+	        '<{cls} {name} ({id}) at {address}>'
+	        .format(
+	            cls = self.__class__.__name__,
+	            name = (self.name or self.code or '').encode(errors='replace'),
+	            id = self.id,
+	            address = hex(id(self))
+	        )
+	    )
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
