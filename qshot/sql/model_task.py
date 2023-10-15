@@ -511,7 +511,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
 	fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
 	#status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
-	#groupname       = _column('groupname',       sq.String(128), no_events=True)   # DEPRECATE 2023.10.12
+	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 	debug           = _column('debug',           sq.Text)                           # type: str
 

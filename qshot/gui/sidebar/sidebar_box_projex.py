@@ -57,6 +57,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
+		self._populated = False
 
 		sidebar_box2.Box2.__init__(self,
 								   parent = parent, # super
@@ -82,6 +83,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
 
+		
 	def populate(self, values=None, dataGetter=None, **kwargs):
 		values = values or []
 		if not values:
@@ -90,6 +92,13 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			elif self.dataGetter:
 				values = self.dataGetter(**kwargs)
 		self.listWidget._populateXListFilterWidget(values)
+
+		if not self._populated and self._appPrefsPassToBox:
+			# _appPrefsPassToBox will apply saved settings, BUT its only called
+			# by SideBar BEFORE this widget is poulated. So we need to do it now
+			self.appPrefs_boxApplyState()
+			self._populated = True
+
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
@@ -162,7 +171,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 		self.listWidget.load(values)
 
 	def loadBox(self, values):
-		qshot.RAISE_HELL("Nice")
+		qshot.RAISE_HELL("Splendid")
 		self._log.debug('')
 		self.listWidget.load(values)
 
@@ -197,32 +206,32 @@ class XTreeFilterBox(sidebar_box2.Box2):
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		_PREFSLOG.debug('')
-		return
-		##settings = settings or self._appPrefsPassToBox
-		##assert isinstance(settings, (type(None), dict))
-		##assert isinstance(blockSignals, bool)
-		##assert isinstance(caller, basestring)
-		##if not settings:
-		##	_PREFSLOG.debug('No settings saved')
-		##	return
-		##try:
-		##	_PREFSLOG.debug(unicode(settings))
-		##	if settings['listWidgetSelection']:
-		##		self.listWidget.selectByValue(MAIN_COLUMN, settings['listWidgetSelection'],
-		##			                          blockSignals=True)
-		##		self.set_box_dirty(True)
-		##	else:
-		##		self.listWidget.clearSelection(blockSignals=True)
-		##except Exception as err:
-		##	_PREFSLOG.exception(err)
-		##	if qshot.DEV2022:
-		##		self.app18.raise_exception(err)
-        ##
-		##if not blockSignals:
-		##	self.signal_boxfilters_changed.emit()
+		settings = settings or self._appPrefsPassToBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+		if not settings:
+			_PREFSLOG.debug('No settings saved')
+			return
+		if 1:
+			_PREFSLOG.debug(unicode(settings))
+			if settings['listWidgetSelection']:
+				self.listWidget.selectByValue(
+				   settings['listWidgetSelection']#, blockSignals=True
+				)
+				self.set_box_dirty(True)
+			else:
+				self.listWidget.clearSelection(blockSignals=True)
+		#except Exception as err:
+		#	_PREFSLOG.exception(err)
+		#	if qshot.DEV2022:
+		#		self.app18.raise_exception(err)
+        #
+		if not blockSignals:
+			self.signal_boxfilters_changed.emit()
 
 
-class XTreeFilterWidget(xtree.XTreeWidget):
+class XTreeFilterWidget(xtree.XTreeWidget2):
 	#signal_selectionChanged = QtCore.Signal(str)
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget')
 
@@ -291,7 +300,7 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 	def load(self, values):
 		self.loadListFilterWidget(values)
 
-	def selectedData(self):
+	def selectedData(self, *x, **xx):
 		return [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 
 	def selectedShitBang(self):
@@ -351,18 +360,34 @@ class XTreeFilterWidget(xtree.XTreeWidget):
 		self.previous_selection = selectedText
 		self._selectionChanged.emit(selectedData)
 
-	def selectByValue(self, values):#, emitSignals=True):
+	"""
+	def selectByValue(self, values, blockSignals=False):
+		##if not self._populated:
+		##	# Too much work to refactor at this point: When prefs are being applied
+        ##
+		signalsBlocked = self.signalsBlocked()
+		if blockSignals:
+			self.blockSignals(True)
+
 		indexes = []
 		model = self.model()
+
 		# Row data will always be dicts, but whether these include an `id` entry
 		# or just `code` may vary. For now, we'll just match on code
-		codes = [x['code'] for x in values]
-		self.selectedItems
+		if isinstance(values[0], dict):
+			codes = [x['code'] for x in values]
+		else:
+			codes = values
+
 		for rownum in range2(model.rowCount()):
-			item = model.index(rownum, MAIN_COLUMN).internalPointer()
-			data = item.data(Qt.UserRole)
+			index = model.index(rownum, MAIN_COLUMN)
+			item = index.internalPointer()
+			data = item.data(index, Qt.UserRole) # type: ignore
 			if rowData['code'] in codes:
 				indexes.append(index)
 		#self._log.debug(u'%i indexes - values=%s' % (len(indexes), unicode(values)))
 
 		qgrid_methods.selectIndexes(self, indexes, blockSignals=True)
+		if blockSignals and signalsBlocked:
+			self.blockSignals(False)
+		"""

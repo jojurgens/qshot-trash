@@ -65,6 +65,14 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 
 		addSections = hasattr(self, 'addSection')
 		def addActions(menu, values):
+			if qshot.USERNAME != 'jo.jurgens':
+				from qshot import icons2 as qicons
+				qth.makeAction(
+			        menu, "Changing activities has been disabled because it's too bloody buggy at the moment. Please ask pipe to fix",
+			        icon=qicons.icons.bug,
+				    enabled=False
+			    )
+				return
 			for category in sorted(values):
 				if addSections:
 					menu.addSection(category)

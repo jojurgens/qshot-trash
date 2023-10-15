@@ -12,8 +12,13 @@ import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
 class ProkofievBox(sidebar_box_projex2.XTreeFilterBox2):
 
 	def populate(self, **kwargs):
+		#self.
 		values = fetch_projects()
-		self.listWidget._populateXListFilterWidget2(values, groupBy='project_type')
+		#self.listWidget._populateXListFilterWidget2(values, groupBy='project_type')
+		super(ProkofievBox, self).populate(values, groupBy='project_type')
+
+	def getBoxSettings(self, updateBoxPrefs=None):
+		return super(ProkofievBox, self).getBoxSettings(updateBoxPrefs)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		selectedData = self.getGuiValues()

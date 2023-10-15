@@ -203,22 +203,17 @@ def run():
 		set_value('python', sys.version)
 	except Exception as err:
 		ERRORS.append(_get_traceback())
-		print('set_value(sys.version) failed:\n%s' % err)
-		failed = True
-
-##	# trying some stuff
-##	from qshot.sql.model import Computer, Stuff
-##	stuffs = Stuff.find()
-##	pooter = Computer.find_one(Computer.code==HOSTNAME)
-##	pooter
+		# Hide error, it just stresses people out
+		##print('set_value(sys.version) failed:\n%s' % err)
+		##failed = True
 
 
-
-	if failed:
-		print(
-			'Could not save Qshot deploy info to database.'
-			' Not important, but tell Jo if you keep seeing this error'
-		)
+	# Hide error, it just stresses people out
+	##if failed:
+	##	print(
+	##		'Could not save Qshot deploy info to database.'
+	##		' Not important, but tell Jo if you keep seeing this error'
+	##	)
 
 
 if __name__=='__main__':
