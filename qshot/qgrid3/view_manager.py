@@ -10,9 +10,11 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore
 from qshot import loggers
 from . import view as _qgrid_view
+from . import view_boxes as _qgrid_view_boxes
 from . import methods as _qgrid_methods
 from . config import CRASHY
 from . import config as _qgrid_config
+
 if 0:
 	from .controller import Controller
 	from .model import TreeModel
@@ -45,7 +47,7 @@ class ViewManager(object):
 		self.gridConfig = gridConfig
 		self.currentViewType = ''
 		self.GROUPINGCOCK = None
-		self.currentView = None # type: _qgrid_view.TreeView|_qgrid_view.ListView
+		self.currentView = None # type: _qgrid_view.TreeView | _qgrid_view_boxes.ListView
 
 		self._parentName2018 = parentName2018
 
@@ -67,7 +69,7 @@ class ViewManager(object):
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig
 		    }
-		klass = self.classes['View'] # type: _qgrid_view.ListView|_qgrid_view.TreeView
+		klass = self.classes['View'] # type: _qgrid_view_boxes.ListView|_qgrid_view.TreeView
 		self.gridView = klass(
 			objectName2018=self._parentName2018+'/TrView',
 			**args) # type: _qgrid_view.TreeView
@@ -76,7 +78,7 @@ class ViewManager(object):
 		if self.gridView._resizeHelper:
 			self.gridView._resizeHelper._updateThumbnailSize()
 
-		self.boxView = _qgrid_view.ListView(
+		self.boxView = _qgrid_view_boxes.ListView(
 			objectName2018=self._parentName2018+'/LstView',
 			**args) # type: _qgrid_view.ListView
 		self.boxView.setModel(self.controller.MODEL)

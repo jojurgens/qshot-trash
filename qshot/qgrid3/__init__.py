@@ -39,7 +39,8 @@ from .methods import *
 from .model import *
 from .store2 import *
 from .toolbar import *
-from .view import *
+from .view import TreeView
+from .view_boxes import ListView
 from .view_manager import *
 from .preferences import *
 from .delegates.htmlbox_delegate import *
