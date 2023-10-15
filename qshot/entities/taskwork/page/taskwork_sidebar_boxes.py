@@ -48,7 +48,7 @@ class ProjectBox(sidebar_box_projex2.XTreeFilterBox2):
 		# FixMe: default is to just return selected, which is lame
 		return {
 			'activeOnly': self.showActiveOnly.isChecked(),
-			'selected':self.listWidget.selectedData(stripIcon=True)
+			'selected':self.listWidget.selectedData(stripIcons=True)
 		}
 
 	def getBoxSettings(self, updateBoxPrefs=None):

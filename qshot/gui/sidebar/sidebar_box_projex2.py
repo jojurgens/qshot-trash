@@ -62,6 +62,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		self.what = what
 		self.dataGetter = dataGetter
 		self.showFilterBar = showFilterBar
+		self._populated = False
 
 		sidebar_box2.Box2.__init__(
 		    self,
@@ -88,11 +89,11 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-			
+
 	def __repr__(self):
 		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
 		return "%s '%s' %s" % (text[0], self.what, text[-1])
-		
+
 	def populate(self, values=None, dataGetter=None, groupBy='', **kwargs):
 		values = values or []
 		if not values:
@@ -101,6 +102,12 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			elif self.dataGetter:
 				values = self.dataGetter(**kwargs)
 		self.listWidget._populateXListFilterWidget2(values, groupBy=groupBy)
+
+		if not self._populated and self._appPrefsPassToBox:
+			# _appPrefsPassToBox will apply saved settings, BUT its only called
+			# by SideBar BEFORE this widget is poulated. So we need to do it now
+			self.appPrefs_boxApplyState()
+			self._populated = True
 
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
@@ -116,7 +123,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			}
 
 	def getGuiValues(self):
-		return self.listWidget.selectedData(stripIcon=True)
+		return self.listWidget.selectedData(stripIcons=True)
 
 	def set_box_dirty(self, state=None):
 		if qshot.DEV2022:
@@ -171,7 +178,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		#qshot.RAISE_HELL('Okay, so I guess this IS used')
 		_PREFSLOG.debug('Get prefs on %s' % self)
 		selected = [
-		    x.data(MAIN_COLUMN, Qt.UserRole)
+		    x.data(self.listWidget._dataColumn, Qt.UserRole)
 		    for x in self.listWidget.selectedItems()
 		]
 		selected2 = []
@@ -192,32 +199,32 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
 		_PREFSLOG.debug('')
-		return
-		##settings = settings or self._appPrefsPassToBox
-		##assert isinstance(settings, (type(None), dict))
-		##assert isinstance(blockSignals, bool)
-		##assert isinstance(caller, basestring)
-		##if not settings:
-		##	_PREFSLOG.debug('No settings saved')
-		##	return
-		##try:
-		##	_PREFSLOG.debug(unicode(settings))
-		##	if settings['listWidgetSelection']:
-		##		self.listWidget.selectByValue(MAIN_COLUMN, settings['listWidgetSelection'],
-		##			                          blockSignals=True)
-		##		self.set_box_dirty(True)
-		##	else:
-		##		self.listWidget.clearSelection(blockSignals=True)
-		##except Exception as err:
-		##	_PREFSLOG.exception(err)
-		##	if qshot.DEV2022:
-		##		self.app18.raise_exception(err)
-		##
-		##if not blockSignals:
-		##	self.signal_boxfilters_changed.emit()
+		settings = settings or self._appPrefsPassToBox
+		assert isinstance(settings, (type(None), dict))
+		assert isinstance(blockSignals, bool)
+		assert isinstance(caller, basestring)
+		if not settings:
+			_PREFSLOG.debug('No settings saved')
+			return
+		if 1:
+			_PREFSLOG.debug(unicode(settings))
+			if settings['listWidgetSelection']:
+				self.listWidget.selectByValue2023(
+					settings['listWidgetSelection'], #, blockSignals=True
+				)
+				self.set_box_dirty(True)
+			else:
+				self.listWidget.clearSelection(blockSignals=True)
+		#except Exception as err:
+		#	_PREFSLOG.exception(err)
+		#	if qshot.DEV2022:
+		#		self.app18.raise_exception(err)
+
+		if not blockSignals:
+			self.signal_boxfilters_changed.emit()
 
 
-class XTreeFilterWidget2(xtree.XTreeWidget):
+class XTreeFilterWidget2(xtree.XTreeWidget2):
 	# signal_selectionChanged = QtCore.Signal(str)
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.XTreeFilterWidget2')
 
@@ -238,8 +245,10 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 		self.setFocusPolicy(Qt.NoFocus)
 		self.previous_selection = []
 		self.BLOCK_YOU_FUCKER = False
+		if values:
+			qshot.RAISE_HELL('call populate separarately')
 
-		self._populateXListFilterWidget(values)
+##		self._populateXListFilterWidget(values)
 
 	def populate(self, values, groupBy=''):
 		self.clear()
@@ -265,7 +274,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 			# but does that work?
 			item = xtree.XTreeWidgetItem(self, [name, name])
 			item.setFixedHeight(20)
-			item.setData(MAIN_COLUMN, Qt.UserRole, entry)
+			item.setData(self._dataColumn, Qt.UserRole, entry)
 			if iconpath:
 				if isinstance(iconpath, qicons.Icon):
 					icon = iconpath.getQIcon()
@@ -309,25 +318,24 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 				parent = self
 
 			item = xtree.XTreeWidgetItem(parent)
-			item.setData(
-			    MAIN_COLUMN, Qt.UserRole, entry
-			    )  # used when emitting selection
+			item.setData(0, Qt.UserRole, entry)
 			item.setData(0, Qt.DisplayRole, entry['name'])  # used for filtering text
-			item.setData(1, Qt.EditRole, entry['name'])  # used for filtering text
+			#item.setData(1, Qt.EditRole, entry['name']+'-col_1')  # used for filtering text
 			if entry.get('icon'):
 				item.setIcon(0, entry['icon'])
 
 	def load(self, values):
 		self.loadListFilterWidget(values)
 
-	def selectedData(self, stripIcon=False):
-		data = [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
-		if stripIcon:
+	def selectedData(self, stripIcons=True):
+		data = [x.data(self._dataColumn, Qt.UserRole) for x in self.selectedItems()]
+		if stripIcons:
 			data2 = []
 			for i, x in enumerate(data):
 				if x:
 					x = x.copy()
-					x.pop('icon', None)
+					if stripIcons:
+						x.pop('icon', None)
 					data2.append(x)
 			return data2
 		return data
@@ -351,7 +359,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 			# qt4/5 - Shift selection caused crashing in PySide at some point.
 			self.model().layoutChanged.emit()
 			selectedData = sorted(
-			    [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
+				[x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
 			)
 			self._selectionChanged.emit(selectedData)
 			return
@@ -366,7 +374,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 
 			selectedIndexes = self.selectedIndexes()
 			selectedText = sorted([x.text(MAIN_COLUMN) for x in self.selectedItems()])
-			selectedData = [x.data(MAIN_COLUMN, Qt.UserRole) for x in self.selectedItems()]
+			selectedData = [x.data(self._dataColumn, Qt.UserRole) for x in self.selectedItems()]
 
 			if len(selectedText) == 1 and selectedText != self.previous_selection:
 				self.clearSelection()
