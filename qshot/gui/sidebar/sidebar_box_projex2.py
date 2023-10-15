@@ -23,9 +23,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 	"""
 	Copy of ListFilterBox. Cleaning out various trash, then we'll make it more standalone.
 
-	Version 1 was written for Skattefunn page, and is now used in
-	multiple places. Doing a new refactor here, ho hey
-
+	Version 1 was written for the Skattefunn page, and is now used in
+	multiple places. Doing a refactor in sidebar_box_projex2.py, ho hey
 	"""
 
 	signal_boxfilters_changed = QtCore.pyqtSignal()
@@ -89,7 +88,11 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 				height = 70
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
-
+			
+	def __repr__(self):
+		text = super(XTreeFilterBox2, self).__repr__().split(' object ')
+		return "%s '%s' %s" % (text[0], self.what, text[-1])
+		
 	def populate(self, values=None, dataGetter=None, groupBy='', **kwargs):
 		values = values or []
 		if not values:
@@ -102,7 +105,7 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		# FixMe: Filter key, for eample user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
+		# FixMe: Filter key, for example user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 		selectedData = self.getGuiValues()
 		ids = [x['id'] for x in selectedData]
 		if ids:
