@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.4-beta1'
+__version__ = '3.12.4-beta1b'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -108,7 +108,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
+DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 

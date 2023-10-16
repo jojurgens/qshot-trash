@@ -283,7 +283,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(pageDebugMenu)
 
-		icMenu = iconMenu(self)
+		icMenu = iconMenu(self, exec_=False)
 		self.addMenu(icMenu)
 		self.addSeparator()
 
@@ -499,10 +499,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			)
 
 def iconMenu(parent=None, dir_path=":/", exec_=True):
+	from qshot.lib.qpath import FILETYPES_IMAGE
 	if exec_:
 		qapp = QtGui.QApplication([])
-	from qshot.ui.icons import qrc
-	from qshot.ui.icons_gui import gui_qrc
+	from qshot.ui.icons import qrc # type: ignore
+	from qshot.ui.icons_gui import gui_qrc # type: ignore
 
 	def set_clipboard_text(text):
 		clipboard = QtGui.QApplication.clipboard()
@@ -515,11 +516,14 @@ def iconMenu(parent=None, dir_path=":/", exec_=True):
 		if qdir_iter.next():
 			file_path = qdir_iter.filePath()
 			file_name = qdir_iter.fileName()
-			if 1:# file_path.endswith(".png"):
+			if 1:#Path(file_path).ext2 in FILETYPES_IMAGE:
 				dir_name = "/".join(file_path.split("/")[:-1])
 				if dir_name not in processed_dirs:
 					if dir_name.startswith(':/qt-project.org/'):
-						name = 'qt - ' + dir_name.split("/")[3]
+						try:
+							name = 'qt - ' + dir_name.split("/")[3]
+						except:
+							name = 'qt - ' + dir_name.split("/")[-1]
 					else:
 						name = dir_name
 					submenu = QtGui.QMenu(name.replace(':/', ''), menu)
