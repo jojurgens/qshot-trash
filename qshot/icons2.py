@@ -347,10 +347,13 @@ class Resources(object):
 	def _init(cls):
 		from qshot.qt import QtCore
 		if not cls.__shared_state:
+			icons = {}
 			it = QtCore.QDirIterator(':', QtCore.QDirIterator.Subdirectories)
 			while it.hasNext():
 				if it.next():
-					cls.__shared_state[_os.path.splitext(it.fileName())[0]] = it.filePath()
+					fileName, filePath = it.fileName(), it.filePath()
+					print('{filePath}/{fileName}'.format(**locals()))
+					cls.__shared_state[_os.path.splitext(fileName)[0]] = filePath
 
 	@classmethod
 	def all(cls):

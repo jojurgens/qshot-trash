@@ -4097,7 +4097,7 @@ p, li { white-space: pre-wrap; }
                 </property>
                 <property name="icon">
                  <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                  <normaloff>:/icons/view/fontsize.png</normaloff>:/icons/view/fontsize.png</iconset>
+                  <normaloff>:/icons/guiView/fontsize.png</normaloff>:/icons/guiView/fontsize.png</iconset>
                 </property>
                 <property name="checkable">
                  <bool>false</bool>

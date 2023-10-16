@@ -4,7 +4,7 @@
     <file>actions/reload_small.png</file>
     <file>actions/paste.png</file>
     <file>close.png</file>
-    <file>view/fontsize.png</file>
+    <file>guiView/fontsize.png</file>
     <file>checkBox/checked.png</file>
     <file>transparent.png</file>
     <file>checkBox/checked_hover.png</file>

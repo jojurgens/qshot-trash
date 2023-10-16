@@ -282,6 +282,9 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
 		pageDebugMenu.setTitle('Gui Debug')
 		self.addMenu(pageDebugMenu)
+
+		icMenu = iconMenu(self)
+		self.addMenu(icMenu)
 		self.addSeparator()
 
 		errorMenu = QtGui.QMenu(menu)
@@ -488,12 +491,47 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		try:
 			self.raiseException()
 		except Exception as err:
-			qdebug_widgets.showTracebackDialog(self.mainWindow,
+			qdebug_widgets.showTracebackDialog(
+				self.mainWindow,
 											   title = 'Shit got sick',
 											   message = 'Stop doing stupid stuff',
-											   raise_exception=False)
+				raise_exception=False
+			)
 
+def iconMenu(parent=None, dir_path=":/", exec_=True):
+	if exec_:
+		qapp = QtGui.QApplication([])
+	from qshot.ui.icons import qrc
+	from qshot.ui.icons_gui import gui_qrc
 
+	def set_clipboard_text(text):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+
+	menu = QtGui.QMenu('Icons', parent)
+	qdir_iter = QtCore.QDirIterator(dir_path,  QtCore.QDirIterator.Subdirectories)
+	processed_dirs = set()
+	while qdir_iter.hasNext():
+		if qdir_iter.next():
+			file_path = qdir_iter.filePath()
+			file_name = qdir_iter.fileName()
+			if 1:# file_path.endswith(".png"):
+				dir_name = "/".join(file_path.split("/")[:-1])
+				if dir_name not in processed_dirs:
+					if dir_name.startswith(':/qt-project.org/'):
+						name = 'qt - ' + dir_name.split("/")[3]
+					else:
+						name = dir_name
+					submenu = QtGui.QMenu(name.replace(':/', ''), menu)
+					menu.addMenu(submenu)
+					processed_dirs.add(dir_name)
+				action = QtGui.QAction(QtGui.QIcon(file_path), file_name, menu)
+				submenu.addAction(action)
+				action.triggered.connect(lambda checked, path=file_path: set_clipboard_text(path))
+	if exec_:
+		menu.show()
+		qapp.exec_()
+	return menu
 
 
 
