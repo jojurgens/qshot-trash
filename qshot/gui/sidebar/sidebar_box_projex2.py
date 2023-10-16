@@ -1,18 +1,15 @@
 from __future__ import print_function, absolute_import
-import pprint
+from qshot.qsix import basestring, unicode
 
 from qshot.qt import QtGui, Qt, QtCore
-from qshot.qsix import basestring
-from qshot.qsix import range2
+q = QtGui
 
 q = QtGui
 
 import qshot
-from qshot import constants as c
 import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.qt.projexui.widgets.xtreewidget as xtree
-import qshot.qgrid.methods as qgrid_methods
 from . import sidebar_box2
 
 MAIN_COLUMN = 1
