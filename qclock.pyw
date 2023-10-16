@@ -1,10 +1,8 @@
 import os, sys
 
-sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True
 import _qshot_bootstrap
 
-del sys._DONT_REROUTE_STDOUT
 del sys.FORCE_ERRORLOGGER
 
 if __name__=='__main__' and (_qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC):

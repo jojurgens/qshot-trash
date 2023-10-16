@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.4-beta1b'
+__version__ = '3.12.4-beta1c'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -439,8 +439,8 @@ PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
 
 def _disable_stdout():
 	"""
-	If running from a pyw file, disable stdout, as this can sometimes cause
-	'Bad File Descriptor' errors.
+	If running from a pyw file, stdout can quite often cause
+	'Bad File Descriptor' errors, so disable it.
 	"""
 	class _SwallowStdX(object):
 		def write(self, string):
@@ -451,7 +451,6 @@ def _disable_stdout():
 			pass
 
 	def swallow_stdout():
-		"""Disable sys.stdout"""
 		if not hasattr(sys, '_original_sys_stdout'):
 			sys._original_sys_stdx = [sys.stdout, sys.stderr]
 			sys.stdout = _SwallowStdX()
