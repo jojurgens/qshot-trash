@@ -100,9 +100,9 @@ def snapshot_history(path=''):
 def run_maintenance():
 	import qshot
 	for cmd in ('cleanup_projectname',
+                'sequence_bid_days',
                 'sequence_task_status',
                 'sequence_summaries',
-                'sequence_bid_days',
                 'sequence_set_thumbnail',
                 'note_set_links',
                 'task_set_notecount',
@@ -113,10 +113,10 @@ def run_maintenance():
                 'task_set_thumbnail_shot',
                 'version_set_shotseqname',
                 'version_set_sizes',
+				'set_version_wh', # `version_set_sizes` missed some
                 'sequence_task_status',
-				#'sequence_set_thumbnail',
 				'set_taskwork_groupname',
-				#'set_entity_counts'
+				'set_entity_counts'
                 ):
 		cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 	           .format(root=qshot.ROOT, cmd=cmd))
