@@ -442,7 +442,7 @@ def after_commit(session):
 # Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
 	# Finally, run some script if we want to write cache
 	# This has only been implemented for projects
-	if not qshot.database_config().test_db:
+	if not qshot.database_config().test_db and not qshot._MAC:
 		write_cache(pending_events['create'] + pending_events['update'])
 
 def write_cache(events):
@@ -453,6 +453,7 @@ def write_cache(events):
 			if event.attribute_name in Project._cache_columns:
 				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.PACKAGE_ROOT
 				import subprocess
+				print(cmd)
 				subprocess.Popen(cmd)
 				return True
 

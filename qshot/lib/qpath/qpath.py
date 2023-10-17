@@ -55,7 +55,8 @@ if sys.version[0]=='2':
 
 FILETYPES_IMAGE = [
 	'bmp', 'cr2', 'dib', 'dng', 'dpx', 'exr', 'gif', 'iff', 'jp2', 'jpeg', 'jpg',
-	'jpx', 'nef', 'png', 'psd', 'tga', 'tif', 'tiff', 'tx']
+	'jpx', 'nef', 'png', 'psd', 'tga', 'tif', 'tiff', 'tx', 'ico'
+]
 FILETYPES_MOVIE = 'mov mpg mpeg mp4 m4v avi mkv wmv mpv'.split(' ')
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls md rst py').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'

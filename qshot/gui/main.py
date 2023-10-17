@@ -24,6 +24,7 @@ ARGS, _ = _parser.parse_known_args()
 del _parser, _
 # ------------------------------------------------------------------------------
 # extract: model.py -> model.task
+# extract: misc.py -> debugmenu
 import qshot
 import qshot.api
 

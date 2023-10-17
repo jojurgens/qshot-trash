@@ -1,19 +1,13 @@
-from __future__ import print_function
-from __future__ import absolute_import
-import pprint
+from __future__ import print_function, absolute_import
+from qshot.qsix import basestring, unicode
 
 from qshot.qt import QtGui, Qt, QtCore
-from qshot.qsix import basestring
-from qshot.qsix import range2
 q = QtGui
 
 import qshot
-from qshot import constants as c
 import qshot.icons2 as qicons
 from qshot import loggers
-import qshot.config as CONFIG
 import qshot.qt.projexui.widgets.xtreewidget as xtree
-import qshot.qgrid.methods as qgrid_methods
 
 from . import sidebar_filters as sbf
 from . import sidebar_box2
@@ -83,7 +77,7 @@ class XTreeFilterBox(sidebar_box2.Box2):
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
 
-		
+
 	def populate(self, values=None, dataGetter=None, **kwargs):
 		values = values or []
 		if not values:

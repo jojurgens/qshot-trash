@@ -29,6 +29,8 @@ def submit_rvio_job(jobname, # type: str
 					end,     # type: int
 					batchname = '',
 					codec = 'dnxhd',
+					width = 0,
+					height = 0,
 					fps = 24.0,
 					audio = '',
 					audio_offset = 0.0,
@@ -88,6 +90,11 @@ def submit_rvio_job(jobname, # type: str
 	if delete_when_done:
 		jobdata['OnJobComplete'] = 'Delete'
 
+	if codec=='dnxhd' and (width!=1920):
+		width = 1920
+	if codec=='dnxhd' and (height!=1080):
+		height = 1080
+
 	# Set plugindata dictionary with default values
 	plugindata = {
 		'Layer0Input1': source,
@@ -98,8 +105,8 @@ def submit_rvio_job(jobname, # type: str
 		'OutputOverrideCodec': True,
 		'OutputOverrideFPS': fps != 24,
 		'OutputOverrideResolution': True,
-		'OutputResolutionHeight': 1080,
-		'OutputResolutionWidth': 1920,
+		'OutputResolutionWidth':  width or 1920,
+		'OutputResolutionHeight': height or 1080,
 		'OutputFPS': fps,
 		'OutputFile': dest,
 	}
@@ -118,6 +125,7 @@ def submit_rvio_job(jobname, # type: str
 		# encoder.
 		plugindata['OutputCodec'] = 'dnxhd'
 		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
+
 	elif codec == 'h264':
 		plugindata['OutputCodec'] = 'libx264'
 		plugindata['CommandLine'] = ' '.join((
@@ -190,10 +198,10 @@ def submit_rvio_job(jobname, # type: str
 
 	dest.parent.mkdir()
 
-	print('Submit Rvio job %s'
-		  '\n\tsource: %s'
-		  '\n\t  dest: %s'
-		  % (rvio_job['_id'], source, dest))
+	print(
+		'Submit Rvio job %s \n\tsource: %s \n\t  dest: %s' % (
+			rvio_job['_id'], source, dest
+	))
 
 	return rvio_job
 

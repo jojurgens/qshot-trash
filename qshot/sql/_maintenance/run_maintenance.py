@@ -174,6 +174,13 @@ def main():
 		counts.set_taskgroup_count()
 		counts.set_entity_count()
 
+	if 'set_version_wh' in what or what==['all']:
+		from qshot.sql._maintenance.maintenance import set_version_wh
+		set_version_wh()
+
+
+
+
 	#if 'hello':
 	#	qshot.report_message('hello from maintenance')
 ##

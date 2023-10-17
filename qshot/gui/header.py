@@ -181,6 +181,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 ##	                      }
 ##					""")
 
+	@qshot.catch_errors
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
 		self.menuWidget.layout().addWidget(self.menuBar)

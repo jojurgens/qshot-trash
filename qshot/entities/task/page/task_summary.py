@@ -107,9 +107,10 @@ class TaskSummaryColumn(qgrid.columns.Column):
 		tip = self._html.task_summary(cellDataX['value'])
 
 		# Add delegate timing info to tooltip when debugging
-		if qshot.DEBUGMODE:
+		tm = time.time() - tm
+		if tm > 0.3:
 			import qshot._timing as qtime
-			tip += '</b><i>Built tooltip in {0:.2f} seconds</i><br>'.format(time.time()-tm)
+			tip += '</b><i>Built tooltip in {0:.2f} seconds</i><br>'.format(tm)
 			if qtime.OPTIONS['tx-task_summary']:
 				table = qtime._print_table(
 					'Timing:', do_print=False, data=qtime.MAIN_TIMING['tx-task_summary']
@@ -287,13 +288,15 @@ class TaskHtmlTooltip(object):
 
 
 		if task.get('timelogs'):
-			html += '<hr><b>Recent work:</b><br>'
-			for d in [t for t in task['timelogs'] if t['hours']][-5:]:
-				d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
-				d['hours'] = d['hours'] or 0.0
-				html += '{datestr}, {username}: {hours:.1f} hr{commentstr}<br>'.format(
-					datestr=self._date_format(d['date']), **d
-				)
+			html += '<hr><b>Work:</b><br>'
+			html += '<br>'.join(work_summary(task['timelogs']))
+			#for d in [t for t in task['timelogs'] if t['hours']][-5:]:
+			#	#d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
+			#	#d['hours'] = d['hours'] or 0.0
+			#	#html += '{datestr}, {username}: {hours:.1f} hr{commentstr}<br>'.format(
+			#	#	datestr=self._date_format(d['date']), **d
+			#	#)
+				
 
 		status_rows = []
 		if not webpage:
@@ -317,29 +320,30 @@ class TaskHtmlTooltip(object):
 		# ..............................................................................
 
 		# Add versions - rough fix, gonna cleanup:
-		from qshot.api import find
-		versions = find(
-			'Version', [
-				['shot_id', 'is', task['shot_id']],
-				['step', 'is', task['step']]
-				], map_entity=False
-		)
-
-		if versions:
-			versions = sorted(versions, key=lambda v: v['newest'], reverse=True)
-			html += '<hr>'
-			html += '<b>Latest versions:</b>'
-			html += '<table>'
-			for v in versions[:4]:
-				status_icon = qicons.getStatusIcon(v['status'])
-				html += (
-					'<tr><td>{status_icon}</td><td><b>{date}:</b> {code}</td></tr>'
-					.format(
-						status_icon = qicons.getStatusIcon(v['status']),
-						code = v['code'], #.replace(v['shotname']+'_v', ''),
-						date = self._date_format(v['newest'])
+		if task.get('shot_id'):			
+			from qshot.api import find
+			versions = find(
+				'Version', [
+					['shot_id', 'is', task['shot_id']],
+					['step', 'is', task['step']]
+					], map_entity=False
+			)
+	
+			if versions:
+				versions = sorted(versions, key=lambda v: v['newest'], reverse=True)
+				html += '<hr>'
+				html += '<b>Latest versions:</b>'
+				html += '<table>'
+				for v in versions[:2]:
+					status_icon = qicons.getStatusIcon(v['status'])
+					html += (
+						'<tr><td>{status_icon}</td><td><b>{date}:</b> {code}</td></tr>'
+						.format(
+							status_icon = qicons.getStatusIcon(v['status']),
+							code = v['code'], #.replace(v['shotname']+'_v', ''),
+							date = self._date_format(v['newest'])
+						)
 					)
-				)
 
 		# ..............................................................................
 
@@ -364,3 +368,32 @@ class TaskHtmlTooltip(object):
 			formatting = '%b %d, %Y - %H:%M'
 
 		return date.strftime(formatting)
+	
+def work_summary(timelogs):
+	from collections import defaultdict
+##	from datetime import timedelta
+	
+##	data_list = [	
+##		# Your list here
+##	]
+##	
+	summary = defaultdict(lambda: {'days': 0, 'dates': []})
+	
+	for entry in timelogs:
+		if entry['hours']:			
+			username = entry['username']
+			hours = entry['hours']
+			date = entry['date']
+			summary[username]['days'] += hours / 7.5
+			summary[username]['dates'].append(date)
+	
+	result = []
+	for username, info in summary.items():
+		total_days = round(info['days'], 2)
+		dates = sorted(info['dates'])
+		start_date = dates[0].strftime("%b %d")
+		end_date = dates[-1].strftime("%b %d")
+		result.append(
+			"{} - {:.1f} days, {}-{}".format(username, total_days, start_date, end_date)
+		)
+	return result

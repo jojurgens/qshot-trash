@@ -16,8 +16,6 @@ import _qshot_bootstrap
 
 def startup():
 	if not _qshot_bootstrap._SYS_PATH_ORIG:
-		if 'dev' in __file__.lower() and 'python' in sys.executable:
-			ow3dujdiwesweihjd
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 
