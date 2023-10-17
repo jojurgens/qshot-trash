@@ -97,45 +97,64 @@ def argparse_gui():
 """
 
 def submit_deadline(sessionfile, output, jobname='',
-					codec='h264', width=None, height=None, fps=FPS_DEFAULT,
-					 dry_run=False, **swallow):
+					codec='h264', width=None, height=None,
+					fps=FPS_DEFAULT, dry_run=False, **swallow):
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	jobname = jobname or Path(output).stem
 
-	job = jobtypes.submit_rvio_job(jobname, sessionfile, output, 1, 1,
-								   batchname='QShot Rvio '+datestr,
-								   codec=codec,
-								   fps=fps, audio='', )
+	job = jobtypes.submit_rvio_job(
+		jobname   = jobname,
+		source     = sessionfile,
+		dest       = output,
+		start      = 1,
+		end        = 1,
+		batchname  = 'QShot Rvio '+datestr,
+		codec      = codec,
+		width      = width,
+		height     = height,
+		fps        = fps,
+		audio      = '',
+		dry_run    = dry_run
+	)
 	import qshot
-	qshot.report_message('Submitted Rv session file',
-						 payload_data={'payload_data1': sessionfile,
-									   'payload_data2': output})
+	qshot.report_message(
+		'Submitted Rv session file',
+		payload_data={'payload_data1': sessionfile, 'payload_data2': output}
+	)
 	return job
 
 def rvio_command(sessionfile, output, codec='h264',
 				 width=None, height=None, fps=FPS_DEFAULT):
+	# type: (str, str, str, int, int, int) -> str
+	flags = [
+		sessionfile,
+        '-fps %s -v ' % fps,
+    ]
+
 	if codec=='h264':
-		codec_str =  ('-codec "libx264" -outparams pix_fmt=yuv420p vcc:b=2000000'
-					  ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0')
+		flags.append('-codec "libx264"')
 		if width and height:
 			# Make sure dimensions are divisible by 2, or conversion will fail
 			width = width // 2 * 2
 			height = height // 2 * 2
-			codec_str += ' -outres %i %i ' % (width, height)
-	else:
-		codec_str = (
-			'-codec "dnxhd" -outparams pix_fmt=yuv422p vcc:b=36000000 -outres 1920 1080 '
-		)
+			flags.append('-outres %i %i ' % (width, height))
 
-	command = [
+		flags.append(
+			'-outparams pix_fmt=yuv420p vcc:b=2000000'
+		 	' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
+		)
+	else:
+		flags.extend([
+			'-codec "dnxhd"',
+			'-outparams pix_fmt=yuv422p vcc:b=36000000',
+			'-outres 1920 1080'
+		])
+
+	flags.append('-o "%s"' % output)
+	cmdstring = '%s %s' % (
 		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
-		sessionfile,
-		'-fps %s' % fps,
-		'-v',
-		codec_str,
-		'-o "%s"' % output
-	]
-	cmdstring = ' '.join(command)
+		'  '.join(flags)
+	)
 	return cmdstring
 
 def batch_run_local(local_jobs, outputdir, codec='h264', dry_run=False):
@@ -197,3 +216,4 @@ if __name__=='__main__':
 		##if miserable_failure:
 		##	raise type(e), e, sys.exc_info()[2]
 """
+

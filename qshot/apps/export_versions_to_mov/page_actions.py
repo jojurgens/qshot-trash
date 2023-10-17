@@ -200,10 +200,7 @@ def _exportSingleMov(self,        # type: shot_page.Page
 	)
 	session = rv.playlist.get_input(rvpush=False)
 
-	# Make sure dimensions are divisible by 2, or conversion will fail
-	# note that DNxHD aleays deaults to 1920x1080, so this is just for h264
-	width = max([cut['_version']['width'] or 0 for cut in rv.playlist.cuts])
-	height = max([cut['_version']['height'] or 0 for cut in rv.playlist.cuts])
+	width, height = get_resolution(rv.playlist.cuts)
 
 	if run_where=='deadline':
 		shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
@@ -235,6 +232,26 @@ def _exportSingleMov(self,        # type: shot_page.Page
 			fps         = self.project.fps,
 			dry_run     = dry_run
 		)
+
+
+def get_resolution(cuts):
+	# Make sure dimensions are divisible by 2, or conversion will fail
+	# note that DNxHD aleays defaults to 1920x1080, so this is just for h264
+	# FixMe: Move this somewhere better
+	widths, heights = [], []
+	for cut in cuts:
+		if not cut['_version']['width'] or not cut['_version']['height']:
+			# Version missing width/height information. Use project defaults
+			try:
+				res = cut['_entity']['project']['resolution']
+				w, h = map(int, res.strip().split('x'))
+				widths.append(w)
+				heights.append(h)
+			except:
+				qshot.report_exception()
+				widths.append(1920)
+				heights.append(1080)
+	return max(widths), max(heights)
 
 
 def _do_mov_submit(func, *args, **kwargs):
