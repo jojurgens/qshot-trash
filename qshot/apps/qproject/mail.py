@@ -31,7 +31,7 @@ class ProjectMail(object):
 	}
 
 
-	main_body = """
+	main_body = u"""
        {sender_name} has created a new project in Qshot: '{name}'.
 	   <br><br>
        {shit_to_do}<br>
@@ -48,7 +48,7 @@ class ProjectMail(object):
            <tr><td align=right>  <b>Description:</b> </td><td> {description}     </td></tr>
        </table>""".strip()
 
-	create_folders = """
+	create_folders = u"""
 	    Please create a folder on the server, and corresponding AD group:'
 			<br>
 			<table>
@@ -59,7 +59,7 @@ class ProjectMail(object):
 		""".strip()
 
 	dont_create_folders = (
-		"User has NOT requested that any folders be created on the server at this point,\
+		u"User has NOT requested that any folders be created on the server at this point,\
 		but if the need should arise, the expected path is <b>{path_root}</b>"
 	)
 
@@ -90,7 +90,7 @@ class ProjectMail(object):
 			**self.project
 		)
 		data = {
-		    'subject':     subject or 'New project: {name}'.format(**self.project),
+		    'subject':     subject or u'New project: {name}'.format(**self.project),
 		    'recipients':  recipients or defaults['recipients'],
 		    'cc':          cc or defaults['cc'],
 			'project':     self.project

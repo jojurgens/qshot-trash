@@ -18,26 +18,16 @@ if __name__ == '__main__':
 	sys.argv.append('-testdb')
 
 import os
-import datetime as dt
 
 import qshot
-##from qshot.api import project as api_project
-##from qshot.api.project import validate
 from qshot.apps.qproject.app import ProjectApp
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore
-
-##from qshot.gui.form import entity_form
-##from qshot.gui.widgets import value_widgets2
 from qshot.qt.window import FunkyDialog
 from qshot.qt import style
 from qshot.qt.spyder import icon_manager as ima
 from qshot import icons2 as qicons
-##from qshot.sql.schema import SCHEMA
-##from qshot.gui.widgets import value_widgets2
-##from qshot.gui.widgets import combo2
 import qshot.qt.qtwidgets2 as qtw
-##from qshot.lib.helpers import str_safe
 from qshot.entities.project.form.create_project_form import CreateProjectWidget
 
 if qshot.TYPE_CHECKING:
@@ -65,7 +55,7 @@ class MegaProjectDialog(FunkyDialog):
 		#self.projectForm.createdProject.connect(
 		#    lambda prj: self._createdProject(prj)
 		#)
-		self.positions = Positions(self, self.app)
+##		self.positions = Positions(self, self.app)
 		self.createTaskGroups = CreateTaskGroups(self, self.app)
 		self.editTaskGroups = EditTaskGroups(self, self.app)
 
@@ -73,7 +63,7 @@ class MegaProjectDialog(FunkyDialog):
 		self.widget = QtGui.QTabWidget(self)
 
 		self.widget.addTab(self.projectForm, ' Create Project ')
-		self.widget.addTab(self.positions.widget, ' Assign Users ')
+##		self.widget.addTab(self.positions.widget, ' Assign Users ')
 		self.widget.addTab(self.createTaskGroups, ' Add Activities ')
 		self.widget.addTab(self.editTaskGroups.widget, ' Edit Activities ')
 		self.mainLayout.addWidget(self.widget)
@@ -128,18 +118,23 @@ class CreateTaskGroups(QtGui.QWidget):
 		self.widget = ActivityDialog(parent, self.app)
 		self.app.window = self.widget
 
-		with qtw.HBoxLayout(self) as lay:
+		with qtw.VBoxLayout(self) as lay:
 			self.setLayout(lay)
+			self.projectNotSavedWarning = QtGui.QLabel('Project must be saved before you can add activities')
+			lay.addWidget(self.projectNotSavedWarning)
 			lay.addWidget(self.widget)
 
 		self.app.set_context()
 		self.widget._restoreListSelections()
+		self.widget.setDisabled(True)
 
 	def setProject(self, project):
 		if 0:
 			from qshot.apps.qclock.gui.create_activity_panel.create_activity_panel import CreateActivityApp
 			CreateActivityApp.refresh_context
 			self.app.refresh_context
+		self.projectNotSavedWarning.hide()
+		self.widget.setEnabled(True)
 		self.widget.projectButton.setProject(project)
 
 
@@ -159,8 +154,11 @@ class EditTaskGroups(QtGui.QWidget):
 		)
 		self.page.buildPage()
 		self.widget = self.page.widget
+		self.widget.setDisabled(True)
+		self.page.toolBar.addActivityButton.hide()
 
 	def setProject(self, project):
+		self.widget.setEnabled(True)
 		conditionHack = {
 			'conditions': {
 				'conditions': [{
