@@ -119,8 +119,8 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-	        self.__class__.__name__, self.code, self.category, self.number, self.id
+		return super(TaskGroupDefault, self).__repr__(
+	        columns or ['code', 'category', 'number', 'id']
 	    )
 	__str__ = __repr__
 
@@ -216,13 +216,8 @@ class TaskGroup(EntityBase,
 	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		return (
-		    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
-		    .format(
-		        cls = self.__class__.__name__,
-		        code_encode = (self.code or '').encode(errors='replace'),
-		        **self.__dict__
-		    )
+		return super(TaskGroup, self).__repr__(
+		    columns or ['code', 'projectname', '_nfi_number', 'id']
 		)
 	__str__ = __repr__
 
@@ -525,14 +520,13 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	def __repr__(self, columns=None):
 		return (
-	        '<{cls} {name} ({id}) at {address}>'
-	        .format(
-	            cls = self.__class__.__name__,
-	            name = (self.name or self.code or '').encode(errors='replace'),
-	            id = self.id,
-	            address = hex(id(self))
-	        )
-	    )
+		    '<TaskWork {name} ({id}) at {address}>'
+		    .format(
+		        name    = _b._encode_str(self.name or self.code or ''),
+		        id      = self.id,
+		        address = hex(id(self))
+		    )
+		)
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):

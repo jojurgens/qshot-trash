@@ -4,6 +4,15 @@
 from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
+if __name__=='__main__':
+	# testing repr methods
+	import sys
+	import qshot.sql.model as m
+	for table in (m.Candidate, m.TaskGroup, m.TaskGroupDefault, m.TaskWork, m.ColumnSchema, m.CustomColumn):
+		gagg = table.find(table.id < 100)
+		print(gagg)
+	sys.exit(1)
+
 
 __all__ = [
     'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'ColumnSchema', 'Config',
@@ -36,6 +45,7 @@ from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
+import qshot.lib.helpers as _h
 
 from qshot.entities.version.model import Version
 
@@ -145,9 +155,8 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	selfie            = sq.Column(sq.String(256),    default='')
 	hidden            = sq.Column(sq.Boolean, default=False)
 
-	def __repr__(self):
-		return u"%s(code='%s', email='%s', id=%s)"\
-	           % (self.__class__.__name__, self.code, self.email, self.id)
+	def __repr__(self, columns=None):
+		return super(Candidate, self).__repr__(columns or ['code', 'email', 'id'])
 	__str__ = __repr__
 
 # ==============================================================================
@@ -1263,11 +1272,10 @@ if not TASK_REFACTOR:
 
 		taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
-	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-		    self.__class__.__name__, self.code, self.category, self.number, self.id
-		)
-
+		def __repr__(self, columns=None):
+			return super(TaskGroupDefault, self).__repr__(
+				columns or ['code', 'category', 'number', 'id']
+			)
 		__str__ = __repr__
 
 	del TaskGroupDefault._column_config
@@ -1396,13 +1404,8 @@ if not TASK_REFACTOR:
 		taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 		def __repr__(self, columns=None):
-			return (
-			    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
-			    .format(
-			        cls = self.__class__.__name__,
-			        code_encode = (self.code or '').encode(errors='replace'),
-			        **self.__dict__
-			    )
+			return super(TaskGroup, self).__repr__(
+				columns or ['code', 'projectname', '_nfi_number', 'id']
 			)
 		__str__ = __repr__
 
@@ -1646,15 +1649,14 @@ if not TASK_REFACTOR:
 		taskgroup_id = task_id = user_id = 0
 
 		def __repr__(self, columns=None):
-				return (
-					'<{cls} {name} ({id}) at {address}>'
-					.format(
-					    cls = self.__class__.__name__,
-					    name = (self.name or self.code or '').encode(errors='replace'),
-					    id = self.id,
-					    address = hex(id(self))
-					)
-				)
+			return (
+		        '<TaskWork {name} ({id}) at {address}>'
+		        .format(
+		            name    = _b._encode_str(self.name or self.code or ''),
+		            id      = self.id,
+		            address = hex(id(self))
+		        )
+		    )
 
 		@sq.orm.validates('link_type') # task._metadata
 		def _validate_link_type(self, key, value):
@@ -2454,7 +2456,9 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	list_values     = sq.Column(sq.Text)
 
 	def __repr__(self):
-		return unicode("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+		return "%s(%s, id=%s)"  % (
+		    self.__tablename__, _b._encode_str(self.code), self.id
+		)
 
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2507,16 +2511,11 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		self.value    = value
 
 	def __repr__(self):
-		try:
-			return unicode(
-			    "%s('%s'='%s', id=%s)" \
-			    % (self.__tablename__, self.code, self.value, self.id)
-			)
-		except UnicodeEncodeError:
-			return (
-			    "%s('%s'=<unicode>, id=%s)" \
-			    % (self.__class__.__name__, self.code, self.id)
-			)
+		return "CustomColumn(%s = %s, id=%s)" % (
+		    _b._encode_str(self.code, quote=False),
+		    _b._encode_str(self.value, quote=False),
+		    self.id
+		)
 
 	@sq.orm.validates('value')
 	def validate_value(self, key, value):

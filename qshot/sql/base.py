@@ -675,15 +675,11 @@ class EntityBase(Base):
 
 	def __repr__(self, columns=None):
 		try:
-			try:
-				code = str(self.code)
-			except:
-				code = self.code.encode(errors='replace') # py2 pain
 			text = (
-				"{cls}(code='{code}', id={id}"
+				"{cls}(code={code}, id={id}"
 				.format(
 					cls = self.__class__.__name__,
-					code = code,
+					code = _encode_str(self.code),
 					id  = self.id
 				)
 			)
@@ -692,12 +688,9 @@ class EntityBase(Base):
 				for col in columns:
 					v = self[col]
 					if isinstance(v, basestring):
-						v = "'%s'" % v
+						v = _encode_str(v)
 					column_entries.append('%s=%s' % (col, v))
-					try:
-						column_str = str(', %s)' % (', '.join(column_entries)))
-					except:
-						column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
+					column_str = ', %s)' % (', '.join(column_entries))
 					text += column_str
 
 			if not text.endswith(')'):
@@ -915,3 +908,15 @@ class Thumbnail_mixin(object):
 	def set_thumbnail(self, data):
 		self._thumbnail = data
 		return self._thumbnail
+
+def _encode_str(text, quote=True):
+	if text is None:
+		return None
+	if sys.version_info.major==3:
+		return "'%s'" % text if quote else text
+	else:
+		try:
+			text2 = text.encode(errors='replace')
+			return "'%s'" % text2 if quote else text2
+		except:
+			return '<FOO>'
