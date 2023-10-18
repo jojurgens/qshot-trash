@@ -6,27 +6,26 @@ __version__ = '3.12.4-beta1c'
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
-	global __started__
 	set_sys_path()
 	sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
-	__started__ = _STARTED # groan
 
 try:
+	# FiXme: Get rid of this
 	__major_version__ = __version__[:5]
 except:
-	__major_version__ = __major_version__
+	__major_version__ = __version__
 
 __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
-__started__ = None
+__started__ = _STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
-# Not entirely sure if this is used, or if we just use __version__
+# Both are used in different places - as well as __version__, so this is quite a mess
 __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
@@ -36,47 +35,78 @@ if not any([x in _hostapp for x in ('python', 'wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
+# ======================================================================================
 
-# =============================================================================
-# Security through stupidity
-MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or 'mac' in __file__
-
-if MAC:
-	auth_file = os.getenv("HOME") + "/qnameset.txt"
-	if os.path.exists(auth_file):
-		with open(auth_file, "r") as f:
-			USERNAME = f.read().strip()
-	else:
-		USERNAME = ''
-elif FAKE_MAC:
-	auth_file = r"c:\qvisten_pipeline\qnameset.txt"
-	if os.path.exists(auth_file):
-		with open(auth_file, "r") as f:
-			USERNAME = f.read().strip()
-	else:
-		USERNAME = ''
-else:
-	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-
-##if 'dev' in __file__.lower():
-##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'aase.royset'
-##	USERNAME = 'eva.jansson'
-##	USERNAME = 'johan.bogeberg'
-# =============================================================================
-
-_STARTED = datetime.datetime.now()
-
-# Unique identifyer for each Qshot session. This is added to log files, RollBar reports
+# Unique identifier for each Qshot session. This is added to log files, RollBar reports
 # and EventLog entries to make it easier to find corresponding entries for each
-##SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
 SESSION_NAME = '%s_%s_%s' % (
 	socket.gethostname().lower().replace('stasjon', 'st'),
 	datetime.datetime.now().strftime('%y%m%d-%H%M%S'),
 	__version__.replace('beta', 'b'),
 )
 
+# ======================================================================================
+
+HOSTNAME = socket.gethostname().lower()
+MAC = sys.platform=='darwin'
+FAKE_MAC = MAC or 'mac' in __file__
+
+# ======================================================================================
+
+def get_username():
+	# Security through stupidity
+
+	if MAC:
+		auth_file = os.getenv("HOME") + "/qnameset.txt"
+		if os.path.exists(auth_file):
+			with open(auth_file, "r") as f:
+				USERNAME = f.read().strip()
+		else:
+			USERNAME = ''
+	elif FAKE_MAC:
+		auth_file = r"c:\qvisten_pipeline\qnameset.txt"
+		if os.path.exists(auth_file):
+			with open(auth_file, "r") as f:
+				USERNAME = f.read().strip()
+		else:
+			USERNAME = ''
+	else:
+		USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+
+	##if 'dev' in __file__.lower():
+	##	# Geir Testbruker, gugge, gaga@qvisten.no
+	return  USERNAME
+
+USERNAME = get_username()
+
+
+def _get_executable():
+	executable = 'python'
+
+	if 'mayapy' in sys.executable.lower():
+		executable = 'mayapy'
+	else:
+		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
+			if _k in sys.executable.lower():
+				executable = _k
+
+	return (
+		executable,
+		'C:/python27/python.exe'  if os.name=='nt' else sys.executable, #  PYTHON
+		'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable, # PYTHONW
+		executable == 'maya'   ,   # _IS_MAYA
+		executable == 'nuke'   ,   # _IS_NUKE
+		executable == 'houdini',   # _IS_HOUDINI
+		executable == 'rv'         # _IS_RV
+	)
+EXECUTABLE, PYTHON, PYTHONW, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
+
+# ======================================================================================
+
+def __global_paths():
+	pass
+
+# Global paths
 PACKAGE_ROOT = os.path.dirname(__file__)
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
 _DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
@@ -95,7 +125,10 @@ PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
 VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
-HOSTNAME = socket.gethostname().lower()
+
+# =============================================================================
+def __dev():
+	pass
 
 # The DEV property enables some experimental functionality, and avoids
 # error catching is some areas, so that bugs are easier to discover. It
@@ -111,6 +144,8 @@ DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in _
 DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
+
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
 
 # =============================================================================
 
@@ -159,6 +194,7 @@ def global_argparse(groups='all', name='', experimental=False):
 	                            to use Coverage.
 
 	"""
+
 	from qshot.qsix import basestring
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
@@ -203,6 +239,9 @@ def global_argparse(groups='all', name='', experimental=False):
 
 		gr.add_argument('-testdb', action='store_true',
 						help = "Use the standard test database - currently qshot4_dev")
+
+		gr.add_argument('-postgres', action='store_true',
+						help = "Testing schmesting")
 
 		gr.add_argument('-sqlite',
 						action = 'store_true',
@@ -375,8 +414,6 @@ def _evil_yaml_hack():
 			except Exception as err:
 				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
 
-
-
 def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	"""
 	Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
@@ -413,26 +450,6 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	])
 	sys.path = poopers + syspath
 
-def _get_executable():
-	executable = 'python'
-
-	if 'mayapy' in sys.executable.lower():
-		executable = 'mayapy'
-	else:
-		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
-			if _k in sys.executable.lower():
-				executable = _k
-	return executable
-
-EXECUTABLE = _get_executable()
-_IS_MAYA    = EXECUTABLE == 'maya'
-_IS_NUKE    = EXECUTABLE == 'nuke'
-_IS_HOUDINI = EXECUTABLE == 'houdini'
-_IS_RV      = EXECUTABLE == 'rv'
-
-PYTHON  = 'C:/python27/python.exe'  if os.name=='nt' else sys.executable
-PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
-
 # =============================================================================
 
 
@@ -462,12 +479,6 @@ def _disable_stdout():
 
 if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOUT'):
 	_disable_stdout()
-
-# =============================================================================
-# Various vars
-_executable = sys.executable.lower()
-ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
-del _executable
 
 # =============================================================================
 
@@ -597,7 +608,6 @@ def setup_logging(loglevel = 0,
 		pyw = 'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw'
 		if os.name=="nt" and os.path.exists(pyw):
 			os.startfile(pyw)
-
 
 def setup_logging_output(name = '',
 						 echo = True,
