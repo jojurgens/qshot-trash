@@ -251,6 +251,9 @@ def get_resolution(cuts):
 				qshot.report_exception()
 				widths.append(1920)
 				heights.append(1080)
+		else:
+			widths.append(cut['_version']['width'])
+			heights.append(cut['_version']['height'])
 	return max(widths), max(heights)
 
 
