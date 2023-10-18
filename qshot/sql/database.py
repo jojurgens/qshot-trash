@@ -130,6 +130,7 @@ def get_settings():
 	return {
 		'database_settings': DATABASE_SETTINGS,
 		'sqlite': _SQLITE,
+		'postgres': SIMPLE_ARGS.get('postgres'),
 		'sqlite_file': _SQLITE_FILE,
 		'database_url': _DATABASE_URL,
 		'test_db': _TEST_DB
@@ -153,6 +154,7 @@ class DatabaseConfig(object):
 			self.sqlite_file = sqlite_file if sqlite_file is not None else self.settings['sqlite_file']
 			self.sqlite_in_memory = (self.sqlite and not self.sqlite_file)
 			self.test_db = self.settings['test_db']
+			self.postgres = self.settings['postgres']
 
 	def __repr__(self):
 		if hasattr(self, 'user'):
@@ -187,6 +189,21 @@ class DatabaseConfig(object):
 			self.port = -1
 			print(self.database_url)
 			self.test_db = True
+
+		elif self.postgres:
+			self.database = 'postgres'
+			self.sqlite_path = ''
+			self.sqlite_in_memory = None
+
+			db_settings = self.settings['database_settings']
+
+			self.hostname = 'localhost'
+			self.user	  = 'postgres'
+			self.password = 'a'
+			self.port	  = 5432
+			self.db_name  = 'qshot6'
+			self.database_url = 'postgresql://localhost/qshot6?user=postgres&password=a'
+
 		else:
 			self.database = 'mysql'
 			self.sqlite_path = ''
@@ -247,3 +264,48 @@ def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):
 		if hasattr(_test_database, 'SQLITE_FILE'):
 			_SQLITE_FILE = _test_database.SQLITE_FILE # type: ignore | str
 	return _TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE
+
+
+
+
+
+def database_version_warnings(override=''):
+	dbconfig = DatabaseConfig()
+	if dbconfig.sqlite:
+		msg = (
+			'QShot is running in demo mode. Changes will not be'
+			' visible in standard Qshot, so go crazy and test things!'
+		)
+		if qshot.database_config().sqlite_path:
+			msg += (
+				'\nData is saved to %s. Remove this file to reset the demo to default'
+				% qshot.database_config().sqlite_path
+			)
+		else:
+			msg += (
+				'\nData is only held in memory while Qshot is running and'
+				' will not be saved when Qshot quits.'
+			)
+		#QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
+		return 'warn', 'Demo Warning', msg
+
+	elif override or dbconfig.test_db:
+		msg = (
+			'QShot is running with a test database. Changes will not be'
+			' visible in standard Qshot, so go crazy and break things!'
+			'\n\nAny data in the test database may be restored to default at any moment,'
+			' and can NOT be exported to normal QShot, so this is for testing only.'
+		)
+		#QtGui.QMessageBox.warning(parent, 'Testy Database Warning', msg)
+		return 'Testy Database Warning', msg
+	else:
+		from qshot.sql.helpers import _sq_exe
+		database_name = _sq_exe("SELECT text FROM Stuff WHERE code='qshot.database_name'")
+		if database_name[0]['text'] != dbconfig.hostname:
+			return (
+				'Wrong database',
+				'Looks like Qshot is using an older version of the database.'
+				'\nPlease update Qshot IMMEDIATELY!'
+				'\n\nTell pipe if you still see this warning after updating.'
+			)
+	return '', ''

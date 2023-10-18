@@ -2,6 +2,8 @@ from __future__ import absolute_import
 
 import os, imp, sys
 os.environ['CREATING_DB'] = '1'
+#if __name__=='__main__':
+#	sys.argv.append('-postgres')
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)

@@ -55,6 +55,7 @@ else:
 		#	  % (socket.gethostname(), repr(err)))
 		pass
 
+_POSTGRES = False
 _database_config = None
 def database_config():
 	"""

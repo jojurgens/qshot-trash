@@ -20,6 +20,19 @@ from . import config
 from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
+def my2pg(statement):
+	if qshot._POSTGRES:
+		for old, new in [
+			('retired=0',   'retired=false'),
+			('retired = 0', 'retired = false'),
+			('retired=1',   'retired=true'),
+			('retired = 1', 'retired = true'),
+			('Project',     '"Project"'),
+			('User',        '"User"'),
+			]:
+			statement = statement.replace(old, new)
+	return statement
+
 def execute_query(query_str,
 				  params = None,
 				  as_dict = True,
