@@ -247,31 +247,28 @@ class QshotWindow(qtwindow.FunkyWindow):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
-		if qshot.database_config().sqlite:
-			msg = (
-			    'QShot is running in demo mode. Changes will not be'
-			    ' visible in standard Qshot, so go crazy and test things!'
-			)
-			if qshot.database_config().sqlite_path:
-				msg += (
-				    '\nData is saved to %s. Remove this file to reset the demo to default'
-				    % qshot.database_config().sqlite_path
-				)
-			else:
-				msg += (
-				    '\nData is only held in memory while Qshot is running and'
-				    ' will not be saved when Qshot quits.'
-				)
-			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
+		from qshot.sql.database import database_version_warnings
+		warnings = database_version_warnings(ARGS.database)
+		if warnings[0]:
+			if warnings[0]=='Wrong database':
+				QtGui.QMessageBox.critical(self, *warnings)
+				try:
+					raise Exception('Wrong database')
+				except:
+					qshot.report_exception()
+				class MessageBoxThread(QtCore.QThread):
+					def run(self):
+						while True:
+							time.sleep(60)
+							QtGui.QMessageBox.critical(
+								self.parent(), 'You really need to update Qshot', warnings[1]
+							)
 
-		if ARGS.database:
-			msg = (
-			    'QShot is running with a test database. Changes will not be'
-			    ' visible in standard Qshot, so go crazy and break things!'
-			    '\nKeep in mind that data may be restored to default at any moment,'
-			    ' and can not be exported to normal QShot, so this is for testing only.'
-			)
-			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
+				thread = MessageBoxThread(self)
+				thread.start()
+
+			else:
+				QtGui.QMessageBox.warning(self, *warnings)
 
 		loginWidget.unknownUserWarning(self)
 

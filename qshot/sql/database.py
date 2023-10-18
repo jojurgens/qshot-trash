@@ -268,7 +268,7 @@ def _stupid_dev_hack(_TEST_DB, _DATABASE_URL, _SQLITE, _SQLITE_FILE):
 
 
 
-
+@qshot.catch_errors
 def database_version_warnings(override=''):
 	dbconfig = DatabaseConfig()
 	if dbconfig.sqlite:
@@ -301,7 +301,7 @@ def database_version_warnings(override=''):
 	else:
 		from qshot.sql.helpers import _sq_exe
 		database_name = _sq_exe("SELECT text FROM Stuff WHERE code='qshot.database_name'")
-		if database_name[0]['text'] != dbconfig.hostname:
+		if database_name[0]['text'] != dbconfig.db_name:
 			return (
 				'Wrong database',
 				'Looks like Qshot is using an older version of the database.'
