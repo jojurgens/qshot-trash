@@ -134,7 +134,7 @@ class ConfigMenu(QtGui.QMenu):
 		##self.addMenu(fontMenu)
 
 		qth.makeAction(
-		    self, 'Restore Defaults', 
+		    self, 'Restore Defaults',
 		    lambda *x: self._emit_restore_defaults()
 		)
 
@@ -302,14 +302,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			shortcut = 'Ctrl+Shift+P',
 			tooltip = _TIPS.pageTest,
 		)
-		qth.makeAction(
-			menu, 'Run All Page Tests',
-			lambda: self.signal_debugMenuCommand.emit('runAllPageTests', {}),
-			ima.icon2('run', color = QtGui.QColor(200, 200, 200)),
-			shortcut = 'Ctrl+Alt+P',
-			tooltip = _TIPS.pageTest,
-		)
+		self.addSeparator()
 
+		qth.makeAction(
+			menu, 'Launch Qshot TestDB',
+			lambda: self.launchWithTestDb('qshot'),
+			ima.icon2('run', color = QtGui.QColor(200, 200, 200))
+		)
 		if qshot.DEBUGMODE:
 			# Old click tests. Kind'a broken
 			testingMenu = QtGui.QMenu(menu)
@@ -424,6 +423,22 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png"
 			).QIcon,
 		)
+
+	def launchWithTestDb(self, what):
+		"""
+		/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/apps/qclock/__main__.py" -testdb;
+		'/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb'
+		"""
+		self.mainWindow.showMinimized()
+		import subprocess
+		os.system('/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb')
+		"""subprocess.Popen(
+			['/usr/local/bin/python3.10',
+
+				"$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py",
+				"-testdb"
+			 ]
+		)"""
 
 	def _runCommand(self, popupText, func, *args):
 		if popupText:

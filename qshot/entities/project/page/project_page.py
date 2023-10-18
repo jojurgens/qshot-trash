@@ -175,7 +175,7 @@ class Page(entity_page.EntityPage):
 		app, dialog = dialog_factory(self.widget, mode=mode)
 
 		if mode=='edit':
-			dialog.widget.createdProject.connect(
+			dialog.createdProject.connect(
 				lambda prj: self.entitiesCreated([prj])
 			)
 			project = self.selectedEntities()[0]
