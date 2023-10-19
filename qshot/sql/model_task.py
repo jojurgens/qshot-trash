@@ -524,7 +524,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	def __repr__(self, columns=None):
 		return (
-	        '<{cls} {name} ({id}) at {address}>'
+	        "{cls}(code='{name}', id={id})"
 	        .format(
 	            cls = self.__class__.__name__,
 	            name = (self.name or self.code or '').encode(errors='replace'),
@@ -537,7 +537,10 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
+	_disable_tb_sync = True
 	def _add_sync_records(self, column, value):
+		if self._disable_tb_sync:
+			return
 		tb = TidsBiffen(
 		    code = (u'{pname}/{code}/{uname}/{date}/hours'
 		            .format(pname = self.projectname or  '<unknown project>',
@@ -627,6 +630,8 @@ sqh.setup_one_to_many(User, TidsBanken, backref='tidsbanken')
 
 class TidsBiffen(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBiffen'
+	def __init__(self, *args, **kwargs):
+		super(TidsBiffen, self).__init__(*args, **kwargs)
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 

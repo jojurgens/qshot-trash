@@ -163,7 +163,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 							  self.userTasksButton,
 							  self.createFUCKPISSWindow,
 							  self.copyButton]
-			if qshot.DEV2022:
+			if qshot.DEV2022 and hasattr(self, 'toggleDebugPanelButton'):
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
