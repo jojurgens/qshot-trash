@@ -58,8 +58,19 @@ class Base(object):
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
 
+	if qshot.DEV2022:
+		def __new__(cls, *args, **kwargs):
+			if kwargs.get('id'):
+				return cls.find_one(cls.id==kwargs['id'])
+			else:
+				return object.__new__(cls, *args, **kwargs)
+
 	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
+
+		if qshot.DEV2022 and kwargs.get('id'):
+			return
+
 		columns = self.columns()
 		self.DATA = self.__dict__
 
@@ -438,7 +449,6 @@ class Base(object):
 	def find(cls, *filters, **kwargs):
 		tm = time.time()
 		limit = kwargs.pop('limit', None)
-
 		query = cls.query(**kwargs).filter(*filters)
 		query = cls._query_default_order_by(query)
 		if limit:
