@@ -10,7 +10,7 @@ class ProjectMail(object):
 
 	shitBalls = {
 		'24/7': {
-			'recipients': 'Bolla.Pinnsvin@qvisten.no',
+			'recipients': 'hans.kristian.lund@qvisten.no',
 			'cc': default_recipients,
 			'shit_to_do': (
 				'Please create the project in 24/7,'
@@ -18,7 +18,7 @@ class ProjectMail(object):
 			)
 		},
 		'it': {
-			'recipients': 'spanish.it.dude@qvisten.no',
+			'recipients': 'it@qvisten.no',
 			'cc': default_recipients,
 			'shit_to_do': ''
 		},
