@@ -210,11 +210,14 @@ class TaskGroup(EntityBase,
 	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		text = (
-		    "TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
-		    .format(**self.__dict__)
-		)
-		return _b._encode_str(text)
+		if self.id:
+			text = (
+				"TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
+				.format(**self.__dict__)
+			)
+			return _b._encode_str(text)
+		else:
+			return super(TaskGroup, self).__repr__()
 	__str__ = __repr__
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs

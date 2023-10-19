@@ -1,10 +1,3 @@
-six
-pymysql
-rollbar
-sqlalchemy==1.4.*
-requests
-pyaml
-python-dateutil
 jinja2
 qtpy
 PySide2

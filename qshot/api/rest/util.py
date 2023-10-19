@@ -19,7 +19,7 @@ def cleanup_entities(entities):
         except Exception as err:
             ent['thumbnail'] = 'error'
         data = {}
-        for k, v in data.items():
+        for k, v in ent.items():
             if not k.startswith('_'):
                 data[k] = v
         if 'project' in data:
@@ -85,11 +85,11 @@ def prepare_results(data,
     from qshot import database_config
 
     fetched = fetched or dt.datetime.now()
-    _remove_debug_data(data)
-    if 'data' in data:
+    if isinstance(data, dict) and 'data' in data:
         result = data.copy()
     else:
         result = {'data': data}
+    _remove_debug_data(result['data'])
 
     result.update({
         'fetched': fetched,

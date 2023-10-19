@@ -75,6 +75,9 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
+	
+	if isinstance(user, (int, long)):
+		user = qshot.api.find_one('User', [['id', 'is', user]])
 
 	# Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
 	#  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimef\xf8ring 2.0/It/Banke opp duer i parken\rTimef\xf8ring 2.0',
