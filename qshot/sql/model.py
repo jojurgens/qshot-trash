@@ -206,20 +206,6 @@ class Asset(_b.EntityBase, DeclarativeBase,
 				value = value.replace(self.path_root,'')
 		return value
 
-	# auto completion helpers:
-	@classmethod
-	def find(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find(cls, *filters, **kwargs)
-	@classmethod
-	def find_by(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find_one(cls, *filters, **kwargs)
-	@classmethod
-	def find_one(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find_one(cls, *filters, **kwargs)
-
 
 # =============================================================================
 
