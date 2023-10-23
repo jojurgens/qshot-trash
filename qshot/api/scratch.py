@@ -1,7 +1,6 @@
-import time
-import re
 from fnmatch import fnmatch
 from sqlalchemy import or_
+from qshot.qsix import range2
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 from qshot.qsix import map2
@@ -28,7 +27,10 @@ with match on either asset, so thats no good
 
 def text_search(self, entity_type, text, hacky_args=None):
 	text = text.strip()
-	if '\n' in text:
+	#f '\n' in text:
+	if _searchstring_is_digits(text):
+		if entity_type in ('TaskGroup', 'TaskWork'):
+			return _textsearch_tg_tw(entity_type, text, self.query)
 		# this could be note/comment text, but nevermind
 		chunks = [x.strip() for x in text.split('\n')]
 		if all([x.isdigit() for x in ''.join(chunks)]):
@@ -117,10 +119,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 			else:
 				q = q.filter(m.TABLES[entity_type].code.like(wildcard_text+'%'))
 			return q
-
-	elif entity_type in ('TaskGroup', 'TaskWork'):
-		return _textsearch_tg_tw(entity_type, text, q)
-
 
 	q = self.query
 	if entity_type != 'Shot':
@@ -220,24 +218,25 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 
 def _searchstring_is_digits(text):
+	text = text.strip().replace('\n', '').replace('\t', '')
+	if text[0] + text[-1] in ('[]', '()'):
+		text = text[1:-1]
 	numbers = []
-	if text[0].isdigit() and all([x in list('01234567890, ') for x in list(text)]):
+	allowed = list('01234567890, ')
+	if all([x in allowed for x in list(text)]):
 		if ', ' in text:
 			numbers = [x.strip() for x in text.split(',') if x]
 		else:
 			numbers = [x for x in text.split(' ') if x]
 	elif all([x.isdigit() for x in text]):
 		numbers = [text]
-	return map(int, numbers)
+	return map2(int, numbers)
 
 
 
 def _textsearch_tg_tw(entity_type, text, q):
 	# Newer and improveder text search, only on tw/tg in this version
-	text = text.strip().replace('*','%')
 	numbers = _searchstring_is_digits(text)
-	if not numbers and fnmatch(text, '[*]') or fnmatch(text, '(*)'):
-		numbers = _searchstring_is_digits(text[1:-1])
 
 	if numbers:
 		if entity_type=='TaskWork':
