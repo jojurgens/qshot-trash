@@ -90,6 +90,9 @@ def execute_query(query_str,
 
 	query_start = query_str.lower().strip().split(' ')[0]
 
+	if query_start!='select' and commit:
+		session.commit()
+
 	if query_start not in ('update','insert','delete'):
 		if as_dict:
 			data = []
