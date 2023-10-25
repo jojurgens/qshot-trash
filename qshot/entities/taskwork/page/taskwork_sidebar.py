@@ -55,7 +55,7 @@ class SideBar(sidebar.SideBar):
 			'height': 150
 		}
 		if qshot.USERNAME=='jo.jurgens':
-			bx18['debug'] = {
+			bx18['status'] = {
 				'boxClass': sidebar_box_projex.XTreeFilterBox,
 				'boxTitle': 'Fuckups',
 				'dataGetter': lambda **xx: self._getDebug(),
@@ -97,9 +97,10 @@ class SideBar(sidebar.SideBar):
 
 	def _getDebug(self):
 		poofers = api.execute_query(
-			"SELECT debug FROM TaskWork WHERE retired=0 and debug > ''"
+			"SELECT status FROM TaskWork"
+			" WHERE retired=0 and status > '' and status != ('synced')"
 		)
-		return sorted(set([x['debug'] for x in poofers]))
+		return sorted(set([x['status'] for x in poofers]))
 
 	def _getTaskgroupNames(self):
 		from qshot.sql.helpers import _sq_exe

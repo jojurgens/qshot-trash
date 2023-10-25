@@ -124,6 +124,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                                                                                  'textColor': Color2('#FFFFE0')}),
             task_columns.TaskStepColumn(),
             ('debug',               'Debug',                'str',      True,   {'hidden': True, 'wordwrap': True}),
+            ('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
             ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True}),
             ('sync_errors',         'Sync\nErrors',         'str',      True,   {'hidden': True}),
             ('stupidError',         'Stupid\nErrors',       'str',      False,  {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
