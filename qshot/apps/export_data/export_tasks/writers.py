@@ -112,11 +112,11 @@ class ExcelWriter(Writer):
 			rows.append([entry[col] for col in column_names])
 
 		# Trying to hide columns - didn't work
-		for i, label in enumerate(column_labels):
-			if label.lower() in ('id', 'task id', 'entity type',
-                                 'assignee ids','entity id'):
-
-				worksheet.set_column(i, None, None, {'hidden': i})
+		##for i, label in enumerate(column_labels):
+		##	if label.lower() in ('id', 'task id', 'entity type',
+        ##                         'assignee ids','entity id'):
+        ##
+		##		worksheet.set_column(i, None, None, {'hidden': i})
 		wb.add_format({'bold': 0})
 
 		# Start from the first cell. Rows and columns are zero indexed.

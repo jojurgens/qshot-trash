@@ -8,11 +8,11 @@ from qshot.gui.widgets import value_widgets2
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig3):
-    #def getColumnsData(self):
+	#def getColumnsData(self):
 	#	return [
-    def __init__(self, project, gridConfig):
+	def __init__(self, project, gridConfig):
 		self._columns_config = [
-            ('id',                   '',                      'id',     False,  {'hidden': True}),
+			('id',                   '',                      'id',     False,  {'hidden': True}),
 			('AktivitetsId',         'Aktivitets\nId',        'int',    False,  {'hidden': True}),
 			('AktivitetsJobbNr',     'Aktivitets\nJobbNr',    'str',    False,  {'hidden': True}),
 			('AktivitetsNavn',       'Aktivitets\nNavn',      'str',    False,  {'hidden': False}),
@@ -155,7 +155,7 @@ class __ColumnConfig_OLD_SUCKER(qgrid.columns.ColumnConfig3):
 			'user_id'
 			],
 
-	    'widths': {
+		'widths': {
 			'_qs_project': 60,
 			'_qs_taskgroup': 252,
 			'_qs_taskwork': 35,
@@ -179,7 +179,7 @@ class __ColumnConfig_OLD_SUCKER(qgrid.columns.ColumnConfig3):
 			'timer': 60,
 			'updated_at': 116,
 			'user_id': 37
-		},
+			},
 		'audit': [
 			'id', 'fm', 'aktivitet_id', 'ansatt_id', 'complete_key',
 			'code', 'id', 'prosjekt_id', 'prosjektlinje_id',
@@ -201,7 +201,7 @@ class __ColumnConfig_OLD_SUCKER(qgrid.columns.ColumnConfig3):
 		settings = self._default_columns_settings
 		labels   = settings.get('labels', {})
 		editable = settings.get('editable', [])
-		order    = settings.get('order', [])[:]
+		order	= settings.get('order', [])[:]
 		widths   = settings.get('widths', {})
 		hidden   = settings.get('hidden', [])
 

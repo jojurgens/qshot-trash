@@ -36,6 +36,7 @@ SELECT
 	TaskWork.updated_at,
 	TaskWork.updated_by_str,
 	TaskWork.debug,
+	TaskWork.status,
 
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",

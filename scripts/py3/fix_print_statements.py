@@ -30,7 +30,7 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
-ROOT = r'C:\qvisten_pipeline\qscripts-jo' # qshot.PACKAGE_ROOT
+ROOT = r'C:\qvisten_pipeline\py3\qrig' # qshot.PACKAGE_ROOT
 IGNORE = ['xgen_manager',]
 
 

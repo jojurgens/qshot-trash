@@ -6,8 +6,10 @@ _qshot_bootstrap.bootstrap_sqalchemy()
 
 from ._sqlalchemy_imports import SQA_1_4, SQA_2, SQA_X
 from . import config
-from .helpers import (format_query, print_query, replace_sessions,
-					  _sq_exe as execute_query)
+from .helpers import (
+	format_query, print_query, replace_sessions, execute_query,
+	json_decode, json_encode
+)
 
 def use_sqlite():
 	os.environ['QSHOT_SQLITE'] = 'True'

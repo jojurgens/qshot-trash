@@ -309,8 +309,11 @@ def get_environment(sys_path=True, minimal=False):
 		data['mysql_host'] = qshot.database_config().url()
 	except:
 		data['mysql_host'] = 'N/A'
+
 	try:
-		sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
+		deploy_root = os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT)
+		if deploy_root not in sys.path:
+			sys.path.insert(0, os.path.dirname(_qshot_bootstrap._DEPLOY_ROOT))
 		from qshot_deploy import __version__ as __deploy_version__ # type: ignore
 		data['qshot_deploy'] = __deploy_version__
 	except:

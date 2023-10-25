@@ -1,7 +1,8 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 
-__all__ = ['main','QshotWindow']
+#  qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 import os, sys, time
 import warnings
@@ -71,8 +72,6 @@ if TYPE_CHECKING:
 
 # ==============================================================================
 
-
-# bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')

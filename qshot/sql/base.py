@@ -63,7 +63,7 @@ class Base(object):
 			if kwargs.get('id'):
 				return cls.find_one(cls.id==kwargs['id'])
 			else:
-				return object.__new__(cls, *args, **kwargs)
+				return object.__new__(cls)
 
 	def __init__(self, add_to_session=None, **kwargs):
 		self._log.nag('')
@@ -481,11 +481,14 @@ class Base(object):
 		try:
 			return cls.query(include_retired=True, **kwargs).filter(*filters).one()
 		except sq.orm.exc.MultipleResultsFound:
-			raise qshot.exc.FindOneError('Found more than one %s matching filters' % cls.__tablename__.lower())
+			raise qshot.exc.FindOneError(
+				'Found more than one %s matching filters' % cls.__tablename__.lower()
+			)
 		except Exception as err:
-			if err.message == 'No row was found for one()':
-				raise qshot.exc.FindOneError('Could not find any %s matching filters'
-											 % cls.__tablename__.lower())
+			if str(err)== 'No row was found for one()':
+				raise qshot.exc.FindOneError(
+					'Could not find any %s matching filters' % cls.__tablename__.lower()
+				)
 			else:
 				six.reraise(*sys.exc_info())
 
