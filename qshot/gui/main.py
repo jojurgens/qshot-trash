@@ -1,8 +1,17 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 
-#  qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# Random note sin a place that is easy to find:
+
+# qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
+
+# extract: model.py -> model.task
+# extract: misc.py -> debugmenu
+# extract: bootstrap.py -> argparse
+# extract: qt_init -> spashscreen
+
 
 import os, sys, time
 import warnings
@@ -24,8 +33,7 @@ _parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
 ARGS, _ = _parser.parse_known_args()
 del _parser, _
 # ------------------------------------------------------------------------------
-# extract: model.py -> model.task
-# extract: misc.py -> debugmenu
+
 import qshot
 import qshot.api
 
@@ -166,11 +174,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		pm = self.pageManager
 		pm.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 
-		pm.signal_data_loaded.connect(
-		    lambda *x: self._afterLoad)
+		pm.signal_data_loaded.connect(lambda *x: self._afterLoad(*x))
 
 		pm.signal_go_to_project.connect(
-		    lambda *x: self.setProject(*x))
+		    lambda *x: self.setProject(*x)
+		)
 		pm.signal_command.connect(
 		    lambda *x: self._command_delegator(*x))
 
@@ -301,12 +309,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 				else:
 					title = u'Qshot {version}{project}'.format(**formatArgs)
 			else:
-			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
-			elif pageType:
-				title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
-			else:
-				title = u'Qshot {version}{project}'.format(**formatArgs)
+				if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
+					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+				elif pageType:
+					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+				else:
+					title = u'Qshot {version}{project}'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'

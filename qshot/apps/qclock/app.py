@@ -1033,7 +1033,7 @@ def _argparser():
 	parser.add_argument('-user', type=str)
 	parser.add_argument('-date', type=str)
 
-	[remove_argument(parser, arg) for arg in ('page', 'entity', 'gui_options')]
+	[remove_argument(parser, arg) for arg in ('page', 'entity')]
 	return parser
 
 

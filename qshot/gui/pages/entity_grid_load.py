@@ -37,7 +37,6 @@ else:
 SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
 STREAMLINED_VERSION_LOADING_BETA = False
-BETA35 = qshot.__version__.startswith('3.9')
 _WINGDB_ACTIVE = os.getenv('WINGDB_ACTIVE') # avoid grief with Wing debugger when calling len on EntityList
 
 

@@ -23,7 +23,6 @@ from qshot.gui.pages import get_page_module
 import qshot.gui.pages.entity_page as entity_page
 
 tm = _timing._time_load('entity_page', tm)
-import qshot.config as CONFIG
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 RESTORE_TAB_SELECTION = False  # crashy
@@ -84,8 +83,8 @@ class PageManager(QtGui.QWidget):
 	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
 	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
 	if not CONFIG.debug2.MULTI_WINDOW_SUPPORT:
-	pages = PAGES
-	pageSets = dict((x, []) for x in PAGES.keys())
+		pages = PAGES
+		pageSets = dict((x, []) for x in PAGES.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
 	signal_switchedPage              = QtCore.Signal(object)
@@ -200,9 +199,9 @@ class PageManager(QtGui.QWidget):
 		w.signal_afterGridSelectionChanged.connect(
 		    lambda x: self.signal_afterGridSelectionChanged.emit(x)
 		)
-		w.signal_data_loaded.connect(
-		    lambda *x: self.signal_data_loaded.emit(*x)
-		)
+
+		w.signal_data_loaded.connect(lambda *x: self.signal_data_loaded.emit(*x))
+
 		w.signal_showDialog.connect(
 		    lambda what, p=page: self.signal_showDialog.emit(what, p)
 		)
@@ -833,6 +832,7 @@ class PageSet(QtGui.QTabWidget):
 
 class DialogManager(QtCore.QObject):
 	"""
+	ABANDONED!
 	Build dialogs parented to the Qshot window and manage visibility.
 	Dialogs are linked to project and/or pages. When switching to another
 	project (or page), dialogs belonging to other projects are hidden - and then

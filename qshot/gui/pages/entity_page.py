@@ -376,8 +376,10 @@ class EntityPage(object):
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x)) # type: ignore
 
+
 			grid.signal_dataLoaded.connect(
-				lambda *x: self.widget.signal_data_loaded.emit(*x))
+				lambda *x: self.widget.signal_data_loaded.emit(*x)
+			)
 
 			grid.signal_reload_no_limit_for_fucks_sake.connect(
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake'))

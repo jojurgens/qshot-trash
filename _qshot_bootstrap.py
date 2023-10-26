@@ -6,6 +6,7 @@ __version__ = '3.12.4-beta3c'
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
+	# This function is called at the end of this file when it is imported
 	global __started__
 	set_sys_path()
 	sys.path = VerboseSysPath(sys.path)
@@ -108,7 +109,7 @@ DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' 
 DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
-DEBUGMODE = False # USERNAME == 'jo.jurgens' and 'master' not in __file__
+DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
@@ -172,7 +173,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
 		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
@@ -830,11 +830,12 @@ class VerboseSysPath(list):
 	_changes = []
 	def croak(self, action, args):
 		frame = sys._getframe(2)
-		self._changes.append(
-			'sys.path.{}{} from {}:{}'.format(
-				action, args, frame.f_code.co_filename, frame.f_lineno)
-		)
-		print(self._changes[-1])
+		if frame.f_code.co_filename not in ('<maya console>', ):
+			self._changes.append(
+				'sys.path.{}{} - called from {}:{}'.format(
+					action, args, frame.f_code.co_filename, frame.f_lineno)
+			)
+			print(self._changes[-1])
 
 	def insert(self, *args):
 		self.croak('insert', args)
@@ -865,9 +866,11 @@ class VerboseSysPath(list):
 		return super(VerboseSysPath, self).__setitem__(*args)
 
 
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED()
 
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
 if __name__ == '__main__':
