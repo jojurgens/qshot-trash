@@ -20,51 +20,84 @@ Now with new and better bugs
 * Move api.project into separate files in subfolder
 
 
-3.12.3  - dev branch
-* Experimenting with highkighting active cell & control-click top highlight column
-* Track calls to model.layoutChanged(); avoid updates that messes with column widths
-* Merge TaskGroupDefault records
-* DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
-* Combine datatable modules into one (qadmin pages)
-* Switch to new model_task.py
-* Cleanup Task classes - type hinting, column declaration
-* Move task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work)
-* Removed custom wordwrap delegate
-* Formatting
-* Added Project url column; UrlDelegate
-* Show seq bid calculations
-* Trying to fix problems with assigning tasks correctly after taskgroup has changed on taskwork
-* Fixes
-* Run Update Bid Days/Status from Seq toolbar
-* Sync QDebug 1.2.1
-* Fixes
-* Added Stuff table
-* Page.thumbnailCommand
+
+#3.12.4
+since last:
+
+* Better repr on SqlA objects - specify columns; use ('projectname/code', id) as default
+* Restored TaskWork status column
+* execute_query() - Don't autocommit when only doing SELECT statements
+* Remove TaskGroup when retiring TaskWorks
+* Improve text search with list of ids
 
 
-3.12.3 - fix branch (now merged to dev)
-(fix/3.12 branch) TaskGroup/TaskWork fixes
-* QCLock: Cleanup api rest requests; avoid crash by updating flex too much
-  Avoid infinite megaload when empty conditions
+  TASKWORK
+  Megahacky TaskGroup bugfixes
+  Remove TaskGroup when retiring TaskWorks
+  Tidsbanken page type
+  QCLock: Cleanup api rest requests; avoid crash by updating flex too much
+    Fixed deleting taskworks from TimeLog page; select project when opening Create Activities window; created_at/updated_at columns in TaskWork page, disable evil TaskWork/Task activity change hackfixes
   Separate ended activities in TaskWork activity menu
-  OVerride RollBar max reports setting when force=True
   Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
-  Lots and lots of logging and some cleaning
-  Desperate Taskwork/Task taskgroup bug fixing
-  TaskGroup/TaskGroupDefault columns
-  Re-enabled private columns
   Show NFI number in Add Activity panel
-  Fixes
-  Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
+   Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
   TaskWork/TaskGroup text search
   TaskWork debug data in DataTree
+  Added TaskWork debug column & filterBox
+  Show recent taskwork entries and versions in task tooltip
+  
+  SQL
+  Experimenting with __new__ on SqlA classes, so that we can fetch an object by calling with the repr text
+  Better repr on SqlA objects - specify columns; use ('projectname/code', id) as default
+  execute_query() - Don't autocommit when only doing SELECT statements
+  Improve text search with list of ids
+  
+  API
+  Added SoftwareAssignment helper functions and endpoint for Retool
+     AVoid infinite megaload when empty conditions
+
+  Fixed Create Files & Folders dialog parent
+  
+  Rvio export width/height bugfix
+  Set version width/height maintenance script
+  
+  QT  
+  Cleanup icon qrc
+  Combine qgrid view classes; extract Box/List view to separate module
+  Sync qgrid 2/3
+      Re-enabled private columns
+
+  OVerride RollBar max reports setting when force=True
+
+  .
   valueWidgets `_getData()` dont fail if no data in _populateCallable
   Cleanup QGrid ViewButtons
   Widget repr() experiment - include objectName in str
   StyleSheet fixes
   QClock: Show per-week flex hours
   Disconnect taskgroup when retiring taskwork
+  Fixes
+  Experimenting with highkighting active cell & control-click top highlight column
+  Track calls to model.layoutChanged(); avoid updates that messes with column widths
+  dev
+  Merge TaskGroupDefault records
+  DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
+  Combine datatable modules into one (qadmin pages)
+  dev
+  Switch to new model_task.py
+  Cleanup Task classes - type hinting, column declaration
+  Move task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work)
+  .
+  Removed custom wordwrap delegate
+  Formatting
+  Added Project url column; UrlDelegate
 
+##3.12.3
+* 3.12.3c - restored disabling stdout and dint write it to logfile. Was getting Bad File Descriptors errors with pythonw
+* Disable SqlAlchemy JSON column
+* 3.12.2d - Get RollBarf tokens from studio.config2
+* 3.12.2c - Stupid Note reply height
+* 3.12.2b - Fixed deleting taskworks from TimeLog page; select project when opening Create Activities window; created_at/updated_at columns in TaskWork page, disable evil TaskWork/Task activity change hackfixes
 
 
 ##3.12.2
@@ -84,6 +117,7 @@ Now with new and better bugs
   - retire: Avoid error from EventRecord when detaching tasks from parents
   - SideBar search filter input pretty
   - Show seq bid calculations
+* Show seq bid calculations
 
 ##3.12.1
 

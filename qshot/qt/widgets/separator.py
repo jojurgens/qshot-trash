@@ -6,14 +6,6 @@ class Separator(QtGui.QFrame):
 		assert parent is not None
 		super(Separator, self).__init__(parent)
 
-		if dark is None:
-			instance = QtGui.QApplication.instance()
-			if hasattr(instance, 'DARK_SCHEME'):
-				dark = instance.DARK_SCHEME
-			else:
-				dark = True
-
-		#if dark:
 		if (dark or 'dark' in qshot._GUI_STYLE) and dark is not False:
 			self.setPalette(self.getPalette(active))
 

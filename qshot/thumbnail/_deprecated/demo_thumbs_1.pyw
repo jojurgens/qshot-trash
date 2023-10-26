@@ -154,7 +154,7 @@ COLUMNS = [
      'datatype': 'filmstrip'},
     {
         'code': 'image',
-        'datatype': 'image',
+        'datatype': 'filmstrip',
         'editable': False,
         'width': IMAGEWIDTH,
         'thumbnail_sizes': tconf.THUMBNAIL_WIDTH_HEIGHT,

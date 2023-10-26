@@ -529,14 +529,15 @@ class _MatchOptions(QtGui.QWidget):
 
 def _demo():
 	from qshot.qt.launch import launch
-	launch(TaskFilters, None,
-		   entity_type='Shot',
-		   steps=None,
-	       project={'code': 'kardemommeby', 'id': 1008},
-		   dark=True,
-		   useBoringCombo=True,
-		   objectName='gagaga',
-		   appPrefsPassToBox={})
+	launch(
+		TaskFilters,
+		entity_type='Shot',
+		steps=None,
+		project={'code': 'kardemommeby', 'id': 1008},
+		useBoringCombo=True,
+		objectName='gagaga',
+		appPrefsPassToBox={}
+	)
 
 if __name__ == '__main__':
 	_demo()
