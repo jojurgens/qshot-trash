@@ -310,6 +310,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
+
+		if qshot.DEBUGMODE:
+			ram = misc.get_ram_usage()
+			if ram:
+				title += ' :: ' + ram
+
 		if _qshot_bootstrap.global_argparse().parse_known_args()[0].instances > 1:
 			title += ' ** %s' % self._instance
 
@@ -386,9 +392,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		#self.pages.styleSheet().replace('font-size:%ipx' % cnf.fontSize, '')
 
 	def _afterLoad(self, data):
-		self._log.debug('')
-		self.signal_data_loaded.emit(data)
-		self.statusbar_contents.set_info('', self.pageManager.currentPage())
+		self._log.nag('')
+		#self.statusbar_contents.setStatusbarInfo('', self.pageManager.currentPage())
+		self.setWindowTitle()
 
 	# ==========================================================================
 
