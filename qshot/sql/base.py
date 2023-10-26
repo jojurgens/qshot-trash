@@ -687,39 +687,82 @@ class EntityBase(Base):
 
 	def __repr__(self, columns=None):
 		try:
+			# Try to convert self.code to string, handle py2 issues
 			try:
 				code = str(self.code)
 			except:
 				code = self.code.encode(errors='replace') # py2 pain
-			text = (
-				"{cls}(code='{code}', id={id}"
-				.format(
-					cls = self.__class__.__name__,
-					code = code,
-					id  = self.id
+
+			columns = columns or getattr(self, '__repr_columns__', None)
+			if not columns and hasattr(self, 'code') and hasattr(self, 'projectname'):
+				columns = [['projectname', 'code']]
+
+			if columns and isinstance(columns[0], (list, tuple)):
+				# Combine several columns into one string
+				# For example on Task: [['projectname', 'code', 'usernames', 'status']]
+				# becomes Task('myMovie/task_name/username/status', id=123)
+
+				# We do this in order to get a more readable repr where it's easier
+				# to tell exactly which record we're dealing with - for example by
+				# including projectname on shots, assets,  etc.
+				# Only the id argument actually gets used if using the repr string
+				# to re-initialize a record
+				v = '/'.join([self[subcolumn] for subcolumn in columns[0]])
+
+				# Define the repr string
+				text = (
+					"{cls}('{combined_columns}', id={id}"
+					.format(
+						cls = self.__class__.__name__,
+						combined_columns = '/'.join([
+							self[subcolumn] for subcolumn in columns[0]
+						]),
+						id  = self.id
+					)
 				)
-			)
+				columns = columns[1:]
+			else:
+				# Default repr string - eg Task(code='task_name', id=123)
+				text = (
+					"{cls}(code='{code}', id={id}"
+					.format(
+						cls = self.__class__.__name__,
+						code = code,
+						id  = self.id
+					)
+				)
+
 			if columns:
 				column_entries = []
 				for col in columns:
+					assert isinstance(col, basestring)
 					v = self[col]
 					if isinstance(v, basestring):
 						v = "'%s'" % v
 					column_entries.append('%s=%s' % (col, v))
-					try:
-						column_str = str(', %s)' % (', '.join(column_entries)))
-					except:
-						column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
-					text += column_str
 
+				# Convert column_entries list to string, handle py2 issues
+				try:
+					column_str = str(', %s)' % (', '.join(column_entries)))
+				except:
+					column_str = ', %s)' % (', '.join(column_entries)).encode(errors='replace')
+
+				text += column_str
+
+			# Close and cleanup repr string
 			if not text.endswith(')'):
 				text += ')'
+			if text.endswith(", )"):
+				text = text[:-4] + ')'
+
 			return text
 		except:
-			try:
-				return "{cls}(id={id})".format(cls=self.__class__.__name__, id=self.id)
-			except:
-				return super(EntityBase, self).__repr__()
+			# Something went wrong. Possibly, record hasnt been fully created
+			# and committed yet, so some properties haven't been set
+			return "{cls}(id={id})".format(
+				cls = self.__class__.__name__,
+				id = getattr(self, 'id', None)
+			)
 	__str__ = lambda slf: slf.__repr__()
 
 def _set_id(entity_type, data):

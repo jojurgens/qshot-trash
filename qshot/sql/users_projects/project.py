@@ -16,6 +16,7 @@ from .. import validators
 class Project(_b.EntityBase, _b.DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
+	__repr_columns__ = ['name', 'technique']
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
 					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc',
 					  'path_template')
@@ -114,9 +115,6 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 		@property
 		def users(self):
 			return sorted(set(self.user_assignments), key=lambda x: x.id)
-
-	def __repr__(self):
-		return super(Project, self).__repr__(columns=['name'])
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")

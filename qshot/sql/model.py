@@ -100,6 +100,7 @@ def commit(events=None):
 class Candidate(_b.EntityBase, DeclarativeBase,
                 _b.Thumbnail_mixin):
 	__tablename__ =  cap('Candidate')
+	__repr_columns__ = ['code', 'email']
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
 	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
@@ -137,11 +138,6 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	selfie            = sq.Column(sq.String(256),    default='')
 	hidden            = sq.Column(sq.Boolean, default=False)
 
-	def __repr__(self):
-		return u"%s(code='%s', email='%s', id=%s)"\
-	           % (self.__class__.__name__, self.code, self.email, self.id)
-	__str__ = __repr__
-
 # ==============================================================================
 # from . import model_mixins
 # model_mixins._AssetMixin,
@@ -150,6 +146,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
             _b.Thumbnail_mixin
             ):
 	__tablename__ =  cap('Asset')
+	__repr_columns__ = [['projectname', 'code'], 'type']
 	_force_project = True
 
 	shortname   = sq.Column(sq.String(16))
@@ -1241,10 +1238,10 @@ if not TASK_REFACTOR:
 
 		taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
-	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-		    self.__class__.__name__, self.code, self.category, self.number, self.id
-		)
+		def __repr__(self, columns=None):
+			return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
+				self.__class__.__name__, self.code, self.category, self.number, self.id
+			)
 
 		__str__ = __repr__
 
@@ -2431,9 +2428,6 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	editable        = sq.Column(sq.Boolean, default=True)
 	list_values     = sq.Column(sq.Text)
 
-	def __repr__(self):
-		return unicode("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
-
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
@@ -2447,6 +2441,7 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'CustomColumn'
+	__repr_columns__ = ['code', 'value']
 
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
@@ -2483,18 +2478,6 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 		self.schema   = schema
 		self.value    = value
-
-	def __repr__(self):
-		try:
-			return unicode(
-			    "%s('%s'='%s', id=%s)" \
-			    % (self.__tablename__, self.code, self.value, self.id)
-			)
-		except UnicodeEncodeError:
-			return (
-			    "%s('%s'=<unicode>, id=%s)" \
-			    % (self.__class__.__name__, self.code, self.id)
-			)
 
 	@sq.orm.validates('value')
 	def validate_value(self, key, value):

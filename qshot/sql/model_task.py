@@ -81,6 +81,7 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 
 class TaskGroupDefault(EntityBase, DeclarativeBase):
 	__tablename__ = 'TaskGroupDefault'
+	__repr_columns__ = ['category', 'label', 'number']
 	_column_config = {
 		'docstrings': {
 		   'category':       'NFI category',
@@ -116,13 +117,6 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
-
-	def __repr__(self, columns=None):
-		return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-	        self.__class__.__name__, self.code, self.category, self.number, self.id
-	    )
-	__str__ = __repr__
-
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
@@ -215,14 +209,18 @@ class TaskGroup(EntityBase,
 	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		return (
-		    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
-		    .format(
-		        cls = self.__class__.__name__,
-		        code_encode = (self.code or '').encode(errors='replace'),
-		        **self.__dict__
-		    )
-		)
+		try:
+			text = (
+			    "TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
+			    .format(**self.__dict__)
+			)
+			try:
+				text = str(text)
+			except:
+				text = text.encode(errors='replace')
+			return text
+		except:
+			return super(TaskGroup, self).__repr__()
 	__str__ = __repr__
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
@@ -236,6 +234,7 @@ class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
 	__tablename__ = 'Task'
+	__repr_columns__ = [['projectname', 'code', 'usernames', 'status']]
 
 	_column_config = {
 	    'docstrings': {
@@ -523,15 +522,13 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	taskgroup_id = task_id = user_id = 0
 
 	def __repr__(self, columns=None):
-		return (
-	        "{cls}(code='{name}', id={id})"
-	        .format(
-	            cls = self.__class__.__name__,
-	            name = (self.name or self.code or '').encode(errors='replace'),
-	            id = self.id,
-	            address = hex(id(self))
-	        )
-	    )
+		try:
+			text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
+			if not qshot._PY3:
+				text = text.encode(errors='replace')
+			return text
+		except:
+			return super(TaskWork, self).__repr__()
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
