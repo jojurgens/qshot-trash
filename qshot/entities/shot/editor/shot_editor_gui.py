@@ -33,10 +33,17 @@ reload(shot_editor)
 # FixMe: ShotController should init gui. not other way around
 # This whole thing is completely upside down
 
+def _checkSelected(func):
+	def wrapper(shotEditor, *args, **kwargs):
+		if shotEditor._checkSeqSelected():
+			return func(shotEditor, *args, **kwargs)
+	return wrapper
+
 class ShotEditorGui(QtGui.QDialog):
 	savedShots = QtCore.Signal(list)
 	createdSequence = QtCore.Signal(object)
 	selectedSequence = QtCore.Signal(object)
+
 
 	def __init__(self, parent=None, project=None, sequence=None, showToolBar=True):
 		super(ShotEditorGui, self).__init__(parent)
@@ -48,6 +55,7 @@ class ShotEditorGui(QtGui.QDialog):
 		self.app.window = self
 
 		self.shotController = None
+		self._built = False
 		isinstance(self.shotController, shot_editor.ShotList)
 
 		with qtw.VBoxLayout(self) as layout:
@@ -72,7 +80,7 @@ class ShotEditorGui(QtGui.QDialog):
 		if sequence:
 			self.toolBar.setSequence(sequence)
 		self.refresh()
-		return
+		self._built = True
 
 	def _buildGrid(self):
 		dev = 'dev' in __file__
@@ -111,15 +119,18 @@ class ShotEditorGui(QtGui.QDialog):
 		self.shotController = shot_editor.ShotList(shots, self.project, self.sequence)
 		self._updateShotListGui()
 
+	@_checkSelected
 	def addShot(self):
 		self.shotController.add_shots()
 		self._updateShotListGui()
 
+	@_checkSelected
 	def removeShots(self):
 		slected = self.grid.selectedData()
 		self.shotController.remove_shots(slected)
 		self._updateShotListGui()
 
+	@_checkSelected
 	def updateCuts(self, startFrame):
 		if startFrame == -1:
 			QtGui.QMessageBox.warning(self, 'Start Frame', 'Please set Start Frame')
@@ -134,8 +145,8 @@ class ShotEditorGui(QtGui.QDialog):
 		self.shotController.apply_shot_lengths(startFrame, slected)
 		self._updateShotListGui()
 
+	@_checkSelected
 	def submitToQShot(self):
-
 		changed_name = [s.orig_code for s in self.shotController
 		                if s.code!=s.orig_code]
 		if changed_name:
@@ -159,11 +170,13 @@ class ShotEditorGui(QtGui.QDialog):
 		self.shotController.submit(success_callback=self.reloadShotsHackThisWillHaveToDoDoForNow,
 		                           error_callback=error_callback)
 
+	@_checkSelected
 	def setStatus(self, status):
 		slected = self.grid.selectedData()
 		self.shotController.set_status(slected, status)
 		self._updateShotListGui()
 
+	@_checkSelected
 	def dataUpdated(self, args):
 		self.shotController.update(args['rows'], args['column'], args['value'])
 		self._updateShotListGui()
@@ -175,10 +188,18 @@ class ShotEditorGui(QtGui.QDialog):
 	def refresh(self):
 		self.commandPanel.refresh(self.shotController, self.grid.selectedData())
 
+	@_checkSelected
 	def reloadShotsHackThisWillHaveToDoDoForNow(self, *args, **kwargs):
 		sequence = qshot.api.find_one('Sequence', id=self.sequence['id'])
 		self.setSequence(sequence)
 		self.savedShots.emit(self.shotController.data)
+
+	def _checkSeqSelected(self):
+		if not self.shotController is not None and self._built:
+			QtGui.QMessageBox.warning(self, 'Nope', 'No sequence selected')
+			return False
+		return True
+
 
 
 class ToolBar(QtGui.QWidget):
@@ -242,11 +263,12 @@ class ToolBar(QtGui.QWidget):
 			if '-----' in q['code']:
 				continue
 			text = u'{code} - {title}'.format(**q) if q['title'] else q['code']
-			##it = QtGui.QStandardItem(text)
-			##it.setText(text)
-			##it.setData(q, Qt.UserRole)
-			##self.seqCombo.model().appendRow(it)
-			self.seqCombo.addItem(qicons.qshot.Sequence.QIcon, text, q)
+			it = QtGui.QStandardItem(text)
+			it.setText(text)
+			it.setData(q, Qt.UserRole)
+			it.setIcon(qicons.qshot.Sequence.QIcon)
+			self.seqCombo.model().appendRow(it)
+			#self.seqCombo.addItem(qicons.qshot.Sequence.QIcon, text, q)
 
 		for w in (self.seqLabel, self.seqCombo, self.createSeqButt):
 			w.setEnabled(True)
@@ -267,9 +289,11 @@ class ToolBar(QtGui.QWidget):
 	def _sequenceCreated(self, seqs):
 		if isinstance(seqs[0], qshot.sql.model.Sequence):
 			qshot.RAISE_HELL('return type is record')
-		# Hack to force a refresh of seq combo and selecting the new one
+		# Absolute mess when creating new seqs
+		# Hack to force a refresh of seq combo and selecting the new one AND setting shotController
 		self._changedProject(self.project)
 		self.setSequence(seqs[0])
+		self.selectedSequence.emit(seqs[0])
 
 import qshot.qt.style as qtstyle
 class CommandPanel(QtGui.QWidget):
