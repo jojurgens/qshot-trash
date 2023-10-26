@@ -40,7 +40,6 @@ from qshot import loggers
 # MOVE selectRows
 class LoadManager(object):
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
-	LOADS = {}
 
 	def __init__(self, page):
 		# type: (EntityPage)
@@ -177,7 +176,6 @@ class EntityPage(object):
 	_log = loggers.getLogger(__name__+'.EntityPage')
 
 	_loadManagerClass = LoadManager
-	_PAGES_BY_NAMES = {}
 	_config_overrides  = {
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}

@@ -245,8 +245,13 @@ def global_argparse(groups='all', name='', experimental=False):
 							  ' to use Coverage.'),
 							action = 'store_true')
 
-	if groups=='debug' or 'logging' in groups:
+	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
+
+	if groups=='all' or 'debug' in groups:
+		gr.add_argument(
+			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
+		)
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 

@@ -77,13 +77,17 @@ class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
-	def __init__(self, parent=None, app=None, projectname='', page=''):
+	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
 		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 		self._admin = False
+		if instance:
+			# Launching multiple Qshot windows simultaneously. Mostly for
+			# debugging, and ensuring no stupid globals are causing problems
+			self._instance = instance
 		self.create = CreateEntityDialogs(self)
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
@@ -289,6 +293,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 				'pageType': pageType,
 				'project': (' -%s- ' % project) if project else ''
 			}
+			if qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
+					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+				elif pageType:
+					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+				else:
+					title = u'Qshot {version}{project}'.format(**formatArgs)
+			else:
 			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
 				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 			elif pageType:
@@ -298,6 +310,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
+		if _qshot_bootstrap.global_argparse().parse_known_args()[0].instances > 1:
+			title += ' ** %s' % self._instance
+
 		QtGui.QMainWindow.setWindowTitle(self, title)
 		return title
 

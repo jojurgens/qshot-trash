@@ -241,9 +241,10 @@ class GuiConfig(object):
 		if 'pages' not in self.savedQsettings:
 			self.savedQsettings['pages'] = {}
 
-		import qshot.gui.main_pages as main_pages
-		for page_type in main_pages.PageManager.pages:
-			self.savedQsettings['pages'].setdefault(page_type, {})
+		if not qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+			import qshot.gui.main_pages as main_pages
+			for page_type in main_pages.PageManager.pages:
+				self.savedQsettings['pages'].setdefault(page_type, {})
 
 		# Stuff that we've moved to app.preferences:
 		self.savedQsettings.pop('playback', None)

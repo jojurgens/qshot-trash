@@ -22,6 +22,7 @@ ARGS, _ = _parser.parse_known_args()
 del _parser, _
 
 import qshot
+import _qshot_bootstrap
 import qshot.startup
 import qshot.application
 import qshot.qt
@@ -41,8 +42,29 @@ def launch(parent = None,
 		   projectname = '',
 		   page = '',
 		   errorlogger = '',
-		   panel = False
+		   panel = False,
 		   ):
+	args = locals().copy()
+
+	# If instances > 1, we're launching multiple Qshot windows
+	# simultaneously. Mostly for debugging, and ensuring no stupid globals
+	# are causing problems
+	instances = _qshot_bootstrap.global_argparse().parse_known_args()[0].instances
+
+	for i in range(instances):
+		app, gui = _do_launch(instance=i+1, **args)
+		args['splashscreen'] = None
+	return app, gui
+
+def _do_launch(parent = None,
+			   splashscreen = None,
+			   show = True,
+			   projectname = '',
+			   page = '',
+			   errorlogger = '',
+			   panel = False,
+			   instance = 1
+			   ):
 	global QSHOT_APP_WINDOW
 
 	if splashscreen is None and 'python' in qshot.EXECUTABLE:
@@ -95,7 +117,7 @@ def launch(parent = None,
 	# This should be done as early as possible in the app's life cycle
 	qshot.LoggedInUser._get_user()
 
-	gui = main.QshotWindow(parent, app, projectname, page)
+	gui = main.QshotWindow(parent, app, projectname, page, instance=instance)
 	app.global_config = gui.config_global
 
 	app.window = gui

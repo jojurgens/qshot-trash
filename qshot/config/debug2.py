@@ -65,6 +65,9 @@ API_ITER_FIX = True
 API_GETITEM_FIX = False
 MM_PRINT = False
 
+MULTI_WINDOW_SUPPORT = 'dev' in __file__.lower()
+"""Make it possible to run multiple QShot windows in same session"""
+
 PRODUCT_NAMES = [
 	'QuantaVision',
 	'QuirkFlick',
