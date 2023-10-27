@@ -57,16 +57,17 @@ def save_activities():
 
 def save_timelogs():
 	_timelister = [x for x in json.loads(dritten.getProjectsHours())]
-	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken.json', 'r') as f:
-		timelogs = [x for x in json.loads(dritten.getProjectsActivites())]
-	for tml in timelogs:
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken.json', 'w') as f:
+		json.dump(_timelister, f, indent=4, sort_keys=True)
+
+	for tml in _timelister:
 		hours = get_timedelta(tml)
 		tml.update(hours)
 
-		# remove data from timelogs
-		timelogs_reduced = remove_empty_keys(timelogs, ['TidsBankenMelding'])
-		with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken2.json', 'w') as f:
-			json.dump(timelogs_reduced, f, indent=4, sort_keys=True)
+	# remove data from timelogs
+	timelogs_reduced = remove_empty_keys(_timelister, ['TidsBankenMelding'])
+	with open(r'S:\Schedule\qshot\tidsbanken_csv\tidsbanken2.json', 'w') as f:
+		json.dump(timelogs_reduced, f, indent=4, sort_keys=True)
 
 if __name__=='__main__':
 	save_projects()

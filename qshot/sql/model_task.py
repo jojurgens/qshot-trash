@@ -82,6 +82,7 @@ def _make_column(key, coltype, conf, no_events=False, **kwargs):
 
 class TaskGroupDefault(EntityBase, DeclarativeBase):
 	__tablename__ = 'TaskGroupDefault'
+	__repr_columns__ = ['category', 'label', 'number']
 	_column_config = {
 		'docstrings': {
 		   'category':       'NFI category',
@@ -117,13 +118,6 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
-
-	def __repr__(self, columns=None):
-		return super(TaskGroupDefault, self).__repr__(
-	        columns or ['code', 'category', 'number', 'id']
-	    )
-	__str__ = __repr__
-
 
 class TaskGroup(EntityBase,
 				DeclarativeBase,
@@ -216,9 +210,11 @@ class TaskGroup(EntityBase,
 	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		return super(TaskGroup, self).__repr__(
-		    columns or ['code', 'projectname', '_nfi_number', 'id']
+		text = (
+		    "TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
+		    .format(**self.__dict__)
 		)
+		return _b._encode_str(text)
 	__str__ = __repr__
 
 sqh.setup_one_to_many(TaskGroupDefault, TaskGroup) # creates taskgroupdefault, taskgroupdefaults_id attrs
@@ -232,6 +228,7 @@ class Task(_b.EntityBase, DeclarativeBase,
            _b.ProjectLink_mixin,
            _b.Thumbnail_mixin):
 	__tablename__ = 'Task'
+	__repr_columns__ = [['projectname', 'code', 'usernames', 'status']]
 
 	_column_config = {
 	    'docstrings': {
@@ -506,7 +503,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	hours           = _column('hours',           sq.Float)                          # type: float
 	comment         = _column('comment',         sq.Unicode(1024))                  # type: str
 	fm              = _column('fm',              sq.Integer,     no_events=True)    # type: int
-	#status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
+	status          = _column('status',          sq.String(32),  no_events=True)   # DEPRECATE 2023.10.12
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 	debug           = _column('debug',           sq.Text)                           # type: str
@@ -519,20 +516,17 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	taskgroup_id = task_id = user_id = 0
 
 	def __repr__(self, columns=None):
-		return (
-		    '<TaskWork {name} ({id}) at {address}>'
-		    .format(
-		        name    = _b._encode_str(self.name or self.code or ''),
-		        id      = self.id,
-		        address = hex(id(self))
-		    )
-		)
+		text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
+		return _b._encode_str(text)
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
+	_disable_tb_sync = False
 	def _add_sync_records(self, column, value):
+		if self._disable_tb_sync:
+			return
 		tb = TidsBiffen(
 		    code = (u'{pname}/{code}/{uname}/{date}/hours'
 		            .format(pname = self.projectname or  '<unknown project>',
@@ -622,6 +616,8 @@ sqh.setup_one_to_many(User, TidsBanken, backref='tidsbanken')
 
 class TidsBiffen(_b.Base, DeclarativeBase):
 	__tablename__ = 'TidsBiffen'
+	def __init__(self, *args, **kwargs):
+		super(TidsBiffen, self).__init__(*args, **kwargs)
 
 	id = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 

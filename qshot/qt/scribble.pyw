@@ -585,6 +585,4 @@ class ScribbleWindow(QtGui.QMainWindow):
 
 if __name__ == '__main__':
 	from qshot.qt.launch import launch
-	launch(ScribbleWindow,
-	       image = r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png",
-	       dark = True)
+	launch(ScribbleWindow, image="C:/qvisten_pipeline/qshot/icons/BigBuckBunny_640.png")

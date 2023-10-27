@@ -12,7 +12,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 	#	return [
 	def __init__(self, project, gridConfig):
 		self._columns_config = [
-            ('id',                   '',                      'id',     False,  {'hidden': True}),
+			('id',                   '',                      'id',     False,  {'hidden': True}),
             ('AktivitetsId',         'Aktivitets\nId',        'int',    False,  {'hidden': True}),
             ('AktivitetsJobbNr',     'Aktivitets\nJobbNr',    'str',    False,  {'hidden': True}),
             ('AktivitetsNavn',       'Aktivitets\nNavn',      'str',    False,  {'hidden': False}),
@@ -201,7 +201,7 @@ class __ColumnConfig_OLD_SUCKER(qgrid.columns.ColumnConfig3):
 		settings = self._default_columns_settings
 		labels   = settings.get('labels', {})
 		editable = settings.get('editable', [])
-		order    = settings.get('order', [])[:]
+		order	 = settings.get('order', [])[:]
 		widths   = settings.get('widths', {})
 		hidden   = settings.get('hidden', [])
 

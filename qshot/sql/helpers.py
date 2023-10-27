@@ -14,6 +14,7 @@ __all__ = [
 ]
 
 import qshot
+from qshot.lib.qdebug import typecheck
 from . import SQA_1_4, SQA_X
 from . import config
 
@@ -46,7 +47,6 @@ def execute_query(query_str,
 				  precommit = False):
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
-	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
 		replace_sessions('_sq_exe')
 	if precommit:
@@ -98,10 +98,10 @@ def execute_query(query_str,
 					session = replace_sessions('_sq_exe')
 
 	result = session.execute(sqtext(query_str), params)
-	if commit:
-		session.commit()
-
 	query_start = query_str.lower().strip().split(' ')[0]
+
+	if query_start!='select' and commit:
+		session.commit()
 
 	if query_start not in ('update','insert','delete'):
 		if as_dict:
@@ -124,27 +124,16 @@ def execute_query(query_str,
 				data.append(record)
 			result = data
 
-	"""
-		print('``sql\n%s\n```' % query_str)
-	if 1:
-		if caller:
-			print('Executed query in %s sec - called from - %s' % (round(time.time()-tm, 3), caller))
-		else:
-			print('Executed query in %s sec' % (round(time.time()-tm, 3), caller))
-	else:
-		query_start
-	"""
 	if print_query:
 		if caller:
-			print('%s, %s - %s' % (caller, round(time.time()-tm, 3), query_str))
+			print('%s # (caller: %s)' % (query_str, caller))
 		else:
 			print(query_str)
-	else:
-		query_start
 
 	if print_timing:
-		print('executed query in %s seconds; found %i records' \
-		      % (round(time.time()-tm, 3), len(result))) # type: ignore
+		print('executed query in {:3f} seconds; found {} records'.format(
+		      time.time()-tm, len(result)
+		))
 
 	if scoped_session:
 		session.commit()

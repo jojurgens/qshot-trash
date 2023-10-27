@@ -15,8 +15,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 	def __init__(self, project, gridConfig):
 
 		self._columns_config = [
-            ('thumbnail',      '',                     'filmstrip',False,  {'width':32}),
-            ('id',              '',                     'id',       False,  {'hidden': True}),
+            ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
+            ('id',              '', 'id',        False,  {'hidden': True}),
 
             task_columns.TaskProjectColumn(
                 code='project.name', nicename='Project\nName',
@@ -31,9 +31,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                     'project.id',
                     'taskgroup.project_id',
                     'task.project_id'
-
-                ]
-                ),
+			]),
 
             CompareColumn(
                 code = 'match_nfi_category',
@@ -42,8 +40,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup.category_number',
                     'task.category_number'
-                ]
-                ),
+			]),
 
             CompareColumn(
                 code = 'match_number',
@@ -51,8 +48,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup.number',
                     'task.number' # task.taskgroup.taskgroup_default.number
-                ]
-                ),
+			]),
 
             CompareColumn(
                 code = 'match_taskgroup_id',
@@ -61,8 +57,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup_id',
                     'task.taskgroup_id'
-                ]
-                ),
+			]),
 
             CompareColumn(
                 code = 'match_taskgroupdefault_id',
@@ -71,8 +66,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup.taskgroupdefault_id',
                     'task.taskgroupdefault_id'
-                ]
-                ),
+			]),
 
             CompareColumn(
                 code = 'match_taskgroup_code',
@@ -81,8 +75,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 columns = [
                     'taskgroup.code2',
                     'task_taskgroup.code2'
-                ]
-			),
+			]),
 
             ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
                                                                                  'dataSetter': projcol.departmentDataSetter,
@@ -95,11 +88,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             projcol.ProjectTypeColumn(
                 code='project.type',   nicename='Project\nType',
                 columnGroup='Project', editable=False, hidden=True
-                ),
+			),
             projcol.ProjectStatusColumn(
                 code='project.status', nicename='Project\nStatus',
                 columnGroup='Project', editable=False, hidden=True
-                ),
+			),
             ('code',               'Activity',              'str',      False,  {'wordwrap': True,
                                                                                  'listValues': taskwork_cell.getFuckadoodle,
                                                                                  'cellContextMenu': taskwork_cell.ActivityMenu,
@@ -124,6 +117,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                                                                                  'textColor': Color2('#FFFFE0')}),
             task_columns.TaskStepColumn(),
             ('debug',               'Debug',                'str',      True,   {'hidden': True, 'wordwrap': True}),
+            ('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
             ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True}),
             ('sync_errors',         'Sync\nErrors',         'str',      True,   {'hidden': True}),
             ('stupidError',         'Stupid\nErrors',       'str',      False,  {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),

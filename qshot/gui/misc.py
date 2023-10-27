@@ -901,6 +901,33 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 							 offerRestart = False)
 	win.exec_()
 
+@qshot.catch_errors
+def get_ram_usage():
+	try:
+		import psutil
+	except:
+		return ''
+	def bytes_to_mb_gb(bytes):
+		mb = bytes / (1024 * 1024)
+		gb = bytes / (1024 * 1024 * 1024)
+		return mb, gb
+
+	pid = os.getpid()
+	py_process = psutil.Process(pid)
+
+	cpu_usage = py_process.cpu_percent()
+	memory_info = py_process.memory_info()
+
+	ram_usage_bytes = memory_info.rss
+	ram_usage_mb, ram_usage_gb = bytes_to_mb_gb(ram_usage_bytes)
+
+	print("CPU usage: {}%".format(cpu_usage))
+	if ram_usage_gb > 1:
+		return "{:.2f} GB".format(ram_usage_gb)
+	else:
+		return "{} MB".format(int(ram_usage_mb))
+
+
 
 def showTextDialog(parent, title, text, width=600, height=300, monospace=True):
 	LOG.debug('')

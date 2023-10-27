@@ -432,7 +432,8 @@ class SettingsContextMenu(QtGui.QMenu):
 if __name__ == '__main__':
 	from qshot import Path
 	from qshot.qt.launch import launch
-	launch(GalleryViewer, parent=None,
-		   mediaItems=[r'C:\qvisten_pipeline\qshot-dev\qshot\qt\vlc\q038.0_s007.0_layout_v001.mov',
-	               r"E:\1920 1920s - A Journey To Mars (CCCP).jpg"],
-		   dark=True)
+	launch(
+		GalleryViewer,
+		app = None,
+		mediaItems=Path(r'C:\qvisten_pipeline\qshot\shared\splashscreens').files(['*jpg', '*png']),
+	)

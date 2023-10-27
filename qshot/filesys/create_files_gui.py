@@ -208,12 +208,12 @@ def taskMenu_assetFileFolderCommands(view, menu):
 	##	# FixMe: parent is actually TaskSummaryMenu, which may be destroyed while
 	##	# the create action is showing dialogs to user, so we need to parent dialogs
 	##	# somewhere else
-	##	window = qshot.get_app(parent).window
-
+	window = qshot.get_app(view).window
 	qth.makeAction(
 		menu, 'Create Files && Folders',
-		lambda *x: EXECUTE(batch_create_asset_step_files,
-						   view, menu.selected),
+		lambda *x: EXECUTE(
+			batch_create_asset_step_files, parent=window, rows=menu.selected
+			),
 		icon = qicons.filetypes.folder,
 		tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
 		enabled = len(files_missing) > 0
@@ -225,6 +225,7 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
 	"""
+	assert isinstance(parent, QtGui.QWidget)
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:

@@ -15,8 +15,8 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.thumbnail
-from . import vlc
-from . import imageviewer
+from qshot.qt.mediaviewer import vlc
+from qshot.qt.mediaviewer import imageviewer
 
 from qshot import loggers
 from qshot.qsix import unicode
@@ -484,9 +484,9 @@ def WITH(x):
 	return True
 
 if __name__ == '__main__':
-	qapp = QtGui.QApplication([])
-	from qshot import Path
 	from qshot.qt.launch import launch
+	#qapp = QtGui.QApplication([])
+	from qshot import Path
 	from qshot.core import DemoApplication
 	import qshot.gui.main_config as main_config
 
@@ -495,12 +495,17 @@ if __name__ == '__main__':
 	conf = main_config.GuiConfig(None, app=app)
 	app.global_config = conf
 
-	items = Path(r'N:\kutoppen\editorial\sequences\q031.0\shots\comp').files(['*jpg','*png', '*.mov'])
-	gui = MediaViewer(parent = None,
-	                  setMedia = True,
-	                  app = app,
-	                  mediaItems = items)
-	app.window = gui
-	app.gui.apply_dark_scheme()
-	gui.show()
-	qapp.exec_()
+	items = Path(
+	    r'\\storage01\feature\kardemommeby\feature\movies\shots\comp\q012.0\dnxhd'
+	    ).files(['*.mov'])
+
+	qapp, widget = launch(
+	    MediaViewer,
+	    setMedia = True,
+	    app = app,
+	    mediaItems = items,
+	    exec_ = False,
+	    return_qapp = True,
+	    size = (1280, 720)
+	)
+	sys.exit(qapp.exec_())

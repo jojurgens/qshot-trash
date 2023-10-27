@@ -118,6 +118,7 @@ def commit(events=None):
 class Candidate(_b.EntityBase, DeclarativeBase,
                 _b.Thumbnail_mixin):
 	__tablename__ =  cap('Candidate')
+	__repr_columns__ = ['code', 'email']
 	name              = sq.Column(sq.Unicode(77),     nullable=False)
 	email             = sq.Column(sq.String(64),      default='')
 	phone             = sq.Column(sq.String(256),      default='') # was 32 - too short for Skype etc
@@ -155,10 +156,6 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 	selfie            = sq.Column(sq.String(256),    default='')
 	hidden            = sq.Column(sq.Boolean, default=False)
 
-	def __repr__(self, columns=None):
-		return super(Candidate, self).__repr__(columns or ['code', 'email', 'id'])
-	__str__ = __repr__
-
 # ==============================================================================
 # from . import model_mixins
 # model_mixins._AssetMixin,
@@ -167,6 +164,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
             _b.Thumbnail_mixin
             ):
 	__tablename__ =  cap('Asset')
+	__repr_columns__ = [['projectname', 'code'], 'type']
 	_force_project = True
 
 	shortname   = sq.Column(sq.String(16))
@@ -222,20 +220,6 @@ class Asset(_b.EntityBase, DeclarativeBase,
 			if self.path_root:
 				value = value.replace(self.path_root,'')
 		return value
-
-	# auto completion helpers:
-	@classmethod
-	def find(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find(cls, *filters, **kwargs)
-	@classmethod
-	def find_by(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find_one(cls, *filters, **kwargs)
-	@classmethod
-	def find_one(cls, *filters, **kwargs):
-		# type: (list, dict) -> Asset
-		return Base.find_one(cls, *filters, **kwargs)
 
 
 # =============================================================================
@@ -2455,11 +2439,6 @@ class ColumnSchema(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	editable        = sq.Column(sq.Boolean, default=True)
 	list_values     = sq.Column(sq.Text)
 
-	def __repr__(self):
-		return "%s(%s, id=%s)"  % (
-		    self.__tablename__, _b._encode_str(self.code), self.id
-		)
-
 
 class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'SchemaColumnDefault'
@@ -2473,6 +2452,7 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  'CustomColumn'
+	__repr_columns__ = ['code', 'value']
 
 	id               = sq.Column(sq.Integer, primary_key=True, info={'no_events': True})
 	code             = sq.Column(sq.String(256), default='')
@@ -2509,13 +2489,6 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 		self.schema   = schema
 		self.value    = value
-
-	def __repr__(self):
-		return "CustomColumn(%s = %s, id=%s)" % (
-		    _b._encode_str(self.code, quote=False),
-		    _b._encode_str(self.value, quote=False),
-		    self.id
-		)
 
 	@sq.orm.validates('value')
 	def validate_value(self, key, value):

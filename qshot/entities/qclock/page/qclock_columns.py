@@ -156,10 +156,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		if (
 			not (qshot._MAC or qshot._FAKE_MAC)
-			and data.qr_task_project_id
-			== data.qr_taskgroup_project_id
-			== data.qr_project['id']
-		    ):
+			and not (
+		        data.qr_task_project_id
+		        == data.qr_taskgroup_project_id
+		        == data.qr_project['id']
+		    )):
 			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
 		else:
 			messages = ''

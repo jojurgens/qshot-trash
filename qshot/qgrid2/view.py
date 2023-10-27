@@ -1327,6 +1327,7 @@ class _ViewBase(_DragDropMixin):
 					)
 					if str(menuClass) not in (
 						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						"<class 'qshot.gui.widgets.value_widgets.SimpleCellValueMenu'>"
 						):
 						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:

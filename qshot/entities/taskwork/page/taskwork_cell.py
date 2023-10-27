@@ -8,7 +8,8 @@ from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.gui.widgets import value_widgets
 from qshot.apps.qclock.config import QCLOCK_DEV
 import qshot.qgrid2.formatters
-
+from qshot.sql.model import TidsBiffen
+from qshot.sql.model import TaskWork, TaskGroup
 
 
 def getFuckadoodle(x):
@@ -96,118 +97,195 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			self.addMenu(endedMenu)
 			addActions(endedMenu, ended)
 
+		#for e in self._entities:
+		#	data = qshot._entity_hash(e)
+		#	if e['taskgroup']:
+		#		data['orig_taskgroup'] = e['taskgroup'].copy()
+		#	if e['task']:
+		#		data['task'] = e['task'].copy()
+		#	_debug['entities'].append(data)
+        #
+		#args1 = {
+		#	'colname': 'taskgroup_id',
+		#	'ids': [e['id'] for e in self._entities],
+		#	'value': value['id']
+		#}
+		#JULIETTE_RIG = False
+		#if JULIETTE_RIG:
+		#	taskwork = TaskWork.find_one(TaskWork.id==self._entities[0]['id'])
+		#	correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1960)
+		#	wrong_taskgroup = TaskGroup.find_one(TaskGroup.id==1078)
+		#	taskwork.taskgroup = correct_taskgroup
+		#	taskwork.task.taskgroup = correct_taskgroup
+        #
+		#	for e in self._entities:
+		#		tb_args = dict(
+		#			code='Change Activity on TaskWork %s (fuckshitBUGcock)' % e['id'],
+		#			column='taskgroup_id',
+		#			value=correct_taskgroup.id,
+		#			taskwork_id=taskwork.id,
+		#			user_id=self._entities[0]['user_id'],
+		#		)
+		#		tbrecord = TidsBiffen(**tb_args)
+		#		tbrecord.add_to_session(commit=True)
+		#	_debug['biffer'].append(tbrecord.id)
+        #
+        #
+		#else:
 
 	def emitSave(self, value):
 		_debug = {
-		    'entities': [],
+		    'boooh': [],
 		    'value': value,
 		    'biffer': []
 		}
-		for e in self._entities:
-			data = qshot._entity_hash(e)
-			if e['taskgroup']:
-				data['orig_taskgroup'] = e['taskgroup'].copy()
-			if e['task']:
-				data['task'] = e['task'].copy()
-			_debug['entities'].append(data)
+		taskworks = TaskWork.find(TaskWork.id.in_([e['id'] for e in self._entities]))
+		correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
 
-		args1 = {
-			'colname': 'taskgroup_id',
-			'ids': [e['id'] for e in self._entities],
-			'value': value['id']
-		}
-		self.signal_command.emit('save_multiple', args1)
+		FOO = False
+		if not FOO:
+			return
 
-		#args2 = {
-		#	'colname': 'taskgroup_name',
-		#	'ids': [e['id'] for e in self._entities],
-		#	'value': value['code']
-		#}
-		#self.signal_command.emit('save_multiple', args2)
+		for tw in taskworks: # tw=taskworks[0]
+			formatting_args = dict(
+			    tw = tw,
+			    taskgroup = correct_taskgroup,
+			    tw_task_taskgroup = tw.task.taskgroup,
+			    tw_taskgroup = tw.taskgroup,
+			    tw_task = tw.task,
+			    tw_task_entity = tw.task.asset or tw.task.sequence,
+			)
 
-		args3 = {
-		    'colname': 'status',
-			'ids': [e['id'] for e in self._entities],
-			'value': 'taskgroupfix'
-		}
-		self.signal_command.emit('save_multiple', args3)
+			msg = (
+		        'Set taskgroup to: {taskgroup}\n'
+		        'tw.taskgroup      = {tw_taskgroup}\n'
+		        'tw.task.taskgroup = {tw_task_taskgroup}\n'
+		        'tw                = {tw}\n'
+		        'tw.task           = {tw_task}\n'
+		        'tw.task.entity    = {tw_task_entity}\n'
+		        'changed: tw.taskgroup, tw.task.taskgroup\n'
+		        .format(**formatting_args)
+		    )
 
-		### Force update of Activity column - way too hard with all this shit code
-		##for e in self._entities:
-		##	#from qshot.api import resolve_one
-		##	#from qshot.api.taskwork import _get_taskwork_name
-		##	#task = resolve_one('Task', e['task'])
-        ##    #
-		##	#groupname, tw_name = _get_taskwork_name(
-		##	#    task = task,
-		##	#    entity = task.asset or task.sequence,
-		##	#    user = resolve_one('User', e['user']),
-		##	#    date = e['date']
-		##	#)
-		##	self.signal_command.emit('refreshCellOhMyGod', {
-		##		'colname': 'taskgroup.category_number',
-		##		'id': e['id'], 'value': value['number']
-		##	})
-		##	self.signal_command.emit('refreshCellOhMyGod', {
-		##		'colname': 'taskgroup.label',
-		##		'id': e['id'], 'value': value['code']
-		##	})
-		##	self.signal_command.emit('refreshCellOhMyGod', {
-		##		'colname': 'code',
-		##		'id': e['id'], 'value': e['code']
-		##	})
-		TIFFBIFF = False
-		if TIFFBIFF:
-			from qshot.sql.model import TidsBiffen
-			for e in self._entities:
+			print('-'*100)
+			print(msg)
+
+			_debug['boooh'].append(msg)
+			tw.taskgroup = correct_taskgroup
+			tw.task.taskgroup = correct_taskgroup
+			tw.debug =  msg
+		TaskWork.commit()
+
+		for e in self._entities: # e = self._entities[0]
+			if e['hours']:
 				tb_args = dict(
-					code='Change Activity on TaskWork %s' % e['id'],
-					column='taskgroup_id',
-					value=value.get('id'),
-					taskwork_id=e['id'],
-					user_id=e['user_id'],
+					code        = 'Change Activity on TaskWork %s (fuckshitBUGcock)' % e['id'],
+					column      = 'taskgroup_id',
+					value       = msg,
+					taskwork_id = e['id'],
+					user_id     = e['user_id'],
 				)
 				tbrecord = TidsBiffen(**tb_args)
 				tbrecord.add_to_session(commit=True)
-			_debug['biffer'].append(tbrecord.id)
+				_debug['biffer'].append(tbrecord.id)
 
-		# FAEN I HELVETE
-		#from qshot.sql.model import Task, TaskGroup
-		#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
-		#task_ids = [e['task.id'] for e in self._entities]
-		#tasks = Task.find(Task.id.in_(task_ids))
-		#changes = {
-		#    'taskworks': qshot._entity_hash(self._entities),
-		#    'changes': []
-		#}
-		"""[Task(code='Regi - Regiss?r', id=311667)]
-		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)"""
-		SATAN = False
-		if SATAN:
-			for t in tasks:
-				if t.taskgroup != correct_taskgroup:
-					changes['changes'].append({
-						'task':     qshot._entity_hash(t),
-						'previous_taskgroup': qshot._entity_hash(t.taskgroup),
-						'new_taskgroup': qshot._entity_hash(correct_taskgroup),
-					})
-					t.taskgroup = correct_taskgroup
+		try:
+			raise Exception('TaskGroup FUCKERY')
+		except:
+			qshot.report_exception(force=True)
 
-		if changes['changes']:
-			Task.commit()
-			qshot.report_message(
-			    'Updated taskgroup on task',
-			    level = 'warn',
-			    payload_data = changes,
-			    force = True
-			)
-		else:
-			qshot.report_message(
-			    'Changed taskgroups',
-			    level = 'warn',
-			    payload_data = changes,
-			    force = True
-			)
+##		self.signal_command.emit('save_multiple', args1)
+##
+##		args2 = {
+##			'colname': 'taskgroup_name',
+##			'ids': [e['id'] for e in self._entities],
+##			'value': value['code']
+##		}
+##		self.signal_command.emit('save_multiple', args2)
+##
+##		args3 = {
+##		    'colname': 'status',
+##			'ids': [e['id'] for e in self._entities],
+##			'value': 'taskgroupfix'
+##		}
+##		self.signal_command.emit('save_multiple', args3)
+##
+##		### Force update of Activity column - way too hard with all this shit code
+##		##for e in self._entities:
+##		##	#from qshot.api import resolve_one
+##		##	#from qshot.api.taskwork import _get_taskwork_name
+##		##	#task = resolve_one('Task', e['task'])
+##        ##    #
+##		##	#groupname, tw_name = _get_taskwork_name(
+##		##	#    task = task,
+##		##	#    entity = task.asset or task.sequence,
+##		##	#    user = resolve_one('User', e['user']),
+##		##	#    date = e['date']
+##		##	#)
+##		##	self.signal_command.emit('refreshCellOhMyGod', {
+##		##		'colname': 'taskgroup.category_number',
+##		##		'id': e['id'], 'value': value['number']
+##		##	})
+##		##	self.signal_command.emit('refreshCellOhMyGod', {
+##		##		'colname': 'taskgroup.label',
+##		##		'id': e['id'], 'value': value['code']
+##		##	})
+##		##	self.signal_command.emit('refreshCellOhMyGod', {
+##		##		'colname': 'code',
+##		##		'id': e['id'], 'value': e['code']
+##		##	})
+##		TIFFBIFF = 1
+##		if TIFFBIFF:
+##			from qshot.sql.model import TidsBiffen
+##			for e in self._entities:
+##				tb_args = dict(
+##					code='Change Activity on TaskWork %s (fuckshitBUGcock)' % e['id'],
+##					column='taskgroup_id',
+##					value=value.get('id'),
+##					taskwork_id=e['id'],
+##					user_id=e['user_id'],
+##				)
+##				tbrecord = TidsBiffen(**tb_args)
+##				tbrecord.add_to_session(commit=True)
+##			_debug['biffer'].append(tbrecord.id)
+##
+##		# FAEN I HELVETE
+##		#from qshot.sql.model import Task, TaskGroup
+##		#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
+##		#task_ids = [e['task.id'] for e in self._entities]
+##		#tasks = Task.find(Task.id.in_(task_ids))
+##		#changes = {
+##		#    'taskworks': qshot._entity_hash(self._entities),
+##		#    'changes': []
+##		#}
+##		"""[Task(code='Regi - Regiss?r', id=311667)]
+##		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)"""
+##		SATAN = False
+##		if SATAN:
+##			for t in tasks:
+##				if t.taskgroup != correct_taskgroup:
+##					changes['changes'].append({
+##						'task':     qshot._entity_hash(t),
+##						'previous_taskgroup': qshot._entity_hash(t.taskgroup),
+##						'new_taskgroup': qshot._entity_hash(correct_taskgroup),
+##					})
+##					t.taskgroup = correct_taskgroup
+##
+##		if changes['changes']:
+##			Task.commit()
+##			qshot.report_message(
+##			    'Updated taskgroup on task',
+##			    level = 'warn',
+##			    payload_data = changes,
+##			    force = True
+##			)
+##		else:
+##			qshot.report_message(
+##			    'Changed taskgroups',
+##			    level = 'warn',
+##			    payload_data = changes,
+##			    force = True
+##			)
 
 
 
