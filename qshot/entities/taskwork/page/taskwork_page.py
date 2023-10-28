@@ -69,21 +69,7 @@ class Page(entity_page.EntityPage):
 			self.toolBar.summaryLabel.setText(text)
 
 	def _command_delegator(self, what, args):
-		if what=='submit_to_qore':
-			from qshot.apps.qclock_old.qclock_gui import submit_to_core
-			slected = self.selectedEntities()[0]
-			def callback():
-				if hasattr(self.app18.window, 'showPopupThing'):
-					self.showAppMessage('popup', '', 'Synced hours to Qore')
-				else:
-					self.showAppMessage('info', 'SyncaDoodleDey', 'Synced hours to Qore')
-
-				#self.reloadGridFromPage()
-			submit_to_core(self.widget, slected['user_id'],
-						   slected['date'], None, callback,
-						   ('Do you want to submit the following entries for user %s on %s'
-							% (slected['username'], slected['date'].strftime('%B %d'))))
-		elif what=='created_taskwork':
+		if what=='created_taskwork':
 			ids = [x['id'] for x in args['work']]
 			assert qshot.constants.QGRID_UPDATEROWS
 			if not self.ENTITY_LIST2:# reloadRefactor

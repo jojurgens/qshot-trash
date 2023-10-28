@@ -42,7 +42,6 @@ PAGES = {
 		'Ticket',
 		'Candidate',
 		'SmLightSetup',
-		'Work',
 		'Skattefunn',
 		'TidsBanken'
 		],

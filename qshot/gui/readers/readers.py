@@ -126,11 +126,6 @@ if 1:
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(filters, query_name=query_name)
 
-		elif entity_type=='Work':# and filters.get('FILEMAKER_SHITHACK'):
-			from qshot.apps.qclock_old.qshot_readers import get_fmhours_normalized
-			shithack = get_fmhours_normalized(filters)
-			return shithack
-
 		elif entity_type==qshot.constants.QCLOCK_DATA:
 			import qshot.apps.qclock.api.merge_hours as merge
 			reload(merge)

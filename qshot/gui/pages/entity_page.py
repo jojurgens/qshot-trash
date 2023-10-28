@@ -609,7 +609,7 @@ class EntityPage(object):
 		# Testing this for now to figure out how to use it
 		if qshot.DEBUGMODE:
 			if entities and self.page_type not in (
-			    'Skattefunn', 'Work', 'TaskGroupDefault', 'QoreEntry', 'TaskWork',
+			    'Skattefunn', 'TaskGroupDefault', 'QoreEntry', 'TaskWork',
 			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
 			    'SoftwareAssignment', 'TaskWorkPivot'
 			    ):
