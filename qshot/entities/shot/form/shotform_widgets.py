@@ -15,7 +15,7 @@ from . import shotform_actions as ac
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
-RELOAD = CONFIG.debug['reload_details_scratch']
+RELOAD = CONFIG._old_debug_settings['reload_details_scratch']
 
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)

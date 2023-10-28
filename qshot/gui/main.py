@@ -3,7 +3,7 @@ from __future__ import print_function
 
 # Random note sin a place that is easy to find:
 
-# qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
@@ -11,7 +11,6 @@ from __future__ import print_function
 # extract: misc.py -> debugmenu
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
-
 
 import os, sys, time
 import warnings
@@ -298,7 +297,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				'pageType': pageType,
 				'project': (' -%s- ' % project) if project else ''
 			}
-			if qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+			if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
 					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 				elif pageType:

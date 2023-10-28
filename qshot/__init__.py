@@ -107,8 +107,6 @@ _SHOTS_USE_VERSION_AUDIO = False
 
 _RUNNING_QCLOCK = False
 
-_SHOW_OLD_QCLOCK_PAGE = False
-
 
 # Some tables have a column named 'entity_type', which tells us what
 # entity type a Version is linked to, for example. That's silly, since
@@ -124,7 +122,7 @@ KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 from .lib import helpers as helpers                                            # type: ignore
 from qshot.lib.dicts import sdict, odict                                       # type: ignore
 from . import core                                                             # type: ignore
-from .config import debug2 as debug                                            # type: ignore
+from .config import debug2 as debug                                            # type: ignore # DEPRECATE
 from .core import exceptions as exc                                            # type: ignore
 from .core.exceptions import ArgumentError                                     # type: ignore
 from .core import (connect_to_app2, connect_app2018)                           # type: ignore

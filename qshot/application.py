@@ -255,7 +255,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	            'hEllO':            'QshotPreferences.playPrefs',
 				'no_more_stupid_mayamovs': True,
 				'fuck_mov_playback': True,
-	            'filter_steps':     None,
+	            'filter_steps':     None, # deprecate
 	            'filter_step_groups':{
 	                'anim': ['previs', 'layout', 'block', 'anim'],
 	                'render': ['light', 'preview', 'render', 'comp']},
@@ -275,6 +275,12 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	                                     'layout': (2,2),
 	                                 }}}
 	    }
+	if qshot.DEBUGMODE:
+		[
+			_preference_defaults['playPrefs'].pop(k)  for k in (
+				'filter_steps', 'filter_step_groups'
+			)
+		]
 
 QshotApp._cls_preferences = QshotPreferences
 

@@ -165,7 +165,7 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self.show_about_qshot.emit(),
 		    qicons.film.clapper_blue,
 		)
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
 
 	def _maintenanceMenu(self):

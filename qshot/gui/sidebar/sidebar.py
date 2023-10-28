@@ -40,7 +40,7 @@ class SideBarGui(_SideBarGui_base):
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		self.mainLayout = QtGui.QVBoxLayout(self)
 
-		if CONFIG.debug['show_layout_labels']:
+		if CONFIG._old_debug_settings['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)

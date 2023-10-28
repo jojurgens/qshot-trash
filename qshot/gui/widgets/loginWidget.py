@@ -241,7 +241,7 @@ class UserListMenu(QtGui.QMenu):
 			else:
 				self.addSeparator()
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
 
 	def _makeMenu(self, menu, users, selectUser):

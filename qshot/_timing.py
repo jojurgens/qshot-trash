@@ -202,8 +202,6 @@ def print_timing(what, page_type, text, tm, bugfix='',
 	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
 	if print_:
 		print(message)
-##	if CONFIG.debug['print_query_timing']:
-##		print message
 	TIMING_LOAD.append(message)
 
 	if time_build:

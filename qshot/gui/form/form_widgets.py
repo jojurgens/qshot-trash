@@ -31,7 +31,7 @@ HIGHLIGHT_COLOR = (119, 148, 174)
 FOCUSED_COLOR = (55, 74, 100)
 DEFAULT_COLOR = (60, 60, 60)
 
-RELOAD = CONFIG.debug['reload_details_scratch']
+RELOAD = CONFIG._old_debug_settings['reload_details_scratch']
 
 class css:
 	_css = """

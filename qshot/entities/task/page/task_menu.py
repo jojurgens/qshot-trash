@@ -167,7 +167,7 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(parent, 'Clear User',
 			               lambda x: self.emit_signal('artist', []))
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9718')
 
 	def __init__(self, parent, APPX=None, showTaskHistory=True, *args, **kwargs):
@@ -228,7 +228,7 @@ class TaskSummaryMenu(qshot.gui.menus.ViewContextMenu):
 								self.showHistoryWindow,
 								enabled = len(tasks)>0)
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
 
 		if qshot.LoggedInUser._userdata['code']=='unknown_user':

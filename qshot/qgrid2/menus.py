@@ -364,7 +364,7 @@ class ColumnsMenu(_BaseMenu):
 				),
 			)
 
-		if QCONFIG.debug['show_menu_labels']:
+		if QCONFIG._old_debug_settings['show_menu_labels']:
 			self.addAction('m-7133')
 
 	def _buildAllMenu(self, columns):
@@ -622,7 +622,7 @@ class GroupingMenu(_BaseMenu):
 					self.actions[col['code']] = action
 				self.addSeparator()
 
-		if QCONFIG.debug['show_menu_labels']:
+		if QCONFIG._old_debug_settings['show_menu_labels']:
 			self.addAction('m-7132')
 
 	def onShow(self):
