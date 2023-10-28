@@ -519,7 +519,7 @@ class Ui_Form(object):
 		self.w_moco.setText(_translate("Form", "MoCo", None))
 		self.w_rotate.setText(_translate("Form", "Rotated", None))
 
-from qshot.sm.qtake.slateform import SetupCombo
+from qshot.apps.sm.qtake.slateform import SetupCombo
 from qshot.thumbnail.widgets import FilmStripButton
 
 if __name__ == "__main__":

@@ -38,7 +38,7 @@ from qshot import loggers
 
 if __name__=='__main__':
 	loggers.getLogger('qshot', loggers.INFO)
-	loggers.getLogger('qshot.sm', loggers.DEBUG)
+	loggers.getLogger('qshot.apps.sm', loggers.DEBUG)
 	LOG = loggers.getLogger(__name__, loggers.DEBUG)
 
 	#loggers.addSocketHandler(_qshotloggger)
@@ -52,11 +52,11 @@ if __name__=='__main__':
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
-import qshot.sm.qtake.takebox as takebox
-import qshot.sm.qtake.slateform as slateform
-import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
-import qshot.sm.takepaths as paths
-import qshot.sm.qtake.app as qtake_app
+import qshot.apps.sm.qtake.takebox as takebox
+import qshot.apps.sm.qtake.slateform as slateform
+import qshot.apps.sm.qtake.ui.windowlayout_ui as windowlayout_ui
+import qshot.apps.sm.takepaths as paths
+import qshot.apps.sm.qtake.app as qtake_app
 import qshot.programs.dragon.config as dragon_config
 
 SPLASHSCREEN = None

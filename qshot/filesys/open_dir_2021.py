@@ -180,5 +180,5 @@ class open_slatefolder(qshot.Command):
 		return []
 
 	def get_paths(self, slate):
-		import qshot.sm.slatepaths
-		return qshot.sm.slatepaths.get_paths(slate)
+		import qshot.apps.sm.slatepaths
+		return qshot.apps.sm.slatepaths.get_paths(slate)

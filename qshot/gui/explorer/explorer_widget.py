@@ -30,7 +30,7 @@ import qshot.gui.explorer as ex
 from qshot.gui.explorer import _x
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
-import qshot.sm
+import qshot.apps.sm
 
 from qshot import loggers
 _log = loggers.getLogger(ex._LOGNAME+'.command')
@@ -615,7 +615,7 @@ class ToolBar(QtGui.QToolBar):
 				('Comp Output', ppk.OUTPUT_COMP),
 				('Plate',      'plate'),
 			)
-		elif projectname in qshot.sm._GRINI_MOVIES:
+		elif projectname in qshot.apps.sm._GRINI_MOVIES:
 			names_codes = (
 				('Sequence',   'seq_dir'),
 				('Shot',       'shot_dir'),
@@ -645,7 +645,7 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
-		if projectname in qshot.sm._GRINI_MOVIES:
+		if projectname in qshot.apps.sm._GRINI_MOVIES:
 			names_codes = (
 				('Sequence','seqdir'),
 				('X-Sheets','xsheet'),

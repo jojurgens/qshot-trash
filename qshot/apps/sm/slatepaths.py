@@ -316,7 +316,7 @@ def paths_table(paths):
 ##	ppp = SlatePaths('')
 ##	ppp.editorial_dir
 ##
-##	import qshot.sm.takepaths as tpaths
+##	import qshot.apps.sm.takepaths as tpaths
 ##	oldpaths = tpaths.get_paths('kardemommeby',
 ##								seqname='q001.0', shotname='q001.0_s001.0',
 ##								layer='beauty', takenum=1,
@@ -333,7 +333,7 @@ def paths_table(paths):
 
 def get_plates(project, slate, exr=False):
 	"""
-	>>> from qshot.sm.slatepaths import get_paths, get_plates
+	>>> from qshot.apps.sm.slatepaths import get_paths, get_plates
 	>>> paths = get_paths('kardemommeby', 'slate_0714',
 	... 				  layer='beauty', takenum=1)
 	>>>
@@ -376,7 +376,7 @@ def get_plates(project, slate, exr=False):
 	return plates
 
 if __name__=='__main__':
-	from qshot.sm.slatepaths import get_paths, get_plates
+	from qshot.apps.sm.slatepaths import get_paths, get_plates
 
 	paths = get_paths('kardemommeby', 'slate_0714',
 					  layer='beauty', takenum=1)

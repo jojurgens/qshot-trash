@@ -64,12 +64,12 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 	elif entity_type == 'Take':
 		if entities[0]['project']['technique'] == 'Stop Motion':
 			if entities[0]['project']['code']==qshot.KARDEMOMMEBY:
-				import qshot.sm.slatepaths
+				import qshot.apps.sm.slatepaths
 				for take in entities:
-					pth = qshot.sm.slatepaths._get_paths_from_take(take)
+					pth = qshot.apps.sm.slatepaths._get_paths_from_take(take)
 					paths.append(pth['take_dir'])
 			else:
-				import qshot.sm.takepaths as dragon_paths
+				import qshot.apps.sm.takepaths as dragon_paths
 				for e in entities:
 					takedata = qshot.core.compatibility.entity_dict(e)
 					takedir = dragon_paths.get_paths(**takedata)['take_dir']

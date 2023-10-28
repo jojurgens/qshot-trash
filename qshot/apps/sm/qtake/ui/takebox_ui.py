@@ -324,7 +324,7 @@ class Ui_GroupBox(object):
 		self.takeXmlVersion.setItemText(0, _translate("GroupBox", "v1", None))
 		self.takeXmlVersion.setItemText(1, _translate("GroupBox", "v2", None))
 
-from qshot.sm.qtake.takebox import TakeList
+from qshot.apps.sm.qtake.takebox import TakeList
 
 if __name__ == "__main__":
 	import sys

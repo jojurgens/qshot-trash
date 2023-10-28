@@ -42,12 +42,12 @@ class ToolBar(shot_toolbar.ToolBar):
 
 	def openSlateFolder(self):
 		if self.page.selectedEntities():
-			import qshot.sm.slatepaths as slatepaths
+			import qshot.apps.sm.slatepaths as slatepaths
 			slp = slatepaths.get_paths(self.page.selectedEntities()[0])
 			slp.scene_dir.startfile()
 
 	def submitConformJob(self):
 		if self.page.selectedEntities():
-			import qshot.sm.slatepaths as slatepaths
+			import qshot.apps.sm.slatepaths as slatepaths
 			slp = slatepaths.get_paths(self.page.selectedEntities()[0])
 			slp.scene_dir.startfile()

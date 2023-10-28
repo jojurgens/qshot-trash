@@ -21,10 +21,10 @@ from qshot.config import drives
 from qshot import Path
 import qshot.api as api
 import qshot.sql.model as m
-import qshot.sm.takepaths as take_paths
-import qshot.sm.slatepaths as slate_paths
+import qshot.apps.sm.takepaths as take_paths
+import qshot.apps.sm.slatepaths as slate_paths
 import qshot.programs.dragon.commands as take_commands
-import qshot.sm.dragonframe.xml_read as xml_read
+import qshot.apps.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
 import qshot.sql.events
 
@@ -317,7 +317,7 @@ def _read_xml_data(xmlfile):
 def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 
-	import qshot.sm.footage._deprecated.old_scan_folders as scan
+	import qshot.apps.sm.footage._deprecated.old_scan_folders as scan
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
 	            metadata       = None,

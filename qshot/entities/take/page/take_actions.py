@@ -4,7 +4,7 @@ import qshot
 from qshot import api, Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
-import qshot.sm.takepaths as dragpaths
+import qshot.apps.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
 from qshot.qsix import map2
 
@@ -26,7 +26,7 @@ def show_qtake2(parent, entity, caller=''):
 	##	take = m.Take.find_one(m.Take.id==entity['id'], joinedload=['slates'])
 	##	slate = take.slates[0]
 	tm = time.time()
-	import qshot.sm.qtake.window as qtake
+	import qshot.apps.sm.qtake.window as qtake
 	gui = qtake.QTakeWindow(parent, slate)
 
 	# Needs to be re-implemented:
@@ -97,8 +97,8 @@ def dragon_launch(widget, path, kill_dragon=None):
 
 
 def submit_denoise(takes, five_k=False, force=False, template=''):
-	import qshot.sm.denoise as denoise
-	import qshot.sm.footage.scan_scene as scan
+	import qshot.apps.sm.denoise as denoise
+	import qshot.apps.sm.footage.scan_scene as scan
 	from qshot.config.tasks import STATUSES
 	result = []
 	errors = []
@@ -145,7 +145,7 @@ def submit_denoise(takes, five_k=False, force=False, template=''):
 
 def move_to_server_guicommand(parent, projectname, shotnames):
 	from qshot.qt import QtGui
-	import qshot.sm.footage.move_takes as move
+	import qshot.apps.sm.footage.move_takes as move
 
 	for shotname in shotnames:
 		move.submit_move_job(projectname, shotname)

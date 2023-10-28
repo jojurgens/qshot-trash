@@ -340,7 +340,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		 and version['project']['code'] not in ('knerten4', 'knerten5',
 												qshot.KARDEMOMMEBY, 'momme'): # dbconfig
 		# another filthy solan hack
-		import qshot.sm.takepaths as tpaths
+		import qshot.apps.sm.takepaths as tpaths
 		takepath = Path(version['path_proxy']).parent.parent
 		takedata = tpaths.resolve_takedata_from_path(takepath)
 		paths = tpaths.get_paths(**takedata)
