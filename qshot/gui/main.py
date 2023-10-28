@@ -45,7 +45,7 @@ import _qshot_bootstrap
 from qshot.qsix import basestring, map2
 from qshot import constants as c
 from qshot import loggers
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 qshot._RUNNING_GUI = True
 
 _tm = time.time()

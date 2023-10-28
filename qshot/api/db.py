@@ -13,7 +13,7 @@ import qshot
 _dbconfig = qshot.database_config()
 from .update import *
 
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 from qshot import loggers
 LOG = loggers.getLogger('qshot.api.db')
 

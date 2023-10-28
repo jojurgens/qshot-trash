@@ -10,7 +10,7 @@ import qshot.config.dbconfig as dconf
 import qshot.gui.tooltips
 from qshot import odict
 from qshot import loggers
-import qshot._timing
+import qshot.core._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
 import qshot.entities.shot.form.config.old as shotform_config_old

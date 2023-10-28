@@ -19,7 +19,7 @@ import qshot.config as CONFIG
 import qshot.gui.readers as rd
 from _init_qt import SPLASHSCREEN
 from qshot import loggers
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 from qshot.qsix import map2
 
 if qshot.TYPE_CHECKING:

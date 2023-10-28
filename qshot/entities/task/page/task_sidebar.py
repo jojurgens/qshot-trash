@@ -26,8 +26,8 @@ import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 from qshot import loggers
-import qshot._timing
-_timing = qshot._timing.MAIN_TIMING['taskSideBar']
+import qshot.core._timing
+_timing = qshot.core._timing.MAIN_TIMING['taskSideBar']
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBarGui(Task)')
