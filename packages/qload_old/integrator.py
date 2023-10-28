@@ -4,7 +4,7 @@ from qshot.qsix import basestring, unicode
 import os
 import fnmatch
 import qshot
-import qshot.context
+import qshot.core.context
 from qshot import Path
 from qshot import filesys
 

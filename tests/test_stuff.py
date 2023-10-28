@@ -18,8 +18,8 @@ import qshot.sql.helpers as sqh
 class test_stuff(unittest.TestCase):
 
 	#def test_context(self):
-	#	import qshot.context
-	#	qshot.context._test()
+	#	import qshot.core.context
+	#	qshot.core.context._test()
 
 	def test_timecode(self):
 		import qshot.lib.edl.timecode as tc

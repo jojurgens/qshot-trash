@@ -613,7 +613,7 @@ class EntityPage(object):
 			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
 			    'SoftwareAssignment', 'TaskWorkPivot'
 			    ):
-				from qshot.context import Context
+				from qshot.core.context import Context
 				self.context = Context(entities[0])
 				if qshot.DEV2022 and not qshot._RUNNING_QCLOCK:
 					self.app18.window.setWindowTitle(self.context.shortname())

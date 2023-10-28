@@ -262,7 +262,7 @@ def load_custom_filelist(app, what, template=2023):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.context.context_from_path(f)
+			ctx = qshot.core.context.context_from_path(f)
 			if template==2020:
 				from . import load_2020
 				ctx_files = load_2020.load_filelist_2020(

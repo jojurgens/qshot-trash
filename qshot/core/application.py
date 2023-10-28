@@ -181,7 +181,7 @@ class Application(object):
 	def set_context(self, entity=None, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
-		from qshot.context import Context
+		from qshot.core.context import Context
 		if isinstance(entity, Context):
 			self.context = entity
 		elif entity is None:
@@ -212,7 +212,7 @@ class Application(object):
 		if not path and 'filepath' in swallow:
 			warnings.warn('set_context() passed filepath instead of path')
 			path = swallow['filepath']
-		from qshot.context import Context
+		from qshot.core.context import Context
 		context = Context(entity, project, task, version, step, path)
 		return context
 
@@ -223,16 +223,16 @@ class Application(object):
 	def context_from_path(self, path, caller='', errors='strict', set_context=False):
 		self._log.debug(path)
 		# maybe all this context stuff belongs in qshot.__init__
-		import qshot.context
-		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
+		import qshot.core.context
+		ctx = qshot.core.context.context_from_path(path, caller=caller, errors=errors)
 		if set_context:
 			self.set_context(ctx)
 		return ctx
 
 	def entity_from_path(self, path, errors='strict', caller='', set_context=False):
 		self._log.debug(path)
-		import qshot.context
-		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
+		import qshot.core.context
+		ctx = qshot.core.context.context_from_path(path, caller=caller, errors=errors)
 		if set_context:
 			self.set_context(ctx)
 		return ctx
@@ -390,7 +390,7 @@ class Application(object):
 
 		if 'context' not in args and 'filepath' in args:
 			try:
-				import qshot.context as ctx
+				import qshot.core.context as ctx
 				args['context'] = ctx.context_from_path(args['filepath'])
 			except Exception as err:
 				# We want to be able to act on any file, so ignore context fails

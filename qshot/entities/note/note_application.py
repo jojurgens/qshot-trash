@@ -17,7 +17,7 @@ import datetime as dt
 import qshot
 NULL = qshot.NULL
 import qshot.core
-import qshot.context
+import qshot.core.context
 import qshot.application
 from qshot import Path
 from qshot.qt import QtCore, QtGui, qthelpers as qth
@@ -40,7 +40,7 @@ _NOTES_LOGNAME = note_init._getLogName(__file__)
 class NoteApplicationSignals(QtCore.QObject):
 	note_updated = QtCore.Signal(str, list)
 
-class NoteContext(qshot.context.Context):
+class NoteContext(qshot.core.context.Context):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'NoteContext')
 
 	def __init__(self, entity,

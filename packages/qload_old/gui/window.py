@@ -10,7 +10,7 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
-import qshot.context
+import qshot.core.context
 import qshot.qt
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 
@@ -18,7 +18,7 @@ import qshot.icons2 as qicons
 import qshot.qt.window as qtwindow
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 from qshot import loggers
 from qshot.gui.pages import tabs
 
@@ -56,9 +56,9 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self._customSelection = None
 
 		## auto completion helper
-		import qshot.context
+		import qshot.core.context
 		self.ctx = None
-		isinstance(self.ctx, qshot.context.Context)
+		isinstance(self.ctx, qshot.core.context.Context)
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # damnit
@@ -275,7 +275,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self._log.debug('')
 		if qshot.DEBUGMODE and self.ctx and self.ctx.filepath:
 			tm = time.time()
-			context = qshot.context.context_from_path(self.ctx.filepath)
+			context = qshot.core.context.context_from_path(self.ctx.filepath)
 			print('{:.3f}\n{}'.format(time.time()-tm, context))
 
 		if hasattr(self.mainTab.groupedViewWidget, 'contextLabel'):
@@ -294,9 +294,9 @@ class PublishedWindow(qtwindow.FunkyWindow):
 	##def _onContextChanged(self):
 	##	self._log.debug('')
 	##	if qshot.DEV and self.ctx and self.ctx.filepath:
-	##		import qshot.context
+	##		import qshot.core.context
 	##		tm = time.time()
-	##		context = qshot.context.context_from_path(self.ctx.filepath)
+	##		context = qshot.core.context.context_from_path(self.ctx.filepath)
 	##		print('{:.3f}\n{}'.format(time.time()-tm, context))
     ##
 	##	if hasattr(self.mainTab, 'contextLabel'):

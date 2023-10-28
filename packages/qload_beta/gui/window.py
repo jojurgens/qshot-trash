@@ -9,7 +9,7 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
-import qshot.context
+import qshot.core.context
 import qshot.qt
 from qshot.qt import QtCore, Qt
 
@@ -50,8 +50,8 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		self._customSelection = None
 
 		## auto completion helper
-		import qshot.context
-		self.ctx = None # type: qshot.context.Context | None
+		import qshot.core.context
+		self.ctx = None # type: qshot.core.context.Context | None
 
 	def bootstrap(self, APPX):
 		self._app_id_refactor = APPX.__id__ # gaweddamnit

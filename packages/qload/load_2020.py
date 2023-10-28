@@ -183,7 +183,7 @@ def load_custom_filelist(app, what):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.context.context_from_path(f)
+			ctx = qshot.core.context.context_from_path(f)
 			ctx_files = load_filelist_2020([ctx.entity],
 										   filters={'step': [ctx.step]})
 			entries.extend(ctx_files)
