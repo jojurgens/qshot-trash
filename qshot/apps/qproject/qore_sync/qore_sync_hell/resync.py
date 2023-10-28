@@ -33,7 +33,7 @@ from sqlalchemy import insert
 from qshot.api.db import execute_query
 from qshot.sql.model import TaskWork, TaskGroup
 from qshot.sql.session import get_engine
-import qshot.apps.qclock_old.qore_readers as fm
+import qshot.apps.qproject.qore_sync.qcock.qore_readers as fm
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import chunks
 from qshot.sql import events
 events.NO_EVENTS2 = False

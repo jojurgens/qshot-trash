@@ -1,7 +1,7 @@
 from qshot import odict, loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-from qshot.apps.qclock_old import qore_readers
+from qshot.apps.qproject.qore_sync.qcock import qore_readers
 from qshot.qsix import range2
 
 SHOW_QSHOT_ACTIVITIES = True

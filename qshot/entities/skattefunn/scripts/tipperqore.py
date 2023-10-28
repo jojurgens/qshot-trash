@@ -85,7 +85,7 @@ def get_qore(qs_users, qs_projects, cached=False):
 	else:
 		# Fetch Qore data and normalize so that we get one day per entry,
 		# instead of Sam and Aanerud's retarded schema
-		import qshot.apps.qclock_old.qore_readers as fm
+		import qshot.apps.qproject.qore_sync.qcock.qore_readers as fm
 
 		hours = fm.normalize_hours(
 			{
