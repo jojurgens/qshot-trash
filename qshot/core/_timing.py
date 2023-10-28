@@ -291,7 +291,7 @@ def printTiming2016(do_print=True, clear=False):
 ####	pprint.pprint(queries[-3:])
 ####
 ##	print '\nMAIN_TIMING:'
-##	pprint.pprint(loggers.MAIN_TIMING)
+##	pprint.pprint(_timing.MAIN_TIMING)
 ##
 ##	print '\nTIMING_DELEGATES:'
 	result = {}
@@ -306,17 +306,17 @@ def printTiming2016(do_print=True, clear=False):
 ##	#---------------------------------------------------------------------------
 	# Eager set cells
 	#cellTimes = _print_cell_setdata(app)
-	#pprint.pprint(loggers.MAIN_TIMING['FilmStripCell'])
+	#pprint.pprint(_timing.MAIN_TIMING['FilmStripCell'])
 ##
 ##	time_per_cell = {}
-##	for k, v in loggers.MAIN_TIMING['cells'].items():
+##	for k, v in _timing.MAIN_TIMING['cells'].items():
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
 	if OPTIONS[QGRID_DATA]:
-		qgrid_data = loggers.MAIN_TIMING[QGRID_DATA]
+		qgrid_data = _timing.MAIN_TIMING[QGRID_DATA]
 		result['qgrid_data'] = _print_table(QGRID_DATA, qgrid_data, do_print=do_print)
-##	_print_table('qgrid.data all cells init', loggers.MAIN_TIMING[QGRID_DATA]['all cells init'])
+##	_print_table('qgrid.data all cells init', _timing.MAIN_TIMING[QGRID_DATA]['all cells init'])
 ##
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------

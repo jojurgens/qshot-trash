@@ -5,7 +5,7 @@ import os
 import nuke
 from qshot import Path
 import qshot.api as api
-import qshot.sm.takepaths as take_paths
+import qshot.apps.sm.takepaths as take_paths
 from qshot.qsix import range2
 
 IS_GUI = os.getenv('QUBE', False)
@@ -34,13 +34,13 @@ print(log('Imported '+__file__))
 os.environ['NUKE_FILENAME'] = r"C:\QVISTEN\solan2\footage\q004.0\shots\q004.0_s008.0\comp\q004.0_s008.0_comp_v001_jo.nk"
 os.getenv('NUKE_FILENAME')
 
-import qshot.sm.nuke.load_takes as load
+import qshot.apps.sm.nuke.load_takes as load
 load.load_takes()
 """
 
 def load_takes(comp=None, specific_qreads=None): # Executed when a Solan cleanup or comp file is loaded. If footage hasnt already been loaded into default readNodes; loads takes and sets the output paths on thw writeNodes
 	print('-'*100)
-	print('\n[QSHOT] Executing qshot.sm.nuke.load_takes.load_takes() (%s)' % __file__)
+	print('\n[QSHOT] Executing qshot.apps.sm.nuke.load_takes.load_takes() (%s)' % __file__)
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
 	for k,v in os.environ.items():

@@ -5,7 +5,6 @@ import datetime as dt
 import qshot
 from qshot import api, constants as c
 from qshot import loggers
-PRTIME= loggers.print_timing
 
 HRS_PER_DAY = 7.5 # dbconfig
 

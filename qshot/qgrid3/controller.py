@@ -12,7 +12,7 @@ from qshot.qt.QtCore import Qt
 
 import qshot
 import qshot.config as _qsconfig
-import qshot._timing
+import qshot.core._timing
 from qshot import constants as c
 from . import config as _qgrid_config
 from . import config as _qgcnf

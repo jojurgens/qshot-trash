@@ -1125,7 +1125,7 @@ def _print_timing_5621(TITS, entity_type):
 		print('     build {0:.2f}'.format(TITS.build))
 		print(entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total))
 				##import pprint
-				##pprint.pprint(loggers.MAIN_TIMING['qgrid.data'])
+				##pprint.pprint(_timing.MAIN_TIMING['qgrid.data'])
 		print(('-'*80) + '# 8788\n')
 
 def _print_timing_9312(versions, self, TITS):

@@ -130,7 +130,7 @@ stupid  = _Icons(ICONS + 'icons/stupid')
 silly   = _Icons(ICONS + 'icons/silly')
 projects= _Icons(ICONS + 'projects')
 icons2  = _Icons(ICONS + 'icons2')
-gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + '/qshot/ui/icons_gui/checkBox')
+gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + '/qshot/gui/ui/icons_gui/checkBox')
 
 # ------------------------------------------------------------------------------
 

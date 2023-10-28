@@ -88,6 +88,7 @@ debug = {
     'print_query_filter_shots_by_assets': False
 }
 reload_dragon = debug['reload_dragon_create']
+_old_debug_settings = debug
 
 if not _qshot.DEV2022:
 	for k in list(debug.keys()):

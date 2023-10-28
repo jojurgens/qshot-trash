@@ -24,6 +24,8 @@ import qshot.config as CONFIG
 from qshot import loggers
 from .delegates_base import BaseDelegate
 from .. import config as qgridconfig
+from qshot.core import _timing
+
 
 
 class HtmlDelegate(BaseDelegate):
@@ -31,8 +33,8 @@ class HtmlDelegate(BaseDelegate):
 
 	_minimumWrapHeight = 30
 	_timing = (
-	    loggers.MAIN_TIMING['HtmlDelegate']
-		if loggers.MAIN_TIMING['HtmlDelegate_timing']
+	    _timing.MAIN_TIMING['HtmlDelegate']
+		if _timing.MAIN_TIMING['HtmlDelegate_timing']
 	    else None
 	)
 

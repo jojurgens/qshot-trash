@@ -241,7 +241,8 @@ def submit_to_core(parent, user_id, date, taskwork_rows, callback, message=''):
 	LOG.debug('submit_to_core user_id={user_id}, date={date} - {count} rows'
 	          .format(count=len(taskwork_rows), **locals()))
 	from qshot.qt.widgets.dialogs import TextDialog
-	from qshot.apps.qclock_old import sync_hours
+	from qshot.apps.qproject.qore_sync.qcock
+ import sync_hours
 
 	if not taskwork_rows:
 		import qshot.reader2 as read2

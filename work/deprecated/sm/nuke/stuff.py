@@ -26,5 +26,5 @@ def shot_actions_____create_take_action(menu):
 					   qicons.qshot.xsheet)
 		menu.addMenu(dragonMenu)
 
-		import qshot.sm.nuke.nuke_sm_actions as nukeactions
+		import qshot.apps.sm.nuke.nuke_sm_actions as nukeactions
 		nukeactions.buildMenu(menu, menu.first.sourcedata)

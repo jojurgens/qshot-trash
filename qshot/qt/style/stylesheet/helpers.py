@@ -2,7 +2,7 @@ from __future__ import absolute_import
 from qshot.qsix import long, reload
 
 import qshot.qt
-import qshot.loggers2 as loggers
+import qshot.loggers as loggers
 LOG = loggers.getLogger('qshot.STYLE.dark')
 
 def css_color(color):

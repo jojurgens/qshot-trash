@@ -12,6 +12,14 @@ from __future__ import print_function
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
 
+# MOVED STUFF:::
+"""
+qshot.apps.qclock_old > qshot.apps.qproject.qore_sync.qcock
+qshot._timing > qshot.core._timing
+qshot.context > qshot.core.context
+qshot.sm > qshot.apps.sm
+qshot.ui > qshot.gui.ui
+"""
 
 import os, sys, time
 import warnings

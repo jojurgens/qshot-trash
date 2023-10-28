@@ -26,7 +26,7 @@ if 1:
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
 		if entity_type=='Slate':
-			import qshot.sm.slatepaths as slatepaths
+			import qshot.apps.sm.slatepaths as slatepaths
 			slp = slatepaths.get_paths(data[0])
 			return self.chdir(slp.scene_dir,
 			                  showHideWidgets=False,
@@ -144,7 +144,7 @@ if 1:
 
 	def set_take(self, what, data, step='', caller='', **swallow):
 		_log.debug(what)
-		import qshot.sm.takepaths as take_paths
+		import qshot.apps.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		"""
 		(('.dgn','root'),
@@ -506,10 +506,10 @@ if 1:
 	def set_shot_sm(self, VATT, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', caller=''):
 		_log.debug(VATT)
-		import qshot.sm.takepaths
+		import qshot.apps.sm.takepaths
 		VATT = VATT or self.what
 		self.what = VATT or 'shot_dir'
-		paths = qshot.sm.takepaths.get_paths(projectname=projectname,
+		paths = qshot.apps.sm.takepaths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		path = ''

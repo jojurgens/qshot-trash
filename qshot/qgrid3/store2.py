@@ -24,7 +24,7 @@ from . config import CRASHY
 if qshot.TYPE_CHECKING:
 	from qshot import qgrid2 as qgrid
 
-import qshot._timing as qtm
+import qshot.core._timing as qtm
 if qtm.OPTIONS[qtm.QGRID_STORE]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_STORE]
 else:

@@ -9,8 +9,7 @@ import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
-from qshot import loggers2 as loggers
-import qshot.entities.work.page.work_toolbar
+from qshot import loggers
 import qshot.apps.qclock.config as clockconfig
 from qshot.gui import toolbar3
 

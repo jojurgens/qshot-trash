@@ -25,8 +25,8 @@ from qshot.qt.widgets.separator import Separator
 import qshot.config._stupid_gui_config as config_gui
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons
-import qshot.ui.icons_gui.gui_qrc
-from qshot.sm.gui.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
+import qshot.gui.ui.icons_gui.gui_qrc
+from qshot.apps.sm.gui.sm_schedule.schedule_board._schedule_board_ui import Ui_MainWindow
 
 STATUSES = config_tasks.STATUSES
 
@@ -85,11 +85,11 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self._projectname = projectname
 
 		if projectname=='hakkebakke':
-			import qshot.sm.gui.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
+			import qshot.apps.sm.gui.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 		elif projectname=='solan2':
-			import qshot.sm.gui.sm_schedule.schedule_weeks_solan2 as chedule_weeks
+			import qshot.apps.sm.gui.sm_schedule.schedule_weeks_solan2 as chedule_weeks
 		else:
-			import qshot.sm.gui.sm_schedule.schedule_weeks_solan3 as chedule_weeks
+			import qshot.apps.sm.gui.sm_schedule.schedule_weeks_solan3 as chedule_weeks
 
 		self._week_module = chedule_weeks
 
@@ -199,7 +199,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
 		self.gui.moveShotsButton.hide()
 		def move_shots(slef):
-			import qshot.sm.gui.sm_schedule.schedule_board_scratch as scra
+			import qshot.apps.sm.gui.sm_schedule.schedule_board_scratch as scra
 			scra.move_shots(slef)
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 
@@ -213,7 +213,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.gui.fuckFast.hide()
 
 		def show_weekly_output(*x):
-			import qshot.sm.gui.sm_schedule.weekly_output.weekly_output_gui as gui
+			import qshot.apps.sm.gui.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
 
 		self.gui.weeklyButton = QtGui.QPushButton(' Weekly Output ')

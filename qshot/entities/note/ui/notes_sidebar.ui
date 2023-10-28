@@ -269,7 +269,7 @@ QPushButton::checked {
          </property>
          <property name="icon">
           <iconset>
-           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/todo.png</iconset>
+           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/todo.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/todo.png</iconset>
          </property>
          <property name="checkable">
           <bool>true</bool>
@@ -328,7 +328,7 @@ QPushButton::checked {
          </property>
          <property name="icon">
           <iconset>
-           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/info.png</iconset>
+           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/info.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/info.png</iconset>
          </property>
          <property name="checkable">
           <bool>true</bool>
@@ -387,7 +387,7 @@ QPushButton::checked {
          </property>
          <property name="icon">
           <iconset>
-           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/ui/sticky.png</iconset>
+           <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/sticky.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_2/qshot/gui/ui/sticky.png</iconset>
          </property>
          <property name="checkable">
           <bool>true</bool>

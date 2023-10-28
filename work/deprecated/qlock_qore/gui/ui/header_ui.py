@@ -211,7 +211,7 @@ class Ui_Form(object):
 		self.submitButton.setText(_translate("Form", " Submit to Qore ", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
-import qshot.ui.icons_gui.gui_qrc
+import qshot.gui.ui.icons_gui.gui_qrc
 
 if __name__ == "__main__":
 	import sys

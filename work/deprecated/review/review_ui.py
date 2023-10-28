@@ -171,7 +171,7 @@ class Ui_Form(object):
 		self.radioButton.setText(_translate("Form", "General", None))
 		self.radioButton_2.setText(_translate("Form", "Current Frame", None))
 
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

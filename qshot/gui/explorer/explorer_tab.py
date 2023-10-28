@@ -5,6 +5,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.gui.pages.tabs as tabs
 from qshot import loggers
+from qshot.core import _timing
 
 import qshot.gui.explorer as ex
 from qshot.gui.explorer import _x
@@ -37,7 +38,7 @@ class ExploreTab(tabs.PagePanel):
 			lambda args: self.signal_subtab_to_parent_2019.emit('explorerOpen', args))
 
 		self.mainLayout.addWidget(self.content)
-		loggers.timing('Build', 'EntTab built ExploreTab'+_x, tm)
+		_timing.timing('Build', 'EntTab built ExploreTab'+_x, tm)
 
 		if ex._CONTEXT_LABEL:
 			self.contextLabel = qtw.Label(self, 'contextLabel', text=' ')

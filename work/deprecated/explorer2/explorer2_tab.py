@@ -51,7 +51,7 @@ class ExploreTab2(tabs.PagePanel):
 			if not files:
 				self.contextLabel.setText(' ')
 				return
-			import qshot.context as ctx
+			import qshot.core.context as ctx
 			#reload(ctx)
 			tm = time.time()
 			try:

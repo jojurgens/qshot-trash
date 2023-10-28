@@ -18,7 +18,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	set_windows_app_id('ShotGroupEditor')
 
-import qshot.ui.shotGroupEditor_ui as ui
+import qshot.gui.ui.shotGroupEditor_ui as ui
 import qshot.qt.omnibar.entitybar as entity_bar
 from qshot.sql.helpers import execute
 import qshot.config as CONFIG

@@ -10,7 +10,8 @@ import qshot
 from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
-from qshot.apps.qclock_old import qshot_readers
+from qshot.apps.qproject.qore_sync.qcock
+ import qshot_readers
 from qshot.qsix import basestring
 
 def qshot_schema(entity_type):

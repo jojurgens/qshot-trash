@@ -3,7 +3,8 @@ from __future__ import print_function
 import time
 import datetime as dt
 import pymysql
-from qshot.apps.qclock_old.sync_hours_helpers\
+from qshot.apps.qproject.qore_sync.qcock
+.sync_hours_helpers\
      import _log1, _log2, _log3, _log_error, _log_warn, _log_sql_message
 from qshot.qsix import range2
 

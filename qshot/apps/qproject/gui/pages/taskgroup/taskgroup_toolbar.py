@@ -4,7 +4,7 @@ import os
 import qshot
 import qshot.qt.qtwidgets as qtw
 from qshot import icons2 as qicons
-from qshot import loggers2 as loggers
+from qshot import loggers
 from qshot.gui import toolbar3
 import qshot.qt.style as qtstyle
 

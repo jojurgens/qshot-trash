@@ -22,9 +22,9 @@ _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 EMIT_DATACHANGED_ON_THUMBNAIL_LOAD = True
 THUMBNAIL_REFRESH_THREAD = False
 
-import qshot._timing
-if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
-	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
+import qshot.core._timing
+if qshot.core._timing.OPTIONS['FilmStripDelegate-newTiming']:
+	TNEW = qshot.core._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
 

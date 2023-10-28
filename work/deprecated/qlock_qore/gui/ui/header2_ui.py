@@ -133,7 +133,7 @@ class Ui_Form(object):
 		self.reloadButton.setStatusTip(_translate("Form", "Reload list of hour entries", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
-import qshot.ui.icons_gui.gui_qrc
+import qshot.gui.ui.icons_gui.gui_qrc
 
 if __name__ == "__main__":
 	import sys

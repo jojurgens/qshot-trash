@@ -7,7 +7,7 @@ import qshot
 import _qshot_bootstrap
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
-import qshot.sm.takepaths as take_paths
+import qshot.apps.sm.takepaths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
 
@@ -238,7 +238,7 @@ class NukeActions(QtCore.QObject):
 
 
 	def load_footage(self):
-		import qshot.sm.nuke.load_takes_comp as load
+		import qshot.apps.sm.nuke.load_takes_comp as load
 		load.main(self.shot['projectname'], self.shot['code'], force=True)
 
 	def open_template(self, what='comp'):

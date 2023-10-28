@@ -84,7 +84,7 @@ else:
 	TYPE_CHECKING = False
 
 _PPATHS_REFACTOR = True
-_QGRID = 3 if 'dev' in __file__ else 2
+_QGRID = 2#3 if DEV2022 else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
@@ -98,7 +98,7 @@ _FEED = False
 _LAST_UGLY_MOV_PLAYBACK_FIX = False
 _SQLA_PARAMETRIC = False #'dev' in __file__ and USERNAME=='jo.jurgens'
 _DETAILPANEL_DEBUG = True
-
+_POSTGRES = False
 
 _QPROJECT = True # Must be True - too many bugs otherwise. But hiding stuff in gui
 

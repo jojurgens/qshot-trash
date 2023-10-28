@@ -9,7 +9,7 @@ from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 import qshot.config
 import qshot.icons2 as qicons
 from qshot.config.tasks import STATUSES
-import qshot._timing
+import qshot.core._timing
 from .. import config as qgridconfig
 from .. config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
 import qshot.thumbnail
@@ -23,8 +23,8 @@ LOG = loggers.getLogger('qshot.qgrid.filmstrip')
 LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['qshot.qgrid.filmstrip'])
 
-if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
-	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
+if qshot.core._timing.OPTIONS['FilmStripDelegate-newTiming']:
+	TNEW = qshot.core._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
 

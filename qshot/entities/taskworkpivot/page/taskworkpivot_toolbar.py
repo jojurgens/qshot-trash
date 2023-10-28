@@ -1,4 +1,4 @@
-from qshot import loggers2 as loggers
+from qshot import loggers
 from qshot.qt import qtwidgets2 as qtw
 from qshot.gui import toolbar3
 
