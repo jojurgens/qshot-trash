@@ -33,7 +33,7 @@ def split_shot(parent, shot):
 	LOG.info('')
 	import qshot.editorial.modify_shots as modify_shots
 	import qshot.qt.qthelpers as qth
-	import qshot.ui.shot_split_ui
+	import qshot.gui.ui.shot_split_ui
 	new_shotname = ''
 	if shot['code'].endswith('.0'):
 		from qshot.api.find import _fnd
@@ -48,7 +48,7 @@ def split_shot(parent, shot):
 			super(SplitShotDialog, self).__init__(parent)
 			LOG.info('')
 			self.shot = shot
-			self.gui = qshot.ui.shot_split_ui.Ui_Dialog()
+			self.gui = qshot.gui.ui.shot_split_ui.Ui_Dialog()
 			self.gui.setupUi(self)
 
 			self.gui.l_source_shot.setText('Split Shot %s' % shot['code'])

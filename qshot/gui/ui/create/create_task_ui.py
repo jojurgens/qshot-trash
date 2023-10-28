@@ -318,7 +318,7 @@ class Ui_MainWindow(object):
 		self.saveButton.setText(_translate("MainWindow", "Save", None))
 
 from qshot.gui.widgets.loginWidget import SelectUserButton
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

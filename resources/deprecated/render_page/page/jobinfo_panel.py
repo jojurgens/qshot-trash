@@ -6,7 +6,7 @@ import qshot.icons2 as qicons
 import render_page.render_reader as render_reader
 import render_page.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel as tabpanel
-import qshot.ui.qube_info_ui as ui
+import qshot.gui.ui.qube_info_ui as ui
 from qshot import loggers
 
 

@@ -624,7 +624,7 @@ class Ui_Form(object):
 
 from qshot.entities.project.form.project_form_widgets import DepartmentCombo
 from qshot.gui.form.form_widgets import FormComboBox, FormLineEdit, ThumbnailButton
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

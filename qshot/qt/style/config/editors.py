@@ -447,7 +447,7 @@ class ColorCommandPanel(QtGui.QWidget):
 	command = QtCore.Signal(str)
 	def __init__(self, parent):
 		super(ColorCommandPanel, self).__init__(parent)
-		import qshot.ui.colorEditor_ui as ui
+		import qshot.gui.ui.colorEditor_ui as ui
 		self.ui = ui.Ui_Form()
 		self.ui.setupUi(self)
 		self.ui.copyButton.clicked.connect(lambda: self.command.emit('copy'))

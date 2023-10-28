@@ -29,9 +29,9 @@ from qshot.qsix import unicode, basestring
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 
 if qsconfig.QPROJECT_HEADER:
-	import qshot.ui.qshot_header3_ui as qshot_header_ui
+	import qshot.gui.ui.qshot_header3_ui as qshot_header_ui
 else:
-	import qshot.ui.qshot_header2_ui as qshot_header_ui
+	import qshot.gui.ui.qshot_header2_ui as qshot_header_ui
 
 LOG = loggers.getLogger(__name__)
 _STUPID_CSS_CRAP = False

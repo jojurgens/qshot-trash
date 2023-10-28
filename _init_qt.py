@@ -200,13 +200,13 @@ def startup(applyStyle='dark', getQtModules=False):
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	if QT_VERSION=='PySide2':
-		import qshot.ui.icons.qrc_pyside2
-		import qshot.ui.icons_gui.gui_qrc_pyside2
+		import qshot.gui.ui.icons.qrc_pyside2
+		import qshot.gui.ui.icons_gui.gui_qrc_pyside2
 	elif QT_VERSION=='PyQt5':
 		print('Missing qrc for PyQt5')
 	else:
-		import qshot.ui.icons.qrc
-		import qshot.ui.icons_gui.gui_qrc
+		import qshot.gui.ui.icons.qrc
+		import qshot.gui.ui.icons_gui.gui_qrc
 
 	if applyStyle:
 		tm = time.time()

@@ -199,7 +199,7 @@ class TracebackDialog(QtGui.QDialog):
 				 showDialog = True
 				 ):
 		import qshot.icons2 as qicons2
-		from qshot.ui.angry_error_ui import Ui_Form
+		from qshot.gui.ui.angry_error_ui import Ui_Form
 
 		if callable(parent):
 			parent = parent()

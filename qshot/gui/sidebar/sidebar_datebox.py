@@ -219,7 +219,7 @@ class DateBox(sidebar_box2.Box2):
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
+	import qshot.gui.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 	_filterColumn = 'newest'
 
 	def buildBox(self):
@@ -230,7 +230,7 @@ class VersionDateBox(DateBox):
 
 
 class SlateDateBox(VersionDateBox):
-	import qshot.ui.sidebar_datebox.sidebar_slate_date_ui as _ui_file
+	import qshot.gui.ui.sidebar_datebox.sidebar_slate_date_ui as _ui_file
 	_filterWidgets = [
 		'enableFilters', 'before_after', 'column',
 		'start_date', 'end_date', 'end_date_enable',
@@ -342,7 +342,7 @@ class ShotVersionDateBox(VersionDateBox):
 
 
 class GalleryDateBox(VersionDateBox):
-	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
+	import qshot.gui.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 	_filterColumn = {
 		'Date Added': 'created_at',
 		'File Saved': 'file_modified',
@@ -359,7 +359,7 @@ class GalleryDateBox(VersionDateBox):
 
 
 class __TaskDateBox(DateBox): # not in use
-	import qshot.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
+	import qshot.gui.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
 	def buildBox(self):
 		super(TaskDateBox, self).buildBox()
 		self.gui.verticalLayout_2.insertWidget(1, Separator(self))

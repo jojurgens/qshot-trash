@@ -10,7 +10,7 @@ from qshot.qt import QtGui as Qtg, QtWidgets as Qtw, QtCore as Qtc
 import qshot.qt.qthelpers as qth
 from qshot import loggers
 from . import sidebar_box2
-from qshot.ui.sidebar_datebox import sidebar_date2_ui
+from qshot.gui.ui.sidebar_datebox import sidebar_date2_ui
 
 _TEST_STATE = {
 	'before_after': u'On',

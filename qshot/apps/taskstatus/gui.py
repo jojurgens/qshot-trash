@@ -635,7 +635,7 @@ class StatusWindow(qtwindow.FunkyWindow):
 	def page(self):
 		return None
 
-import qshot.ui.taskStatusSettings_ui as ui
+import qshot.gui.ui.taskStatusSettings_ui as ui
 class SettingsWidget(QtGui.QDialog):
 	setStatuses = QtCore.Signal(dict)
 

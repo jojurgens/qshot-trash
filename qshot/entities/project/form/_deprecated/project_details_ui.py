@@ -664,8 +664,8 @@ class Ui_FormDriteBolle(object):
 from qshot.entities.shot.form.shotform_widgets import LineEdit
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-import qshot.ui.icons_gui.gui_qrc
-import qshot.ui.icons.qrc
+import qshot.gui.ui.icons_gui.gui_qrc
+import qshot.gui.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

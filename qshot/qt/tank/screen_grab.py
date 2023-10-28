@@ -549,8 +549,8 @@ class ScreenGrabDialog(QtGui.QDialog):
 		self._images = []
 		self.__class__._saveFile = saveFile
 
-		import qshot.ui.screengrab_dialog_ui
-		self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
+		import qshot.gui.ui.screengrab_dialog_ui
+		self._gui = qshot.gui.ui.screengrab_dialog_ui.Ui_Dialog()
 		self._gui.setupUi(self)
 
 		# Moved the signal connecting from screenGrabButton to here, in order to

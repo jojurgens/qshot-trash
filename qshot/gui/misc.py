@@ -502,8 +502,8 @@ def iconMenu(parent=None, dir_path=":/", exec_=True):
 	from qshot.lib.qpath import FILETYPES_IMAGE
 	if exec_:
 		qapp = QtGui.QApplication([])
-	from qshot.ui.icons import qrc # type: ignore
-	from qshot.ui.icons_gui import gui_qrc # type: ignore
+	from qshot.gui.ui.icons import qrc # type: ignore
+	from qshot.gui.ui.icons_gui import gui_qrc # type: ignore
 
 	def set_clipboard_text(text):
 		clipboard = QtGui.QApplication.clipboard()
@@ -916,7 +916,7 @@ class Message(QtGui.QDialog):
 		#assert parent is not None
 		super(Message, self).__init__(parent)
 		unicorn = qicons.stupid.rails_unicorn
-		from qshot.ui.the_unicorn_says_ui import Ui_Form
+		from qshot.gui.ui.the_unicorn_says_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
 

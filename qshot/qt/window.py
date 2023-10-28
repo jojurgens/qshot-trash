@@ -12,11 +12,11 @@ import qshot.qt.qtwidgets2 as qtw
 from qshot.qsix import unicode
 """
 if QT_VERSION=='PySide2':
-	from qshot.ui.icons import qrc_pyside2 # type: ignore
-	from qshot.ui.icons_gui import gui_qrc_pyside2 # type: ignore
+	from qshot.gui.ui.icons import qrc_pyside2 # type: ignore
+	from qshot.gui.ui.icons_gui import gui_qrc_pyside2 # type: ignore
 else:
-	from qshot.ui.icons import qrc # type: ignore
-	from qshot.ui.icons_gui import gui_qrc # type: ignore
+	from qshot.gui.ui.icons import qrc # type: ignore
+	from qshot.gui.ui.icons_gui import gui_qrc # type: ignore
 """
 
 
