@@ -39,6 +39,7 @@ import qshot.icons2 as qicons
 import qshot.gui.menus
 import qshot.gui.toolbar3
 from qshot import loggers
+from qshot.core import _timing
 from qshot.lib import qdebug
 import qshot.apps.qclock.gui.panels
 from qshot.gui.pages.tabs import tabwidget
@@ -510,7 +511,7 @@ class EntityPage_Gui(object):
 		self._afterBuild() # this must be last
 
 		self._log.notice('/END Build %sPage - %s sec' % (self.page_type, time.time()-tm))
-		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
+		_timing.timing('Build', 'Built page %s' % self.page_type, tm)
 
 		#self._log.debug('Built %sPage in %s sec' % (self.page_type, time.time()-tm))
 		#self._log.debug('/END Build %sPage' % self.page_type)
@@ -614,7 +615,7 @@ class EntityPage_Gui(object):
 			subTabs.signal_subTabSelectionChanged.connect(
 			    self.page._onSubTabSelectionChanged)
 
-			loggers.timing('Build SubTabs', '_buildSubTabs', tm)
+			_timing.timing('Build SubTabs', '_buildSubTabs', tm)
 			self._log.debug('/END _buildSubTabs')
 			return subTabs
 
@@ -692,7 +693,7 @@ class EntityPage_Gui(object):
 					self.guiGrid,  tab_details.gui.gridCombo
 				)
 
-			loggers.timing('Build', 'details_tab', tm)
+			_timing.timing('Build', 'details_tab', tm)
 
 			from qshot.qt.delayedSignalProxy import SignalProxy
 			# 3i93jd QuickScrub

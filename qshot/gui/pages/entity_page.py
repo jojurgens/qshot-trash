@@ -22,6 +22,7 @@ from qshot import loggers, _CRASHPRINT
 from qshot.qsix import map2
 from qshot import constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui, Qt, _import_qtest, qthelpers as qth
+from qshot.core import _timing
 import qshot.application
 import qshot.gui.menus
 from qshot.qgrid import constants as qgconst
@@ -391,7 +392,7 @@ class EntityPage(object):
 		self._loadFromSubtabsKaboohm = False
 
 		self._internal['built'] = False
-		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+		_timing.timing('Built', 'Init page %s' % self.page_type, tm)
 
 		if qshot.TYPE_CHECKING:
 			self.projectname = ''
@@ -1044,7 +1045,7 @@ class EntityPage(object):
 			tm = ttm()
 			self.buildPage(subtabNameHack=False)
 
-			loggers.timing(
+			_timing.timing(
 				'Build', '%s %s' % (self.projectname, self.config_page['page_type']), tm
 			)
 

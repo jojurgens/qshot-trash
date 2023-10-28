@@ -11,7 +11,7 @@ from qshot.qt import QtGui, QtCore, Qt
 
 import qshot
 import qshot.config as _qsconfig
-import qshot._timing
+import qshot.core._timing
 from qshot import constants as c
 from qshot import _NAVIGATION_HELPER as _NAV
 from . import config as _qgrid_config

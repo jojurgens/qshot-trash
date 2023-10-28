@@ -3,7 +3,7 @@ from __future__ import print_function, absolute_import
 import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
-import qshot._timing
+import qshot.core._timing
 import qshot.icons2 as qicons2
 from qshot import loggers
 import qshot.api as api
@@ -103,7 +103,7 @@ class TaskFilters(QtGui.QWidget):
 
 			row.taskFilterRowChanged.connect(lambda *x: self._emitChanged())
 
-		tm, msg = qshot._timing._timing_message(
+		tm, msg = qshot.core._timing._timing_message(
 		    'build_taskfilters', self.objectName(), 'build rows', tm
 		)
 		self._log.info(msg)

@@ -9,7 +9,7 @@ import time
 import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 import qshot.constants as c
 from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, CLEAN, VFX, get_step_icon
 

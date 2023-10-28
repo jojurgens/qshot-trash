@@ -52,7 +52,7 @@ import _qshot_bootstrap
 from qshot.lib import qdebug
 from qshot import constants as c
 from qshot import loggers
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 qshot._RUNNING_GUI = True
 
 _tm = time.time()
