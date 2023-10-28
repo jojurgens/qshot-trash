@@ -364,7 +364,10 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 
 	def do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2):
 		for k in sorted(a.keys()):
-			if isinstance(a[k], dict):
+			if k not in b:
+				print("Missing expected key '%s' in second dict (1)" % k)
+				report_error(prefix+'.'+k, a[k], None, errors, raise_on_error)
+			elif isinstance(a[k], dict):
 				compare_dicts(a[k], b[k], prefix=prefix+'.'+k)
 			else:
 				##if isinstance(a[k], basestring):
@@ -379,10 +382,9 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 				if k not in b and ignore_missing_2:
 					continue
 				elif k not in b:
-					# FixMe: Handle this eror like other errors - don't just raise
-					raise KeyError("Missing expected key '%s' in second dict" % k)
-
-				if not compare_values(a[k], b[k]):
+					print("Missing expected key '%s' in second dict (2)" % k)
+					report_error(prefix+'.'+k, a[k], None, errors, raise_on_error)
+				elif not compare_values(a[k], b[k]):
 					##if k not in ('PYTHONPATH','QSHOT_VERSION','MAYA_PLUGIN_PATH_REFACTOR','MAYA_PLUG_IN_PATH'):
 					report_error(prefix+'.'+k, a[k], b[k], errors, raise_on_error)
 

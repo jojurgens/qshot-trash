@@ -1,66 +1,56 @@
 import sys
-print('SYS.PATH:\n\t' + '\n\t'.join([p for p in sys.path if 'Autodesk' not in p]))
-print('PYTHON: %s' % sys.version)
-
-imported_stuff = []
-for name in sorted(sys.modules):
-	mod = sys.modules[name]
-	if mod:
-		modpath = getattr(mod, '__file__', None)
-		if modpath and 'Autodesk' not in modpath and modpath!='signature_bootstrap.py':
-			imported_stuff.append('%s: %s' % (name, modpath))
-if imported_stuff:
-	print('IMPORTED:\n\t' + '\n\t'.join(imported_stuff))
-
 qshot_release = 'beta' # dev, master, etc
 sys.path.insert(1, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s' % qshot_release)
 sys.path.insert(2, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s\packages' % qshot_release)
+##sys.path.insert(3, r'S:\pipeline\qscripts\qscripts\qscripts-dev')
 
+import qdebug; qdebug.wing()
 import qshot
-for package in (
-	'qscripts',
-	'qdebug',
-	'qcam',
-	'qcache',
-	'qtemplates',
-):
-	sys.path.append(r'S:\pipeline\qscripts\%s\%s-dev' % (package, package))
-	try:
-		module = __import__(package, globals(), locals(), [], 0)
-		print('%s: %s' % (package, module.__version__))
-	except:
-		print('Could not import %s: %s' % (package, sys.exc_info()[1]))
-print('QSHOT: %s (%s)' % (qshot.__version__, qshot.__file__))
-
-import _qshot_bootstrap
-print('\n'.join(_qshot_bootstrap.VerboseSysPath._changes))
+qshot.qshot()
 
 
-
-from qshot.qt import launch
-from qshot.qt.qtawesome.icon_browser import IconBrowser
-launch.launch(IconBrowser)
-
-
-
-import sys
-print('\n'.join([p for p in sys.path if 'Autodesk' not in p]))
-print(sys.version)
-
-import qsnap
-from qdebug import wing, refresh
-wing()
-refresh()
-import qsnap.snapshot
-wing()
-import yaml
-wing()
-import qload
-import qshot, _qshot_bootstrap
+import pymel
 qshot.qload()
-_qshot_bootstrap.bootstrap_sqalchemy()
-import qshot
-os.getenv('QSHOT_DEV')=='1' or os.getenv('QSHOT_BETA')
+
+import qscripts.apps.maya.startup.global_usersetup as globbu
+globbu.main()
+
+
+
+def strapStrop():
+    import sys
+    print('SYS.PATH:\n\t' + '\n\t'.join([p for p in sys.path if 'Autodesk' not in p]))
+    print('PYTHON: %s' % sys.version)
+    
+    imported_stuff = []
+    for name in sorted(sys.modules):
+    	mod = sys.modules[name]
+    	if mod:
+    		modpath = getattr(mod, '__file__', None)
+    		if modpath and 'Autodesk' not in modpath and modpath!='signature_bootstrap.py':
+    			imported_stuff.append('%s: %s' % (name, modpath))
+    if imported_stuff:
+    	print('IMPORTED:\n\t' + '\n\t'.join(imported_stuff))
+
+    for package in (
+    	'qscripts',
+    	'qdebug',
+    	'qcam',
+    	'qcache',
+    	'qtemplates',
+	    ):
+    	sys.path.append(r'S:\pipeline\qscripts\%s\%s-dev' % (package, package))
+    	
+    	try:
+    		module = __import__(package, globals(), locals(), [], 0)
+    		print('%s: %s' % (package, module.__version__))
+    	except:
+    		print('Could not import %s: %s' % (package, sys.exc_info()[1]))
+    print('QSHOT: %s (%s)' % (qshot.__version__, qshot.__file__))
+
+strapStrop()
+
+
 import qpublish
 sys.path.insert(1, r'S:\pipeline\qscripts\qscripts\qscripts-py3')
 sys.path.insert(2, r'S:\pipeline\qscripts\qdebug\qdebug-dev')

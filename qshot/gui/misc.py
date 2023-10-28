@@ -302,6 +302,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			shortcut = 'Ctrl+Shift+P',
 			tooltip = _TIPS.pageTest,
 		)
+		qth.makeAction(
+			menu, 'Run All Page Tests',
+			lambda: self.signal_debugMenuCommand.emit('runAllPageTests', {}),
+			ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
+			shortcut = 'Ctrl+Alt+P',
+			tooltip = _TIPS.pageTest
+		)
 		self.addSeparator()
 
 		qth.makeAction(

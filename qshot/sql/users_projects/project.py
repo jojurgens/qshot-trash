@@ -66,7 +66,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	#crew_production_manager = sq.Column(sq.Unicode(64))                        # deprecate 2022
 
 	# paths
-	has_server_folder   = sq.Column(sq.Boolean, default=True, server_ddefault=True)
+	has_server_folder   = sq.Column(sq.Boolean, default=True, server_default='1')
 	path_root           = sq.Column(sq.Unicode(256), default=u'',
 									doc=tooltips.ProjectColumns.path_root.replace('\n', ' '))
 	path_unc            = sq.Column(sq.Unicode(256), default=u'',

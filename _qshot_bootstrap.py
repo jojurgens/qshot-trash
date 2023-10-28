@@ -25,18 +25,29 @@ __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
 __started__ = _STARTED = datetime.datetime.now()
 
-# Used when saving qt settings. Only update this when the settings need to be cleared.
-# Both are used in different places - as well as __version__, so this is quite a mess
+# ......................................................................................
+
+# __id__ and __id2__ are used when saving qt settings.
+# Only change these when the settings need to be cleared and reset.
+# We need to store QSettings separately for py2 and py3, due to different pickle protocols.
+# It's a mess, of course
 __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
+_version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
-	__id__ = ['qshot-'+_hostapp, '3.0']
-	__id2__ += '-'+_hostapp
-del _hostapp
+	_version_suffix = '-' + _hostapp
+	#if sys.version_info.major==2:
+	#	_version_suffix += '-py2'
 
-# ======================================================================================
+__id__ = ['qshot', '3.0' + _version_suffix]
+__id2__ = 'qshot-3.0' + _version_suffix
+
+del _hostapp, _version_suffix
+
+
+# =============================================================================
 
 # Unique identifier for each Qshot session. This is added to log files, RollBar reports
 # and EventLog entries to make it easier to find corresponding entries for each
@@ -139,7 +150,7 @@ def __dev():
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail
-DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
