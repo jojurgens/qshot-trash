@@ -33,7 +33,7 @@ class experimental:
 	"""Make it possible to run multiple QShot windows in same session"""
 
 	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
-	JSONPREFS = False # _qshot.DEBUGMODE and _jsonprefs_allowed
+	JSONPREFS = False #  _jsonprefs_allowed and _qshot.DEBUGMODE
 
 # A whole bunch of the below might be redundant. Will clean it all up eventually.
 # Anything shown above should be okay as of 2023

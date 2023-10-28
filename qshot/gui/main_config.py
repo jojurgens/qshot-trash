@@ -283,7 +283,6 @@ class GuiConfig(object):
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')
-		tm = time.time()
 
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
@@ -343,7 +342,6 @@ class GuiConfig(object):
 	                         'dragDrop', self.savedQsettings['dragDrop'])
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
-
 
 		return qsettings
 

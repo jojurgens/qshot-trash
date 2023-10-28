@@ -486,9 +486,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 			event.accept()
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, echo=False):
+	def saveWindowSettings(self, echo=False, writeJson=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
+		if writeJson:
+			import qshot.config
+			if not qshot.config.experimental.JSONPREFS:
+				import qshot.qt.qsettingshack
+				qshot.qt.qsettingshack.dumpAll()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
