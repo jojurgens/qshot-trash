@@ -9,6 +9,7 @@ import datetime as _dt
 import pprint
 import imp
 import time
+import qshot
 from qshot.qsix import cPickle
 from qshot import Path
 from qshot.qt import QtCore
@@ -17,6 +18,36 @@ from qshot.qt.delayedSignalProxy import SignalProxy
 # If ENABLED, the QSettingsHack class will completely replace QtCOre.QSettings
 ENABLED = False # os.path.exists(os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
 FORMAT = 'pickle'
+
+
+def allKeysValues(group, name):
+	settings = {}
+	qsettings = QtCore.QSettings(group, name) # ('qshot-3.0', 'QshotWindow'), ['qshot-3.0', 'OLD_CONFIG']
+
+	failedKeys = []
+	for k in qsettings.allKeys():
+		if k=='mainwindow_instance': # ugly old bug, long gone
+			raise Exception("remove('mainwindow_instance') # breakpoint 2015-12")
+		else:
+			try:
+				settings[k] = qsettings.value(k)
+			except Exception as err:
+				# TypeError: possibly a QVariant error, or switching PySide/PyQt
+				# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
+				##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
+				print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
+				failedKeys.append((k, repr(err)))
+	if failedKeys:
+		try:
+			raise qshot.exc.HandledError(
+				'Failed to read %i QSettings: %s' % (
+					len(failedKeys), ', '.join([x[0] for x in failedKeys])
+				))
+		except:
+			qshot.report_exception(force=True)
+	return settings
+
+
 
 class QSettingsHack(QtCore.QObject):
 	saveSignal = QtCore.Signal()

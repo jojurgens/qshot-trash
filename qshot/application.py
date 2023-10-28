@@ -277,7 +277,7 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	    }
 	if qshot.DEBUGMODE:
 		[
-			_preference_defaults['playPrefs'].pop(k)  for k in (
+			_preference_defaults['playPrefs'].pop(k, None)  for k in (
 				'filter_steps', 'filter_step_groups'
 			)
 		]

@@ -302,6 +302,7 @@ class Preferences(object):
 				elif isinstance(v, dict):
 					self._fix_string_bools(v)
 
+
 class QtSettings(object):
 	def __init__(self, app):
 		_PREFSLOG.debug('')
@@ -314,6 +315,11 @@ class QtSettings(object):
 
 	def settings(self, refresh=False, echo=False):
 		tm = time.time()
+
+		if qshot.DEBUGMODE:
+			from qshot.qt import qsettings # avoid circular
+			newSavedSettings  = qsettings.allKeysValues(*self._id_2018)
+
 		self._saved_settings = {}
 		if not self._saved_settings or refresh:
 			for k in self._qsettings.allKeys():
@@ -323,6 +329,14 @@ class QtSettings(object):
 				except Exception as err: # TypeError, UnicodeDecodeError
 					msg = "app.preferences: QVariant %s" % k
 					self._app.report_message(msg, level='error')
+
+
+		if qshot.DEBUGMODE:
+			from qshot.lib.qdebug import compare_dicts
+			compare_dicts(self._saved_settings, newSavedSettings, raise_on_error=False)
+			if not qshot.config.experimental.JSONPREFS:
+				assert newSavedSettings == self._saved_settings
+
 
 		if not self._saved_settings:
 			self._saved_settings = {}
@@ -342,7 +356,9 @@ class QtSettings(object):
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
-			saved = set_preference_value(self._app, self._qsettings, 'prefs.%s' % k, k, v)
+			saved = set_preference_value(
+				self._app, self._qsettings, prefix='prefs.%s' % k, key=k, value=v
+			)
 			self._saved_settings[k] = saved
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
