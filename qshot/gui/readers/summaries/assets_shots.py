@@ -11,7 +11,7 @@ if __name__=='__main__':
 	bah = x.assets_shots([9885])
 	sys.exit(1)
 
-from qshot import api, constants
+from qshot import api, api2, constants
 from qshot.sql.helpers import print_query
 from qshot.sql.model import Project, Asset, Sequence, Shot
 
@@ -20,9 +20,9 @@ DEBUG = False
 def resolve_entity_arg(arg):
 	if isinstance(arg, (long, int)):
 		return arg
-	elif isinstance(arg, (dict, api.Entity)):
+	elif isinstance(arg, (dict, api.Entity, api2.Entity)):
 		return arg['id']
-	elif isinstance(arg, (list, tuple, set, api.EntityList)):
+	elif isinstance(arg, (list, tuple, set, api.EntityList, api2.EntityList)):
 		return [resolve_entity_arg(x) for x in arg]
 	else:
 		raise TypeError('arg is %s' % type(arg))

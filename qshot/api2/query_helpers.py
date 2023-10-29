@@ -18,18 +18,21 @@ def order_by(table, column_entries):
 	table.column2.asc()]``, column names or tuples of column names and sort
 	direction.
 
-	Any of the following arguments are valid: ::
+	Any of the following arguments are valid GONNA DEPRECATE MOST!: ::
 
-	   order_by(<table>, 'code', 'asc')
-	   order_by(<table>, 'seqname', 'shotname')
+	   order_by(<table>, ('code', 'asc'))
+	   order_by(<table>, ('seqname', 'shotname'))
 	   order_by(<table>, ('seqname', 'asc'), 'shotname')
 	   order_by(<table>, (Version.seqname, 'asc'), 'shotname')
 	   order_by(<table>, (Version.seqname.asc(), ('shotname', 'desc')
 	"""
 	if not isinstance(column_entries, (list, tuple)):
-		# This is a bit annoying, but trying to support all kinds of argument
-		# styles without enforcing it just got way too complicated
-		raise TypeError('order_by: columns must be list')
+		if qshot.__version__.startswith('3'):
+			column_entries = [column_entries]
+		else:
+			# We tried to be flexible here and support different ways of passing
+			# columns, but it just got way too complicated.
+			raise TypeError('order_by: columns must be list')
 
 	if len(column_entries)==2 and str(column_entries[1]).lower() in ('asc', 'desc'):
 		raise TypeError('order_by: columns must be list')
@@ -37,12 +40,6 @@ def order_by(table, column_entries):
 	from sqlalchemy.sql.elements import UnaryExpression
 	from sqlalchemy.orm.attributes import InstrumentedAttribute
 	cols = []
-	# too much magic:
-	##if (isinstance(column_entries, (list, tuple))
-	##	and len(column_entries)==2
-	##	and isinstance(column_entries[1], basestring)
-	##	and column_entries[1].lower() in ('asc', 'desc')):
-	##	column_entries = [column_entries]
 
 	for entry in column_entries:
 		if isinstance(entry, (list, tuple)):
@@ -59,7 +56,7 @@ def order_by(table, column_entries):
 		else:
 			column, order = entry, ''
 		# edge case: User passing list of both expressions and strings
-		# user shouldnt do that
+		# user shouldn't do that
 
 		if isinstance(column, UnaryExpression):
 			if order:

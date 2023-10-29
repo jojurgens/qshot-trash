@@ -59,6 +59,8 @@ local_table = mapper.local_table
 
 _qs4_compatibility = True
 
+_qs4_compatibility = True
+
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.
 	Adapted from http://stackoverflow.com/a/6040291/378409 ::
@@ -87,6 +89,10 @@ def get_column_metadata(class_, colname, detailed=True):
 	     'type': 'one_to_many'}
 
 	'''
+	if _qs4_compatibility:
+		mapper = class_mapper(class_)
+		_instr = mapper.all_orm_descriptors[colname]
+
 	def _get_column_metadata(class_, colname):
 		prop = class_mapper(class_).get_property(colname)
 		name = prop.key
@@ -142,8 +148,17 @@ def get_column_metadata(class_, colname, detailed=True):
 			primary_join_first, primary_join_second = \
 			    _get_primary_join_both_sides(class_.__tablename__, prop)
 
-			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
-			                                   primary_join_second[0], primary_join_second[1])
+			primaryjoin_str = '%s.%s>%s.%s' % (
+				primary_join_first[0], primary_join_first[1],
+				primary_join_second[0], primary_join_second[1]
+				)
+			if _qs4_compatibility:
+				primaryjoin_str2 = (
+					'{primary_join_first[0]}.{primary_join_first[1]} > '
+					'{primary_join_second[0]}.{primary_join_second[1]}'
+					.format(**locals())
+					)
+				assert primaryjoin_str == primaryjoin_str2.replace(' > ', '>')
 
 			relationship_data = get_relationship_type(class_, name, True)
 			relationship = {
@@ -155,6 +170,20 @@ def get_column_metadata(class_, colname, detailed=True):
 				'back_populates': str(prop.back_populates) if prop.back_populates else None,
 				'secondary': str(prop.secondary) if prop.secondary is not None else None
 			}
+			if _qs4_compatibility and relationship_data['type'] == 'm2m':
+				relationship['primaryjoin_str2']  = '%s.%s > %s.%s' % (
+					primary_join_first[0], primary_join_first[1],
+					_instr.property.mapper.class_.__name__,
+					relationship['back_populates']
+				)
+				relationship['primaryjoin2'] = [
+					primary_join_first,
+					[
+						_instr.property.mapper.class_.__name__,
+						relationship['back_populates'],
+					],
+				]
+
 			if isinstance(prop.backref, tuple):
 				relationship['backref'] = prop.backref[0]
 			elif prop.backref:
