@@ -4,7 +4,7 @@ from qshot.lib.helpers import str_safe
 from qshot.sql.model import User, Software, SoftwareAssignment
 
 if __name__=='__main__':
-	import qshot.api.computer as this
+	import qshot.api2.computer as this
 	this._maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'

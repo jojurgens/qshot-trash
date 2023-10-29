@@ -16,9 +16,9 @@ import qshot.sql
 import qshot.sql.config
 import qshot.sql.base as base
 import qshot.sql.model as m
-import qshot.api as api
-import qshot.api.task as api_task
-import qshot.api.note as api_note
+import qshot.api2 as api
+import qshot.api2.task as api_task
+import qshot.api2.note as api_note
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 

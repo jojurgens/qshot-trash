@@ -10,8 +10,8 @@ _bootstrap.unittesting_bootstrap()
 #_setup_testdata.create_current_user()
 sys.path.pop(0)
 
-import qshot.api as api
-import qshot.api.shot as api_shot
+import qshot.api2 as api
+import qshot.api2.shot as api_shot
 
 
 

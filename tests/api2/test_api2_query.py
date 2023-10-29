@@ -11,12 +11,12 @@ _bootstrap.unittesting_bootstrap()
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
-import qshot.api as api
-import qshot.api.query_condition as query_condition
+import qshot.api2 as api
+import qshot.api2.query_condition as query_condition
 import qshot.sql.session
 import qshot.sql.model as m
 import _setup_testdata
-import qshot.api.query_helpers as query_helpers
+import qshot.api2.query_helpers as query_helpers
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 def _make_funky_project():

@@ -4,7 +4,7 @@ from qshot.qsix import basestring
 
 if __name__=='__main__':
 	import qshot
-	import qshot.api.retire
+	import qshot.api2.retire
 	from qshot.sql import events
 	events.NO_EVENTS2 = True
 	from qshot.sql.helpers import _sq_exe, replace_sessions
@@ -22,16 +22,16 @@ if __name__=='__main__':
 		assert not tw['hours'], 'hours'
 		assert not tw['retired'], 'retired'
 ##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
-		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+		qshot.api2.retire.retire_taskwork(tw['id'], commit=True)
 
-	#import sys, qshot.api.retire, qshot.sql.model
+	#import sys, qshot.api2.retire, qshot.sql.model
 	#result = []
 	#for id in [127569, 127570, 127744, 131466, 131469, 131470]:
 	#	result.append(
-	#	    qshot.api.retire.retire_taskwork(id, commit=False)
+	#	    qshot.api2.retire.retire_taskwork(id, commit=False)
 	#	)
-	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
-	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
+	##qshot.api2.retire.retire_task(334382, raise_if_retired=1)
+	##qshot.api2.retire.retire_task(334382, raise_if_retired=1)
 	sys.exit(0)
 """
 [<TaskEntity q016.0_comp (sabeltann2/335299)>, <TaskEntity q016.0_comp (sabeltann2/335300)>]
@@ -166,7 +166,7 @@ def _unlink_parents(rec):
 		if rec.entity_type=='Take':
 			slate = rec.slate
 			rec.slate = None
-			from qshot.api.slate import _set_name_and_count_columns
+			from qshot.api2.slate import _set_name_and_count_columns
 			_set_name_and_count_columns(slate, 'takes', commit=False)
 		else:
 			raise NotImplemented('Dont know how to disconnect %s on takes' % rec.entity_type)
@@ -813,7 +813,7 @@ def retire_slate(rec, commit=True, force=False):
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
 
-	from qshot.api import slate
+	from qshot.api2 import slate
 	for s in shots:
 		slate._set_shot_slatenames_slatecount(s)
 

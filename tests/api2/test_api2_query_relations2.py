@@ -11,15 +11,15 @@ if SQLITE:
 
 import unittest
 import qshot.constants as c
-import qshot.api as api
+import qshot.api2 as api
 import qshot.sql.model_sqlite as m
 import qshot.sql.session
 from qshot.core.exceptions import SchemaError
 
 from qshot.lib.qdebug.helpers import assert_raises, run_test
-from qshot.api.query import QuerySet
-from qshot.api import query_custom
-from qshot.api.query_custom import filter_shots_by_assets
+from qshot.api2.query import QuerySet
+from qshot.api2 import query_custom
+from qshot.api2.query_custom import filter_shots_by_assets
 import qshot.sql
 
 sys.path.insert(0, '..') # py3 go to hell
@@ -385,13 +385,13 @@ class TestOneToMany(unittest.TestCase):
 		##assert len(query.all()) == 0
 		##ballz = qshot.sql.helpers.print_query(query)
 
-		query1 = qshot.api.find(
+		query1 = qshot.api2.find(
 		    'Project', self._condition([['type', 'is', 'Set']]) # case sensitive in SqLite!
 			)
 		assert [prj.code for prj in query1.execute()] == ['p2', 'p3']
 
 		# multiple clauses, ALL/AND
-		query2 = qshot.api.find(
+		query2 = qshot.api2.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Set'],
@@ -401,7 +401,7 @@ class TestOneToMany(unittest.TestCase):
 		assert [prj.code for prj in query2.execute()]== ['p2']
 
 		# multiple clauses, ANY/OR
-		query3 = qshot.api.find(
+		query3 = qshot.api2.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Prop'],
@@ -417,7 +417,7 @@ class TestOneToMany(unittest.TestCase):
 		m.set_sqlite_session()
 
 	def test_do_relational(self):
-		from qshot.api.query_condition import _do_relational
+		from qshot.api2.query_condition import _do_relational
 
 		# call condition functions directly
 		expression, instr_attr = _do_relational(
@@ -430,7 +430,7 @@ class TestOneToMany(unittest.TestCase):
 
 	def test_do_condition(self):
 		# the required  joins are added to a
-		from qshot.api.query_condition import do_condition
+		from qshot.api2.query_condition import do_condition
 
 		joins = []
 		expression = do_condition(m.Project, self._condition(), joins)
@@ -477,11 +477,11 @@ class TestOneToMany(unittest.TestCase):
 		    ],
 		    'operator': 'all',
 		}
-		query2 = qshot.api.find('Project', conditions.copy())
+		query2 = qshot.api2.find('Project', conditions.copy())
 		assert [prj.code for prj in query2.execute()]== ['p2', 'p3']
 
 		conditions['conditions'][1]['conditions'].append(['tagstr', 'is', 'poof'])
-		query3 = qshot.api.find('Project', conditions.copy())
+		query3 = qshot.api2.find('Project', conditions.copy())
 		assert [prj.code for prj in query3.execute()]== ['p3']
 
 		"""

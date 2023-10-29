@@ -14,8 +14,8 @@ import qshot.core.exceptions
 import qshot.sql.session
 import qshot.sql.model as m
 import qshot.sql.base as base
-import qshot.api as api
-import qshot.api._base as api_base
+import qshot.api2 as api
+import qshot.api2._base as api_base
 from qshot.lib.qdebug.helpers import assert_raises
 
 SESSION = {}
@@ -44,7 +44,7 @@ class test_Api_Asset(unittest.TestCase):
 
 	def test_AssetInfo(self): # unittest 237239
 		"""Silly test, just test that it doesn't fail"""
-		from qshot.api.asset import AssetInfo
+		from qshot.api2.asset import AssetInfo
 		_setup_testdata.start_session(create_stuff=False)
 
 		c = AssetInfo()

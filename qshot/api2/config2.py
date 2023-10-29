@@ -14,9 +14,9 @@ from . import db
 
 # here are mosto te conig modules spread out trough qshot:
 if 0:
-	from qshot.api.config import Config2
-	from qshot.api.project import ProjectConfig # Uses old db Config table
-	from qshot.api.project import ProjectProperties # Just parses text column in Project table
+	from qshot.api2.config import Config2
+	from qshot.api2.project import ProjectConfig # Uses old db Config table
+	from qshot.api2.project import ProjectProperties # Just parses text column in Project table
 	import qshot.config.dbconfig
 	import qshot.config.projects
 

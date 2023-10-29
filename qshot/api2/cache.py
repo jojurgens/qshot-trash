@@ -832,7 +832,7 @@ class GigaCache(object):
 
 def _test1():
 	p = ProjectCache()
-	from qshot.api import _fnd
+	from qshot.api2 import _fnd
 	active_projects = _fnd('Project', status='Active')
 	for prj in active_projects:
 		assert prj.code in p.projects

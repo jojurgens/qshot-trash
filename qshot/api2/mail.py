@@ -5,7 +5,7 @@ __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail'
 
 
 if __name__=='__main__':
-	import qshot.api.mail as elektronisk_brev
+	import qshot.api2.mail as elektronisk_brev
 	elektronisk_brev.send_mail({
 		'attachments': [{
 			'name': 'Asset thumbnail',
@@ -20,7 +20,7 @@ if __name__=='__main__':
 
 import time
 import qshot
-import qshot.api.note as api_note
+import qshot.api2.note as api_note
 from qshot import Path
 from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl

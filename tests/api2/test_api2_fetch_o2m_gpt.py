@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch, Mock
-from qshot.api.entity_relations import FetchOneToMany
+from qshot.api2.entity_relations import FetchOneToMany
 
 
 
@@ -24,7 +24,7 @@ class TestFetchOneToMany2(unittest.TestCase):
 		"""
 		# Setup
 		with patch('qshot.sql.util.introspect.is_one_to_many', return_value=True), \
-             patch('qshot.api.entity_relations._fnd', return_value=[]):  # Mock the required functions
+             patch('qshot.api2.entity_relations._fnd', return_value=[]):  # Mock the required functions
 
 			# Act
 			fetcher = FetchOneToMany(self.entity_mock, 'LinkType')

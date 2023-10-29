@@ -4,7 +4,7 @@ import time, datetime as dt
 from qshot.qsix import reload
 
 if __name__=='__main__':
-    import qshot.api.rest as this# <- this file
+    import qshot.api2.rest as this# <- this file
     fekk = this.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
