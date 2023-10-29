@@ -1,0 +1,152 @@
+# pyright: reportGeneralTypeIssues=false
+
+from datetime import date
+if __name__=='__main__':
+	from qshot.sql.model import TaskGroup
+	taskgroups = TaskGroup.find(joined_load=['taskgroupdefault'])
+	foo = ('*******************************', '', None)
+	for tg in taskgroups:
+		tdef = tg.taskgroupdefault
+		if not tg._nfi_category:
+			print()
+
+		if tg._nfi_category not in foo and tg._nfi_category != tdef.category:
+			print("mismatch category: %s: '%s' > '%s'" % (tg.code, tg._nfi_category, tdef.category))
+		if tg._nfi_name not in foo and tg._nfi_name != tdef.code:
+			print("mismatch code: %s: '%s' > '%s'" % (tg.code, tg._nfi_name, tdef.code))
+		if tg._nfi_number != tdef.number:
+			print('mismatch number:', tg.code, tg._nfi_number, tdef.number)
+		if '*' in tg.code:
+			if tg.code.replace('*', '') != tdef.code:
+				tg
+		taskgroups
+	taskgroups
+	sys.exit(0)
+
+import qshot
+import qshot.constants as c
+from qshot.sql.model import TaskGroup
+from . import _base
+from .find import _gui_find_one
+
+
+if qshot.TYPE_CHECKING: # pragma: no cover
+	from qshot.sql.model import *
+
+
+from qshot import loggers
+
+LOG = loggers.getLogger(__name__)
+
+def create(
+    taskgroupdefault_id,  # type: int
+    project_id,  # type: int
+    category = '',
+    label = '',
+    qshot_type = '',
+    asset_type = '',
+    step = '',
+    start_date = None,  # type: date
+    end_date = None,  # type: date
+    ended = False,
+    billable = True,
+    add_to_session = True,
+    commit = True,
+    return_type = 'entity',
+    ):
+
+	tdef = _base.resolve('TaskGroupDefault', taskgroupdefault_id, precommit=False)
+	project = _base.resolve('Project', project_id, precommit=False)
+
+	if all([x in list('01234567890 ') for x in category[:3]]):
+		# hack: Category names MAY have the NFI number in front of them, which we don't need
+		category = category[3:]
+	if category.lower() == tdef.category_label.lower():
+		# Don't set category if it's the same as the NFI default
+		category = ''
+
+	if label.lower() == tdef.label.lower():
+		# Don't set label if it's the same as the NFI default
+		label = ''
+
+	formatting_values = {
+        'pname':  project.code,
+        'catnum': tdef.category.split(' ')[0],
+        'cat':    (category or tdef.category_label).capitalize(),
+        'label':  (label or tdef.label).capitalize(),
+        'number': tdef.number,
+    }
+	code = u'{catnum}: {cat} / {label} ({number}))'.format(**formatting_values)
+	#code ='{catnum} {cat} / {label} ({number}))'.format(**formatting_values)
+	#taskgroup_name = (
+	#    '%s %s / %s (%s)'
+	#    % ((tw['tdef.category'] or '').split(' ')[0],
+	#       (tw['taskgroup.category'] or '?'),
+	#       (tw['taskgroup.label'] or '?'),
+	#       (tw['tdef.number'] or '?')))
+
+	# Check if a taskgroup with this name already exists
+	# Find the taskgroup with the given code.
+	#taskgroup = _gui_find_one('TaskGroup',
+	#                          [['code', 'is', code],
+	#                           ['project_id', 'is', project.id]])
+
+	taskgroup  =  TaskGroup(
+        code = code,
+        category = category,
+        label = label,
+        _nfi_name = tdef.code,
+        _nfi_category = tdef.category,
+        _nfi_number = tdef.number,
+        qshot_type = qshot_type,
+        asset_type = asset_type,
+        step = step,
+        start_date = start_date,
+        end_date = end_date,
+        ended = ended,
+        billable = billable,
+        taskgroupdefault = tdef,
+        project = project
+    )
+	new = True
+
+	if add_to_session or commit:
+		taskgroup.add_to_session(commit)
+
+	# We have multiple return types, this will be lifted to a utility function
+	if return_type == 'declarative' or commit is False:
+		return taskgroup
+	elif return_type == 'entity/new':
+		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
+	elif return_type == 'entity':
+		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=True), new
+	elif return_type == 'dict/new':
+		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=False), new
+	elif return_type == 'dict':
+		return _gui_find_one('TaskGroup', id=taskgroup.id, map_entity=False)
+	else:
+		raise qshot.exc.ArgumentError("Unknown return type '%s'" % return_type)
+
+_create_taskgroup = create # type: ignore
+
+def merge_default_taskgroups(merge_from, merge_to, commit=True):
+	merge_from = _base.resolve('TaskGroupDefault', merge_from) # type: list[TaskGroupDefault]
+	merge_to   = _base.resolve('TaskGroupDefault', merge_to)   # type: TaskGroupDefault
+	move_taskgroups = [] # type: list[TaskGroup]
+	for tgdef in merge_from:
+		move_taskgroups.extend(tgdef.taskgroups)
+
+	for tg in move_taskgroups:
+		tg.taskgroupdefault = merge_to
+		tg.code          = tg.code.replace(    tgdef.code,     merge_to.code)
+		tg.category      = tg.category.replace(tgdef.category, merge_to.category)
+		tg.label         = tg.label.replace(   tgdef.label,    merge_to.label)
+		tg._nfi_name     = tg._nfi_name     = merge_to.code
+		tg._nfi_category = tg._nfi_category = merge_to.category
+		tg._nfi_number   = tg._nfi_number   = merge_to.number
+		tg.commit()
+
+	for tgdef in merge_from:
+		tgdef.taskgroup_count = 0
+	merge_to.taskgroup_count = len(merge_to.taskgroups)
+	merge_to.commit()
