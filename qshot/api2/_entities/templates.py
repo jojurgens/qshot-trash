@@ -11,8 +11,8 @@ HEADER = """# Auto generated code, do not edit
 
 __all__ = [{all}]
 
-from qshot.api.entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
-from qshot.api.entitylist_base import Entity, EntityList
+from ..entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
+from ..entitylist_base import Entity, EntityList
 """
 
 # ------------------------------------------------------------------------------

@@ -561,7 +561,7 @@ def _set_record_value(record, column, value, validate=True, placeholder_hack=Non
 	elif not hasattr(record, column):
 		# When no column with given name exists on table, see if it is a custom colum
 		# ToDo: Optionally pass CustomColumn info rather than always having to get it here
-		from qshot.api import ColumnSchemaCache
+		from .custom_columns import ColumnSchemaCache
 		qshot.constants.CUSTOM_COLUMNS
 		schema = ColumnSchemaCache.get(record.entity_type,
 		                               getattr(record, 'project', None),

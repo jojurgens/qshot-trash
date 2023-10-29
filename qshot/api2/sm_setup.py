@@ -44,7 +44,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 		setup.add_to_session(commit)
 
 	if return_entity:
-		from qshot.api import find_one
+		from .find import find_one
 		return find_one(entity_type, id=setup.id)
 
 	return setup

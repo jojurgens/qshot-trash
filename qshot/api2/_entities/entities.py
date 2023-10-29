@@ -5,8 +5,8 @@
 
 __all__ = ['GalleryList', 'GalleryEntity', 'ActivityList', 'ActivityEntity', 'AssetList', 'AssetEntity', 'AssetfileList', 'AssetfileEntity', 'AudiofileList', 'AudiofileEntity', 'CandidateList', 'CandidateEntity', 'ClientList', 'ClientEntity', 'ColumnSchemaList', 'ColumnSchemaEntity', 'ComputerList', 'ComputerEntity', 'ConfigList', 'ConfigEntity', 'CustomColumnList', 'CustomColumnEntity', 'CutItemList', 'CutItemEntity', 'CutlistList', 'CutlistEntity', 'DepartmentList', 'DepartmentEntity', 'GitLogList', 'GitLogEntity', 'MediaList', 'MediaEntity', 'MovieList', 'MovieEntity', 'NoteList', 'NoteEntity', 'PlayItemList', 'PlayItemEntity', 'PlaylistList', 'PlaylistEntity', 'PositionList', 'PositionEntity', 'ProcessedEventList', 'ProcessedEventEntity', 'ProjectList', 'ProjectEntity', 'ProjectCostList', 'ProjectCostEntity', 'ProjectFileList', 'ProjectFileEntity', 'ProjectServiceList', 'ProjectServiceEntity', 'PublishEventList', 'PublishEventEntity', 'RenderjobList', 'RenderjobEntity', 'ReplyList', 'ReplyEntity', 'RetiredList', 'RetiredEntity', 'RoleList', 'RoleEntity', 'SceneList', 'SceneEntity', 'SchemaColumnDefaultList', 'SchemaColumnDefaultEntity', 'SequenceList', 'SequenceEntity', 'ServiceList', 'ServiceEntity', 'ShotList', 'ShotEntity', 'ShotgroupList', 'ShotgroupEntity', 'SkattefunnList', 'SkattefunnEntity', 'SlateList', 'SlateEntity', 'SmLightSetupList', 'SmLightSetupEntity', 'SoftwareList', 'SoftwareEntity', 'SoftwareAssignmentList', 'SoftwareAssignmentEntity', 'StuffList', 'StuffEntity', 'TakeList', 'TakeEntity', 'TaskList', 'TaskEntity', 'TaskGroupList', 'TaskGroupEntity', 'TaskGroupDefaultList', 'TaskGroupDefaultEntity', 'TaskWorkList', 'TaskWorkEntity', 'ThumbnailList', 'ThumbnailEntity', 'TidsBiffenList', 'TidsBiffenEntity', 'UserList', 'UserEntity', 'UserServiceList', 'UserServiceEntity', 'VersionList', 'VersionEntity', 'WorkList', 'WorkEntity']
 
-from qshot.api.entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
-from qshot.api.entitylist_base import Entity, EntityList
+from ..entity_relations import TaskMixin as _TaskMixin, FetchOneToMany
+from ..entitylist_base import Entity, EntityList
 
 
 
