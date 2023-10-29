@@ -198,6 +198,35 @@ def setup_session(print_connect=False):
 			from . import events
 			events.NO_EVENTS2 = True
 
+# FixMe: Tis ought to be redundant, but unittests need it
+# ONLY Used by api2/qshot4
+def setup_sqlite_session(in_memory = True,
+                         dbpath = qshot.database_config().sqlite_path,
+                         echo = False,
+                         create = True,
+                         test_db = False,
+                         events = False):
+	if os.getenv('LIVE_UNITTESTS'):
+		raise EnvironmentError('Not supposed to use SqLite now')
+	import qshot.sql.events as events
+	import qshot.sql.model as m
+	global SESSION
+	os.environ['QSHOT_SQLITE'] = '1'
+	session = init(database='sqlite',
+	               sqlite_path=os.getenv('SQLITE_PATH'),
+	               sqlite_in_memory=not os.getenv('SQLITE_PATH'),
+	               create=True, echo=False)
+	SESSION = session
+	events.NO_EVENTS2 = True
+	#events.EventLog._session = session
+	qshot.startup.LoggedInUser._USER = None
+
+	for table in m.TABLES.values():
+		table._session = session
+	if echo:
+		print('setup_sqlite_session > %s' % SESSION)
+		print('sqlite session:', str(session).split(' ')[-1][:-1])
+	return session
 if __name__=='__main__':
 	init(create=True, echo=False)
 else:

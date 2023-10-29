@@ -9,6 +9,7 @@ from copy import deepcopy
 
 import sqlalchemy
 from sqlalchemy import or_
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
 
 
@@ -54,7 +55,12 @@ class QuerySet(object):
 		args = {k: v for k, v in locals().copy().items() if k != 'self'}
 		self._args = {}
 		for k, v in args.items():
-			if v not in (None, [], {}, ''):
+			if isinstance(k, InstrumentedAttribute):
+				if qshot.__version__.startswith('3'):
+					self._args[k] = v
+				else:
+					raise TypeError(k)
+			elif v not in (None, [], {}, ''):
 				if k in ('expressions', 'q_columns', 'q_order_by', 'q_group_by'):
 					self._args[k] = v[:]
 				else:
