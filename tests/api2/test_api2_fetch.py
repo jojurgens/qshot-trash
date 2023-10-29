@@ -11,7 +11,7 @@ _bootstrap.unittesting_bootstrap()
 sys.path.pop(0)
 
 import qshot
-import qshot.api as api
+import qshot.api2 as api
 import qshot.sql.session
 import qshot.sql.model as m
 
@@ -35,7 +35,7 @@ class _fetchtst(unittest.TestCase):
 class Test_one_sided(_fetchtst):
 	def test_created_by(self):
 		if 0: # nav helper
-			from qshot.api.entitylist import UserEntity
+			from qshot.api2.entitylist import UserEntity
 			UserEntity.created_by
 		user_id = qshot.LoggedInUser.id
 		thing = m.Project(code='unittest')
@@ -51,7 +51,7 @@ class Test_one_sided(_fetchtst):
 
 class Test_one2many(_fetchtst):
 	def test_m2o_single(self):
-		import qshot.api.entity_relations as rel
+		import qshot.api2.entity_relations as rel
 
 		project = self.session['data']['project']
 		seq_record = self.session['data']['seq1']
@@ -60,14 +60,14 @@ class Test_one2many(_fetchtst):
 		assert seq.project.id == project.id
 		assert seq.fetch_m2o_single('project').id == project.id
 
-		from qshot.api.entity_relations import _get_fetch_method
+		from qshot.api2.entity_relations import _get_fetch_method
 		funcname, args = _get_fetch_method('Sequence', False, 'project')
 		assert funcname, args == ('fetch_m2o_single', {})
 
 	def test_m2o_mock(self):
 		def mokkk(self, parent_type, **kwargs):
 			return 'ho hey'
-		from qshot.api.entitylist import SequenceEntity
+		from qshot.api2.entitylist import SequenceEntity
 
 		orig = SequenceEntity.fetch_m2o_single
 		SequenceEntity.fetch_m2o_single = mokkk
@@ -76,7 +76,7 @@ class Test_one2many(_fetchtst):
 		seq_record = self.session['data']['seq1']
 		seq = api.find_one('Sequence', id=seq_record.id)
 
-		#@patch('qshot.api.entitylist.Sequence._get_parent')
+		#@patch('qshot.api2.entitylist.Sequence._get_parent')
 
 		seq_record = self.session['data']['seq1']
 		seq = api.find_one('Sequence', id=seq_record.id)

@@ -7,7 +7,7 @@ os.environ['QSHOT_TESTDB'] = '1'
 
 if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
-	from qshot.api.rest import resolve
+	from qshot.api2.rest import resolve
 	from qshot.lib.qdebug import format_traceback
 
 	resolve.resolve_path('Project', 'N:/heltsuper/feature/output/cache_anim/q901.0/shots/q901.0_s003.0/main/v001')

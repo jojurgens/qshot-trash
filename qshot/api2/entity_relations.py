@@ -5,7 +5,7 @@ from sqlalchemy.orm import class_mapper
 
 import qshot as _qshot
 from qshot.qsix import map2
-RELX = _qshot.RELX
+RELX = ''
 RELX2 = ''
 from qshot import constants as c
 from qshot.sql import model as m
@@ -795,7 +795,7 @@ class TaskMixin(object):
 	@property
 	def tasks(self):
 		_qshot.RAISE_HELL('DEPRECATED TaskMixin')
-		from qshot import api # avoid circular imports
+		from qshot import api2 as api # avoid circular imports
 		if not len(self):
 			x = api.TaskList(empty=True)
 			assert len(x) == 0

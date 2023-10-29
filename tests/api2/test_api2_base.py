@@ -12,8 +12,8 @@ sys.path.pop(0)
 import qshot.core.exceptions as exc
 import qshot.sql.session
 import qshot.sql.model as m
-import qshot.api._base as base
-import qshot.api.db as db
+import qshot.api2._base as base
+import qshot.api2.db as db
 from qshot.lib.qdebug import assert_raises, run_test
 
 

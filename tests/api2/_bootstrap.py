@@ -9,7 +9,7 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True):
 	##if mock not in sys.path:
 	##	sys.path.insert(1, mock)
 
-	root = dirname(dirname(__file__))
+	root = dirname(dirname(dirname(__file__)))
 	if root=='':
 		root = dirname(os.getcwd())
 

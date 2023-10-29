@@ -8,7 +8,7 @@ import qshot.sql.events
 from qshot.qsix import unicode
 qshot.sql.events.NO_EVENTS2 = True
 from qshot.sql.model import Project, Shot, Sequence, Version
-from qshot.api._base import resolve
+from qshot.api2._base import resolve
 
 COLUMNS_IGNORE = {
     'all': ['id','sg','code','retired',

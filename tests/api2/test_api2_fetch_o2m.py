@@ -11,8 +11,8 @@ sys.path.pop(0)
 
 import qshot
 from qshot.qsix import map2
-import qshot.api as api
-from qshot.api.entity_relations import _get_fetch_method
+import qshot.api2 as api
+from qshot.api2.entity_relations import _get_fetch_method
 from qshot.lib.qdebug import assert_raises##, run_test
 
 
@@ -144,7 +144,7 @@ class TestEntityList__one_to_many(_fetchtst):
 
 	def test_fetchmethod_get_args(self):
 		# Test the function that tells us which fetch method to use and with what args
-		from qshot.api.entity_relations import _get_fetch_method
+		from qshot.api2.entity_relations import _get_fetch_method
 
 		func1, args1 = _get_fetch_method('Shot', True, 'versions')
 		assert func1 == '_fetch_one_to_many'
@@ -154,7 +154,7 @@ class TestEntityList__one_to_many(_fetchtst):
 		                 'set_backref': False}
 
 	def test_fetchmethod(self):
-		from qshot.api.entity_relations import _get_fetch_method
+		from qshot.api2.entity_relations import _get_fetch_method
 		shots = api._fnd('Shot',
 		                 project = self.session['data']['project'],
 		                 seqname = self.session['data']['seq1'].code)

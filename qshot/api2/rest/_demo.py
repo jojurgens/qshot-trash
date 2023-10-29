@@ -5,8 +5,8 @@ DEBUG = True
 if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
 	from qshot.qsix import reload
-	from qshot.api import rest #import find, baked_query, find_user
-	from qshot.api.rest import util
+	from qshot.api2 import rest #import find, baked_query, find_user
+	from qshot.api2.rest import util
 	reload(rest)
 	jsondata = rest.entity_dump('kutoppen3', 'Sequence')
 	ARGS1 = {
