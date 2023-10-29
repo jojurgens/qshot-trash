@@ -1,0 +1,387 @@
+from __future__ import print_function
+import os, sys, time
+import unittest
+
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap # type: ignore
+_bootstrap.unittesting_bootstrap()
+_setup_testdata.create_current_user()
+sys.path.pop(0)
+
+import qshot
+from  qshot import api
+import qshot.sql.model as m
+from qshot.sql.helpers import print_query
+from qshot.lib.qdebug.helpers import run_test
+from qshot.qsix import range2
+
+if 'api2' in __file__:
+	import qshot.api2.slate as sl
+	from qshot.api2 import sm_setup
+else:
+	import qshot.api.slate as sl
+	from qshot.api import sm_setup
+
+
+def _create_slate_naming1(*args, **kwargs):
+	return sl.create_slate(naming=1, *args, **kwargs)
+
+def _create_slate_naming2(*args, **kwargs):
+	return sl.create_slate(naming=2, *args, **kwargs)
+
+class Test_Slate(unittest.TestCase):
+
+	def _create_stuff(self, create_takes=True):
+		project = m.Project('unittest-%i' % time.time())
+		seq = m.Sequence('q001.0', project=project)
+		shots = []
+		takes = {}
+		for i in range2(0, 5):
+			shotname = 'q001.0_s%03d.0' % i
+			shot = m.Shot(shotname, project, sequence=seq)
+			shots.append(shot)
+			if create_takes:
+				takes[shotname] = [m.Take('%s_take_%i' % (shotname, y),
+										  shots=[shot], project=project)
+								   for y in range2(3)]
+
+		project.add_to_session(commit=True) # required for test to work
+		if create_takes:
+			return project, shots, takes
+		else:
+			return project, shots
+
+	def test_create(self):
+		project, shots, takes = self._create_stuff()
+		# group with shots 0 and 1
+		slate1 = _create_slate_naming2(project=project, shots=[shots[1], shots[0]])
+		assert slate1.shortname == 'q1_s0-1'
+		assert slate1.shots == [shots[0], shots[1]]
+		assert shots[0].slates == [slate1]
+		assert slate1.takecount == 0
+		assert slate1.shots[0].slates == [slate1]
+
+		slate2 = _create_slate_naming2(project=project, shots=[shots[0], shots[2], shots[3]])
+		assert slate2.shortname == 'q1_s0,2-3'
+		assert slate2.shots == [shots[0], shots[2], shots[3]]
+		assert shots[0].slates == [slate1, slate2]
+
+	def test_create_resolve(self):
+		project = m.Project('xx')
+		seq = m.Sequence('q001.0', project=project)
+		shots = [m.Shot('q001.0_s%03d.0'%i, project, sequence=seq)
+				 for i in range2(0, 10)]
+		project.add_to_session(commit=True) # required for test to work
+
+		# group with shots 0 and 1
+		project_dict = qshot._entity_hash(project)
+		shot_dicts = qshot._entity_hash([shots[1], shots[0]])
+		slate1 = _create_slate_naming2(project = project_dict,
+								 shots = shot_dicts)
+		assert slate1.project == project
+		assert slate1.shots == [shots[0], shots[1]]
+
+	def test_add_entities(self):
+		m.Slate._API_UPDATE_SLATE = True
+		project, shots, takes = self._create_stuff()
+		#assets = m.Asset('billy', project=project), m.Asset('bobby', project=project)
+
+		slate = _create_slate_naming2(project=project,
+		                              shots=[shots[0], shots[1]])
+		assert slate.shots == [shots[0], shots[1]]
+		assert slate.code == 'q001-0_s000-0'
+		assert slate.name == 'q001.0_s000.0 s001.0'
+		assert slate.takecount == 0
+
+		sl.add_entities(slate, [shots[2]] + shots[2].takes)
+		assert slate.code == 'q001-0_s000-0'
+		assert slate.name == 'q001.0_s000.0 s001.0 s002.0'
+		assert slate.takecount == len(shots[2].takes)
+		assert slate.takenames == 'q001.0_s002.0_take_0,q001.0_s002.0_take_1,q001.0_s002.0_take_2'
+		assert slate.shots == [shots[0], shots[1], shots[2]]
+		#takes_on_slate = sorted(slate.takes, key=lambda x: x.id)
+
+		for s in slate.shots:
+			assert s.slatenames == 'q001-0_s000-0'
+			assert s.slates == [slate]
+
+		# Replace entities
+		sl.add_entities(slate, [shots[3], shots[3].takes[0]], replace=True)
+		assert slate.shots == [shots[3]]
+		assert slate.takes == [shots[3].takes[0]]
+		assert slate.takecount == 1
+
+		del m.Slate._API_UPDATE_SLATE
+
+	def test_remove_entities(self):
+		m.Slate._API_UPDATE_SLATE = True
+
+		project, shots, takes = self._create_stuff()
+		#shot0_takes = shots[0].takes
+		shot1_takes = shots[1].takes
+		slate = _create_slate_naming2(project=project,
+								shots=[shots[0], shots[1]])
+		#slate.takes = shot0_takes + shot1_takes
+
+		assert slate.shortname == 'q1_s0-1'
+		assert slate.shots == [shots[0], shots[1]]
+		#assert slate.takes == shot0_takes + shot1_takes
+		#assert slate.takecount==6
+
+		sl.remove_entities(slate, [shots[0]])# + shot1_takes)
+		assert slate.shortname == 'q1_s1'
+		assert slate.shots == [shots[1]]
+		#assert slate.takes == shot1_takes
+
+		del m.Slate._API_UPDATE_SLATE
+
+	def test_assets_on_slates(self):
+		m.Slate._API_UPDATE_SLATE = True
+
+		project, shots = self._create_stuff(create_takes=False)
+		chars = [m.Asset('bobby', type='char', project=project),
+				 m.Asset('billy', type='char', project=project)]
+		house   = m.Asset('house', type='set', project=project)
+		kitchen = m.Asset('kitchen', type='set', project=project)
+		city    = m.Asset('city', type='set', project=project)
+
+
+		shots[0].assets = chars + [house]
+		shots[1].assets = chars + [kitchen]
+		shots[2].assets = chars + [kitchen, city]
+
+		slate1 = _create_slate_naming2(project=project, shots=[shots[0]])
+		slate2 = _create_slate_naming2(project=project, shots=[shots[0], shots[1]])
+		slate3 = _create_slate_naming2(project=project, shots=[shots[2]])
+
+		assert slate1.assets == [house]
+		assert slate1.assetnames == 'house'
+
+		assert slate2.assets == [house, kitchen]
+		assert slate2.assetnames == 'house,kitchen'
+
+		assert slate3.assets == [city, kitchen]
+		assert slate3.assetnames == 'city,kitchen'
+
+		assert house.slates == [slate1, slate2]
+		assert kitchen.slates == [slate2, slate3]
+		assert city.slates == [slate3]
+
+		sl.remove_entities(slate2, [shots[1]])
+		assert slate2.assets == [house]
+		assert slate2.assetnames == 'house'
+		assert house.slates == [slate1, slate2]
+		assert kitchen.slates == [slate3]
+
+		sl.remove_entities(slate3, [shots[2]]) # this belongs to remove_entities test
+		assert slate3.shots == slate3.assets == slate3.sequences == slate3.takes == []
+		assert slate3.shotnames == slate3.seqnames == slate3.assetnames == slate3.takenames == ''
+		assert city.slates == []
+
+		del m.Slate._API_UPDATE_SLATE
+
+	def test_shortname(self):
+		assert 'q1_s1'          == sl._get_shortname(['q001.0_s001.0'])
+		assert 'q1_s1-2'        == sl._get_shortname(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q1_s1-2,10'     == sl._get_shortname(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10'       == sl._get_shortname(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10/q2_s1' == sl._get_shortname(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		print()
+
+	def test_code(self):
+		assert 'q001.0_s001.0'               == sl._get_name(['q001.0_s001.0'])
+		assert 'q001.0_s001.0 s002.0'        == sl._get_name(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q001.0_s001.0 s002.0 s010.0' == sl._get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0 s010.0'        == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0 s010.0/q002.0_s001.0' \
+			   == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+
+class Test_SlateCode(Test_Slate):
+
+	def test_1_get_code_old(self):
+		project, shots, takes = self._create_stuff()
+		code1 = sl._get_code_old(project)
+		slate1 = sl.create_slate(project=project, naming=1,
+		                         shots=[shots[1], shots[0]])
+		assert code1 == slate1.code == 'slate_0001'
+		assert sl._get_code_old(project) == 'slate_0002'
+
+	def test_1_get_code_v2(self):
+		project, shots = self._create_stuff(create_takes=False)
+		#code1 = sl._get_code_v2(project, shots)
+
+		# Create slate w one shot
+		slate_naming1 = sl.create_slate(project=project, shots=shots[1],
+		                                naming=1)
+		slate2 = sl.create_slate(project=project, shots=shots[1],
+		                         naming=2)
+		assert slate_naming1.code == 'slate_0001'
+		assert slate2.code == 'q001-0_s001-0'
+
+		# Next name for a slate with this shot will have a one letter suffix
+		slate3 = _create_slate_naming2(project=project, shots=shots[1])
+		assert slate3.code == 'q001-0_s001-0b'
+
+		#assert sl._get_code_v2(project, [shots[1]]) == 'q001.0_s001.0b'
+
+		# Now, add more shots to the slates
+		# With old naming, code will remain the same
+		sl.set_shots(slate_naming1, [shots[0], shots[1]])
+		assert slate_naming1.code=='slate_0001'
+
+		sl.set_shots(slate2, [shots[1]])
+		assert slate2.code == 'q001-0_s001-0'
+
+		sl.set_shots(slate2, [])
+		assert slate2.code == 'Empty Slate'
+
+		sl.set_shots(slate2, [shots[1]])
+		assert slate2.code == 'q001-0_s001-0'
+
+		sl.set_shots(slate2, [shots[1], shots[0]])
+		assert slate2.code == 'q001-0_s000-0'
+
+		# Set same shots on slate3 as on slate2
+		sl.set_shots(slate3, [shots[1], shots[0]])
+		assert slate3.code == 'q001-0_s000-0b'
+
+		# Yet another slate
+		slate4 = _create_slate_naming2(project=project, shots=[shots[1], shots[0]])
+		assert slate4.code=='q001-0_s000-0c'
+
+		sl.set_shots(slate4, [shots[1], shots[0]])
+		assert slate3.code == 'q001-0_s000-0b'
+
+	def test_multi_code_old(self):
+		project, shots = self._create_stuff(create_takes=False)
+		slates = [
+			_create_slate_naming1(project, shots[0]),
+			_create_slate_naming1(project, shots[1]),
+			_create_slate_naming1(project, shots[1], code='bloodburger'),
+			_create_slate_naming1(project, shots[2]),
+			_create_slate_naming1(project, shots[2], code='slate_1001'),
+			_create_slate_naming1(project, shots[2]),
+			_create_slate_naming1(project, shots[2]),
+			_create_slate_naming1(project, shots[1], code='slate_1008.5'),
+			_create_slate_naming1(project, shots[1])]
+		assert [s.code for s in slates] == ['slate_0001',
+											'slate_0002',
+											'bloodburger',
+											'slate_0003',
+											'slate_1001',
+											'slate_1002',
+											'slate_1003',
+											'slate_1008.5',
+											'slate_1004']
+	def test_multi_code_new(self):
+		project, shots = self._create_stuff(create_takes=False)
+		slates = [
+			_create_slate_naming2(project, shots[0]),
+			_create_slate_naming2(project, shots[1]),
+			_create_slate_naming2(project, shots[1], code='bloodburger'),
+			_create_slate_naming2(project, shots[2]),
+			_create_slate_naming2(project, shots[2], code='slate_1001'),
+			_create_slate_naming2(project, shots[2]),
+			_create_slate_naming2(project, shots[2]),
+			_create_slate_naming2(project, shots[1], code='slate_1008.5'),
+			_create_slate_naming2(project, shots[1])]
+		assert [s.code for s in slates] == ['q001-0_s000-0',
+											'q001-0_s001-0',
+											'bloodburger',
+											'q001-0_s002-0',
+											'slate_1001',
+											'q001-0_s002-0b',
+											'q001-0_s002-0c',
+											'slate_1008.5',
+											'q001-0_s001-0b']
+
+def create_empty_slate(shot_ids, name=''):
+	shots = api.resolve('Shot', shot_ids)
+	return sl.create_slate(shots[0].project, shots, name=name, auto_set_name=True)
+
+
+class Test_LightSetup(unittest.TestCase):
+	def _create_stuff(self):
+		project = m.Project('unittest-%i' % time.time(),
+							add_to_session=True)# @session-bind-bug
+		seq = m.Sequence('q001.0', project=project)
+		shots = []
+		for i in range2(0, 5):
+			shotname = 'q001.0_s%03d.0' % i
+			shot = m.Shot(shotname, project, sequence=seq)
+			shots.append(shot)
+		#assets = [
+		#	m.Asset('garden', project=project),
+		#	m.Asset('kitchen', project=project)]
+		#project.commit()
+
+		slates = [
+			_create_slate_naming2(project, shots[0]),
+			_create_slate_naming2(project, shots[1]),
+			_create_slate_naming2(project, shots[2:])]
+
+		project.add_to_session(commit=True) # required for test to work
+		return project, seq, shots, slates
+
+	def test_create_light_setup(self):
+		project, seq, shots, slates = self._create_stuff()
+
+		setup1 = sm_setup.create_light_setup(project, 'kitchen-day-v1', 'kitchen', 'day',
+											 slates=slates[0], return_entity=False)
+		setup2 = sm_setup.create_light_setup(project, 'garden-night-v1', 'garden', 'night',
+											 slates=slates[1:], return_entity=False)
+
+		assert setup1.slatenames=='q001-0_s000-0'
+		assert setup2.slatenames=='q001-0_s001-0,q001-0_s002-0'
+		assert setup2.seqnames=='q001.0'
+
+		assert slates[0].smlightsetup==setup1
+		assert slates[1].smlightsetup==setup2
+		assert setup2.slates == [slates[1], slates[2]]
+
+		sm_setup.add_entities(setup1, slates[2])
+		assert setup1.slatenames=='q001-0_s002-0'
+
+		sm_setup.add_entities(setup1, slates[0], replace=False)
+		assert setup1.slatenames=='q001-0_s000-0,q001-0_s002-0'
+
+		seq2 = m.Sequence('q002.0', project=project)
+		shot_q2 = m.Shot('q002.0_s001.0', project, sequence=seq2)
+		slates_q2 = _create_slate_naming2(project, shot_q2)
+
+		setup_q2 = sm_setup.create_light_setup(project, 'garden-night-v2', 'garden', 'night',
+											   version=2, slates=slates_q2,
+											   return_entity=False)
+		assert setup_q2.seqnames=='q002.0'
+		sm_setup.add_entities(setup_q2, slates[1], replace=False)
+		assert setup_q2.seqnames=='q001.0,q002.0'
+
+
+def run():
+	run_test(Test_LightSetup)
+	run_test(Test_Slate)
+	run_test(Test_SlateCode)
+
+if __name__=='__main__':
+	run()
+##	else:
+##		import qshot.sql.events
+##		qshot.sql.events.NO_EVENTS2 = False
+##		#_shotgroups_to_slates('kardemommeby')
+##		#_shots_to_slates('kardemommeby')
+##		shots = m.Shot.find(m.Shot.projectname=='kardemommeby', joinedload=['slates'])
+##		count = 1
+##		slates = []
+##		for s in shots:
+##			for slate in s.slates:
+##				if slate not in slates:
+##					slates.append(slate)
+##				if not slate.code.startswith('xslate'):
+##					slate.code = 'xslate_%04d' % count
+##					count += 1
+##		for slate in slates:
+##			slate.code = slate.code.replace('x', '')
+##		slate.commit()

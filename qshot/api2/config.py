@@ -1,0 +1,226 @@
+__all__ = ['Config2']
+
+import os
+import _qshot_bootstrap
+import qshot
+import qshot.sql.model as m
+import qshot.startup
+
+class Config(object):
+	def __init__(self, ids=None):
+		if not os.getenv('RUNNING_UNITTEST'):
+			qshot.RAISE_HELL('Well, HELLO there!')
+		self.all = {}
+		self.projects = {}
+		self.config = {}
+		self.qshot = {}
+
+		from . import db
+		result = db.execute_query("SELECT * FROM config WHERE retired=0",
+		                          query_name = 'q::api.config.Config #98788')
+		for res in result:
+			self._do_ding_dong(res)
+		self.all = result
+
+	def __getitem__(self, code):
+		return getattr(self, code)
+
+	def keys(self):
+		return sorted(self.config.keys())
+
+	def gui(self):
+		print(qshot.ROOT+'/entities/config/page/config_page.pyw')
+		os.startfile(qshot.ROOT+'/entities/config/page/config_page.pyw')
+
+	def add(self, code, value, datatype='str', category='', project=None):
+		args = locals().copy()
+		del(args['self'])
+		conf = m.Config(**args)
+		conf.add_to_session()
+		conf.commit()
+		return conf.extract()
+
+	def update(self, entry, **values):
+		entry
+
+	#@classmethod
+	def get(self, projectname_or_code='', code=None, default=qshot.NULL, value_only=True):
+		if projectname_or_code and not code:
+			code = projectname_or_code
+			projectname = None
+		else:
+			projectname = projectname_or_code
+
+		if qshot.database_config().sqlite:
+			from qshot.config import projects
+			if code == 'project_statuses':
+				return [x['code'] for x in projects.project_statuses()]
+			if code == 'project_types':
+				return [x['code'] for x in projects.project_types()]
+			if code == 'project_techniques':
+				return [x['code'] for x in projects.techniques()]
+
+		value = qshot.NULL
+		if projectname:
+			value = self.projects[projectname].get(code, default)
+		elif code in self.config:
+			value = self.config.get(code)
+		else:
+			if default is not qshot.NULL:
+				return default
+
+		if value==qshot.NULL:
+			raise KeyError(code)
+
+		if value_only:
+			return value['value']
+		return value
+
+	#@classmethod
+	def get_all(self, code, value_only=True):
+		entries = {}
+		for entry in self.all:
+			if code==entry['code']:
+				if entry['projectname']:
+					entries[entry['projectname']] = [entry, entry['value']][value_only]
+				else:
+					entries['default'] = [entry, entry['value']][value_only]
+		return entries
+
+	def get_userprefs(self, username='', values_only=False):
+		username = username or qshot.startup.LoggedInUser._USERNAME
+		if username=='joju':
+			username = 'jo'
+
+		# first fill defaults
+		prefs = dict((x['code'],x) for x in self.all
+		             if x['type']=='user' and not x['username'])
+
+		# add user specific settings
+		prefs.update((x['code'],x) for x in self.all
+		             if x['type']=='user' and x['username']==username)
+
+		if values_only:
+			return list(map(self._do_ding_dong, [x['code'] for x in prefs]))
+
+	def _do_ding_dong(self, res):
+		if res['datatype'] == 'int':
+			res['value'] = int(res['value'])
+		if res['datatype'] == 'bool':
+			res['value'] = res['value'] == '1'
+		if res['datatype'] == 'list':
+			# ToDo: This ought to be JSON data
+			res['value'] = res['value'].split(',')
+			for i, v in enumerate(res['value']):
+				if v in (None, ''):
+					value = None
+				elif all([x.isdigit() for x in v]):
+					res['value'][i] = int(v)
+				elif all([x in ('0','1','2','3','4','5','6','7','8','9','0','.') for x in v]):
+					res['value'][i] = float(v)
+				elif v=='True':
+					res['value'][i] = True
+				elif v=='False':
+					res['value'][i] = False
+				elif v=='None':
+					res['value'][i] = None
+
+		pname = res['projectname']# or 'no_project'
+		if pname:
+			self.projects.setdefault(pname, {})
+			self.projects[pname][res['code']] = res
+		else:
+			self.config[res['code']] = res
+
+
+from qshot.config import projects
+class Config2(Config):
+	HACK = object()
+	defaults = {
+		'asset_types': ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle'],
+		'project_statuses':   [x['code'] for x in projects.project_statuses()],
+		'project_types':      [x['code'] for x in projects.project_types()],
+		'project_techniques': [x['code'] for x in projects.techniques()]
+	}
+	def __init__(self, ids=None):
+		from . import db
+
+		self.all = {}
+		self.projects = {}
+		self.config = {}
+		self.qshot = {}
+
+		result = db.execute_query(
+			"SELECT * FROM config WHERE retired=0",
+			query_name = 'q::api.config.Config #98789'
+		)
+		for res in result:
+			self._do_ding_dong(res)
+		self.all = result
+
+	def get_projects_with(self, code, value=qshot.NULL):
+		found = []
+		for projectname, configs in self.projects.items():
+			if code in configs.keys():
+				if value is qshot.NULL:
+					found.append(projectname)
+				elif configs[code]['value'] == value:
+					found.append(projectname)
+		return found
+
+	def get(self, projectname_or_code='', code=None,
+	        third_argument_hack = HACK,
+	        default = qshot.NULL,
+	        value_only = True):
+		"""
+		The first argument can be either projectname or the config code.
+		If projectname is given, then the second argument must be the code.
+		The remaining arguments must be passed as keyword arguments for this to work. """
+		if third_argument_hack is not self.HACK:
+			raise qshot.exc.ArgumentError(
+				'Only the first two arguments can be passed as positional arguments.'
+				' Use keyword arguments for the rest'
+			)
+		if projectname_or_code and not code:
+			code = projectname_or_code
+			projectname = None
+		else:
+			projectname = projectname_or_code
+		"""
+		if qshot.database_config().sqlite:
+			if code == 'project_statuses':
+				return [x['code'] for x in projects.project_statuses()]
+			if code == 'project_types':
+				return [x['code'] for x in projects.project_types()]
+			if code == 'project_techniques':
+				return [x['code'] for x in projects.techniques()]
+			if code == 'asset_types':
+				return ('Char,Prop,Set').split(',')
+		"""
+		value = None
+		if projectname:
+			value = self.projects[projectname].get(code, default)
+		elif code in self.config:
+			value = self.config.get(code)
+		elif code in self.projects.get('-default', {}):
+			value = self.projects['-default'].get(code)
+		elif code in self.defaults:
+			return self.defaults[code]
+		else:
+			if default is not qshot.NULL:
+				return default
+
+		if value_only and value is not None:
+			return value['value']
+		return value
+
+def _test():
+	pcache = Config()
+	assert pcache.get_userprefs('jo') is None
+	assert pcache.get(None, 'project_types') \
+	       == pcache.get('project_types') \
+	       == ['Commercial', 'Design', 'Feature Film', 'Illustration',
+	           'Misc', 'Music Video', 'Short Film', 'Promotion',
+	           'Reversioning', 'Stills', 'Tv Series', 'Web/App']
+
+	assert pcache.get('project_techniques') == ['3d', '2d Digital', '2d hand Drawn', 'Editorial', 'Misc', 'Stop Motion']
