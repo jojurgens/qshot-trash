@@ -2,17 +2,19 @@
 __all__ = ['update', 'update_computer']
 
 import qshot
-import qshot.api
 from qshot.core import exceptions as exc
 from qshot.qsix import reload
 from qshot.sql.model import TABLES, commit
 from .. import create as api_create
 from .. import validators
+from .. import update
+from .. import _base
 from . import util
 if 0:
     from qshot.sql.model import EntityBase
 
-def update(changes): # type: list
+def update(changes):
+    # type: (list) -> dict
     """
     Update the specified entities with the supplied data.
 
@@ -37,7 +39,7 @@ def update(changes): # type: list
 
     result = []
     for entity_type, entries in by_type.items():
-        records = qshot.api.resolve(entity_type, entries) # type: list[EntityBase] | EntityBase | None
+        records = _base.resolve(entity_type, entries) # type: list[EntityBase] | EntityBase | None
         entries_by_id = {x['id']: x for x in entries}
 
         for record in records: # type: ignore

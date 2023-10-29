@@ -566,7 +566,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 
 	# Project specific hack to make this work on Solan 3
 	if parent.projectname=='solan3':
-		import qshot.api.task as api_task
+		from . import task as api_task
 		for step in ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise',
 		             'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim', 'comp', 'textless'):
 			for child in children:

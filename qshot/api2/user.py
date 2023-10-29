@@ -134,7 +134,7 @@ def _commit_user(record):
 
 	# Clear various caches, so that the new user is included next time the cache is used
 	import qshot.entities.user.find as usrfind
-	import qshot.api.cache as cache
+	from . import cache
 	usrfind.CachedQueries().clear()
 	cache.GigaCache.clear('User')
 
@@ -179,7 +179,7 @@ def resolve_username(name, userlist=None, resolve_order=None):
 	elif not resolve_order:
 		resolve_order = USERNAME_RESOLVE_ORDER
 	if not userlist:
-		from qshot.api.find import _fnd
+		from . import _fnd
 		cond = {
 		    'operator': 'any',
 		    'conditions': [[x, 'contains', name] for x in resolve_order]}
@@ -231,7 +231,7 @@ def _resolve_username_test():
 	global _RESOLVE_USERNAME_DEBUG
 	_RESOLVE_USERNAME_DEBUG = True
 
-	from qshot.api.find import _fnd
+	from .find import _fnd
 	userlist = _fnd('User')
 	debug = {}
 	result1 = []
@@ -261,7 +261,7 @@ def _resolve_username_test():
 											 u'Simon Dahle Nyhus',
 											 u'Simon Dahle Nyhus']
 
-	from qshot.api._base import resolve_user
+	from ._base import resolve_user
 	_RESOLVE_USERNAME_DEBUG = False
 
 	result2 = []

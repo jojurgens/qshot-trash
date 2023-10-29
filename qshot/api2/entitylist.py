@@ -25,8 +25,8 @@ RELX = qshot.RELX # backwards compatibility stupidity
 class ProjectEntity(_entities.ProjectEntity):
 	def __init__(self, data):
 		super(ProjectEntity, self).__init__(data)
-		import qshot.api.project
-		self.project_properties = qshot.api.project.ProjectProperties(data['properties'])
+		from . import project as api_project
+		self.project_properties = api_project.ProjectProperties(data['properties'])
 
 	def get_steps(self, entity_type, playable_only=False):
 		"""

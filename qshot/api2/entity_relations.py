@@ -24,7 +24,7 @@ if _qshot.TYPE_CHECKING: # pragma: no cover
 class FetchOneToMany(object):
 	"""
     Fetch data from a one-to-many relationship between two entities.
-    It is used internaly by qshot.api.
+    It is used internally by qshot.api.
 
     For example, if we access the ``shots`` propertry on a ``Sequence``
     entity, this automatically runs this class, fetches all shots linked to
@@ -289,8 +289,8 @@ class FetchManyToMany(object):
 		this_ids = list(this_by_id.keys()) # fuck you Python 3
 
 		if not this_ids:
-			import qshot.api as api
-			entitylist_class, entity_class = api.ENTITY_CLASSES[other_type]
+			from . import entitylist
+			entitylist_class, entity_class = entitylist.ENTITY_CLASSES[other_type]
 			return entitylist_class(empty=True)
 
 		#----------------------- GET LINKED ENTITIES ---------------------------
@@ -695,7 +695,7 @@ class EntityListRelations(_Base):
 
 
 def _get_fetch_method(this_type, is_list, col, filters=None):
-	from qshot.api._entities import generate
+	from ._entities import generate
 	schema = _SCHEMA[this_type][col]
 	rel = schema['relationship']
 	pjoin_this_table, pjoin_this_column   = rel['primaryjoin'][0]
@@ -824,8 +824,7 @@ class TaskMixin(object):
 		"""Pretty sure this is totally redundant. Will deprecate this, but
 		keeping it for a while since having an alternative way of fetching stuff
 		is useful when unittesting"""
-		from qshot import api # avoid circular imports
-		from qshot.api import _base
+		from . import entitylist
 		import qshot.gui.readers.task as taskread
 
 		# todo, real filters! - maint.task_set_thumbnail_shot() needs better task fetching
@@ -845,7 +844,7 @@ class TaskMixin(object):
 												 columns = columns,
 												 caller = '_TaskMixin.fetch_tasks',
 												 _return_locals = True)
-		all_tasks = api.TaskList()
+		all_tasks = entitylist.TaskList()
 		if taskresult:
 			all_tasks._dicts_to_entities(taskresult['data'])
 
@@ -871,7 +870,7 @@ class TaskMixin(object):
 							   children       = all_tasks,#taskresult['data'],
 							   attr_on_child  = enttype,
 							   match_on       = enttype+'_id',
-							   list_class     = api.TaskList) # $list_class
+							   list_class     = entitylist.TaskList) # $list_class
 		if print_: # pragma: no cover
 			print('    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3)))
 			print('    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3))

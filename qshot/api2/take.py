@@ -70,11 +70,11 @@ def create_take(project, code, slate, shots, layer, takenum,
 	update_take(take, commit=False, **kwargs)
 
 	if slate:
-		import qshot.api.slate
+		from . import slate as api_slate
 		slate = base.resolve('Slate', slate)
 		slate._API_UPDATE_SLATE = True
 		slate.takes.append(take)
-		qshot.api.slate._set_name_and_count_columns(slate, 'takes', commit=False)
+		api_slate._set_name_and_count_columns(slate, 'takes', commit=False)
 		del slate._API_UPDATE_SLATE
 
 	if commit:

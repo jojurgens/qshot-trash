@@ -67,8 +67,8 @@ def do_custom_search(table, condition):
 	else: # pragma: no cover
 		##raise DeprecationWarning('Old Qube resolve')
 		##return do_condition(m.Renderjob, condition, None)
-		from qshot.api.find import _fnd
-		from qshot.api.db import execute
+		from .find import _fnd
+		from .db import execute
 		renderquery = _fnd('Renderjob', condition)
 		querystr = renderquery._queryset.format_query()
 		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]

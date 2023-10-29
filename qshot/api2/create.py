@@ -3,7 +3,6 @@ import qshot
 import qshot.constants as c
 import qshot.sql.model as m
 import qshot.lib.helpers as h
-import qshot.api2.project
 
 from .project  import create_project  as _create_project # will be deprecated
 from .asset    import create_asset    as _create_asset # will be deprecated
@@ -224,9 +223,3 @@ def _do_create_entity(entity_type, project, code, **kwargs):
 			record[col] = linked_entities
 
 	return record # type: m.EntityBase
-
-if 0:
-	from qshot.api2.project import create
-	create(
-		des
-	)

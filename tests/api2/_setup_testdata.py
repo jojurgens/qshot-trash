@@ -352,7 +352,7 @@ class LotsOfTasks(object):
 		return assets
 
 	def setup_tasks(self, project, users, seqs, shots, assets):
-		from qshot.api import _create_task as create
+		from qshot.api2 import _create_task as create
 		tasks = {
 	            's1_anim':     create(shots['s1'],    step='anim',    status='rej',  artist=users['frank'], start_date='2016-12-22', due_date='2016-12-29', commit=False),
 	            's1_light':    create(shots['s1'],    step='light',   status='ip',   artist=users['billy'], start_date='2016-12-29', due_date='2014-06-01', commit=False),

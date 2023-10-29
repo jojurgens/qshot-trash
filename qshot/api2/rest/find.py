@@ -4,7 +4,7 @@ import time, datetime as dt
 from qshot.qsix import reload
 
 if __name__=='__main__':
-    import qshot.api2.rest as this# <- this file
+    import qshot.api2.rest as this # <- this file
     fekk = this.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
@@ -24,7 +24,7 @@ if 0:
 
 
 def find_user(name):
-    from qshot.api import resolve_user
+    from ..._base import resolve_user
     record = resolve_user(name)  # type: qshot.sql.model.User
     data = record.extract()
 
@@ -105,7 +105,7 @@ def baked_query(args):
     return util.prepare_results(data, debug=debug)
 
 def get_user_software(user_id):
-    from qshot.api.software import get_user_software
+    from ..software import get_user_software
     data = get_user_software(user_id)
     return util.prepare_results(data)
 
