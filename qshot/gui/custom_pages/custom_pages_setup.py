@@ -88,13 +88,8 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(
 		    self, '    Nfi Accounts',
 		    lambda: self._setPageHack('TaskGroupDefault', None),
-		    qicons.launcher.clock.QIcon)
-
-		# unused tidsbaken table/page 
-		# qth.makeAction(self, '    TidsBanken',
-		#    lambda: self._setPageHack('TidsBanken', None),
-		#    qicons.launcher.clock.QIcon
-		# )
+		    qicons.launcher.clock.QIcon
+		)
 
 	def _addQProjectPages(self):
 		self.addSeparator()
@@ -110,17 +105,22 @@ class CustomPagesMenu(QtGui.QMenu):
 			    )
 		self.addSeparator()
 
-
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
-		from  qshot.gui import main_pages
-		if pageType not in main_pages.PageManager.pages['standalone_pages'] \
-		   and project and project['code'] not in ('qvisten_assets', 'all_versions'):
+		window = qshot.get_app(self).window
+		if (
+			pageType not in window.pageManager.pages['standalone_pages']
+			and project
+			and project['code'] not in ('qvisten_assets', 'all_versions')
+		):
 			qshot.RAISE_HELL('Not a standalone page')
 			return
 
 		# Yeah, I know. Use signals for this
-		self._header._parent.setPage(pageType, project,
-		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')
+		self._header._parent.setPage(
+			pageType, project,
+			newStyleCustomPage2017 = newStyleCustomPage2017,
+			caller = 'PagesMenu'
+		)
 		self._header.pageLink_Pages.setChecked(True)
 
 

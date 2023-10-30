@@ -99,7 +99,7 @@ class MainWidget(_mainWidgetBase):
 	def __init__(self, parent, app):
 		# type: (QtGui.QWidget, QloadGuiApp)
 		super(MainWidget, self).__init__(parent)
-		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget') # type: QloadGuiApp
+		self.app = qshot.core.connect_app(self, app, 'MainWidget') # type: QloadGuiApp
 
 		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
 		#if settings.DEPR_OLD:

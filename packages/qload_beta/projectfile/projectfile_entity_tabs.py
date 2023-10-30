@@ -72,7 +72,7 @@ class LogTab(tabs.PagePanel):
 			def __init__(self, parent, APPX):
 				assert parent is not None
 				super(Menu, self).__init__(parent)
-				self.appx = qshot.core.connect_to_app2(self, APPX, 'LogTab/menu')
+				self.appx = qshot.core.connect_app(self, APPX, 'LogTab/menu')
 				qth.makeAction(self, 'Clear', self.clearLog)
 
 			def clearLog(self):
