@@ -3,12 +3,13 @@ from qshot.qsix import map2
 __all__ = ['Config2']
 
 import os, time
+import _qshot_bootstrap
 import qshot
 import qshot.sql.model as m
 import qshot.config as CONFIG
 from . import _base as api_base
-from . import db
 
+USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool
 
 class Config(object):
 	def __init__(self, ids=None):
@@ -17,7 +18,7 @@ class Config(object):
 		self.config = {}
 		self.qshot = {}
 
-		tm = time.time()
+		from . import db
 		result = db.execute_query("SELECT * FROM config WHERE retired=0",
 		                          query_name = 'q::api.config.Config #98788')
 		for res in result:

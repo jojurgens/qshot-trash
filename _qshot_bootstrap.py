@@ -252,8 +252,11 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument(
 			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
 		)
+		gr.add_argument(
+			'-api2', action='store_true', help='Use QShot 4 api'
+		)
 
-			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 	return parser
 
@@ -305,7 +308,10 @@ def simple_argparse(echo=False):
 def simple_argstring():
 	argstring = ''
 	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_print loglevel'.split(' '):
+	for flag in 'database testdb logging log_broadcast log_print api2'.split(' '):
+		if flag in args:
+			argstring += ' -%s' % flag
+	for flag in ('loglevel',):
 		if flag in args:
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring

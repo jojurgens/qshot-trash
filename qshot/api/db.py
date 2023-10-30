@@ -5,13 +5,13 @@ from qshot.qsix import map2
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import time
-##import datetime as dt
-##import warnings
 import MySQLdb
 
 import qshot
+from qshot.sql.session import SESSION
 _dbconfig = qshot.database_config()
 from .update import *
+from . import config
 
 import qshot.core._timing as _timing
 from qshot import loggers
@@ -72,6 +72,11 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		self.connection = connection
 
 	def execute(self, query='', query_name='', **kwargs):
+		if config.USE_API2:
+			ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
+			import qshot.api2.db
+			return qshot.api2.db.execute_query(query, query_name, **kwargs)
+
 		tm = time.time()
 		querystring = self._compile_sqlalchemy_query(query)
 
@@ -170,6 +175,7 @@ def execute_query(statement,
             print_query = False,
             print_timing = False,
             scoped_session = None,
+			use_api2 = None,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
 
@@ -179,17 +185,22 @@ def execute_query(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	 """
+	if use_api2 or (use_api2 is not False and config.USE_API2):
+		ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
+		import qshot.api2.db
+		return qshot.api2.db.execute_query(**ARGS)
+
 	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	#if scoped_session:
 	#	qshot.RAISE_HELL('scoped_session')
+	import qshot
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if _dbconfig.sqlite:
-			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
 			#print(str(SESSION).split(' ')[-1][:-1], x)
 			timing['execute'] = time.time() - tm

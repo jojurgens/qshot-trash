@@ -85,11 +85,11 @@ def __test_find(cuts):
 	assert find1[1]['edit_in'] == 19906
 	assert find1[2]['edit_in'] == 19952
 
-	find2 = cuts.find(19791, 19959)
-	assert [f['edit_in'] for f in find2] == [19791]
+	findcuts2 = cuts.find(19791, 19959)
+	assert [f['edit_in'] for f in findcuts2] == [19791]
 
-	find3 = cuts.find(19791, 20045)
-	assert [f['edit_in'] for f in find3] == [19791, 19906, 19952]
+	findcuts3 = cuts.find(19791, 20045)
+	assert [f['edit_in'] for f in findcuts3] == [19791, 19906, 19952]
 
 	find_on = cuts.find_on(19909)
 	assert [f['edit_in'] for f in find_on] == [19791, 19906]

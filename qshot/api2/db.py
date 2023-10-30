@@ -13,9 +13,9 @@ if qshot._POSTGRES:
 _dbconfig = qshot.database_config()
 from .update import *
 import qshot.sql.helpers as sqh
-import qshot._timing as _timing
+import qshot.core._timing as _timing
 from qshot import loggers
-LOG = loggers.getLogger('qshot.api.db')
+LOG = loggers.getLogger('qshot.api2.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
 	qshot.RAISE_HELL('db.select')

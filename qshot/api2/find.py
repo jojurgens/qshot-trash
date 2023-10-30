@@ -54,6 +54,9 @@ def _gui_find_one(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
 
+def find2(*args, **kwargs):
+	return find(*args, **kwargs)
+
 def find(entity_type,
          magic         = None,
          fancyfilters  = None,

@@ -18,6 +18,7 @@ import qshot.sql.model as m
 from ._all import REFACTOR
 from . import query as _api_query
 from . import cache as api_cache
+from . import config
 
 _log = _loggers.getLogger(__name__)
 NULL = _qshot.NULL
@@ -64,6 +65,7 @@ def _fnd(entity_type,
          map_entity     = None,
          include_retired= False,
          add_custom_columns = False,
+         use_api2       = None,
          **kwargs
          ):
 	# type: (Any) -> entitylist.EntityList
@@ -116,6 +118,17 @@ def _fnd(entity_type,
     Returns:
     A list of records matching the search criteria.
     """ # ai doc
+	if use_api2 or (use_api2 is not False and config.USE_API2):
+		api2_strip_args = (
+			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',
+			'joinedload', 'extract_thumbnails', 'column_names', 'api2_strip_args'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		ARGS.update({k: v for k, v in kwargs.items() if k not in api2_strip_args})
+		#ARGS['map_entity'] = False
+		from qshot.api2.find import find2
+		return find2(**ARGS)
+
 	_loggers.maybeLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
@@ -222,7 +235,7 @@ def _fnd(entity_type,
 
 	ARGS = {}
 	for k, v in initial_args.items():
-		if k in ('entity_type', 'kwargs'):
+		if k in ('entity_type', 'kwargs', 'use_api2'):
 			continue
 		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue
