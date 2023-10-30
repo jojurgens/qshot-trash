@@ -9,7 +9,9 @@
 from __future__ import print_function, absolute_import
 import six
 
-import os, sys, time
+import sys
+import subprocess
+
 import qshot
 from qshot import Path, api
 from qshot import loggers
@@ -184,9 +186,6 @@ def taskMenu_assetFileFolderCommands(view, menu):
 		else:
 			files_missing.append(p)
 
-	##print('\n' + step)
-	##print('\n'.join(files_missing))
-
 	def EXECUTE(func, *args, **kwargs):
 		func(*args, **kwargs)
 		LOG.debug(str(func).split(' ')[1])
@@ -205,15 +204,13 @@ def taskMenu_assetFileFolderCommands(view, menu):
 		enabled = len(asset_stepdirs_exist) > 0
 		) # Will be wrongness if texture exists and not model, when right clicking model
 
-	##	# FixMe: parent is actually TaskSummaryMenu, which may be destroyed while
-	##	# the create action is showing dialogs to user, so we need to parent dialogs
-	##	# somewhere else
-	window = qshot.get_app(view).window
 	qth.makeAction(
 		menu, 'Create Files && Folders',
 		lambda *x: EXECUTE(
-			batch_create_asset_step_files, parent=window, rows=menu.selected
-			),
+			batch_create_asset_step_files,
+			parent = qshot.get_app(view).window,
+			rows = menu.selected
+		),
 		icon = qicons.filetypes.folder,
 		tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
 		enabled = len(files_missing) > 0
@@ -225,6 +222,11 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
 	"""
+	if rows[0].sourcedata['projectname']=='fullgass':
+		# Dirty hack, fix later
+		from . import show_qsd_create_files_dialog as blargg
+		blargg.create_qsd_shit([row.sourcedata for row in rows])
+		return
 	assert isinstance(parent, QtGui.QWidget)
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
@@ -264,6 +266,28 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	)
 	parent.setCursor(Qt.ArrowCursor)
 	return result
+
+def show_qsd_create_dialog(entities):
+	projectname = entities[0]['project']['code']
+	qshot.core.support.Environment.get('houdini', projectname)
+
+	for asset in entities:
+		qsd_gui = r'S:\pipeline\qscripts\qsd\qsd-dev\qsd\builders\asset\show_gui.py'
+		flags = []
+		for flag, arg in (
+			('projectname', asset['project']['code']),
+			('projectdir',  asset['project']['path_root']),
+			('asset_name',  asset['code']),
+			('asset_type',  asset['type']),
+			('asset_subtype',  asset['subtype'] or '""'),
+		    ):
+			flags.append('-%s %s' % (flag, arg))
+
+		command = r'"C:\Python37\python.exe" %s %s' % (qsd_gui, ' '.join(flags))
+		print(command)
+		subprocess.Popen(command)
+
+	qshot.core.support.Environment.restore()
 
 
 def _validate_create_stepfiles(asset, step):  # migrate to asset_commands
