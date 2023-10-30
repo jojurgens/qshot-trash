@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.13.0-beta1b'
+__version__ = '3.13.0-beta2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -61,7 +61,9 @@ SESSION_NAME = '%s_%s_%s' % (
 
 HOSTNAME = socket.gethostname().lower()
 MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or 'mac' in __file__
+LINUX = sys.platform=='linux'
+FAKE_MAC = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
+FAKE_LINUX = LINUX or ' -linux ' in sys.argv
 
 # ======================================================================================
 
@@ -302,6 +304,14 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument(
 			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
 		)
+		gr.add_argument(
+			'-mac', action='store_true',
+			help=("Pretend that Qshot is running on Mac, even when it's not")
+		)
+		gr.add_argument(
+			'-linux', action='store_true',
+			help=("Pretend that Qshot is running on Linux, even when it's not")
+		)
 
 			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
@@ -416,6 +426,9 @@ def _evil_yaml_hack():
 	try:
 		import yaml # type: ignore
 	except:
+		if MAC or FAKE_MAC:
+			sys.path.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor') # fuckit
+			import yaml
 		if sys.version_info.major==3:
 			# Evil hacking - having problems with loading correct version of yaml
 			# in py3 vs py2. Will deal with this later

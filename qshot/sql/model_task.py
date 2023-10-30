@@ -516,8 +516,11 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	taskgroup_id = task_id = user_id = 0
 
 	def __repr__(self, columns=None):
-		text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
-		return _b._encode_str(text)
+		if self.id:
+			text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
+			return _b._encode_str(text)
+		else:
+			return super(TaskWork, self).__repr__()
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):

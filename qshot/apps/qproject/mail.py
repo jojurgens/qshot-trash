@@ -6,7 +6,7 @@ from qshot.config.projects import project_departments
 
 
 class ProjectMail(object):
-	default_recipients = 'jo@qvisten.no;  raymond.kreppene@qvisten.no; qshotmail@gmail.com;'
+	default_recipients = 'jo@qvisten.no; raymond.kreppene@qvisten.no; qshotmail@gmail.com;'
 
 	shitBalls = {
 		'24/7': {
@@ -18,7 +18,7 @@ class ProjectMail(object):
 			)
 		},
 		'it': {
-			'recipients': 'it@qvisten.no',
+			'recipients': 'support@qvisten.no',
 			'cc': default_recipients,
 			'shit_to_do': ''
 		},
@@ -71,6 +71,9 @@ class ProjectMail(object):
 	def get_data(self, what, subject='', recipients='', cc='',
 				 sender_name='', shit_to_do='', text=''):
 		defaults = self.shitBalls[what]
+		projectdata = (
+			self.project if isinstance(self.project, dict) else self.project.__dict__
+		)
 
 		text = text or self.main_body
 		if what=='it':
@@ -83,23 +86,28 @@ class ProjectMail(object):
 		     x['label'] for x in project_departments()
 		     if x['value']==self.project.get('department')
 		    ]
+
 		text = text.format(
 			shit_to_do = shit_to_do or defaults['shit_to_do'].format(**self.project),
 			department_name = department_name[0] if department_name else '',
 			sender_name = sender_name or qshot.LoggedInUser.data['name'],
 			**self.project
 		)
-		data = {
+
+		cc = cc or defaults['cc']
+		if qshot.LoggedInUser.data['email'] not in cc:
+			cc = (cc.strip() + '; ' + qshot.LoggedInUser.data['email']).replace(';;', ';')
+		maildata = {
 		    'subject':     subject or u'New project: {name}'.format(**self.project),
 		    'recipients':  recipients or defaults['recipients'],
-		    'cc':          cc or defaults['cc'],
+		    'cc':          cc,
 			'project':     self.project
 		}
-		data['body'] = '<p>%s</p>' % text.format(
+		maildata['body'] = '<p>%s</p>' % text.format(
 			shit_to_do=shit_to_do or defaults['shit_to_do'],
-			**data
+			**projectdata
 		)
-		return data
+		return maildata
 
 	def send(self,  subject, recipients, cc='', message_html='', message_text=''):
 		#import qshot.api.mail as elektronisk_brev

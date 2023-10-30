@@ -3,6 +3,7 @@ import os, sys, time
 import warnings
 
 import qshot.core
+import qshot.config
 import qshot.core.gui
 import qshot.core.application2
 import qshot as _qshot
@@ -275,12 +276,12 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	                                     'layout': (2,2),
 	                                 }}}
 	    }
-	if qshot.DEBUGMODE:
-		[
-			_preference_defaults['playPrefs'].pop(k, None)  for k in (
-				'filter_steps', 'filter_step_groups'
-			)
-		]
+if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
+	[
+	QshotPreferences._preference_defaults['playPrefs'].pop(k, None)  for k in (
+			'filter_steps', 'filter_step_groups'
+		)
+	]
 
 QshotApp._cls_preferences = QshotPreferences
 
