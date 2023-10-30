@@ -3,9 +3,19 @@
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, long
-from qshot.qsix import map2
+from qshot.qsix import basestring, long, map2
 
+if __name__=='__main__':
+	if 'api2' in __file__:
+		import qshot.api2.cache as this
+	else:
+		import qshot.api.cache as this
+	this._test1()
+	this._test_thread()
+	this._test2()
+	import sys
+	sys.exit(1)
+		
 __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
@@ -831,8 +841,9 @@ class GigaCache(object):
 
 
 def _test1():
-	p = ProjectCache()
-	from qshot.api2 import _fnd
+	from .find import _fnd
+	
+	p = ProjectCache()	
 	active_projects = _fnd('Project', status='Active')
 	for prj in active_projects:
 		assert prj.code in p.projects

@@ -140,7 +140,7 @@ Operators._operators = [getattr(Operators, _x)
 
 
 
-_UGLY_FIND_DEBUG = False
+_UGLY_FIND_DEBUG = True
 
 class _REFACTOR: # 3.5filters
 	die_on_map_entity = False

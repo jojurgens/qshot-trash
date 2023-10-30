@@ -1,7 +1,12 @@
 from __future__ import absolute_import
 import datetime as dt
+
+if 'api2' in __file_:
+    from qshot.api2 import resolve_user
+else:
+    from qshot.api import resolve_user
+    
 from qshot.apps.qclock import app, api
-from .._base import resolve_user
 
 
 

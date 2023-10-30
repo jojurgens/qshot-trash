@@ -5,13 +5,16 @@ from sqlalchemy.orm import class_mapper
 
 import qshot as _qshot
 from qshot.qsix import map2
-RELX = ''
+if 'api2' in __file__:
+	RELX = ''
+else:
+	RELX = _qshot.RELX
 RELX2 = ''
 from qshot import constants as c
 from qshot.sql import model as m
 from qshot.sql.config import TABLES_JOIN as _TABLES_JOIN
 from qshot.sql.schema import SCHEMA as _SCHEMA
-from ._base import Operators as op, _REFACTOR
+from ._base import Operators as op
 from . import cache
 from .find import _fnd, find_one as _find_one
 from . import db as _db

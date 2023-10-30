@@ -28,7 +28,7 @@ ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
 	op.ALL, op.ANY, op.IS, op.IS_NOT, op.CONDITIONS, op.FILTER_OPERATOR
 )
 
-import qshot.loggers2 as loggers
+import qshot.loggers as loggers
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:

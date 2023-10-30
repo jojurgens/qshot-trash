@@ -335,6 +335,9 @@ def global_argparse(groups='all', name='', experimental=False, allow_abbrev=Fals
 			)
 		)
 		gr.add_argument(
+			'-api2', action='store_true', help='Use QShot 4 api'
+		)
+		gr.add_argument(
 			'-coverage_path', default='', help='Where to save coverage.'
 		)
 
@@ -400,7 +403,7 @@ def simple_argparse(echo=False):
 def simple_argstring():
 	argstring = ''
 	args = simple_argparse()
-	for flag in 'database testdb logging log_broadcast log_prints loglevel'.split(' '):
+	for flag in 'database testdb logging log_broadcast log_prints loglevel api2'.split(' '):
 		if flag in args:
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring

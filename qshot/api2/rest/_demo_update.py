@@ -6,7 +6,10 @@ os.environ['QSHOT_TEST_DB'] = '1'
 
 if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
-	from qshot.api2.rest import update, util
+	if 'api2' in __file__:
+		from qshot.api.rest import update, util
+	else:
+		from qshot.api.rest import update, util
 
 	CHANGES = [
 		{"entity_type": "Asset", "id": 12888, "description": str(uuid.uuid1())},

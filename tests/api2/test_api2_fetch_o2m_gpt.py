@@ -1,5 +1,12 @@
+import os, sys
 import unittest
 from unittest.mock import patch, Mock
+
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
+
 from qshot.api2.entity_relations import FetchOneToMany
 
 
@@ -38,7 +45,7 @@ class TestFetchOneToMany2(unittest.TestCase):
 		"""
 		# Setup
 		with patch('qshot.sql.util.introspect.is_one_to_many', return_value=True), \
-             patch('your_module._fnd', return_value=[]):  # Mock the required functions
+             patch('qshot.api2.entity_relations._fnd', return_value=[]):  # Mock the required functions
 
 			# Act
 			custom_column = 'custom_column'

@@ -54,6 +54,10 @@ def _gui_find_one(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _gui_find_one(map_entity=False, *args, **kwargs)
 
+def find2(*args, **kwargs):
+	# Same as find(), this is just to differentiate specific api2 usage
+	return find(*args, **kwargs)
+
 def find(entity_type,
          magic         = None,
          fancyfilters  = None,
@@ -123,7 +127,29 @@ def find(entity_type,
 	    Used for debugging purposes.
     map_entity (bool):
 	    Blablabla
-    """ # ai doc
+
+    Returns:
+    A list-like `EntityList` object (`ShotList`,  `AssetList`, etc) containing records
+	matching the search criteria. If `map_emntity` is True, these are `Entity` instances,
+	otherwise, they're dicts.
+    """
+	#
+	"""
+	if (
+		qshot.__version__.startswith('3')
+		and 'api2' not in __file__
+		and (use_api2 or (use_api2 is not False and config.USE_API2))
+		):
+		api2_strip_args = (
+			'include_ids', 'custom_filters', 'precommit', 'kwargs', 'use_api2',
+			'joinedload', 'extract_thumbnails', 'column_names', 'api2_strip_args'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		ARGS.update({k: v for k, v in kwargs.items() if k not in api2_strip_args})
+		#ARGS['map_entity'] = False
+		from qshot.api2.find import find2
+		return find2(**ARGS)
+	"""
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')
 
@@ -131,12 +157,9 @@ def find(entity_type,
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)
-
+	#if columns:
+	#	_qshot.RAISE_HELL('qq_columns, not columns')
 	columns = kwargs.pop('qq_columns', columns)
-	#if kwargs.pop('wing', False):
-	#	from qshot import wing
-	#	wing(ignore_errors=False, quiet=False)
-	#	del wing
 
 	if _UGLY_FIND_DEBUG: # 3.5filters
 		# A lot of ugly debug code, that will eventually be removed. This is mainly
@@ -164,7 +187,7 @@ def find(entity_type,
 	# subclasses, but when running in gui, we normally don't do this. Here's and
 	# ugly debug function that ensures this is done correctly.
 	if _UGLY_FIND_DEBUG:
-		map_entity = _query_debug.find__check_map_entity(map_entity, entity_type)
+		map_entity = _query_debug.find__check_map_entity(map_entity, entity_type, query_name)
 
 	table = _m.TABLES[entity_type]
 	timing = [] if timing is None else timing
@@ -236,14 +259,26 @@ def find(entity_type,
 					conditions,
 				]}
 
+	# ..................................................................................
+	# Comstruct dict of args that will be passed to QuerySet. No, wait, that's QUERY_ARGS
+	# Which is what?
+	"""
+	initial_args = {
+		k: v for k, v in locals().copy().items()
+		if k not in (
+			'k', 'tm', 'timing', 'kwargs', 'entity_type', 'QUERY_ARGS', 'project'
+		)
+	}
+	"""
 	initial_args = locals().copy()
 	initial_args = _query_debug.find__sanitize_find_arguments(initial_args)
 
 	if entity_type not in _m.TABLES:
 		raise _qshot.exc.SchemaError('Unknown entity/table type: %s' % entity_type)
+
 	ARGS = {}
 	for k, v in initial_args.items():
-		if k in ('entity_type', 'kwargs', 'QUERY_ARGS', 'project'):
+		if k in ('entity_type', 'kwargs', 'QUERY_ARGS', 'project', 'timing', 'k', 'v'):
 			continue
 		elif v == _NULL:
 			# qshot._NULL really means None. When filtering by ''/_NULL in db, we use None. Confused?

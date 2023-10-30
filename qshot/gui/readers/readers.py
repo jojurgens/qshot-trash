@@ -110,7 +110,7 @@ if 1:
 		# PROJECT
 		elif entity_type=='Project':
 			from qshot.entities.project.find import find_project
-			result = find_project(filters, query_name=query_name, map_entity=True)
+			result = find_project(filters, query_name=query_name, map_entity=False) # map_entity used to be true here, let's see how it goes... 2023-11
 
 		# TASK
 		elif entity_type=='Task':

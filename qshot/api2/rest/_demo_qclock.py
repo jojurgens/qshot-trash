@@ -7,7 +7,11 @@ os.environ['QSHOT_TESTDB'] = '1'
 
 if __name__=='__main__': # Python 3 can go to Hell
 	import pprint, sys
-	from qshot.api2.rest import qclock, create
+	if 'api2' in __file__:
+		from qshot.api2.rest import qclock, create
+	else:
+		from qshot.api.rest import qclock, create
+		
 	qclock.get_week('jo.jurgens', -1, True)
 
 	PROJECT_ARGS = {

@@ -59,7 +59,7 @@ for entry in args['fancyfilters']:
 	args['fancyfilters'] = filtered_filters
 """
 
-def find__check_map_entity(map_entity, entity_type): # 2019
+def find__check_map_entity(map_entity, entity_type, query_name): # 2019
 	if map_entity==qshot.constants.DONT_MAP_ENTITY:
 		# This should always be False when call originates from gui
 		map_entity = False
@@ -67,18 +67,17 @@ def find__check_map_entity(map_entity, entity_type): # 2019
 		map_entity = True
 
 	if (map_entity and getattr(qshot, '_RUNNING_GUI', None)
-	    and not getattr(qshot, '_RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK', None)):
+	    and not getattr(qshot, '_RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK', None)
+		and query_name not in (
+			'ProjectCache2._fetch', 'get_taskgroups_with_filters', 'fetch_taskworks_pivot',
+			'fetch_raw_taskworks'
+			)):
 		qshot.RAISE_HELL('map_entity is True, but running gui')
 
 	return map_entity
 
 def find__ugly_debug(**kwargs): # 3.5filters
 	# Enable this when debugging gui:
-	gui_query = kwargs.pop('gui_query', None)
-	if not gui_query and getattr(qshot, '_RUNNING_GUI', None):
-		if kwargs['map_entity'] not in (False, qshot.constants.DONT_MAP_ENTITY):
-			qshot.RAISE_HELL('should have been gui query')
-
 	# Deprecating a whole lot of arguments to this function. Just need to wait a while
 	for x in ('asset', 'shot', 'sequences',
 	          'retired', 'linked','column_names'):
@@ -88,8 +87,8 @@ def find__ugly_debug(**kwargs): # 3.5filters
 	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
 	for v in kwargs.values():
 		if ('BinaryExpression' in str(type(v)) or 'BooleanClauseList' in str(type(v))):
-			raise qshot.exc.ArgumentError('SqlAlchemy expresions must be passed in list,'
-			                              ' not as positional arguments')
+			raise qshot.exc.ArgumentError(
+				'SqlAlchemy expresions must be passed in list, not as positional arguments')
 
 def find__sanitize_find_arguments(args):
 	"""

@@ -1,13 +1,17 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 import os,sys, time
+
+sys.path.insert(0, os.path.dirname(__file__))
+import _setup_testdata, _bootstrap
+_bootstrap.unittesting_bootstrap()
+sys.path.pop(0)
+
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 SESSION = {}
 SQLITE = True
-if SQLITE:
-	os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest
 import qshot.constants as c

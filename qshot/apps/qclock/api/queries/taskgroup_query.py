@@ -50,7 +50,7 @@ def get_taskgroups_with_filters(filters):
 	``get_taskgroups()`` with added ability to use qshot.api filters.
 	"""
 	from qshot.api import find
-	query = find('TaskGroup', filters)
+	query = find('TaskGroup', filters, query_name='get_taskgroups_with_filters')
 	where = query._queryset.format_query().split('WHERE ')[1]
 	where = where.replace('`TaskGroup`', 'tg')
 	combined_query = TASKGROUP_QUERY2 + ' WHERE ' + where
