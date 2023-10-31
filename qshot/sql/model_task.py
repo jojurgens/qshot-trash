@@ -534,7 +534,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
-	_disable_tb_sync = True
+	_disable_tb_sync = False
 	def _add_sync_records(self, column, value):
 		if self._disable_tb_sync:
 			return
