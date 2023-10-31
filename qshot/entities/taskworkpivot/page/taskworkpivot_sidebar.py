@@ -32,7 +32,7 @@ class SideBar(sidebar.SideBar):
 		bx18['projectname'] = {
 		    'boxClass': taskgroup_sidebar.ProkofievBox,
 		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: self._getProjects(),
+##			'dataGetter': lambda **xx: self._getProjects(),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -98,12 +98,12 @@ class SideBar(sidebar.SideBar):
 		)
 		return [x['taskgroup_name'] for x in foo]
 
-	def _getProjects(self):
-		projects = api.execute_query(
-			'SELECT projectname FROM TaskWork'
-			' WHERE retired=0'
-		)
-		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
+##	def _getProjects(self):
+##		projects = api.execute_query(
+##			'SELECT projectname FROM TaskWork'
+##			' WHERE retired=0'
+##		)
+##		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)

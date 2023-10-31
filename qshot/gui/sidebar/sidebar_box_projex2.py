@@ -90,18 +90,19 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			self.listWidget.setMinimumHeight(height)
 			self.listWidget.setMaximumHeight(height)
 
-	def populate(self, values=None, dataGetter=None, **kwargs):
+	def populate(self, values=None, dataGetter=None, groupBy='', **kwargs):
 		values = values or []
 		if not values:
 			if dataGetter:
 				values = dataGetter(**kwargs)
 			elif self.dataGetter:
 				values = self.dataGetter(**kwargs)
-		self.listWidget._populateXListFilterWidget(values)
+		self.listWidget._populateXListFilterWidget2(values, groupBy=groupBy)
 
 	_populateXListFilterBox = lambda slf, *x, **xx: slf.populate(*x, **xx)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
+		# FixMe: Filter key, for eample user_id in qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 		selectedData = self.getGuiValues()
 		ids = [x['id'] for x in selectedData]
 		if ids:
@@ -175,6 +176,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 			if isinstance(entry, basestring):
 				selected2.append(entry)
 			else:
+				# fixme: Stupid to insist on code and id to be present
+				# Like with qshot.entities.taskwork.page.taskwork_sidebar.UserBox
 				selected2.append({
 				    'code': entry['code'],
 				    'id': entry.get('id'),
@@ -249,7 +252,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 				name = entry
 				iconpath = None
 			elif isinstance(entry, dict):
-				name = entry.get('name', entry['code'])
+				name = entry.get('name', entry.get('code', 'FUCKING ERROR'))
 				iconpath = entry.get('icon')
 			else:
 				name, iconpath = entry
@@ -300,7 +303,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 					self._rootItems[groupValue] = item
 				parent = self._rootItems[groupValue]
 			else:
-				parent = self.listWidget
+				parent = self
 
 			item = xtree.XTreeWidgetItem(parent)
 			item.setData(
@@ -308,7 +311,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget):
 			    )  # used when emitting selection
 			item.setData(0, Qt.DisplayRole, entry['name'])  # used for filtering text
 			item.setData(1, Qt.EditRole, entry['name'])  # used for filtering text
-			if entry['icon']:
+			if entry.get('icon'):
 				item.setIcon(0, entry['icon'])
 
 	def load(self, values):

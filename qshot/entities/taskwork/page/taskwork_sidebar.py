@@ -3,10 +3,13 @@ from qshot import odict, loggers, api
 from qshot.qt import QtGui
 from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
+import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
+import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
 import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
+import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 
 
 class SideBar(sidebar.SideBar):
@@ -18,30 +21,27 @@ class SideBar(sidebar.SideBar):
 
 
 		bx18['date'] = {
-		    'boxClass': TaskWorkDateBox,
+		    'boxClass': boxes.TaskWorkDateBox,
 		    'boxTitle': 'Date',
 		    'what': 'date'
 		}
-		bx18['username'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		bx18['user_id'] = {
+		    'boxClass': boxes.UserBox,
 		    'boxTitle': 'Users',
-			'dataGetter': lambda **xx: self._getUsers(),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
 
 		bx18['projectname'] = {
-		    'boxClass': taskgroup_sidebar.ProkofievBox,
+		    'boxClass': boxes.ProjectBox,
 		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: self._getProjects(),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
 
 		bx18['taskgroup_name'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxClass': boxes.TaskgGroupBox,
 		    'boxTitle': 'Activities',
-			'dataGetter': lambda **xx: self._getTaskgroupNames(),
 		    'boxSuper': 'ListFilterBox',
 			'height': 250
 		}
@@ -91,9 +91,6 @@ class SideBar(sidebar.SideBar):
 				steps.append(conf)
 		return steps
 
-	def _getUsers(self):
-		users = api.execute_query('SELECT username FROM TaskWork WHERE retired=0')
-		return sorted(set([x['username'] for x in users if x['username']]))
 
 	def _getDebug(self):
 		poofers = api.execute_query(
@@ -102,22 +99,27 @@ class SideBar(sidebar.SideBar):
 		)
 		return sorted(set([x['status'] for x in poofers]))
 
-	def _getTaskgroupNames(self):
-		from qshot.sql.helpers import _sq_exe
-		foo = _sq_exe(
-			'SELECT taskgroup_name FROM TaskWork'
-			' WHERE retired=0 AND taskgroup_name > ""'
-			' GROUP BY taskgroup_name'
-			' ORDER BY taskgroup_name'
-		)
-		return [x['taskgroup_name'] for x in foo]
+##	def _getTaskgroupNames(self):
+##		from qshot.sql.helpers import _sq_exe
+##		foo = _sq_exe(
+##			'SELECT taskgroup_name, taskwork_count, ended FROM TaskWork'
+##			' WHERE retired=0 AND taskgroup_name > ""'
+##			' GROUP BY taskgroup_name'
+##			' ORDER BY taskgroup_name'
+##		)
+##		groups = []
+##		for x in  foo:
+##			groups.append({
+##				'code':
+##			}
+##		return [x['taskgroup_name'] for x in foo]
 
-	def _getProjects(self):
-		projects = api.execute_query(
-			'SELECT projectname FROM TaskWork'
-			' WHERE retired=0'
-		)
-		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
+##	def _getProjects(self):
+##		projects = api.execute_query(
+##			'SELECT projectname FROM TaskWork'
+##			' WHERE retired=0'
+##		)
+##		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)
@@ -138,10 +140,3 @@ class SideBar(sidebar.SideBar):
 				{op.conditions: [['taskgroup_id', 'is', None]], op.operator: op.all_}
 			)
 		return cond
-
-
-class TaskWorkDateBox(sidebar_datebox2.DateBox2):
-	_filterColumn = 'date'
-	def buildBox(self):
-		super(TaskWorkDateBox, self).buildBox()
-		self.gui.w_before_after.setMaximumWidth(70)
