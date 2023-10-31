@@ -144,8 +144,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		        }
 			},
             ('username',           '',                      'str',      False,  {}),
+            ('total',             'Total\nHours',                 'str',      False,  {'align': 'right',
+																				 'textColor': Color2('lightblue')}),
             ('status',             'Sync Status',           'str',      True,   {'hidden': True}),
-            ('total',             'Total',                 'str',      False,  {'align': 'right',
+            ('total_days',             'Total\nDays',                 'str',      False,  {'align': 'right',
 																				 'textColor': Color2('lightblue')}),
             ( '1',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),
             ( '2',                 '',                      'str',      False,  {'align': 'right', 'columnGroup': 'Dates'}),

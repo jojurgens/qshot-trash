@@ -483,6 +483,9 @@ class Task(_b.EntityBase, DeclarativeBase,
 sqh.setup_one_to_many(TaskGroup, Task)
 
 
+
+_DISABLE_TB_SYNK = False #'dev' in __file__.lower()
+
 class TaskWork(_b.EntityBase, DeclarativeBase,
 			   _b.ProjectLink_mixin,
 			   _b.Thumbnail_mixin):
@@ -534,9 +537,8 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
-	_disable_tb_sync = False
 	def _add_sync_records(self, column, value):
-		if self._disable_tb_sync:
+		if _DISABLE_TB_SYNK:
 			return
 		tb = TidsBiffen(
 		    code = (u'{pname}/{code}/{uname}/{date}/hours'
