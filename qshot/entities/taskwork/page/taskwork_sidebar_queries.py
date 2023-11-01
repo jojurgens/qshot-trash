@@ -34,15 +34,15 @@ GROUP BY prj.id"""
 def fetch_users(active_only):
 	if active_only:
 		users = _sq_exe(
-			'SELECT id, shortname, shortname as code, shortname as name'
-			' FROM User'
-			' WHERE retired=0 AND active=1 AND shortname>'' ORDER BY shortname'
+			"SELECT id, shortname, shortname as code, shortname as name"
+			" FROM User"
+			" WHERE retired=0 AND active=1 AND shortname>''  ORDER BY shortname"
 		)
 	else:
 		users = _sq_exe(
-			'SELECT user_id AS id, username, username AS code, username as name'
-			' FROM TaskWork'
-			' WHERE retired=0 AND shortname>''  GROUP BY user_id ORDER BY username'
+			"SELECT user_id AS id, username, username AS code, username as name"
+			" FROM TaskWork"
+			" WHERE retired=0 AND shortname>''  GROUP BY user_id  ORDER BY username"
 		)
 	return users
 
@@ -80,9 +80,9 @@ SELECT
 		if key not in groups:
 			groups[key] = gr.copy()
 			groups[key]['id'] = []
-			groups[key]['groupColumn'] = '{category_number} {taskgroup_category}'.format(**gr)
+			groups[key]['groupColumn'] = u'{category_number} {taskgroup_category}'.format(**gr)
 			groups[key]['code'] = groups[key]['name'] = (
-				'{number}: {taskgroup_label}'.format(**gr)
+				u'{number}: {taskgroup_label}'.format(**gr)
 			)
 		groups[key]['id'].append(gr.pop('id'))
 	result = []

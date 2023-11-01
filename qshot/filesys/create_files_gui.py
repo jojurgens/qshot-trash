@@ -224,8 +224,7 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	"""
 	if rows[0].sourcedata['projectname']=='fullgass':
 		# Dirty hack, fix later
-		from . import show_qsd_create_files_dialog as blargg
-		blargg.create_qsd_shit([row.sourcedata for row in rows])
+		show_qsd_create_dialog([row.sourcedata for row in rows])
 		return
 	assert isinstance(parent, QtGui.QWidget)
 	if len(rows)>1:
@@ -283,7 +282,7 @@ def show_qsd_create_dialog(entities):
 		    ):
 			flags.append('-%s %s' % (flag, arg))
 
-		command = r'"C:\Python37\python.exe" %s %s' % (qsd_gui, ' '.join(flags))
+		command = r'"C:\Python37\pythonw.exe" %s %s' % (qsd_gui, ' '.join(flags))
 		print(command)
 		subprocess.Popen(command)
 
