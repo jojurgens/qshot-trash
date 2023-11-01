@@ -6,6 +6,8 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
+import qshot.entities.taskwork.page.taskwork_sidebar_boxes as taskwork_boxes
+
 
 
 class SideBar(sidebar.SideBar):
@@ -30,9 +32,9 @@ class SideBar(sidebar.SideBar):
 		}
 
 		bx18['projectname'] = {
-		    'boxClass': taskgroup_sidebar.ProkofievBox,
+		    'boxClass': taskwork_boxes.ProjectBox,
 		    'boxTitle': 'Project',
-			'dataGetter': lambda **xx: self._getProjects(),
+##			'dataGetter': lambda **xx: self._getProjects(),
 		    'boxSuper': 'ListFilterBox',
 			'height': 200
 		}
@@ -98,12 +100,12 @@ class SideBar(sidebar.SideBar):
 		)
 		return [x['taskgroup_name'] for x in foo]
 
-	def _getProjects(self):
-		projects = api.execute_query(
-			'SELECT projectname FROM TaskWork'
-			' WHERE retired=0'
-		)
-		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
+##	def _getProjects(self):
+##		projects = api.execute_query(
+##			'SELECT projectname FROM TaskWork'
+##			' WHERE retired=0'
+##		)
+##		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)

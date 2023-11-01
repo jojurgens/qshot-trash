@@ -7,6 +7,8 @@ import datetime as dt
 import six
 import json
 
+from ._deprecated import mega_gigaload
+
 _TM = time.time()
 
 
@@ -638,7 +640,6 @@ class QloadApi(object):
 
 			if settings.READER != 'very_new' or settings.READER_TEST:
 				# Use various deprecated read methods, testing only
-				from ._deprecated import mega_gigaload
 				files = mega_gigaload(data, filters, template)
 			else:
 				# The new funky way...

@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.4-beta3c'
+__version__ = '3.12.4-beta6'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -409,13 +409,21 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
 		]
 	else:
-		poopers = [
-			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-			r'C:\qvisten_pipeline\qshot\vendor',
-		]
+		if 'dev' in __file__.lower():
+			poopers = [
+				PACKAGE_ROOT,
+				PACKAGE_ROOT + r'\external',
+				PACKAGE_ROOT + r'\packages',
+				_DEPLOY_ROOT + r'\vendor',
+			]
+		else:
+			poopers = [
+				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
+				r'C:\qvisten_pipeline\qshot\vendor',
+			]
 	poopers.extend([
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',

@@ -105,9 +105,17 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		row['year'] = year
 		row['taskgroup_id'] = row['id']
 
+		days = row['total'] / 7.5
+		row['total_days'] = str(round(days, 1))
+		if row['total_days'].endswith('.0'):
+			row['total_days'] = row['total_days'].split('.')[0]
+		row['total_days'] += ' d'
+
 		row['total'] = str(round(row['total'], 1))
 		if row['total'].endswith('.0'):
 			row['total'] = row['total'].split('.')[0]
+		row['total'] += ' h'
+
 
 		for day in map(str, range(1, 32)):
 			if row[day]:

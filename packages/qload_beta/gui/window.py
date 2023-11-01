@@ -59,7 +59,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 		import qshot.gui.main_config as main_config
 		self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
 
-		self.app = qshot.core.connect_app(self, APPX, 'PublishedWindow') # type: QloadGuiApp
+		self.app = qshot.core.connect_app(self, APPX) # type: QloadGuiApp
 		APPX.window = self
 
 	# some silly debug, to ensure no other classes try to set context here:

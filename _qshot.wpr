@@ -5465,7 +5465,7 @@ proj.launch-config = {loc('../../QSCRIPTS/studio/studio-master/scripts/git_updat
         ('Shot',
          '')),
                       loc('qshot/sql/util/create_db.py'): ('project',
-        ('-database mysql://qshot_admin:Oksen-krysser-skia-910@10.1.0.42:3306/qshot4_dev',
+        ('',
          'launch-mOuYCIhRR3UYO2cF')),
                       loc('qshot/thumbnail/maintenance/sequence_thumbnails.py'): ('project',
         ('heltsuper',

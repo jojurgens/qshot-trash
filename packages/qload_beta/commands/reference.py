@@ -20,7 +20,7 @@ if c.MAYA:
 class ReferenceCommand(command_manager.Command):
 	_log = loggers.getLogger(__name__ + '.ReferenceCommand')
 
-	def execute(self, filepath, variation, options):
+	def execute(self, filepath, variation):
 		# def reference_file(self, filepath, variation, operation=c.REFERENCE_DEFAULT):
 		# _LOG.debug('reference_file')
 		if not self._operation:
@@ -48,30 +48,27 @@ class ReferenceCommand(command_manager.Command):
 			    variation.entity, variation.step, default_pubfile=True
 			)
 			if variation.pub_path != expected_path:
-				qshot.RAISE_HELL('variation.dev_path != expected_path')
+				qshot.RAISE_HELL('variant.pub_path != expected_path')
 			operation = c.REFERENCE_PUBFILE
 
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise core.FileMissingError(core._ERROR_MESSAGES['file_missing'] % filepath)
 
-		namespace = Path(filepath.stem)
 		if self._operation == c.REFERENCE_PUBFILE and filepath.ext2 == 'ma':
 			filepath = _ma_mb_hack(filepath)
 
-		if self._operation == c.REFERENCE_PUBFILE and '_rig' in filepath:
+		if operation==c.REFERENCE_PUBFILE and variation.step=='rig':
 			namespace = variation.entity['code']
-
-		print(
-		    "pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
-		    % (filepath, namespace)
-		)
+		else:
+			#namespace = '%s_%s' % (variation.assetname, variation.step)
+			namespace = filepath.stem
 
 		if c.MAYA or c.MOCK_MAYA:
 			if not c.MAYA:
 				Path(filepath).selectfile()
 			else:
-				qcm.createReference(str(filepath))
+				qcm.createReference(str(filepath), namespace)
 
 		if c.MAYA or c.MOCK_MAYA:
 			return True

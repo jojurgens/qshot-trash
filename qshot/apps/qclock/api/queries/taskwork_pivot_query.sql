@@ -43,6 +43,7 @@ SELECT /* hello 29272 */
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-31' THEN HOURS END), '') AS "31",
 
 	SUM(hours) AS total,
+	SUM(hours) / 7.5 AS total_days,
 
 
 	TaskGroupDefault.number AS "taskgroup.number",

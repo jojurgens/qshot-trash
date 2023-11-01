@@ -44,7 +44,6 @@ try:
 except ImportError:
 	from qshot.sql._sqlalchemy_imports import sqlalchemy  # type: ignore
 
-
 if __name__ == '__main__':
 	sys.path.pop(0)
 	sys.path.insert(1, __file__.split('packages')[0])  # sys.path.insert allowed
