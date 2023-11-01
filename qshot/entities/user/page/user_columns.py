@@ -49,7 +49,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			#('shotgun_status''',             'str',  True,     {'hidden': not IS_DEV}),
 			#('tag_str',      'Tags',         'str',  True,     {'wordwrap':True}),
 			('title',         '',             'str',   True,    {'multiEdit':True}),
-		    ('payment_type'   '',             'str',   True,    {'hidden': True, 'multiEdit':True}),
+		    ('payment_type',  '',             'str',   True,    {'hidden': True, 'multiEdit':True}),
 			('active',        '',             'bool',  True,    None),
 			('start_date',    '',             'date',  True,    {'hidden': True, 'multiEdit':False}),
 			('end_date',      '',             'date',  True,    {'hidden': True, 'multiEdit':False}),
