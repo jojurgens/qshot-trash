@@ -1,5 +1,5 @@
 # pyright: reportGeneralTypeIssues=false
-
+# elisabeth [147544, 147543]
 from qshot.qsix import long
 
 
@@ -67,11 +67,11 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		# Fetch existing task for this entity/step, or create it
 		# NOte that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
 		assert step
-		LOG.info('[tw save] Created new task on %s / %s' % (entity, step))
+		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
 		if debug_args.get('return_new'):
 			task, task_is_new = task
-			LOG.debug('[tw save] Created new task %s' % task)
+			LOG.debug(u'[tw save] Created new task %s' % task)
 	else:
 		LOG.debug('[tw save] Use existing task: <%s/%s>' % (task.code, task.id))
 
@@ -111,7 +111,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		Task(code='Animasjon - Vfx supervisor', id=310697)
 		"""
 		assert work.step==task.step
-		LOG.debug('[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
+		LOG.debug(u'[tw save] Found existing taskwork: %s/%s' % (work.code, work.id))
 	else:
 		# Nah, it didn't. Create it
 		groupname, name = _get_taskwork_name(task, entity, user, date)
@@ -129,7 +129,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
-		LOG.info('Saving taskwork\n%s' % pprint.pformat(save_data))
+		LOG.info(u'[tw save] Saving taskwork\n%s' % pprint.pformat(save_data))
 		work = TaskWork(**save_data)
 		work.__NEW = True
 
@@ -188,7 +188,7 @@ def _megalog(wat, loc):
 				.format(**loc)
 			)
 			qshot.report_message(message, extra_data=loc, level='debug')
-			LOG.notice('%s:\n%s' % (
+			LOG.notice(u'%s:\n%s' % (
 				message, pprint.pformat(locals()).replace(" u'", " '").replace(" u'", " '")
 			))
 		#except:
@@ -197,11 +197,11 @@ def _megalog(wat, loc):
 def _resolve_rask(task, entity):
 	if task or (entity and entity['entity_type']=='Task') \
 	   or (entity is None and task):
-		LOG.debug('[tw save] Resolving task - passed task: %s, entity: %s' % (
+		LOG.debug(u'[tw save] Resolving task - passed task: %s, entity: %s' % (
 			'yes' if task else 'no', 'yes' if entity else 'no',
 		))
 		task = _base.resolve_one('Task', task or entity) # type: Task  # type: ignore
-		LOG.debug(u'Resolved task %s' % task)
+		LOG.debug(u'[tw save] Resolved task %s' % task)
 		if task.link_type==c.QORE_TASK_LINKTYPE:
 			assert entity is None
 		else:

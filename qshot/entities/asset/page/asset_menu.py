@@ -11,18 +11,32 @@ class ViewContextMenu(menus.ViewContextMenu):
 
 	def add_items(self):
 		self._log.debug('')
-		qth.makeAction(self, 'Open Asset Folder',
-					   lambda x: self.signal_command.emit('open_dir_2018', {}),
-		               icon = qicons.actions.nounproject_folder_open)
+		self.addSeparator()
+		qth.makeAction(
+			self, 'Open Asset Folder',
+			lambda x: self.signal_command.emit('open_dir_2018', {}),
+			icon = qicons.actions.nounproject_folder_open
+		)
+		if self.first.sourcedata['project']['code']=='fullgass':
+			qth.makeAction(
+				self, 'Create Files && Folders',
+				lambda x: self.signal_command.emit('show_qsd_create_dialog', {}),
+				icon = qicons.filetypes.folder
+			)
+
 		self.addSeparator()
 
 		for step in ('model', 'look', 'rig'):
-			qth.makeAction(self, "Open %s Usd" % step.capitalize(),
-						   lambda x, st=step: launch_files.asset_usd(st, self.selectedEntities()[0], self),
-						   icon = qicons.logos.usd)
+			qth.makeAction(
+				self, "Open %s Usd" % step.capitalize(),
+				lambda x, st=step: launch_files.asset_usd(st, self.selectedEntities()[0], self),
+				icon = qicons.logos.usd
+			)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Play All Shots with Asset',
-					   lambda *x: playback.play_asset_shots(self.parentPage, self.selectedEntities()[0]),
-		               icon = qicons.film.play_smallArrow_darktheme)
+		qth.makeAction(
+			self, 'Play All Shots with Asset',
+			lambda *x: playback.play_asset_shots(self.parentPage, self.selectedEntities()[0]),
+			icon = qicons.film.play_smallArrow_darktheme
+		)
 		self.addSeparator()

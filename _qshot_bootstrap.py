@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.13.0-beta2'
+__version__ = '3.13.0-beta3'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -313,7 +313,7 @@ def global_argparse(groups='all', name='', experimental=False):
 			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
 
-			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 	return parser
 
@@ -464,13 +464,21 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
 		]
 	else:
-		poopers = [
-			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-			r'C:\qvisten_pipeline\qshot\vendor',
-		]
+		if 'dev' in __file__.lower():
+			poopers = [
+				PACKAGE_ROOT,
+				PACKAGE_ROOT + r'\external',
+				PACKAGE_ROOT + r'\packages',
+				_DEPLOY_ROOT + r'\vendor',
+			]
+		else:
+			poopers = [
+				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
+				r'C:\qvisten_pipeline\qshot\vendor',
+			]
 	poopers.extend([
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
@@ -490,7 +498,7 @@ def _disable_stdout():
 	"""
 	class _SwallowStdX(object):
 		def write(self, string):
-			string #breakpoint
+			pass
 		def close(self):
 			pass
 		def flush(self):

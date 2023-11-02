@@ -1580,7 +1580,6 @@ if not TASK_REFACTOR:
 		def get_metadata(self):
 			if self._metadata: # version._metadata
 				data = sqh.json_decode(self._metadata) # version._metadata
-				#data.pop('JSON', None)
 				if data=={'JSON': True}:
 					return {}
 				return data
@@ -2519,7 +2518,7 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ = 'Stuff'
 
 	text = sq.Column(sq.Text)
-	data = sq.Column(sq.JSON)
+	data = sq.Column(sq.Text) #sq.JSON)
 	number = sq.Column(sq.Float)
 	entity_type = sq.Column(sq.String(32))
 
