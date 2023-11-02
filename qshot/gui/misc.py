@@ -72,7 +72,7 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 
-		PROJECTS = ('bukkene', 'pusling', 'spermageddon', 'sabeltann2')
+		PROJECTS = ('bukkene', 'pusling', 'spermageddon', 'sabeltann2', 'fullgass')
 		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           partial(acrun.show_history, 'task', prj),

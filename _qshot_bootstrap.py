@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.4-beta6'
+__version__ = '3.12.4'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -60,11 +60,9 @@ elif FAKE_MAC:
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 
-##if 'dev' in __file__.lower():
-##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'aase.royset'
-##	USERNAME = 'eva.jansson'
-##	USERNAME = 'johan.bogeberg'
+if 'dev' in __file__.lower():
+	# Geir Testbruker, gugge, gaga@qvisten.no
+	USERNAME = 'aase.royset'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
@@ -253,7 +251,7 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
 		)
 
-			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 	return parser
 
@@ -457,7 +455,7 @@ def _disable_stdout():
 	"""
 	class _SwallowStdX(object):
 		def write(self, string):
-			string #breakpoint
+			pass
 		def close(self):
 			pass
 		def flush(self):
