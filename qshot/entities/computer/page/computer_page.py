@@ -30,3 +30,22 @@ class Page(entity_page.EntityPage):
 	}
 	def _afterBuild(self):
 		self._initialLoad(force=True)
+
+
+	def _command_delegator(self, what, args):
+		if what=='userSelected':
+			for entry in ({
+				'caller': 'CompOOter',
+				'column': 'username',
+				'rows': self.selectedEntities(),
+				'value': args['shortname']
+			},{
+				'caller': 'CompOOter',
+				'column': 'user_id',
+				'rows': self.selectedEntities(),
+				'value': args['id']
+			}):
+				self.pageGrid._onDataChanged(entry)
+
+		else:
+			super(Page, self)._command_delegator(what, args)

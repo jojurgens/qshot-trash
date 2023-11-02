@@ -177,6 +177,7 @@ def get_active_users_by_location():
 class UserListMenu(QtGui.QMenu):
 	"""Used by the (mostly deprecated) login widget, and by task context menus and similar"""
 	userSelectedSignal = QtCore.Signal(object)
+	signal_command = QtCore.Signal(str, object)
 	user = None
 	_populated = False
 	_users = None
@@ -250,7 +251,7 @@ class UserListMenu(QtGui.QMenu):
 				menu.addSeparator()
 				continue
 			ac = qth.makeAction(menu, usr['name'],
-			                    lambda x, u=usr: self.userSelectedSignal.emit(u),
+			                    lambda x, u=usr: self.userSelected(u),
 			                    #qicons.shotgun.HumanUser,
 			                    checkable=True)
 			if selectUser:
@@ -290,7 +291,7 @@ class UserListMenu(QtGui.QMenu):
 		def userSelected(user):
 			self.omnibar.clear(blockSignals=True)
 			self.hide()
-			self.userSelectedSignal.emit(user)
+			self.userSelected(user)
 
 		self._omniBarLoader = _DataLoader(users=users)
 		bar = omnibar.Omnibar(self,
@@ -303,6 +304,10 @@ class UserListMenu(QtGui.QMenu):
 
 		bar.somethingSelected.connect(userSelected)
 		return bar
+
+	def userSelected(self, user):
+		self.userSelectedSignal.emit(user)
+		self.signal_command.emit('userSelected', user)
 
 class _DataLoader(loader.LoaderThread):
 	"""Thread to populate the initial User list"""

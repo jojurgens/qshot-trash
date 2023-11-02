@@ -5,9 +5,9 @@ Now with new and better bugs
 
 
 
-## 3.13.0
+## 3.13.0-beta3
 
-Completely new and redesigned gui for creating and editing prosjects
+Completely new and redesigned gui for creating and editing projects
 
 * Fixes: 
   * Dump preferences to json file - experimental use of json settings instead of Qt QSettings

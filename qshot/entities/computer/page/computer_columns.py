@@ -3,6 +3,7 @@ import qshot
 from qshot import qgrid
 import qshot.icons2 as qicons
 import qshot.gui.widgets.tagEditor as tagEditor
+import qshot.gui.widgets.loginWidget as login
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
 	def getColumnsData(self):
@@ -17,7 +18,9 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 			('name',                   '',                       'str',    EDIT,     {}),
 ##			tagEditor.TagColumn4(),
 			#('primary_owner_name',    'Owner/Location',         'str',    EDIT,     {}),
-			('username',              'User',                    'str',    False,    {}),
+			('username',              'User',                    'str',    False,    {'cellContextMenu': UserListMenu,
+																					  'showMenuOnSingleClick': True,
+																					  'showMenuOnSingleClickWhenMultipleSelected': True}),
 			('last_login',            'Logged In',               'str',    False,    {}),
 			('last_login_registered', 'Last Login\nRegistered',  'date',   False,    {'hidden': True}),
 			('user_id',                '',                       'int',    False,    {'hidden': True}),
@@ -95,11 +98,27 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 	        ('updated_by_str',    'Updated by',  'userlist'),
 	        ('updated_at',        'Updated on',  'date')]:
 			if code not in colummn_names:
-				entry = self._create_column_entry(code = code,
-												  name = name, datatype = datatype,
-												  defaultWidths = defaultWidths,
-					                              editable = False,
-					                              hidden  =  code in ('created_by_str','updated_by_str'),
-					                              auditing  =  True,
-					                              columnGroup = 'Auditing')
+				entry = self._create_column_entry(
+					code = code,
+					name = name, datatype = datatype,
+					defaultWidths = defaultWidths,
+					editable = False,
+					hidden  =  code in ('created_by_str','updated_by_str'),
+					auditing  =  True,
+					columnGroup = 'Auditing'
+				)
 			self.columns.append(entry)
+
+
+class UserListMenu(login.UserListMenu):
+	def userSelected(self, user):
+		self.hideHideHideDamnit = True
+		super(UserListMenu, self).userSelected(user)
+		self.close()
+
+	def showEvent(self, event):
+		if hasattr(self, 'hideHideHideDamnit'):
+			self.hide()
+		else:
+			super(UserListMenu, self).showEvent(event)
+
