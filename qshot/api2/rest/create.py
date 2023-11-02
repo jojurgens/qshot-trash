@@ -1,10 +1,12 @@
 __all__ = ['create']
 
 import qshot
+import qshot.api
 from qshot.core import exceptions as exc
+from qshot.qsix import reload
+from qshot.sql.model import TABLES
 from .. import create as api_create
 from .. import validators
-from .. import cache
 from . import util
 
 def create(args):
@@ -61,7 +63,7 @@ def create(args):
     if 'project' in entity_data:
         entity_data['project'] = qshot._entity_hash(entity_data)
     elif entity_data.get('project_id'):
-        project = cache.ProjectCache.get(entity_data['project_id'])
+        project = qshot.api.ProjectCache.get(entity_data['project_id'])
         entity_data['project'] = qshot._entity_hash(project)
 
     util.extract_thumbnail(entity_data)

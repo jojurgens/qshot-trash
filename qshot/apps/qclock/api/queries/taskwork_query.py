@@ -49,7 +49,7 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		# while we need to uuse full QShot api filters for the TaskWork page.
 		# Will clean this up soon(ishly)
 		from qshot.api import find
-		taskworkFind = find('TaskWork', qshot_filters)
+		taskworkFind = find('TaskWork', qshot_filters, query_name='fetch_raw_taskworks')
 		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
 		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
 		## debug: qshot_clauses = qshot_clauses.replace("`TaskWork`.retired = false", "`TaskWork`.retired = false AND TaskWork.project_id!=1630")

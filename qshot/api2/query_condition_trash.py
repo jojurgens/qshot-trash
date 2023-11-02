@@ -495,7 +495,7 @@ if 0:
 	textSearch = guiValues['textSearch']
 	tagstr = guiValues['tagstr']
 	entries = []
-	import qshot.sm.gui.shotform_config as dconfig
+	import qshot.apps.sm.gui.shotform_config as dconfig
 
 	if textSearch['value']:
 		name = qth.getValue(self.textSearchColumns)

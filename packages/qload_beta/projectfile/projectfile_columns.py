@@ -49,8 +49,12 @@ def toolTipSetter2019(item, colConfigX, rowDataX, cellDataX):
 
 
 _SETTERS = {'toolTipSetter2019': toolTipSetter2019}
-
-class ColumnConfig(qgrid.columns.ColumnConfig3):
+if hasattr(qgrid.columns, ColumnConfig2023):
+	baseClass = qgrid.columns.ColumnConfig2023
+else:
+	baseClass = qgrid.columns.ColumnConfig3
+	
+class ColumnConfig(baseClass):
 	# Long story, don't ask
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 

@@ -269,7 +269,7 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 	##if qshot._DEPRECATE_QORE:
 	##	from qshot.apps.qclock.api.old import qore_readers
 	##else:
-	##	from qshot.apps.qclock_old import qore_readers
+	##	from qshot.apps.qproject.qore_sync.qcock import qore_readers
 	ended = []
 	for ac in qore_readers.get_ended_activities():
 		ended.append((ac['project_id'], ac['qs_step']))

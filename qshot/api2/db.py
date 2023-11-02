@@ -15,7 +15,7 @@ from .update import *
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
-LOG = loggers.getLogger('qshot.api2.db')
+LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
 	qshot.RAISE_HELL('db.select')
@@ -202,7 +202,18 @@ def execute_query(statement,
      * SELECT: List of dicts
      * INSERT: Last row id
      * UPDATE: Number of rows affected
-	 """
+	"""
+	#
+	"""
+	if (
+		qshot.__version__.startswith('3')
+		and 'api2' not in __file__
+		and (use_api2 or (use_api2 is not False and config.USE_API2))
+		):
+		ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
+		import qshot.api2.db
+		return qshot.api2.db.execute_query(**ARGS)
+	"""
 	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py

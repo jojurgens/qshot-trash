@@ -113,7 +113,7 @@ class QuerySet(object):
 			fancyfilters = deepcopy(fancyfilters)
 			if not isinstance(fancyfilters[0], list): # pragma: no cover
 				# fancyfilters should always be passed as a list containing
-				# individual expressions - eg [[id,is,1]]. If user passed a
+				# individual expressions - eg [['id', 'is', 1]]. If user passed a
 				# single expression - eg ['id','is',1] just change it quietly
 				fancyfilters = [fancyfilters]
 

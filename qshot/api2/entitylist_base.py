@@ -479,12 +479,13 @@ class EntityList(_EntityListBase):
 				if os.getenv('RUNNING_UNITTEST'):
 					print('__len__ called - execute query')
 					self.execute()
-				# WingDB may call len in order to display length of list in
-				# This is very bad for EntityList, as it will fire off execute()
-				# prematurely while debugging in Wing
-				# FixMe: Test how this works with PyCharm, Visual Studio/Code etc
-				print('wing called __len__')
-				return 0
+				else:
+					# WingDB may call len in order to display length of list in
+					# This is very bad for EntityList, as it will fire off execute()
+					# prematurely while debugging in Wing
+					# FixMe: Test how this works with PyCharm, Visual Studio/Code etc
+					print('wing called __len__')
+					return 0
 			else:
 				# Assuming that we're calling len explicitely here.
 				# Execute query and do the rest of the magic

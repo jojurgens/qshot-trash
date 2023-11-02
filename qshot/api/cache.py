@@ -617,7 +617,10 @@ class ProjectCache2(object):
 	def _fetch(cls):
 		from .find import _fnd
 		tm = time.time()
-		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+		projects = _fnd(
+			'Project', add_custom_columns=False, map_entity=True,
+			query_name='ProjectCache2._fetch'
+		)
 		projects.execute()
 		tm = time.time()
 		projects.fetch_custom_columns(all_entities=True)

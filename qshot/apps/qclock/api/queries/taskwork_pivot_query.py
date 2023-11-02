@@ -68,7 +68,9 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 		# while we need to use full QShot API filters for the TaskWork page.
 		# Will clean this up soon(ish).
 		querystr = querystr_orig.split('WHERE')[0]
-		api_querystr = api.find('TaskWork', qshot_filters)._queryset.format_query()
+		api_querystr = api.find(
+			'TaskWork', qshot_filters, query_name='fetch_taskworks_pivot'
+			)._queryset.format_query()
 		clauses_hack = api_querystr.split('WHERE ')[-1].split('ORDER BY')[0]
 		querystr = (
 			'{querystr} /*api_query*/\nWHERE  {clauses_hack}'

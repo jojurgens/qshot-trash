@@ -9,6 +9,7 @@ HASH_TYPE = 'entity_type'
 STEP_SEPARATOR = '_'
 JOIN_OPERATOR = '>#>'
 JOIN_PATH = 'join_path'
+DONT_MAP_ENTITY = 'DONT_MAP'
 
 VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
 show_selected_step_only = 'show_selected_step_only'
