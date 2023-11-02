@@ -3,6 +3,7 @@ from  __future__ import absolute_import
 
 import pprint
 import qshot
+import qshot.config
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qthelpers as qth
@@ -50,9 +51,9 @@ class ItemList(QtGui.QWidget):
 		self.props = None
 
 	def __repr__(self):
-		return ('<%s %s at %s>'
-				% (self.__class__.__name__, self.objectName(),
-				   hex(int(id(self)))))
+		return ('<%s %s at %s>' % (
+			self.__class__.__name__, self.objectName(), hex(int(id(self)))
+		))
 
 	def build(self):
 		self._buildWidgets()
@@ -254,9 +255,8 @@ class ProjectList(ItemList):
 ##		globalPosition = self.viewport().mapToGlobal(position)
 ##		self._contextMenu.exec_(globalPosition)
 
-	def addItem(self,
-				entry # type: ActivityPanelProject
-				):
+	def addItem(self, entry):
+		# type: (ActivityPanelProject) -> xtreewidget.XTreeWidgetItem
 		projectType = entry.pp_project_type
 		if projectType not in self._rootItems:
 			item = xtreewidget.XTreeWidgetItem(self.listWidget, [projectType])
@@ -279,15 +279,13 @@ class ProjectList(ItemList):
 		self.listWidget.setFirstItemColumnSpanned(item, True)
 		return item
 
-	def refreshList(self,
-					rows # type list[ActivityPanelProject]
-					):
+	def refreshList(self, rows):
+		# type: (list[ActivityPanelProject]) -> None
 		self._rootItems = {}
 		super(ProjectList, self).refreshList(rows)
 
-	def _applyFilters(self,
-					  rows # type list[ActivityPanelProject]
-					  ):
+	def _applyFilters(self, rows):
+		# type: (list[ActivityPanelProject]) -> list[ActivityPanelProject]
 		rows = super(ProjectList, self)._applyFilters(rows)
 		rows2 = []
 		for row in rows:
@@ -298,14 +296,12 @@ class ProjectList(ItemList):
 			rows2.append(row)
 		return rows2
 
-	def _displayValue(self,
-					  data # type: ActivityPanelProject
-					  ):
+	def _displayValue(self, data):
+		# type: (ActivityPanelProject) -> str
 		return data.pp_name
 
-	def _getIcon(self,
-				 data # type: ActivityPanelProject
-				):
+	def _getIcon(self, data):
+		# type: (ActivityPanelProject) -> QtGui.QIcon
 		return super(ProjectList, self)._getIcon(data, 'pp_icon')
 
 
@@ -345,10 +341,8 @@ class ActivityList(ProjectList):
 		super(ActivityList, self).__init__(parent, what, columnName, guiState)
 		self._rootItems = {}
 
-	def _applyFilters(self,
-					  rows # type: list[ActivityPanelTaskGroup]
-					  ):
-		#rows = super(ActivityList, self)._applyFilters(rows)
+	def _applyFilters(self, rows):
+		# type: (list[ActivityPanelTaskGroup]) -> list[ActivityPanelTaskGroup]
 		rows2 = []
 		for row in rows:
 			if self.guiState['qshotOnly'] and not row[ck.is_qshot]:
@@ -360,11 +354,9 @@ class ActivityList(ProjectList):
 			rows2.append(row)
 		return rows2
 
-	def addItem(self,
-				entry # type: ActivityPanelTaskGroup
-				):
+	def addItem(self, entry):
+		# type: (ActivityPanelTaskGroup) -> xtreewidget.XTreeWidgetItem
 		parent = self._getRootItem(entry.tgrp_listwidget_group)
-
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [text])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection
@@ -390,8 +382,9 @@ class ActivityList(ProjectList):
 			'qore': 'Qore Activities'
 		}
 		if what not in self._rootItems:
-			item = xtreewidget.XTreeWidgetItem(self.listWidget,
-											   [rootItems[what]])
+			item = xtreewidget.XTreeWidgetItem(
+				self.listWidget, [rootItems[what]]
+			)
 			self.listWidget.setFirstItemColumnSpanned(item, True) # meh
 			self._rootItems[what] = item
 			item.setExpanded(True)
@@ -399,14 +392,18 @@ class ActivityList(ProjectList):
 
 	# debugga
 
-	def _displayValue(self,
-					  data # type: ActivityPanelTaskGroup
-					  ):
-		return data.tgrp_label
+	def _displayValue(self, data):
+		# type: (ActivityPanelTaskGroup) -> str
+		if qshot.LoggedInUser._userdata['login'] in qshot.config.SUPERUSERS:
+			return u'{label} ({number})'.format(
+				label = data.tgrp_label,
+				number = data.tgrp_number
+			)
+		else:
+			return data.tgrp_label
 
-	def _getIcon(self,
-				 data # type: ActivityPanelTaskGroup
-				):
+	def _getIcon(self, data):
+		# type: (ActivityPanelTaskGroup) -> qicon.Icon
 		return ItemList._getIcon(self, data, 'tgrp_icon')
 
 

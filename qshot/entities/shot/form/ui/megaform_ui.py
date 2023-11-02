@@ -1867,7 +1867,7 @@ class Ui_Form(object):
 		self.fontSizeButton.setText(_fromUtf8(""))
 
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/guiView/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.fontSizeButton.setIcon(icon9)
 		self.fontSizeButton.setCheckable(False)
 		self.fontSizeButton.setFlat(True)

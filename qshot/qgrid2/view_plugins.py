@@ -10,7 +10,7 @@ class ResizeThumbnails(object):
 		self.gridConfig = view.gridConfig
 
 	def onColumnResized(self, colnum, width, *x):
-		# {x: v for x, v in self.getColumnWidths().items() if v not in (0, 50)}
+		# {x: v for x, v in self.view.getColumnWidths().items() if v not in (0, 50)}
 		if LOGLEVELS['TreeView.onColumnResized']:
 			self.view._log.nag2('onColumnResized')
 
@@ -54,7 +54,7 @@ class ResizeThumbnails(object):
 		SizeHint role when 'layoutChanged'; by default this only happens when
 		initing the model)"""
 		if _qgrid_config.SIGNALS:
-			self.model().layoutChanged.emit()
+			self.model()._emitLayoutChanged()
 
 		"""Set resizingColumns to True while resizing columns. When dragging is
 		done, the view.mouseMoveEvent will emit a final 'layoutChanged' signal, to

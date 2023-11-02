@@ -1,7 +1,7 @@
 import _bootstrap
-from _bootstrap import Controller, gridCombo, GroupingControl, GroupingDialog, qgrid_toolbar
+from _bootstrap import Controller, gridCombo
 import qshot.core
-from qshot.qt import QtGui, Qt, QtCore
+from qshot.qt import QtGui
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 

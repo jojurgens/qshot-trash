@@ -6,53 +6,51 @@ from qshot.qt import qthelpers as qth
 from qshot.qt.widgets import lineEdit
 from qshot.qt.projexui.widgets.xtreewidget import xtreewidget
 from qshot.entities.taskwork.page import taskwork_columns as columns
+from qshot.gui.form import datatree
 
 _LOG = loggers.getLogger(__name__)
 
-class SearchListWidget(QtGui.QWidget):
-	def __init__(self, parent, *x, **xx):
-		super(SearchListWidget, self).__init__(parent)
-		self.setContentsMargins(0,0,0,0)
-		lay = QtGui.QVBoxLayout(self)
-
-		self.searchLine = lineEdit.ClearableLineEdit(self)
-		self.searchLine.setPlaceholderText('Filter Items')
-
-		widget = JobListWidget(self, None)
-		isinstance(widget, xtreewidget.XTreeWidget)
-		self.listWidget = widget
-
-		self.searchLine.textChanged.connect(self._onTextChanged)
-		lay.addWidget(self.searchLine)
-		lay.addWidget(self.listWidget)
-
-	def _onTextChanged(self, text):
-		text = text.split(',')
-		text = ', '.join(x.strip() for x in text)
-		_LOG.nag('_onTextChanged > listWidget.filterItems')
-		self.listWidget.filterItems(text, filterColumnsHack=[0])
+class DataTreeWidget(QtGui.QWidget):
+	_taskgroups = {}
 
 	def loadPanel(self, parentPageData, secretArg):
-		assert secretArg=='strutsetryne'
-		self.listWidget.load(parentPageData)
+		data = parentPageData[0].copy()
+		data['task'] = u'{id}: {code} (projectname)'.format(**data['task'])
+		if data['asset.code']:
+			data['entity'] = u'Asset: %s/%s' % (data['asset.code'], data['asset.id'])
+		elif data['sequence.code']:
+			data['entity'] = u'Seq: %s/%s' % (data['sequence.code'], data['sequence.id'])
+		else:
+			data['entity'] = ''
+		taskgroup = self.taskgroup(data['task.taskgroup_id'])
+		if taskgroup:
+			data['task.taskgroup.project'] = taskgroup['projectname']
+		else:
+			data['task.taskgroup.project'] = ''
 
-	def clear(self):
-		self.listWidget.clear()
-	clearForm = clear
+		self.listWidget.load(data)
 
-_VALUE_COLUMN = 2 if qshot.DEBUGMODE else 1
+	def taskgroup(self, id):
+		if not self._taskgroups:
+			taskgroups  = qshot.api.execute_query('SELECT id, projectname FROM TaskGroup')
+			self._taskgroups = {tg['id']: tg for tg in taskgroups}
+		return self._taskgroups.get(id)
 
-class JobListWidget(xtreewidget.XTreeWidget):
+
+_SHOW_CODE_COLUMN = False # qshot.DEBUGMODE
+_VALUE_COLUMN = 2 if _SHOW_CODE_COLUMN else 1
+
+class DataListWIdget(xtreewidget.XTreeWidget):
 	def __init__(self, parent, APPX):
-		super(JobListWidget, self).__init__(parent)
-		if qshot.DEBUGMODE:
+		super(DataListWIdget, self).__init__(parent)
+		if _SHOW_CODE_COLUMN:
 			headerItem = QtGui.QTreeWidgetItem(['Name', 'Code', 'Value'])
 		else:
 			headerItem = QtGui.QTreeWidgetItem(['Property','Value'])
 		self.setHeaderItem(headerItem)
 
 		self.setMouseTracking(True)
-		if qshot.DEBUGMODE:
+		if _SHOW_CODE_COLUMN:
 			self.setColumnEditingEnabled(0, True)
 			self.setColumnEditingEnabled(1, True)
 			self.setColumnEditingEnabled(2, True)
@@ -77,13 +75,44 @@ class JobListWidget(xtreewidget.XTreeWidget):
 		self.gridColumns = columns.ColumnConfig(None, None)
 
 
-	def load(self, data):
-		data = data[0]
+	def load(self, data, *xx):
+		if isinstance(data, (tuple, list)):
+			data = data[0]
 		self.clear()
 		groups = {}
-		nameColumn = 'code' if qshot.DEBUGMODE else 'nicename'
+		nameColumn = 'code' if _SHOW_CODE_COLUMN else 'nicename'
 		columnsByLabel = {c[nameColumn]: c for c in self.gridColumns.columns}
-		for col in self.gridColumns.columns:
+
+		columns = self.gridColumns.columns[:]
+		"""
+		if data['entity_type'] == 'TaskWork':
+			for i, debugCol in enumerate(
+				[
+					#'asset.code', 'asset.id',
+					'code',
+					'name',
+					'entity',
+					'task',
+					'task.project',
+					'task.taskgroup_id',
+					'task.taskgroup.project',
+					'taskgroup.id',
+					'taskgroup.label',
+					'taskgroup.project',
+					'taskgroup.project_id',
+					'taskgroup_name',
+					'task.usernames',
+				]
+			):
+				columns.insert(i, {
+					'code': debugCol,
+					'columnGroup': '_DEBUG',
+					'datatype': 'str',
+					'private': False,
+					'nicename': debugCol.replace('.', ' ').replace('_', ' ').replace('taskgroup', 'tg').capitalize(),
+				})
+		"""
+		for col in columns:
 			code, name, private, columnGroup = (
 				col['code'],
 				col['nicename'],
@@ -98,8 +127,30 @@ class JobListWidget(xtreewidget.XTreeWidget):
 				else:
 					parentItem = QtGui.QTreeWidgetItem(self)
 					parentItem.setText(0, columnGroup)
-					#if columnGroup in ('Auditing', 'Debug'):
-					parentItem.setExpanded(True)
+
+					if columnGroup in ('Proje2ct', 'Task') and data['entity_type'] == 'TaskWork':
+						#parentItem.setText(_VALUE_COLUMN, data['project.name'] or '')
+						parentItem.setExpanded(True)
+					elif columnGroup=='Project':
+						parentItem.setText(
+							_VALUE_COLUMN, data.get('project.name', data.get('projectname')) or ''
+						)
+					elif columnGroup == 'Activity':
+						parentItem.setText(
+							_VALUE_COLUMN, '%s %s: %s (%s)' % (
+								data['taskgroup.category_number'],
+								data['taskgroup.category'],
+								data['taskgroup.label'],
+								data['taskgroup.number']
+							)
+						)
+					elif columnGroup in ('Asset', 'Sequence', 'Task'):
+						parentItem.setText(_VALUE_COLUMN, data[columnGroup.lower()+'.code'] or '')
+					elif columnGroup == 'Auditing':
+						parentItem.setText(
+							_VALUE_COLUMN, 'Last update: {updated_by_str}, {updated_at}'.format(**data)
+						)
+
 					#parentItem.setExpanded(True) # expand all for now
 					if columnGroup in columnsByLabel:
 						# Column with same name as group exists. Show it as value on group item
@@ -115,21 +166,30 @@ class JobListWidget(xtreewidget.XTreeWidget):
 			if columnGroup:
 				name = name.replace(columnGroup, '').strip()
 
+
 			item = QtGui.QTreeWidgetItem(parentItem)
 			item.setText(0, name)
-			if qshot.DEBUGMODE:
+			if _SHOW_CODE_COLUMN:
 				item.setText(1, code)
-				valueColumn = 2
-			else:
-				valueColumn = 1
 
 			if code in data:
 				value = data[code]
 				if value is None:
 					value = ''
-				item.setText(valueColumn, unicode(value))
+				item.setText(_VALUE_COLUMN, unicode(value))
 			else:
-				item.setText(valueColumn, '???')
+				item.setText(_VALUE_COLUMN, '???')
+			"""
+			if data['entity_type'] == 'TaskWork':
+				pairs = (
+					('task.taskgroup_id', 'taskgroup.id', 'yellow'),
+					('task.project', 'task.taskgroup.project', 'orange')
+				)
+				for pair in pairs:
+					if code in pair and data[pair[0]] != data[pair[1]]:
+						item.setForeground(1, QtGui.QColor(pair[2]))
+						item.setForeground(2, QtGui.QColor(pair[2]))
+			"""
 ##
 ##
 ##

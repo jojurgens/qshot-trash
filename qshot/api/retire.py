@@ -3,8 +3,35 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring
 
 if __name__=='__main__':
-	import sys, qshot.api.retire
-	qshot.api.retire.retire_task(334382, raise_if_retired=1)
+	import qshot
+	import qshot.api.retire
+	from qshot.sql import events
+	events.NO_EVENTS2 = True
+	from qshot.sql.helpers import _sq_exe, replace_sessions
+	_sq_exe("select id from shot where id=0")
+	taskwoeks = _sq_exe('''
+	        select code,`taskgroup_name`,`taskgroup_id`,`task_id`,hours,comment,`debug`,`id`,retired, date,
+            DATE_FORMAT(date, '%W') AS day_name
+	        from taskwork
+	        where retired=0
+	           and (hours = 0 or hours is null)
+	           and `date` < '2023-08-01'
+	           and (comment is null or comment in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))'''
+	)# in ('grrr', '', '-', 'qclock trigger', 'x', 'grrr'))
+	for tw in taskwoeks:
+		assert not tw['hours'], 'hours'
+		assert not tw['retired'], 'retired'
+##		assert not (tw['comment'] or '').strip(), ('comment', tw['comment'])
+		qshot.api.retire.retire_taskwork(tw['id'], commit=True)
+
+	#import sys, qshot.api.retire, qshot.sql.model
+	#result = []
+	#for id in [127569, 127570, 127744, 131466, 131469, 131470]:
+	#	result.append(
+	#	    qshot.api.retire.retire_taskwork(id, commit=False)
+	#	)
+	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
+	##qshot.api.retire.retire_task(334382, raise_if_retired=1)
 	sys.exit(0)
 """
 [<TaskEntity q016.0_comp (sabeltann2/335299)>, <TaskEntity q016.0_comp (sabeltann2/335300)>]
@@ -62,7 +89,7 @@ config = {
         'children': ['Version'],
         },
     'TaskWork': {
-        'parents': ['Task', 'User'],
+        'parents': ['Task', 'User', 'TaskGroup'],
         },
     'Slate': {
         'parents': ['Project', 'Sequence', 'Shot', 'Asset',
@@ -229,20 +256,25 @@ def retire(entity_type, records, force=False):
 	return records
 
 def retire_taskwork(rec, commit=True):
-	rec = resolve_entity('TaskWork', rec)
-	isinstance(rec, m.TaskWork)
+	rec = resolve_entity('TaskWork', rec) # type: m.TaskWork
 
-	retire = Retired(entity_type = rec.__tablename__,
-	                 entity_id = rec.id,
-	                 code = rec.code,
-	                 projectname = rec.projectname,
-	                 data = {'project_id': rec.project_id,
-	                         'task_id':  rec.task_id,
-	                         'user_id': rec.user_id,
-	                         'environment': qshot.get_environment(minimal=True) })
+	retire = Retired(
+	    entity_type = rec.__tablename__,
+	    entity_id   = rec.id,
+	    code        = rec.code,
+	    projectname = rec.projectname,
+	    data = {
+	        'project_id':  rec.project_id,
+	        'task_id':     rec.task_id,
+	        'user_id':     rec.user_id,
+	        'taskgroup_id': rec.taskgroup_id,
+	        'environment': qshot.get_environment(minimal=True)
+	    })
 	retire.add_to_session()
+
 	rec.project = None
 	rec.task = None
+	rec.taskgroup = None
 	rec.user = None
 	rec.retired = 1
 	rec.code =  rec.code+'(RETIRED)'

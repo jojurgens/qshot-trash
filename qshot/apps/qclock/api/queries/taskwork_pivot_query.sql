@@ -43,49 +43,51 @@ SELECT /* hello 29272 */
     IFNULL(MAX(CASE WHEN DATE = '{year}-{month}-31' THEN HOURS END), '') AS "31",
 
 	SUM(hours) AS total,
+	SUM(hours) / 7.5 AS total_days,
 
 
 	TaskGroupDefault.number AS "taskgroup.number",
     SUBSTRING_INDEX(TaskGroupDefault.category, ' ', 1) as "taskgroup.category_number",
 
-    TaskGroup.id            AS "id",
-	#TaskGroup.start_date    AS "taskgroup.start_date",
-	#TaskGroup.end_date      AS "taskgroup.end_date",
-	TaskGroup.ended         AS "taskgroup.ended",
+    TaskGroup.id           AS "id",
+#	TaskGroup.start_date   AS "taskgroup.start_date",
+#	TaskGroup.end_date     AS "taskgroup.end_date",
+	TaskGroup.ended        AS "taskgroup.ended",
+	TaskGroup.projectname  AS "taskgroup.projectname",
 
-	#TaskWork.created_by_str,
-	#TaskWork.taskgroup_id,
-	#TaskWork.id,
-TaskWork.code AS taskgroup_name,
-TaskWork.code ,
-	#TaskWork.name,
-	#TaskWork.date,
-TaskWork.username,
-TaskWork.step,
-	#TaskWork.hours,
-	#TaskWork.comment,
-	#TaskWork._metadata,
+#	TaskWork.created_by_str,
+#	TaskWork.taskgroup_id,
+#	TaskWork.id,
+	TaskWork.code AS taskgroup_name,
+	TaskWork.code,
+#	TaskWork.name,
+#	TaskWork.date,
+    TaskWork.username,
+    TaskWork.step,
+#	TaskWork.hours,
+#	TaskWork.comment,
+#	TaskWork._metadata,
 
-	Project.id         AS "project.id",
-	Project.code       AS "project.code",
-	Project.name       AS "project.name",
-	Project.project_type       AS "project.type",
-	Project.brand      AS "project.brand",
-	Project.department AS "project.department",
-	Project.status AS "project.status",
-	#Project.tb         AS "project.tb",
-	#Project.fm         AS "project.fm",
-	#Project.start_date AS "project.start_date",
-	#Project.due_date   AS "project.due_date",
+	Project.id           AS "project.id",
+	Project.code         AS "project.code",
+	Project.name         AS "project.name",
+	Project.project_type AS "project.type",
+	Project.brand        AS "project.brand",
+	Project.department   AS "project.department",
+	Project.status       AS "project.status",
+	#Project.tb          AS "project.tb",
+	#Project.fm          AS "project.fm",
+	#Project.start_date  AS "project.start_date",
+	#Project.due_date    AS "project.due_date",
 
-	User.id          AS "user.id",
-	User.tb          AS "user.tb",
-	User.shortname   AS "user.shortname"
+	User.id             AS "user.id",
+	User.tb             AS "user.tb",
+	User.shortname      AS "user.shortname"
 
 FROM TaskWork
-	LEFT OUTER JOIN Project          ON TaskWork.project_id = Project.id
-	LEFT OUTER JOIN User             ON TaskWork.user_id    = User.id
-	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id = TaskGroup.id
+	LEFT OUTER JOIN Project          ON TaskWork.project_id           = Project.id
+	LEFT OUTER JOIN User             ON TaskWork.user_id              = User.id
+	LEFT OUTER JOIN TaskGroup        ON TaskWork.taskgroup_id         = TaskGroup.id
 	LEFT OUTER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 WHERE
 	TaskWork.retired = FALSE

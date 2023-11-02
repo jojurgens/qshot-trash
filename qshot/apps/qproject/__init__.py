@@ -11,7 +11,8 @@ SIMPLE_PAGES = [
 	'ProjectService',
 	'UserService',
 	'ProjectCost',
-	'SoftwareAssignment'
+	'SoftwareAssignment',
+	'TidsBanken'
 ]
 
 ENTITY_TYPES = [

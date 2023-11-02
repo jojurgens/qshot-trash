@@ -22,8 +22,10 @@ def _showWidget(widget=None, parent=None):
 		parent.show()
 
 
-def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True,
-           child=None, sysexit=True, exec_=True, *args, **kwargs):
+def launch(thing, parent=None, qapp=None,
+		   plastique=None, dark=True,
+		   show=True,
+           child=None, sysexit=True, exec_=True, return_qapp=False, *args, **kwargs):
 	"""
     There are several ways of launching a gui. To load any gui - whether it be an
     instance of QMainWindow or any QWidget, you can call launch directly
@@ -58,39 +60,44 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
     Launch automatically figures out if you're running inside Maya, so that any
     gui launched inside Maya is parented properly to the main Maya window.
 	"""
+	if 'qapp' in kwargs:
+		qshot.RAISE_HELL('deprecated argument qapp')
+		kw
 	if isinstance(thing, QtGui.QWidget):
 		widget = thing
 		class_ = None
 	else:
 		widget = None
 		class_ = thing
-	del(thing)
 
+	if qshot.EXECUTABLE != 'python':
+		if not parent:
+			from qshot.qt import getMainWindow
+			parent = getMainWindow()
 
-	if 'maya' in sys.executable.lower():
-		parent = mayaWindow()
 		widget = class_(parent, *args, **kwargs)
-		widget.qapp = None
+
+		from qshot.qt.darkscheme import applyScheme
+		widget.colorScheme = applyScheme(widget, dark)
+
 		if show:
 			_showWidget(widget, parent)
 		return widget
 
-	elif 'nuke' in sys.executable.lower():
-		qapp = QtGui.QApplication # create qapp if doesnt exist, or use instance
-		qapp.dark = True
-		parent = QtGui.QApplication.activeWindow()
-		widget = class_(parent, *args, **kwargs)
-		if show:
-			_showWidget(widget, parent)
-
 	else:
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # create qapp if doesnt exist, or use instance
-		qapp.dark = dark # hack
-		qapp.DARK_SCHEME = dark # hack
-		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what for now, to get white sceme to work
+		# create qapp if doesnt exist, or use instance
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
-		if class_ is not None:
+		if DEFAULT_STYLE:
+			qapp.setStyle(DEFAULT_STYLE)
+
+		try:
 			widget = class_(parent, *args, **kwargs)
+		except TypeError:
+			try:
+				widget = class_(parent)
+			except TypeError:
+				widget = class_()
 
 		if not qshot._GUI_STYLE=='light':
 			from qshot.qt.darkscheme import applyScheme
@@ -104,37 +111,17 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 			qapp.exec_()
 			return widget
 
-		# from orig:
-		if exec_ and not child: # how to know if this belongs to a running qapp instance? query for other qapp children?
+		if exec_:
 			if sysexit:
 				sys.exit(qapp.exec_())
 			else:
 				qapp.exec_()
 
+	if return_qapp:
+		return qapp, widget
 	return widget # caller class instance
 
 
 if __name__=='__main__':
-	class _Demo(QtGui.QMainWindow):
-		def __init__(self, parent):
-			# must call parent MainWindow class first
-			super(_Demo, self).__init__(parent)
-
-			# required. This will be the parent to rest of the gui
-			# Make sure you set this as the window's central widget
-			self.widget = QtGui.QWidget()
-
-			# MainWindow is not a QMainWindow subclass in itself. The actual
-			# Qt window is simply an attribute on the MainWindow instance
-			self.setCentralWidget(self.widget)
-
-			# All layouts and widgets, except the main widget and toolbars,
-			# are accessible through the gui attribute. This keeps the MainWindow
-			# instance nice and clean, woth only custom attributes
-			#self.gui = demo_gui.Ui_Form()
-
-			# Execute the Qt ui file
-			#self.gui.setupUi(self.widget)
-
-	launch(_Demo, dark=True, sysexit=False)
-	launch(_Demo, sysexit=True)
+	from qshot.qt.style.demo.qshot_example import WidgetGallery
+	launch(WidgetGallery)

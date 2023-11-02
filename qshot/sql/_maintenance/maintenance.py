@@ -708,6 +708,20 @@ def find_dupe_tasks(app=None, project_ids=None):
 	else:
 		PRINT('Found no dupe tasks')
 
+def set_version_wh():
+	from qshot.sql.model import Version, Project
+	versions_wo_dimensions = Version.query(
+		).join(
+			Project
+			).filter(
+		Project.status=='Active',
+		Version.height<2
+	)
+	from qshot.entities.version.mediainfo import set_version_info
+	for v in versions_wo_dimensions:
+		set_version_info(v)
+
+
 """
 def _delete_dupe_tasks(taskgroups):
 	mismatch = []

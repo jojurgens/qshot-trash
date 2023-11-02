@@ -14,6 +14,7 @@ __all__ = [
 ]
 
 import qshot
+from qshot.lib.qdebug import typecheck
 from . import SQA_1_4, SQA_X
 from . import config
 
@@ -33,7 +34,6 @@ def execute_query(query_str,
 				  precommit = False):
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
-	from qshot.lib.qdebug import typecheck
 	if not scoped_session:
 		replace_sessions('_sq_exe')
 	if precommit:
@@ -85,10 +85,10 @@ def execute_query(query_str,
 					session = replace_sessions('_sq_exe')
 
 	result = session.execute(sqtext(query_str), params)
-	if commit:
-		session.commit()
-
 	query_start = query_str.lower().strip().split(' ')[0]
+
+	if query_start!='select' and commit:
+		session.commit()
 
 	if query_start not in ('update','insert','delete'):
 		if as_dict:
@@ -111,27 +111,16 @@ def execute_query(query_str,
 				data.append(record)
 			result = data
 
-	"""
-		print('``sql\n%s\n```' % query_str)
-	if 1:
-		if caller:
-			print('Executed query in %s sec - called from - %s' % (round(time.time()-tm, 3), caller))
-		else:
-			print('Executed query in %s sec' % (round(time.time()-tm, 3), caller))
-	else:
-		query_start
-	"""
 	if print_query:
 		if caller:
-			print('%s, %s - %s' % (caller, round(time.time()-tm, 3), query_str))
+			print('%s # (caller: %s)' % (query_str, caller))
 		else:
 			print(query_str)
-	else:
-		query_start
 
 	if print_timing:
-		print('executed query in %s seconds; found %i records' \
-		      % (round(time.time()-tm, 3), len(result))) # type: ignore
+		print('executed query in {:3f} seconds; found {} records'.format(
+		      time.time()-tm, len(result)
+		))
 
 	if scoped_session:
 		session.commit()
@@ -560,59 +549,59 @@ def format_query(statement, bind=None, pretty=True):
 		# https://docs.sqlalchemy.org/en/14/faq/sqlexpressions.html#rendering-bound-parameters-inline
 		statement.statement
 		compiled = statement.statement.compile(compile_kwargs={"literal_binds": True})
-		return compiled.string.replace('"', '`')
+		text = compiled.string.replace('"', '`')
+	else:
+		import warnings
+		from sqlalchemy import exc as sa_exc
+		from sqlalchemy.orm import Query
 
-	import warnings
-	from sqlalchemy import exc as sa_exc
-	from sqlalchemy.orm import Query
+		with warnings.catch_warnings():
+			a = 1
+			if a:
+				warnings.simplefilter("ignore", category=sa_exc.SAWarning)
+			if isinstance(statement, Query):
+				if bind is None:
+					try:
+						bind = statement.session.get_bind(
+							statement._mapper_zero_or_none()
+						)
+					except AttributeError:
+						def _mapper_zero_or_none(slef):
+							# `_mapper_zero_or_none` was removed from slalchemy
+							# at some point after v 0.9.8
+							if slef._primary_entity:
+								# <sqlalchemy.orm.query._MapperEntity> - fails in SQlAlchemy 1.4
+								return slef._primary_entity.mapper
+							else:
+								return None
+						bind = statement.session.get_bind(
+							_mapper_zero_or_none(statement)
+						)
+				statement = statement.statement
+			elif bind is None:
+				bind = statement.bind
 
-	with warnings.catch_warnings():
-		a = 1
-		if a:
-			warnings.simplefilter("ignore", category=sa_exc.SAWarning)
-		if isinstance(statement, Query):
-			if bind is None:
-				try:
-					bind = statement.session.get_bind(
-						statement._mapper_zero_or_none()
+			dialect = bind.dialect
+			compiler = statement._compiler(dialect)
+			class LiteralCompiler(compiler.__class__):
+				def visit_bindparam(self, bindparam, within_columns_clause=False,
+				                    literal_binds=False, **kwargs):
+					return super(LiteralCompiler, self).render_literal_bindparam(
+						bindparam, within_columns_clause=within_columns_clause,
+						literal_binds=literal_binds, **kwargs
 					)
-				except AttributeError:
-					def _mapper_zero_or_none(slef):
-						# `_mapper_zero_or_none` was removed from slalchemy
-						# at some point after v 0.9.8
-						if slef._primary_entity:
-							# <sqlalchemy.orm.query._MapperEntity> - fails in SQlAlchemy 1.4
-							return slef._primary_entity.mapper
-						else:
-							return None
-					bind = statement.session.get_bind(
-						_mapper_zero_or_none(statement)
-					)
-			statement = statement.statement
-		elif bind is None:
-			bind = statement.bind
 
-		dialect = bind.dialect
-		compiler = statement._compiler(dialect)
-		class LiteralCompiler(compiler.__class__):
-			def visit_bindparam(self, bindparam, within_columns_clause=False,
-			                    literal_binds=False, **kwargs):
-				return super(LiteralCompiler, self).render_literal_bindparam(
-					bindparam, within_columns_clause=within_columns_clause,
-					literal_binds=literal_binds, **kwargs
-				)
+			compiler = LiteralCompiler(dialect, statement)
+			text = compiler.process(statement)
 
-		compiler = LiteralCompiler(dialect, statement)
-		text = compiler.process(statement)
-
-	if 'SQLite' in str(dialect):
-		from . import model as m
-		for tablename in m.TABLES.keys():
-			# This is such a hack
-			text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
-		text = text.replace('"Asset"', 'Asset')
-		text = text.replace('"Asset"', 'Asset')
-	elif pretty:
+		if 'SQLite' in str(dialect):
+			from . import model as m
+			for tablename in m.TABLES.keys():
+				# This is such a hack
+				text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
+			text = text.replace('"Asset"', 'Asset')
+			text = text.replace('"Asset"', 'Asset')
+	if pretty:
 		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')\
 		           .replace(' INNER JOIN ', '\n\tINNER JOIN ')\
 		           .replace(' LEFT OUTER JOIN ', '\n\tLEFT OUTER JOIN ')\

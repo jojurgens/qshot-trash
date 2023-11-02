@@ -476,6 +476,11 @@ class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
 	required = ['firstname', 'lastname', 'shortname', 'email', 'login']
+	def __init__(self, *args, **kwargs):
+		super(CreateUsers, self).__init__(*args, **kwargs)
+		if not getattr(qshot.qt, '_RUNNING_QTEST', None):
+			import webbrowser
+			webbrowser.open_new_tab('https://qvisten.retool.com/apps/11961110-a3e0-11ed-be60-435968ef4ec0/Create_user')
 
 	def saveEntities(self):
 		if not self.validate():

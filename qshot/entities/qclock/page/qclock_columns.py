@@ -19,7 +19,7 @@ if qshot.TYPE_CHECKING:
 _QCLOCK_3_QSHOT_TASK_TITLE = u"""
 <b>
     <font color={headingColor}>
-        {qr_task[code]}
+    {qr_task[code]}
     </font>
 </b><br>{messages}
 <font color={textColor}>
@@ -31,7 +31,7 @@ _QCLOCK_3_QSHOT_TASK_TITLE = u"""
 _QCLOCK_3_QORE_TITLE = u"""
 <b>
     <font color={headingColor}>
-        {qr_taskgroup_label}
+    {qr_taskgroup_label}
     </font>
 </b><br>{messages}
 <font color={textColor}>
@@ -44,42 +44,40 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		debug = {'columnGroup': 'Debug', 'hidden': 'dev' not in __file__}
 		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
-			IconColumn('qr_icon'),
-			FuckStepColumn('qr_step', gridConfig=gridConfig),
+		    IconColumn('qr_icon'),
+		    FuckStepColumn('qr_step', gridConfig=gridConfig),
 
-			('title',                 'Project/Activity',  'str',    True,     {'html': True,
+		    ('title',                 'Project/Activity',  'str',    True,     {'html': True,
 		                                                                        'dataSetter': self.titleDataSetter,
 		                                                                        'saveWidthMinimum': 211,
 		                                                                        'wordwrap': True}),
-			#ShitColumn(nicename='Project/Activity', gridConfig=gridConfig),
-			StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
+		    StatusColumn('qr_status', nicename='Status', gridConfig=gridConfig),
 
-			DayColumn('mon'),
-			DayColumn('tue'),
-			DayColumn('wed'),
-			DayColumn('thu'),
-			DayColumn('fri'),
-			DayColumn('sat'),
-			DayColumn('sun'),
+		    DayColumn('mon'),
+		    DayColumn('tue'),
+		    DayColumn('wed'),
+		    DayColumn('thu'),
+		    DayColumn('fri'),
+		    DayColumn('sat'),
+		    DayColumn('sun'),
 
-			('total',                       'Total',           'funkyfloat', False,   {'dataSetter': self._sumRow,
-		                                                                            	'cellDelegateClass': DayDelegate}),
-
-			('id',                          '',                   'id',       False,    audit),
-			('source',                      ' ',                  'str',      False,   {'hidden': True}),
-			('qr_project_name',             'FM Project',         'str',      False,   debug),
-			#('qr_projectname',              'QS Project',         'str',      False,   debug),
-##			('qr_taskgroup_category',       'Task\nCategory',     'str',      False,   {'hidden': True}),
+		    ('total',                       'Total',           'funkyfloat', False,   {'dataSetter': self._sumRow,
+		                                                                               'cellDelegateClass': DayDelegate}),
+		    ('id',                          '',                   'id',       False,    audit),
+		    ('source',                      ' ',                  'str',      False,   {'hidden': True}),
+		    ('qr_project_name',             'FM Project',         'str',      False,   debug),
+		    ##('qr_projectname',            'QS Project',         'str',      False,   debug),
+			##('qr_taskgroup_category',     'Task\nCategory',     'str',      False,   {'hidden': True}),
 			('qr_taskgroup_label',          'Task\nGroup',        'str',      False,   debug),
-			('qr_name',                     'Name',               'str',      False,   debug),
-			('qr_week',                     'Week',               'int',      False,   debug),
-			('qr_fetched',                  'Fetched',            'datetime', False,   debug),
-			('qr_asset_type',               'Asset Type',         'str',      False,   {'hidden': True}),
+		    ('qr_name',                     'Name',               'str',      False,   debug),
+		    ('qr_week',                     'Week',               'int',      False,   debug),
+		    ('qr_fetched',                  'Fetched',            'datetime', False,   debug),
+		    ('qr_asset_type',               'Asset Type',         'str',      False,   {'hidden': True}),
 
 
-			('qr_number',                   'Nfi Number',         'int',      False,   {'hidden': True}),
-			('qr_data_type',                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
-			('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
+		    ('qr_number',                   'Nfi Number',         'int',      False,   {'hidden': True}),
+		    ('qr_data_type',                'Type',               'str',      False,   {'columnGroup': 'Auditing', 'hidden': True}),
+		    ('code',                        'SortColumn',         'str',      False,   {'columnGroup': 'Auditing', 'hidden': True, 'dataSetter': self._sortColumnSetter}),
 
 		    ('qr_taskgroup_category',       'Activity\nCategory', 'int',      False,   {'columnGroup': 'Activity', 'hidden': True}),
 		    ('qr_taskgroup_category_number','Activity\nCat Num',  'str',      False,   {'columnGroup': 'Activity', 'hidden': True}),
@@ -99,22 +97,22 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    ('qr_task_link_type',           'Task\nLinkType',     'str',      False,   {'columnGroup': 'Task', 'hidden': True}),
 		    ('qr_task_project',             'Task\nProject',      'str',      False,   {}), #{'columnGroup': 'Activity', 'hidden': False}),
 		    ('qr_task_project_id',          'Task\nProject Id',   'id',       False,   {'columnGroup': 'Activity', 'hidden': True}),
-			('qr_projectname',              'TimeLog (taskwork)\nProject', 'str', False,   {}),
+		    ('qr_projectname',              'TimeLog (taskwork)\nProject', 'str', False,   {}),
 
 
 		]
 
 		for boogie in ('asset', 'project', 'sequence', 'task', 'taskgroup', 'user'):
 			self._columns_config.append({
-				'code': 'qr_'+boogie,
-				'nicename': boogie.capitalize() + '\nData',
-				'datatype': 'str',
-				'editable': False,
-				'columnGroup': 'Debug',
-				 'hidden': True,
-				 'html': True,
-				 'dataSetter': self._relationColumn,
-				 'showCellTooltip': True
+			    'code': 'qr_'+boogie,
+			    'nicename': boogie.capitalize() + '\nData',
+			    'datatype': 'str',
+			    'editable': False,
+			    'columnGroup': 'Debug',
+			    'hidden': True,
+			     'html': True,
+			     'dataSetter': self._relationColumn,
+			     'showCellTooltip': True
 			})
 		for col in self._columns_config:
 			if (isinstance(col, tuple)
@@ -126,13 +124,13 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'gridConfig': gridConfig or {},
 		    'no_grouping': [],
 		    'defaultColumnWidths': {
-				'code': 137,
-				'fm_activity_id': 60,
-				'fm_category_label': 51,
-				'hrs_activity_label': 67,
-				'hrs_activity_name': 67,
-				'title': 211
-				},
+		        'code': 137,
+		        'fm_activity_id': 60,
+		        'fm_category_label': 51,
+		        'hrs_activity_label': 67,
+		        'hrs_activity_name': 67,
+		        'title': 211
+		        },
 		    'columns_hide': [],
 		    'tooltips': {}
 		}
@@ -154,82 +152,56 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		else:
 			html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
 
-		if not data.qr_task_project_id == data.qr_taskgroup_project_id == data.qr_project['id']:
+		if (
+		    not (qshot._MAC or qshot._FAKE_MAC)
+		    and not (
+		        data.qr_task_project_id
+		        == data.qr_taskgroup_project_id
+		        == data.qr_project['id']
+		        )):
 			messages = '<font color=yellow>ERROR - please tell pipe!</font>'
 		else:
 			messages = ''
 
 		html = html_tpl.format(
-			prname          = data.qr_project_name,
-			taskgroup_label = data.qr_taskgroup_label,
+		    prname          = data.qr_project_name,
+		    taskgroup_label = data.qr_taskgroup_label,
 		    messages        = messages,
-			headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
-			textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
-			**data
+		    headingColor    = 'lightblue' if qshot._GUI_STYLE=='dark' else 'blue',
+		    textColor       = 'lightgrey' if qshot._GUI_STYLE=='dark' else 'grey',
+		    **data
 		)
 
 		return {
-			'value': data.qr_taskgroup_label,
-			'display': html,
-			'sort': data.code, # qr_code
-			'group': data.qr_project_name
+		    'value': data.qr_taskgroup_label,
+		    'display': html,
+		    'sort': data.code, # qr_code
+		    'group': data.qr_project_name
 		}
 	def _sortColumnSetter(self, x, xx, xxx, data):
-		#import pprint
-		#value = '%s/%s' % (data.qr_project_name)
 		return {
-			'value': data.code,
-			'display': data.code,
-			'sort': data.code, # qr_code
-			'group': data.code
+		    'value': data.code,
+		    'display': data.code,
+		    'sort': data.code, # qr_code
+		    'group': data.code
 		}
 
 	def _relationColumn(self, x, xx, colConfig, data):
 		data = data[colConfig.code]
 		return {
-				'value': pprint.pformat(data),
-				'display': unicode(data),
-				'hello':'4jr03h'
-			}
-		#try:
-		#	import jinja2
-		#except:
-		#	import pprint
-		#	return {
-		#		'value': pprint.pformat(data),
-		#		'display': unicode(data),
-		#		'hello':'4jr03h'
-		#	}
-        #
-		#TEMPLATE = """<table style="width:100%" border=0>
-		#   {% for key, value in data.items() %}
-		#	<tr>
-		#		<th align={{ align }} valign=top width=15> {{ key }}: </th>
-		#		<td> {{ value }} </td>
-		#	</tr>
-		#   {% endfor %}
-		#</table>"""
-        #
-		#html = jinja2.Template(TEMPLATE).render(data=data)
-        #
-        #
-		#import pprint
-		#text = pprint.pformat(data)
-		#text = text.replace(" u'",  " '")
-		#return {
-		#    'value': text,
-		#    'display': html
-		#}
-
+		    'value': pprint.pformat(data),
+			'display': unicode(data),
+			'hello':'4jr03h'
+		}
 
 class DayColumn(qgrid.columns.Column):
 	def __init__(self, code, **kwargs):
 		super(DayColumn, self).__init__(
-			code, code.capitalize(),
-			datatype = 'float',
-			editable = True,
-			cellDelegateClass = DayDelegate,
-			singleClick = True,
+		    code, code.capitalize(),
+		    datatype = 'float',
+		    editable = True,
+		    cellDelegateClass = DayDelegate,
+		    singleClick = True,
 		    columnGroup = 'Days'
 		)
 
@@ -245,9 +217,9 @@ class IconColumn(qgrid.columns.Column):
 
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
-			'nicename': '',
+		    'nicename': '',
 		    'width': 30,
-			'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
+		    'cellDelegateClass': IconDelegate, #icon_columns.IconTextDelegate_scaleIcon
 		}
 		super(IconColumn, self).__init__(*args, **kwargs)
 
@@ -256,7 +228,7 @@ class IconColumn(qgrid.columns.Column):
 		if icon:
 			if icon not in self._pixmaps:
 				pixmap = icon.QPixmap.scaled(self.iconSize , self.iconSize ,
-					                         Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+				                             Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
 				self._pixmaps[icon] = pixmap
 			else:
 				pixmap = self._pixmaps[icon]
@@ -266,7 +238,7 @@ class IconColumn(qgrid.columns.Column):
 		entry = {
 		    'value':   '',
 		    'display':  '',
-			'sort': rowDataX.code, # qr_code
+		    'sort': rowDataX.code, # qr_code
 		    'pixmap':  pixmap,
 		    'hello':   '1s2qs2eed'
 		}
@@ -317,7 +289,7 @@ class StatusColumn(status_columns.StatusColumn):
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
 		if clockconfig.QCLOCK_DEV:
 			return qclock_columns_scratch.FuckSHitFuck(
-				self, _, colConfigX, rowDataX, cellDataX
+			    self, _, colConfigX, rowDataX, cellDataX
 			)
 
 
@@ -326,8 +298,8 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		dataType = self.firstEntity.qr_data_type.split(' ')[0]
 		if dataType in clockconfig.TASK_TYPES['qshot']:
 			return config_tasks.get_statuses(
-				'Task',
-				self.firstEntity.qr_project_name
+			    'Task',
+			    self.firstEntity.qr_project_name
 			)
 		else:
 			#config_tasks.get_statuses('Qore', '')
@@ -336,8 +308,8 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 	def _emit(self, status_code):
 		self._log.debug('Emit status: %s' % status_code)
 		args = {
-			'taskworks': self.selectedEntities(),
-			'status': status_code
+		    'taskworks': self.selectedEntities(),
+		    'status': status_code
 		}
 		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)

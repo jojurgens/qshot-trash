@@ -29,7 +29,6 @@ from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: igno
 
 from qshot.gui.form import entity_form
 from qshot.gui.widgets import value_widgets2
-from qshot.entities.project.form.ui import create_project_form_ui
 from qshot.qt.window import FunkyDialog
 from qshot.apps.qclock import app_core
 from qshot.qt import style
@@ -43,6 +42,20 @@ from qshot.gui.widgets import combo2
 import qshot.qt.qthelpers as qth
 
 from qshot.lib.helpers import str_safe
+
+from qshot.entities.project.form.ui.create_project_form_ui import Ui_Form
+##class Ui_Form(Ui_Form):
+##	def setupUi(self, Form):
+##		super(Ui_Form, self).setupUi(Form)
+##
+##		# trying something out:
+##		from qshot.qt.qthelpers import reprWidget
+##		for name, widget in self.__dict__.items():
+##			if hasattr(widget, 'objectName'):
+##				# this doesnt seem to work:
+##				widget.__repr__ = reprWidget #lambda w=widget: reprWidget(w)
+##				widget.__str__ = lambda w=widget: reprWidget(w)
+
 
 
 class CreateProjectApp(app_core.App):
@@ -143,7 +156,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 		self.mainLayout = qw.QHBoxLayout(self)
 		self.widget = qw.QWidget(self)
 		self.mainLayout.addWidget(self.widget)
-		self.ui = create_project_form_ui.Ui_Form()
+		self.ui = Ui_Form()
 		self.gui = self.ui
 		self.ui.setupUi(self.widget)
 		self.widget.setLayout(self.ui.verticalLayout_3)

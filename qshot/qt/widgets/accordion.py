@@ -59,15 +59,15 @@ class AccordionItem(QGroupBox):
 		QGroupBox.__init__( self, accordion )
 		self._log.nag2('')
 
-# never mind
-##		self.setStyleSheet('background-color:yellow')
-##		palette = self.palette()
-##		bgColor = QtGui.QColor('#323741')
-##		palette.setBrush(QPalette.Base,
-##		                 QtGui.QBrush(QtGui.QColor(bgColor)))
-##		palette.setBrush(QPalette.Window,
-##		                 QtGui.QBrush(QtGui.QColor(bgColor)))
-##		self.setPalette(palette)
+		# debug colors
+		##self.setStyleSheet('background-color:yellow')
+		##palette = self.palette()
+		##bgColor = QtGui.QColor('#323741')
+		##palette.setBrush(QPalette.Base,
+		##                 QtGui.QBrush(QtGui.QColor(bgColor)))
+		##palette.setBrush(QPalette.Window,
+		##                 QtGui.QBrush(QtGui.QColor(bgColor)))
+		##self.setPalette(palette)
 
 		# create the layout
 		layout = QVBoxLayout()
@@ -99,31 +99,12 @@ class AccordionItem(QGroupBox):
 		import os.path
 
 
-##		if qshot._color_scheme()=='light':
-##			img = QtGui.QImage(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
-##			img.invertPixels()
-##			self._pixmap = QPixmap.fromImage(img)
-##		else:
 		icon = qicons.Icon(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
 		self._pixmap = icon.getQPixmap(invert='maybe')
-##		QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
 
 		self._default_close_icon = self._pixmap
 		self._clear = QPixmap( os.path.split( __file__ )[0] + '/icons/clear.png' )
 		self._config = QPixmap( os.path.split( __file__ )[0] + '/icons/config10.png' )
-
-##		import qshot.icons2 as qicons2
-##		if title=='Sequences':
-##			self._pixmap = qicons2.qshot.Sequence_dark.getQPixmap()
-##		elif title=='Tasks':
-##			self._pixmap = qicons2.shotgun.Task.getQPixmap()
-##		elif title=='Versions':
-##			self._pixmap = qicons2.shotgun.Element.getQPixmap()
-##		elif title=='Takes':
-##			self._pixmap = qicons2.shotgun.MocapPass.getQPixmap()
-##		elif title=='Qube':
-##			self._pixmap = qicons2.apps.qube_grey.getQPixmap()
-
 		self.custom_icon = self._pixmap != self._default_close_icon
 
 		self.clearButton = ClearButton(self)
@@ -179,7 +160,7 @@ class AccordionItem(QGroupBox):
 		               rect.right()-50, 23)
 		return rektum
 
-
+	"""
 	_configButtonArea = {
 	    'offsetRight': 40,
 	    'offsetTop': 3,
@@ -199,7 +180,7 @@ class AccordionItem(QGroupBox):
 		       rect.right() - xy['offsetRight'] + xy['width'],
 		       rect.y() + xy['offsetTop'] + xy['height']))
 		return rektum
-
+	"""
 
 	def dragDropMode( self ):
 		return self._dragDropMode
@@ -375,11 +356,11 @@ class AccordionItem(QGroupBox):
 
 		# draw the collapse triangle
 		if not self.custom_icon and not self.isCollapsed():
-			if not qshot.qt._QT5:
-				pixmap = self._pixmap.transformed(QtGui.QMatrix().rotate(90))
-				painter.drawPixmap( x + 10, y + 4, pixmap)
-			else:
-				painter.drawPixmap( x + 10, y + 4, self._pixmap )
+			#if not qshot.qt._QT5:
+			pixmap = self._pixmap.transformed(QtGui.QMatrix().rotate(90))
+			painter.drawPixmap( x + 10, y + 4, pixmap)
+			#else:
+			#	painter.drawPixmap( x + 10, y + 4, self._pixmap )
 		else:
 			painter.drawPixmap( x + 10, y + 4, self._pixmap )
 

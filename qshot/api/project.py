@@ -357,7 +357,7 @@ def get_project_logo(projectname):
 	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
 	elif any(
-	    [x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden')]
+	    [x in projectname for x in ('solan', 'aukrust', 'accelerator', 'rekorden', 'fullgass')]
 	    ):
 		return qicons.qvisten.ludvig
 	elif projectname=='odd':

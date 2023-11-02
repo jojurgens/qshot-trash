@@ -399,10 +399,5 @@ class Spinner(busySpinner.Busy_Indicator_Widget):
 """
 if __name__=='__main__':
     from qshot.qt.launch import launch
-    launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=False)
     launch(Busy_Indicator_Widget, startAnimation=True, dark=True, sysexit=False)
-##    qapp = QApplication([])
-##    widget = QWidget()
-##    x = Busy_QEdit(widget, True)
-##    widget.show()
-##    qapp.exec_()
+    launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=True)

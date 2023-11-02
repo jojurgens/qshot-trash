@@ -36,15 +36,21 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_task = {}
 		self.tw_taskgroup = {}
 		self.tw_user = {}
-		discard = {}
 
 		for k, v in data.items():
 			if '.' in k:
-				k1, k2 = k.split('.')
-				self['tw_' + k1][k2] = v
-				self['tw_' + k1]['entity_type'] = k1.capitalize()
-			else:
-				discard[k] = v
+				if k in (
+				    'task.category_number',
+				    'taskgroup.category_number',
+				    'taskgroup_id=Task.taskgroup_id'
+				):
+					continue
+				try:
+					k1, k2 = k.split('.')
+					self['tw_' + k1][k2] = v
+					self['tw_' + k1]['entity_type'] = k1.capitalize()
+				except:
+					self
 
 		self.tw_taskgroup_category = data['taskgroup.category'] or '' # type: str
 		self.tw_taskgroup_label    = data['taskgroup.label'] or '' # type: str
@@ -73,6 +79,7 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_fetched            = data.pop('fetched')
 		self.tw_asset_type         = data['asset.type']
 		self.tw_number         = data['taskgroup.number']
+
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
 			u' / {tw_taskgroup_label} / {task}'
@@ -122,24 +129,32 @@ class QClockRow(sdict): # qr
 
 
 		self.qr_task_status                 = data['tw_task']['status']
-		self.qr_task_usernames              = data['tw_task']['usernames']
+		if not (qshot._MAC or qshot._FAKE_MAC):
+			self.qr_task_usernames              = data['tw_task']['usernames']
+			self.qr_task_project                = data['tw_task']['project']
+			self.qr_task_project_id             = data['tw_task']['project_id']
+			self.qr_taskgroup_project           = data['tw_taskgroup']['project']
+			self.qr_taskgroup_project_id        = data['tw_taskgroup']['project_id']
+
 		self.qr_task_code                   = data['tw_task']['code']
 		self.qr_task_retired                = data['tw_task']['retired']
-		self.qr_task_thumbnail              = data['tw_task']['thumbnail']
+		try:
+			self.qr_task_thumbnail          = data['tw_task']['thumbnail']
+		except:
+			self.qr_task_thumbnail         = {}
 		self.qr_task_step                   = data['tw_task']['step']
 		self.qr_task_id                     = data['tw_task']['id']
 		self.qr_task_link_type              = data['tw_task']['link_type']
-		self.qr_task_project                = data['tw_task']['project']
-		self.qr_task_project_id             = data['tw_task']['project_id']
 
 		self.qr_taskgroup_category           = data['tw_taskgroup']['category']
-		self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
+		try:
+			self.qr_taskgroup_category_number    = data['tw_taskgroup']['category_number']
+		except :
+			self.qr_taskgroup_category_number = -666
 		self.qr_taskgroup_ended              = data['tw_taskgroup']['ended']
 		self.qr_taskgroup_id                 = data['tw_taskgroup']['id']
 		self.qr_taskgroup_label2             = data['tw_taskgroup']['label']
 		self.qr_taskgroup_number             = data['tw_taskgroup']['number']
-		self.qr_taskgroup_project            = data['tw_taskgroup']['project']
-		self.qr_taskgroup_project_id         = data['tw_taskgroup']['project_id']
 
 
 		#for k in data.tw_task.keys():
@@ -202,7 +217,7 @@ class ActivityPanelTaskGroup(sdict):
 			data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
 		)  # type: str # temp hack
 		self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
-		#self.tgrp_number      = data['number']
+		self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
 		self.tgrp_project_code= data['project_code']
@@ -211,6 +226,7 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_step        = data['step'] # type: str
 		self.tgrp_ended       = data['ended'] # type: bool
 		self.tgrp_icon        = data['icon'] # type: bool
+		self.tgrp_category_number = data['category_number'] # type: int
 
 		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']

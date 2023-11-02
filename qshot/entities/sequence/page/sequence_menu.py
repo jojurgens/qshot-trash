@@ -4,14 +4,12 @@ import qshot.icons2 as qicons2
 import qshot.gui.menus
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.spyder.qtawesome as qta
-
+import qshot.qt.qtawesome as qta2
+from qshot.qt.QtGui import QColor
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		qta.icon('ph.plus-minus-bold')
-
-
 		self._log.debug('')
 		makeAction(
 			self, 'Jump to ShotList',
@@ -21,7 +19,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		makeAction(
 			self, 'Show Bid Calculations',
 			callback = self.showBidCalculations,
-			icon = ima.icon2('fa.plus')
+			icon = qta2.icon('ph.plus-minus-bold')
 		)
 
 	def _jump_to_shotlist(self, *x):

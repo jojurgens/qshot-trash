@@ -4,15 +4,15 @@ import time, datetime as dt
 from qshot.qsix import reload
 
 if __name__=='__main__':
-    from qshot.api import rest # <- this file
-    fekk = rest.find({
+    import qshot.api.rest as this# <- this file
+    fekk = this.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
         "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
         "debug": True,
         "entity_type": 'Project'
     })
-    fekk
+    this.get
     import sys
     sys.exit(0)
 
@@ -27,7 +27,12 @@ def find_user(name):
     from qshot.api import resolve_user
     record = resolve_user(name)  # type: qshot.sql.model.User
     data = record.extract()
-    util.extract_thumbnail(data, in_place=True)
+
+    try:
+        util.extract_thumbnail(data, in_place=True)
+    except Exception as err:
+        data['thumbnail'] = {}
+
     for k in ('ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired', 'created_by_id', 'updated_by_id'):
         data.pop(k, None)
     return util.prepare_results(data)
@@ -98,6 +103,11 @@ def baked_query(args):
         data = getattr(requests, name)(**args)
 
     return util.prepare_results(data, debug=debug)
+
+def get_user_software(user_id):
+    from qshot.api.software import get_user_software
+    data = get_user_software(user_id)
+    return util.prepare_results(data)
 
 
 def get_csv(project, entity_type):

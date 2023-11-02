@@ -80,7 +80,7 @@ class Ui_FormDriteBolle(object):
 		self.fontSizeButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/guiView/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.fontSizeButton.setIcon(icon)
 		self.fontSizeButton.setCheckable(False)
 		self.fontSizeButton.setFlat(True)

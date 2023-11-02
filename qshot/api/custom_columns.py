@@ -72,9 +72,12 @@ class ColumnSchemaCache(object):
 		if link_type == 'Project':
 			key = 'Project'
 		else:
-			if project and not isinstance(project, cache.CachedEntity):
-				# Get the project cache if not already a CachedEntity object
-				project = cache.ProjectCache.get(project)
+			#if (
+			#	project in (None, '', 'NO_PROJECT')
+			#	or not isinstance(project, cache.CachedEntity)
+			#	):
+			#	# Get the project cache if not already a CachedEntity object
+			project = cache.ProjectCache.get(project)
 			key = (project['code'], link_type)
 
 		if refresh or key not in self._schemas:

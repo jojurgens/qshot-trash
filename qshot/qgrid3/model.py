@@ -307,6 +307,10 @@ class GroupItem(RootItem):
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
+
+	def _emitLayoutChanged(self):
+		self.layoutChanged.emit()
+
 	_log = loggers.getLogger('qshot.qgrid.model')
 	_log.setLevel(qgrid_config.LOGLEVELS['qshot.qgrid.model'])
 
@@ -726,7 +730,7 @@ class TreeModel(_TreeModelCore):
 		self.removeRows(0, self.rowCount())
 		if self.rootItem._store:
 			self.rootItem._store.clear()
-		self.layoutChanged.emit()
+		self._emitLayoutChanged()
 	_modelClear = lambda slf, *x, **xx: slf.clear(secret='skdjkdj', *x, **xx)
 
 	def setGrouping(self, grouping, caller='', secret=''):

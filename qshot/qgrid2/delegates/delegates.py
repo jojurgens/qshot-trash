@@ -1,36 +1,40 @@
-from __future__ import print_function, absolute_import
-from __future__ import division
-from qshot.qsix import reload
-from qshot.qsix import range2
+from __future__ import print_function, absolute_import, division
 
-__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
-		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
-		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
-		   'FunkyFloatDelegate']
+from qshot.qsix import reload, range2
+
+__all__ = [
+	'CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
+	'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
+	'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate',
+	'FunkyFloatDelegate', 'UrlDelegate'
+]
 
 import time
 import warnings
 import pprint
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+
+qg, qc = QtGui, QtCore
 from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot import loggers
-from . delegates_base import BaseDelegate
+from .delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
-	_minimumWrapHeight = 30
-	_manualWordWrap = False
 
-	_timing = (loggers.MAIN_TIMING['HtmlDelegate'] \
-	           if loggers.MAIN_TIMING['HtmlDelegate_timing']\
-	           else None)
+	_minimumWrapHeight = 30
+	_timing = (
+	    loggers.MAIN_TIMING['HtmlDelegate']
+		if loggers.MAIN_TIMING['HtmlDelegate_timing']
+	    else None
+	)
 
 	def __init__(self, *args, **kwargs):
 		super(HtmlDelegate, self).__init__(*args, **kwargs)
@@ -42,148 +46,23 @@ class HtmlDelegate(BaseDelegate):
 		self._vertical_align = Qt.AlignTop
 		self._wrappedTextCache = {}
 
-
-	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-	                  fontColor, marginLeft=0, marginRight=0,
-	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
-		if self._manualWordWrap and not colConfigX.html:
-			# Caculate wordwrap with QFontMetrics rather than using a QTextDocument.
-			self.__paintText_wordWrap(painter, option, index, colConfigX,
-			                          rowDataX, cellDataX, fontColor)
-		else:
-			# Paint text with QTextDocument
-			try:
-				self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
-			except Exception as err:
-				self._paintText_Qdoc(painter, option, colConfigX, fontColor, repr(err))
-
-
-	def __paintText_wordWrap(self, painter, option, index, colConfigX,
-	                         rowDataX, cellDataX, fontColor):
-		"""
-		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
-		for wordwrap. This appears to be signifantly faster, but is currently
-		disabled, because it's a bit too buggy
-
-		Html is not supported, so the delegate will switch to _paintText_Qdoc
-		automatically when needed.
-
-		TODO:
-		  * Deal with backslah/forward slash
-		  * Allow breaking anywhere when only one word on line (Qt default)
-		  * Consider supporting som kind of word wrap library?
-		  * Line breaks!
-		"""
-		if self._timing:
-			tm_total = time.time()
-		colName = colConfigX.code
-		rect = option.rect
-
-		painter.setPen(fontColor.toRgb())
-		if not self._metrics:
-			# Store metrics for painter's font the first time this method is called
-			self._metrics = QtGui.QFontMetrics(painter.font())
-			self._lineHeight = self._metrics.height()
-		metrics = self._metrics
-
-		rectWidth = rect.width() - self._margin_left - self._margin_right
-		rectHeight = rect.height()
-
-		wrappedText = self.__wrapText(rectHeight, metrics, rectWidth,
-		                             colConfigX, rowDataX, cellDataX['display'])
-
-		textRect = QtCore.QRect(rect.x() + self._margin_left,
-		                        rect.y() + 2,
-		                        rectWidth,
-		                        rectHeight)
-
-		painter.drawText(rect.x() + self._margin_left, rect.y() + 2,
-		                 rectWidth, rectHeight,
-	                     self._vertical_align | self._horizontal_align,
-	                     wrappedText)
-		if self._timing:
-			self._timing['wrap-calls'] += 1
-			self._timing['wrap-total'] += time.time() - tm_total
-
-
-	def __wrapText(self, rectHeight, metrics, rectWidth, columnConfig, rowSourceData, text):
-		tm = time.time()
-		if not rowSourceData:
-			return ''
-		# Should have gotten item and/or rowObject down here in order to store
-		# cached wrap result on Row._cachedAttributes, instead of having a separate cache onthis delegate. But it works, so leave it for now.
-		key = (rowSourceData['entity_type'], columnConfig.code,
-		       rowSourceData['id'], rectWidth)
-
-		if key in self._wrappedTextCache\
-		   and text == self._wrappedTextCache[key][0]:
-			return self._wrappedTextCache[key][1]
-
-		maxLines = rectHeight // self._lineHeight
-		wordWidths = []
-		if ':' in text and ('/' in text or '\\' in text):
-			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
-			text = text.replace('/','\\') # if nt
-			separatorWidth = metrics.width('\\')
-			for x in text.split('\\'):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+'\\'])
-			wordWidths[-1][2] = wordWidths[-1][2][:-1]
-		elif ' ' in text:
-			separatorWidth = metrics.width(' ') # separatorWIdth is width of single space
-			for x in text.split(' '):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+' '])
-		elif '_' in text:
-			separatorWidth = metrics.width('_')
-			for x in text.split('_'):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+' '])
-			wordWidths[-1][2] = wordWidths[-1][2][:-1]
-		else:
-			for x in list(text):
-				wordWidth = metrics.width(x)
-				wordWidths.append([wordWidth, wordWidth, x])
-
-		LINES = []
-		currentLine = []
-		currentLineWidth = 0
-		for i, (wordWidth, wordWidthNoSpace, word) in enumerate(wordWidths):
-			if currentLineWidth + wordWidth <= rectWidth:
-				currentLine.append(word)
-				currentLineWidth += wordWidth
-			elif currentLineWidth + wordWidthNoSpace <= rectWidth:
-				# last word will fit when leaving out trailing space
-				currentLine.append(word)
-				#currentLineWidth += wordWidth
-				if len(LINES)==maxLines:
-					break
-				LINES.append(''.join(currentLine))
-				currentLine = []
-				currentLineWidth = 0
-			elif len(LINES)==0 and i==0:
-				# first word is too long
-				currentLine.append(word)
-				currentLineWidth += wordWidth
-			else:
-				if len(LINES)==maxLines:
-					break
-				LINES.append(''.join(currentLine))
-				currentLine = [word]
-				currentLineWidth = wordWidth
-		LINES.append(''.join(currentLine))
-		if self._timing:
-			self._timing['getWrapText'] += time.time() - tm
-		result = '\n'.join(LINES)
-		self._wrappedTextCache[key] = [text, result]
-		return result
-
 	_qTextDoumentsCount = 0
+	def paintText2019(self,
+					  painter, # type: qg.QPainter
+					  option, # type: qc.QStyleOptionViewItemV4
+					  index, # type: qc.QModelIndex
+					  columnConfig, # type: Column
+					  rowDataX, # type: dict
+					  cellDataX, # type: dict
+					  fontColor, # type: qg.QColor
+					  marginLeft = 3,
+					  marginRight = 0,
+					  horizontalAlign = None,
+					  verticalAlign = Qt.AlignTop
+					  ):
 
-	def _paintText_Qdoc(self, painter, option, columnConfig, fontColor, text):
-		"""Use a QTextDocument for drawing text, rather than calculating wordwrap manually"""
 		tm = time.time()
-
+		text = cellDataX['display']
 		rect = option.rect
 		width, height = rect.width(), rect.height()
 
@@ -202,7 +81,10 @@ class HtmlDelegate(BaseDelegate):
 			doc.setTextWidth(width)
 
 		if columnConfig.get('textColor'):
-			warnings.warn('%s: Cannot use textColor with html and wordwrap' % columnConfig.__class__.__name__)
+			warnings.warn(
+			    '%s: Cannot use textColor with html and wordwrap'
+			     % columnConfig.__class__.__name__
+			)
 
 		if self.columnSingle['html']:
 			doc.setHtml(text)
@@ -210,18 +92,19 @@ class HtmlDelegate(BaseDelegate):
 			doc.setPlainText(text)
 
 		MEMLEAK = 1
-		if MEMLEAK == 1:
+		if MEMLEAK==1:
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			painter.save()
-			painter.translate(option.rect.topLeft())#, option.rect.top());
+			painter.translate(option.rect.topLeft()) # , option.rect.top());
 			painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 			dl = doc.documentLayout()
 			doc.documentLayout().draw(painter, ctx)
 		else:
 			painter.save()
-			painter.translate(option.rect.topLeft())#, option.rect.top());
-			doc.drawContents(painter, QtCore.QRectF(option.rect.translated(-option.rect.topLeft())))
-
+			painter.translate(option.rect.topLeft()) # , option.rect.top());
+			doc.drawContents(
+			    painter, QtCore.QRectF(option.rect.translated(-option.rect.topLeft()))
+			)
 		painter.restore()
 
 		if self._timing:
@@ -240,9 +123,12 @@ class HtmlDelegate(BaseDelegate):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		for key in self._wrappedTextCache.keys():
 			if key[:3] == (rowDataX['entity_type'], colConfigX.code, rowDataX['id']):
-				del(self._wrappedTextCache[key])
+				del self._wrappedTextCache[key]
 		super(HtmlDelegate, self).setModelData(editor, model, index)
+
+
 # =============================================================================
+
 
 class ImageDelegate(BaseDelegate):
 	# Subclassed by CheckBoxDelegate, VersionMasterDelegate;
@@ -258,7 +144,6 @@ class ImageDelegate(BaseDelegate):
 		self.PIXMAPS = {}
 
 	def paint(self, painter, option, index, pth=None):
-		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
@@ -271,7 +156,9 @@ class ImageDelegate(BaseDelegate):
 		if colConfigX.datatype in ('icon', 'bool'):
 			self._paintIcon(painter, option, pth)
 		else:
-			qshot.RAISE_HELL('delegates_filmstrip._paintImage(painter, option, index, cell, pth)')
+			qshot.RAISE_HELL(
+			    'delegates_filmstrip._paintImage(painter, option, index, cell, pth)'
+			)
 
 	def _paintIcon(self, painter, option, icon, iconIsPixmap=False):
 		if not iconIsPixmap:
@@ -284,12 +171,16 @@ class ImageDelegate(BaseDelegate):
 			pixmap = icon
 
 		# Aligned center
-		##left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
-		##top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
+		## left = (option.rect.width() - pixmap.rect().width()) / 2 + option.rect.x()
+		## top  = (option.rect.height() - pixmap.rect().height()) / 2 + option.rect.y()
 
 		# Aligned top/middle
 		r = option.rect
-		left = ((r.width() - pixmap.width()) // 2 + r.x() + (self.columnSingle.offsetLeft or 3))
+		left = (
+			(r.width() - pixmap.width()) // 2
+			+ r.x()
+			+ (self.columnSingle.offsetLeft or 3)
+		)
 		top = r.y() + (self.columnSingle.offsetTop or 3)
 		painter.drawPixmap(left, top, pixmap)
 
@@ -299,11 +190,13 @@ class ImageDelegate(BaseDelegate):
 		if itemX.isGroupingRow: # This must be at beginning of all sizeHint methods
 			return self.sizeHint_groupRow(option, index)
 
-		if colConfigX.datatype=='icon':
+		if colConfigX.datatype == 'icon':
 			pixmap = QtGui.QPixmap(cellDataX['value'])
 			height = pixmap.rect().height() + 5
-			if self.delegateConfig['maximumRowHeight'] \
-			   and height > self.delegateConfig['maximumRowHeight']:
+			if (
+			    self.delegateConfig['maximumRowHeight']
+			                and height > self.delegateConfig['maximumRowHeight']
+			    ):
 				height = self.delegateConfig['maximumRowHeight']
 			return QtCore.QSize(pixmap.rect().width() + 5, height)
 		return QtCore.QSize(1, self.delegateConfig['minimumRowHeight'])
@@ -318,8 +211,11 @@ class ImageDelegate(BaseDelegate):
 class SpinBoxDelegate(BaseDelegate):
 	editorClass = QtGui.QSpinBox
 
-	def __init__(self, parent,  minimum=-999999999, maximum=999999999,
-		         noButtons=True, prefix='', suffix='', **kwargs):
+	def __init__(self, parent,
+				 minimum=-999999999, maximum=999999999,
+				 noButtons=True,
+				 prefix='', suffix='',
+				 **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
 
 		self.noButtons = noButtons
@@ -341,7 +237,9 @@ class SpinBoxDelegate(BaseDelegate):
 		self.editor.setCursor(QtCore.Qt.SizeVerCursor)
 
 		def _setCommonEditorConfig(editor, horizontalAlign): # what the hell
-			editor.setAlignment(horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
+			editor.setAlignment(
+			    horizontalAlign | QtCore.Qt.AlignTop | QtCore.Qt.AlignTrailing
+			)
 			font = QtGui.QFont()
 			font.setFamily("Segoe UI")
 			font.setPointSize(8)
@@ -394,15 +292,15 @@ class DoubleSpinBoxDelegate(SpinBoxDelegate):
 class FunkyFloatDelegate(SpinBoxDelegate):
 	from qshot.qt.widgets.lineEdit2 import FunkyFloatEdit as editorClass
 
+
 # =============================================================================
 
 
 class CheckBoxDelegate(ImageDelegate):
-
 	def __init__(self, *args, **kwargs):
 		super(CheckBoxDelegate, self).__init__(*args, **kwargs)
-		self.iconOn  = qicons.gui_checkboxes.checked.QPixmap
-		self.iconOff = qicons.gui_checkboxes.unchecked.QPixmap
+		self.iconOn       = qicons.gui_checkboxes.checked.QPixmap
+		self.iconOff      = qicons.gui_checkboxes.unchecked.QPixmap
 		self.iconHoverOn  = qicons.gui_checkboxes.checked_hover.QPixmap
 		self.iconHoverOff = qicons.gui_checkboxes.unchecked_hover.QPixmap
 
@@ -431,18 +329,20 @@ class CheckBoxDelegate(ImageDelegate):
 				icon = colConfigX.get('iconOff', self.iconOff)
 
 		self.paintBackground(painter, option, index, colConfigX)
-		super(CheckBoxDelegate, self)._paintIcon(painter, option, icon, iconIsPixmap=True)
+		super(CheckBoxDelegate, self)._paintIcon(
+		    painter, option, icon, iconIsPixmap=True
+		)
 
-		# old debug code
-		##if hovering:
-		##	pen = QtGui.QPen(QtGui.QColor('white'))
-		##	painter.setPen(pen)
-		##	text = '%s  - %s/%s' % (hovering, index.row(), index.column())
-		##	text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(), cursorLocalPos.y())
-		##	text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(), option.rect.y(), option.rect.width(),option.rect.height())
-		##	text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(), cbRect.width(),cbRect.height())
-        ##
-		##	painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
+	# old debug code
+	##if hovering:
+	##	pen = QtGui.QPen(QtGui.QColor('white'))
+	##	painter.setPen(pen)
+	##	text = '%s  - %s/%s' % (hovering, index.row(), index.column())
+	##	text += '\ncursorLocalPos:   x:%s y:%s ' % (cursorLocalPos.x(), cursorLocalPos.y())
+	##	text += '\nrect:   x:%s y:%s w:%s h:%s' % (option.rect.x(), option.rect.y(), option.rect.width(),option.rect.height())
+	##	text += '\ncbrect: x:%s y:%s w:%s h:%s' % (cbRect.x(),cbRect.y(), cbRect.width(),cbRect.height())
+	##
+	##	painter.drawText(option.rect, Qt.AlignLeft|Qt.AlignBottom, text)
 
 	def sizeHint(self, option, index):
 		item = index.internalPointer()
@@ -452,11 +352,11 @@ class CheckBoxDelegate(ImageDelegate):
 			return self.sizeHint_groupRow(option, index)
 		return QtCore.QSize(1, 20)
 
+
 def checkBoxRect(view, rect):
 	cursorLocalPos = view.mapFromGlobal(QtGui.QCursor.pos())
 	cursorLocalPos2 = QtCore.QPoint(
-		cursorLocalPos.x(),
-		cursorLocalPos.y() - view.header().height()
+	    cursorLocalPos.x(), cursorLocalPos.y() - view.header().height()
 	)
 	middle = int(rect.width() // 2)
 	checkBoxRect = QtCore.QRect(rect.x() + middle - 12, rect.y(), 28, 24)
@@ -467,40 +367,41 @@ def checkBoxRect(view, rect):
 
 
 class ProgressBarDelegate(BaseDelegate):
-
 	def paintText(self, painter, option, index, cell, fontColor, text, **kwargs):
 		text = '%s %% ' % text
-		super(ProgressBarDelegate, self).paintText(painter, option, index, cell,
-		                                           fontColor, text, **kwargs)
+		super(ProgressBarDelegate, self).paintText(
+		    painter, option, index, cell, fontColor, text, **kwargs
+		)
 
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		item =  itemX
+		item = itemX
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
 		r = option.rect
 
-		painter.save();
-		fontColor, backgroundColor = self.getColors2019(painter, option, index, colConfigX)
+		painter.save()
+		fontColor, backgroundColor = self.getColors2019(
+		    painter, option, index, colConfigX
+		)
 		painter.fillRect(option.rect, backgroundColor)
 		painter.restore()
 
 		# minimalist Windows 8 style progressbar
-		bar = QtGui.QProgressBar(self.parent());
+		bar = QtGui.QProgressBar(self.parent())
 
 		bar.resize(option.rect.size())
-		bar.setMinimum(0);
+		bar.setMinimum(0)
 		bar.setMaximum(100)
 		bar.setValue(cellDataX['value'])
 		bar.setTextVisible(False)
-
 
 		bg = backgroundColor.color()
 		# http://thesmithfam.org/blog/2009/10/13/cool-qprogressbar-stylesheet/
 		rectHeight = r.height()
 		height = 20
-		#fisse = (rectHeight/2)-10
+		# fisse = (rectHeight/2)-10
 		height = rectHeight - height
 
 		bar.setStyleSheet("""
@@ -518,18 +419,21 @@ class ProgressBarDelegate(BaseDelegate):
 	            border-top-right-radius: 3px;
 	            border-bottom-right-radius: 3px;
 	            border: None;
-	        }""" % (r.height() - 20,
-		            bg.red(), bg.green(), bg.blue(),
-		            self._getBarColor(rowDataX.get('status'))))
+	        }"""
+		) % (
+			r.height() - 20,
+			bg.red(), bg.green(), bg.blue(),
+			self._getBarColor(rowDataX.get('status'))
+		)
 
-		painter.save();
-		painter.translate(option.rect.topLeft());
+		painter.save()
+		painter.translate(option.rect.topLeft())
 		qshot._PY3_ERRORS.append('pyside paint')
 		bar.render(painter) # PySide 2 error
 		painter.restore()
 
 		self.paintText2019(painter, option, index, colConfigX, rowDataX, cellDataX,
-		                   fontColor, horizontalAlign=Qt.AlignHCenter)
+						   fontColor, horizontalAlign=Qt.AlignHCenter)
 
 		self.drawGrid(painter, option, index, colConfigX)
 
@@ -561,7 +465,6 @@ class ProgressBarDelegate(BaseDelegate):
 			value = 0
 		editor.set_value(int(value))
 
-
 	def setModelData(self, editor, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
 			print('\n$edit: setModelData (progressBar)')
@@ -574,12 +477,13 @@ class ProgressBarDelegate(BaseDelegate):
 
 class CompleterDelegate(BaseDelegate):
 	"""Only used by Asset page"""
+
 	def __init__(self, parent,
-	             allow_custom = True,
-	             listGetter = None,
-	             listWidth = None, # not used?
-	             after_delegate_setvalue = None,
-	             whatsThisThing='', **kwargs):
+				 allow_custom = True,
+				 listGetter = None,
+				 listWidth = None, # not used?
+				 after_delegate_setvalue = None,
+				 whatsThisThing = '', **kwargs):
 		super(CompleterDelegate, self).__init__(parent, **kwargs)
 		self.listGetter = listGetter
 		self.after_delegate_setvalue = after_delegate_setvalue
@@ -589,16 +493,16 @@ class CompleterDelegate(BaseDelegate):
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
+
 		reload(qshot.scratch) # ok
 		qshot.scratch.CompleterDelegate_createEditor(self, parent, option, index)
 
 	def onItemSelected(self, text):
 		self._editorShowing = False
 		self.parent().DELEGATE_WITH_EDITOR = None
-		_show_message(self.parent(), 'onItemSelected: '+ text)
+		_show_message(self.parent(), 'onItemSelected: ' + text)
 		self.commitData
 		self.setModelData(text)
-
 
 	def onUnknownEntered(self, text):
 		if text in self.customEnteredHack:
@@ -606,26 +510,28 @@ class CompleterDelegate(BaseDelegate):
 			return
 		if not self.allow_custom:
 			QtGui.QMessageBox.question(
-				qshot.get_app(self).window,
+			    qshot.get_app(self).window,
 			    'Error', "Unknown %s: '%s'" % (self.whatsThisThing, text)
 			)
 			return
 
 		reply = QtGui.QMessageBox.question(
-			qshot.get_app(self).window,
-			'Unknown Value',
+		    qshot.get_app(self).window,
+		    'Unknown Value',
 		    "No previous entry for %s '%s' exists. Do you want to add it?" % (
 		        self.whatsThisThing, text
 		    ),
-			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+		    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
 		)
 
 		self.parent().DELEGATE_WITH_EDITOR = None
+
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
 		if qshot.DEBUGMODE:
 			message += ' (CompleterDelegate.onUnknownEntered)' # breakpoint
 		_show_message(self.parent(), message)
-		if reply==QtGui.QMessageBox.Yes:
+
+		if reply == QtGui.QMessageBox.Yes:
 			self.commitData
 			self.closeEditor
 			self.setModelData(text)
@@ -653,12 +559,13 @@ class CompleterDelegate(BaseDelegate):
 
 class ComboDelegate(BaseDelegate):
 	"""Only used by Version page"""
+
 	def __init__(self, parent,
-	             allow_custom = True,
-	             listGetter = None,
-	             listWidth = None, # not used?
-	             after_delegate_setvalue = None,
-	             whatsThisThing='', **kwargs):
+				 allow_custom = True,
+				 listGetter = None,
+				 listWidth = None, # not used?
+				 after_delegate_setvalue = None,
+				 whatsThisThing = '', **kwargs):
 		super(ComboDelegate, self).__init__(parent, **kwargs)
 		self.listGetter = listGetter
 		self.after_delegate_setvalue = after_delegate_setvalue
@@ -667,14 +574,14 @@ class ComboDelegate(BaseDelegate):
 
 	def setModelData(self, editor, model, index, value=qshot.NULL):
 		# some double-call bug, deal w it later
-		if value==qshot.NULL:
+		if value == qshot.NULL:
 			return
 		BaseDelegate.setModelData(self, editor, model, index, value)
 
 	def createEditor(self, parent, option, index):
 		self.eeditor = combo = _Combo(parent)
 
-		entries = [x for x in self.listGetter(parent, option, index) if x!='']
+		entries = [x for x in self.listGetter(parent, option, index) if x != '']
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['value']
 
@@ -690,12 +597,13 @@ class ComboDelegate(BaseDelegate):
 			combo.lineEdit().setText(value)
 
 		coords = option.rect.getCoords()
-		combo.move(coords[0],coords[1])
+		combo.move(coords[0], coords[1])
 		combo.resize(option.rect.width(), option.rect.height())
 		combo.show()
 
 		combo.comboChanged.connect(
-		    lambda v: self.setModelData(self, index.model(), index, v))
+		    lambda v: self.setModelData(self, index.model(), index, v)
+		)
 		self._editorShowing = True
 
 		# Once the user clicks on a different cell, the view will know that
@@ -729,7 +637,7 @@ class ComboDelegate(BaseDelegate):
 			message += ' (CompleterDelegate.onUnknownEntered)'
 
 		show_message(self.parent(), message)
-		if reply==QtGui.QMessageBox.Yes:
+		if reply == QtGui.QMessageBox.Yes:
 			self.setModelData(text)
 
 			if self.after_delegate_setvalue is not None:
@@ -738,33 +646,35 @@ class ComboDelegate(BaseDelegate):
 				# should we pass the modelIndex? It ain't persistent
 				self.after_delegate_setvalue(self.parent(), text)
 
-
+'''
 class _Combo(QtGui.QComboBox):
 	comboChanged = QtCore.Signal(str)
+
 	def __init__(self, parent):
 		super(_Combo, self).__init__(parent)
 
 		# Editing the combo causes instant crashing. Just have to fix later
 		self.setEditable(True)
-		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
+		self.lineEdit().setAlignment(Qt.AlignLeft | Qt.AlignTop)
 		self.currentIndexChanged.connect(lambda *x: self.close())
 
 		self.setStyleSheet("""
-	    QComboBox  {
-	        border: 1px solid transparent;
-	        border-radius: 3px;
-	        padding: 1px 1px 1px 1px;
-	        min-width: 50px;
-	        height: 20px;
-	    }
-	    QComboBox::drop-down  {
-	                subcontrol-origin: padding;
-	                subcontrol-position: top right;
-	                width: 15px;
-	                height:15px
-	            }
+	        QComboBox  {
+	            border: 1px solid transparent;
+	            border-radius: 3px;
+	            padding: 1px 1px 1px 1px;
+	            min-width: 50px;
+	            height: 20px;
+	        }
+	        QComboBox::drop-down  {
+	                    subcontrol-origin: padding;
+	                    subcontrol-position: top right;
+	                    width: 15px;
+	                    height:15px
+	                }
 
-	    """)
+		""")
+
 	def setValue(self, value):
 		qth.setComboValue(self, value, blockSignals=True)
 
@@ -803,31 +713,34 @@ class _Combo(QtGui.QComboBox):
 			return True
 		else:
 			return super(_Combo, self).event(event)
-
+'''
 
 def _show_message(widget, text, timeout=2000):
 	'''Display overlay messages. Debug only'''
 	assert widget is not None
 	from qshot.qt.gpl.message import PopupMessageWidget
+
 	popup = PopupMessageWidget(widget)
 	popup.showMessage(text, timeout=timeout)
-	popup.updatePosition(QtCore.QPoint((widget.width()-popup.width()-20), 20))
+	popup.updatePosition(QtCore.QPoint((widget.width() - popup.width() - 20), 20))
 	return popup
 
 
 class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
+
 	linkActivated = QtCore.pyqtSignal(str)
-	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
+	linkHovered = QtCore.pyqtSignal(str) # to connect to a QStatusBar.showMessage slot
 
 	def __init__(self, parent, **kwargs):
-		super(LinkDelegate, self).__init__(parent)
+		super(__LinkDelegate, self).__init__(parent)
 
-		assert isinstance(parent, QtGui.QAbstractItemView), \
-			   "The first argument must be the view"
-
+		assert (
+			isinstance(parent, QtGui.QAbstractItemView),
+			"The first argument must be the view"
+		)
 		# We need that to receive mouse move events in editorEvent
-		#parent.setMouseTracking(True)
+		# parent.setMouseTracking(True)
 
 		# Revert the mouse cursor when the mouse isn't over
 		# an item but still on the view widget
@@ -839,15 +752,18 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		for i in range2(2):
 			self.documents.append(QtGui.QTextDocument(self))
 			self.documents[i].setDocumentMargin(0)
-		self.lastTextPos = QtCore.QPoint(0,0)
+		self.lastTextPos = QtCore.QPoint(0, 0)
 
 	def drawDisplay(self, painter, option, rect, text):
 		# Because the state tells only if the mouse is over the row
 		# we have to check if it is over the item too
-		mouseOver = option.state & QtGui.QStyle.State_MouseOver \
+		mouseOver = (
+		    option.state & QtGui.QStyle.State_MouseOver
 			and rect.contains(
-		        self.parent().viewport().mapFromGlobal(QtGui.QCursor.pos())) \
-			and option.state & QtGui.QStyle.State_Enabled
+				self.parent().viewport().mapFromGlobal(QtGui.QCursor.pos())
+		    )
+		    and option.state & QtGui.QStyle.State_Enabled
+		)
 
 		if mouseOver:
 			# Use documents[0] and save the text position for editorEvent
@@ -871,9 +787,12 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		painter.restore()
 
 	def editorEvent(self, event, model, option, index):
-		if event.type() not in [QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonRelease] \
-		   or not (option.state & QtGui.QStyle.State_Enabled):
+		if event.type() not in [
+			QtCore.QEvent.MouseMove,
+			QtCore.QEvent.MouseButtonRelease,
+		] or not (option.state & QtGui.QStyle.State_Enabled):
 			return False
+
 		# Get the link at the mouse position
 		# (the explicit QPointF conversion is only needed for PyQt)
 		pos = QtCore.QPointF(event.pos() - self.lastTextPos)
@@ -898,7 +817,7 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		# Use a QtGui.QTextDocument to strip the tags
 		doc = self.documents[1]
 		html = index.data() # must add .toString() for PyQt "API 1"
-		#html = html.toString() #
+		# html = html.toString() #
 		doc.setHtml(html)
 		plainText = doc.toPlainText()
 
@@ -906,3 +825,44 @@ class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 		diff = fontMetrics.width(html) - fontMetrics.width(plainText)
 
 		return size - QtCore.QSize(diff, 0)
+
+
+class UrlDelegate(BaseDelegate):
+	def __init__(self, *args, **kwargs):
+		super(UrlDelegate, self).__init__(*args, **kwargs)
+		self.hoveredRow = None
+		self._icon = qicons.icons.publish.QPixmap
+		self._icon = qicons.icons.publish.QPixmap.scaled(16, 16)
+		## .scaled(int(thumbOrigWidth//scaleFactor), imageHeight,
+		##         *THUMBNAIL_CONFIG['quality'])
+
+	def paint(self, painter, option, index):
+		super(UrlDelegate, self).paint(painter, option, index) # Paint text
+		text = self.parent().model().data(index, Qt.DisplayRole)
+		if option.state & qg.QStyle.State_MouseOver and text:
+			self.hoveredRow = index.row()
+			iconSize = 16
+			iconRect = qc.QRect(
+			    option.rect.right() - iconSize - 7,
+				option.rect.top() + (option.rect.height() - iconSize) / 2,
+			    iconSize,
+			    iconSize,
+			)
+			painter.drawPixmap(iconRect.left(), iconRect.top(), self._icon)
+
+	def editorEvent(self, event, model, option, index):
+		import webbrowser
+
+		if event.type() == qc.QEvent.MouseButtonRelease:
+			text = self.parent().model().data(index, Qt.DisplayRole)
+			if text:
+				iconSize = 16
+				iconRect = qc.QRect(
+				    option.rect.right() - iconSize - 7,
+					option.rect.top() + (option.rect.height() - iconSize) / 2,
+				    iconSize, iconSize
+				)
+				if iconRect.contains(event.pos()) and self.hoveredRow == index.row():
+					webbrowser.open(index.data())
+					return True
+		return super(UrlDelegate, self).editorEvent(event, model, option, index)

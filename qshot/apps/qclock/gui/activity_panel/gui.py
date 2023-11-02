@@ -27,7 +27,7 @@ from . import listwidgets
 if 0:# type checking helper hack
 	from . import ActivityApp
 
-SHOW_DEBUGPANEL = QCLOCK_DEV
+SHOW_DEBUGPANEL = qshot.DEBUGMODE
 
 TOOLTIPS = {
     'copyPrevButton': 'Copy all task entries from the most recent week that has entries',
@@ -163,7 +163,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 							  self.userTasksButton,
 							  self.createFUCKPISSWindow,
 							  self.copyButton]
-			if qshot.DEV2022:
+			if qshot.DEV2022 and hasattr(self, 'toggleDebugPanelButton'):
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))

@@ -103,8 +103,7 @@ from .update import set_column_value, batch_update2, _set_record_value
 #from importlib.util import cache_from_source as _cache_from_source
 _here = os.path.dirname(__file__)
 for _wrong_pyc in (
-	_here + '/project/__init__.py',
-	_here + '/project/__init__.pyc'
+	_here + '/project/__init__.pyc',
 	):
 	if os.path.exists(_wrong_pyc):
 		print('Deleting outdated pyc: %s' % _wrong_pyc)
@@ -124,6 +123,7 @@ from . import slate
 from . import take
 from . import task
 from . import taskwork
+from . import taskgroup
 from . import update
 from . import user
 from . import version

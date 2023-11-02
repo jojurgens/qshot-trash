@@ -23,7 +23,6 @@ from qshot.gui.pages import get_page_module
 import qshot.gui.pages.entity_page as entity_page
 
 tm = _timing._time_load('entity_page', tm)
-import qshot.config as CONFIG
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 RESTORE_TAB_SELECTION = False  # crashy
@@ -44,7 +43,8 @@ PAGES = {
 		'Candidate',
 		'SmLightSetup',
 		'Work',
-		'Skattefunn'
+		'Skattefunn',
+		'TidsBanken'
 		],
 	'autoSwitchProject': [
 		'Task',
@@ -78,12 +78,13 @@ PAGES['autoSwitchProject'].extend(qproject.AUTO_SWITCH_PROJECT)
 for _p in PAGES['standalone_pages']:
 	PAGES[_p] = None # backw comp
 
+
 class PageManager(QtGui.QWidget):
 	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
 	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
-
-	pages = PAGES
-	pageSets = dict((x, []) for x in PAGES.keys())
+	if not CONFIG.debug2.MULTI_WINDOW_SUPPORT:
+		pages = PAGES
+		pageSets = dict((x, []) for x in PAGES.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
 	signal_switchedPage              = QtCore.Signal(object)
@@ -104,6 +105,13 @@ class PageManager(QtGui.QWidget):
 
 	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
+
+		if CONFIG.debug2.MULTI_WINDOW_SUPPORT:
+			# Experimental: Make it possible to run multiple QShot windows in same sessioon
+			from copy import deepcopy
+			self.pages = deepcopy(PAGES)
+			self.pageSets = dict((x, []) for x in PAGES.keys())
+
 		self._log.info('init PageManager')
 		self.DICT = self.__dict__
 		self._allPages = [] # maybe redundant, but couldn't find a list of ALL pages anywhere...
@@ -191,9 +199,9 @@ class PageManager(QtGui.QWidget):
 		w.signal_afterGridSelectionChanged.connect(
 		    lambda x: self.signal_afterGridSelectionChanged.emit(x)
 		)
-		w.signal_data_loaded.connect(
-		    lambda *x: self.signal_data_loaded.emit(*x)
-		)
+
+		w.signal_data_loaded.connect(lambda *x: self.signal_data_loaded.emit(*x))
+
 		w.signal_showDialog.connect(
 		    lambda what, p=page: self.signal_showDialog.emit(what, p)
 		)
@@ -224,8 +232,10 @@ class PageManager(QtGui.QWidget):
 		sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
+
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
 		if entity_type=='Help':
 			import qshot.gui.misc
 			page = qshot.gui.misc.HelpPage(self)
@@ -822,6 +832,7 @@ class PageSet(QtGui.QTabWidget):
 
 class DialogManager(QtCore.QObject):
 	"""
+	ABANDONED!
 	Build dialogs parented to the Qshot window and manage visibility.
 	Dialogs are linked to project and/or pages. When switching to another
 	project (or page), dialogs belonging to other projects are hidden - and then

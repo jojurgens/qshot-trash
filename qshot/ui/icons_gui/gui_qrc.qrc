@@ -1,0 +1,14 @@
+<RCC>
+  <qresource prefix="icons">
+    <file>actions/reload_blue.png</file>
+    <file>actions/reload_small.png</file>
+    <file>actions/paste.png</file>
+    <file>close.png</file>
+    <file>guiView/fontsize.png</file>
+    <file>checkBox/checked.png</file>
+    <file>transparent.png</file>
+    <file>checkBox/checked_hover.png</file>
+    <file>checkBox/unchecked.png</file>
+    <file>checkBox/unchecked_hover.png</file>
+  </qresource>
+</RCC>

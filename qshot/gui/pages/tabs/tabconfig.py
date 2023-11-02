@@ -67,6 +67,70 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType == 'Slate':
 			self._addSlateStuff()
 
+		if pageType == 'TaskWork':
+			TABS.append([
+				'TaskWork>Asset', {
+					'class': panels.TaskWorkLinks,
+					'trf_pageType': 'Asset',
+					'code': 'TaskWork>Asset',
+					'title': 'Asset',
+					'icon': qicons.shotgun.Asset.QIcon,
+					'trf_hello': '54a2age'
+				 }
+			])
+			TABS.append([
+				'TaskWork>Shots', {
+					'class': panels.TaskWorkLinks,
+					'trf_pageType': 'Shot',
+					'code': 'TaskWork>Shots',
+					'title': 'Shots',
+					'icon': qicons.shotgun.Shot.QIcon,
+					'trf_hello': '54a2age'
+				 }
+			])
+			TABS.append([
+				'TaskWork>Tasks', {
+					'class': panels.TaskWorkLinks,
+					'trf_pageType': 'Task',
+					#'code': 'TaskWork>Task',
+					'title': 'Task',
+					'icon': qicons.shotgun.Task.QIcon,
+					'trf_hello': '54a2age'
+				 }
+			])
+			TABS.append([
+				'TaskWork>TaskWork', {
+					'class': panels.TaskWorkLinks,
+					'trf_pageType': 'TaskWork',
+					#'code': 'TaskWork>Task',
+					'title': 'All Time Logs on Task',
+					'icon': ima.icon2('clock-o'),
+					'trf_hello': '54a2age'
+				 }
+			])
+			TABS.append([
+				'TaskWork>TaskWorkDay', {
+					'class': panels.TaskWorkLinks,
+					'trf_pageType': 'TaskWork',
+					#'code': 'TaskWork>Task',
+					'title': 'All Time Logs on User/Date',
+					'icon': ima.icon2('clock-o'),
+					'trf_hello': '54a2age',
+					'trf_tabConfig': {'foo': 'barf'}
+				 }
+			])
+			TABS.append([
+				'TaskWork>TidsBanken', {
+					'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
+					'trf_pageType': 'TidsBanken',
+					#'code': 'TaskWork>Task',
+					'title': 'TidsBanken',
+					'icon': ima.icon2('clock-o'),
+					'trf_hello': '54a2age',
+					'trf_tabConfig': {'foo': 'barf'}
+				 }
+			])
+
 		if self._pageType=='Skattefunn':
 			TABS.append(['GitLog', self._addGitLogTab])
 

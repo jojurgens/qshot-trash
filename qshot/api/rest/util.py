@@ -13,7 +13,10 @@ def cleanup_entities(entities):
         try:
             extract_thumbnail(ent)
         except Exception as err:
-            ent['thumbnail'] = 'error'
+            try:
+                ent['thumbnail'] = 'error'
+            except:
+                pass
         data = {k: v for k, v in ent.items() if not k.startswith('_')}
         if 'project' in data:
             data['project'] = qshot._entity_hash(data['project'])

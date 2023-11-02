@@ -1,25 +1,24 @@
 # pyright: reportGeneralTypeIssues=false
 # pyright: reportOptionalMemberAccess=false
 
-from qshot.qsix import unicode
 import datetime as dt
 import qshot
-from qshot.qt import Qt
-from qshot import qgrid
 from qshot import application
+import qshot.lib.helpers as h
+import qshot.icons2 as qicons
 from qshot.gui.pages import entity_grid as gr
 from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
 from .. import config
-from ..config import constants as const, SHOW_COMMENT_POPUP, QCLOCK_DEV
+from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
-from qshot.qsix import unicode
 LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from ..app import Context, QClock
 	from ..api.reader import QClockRow
+	from qshot import qgrid
 
 class TaskWorkFrame(QtGui.QFrame):
 	gridSelectionChangedSignal = QtCore.Signal(dict)
@@ -267,6 +266,18 @@ class Grid(gr.PageGrid):
 
 
 class SummaryWidget(qtw.Widget):
+
+	_flexHelp = (
+		'Shows how many hours of flexi time that you have,'
+		'\nup until and including the current day.'
+		'\nValues are shown per-week, so that you can'
+		'\nstep back to previous weeks and see the status'
+		'\nyou had at that point.'
+		'\nNote that if you have just changed your hours,'
+		'\nit may take up to a few minutes before the'
+		'\nflexi hours number has been updated'
+	)
+
 	def __init__(self, parent):
 		super(SummaryWidget, self).__init__(parent)
 		app = qshot.get_app(self) # type: qclock_app.QClock
@@ -277,7 +288,17 @@ class SummaryWidget(qtw.Widget):
 			self.mainLayout.setContentsMargins(30,0,0,0)
 			self.mainLayout.setSpacing(0)
 
-			self.flexHoursLabel = qtw.Label('', width=360)
+			with qtw.VBoxLayout():
+				qtw.Label('', maximumHeight=10, toolTip=self._flexHelp)
+				self.flexHoursRefreshButton = qtw.PushButton(
+					'',
+					size = [20, 20],
+					flat = True,
+					clicked = self._requestRefresh,
+					icon = qicons.actions.reload.QIcon,
+					toolTip = self._flexHelp
+				)
+			self.flexHoursLabel = qtw.Label('', width=334)
 
 			self.dayLabels = {}
 			for day in ['mon', 'tue', 'wed', 'thu',
@@ -324,25 +345,31 @@ class SummaryWidget(qtw.Widget):
 			self.dayLabels['total'].setStyleSheet('color:yellow')
 
 		if context.flex_hours is None:
-			hoursStr = (
-				u'<font color=grey>{username}<br>'
-			)
+			hoursStr = ''
 		elif context.flex_hours:
 			hoursStr = (
-				u'<font color=grey>{username}<br>'
+				u'<font color=lightgrey><br>'
 				u'<b>Flexi Hours: </b></font>'
 				u'<font color=yellow>{flex:.1f}</font>'
+				u'<font color=grey>{date}</font>'
 			)
 		else:
-			hoursStr = (
-				u'<font color=grey>{username}<br>'
-				u'<font color=grey>'
-				u'<b>Flexi Hours:</b> 0'
-				u'</font>'
-			)
+			hoursStr = '<font color=grey><b>Flexi Hours:</b> 0</font>'
+
+		last_day_in_week = h.days_in_week(context.date.year, context.week)[1]
+		if last_day_in_week > dt.date.today():
+			last_day_in_week = ''
+		else:
+			last_day_in_week = ' (%s)' % last_day_in_week.strftime('%b %d')
+
 		self.flexHoursLabel.setText(
 			hoursStr.format(
 				username = context.user['shortname'],
-				flex = context.flex_hours
+				flex = context.flex_hours,
+				date = last_day_in_week
 			)
 		)
+
+	def _requestRefresh(self):
+		app = qshot.get_app(self)
+		app.message_from_child('refresh_user_flexi_hours')

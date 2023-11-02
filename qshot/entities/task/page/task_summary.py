@@ -17,7 +17,9 @@ from qshot.entities.task.page.task_summary_delegate import TaskSummaryDelegate
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)
-_TODAY = dt.datetime.now()
+
+_TODAY_DATETIME = dt.datetime.now()
+_TODAY_DATE     = dt.date.today()
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
@@ -31,24 +33,17 @@ TASK_DISPLAY = {
     'ALWAYS_SHOW_WTG': True
 }
 
-
-def is_this_week(date):
-	if not date:
-		return False
-	try:
-		return date >= _THIS_WEEK[0] and date <= _THIS_WEEK[1]
-	except:
-		# TASK DATETIME SCHEMA
-		return (date >= dt.datetime.combine(_THIS_WEEK[0], dt.datetime.min.time())\
-				and date <= dt.datetime.combine(_THIS_WEEK[1], dt.datetime.min.time()))
-
 if 1:
 
 	def __getSortValue2019(self, what, default=''):
-		_DEBUG = {'ID': self._rowSourceData.gets('ID'),
-				  'colName': self.colName,
-				  'value': self.value,
-				  'value_display': self.__dict__.get('value_display', '<NOT SET>')}
+		# type: (str, str) -> str
+		_DEBUG = {
+			'ID': self._rowSourceData.gets('ID'),
+			  'colName': self.colName,
+			  'value': self.value,
+			  'value_display': self.__dict__.get('value_display', '<NOT SET>')
+		} # type: ignore
+
 		if not self.dateValue:
 			return default
 
@@ -60,7 +55,6 @@ if 1:
 			return default
 
 		elif what=='status':
-			# 2.6.4
 			status = self.value['status']
 			if status in ('',None,'wtg'):
 				return default
@@ -83,6 +77,7 @@ class TaskSummaryColumn(qgrid.columns.Column):
 		kwargs.pop('width',None)
 		if not hasattr(step, 'code'):
 			step = qshot.config.tasks.step.get_steps_all().get(step)
+
 		super(TaskSummaryColumn, self).__init__(
 		    code = 'task:'+step.code,
 		    name = 'task:'+step.code,
@@ -104,24 +99,27 @@ class TaskSummaryColumn(qgrid.columns.Column):
 		self.update(kwargs)
 		self.width = [60,30][step.substep]
 
-		self.STATUS_ICONS = config_tasks.STATUSES._icons
 		self._html = TaskHtmlTooltip()
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		# type: (qgrid.TreeItem, qgrid.Column, dict, dict) -> str
 		tm = time.time()
 		tip = self._html.task_summary(cellDataX['value'])
 
 		# Add delegate timing info to tooltip when debugging
-		if qshot.DEBUGMODE:
+		tm = time.time() - tm
+		if tm > 0.3:
 			import qshot._timing as qtime
-			tip += '<br>Built tooltip in {0:.2f} seconds<br>'.format(time.time()-tm)
+			tip += '</b><i>Built tooltip in {0:.2f} seconds</i><br>'.format(tm)
 			if qtime.OPTIONS['tx-task_summary']:
-				table = qtime._print_table('Timing:', do_print=False,
-				                           data=qtime.MAIN_TIMING['tx-task_summary'])
+				table = qtime._print_table(
+					'Timing:', do_print=False, data=qtime.MAIN_TIMING['tx-task_summary']
+				)
 				tip += '<pre>%s</pre>' % table
 		return tip
 
 	def headerWordWrap(self, name, rect):
+		# type: (str, QtCore.QRect) -> str
 		if name=='Assetsim':
 			return 'Asset<br>Sim' if rect.width()<70 else name
 		if name=='Cache_anim':
@@ -131,6 +129,7 @@ class TaskSummaryColumn(qgrid.columns.Column):
 		return name
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only
+		# type: (qgrid.TreeItem, qgrid.RowDataX, qgrid.Column, dict) -> dict
 		taskcol = qshot.RELX+'tasks'
 		if (taskcol not in rowDataX
 		   or rowDataX[taskcol] in (None, 'deferred_load')):
@@ -147,7 +146,7 @@ class TaskSummaryColumn(qgrid.columns.Column):
 			task['_ICON_STATUS'] = task['status']
 			task['_ICON_PIXMAP'] = None
 			if task['status']:
-				taskIcon = self.STATUS_ICONS.get(task['status'])
+				taskIcon = config_tasks.STATUSES._icons.get(task['status'])
 				if taskIcon:
 					task['_ICON_PIXMAP'] = taskIcon.QPixmap
 		entry = {
@@ -155,12 +154,13 @@ class TaskSummaryColumn(qgrid.columns.Column):
 			'display': str(task),
 			'group': 'none',
 			'pixmap': task['_ICON_PIXMAP'],
-		    'hello':   'afawg3qw35t'}
-
+		    'hello':   'afawg3qw35t'
+		}
 		return entry
 
 	def sortSetter(self, cellDataX):
-		tm = time.time()
+		# type: (dict) -> str
+
 		if not cellDataX['value']:
 			return 'zzzZZZzzz'
 		what = getattr(self, '_sortTaskColumnHack', 'usernames')
@@ -186,18 +186,19 @@ class TaskHtmlTooltip(object):
 	    <table border="0">
 	    <tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
 	    <tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-	    <tr>{tdr}{f}Status Changed: {/f}</td><td>{status_changed_str} </td></tr>
+	    <tr>{tdr}{f}Status<br>changed: {/f}</td><td>{status_changed_str} </td></tr>
 	    </table>'''
 
 	_htmlSummary = u'''
 	    <table border="0">
-	    <tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-	    <tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-	    <tr>{tdr}{f}Status Changed: {/f}</td><td>{status_changed_str}</td></tr>
-	    <tr>{tdr}{f}Bid: {/f}</td><td> {bid_days:.1f} days</td></tr>
-	    <tr>{tdr}{f}Adjust: {/f}</td><td> {days_adjust:.1f} days</td></tr>
-	    <tr>{tdr}{f}Worked: {/f}</td><td> {worked_total_days:.1f} days</td></tr>
-	    <tr>{tdr}{f}Remaining: {/f}</td><td> {remain_total_days:.1f} days</td></tr>'''
+	    <tr>{tdr}{f}Artist:           {/f}</td><td></td><td> {usernames}</td></tr>
+	    <tr>{tdr}{f}Status:           {/f}</td><td></td><td> {status_icon} {status_name} </td></tr>
+	    <tr>{tdr}{f}Status<br>changed:{/f}</td><td></td><td>{status_changed_str}         </td></tr>
+	    <tr>{tdr}{f}                  {/f}</td><td></td><td>                             </td></tr>
+	    <tr>{tdr}{f}Bid:              {/f}</td><td></td><td> {bid_days:.1f} days         </td></tr>
+	    <tr>{tdr}{f}Adjust:           {/f}</td><td></td><td> {days_adjust:.1f} days      </td></tr>
+	    <tr>{tdr}{f}Worked:           {/f}</td><td></td><td> {worked_total_days:.1f} days</td></tr>
+	    <tr>{tdr}{f}Remaining:        {/f}</td><td></td><td> {remain_total_days:.1f} days</td></tr>'''
 	##if qshot.DEBUGMODE:
 	##	_htmlSummary += """
 	##	<tr><td><td>
@@ -221,16 +222,16 @@ class TaskHtmlTooltip(object):
 	            <b>{status_name}</b> {status_icon}
 	        </td>
 	        <td>
-	            - {percent}% ({shot_count} {shotsss})
+	            - ({shot_count} {shotsss})
 	        </td>
-	    </tr>"""
-
+	    </tr>""" # {percent}%
 	def task_summary(self, task, webpage=False):
+		# type: (dict, bool) -> str
 		if not task:
 			return ''
 		if '_metadata' not in task: # Task._metadata
-			# Fetch more data from db. SInce tis only happems when user hovers a
-			# cell, it won't add much overhead
+			# Fetch more data from db. Since this only happems when user
+			# hovers a cell, it won't add much overhead
 			some_more_stuff = reader_tasks._fetch_more_taskdata(task['id'])
 			task.update(some_more_stuff)
 
@@ -249,13 +250,18 @@ class TaskHtmlTooltip(object):
 		data['status_name'] = config_tasks.STATUSES.get(data['status']).name
 
 		if data['status_changed']:
+			# Show date and user for task status changed
 			##statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')
-			if (_TODAY - data['status_changed']).days < 7:
+			if (_TODAY_DATETIME - data['status_changed']).days < 7:
+				# Show time if status changed within the last week
 				formatting = '%A, %b %d, %H:%M'
-			elif data['status_changed'].year == _TODAY.year:
+			elif data['status_changed'].year == _TODAY_DATETIME.year:
+				# Skip year if status changed within the current year
 				formatting = '%b %d'
 			else:
+				# Show year if status changed before the current year
 				formatting = '%b %d, %Y - %H:%M'
+
 			data['status_changed_str'] = '%s' % data['status_changed'].strftime(formatting)
 			if data['status_changed_by']:
 				data['status_changed_str'] += '<br>by %s' % data['status_changed_by']
@@ -265,37 +271,32 @@ class TaskHtmlTooltip(object):
 		else:
 			data['status_changed_str'] = ''
 
-		if not task['metadata']: # , 'start_date', 'due_date'
+
+		if not task['metadata']:
 			# Use only basic tooltip template, sine we don't have any metadata to inject
-			html = self._htmlBasic
+			html = '<b>%s</b>%s' % (data['code'], self._htmlBasic)
 		else:
-			html = self._htmlSummary
-			# Show combined work per artist. Need to combine Tripletex and Qclock here
-			##if 'summary' in metadata:
-			##	if len(metadata['summary'])>1:
-			##		html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
-			##		for entry in metadata['summary']:
-			##			html += '{user} ({days:.1f} days)<br>'.format(**entry)
-            ##
-		if 'dev' in __file__.lower():
-			if task['metadata']:
-				if 'days' in task['metadata']:# and qshot.DEV:
-					html += '</table><br><br><b>Tripletex entries:</b> (debug)<br>'
-					for d in task['metadata']['days']:
-						html += '{date}, {user}: {hours:.1f} hr<br>'.format(**d)
+			html = '<b>%s</b>%s' % (data['code'], self._htmlSummary)
 
-			if task.get('timelogs'):
-				html += '<br><b>Qclock entries:</b> (debug)<br>'
-				for d in task['timelogs']:
-					d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
-					d['hours'] = d['hours'] or 0.0
-					html += '{date}, {username}: {hours:.1f} hr{commentstr}<br>'.format(**d)
+			## Show combined work per artist. Need to combine Tripletex and Qclock here
+			#if 'summary' in metadata:
+			#	if len(metadata['summary'])>1:
+			#		html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
+			#		for entry in metadata['summary']:
+			#			html += '{user} ({days:.1f} days)<br>'.format(**entry)
+		html += '</table>'
 
-			if task.get('worked2_days') and task[c.TASK_OLDWORKED]:
-				# Show QCLock and Tripletex total when we have both
-				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
-				if task.get(c.TASK_OLDWORKED):
-					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{%s:.1f} </td></tr>' % c.TASK_OLDWORKED
+
+		if task.get('timelogs'):
+			html += '<hr><b>Work:</b><br>'
+			html += '<br>'.join(work_summary(task['timelogs']))
+			#for d in [t for t in task['timelogs'] if t['hours']][-5:]:
+			#	#d['commentstr'] = ' - %s' % d['comment'] if d['comment'] else ''
+			#	#d['hours'] = d['hours'] or 0.0
+			#	#html += '{datestr}, {username}: {hours:.1f} hr{commentstr}<br>'.format(
+			#	#	datestr=self._date_format(d['date']), **d
+			#	#)
+				
 
 		status_rows = []
 		if not webpage:
@@ -307,14 +308,92 @@ class TaskHtmlTooltip(object):
 					status_name = config_tasks.STATUSES.get(status).name
 					status_icon = qicons.getStatusIcon(status, webpage)
 					shotsss = 'shot' + ('s' if shot_count>1 else '')
-					percent = int(percent)
+					percent = round(percent, 1) # has wrongness
 					status_rows.append(self._htmlStatusRow.format(**locals()))
 
 		if status_rows:
+			html += '<hr><b>Sequence Status:'
 			statuses = '<table>'+' '.join(status_rows)+'</table>'
-			html += '<hr>' + statuses
+			html += statuses
+
+
+		# ..............................................................................
+
+		# Add versions - rough fix, gonna cleanup:
+		if task.get('shot_id'):			
+			from qshot.api import find
+			versions = find(
+				'Version', [
+					['shot_id', 'is', task['shot_id']],
+					['step', 'is', task['step']]
+					], map_entity=False
+			)
+	
+			if versions:
+				versions = sorted(versions, key=lambda v: v['newest'], reverse=True)
+				html += '<hr>'
+				html += '<b>Latest versions:</b>'
+				html += '<table>'
+				for v in versions[:2]:
+					status_icon = qicons.getStatusIcon(v['status'])
+					html += (
+						'<tr><td>{status_icon}</td><td><b>{date}:</b> {code}</td></tr>'
+						.format(
+							status_icon = qicons.getStatusIcon(v['status']),
+							code = v['code'], #.replace(v['shotname']+'_v', ''),
+							date = self._date_format(v['newest'])
+						)
+					)
+
+		# ..............................................................................
 
 		data.update(qshot.gui.info.TAGS) # html hack
 		tooltip = html.format(**data)
 		tooltip = tooltip.replace('.0 ', ' ')
 		return tooltip
+
+	def _date_format(self, date):
+		if not date:
+			return '?'
+		if isinstance(date, dt.datetime):
+			date = date.date()
+		if (_TODAY_DATE - date).days < 7:
+			# Show time if status changed within the last week
+			formatting = '%A, %b %d, %H:%M'
+		elif date.year == _TODAY_DATE.year:
+			# Skip year if status changed within the current year
+			formatting = '%b %d'
+		else:
+			# Show year if status changed before the current year
+			formatting = '%b %d, %Y - %H:%M'
+
+		return date.strftime(formatting)
+	
+def work_summary(timelogs):
+	from collections import defaultdict
+##	from datetime import timedelta
+	
+##	data_list = [	
+##		# Your list here
+##	]
+##	
+	summary = defaultdict(lambda: {'days': 0, 'dates': []})
+	
+	for entry in timelogs:
+		if entry['hours']:			
+			username = entry['username']
+			hours = entry['hours']
+			date = entry['date']
+			summary[username]['days'] += hours / 7.5
+			summary[username]['dates'].append(date)
+	
+	result = []
+	for username, info in summary.items():
+		total_days = round(info['days'], 2)
+		dates = sorted(info['dates'])
+		start_date = dates[0].strftime("%b %d")
+		end_date = dates[-1].strftime("%b %d")
+		result.append(
+			"{} - {:.1f} days, {}-{}".format(username, total_days, start_date, end_date)
+		)
+	return result

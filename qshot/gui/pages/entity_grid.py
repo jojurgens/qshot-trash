@@ -51,17 +51,6 @@ class PageGrid(qgrid.Controller):
 		assert classes_or_modules is None or isinstance(classes_or_modules, dict)
 		classes = classes_or_modules or {}
 
-		import qshot.core.application2
-		if (
-			not isinstance(APPX, (qshot.core.Application, qshot.core.Application2))
-			and not any([
-				x in str(APPX)
-				for x in (
-					'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp'
-				)])
-			):
-			qshot.RAISE_HELL('app')
-
 		# The methods in GridUpdater really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
 		self.gridUpdater = GridUpdater(self)
@@ -148,7 +137,7 @@ class PageGrid(qgrid.Controller):
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')
-		self.model().layoutChanged.emit()
+		self.model()._emitLayoutChanged()
 
 	def data(self):
 		qshot.RAISE_HELL('grid.data()')

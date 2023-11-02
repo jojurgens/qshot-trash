@@ -3,10 +3,11 @@ from qshot import loggers
 
 from qshot import constants as c
 import qshot.entities.taskwork.page.taskwork_menu as menu
-import qshot.entities.taskwork.page.taskwork_datatree as datatree
+from qshot.gui.form import datatree
 
 import qshot
 import qshot.gui.pages.entity_page as entity_page
+from qshot.gui.pages.page_config import DefaultPageConfig
 from qshot import loggers
 from qshot.gui.info import taskworkSummaryJallaballa
 from qshot.entities.taskwork.page import taskwork_pivotpanel
@@ -18,54 +19,40 @@ class Page(entity_page.EntityPage):
 	_log = loggers.getLogger(__name__+'.Page')
 
 	_config_overrides = {
-		'pageConfig2017': {
-			'has_sidebar': True,
-			'sidebar_width': 300,
-			'mainTabs2023': [
+		'pageConfig2017': DefaultPageConfig(
+			has_sidebar = True,
+			sidebar_width = 300,
+			auto_load = False,
+			mainTabs2023 = [
 				# First tab doesn't serve much purpose yet, except we get the tab label
 				# from it, but it's how it's supposed to work, I think...
-				# This config is different than the rightTabs2023 - the latter doesnt make much senmse, I think
+				# This config is different than the rightTabs2023 - the latter doesnt make much sense, I think
 				{
-					#'class': taskwork_details_temp.TaskWorkPivotPanel,
-					#'trf_pageType': 'TaskWorkPivot',
 					'label': 'Hours View',
-					'icon': ima.icon2('clock-o')#"qicons.actions.edit_document",
+					'icon': ima.icon2('clock-o'),  # "qicons.actions.edit_document",
 				},
 				{
-						'label': 'Month View',
-						'class': taskwork_pivotpanel.TaskWorkPivotPanel,
-						#'trf_pageType': 'TaskWorkPivot',
-						'icon': "qicons.actions.edit_document",
-					},
-
+					'label': 'Month View',
+					'class': taskwork_pivotpanel.TaskWorkPivotPanel,
+					#'trf_pageType': 'TaskWorkPivot',
+					'icon': "qicons.actions.edit_document",
+				},
 			],
-
-			'rightTabs2023': [
-				#(
-				#	'Form',
-				#	{
-				#		'class': 'form.Form',
-				#		'trf_pageType': 'TaskGroup',
-				#		'trf_hello': 'f3fqf',
-				#		'code': 'version',
-				#		'name': 'Form',
-				#		'icon': 'qicons.actions.edit_document',
-				#	},
-				#),
+			rightTabs2023=[
 				(
 					'Data',
 					{
-						'class': datatree.SearchListWidget,
-						'trf_pageType': 'Position',
-						'trf_hello': 'f3fqf',
-						'code': 'version',
+						'class': datatree.DataTreeWidget,
+						'code': 'datatree',
 						'name': 'Data',
 						'icon': "qicons.actions.edit_document",
 					},
 				),
 			],
+		),  # end pageConfig2017 / DefaultPageConfig
+		c.PAGE_CLASSES: {
+			c.QGRID_MENU: menu.ViewContextMenu
 		},
-		c.PAGE_CLASSES: {c.QGRID_MENU: menu.ViewContextMenu},
 	}
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

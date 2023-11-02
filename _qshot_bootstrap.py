@@ -1,11 +1,12 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.3c'
+__version__ = '3.12.4'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
+	# This function is called at the end of this file when it is imported
 	global __started__
 	set_sys_path()
 	sys.path = VerboseSysPath(sys.path)
@@ -59,10 +60,9 @@ elif FAKE_MAC:
 else:
 	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 
-##if 'dev' in __file__.lower():
-##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'aase.royset'
-##	USERNAME = 'eva.jansson'
+if 'dev' in __file__.lower():
+	# Geir Testbruker, gugge, gaga@qvisten.no
+	USERNAME = 'aase.royset'
 # =============================================================================
 
 _STARTED = datetime.datetime.now()
@@ -104,7 +104,7 @@ HOSTNAME = socket.gethostname().lower()
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail
-DEV2022 = False #USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
@@ -171,7 +171,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-gui_options', type = str, help=_argparse.SUPPRESS) # not in use yet
 		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
@@ -244,10 +243,15 @@ def global_argparse(groups='all', name='', experimental=False):
 							  ' to use Coverage.'),
 							action = 'store_true')
 
-	if groups=='debug' or 'logging' in groups:
+	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
 
-			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+	if groups=='all' or 'debug' in groups:
+		gr.add_argument(
+			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
+		)
+
+		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 	return parser
 
@@ -397,13 +401,21 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
 		]
 	else:
-		poopers = [
-			r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-			r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-			r'C:\qvisten_pipeline\qshot\vendor',
-		]
+		if 'dev' in __file__.lower():
+			poopers = [
+				PACKAGE_ROOT,
+				PACKAGE_ROOT + r'\external',
+				PACKAGE_ROOT + r'\packages',
+				_DEPLOY_ROOT + r'\vendor',
+			]
+		else:
+			poopers = [
+				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
+				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
+				r'C:\qvisten_pipeline\qshot\vendor',
+			]
 	poopers.extend([
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
@@ -438,19 +450,18 @@ PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
 
 def _disable_stdout():
 	"""
-	If running from a pyw file, disable stdout, as this can sometimes cause
-	'Bad File Descriptor' errors.
+	If running from a pyw file, stdout can quite often cause
+	'Bad File Descriptor' errors, so disable it.
 	"""
 	class _SwallowStdX(object):
 		def write(self, string):
-			string #breakpoint
+			pass
 		def close(self):
 			pass
 		def flush(self):
 			pass
 
 	def swallow_stdout():
-		"""Disable sys.stdout"""
 		if not hasattr(sys, '_original_sys_stdout'):
 			sys._original_sys_stdx = [sys.stdout, sys.stderr]
 			sys.stdout = _SwallowStdX()
@@ -825,11 +836,12 @@ class VerboseSysPath(list):
 	_changes = []
 	def croak(self, action, args):
 		frame = sys._getframe(2)
-		self._changes.append(
-			'sys.path.{}{} from {}:{}'.format(
-				action, args, frame.f_code.co_filename, frame.f_lineno)
-		)
-		print(self._changes[-1])
+		if frame.f_code.co_filename not in ('<maya console>', ):
+			self._changes.append(
+				'sys.path.{}{} - called from {}:{}'.format(
+					action, args, frame.f_code.co_filename, frame.f_lineno)
+			)
+			print(self._changes[-1])
 
 	def insert(self, *args):
 		self.croak('insert', args)
@@ -860,9 +872,11 @@ class VerboseSysPath(list):
 		return super(VerboseSysPath, self).__setitem__(*args)
 
 
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED()
 
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 
 if __name__ == '__main__':

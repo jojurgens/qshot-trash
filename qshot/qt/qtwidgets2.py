@@ -55,6 +55,7 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
 
 import qshot
 import qshot.qt
+import qshot.qt.qthelpers as qth
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qsix import basestring
 
@@ -173,11 +174,7 @@ class Base(object):
 				setattr(self, k, v)
 
 	def __repr__(self):
-		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
-		if getattr(self, 'objectName', None):
-			return ("<%s (%s) object at %s>" % (self.__class__.__name__, self.objectName(), address))
-		else:
-			return ("<%s object at %s>" % (self.__class__.__name__, address))
+		return qth.reprWidget(self)
 
 	def _getFunction(self, k, kwargs, v):
 		setter = 'set' + k[0].upper() + k[1:]

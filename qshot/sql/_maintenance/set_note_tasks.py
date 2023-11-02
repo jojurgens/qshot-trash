@@ -4,7 +4,7 @@ import qshot
 from qshot import api
 from qshot.sql.model import Task
 
-def oh_my_god_what_a_mess(note, step, tasks=None):
+def oh_my_god_what_a_mess(note, step, tasks=None):  # THIS IS USED!
 	if not step:
 		note.tasks = []
 		return
@@ -53,7 +53,7 @@ def oh_my_god_what_a_mess(note, step, tasks=None):
 	note.commit()
 
 
-def __link_tasks_to_note(note, tasks, append=False):
+def __link_tasks_to_note(note, tasks, append=False): # NOT IN USE!
 	"""Links a list of tasks to the current note"""
 	# 2.x/3.0 versions of this method are slightly different - should combine
 	if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'duplicate_method':
@@ -97,7 +97,7 @@ def __link_tasks_to_note(note, tasks, append=False):
 		note.set_thumbnail()
 	return True
 
-def __goddamn_note_tasks(note):
+def __goddamn_note_tasks(note): # NOT IN USE!
 	step = note.step
 	#note.DONT_SET_THUMBNAIL =  True
 	if not step:

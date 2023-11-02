@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-from qshot.qsix import basestring
+from qshot.qsix import basestring, unicode
 
 import qshot
 import qshot.icons2 as qicons
@@ -150,10 +150,10 @@ def get_active_users_by_location():
 	                 'Generic freelancer', 'Animera_A', 'Animera_B'
 	             ) or 'editorial' in usr['shortname'].lower()]
 	oslo     = [usr for usr in users.active
-				if str(usr['location']).lower() not in ('external','None')
+				if unicode(usr['location']).lower() not in ('external','None')
 				and usr not in imaginary]
 	external = [usr for usr in users.active
-				if str(usr['location']).lower() in ('external','None')
+				if unicode(usr['location']).lower() in ('external','None')
 				and usr not in imaginary]
 	locations = {
 	    'oslo':     ['Qvisten Oslo', oslo],

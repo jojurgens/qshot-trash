@@ -37,16 +37,16 @@ LOG = loggers.getLogger(__name__)
 _STUPID_CSS_CRAP = False
 _DISABLE_HEADER_ON_PAGE_SWITCH = False
 
-_debugButtons = False
-_moreDebugButtons = False
+_debugButtons = qshot.DEBUGMODE
+_moreDebugButtons = qshot.DEBUGMODE
 _OPTIONS = {
     'button_duplicate':  _moreDebugButtons,
     'button_logwindow':  qshot.DEBUGMODE,
     'button_tooltip':    _debugButtons,
-    'button_reload':     _moreDebugButtons,
+    'button_reload':     False,
     'button_restart':    _moreDebugButtons,
-    'button_save':       _debugButtons,
-    'button_wing':       _moreDebugButtons,
+    'button_save':       qshot.DEBUGMODE,
+    'button_wing':       False,
     'button_debugMenu':  False,
 	'button_timing':     _debugButtons,
 	'button_qlaunch':    True,
@@ -154,30 +154,34 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 	if not _STUPID_CSS_CRAP:
 		def _stupidButtonStyleSheetFix(self):
-			mainHeaderButtons = [self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages]
+			mainHeaderButtons = [
+				self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages
+			]
 			if not qsconfig.QPROJECT_HEADER:
-				mainHeaderButtons.extend([self.pageLink_Project,
-										  self.pageLink_User])
+				mainHeaderButtons.extend([
+					self.pageLink_Project, self.pageLink_User
+				])
 
 			for butt in mainHeaderButtons:
 				butt.setAutoFillBackground(True)
-				butt.setStyleSheet("""
-	                     QPushButton{
-	                          color:rgb(74,74,74);
-							  background-color: rgb(245,245,245);
-							  border: 0px solid transparent;
-	                      }
-	                      QPushButton:hover{
-	                          color:orange;
-	                      }
-	                      QPushButton:checked{
-	                          color: blue;
-	                      }
-	                      QPushButton:focus:pressed {
-	                           color:orange;
-	                      }
-					""")
+##				butt.setStyleSheet("""
+##	                     QPushButton{
+##	                          color:rgb(74,74,74);
+##							  background-color: rgb(245,245,245);
+##							  border: 0px solid transparent;
+##	                      }
+##	                      QPushButton:hover{
+##	                          color:orange;
+##	                      }
+##	                      QPushButton:checked{
+##	                          color: blue;
+##	                      }
+##	                      QPushButton:focus:pressed {
+##	                           color:orange;
+##	                      }
+##					""")
 
+	@qshot.catch_errors
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
 		self.menuWidget.layout().addWidget(self.menuBar)
@@ -420,7 +424,8 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		menu = misc.ConfigMenu(parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(self._parent.config_global.save)
+		menu.signal_save_settings.connect(lambda: self._parent.config_global.save())
+		menu.signal_save_settings.connect(lambda: self.appx.preferences2018.save_preferences())
 
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))
@@ -470,16 +475,17 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
 
 			for k, widget in self.__dict__.items():
-				if isinstance(widget, QtGui.QPushButton)\
-				   and widget.whatsThis() == 'top':
+				if (
+					isinstance(widget, QtGui.QPushButton)
+					and widget.whatsThis() == 'top'
+				):
 					widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
 			self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
 
 			# This makes ToolButton menu dark when torn off:
-			self.top_navBar_scrollAreaWidgetContents\
-				.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
-					           .format(*qtstyle.Colors.window))
-
+			self.top_navBar_scrollAreaWidgetContents.setStyleSheet(
+				'QMenu{{background-color:rgb({},{},{})}}'.format(*qtstyle.Colors.window)
+			)
 
 	def _updateProjectButton(self, project, icon=None, showCow=True, setIcon=True):
 		if project:
@@ -573,9 +579,8 @@ class ProjectNavBar(object):
 		def _projectSelected(self, project, icon):
 			self.headerProjectMenuChanged.emit(project, self.ENTITY_TYPE)
 
-	def __init__(self,
-				 header # type: qshot.gui.header.Header
-				 ):
+	def __init__(self, header):
+		# type: (qshot.gui.header.Header) -> None
 		self._header = header
 		self._mainWindow = header._parent # type: qshot.gui.main.QshotWindow
 
@@ -713,7 +718,7 @@ class ProjectNavBar(object):
 
 	def contextMenuEvent(self, entity_type, event, button):
 		if _STUPID_CSS_CRAP:
-			self._stupidStyleSheetFix()
+			FucCSS()
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
 
@@ -747,14 +752,7 @@ class ProjectNavBar(object):
 			ui.widget.setFixedHeight(100)
 			self._mainWindow.setUpdatesEnabled(True)
 
-	if _STUPID_CSS_CRAP:
-		def _stupidStyleSheetFix(self):
-			import qshot.gui.header as hore
-			reload(hore)
-			hore.FucCSS(self)
-
 def FucCSS(self):
-	reload(qtstyle.STYLESHEET)
 	headerStyle = qtstyle.STYLESHEET.headerStyle
 
 	##for butt in self._mainHeaderButtons.values():

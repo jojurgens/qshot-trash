@@ -137,7 +137,7 @@ class RowStore(object):
 				tm = time.time()
 
 			# Call getRowData directly, rather than going through item.rowInfo
-			x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
+			x = item.rowObject.getRowData(None, item, colConfig)
 			cellDataX = x[-1] # item, colConfigX, rowDataX, cellDataX
 
 			if _TIMING:
@@ -773,10 +773,16 @@ class _FlatGroupList(object):
 				_TIMING['getGroupValue > getRowData'][0] += 1
 				_TIMING['getGroupValue > getRowData'][1] += time.time()-tm
 
-			groupValue = cellDataX.get('group', cellDataX['display'])
+			groupValue = (
+				cellDataX.get('group')
+				or cellDataX.get('groupValue')
+				or cellDataX.get('display')
+				or cellDataX.get('value')
+				or ''
+			)
 
 			# get the value to sort current group level by
-			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort'))  or groupValue
+			groupSortValue = cellDataX.get('groupSort', cellDataX.get('sort')) or groupValue
 			if colConfig.datatype == 'int':
 				if groupSortValue:
 					try:

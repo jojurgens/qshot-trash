@@ -470,11 +470,14 @@ class ThumbnailButton(QtGui.QPushButton):
 		else:
 			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
 
-	def setImage(self, path):
+	def setImage(self, iconOrPath):
 		self._log.debug('')
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(path))
-		self.setIcon(icon1)
+		if isinstance(iconOrPath, basestring):
+			icon = QtGui.QIcon()
+			icon.addPixmap(QtGui.QPixmap(iconOrPath))
+		else:
+			icon = iconOrPath
+		self.setIcon(icon)
 		QtGui.QApplication.processEvents()
 
 	def dragEnterEvent(self, event):

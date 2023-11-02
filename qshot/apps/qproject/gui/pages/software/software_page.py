@@ -30,17 +30,18 @@ class Page(entity_page.EntityPage):
         'pageConfig2017': DefaultPageConfig(
 	        has_sidebar       = False,
 	        has_right_sidebar = True,
-	        auto_load         =  True,
-            rightTabs2023 = [
-                'Assigned',
-                {
-                    'class': 'qshot.apps.qproject.gui.pages.software.software_page.LinkedSoftwareAssignmentsTab',
-                    'trf_pageType': 'SoftwareAssignment',
-                    'code': 'SoftwareAssignment',
-                    'title': 'SoftwareAssignment',
-                    #'icon': ima.icon2('fa.github'),
-                    'trf_hello': '2dk3edw3329',
-                }
+	        auto_load         = True,
+            addDataPanel      = True,
+            rightTabs2023 = [(
+                    'Assigned', {
+                        'class': 'qshot.apps.qproject.gui.pages.software.software_page.LinkedSoftwareAssignmentsTab',
+                        'trf_pageType': 'SoftwareAssignment',
+                        'code': 'SoftwareAssignment',
+                        'title': 'SoftwareAssignment',
+                        #'icon': ima.icon2('fa.github'),
+                        'trf_hello': '2dk3edw3329',
+                    },
+                )
             ]
         ),
 

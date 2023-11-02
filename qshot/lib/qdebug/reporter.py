@@ -173,7 +173,7 @@ class Reporter(object):
 					error=repr(exc_info[1]))
 		)
 		REPORTED.setdefault(key, 0)
-		if REPORTED[key] > config.ROLLBAR_MAX_REPORTS:
+		if REPORTED[key] > config.ROLLBAR_MAX_REPORTS and not force:
 			if print_:
 				print(
 					'Too many occurrences (%i) of this error in current session.'

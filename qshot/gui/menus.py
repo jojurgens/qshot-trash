@@ -402,7 +402,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		url = self.first.sourcedata.get('url', '')
 
 		if url:
-			self.makeAction('Load Web Page',
+			self.makeAction('Open Web Page',
 			                lambda x, url=url: self.load_url(url),
 			                qicons.icons.publish)
 		self.addSeparator()
@@ -415,9 +415,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		                self.showColumnHistoryWindow,
 		                actionName='show_column_history')
 
-		if config.debug['show_menu_labels']:
-			self.makeAction('m-6328')
-
+		"""
 		self.addSeparator()
 		if 'beta' in __file__:
 			self.makeAction(
@@ -436,6 +434,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
 				),
 			)
+		"""
 
 	def parent_is_subtab(self):
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig

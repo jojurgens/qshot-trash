@@ -132,7 +132,7 @@ class QLoadToolBar(QtGui.QToolBar):
 			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
-		appi = qshot.core.get_app_from_parent(self)
+		appi = qshot.core.get_app(self)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().appi.project['code'])
 		gui.after_save.connect(lambda x: appi._on_assets_created(x))

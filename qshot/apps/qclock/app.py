@@ -53,6 +53,7 @@ if TYPE_CHECKING:
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
+_REFRESH_FLEXHOURS_AFTER_EDIT = False
 
 
 class QClock(app_core.App):
@@ -178,11 +179,13 @@ class QClock(app_core.App):
 				)
 				if self.user and (not previous_user or self.user != previous_user):
 					update_flex = True
+				elif self._previous_context and self.week != self._previous_context.week:
+					update_flex = True
 
 				if self.user and (not previous_user or self.user != previous_user):
 					update_flex = True
 				if update_flex:
-					self.syncer._refresh_user_flex_hours(self.user)
+					self.syncer._refresh_user_flex_hours(self.user, self.date)
 				return update_flex
 
 			update_flex = flex1()
@@ -274,6 +277,13 @@ class QClock(app_core.App):
 		msg = u'[context] Set Context `{}` in {:.1f} seconds'.format(
 			self.context, time.time() - tm
 		)
+
+		self._context_changes = {}
+		if self._previous_context:
+			for k, v in self.context.__dict__.items():
+				if self._previous_context[k] != v:
+					self._context_changes[k] = (self._previous_context[k], v)
+
 		self._log.info(msg)
 		self.push_context()
 
@@ -399,6 +409,9 @@ class QClock(app_core.App):
 		elif action=='sentRequest':
 			if kwargs['operation']=='refresh_user_flexi_hours':
 				self._show_flex_hours(kwargs)
+
+		elif action=='refresh_user_flexi_hours':
+			self.syncer._refresh_user_flex_hours(self.context.user, self.context.week)
 
 		elif action=='failRequest':
 			print('failRequest', kwargs)
@@ -585,12 +598,20 @@ class QClock(app_core.App):
 			'category':     taskgroup.tgrp_category,
 			'label':        taskgroup.tgrp_label,
 		}
+		def miserableFailure(text):
+			from qshot.qt.widgets.dialogs import TextDialog2
+			TextDialog2(
+				self.window,
+				title='Miserable Failure',
+				text = text
+			).exec_()
+
 		if qshot.REST:
 			result = qshot._api_request('qclock/create_missing_studio_tasks', **params)
 		else:
 			from .api import write
 			result = write.create_missing_studio_tasks(
-				error_callback=self.window.showError, **params
+				error_callback=miserableFailure, **params
 			)
 		return result
 
@@ -845,30 +866,36 @@ class CallbackHell(object):
 		# Refresh the grid after saving the task work
 		self._refresh_grid_after_save(what, daystr, value, rows)
 
+		# And the flexhours
+		if _REFRESH_FLEXHOURS_AFTER_EDIT:
+			self._refresh_user_flex_hours(self.context.user, self.context.week)
+
 	def _trigger_tidsbanken_sync(self, params):
 		if self.app._request_thread:
 			self.app._request_thread.add_request(
 				'trigger-tidsbanken-sync', params.copy()
 			)
 
-	def _refresh_user_flex_hours(self, user):
-		if not FLEXHOURS: # ballz
-			qshot.RAISE_HELL('flex hours no no')
-			return
+	def _refresh_user_flex_hours(self, user, date_or_week):
+		# type: (dict, dt.date) -> None
+		assert FLEXHOURS
+		if isinstance(date_or_week, int):
+			week = date_or_week
+			year = dt.date.today().year
+		else:
+			week = date_or_week.isocalendar()[1]
+			year = date_or_week.year
+
+		last_day_in_week = h.days_in_week(year, week)[1]
 		if self.app._request_thread:
 			if not user['tb']:
 				print('No tb set on user', user)
 				self.app.update_context('flex_hours', -1)
 			else:
 				self.app._request_thread.add_request(
-					'refresh_user_flexi_hours', {'user_tb': user['tb']}
+					'refresh_user_flexi_hours',
+					{'user_tb': user['tb'], 'date': last_day_in_week}
 				)
-
-	def _refresh_user_flex_hours(self, user):
-		if self.app._request_thread:
-			self.app._request_thread.add_request(
-				'refresh_user_flexi_hours', {'user_tb': user['tb']}
-			)
 
 	def _refresh_grid_after_save(self, what, daystr, value, rows):
 		self.context = self.app.context # hack
@@ -1006,7 +1033,7 @@ def _argparser():
 	parser.add_argument('-user', type=str)
 	parser.add_argument('-date', type=str)
 
-	[remove_argument(parser, arg) for arg in ('page', 'entity', 'gui_options')]
+	[remove_argument(parser, arg) for arg in ('page', 'entity')]
 	return parser
 
 

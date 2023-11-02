@@ -144,7 +144,7 @@ def do_condition(E, condition, cond_joins):
 		for cond in clauses:
 			if c.JOIN_PATH in cond:
 				expression, join = _do_relational(E, cond)
-				if expression is not None:
+				if expression is not None: # *Must* check against None!
 					expr_list.append(expression)
 				if join:
 					cond_joins.append(join)

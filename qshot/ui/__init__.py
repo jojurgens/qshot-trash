@@ -37,8 +37,9 @@ if __name__=='__main__':
 		pr2 = subprocess.Popen(cmd)
 		
 		# wait for the processes to finish before replacing text in them
-		pr2.communicate()
+		print(pr2.communicate())
 		
+	for f in files:
 		f = Path(f+'.py')
 		text = f.read().replace('from PyQt4 import QtCore', 'from qshot.qt import QtCore')
 		f.write(text)

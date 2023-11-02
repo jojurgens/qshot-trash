@@ -313,16 +313,19 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
     pass ``project`` as an extra argument.
 
        >>> resolve_entity('Asset', 'rabbit')
-       Traceback (most recent call last):
-       _base.FindOneError: Found more than one record matching clause Asset.code==rabbit
+       ...
+       qshot.core.exceptions.FindOneError: Found more than one record matching clause `Asset.code=='rabbit'`. Try specifying the parent project as well
        >>> resolve_entity('Asset', 'rabbit', project='big_buck_bunny')
        Asset(code='rabbit', id=1367)
        >>>
        >>> resolve_entity('Asset', 1367)
        Asset(code='rabbit', id=1367)
        >>>
-       >>> resolve_entity('Task', 'rabbit_model')
+       >>> resolve_entity('Task', 'rabbit_model', project_id=98)
        Task(code='rabbit_model', id=3426)
+	   >>> resolve_entity('Task', 'rabbit_model', project=98) # this is much faster with a big database
+       Task(code='rabbit_model', id=3426)
+
 
     User can be resolved by *code, name* and *email* (no, that's a
     lie; email isn't implemented yet.
@@ -422,6 +425,8 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			resolved.append(ent)
 
 		elif isinstance(pattern, (dict, qshot.odict, qshot.sdict)):
+			if pattern.get('entity_type')=='Taskgroupdefault':
+				pattern['entity_type'] = 'TaskGroupDefault' # fuuuck
 			if pattern.get('entity_type') not in (None, entity_type, 'Taskwork'):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle NothingFoundError, FindOneError

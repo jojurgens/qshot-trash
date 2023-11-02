@@ -22,8 +22,8 @@ if __name__=='__main__':
 		qapp.setApplicationDisplayName('QShat')
 		qapp.setApplicationName('QShit!!')
 
-	# Write loggers to file. We usewd to also write stdout, but we're getting
-	# 'Bad File Descriptors' errors with pythonw, so it\s currently disabled
+	# Write loggers to file. We used to also write stdout, but we're getting
+	# 'Bad File Descriptors' errors with pythonw, so it's currently disabled
 	_qshot_bootstrap.setup_logging_output(
 		name='qshot', attach_error_reporter=True,
 	)

@@ -6,34 +6,31 @@ import datetime as dt
 import qshot
 from qshot import loggers
 from qshot import api, constants as c
-import qshot.config as CONFIG
-import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qshot.config.tasks as config_tasks
 from . import taskwork as twread
 from qshot.qsix import map2
-PRTIME= loggers.print_timing
 
-_NO_VALUE = qshot._NO_VALUE
-import qshot.config.dbconfig as dconf
+PRTIME = loggers.print_timing
 
-HRS_PER_DAY = 7.5 # dbconfig
+HRS_PER_DAY = 7.5  # dbconfig
 _NO_TASKWORKS = {
-	'remain1_days': 0,
-	'remain1_hours': 0.0,
-	'remain2_days': 0.0,
-	'remain2_hours': 0,
-	'remain_total_days': 0.0,
-	'timelogs': [],
-	'worked1_days': 0,
-	'worked1_hours': 0.0,
-	'worked2_days': 0.0,
-	'worked2_hours': 0,
-	'worked_total_days': 0.0
+    'remain1_days': 0,
+    'remain1_hours': 0.0,
+    'remain2_days': 0.0,
+    'remain2_hours': 0,
+    'remain_total_days': 0.0,
+    'timelogs': [],
+    'worked1_days': 0,
+    'worked1_hours': 0.0,
+    'worked2_days': 0.0,
+    'worked2_hours': 0,
+    'worked_total_days': 0.0,
 }
 _TASKWORKS_MAX_TASKCOUNT = 1500
 
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
+
+
 def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 	"""
 	When fetching tasks as individual rows in the Task page, we use find_tasks()
@@ -46,15 +43,17 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 		filters = {'conditions': {'conditions': filters, 'operator': 'all'}}
 	else:
 		filters = {
-			'conditions': filters['conditions'],
+			'conditions':  filters['conditions'],
 			'dates':       filters.get('dates'),
 			'text_search': filters.get('text_search')
 		}
 
-	tasks = api._gui_find('Task',
-	                      caller='reader.find_tasks',
-	                      query_name=query_name,
-	                      **filters)
+	tasks = api._gui_find(
+		'Task',
+		caller='reader.find_tasks',
+		query_name=query_name,
+		**filters
+	)
 	if tasks:
 		for t in tasks:
 			if '_note_count' in t and 'note_count' not in t:
@@ -75,7 +74,9 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 				if ltyp in ('stupid_tasknote_hack',):
 					taskworks = {}
 				else:
-					taskworks, seqs_shots = twread.get_taskworks(ltyp, tasks_of_type, use_seq_id)
+					taskworks, seqs_shots = twread.get_taskworks(
+					    ltyp, tasks_of_type, use_seq_id
+					)
 			if taskworks:
 				if all([isinstance(k, (int, long)) for k in taskworks.keys()])\
 				   and all([isinstance(k, (int, long)) for k in taskworks.keys()]):
@@ -88,8 +89,10 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 
 						for t in tasks_of_type:
 							taskworks_for_this_task = taskworks.get(t['id'], [])
-							merged = twread._merge_qore_triptex_hours(t, taskworks_for_this_task,
-																	  delete_none_asset_entries=use_seq_id)
+							merged = twread._merge_qore_triptex_hours(
+								t, taskworks_for_this_task,
+								delete_none_asset_entries=use_seq_id
+							)
 							t.update(merged)
 			else:
 				t.update(_NO_TASKWORKS)
@@ -100,6 +103,7 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 # Called by _TaskMixin.fetch_tasks
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR = 0
+
 def fetch_linked_tasks(link_type,
 					   entity_list,
 					   step = None,
@@ -121,9 +125,9 @@ def fetch_linked_tasks(link_type,
 	if not entity_list:
 		return empty_return
 
-	if entity_list\
-	   and (isinstance(entity_list[0], dict)\
-	        or 'Entity' in unicode(entity_list[0])):
+	if entity_list and (
+	    isinstance(entity_list[0], dict) or 'Entity' in unicode(entity_list[0])
+	    ):
 		ids = [int(x['id']) for x in entity_list]
 	elif isinstance(entity_list[0], (int, long)):
 		ids = map2(int, entity_list)
@@ -145,10 +149,12 @@ def fetch_linked_tasks(link_type,
 		columns = ','.join(columns)
 	elif not columns:
 
-		columns = ('id, code, step, status, usernames, %s, status_changed,'
-		           ' status_changed_by, _note_count, projectname,'
-		           ' bid_days, days_adjust, %s, %s'
-		           % (link_id_column, c.TASK_OLDREMAIN, c.TASK_OLDWORKED))
+		columns = (
+			'id, code, step, status, usernames, %s, status_changed,'
+			' status_changed_by, _note_count, projectname,'
+			' bid_days, days_adjust, %s, %s'
+			% (link_id_column, c.TASK_OLDREMAIN, c.TASK_OLDWORKED)
+		)
 		if link_type=='Shot':
 			columns += ', sequence_id'
 
@@ -168,19 +174,20 @@ def fetch_linked_tasks(link_type,
 	else:
 		status = ''
 
-	query = ('SELECT {columns} '
-	         '\n FROM `Task`'
-	         '\n WHERE retired = 0'
-	         '\n {step}'
-	         '\n {status}'
-	         '\n AND {link_id_column} IN ({ids}) ORDER BY code').format(
-	             columns = columns,
-	             step = step,
-	             status = status,
-	             link_id_column = link_id_column,
-	             ids = ','.join(map2(str, ids)))
+	query = (
+		'SELECT {columns} '
+		'\n FROM `Task`'
+		'\n WHERE retired = 0'
+		'\n {step}'
+		'\n {status}'
+		'\n AND {link_id_column} IN ({ids}) ORDER BY code').format(
+			columns = columns,
+			step = step,
+			status = status,
+			link_id_column = link_id_column,
+			ids = ','.join(map2(str, ids))
+	)
 	query = query.replace('\n \n','\n')
-
 
 	tm = time.time()
 	tasks = api.execute_query(query, query_name = 'q::reader._fetch_linked_tasks #348239')
@@ -215,11 +222,9 @@ def fetch_linked_tasks(link_type,
 		    link_type.lower()+'name': parent_entity['code'], # shotname, seqname, assetname etc
 		})
 
-
-
-
-
+		# ------------------------------------------------------------------------------
 		if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
+			# Currently disabled. NO idea if we should keep this...
 			if taskworks:
 				if t['link_type'] in ('Asset', 'Sequence'):
 					task_timelogs = taskworks.get(t['id'], [])
@@ -231,8 +236,9 @@ def fetch_linked_tasks(link_type,
 					key = (sequence_id, t['step'])
 					task_timelogs = taskworks.get(key, [])
 
-				merge_hours = twread._merge_qore_triptex_hours(t, task_timelogs,
-														delete_none_asset_entries=False)
+				merge_hours = twread._merge_qore_triptex_hours(
+				    t, task_timelogs, delete_none_asset_entries=False
+				)
 				t.update(merge_hours)
 			else:
 				# This is an older project with Tripletex tasks only
@@ -252,63 +258,38 @@ def fetch_linked_tasks(link_type,
 					c.TASK_REMAIN:        remaining
 				}
 				t.update(ugly_merge_placeholder)
+		# ------------------------------------------------------------------------------
 
 		tasks_by_entity[parent_entity['id']].append(t)
 
 		if inject:
 			parent_entity['tasks'] = tasks_by_entity.get(parent_entity['id'], [])
 
-
-
-
 	# And then the QClock/TaskWork ugliness...
 	# DOING IT SECOND TIME WHILE TESTING - we\ll remove the above and only use
 	# twread.inject_taskwork_dataI() once we're certain it's working
-	twread.inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
-								COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR)
+	twread.inject_taskwork_data(
+		link_type, tasks, taskworks=None, shots_seqs=None,
+		COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR=COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR
+	)
 
 	for id in entity_list.keys():
 		if id not in tasks_by_entity:
 			tasks_by_entity[id] = []
 
-	result = {'data':     tasks,
-	          'tasks_by_entity': tasks_by_entity,
-	          'columns':  columns,
-	          'querystr': query,
-	          'timing':   time.time()-tm,
-	          'date':     dt.datetime.now(),
-	          'count':    len(tasks),
-	          'hello':    '093kspuja'
-
-		}
+	result = {
+		'data':     tasks,
+		'columns':  columns,
+		'querystr': query,
+		'timing':   time.time()-tm,
+		'date':     dt.datetime.now(),
+		'count':    len(tasks),
+		'hello':    '093kspuja',
+		'tasks_by_entity': tasks_by_entity
+	}
 	return result
 
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
-	query = ('SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id)
+	query = 'SELECT code, _metadata FROM `Task` WHERE id = %i ' % task_id
 	return api.execute_query(query)[0]
-
-# 3.8
-"""
-def _extract_taskwork_metadata(row, inject=True):
-	import json
-	data = {'asset_id': None, 'asset_type': None, 'task_status': None}
-	if row['_metadata']:
-		metadata = json.loads(row['_metadata']) # TaskWork._metadata
-		for k in data.keys():
-			data[k] = metadata.pop(k, None) # TaskWork._metadata
-		if inject:
-			row['metadata'] = metadata # TaskWork._metadata
-			row.update(data)
-	return data
-"""
-
-def __count_notes(task_ids): # not in use
-	api.execute_query('''
-	SELECT Note.id, Note.type, Note.closed
-	    FROM Note
-	    INNER JOIN x_note_task
-	    ON x_note_task.Note_id=Note.id
-	    WHERE x_note_task.Task_id IN (%s)
-	        AND (Note.closed = 0 OR Note.closed IS NULL)''')
-

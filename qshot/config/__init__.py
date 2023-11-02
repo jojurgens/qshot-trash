@@ -58,7 +58,6 @@ class drives(object):
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 DISABLE_SCROLLWHEEL_VALUECHANGE = _sys.platform=='darwin' or 'dev' in __file__.lower()
 
-SHOW_GRID_FOCUS = _qshot.DEBUGMODE
 
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
@@ -72,8 +71,7 @@ FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
 TASK_TOTAL = [0, 666][True]
 
-
-HIGHLIGHT_ACTIVE_CELL = _qshot.DEBUGMODE
+SHOW_GRID_FOCUS = True
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 

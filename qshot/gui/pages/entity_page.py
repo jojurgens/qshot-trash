@@ -40,7 +40,6 @@ from qshot import loggers
 # MOVE selectRows
 class LoadManager(object):
 	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
-	LOADS = {}
 
 	def __init__(self, page):
 		# type: (EntityPage)
@@ -177,7 +176,6 @@ class EntityPage(object):
 	_log = loggers.getLogger(__name__+'.EntityPage')
 
 	_loadManagerClass = LoadManager
-	_PAGES_BY_NAMES = {}
 	_config_overrides  = {
 	    c.PAGE_CLASSES: {c.QGRID_DEFAULT_MENU: qshot.gui.menus.ViewContextMenu},
 	}
@@ -378,8 +376,10 @@ class EntityPage(object):
 					view.showingTaskMenu.connect(
 						lambda *x: self._on_show_taskmenu(*x)) # type: ignore
 
+
 			grid.signal_dataLoaded.connect(
-				lambda *x: self.widget.signal_data_loaded.emit(*x))
+				lambda *x: self.widget.signal_data_loaded.emit(*x)
+			)
 
 			grid.signal_reload_no_limit_for_fucks_sake.connect(
 				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake'))
@@ -700,7 +700,8 @@ class EntityPage(object):
 			self._logload.debug('clear page')
 			self.clear()
 		else:
-			self.app18.gui.setBusyCursor(3000)
+			if hasattr(self.app18, 'gui'):
+				self.app18.gui.setBusyCursor(3000)
 			##self.clear()
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(True)
@@ -708,8 +709,9 @@ class EntityPage(object):
 			QtGui.QApplication.processEvents()
 			self.loadManager.gigaLoad(filters=filters,
 			                          caller=caller)
-			#self.pageGrid.view3().setDisabled(False)
-			self.app18.gui.setArrowCursor()
+
+			if hasattr(self.app18, 'gui'):
+				self.app18.gui.setArrowCursor()
 
 			if hasattr(self.pageGrid.view3(), 'header'):
 				self.pageGrid.view3().header().setDisabledStyleSHeet(False)
@@ -1158,13 +1160,15 @@ class EntityPage(object):
 		args['page'] = self
 		self.app18.app_command(what, args)
 
-	def showAppMessage(self, what, title='', message=''):
+	def showAppMessage(self, what, title, message):
 		"""what = info, warning, critical - or popup"""
 		if what=='popup':
 			self.app18.window.showPopupThing(message)
 		else:
-			self.app18.app_command(c.signal_showAppMessage,
-				                 {'level':what, 'title':title, 'message':message})
+			self.app18.app_command(
+				c.signal_showAppMessage,
+				{'level': what, 'title': title, 'message': message},
+			)
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		"""
@@ -1301,9 +1305,10 @@ class EntityPage(object):
 		if self.page_type in ('User', 'Asset'):
 			self.widget.signal_command.emit('showCreate'+self.page_type, {})
 		else:
-			if self.page_type=='Shot':
+			# Add Sequence page in toolbar
+			if self.page_type!='Sequence':
 				qshot.RAISE_HELL('foo')
-			qshot.RAISE_HELL("DIGGEDY DOO")
+			#qshot.RAISE_HELL("DIGGEDY DOO")
 
 			def callback(records):
 				self._log.debug('After save callback')

@@ -314,11 +314,13 @@ class FormWidget(qg.QFrame):
 		# All widgets in the ui file that we intend to populate with data
 		# are prefixed with 'w_'
 		if not self._widgets:
-			self._widgets = {
-			    name[2:]: widget
-			    for name, widget in self.gui.__dict__.items()
-			    if name.startswith('w_')
-			}
+			for name, widget in self.gui.__dict__.items():
+				print (name)
+				if name.startswith('w_'):
+					name = name[2:]
+					if '__' in name:
+						name = name.replace('__', '.')
+					self._widgets[name] = widget
 		return self._widgets
 
 	# --------------------------------------------------------------------------
@@ -428,7 +430,7 @@ class FormWidget(qg.QFrame):
 	# --------------------------------------------------------------------------
 	# SAVE FORM
 
-	_getFormWidgetValues = lambda slf, *x, **xx: slf.values(secret='klsjdkjsd', *x, **xx)
+	_getFormWidgetValues = lambda slf, *x, **xx: slf.values(*x, **xx)
 
 	def values(self, changed=False, changedDetailed=False, force=False, schemaShitOnly=True, secret=''):
 		"""
@@ -446,9 +448,6 @@ class FormWidget(qg.QFrame):
         - If `changedDetailed`, returns a dictionary with both old and new values for changed items.
         - Otherwise, returns a dictionary of all values from the form's widgets.
 		"""
-
-		if not secret:
-			qshot.RAISE_HELL('secretions')
 		values = {}
 		changedValues = {}
 		changedValuesDetailed = {}

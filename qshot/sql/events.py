@@ -239,7 +239,7 @@ def before_insert(mapper, connection, target):
 			##	qshot.RAISE_HELL("target.status = ''")
 			target.status = ''
 
-	if not target.created_at:
+	if hasattr(target, 'created_at') and not target.created_at:
 		# __init__ won't be called if class inherits DeclarativeBase
 		#  BEFORE Base/EntityBase.
 		qshot.RAISE_HELL(('`created_at` not set. Most likely, `__init__` has'
@@ -462,7 +462,7 @@ def after_commit(session):
 # Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
 	# Finally, run some script if we want to write cache
 	# This has only been implemented for projects
-	if not qshot.database_config().test_db:
+	if not qshot.database_config().test_db and not qshot._MAC:
 		write_cache(pending_events['create'] + pending_events['update'])
 
 def write_cache(events):
@@ -474,14 +474,16 @@ def write_cache(events):
 				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.PACKAGE_ROOT
 				import subprocess
 				subprocess.Popen(cmd)
+				print(cmd)
 				return True
 
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value):
-	eventlog_key = unicode(
-		'%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s'
-		% locals()
-	)
+	## try except: eventlog_key = unicode(
+	## 	'%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s'
+	## 	% locals()
+	## )
+
 	# todo: only save latest edit when doing multiple on one attr
 	if new_value in (None, '') and old_value in (None, ''):
 		return

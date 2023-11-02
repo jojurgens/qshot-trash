@@ -365,7 +365,8 @@ def _patch_qt_logging():
 					key = (message, context.file, context.line) # qt5
 				else:
 					key = '%s: %s' % (mode, message) # qt4
-
+				if 'QPainter::end: Painter ended with' in message:
+					print(message)
 				if key in _DISPLAYED_WARNINGS:
 					_DISPLAYED_WARNINGS[key] += 1
 					return

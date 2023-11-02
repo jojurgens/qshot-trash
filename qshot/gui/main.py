@@ -1,7 +1,17 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 
-__all__ = ['main','QshotWindow']
+# Random note sin a place that is easy to find:
+
+# qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# qstart maya heltsuper -skip_usersetup -studio dev
+# bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
+
+# extract: model.py -> model.task
+# extract: misc.py -> debugmenu
+# extract: bootstrap.py -> argparse
+# extract: qt_init -> spashscreen
+
 
 import os, sys, time
 import warnings
@@ -71,19 +81,21 @@ if TYPE_CHECKING:
 # ==============================================================================
 
 
-# bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
-
 class QshotWindow(qtwindow.FunkyWindow):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers.getLogger(__name__+'.QshotWindow')
 
-	def __init__(self, parent=None, app=None, projectname='', page=''):
+	def __init__(self, parent=None, app=None, projectname='', page='', instance=None):
 		if qshot.DEBUGMODE: self.DICT = self.__dict__
 		isinstance(app, qshot.application.QshotApp)
 		# bizarre error here with PyQt5 - requires arg `app`
 		super(QshotWindow, self).__init__(parent)
 		self.app = app
 		self._admin = False
+		if instance:
+			# Launching multiple Qshot windows simultaneously. Mostly for
+			# debugging, and ensuring no stupid globals are causing problems
+			self._instance = instance
 		self.create = CreateEntityDialogs(self)
 
 		# Group windows separately in Windows Taskbar, instead of under one Python icon
@@ -162,11 +174,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		pm = self.pageManager
 		pm.signal_gridSelectionChanged.connect(self.gridSelectionChangedSlot)
 
-		pm.signal_data_loaded.connect(
-		    lambda *x: self._afterLoad)
+		pm.signal_data_loaded.connect(lambda *x: self._afterLoad(*x))
 
 		pm.signal_go_to_project.connect(
-		    lambda *x: self.setProject(*x))
+		    lambda *x: self.setProject(*x)
+		)
 		pm.signal_command.connect(
 		    lambda *x: self._command_delegator(*x))
 
@@ -289,15 +301,32 @@ class QshotWindow(qtwindow.FunkyWindow):
 				'pageType': pageType,
 				'project': (' -%s- ' % project) if project else ''
 			}
-			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
-			elif pageType:
-				title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+			if qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
+					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+				elif pageType:
+					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+				else:
+					title = u'Qshot {version}{project}'.format(**formatArgs)
 			else:
-				title = u'Qshot {version}{project}'.format(**formatArgs)
+				if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
+					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
+				elif pageType:
+					title = u'Qshot {version}{project} {pageType}s'.format(**formatArgs)
+				else:
+					title = u'Qshot {version}{project}'.format(**formatArgs)
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
+
+		if qshot.DEBUGMODE:
+			ram = misc.get_ram_usage()
+			if ram:
+				title += ' :: ' + ram
+
+		if _qshot_bootstrap.global_argparse().parse_known_args()[0].instances > 1:
+			title += ' ** %s' % self._instance
+
 		QtGui.QMainWindow.setWindowTitle(self, title)
 		return title
 
@@ -371,9 +400,9 @@ class QshotWindow(qtwindow.FunkyWindow):
 		#self.pages.styleSheet().replace('font-size:%ipx' % cnf.fontSize, '')
 
 	def _afterLoad(self, data):
-		self._log.debug('')
-		self.signal_data_loaded.emit(data)
-		self.statusbar_contents.set_info('', self.pageManager.currentPage())
+		self._log.nag('')
+		#self.statusbar_contents.setStatusbarInfo('', self.pageManager.currentPage())
+		self.setWindowTitle()
 
 	# ==========================================================================
 
@@ -791,7 +820,7 @@ class PageLoader(object):
 			project = None
 			# if selected['entity_type'] in self.pm.pages['autoSwitchProject']:
 			# Switch  project based on which entity is selected
-			if 'project' in selected:
+			if selected.get('project'):
 				project = qshot.api.ProjectCache.get(selected['project'])
 			elif selected['entity_type'] == 'Project':
 				project = selected

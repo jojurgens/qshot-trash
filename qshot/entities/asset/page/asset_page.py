@@ -21,6 +21,13 @@ class Page(entity_page.EntityPage):
 	}
 	_log = loggers.getLogger(__name__)
 
+	def _command_delegator(self, what, args):
+		if what=='show_qsd_create_dialog':
+			from qshot.filesys.create_files_gui import show_qsd_create_dialog
+			show_qsd_create_dialog(self.selectedEntities())
+		else:
+			super(Page, self)._command_delegator(what, args)
+
 
 	def _qtTest(self):
 		self.sidebar.boxes[c.sb_asset_type].listWidget.selectByValue(
