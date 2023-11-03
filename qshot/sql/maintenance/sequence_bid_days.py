@@ -47,10 +47,12 @@ def update_bid_days(project, sequences=None, update_seq_lengths=True,
 	if sequences:
 		seqs = api.resolve('Sequence', sequences, project=project)
 	else:
-		seqs = m.Sequence.find(m.Sequence.project_id==project.id,
-							   m.Sequence.status!='omt',
-							   m.Sequence.sequence_type.notin_(['extra','test']),
-							   joinedload=['shots'])
+		seqs = m.Sequence.find(
+			m.Sequence.project_id==project.id,
+			m.Sequence.status!='omt',
+			m.Sequence.sequence_type.notin_(['extra','test']),
+			joinedload=['shots']
+		)
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
@@ -81,6 +83,7 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 	seqshots = []
 	skip_omitted = []
 	skip_nolength = []
+
 	for s in seq.shots:
 		if s.cut_duration in (None, 0):
 			skip_nolength.append(s.code)
@@ -90,8 +93,19 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 			seqshots.append(s)
 
 	# Find the anim task on the seq, or create it
-	seq_animtasks = m.Task.find(m.Task.sequence_id==seq.id,
-								m.Task.step=='anim')
+	seq_animtasks = m.Task.find(
+		m.Task.sequence_id==seq.id,
+		m.Task.step=='anim'
+	)
+	anim_shottasks = {
+		t.shot_id: t
+		for t in m.Task.find(
+			m.Task.step=='anim',
+			m.Task.shot_id.in_([s.id for s in seqshots])
+		)
+	}
+	days_adjust = set([t.days_adjust or 0 for t in anim_shottasks.values()])
+
 	##LOG.nag('Find tasks on seq %i of %i: %s - %s sec'
 	## % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
 
@@ -119,18 +133,21 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 	seq_bid_days = sum(shot_bid_days)
 
 	if echo or get_calculations:
-		table_columns = ['name', 'length', 'seconds', 'sec/day', 'calculation', 'result'] # , 'current', 'same', 'diff'
+		table_columns = ['name', 'length', 'seconds', 'sec/day', 'adjust', 'calculation', 'result'] # , 'current', 'same', 'diff'
 		TABLE = PrettyTable(table_columns)
 		for c in table_columns:
 			TABLE.align[c] = 'r'
 
 		for s in seqshots:
+			anim_shottask = anim_shottasks.get(s.id)
+			adjust = anim_shottask.days_adjust if anim_shottask else 0
 			result = (s.cut_duration / fps) / (s.sec_per_day or ANIM_SEC_PER_DAY)
 			booger = {
 				'name':        s.code,
 				'length':      s.cut_duration,
 				'seconds':     round(s.cut_duration / fps, 3),
 				'sec/day':     s.sec_per_day or ANIM_SEC_PER_DAY,
+				'adjust':      adjust,
 				'calculation': (
 					'({cut} / {fps}) / {sec_per_day}'.format(
 						cut = s.cut_duration,
@@ -155,7 +172,9 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 				), # length / fps
 			'',
 			'',
+			'',
 			'{:.3f} days'.format(seq_bid_days)
+
 		])
 		text = [
 			'ANIM Bid Days (%s/%s):' % (seq.projectname, seq.code) ,
@@ -184,20 +203,83 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 		msg = (
 			'Anim: Change bid days on sequence/{task_code}'
 			' from {initial_bid_days:.4f} to {final_bid_days:.4f}'
-			).format(
-				task_code=task.code,
-				initial_bid_days=(task.bid_days or 0),
-				final_bid_days=seq_bid_days)
+			.format(
+				task_code        = task.code,
+				initial_bid_days = (task.bid_days or 0),
+				final_bid_days   = seq_bid_days
+		))
 		print(CYAN + msg)
 		changes.append(msg)
 		LOG.info(msg)
 		_set_value(task, 'bid_days', seq_bid_days)
+
+	if days_adjust:
+		if len(days_adjust) > 1:
+			days_adjust = max(days_adjust)
+			#try:
+			#	raise ArithmeticError('Multiple days_adjust values on seq %s' % seq)
+			#except:
+			#	qshot.report_exception()
+		else:
+			days_adjust = list(days_adjust)[0]
+
+
+		if not very_equal(task.days_adjust, days_adjust):
+			msg = (
+				'Anim: Change days_adjust on sequence/{task_code}'
+				' from {initial_adjust:.2f} to {final_adjust:.2f}'
+			.format(
+				task_code        = task.code,
+				initial_adjust = (task.days_adjust or 0),
+				final_adjust   = days_adjust
+			))
+			print(CYAN + msg)
+			changes.append(msg)
+			LOG.info(msg)
+			_set_value(task, 'days_adjust', seq_bid_days)
+
 
 	elif task.bid_days is None:
 		changes.append('Set bid_days to 0 on sequence/%s' % task)
 		LOG.nag(changes[-1])
 		_set_value(task, 'bid_days', 0)
 
+"""
+Anim: Change days_adjust on sequence/q025.0_anim from 0  to -0.27
+Anim: Change days_adjust on sequence/q025.5_anim from 0  to -1.62
+Anim: Change days_adjust on sequence/q058.0_anim from 0  to -3.00
+Anim: Change days_adjust on sequence/q060.5_anim from 0  to -1.00
+Anim: Change days_adjust on sequence/q061.0_anim from 0  to -2.23
+Anim: Change days_adjust on sequence/q061.5_anim from 0  to -4.13
+Anim: Change days_adjust on sequence/q066.0_anim from 0  to -6.48
+Anim: Change days_adjust on sequence/q067.0_anim from 0  to -2.42
+Anim: Change days_adjust on sequence/q068.0_anim from 0  to -3.79
+Anim: Change days_adjust on sequence/q069.0_anim from 0  to -0.47
+Anim: Change days_adjust on sequence/q071.0_anim from 0  to -1.51
+Anim: Change days_adjust on sequence/q072.0_anim from 0  to -3.97
+Anim: Change days_adjust on sequence/q073.0_anim from 0  to -1.84
+Anim: Change days_adjust on sequence/q075.0_anim from 0  to -2.53
+Anim: Change days_adjust on sequence/q076.0_anim from 0  to -2.45
+Anim: Change days_adjust on sequence/q077.0_anim from 0  to -0.38
+Anim: Change days_adjust on sequence/q078.0_anim from 0  to -2.73
+Anim: Change days_adjust on sequence/q079.0_anim from 0  to -0.98
+Anim: Change days_adjust on sequence/q080.0_anim from 0  to -0.62
+Anim: Change days_adjust on sequence/q081.0_anim from 0  to -0.49
+Anim: Change days_adjust on sequence/q083.0_anim from 0  to -7.17
+Anim: Change days_adjust on sequence/q084.0_anim from 0  to -1.12
+Anim: Change days_adjust on sequence/q085.0_anim from 0  to -2.86
+Anim: Change days_adjust on sequence/q085.1_anim from 0  to -1.87
+Anim: Change days_adjust on sequence/q086.0_anim from 0  to -3.19
+Anim: Change days_adjust on sequence/q086.1_anim from 0  to -0.93
+Anim: Change days_adjust on sequence/q088.0_anim from 0  to -2.09
+Anim: Change days_adjust on sequence/q088.1_anim from 0  to -1.90
+Anim: Change days_adjust on sequence/q089.0_anim from 0  to -4.24
+Anim: Change days_adjust on sequence/q090.0_anim from 0  to -1.90
+Anim: Change days_adjust on sequence/q091.0_anim from 0  to -0.99
+Anim: Change days_adjust on sequence/q093.0_anim from 0  to -4.17
+Anim: Change days_adjust on sequence/q094.0_anim from 0  to -3.26
+Anim: Change days_adjust on sequence/q095.0_anim from 0  to -7.27
+"""
 
 def set_layout_bid(i, seq, changes):
 	# Just auto-set layout bid days - unless default is -1, which means we won't
@@ -233,7 +315,7 @@ def set_layout_bid(i, seq, changes):
 			_set_value(task, 'bid_days', bid_days)
 
 def do_final_piff_paff(project, changes, commit, tm):
-	# This belonmgs to update_bid_days(), but keeping it herte to preserve diffing and blame
+	# This belongs to update_bid_days(), but keeping it herte to preserve diffing and blame
 	if changes:
 		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
 		if commit:
@@ -328,4 +410,7 @@ if __name__=='__main__':
 	if not args.project:
 		raise Exception('-project arg missing')
 
-	update_bid_days(args.project, [x.strip() for x in args.seqs.split(',')])
+	update_bid_days(
+		project=args.project,
+		sequences = [x.strip() for x in args.seqs.split(',')] if args.seqs else None
+	)
