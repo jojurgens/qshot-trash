@@ -141,7 +141,7 @@ class GuiConfig(object):
 		exe = sys.executable.lower()
 
 		settings = {}
-		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
+		qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
 
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
