@@ -16,6 +16,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qt import qtawesome
 from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -28,10 +29,12 @@ LOG = loggers.getLogger(__name__)
 
 
 class ConfigMenu(QtGui.QMenu):
-	signal_restore_defaults = QtCore.pyqtSignal()
-	signal_save_settings = QtCore.pyqtSignal()
-	show_about_qshot = QtCore.pyqtSignal()
-	signal_command = QtCore.Signal(str, object)
+	signal_restore_defaults = QtCore.Signal()
+	signal_save_settings    = QtCore.Signal()
+	signal_backup_settings  = QtCore.Signal()
+	signal_restore_settings = QtCore.Signal()
+	show_about_qshot        = QtCore.Signal()
+	signal_command          = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger(__name__+'.ConfigMenu')
 
@@ -47,7 +50,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_items()
 
 	def get_settings(self):
-		self._log.debug('')
+		qshot.RAISE_HELL('get_settings')
 		if not self._app_id:
 			return
 		qsettings = QtCore.QSettings(*self._app_id)
@@ -62,7 +65,6 @@ class ConfigMenu(QtGui.QMenu):
 
 	def add_items(self):
 		self._log.debug('')
-		settings = self.get_settings()
 
 		# TaskStatus
 		qth.makeAction(
@@ -133,15 +135,31 @@ class ConfigMenu(QtGui.QMenu):
 		##    lambda x: self.signal_command.emit('setFontSize', x))
 		##self.addMenu(fontMenu)
 
-		qth.makeAction(
-		    self, 'Restore Defaults',
-		    lambda *x: self._emit_restore_defaults()
-		)
+		self.addSeparator()
 
 		qth.makeAction(
 		    self, 'Save Settings',
-		    lambda *x: self._emit_save_settings(),
-		    qicons.actions.save,
+		    lambda *x: self.signal_save_settings.emit(),
+		    qtawesome.icon('fa.save')
+		)
+
+		qth.makeAction(
+		    self, 'Restore Defaults',
+		    lambda *x: self._emit_restore_defaults(),
+		    qtawesome.icon('fa.mail-reply')
+		)
+
+		self.addSeparator()
+		qth.makeAction(
+		    self, 'Backup Settings',
+		    lambda *x: self.signal_backup_settings.emit(),
+		    qtawesome.icon('msc.save-as')
+		)
+
+		qth.makeAction(
+		    self, 'Restore from Backup',
+		    lambda *x: self.signal_restore_settings.emit(),
+		    qtawesome.icon('fa.mail-reply')
 		)
 
 		self.addSeparator()
@@ -200,10 +218,6 @@ class ConfigMenu(QtGui.QMenu):
 		    'Restart Qshot to see changes',
 		    QtGui.QMessageBox.Ok,
 		)
-
-	def _emit_save_settings(self):
-		self._log.debug('')
-		self.signal_save_settings.emit()
 
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)

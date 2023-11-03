@@ -135,7 +135,6 @@ class Preferences(object):
 		_PREFSLOG.debug("")
 		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
-		current_settings = self._settings.settings() # not in use!
 		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
 
 		# Remove stuff on this class that are NOT actually prefs
@@ -265,6 +264,31 @@ class Preferences(object):
 				data[k] = v
 		self._settings.save(data)
 		_PREFSLOG.debug("")
+
+	def save_backup(self):
+		from qshot.qt import qsettings
+		backup_date = dt.datetime.now()
+
+		self.save_preferences()
+
+		bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
+		bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
+		if qshot.DEBUGMODE:
+			bkp.parent.startfile()#openSettingsDir()
+		self._app.window.showInfo(
+			'Saved settings to %s' % bkp,
+			'Backup Settings'
+		)
+
+	def restore_backup(self):
+		from qshot.qt.qsettings import restore_backup
+		backupfile1, settings1 = restore_backup('qshot-3.0', 'QshotWindow')
+		backupfile2, settings2 = restore_backup('qshot-3.0', 'OLD_CONFIG')
+		self._cleared_settings = True # stops writing any more prefs
+		self._app.window.showInfo(
+			'Restored settings from %s.\n\nPlease restart QShot!' % backupfile1.parent,
+			'Restoring Settings'
+		)
 
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')

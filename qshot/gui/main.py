@@ -492,8 +492,8 @@ class QshotWindow(qtwindow.FunkyWindow):
 		if writeJson:
 			import qshot.config
 			if not qshot.config.experimental.JSONPREFS:
-				import qshot.qt.qsettingshack
-				qshot.qt.qsettingshack.dumpAll()
+				import qshot.qt.qsettings
+				qshot.qt.qsettings.dumpAll()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):

@@ -232,24 +232,20 @@ class GuiConfig(object):
 		if page:
 			return page
 
-		if settings.get('initial_page')=='Candidate':
+		initial_page = settings.get('initial_page')
+
+		if initial_page == 'Candidate':
 			# Avoid getting password question when starting Qshot
 			return 'Help'
 
-		if not qshot._QPROJECT and settings.get('initial_page') in qproject.ENTITY_TYPES:
-			return 'Project'
-
 		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
-		if settings.get('initial_page') == 'Take':
+		if initial_page == 'Take':
 			return 'Shot'
 
-		if settings.get('initial_page') == 'Deadline':
+		if initial_page == 'Deadline':
 			return qshot.constants.DEADLINE_PAGETYPE
 
-		if settings.get('initial_page'):
-			return settings['initial_page']
-		else:
-			return 'Help'
+		return initial_page or 'Help'
 
 	def set_defaults(self):
 		_PREFSLOG.debug('')

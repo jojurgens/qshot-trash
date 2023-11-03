@@ -28,9 +28,9 @@ class QSettingsHack(QtCore.QObject):
 		self.group = group
 		self.name = name
 		self.jsonHackyDoodle = JsonSettings(group, name)
-		self.pickleFile = settingsPath(group, name, 'pickle')
-		self.pyFile     = settingsPath(group, name, 'py')
-		self.jsonFile   = settingsPath(group, name, 'json')
+		self.pickleFile = settings_path(group, name, 'pickle')
+		self.pyFile     = settings_path(group, name, 'py')
+		self.jsonFile   = settings_path(group, name, 'json')
 
 		self.settings = self.read()
 		self.currentGroup = self.settings
@@ -116,9 +116,11 @@ class QSettingsHack(QtCore.QObject):
 # beginWriteArray
 # endArray
 
-def allKeysValues(group, name):
+def allKeysValues(group, name): # ('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
+	# type: (str, str) -> dict
 	settings = {}
-	qsettings = QtCore.QSettings(group, name) # ('qshot-3.0', 'QshotWindow'), ['qshot-3.0', 'OLD_CONFIG']
+	qsettings = QtCore.QSettings(group, name)
+
 
 	failedKeys = []
 	for k in qsettings.allKeys():
@@ -148,21 +150,26 @@ def allKeysValues(group, name):
 
 class JsonSettings(object):
 
-	def __init__(self, group, name):
+	def __init__(self, group, name, filepath=''):
 		self.group = group
 		self.name = name
+		self.filepath = Path(filepath) or settings_path(group, name, 'json')
+
+	def read(self):
+		settings = self._read_split_settings(self.filepath, self.group, self.name)
+		return settings
 
 	def save(self, format='json', assert_equal=1):
 		group, name = self.group, self.name
 		settings = allKeysValues(group, name)
-
-		filepath = settingsPath(group, name, format)
+		filepath = self.filepath
 		filepath.parent.mkdir()
 
 		tm = time.time()
 
 		if format=='python':
 			# Python and pickle formats are just for testing and will be removed
+			filepath = self.filepath.replace('.json', '.py')
 			formatted = pprint.pformat(settings, indent=4)
 
 			if 'QByteArray' in formatted:
@@ -174,9 +181,10 @@ class JsonSettings(object):
 				'from qshot.qt import QtCore\n\nSETTINGS = %s'
 				% formatted
 			)
-			filepath.write(text)
+			self.filepath.write(text)
 
 		elif format=='pickle':
+			filepath = filepath.replace('.json', '.pickle')
 			from qshot.qsix import pickle
 			with open(filepath, 'w') as f:
 				pickle.dump(settings, f)
@@ -214,22 +222,23 @@ class JsonSettings(object):
 		with open(filepath, 'w') as f:
 			json.dump(settings, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-		with open(filepath.replace('.json', '--%s.json' % extra), 'w') as f:
+		filepath2 = filepath.replace('.json', '--%s.json' % extra)
+		with open(filepath2, 'w') as f:
 			json.dump(extra_data, f, indent=4, sort_keys=True, default=self._json_encoder)
-		json
 
 	def _read_split_settings(self, filepath, group, name):
-		# Read settings.json and settings--children.json/settings--widgets.json+
-		# and combine into one dict
+		"""Read settings.json and settings--children.json/settings--widgets.json+
+		and combine into one dict"""
 		extra = 'children' if name.lower()=='qshotwindow' else 'widgets'
 
 		with open(filepath, 'r') as f:
 			data = json.load(f, object_hook=self._json_decoder)
 
-		with open(filepath.replace('.json', '--%s.json' % extra), 'r') as f:
-			extra_data = json.load(f, object_hook=self._json_decoder)
-
-		data[extra] = extra_data
+		filepath2 = filepath.replace('.json', '--%s.json' % extra)
+		if filepath2.exists():
+			with open(filepath2, 'r') as f:
+				extra_data = json.load(f, object_hook=self._json_decoder)
+			data[extra] = extra_data
 		return data
 
 	def _json_encoder(self, obj):
@@ -254,15 +263,53 @@ class JsonSettings(object):
 		print('poof')
 
 
+def save_backup(group, name, backup_date=None):
+	backupPath = settings_path(group, name, backup=True, backup_date=None)
+	settings = JsonSettings(group, name, filepath=backupPath)
+	settings.save()
+	return backupPath
 
-def settingsPath(group, name, format='json'):
+
+def restore_backup(group, name, backupfile=''):
+	# type: (str, str, str) -> tuple(Path, dict)
+	if not backupfile:
+		backup_root = settings_path(group, name, backup=True).up(2)
+		# regext on folder names to assert that they\re actual backupfolders following the pattern '2023-11-03_21.21.08'
+		import re
+		backupDirs = [
+			folder for folder in backup_root.dirs()
+			if re.match(r'\d\d\d\d-\d\d-\d\d_\d\d\.\d\d\.\d\d', folder.name)
+		]
+		backupDirs.sort()
+		backupfile = backupDirs[-1] / name + '.json'
+
+	json_settings = JsonSettings(group, name, backupfile)
+	settings = json_settings.read()
+
+	from qshot.qt.QtCore import QSettings
+	qsettings = QSettings(group, name)
+	for k, v in settings.items():
+		qsettings.setValue(k, v)
+	return backupfile, settings
+
+def settings_path(group, name, format='json', backup=False, backup_date=None):
 	ext = 'py' if format=='python' else format
-	return Path(
-		'%%userprofile%%/_qshot/qshot_settings/%s/%s.%s'
-		% (group.lower(), name.lower(), ext)
+	if backup:
+		backup_date = backup_date or dt.datetime.now()
+		return Path(
+			'%userprofile%/_qshot/settings_backup/{group}/{date}/{name}.{ext}'
+			.format(
+				date = backup_date.strftime('%Y-%m-%d_%H.%M.%S'),
+				**locals()
+			)).expandvars()
+	else:
+		return Path(
+			'%userprofile%/_qshot/settings/{group}/{name}.{ext}'
+			.format(**locals())
 		).expandvars()
 
-def dumpAll():
+
+def _dump_all():
 	poof1 = JsonSettings('qshot-3.0', 'QshotWindow').save()
 	poof2 = JsonSettings('qshot-3.0', 'OLD_CONFIG').save()
 	return poof1, poof2
@@ -292,4 +339,4 @@ pickle.loads = pikkLoads
 """
 
 if __name__=='__main__':
-	dumpAll()
+	_dump_all()
