@@ -39,7 +39,8 @@ class BoxState(qshot.sdict):
 				 filter_column = 'Date',
 				 start_date = None, # type: dt.date | None
 				 end_date = None, # type: dt.date | None
-				 end_date_enable = False
+				 end_date_enable = False,
+				 **swallow
 				 ):
 		self.before_after    = before_after
 		self.date_range       = date_range
@@ -142,29 +143,25 @@ class DateBox2(sidebar_box2.Box2):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
 
 	def __init__(self, *args, **kwargs):
-		self.guiState = BoxState()
+		self.guiState = BoxState(**kwargs.get('appPrefsPassToBox', {}))
 		super(DateBox2, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
 		self._log.debug('')
-		self.gui = ui = self._ui_file.Ui_Form()
-		ui.setupUi(self)
+		self.gui = self.ui = self._ui_file.Ui_Form()
+		self.ui.setupUi(self)
 
 		self.mainLayout = Qtw.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
-		self._populateDateSelectCombo('This Month')
-		self.setDateRange('This Month')
-
-		if 1 or 'dev' not in __file__:
-			for w in ui.__dict__.values():
-				if hasattr(w, 'whatsThis') and w.whatsThis()=='debug':
-					w.hide()
+		if not self._appPrefsPassToBox:
+			self._populateDateSelectCombo('This Month')
+			self.setDateRange('This Month')
 
 		self._connectSignals()
+		self.toggleDebugWidgets(False)
 
 	def _connectSignals(self):
 		ui = self.gui
-
 		ui.enableFilters.clicked.connect(lambda x: self._enableFiltersClicked(x))
 
 		func = self._widgetChanged
@@ -175,20 +172,19 @@ class DateBox2(sidebar_box2.Box2):
 		#	lambda *x: func('date_range', ui.w_dateRange.currentText())
 		#)
 		ui.w_end_date_enable.clicked.connect(
-			lambda *x: func('end_date_enable', ui.w_end_date_enable.isChecked())
-		)
+			lambda *x: func('end_date_enable', ui.w_end_date_enable.isChecked()))
+
 		ui.w_filter_column.currentIndexChanged.connect(
-			lambda *x: func('filter_column', ui.w_filter_column.currentText())
-		)
+			lambda *x: func('filter_column', ui.w_filter_column.currentText()))
+
 		ui.w_start_date.dateChanged.connect(
-			lambda *x: func('start_date', ui.w_start_date.date())
-		)
+			lambda *x: func('start_date', ui.w_start_date.date()))
+
 		ui.w_end_date.dateChanged.connect(
-			lambda *x: func('end_date', ui.w_end_date.date())
-		)
+			lambda *x: func('end_date', ui.w_end_date.date()))
+
 		ui.enableFilters.clicked.connect(
-			lambda *x: func('enabled', ui.enableFilters.isChecked())
-		)
+			lambda *x: func('enabled', ui.enableFilters.isChecked()))
 
 		ui.w_before_after.currentIndexChanged.connect(self._changedBeforeAfter)
 		ui.w_dateRange.currentIndexChanged.connect(self.setDateRange)
@@ -202,9 +198,10 @@ class DateBox2(sidebar_box2.Box2):
 			widget.clicked[bool].connect(lambda x, w=what: self._saveApplyState(w))
 
 		ui.w_end_date_enable.clicked[bool].connect(self.gui.w_end_date.setEnabled)
+		ui.showDebugWidgets.clicked.connect(self.toggleDebugWidgets)
 
 	def _widgetChanged(self, key, value):
-		print('_widgetChanged - %s = %s' % (key, value))
+		#print('_widgetChanged - %s = %s' % (key, value))
 		assert key in self.guiState.keys()
 
 		if isinstance(value, Qtc.QDate):
@@ -372,10 +369,8 @@ class DateBox2(sidebar_box2.Box2):
 			self.appPrefs_boxApplyState()
 			self._emitSignal(force=True)
 
-	def appPrefs_boxApplyState(self,
-							   blockSignals = True,
-							   prefs = None # type: dict | BoxState | None # type: ignore
-							   ):
+	def appPrefs_boxApplyState(self,blockSignals = True, prefs=None):
+		# type: (bool, BoxState | None | dict) -> None
 		if isinstance(prefs, dict):
 			state = BoxState(**prefs)
 		elif prefs:
@@ -383,7 +378,7 @@ class DateBox2(sidebar_box2.Box2):
 		else:
 			state = self.guiState
 
-		print('APPLY STATE: %s' % state)
+##		print('APPLY STATE: %s' % state)
 		# Prefs are saved automatically by QShot. They contain a dict of values
 		# extracted with `self.getGuiValues()`. For example:
 		#  {'before_after': 'On/After',
@@ -415,6 +410,12 @@ class DateBox2(sidebar_box2.Box2):
 		if hasattr(self.gui, 'debugBoooBoo'):
 			stateStr = [x.strip() for x in str(state or self.guiState).split('\n')[1:-1]]
 			self.gui.debugBoooBoo.setPlainText('\n'.join(stateStr))
+
+	def	toggleDebugWidgets(self, state):
+		for w in self.ui.__dict__.values():
+			if hasattr(w, 'whatsThis') and w.whatsThis()=='debug':
+				w.setVisible(state)
+
 
 
 def getQDate(date):
