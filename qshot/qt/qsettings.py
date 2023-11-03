@@ -263,25 +263,45 @@ class JsonSettings(object):
 		print('poof')
 
 
-def save_backup(group, name, backup_date=None):
-	backupPath = settings_path(group, name, backup=True, backup_date=None)
+def save_backup(group, name, backup_date=None, auto_backup=False):
+	backupPath = settings_path(
+		group, name, backup=True, backup_date=None, auto_backup=auto_backup
+	)
 	settings = JsonSettings(group, name, filepath=backupPath)
 	settings.save()
 	return backupPath
 
+def latest_backup(group, name, auto_backup=False):
+	# type: (str, str) -> Path
+	backup_root = settings_path(group, name, backup=True, auto_backup=auto_backup)
+	if backup_root.up(2).exists():
+		backup_root = backup_root.up(2)
+		# regext on folder names to assert that they\re actual backupfolders following the pattern '2023-11-03_21.21.08'
+		backupDirs = [
+			folder for folder in backup_root.dirs()
+			if folder.fnmatch('*202*-*-*')
+		]
+		backupDirs.sort()
+		if backupDirs:
+			backupfile = backupDirs[-1] / name + '.json'
+			if backupfile.exists():
+				return backupfile
+
+def auto_backup(ids):
+	# Make a new backup if latest backup is older than 24 hours
+	now = dt.datetime.now()
+	latest = latest_backup(*ids[0], auto_backup=True)
+	if not latest or latest.modified() < (time.time() - 60*60*24):#24*60*60):
+		for group, name in ids:
+			save_backup(group, name, now, auto_backup=True)
+		return True
+	else:
+		return False
 
 def restore_backup(group, name, backupfile=''):
 	# type: (str, str, str) -> tuple(Path, dict)
 	if not backupfile:
-		backup_root = settings_path(group, name, backup=True).up(2)
-		# regext on folder names to assert that they\re actual backupfolders following the pattern '2023-11-03_21.21.08'
-		import re
-		backupDirs = [
-			folder for folder in backup_root.dirs()
-			if re.match(r'\d\d\d\d-\d\d-\d\d_\d\d\.\d\d\.\d\d', folder.name)
-		]
-		backupDirs.sort()
-		backupfile = backupDirs[-1] / name + '.json'
+		backupfile = latest_backup(group, name)
 
 	json_settings = JsonSettings(group, name, backupfile)
 	settings = json_settings.read()
@@ -292,21 +312,32 @@ def restore_backup(group, name, backupfile=''):
 		qsettings.setValue(k, v)
 	return backupfile, settings
 
-def settings_path(group, name, format='json', backup=False, backup_date=None):
+def settings_path(group, name, format='json',
+				  backup=False, backup_date=None, auto_backup=False):
+	# type: (str, str, str, bool, dt.datetime | None, bool) -> Path
 	ext = 'py' if format=='python' else format
-	if backup:
+	if backup or auto_backup:
 		backup_date = backup_date or dt.datetime.now()
-		return Path(
-			'%userprofile%/_qshot/settings_backup/{group}/{date}/{name}.{ext}'
-			.format(
-				date = backup_date.strftime('%Y-%m-%d_%H.%M.%S'),
-				**locals()
-			)).expandvars()
+		if auto_backup:
+			path = Path(
+				'%userprofile%/_qshot/settings_autosave/{group}/{date}/{name}.{ext}'
+				.format(
+					date = backup_date.strftime('%Y-%m-%d'),
+					**locals()
+				)).expandvars()
+		else:
+			path = Path(
+				'%userprofile%/_qshot/settings_backup/{group}/{date}/{name}.{ext}'
+				.format(
+					date = backup_date.strftime('%Y-%m-%d_%H.%M.%S'),
+					**locals()
+				)).expandvars()
 	else:
-		return Path(
+		path = Path(
 			'%userprofile%/_qshot/settings/{group}/{name}.{ext}'
 			.format(**locals())
 		).expandvars()
+	return path
 
 
 def _dump_all():
