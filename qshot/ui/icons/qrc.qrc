@@ -30,7 +30,10 @@
     <file alias="database_add">qload/database_add.png</file>
     <file alias="qpublish">qload/qpublish16.png</file>
     <file alias="save_grey">qload/save_grey.png</file>
-  </qresource>
+  </qresource>  
+  <qresource prefix="actions">
+    <file>  attach.png</file>  
+  </qresource>  
   <qresource prefix="status_shotgun">
     <file alias="apr">status_shotgun/icon_apr.png</file>
     <file alias="cmpt">status_shotgun/icon_cmpt.png</file>

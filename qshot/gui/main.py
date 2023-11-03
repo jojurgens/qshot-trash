@@ -3,7 +3,7 @@ from __future__ import print_function
 
 # Random note sin a place that is easy to find:
 
-# qstart maya heltsuper -py3  -qscripts py3 -pyblish_lite dev -studio dev --MAYA_VERSION 2022
+# qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
 # qstart maya heltsuper -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
@@ -11,7 +11,6 @@ from __future__ import print_function
 # extract: misc.py -> debugmenu
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
-
 
 import os, sys, time
 import warnings
@@ -258,31 +257,28 @@ class QshotWindow(qtwindow.FunkyWindow):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
-		if qshot.database_config().sqlite:
-			msg = (
-			    'QShot is running in demo mode. Changes will not be'
-			    ' visible in standard Qshot, so go crazy and test things!'
-			)
-			if qshot.database_config().sqlite_path:
-				msg += (
-				    '\nData is saved to %s. Remove this file to reset the demo to default'
-				    % qshot.database_config().sqlite_path
-				)
-			else:
-				msg += (
-				    '\nData is only held in memory while Qshot is running and'
-				    ' will not be saved when Qshot quits.'
-				)
-			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
+		from qshot.sql.database import database_version_warnings
+		warnings = database_version_warnings(ARGS.database)
+		if warnings[0]:
+			if warnings[0]=='Wrong database':
+				QtGui.QMessageBox.critical(self, *warnings)
+				try:
+					raise Exception('Wrong database')
+				except:
+					qshot.report_exception()
+				class MessageBoxThread(QtCore.QThread):
+					def run(self):
+						while True:
+							time.sleep(60)
+							QtGui.QMessageBox.critical(
+								self.parent(), 'You really need to update Qshot', warnings[1]
+							)
 
-		if ARGS.database:
-			msg = (
-			    'QShot is running with a test database. Changes will not be'
-			    ' visible in standard Qshot, so go crazy and break things!'
-			    '\nKeep in mind that data may be restored to default at any moment,'
-			    ' and can not be exported to normal QShot, so this is for testing only.'
-			)
-			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
+				thread = MessageBoxThread(self)
+				thread.start()
+
+			else:
+				QtGui.QMessageBox.warning(self, *warnings)
 
 		loginWidget.unknownUserWarning(self)
 
@@ -301,7 +297,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 				'pageType': pageType,
 				'project': (' -%s- ' % project) if project else ''
 			}
-			if qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+			if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 				if hasattr(self, 'pageManager') and pageType in self.pageManager.pages['standalone_pages']:
 					title = u'Qshot {version} - {pageType}s'.format(**formatArgs)
 				elif pageType:
@@ -490,9 +486,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 			event.accept()
 
 	@qshot.catch_errors
-	def saveWindowSettings(self, echo=False):
+	def saveWindowSettings(self, echo=False, writeJson=False):
 		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
+		if writeJson:
+			import qshot.config
+			if not qshot.config.experimental.JSONPREFS:
+				import qshot.qt.qsettingshack
+				qshot.qt.qsettingshack.dumpAll()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
@@ -1031,9 +1032,9 @@ class CreateEntityDialogs(object):
 		self.dialogs = {}
 
 	def showCreateProject(self):
-		from qshot.entities.project.form import create_project_form
-		app, dialog = create_project_form.dialog_factory(self.window)
-		dialog.widget.createdProject.connect(
+		from qshot.apps.qproject.dialog import dialog_factory
+		app, dialog = dialog_factory(self.window, 'create')
+		dialog.createdProject.connect(
 			lambda prj: self.entitiesCreated([prj])
 		)
 		self._trackDialog('project', dialog)
@@ -1103,7 +1104,10 @@ class CreateEntityDialogs(object):
 		# Look for any existing pages and reload them with the new entities
 		entity_type = entities[0]['entity_type']
 		if entity_type in ('Project', 'User'):
-			pages = [p for p in self.window.pageManager._allPages if p.page_type==entity_type]
+			pages = [
+				p for p in self.window.pageManager._allPages
+				if p.page_type==entity_type
+			]
 		else:
 			pages = [
 				p for p in self.window.pageManager._allPages
@@ -1119,7 +1123,7 @@ class CreateEntityDialogs(object):
 			from qshot.api import ProjectCache, ProjectCache2
 			ProjectCache._clear_projectcache()
 			ProjectCache2._clear_projectcache()
-			self.window.setPage('Overview', entities[0].extract())
+			self.window.setPage('Overview', entities[0])
 
 
 def launch(**kwargs):

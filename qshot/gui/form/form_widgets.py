@@ -31,7 +31,7 @@ HIGHLIGHT_COLOR = (119, 148, 174)
 FOCUSED_COLOR = (55, 74, 100)
 DEFAULT_COLOR = (60, 60, 60)
 
-RELOAD = CONFIG.debug['reload_details_scratch']
+RELOAD = CONFIG._old_debug_settings['reload_details_scratch']
 
 class css:
 	_css = """
@@ -467,8 +467,12 @@ class ThumbnailButton(QtGui.QPushButton):
 			else:
 				path = thumbnail['thumbnail_path']
 			self.setImage(path)
+			self.setText('')
+			self.setFlat(True)
 		else:
-			self.setImage(r"S:\pipeline\qshot_storage2\misc\placeholders\square_163.png")
+			self.setImage(qicons.gui.transparent.QIcon)
+			self.setText('Drop thumbnail here')
+			self.setFlat(False)
 
 	def setImage(self, iconOrPath):
 		self._log.debug('')

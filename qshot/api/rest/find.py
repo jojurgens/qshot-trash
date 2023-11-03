@@ -4,15 +4,15 @@ import time, datetime as dt
 from qshot.qsix import reload
 
 if __name__=='__main__':
-    import qshot.api.rest as this# <- this file
-    fekk = this.find({
+    from qshot.api import rest # <- this file
+    fekk = rest.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
         "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
         "debug": True,
         "entity_type": 'Project'
     })
-    this.get
+    fekk
     import sys
     sys.exit(0)
 
@@ -33,11 +33,15 @@ def find_user(name):
     except Exception as err:
         data['thumbnail'] = {}
 
-    for k in ('ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired', 'created_by_id', 'updated_by_id'):
+    for k in (
+        'ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired',
+        'created_by_id', 'updated_by_id'
+        ):
         data.pop(k, None)
     return util.prepare_results(data)
 
 def find(args):# dict):
+    # type: (dict) -> list[dict]
     tm = time.time()
     entity_type = args.get('entity_type', args.get('type', ''))
 
@@ -51,17 +55,21 @@ def find(args):# dict):
             columns.append('_thumbnail')
 
     if isinstance(filters, dict):
-        entities = api_find(entity_type,
-                            columns = columns,
-                            add_custom_columns = args.get('add_custom_columns'),
-                            map_entity=False,
-                            **args['filters'])
+        entities = api_find(
+            entity_type,
+            columns = columns,
+            add_custom_columns = args.get('add_custom_columns'),
+            map_entity=False,
+            **filters
+        )
     else:
-        entities = api_find(entity_type,
-                            filters,
-                            columns = columns,
-                            add_custom_columns = args.get('add_custom_columns'),
-                            map_entity=False)
+        entities = api_find(
+            entity_type,
+            filters,
+            columns = columns,
+            add_custom_columns = args.get('add_custom_columns'),
+            map_entity=False
+        )
     if args.get('add_custom_columns'):
         entities2 = []
         # hack: we're only looking for as few counts columns at the moment
@@ -82,15 +90,16 @@ def find(args):# dict):
     entity_data = util.cleanup_entities(entities)
 
     debug_data = {}
-    
+
     if args.get('debug'):
         entities._timing['total'] = time.time() - tm
         debug_data = {
             #'query': entities._queryset.format_query(),
             'timing': entities._timing
         }
-    result = util.prepare_results(entity_data, fetched,
-                                  args.get('debug', False), debug_data)
+    result = util.prepare_results(
+        entity_data, fetched, args.get('debug', False), debug_data
+    )
     return result
 
 
@@ -103,11 +112,6 @@ def baked_query(args):
         data = getattr(requests, name)(**args)
 
     return util.prepare_results(data, debug=debug)
-
-def get_user_software(user_id):
-    from qshot.api.software import get_user_software
-    data = get_user_software(user_id)
-    return util.prepare_results(data)
 
 
 def get_csv(project, entity_type):

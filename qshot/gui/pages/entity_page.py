@@ -1150,6 +1150,11 @@ class EntityPage(object):
 				self.entityPageDialogs[key] = dlg
 			self.entityPageDialogs[key].show()
 
+		elif hasattr(self, what):
+			# A method with matching name exist on this window class
+			method = getattr(self, what)
+			method(**args)
+
 		else:
 			self.app18.window._command_delegator(what, args)
 

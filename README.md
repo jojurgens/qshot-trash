@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+
+
+## 3.13.0-beta3
+
+Completely new and redesigned gui for creating and editing projects
+
+* Fixes: 
+  * Dump preferences to json file - experimental use of json settings instead of Qt QSettings
+  * Standardize QSettings read (QSettings.allKeys())
+  * Cleanup sql.model repr methods
+  * Check database name and show error if using outdated version
+  * Starting PostGres support (very experimental)
+  * EventLog cleaning & formatting
+  * Don't save events when setting default values, or old and new values are None
+  * Command delegator: Look for method with same name on page
+
 ## 3.12.4
 
 * TaskWork page improvements - better filters, text search
@@ -69,24 +85,6 @@ Now with new and better bugs
 * Rvio export width/height bugfix
 * Set version width/height maintenance script  
 
-
-
-
-3.13.0 (create project branch)
-* EventLog: Cleanup set_()
-* EventLog cleaning & formatting
-* pyi experiment
-* Don't save events when setting default values, or old and new values are None
-* Command delegator: Look for method with same name on page
-
-* Create Project - duplicate project; edit fixes; saving and validation
-* Merge create/edit project form
-* Mega update Create/Edit Project form
-* Create project form fixes
-* Added Edit Project dialog
-* Create Project gui niceness & validation
-* ValidateProject class
-* Move api.project into separate files in subfolder
 
 
 ##3.12.2

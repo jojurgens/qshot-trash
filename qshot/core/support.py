@@ -233,12 +233,6 @@ def _entity_hash(entities,  # type: list | dict # EntityList etc
 				if 'login' in data:
 					hush['login'] = data['login']
 				hush['shortname'] = data['shortname']
-				if not qshot.DEBUGMODE:
-					hush['fm'] = data.get('fm')
-
-			if entity_type=='Project':
-				if not qshot.DEBUGMODE:
-					hush['fm'] = data.get('fm')
 
 			if update_entity and '_HASH' not in data and not extra_columns and not minimal:
 				entity['_HASH'] = hush

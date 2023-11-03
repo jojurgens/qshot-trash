@@ -35,7 +35,10 @@ class PathWidget(QtGui.QWidget):
 	             showResetButton=False,
 	             value = None,
 	             useExisting = False,
-	             lineEdit = '', **kwargs):
+	             lineEdit = '',
+				 lazy = False,
+				 **kwargs
+				 ):
 		'''
 		Build horizontalLayout containing a text field for paths etc, and
 		buttons to create and open folders (when applicable).
@@ -48,16 +51,20 @@ class PathWidget(QtGui.QWidget):
 		self._icon_clear       = _qicons.actions.clear_small.getQIcon()
 		self._currentDir       = currentDir
 
+		if not lazy:
+			self.build()
+
+	def build(self, name, editable, showResetButton, doc, value):
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.mainLayout.setSpacing(6)
 		self.setLayout(self.mainLayout)
 
-		self._add_label(name)
-		self._add_lineEdit(name, editable)
-		self._add_resetButton(editable, showResetButton)
-		self._add_browseFolderButton()
+		self._createLabel(name)
+		self._createLineEdit(name, editable)
+		self._createResetButton(editable, showResetButton)
+		self._createBrowseFolderButton()
 
 		self.mainLayout.addWidget(self.lineEdit)
 		self.mainLayout.addWidget(self.buttonOpen)
@@ -73,19 +80,17 @@ class PathWidget(QtGui.QWidget):
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-	def _add_lineEdit(self, name, editable):
+	def _createLineEdit(self, name, editable):
 		self.lineEdit_horLayout = QtGui.QHBoxLayout()
 		self.mainLayout.addLayout(self.lineEdit_horLayout)
 		self.lineEdit_horLayout.setSpacing(0)
 
 		self.lineEdit = _lineEdit.DragDrop_LineEdit(self)
-		#self.lineEdit._parenObject = self
 
 		def afterDrop(lineEdit, dropped):
 			self.selectionChanged.emit([dropped])
 		self.lineEdit.afterDrop = afterDrop
 
-		#self.lineEdit_horLayout.addWidget(self.lineEdit)
 		self.lineEdit.setReadOnly((True, False)[editable])
 
 		QtCore.QObject.connect(self.lineEdit, QtCore.SIGNAL('editingFinished()'),
@@ -94,7 +99,7 @@ class PathWidget(QtGui.QWidget):
 		                       self.onTextChanged)
 		return self.lineEdit
 
-	def _add_resetButton(self, editable, showResetButton):
+	def _createResetButton(self, editable, showResetButton):
 		self.resetButton = QtGui.QPushButton(self)
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Minimum)
 		sizePolicy.setHorizontalStretch(0)
@@ -116,7 +121,7 @@ class PathWidget(QtGui.QWidget):
 			self.resetButton.hide()
 		return self.resetButton
 
-	def _add_label(self, name):
+	def _createLabel(self, name):
 		self.label = QtGui.QLabel(self)
 		self.label.setMinimumSize(QtCore.QSize(69, 0))
 		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -124,7 +129,7 @@ class PathWidget(QtGui.QWidget):
 		#self.mainLayout.addWidget(self.label)
 		return self.label
 
-	def _add_browseFolderButton(self):
+	def _createBrowseFolderButton(self):
 		self.buttonOpen = QtGui.QPushButton(self)
 		#self.mainLayout.addWidget(self.buttonOpen)
 		self.buttonOpen.setMinimumSize(QtCore.QSize(16, 0))
@@ -147,6 +152,8 @@ class PathWidget(QtGui.QWidget):
 			raise err
 
 
+	def setTextColor(self, color=None, errors='ignore', error=False, override=False, default=None):
+		pass
 	"""
 	def setTextColor(self, color=None, errors='ignore', error=False, override=False, default=None):
 		'''Set text color. Call with ``setColor(False)`` to restore default.'''
@@ -163,8 +170,6 @@ class PathWidget(QtGui.QWidget):
 		except Exception as err:
 			self._handleErrors(err, errors)
 	"""
-	def setTextColor(self, color=None, errors='ignore', error=False, override=False, default=None):
-		pass
 
 	def onTextChanged(self):
 		pass
@@ -181,8 +186,6 @@ class PathWidget(QtGui.QWidget):
 		self.setTextColor(self.colors['default'])
 		if hasattr(self, 'func_onReset') and callable(self.func_onReset):
 			self.func_onReset(self.name, self.lineEdit.text(), self.lineEdit)
-##		self.lineEdit.emit(
-##		    QtCore.SIGNAL("pathField_textReset(QString)"), self.defaultValue)
 		self.lineEdit.emit(
 		    QtCore.SIGNAL("pathField_textReset(QString, QString, QObject)"),
 		                             self.name, self.defaultValue, self.lineEdit)
@@ -200,18 +203,6 @@ class PathWidget(QtGui.QWidget):
 				signalsBlocked = self.lineEdit.signalsBlocked()
 				self.lineEdit.blockSignals(True)
 			pos = self.lineEdit.cursorPosition()
-
-			##		if not self.lineEdit.hasFocus():
-##			# update the text with results from Paths class, except in
-##			# the one currently being edited
-##			self.lineEdit.setText(str(pth))
-##		else:
-##			# Get cursor position before inserting the text. The _Path class may have
-##			# made adjustments to the input, such as replacing spaces with
-##			# underscores, so we update it while the user is still typing
-##			pos = self.lineEdit.cursorPosition()
-##			self.lineEdit.setText(pth)
-##			self.lineEdit.setCursorPosition(pos)
 
 			if not self.lineEdit.hasFocus() or not maintainCursor:
 				self.lineEdit.setText(text)
@@ -235,8 +226,6 @@ class PathWidget(QtGui.QWidget):
 				# have made adjustements to the existing text as it is still being
 				# typed (replacing spaces with underscores, for example)
 				self.lineEdit.setCursorPosition(pos)
-##		except Exception as err:
-##			self._handleErrors(err, errors)
 		if blockSignals:
 			self.lineEdit.blockSignals(signalsBlocked)
 
@@ -272,24 +261,19 @@ class PathWidget(QtGui.QWidget):
 				if startdir and os.path.exists(startdir):
 					os.chdir(str(startdir))
 
-		"""
-		QFileDialog::AnyFile	    0	The name of a file, whether it exists or not.
-		QFileDialog::ExistingFile	1	The name of a single existing file.
-		QFileDialog::Directory	    2	The name of a directory. Both files and directories are displayed.
-		QFileDialog::ExistingFiles	3	The names of zero or more existing files.
-		"""
-		fileMode = {'AnyFile': QtGui.QFileDialog.AnyFile,
-		            'ExistingFile': QtGui.QFileDialog.ExistingFile,
-		            'Directory': QtGui.QFileDialog.Directory,
-		            'DirectoryOnly': QtGui.QFileDialog.DirectoryOnly,
-		            }[self.fileMode]
+		fileMode = {
+			'AnyFile':       QtGui.QFileDialog.AnyFile,        # 0	The name of a file, whether it exists or not.
+			'ExistingFile':  QtGui.QFileDialog.ExistingFile,   # 1	The name of a single existing file.
+			'Directory':     QtGui.QFileDialog.Directory,      # 2	The name of a directory. Both files and directories are displayed.
+			'DirectoryOnly': QtGui.QFileDialog.DirectoryOnly,  # 3	The names of zero or more existing files.
+		}[self.fileMode]
 
 		# how to fix native dialog:
 		# filename = QtGui.QFileDialog.getOpenFileName(self.widget, 'Select Image', 'S:/');
 		if not native:
-			fd = QtGui.QFileDialog(self,
-			                       'Select Stuff',
-			                       "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}")
+			fd = QtGui.QFileDialog(
+				self, 'Select Stuff', "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
+			)
 			#raise NotImplementedError('notnative')
 		else:
 			fd = QtGui.QFileDialog(self, 'tissen', startdir)
@@ -303,13 +287,9 @@ class PathWidget(QtGui.QWidget):
 				selected = fd.selectedFiles()
 			else:
 				selected = fd.getExistingDirectory()
-		"""
-		QtGui.QFileDialog.getExistingDirectory
-		selected = QtGui.QFileDialog.getOpenFileName(self, ("Open File"),
-                                                "/home",
-                                                ("Images (*.png *.xpm *.jpg)"))
-		"""
 
+		## QtGui.QFileDialog.getExistingDirectory
+		## selected = QtGui.QFileDialog.getOpenFileName(self, ("Open File"), "/home", ("Images (*.png *.xpm *.jpg)"))
 
 		if selected:
 			if _Path(selected[0]).isdir():
@@ -325,7 +305,6 @@ class PathWidget(QtGui.QWidget):
 		self.lineEdit.setStyleSheet(*args, **kwargs)
 
 def _tip(widget, text):
-	#text = text or 'Reset to default'
 	widget.setToolTip(text)
 	widget.setStatusTip(text)
 
@@ -337,6 +316,4 @@ if __name__=='__main__':
 		print('CHANGED', x)
 	a.selectionChanged.connect(ksks)
 	a.show()
-	#b = PathWidget()
-	#b.show()
 	qapp.exec_()

@@ -138,20 +138,20 @@ class GuiConfig(object):
 		_PREFSLOG.debug('')
 		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
-		exe = sys.executable.lower()
 
-		settings = {}
-		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 
-		for k in qsettings.allKeys():
-			if k=='mainwindow_instance': # ugly old bug, long gone
-				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
-			else:
-				try:
-					settings[k] = qsettings.value(k)
-				except TypeError as err:
-					# possibly a QVariant error, or switching PySide/PyQt
-					print('ERROR Config.get_saved_settings:', repr(err))
+		if qshot.DEBUGMODE:
+			from qshot.qt import qsettings # avoid circular
+			newSavedSettings = qsettings.allKeysValues(*self._QSETTINGS_ID)
+
+		settings = self._get_all_qsettings()
+
+
+		if qshot.DEBUGMODE:
+			from qshot.lib.qdebug import compare_dicts
+			compare_dicts(settings, newSavedSettings, raise_on_error=False)
+			assert newSavedSettings == settings
+
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['initial_page'] = self._get_initial_page(page, settings)
@@ -199,6 +199,35 @@ class GuiConfig(object):
 
 		_PREFSLOG.debug('Read settings in %s seconds' % round(time.time()-tm, 4))
 
+	def _get_all_qsettings(self):
+		#import qdebug; qdebug.wing()
+
+		settings = {}
+		qsettings = QtCore.QSettings(*self._QSETTINGS_ID) # ['qshot-3.0', 'OLD_CONFIG']
+
+		failedKeys = []
+		for k in qsettings.allKeys():
+			if k=='mainwindow_instance': # ugly old bug, long gone
+				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+			else:
+				try:
+					settings[k] = qsettings.value(k)
+				except Exception as err:
+					# TypeError: possibly a QVariant error, or switching PySide/PyQt
+					# ValueError: possibly a pickle error inside Maya - "unsupported pickle protocol"
+					##if qshot.EXECUTABLE=='maya' and 'unsupported pickle protocol' in str(err):
+					print('QSettings error - Config.get_saved_settings (%s): %s' % (k, repr(err)))
+					failedKeys.append((k, repr(err)))
+		if failedKeys:
+			try:
+				raise qshot.exc.HandledError(
+					'Failed to read %i QSettings: %s' % (
+						len(failedKeys), ', '.join([x[0] for x in failedKeys])
+					))
+			except:
+				qshot.report_exception(force=True)
+		return settings
+
 	def _get_initial_page(self, page, settings):
 		if page:
 			return page
@@ -241,7 +270,7 @@ class GuiConfig(object):
 		if 'pages' not in self.savedQsettings:
 			self.savedQsettings['pages'] = {}
 
-		if not qshot.config.debug2.MULTI_WINDOW_SUPPORT:
+		if not qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 			import qshot.gui.main_pages as main_pages
 			for page_type in main_pages.PageManager.pages:
 				self.savedQsettings['pages'].setdefault(page_type, {})
@@ -254,7 +283,6 @@ class GuiConfig(object):
 		if 'EntityWindow' in str(self._parent):
 			return
 		_PREFSLOG.debug('')
-		tm = time.time()
 
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
@@ -314,7 +342,6 @@ class GuiConfig(object):
 	                         'dragDrop', self.savedQsettings['dragDrop'])
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
-
 
 		return qsettings
 

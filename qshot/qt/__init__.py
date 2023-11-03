@@ -82,10 +82,13 @@ QtWidgets = QtGui # type: ignore
 Qt = QtCore.Qt    # type: ignore
 
 def _patch_qsettings():
-	from . import qsettingshack
-	if qsettingshack.ENABLED:
+	import qshot.config
+	if qshot.config.experimental.JSONPREFS:
+		from . import qsettingshack
 		QtCore._QSettings_original = QtCore.QSettings
 		QtCore.QSettings = qsettingshack.QSettingsHack
+		return True
+	return False
 
 def _import_qtest():
 	if QT_VERSION=='PySide':

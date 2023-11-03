@@ -1,19 +1,24 @@
+import qshot
+from qshot import Path
+from qshot.api._base import resolve
+from qshot.qt import QtGui
+import qshot.api._base as api
+#import qshot.api.thumbnail2 as api_thumbnail2
 
 def move_to_sequence(project, sequence, shots, error_callback = None):
 	# Better function in api.util.move.move_shot_to_sequence(), minus error handling
 	FAIL = []
-	from qshot.api._base import resolve, NothingFoundError
 
 	try:
 		project = resolve('Project', project)
-	except NothingFoundError:
+	except qshot.exc.NothingFoundError:
 		FAIL.append('No matching project found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9186:\n'+repr(err))
 
 	try:
 		sequence = resolve('Sequence', sequence, project)
-	except NothingFoundError:
+	except qshot.exc.NothingFoundError:
 		FAIL.append('No matching sequence found')
 	except Exception as err:
 		FAIL.append('Obscure error message 9187:\n'+repr(err))
@@ -43,9 +48,6 @@ def move_to_sequence(project, sequence, shots, error_callback = None):
 
 
 def rename_shots(shots, parentWidgetFucker):
-	from qshot.qt import QtGui
-	from qshot.api._base import resolve, NothingFoundError
-
 	seq = resolve('Sequence', shots[0]['sequence_id'])
 	#shots = resolve('Shot', shots, force_return_list=True)
 	shots = seq.shots
@@ -69,7 +71,6 @@ def rename_shots(shots, parentWidgetFucker):
 
 
 def set_sequence_prefix(shots):
-	from qshot.api._base import resolve
 	shots = resolve('Shot', shots, force_return_list=True)
 	sequence = shots[0].sequence
 	seqshots = [x.code for x in sequence.shots if not x.retired]
@@ -85,9 +86,9 @@ def set_sequence_prefix(shots):
 	s.commit()
 
 def rotate_shots(shots):
-	# Stop motion only
-	import qshot.api._base as api
-	import qshot.api.thumbnail2 as api_thumbnail2
+	"""
+	Stop motion only - takes are quite often shot with the camera upside dowen to make it fit
+	"""
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []
@@ -103,7 +104,6 @@ def rotate_shots(shots):
 					v.rotate = rotate
 					versions.append(v)
 					try:
-						from qshot import Path
 						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
 						for f in thumbfiles:
 							f.remove(errors='warn')

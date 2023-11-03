@@ -232,7 +232,7 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	def _get_html__infoBox(self, img, item, doc):
 		import delegates_scratch as scratch
-		if QCONFIG.debug['reload_paint_thumbnail']:
+		if QCONFIG._old_debug_settings['reload_paint_thumbnail']:
 			reload(scratch) # ok
 		return scratch.paint_info_fucker(self, img, item, doc)
 

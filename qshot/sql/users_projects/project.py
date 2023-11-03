@@ -12,11 +12,13 @@ from .. import config
 from .. import base as _b
 from .. import validators
 
+if _qshot.TYPE_CHECKING:
+	from ..model import *
 
 class Project(_b.EntityBase, _b.DeclarativeBase,
               _b.Thumbnail_mixin):
 	__tablename__ =  'Project'
-	__repr_columns__ = ['name', 'technique']
+	__repr_columns__ = ['name']
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
 					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc',
 					  'path_template')
@@ -64,6 +66,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	#crew_production_manager = sq.Column(sq.Unicode(64))                        # deprecate 2022
 
 	# paths
+	has_server_folder   = sq.Column(sq.Boolean, default=True, server_default='1')
 	path_root           = sq.Column(sq.Unicode(256), default=u'',
 									doc=tooltips.ProjectColumns.path_root.replace('\n', ' '))
 	path_unc            = sq.Column(sq.Unicode(256), default=u'',
@@ -115,6 +118,43 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 		@property
 		def users(self):
 			return sorted(set(self.user_assignments), key=lambda x: x.id)
+
+##	# placeholders for type hinting
+##	assetfiles           = None # type: Optional[list[Assetfile]]
+##	assets               = None # type: Optional[list[Asset]]
+##	columnschemas        = None # type: Optional[list[ColumnSchema]]
+##	created_by           = None # type: Optional[User]
+##	created_by_id        = None # type: Optional[int]
+##	customcolumns        = None # type: Optional[list[CustomColumn]]
+##	cutitems             = None # type: Optional[list[CutItem]]
+##	cutlists             = None # type: Optional[list[CutList]]
+##	dconfig              = None # type: Optional[list[Config]]
+##	medias               = None # type: Optional[list[Media]]
+##	movies               = None # type: Optional[list[Movie]]
+##	notes                = None # type: Optional[list[Note]]
+##	playitems            = None # type: Optional[list[PlayItem]]
+##	playlists            = None # type: Optional[list[PlayList]]
+##	positions            = None # type: Optional[list[Position]]
+##	project_costs        = None # type: Optional[list[ProjectCost]]
+##	projectfiles         = None # type: Optional[list[ProjectFile]]
+##	publishevents        = None # type: Optional[list[PublishEvent]]
+##	scenes               = None # type: Optional[list[Scene]]
+##	schemacolumndefaults = None # type: Optional[list[SchemaColumnDefault]]
+##	sequences            = None # type: Optional[list[Sequence]]
+##	services             = None # type: Optional[list[Service]]
+##	shotgroups           = None # type: Optional[list[Shotgroup]]
+##	shots                = None # type: Optional[list[Shot]]
+##	slates               = None # type: Optional[list[Slate]]
+##	smlightsetups        = None # type: Optional[list[SmLightSetup]]
+##	stuffs               = None # type: Optional[list[Stuff]]
+##	takes                = None # type: Optional[list[Take]]
+##	taskgroups           = None # type: Optional[list[TaskGroup]]
+##	tasks                = None # type: Optional[list[Task]]
+##	taskworks            = None # type: Optional[list[TaskWprk]]
+##	updated_by           = None # type: Optional[User]
+##	updated_by_id        = None # type: Optional[int]
+##	versions             = None # type: Optional[list[Version]]
+
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")
@@ -175,3 +215,96 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(value, set_zero_to_none=True)
+
+
+	def __init__(
+		self,
+		code,
+		name               = u'',
+		brand              = u'',
+		campaign           = u'',
+		project_type       = '',
+		technique          = '',
+		status             = '',
+		stage              = '',
+		description        = u'',
+		tag_str            = u'',
+		properties         = u'',
+		department         = 0,      # type: int
+		fm                 = None,   # type: int
+		tb                 = None,   # type: int
+		qshot              = False,
+		start_date         = None,   # type: date
+		due_date           = None,   # type: date
+		year               = dt.date.today().year,
+		agency             = u'',
+		pitch              = None,
+		resolution         = '',
+		fps                = None,   # type: int
+		path_root          = u'',
+		path_unc           = u'',
+		path_template      = 2020.0, # type: float
+		path_movie         = u'',
+		path_online        = u'',
+		path_offline       = u'',
+		path_root_exists   = False,
+		path_movie_exists  = False,
+		url                = '',     # type: str
+
+
+		assetfiles           = None, # type: Optional[list[Assetfile]]
+		assets               = None, # type: Optional[list[Asset]]
+		columnschemas        = None, # type: Optional[list[ColumnSchema]]
+		created_by           = None, # type: Optional[User]
+		created_by_id        = None, # type: Optional[int]
+		customcolumns        = None, # type: Optional[list[CustomColumn]]
+		cutitems             = None, # type: Optional[list[CutItem]]
+		cutlists             = None, # type: Optional[list[CutList]]
+		dconfig              = None, # type: Optional[list[Config]]
+		medias               = None, # type: Optional[list[Media]]
+		movies               = None, # type: Optional[list[Movie]]
+		notes                = None, # type: Optional[list[Note]]
+		playitems            = None, # type: Optional[list[PlayItem]]
+		playlists            = None, # type: Optional[list[PlayList]]
+		positions            = None, # type: Optional[list[Position]]
+		project_costs        = None, # type: Optional[list[ProjectCost]]
+		projectfiles         = None, # type: Optional[list[ProjectFile]]
+		publishevents        = None, # type: Optional[list[PublishEvent]]
+		scenes               = None, # type: Optional[list[Scene]]
+		schemacolumndefaults = None, # type: Optional[list[SchemaColumnDefault]]
+		sequences            = None, # type: Optional[list[Sequence]]
+		services             = None, # type: Optional[list[Service]]
+		shotgroups           = None, # type: Optional[list[Shotgroup]]
+		shots                = None, # type: Optional[list[Shot]]
+		slates               = None, # type: Optional[list[Slate]]
+		smlightsetups        = None, # type: Optional[list[SmLightSetup]]
+		stuffs               = None, # type: Optional[list[Stuff]]
+		takes                = None, # type: Optional[list[Take]]
+		taskgroups           = None, # type: Optional[list[TaskGroup]]
+		tasks                = None, # type: Optional[list[Task]]
+		taskworks            = None, # type: Optional[list[TaskWprk]]
+		updated_by           = None, # type: Optional[User]
+		updated_by_id        = None, # type: Optional[int]
+		versions             = None, # type: Optional[list[Version]]
+
+		**kwargs
+		):
+		kwargs.update({
+		    k: v for k, v in locals().items()
+			if k not in ('self', 'kwargs', '__class__', '')
+		})
+		super(Project, self).__init__(**kwargs)
+
+
+
+"""
+class ProjectType(_b.EntityBase, _b.DeclarativeBase):
+	__tablename__ =  'ProjectRequirement'
+	name       = sq.Column(sq.String(128), default='', server_default='')
+	icon       = sq.Column(sq.String(128), default='', server_default='')
+	brand      = sq.Column(sq.Boolean, default=False, server_default=False)
+	fps        = sq.Column(sq.Boolean, default=False, server_default=False)
+	resolution = sq.Column(sq.Boolean, default=False, server_default=False)
+	default_fps= sq.Column(sq.Integer, default=0, server_default=0)
+	default_res= sq.Column(sq.Integer, default=0, server_default=0)
+"""

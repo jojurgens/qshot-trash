@@ -154,10 +154,66 @@ class Base(object):
 	def entity_type(self):
 		return self.__tablename__
 
+
+	def serialize(self, simplify_relations=True, extract_thumbnails=True):
+		"""
+		Attempt to extract all data to a dict containing no SqlAlchemy classes.
+		This should be safe for pickling and deepcopy. Use this rather than the older and crappier extract() method.
+		"""
+		import qshot # type: ignore
+		args = {k: v for k, v in locals().copy().items() if k!='self'}
+		columns = self.columns()
+		# ERROR: Version.render_passes > str
+		#        slate > shot > slates
+
+		data = {'entity_type': self.__tablename__}
+
+		for k, value in self.__dict__.items():
+			if k not in columns:
+				continue
+			if k=='notes' and self.notes:
+				 # why this? Possibly to avoid infinite recursion on something
+				data['notes'] = [n.extract() for n in self.notes]
+
+			if isinstance(value, InstrumentedList):
+				if simplify_relations:
+					data[k] = _make_hashdict(value)
+				else:
+					data[k] = [linked_record.extract(**args) for linked_record in value]
+			elif isinstance(value, DeclarativeBase):
+				if simplify_relations:
+					data[k] = _make_hashdict(value)
+				else:
+					data[k] = value.extract(**args)
+			elif isinstance(value, long) and not qshot._PY3:
+				data[k] = int(value)
+			else:
+				data[k] = value
+
+		if '_thumbnail' in data and extract_thumbnails:
+			import qshot.thumbnail
+			data['thumbnail'] = qshot.thumbnail.extract_thumbnail(data, sql=True)
+			data.pop('_thumbnail')
+
+		if '_note_count' in data:
+			# fixme: Other json columns
+			if data['_note_count']:
+				data['note_count'] = sqh.json_decode(data['_note_count'], force_json=True)
+			else:
+				data['note_count'] = {}
+			del data['_note_count']
+
+		#if custom_columns:
+		#	import qshot.api.db as db
+		#	db.inject_custom_columns([self])
+		return data
+
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		"""
 		Attempt to extract all data to a dict containing no SqlAlchemy classes.
-		This should be safe for pickling and deepcopy."""
+		This should be safe for pickling and deepcopy. This method will be deprecated,
+		to be replaced with serialize()
+		"""
 		# ERROR: Version.render_passes > str
 		#        slate > shot > slates
 		import qshot # type: ignore
@@ -211,7 +267,7 @@ class Base(object):
 			db.inject_custom_columns([self])
 		return data
 
-	def __session(): pass
+	def __session(self): pass
 
 	def _get_session(cls):
 		if not cls._session:
@@ -446,11 +502,13 @@ class Base(object):
 		return query
 
 	@classmethod
-	def find(cls, *filters, **kwargs):
+	def find(cls, *filters, **query_args):
 		tm = time.time()
-		limit = kwargs.pop('limit', None)
-		query = cls.query(**kwargs).filter(*filters)
+		limit = query_args.pop('limit', None)
+
+		query = cls.query(**query_args).filter(*filters)
 		query = cls._query_default_order_by(query)
+
 		if limit:
 			query = query.limit(limit)
 		result = query.all()
@@ -686,6 +744,7 @@ class EntityBase(Base):
 		self.ID = _set_id(self.__tablename__, self.__dict__)
 
 	def __repr__(self, columns=None):
+		# fixme: Use _encode_str() helper
 		try:
 			# Try to convert self.code to string, handle py2 issues
 			try:
@@ -970,3 +1029,21 @@ class Thumbnail_mixin(object):
 	def set_thumbnail(self, data):
 		self._thumbnail = data
 		return self._thumbnail
+
+def _encode_str(text, quote=False):
+	if text is None:
+		return None
+	if sys.version_info.major==3:
+		return "'%s'" % text if quote else text
+	else:
+		try:
+			text2 = text.encode(errors='replace')
+			return "'%s'" % text2 if quote else text2
+		except:
+			return '<FOO>'
+
+def _make_hashdict(record):
+	if record.__tablename__ == 'Project':
+		return qshot._entity_hash(record, extra_columns=['path_root'])
+	else:
+		return qshot._entity_hash(record)

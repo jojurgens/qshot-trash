@@ -128,7 +128,6 @@ class GridLoader(object):
 			                 select_rows = select_rows)
 			self._setCurrentFilters(filters, caller='GridLoader.load17')
 
-		CONFIG.debug['load_time_total'] = time.time()
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
 			if self.pageType in ('Asset', 'Shot'):
 				if isinstance(filters, list):

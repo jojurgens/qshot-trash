@@ -6,14 +6,16 @@ import qshot.lib.video as vid
 from PIL import Image
 from qshot.thumbnail.image import ImageInfo
 
+
 def basj(projectname, versions=None, events=False, commit=True):
 	event_state = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = not events
 	if not versions:
 		versions = api.find(
-			'Version', [
-			['projectname', 'is', projectname],
-			['width', 'is', 0]]
+		    'Version', [
+				['projectname', 'is', projectname],
+				['width', 'is', 0]
+			]
 		)
 	result = []
 	count = 0
@@ -23,10 +25,9 @@ def basj(projectname, versions=None, events=False, commit=True):
 		if path.exists():
 			info = set_version_info(v, path)
 			count += 1
-
-			if count % 25 == 0:
+			if count % 25==0:
 				print('%s - %i of %i: %s' % (projectname, i+1, len(versions), v.code))
-			if count > 0 and count % 100 == 0:
+			if count > 0 and count % 100==0:
 				v.commit()
 			result.append((v, info))
 
@@ -40,8 +41,8 @@ def basj(projectname, versions=None, events=False, commit=True):
 	qshot.sql.events.NO_EVENTS2 = event_state
 	return result
 
-def set_version_info(v, path='' # type: Path
-					 ):
+
+def set_version_info(v, path=''):
 	# type: (Version, Path|str) -> None
 	if path:
 		path = Path(path)
@@ -86,11 +87,13 @@ def set_version_info(v, path='' # type: Path
 		_setattr(v, 'deep', info.deep)
 	return info
 
+
 def _setattr(v, col, value):
 	if isinstance(v, api.VersionEntity):
 		v.setattr(col, value)
 	else:
 		v[col] = value
+
 
 if __name__=='__main__':
 	basj('kardemommeby')

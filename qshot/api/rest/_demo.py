@@ -14,7 +14,7 @@ if __name__=='__main__': # Python 3 can go to Hell
 		"filters": [["projectname", "is", "kardemommeby"],
 					["seqname", "is", "q510.0"]],
 		"columns": ["id", "code", "seqname", "thumbnail"],
-		"type": "shot",
+		"type": "Shot",
 		"debug": DEBUG
 	}
 	result1 = rest.find(ARGS1)

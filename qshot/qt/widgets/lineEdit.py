@@ -31,7 +31,7 @@ def makeDroppable(widget):
 
 	def eventFired(self, *args, **kwargs):
 		print('DragDrop_LineEdit eventFired', args, kwargs)
-
+	"""
 	def keyPressEvent(self, event):
 		self.completion_items = ['abcd', 'def']
 		if event.key() == Qt.Key_Tab:
@@ -42,7 +42,7 @@ def makeDroppable(widget):
 			event.accept()
 		else:
 			QtGui.QLineEdit.keyPressEvent(self, event)
-
+	"""
 	def dragEnterEvent(self, e):
 		print('dragEnterEvent')
 		e.acceptProposedAction()

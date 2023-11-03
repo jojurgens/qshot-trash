@@ -272,8 +272,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 
 	for bof in (', ', ' - ', '. ', '; ', ': '):
 		text = text.replace(bof, replace+replace)
-	text = text.replace('  ', replace).strip()
-	#text = text = replace(' ', '_')
+	text = text.strip().replace('  ', replace)
 
 	text = strip_silly(text, scandinavian=scandinavian)
 	safe_text = []
