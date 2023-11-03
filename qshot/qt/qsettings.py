@@ -13,7 +13,7 @@ import datetime as dt
 import qshot
 from qshot import Path
 from qshot.qsix import cPickle
-from qshot.qt import QtCore
+from qshot.qt import QtCore, QtGui
 from qshot.qt.delayedSignalProxy import SignalProxy
 
 
@@ -297,6 +297,24 @@ def auto_backup(ids):
 		return True
 	else:
 		return False
+
+def restore_backup_dialog(parent, ids):
+	# type: (QtGui.Qidget, list[list[str, str]]) -> bool
+	startdir = settings_path(*ids[0]).up(2)
+	fb = QtGui.QFileDialog(parent, 'Restore backup', startdir)
+	fb.setFileMode(QtGui.QFileDialog.Directory)
+	# get the selected folder
+	if fb.exec_():
+		happy = False
+		backupdir = Path(fb.selectedFiles()[0])
+		for group, name in ids:
+			backupfile = backupdir / name + '.json'
+			if backupfile.exists():
+				restore_backup(group, name, backupfile)
+				happy = True
+	return happy
+
+
 
 def restore_backup(group, name, backupfile=''):
 	# type: (str, str, str) -> tuple(Path, dict)

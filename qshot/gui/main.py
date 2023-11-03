@@ -485,12 +485,12 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.app.shutdown()
 			event.accept()
 
-		from qshot.qt import qsettings
-		qsettings.auto_backup([
-			('qshot-3.0', 'QshotWindow'),
-			('qshot-3.0', 'OLD_CONFIG')
-		])
-
+		if not self.app.preferences2018._cleared_settings:
+			from qshot.qt import qsettings
+			qsettings.auto_backup([
+				('qshot-3.0', 'QshotWindow'),
+				('qshot-3.0', 'OLD_CONFIG')
+			])
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):

@@ -281,14 +281,23 @@ class Preferences(object):
 		)
 
 	def restore_backup(self):
-		from qshot.qt.qsettings import restore_backup
-		backupfile1, settings1 = restore_backup('qshot-3.0', 'QshotWindow')
-		backupfile2, settings2 = restore_backup('qshot-3.0', 'OLD_CONFIG')
-		self._cleared_settings = True # stops writing any more prefs
-		self._app.window.showInfo(
-			'Restored settings from %s.\n\nPlease restart QShot!' % backupfile1.parent,
-			'Restoring Settings'
+		from qshot.qt.qsettings import restore_backup_dialog
+		happy = restore_backup_dialog(
+			self._app.window, (
+				('qshot-3.0', 'QshotWindow'),
+				('qshot-3.0', 'OLD_CONFIG'))
 		)
+		if happy:
+			self._cleared_settings = True # stops writing any more prefs
+			self._app.window.showInfo(
+				title = 'Happy Ballzz',
+				message = 'Restored settings. Please restart QShot!'
+			)
+		else:
+			self._app.window.showError(
+				title = 'Something went wrong',
+				message = 'Failed to restore preferences'
+			)
 
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')
