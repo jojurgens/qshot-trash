@@ -115,9 +115,15 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	else:
 		# Nah, it didn't. Create it
 		groupname, name = _get_taskwork_name(task, entity, user, date)
+		code = task.code
+		if task.step:
+			code = code.replace('_'+task.step, '')
+		elif task.step is None:
+			# step should NOT be None, but have had it happen a few times, so...
+			qshot.report_message('Task.step is None', extra_data=qshot._entity_hash(task))
 
 		save_data = {
-			'code':         task.code.replace('_' + (task.step or ''), ''),
+			'code':         code,
 			'name':         name,
 			'task':         task,
 			'user_id':      user.id, # Must set user_id, not just user, for this to work

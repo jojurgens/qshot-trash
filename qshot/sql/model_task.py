@@ -178,8 +178,11 @@ class TaskGroup(EntityBase,
 	#_fm_number      = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
 	_nfi_category    = _column('_nfi_category',    sq.String(128))     # type: str   # type: ignore
 	_nfi_name        = _column('_nfi_name',        sq.String(128))     # type: str   # type: ignore
+
+	# FIXME: date, not datetime:
 	start_date       = _column('start_date',       sq.DateTime)        # type: dt.datetime  # type: ignore
 	end_date         = _column('end_date',         sq.DateTime)        # type: dt.datetime  # type: ignore
+
 	ended            = _column('ended',            sq.Boolean)         # type: bool  # type: ignore
 	sync_status      = _column('sync_status',      sq.String(128))     # type: str   # type: ignore
 	sync_date        = _column('sync_date',        sq.DateTime)        # type: dt.datetime  # type: ignore

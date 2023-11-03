@@ -325,16 +325,18 @@ def save_taskworks(what, # type: str
 	else:
 		LOG.debug('[tw save] Updated TaskWork %s' % work.id)
 
-	# Prefetch
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
-		'task': qshot._entity_hash(work.task),
+		'id':        work.id, # backwards compatibility hack
+		'taskwork':  qshot._entity_hash(work),
+		'task':      qshot._entity_hash(work.task),
 		'taskgroup': qshot._entity_hash(work.taskgroup),
-		'project': qshot._entity_hash(work.project),
-		'user': qshot._entity_hash(work.user)
+		'project':   qshot._entity_hash(work.project),
+		'user':      qshot._entity_hash(work.user)
 	})
 	LOG.debug('[tw save] END')
 	return data
+
 
 if __name__=='__main__':
 	args = {
