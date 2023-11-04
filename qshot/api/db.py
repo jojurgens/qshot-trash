@@ -13,10 +13,11 @@ import qshot
 if qshot._POSTGRES:
 	import psycopg2
 _dbconfig = qshot.database_config()
-from .update import *
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
+from .update import *
+from . import config
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
@@ -223,7 +224,7 @@ def execute_query(
 			] # type: ignore
 	except:
 		qshot.report_exception()
-
+	import qshot
 	if qshot._POSTGRES:
 		statement = sqh.my2pg(statement).replace('`', '"').replace('Project', '"Project"').replace('""Project""', '"Project"')
 	if qshot.REST_NO_SQLA:

@@ -731,7 +731,6 @@ class QClock(app_2022.CoreApp):
 
 	def copy_previous_week(self):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
-		import qshot.api.taskwork as tw
 		params = {
 			'user': self.context.user['id'],
 			'week': self.context.week,
@@ -741,7 +740,7 @@ class QClock(app_2022.CoreApp):
 		if qshot.REST:
 			result = _api_request('qclock/copy_previous_week', params)
 		else:
-			result = tw.copy_previous_week(**params)
+			result = api_taskwork.copy_previous_week(**params)
 
 		if result['new']:
 			self.refresh_context(why='copied previous week', qclock_entries=True)

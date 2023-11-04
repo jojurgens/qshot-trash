@@ -3,7 +3,7 @@
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
 
 import os
-from qshot import api, Path, RAISE_HELL, _entity_hash
+from qshot import Path, RAISE_HELL, _entity_hash
 from qshot import loggers
 import qshot.core.support
 from . import paths as fspaths
@@ -14,6 +14,7 @@ LOG = loggers.getLogger(__name__)
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
 	LOG.debug('Open folders for %i %s' % (len(entities), entities[0]['entity_type'].lower()))
 	import qshot
+	from qshot import api
 
 	entity_type = api.get_entity_type(entities)
 	if entity_type=='Version':

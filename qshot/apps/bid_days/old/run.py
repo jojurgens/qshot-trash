@@ -21,7 +21,7 @@ from qshot.sql.model import Project, Sequence
 from qshot.apps.bid_days.old import sequence_bid_days_old as seq_bid
 from qshot.sql.maintenance import sequence_task_status_cls_refactor as seq_status
 from qshot.api.sequence import set_length
-
+from qshot.api2 import find2
 def seq_flow(projectname):
 	project = Project.find_one(Project.code==projectname)
 
@@ -31,6 +31,8 @@ def seq_flow(projectname):
 		Sequence.sequence_type.notin_(['extra','test']),
 		joinedload = ['shots']
 	)
+	#seqs2 = find2(
+	#	'Sequence', [['id', 'is', 'project.id'], ['status', 'is_not', 'omt'], ['sequence_type', 'is'] )
 
 	# 1: Set seq lengths
 	set_length(project.code, seqs, CYAN=CYAN, RESET=RESET)

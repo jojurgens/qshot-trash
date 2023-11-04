@@ -1,6 +1,6 @@
 import qshot
 import qshot.constants as c
-from qshot.api.cache import GigaCache
+from qshot.api import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.gui.sidebar import sidebar_boxes

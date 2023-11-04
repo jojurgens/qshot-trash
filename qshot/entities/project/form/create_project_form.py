@@ -22,8 +22,6 @@ import datetime as dt
 
 import qshot
 from qshot.qsix import unicode, reload
-##from qshot.api import project as api_project
-##from qshot.api.project import validate
 from qshot.apps.qproject.app import ProjectApp
 from qshot.qt import QtCore, QtGui, QtWidgets as QtWdg, Qt # type: ignore
 from qshot.qt import QtCore as qc, QtGui as qg, QtWidgets as qw, Qt # type: ignore

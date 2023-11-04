@@ -7,7 +7,6 @@ from qshot.qsix import basestring, map2
 import json as _json
 import datetime # type: ignore
 import qshot
-import qshot.api
 from qshot import Path
 from qshot import loggers
 from .config_thumbnail import *

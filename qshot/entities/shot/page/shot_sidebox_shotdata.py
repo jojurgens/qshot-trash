@@ -234,7 +234,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			- Copies and updates ``rowConfig`` to create ``rowConfigVfx`` for the VFX tags.
 			- Builds the VFX tags combo widget (``self.TAGS_2016_vfx``) using ``_buildComboWidget``.
 		"""
-		import qshot.api.cache as api_cache
+		from qshot.api import cache as api_cache
 		tags = api_cache.TagCacheOld.get_tags(
 			self.config_page['page_type'],
 			self.config_page.project['id']

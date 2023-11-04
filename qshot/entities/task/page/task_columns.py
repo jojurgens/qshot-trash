@@ -208,7 +208,7 @@ class TaskCodeColumn(TaskStepColumn):
 					return qicons.qshot.note_10.getQPixmap()
 
 	def validateColumn(self, widget, rowData, value):
-		import qshot.api.task as api_task
+		from qshot.api import task as api_task
 		task_entity = api_task.linked_entity(rowData)
 		expected = '%s_%s' % (task_entity['code'], rowData['step'])
 		if value != expected:

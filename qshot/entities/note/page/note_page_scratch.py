@@ -3,7 +3,7 @@ import warnings
 import textwrap
 
 import qshot
-import qshot.api.shot as api_shot
+from qshot.api import shot as api_shot
 import qshot.sql.helpers as sqh
 
 from qshot.config.debug2 import PRINT_CALLS
@@ -227,7 +227,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 		rec['entity_type'] = 'Note'
 
 	if add_project:
-		from qshot.api.cache import ProjectCache
+		from qshot.api import ProjectCache
 		for x in result:
 			project_id = x.get('project_id', x.get('Note_project_id'))
 			if project_id:

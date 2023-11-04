@@ -3,12 +3,7 @@ import datetime as dt
 
 import qshot
 from qshot import qgrid
-from qshot import constants as c
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.lib.qpath import pathstr
 import qshot.qt.style.colors as clr
-import qshot.icons2 as qicons
-import qshot.api.slate
 
 from qshot import loggers
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']

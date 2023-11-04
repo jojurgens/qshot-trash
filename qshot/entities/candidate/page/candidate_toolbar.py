@@ -8,7 +8,7 @@ from qshot import loggers
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.helpers as h
-from qshot.api.cache import GigaCache
+from qshot.api import GigaCache
 
 DOUBLE_HEIGHT = True
 

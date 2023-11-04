@@ -86,6 +86,7 @@ if 0:
 	import qshot.api.update as api_update # noqa
 	import qshot.gui.pages.entity_grid as grid # noqa
 	import qshot.gui.pages.entity_grid_save_refactor as gridsave  # noqa
+	from qshot.api import update as api_update
 
 	# normal boring save
 	grid.PageGrid._onDataChanged  # noqa
@@ -332,6 +333,7 @@ def saveTask2018(self, args, refreshPage=True):
 
 	self._log.debug('Save task')
 	isinstance(self.pageGrid.gridUpdater, entity_grid.GridUpdater)
+	import qshot.api.task as api_task # lazy import
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 

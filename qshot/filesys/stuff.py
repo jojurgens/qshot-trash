@@ -7,7 +7,7 @@ from . import constants as fsc
 
 # qshot/commands.py
 def open_projectdir(project, widget):
-	import qshot.api.cache as cache
+	from qshot.api import cache
 	import qshot.qt.widgets.dialogs as dialogs
 	project = cache.ProjectCache2.get(project)
 

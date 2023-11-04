@@ -1,7 +1,7 @@
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.api._base as api
+from qshot.api import _base as api
 import qshot.sql.model as m
 import qshot.lib.qtemplates as qtp
 import qshot.lib.helpers as h

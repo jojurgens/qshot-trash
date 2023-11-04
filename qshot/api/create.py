@@ -3,7 +3,6 @@ import qshot
 import qshot.constants as c
 import qshot.sql.model as m
 import qshot.lib.helpers as h
-import qshot.api.project
 
 from .project  import create_project  as _create_project # will be deprecated
 from .asset    import create_asset    as _create_asset # will be deprecated

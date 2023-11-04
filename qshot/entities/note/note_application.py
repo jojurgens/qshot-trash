@@ -28,7 +28,7 @@ if __name__=='__main__':
 	from qshot import loggers
 	loggers.QSHOT_LOGGER.setLevel(loggers.NAG)
 
-import qshot.api.note as api_note
+from qshot.api import note as api_note
 import qshot.entities.note.__init__ as note_init
 from qshot.entities.note import Constants as c
 import qshot.entities.note.note_sidepanel as note_sidepanel
@@ -739,14 +739,16 @@ class NoteApplication(qshot.core.Application):
 		    Mailer: The mailer object handling the sending process.
 		"""
 		note = self.context.current_note
-		import qshot.api.mail as mail
+		from qshot.api import mail
 		# Send the note email
-		mailer = mail.send_note_mail(note, recipients,
-		                             qthread = qt_widget is not None,
-	                                 qt_widget = qt_widget,
-	                                 callback = callback,
-	                                 error_callback = error_callback,
-	                                 comment = comment)
+		mailer = mail.send_note_mail(
+		    note, recipients,
+		    qthread = qt_widget is not None,
+		    qt_widget = qt_widget,
+		    callback = callback,
+		    error_callback = error_callback,
+		    comment = comment
+		)
 		return mailer
 
 	def connect_signals_2018(self, name, signal):

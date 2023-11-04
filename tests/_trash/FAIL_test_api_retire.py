@@ -6,9 +6,8 @@ os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
-import qshot.api._base as api_base
-import qshot.api.note as api_note
-import qshot.api.retire as retire
+from qshot.api import note as api_note
+from qshot.api import retire
 from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Retire(unittest.TestCase):

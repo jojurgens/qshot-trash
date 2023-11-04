@@ -33,7 +33,7 @@ class NicelySortedProjects(object):
 
 	def __init__(self):
 		# Get list of all Project entities
-		self.projects = api.cache.ProjectCache()._all
+		from qshot.api import cache as api_cache
 
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
@@ -359,6 +359,7 @@ class ProjectMenu(QtGui.QMenu):
 			ProjectEntity: The found project, or a default project if not found.
 		"""
 		try:
+			import qshot.api.cache as api_cache # lazy import
 			return api.cache.ProjectCache.get(project)
 		except:
 			# Return a default project if the given project doesn't exist,

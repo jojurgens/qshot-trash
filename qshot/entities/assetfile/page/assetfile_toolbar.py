@@ -276,8 +276,8 @@ class SeqShotFilters(QtGui.QWidget):
 			return
 		self._currentSequence = parentEntities[0]['id']
 
-		from qshot.api.cache import _SeqShotCache
-		shots = _SeqShotCache.get(parentEntities[0]['id'])
+		from qshot.api import cache
+		shots = cache._SeqShotCache.get(parentEntities[0]['id'])
 		self._shots = dict((s['code'].split('_')[-1], s['id']) for s in shots)
 
 		with qshot.qt.BlockAppSignals('SeqShotFilters'):
@@ -313,7 +313,7 @@ class GalleryStepCombo(GalleryStatusCombo):
 class TagCombo(QtGui.QComboBox):
 	def loadTags(self, tags=None, projectname=''):
 		if not tags:
-			import qshot.api.requests as requests
+			from qshot.api import requests
 			tags = requests._sidebar_get_stuff('Assetfile', 'tagstr', projectname)
 		self.values = tags
 

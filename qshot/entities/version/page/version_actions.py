@@ -2,7 +2,8 @@ import six
 import qshot
 from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.api.version as version
+from qshot.api import version
+from qshot.api import version as api_version
 from qshot.qsix import unicode, reload, map2
 import qshot.config.environment as qenv
 

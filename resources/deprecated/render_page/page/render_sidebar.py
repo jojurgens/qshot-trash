@@ -84,7 +84,7 @@ class Box_Step(sidebar_box2.ListFilterBox):
 ##		slected = self.getGuiValues()['selected']
 ##		if slected:
 ##			# Ugly hack alert - we need to use the shot ids, not the seq ids
-##			import qshot.api.db as db
+##			from qshot.api import db
 ##			seq_ids = [x['id'] for x in slected]
 ##			querystr = ('SELECT id FROM Shot'
 ##			            ' WHERE sequence_id IN (%s) AND retired=0'

@@ -17,6 +17,7 @@ import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 from . import custom_columns
+from . import config
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -262,6 +263,8 @@ def _update_declarative(
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
+	if qshot._API2:
+		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
@@ -279,7 +282,7 @@ def _update_declarative(
 
 	# Check if events should be logged
 	if kwargs['events'] is not None:
-		# This might be redundant - it's done by qshot.sql.base.Base.commit already.
+		# This might be redundant - it's done by qshot.sql.base.Base.commit() already.
 		# Todo 2017-03-15: Check if no event stuff happens when it's only disabled
 		#                  once we reach Base.commit()
 		current_event_state = qshot.sql.events.NO_EVENTS2
@@ -401,6 +404,7 @@ def set_column_value(entity_type, # type: str
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+
 	if swallow:
 		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))

@@ -442,7 +442,7 @@ class _DragDropMixin(QtCore.QObject):
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))
 
 		elif entity_type == 'Assetfile':
-			import qshot.api.gallery as api_gallery
+			from qshot.api import gallery as api_gallery
 			paths = api_gallery.get_paths(slected)
 			paths = map2(os.path.normpath, paths)
 			mimeData.setUrls(map2(QtCore.QUrl.fromLocalFile, paths))

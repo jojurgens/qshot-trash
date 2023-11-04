@@ -18,7 +18,7 @@ import qshot
 from qshot.qsix import map2
 from qshot import Path
 import qshot.api as api
-import qshot.api.db as db
+from qshot.api import db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.sql.events

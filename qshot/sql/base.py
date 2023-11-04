@@ -341,7 +341,7 @@ class Base(object):
 			del data['_note_count']
 
 		#if custom_columns:
-		#	import qshot.api.db as db
+		#	from qshot.api import db
 		#	db.inject_custom_columns([self])
 		return data
 
@@ -407,7 +407,7 @@ class Base(object):
 					data[k] = [x['_HASH'] for x in data[k]]
 
 		if custom_columns:
-			import qshot.api.db as db
+			from qshot.api import db
 			db.inject_custom_columns([self])
 		return data
 

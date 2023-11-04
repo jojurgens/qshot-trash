@@ -6,7 +6,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 from qshot import api
-import qshot.api.slate as api_slate
+from qshot.api import slate as api_slate
 from qshot.sql.model import Slate, Shot, Task, Take
 import qshot.sql.events
 import qshot.sql.helpers as sqh

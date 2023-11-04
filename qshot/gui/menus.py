@@ -531,7 +531,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 	def _delete_or_purge(self, operation):
 		self._log.debug(operation)
-		import qshot.api.retire as retire
+		from qshot.api import retire
 		window = qshot.get_app(self).window
 
 		slected = self._menuSelectedEntities()

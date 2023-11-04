@@ -146,7 +146,7 @@ class PlaybackMixin(object):
 
 		if play_neighbors:
 			entities = self._pageSelectedEntities()
-			import qshot.api.shot as api_shot
+			from qshot.api import shot as api_shot
 			neighbors = api_shot.get_neighbors(entities[0], versions=True)
 			entities = [neighbors[0], entities[0], neighbors[1]]
 		else:

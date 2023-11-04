@@ -1,9 +1,7 @@
 import qshot
-from qshot import Path
-from qshot.api._base import resolve
+from qshot import api, Path
+from qshot.api import resolve
 from qshot.qt import QtGui
-import qshot.api._base as api
-#import qshot.api.thumbnail2 as api_thumbnail2
 
 def move_to_sequence(project, sequence, shots, error_callback = None):
 	# Better function in api.util.move.move_shot_to_sequence(), minus error handling
