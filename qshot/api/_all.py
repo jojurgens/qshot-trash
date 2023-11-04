@@ -59,90 +59,121 @@ if not os.getenv('QSHOT_SQLITE'):
 	from qshot.sql.helpers import print_query, format_query
 if __prnt__: tm = _print_time('sql.model', tm)
 
-from ._base import *
-if __prnt__: tm = _print_time('api._base', tm)
 
-from . import db
-from .db import *
-if __prnt__: tm = _print_time('db', tm)
+# ......................................................................................
+from .config import USE_API2
+if USE_API2:
+	from ..api2._all import *
+	from ..api2._all import _gui_find, _gui_find_one, _fnd
+	from ..api2.task import _create_task
+	from ..api2.note import _create_note
 
-from .query import *
-from . import query
-if __prnt__: tm = _print_time('query', tm)
+else:
 
-from . import query_condition
-if __prnt__: tm = _print_time('query_condition', tm)
+	from ._base import *
+	if __prnt__: tm = _print_time('api._base', tm)
 
-import qshot.config.tasks as config_tasks
-if __prnt__: tm = _print_time('qshot.config.tasks', tm)
+	from . import db
+	from .db import *
+	if __prnt__: tm = _print_time('db', tm)
+
+	from .query import *
+	from . import query
+	if __prnt__: tm = _print_time('query', tm)
+
+	import qshot.config.tasks as config_tasks
+	if __prnt__: tm = _print_time('qshot.config.tasks', tm)
 
 
-from .find import *
-from .find import _gui_find, _gui_find_one, _fnd
-if __prnt__: tm = _print_time('find', tm)
+	from .find import *
+	from .find import _gui_find, _gui_find_one, _fnd
+	if __prnt__: tm = _print_time('find', tm)
 
-from .entitylist_base import Entity, EntityList
-from . import entitylist
-from .entitylist import *
-if __prnt__: tm = _print_time('entitylist', tm)
+	from .entitylist_base import Entity, EntityList
+	from . import entitylist
+	from .entitylist import *
+	if __prnt__: tm = _print_time('entitylist', tm)
 
-from .cache import *
-import qshot
-from .custom_columns import *
-from . import custom_columns
+	from .cache import *
+	import qshot
+	from .custom_columns import *
+	from . import custom_columns
 
-if __prnt__: tm = _print_time('cache', tm)
+	if __prnt__: tm = _print_time('cache', tm)
 
-from . import requests
-#from requests import *
-if __prnt__: tm = _print_time('requests', tm)
+	from . import requests
+	#from requests import *
+	if __prnt__: tm = _print_time('requests', tm)
 
-from .update import set_column_value, batch_update2, _set_record_value
+	from .update import set_column_value, batch_update2, _set_record_value
 
-# Moving project.py to subfolder. Deal with outdated pycs
-#from importlib.util import cache_from_source as _cache_from_source
-_here = os.path.dirname(__file__)
-for _wrong_pyc in (
-	_here + '/project.pyc',
-	_here + '/__pycache__/project.cpython-37.pyc',
-	_here + '/__pycache__/project.cpython-311.pyc',
-	):
-	if os.path.exists(_wrong_pyc):
-		print('Deleting outdated pyc: %s' % _wrong_pyc)
-		os.remove(_wrong_pyc)
-del _here, _wrong_pyc
+	# Moving project.py to subfolder. Deal with outdated pycs
+	#from importlib.util import cache_from_source as _cache_from_source
+	_here = os.path.dirname(__file__)
+	for _wrong_pyc in (
+		_here + '/project.pyc',
+		_here + '/__pycache__/project.cpython-37.pyc',
+		_here + '/__pycache__/project.cpython-311.pyc',
+		):
+		if os.path.exists(_wrong_pyc):
+			print('Deleting outdated pyc: %s' % _wrong_pyc)
+			os.remove(_wrong_pyc)
+	del _here, _wrong_pyc
 
-from . import asset
-from . import cache
-from . import gallery
-from . import movie
-from . import note
-##from . import project
-from . import retire
-from . import publish
-from . import sequence
-from . import shot
-from . import slate
-from . import take
-from . import task
-from . import taskwork
-from . import taskgroup
-from . import update
-from . import user
-from . import version
+	from . import _base
+	from . import asset
+	from . import cache
+	from . import config
+	from . import config2
+	from . import create
+	from . import custom_columns
+	from . import db
+	from . import duplicate
+	from . import entitylist
+	from . import entitylist_base
+	#from . import find
+	from . import gallery
+	from . import mail
+	from . import mail_templates
+	from . import movie
+	from . import note
+	from . import project
+	from . import publish
+	from . import query
+	from . import query_condition
+	from . import query_custom
+	from . import query_debug
+	from . import query_helpers
+	from . import requests
+	from . import rest
+	from . import retire
+	from . import scratch
+	from . import sequence
+	from . import shot
+	from . import slate
+	from . import sm_setup
+	from . import software
+	from . import take
+	from . import task
+	from . import taskgroup
+	from . import taskwork
+	from . import update
+	from . import user
+	from . import validators
+	from . import version
 
-from .project import create_project
-from .asset import create_asset
-from .gallery import create_galleryitem
-from .sequence import create_sequence
-from .shot import create_shot
-from .slate import create_slate
-from .take import create_take, update_take
-from .user import create_user
+	from .project import create_project
+	from .asset import create_asset
+	from .gallery import create_galleryitem
+	from .sequence import create_sequence
+	from .shot import create_shot
+	from .slate import create_slate
+	from .take import create_take, update_take
+	from .user import create_user
 
-# private shortcut functions - makes finding usages easier
-from .task import _create_task
-from .note import _create_note
+	# private shortcut functions - makes finding usages easier
+	from .task import _create_task
+	from .note import _create_note
 
 
 if __prnt__:
@@ -151,4 +182,4 @@ if __prnt__ or '-print_imports' in sys.argv:
 	print(('Imported api in %s seconds' % round(time.time()-_tm_total, 3)))
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
-del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
+del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, __prnt__)

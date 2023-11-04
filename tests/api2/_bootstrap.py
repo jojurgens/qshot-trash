@@ -1,6 +1,7 @@
 import os, sys
 
 def unittesting_bootstrap(username='unittest-user', sqlite=True):
+	sys.argv = list(sys.argv) + ['-api2']
 	dirname = os.path.dirname
 
 	# fixme: Move fake pymel to test folder
