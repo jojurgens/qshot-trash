@@ -312,6 +312,10 @@ def global_argparse(groups='all', name='', experimental=False):
 			'-linux', action='store_true',
 			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
+	gr.add_argument(
+		'-api2', action='store_true',
+		help=("Use Qshot 4 api")
+	)
 
 		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
