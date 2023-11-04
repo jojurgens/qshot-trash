@@ -16,6 +16,7 @@ from . import query as _api_query
 from . import query_debug as _query_debug
 from . import cache as _api_cache
 from ._base import _REFACTOR, _UGLY_FIND_DEBUG
+from . import config
 
 from ._base import Operators as _op
 ALL, ANY, IS, IS_NOT, CONDITIONS, FILTER_OPERATOR = (
@@ -169,6 +170,8 @@ def find(entity_type,
 		del loc
 
 	# deprecated args 2022-07
+	if config.USE_API2:
+		assert not kwargs.pop('include_ids', None)
 	for k in ('include_ids', 'custom_filters', 'precommit',
 			  'joinedload', 'extract_thumbnails', 'column_names'):
 		if k in kwargs:

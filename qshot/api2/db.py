@@ -67,7 +67,6 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		self.connection = connection
 
 	def execute(self, query='', **kwargs):
-		tm = time.time()
 		if isinstance(query, basestring):
 			querystring = query
 		else:

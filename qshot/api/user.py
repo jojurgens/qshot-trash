@@ -131,7 +131,7 @@ def _commit_user(record):
 
 	# Clear various caches, so that the new user is included next time the cache is used
 	import qshot.entities.user.find as usrfind
-	import qshot.api.cache as cache
+	from qshot.api import cache
 	usrfind.CachedQueries().clear()
 	cache.GigaCache.clear('User')
 

@@ -2,7 +2,7 @@ import qshot
 from qshot import qgrid
 import qshot.icons2 as qicons
 from qshot import loggers
-from qshot.qt import QtCore, QtGui, color
+from qshot.qt import color
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.widgets.tagEditor as tagEditor

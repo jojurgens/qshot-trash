@@ -7,7 +7,7 @@ import qshot.qt.projexui
 import qshot.qt.projexui.widgets.xtreewidget.xtreewidget as xtree
 from color import COLORCONFIG_STEP
 ##import editors_scratch
-import qshot.api.cache as cache
+from qshot.api import cache
 
 COLUMNS = [
     ('preview',     '\nPreview',   ),

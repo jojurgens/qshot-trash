@@ -267,7 +267,7 @@ class Application(object):
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = qshot.api.cache.ProjectCache.get(project)
+				self.project = cache.ProjectCache.get(project)
 
 			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
@@ -592,7 +592,7 @@ class Cache(object):
 	@property
 	def tags(self):
 		if not self.registry.things['tags']:
-			import qshot.api.cache as api_cache
+			from qshot.api import cache as api_cache
 			self.registry.things['tags'] = api_cache.TagCacheOld
 		return self.registry.things['tags']
 
@@ -601,7 +601,7 @@ class Cache(object):
 	##def update_and_get_and_stuff(self, what, insert_values=None):
 	##	if what=='tags':
 	##		if not self.registry.things['tags'] or insert_values:
-	##			import qshot.api.cache as api_cache
+	##			from qshot.api import cache as api_cache
 	##			self.registry.things['tags'] = api_cache.TagCacheOld
 	##			if insert_values:
 	##				api_cache.TagCacheOld.insert_tags(**insert_values)
@@ -616,8 +616,8 @@ class Cache(object):
 	@property
 	def projects(self):
 		if not self._projectcache:
-			import qshot.api.cache
-			self._projectcache = qshot.api.cache.ProjectCache
+			from qshot.api import import cache
+			self._projectcache = cache.ProjectCache
 		return self._projectcache
 
 

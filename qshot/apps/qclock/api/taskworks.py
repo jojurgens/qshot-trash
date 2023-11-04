@@ -7,7 +7,7 @@ import datetime as dt
 import qshot
 from qshot.icons2 import Icon
 from qshot import api
-import qshot.api.project as api_project
+from qshot.api import project as api_project
 from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder

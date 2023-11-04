@@ -17,6 +17,7 @@ import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 from . import custom_columns
+from . import config
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -46,7 +47,8 @@ def batch_update(entity_type,
                  events = None,
                  callback = None,
                  commit_for_real = None,
-                 batch_update_activity = None):
+                 batch_update_activity = None,
+                 use_api2 = False):
 	"""
     Makes database updates to any number of entities of the same type.
 
@@ -74,6 +76,16 @@ def batch_update(entity_type,
             commit_for_real = True
 		)
 	"""
+
+	if use_api2 or (use_api2 is not False and config.USE_API2):
+		api2_strip_args = (
+			'commit_for_real', 'use_api2', 'batch_update_activity'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		#ARGS['map_entity'] = False
+		from qshot.api2.update import _update_entities
+		return _update_entities(**ARGS)
+
 	# deprecated:
     ##By default, the updates are done through SqlAlchemy. If ``declarative`` is
     ##False, they will be executed as raw SQL statements. This is a lot faster than
@@ -158,6 +170,7 @@ def batch_update2(changes,
                   callback = None,
                   commit_for_real = True,
                   batch_update_activity = None,
+                  use_api2 = False,
                   **swallow):
 	"""
 	Same as ``batch_update()``, but can make changes to entities of different
@@ -183,6 +196,13 @@ def batch_update2(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
+	if use_api2 or (use_api2 is not False and config.USE_API2):
+		api2_strip_args = (
+			'commit_for_real', 'use_api2', 'batch_update_activity', 'swallow'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		from qshot.api2.update import _api2_batch_update
+		return _api2_batch_update(**ARGS)
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
@@ -247,6 +267,8 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	"""
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
+	if config.USE_API2:
+		qshot.RAISE_HELL('Shouldnt have made it here')
 
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
@@ -262,7 +284,7 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 
 	# Check if events should be logged
 	if kwargs['events'] is not None:
-		# This might be redundant - it's done by qshot.sql.base.Base.commit already.
+		# This might be redundant - it's done by qshot.sql.base.Base.commit() already.
 		# Todo 2017-03-15: Check if no event stuff happens when it's only disabled
 		#                  once we reach Base.commit()
 		current_event_state = qshot.sql.events.NO_EVENTS2
@@ -399,6 +421,11 @@ def set_column_value(entity_type, # type: str
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+	if config.USE_API2:
+		ARGS = {k: v for k, v in locals().copy().items() if k != 'swallow'}
+		from qshot.api2.update import _api2_set_column_value
+		return _api2_set_column_value(**ARGS)
+
 	if swallow:
 		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))

@@ -184,7 +184,7 @@ class Steps3(_Steps):
 
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
 		if projectcode and not isinstance(projectcode, basestring):
-			import qshot.api.cache as cache
+			from qshot.api import cache
 			projectcode = cache.ProjectCache.get(projectcode).code
 
 		if isinstance(entity_type, bool):

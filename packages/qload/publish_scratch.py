@@ -4,8 +4,7 @@ import os
 from copy import deepcopy
 
 import qshot
-import qshot.api._base as api_base
-import qshot.api.publish as api_publish
+from qshot import api
 import qshot.thumbnail as thumb
 from qshot import Path
 from qshot import loggers
@@ -187,12 +186,14 @@ def register_new_workfile(filepath, variation, operation, message='',
 
 	from qshot.sql.helpers import replace_sessions
 	replace_sessions()
-	projectfile = api_publish.register_workfile(entity_type = 'Asset',
-	                                            project = variation.project,
-	                                            entity = variation.entity,
-	                                            category = 'workfile',
-	                                            step = variation.step,
-	                                            workfile = filepath)
+	projectfile = api.publish.register_workfile(
+		entity_type = 'Asset',
+		project = variation.project,
+		entity = variation.entity,
+		category = 'workfile',
+		step = variation.step,
+		workfile = filepath
+	)
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
@@ -222,15 +223,16 @@ def register_new_workfile(filepath, variation, operation, message='',
 def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=None):
 	LOG.info("register_snapshot: '%s' '%s'" % (filepath, variation))
 
-	workfile = api_base.resolve_one('ProjectFile', filepath,
-		                            project=variation.project)
+	workfile = api.resolve_one('ProjectFile', filepath, project=variation.project)
 
-	pub_record = api_publish.register_publish(workfile,
-		                                      snapshot_file = snapshot_file,
-		                                      release_files = None,
-		                                      public_files = None,
-		                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-		                                      message = message)
+	pub_record = api.publish.register_publish(
+		workfile,
+		snapshot_file = snapshot_file,
+		release_files = None,
+		public_files = None,
+		#name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+		message = message
+	)
 	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
 		      % (filepath, snapshot_file, pub_record))
 

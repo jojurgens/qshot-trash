@@ -116,8 +116,6 @@ class ContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		from qshot.api.cache import GigaCache
-
 		code = self.first['kolumnConfig'].code
 		self.makeAction(self.first.kolumnConfig.nicename, enabled=False)
 		self.addSeparator()

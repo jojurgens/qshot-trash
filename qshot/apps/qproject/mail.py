@@ -110,7 +110,6 @@ class ProjectMail(object):
 		return maildata
 
 	def send(self,  subject, recipients, cc='', message_html='', message_text=''):
-		#import qshot.api.mail as elektronisk_brev
 		return qshot._api_request(
 			'email/send',
 			body    = message_html or message_text,

@@ -1113,13 +1113,13 @@ class EntityPage(object):
 			self.addImage(what, **args)
 
 		elif what == 'push_priority_to_tasks':
-			import qshot.api.task as api_task
+			from qshot.api import task as api_task
 			api_task.push_priority_to_tasks(self._pageSelectedEntities())
 			from .tabs.circlejerk import TABNAMES
 			self.sub_tabs.tabs[TABNAMES.task].reloadShitHack()
 
 		elif what == 'push_priority_to_shots':
-			import qshot.api.shot as api_shot
+			from qshot.api import shot as api_shot
 			api_shot.push_priority_to_shots(self._pageSelectedEntities(), **args)
 			for x in ('Shot','Task'):
 				try:

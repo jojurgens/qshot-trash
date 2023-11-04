@@ -327,14 +327,14 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 
 	elif etype=='Asset':
 		listWidgets = APP.registry.pagewidgets['tagListWidget'][(etype, pid)]
-		import qshot.api.requests as api_requests
+		from qshot.api import requests as api_requests
 		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
 		listWidgets[0].load(tags)
 	elif etype=='Version':
 		# @dkdl391 - Refresh Version tag box after edit - too broken at the moment
 		pass
 		##listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
-		##import qshot.api.requests as requests
+		##from qshot.api import requests
 		##tags = requests.getTags('Version', rowdata['project_id'])
 		##if len(tags) != len(listWidgets[0].values):
 		##	listWidgets[0].load(tags)

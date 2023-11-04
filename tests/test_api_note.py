@@ -16,8 +16,8 @@ import qshot.sql.events as events
 events.NO_EVENTS2 = True
 import qshot.sql.model as m
 import qshot.api as api
-import qshot.api.task as api_task
-import qshot.api.note as api_note
+from qshot.api import task as api_task
+from qshot.api import note as api_note
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell

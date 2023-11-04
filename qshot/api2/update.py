@@ -151,6 +151,7 @@ def _update_entities(entity_type,
 		         declarative=declarative, events=events, result=result)
 	return result
 
+_api2_batch_update = lambda *x, **xx: batch_update(*x, **xx)
 def batch_update(changes,
                  activity = None,
                  precommit = qc.precommit,
@@ -480,6 +481,8 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	return result
 
 
+_api2_set_column_value = lambda *x, **xx: set_column_value(*x, **xx)
+
 def set_column_value(entity_type, # type: str
 					 ids, # type: int | list[int]
 					 column, # type: str
@@ -517,7 +520,7 @@ def set_column_value(entity_type, # type: str
 	for id in ids:
 		changes.append({'entity_type': entity_type, 'id': id, column: value})
 
-	result = batch_update(changes, precommit=False)
+	result = _api2_batch_update(changes, precommit=False)
 
 	# Todo: Return record, entity or just dict? Current default is just dicts.
 	if return_type=='dict':

@@ -94,7 +94,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 				else:
 					# similar to lazy import qshot.gui.pages.entity_grid_save_refactor.saveTask2018
 					##qshot._SPAGHETTI = 'save tasks need total refactor'
-					##import qshot.api.task as api_task
+					##from qshot.api import task as api_task
 					##tasks = api_task._deprecated_create_update(
 					##	selected[0]['Version.step'],
 					##	[ent['task'] for ent in selected],

@@ -197,7 +197,7 @@ class SideBar(sidebar.SideBar):
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
-		import qshot.api.requests as requests
+		from qshot.api import requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		bx18[c.sb_tags] = {

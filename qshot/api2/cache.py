@@ -6,16 +6,13 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, map2
 
 if __name__=='__main__':
-	if 'api2' in __file__:
-		import qshot.api2.cache as this
-	else:
-		import qshot.api.cache as this
+	from qshot.api import cache as this
 	this._test1()
 	this._test_thread()
 	this._test2()
 	import sys
 	sys.exit(1)
-		
+
 __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
@@ -418,7 +415,7 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
-		from .entitylist import Entity
+		from ._all import Entity
 		# hmm, so should we actually return Entity, or CachedEntity
 		if isinstance(code_or_id, Entity):
 			if code_or_id.entity_type=='Project':
@@ -527,6 +524,7 @@ class ProjectCache(object):
 		return cls._active_projects_with_tasks
 
 	def _get_more_projects_hack(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_more_projects_hack')
 		if not self._more_projects_hack or refresh:
 			query =  ("SELECT {columns},year FROM Project"
 					  " WHERE properties LIKE '%show_in_old_projects_menu%'"
@@ -539,6 +537,7 @@ class ProjectCache(object):
 		return self._more_projects_hack
 
 	def _get_projects_from_lastyear(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_projects_from_lastyear')
 		if not self._more_projects_from_lastyear or refresh:
 			query =  ("SELECT {columns} FROM Project"
 					  " WHERE year>{year} AND status!='active'"
@@ -550,6 +549,7 @@ class ProjectCache(object):
 		return self._more_projects_from_lastyear
 
 	def _get_testprojects(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_testprojects')
 		if not self._testprojects or refresh:
 			query = ("SELECT {} FROM Project WHERE properties LIKE '%test_project%' "
 			         "AND retired!=1  ORDER BY name ") \
@@ -561,6 +561,7 @@ class ProjectCache(object):
 		return self._testprojects
 
 	def _get_first_projects(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_first_projects')
 		if not self._show_first or refresh:
 			query = "SELECT code FROM Project WHERE properties LIKE '%show_first_in_projectmenu%' AND retired!=1"
 			self.__class__._show_first = [x['code'] for x in db.execute_query(query)]
@@ -584,6 +585,7 @@ class ProjectCache(object):
 		return self.__dict__[key]
 
 	def count_users(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache.count_users')
 		if not self._count_users:
 			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
 			                             'FROM `x_project_user` GROUP BY Project_id'),
@@ -629,7 +631,10 @@ class ProjectCache2(object):
 	def _fetch(cls):
 		from .find import _fnd
 		tm = time.time()
-		projects = _fnd('Project', add_custom_columns=False, map_entity=True)
+		projects = _fnd(
+			'Project', add_custom_columns=False, map_entity=True,
+			query_name='ProjectCache2._fetch'
+		)
 		projects.execute()
 		tm = time.time()
 		projects.fetch_custom_columns(all_entities=True)
@@ -842,8 +847,8 @@ class GigaCache(object):
 
 def _test1():
 	from .find import _fnd
-	
-	p = ProjectCache()	
+
+	p = ProjectCache()
 	active_projects = _fnd('Project', status='Active')
 	for prj in active_projects:
 		assert prj.code in p.projects

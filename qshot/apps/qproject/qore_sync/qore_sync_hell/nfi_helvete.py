@@ -11,7 +11,7 @@ from qshot.qsix import unicode
 from qshot.sql.model import TaskGroupDefault, TaskGroup, TaskWork, Task, Project
 from qshot.sql.helpers import print_query, format_query
 import qshot.apps.qclock.api.filemaker as fm
-import qshot.api.db as db
+from qshot.api import db
 from qshot.sql import events
 events.NO_EVENTS2 = True
 

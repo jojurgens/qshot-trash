@@ -127,6 +127,7 @@ class QloadTab(PagePanel):
 			from qload_beta.launch import launch
 			from qload_beta.gui import window as qload_window
 		except:
+			import _qshot_bootstrap
 			from qload.launch import launch
 			from qload.gui import window as qload_window
 

@@ -7,7 +7,6 @@ from qshot.qsix import basestring, map2
 import json as _json
 import datetime # type: ignore
 import qshot
-import qshot.api
 from qshot import Path
 from qshot import loggers
 from .config_thumbnail import *
@@ -28,7 +27,7 @@ def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-j
 	"""
 	Extracts thumbnail information from an entity or a json string.
 	:param entity: A json string, thumbnail dict or an entity to extract thumbnail information from.
-	:param sql: Silly argument name. Splits thumbnail_sizes and filmstrip_sizes into lists of ints, 
+	:param sql: Silly argument name. Splits thumbnail_sizes and filmstrip_sizes into lists of ints,
 	            and adds separate `thumbnail` and `filmstrip` dicts to the reyturne thumbnail data.
 	:param inject: Set the thumbnail dict as an attribute on the entity.
 	:param minimal: Only return the thumbnail_path and filmstrip_path.

@@ -143,7 +143,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			widget.setStatusTip(qshot.gui.tooltips.strip_html(tip))
 
 	def _buildTagsRow(self):
-		import qshot.api.cache as api_cache
+		from qshot.api import cache as api_cache
 		tags = api_cache.TagCacheOld.get_tags(
 			self.config_page['page_type'],
 			self.config_page.project['id']

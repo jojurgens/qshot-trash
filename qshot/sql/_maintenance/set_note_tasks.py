@@ -130,7 +130,7 @@ def __goddamn_note_tasks(note): # NOT IN USE!
 		# any missing tasks. We currently only support creating tasks on a
 		# single parent entity, but that be fixed in the future when we start
 		# supporting notes with multiple entity links.
-		import qshot.api.task as api_task
+		from qshot.api import task as api_task
 		task = api_task._create_task(linked_entities[0],
 		                            step = step,
 		                            status = 'wtg',

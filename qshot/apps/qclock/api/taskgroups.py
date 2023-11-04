@@ -11,6 +11,7 @@ from qshot.sql.helpers import execute_query
 from . import queries
 from .. import config
 from ..config import columnkeys as _
+from . import project as api_project
 
 try:
 	from ..datatypes import (
@@ -260,9 +261,9 @@ def _get_project_icon(project):
 		# fix later...
 		return
 	if project[_.project_is_qshot]:
-		return qshot.api.project.guess_project_icon(project)
+		return api_project.guess_project_icon(project)
 	else:
-		return qshot.api.project.guess_project_icon(project)
+		return api_project.guess_project_icon(project)
 
 @qshot.catch_errors
 def _get_activity_type_icon(ac):

@@ -7,7 +7,7 @@ from qshot.thumbnail import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
 from qshot import loggers
 from qshot import api
-import qshot.api.shot as api_shot
+from qshot.api import shot as api_shot
 
 if __name__=='__main__':
 	import qshot.qt.qtwidgets2 as qtw

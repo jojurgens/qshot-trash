@@ -6,13 +6,12 @@ import warnings
 import six
 
 import qshot
-from qshot import constants as c
+from qshot.api import note as api_note
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note as note_init
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
-import qshot.api.note as api_note
 import qshot.entities.note.note_gui_visibility as vis
 import qshot.entities.note._base_classes as _base_classes
 import qshot.entities.note.widgets as note_widgets

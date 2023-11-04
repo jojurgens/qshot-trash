@@ -1,6 +1,5 @@
 from __future__ import print_function, absolute_import
 import qshot.config as CONFIG
-from .db import execute_query
 from qshot.qsix import map2
 
 from ._base import Operators as op
@@ -23,6 +22,8 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 		 GROUP BY Shot.id ORDER BY Shot.code #8e421
 
 	 """
+	from .db import execute_query
+
 	# Renamed from
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []

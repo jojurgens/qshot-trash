@@ -70,7 +70,7 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 				    column: new_path})
 
 	if updates:
-		import qshot.api.db as db
+		from qshot.api import db
 		db.batch_update(entity_type, updates)
 
 	return updates
