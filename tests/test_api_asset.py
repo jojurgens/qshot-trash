@@ -12,7 +12,7 @@ import qshot.core.exceptions
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api as api
-import qshot.api._base as api_base
+from qshot.api import _base as api_base
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell

@@ -8,7 +8,7 @@ from qshot.qt import QtGui, QtCore, Qt
 from qshot.api.shot import shot_searchstring
 from qshot import loggers
 from qshot import api
-import qshot.api.shot as api_shot
+from qshot.api import shot as api_shot
 
 from . import constants
 from . import omnibar

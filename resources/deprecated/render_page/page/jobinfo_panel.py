@@ -123,7 +123,7 @@ class ActivityLoadThread(QtCore.QThread):
 		self.entities = entities
 
 	def run(self):
-		import qshot.api.activity as api_activity
+		from qshot.api import activity as api_activity
 		html = api_activity.get_html(self.entity_type, self.entities)
 		self.result.emit(self, html)
 

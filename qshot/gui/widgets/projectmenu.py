@@ -30,7 +30,7 @@ class NicelySortedProjects(object):
 	_departments = None
 
 	def __init__(self):
-		import qshot.api.cache as api_cache # lazy import
+		from qshot.api import cache as api_cache # lazy import
 		self.projects = api_cache.ProjectCache2()._all
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
@@ -269,7 +269,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def findProject(self, project): # 3.0 only
 		try:
-			import qshot.api.cache as api_cache # lazy import
+			from qshot.api import cache as api_cache # lazy import
 			return api_cache.ProjectCache().get(project)
 		except:
 			# probably unittesting and given project doesnt exist. Or it's been

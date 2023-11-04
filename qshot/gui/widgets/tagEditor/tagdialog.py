@@ -97,7 +97,6 @@ def showTagDialog(menu, entities, column, caller):
 
 	def editorCallback(menu, operation, tags, entities):
 		#print operation, tags, len(entities)
-		import qshot.api._base as api
 		tags = [t.strip() for t in tags]
 
 		for e in entities:
@@ -121,12 +120,12 @@ def showTagDialog(menu, entities, column, caller):
 					                      'key':column,
 					                      'value': tagstr,
 					                      'hello': 'tagDialog/editorCallback-2e13'})
-				
+
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = qshot.get_app(menu)
 	project_id = (
-		None 
-		if entities[0]['entity_type'] in ('Computer', 'Project') 
+		None
+		if entities[0]['entity_type'] in ('Computer', 'Project')
 		else entities[0]['project_id']
 	)
 	widget = menu.tagEditor = TagDialog(menu, app, column,

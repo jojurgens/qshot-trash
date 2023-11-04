@@ -1,9 +1,9 @@
 import qshot
+from qshot.api import slate as api_slate
 from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qt import QtGui
 import qshot.qt.qtwidgets2 as qtw
 from qshot import api
-import qshot.api.slate as api_slate
 
 def remove_shot(page, shots):
 	slatePage = page.HACKSHIT_EntityTabWidget_Page

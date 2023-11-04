@@ -516,7 +516,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 					self.logoButton.show()
 
 		if not icon:
-			import qshot.api.project as api_project
+			from qshot.api import project as api_project
 
 			icon = api_project.get_project_logo(project['code'])
 		if icon:

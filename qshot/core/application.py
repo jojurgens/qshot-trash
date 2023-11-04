@@ -258,18 +258,18 @@ class Application(object):
 				prj = default_projects['default']
 				project = self.cache.projects.get(prj['id'])
 		else:
-			from qshot.api import Entity, cache
+			from qshot.api import Entity, ProjectCache2
 			if isinstance(project, (Entity, cache.CachedEntity)):
 				self.project = project
 			elif isinstance(project, (dict, basestring, int, long)):
-				##import qshot.api.cache as api_cache
+				##from qshot.api import cache as api_cache
 				##projectcache = api_cache.ProjectCache()
 				##if not isinstance(project, (basestring, int, long)):
 				##	project = self.project.get('id', self.project.get('code'))
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = qshot.api.cache.ProjectCache2.get(project)
+				self.project = ProjectCache2.get(project)
 
 			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
@@ -595,7 +595,7 @@ class Cache(object):
 	@property
 	def tags(self):
 		if not self.registry.things['tags']:
-			import qshot.api.cache as api_cache
+			from qshot.api import cache as api_cache
 			self.registry.things['tags'] = api_cache.TagCacheOld
 		return self.registry.things['tags']
 
@@ -604,7 +604,7 @@ class Cache(object):
 	##def update_and_get_and_stuff(self, what, insert_values=None):
 	##	if what=='tags':
 	##		if not self.registry.things['tags'] or insert_values:
-	##			import qshot.api.cache as api_cache
+	##			from qshot.api import cache as api_cache
 	##			self.registry.things['tags'] = api_cache.TagCacheOld
 	##			if insert_values:
 	##				api_cache.TagCacheOld.insert_tags(**insert_values)
@@ -619,8 +619,8 @@ class Cache(object):
 	@property
 	def projects(self):
 		if not self._projectcache:
-			import qshot.api.cache
-			self._projectcache = qshot.api.cache.ProjectCache2()
+			from qshot.api import ProjectCache2
+			self._projectcache = ProjectCache2()
 		return self._projectcache
 
 

@@ -14,17 +14,12 @@ del(imp, startup)
 
 import qshot
 from qshot.qsix import basestring, map2, range2
-from qshot import Path
-import qshot.config as CONFIG
-import qshot.apps.sm.takepaths as take_paths
-from qshot.sql.model import Shot
-import qshot.api._base as api
+from qshot import Path, api
 
 
 class FinishShoot(object):
 
 	def __init__(self, shot, callback=None, widget=None, lazy=False, error_callback=None):
-		from qshot.qt import QtGui
 		self.callback = callback
 		self.error_callback = error_callback
 		self.widget = widget
@@ -159,7 +154,7 @@ class FinishShoot(object):
 
 
 	def create_task(self):
-		import qshot.api.task as api_task
+		from qshot.api import task as api_task
 		self.shoot_tasks = [api_task.create_task(self.shot, 'shoot')]
 
 
@@ -310,7 +305,7 @@ def set_take_status(take, status, shot=None, widget=None):
 			shoot_task = [t for t in shot.tasks if t.step=='shoot']
 # todo: Create missing task
 ##			if not shoot_task:
-##				import qshot.api.task as api_task
+##				from qshot.api import task as api_task
 			if shoot_task and shoot_task[0].status in (None,'','wtg','rdy'):
 				# todo: warn if hold or omit
 				shoot_task[0].status = status

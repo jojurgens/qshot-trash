@@ -231,7 +231,6 @@ def register_publish(workfile,
 	* **release_files** Paths to published mb, ass etc files
 	* **snapshot_file** Path to snapshot of file being saved. Zip compression usually happens afterwards.
 	"""
-	from .entitylist import EntityList  # HUH?
 
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name

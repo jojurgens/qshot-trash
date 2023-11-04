@@ -19,7 +19,7 @@ from qshot.qt import QtGui as qg
 import qshot.qt.qthelpers as qth
 from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-from qshot.api.cache import GigaCache
+from qshot.api import GigaCache
 from qshot.sql.schema import SCHEMA
 from qshot.gui.form import form_widgets
 

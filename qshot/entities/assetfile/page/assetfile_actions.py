@@ -1,7 +1,6 @@
 import time
-from qshot import Path
+from qshot import Path, api
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.api._base as api
 import qshot.sql.model as m
 import qshot.lib.qtemplates as qtp
 

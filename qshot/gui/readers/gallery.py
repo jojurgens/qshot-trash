@@ -6,7 +6,7 @@ qshot._QGRID_ENTITY = False
 import qshot.sql.model as m
 from qshot import api
 import qshot.sql.schema as sch
-from qshot.api.cache import ProjectCache
+from qshot.api import ProjectCache
 
 def find_2018(entity_type, relatives=False, defer=None, return_query=False,
               execute=False, *args, **kwargs):

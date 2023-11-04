@@ -1,7 +1,8 @@
 import time
 import datetime as dt
 import qshot
-import qshot.api, qshot.api.project
+import qshot.api
+from qshot.api import project as api_project
 from qshot.qsix import map2
 from qshot import loggers
 from qshot import icons2 as qicons
@@ -204,9 +205,9 @@ def _get_project_icon(project):
 		# fix later...
 		return
 	if project['_is_qshot']:
-		return qshot.api.project.guess_project_icon(project)
+		return api_project.guess_project_icon(project)
 	else:
-		return qshot.api.project.guess_project_icon(project['name'])
+		return api_project.guess_project_icon(project['name'])
 
 @qshot.catch_errors
 def _get_activity_type_icon(ac):

@@ -2,11 +2,11 @@
 __all__ = ['update', 'update_computer']
 
 import qshot
-if 'api2' in __file_:
-    import qshot.api2 as api
-else:
-    import qshot.api as api
-    
+##if 'api2' in __file__:
+##    import qshot.api2 as api
+##else:
+##    import qshot.api as api
+
 from qshot.core import exceptions as exc
 from qshot.qsix import reload
 from qshot.sql.model import TABLES, commit
@@ -16,7 +16,8 @@ from . import util
 if 0:
     from qshot.sql.model import EntityBase
 
-def update(changes): # type: list
+def update(changes):
+    # type: (list)
     """
     Update the specified entities with the supplied data.
 
@@ -27,6 +28,7 @@ def update(changes): # type: list
              {'type': 'Task', 'id': 2, 'comment': 'hello', 'status': 'wtg'},
              {'entity_type': 'Shot', 'id': 221, 'cut_in': 22}]
     """
+    from qshot import api
     by_type = {}
     if isinstance(changes, dict):
         changes = [changes]

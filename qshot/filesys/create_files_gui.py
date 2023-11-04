@@ -13,7 +13,7 @@ import sys
 import subprocess
 
 import qshot
-from qshot import Path, api
+from qshot import Path
 from qshot import loggers
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QMessageBox
@@ -222,6 +222,8 @@ def batch_create_asset_step_files(parent, rows, create_rootdir=False):
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
 	"""
+	from qshot import api
+
 	if rows[0].sourcedata['projectname']=='fullgass':
 		# Dirty hack, fix later
 		show_qsd_create_dialog([row.sourcedata for row in rows])

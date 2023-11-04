@@ -3,7 +3,7 @@
 import qshot
 from qshot.qt import QtGui
 import qshot.gui.menus
-import qshot.api.taskgroup
+from qshot.api import taskgroup as api_taskgroup
 import qshot.icons2 as qicons
 
 
@@ -40,7 +40,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			#QtGui.QMessageBox.Yes | QtGui.QMessageBox.No, QtGui.QMessageBox.Yes
 		)
 		if reply == QtGui.QMessageBox.Yes:
-			qshot.api.taskgroup.merge_default_taskgroups(zero, noneZero[0], True)
+			api_taskgroup.merge_default_taskgroups(zero, noneZero[0], True)
 			self.signal_reloadData.emit()
 
 

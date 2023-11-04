@@ -9,7 +9,7 @@ import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.form.config.old as shotform_config_old
 from qshot import loggers
-import qshot.api.requests as api_requests
+from qshot.api import requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
 
 
@@ -54,7 +54,7 @@ class SideBar(shot_sidebar.SideBar):
 		"""
 
 		# TAGS
-		import qshot.api.requests as requests
+		from qshot.api import requests
 		tags = requests._sidebar_get_stuff('Take', 'tagstr', self.projectname)
 		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,

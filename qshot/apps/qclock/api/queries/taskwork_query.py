@@ -8,9 +8,6 @@ import qshot
 from qshot import Path
 from qshot.qsix import map2
 from qshot import loggers
-from qshot.sql.helpers import _sq_exe
-from qshot.thumbnail import extract_thumbnail
-from ... import config as qclock_config
 from ...api import _sqlite_check
 
 LOG = loggers.getLogger(__name__)

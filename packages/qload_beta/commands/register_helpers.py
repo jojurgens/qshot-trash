@@ -1,17 +1,11 @@
 from __future__ import division, print_function as _print_function
 
-import os
-from copy import deepcopy
-
 import qshot
-import qshot.api._base as api_base
-import qshot.api.publish as api_publish
+from qshot import api
 import qshot.thumbnail as thumb
-from qshot import Path
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 from .. import constants as c
-from .. import settings
 
 LOG = loggers.getLogger(__name__)
 
@@ -81,7 +75,7 @@ def register_new_workfile(filepath, variation, operation, message='',
 
 	from qshot.sql.helpers import replace_sessions
 	replace_sessions()
-	projectfile = api_publish.register_workfile(
+	projectfile = api.publish.register_workfile(
 	    entity_type = 'Asset',
 	    project = variation.project,
 	    entity = variation.entity,
@@ -126,10 +120,9 @@ def register_new_workfile(filepath, variation, operation, message='',
 def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=None):
 	LOG.info("register_snapshot: '%s' '%s'" % (filepath, variation))
 
-	workfile = api_base.resolve_one('ProjectFile', filepath,
-		                            project=variation.project)
+	workfile = api.resolve_one('ProjectFile', filepath, project=variation.project)
 
-	pub_record = api_publish.register_publish(
+	pub_record = api.publish.register_publish(
 	    workfile,
 	    snapshot_file = snapshot_file,
 	    release_files = None,

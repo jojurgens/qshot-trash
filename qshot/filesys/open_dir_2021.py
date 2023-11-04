@@ -6,7 +6,6 @@ import os
 import warnings
 
 import qshot
-from qshot import api
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 from . import version_path as vp
@@ -169,6 +168,7 @@ class open_slatefolder(qshot.Command):
 			self.warning('Could not find %s' % ', '.join(self.warnings))
 
 	def get_slates(self):
+		from qshot import api
 		if 'shots' in self.args:
 			shot = self.args['shots'][0]
 		else:

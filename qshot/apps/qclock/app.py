@@ -22,7 +22,7 @@ qshot._RUNNING_QCLOCK = True
 
 from qshot.qsix import basestring, range2
 import qshot.api
-import qshot.api.taskwork
+from qshot.api import taskwork as api_taskwork
 from qshot.qt import QtGui # type: ignore
 from qshot.qt import QtCore # type: ignore
 from qshot.qt import Qt # type: ignore
@@ -626,7 +626,6 @@ class QClock(app_core.App):
 
 	def copy_previous_week(self):
 		assert const.COPY_PREVIOUS_WEEK # navigation helper
-		import qshot.api.taskwork as tw
 		params = {
 			'user': self.context.user['id'],
 			'week': self.context.week
@@ -634,7 +633,7 @@ class QClock(app_core.App):
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:
-			result = tw.copy_previous_week(**params)
+			result = api_taskwork.copy_previous_week(**params)
 
 		if result['new']:
 			self.refresh_context(qclock_entries=True)

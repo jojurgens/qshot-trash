@@ -6,7 +6,7 @@ import datetime as dt
 import qshot
 from qshot.icons2 import Icon
 from qshot import api
-import qshot.api.project as api_project
+from qshot.api import project as api_project
 from qshot import helpers as h, constants as c
 
 from ..datatypes import QClockRow, DayPlaceHolder
@@ -75,7 +75,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
-	
+
 	if isinstance(user, (int, long)):
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 

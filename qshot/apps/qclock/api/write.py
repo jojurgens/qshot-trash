@@ -7,7 +7,10 @@ from qshot.api import resolve
 from qshot import loggers
 from qshot.sql.model import Task, TaskGroup, User
 from qshot.api import taskwork as api_taskwork
-from qshot.api.rest import util as rest_util
+if qshot.api.USE_API2:
+	from qshot.api2.rest import util as rest_util
+else:
+	from qshot.api.rest import util as rest_util
 from qshot.sql.helpers import replace_sessions
 
 LOG = loggers.getLogger(__name__)

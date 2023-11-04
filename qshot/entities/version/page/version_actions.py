@@ -1,12 +1,12 @@
 from __future__ import print_function
+from qshot.qsix import unicode, map2
 import six
+
 import os
 import qshot
 from qshot import Path, USERNAME
+from qshot.api import version
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.api.version as version
-from qshot.qsix import unicode
-from qshot.qsix import map2
 
 def purge(parent, action, versions):
 	ids = [v['id'] for v in versions]

@@ -30,7 +30,7 @@ import qshot.icons2 as qicons
 from qshot import sdict, Path, api
 import qshot.sql.events
 import qshot.sql.helpers as sqh
-from qshot.api.cache import ProjectCache
+from qshot.api import ProjectCache
 
 from qshot.config.tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()

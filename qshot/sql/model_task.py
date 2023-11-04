@@ -526,7 +526,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 
 	def __repr__(self, columns=None):
 		if self.id:
-			text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
+			text = u"TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
 			return _b._encode_str(text)
 		else:
 			return super(TaskWork, self).__repr__()

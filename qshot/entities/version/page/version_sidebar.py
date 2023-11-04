@@ -47,7 +47,7 @@ import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 class ProjectBox(sidebar_box_projex.XTreeFilterBox):
 	def populate(self, *x, **xx):
 		from qshot.api import execute_query
-		from qshot.api.cache import ProjectCache2
+		from qshot.api import ProjectCache2
 		from qshot.api.project import get_project_icon
 		active_projects = ProjectCache2.active_projects
 		active_projects_with_versions = execute_query(
@@ -189,7 +189,7 @@ class SideBar(sidebar.SideBar):
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
-		import qshot.api.requests as requests
+		from qshot.api import requests
 		tags = requests._sidebar_get_stuff('Version', 'tagstr',
 		                                   self.config_page['project']['code'])
 		bx18[c.sb_tags] = {

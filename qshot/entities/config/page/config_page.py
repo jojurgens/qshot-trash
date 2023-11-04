@@ -21,7 +21,7 @@ from qshot import constants as c
 import qshot.application
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
-import qshot.api.db as db
+from qshot.api import db
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
@@ -78,7 +78,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			# but will test later
 			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True) # reloadRefactor
 		elif what == 'delete_entry':
-			import qshot.api.retire as retire
+			from qshot.api import retire
 			retire.retire('Config', args['selected'])
 			self.reloadGridFromPage('delete_entry')
 		else:

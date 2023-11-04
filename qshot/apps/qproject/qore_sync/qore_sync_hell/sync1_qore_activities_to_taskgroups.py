@@ -20,7 +20,7 @@ import datetime as dt
 from qshot.sql.model import TaskGroupDefault, TaskGroup, Project
 from qshot.sql.helpers import print_query, format_query
 import qshot.apps.fmsync.filemaker as fm
-import qshot.api.db as db
+from qshot.api import db
 from qshot.apps.qproject.qore_sync.qore_sync_hell.kill_me import prettify
 
 

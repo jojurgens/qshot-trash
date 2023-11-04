@@ -21,8 +21,7 @@ import qshot
 from qshot import Path
 os.environ['QSHOT_SQLITE'] = 'False'
 
-import qshot.api as api
-import qshot.api.publish as publish
+from qshot.api import publish
 from qshot.sql.model import PublishEvent, ProjectFile, Project, Asset, Task
 X = PRJ+'asset'
 

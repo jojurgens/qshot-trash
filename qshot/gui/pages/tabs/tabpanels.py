@@ -116,10 +116,11 @@ class QloadTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
-		try:				
+		try:
 			from qload_beta.launch import launch
 			from qload_beta.gui import window as qload_window
 		except:
+			import _qshot_bootstrap
 			from qload.launch import launch
 			from qload.gui import window as qload_window
 

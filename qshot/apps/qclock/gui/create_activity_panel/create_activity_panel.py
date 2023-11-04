@@ -233,9 +233,10 @@ class CreateActivityApp(app_core.App):
 		):
 		self._log.debug('create_taskgroup() called')
 
-		from qshot.api.taskgroup import _create_taskgroup
+		from qshot.api import taskgroup as api_taskgroup
 
-		shitfuck = _create_taskgroup(
+
+		shitfuck = api_taskgroup._create_taskgroup(
 			taskgroupdefault_id = self.context.active_taskgroup_default.id,
 			project_id = self.context.active_project['id'],
 			category = category,

@@ -3,7 +3,7 @@ from qshot import qgrid
 from qshot import loggers
 from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate
-from qshot.api.cache import GigaCache
+from qshot.api import GigaCache
 import qshot.entities.candidate
 
 
@@ -116,8 +116,6 @@ class ContextMenu(qshot.gui.menus.ViewContextMenu):
 	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		from qshot.api.cache import GigaCache
-
 		code = self.first['kolumnConfig'].code
 		self.makeAction(self.first.kolumnConfig.nicename, enabled=False)
 		self.addSeparator()

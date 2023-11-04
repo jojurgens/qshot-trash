@@ -4,21 +4,18 @@ import time, datetime as dt
 from qshot.qsix import reload
 
 if __name__=='__main__':
-	if 'api2' in __file_:
-		import qshot.api2.rest as this# <- this file
-	else:
-		import qshot.api.rest as this# <- this file
-	
-    fekk = this.find({
+	from qshot.api import rest as this# <- this file
+
+	fekk = this.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
         "columns": ["id", "code", "name", "year", "project_type", "status", "qshot"],
         "debug": True,
         "entity_type": 'Project'
     })
-    this.get
-    import sys
-    sys.exit(0)
+	this.get
+	import sys
+	sys.exit(0)
 
 import qshot
 from ..find import find as api_find

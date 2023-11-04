@@ -96,7 +96,7 @@ def resolve_path(what, path=''):
 ##	return find(entity_type, arg, project)
 ##
 ##def _sql(entity_type, code_or_id, project=None):
-##	import qshot.api._base as api_base
+##	from qshot.api import _base as api_base
 ##	return api_base.resolve(entity_type, code_or_id, project)
 
 def _normpath(path):

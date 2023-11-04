@@ -10,7 +10,7 @@ import unittest, time
 import qshot
 from qshot import constants as c
 import qshot.api as api
-import qshot.api.task as api_task
+from qshot.api import task as api_task
 import qshot.sql.base as base
 import qshot.sql.model_sqlite as m
 from qshot.lib.qdebug.helpers import assert_raises, run_test

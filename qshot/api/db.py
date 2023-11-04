@@ -11,11 +11,11 @@ import qshot
 if qshot._POSTGRES:
 	import psycopg2
 _dbconfig = qshot.database_config()
-from .update import *
-from . import config
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
+from .update import *
+from . import config
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
@@ -211,7 +211,6 @@ def execute_query(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	 """
-	import qshot
 	if use_api2 or (use_api2 is not False and config.USE_API2):
 		ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
 		import qshot.api2.db
@@ -222,6 +221,7 @@ def execute_query(statement,
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	#if scoped_session:
 	#	qshot.RAISE_HELL('scoped_session')
+	import qshot
 	if qshot._POSTGRES:
 		statement = sqh.my2pg(statement).replace('`', '"').replace('Project', '"Project"').replace('""Project""', '"Project"')
 	if qshot.REST_NO_SQLA:
@@ -230,6 +230,7 @@ def execute_query(statement,
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if _dbconfig.sqlite:
+			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
 			#print(str(SESSION).split(' ')[-1][:-1], x)
 			timing['execute'] = time.time() - tm

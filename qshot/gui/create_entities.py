@@ -311,7 +311,7 @@ class CreateConfig(CreateEntity):
 	entity_type = 'Config'
 
 	def saveEntities(self, **kwargs):
-		import qshot.api.config as api_config
+		from qshot.api import config as api_config
 		entity = api_config.Config2().add(**kwargs)
 		return [entity]
 

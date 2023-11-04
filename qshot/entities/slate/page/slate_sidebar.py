@@ -1,6 +1,6 @@
 from qshot import odict
 from qshot import constants as c
-import qshot.api.requests as requests
+from qshot.api import requests
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox

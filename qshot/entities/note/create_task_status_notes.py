@@ -6,7 +6,7 @@ from qshot import loggers, constants as c
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore
 from qshot.api._base import resolve
-import qshot.api.note as api_note
+from qshot.api import note as api_note
 import qshot.entities.note.ui.create_taskstatus_note_dialog_ui as ui
 from qshot.qsix import unicode
 

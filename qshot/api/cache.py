@@ -9,7 +9,7 @@ from qshot.qsix import map2
 __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
-import os, time
+import time
 import datetime as dt
 import qshot
 import qshot.config as CONFIG
@@ -408,7 +408,7 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
-		from .entitylist import Entity
+		from ._all import Entity
 		# hmm, so should we actually return Entity, or CachedEntity
 		if isinstance(code_or_id, Entity):
 			if code_or_id.entity_type=='Project':
@@ -622,7 +622,7 @@ class ProjectCache2(object):
 
 	@classmethod
 	def _fetch(cls):
-		from .find import _fnd
+		from ._all import _fnd
 		tm = time.time()
 		projects = _fnd(
 			'Project', add_custom_columns=False, map_entity=True,
@@ -839,8 +839,9 @@ class GigaCache(object):
 
 
 def _test1():
+	from .find import _fnd
+
 	p = ProjectCache()
-	from qshot.api import _fnd
 	active_projects = _fnd('Project', status='Active')
 	for prj in active_projects:
 		assert prj.code in p.projects

@@ -4,17 +4,17 @@ import time
 import sys, os
 import qshot
 from qshot import Path
-from qshot.lib import qdebug
+if qshot.api.USE_API2:
+	from qshot.api2.gallery import folder_hierarchy
+else:
+	from qshot.api.gallery import folder_hierarchy
 from qshot.lib.qdebug import widgets as qdebug_widgets
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
-import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui.widgets.xtreewidget as xtree
 from qshot import loggers
-import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-from qshot.api.gallery import folder_hierarchy
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 
@@ -92,7 +92,6 @@ class SearchListWidget(QtGui.QWidget):
 		super(SearchListWidget, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
-		from qshot.qt.widgets.lineEdit import ClearableLineEdit
 
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')

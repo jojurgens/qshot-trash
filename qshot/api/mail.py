@@ -20,11 +20,11 @@ if __name__=='__main__':
 
 import time
 import qshot
-import qshot.api.note as api_note
 from qshot import Path
 from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl
 from ._base import resolve
+from . import note as api_note
 QAPI = True
 if not QAPI:
 	SMTP_SERVER = '10.1.0.1'

@@ -2,15 +2,12 @@ import qshot
 from qshot import qgrid
 import qshot.icons2 as qicons
 from qshot import loggers
-from qshot.qt import QtCore, QtGui, color
+from qshot.qt import color
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.widgets import value_widgets
-import qshot.api.config as api_config
-##DBCONFIG = api_config.Config2()
 import qshot.config.projects as projconfig
-##import qshot.entities.project.page.project_sidebar as sb # obviously we will move config when we can be bothered
 
 
 class ColumnConfig(qgrid.columns.ColumnConfig2):
