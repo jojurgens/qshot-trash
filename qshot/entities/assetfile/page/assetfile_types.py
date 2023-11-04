@@ -142,7 +142,7 @@ class TypeMenu(QtGui.QMenu):
 		self.addSeparator()
 		qth.makeAction(self, 'Add new type...', self.add_type)
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-99712')
 
 	def add_type(self):

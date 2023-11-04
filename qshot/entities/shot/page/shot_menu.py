@@ -349,7 +349,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
 			self.addAction(editorialMenu.menuAction())
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			makeAction(self, 'm-98986')
 
 	def showEvent(self, event):

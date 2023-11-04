@@ -144,25 +144,32 @@ def get_active_users_by_location():
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 
-	imaginary = [usr for usr in users.active
-				 if usr['shortname'] in (
-	                 'Hes-2d', 'Kajsaedit', 'Kt3_2d',
-	                 'Generic freelancer', 'Animera_A', 'Animera_B'
-	             ) or 'editorial' in usr['shortname'].lower()]
-	oslo     = [usr for usr in users.active
-				if unicode(usr['location']).lower() not in ('external','None')
-				and usr not in imaginary]
-	external = [usr for usr in users.active
-				if unicode(usr['location']).lower() in ('external','None')
-				and usr not in imaginary]
+	imaginary = [
+		usr for usr in users.active
+		if usr['shortname'] in (
+			'Hes-2d', 'Kajsaedit', 'Kt3_2d',
+			'Generic freelancer', 'Animera_A', 'Animera_B'
+			) or 'editorial' in usr['shortname'].lower()]
+	oslo = [
+		usr for usr in users.active
+		if unicode(usr['location']).lower() not in ('external','None')
+		and usr not in imaginary
+	]
+	external = [
+		usr for usr in users.active
+		if unicode(usr['location']).lower() in ('external','None')
+		and usr not in imaginary
+	]
 	locations = {
-	    'oslo':     ['Qvisten Oslo', oslo],
-	    'external': ['External', external],
-	    'inactive': ['Inactive', users.inactive],
-		'imaginary': ['Imaginary Users', imaginary]}
+	    'oslo':      ['Qvisten Oslo',    oslo],
+	    'external':  ['External',        external],
+	    'inactive':  ['Inactive',        users.inactive],
+		'imaginary': ['Imaginary Users', imaginary]
+	}
 	for k in locations:
-		locations[k][1] = sorted(locations[k][1],
-								 key=lambda x: (x['name'] or 'zzzz').lower())
+		locations[k][1] = sorted(
+			locations[k][1], key=lambda x: (x['name'] or 'zzzz').lower()
+		)
 	locations['default'] = locations['oslo']
 	return locations
 
@@ -170,6 +177,7 @@ def get_active_users_by_location():
 class UserListMenu(QtGui.QMenu):
 	"""Used by the (mostly deprecated) login widget, and by task context menus and similar"""
 	userSelectedSignal = QtCore.Signal(object)
+	signal_command = QtCore.Signal(str, object)
 	user = None
 	_populated = False
 	_users = None
@@ -234,7 +242,7 @@ class UserListMenu(QtGui.QMenu):
 			else:
 				self.addSeparator()
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9725')
 
 	def _makeMenu(self, menu, users, selectUser):
@@ -243,7 +251,7 @@ class UserListMenu(QtGui.QMenu):
 				menu.addSeparator()
 				continue
 			ac = qth.makeAction(menu, usr['name'],
-			                    lambda x, u=usr: self.userSelectedSignal.emit(u),
+			                    lambda x, u=usr: self.userSelected(u),
 			                    #qicons.shotgun.HumanUser,
 			                    checkable=True)
 			if selectUser:
@@ -283,7 +291,7 @@ class UserListMenu(QtGui.QMenu):
 		def userSelected(user):
 			self.omnibar.clear(blockSignals=True)
 			self.hide()
-			self.userSelectedSignal.emit(user)
+			self.userSelected(user)
 
 		self._omniBarLoader = _DataLoader(users=users)
 		bar = omnibar.Omnibar(self,
@@ -296,6 +304,10 @@ class UserListMenu(QtGui.QMenu):
 
 		bar.somethingSelected.connect(userSelected)
 		return bar
+
+	def userSelected(self, user):
+		self.userSelectedSignal.emit(user)
+		self.signal_command.emit('userSelected', user)
 
 class _DataLoader(loader.LoaderThread):
 	"""Thread to populate the initial User list"""

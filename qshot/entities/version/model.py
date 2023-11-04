@@ -177,7 +177,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	def get_metadata(self):
 		if self._metadata: # version._metadata
 			data = sqh.json_decode(self._metadata) # version._metadata
-			#data.pop('JSON', None)
 			if data=={'JSON': True}:
 				return {}
 			return data

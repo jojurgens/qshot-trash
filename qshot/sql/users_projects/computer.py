@@ -1,5 +1,5 @@
 from sqlalchemy.orm import relationship
-from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey
+from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey #, JSON
 from .. import base
 
 

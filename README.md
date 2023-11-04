@@ -3,101 +3,88 @@ qshot
 
 Now with new and better bugs
 
-3.13.0 (create project branch)
-* EventLog: Cleanup set_()
-* EventLog cleaning & formatting
-* pyi experiment
-* Don't save events when setting default values, or old and new values are None
-* Command delegator: Look for method with same name on page
-
-* Create Project - duplicate project; edit fixes; saving and validation
-* Merge create/edit project form
-* Mega update Create/Edit Project form
-* Create project form fixes
-* Added Edit Project dialog
-* Create Project gui niceness & validation
-* ValidateProject class
-* Move api.project into separate files in subfolder
 
 
+## 3.13.0-beta3
 
-#3.12.4
-since last:
+Completely new and redesigned gui for creating and editing projects
 
-* Better repr on SqlA objects - specify columns; use ('projectname/code', id) as default
-* Restored TaskWork status column
-* execute_query() - Don't autocommit when only doing SELECT statements
-* Remove TaskGroup when retiring TaskWorks
-* Improve text search with list of ids
+* Fixes: 
+  * Dump preferences to json file - experimental use of json settings instead of Qt QSettings
+  * Standardize QSettings read (QSettings.allKeys())
+  * Cleanup sql.model repr methods
+  * Check database name and show error if using outdated version
+  * Starting PostGres support (very experimental)
+  * EventLog cleaning & formatting
+  * Don't save events when setting default values, or old and new values are None
+  * Command delegator: Look for method with same name on page
 
+## 3.12.4
 
-  TASKWORK
-  Megahacky TaskGroup bugfixes
-  Remove TaskGroup when retiring TaskWorks
-  Tidsbanken page type
-  QCLock: Cleanup api rest requests; avoid crash by updating flex too much
-    Fixed deleting taskworks from TimeLog page; select project when opening Create Activities window; created_at/updated_at columns in TaskWork page, disable evil TaskWork/Task activity change hackfixes
-  Separate ended activities in TaskWork activity menu
-  Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
-  Show NFI number in Add Activity panel
-   Added subtabs for Asset, Seq, related TaksWorks on TaskWork page
-  TaskWork/TaskGroup text search
-  TaskWork debug data in DataTree
-  Added TaskWork debug column & filterBox
-  Show recent taskwork entries and versions in task tooltip
-  
-  SQL
-  Experimenting with __new__ on SqlA classes, so that we can fetch an object by calling with the repr text
-  Better repr on SqlA objects - specify columns; use ('projectname/code', id) as default
-  execute_query() - Don't autocommit when only doing SELECT statements
-  Improve text search with list of ids
-  
-  API
-  Added SoftwareAssignment helper functions and endpoint for Retool
-     AVoid infinite megaload when empty conditions
+* TaskWork page improvements - better filters, text search
+* Extenderd TaskSummary info in tooltips
+* Cleanup task model classes
+* Launch qsd Create Asset dialog
 
-  Fixed Create Files & Folders dialog parent
-  
-  Rvio export width/height bugfix
-  Set version width/height maintenance script
-  
-  QT  
-  Cleanup icon qrc
-  Combine qgrid view classes; extract Box/List view to separate module
-  Sync qgrid 2/3
-      Re-enabled private columns
+### QClock/TaskWork
+  * Merge TaskGroupDefault records
+  * Show recent taskwork entries and versions in task tooltip
+  * Disconnect TaskGroup when retiring TaskWorks
+  * TaskWork/TaskGroup sidebar: 
+    - Better text search on TaskGroup and TaskWork pages - id, nfi number, etc
+    - Added grouping to Projex boxes
+    - Toggles for active user/project, ended taskgroup
+    - Better text search
+  * QClock: Show per-week flex hours
+    - Cleanup api rest requests
+    - Avoid crash by updating flex too much
+    - Fixed deleting taskworks from TimeLog page
+    - Select project when opening Create Activities window
+    - created_at/updated_at columns in TaskWork page
+    - Disable evil TaskWork/Task activity change hackfixes
+  * Separate ended activities in TaskWork activity menu
+  * Show NFI number in Add Activity panel
+  * Added subtabs for Asset, Seq, related TaskWorks on TaskWork page
+  * TaskWork debug data in DataTree
+  * Fetch all hours from TidsBanken and show in panel
 
-  OVerride RollBar max reports setting when force=True
+### Sql/Api
+  * SQL
+    - Switch to new model_task.py - moved task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen)
+    - Cleanup Task classes - type hinting, column declaration
+    - Experimenting with __new__ on SqlA classes, so that we can fetch an object by calling with the repr text
+    - Better repr on SqlA objects - specify columns; use ('projectname/code', id) as default
+    - execute_query() - Don't autocommit when only doing SELECT statements
+    - Improve text search with list of ids
+  * Api
+    - Added SoftwareAssignment helper functions and endpoint for Retool
+    - AVoid infinite megaload when empty conditions
 
-  .
-  valueWidgets `_getData()` dont fail if no data in _populateCallable
-  Cleanup QGrid ViewButtons
-  Widget repr() experiment - include objectName in str
-  StyleSheet fixes
-  QClock: Show per-week flex hours
-  Disconnect taskgroup when retiring taskwork
-  Fixes
-  Experimenting with highkighting active cell & control-click top highlight column
-  Track calls to model.layoutChanged(); avoid updates that messes with column widths
-  dev
-  Merge TaskGroupDefault records
-  DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
-  Combine datatable modules into one (qadmin pages)
-  dev
-  Switch to new model_task.py
-  Cleanup Task classes - type hinting, column declaration
-  Move task tables to separate file (Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen, Work)
-  .
-  Removed custom wordwrap delegate
-  Formatting
-  Added Project url column; UrlDelegate
+### Gui
+  * Launch qsd Create Asset dialog
+  * DefaultPageConfig auto add data table (qadmin pages, taskgroup/work), clean qadmin pages a bit
+  * Combine datatable modules into one (qadmin pages)
+  * Added Project url column; UrlDelegate
+  * Stupid Note reply height
+  * Make what projects show first in projectmenu configgable
+  * QGrid 
+    - Combine qgrid view classes; extract Box/List view to separate module
+    - Re-enabled private columns
+    - Cleanup QGrid ViewButtons
+    - Track calls to model.layoutChanged(); avoid updates that messes with column widths
+    - Experimenting with highlighting active cell & control-click top highlight column
+* QT  
+  - Cleanup icon qrc
+  - Removed custom wordwrap delegate
+  - Formatting
 
-##3.12.3
-* 3.12.3c - restored disabling stdout and dint write it to logfile. Was getting Bad File Descriptors errors with pythonw
-* Disable SqlAlchemy JSON column
-* 3.12.2d - Get RollBarf tokens from studio.config2
-* 3.12.2c - Stupid Note reply height
-* 3.12.2b - Fixed deleting taskworks from TimeLog page; select project when opening Create Activities window; created_at/updated_at columns in TaskWork page, disable evil TaskWork/Task activity change hackfixes
+### FIXES
+* Get RollBarf tokens from studio.config2
+* Override RollBar max reports setting when force=True
+* Restored disabling stdout and domnt write it to logfile. Was getting Bad File Descriptors errors with pythonw
+* Rvio export width/height bugfix
+* Set version width/height maintenance script  
+
 
 
 ##3.12.2
@@ -113,7 +100,7 @@ since last:
   - Computer page text search
   - Page gui debug menu, type hints, cleaning
   - QMessageBox parenting (avoids PySide2 crashes)
-  - ÆØÅ
+  - ÆØÅ ���
   - retire: Avoid error from EventRecord when detaching tasks from parents
   - SideBar search filter input pretty
   - Show seq bid calculations

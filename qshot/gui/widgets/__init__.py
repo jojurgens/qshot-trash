@@ -52,7 +52,7 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 		self.blockSignals(False)
 		self._refresh_check_state(checked)
 
-		if _CONFIG.debug['show_menu_labels']:
+		if _CONFIG._old_debug_settings['show_menu_labels']:
 			_qth.makeAction(self, 'm-2882')
 
 	def _refresh_check_state(self, entity):

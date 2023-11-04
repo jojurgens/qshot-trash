@@ -155,7 +155,7 @@ if 1:
 				html += '<pre>%s</pre>' % pprint.pformat(day)
 			else:
 				html += (
-					u'<b>TaskWork:</b> {tw_name} ({tw_id})'
+					u'<br><b>TaskWork:</b> {tw_name} ({tw_id})'
 					u'<br><b>Task:</b> {tw_task[code]} ({tw_task[id]})'
 					u'<br><b>TaskGroup:</b> {tw_taskgroup[label]} ({tw_taskgroup[id]})'
 					u'<font color=grey> #k237s</font>'

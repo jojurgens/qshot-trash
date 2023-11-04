@@ -4,12 +4,29 @@
 from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
+if __name__=='__main__':
+	# testing repr methods
+	import sys
+	import qshot.sql.model as m
+	for table in (m.Candidate, m.TaskGroup, m.TaskGroupDefault, m.TaskWork, m.ColumnSchema, m.CustomColumn):
+		gagg = table.find(table.id < 100)
+		print(gagg)
+	sys.exit(1)
 
-__all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
-           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
+
+__all__ = [
+    'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'ColumnSchema', 'Config',
+    'CustomColumn', 'CutItem', 'Cutlist', 'GitLog', 'Media', 'Movie', 'Note', 'PlayItem',
+    'Playlist', 'ProcessedEvent', 'ProjectFile', 'PublishEvent', 'Renderjob', 'Reply',
+    'Retired', 'Scene', 'SchemaColumnDefault', 'Sequence', 'Shot', 'Shotgroup', 'Skattefunn',
+    'Slate', 'SmLightSetup', 'Stuff', 'Take', 'Thumbnail',
+    'commit', 'TABLES', 'TASKABLE_ENTITIES',
+
+    'Project', 'User', 'Department', 'Role', 'Position', 'Client', 'Computer', 'ProjectCost',
+    'Software', 'SoftwareAssignment', 'Service', 'UserService', 'ProjectService',
+
+    'Task', 'TaskGroup', 'TaskGroupDefault', 'TaskWork', 'TidsBiffen'
+]
 
 
 # -----------------------------------------------------------------------------
@@ -28,6 +45,7 @@ from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
+import qshot.lib.helpers as _h
 
 from qshot.entities.version.model import Version
 
@@ -1239,10 +1257,9 @@ if not TASK_REFACTOR:
 		taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 		def __repr__(self, columns=None):
-			return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-				self.__class__.__name__, self.code, self.category, self.number, self.id
+			return super(TaskGroupDefault, self).__repr__(
+				columns or ['code', 'category', 'number', 'id']
 			)
-
 		__str__ = __repr__
 
 	del TaskGroupDefault._column_config
@@ -1371,13 +1388,8 @@ if not TASK_REFACTOR:
 		taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 		def __repr__(self, columns=None):
-			return (
-			    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
-			    .format(
-			        cls = self.__class__.__name__,
-			        code_encode = (self.code or '').encode(errors='replace'),
-			        **self.__dict__
-			    )
+			return super(TaskGroup, self).__repr__(
+				columns or ['code', 'projectname', '_nfi_number', 'id']
 			)
 		__str__ = __repr__
 
@@ -1568,7 +1580,6 @@ if not TASK_REFACTOR:
 		def get_metadata(self):
 			if self._metadata: # version._metadata
 				data = sqh.json_decode(self._metadata) # version._metadata
-				#data.pop('JSON', None)
 				if data=={'JSON': True}:
 					return {}
 				return data
@@ -1621,15 +1632,14 @@ if not TASK_REFACTOR:
 		taskgroup_id = task_id = user_id = 0
 
 		def __repr__(self, columns=None):
-				return (
-					'<{cls} {name} ({id}) at {address}>'
-					.format(
-					    cls = self.__class__.__name__,
-					    name = (self.name or self.code or '').encode(errors='replace'),
-					    id = self.id,
-					    address = hex(id(self))
-					)
-				)
+			return (
+		        '<TaskWork {name} ({id}) at {address}>'
+		        .format(
+		            name    = _b._encode_str(self.name or self.code or ''),
+		            id      = self.id,
+		            address = hex(id(self))
+		        )
+		    )
 
 		@sq.orm.validates('link_type') # task._metadata
 		def _validate_link_type(self, key, value):
@@ -2464,7 +2474,7 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ = 'Stuff'
 
 	text = sq.Column(sq.Text)
-	data = sq.Column(sq.JSON)
+	data = sq.Column(sq.Text) #sq.JSON)
 	number = sq.Column(sq.Float)
 	entity_type = sq.Column(sq.String(32))
 
@@ -2733,3 +2743,5 @@ s.cut_in = 'STRING VALUE'
 s.cut_out = 123
 
 """
+
+

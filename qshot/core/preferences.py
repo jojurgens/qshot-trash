@@ -135,7 +135,6 @@ class Preferences(object):
 		_PREFSLOG.debug("")
 		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
-		current_settings = self._settings.settings() # not in use!
 		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
 
 		# Remove stuff on this class that are NOT actually prefs
@@ -266,6 +265,40 @@ class Preferences(object):
 		self._settings.save(data)
 		_PREFSLOG.debug("")
 
+	def save_backup(self):
+		from qshot.qt import qsettings
+		backup_date = dt.datetime.now()
+
+		self.save_preferences()
+
+		bkp = qsettings.save_backup('qshot-3.0', 'QshotWindow', backup_date)
+		bkp = qsettings.save_backup('qshot-3.0', 'OLD_CONFIG', backup_date)
+		if qshot.DEBUGMODE:
+			bkp.parent.startfile()#openSettingsDir()
+		self._app.window.showInfo(
+			'Saved settings to %s' % bkp,
+			'Backup Settings'
+		)
+
+	def restore_backup(self):
+		from qshot.qt.qsettings import restore_backup_dialog
+		happy = restore_backup_dialog(
+			self._app.window, (
+				('qshot-3.0', 'QshotWindow'),
+				('qshot-3.0', 'OLD_CONFIG'))
+		)
+		if happy:
+			self._cleared_settings = True # stops writing any more prefs
+			self._app.window.showInfo(
+				title = 'Happy Ballzz',
+				message = 'Restored settings. Please restart QShot!'
+			)
+		else:
+			self._app.window.showError(
+				title = 'Something went wrong',
+				message = 'Failed to restore preferences'
+			)
+
 	def clear_preferences(self):
 		_PREFSLOG.info('Restore defaults')
 		self._settings.clear_preferences()
@@ -302,6 +335,7 @@ class Preferences(object):
 				elif isinstance(v, dict):
 					self._fix_string_bools(v)
 
+
 class QtSettings(object):
 	def __init__(self, app):
 		_PREFSLOG.debug('')
@@ -314,6 +348,11 @@ class QtSettings(object):
 
 	def settings(self, refresh=False, echo=False):
 		tm = time.time()
+
+		if qshot.DEBUGMODE:
+			from qshot.qt import qsettings # avoid circular
+			newSavedSettings  = qsettings.allKeysValues(*self._id_2018)
+
 		self._saved_settings = {}
 		if not self._saved_settings or refresh:
 			for k in self._qsettings.allKeys():
@@ -323,6 +362,14 @@ class QtSettings(object):
 				except Exception as err: # TypeError, UnicodeDecodeError
 					msg = "app.preferences: QVariant %s" % k
 					self._app.report_message(msg, level='error')
+
+
+		if qshot.DEBUGMODE:
+			from qshot.lib.qdebug import compare_dicts
+			compare_dicts(self._saved_settings, newSavedSettings, raise_on_error=False)
+			if not qshot.config.experimental.JSONPREFS:
+				assert newSavedSettings == self._saved_settings
+
 
 		if not self._saved_settings:
 			self._saved_settings = {}
@@ -342,7 +389,9 @@ class QtSettings(object):
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
-			saved = set_preference_value(self._app, self._qsettings, 'prefs.%s' % k, k, v)
+			saved = set_preference_value(
+				self._app, self._qsettings, prefix='prefs.%s' % k, key=k, value=v
+			)
 			self._saved_settings[k] = saved
 
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))

@@ -14,7 +14,7 @@ class ToolBar(toolbar3.ToolBar):
 	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
-		qtw.PushButton(
+		self.addActivityButton = qtw.PushButton(
 			self, '  Add Activities to Project ',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			clicked = lambda: self.signal_command.emit('showCreateActivityPanel', {}),

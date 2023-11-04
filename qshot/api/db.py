@@ -8,11 +8,12 @@ import time
 import MySQLdb
 
 import qshot
-from qshot.sql.session import SESSION
+if qshot._POSTGRES:
+	import psycopg2
 _dbconfig = qshot.database_config()
 from .update import *
 from . import config
-
+import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
 LOG = loggers.getLogger('qshot.api.db')
@@ -112,12 +113,13 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		if not self.connection:
 			self.connection = self.connect()
 
-		# should we reuse the cursor?
-		if hasattr(self.connection, 'CURSOR'):
-			self._cursor = self.connection.CURSOR
-		else:
-			self._cursor = self.connection.cursor()
-			self.connection.CURSOR = self._cursor
+		if not qshot._POSTGRES:
+			# should we reuse the cursor?
+			if hasattr(self.connection, 'CURSOR'):
+				self._cursor = self.connection.CURSOR
+			else:
+				self._cursor = self.connection.cursor()
+				self.connection.CURSOR = self._cursor
 
 		return self._cursor
 
@@ -139,26 +141,50 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		return query
 
 _DB_TIMES_CONNECTED = 0
-def connect(dictcursor=True):
+
+def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'mysql'):
 	global _DB_TIMES_CONNECTED
 	_DB_TIMES_CONNECTED += 1
 	dbconfig = qshot.database_config()
+
 	if not dbconfig._inited:
 		dbconfig.init('api.db.connect')
-	kwargs = {
-	    'host':        dbconfig.hostname,
-	    'port':        dbconfig.port,
-	    'user':        dbconfig.user,
-	    'passwd':      dbconfig.password,
-	    'db':          dbconfig.db_name,
-	    'use_unicode': True,
-	    'charset':    'utf8'}
-	if dictcursor:
-		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
-	connection = MySQLdb.connect(**kwargs)
+	if database_type == 'mysql':
+		import MySQLdb
+		kwargs = {
+		    'host': dbconfig.hostname,
+		    'port': dbconfig.port,
+		    'user': dbconfig.user,
+		    'passwd': dbconfig.password,
+		    'db': dbconfig.db_name,
+		    'use_unicode': True,
+		    'charset': 'utf8'
+		}
 
-	return connection
+		if dictcursor:
+			kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
+
+		connection = MySQLdb.connect(**kwargs)
+		return connection
+	elif database_type == 'postgres':
+		import psycopg2
+		kwargs = {
+		    'host': dbconfig.hostname,
+		    'port': dbconfig.port,
+		    'user': dbconfig.user,
+		    'password': dbconfig.password,
+		    'dbname': dbconfig.db_name
+		}
+
+		if dictcursor:
+			kwargs['cursor_factory'] = psycopg2.extras.DictCursor
+
+		connection = psycopg2.connect(**kwargs)
+		return connection
+	else:
+		raise ValueError("Invalid database_type. Use 'mysql' or 'postgres'.")
+
 
 
 def execute_query(statement,
@@ -185,6 +211,7 @@ def execute_query(statement,
      * INSERT: Last row id
      * UPDATE: Number of rows affected
 	 """
+	import qshot
 	if use_api2 or (use_api2 is not False and config.USE_API2):
 		ARGS = {k: v for k, v in locals().copy().items() if k != 'use_api2'}
 		import qshot.api2.db
@@ -195,9 +222,11 @@ def execute_query(statement,
 	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	#if scoped_session:
 	#	qshot.RAISE_HELL('scoped_session')
-	import qshot
+	if qshot._POSTGRES:
+		statement = sqh.my2pg(statement).replace('`', '"').replace('Project', '"Project"').replace('""Project""', '"Project"')
 	if qshot.REST_NO_SQLA:
 		qshot.RAISE_HELL('rest')
+
 	def EXECUTE(cursor, x):
 		tm = time.time()
 		if _dbconfig.sqlite:
@@ -206,7 +235,10 @@ def execute_query(statement,
 			timing['execute'] = time.time() - tm
 			return resultproxy
 		else:
-			cursor = cursor or connection.cursor()
+			if qshot._POSTGRES:
+				cursor = cursor or connection.cursor(cursor_factory=psycopg2.extras.DictCursor)
+			else:
+				cursor = cursor or connection.cursor()
 			cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor
@@ -260,7 +292,7 @@ def execute_query(statement,
 		connection.commit()
 		timing['commit'] = time.time() - tm
 
-	if not _dbconfig.sqlite and connection and not existing_connection:
+	if not _dbconfig.sqlite and connection and not existing_connection and not qshot._POSTGRES:
 		tm = time.time()
 		connection.close()
 		timing['close'] = time.time() - tm
@@ -286,10 +318,19 @@ def execute_query(statement,
 		if record_class:
 			result = map2(record_class, result)
 		result = list(result)
+		if qshot._POSTGRES:
+			result = [dict(row.items()) for row in result]
+		else:
+			result = list(result)
 	elif operation == 'insert':
 		result = cursor.lastrowid
 	else:
 		result = cursor.rowcount
+
+	if qshot._POSTGRES and connection and not existing_connection:
+		tm = time.time()
+		connection.close()
+		timing['close'] = time.time() - tm
 
 	timing['time_total'] = time.time() - timing['time_total']
 	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))

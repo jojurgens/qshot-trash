@@ -16,9 +16,10 @@ from . import events as _events
 from . import helpers as sqh
 
 if qshot.TYPE_CHECKING:
-    import qshot.thumbnail
-    import sqlalchemy.orm
-    import sqlalchemy.exc
+	import qshot.thumbnail
+	import sqlalchemy.orm
+	import sqlalchemy.exc
+	from typing import Any
 
 _noevents = {'no_events': True}
 from .users_projects import User
@@ -178,8 +179,11 @@ class TaskGroup(EntityBase,
 	#_fm_number      = _column('_fm_number',       sq.Integer)         # type: int   # type: ignore
 	_nfi_category    = _column('_nfi_category',    sq.String(128))     # type: str   # type: ignore
 	_nfi_name        = _column('_nfi_name',        sq.String(128))     # type: str   # type: ignore
+
+	# FIXME: date, not datetime:
 	start_date       = _column('start_date',       sq.DateTime)        # type: dt.datetime  # type: ignore
 	end_date         = _column('end_date',         sq.DateTime)        # type: dt.datetime  # type: ignore
+
 	ended            = _column('ended',            sq.Boolean)         # type: bool  # type: ignore
 	sync_status      = _column('sync_status',      sq.String(128))     # type: str   # type: ignore
 	sync_date        = _column('sync_date',        sq.DateTime)        # type: dt.datetime  # type: ignore
@@ -209,17 +213,13 @@ class TaskGroup(EntityBase,
 	taskgroupdefault  = None                                           # type: TaskGroupDefault | None
 
 	def __repr__(self, columns=None):
-		try:
+		if self.id:
 			text = (
-			    "TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
-			    .format(**self.__dict__)
+				"TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
+				.format(**self.__dict__)
 			)
-			try:
-				text = str(text)
-			except:
-				text = text.encode(errors='replace')
-			return text
-		except:
+			return _b._encode_str(text)
+		else:
 			return super(TaskGroup, self).__repr__()
 	__str__ = __repr__
 
@@ -525,18 +525,17 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	taskgroup_id = task_id = user_id = 0
 
 	def __repr__(self, columns=None):
-		try:
+		if self.id:
 			text = "TaskWork('{name}', hours={hours}, id={id})".format(**self.__dict__)
-			if not qshot._PY3:
-				text = text.encode(errors='replace')
-			return text
-		except:
+			return _b._encode_str(text)
+		else:
 			return super(TaskWork, self).__repr__()
 
 	@sq.orm.validates('link_type') # task._metadata
 	def _validate_link_type(self, key, value):
 		return (value or '').capitalize()
 
+	_disable_tb_sync = True
 	def _add_sync_records(self, column, value):
 		if _DISABLE_TB_SYNK:
 			return

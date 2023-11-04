@@ -81,7 +81,7 @@ for _p in PAGES['standalone_pages']:
 class PageManager(QtGui.QWidget):
 	# We need to add QProject pages to both `qshot.apps.qproject.ENTITY_TYPES`
 	# and `qshot.gui.main_pages.PageManager.pages['standalone_pages']`
-	if not CONFIG.debug2.MULTI_WINDOW_SUPPORT:
+	if not qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 		pages = PAGES
 		pageSets = dict((x, []) for x in PAGES.keys())
 
@@ -105,7 +105,7 @@ class PageManager(QtGui.QWidget):
 	def __init__(self, parent, APPX):
 		super(PageManager, self).__init__(parent)
 
-		if CONFIG.debug2.MULTI_WINDOW_SUPPORT:
+		if qshot.config.experimental.MULTI_WINDOW_SUPPORT:
 			# Experimental: Make it possible to run multiple QShot windows in same sessioon
 			from copy import deepcopy
 			self.pages = deepcopy(PAGES)

@@ -11,13 +11,13 @@ import pprint
 import qshot
 import qshot.api as api
 from qshot.api import Keywords as kw
-import qshot.config as CONFIG
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 from qshot import loggers
 from . import sidebar_box2
 PRINT_CONDITIONS = False
+_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
@@ -33,6 +33,8 @@ class DateBox(sidebar_box2.Box2):
 	_filterColumn = None
 
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.DateBox')
+	def __init__(self, *args, **kwargs):
+		super(DateBox, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
 		self._log.debug('')
@@ -200,6 +202,7 @@ class DateBox(sidebar_box2.Box2):
 		self.signal_box_changed_2015.emit()
 
 	def appPrefs_boxApplyState(self, blockSignals=True):
+		_PREFSLOG.debug('appPrefs_boxApplyState')
 		prefs = self._appPrefsPassToBox.copy()
 		if prefs.pop('enabled', False):
 			qth.setValue2(self.gui.enableFilters, True)

@@ -7,8 +7,8 @@ __all__ = ['create_user', 'resolve_username']
 import qshot
 import qshot.lib.helpers as _h
 import qshot.sql.model as _m
+from qshot.core.exceptions import UniqueNameError
 User = _m.User
-from . _base import UniqueNameError
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)

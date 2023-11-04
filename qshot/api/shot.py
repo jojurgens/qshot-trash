@@ -8,11 +8,9 @@ __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versio
 
 import time
 import qshot
+import qshot.core.exceptions
 from qshot import loggers
-import qshot.config as CONFIG
 import qshot.sql.model as m
-import qshot.sql.helpers as sqh
-import qshot.config.tasks as config_tasks
 import qshot.config.naming as qname
 
 if qshot._FEED:
@@ -22,9 +20,6 @@ else:
 
 from . import _base as base
 from . import db
-
-ENTITY_TYPE = 'Shot'
-TABLE = m.Shot
 
 LOG = loggers.getLogger(__name__)
 
@@ -54,8 +49,10 @@ def create_shot(code = '',
 		assets_w_same_code = db.execute_query(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
-			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"
-			                          % (code, project.code))
+			raise qshot.core.exceptions.UniqueNameError(
+				"A Shot named '%s' already exists in project '%s'"
+				% (code, project.code)
+			)
 
 	ARGS = {}
 	columns = m.Shot.columns()

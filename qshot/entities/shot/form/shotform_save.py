@@ -22,7 +22,7 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__).debug
 
 import qshot.config as CONFIG
-RELOAD = CONFIG.debug['reload_details_scratch']
+RELOAD = CONFIG._old_debug_settings['reload_details_scratch']
 
 class SaveError(Exception):
 	pass

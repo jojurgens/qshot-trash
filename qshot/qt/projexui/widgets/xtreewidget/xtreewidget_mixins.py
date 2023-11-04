@@ -29,42 +29,10 @@ import os
 import re
 import weakref
 
-from qshot.qt.projexui._qt_hack import (QtGui, QtCore, Qt,
-                                        Signal, Slot, Property,
-                                        wrapVariant, unwrapVariant)
-##from xml.etree import ElementTree
-
-
-##from qshot.qt.projexui.projex.enum import enum
-##import qshot.qt.projexui.projex.text as projex_text
+from qshot.qt.projexui._qt_hack import QtGui, QtCore, wrapVariant, unwrapVariant
 from qshot.qt.projexui.projex.text import nativestring
-
-##from qshot.qt.projexui import resources
-
-from qshot.qt.projexui.xexporter import XExporter
-##from qshot.qt.projexui.widgets.xpopupwidget import XPopupWidget
-from qshot.qt.projexui.xpainter import XPainter
-
-##from xtreewidgetdelegate import XTreeWidgetDelegate
-##from xtreewidgetitem import XTreeWidgetItem
-##from xloaderitem import XLoaderItem
-
-##COLUMN_FILTER_EXPR = re.compile('((\w+):([\w,\*]+|"[^"]+"?))')
-##
-##ARROW_STYLESHEET = """
-##QTreeView::branch,
-##QTreeView::branch:has-siblings:!adjoins-item,
-##QTreeView::branch:has-siblings:adjoins-item {
-##    image: none;
-##}
-##QTreeView::branch:closed:has-children {
-##    image: url("%s");
-##}
-##QTreeView::branch:open:has-children {
-##    image: url("%s");
-##}
-##"""
-
+# from qshot.qt.projexui.xexporter import XExporter
+# from qshot.qt.projexui.xpainter import XPainter
 
 
 class SettersAndGettersMixin(object):
@@ -75,6 +43,7 @@ class SettersAndGettersMixin(object):
         :return     <int>
         """
         return self._defaultItemHeight
+
     def dragMultiPixmap( self ):
         """
         Returns the pixmap used to show multiple items dragged.
@@ -82,6 +51,7 @@ class SettersAndGettersMixin(object):
         :return     <QtGui.QPixmap>
         """
         return self._dragMultiPixmap
+
     def dragSinglePixmap( self ):
         """
         Returns the pixmap used to show single items dragged.

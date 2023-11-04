@@ -187,3 +187,11 @@ if __name__=='__main__':
 		projectname = project.code if project else ''
 		app, gui = qshot.gui.manage.launch(page=page, projectname=projectname)
 		qapp.exec_()
+
+
+
+
+if __name__ == '__main__':
+	from qshot.api.project import create
+	create.create_project('skdsk', playitems=[333])
+	create.create_project('skdsk', playitems=[333])

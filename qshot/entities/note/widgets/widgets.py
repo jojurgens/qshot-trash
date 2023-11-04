@@ -171,7 +171,7 @@ class ButtonMenu(QtGui.QMenu):
 			callback = lambda x, code=code: self.valueChanged(code)
 			qth.makeAction(self, name, callback, icon)
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-4456')
 
 	def refreshStepMenu(self, steps, select_step):

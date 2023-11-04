@@ -90,7 +90,7 @@ def _do_launch(parent = None,
 		return _showInNuke()
 
 	qshot.qt._patch_qt_logging()
-	#qshot.qt._patch_qsettings()
+	qshot.qt._patch_qsettings()
 
 	if not misc.test_database_connection(parent=None):
 		if splashscreen: # meaning, it's running as standalone gui - not inside a dcc

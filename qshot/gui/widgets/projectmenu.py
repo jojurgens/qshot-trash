@@ -14,10 +14,12 @@ import qshot.qt.omnibar.constants as constants
 from qshot import loggers
 from qshot.config.projects import project_departments, project_types
 
-
 LOG = loggers.getLogger(__name__)
 START_YEAR = 2023
 CURRENT_YEAR = dt.date.today().year
+
+_NEW_MAX_DAYS = 14
+_UPDATED_MAX_DAYS = 2
 
 class IconCache(qshot.sdict):
 	_shared_state = {}
@@ -39,16 +41,38 @@ class NicelySortedProjects(object):
 		self._departments_by_key = {dep['value']: dep for dep in self._departments}
 		projects_sorted = self._initialSort()
 
+
+		active, inactive, new, updated = [], [], [], []
+		for p in self.projects:
+			if p.status=='Active':
+				active.append(p)
+			else:
+				inactive.append(p)
+			if (p.created_at
+				and (dt.date.today() - p.created_at.date()).days <= _NEW_MAX_DAYS):
+				new.append(p)
+			elif (p.updated_at
+				and (dt.date.today() - p.updated_at.date()).days <= _UPDATED_MAX_DAYS):
+				updated.append(p)
+		self.new_projects = sorted(new, key=lambda x: (x.created_at), reverse=True)
+		self.updated_projects = sorted(updated, key=lambda x: (x.updated_at), reverse=True)
+
 		self.ordered = [
 			(None, projects_sorted.pop('top1')),
 			(None, None), # separator
 			(None, projects_sorted.pop('top2')),
 			(None, None), # separator
 		]
+		if self.new_projects or self.updated_projects:
+			if self.new_projects:
+				self.ordered.append(('New Projects', self.new_projects))
+			if self.updated_projects:
+				self.ordered.append(('Updated Projects', self.updated_projects))
+			self.ordered.append((None, None)) # separator
 
 		for dep in sorted(self._departments_by_key.values(), key=lambda x: x['order']):
 			depname = dep['label']#
-			if depname in ('Xtnd', 'DramaQUEENS'):
+			if depname in ('Xtnd', ):
 				xtnd_projects = projects_sorted.pop(depname)
 				active_projects   = sorted(
 					[p for p in xtnd_projects if p.status=='Active'],
@@ -77,13 +101,6 @@ class NicelySortedProjects(object):
 		self.ordered.append((None, None)) # separator
 		self.ordered.append(('Old Projects', projects_sorted.pop('Old Projects')))
 		self.ordered.append(('Test Projects', projects_sorted.pop('Test Projects')))
-
-		active, inactive = [], []
-		for p in self.projects:
-			if p.status=='Active':
-				active.append(p)
-			else:
-				inactive.append(p)
 
 		for projects, targetlist, split in (
 			(active, self.alphabetized_active, False),
@@ -200,6 +217,7 @@ class ProjectMenu(QtGui.QMenu):
 			self._addProjectActions(self, insertFirst)
 			self.addSeparator()
 
+
 		for label, projects in self.projectlist.ordered:
 			if label in ('alphabetized', 'error'):
 				continue
@@ -213,8 +231,8 @@ class ProjectMenu(QtGui.QMenu):
 				)
 				self.addMenu(subMenu)
 				subMenu.projectMenuChanged.connect(self._projectSelected)
-
 		self.addSeparator()
+
 		for label, alphabetized in (
 			('All',        self.projectlist.alphabetized_all),
 			('All Active', self.projectlist.alphabetized_active)
@@ -228,6 +246,7 @@ class ProjectMenu(QtGui.QMenu):
 				)
 				letterSubMenu.projectMenuChanged.connect(self._projectSelected)
 				bolle.addMenu(letterSubMenu)
+
 
 	def setProject(self, project, blockSignals=True, setButtonText=True):
 		if isinstance(project, dict):

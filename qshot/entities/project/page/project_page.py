@@ -166,11 +166,50 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		self._cmd_open_thing('root folder')
 
+	def showEditProject(self, mode='edit'):
+		if not self.selectedEntities():
+			self.showAppMessage('warn', '', 'Nothing Selected')
+			return
+
+		from qshot.apps.qproject.dialog import dialog_factory
+		app, dialog = dialog_factory(self.widget, mode=mode)
+
+		if mode=='edit':
+			dialog.createdProject.connect(
+				lambda prj: self.entitiesCreated([prj])
+			)
+			project = self.selectedEntities()[0]
+		elif mode=='duplicate':
+			project = self.selectedEntities()[0].copy()
+			project.update({
+				'id': None,
+				'tb': None,
+				'code': project['code'] + '_DUPLICATE',
+				'name': project['name'] + ' DUPLICATE'
+			})
+		else:
+			raise Exception('Da fok wat')
+
+		dialog.setProject(project, updateForm=True)
+		self.projectDialog = dialog
+		return dialog
+
+	def _on_hotkey_pressed(self, hotkey):
+		if hotkey == 'Ctrl+N':
+			self._command_delegator('showCreateProject', {})
+		elif hotkey == 'Ctrl+E':
+			self.showEditProject()
+		elif hotkey == 'Ctrl+O':
+			self.cmd_open_folder()
+		else:
+			super(Page, self)._on_hotkey_pressed(hotkey)
+
 	def _qtTest(self):
 		box = self.sidebar.boxes['status']
 		box.listWidget.selectByValue(1, 'Active', emitSignals=True)
 		QtGui.QApplication.processEvents()
 		self._qtTest_createButton()
+
 def pretty_number(n):
 	"""
 	Converts a number to a nicely formatted string. For example: 6874 => '6,874'."""

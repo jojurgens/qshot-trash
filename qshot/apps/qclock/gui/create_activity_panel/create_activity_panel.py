@@ -210,7 +210,7 @@ class CreateActivityApp(app_core.App):
 		else:
 			# hacky schmacky
 			values = self.window.taskList.widget._getFormWidgetValues(
-				schemaShitOnly=False
+				schemaShitOnly=False, force=True
 			)
 
 			self.create_taskgroup(**values)
@@ -248,6 +248,9 @@ class CreateActivityApp(app_core.App):
 			ended = ended,
 			billable = billable,
 		)
+		if self._parent_app:
+			# HAckBalzzz. Need to figure out a way of passingthis up to a parent
+			self._parent_app.something_happened('created_taskgroup', {'taskgroup': shitfuck})
 		return shitfuck
 	"""
 	def add_activity(self):

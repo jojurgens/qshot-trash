@@ -254,7 +254,7 @@ def load_custom_filelist(app, what):
 			ctx_files = load_filelist([ctx.entity],
 				                      filters={'step': [ctx.step]})
 			entries.extend(ctx_files)
-		except qshot.core.exceptions.FindOneError as err:
+		except qshot.exc.FindOneError:
 			qshot.report_exception()
 	if what!='Recent':
 		entries = sorted(entries, key=lambda x: x['dev_path'])

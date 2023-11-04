@@ -12,6 +12,14 @@ from . import value_widget_getters
 from . import value_widgets2
 from . import combo as combo1
 
+
+if 0:
+	# ide navigation helpers
+	from qshot.gui.form.form_widgets import FormLineEdit, DoubleSpinBox, FormComboBox, FormCompletionTextEdit # type: ignore
+	from qshot.gui.widgets.value_widgets2 import ValueWidgetBase, SmartLineEdit # type: ignore
+	ValueWidgetBase._settersAndGettersFactory
+	ValueWidgetBase._getVoodooProperties
+
 class FunkyComboBox(value_widgets2.ValueWidgetBase,
 					combo1.EntityCombo3,
 					):
@@ -55,7 +63,7 @@ class FunkyComboBox(value_widgets2.ValueWidgetBase,
 			self.setStyleSheet(form_widgets.css.comboBox)
 
 	def populate(self, displayKey='', valueKey='', firstEmpty=None):
-		values, defaultValue = self._getData()
+		values, defaultValue = self._getVoodooProperties()
 		self._values = values
 		if not values:
 			print('Failed to get values for %s' % self)

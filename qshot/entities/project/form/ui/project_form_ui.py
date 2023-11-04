@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(582, 957)
+		Form.resize(582, 994)
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
@@ -31,7 +31,7 @@ class Ui_Form(object):
 		self.scrollArea_2.setObjectName(_fromUtf8("scrollArea_2"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 576, 920))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 576, 1003))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_7 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -189,11 +189,33 @@ class Ui_Form(object):
 		self.w_campaign.setObjectName(_fromUtf8("w_campaign"))
 		self.formLayout_5.setWidget(3, QtGui.QFormLayout.FieldRole, self.w_campaign)
 
+		self.w_agency = FormLineEdit(self.box1)
+		self.w_agency.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.w_agency.setFont(font)
+		self.w_agency.setText(_fromUtf8(""))
+		self.w_agency.setObjectName(_fromUtf8("w_agency"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_agency)
+
+		self.l_department = QtGui.QLabel(self.box1)
+		self.l_department.setMinimumSize(QtCore.QSize(68, 24))
+		self.l_department.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.l_department.setObjectName(_fromUtf8("l_department"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.l_department)
+
+		self.w_department = DepartmentCombo(self.box1)
+		self.w_department.setMinimumSize(QtCore.QSize(0, 25))
+		self.w_department.setEditable(False)
+		self.w_department.setObjectName(_fromUtf8("w_department"))
+		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_department)
+
 		self.l_year = QtGui.QLabel(self.box1)
 		self.l_year.setMinimumSize(QtCore.QSize(68, 0))
 		self.l_year.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.l_year.setObjectName(_fromUtf8("l_year"))
-		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.l_year)
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.LabelRole, self.l_year)
 
 		self.w_year = FormComboBox(self.box1)
 		self.w_year.setMinimumSize(QtCore.QSize(0, 25))
@@ -211,19 +233,13 @@ class Ui_Form(object):
 		self.w_year.addItem(_fromUtf8(""))
 		self.w_year.addItem(_fromUtf8(""))
 		self.w_year.addItem(_fromUtf8(""))
-		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_year)
+		self.formLayout_5.setWidget(6, QtGui.QFormLayout.FieldRole, self.w_year)
 
-		self.w_department = DepartmentCombo(self.box1)
-		self.w_department.setMinimumSize(QtCore.QSize(0, 25))
-		self.w_department.setEditable(False)
-		self.w_department.setObjectName(_fromUtf8("w_department"))
-		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_department)
-
-		self.l_department = QtGui.QLabel(self.box1)
-		self.l_department.setMinimumSize(QtCore.QSize(68, 24))
-		self.l_department.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
-		self.l_department.setObjectName(_fromUtf8("l_department"))
-		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.l_department)
+		self.agencyLabel = QtGui.QLabel(self.box1)
+		self.agencyLabel.setMinimumSize(QtCore.QSize(68, 0))
+		self.agencyLabel.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.agencyLabel.setObjectName(_fromUtf8("agencyLabel"))
+		self.formLayout_5.setWidget(4, QtGui.QFormLayout.LabelRole, self.agencyLabel)
 		self.verticalLayout_2.addLayout(self.formLayout_5)
 
 		self.formLayout_3 = QtGui.QFormLayout()
@@ -324,8 +340,12 @@ class Ui_Form(object):
 
 		self.thumbnailButton = ThumbnailButton(self.box1)
 		self.thumbnailButton.setMaximumSize(QtCore.QSize(290, 163))
+
+		font = QtGui.QFont()
+		font.setPointSize(8)
+		self.thumbnailButton.setFont(font)
 		self.thumbnailButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbnailButton.setText(_fromUtf8(""))
+		self.thumbnailButton.setStyleSheet(_fromUtf8("color:grey"))
 
 		icon8 = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage2/placeholders/IndianHeadTestPattern16x9.png"))
@@ -339,6 +359,25 @@ class Ui_Form(object):
 		self.verticalLayout_4.addItem(spacerItem1)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_4)
 		self.verticalLayout_8.addWidget(self.box1)
+
+		self.groupBox_2 = QtGui.QGroupBox(self.tab)
+		self.groupBox_2.setObjectName(_fromUtf8("groupBox_2"))
+
+		self.verticalLayout_10 = QtGui.QVBoxLayout(self.groupBox_2)
+		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
+
+		self.label_3 = QtGui.QLabel(self.groupBox_2)
+
+		font = QtGui.QFont()
+		font.setPointSize(9)
+		self.label_3.setFont(font)
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+		self.verticalLayout_10.addWidget(self.label_3)
+
+		self.plainTextEdit_3 = QtGui.QPlainTextEdit(self.groupBox_2)
+		self.plainTextEdit_3.setObjectName(_fromUtf8("plainTextEdit_3"))
+		self.verticalLayout_10.addWidget(self.plainTextEdit_3)
+		self.verticalLayout_8.addWidget(self.groupBox_2)
 
 		self.groupBox_5 = QtGui.QGroupBox(self.tab)
 
@@ -793,12 +832,13 @@ class Ui_Form(object):
 		self.w_code.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.l_product.setText(_translate("Form", "Brand", None))
 		self.l_campaign.setText(_translate("Form", "Campaign", None))
+		self.l_department.setText(_translate("Form", "Department", None))
 		self.l_year.setText(_translate("Form", "Year", None))
 		self.w_year.setItemText(1, _translate("Form", "2023", None))
 		self.w_year.setItemText(2, _translate("Form", "2022", None))
 		self.w_year.setItemText(3, _translate("Form", "2021", None))
 		self.w_year.setItemText(4, _translate("Form", "2020", None))
-		self.l_department.setText(_translate("Form", "Department", None))
+		self.agencyLabel.setText(_translate("Form", "Agency", None))
 		self.l_status.setText(_translate("Form", "Status", None))
 		self.l_project_type.setText(_translate("Form", "Project Type", None))
 		self.l_techniqueLabel.setText(_translate("Form", "Technique", None))
@@ -811,6 +851,9 @@ class Ui_Form(object):
 		self.w_status.setItemText(7, _translate("Form", "Archive", None))
 		self.w_status.setItemText(8, _translate("Form", "Test", None))
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))
+		self.thumbnailButton.setText(_translate("Form", "Drop thumbnail here", None))
+		self.groupBox_2.setTitle(_translate("Form", "Info", None))
+		self.label_3.setText(_translate("Form", "Description", None))
 		self.groupBox_5.setTitle(_translate("Form", "Paths", None))
 		self.rootFolderLabel_7.setWhatsThis(_translate("Form", "single_entity_save", None))
 		self.rootFolderLabel_7.setText(_translate("Form", "ProjectDir", None))

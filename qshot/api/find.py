@@ -8,8 +8,9 @@ import datetime as _dt
 import warnings
 from qshot.sql import SQA_2
 from qshot.sql._sqlalchemy_imports import BinaryExpression
-from qshot.core.exceptions import (ArgumentError, FilterError, FindOneError,
-                                   QueryError, QueryRefactorError)
+from qshot.core.exceptions import (
+	ArgumentError, FilterError, FindOneError, QueryRefactorError
+)
 
 import qshot as _qshot
 from qshot import loggers as _loggers

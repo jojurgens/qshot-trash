@@ -455,9 +455,11 @@ class ProjectCache(object):
 
 			if code not in cls.projects:
 				result = cls._execute_query(
-				                  "SELECT %s FROM Project WHERE code='%s'"\
-				                  % (', '.join(cls._columns), code),
-				                  query_name = 'q::ProjectCache.get')
+					"SELECT %s FROM Project WHERE code='%s'" % (
+						', '.join(cls._columns), code
+						),
+					query_name = 'q::ProjectCache.get'
+				)
 				if result:
 					cls._do_things(result)
 				elif default is not cls._memo:
@@ -515,6 +517,7 @@ class ProjectCache(object):
 		return cls._active_projects_with_tasks
 
 	def _get_more_projects_hack(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_more_projects_hack')
 		if not self._more_projects_hack or refresh:
 			query =  ("SELECT {columns},year FROM Project"
 					  " WHERE properties LIKE '%show_in_old_projects_menu%'"
@@ -527,6 +530,7 @@ class ProjectCache(object):
 		return self._more_projects_hack
 
 	def _get_projects_from_lastyear(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_projects_from_lastyear')
 		if not self._more_projects_from_lastyear or refresh:
 			query =  ("SELECT {columns} FROM Project"
 					  " WHERE year>{year} AND status!='active'"
@@ -538,6 +542,7 @@ class ProjectCache(object):
 		return self._more_projects_from_lastyear
 
 	def _get_testprojects(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_testprojects')
 		if not self._testprojects or refresh:
 			query = ("SELECT {} FROM Project WHERE properties LIKE '%test_project%' "
 			         "AND retired!=1  ORDER BY name ") \
@@ -549,6 +554,7 @@ class ProjectCache(object):
 		return self._testprojects
 
 	def _get_first_projects(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache._get_first_projects')
 		if not self._show_first or refresh:
 			query = "SELECT code FROM Project WHERE properties LIKE '%show_first_in_projectmenu%' AND retired!=1"
 			self.__class__._show_first = [x['code'] for x in db.execute_query(query)]
@@ -572,6 +578,7 @@ class ProjectCache(object):
 		return self.__dict__[key]
 
 	def count_users(self, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache.count_users')
 		if not self._count_users:
 			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
 			                             'FROM `x_project_user` GROUP BY Project_id'),

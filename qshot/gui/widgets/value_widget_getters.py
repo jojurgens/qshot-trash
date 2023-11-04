@@ -8,11 +8,11 @@ def years():
 	#   qshot.config.projects.years()
 	#   qshot.gui.widgets.value_widget_getters.years()
 	this_year = dt.datetime.now().year
-	years = range2(this_year - 10, this_year + 1)
+	years = range2(this_year - 10, this_year + 2)
 	years.reverse()
 	return {
 		'values': list(map(str, years)),
-		'default': 1
+		'default': this_year
 	}
 
 def project_statuses():

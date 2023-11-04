@@ -40,7 +40,7 @@ class SideBarGui(_SideBarGui_base):
 		self.setFrameShape(QtGui.QFrame.NoFrame)
 		self.mainLayout = QtGui.QVBoxLayout(self)
 
-		if CONFIG.debug['show_layout_labels']:
+		if CONFIG._old_debug_settings['show_layout_labels']:
 			self.mainLayout.insertWidget(0, QtGui.QLabel('SideBar.mainLayout'))
 
 		self.mainLayout.setSpacing(0)
@@ -427,7 +427,7 @@ class SideBar(object):
 
 	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		_PREFSLOG.nag('Save settings on %s' % self.objectName())
+		_PREFSLOG.info('Save settings on %s' % self.objectName())
 
 		box_order = []
 		for i in range2(self.gui.accordion_widget.widget().layout().count()-1):
@@ -450,11 +450,14 @@ class SideBar(object):
 		save[c.sidebar_boxes] = {}
 		for name, box in self.gui.boxes.items():
 			if hasattr(box, 'getBoxSettings'):
-				state = box.getBoxSettings(updateBoxPrefs=True) ## print(name, box.getBoxSettings())
+				state = box.getBoxSettings(updateBoxPrefs=True)
 			elif hasattr(box, 'saveBoxSettings'):
 				state = box.saveBoxSettings(caller='appPrefs_sidebarGetState')
 			else:
 				state = None
+			if not state:
+				_PREFSLOG.warn('Failed to get state on %s box (%s)' % (name, box))
+
 			save[c.sidebar_boxes][name] = state
 		if len(self.gui.boxes) != len(save[c.sidebar_boxes]):
 			_PREFSLOG.warning('Not all boxes saved')

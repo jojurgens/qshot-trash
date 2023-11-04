@@ -4,6 +4,7 @@ import time
 from random import randint
 
 import qshot
+import qshot.core.exceptions
 from qshot import loggers
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -43,7 +44,7 @@ def create_sequence(code        = '',
 			% (code, project.id)
 		)
 		if assets_w_same_code:
-			raise base.UniqueNameError(
+			raise qshot.core.exceptions.UniqueNameError(
 				"A Sequence named '%s' already exists on project '%s'"
 				% (code, project.code)
 			)

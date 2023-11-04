@@ -6,10 +6,10 @@ from sqlalchemy import (
 	not_, or_, and_, __version__, func
 ) # type: ignore
 
-if sqlalchemy.__version__.startswith('0'):
-	from sqlalchemy.dialects.mysql import LONGTEXT as JSON
-else:
+try:
 	from sqlalchemy import JSON
+except:
+	from sqlalchemy.dialects.mysql import LONGTEXT as JSON
 
 from sqlalchemy.dialects.mysql import VARCHAR
 import sqlalchemy.orm as orm
