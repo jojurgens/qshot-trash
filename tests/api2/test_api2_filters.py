@@ -8,15 +8,27 @@ sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap
 _bootstrap.unittesting_bootstrap()
 _setup_testdata.create_current_user()
-import test_api2_query
+
+if 'api2' in __file__:
+	import test_api2_query as test_api_query
+else:
+	import test_api_query
+
 sys.path.pop(0)
 
 import qshot
-import qshot.api2 as api
 import qshot.sql.model as m
-from qshot.api2._base import Operators as op
-from qshot.lib.qdebug.helpers import assert_raises, run_test
-import qshot.api2.query_condition
+from qshot.lib.qdebug.helpers import run_test
+
+if 'api2' in __file__:
+	import qshot.api2 as api
+	from qshot.api2._base import Operators as op
+	import qshot.api2.query_condition as query_condition
+else:
+	import qshot.api as api
+	from qshot.api._base import Operators as op
+	import qshot.api.query_condition as query_condition
+
 
 def _very_simple_project():
 	S = m.Shot
@@ -113,9 +125,9 @@ class Test_api_filters(unittest.TestCase):
 		self._do_test_is_isnot(include_null=True)
 
 	def test_is_isnot__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		self._do_test_is_isnot(include_null=False)
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def test_number_columns(self):
 		assert get_querystr('Shot', [['rotate', op.IS, 90]])\
@@ -143,9 +155,9 @@ class Test_api_filters(unittest.TestCase):
 		    "Shot.rotate IS NOT NULL AND *Shot.rotate NOT IN (0, 1, 90)*"
 		)
 
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		assert get_querystr('Shot', [['rotate', op.IS_NOT, 90]]) == "Shot.rotate != 90"
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def _do_test_smaller_larger(self, include_null):
 		assert get_querystr('Shot', [['rotate', op.IS, 90]])\
@@ -201,9 +213,9 @@ class Test_api_filters(unittest.TestCase):
 		self._do_test_smaller_larger(True)
 
 	def test_smaller_larger__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		self._do_test_smaller_larger(False)
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def test_between(self):
 		assert get_querystr('Shot', [['rotate', 'between', (66, 666)]])\
@@ -212,14 +224,14 @@ class Test_api_filters(unittest.TestCase):
 		    == "(Shot.rotate IS NULL OR Shot.rotate < 66 OR Shot.rotate > 666)"
 
 	def test_between__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 
 		assert get_querystr('Shot', [['rotate', 'between', (66, 666)]])\
 		    == "Shot.rotate >= 66 AND Shot.rotate <= 666"
 		assert get_querystr('Shot', [['rotate', 'not_between', (66, 666)]])\
 		    == "(Shot.rotate < 66 OR Shot.rotate > 666)"
 
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 
 class Test_api_filters__like(unittest.TestCase):
@@ -257,8 +269,8 @@ class Test_api_filters__like(unittest.TestCase):
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'b', 'x', 'y']
 
 	def test_like2(self):
-		# Fairly duplicate test moved from test_api2_query
-		project = test_api2_query._make_funky_project()
+		# Fairly duplicate test moved from test_api_query
+		project = test_api_query._make_funky_project()
 
 		prj = project.id #['project_id', 'is', self.project.id]
 		q = api._fnd('Shot', ['code', op.STARTSWITH, 'a'], project=prj)
@@ -500,12 +512,12 @@ class Test_api_filters__empty_values(unittest.TestCase):
 		self._do_test_is_isnot(include_null=True)
 
 	def test_is_isnot__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		self._do_test_is_isnot(include_null=False)
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def test_number_columns(self):
-		qshot.api2.query_condition.make_is_isnot_expr
+		query_condition.make_is_isnot_expr
 		assert get_querystr('Shot', [['rotate', op.IS, 90]])\
 		    == "Shot.rotate = 90"
 		assert get_querystr('Shot', [['rotate', op.IS_NOT, 90]])\
@@ -535,9 +547,9 @@ class Test_api_filters__empty_values(unittest.TestCase):
 			),
 		)
 
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		assert get_querystr('Shot', [['rotate', op.IS_NOT, 90]]) == "Shot.rotate != 90"
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def _do_test_smaller_larger(self, include_null):
 		assert get_querystr('Shot', [['rotate', op.IS, 90]])\
@@ -589,9 +601,9 @@ class Test_api_filters__empty_values(unittest.TestCase):
 		self._do_test_smaller_larger(True)
 
 	def test_smaller_larger__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 		self._do_test_smaller_larger(False)
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def test_between(self):
 		assert get_querystr('Shot', [['rotate', 'between', (66, 666)]])\
@@ -600,14 +612,14 @@ class Test_api_filters__empty_values(unittest.TestCase):
 		    == "(Shot.rotate IS NULL OR Shot.rotate < 66 OR Shot.rotate > 666)"
 
 	def test_between__exclude_null(self):
-		qshot.api2.query_condition.INCLUDE_NULL = False
+		query_condition.INCLUDE_NULL = False
 
 		assert get_querystr('Shot', [['rotate', 'between', (66, 666)]])\
 		    == "Shot.rotate >= 66 AND Shot.rotate <= 666"
 		assert get_querystr('Shot', [['rotate', 'not_between', (66, 666)]])\
 		    == "(Shot.rotate < 66 OR Shot.rotate > 666)"
 
-		qshot.api2.query_condition.INCLUDE_NULL = True
+		query_condition.INCLUDE_NULL = True
 
 	def test_empty_value__text_columns(self): # moved in filters branch?
 		assert get_querystr('Shot', [['code', 'is', ['foo', 'bar']]])\
@@ -720,8 +732,8 @@ class Test_api_filters__like(unittest.TestCase):
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'b', 'x', 'y']
 
 	def test_like2(self):
-		# Fairly duplicate test moved from test_api2_query
-		project = test_api2_query._make_funky_project()
+		# Fairly duplicate test moved from test_api_query
+		project = test_api_query._make_funky_project()
 
 		prj = project.id #['project_id', 'is', self.project.id]
 		q = api.find('Shot', ['code', op.STARTSWITH, 'a'], project=prj)

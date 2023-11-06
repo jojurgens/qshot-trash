@@ -5,16 +5,18 @@ import os, sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
 _setup_testdata.create_current_user()
 sys.path.pop(0)
 
 from qshot.qsix import long
 import qshot.sql.model as m
-from qshot import api2 as api
 from qshot.lib.qdebug.helpers import assert_raises, run_test
-
+if 'api2' in __file__:
+	from qshot import api2 as api
+else:
+	from qshot import api
 
 
 class test_Api_Update(unittest.TestCase):

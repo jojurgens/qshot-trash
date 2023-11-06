@@ -2,12 +2,10 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import map2
 __all__ = ['Config2']
 
-import os, time
+import os
 import _qshot_bootstrap
 import qshot
 import qshot.sql.model as m
-import qshot.config as CONFIG
-from . import _base as api_base
 
 USE_API2 = _qshot_bootstrap.simple_argparse().get('api2', False) # type: bool
 
@@ -38,7 +36,6 @@ class Config(object):
 	def add(self, code, value, datatype='str', category='', project=None):
 		args = locals().copy()
 		del(args['self'])
-		import qshot.sql.model as m
 		conf = m.Config(**args)
 		conf.add_to_session()
 		conf.commit()

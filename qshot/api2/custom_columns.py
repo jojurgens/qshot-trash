@@ -77,6 +77,8 @@ class ColumnSchemaCache(object):
 			#	or not isinstance(project, cache.CachedEntity)
 			#	):
 			#	# Get the project cache if not already a CachedEntity object
+			if project=='NO_PROJECT':
+				return {}
 			project = cache.ProjectCache.get(project)
 			key = (project['code'], link_type)
 

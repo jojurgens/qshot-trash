@@ -18,6 +18,8 @@ def unittesting_bootstrap(username='unittest-user', sqlite=True):
 		sys.path.insert(2, root)
 
 	import _qshot_bootstrap
+	_qshot_bootstrap.global_argparse()
+##	import qshot.config.debug2
 	_qshot_bootstrap.setup_test_environment(sqlite=sqlite)
 
 	import qshot.sql.events as e

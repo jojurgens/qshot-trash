@@ -19,6 +19,7 @@ import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 from . import custom_columns
+from . import config
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -47,6 +48,7 @@ def _update_entities(entity_type,
                      declarative = True,
                      events = None,
                      callback = None,
+                     use_api2 = False,
                      **secret_debug_arguments):
 	"""
     Makes database updates to any number of entities of the same type.
@@ -72,6 +74,15 @@ def _update_entities(entity_type,
             commit_for_real = True
 		)
 	"""
+	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
+		api2_strip_args = (
+			'commit_for_real', 'use_api2', 'batch_update_activity'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		#ARGS['map_entity'] = False
+		from qshot.api2.update import _update_entities
+		return _update_entities(**ARGS)
+
 	# Currenty we ONLY use ``batch_update()``, which can update entities of different
 	# types in one go, rather than requiring entity type to be specified, as
 	# this one does. These two functions will eventually be merged.
@@ -158,6 +169,7 @@ def batch_update(changes,
                  declarative = True,
                  events = None,
                  callback = None,
+                 use_api2 = False,
                  **secret_debug_arguments):
 	"""
 	``changes`` is list of dicts containing the updates to be made. For example: ::
@@ -179,6 +191,13 @@ def batch_update(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
+	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
+		api2_strip_args = (
+			'commit_for_real', 'use_api2', 'batch_update_activity', 'swallow'
+		)
+		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
+		from qshot.api2.update import _api2_batch_update
+		return _api2_batch_update(**ARGS)
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
@@ -343,6 +362,7 @@ def _update_declarative(entity_type, changes, events=True, commit=True, precommi
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 
+
 	# Todo: Maybe merge this with set_value()
 	LOG.info(u'Update %s: ' % changes)
 
@@ -505,6 +525,11 @@ def set_column_value(entity_type, # type: str
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+	if config.USE_API2 and 'api2' not in __file__:
+		ARGS = {k: v for k, v in locals().copy().items() if k != 'swallow'}
+		from qshot.api2.update import _api2_set_column_value
+		return _api2_set_column_value(**ARGS)
+
 	if swallow:
 		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))

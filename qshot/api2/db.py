@@ -8,13 +8,11 @@ import time
 import MySQLdb
 
 import qshot
-if qshot._POSTGRES:
-	import psycopg2
 _dbconfig = qshot.database_config()
-from .update import *
 import qshot.sql.helpers as sqh
 import qshot.core._timing as _timing
 from qshot import loggers
+from .update import *
 LOG = loggers.getLogger('qshot.api.db')
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
@@ -54,7 +52,6 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 	             _timing = None,
 	             auto_close = True):
 		if connection:
-			import MySQLdb.connections
 			if not isinstance(session, MySQLdb.connections.Connection):
 				raise TypeError('connection must be instance of MySQLdb.connections.Connection')
 
@@ -141,7 +138,6 @@ def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'm
 		dbconfig.init('api.db.connect')
 
 	if database_type == 'mysql':
-		import MySQLdb
 		kwargs = {
 		    'host': dbconfig.hostname,
 		    'port': dbconfig.port,
@@ -158,7 +154,7 @@ def connect(dictcursor=True, database_type='postgres' if qshot._POSTGRES else 'm
 		connection = MySQLdb.connect(**kwargs)
 		return connection
 	elif database_type == 'postgres':
-		import psycopg2
+		import psycopg2 # type: ignore
 		kwargs = {
 		    'host': dbconfig.hostname,
 		    'port': dbconfig.port,

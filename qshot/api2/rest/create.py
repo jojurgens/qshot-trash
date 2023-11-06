@@ -4,7 +4,7 @@ import qshot
 import qshot.api
 from qshot.core import exceptions as exc
 from qshot.qsix import reload
-from qshot.sql.model import TABLES
+from qshot.sql.model import TABLES, EntityBase
 from .. import create as api_create
 from .. import validators
 from . import util
@@ -30,9 +30,9 @@ def create(args):
 
     try:
         # Do it!
-        entity = api_create._create_entity(entity_type,
-                                           debug = debug,
-                                           **data2)
+        entity = api_create._create_entity(
+            entity_type, debug=debug, **data2
+        ) # type: EntityBase
     except (
         exc.SchemaError,
         exc.ArgumentError,
@@ -54,11 +54,12 @@ def create(args):
 
     # Construct return data
     # Extract json-safe data from SqlAlchemy record
-    entity_data = entity.extract()
+    entity_data = entity.serialize()
     for c in entity.columns(relationships=True, columns=False):
         if c in entity_data:
-            entity_data[c] = qshot._entity_hash(entity_data[c],
-                                                include_projectname=False)
+            entity_data[c] = qshot._entity_hash(
+                entity_data[c], include_projectname=False
+            )
 
     if 'project' in entity_data:
         entity_data['project'] = qshot._entity_hash(entity_data)

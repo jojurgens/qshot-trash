@@ -6,7 +6,7 @@ from __future__ import print_function
 import os, sys, warnings, unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
 _setup_testdata.create_current_user()
 sys.path.pop(0)
@@ -16,10 +16,13 @@ import qshot.sql
 import qshot.sql.config
 import qshot.sql.base as base
 import qshot.sql.model as m
-import qshot.api2 as api
-import qshot.api2.task as api_task
-import qshot.api2.note as api_note
 from qshot.lib.qdebug.helpers import assert_raises, run_test
+if 'api2' in __file__:
+	import qshot.api2 as api
+	import qshot.api2.note as api_note
+else:
+	import qshot.api as api
+	from qshot.api import note as api_note
 
 
 THUMBNAIL = """{'thumbnail_source_filesize': 69.29, 'thumbnail_sizes': [(320, 320)], 'thumbnail_fit': 'square',

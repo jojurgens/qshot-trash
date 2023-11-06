@@ -5,6 +5,7 @@ from qshot.qsix import reload
 
 if __name__=='__main__':
     from qshot.api import rest # <- this file
+
     fekk = rest.find({
         "add_custom_columns": True,
         "filters": [["year", "larger_or_equal", 2022]],
@@ -123,4 +124,21 @@ def get_csv(project, entity_type):
     from qshot.apps.export_data import export_entitylist
     reload(export_entitylist)
     text = export_entitylist.export_assets(project, entity_type)
+    return text
+
+def get_csv(project, entity_type):
+    from qshot.apps.export_data import export_entitylist
+    reload(export_entitylist)
+    text = export_entitylist.export_assets(project, entity_type)
+    return text
+
+def entity_dump(project, entity_type):
+    from qshot.apps.export_data import export_entitylist
+    reload(export_entitylist)
+    text = export_entitylist.export_assets(project, entity_type.capitalize())
+    result = {
+        'data': exporter.serialize(),
+            'fetched': exporter._datetime,
+                'timing': exporter._timing
+    }
     return text

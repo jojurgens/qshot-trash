@@ -12,11 +12,11 @@ from . import db
 # Still thinking about this, so it's pretty rough and not production ready
 
 
-# here are mosto te conig modules spread out trough qshot:
 if 0:
-	from qshot.api2.config import Config2
-	from qshot.api2.project import ProjectConfig # Uses old db Config table
-	from qshot.api2.project import ProjectProperties # Just parses text column in Project table
+	# Here are most of the config modules spread out trough qshot:
+	from qshot.api.config import Config2
+	from qshot.api.project import ProjectConfig # Uses old db Config table
+	from qshot.api.project import ProjectProperties # Just parses text column in Project table
 	import qshot.config.dbconfig
 	import qshot.config.projects
 

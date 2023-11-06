@@ -4,7 +4,10 @@ from qshot.lib.helpers import str_safe
 from qshot.sql.model import User, Software, SoftwareAssignment
 
 if __name__=='__main__':
-	from qshot.api import computer as this
+	if 'api2' in __file__:
+		import qshot.api2.computer as this
+	else:
+		import qshot.api.computer as this
 	this._maintenance()
 	#users = User.find(User.login.in_([
 	#	'raymond.kreppene', 'didrik.sorensen', 'Kristian.karijord'
@@ -24,14 +27,14 @@ from .rest import util as rest_util
 
 
 def _maintenance():
-	from qshot.sql.model import Computer, User
+	from qshot.sql.model import Computer
 	pooters = Computer.find(joined_load=['user'])
 	for poot in pooters:
 		print(poot, poot.user, poot.last_login)
 
 
 def get_computers(user_id):
-	from qshot.sql.model import Computer, User
+	from qshot.sql.model import Computer
 	pooters = Computer.find(joined_load=['user'])
 	result = []
 	for poot in pooters:
@@ -62,7 +65,7 @@ def get_computers(user_id):
 def assign_user_software(user_id, software_ids, active, rest=False):
 	if isinstance(software_ids, (int, tuple)):
 		software_ids = [software_ids]
-	softwares = Software.find(Software.id==software_id)
+	softwares = Software.find(Software.id.in_(software_ids))
 	user = User.find_one(User.id==user_id)
 
 	assignments = []
@@ -94,4 +97,5 @@ def assign_user_software(user_id, software_ids, active, rest=False):
 			)
 			assignment.add_to_session(commit=True)
 			print(u'Created %s' % assignment)
-	return assignment
+		assignments.append(assignment)
+	return assignments
