@@ -78,6 +78,11 @@ def find__check_map_entity(map_entity, entity_type, query_name): # 2019
 
 def find__ugly_debug(**kwargs): # 3.5filters
 	# Enable this when debugging gui:
+	gui_query = kwargs.pop('gui_query', None)
+	if not gui_query and getattr(qshot, '_RUNNING_GUI', None):
+		if kwargs['map_entity'] not in (False, qshot.constants.DONT_MAP_ENTITY):
+			qshot.RAISE_HELL('should have been gui query')
+
 	# Deprecating a whole lot of arguments to this function. Just need to wait a while
 	for x in ('asset', 'shot', 'sequences',
 	          'retired', 'linked','column_names'):

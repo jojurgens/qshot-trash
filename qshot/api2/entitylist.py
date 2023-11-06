@@ -1,7 +1,4 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring
-
-from qshot.qsix import basestring
 from qshot.qsix import map2
 
 """Most of the fetch methods are deprecated and will be removed soon"""
@@ -11,7 +8,6 @@ import time
 import qshot
 import qshot.thumbnail
 import qshot.config.tasks as config_tasks
-import qshot.entities.version.model as vmodel
 from .entitylist_base import EntityList, Entity
 from qshot.sql.helpers import json_decode
 from . import find as _find
@@ -25,8 +21,8 @@ RELX = qshot.RELX # backwards compatibility stupidity
 class ProjectEntity(_entities.ProjectEntity):
 	def __init__(self, data):
 		super(ProjectEntity, self).__init__(data)
-		from . import project as api_project
-		self.project_properties = api_project.ProjectProperties(data['properties'])
+		from .project import ProjectProperties
+		self.project_properties = ProjectProperties(data['properties'])
 
 	def get_steps(self, entity_type, playable_only=False):
 		"""
@@ -42,7 +38,6 @@ class ProjectEntity(_entities.ProjectEntity):
 		"""
 		if playable_only and entity_type == 'Asset':
 			raise qshot.exc.ArgumentError('Asset steps have no playable setting')
-		import qshot.config.tasks as config_tasks
 		return config_tasks.STEPS3.get(entity_type, self.code, playable_only)
 
 
@@ -256,10 +251,6 @@ class RenderjobEntity(_entities.RenderjobEntity):
 					row['path_movie_resolved'] = row['path_movie_resolved'] % 'mov'
 		return data
 
-
-
-#import qshot.entities.version.model as _vmodel
-import qshot.filesys.version_path as _vpath
 
 class VersionEntity(_entities.VersionEntity):
 

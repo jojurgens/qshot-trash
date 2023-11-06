@@ -17,7 +17,7 @@ if 0:
     from qshot.sql.model import EntityBase
 
 def update(changes):
-    # type: (list)
+    # type: (list) -> dict
     """
     Update the specified entities with the supplied data.
 

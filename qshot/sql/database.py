@@ -286,18 +286,17 @@ def database_version_warnings(override=''):
 				'\nData is only held in memory while Qshot is running and'
 				' will not be saved when Qshot quits.'
 			)
-		#QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 		return 'warn', 'Demo Warning', msg
 
 	elif override or dbconfig.test_db:
-		msg = (
-			'QShot is running with a test database. Changes will not be'
-			' visible in standard Qshot, so go crazy and break things!'
-			'\n\nAny data in the test database may be restored to default at any moment,'
-			' and can NOT be exported to normal QShot, so this is for testing only.'
-		)
-		#QtGui.QMessageBox.warning(parent, 'Testy Database Warning', msg)
-		return 'Testy Database Warning', msg
+		if 'dev' not in __file__.lower():
+			msg = (
+				'QShot is running with a test database. Changes will not be'
+				' visible in standard Qshot, so go crazy and break things!'
+				'\n\nAny data in the test database may be restored to default at any moment,'
+				' and can NOT be exported to normal QShot, so this is for testing only.'
+			)
+			return 'Testy Database Warning', msg
 	else:
 		from qshot.sql.helpers import _sq_exe
 		database_name = _sq_exe("SELECT text FROM Stuff WHERE code='qshot.database_name'")

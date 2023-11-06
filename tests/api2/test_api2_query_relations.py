@@ -2,20 +2,30 @@
 from __future__ import print_function as _print_function
 import os, sys, time
 import unittest
+from unittest.mock import patch, Mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
-#_setup_testdata.create_current_user()
 sys.path.pop(0)
 
 import qshot.constants as c
-import qshot.api2 as api
 import qshot.sql.session
 import qshot.sql.model as m
-from qshot.api2.query import QuerySet
-from qshot.api2 import query_custom
-import qshot.api2.query_custom as query_custom
+
+if 'api2' in __file__:
+	import qshot.api2 as api
+	from qshot.api2.query import QuerySet
+	from qshot.api2 import query_custom
+	from qshot.api2 import query_condition
+	api_name = 'qshot.api2'
+else:
+	import qshot.api as api
+	from qshot.api.query import QuerySet
+	from qshot.api import query_custom
+	from qshot.api import query_condition
+	api_name = 'qshot.api'
+
 
 class _base(unittest.TestCase):
 
@@ -376,13 +386,13 @@ class TestOneToMany(unittest.TestCase):
 		##assert len(query.all()) == 0
 		##ballz = qshot.sql.helpers.print_query(query)
 
-		query1 = qshot.api2.find(
+		query1 = api.find(
 		    'Project', self._condition([['type', 'is', 'Set']]) # case sensitive in SqLite!
 			)
 		assert [prj.code for prj in query1.execute()] == ['p2', 'p3']
 
 		# multiple clauses, ALL/AND
-		query2 = qshot.api2.find(
+		query2 = api.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Set'],
@@ -392,7 +402,7 @@ class TestOneToMany(unittest.TestCase):
 		assert [prj.code for prj in query2.execute()]== ['p2']
 
 		# multiple clauses, ANY/OR
-		query3 = qshot.api2.find(
+		query3 = api.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Prop'],
@@ -410,10 +420,8 @@ class TestOneToMany(unittest.TestCase):
 		_setup_testdata.start_session(create_stuff=False)
 
 	def test_do_relational(self):
-		from qshot.api2.query_condition import _do_relational
-
 		# call condition functions directly
-		expression, instr_attr = _do_relational(
+		expression, instr_attr = query_condition._do_relational(
 		    m.Project, self._condition()['conditions'][0]
 		)
 		assert (
@@ -423,10 +431,8 @@ class TestOneToMany(unittest.TestCase):
 
 	def test_do_condition(self):
 		# the required  joins are added to a
-		from qshot.api2.query_condition import do_condition
-
 		joins = []
-		expression = do_condition(m.Project, self._condition(), joins)
+		expression = query_condition.do_condition(m.Project, self._condition(), joins)
 		assert (
 			expression.left.table.name, expression.left.name, expression.right.value
 			) == ('Asset', 'type', 'Set')
@@ -470,11 +476,11 @@ class TestOneToMany(unittest.TestCase):
 		    ],
 		    'operator': 'all',
 		}
-		query2 = qshot.api2.find('Project', conditions.copy())
+		query2 = api.find('Project', conditions.copy())
 		assert [prj.code for prj in query2.execute()]== ['p2', 'p3']
 
 		conditions['conditions'][1]['conditions'].append(['tagstr', 'is', 'poof'])
-		query3 = qshot.api2.find('Project', conditions.copy())
+		query3 = api.find('Project', conditions.copy())
 		assert [prj.code for prj in query3.execute()]== ['p3']
 
 		# Filters ought to look something like this:
@@ -491,9 +497,6 @@ class TestOneToMany(unittest.TestCase):
 
 
 
-from unittest.mock import patch, Mock
-import qshot.api2.query_condition
-
 class TestMockRelationships(unittest.TestCase):
 	"""Lazy ass ChatGPT tests"""
 
@@ -505,14 +508,14 @@ class TestMockRelationships(unittest.TestCase):
 		    'join_path': 'assets.Asset',
 		    'operator': 'all'
 		}
-		self.patcher_m = patch('qshot.api2.query_condition.m')
+		self.patcher_m = patch(api_name + '.query_condition.m')
 		self.mock_m = self.patcher_m.start()
 		self.mock_m.TABLES = {'Asset': Mock()}
 
-		self.patcher_log = patch('qshot.api2.query_condition.LOG')
+		self.patcher_log = patch(api_name + '.query_condition.LOG')
 		self.mock_log = self.patcher_log.start()
 
-		self.patcher_get_column_schema = patch('qshot.api2.query_condition._get_column_schema')
+		self.patcher_get_column_schema = patch(api_name + '.query_condition._get_column_schema')
 		self.mock_get_column_schema = self.patcher_get_column_schema.start()
 
 	def tearDown(self):
@@ -528,9 +531,9 @@ class TestMockRelationships(unittest.TestCase):
 		}
 		self.mock_get_column_schema.return_value = schema
 
-		with patch('qshot.api2.query_condition.do_condition') as mock_do_condition:
+		with patch(api_name + '.query_condition.do_condition') as mock_do_condition:
 			mock_do_condition.return_value = Mock()
-			expression, attr = qshot.api2.query_condition._do_relational(
+			expression, attr = query_condition._do_relational(
 			    self.mock_table, self.condition
 			)
 
@@ -550,9 +553,9 @@ class TestMockRelationships(unittest.TestCase):
 		}
 		self.mock_get_column_schema.return_value = schema
 
-		with patch('qshot.api2.query_condition._one_to_many') as mock_one_to_many:
+		with patch(api_name + '.query_condition._one_to_many') as mock_one_to_many:
 			mock_one_to_many.return_value = Mock()
-			expression, attr = qshot.api2.query_condition._do_relational(
+			expression, attr = query_condition._do_relational(
 			    self.mock_table, self.condition
 			)
 
@@ -568,9 +571,9 @@ class TestMockRelationships(unittest.TestCase):
 		}
 		self.mock_get_column_schema.return_value = schema
 
-		with patch('qshot.api2.query_condition.do_condition') as mock_do_condition:
+		with patch(api_name + '.query_condition.do_condition') as mock_do_condition:
 			mock_do_condition.return_value = Mock()
-			expression, attr = qshot.api2.query_condition._do_relational(
+			expression, attr = query_condition._do_relational(
 			    self.mock_table, self.condition
 			)
 

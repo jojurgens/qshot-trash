@@ -5,14 +5,16 @@ import os, sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
-#_setup_testdata.create_current_user()
 sys.path.pop(0)
 
-import qshot.api2 as api
-import qshot.api2.shot as api_shot
-
+if 'api2' in __file__:
+	import qshot.api2 as api
+	import qshot.api2.shot as api_shot
+else:
+	import qshot.api as api
+	import qshot.api.shot as api_shot
 
 
 class Test_api_ShotName(unittest.TestCase):

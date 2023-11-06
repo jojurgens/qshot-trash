@@ -6,17 +6,20 @@ from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, map2
 
 if __name__=='__main__':
-	from qshot.api import cache as this
+	if 'api2' in __file__:
+		import qshot.api2.cache as this
+	else:
+		import qshot.api.cache as this
 	this._test1()
 	this._test_thread()
 	this._test2()
 	import sys
 	sys.exit(1)
-
+		
 __all__ = ['CachedEntity', 'ProjectCache', 'ProjectCache2',
 		   'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
-import os, time
+import time
 import datetime as dt
 import qshot
 import qshot.config as CONFIG

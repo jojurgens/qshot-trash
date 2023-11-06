@@ -24,23 +24,22 @@ with match on either asset, so thats no good
 
 # wrong: 0010 B025R4OS 2* - % on both sides
 
+import re
 
 def text_search(self, entity_type, text, hacky_args=None):
 	text = text.strip()
 	#f '\n' in text:
-	if _searchstring_is_digits(text):
+	digits = _searchstring_is_digits(text)
+	if digits and entity_type=='Shot':
+		# We may be searching for '{seqnumber} {shotnumber}', which LOOKS like an id search
+		pattern = r'^\d+\s+\d+$'
+		if re.match(pattern, text):
+			digits = False
+	if digits:
 		if entity_type in ('TaskGroup', 'TaskWork'):
 			return _textsearch_tg_tw(entity_type, text, self.query)
-		# this could be note/comment text, but nevermind
-		chunks = [x.strip() for x in text.split('\n')]
-		if all([x.isdigit() for x in ''.join(chunks)]):
-			self.query = self.query.filter(self.table.id.in_(map2(int, chunks)))
-		#elif entity_type.in_('Shot','Sequence')\
-		#     and all([x in ('0123456789,') for x in text]):
 		else:
-			# Always search for code when string contains line breaks. This won't let
-			# us search for text in notes, description, etc with linebreaks though
-			self.query = self.query.filter(self.table.code.in_(chunks))
+			self.query = self.query.filter(self.table.id.in_(digits))
 		return self.query
 
 	elif text.strip().startswith('['):
@@ -48,10 +47,10 @@ def text_search(self, entity_type, text, hacky_args=None):
 		text = text.strip().replace('[','').replace(']','').replace(' ','')\
 		                   .replace("u'",'').replace("'",'')
 		values = text.split(',')
-		if all([x in ('0123456789,') for x in text]):
-			self.query = self.query.filter(self.table.id.in_(values))
-		else:
-			self.query = self.query.filter(self.table.code.in_(values))
+		#if all([x in ('0123456789,') for x in text]):
+		#	self.query = self.query.filter(self.table.id.in_(values))
+		#else:
+		self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
 	"""
 	if 'qshot://' in text:

@@ -183,6 +183,7 @@ class FetchOneToMany(object):
 			)
 
 		self.RESULT = other_side
+		self.filters = final_filter
 
 	def _set_attr(self,
 				  entity, # type: Entity | EntityList

@@ -5,7 +5,10 @@ __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_reply_mail', 'send_note_mail'
 
 
 if __name__=='__main__':
-	import qshot.api2.mail as elektronisk_brev
+	if qshot.config.USE_API2:
+		import qshot.api2.mail as elektronisk_brev
+	else:
+		import qshot.api.mail as elektronisk_brev
 	elektronisk_brev.send_mail({
 		'attachments': [{
 			'name': 'Asset thumbnail',

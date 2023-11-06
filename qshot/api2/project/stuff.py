@@ -4,17 +4,7 @@ from datetime import date
 import re
 
 import qshot
-##from qshot.core.exceptions import UniqueNameError
-##import qshot.config as CONFIG
-##import qshot.lib.helpers as h
-##import qshot.sql.model as m
-##from qshot.lib.helpers import str_safe
 from .. import db
-##from .. import cache
-##from ..cache import ProjectCache2
-
-
-
 
 class ProjectProperties(object):
 	"""Temp hack until we get a new config system in place"""

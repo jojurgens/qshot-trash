@@ -12,8 +12,11 @@ sys.path.pop(0)
 import qshot
 import qshot.sql.session
 import qshot.sql.model as m
-import qshot.api2 as api
 from qshot.lib.qdebug import assert_raises, run_test
+if 'api2' in __file__:
+	import qshot.api2 as api
+else:
+	import qshot.api2 as api
 
 
 class test_Api_MapEntity(unittest.TestCase):

@@ -3,7 +3,7 @@ from __future__ import print_function
 import os,sys, time
 
 sys.path.insert(0, os.path.dirname(__file__))
-import _setup_testdata, _bootstrap
+import _setup_testdata, _bootstrap # type: ignore
 _bootstrap.unittesting_bootstrap()
 sys.path.pop(0)
 
@@ -12,19 +12,25 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 SESSION = {}
 SQLITE = True
+if SQLITE:
+	os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest
 import qshot.constants as c
-import qshot.api2 as api
-import qshot.sql.model_sqlite as m
 import qshot.sql.session
-from qshot.core.exceptions import SchemaError
-
-from qshot.lib.qdebug.helpers import assert_raises, run_test
-from qshot.api2.query import QuerySet
-from qshot.api2 import query_custom
-from qshot.api2.query_custom import filter_shots_by_assets
 import qshot.sql
+import qshot.sql.model as m
+
+if 'api2' in __name__:
+	import qshot.api2 as api
+	from qshot.api2.query import QuerySet
+	from qshot.api2 import query_custom
+	from qshot.api2 import query_condition
+else:
+	import qshot.api as api
+	from qshot.api.query import QuerySet
+	from qshot.api import query_custom
+	from qshot.api import query_condition
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -44,7 +50,7 @@ class _base(unittest.TestCase):
 		We don't need to run this with every test method; only after running
 		methods that change the data"""
 		tm = time.time()
-		if SQLITE:
+		if SQLITE and qshot.__version__.startswith('3'):
 			#SESSION['session'] = qshot.sql.session.init(create=True)
 			SESSION['session'] = m.set_sqlite_session()
 
@@ -389,13 +395,13 @@ class TestOneToMany(unittest.TestCase):
 		##assert len(query.all()) == 0
 		##ballz = qshot.sql.helpers.print_query(query)
 
-		query1 = qshot.api2.find(
+		query1 = api.find(
 		    'Project', self._condition([['type', 'is', 'Set']]) # case sensitive in SqLite!
 			)
 		assert [prj.code for prj in query1.execute()] == ['p2', 'p3']
 
 		# multiple clauses, ALL/AND
-		query2 = qshot.api2.find(
+		query2 = api.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Set'],
@@ -405,7 +411,7 @@ class TestOneToMany(unittest.TestCase):
 		assert [prj.code for prj in query2.execute()]== ['p2']
 
 		# multiple clauses, ANY/OR
-		query3 = qshot.api2.find(
+		query3 = api.find(
 			'Project',
 			self._condition(
 				[['type', 'is', 'Prop'],
@@ -415,16 +421,13 @@ class TestOneToMany(unittest.TestCase):
 		)
 		assert [prj.code for prj in query3.execute()]== ['p1', 'p2']
 
-
 		# We had to add stuff to db here, in order for find() to work, so
 		# restart db session to leave things nice and tidy for the next test method
 		m.set_sqlite_session()
 
 	def test_do_relational(self):
-		from qshot.api2.query_condition import _do_relational
-
 		# call condition functions directly
-		expression, instr_attr = _do_relational(
+		expression, instr_attr = query_condition._do_relational(
 		    m.Project, self._condition()['conditions'][0]
 		)
 		assert (
@@ -433,11 +436,8 @@ class TestOneToMany(unittest.TestCase):
 		assert str(instr_attr) == 'Project.assets'
 
 	def test_do_condition(self):
-		# the required  joins are added to a
-		from qshot.api2.query_condition import do_condition
-
 		joins = []
-		expression = do_condition(m.Project, self._condition(), joins)
+		expression = query_condition.do_condition(m.Project, self._condition(), joins)
 		assert (
 			expression.left.table.name, expression.left.name, expression.right.value
 			) == ('Asset', 'type', 'Set')
@@ -481,11 +481,11 @@ class TestOneToMany(unittest.TestCase):
 		    ],
 		    'operator': 'all',
 		}
-		query2 = qshot.api2.find('Project', conditions.copy())
+		query2 = api.find('Project', conditions.copy())
 		assert [prj.code for prj in query2.execute()]== ['p2', 'p3']
 
 		conditions['conditions'][1]['conditions'].append(['tagstr', 'is', 'poof'])
-		query3 = qshot.api2.find('Project', conditions.copy())
+		query3 = api.find('Project', conditions.copy())
 		assert [prj.code for prj in query3.execute()]== ['p3']
 
 		"""

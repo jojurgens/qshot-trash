@@ -7,13 +7,22 @@ sys.path.insert(0, os.path.dirname(__file__))
 import _setup_testdata, _bootstrap
 _bootstrap.unittesting_bootstrap()
 ##_setup_testdata.create_current_user()
-import test_api2_filters
-from test_api2_filters import _format_query
-from test_api2_task import _setupLotsOfTasks
+if 'api2' in __file__:
+	import test_api2_filters as test_api_filters
+	from test_api2_filters import _format_query
+	from test_api2_task import _setupLotsOfTasks
+	from qshot import api2 as api
+	from qshot.api2._base import _UGLY_FIND_DEBUG
+else:
+	import test_api_filters
+	from test_api_filters import _format_query
+	from test_api_task import _setupLotsOfTasks
+	from qshot import api as api
+	from qshot.api._base import _UGLY_FIND_DEBUG
+
 sys.path.pop(0)
 
 import qshot
-from qshot import api2 as api
 import qshot.sql.session
 import qshot.sql.model as m
 from qshot.lib.qdebug import assert_raises, run_test
@@ -94,18 +103,17 @@ class test_Api_Find(unittest.TestCase):
 	def test_pass_sqla_kwargs(self):
 		# Assert that just passing Sql expressions directly, not through
 		# `expressions` argument, fails
-		from qshot.api2._base import _UGLY_FIND_DEBUG
 		if _UGLY_FIND_DEBUG:
 			assert_raises(qshot.exc.ArgumentError,
 				          api._fnd, 'Project', m.Project.code=='foo')
 
 class Test_Api_Find2(unittest.TestCase):
-	# Tests moved from test_api2_filters
+	# Tests moved from test_api_filters
 
 	def test_1pass_project_and_fancyfilters(self):
 		#_setupLotsOfTasks(self)
 		# When passing project as separate argument, it should be added to filters
-		prj = test_api2_filters._very_simple_project()
+		prj = test_api_filters._very_simple_project()
 		fltr = ['code', 'is', 'abc']
 		q1 = api._fnd('Shot', fltr, project = prj)
 		q2 = api._fnd('Shot', [fltr], project = prj)
@@ -127,20 +135,20 @@ class Test_Api_Find2(unittest.TestCase):
 			       in q._queryset.format_query(pretty=False)
 
 	def test_pass_conditions_and_fancyfilters(self):
-		prj = test_api2_filters._PROJECT
+		prj = test_api_filters._PROJECT
 		fltr = [['code', 'is', 'abc']]
 		cond = {
-		    'conditions': [['project_id', 'is', test_api2_filters._PROJECT.id]],
+		    'conditions': [['project_id', 'is', test_api_filters._PROJECT.id]],
 		    'operator': 'all'},
 		assert_raises(qshot.exc.ArgumentError, api._fnd, 'Shot',
 		              fancyfilters = fltr,
 		              conditions = {
-		                  'conditions': [['project_id', 'is', test_api2_filters._PROJECT.id]],
+		                  'conditions': [['project_id', 'is', test_api_filters._PROJECT.id]],
 		                  'operator': 'all'},
 		              error_message=("Can't pass conditions and filters at the same time"))
 		assert_raises(qshot.exc.ArgumentError, api._fnd, 'Shot',
 		             [['code', 'is', 'abc']],
-		             conditions={'conditions': [['project_id', 'is', test_api2_filters._PROJECT.id]],
+		             conditions={'conditions': [['project_id', 'is', test_api_filters._PROJECT.id]],
 		                 'operator': 'all'},
                   error_message=("Can't pass conditions and filters at the same time"))
 ##		assert both( get_querystr('Shot', [['projectname', 'is', '']]) )
@@ -213,6 +221,24 @@ class Test_Api_Find2(unittest.TestCase):
 		assert [s.code for s in shots5] == ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5',
 		                                    'q017.0_s001.0', 'q017.0_s001.5',  'q017.0_s001.5b',]
 
+		# Searching by id
+		assert 'Shot.id IN (1, 2, 3)' in _format_query(api._fnd('Shot', project=prj, text_search='1, 2, 3'))
+		assert 'Shot.id IN (1, 2, 3)' in _format_query(api._fnd('Shot', project=prj, text_search='1 2 3'))
+		assert 'Shot.id IN (1, 2, 3)' in _format_query(api._fnd('Shot', project=prj, text_search='[1,2, 3]'))
+		assert 'Shot.id IN (123)'     in _format_query(api._fnd('Shot', project=prj, text_search='1\n2\n3'))   # WRONGNESS
+		"""
+		q = _format_query(api._fnd('Shot', project=prj, text_search='a, b, c'))
+		assert (
+			"(Shot.code IN ('a', 'b', 'c')"
+			" OR Shot.title LIKE '%a, b, c%' OR "
+			"Shot.description LIKE '%a, b, c%')"
+			) in _format_query(
+				api._fnd('Shot', project=prj, text_search='a, b, c')
+		)
+		"""
+
+		assert "Shot.code IN ('a', 'b', 'c')" in  _format_query(api._fnd('Shot', project=prj, text_search="['a', 'b', 'c']"))
+		#assert _format_query(api._fnd('Shot', project=prj, text_search="a\nb\nc"))
 
 	def test_binary_expressions(self): # move to QuerySet test?
 		_setupLotsOfTasks(self) # whole bunch of tasks - should move this e

@@ -13,12 +13,17 @@ sys.path.pop(0)
 
 import qshot
 from qshot import constants as c
-import qshot.api2 as api
-import qshot.api2.task as api_task
-import qshot.sql.base as base
-from qshot.api2._base import Operators as op
 import qshot.sql.model as m
 from qshot.lib.qdebug.helpers import assert_raises, run_test
+if 'api2' in __file__:
+	import qshot.api2 as api
+	import qshot.api2.task as api_task
+	from qshot.api2._base import Operators as op
+else:
+	import qshot.api as api
+	import qshot.api.task as api_task
+	from qshot.api._base import Operators as op
+
 
 PROJECTNAME = 'PLOINK'
 _ADD_SESSION = api_task._AUTO_ADD_TO_SESSION
