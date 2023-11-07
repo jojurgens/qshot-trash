@@ -478,7 +478,7 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 	column_clause = (" AND attribute_name='%s'" % column) if column else ''
 	query = (
 		"SELECT id, user, created_at, event_type, entity_type, entity_name, "
-		"attribute_name, old_value, new_value FROM eventlog "
+		"attribute_name, old_value, new_value, session_name FROM eventlog "
 		"\nWHERE entity_type='%s' AND entity_id=%s %s "
 		"\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
 		"\nORDER BY ID desc"

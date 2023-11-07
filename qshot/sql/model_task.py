@@ -215,7 +215,7 @@ class TaskGroup(EntityBase,
 	def __repr__(self, columns=None):
 		if self.id:
 			text = (
-				"TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
+				u"TaskGroup('{projectname}/{code}', number={_nfi_number}, id={id})"
 				.format(**self.__dict__)
 			)
 			return _b._encode_str(text)

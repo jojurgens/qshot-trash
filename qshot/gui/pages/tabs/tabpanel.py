@@ -63,9 +63,10 @@ class PagePanel(stateful2.StatefulSplitter):
 		typecheck(trf_gridConfig, dict, False)
 		typecheck(trf_tabConfig, dict, False)
 		if swallow:
-			self._log.warn('PagePanel %s received unknown arguments: %s' % (self.__class__.__name__, swallow))
-
-		tm = time.time()
+			self._log.warn(
+				'PagePanel %s received unknown arguments: %s'
+				% (self.__class__.__name__, swallow)
+			)
 
 		if not trf_objectName:
 			trf_objectName = trf_parentPage.objectName()+'/'+self._objectNameSuffix
@@ -115,15 +116,16 @@ class PagePanel(stateful2.StatefulSplitter):
 		return trf_gridConfig
 
 	def _pageArgs(self):
-		args = dict(parent      = self,
-					APPX        = self.app18,
-					project     = self.trf_parentPageConfig['project'],
-					app_id      = self.trf_parentPageConfig.get('app_id'),
-					gridConfig  = self.trf_args['config_page'].get('gridConfig'),
-					subTab      = True,
-					parentPage  = self.HACKSHIT_EntityTabWidget_Page,
-				objectName2018 = self.objectName() + '/subtab_page')
-		return args
+		return dict(
+			parent      = self,
+			APPX        = self.app18,
+			project     = self.trf_parentPageConfig['project'],
+			app_id      = self.trf_parentPageConfig.get('app_id'),
+			gridConfig  = self.trf_args['config_page'].get('gridConfig'),
+			subTab      = True,
+			parentPage  = self.HACKSHIT_EntityTabWidget_Page,
+			objectName2018 = self.objectName() + '/subtab_page'
+		)
 
 	# The following methods are needed for backwards compatibility,
 	# until we get rid of all those old attributes in all subclasses

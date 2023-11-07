@@ -1,16 +1,18 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.1x--furniture'
+__version__ = '3.13.0-beta5b'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
 	# This function is called at the end of this file when it is imported
+	global __started__, _STARTED
 	set_sys_path()
 	sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
+	__started__ = _STARTED = datetime.datetime.now()
 
 try:
 	# FiXme: Get rid of this
@@ -23,7 +25,7 @@ __doc_version__ = '3.6.3'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
-__started__ = _STARTED = datetime.datetime.now()
+__started__ = _STARTED = None
 
 # ......................................................................................
 
@@ -59,10 +61,10 @@ SESSION_NAME = '%s_%s_%s' % (
 
 # ======================================================================================
 
-HOSTNAME = socket.gethostname().lower()
-MAC = sys.platform=='darwin'
-LINUX = sys.platform=='linux'
-FAKE_MAC = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
+HOSTNAME   = socket.gethostname().lower()
+MAC        = sys.platform=='darwin'
+LINUX      = sys.platform=='linux'
+FAKE_MAC   = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
 FAKE_LINUX = LINUX or ' -linux ' in sys.argv
 
 # ======================================================================================
@@ -384,6 +386,8 @@ def set_sys_path():
 	# Absolutely evil pile of badger poop in a bucket.
 	# This is being phased out as we switch to QShot 4
 	if __started__:
+		from qshot import RAISE_HELL
+		raise('How did this get called?')
 		return
 
 	#if 'qshot' + '-4' in __file__ and (
@@ -428,6 +432,7 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+	print('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():
 	try:

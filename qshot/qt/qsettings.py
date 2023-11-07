@@ -300,12 +300,12 @@ def auto_backup(ids):
 
 def restore_backup_dialog(parent, ids):
 	# type: (QtGui.Qidget, list[list[str, str]]) -> bool
+	happy = False
 	startdir = settings_path(*ids[0]).up(2)
 	fb = QtGui.QFileDialog(parent, 'Restore backup', startdir)
 	fb.setFileMode(QtGui.QFileDialog.Directory)
 	# get the selected folder
 	if fb.exec_():
-		happy = False
 		backupdir = Path(fb.selectedFiles()[0])
 		for group, name in ids:
 			backupfile = backupdir / name + '.json'

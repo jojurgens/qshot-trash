@@ -148,7 +148,7 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self._emit_restore_defaults(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-
+		"""
 		self.addSeparator()
 		qth.makeAction(
 		    self, 'Backup Settings',
@@ -161,6 +161,7 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self.signal_restore_settings.emit(),
 		    qtawesome.icon('fa.mail-reply')
 		)
+		"""
 
 		self.addSeparator()
 

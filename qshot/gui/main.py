@@ -32,7 +32,7 @@ if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	imp.load_module('startup', *imp.find_module('startup', [x]))
 	del(x,imp)
 
 import _qshot_bootstrap
@@ -493,12 +493,14 @@ class QshotWindow(qtwindow.FunkyWindow):
 				self.app.shutdown()
 			event.accept()
 
+		"""
 		if not self.app.preferences2018._cleared_settings:
 			from qshot.qt import qsettings
 			qsettings.auto_backup([
 				('qshot-3.0', 'QshotWindow'),
 				('qshot-3.0', 'OLD_CONFIG')
 			])
+		"""
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
