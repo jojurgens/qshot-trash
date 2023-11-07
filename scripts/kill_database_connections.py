@@ -1,13 +1,19 @@
 from __future__ import print_function
-import sys, time
+import sys
 import socket
+
 sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+import _qshot_bootstrap
+_qshot_bootstrap.bootstrap_sqalchemy()
+
 import MySQLdb
 import MySQLdb.cursors
 
 import qshot
 import qshot.sql.helpers as sqh
 from qshot.qsix import raw_input
+
+DRY_RUN = False
 
 def get_connections(hosts=None):
 	processes = sqh._sq_exe('SHOW PROCESSLIST')
@@ -30,14 +36,14 @@ def kill(hosts, count, my_machine=False, instakill=False):
 	dbconfig = qshot.database_config()
 	dbconfig.init('api.db.connect')
 	dbconfig = {
-		    'host':        dbconfig.hostname,
-		    'port':        dbconfig.port,
-		    'user':        dbconfig.user,
-		    'passwd':      dbconfig.password,
-		    'db':          dbconfig.db_name,
-		    'use_unicode': True,
-		    'charset':    'utf8',
-		    #'cursorclass': MySQLdb.cursors.DictCursor
+		'host':        dbconfig.hostname,
+		'port':        dbconfig.port,
+		'user':        dbconfig.user,
+		'passwd':      dbconfig.password,
+		'db':          dbconfig.db_name,
+		'use_unicode': True,
+		'charset':    'utf8',
+		#'cursorclass': MySQLdb.cursors.DictCursor
 	}
 
 	connection = MySQLdb.connect(**dbconfig)
@@ -54,8 +60,13 @@ def kill(hosts, count, my_machine=False, instakill=False):
 def _do_kill(num, name, hosts, cursor, instakill=False):
 	def killarooni(proc_id, hostname):
 		try:
-			cursor.execute('KILL %i' % proc_id)
-			print('Killed %i (%s)' % (proc_id, hostname))
+			if DRY_RUN:
+				print('Would have killed %i (%s) (DRY_RUN is True, so not doing shit)' % (
+					proc_id, hostname
+				))
+			else:
+				cursor.execute('KILL %i' % proc_id)
+				print('Killed %i (%s)' % (proc_id, hostname))
 		except Exception as err:
 			print('ERROR: failed to kill %i (%s)' % (proc_id, hostname))
 			print(repr(err))
@@ -73,8 +84,12 @@ def _do_kill(num, name, hosts, cursor, instakill=False):
 if __name__=='__main__':
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument('-instakill', default=False)
+	parser.add_argument('-instakill', action='store_true')
+	parser.add_argument('-dry_run', action='store_true')
 	args = parser.parse_args()
+
+	if args.dry_run:
+		DRY_RUN = True
 
 	if not args.instakill:
 		instant_death = raw_input('\nEnter 666 if you want to kill ALL database connections'
