@@ -1632,14 +1632,15 @@ if not TASK_REFACTOR:
 		taskgroup_id = task_id = user_id = 0
 
 		def __repr__(self, columns=None):
-			return (
-		        '<TaskWork {name} ({id}) at {address}>'
+			text = (
+		        u'<TaskWork {name} ({id}) at {address}>'
 		        .format(
 		            name    = _b._encode_str(self.name or self.code or ''),
 		            id      = self.id,
 		            address = hex(id(self))
 		        )
 		    )
+			return _b._encode_str(text)
 
 		@sq.orm.validates('link_type') # task._metadata
 		def _validate_link_type(self, key, value):
