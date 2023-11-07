@@ -7,8 +7,6 @@ from sqlalchemy.ext.associationproxy import association_proxy
 
 import qshot as _qshot
 import qshot.gui.tooltips as tooltips
-from ..schema import SCHEMA
-from .. import config
 from .. import base as _b
 from .. import validators
 
@@ -25,9 +23,6 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
-##	if not _qshot.database_config().test_db:
-##		client = sq.Column(sq.Unicode(256), nullable=True,
-##						   doc='Deprecated - will be replaced with Brand')
 
 	brand        = sq.Column(sq.Unicode(256),   default=u'')
 	campaign     = sq.Column(sq.Unicode(256),   default=u'')
@@ -58,13 +53,6 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	resolution   = sq.Column(sq.String(32))
 	fps          = sq.Column(sq.Integer,         nullable=True)
 
-	#credits           = _DEFERRED(sq.Column(sq.Unicode(2345)))                 # deprecate 2022
-	#crew_director     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
-	#crew_art_director = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
-	#crew_producer     = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
-	#crew_supervisor   = _DEFERRED(sq.Column(sq.Unicode(64),   nullable=True))  # deprecate 2022
-	#crew_production_manager = sq.Column(sq.Unicode(64))                        # deprecate 2022
-
 	# paths
 	has_server_folder   = sq.Column(sq.Boolean, default=True, server_default='1')
 	path_root           = sq.Column(sq.Unicode(256), default=u'',
@@ -72,52 +60,49 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 	path_unc            = sq.Column(sq.Unicode(256), default=u'',
 									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
-	path_template       = sq.Column(sq.Float, default=2020) #uc - nonull
-	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_template       = sq.Column(sq.Float, default=2020)
+	storage_tb          = sq.Column(sq.Float, default=0)
+	path_movie          = sq.Column(sq.Unicode(256), default=u'')
+	path_online         = sq.Column(sq.Unicode(256), default=u'')
+	path_offline        = sq.Column(sq.Unicode(256), default=u'')
 	path_root_exists    = _DEFERRED(sq.Column(sq.Boolean, default=False))
 	path_movie_exists   = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	url                 = sq.Column(sq.String(256)) #uc - nonull
+	url                 = sq.Column(sq.String(256))
 
-	#maya_version         = sq.Column(sq.String(16), default='',                # deprecate 2022
-	#								 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
+	# this can wait: Perhaps client / project should be m2m
+	##client_id = sq.Column('client_id', # o2m
+	##					  sq.Integer,
+	##					  sq.ForeignKey('Client.id'))
+	##client = relationship(
+	##		'Client',
+	##		back_populates = 'projects',
+	##		primaryjoin = 'Project.client_id==Client.id'
+	##	)
+	##
+	positions = relationship(
+		'Position',
+		back_populates = 'project',
+		cascade = 'all, delete-orphan',
+		primaryjoin = 'Project.id==Position.project_id'
+	)
+	department_assignments = association_proxy(
+		target_collection = 'positions',
+		attr = 'department',
+		creator=lambda d: not_implemented(d)
+	)
+	user_assignments = association_proxy(
+		target_collection = 'positions',
+		attr = 'user',
+		creator=lambda d: not_implemented(d)
+	)
 
-	if _qshot._QPROJECT:
-		# this can wait: Perhaps client / project should be m2m
-		##client_id = sq.Column('client_id', # o2m
-		##					  sq.Integer,
-		##					  sq.ForeignKey('Client.id'))
-		##client = relationship(
-		##		'Client',
-		##		back_populates = 'projects',
-		##		primaryjoin = 'Project.client_id==Client.id'
-		##	)
-		##
-		positions = relationship(
-				'Position',
-				back_populates = 'project',
-				cascade = 'all, delete-orphan',
-				primaryjoin = 'Project.id==Position.project_id'
-			)
-		department_assignments = association_proxy(
-				target_collection = 'positions',
-				attr = 'department',
-				creator=lambda d: not_implemented(d)
-			)
-		user_assignments = association_proxy(
-				target_collection = 'positions',
-				attr = 'user',
-				creator=lambda d: not_implemented(d)
-			)
+	@property
+	def departments(self):
+		return sorted(set(self.department_assignments), key=lambda x: x.id)
 
-		@property
-		def departments(self):
-			return sorted(set(self.department_assignments), key=lambda x: x.id)
-
-		@property
-		def users(self):
-			return sorted(set(self.user_assignments), key=lambda x: x.id)
+	@property
+	def users(self):
+		return sorted(set(self.user_assignments), key=lambda x: x.id)
 
 ##	# placeholders for type hinting
 ##	assetfiles           = None # type: Optional[list[Assetfile]]
