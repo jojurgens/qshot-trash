@@ -116,7 +116,7 @@ class QloadTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
-		try:				
+		try:
 			from qload_beta.launch import launch
 			from qload_beta.gui import window as qload_window
 		except:
@@ -660,13 +660,19 @@ class DeadJobTab(PagePanel):
 class TaskWorkLinks(PagePanel):
 	_log = loggers.getLogger(__name__+'.TaskWorkLinks')
 
+	def _pageArgs(self):
+		args = super(TaskWorkLinks, self)._pageArgs()
+		args['project'] = qshot.config.projects.default_projects['NO_PROJECT']
+		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
+ 		return args
+
 	def loadPanel(self, parentPageData, secretArg=''):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
 		if parentSelection:
 			parentSelection = parentSelection[0]
 
-			if self._trf_pageType=='Sequence' and parentSelection['sequence.id']:
+			if self._trf_pageType=='Shot' and parentSelection['sequence.id']:
 				filters = [['sequence_id', 'is', parentSelection['sequence.id']]]
 
 			elif self._trf_pageType=='Asset' and parentSelection['asset.id']:

@@ -114,10 +114,6 @@ class PageConfig(qshot.sdict):
 
 	def __init__(self, owner, config_page_passed, subTab,
 				 gridConfig, config_global, config_overrides, pageArguments=None):
-		if config_page_passed:
-			# Why exactly aren't we allowing this? Are we using kwargs?
-			qshot.RAISE_HELL('config_page_passed')
-		del(config_page_passed)
 
 		# Just grab some shit from parent page
 		self.page_type = owner.page_type
@@ -154,6 +150,11 @@ class PageConfig(qshot.sdict):
 					self[k] = self.page_type in ent_types
 				else:
 					self[k] = override
+
+		if config_page_passed:
+			# `config_page_passed` happens when passing custom args from
+			#  `qshot.gui.pages.tabs.tabpanel.PagePanel._pageArgs()`
+			self.__dict__.update(config_page_passed)
 
 		# Repeat the above, just so that type hinting and autocomplete works better.
 		# Will refactor this eventualy
