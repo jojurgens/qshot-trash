@@ -325,11 +325,11 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 
 	import _qshot_bootstrap
 	splash_pix = None
-	if os.name=='MAC SUcKS':
-		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
+	if sys.platform=='darwin':
+		splashfile = 'jpg doesnt work on mac fuck fuck fuck'
 		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'
 		print('Does Jo hate Macs?', os.path.exists(splashfile))
-		splash_pix = QtGui.QPixmap(splashfile)
+		splash_pix = QtGui.QPixmap('/Users/hell/Library/Application Support/qvisten/qshot/shared/splashscreens/qshot_3.13.png')
 	else:
 		if sys.platform == 'darwin':
 			splashdir = os.path.join(

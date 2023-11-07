@@ -664,7 +664,7 @@ class TaskWorkLinks(PagePanel):
 		args = super(TaskWorkLinks, self)._pageArgs()
 		args['project'] = qshot.config.projects.default_projects['NO_PROJECT']
 		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
- 		return args
+		return args
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		parentSelection = self.parentSelectedEntities()
