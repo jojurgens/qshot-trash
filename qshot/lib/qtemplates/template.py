@@ -695,7 +695,7 @@ def get(
 	# template2023, it will be confusing as hell to have both arguments
 	# available above.
 
-	LOG.debug('Processing template.get')
+	# LOG.debug('Processing template.get')
 	from . import template_load # avoid circular
 
 	if kwargs.get('variation'):

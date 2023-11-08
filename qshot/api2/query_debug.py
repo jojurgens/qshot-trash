@@ -93,7 +93,7 @@ def find__ugly_debug(**kwargs): # 3.5filters
 	for v in kwargs.values():
 		if ('BinaryExpression' in str(type(v)) or 'BooleanClauseList' in str(type(v))):
 			raise qshot.exc.ArgumentError(
-				'SqlAlchemy expresions must be passed in list, not as positional arguments')
+				'SqlAlchemy expressions must be passed in list, not as positional arguments')
 
 def find__sanitize_find_arguments(args):
 	"""

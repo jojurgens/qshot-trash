@@ -232,7 +232,7 @@ def _getDefaultLevel():
 	return logLevel
 
 
-def getLogger(name, level=0, BOLLE=False):
+def getLogger(name, level=logging.NOTSET):
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
 	current_class = logging.Logger.manager.loggerClass

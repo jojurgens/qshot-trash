@@ -13,7 +13,6 @@ if __name__=='__main__':
         "debug": True,
         "entity_type": 'Project'
     })
-	this.get
 	import sys
 	sys.exit(0)
 
@@ -119,12 +118,12 @@ def get_csv(project, entity_type):
 
 
 def entity_dump(project, entity_type):
-	from qshot.apps.export_data import export_entitylist
-	reload(export_entitylist)
-	text = export_entitylist.export_assets(project, entity_type.capitalize())
-	result = {
-		'data': exporter.serialize(),
-		'fetched': exporter._datetime,
-		'timing': exporter._timing
-		}
-	return text
+    from qshot.apps.export_data import export_entitylist
+    reload(export_entitylist)
+    text = export_entitylist.export_assets(project, entity_type.capitalize())
+    result = {
+        'data': exporter.serialize(),
+            'fetched': exporter._datetime,
+                'timing': exporter._timing
+    }
+    return text

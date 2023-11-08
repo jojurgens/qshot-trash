@@ -61,7 +61,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    tagEditor.TagColumn1(code='tag_str'),
 		    ('start_date',        '',              'date',     False,    {'hidden': True}),
 		    ('due_date',          '',              'date',     False,    {'hidden': True}),
-		    ('path_template',     '',              'float',      True,     {'hidden': True, 'columnGroup': 'Paths'}),
+		    ('path_template',     '',              'float',    True,     {'hidden': True, 'columnGroup': 'Paths'}),
+		    ('storage_tb',        'BASJ',              'float',    True,     {'hidden': True}),
 
 		    PathColumn(code='path_root',  nicename='ProjectDir', wordwrap=True),
 		    PathColumn(code='path_unc',   nicename='ProjectUnc', wordwrap=True),

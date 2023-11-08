@@ -745,3 +745,4 @@ def _return_entitity(entity, return_type='record'):
 			raise NotImplemented('return type: %s' % return_type)
 	else:
 		raise NotImplemented('return type: %s' % return_type)
+

@@ -26,6 +26,7 @@
 
 """
 # from __future__ import absolute_import
+__version__ = '1.0c'
 
 from . import config
 from . import resolve
