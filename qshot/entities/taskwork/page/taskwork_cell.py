@@ -150,6 +150,15 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			formatting_args = dict(
 			    tw = tw,
 			    taskgroup = correct_taskgroup,
+			    tw_tg_correct = (
+			        'CHANGE TASKGROUP ON TW: '
+			        if correct_taskgroup != tw.taskgroup else
+			        'Correct TaskGroup on tw:'
+			    ),
+			    tw_task_tg_correct = (
+			        'CHANGE TASKGROUP ON TASK:\n'
+			        if correct_taskgroup != tw.task.taskgroup else ''
+			    ),
 			    tw_task_taskgroup = tw.task.taskgroup,
 			    tw_taskgroup = tw.taskgroup,
 			    tw_task = tw.task,
@@ -157,8 +166,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			)
 
 			msg = (
-		        'Set taskgroup to: {taskgroup}\n'
-		        'tw.taskgroup      = {tw_taskgroup}\n'
+		        '{tw_tg_correct} {taskgroup}\n'
+		        '{tw_task_tg_correct}tw.taskgroup      = {tw_taskgroup}\n'
 		        'tw.task.taskgroup = {tw_task_taskgroup}\n'
 		        'tw                = {tw}\n'
 		        'tw.task           = {tw_task}\n'
@@ -193,101 +202,81 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			raise Exception('TaskGroup FUCKERY')
 		except:
 			qshot.report_exception(force=True)
-
-##		self.signal_command.emit('save_multiple', args1)
-##
-##		args2 = {
-##			'colname': 'taskgroup_name',
-##			'ids': [e['id'] for e in self._entities],
-##			'value': value['code']
-##		}
-##		self.signal_command.emit('save_multiple', args2)
-##
-##		args3 = {
-##		    'colname': 'status',
-##			'ids': [e['id'] for e in self._entities],
-##			'value': 'taskgroupfix'
-##		}
-##		self.signal_command.emit('save_multiple', args3)
-##
-##		### Force update of Activity column - way too hard with all this shit code
-##		##for e in self._entities:
-##		##	#from qshot.api import resolve_one
-##		##	#from qshot.api.taskwork import _get_taskwork_name
-##		##	#task = resolve_one('Task', e['task'])
-##        ##    #
-##		##	#groupname, tw_name = _get_taskwork_name(
-##		##	#    task = task,
-##		##	#    entity = task.asset or task.sequence,
-##		##	#    user = resolve_one('User', e['user']),
-##		##	#    date = e['date']
-##		##	#)
-##		##	self.signal_command.emit('refreshCellOhMyGod', {
-##		##		'colname': 'taskgroup.category_number',
-##		##		'id': e['id'], 'value': value['number']
-##		##	})
-##		##	self.signal_command.emit('refreshCellOhMyGod', {
-##		##		'colname': 'taskgroup.label',
-##		##		'id': e['id'], 'value': value['code']
-##		##	})
-##		##	self.signal_command.emit('refreshCellOhMyGod', {
-##		##		'colname': 'code',
-##		##		'id': e['id'], 'value': e['code']
-##		##	})
-##		TIFFBIFF = 1
-##		if TIFFBIFF:
-##			from qshot.sql.model import TidsBiffen
-##			for e in self._entities:
-##				tb_args = dict(
-##					code='Change Activity on TaskWork %s (fuckshitBUGcock)' % e['id'],
-##					column='taskgroup_id',
-##					value=value.get('id'),
-##					taskwork_id=e['id'],
-##					user_id=e['user_id'],
-##				)
-##				tbrecord = TidsBiffen(**tb_args)
-##				tbrecord.add_to_session(commit=True)
-##			_debug['biffer'].append(tbrecord.id)
-##
-##		# FAEN I HELVETE
-##		#from qshot.sql.model import Task, TaskGroup
-##		#correct_taskgroup = TaskGroup.find_one(TaskGroup.id==value['id'])
-##		#task_ids = [e['task.id'] for e in self._entities]
-##		#tasks = Task.find(Task.id.in_(task_ids))
-##		#changes = {
-##		#    'taskworks': qshot._entity_hash(self._entities),
-##		#    'changes': []
-##		#}
-##		"""[Task(code='Regi - Regiss?r', id=311667)]
-##		TaskGroup(code='REGISS?R*', projectname='pusling', id=1095, tb=3212103)"""
-##		SATAN = False
-##		if SATAN:
-##			for t in tasks:
-##				if t.taskgroup != correct_taskgroup:
-##					changes['changes'].append({
-##						'task':     qshot._entity_hash(t),
-##						'previous_taskgroup': qshot._entity_hash(t.taskgroup),
-##						'new_taskgroup': qshot._entity_hash(correct_taskgroup),
-##					})
-##					t.taskgroup = correct_taskgroup
-##
-##		if changes['changes']:
-##			Task.commit()
-##			qshot.report_message(
-##			    'Updated taskgroup on task',
-##			    level = 'warn',
-##			    payload_data = changes,
-##			    force = True
-##			)
-##		else:
-##			qshot.report_message(
-##			    'Changed taskgroups',
-##			    level = 'warn',
-##			    payload_data = changes,
-##			    force = True
-##			)
+		"""
+Correct TaskGroup on tw: TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
+CHANGE TASKGROUP ON TASK:
+tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
+tw                = TaskWork('sabeltann2 / abraHavnTownSquareExt_look - Randi (2023-10-23)', hours=1.5, id=146203)
+tw.task           = Task('sabeltann2/abraHavnTownSquareExt_look/Julian/ip', id=312605)
+tw.task.entity    = Asset('sabeltann2/abraHavnTownSquareExt', id=13459, type='Set')
+changed: tw.taskgroup, tw.task.taskgroup
 
 
+
+
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw                = TaskWork('sabeltann2 / uniMaleA_rig - Juliette B. (2023-11-07)', hours=1.0, id=148603)
+tw.task           = Task('sabeltann2/uniMaleA_rig/Juliette B./ip', id=336922)
+tw.task.entity    = Asset('sabeltann2/uniMaleA', id=13706, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+
+----------------------------------------------------------------------------------------------------
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw                = TaskWork('sabeltann2 / uniChildB_rig - Juliette B. (2023-10-30)', hours=None, id=148338)
+tw.task           = Task('sabeltann2/uniChildB_rig/Juliette B./wtg', id=336920)
+tw.task.entity    = Asset('sabeltann2/uniChildB', id=13705, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+
+----------------------------------------------------------------------------------------------------
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw                = TaskWork('sabeltann2 / uniFemaleA_rig - Juliette B. (2023-10-30)', hours=None, id=148339)
+tw.task           = Task('sabeltann2/uniFemaleA_rig/Juliette B./wtg', id=336921)
+tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+
+----------------------------------------------------------------------------------------------------
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw.taskgroup      = TaskGroup('bukkene/CHAR RIG*', number=434224, id=1078)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char rig (462035))', number=462035, id=1960)
+tw                = TaskWork('sabeltann2 / uniMaleA_rig - Juliette B. (2023-10-30)', hours=None, id=148340)
+tw.task           = Task('sabeltann2/uniMaleA_rig/Juliette B./ip', id=336922)
+tw.task.entity    = Asset('sabeltann2/uniMaleA', id=13706, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+
+
+
+
+BJARMI
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Prop groom (462077))', number=462077, id=2115)
+tw.taskgroup      = TaskGroup('fullgass/46: Animasjon / Char groom (462037))', number=462037, id=2199)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char groom (462037))', number=462037, id=1955)
+tw                = TaskWork('sabeltann2 / uniFemaleA_groom - Bjarmi (2023-11-07)', hours=None, id=148587)
+tw.task           = Task('sabeltann2/uniFemaleA_groom/Bjarmi/apr', id=336912)
+tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+....................................................................................................
+
+
+
+RANDI
+
+Set taskgroup to: TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
+tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Tech fix (463094))', number=463094, id=1988)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
+tw                = TaskWork('sabeltann2 / abraHavnTownSquareExt_look - Randi (2023-10-26)', hours=None, id=146935)
+tw.task           = Task('sabeltann2/abraHavnTownSquareExt_look/Julian/ip', id=312605)
+tw.task.entity    = Asset('sabeltann2/abraHavnTownSquareExt', id=13459, type='Set')
+changed: tw.taskgroup, tw.task.taskgroup
+
+
+		"""
 
 	@classmethod
 	def getTaskGroups(cls, taskworks):
