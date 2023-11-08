@@ -6,8 +6,9 @@ if _sys.version_info.major==3:
 
 __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
-	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
-	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing'
+	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
+	'Coverage'
 ]
 
 
@@ -401,6 +402,40 @@ def stupid_unicode_printer(text):
 			x2 = '#'
 		text2.append(x2)
 	return ''.join(text2)
+
+
+class Coverage(object):
+	def __init__(self, output_dir=''):
+		self.output_dir = output_dir
+		self.coverer = None
+
+	def __enter__(self):
+		import coverage
+		self.coverer = coverage.coverage()
+		self.coverer.start()
+		print('RUNNING WITH COVERAGE')
+
+	def __exit__(self, *args):
+		coverage_end(self.coverer, self.output_dir)
+
+
+def coverage_end(coverer, output_dir):
+	import os
+	import coverage
+	if not isinstance(coverer, coverage.control.Coverage):
+		raise TypeError('Expected `coverer` to be an instance of `coverage.control.Coverage`')
+	import os
+	if not os.path.exists(output_dir):
+		os.makedirs(output_dir)
+
+	coverer.stop()
+	print('Writing coverage to ' + os.path.normpath(output_dir))
+	coverer.html_report(directory=output_dir)
+	os.startfile(output_dir + '/index.html')
+	print('Coverage done')
+
+
+
 
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we

@@ -153,24 +153,6 @@ def _do_launch(parent = None,
 
 	return app, gui
 
-def _run_with_coverage():
-	import coverage
-	from qshot import Path
-	cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
-	cov_dir.mkdir()
-	cov_dir = str(cov_dir)
-	cov = coverage.coverage()
-	print('Start Coverage')
-	cov.start()
-
-	res = launch()
-	print('Stopped application')
-	cov.stop()
-	print('Generate Coverage report to ' + cov_dir)
-	cov.html_report(directory=cov_dir)
-	print(cov_dir)
-	Path(cov_dir).startfile()
-
 
 
 if __name__=='__main__':
@@ -187,7 +169,15 @@ if __name__=='__main__':
 	# Use the test database
 	# -testdb
 	if ARGS.coverage:
-		_run_with_coverage()
+		# this currently fails with...
+		# coverage.exceptions.NoSource: No source for code: 'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\gui\(builtin)'.
+		# QT Fatal: QThread: Destroyed while thread is still running (None:0, 0)
+
+		import qshot.lib.qdebug
+		with qshot.lib.qdebug.Coverage(
+			ARGS.coverage_path or qshot.PACKAGE_ROOT +  '/coverage/qshot_gui'
+			):
+			launch(None, _SPLASHSCREEN)
 	else:
 		launch(None, _SPLASHSCREEN)
 
@@ -196,7 +186,7 @@ if __name__=='__main__':
 
 # -----------------------------------------------------------------------------
 # Experiments...
-
+'''
 def _showInNuke():
 	# Show as docked panel in Nuke
 	# FixMe: If closing panel and then reopening, Nuke goes bye bye
@@ -232,8 +222,8 @@ def _showInNuke():
 			layout.setContentsMargins(0,0,0,0)
 
 		def showEvent(self, event):
-			'''brute force - there may or may not be side effects
-			http://community.foundry.com/discuss/topic/103358'''
+			"""brute force - there may or may not be side effects
+			http://community.foundry.com/discuss/topic/103358"""
 			if QshotWidget.shown:
 				return
 			QshotWidget.shown = True
@@ -265,6 +255,7 @@ def _showInNuke():
 ##	else:
 ##		gui = launch()
 ##		return gui
+'''
 
 # https://stackoverflow.com/questions/33563031/dockable-gui-in-maya-with-pyside-clean-up
 

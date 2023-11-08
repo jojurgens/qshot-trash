@@ -93,12 +93,25 @@ def run(splashscreen=_SPLASHSCREEN):
 	qapp.exit()
 	qapp.quit()
 	"""
-	sys.exit(0)
+	if '-coverage' not in sys.argv:
+		sys.exit(0)
 
 
 if __name__ == '__main__':
-	run()
-	sys.stdout.close()
+	from _qshot_bootstrap import global_argparse
+	parser = global_argparse()
+	args = parser.parse_args()
+
+	if args.coverage:
+		import qshot.lib.qdebug
+		with qshot.lib.qdebug.Coverage(
+			args.coverage_path or qshot.PACKAGE_ROOT +  '/coverage/qclock'
+			):
+			run()
+		sys.exit(0)
+	else:
+		run()
+		sys.stdout.close() # dont remember why...
 
 	# run with logging enabled, broadcast log and show LogWindow
 	# -log_broadcast -loglevel DEBUG -logwindow

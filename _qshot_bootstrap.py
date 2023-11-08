@@ -165,7 +165,7 @@ ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys,
 
 # =============================================================================
 
-def global_argparse(groups='all', name='', experimental=False):
+def global_argparse(groups='all', name='', experimental=True):
 	"""
 	A standardized arg parser with default Qshot arguments that can be reused
 	and expanded on by other scripts.::
@@ -291,13 +291,18 @@ def global_argparse(groups='all', name='', experimental=False):
 			# placeholder to be on the safe side.
 			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
 			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
-		if experimental:
-			gr.add_argument('-coverage',
-							help=('Run with Coverage. Output is saved to main Qshot'
-							  ' folder unless -coverage_path is given. Note that this'
-							  ' must be implemented manually in each script that wants'
-							  ' to use Coverage.'),
-							action = 'store_true')
+
+	if experimental:
+		gr.add_argument(
+			'-coverage', action='store_true', help = (
+			'Run with Coverage. Output is saved to main Qshot folder unless'
+			' -coverage_path is given. Note that this must be implemented manually'
+			' in each script that wants  to use Coverage.'
+			)
+		)
+		gr.add_argument(
+			'-coverage_path', default='', help='Where to save coverage.'
+		)
 
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
@@ -316,10 +321,11 @@ def global_argparse(groups='all', name='', experimental=False):
 		)
 	gr.add_argument(
 		'-api2', action='store_true',
-		help=("Use Qshot 4 api")
+		help = "Use Qshot 4 api"
 	)
 
-		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+	##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+	# https://github.com/jiffyclub/snakeviz/blob/master/snakeviz/main.py
 
 	return parser
 
@@ -633,12 +639,15 @@ def setup_logging(loglevel = 0,
 	log_print     = sysargv.get('log_print') or log_print
 	logwindow     = sysargv.get('logwindow') or logwindow
 
-
+	qshot_logger = loggers.getLogger('qshot')
+	qload_logger = loggers.getLogger('qload')
 	if loglevel:
-		loggers.getLogger('qshot').setLevel(loglevel)
+		qshot_logger.setLevel(loglevel)
+		qload_logger.setLevel(loglevel)
 
 	if log_broadcast:
-		loggers.addSocketHandler()
+		loggers.addSocketHandler(qshot_logger)
+		loggers.addSocketHandler(qload_logger)
 
 	if log_print:
 		loggers.addStdoutHandler(
