@@ -3,6 +3,7 @@ import qshot
 import qshot.thumbnail
 from qshot.qsix import map2
 import qshot.sql.model as m
+from qshot import api
 
 def cleanup_entities(entities):
     got_list = isinstance(entities, (list, tuple, set, qshot.api.EntityList))
@@ -13,6 +14,11 @@ def cleanup_entities(entities):
     for ent in entities:
         if isinstance(ent, m.Base):
             ent = ent.serialize()
+        elif isinstance(ent, api.Entity):
+            if qshot.__version__.startswith('3'):
+                ent = ent.__dict__.copy()
+            else:
+                ent = ent.DATA.copy()
         _remove_debug_data(ent)
         try:
             extract_thumbnail(ent)
@@ -66,7 +72,12 @@ def extract_thumbnail(data, in_place=True):
 
 def _remove_debug_data(data):
     if isinstance(data, dict):
-        for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH', 'ID'):
+
+        for k in (
+            'hello', 'helloo', 'hellooo', 'helloooo', '_HASH', 'ID', 'DICT', '_thumbnail2',
+            # more qshot3 poop:
+            '_KoLuMnS', 'NAME', '_UnKn0Wn_bOogErs', '__tablename__',
+            ):
             data.pop(k, None)
 
         for k, v in data.items():

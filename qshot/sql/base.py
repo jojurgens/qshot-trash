@@ -30,6 +30,9 @@ if qshot.TYPE_CHECKING:
 	import sqlalchemy.orm.decl_api
 	import datetime
 	from .model import User, Project, Shot
+	from typing import Dict, Union
+	from sqlalchemy.orm.properties import ColumnProperty
+	from sqlalchemy.orm.relationships import RelationshipProperty
 
 
 DeclarativeBase = sq.declarative_base() # type: sqlalchemy.orm.decl_api.Base # type: ignore
@@ -66,6 +69,7 @@ class Base(object):
 				return object.__new__(cls)
 
 	def __init__(self, add_to_session=None, **kwargs):
+		# type: (bool, Any) -> None
 		self._log.nag('')
 
 		if qshot.DEV2022 and kwargs.get('id'):
@@ -503,6 +507,7 @@ class Base(object):
 
 	@classmethod
 	def find(cls, *filters, **query_args):
+		# type: (Any, Any) -> list[EntityBase]
 		tm = time.time()
 		limit = query_args.pop('limit', None)
 
@@ -513,10 +518,12 @@ class Base(object):
 			query = query.limit(limit)
 		result = query.all()
 
-		msg = ('SQL Query: Found %i %s%s in %s seconds'
-		            % (len(result), cls.__tablename__, ('','s')[len(result)>1],
-		               round(time.time()-tm, 4)))
-		cls._log.nag(msg, classname=cls.__name__)
+		msg = 'SQL Query: Found {count} {table}{s} in {seconds:.2f} seconds'.format(
+			count = len(result), table = cls.__tablename__,
+		    s = ('', 's')[len(result) > 1], seconds = time.time() - tm
+		)
+		log = loggers.chooseLevel(cls._log, tm, treshold=2)
+		log(msg)
 
 		return result
 
@@ -527,11 +534,13 @@ class Base(object):
 		query = cls.query(**kwargs).filter_by(**kwargs)
 		query = cls._query_default_order_by(query)
 		result = query.all()
-		msg = ('Found %i %s%s in %s seconds'
-					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
-						 round(time.time()-tm, 4)))
-		cls._log.info(msg, classname=cls.__name__)
 
+		msg = 'SQL Query: Found {count} {table}{s} in {seconds:.2f} seconds'.format(
+			count = len(result), table = cls.__tablename__,
+		    s = ('', 's')[len(result) > 1], seconds = time.time() - tm
+		)
+		log = loggers.chooseLevel(cls._log, tm, treshold=2)
+		log(msg)
 		return result
 
 	@classmethod
@@ -555,6 +564,7 @@ class Base(object):
 
 	@classmethod
 	def columns(class_, relationships=True, columns=True):
+		# type: (bool, bool) -> Dict[str, Union[ColumnProperty, RelationshipProperty]]
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
@@ -784,11 +794,7 @@ class EntityBase(Base):
 				# Default repr string - eg Task(code='task_name', id=123)
 				text = (
 					"{cls}(code='{code}', id={id}"
-					.format(
-						cls = self.__class__.__name__,
-						code = code,
-						id  = self.id
-					)
+					.format(cls=self.__class__.__name__, code=code, id =self.id)
 				)
 
 			if columns:

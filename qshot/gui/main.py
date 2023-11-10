@@ -11,6 +11,7 @@ from __future__ import print_function
 # extract: misc.py -> debugmenu
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
+# extract: apir.retire
 
 import os, sys, time
 import warnings
