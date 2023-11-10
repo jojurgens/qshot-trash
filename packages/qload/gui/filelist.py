@@ -224,7 +224,7 @@ class MainWidget(_mainWidgetBase):
 		if rows:
 			if settings.MAINPANEL_QGRID:
 				try:
-					publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
+					publishEvents = load_publishevents.load_publishevents(rows[0], fuckingHackOhMyGod=rows[0]['id'])
 				except:
 					publishEvents = []
 			else:

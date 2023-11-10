@@ -95,7 +95,7 @@ class SearchListWidget(QtGui.QWidget):
 
 	def __init__(self, parent, APPX):
 		super(SearchListWidget, self).__init__(parent)
-		self.appx = qshot.core.connect_app(self, APPX, 'SearchListWidget')
+		self.appx = qshot.core.connect_to_app2(self, APPX)
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -172,7 +172,7 @@ class AssetTocWidget(xtree.XTreeWidget):
 
 	def __init__(self, parent, APPX):
 		super(AssetTocWidget, self).__init__(parent)
-		self.appx = qshot.core.connect_app(self, APPX, 'AssetTocWidget')
+		self.appx = qshot.core.connect_to_app2(self, APPX)
 		self._log.info('')
 		self = self
 		headerItem = QtGui.QTreeWidgetItem(['',"Name"])

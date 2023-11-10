@@ -73,7 +73,7 @@ PROJECTS = ['knutsen2', 'kutoppen2']
 
 def batch_assign_projectfile_thumbnails(projects):
 	from qshot import api
-	from qload import actions, load
+	from qload import actions, load, load_publishevents
 	actions.CommandManager.register_file
 	actions.RegisterCommand.execute
 	actions._SnapShot_Register_base.execute
@@ -86,7 +86,7 @@ AND projectname='{}'""".format(projectname)
 		projectfiles = api.execute_query(querystr)
 		for pf in projectfiles:
 			#print(pf['code'])
-			pubs = load.loadSnapshotList(pf['code'])
+			pubs = load.load_publishevents(pf['code'])
 			pubs = [x for x in pubs if x['_thumbnail'] and 'maya_default_thumbnail' not in x['_thumbnail']]
 			if pubs:
 				pubs = sorted(pubs, key=lambda x: x['created_at'])

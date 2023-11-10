@@ -115,7 +115,7 @@ def _main():
 if __name__ == '__main__':
 	from _qshot_bootstrap import global_argparse
 	parser = global_argparse()
-	args = parser.parse_known_args()
+	args, _ = parser.parse_known_args()
 
 	if args.coverage:
 		import qshot.lib.qdebug

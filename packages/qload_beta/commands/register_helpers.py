@@ -1,5 +1,7 @@
 from __future__ import division, print_function as _print_function
 
+import os
+
 import qshot
 from qshot import api
 import qshot.thumbnail as thumb
@@ -15,9 +17,10 @@ def screenGrab(appi, entities):
 		appi.window.showError('Nothing selected')
 		return
 	elif not entities[0]['id']:
-		appi.window.showWarning("Cannot add thumbnail to a file that hasn't"
-								" been registered in the database.\n"
-								"Please right click the project file and do that.")
+		appi.window.showWarning(
+			"Cannot add thumbnail to a file that hasn't been registered in the database.\n"
+			"Please right click the project file and do that."
+		)
 		return
 
 	def onGrabbedImage(dlg, filepath):
@@ -34,10 +37,10 @@ def screenGrab(appi, entities):
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
-		appi._something_happened(c.CREATE_THUMBNAIL,
-				                 {'filepath':images[-1],
-				                  'context':None,
-				                  'entity': entities[0]})
+		appi._something_happened(
+			c.CREATE_THUMBNAIL, {
+				'filepath':images[-1], 'context':None, 'entity': entities[0]
+			})
 
 	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
@@ -77,23 +80,23 @@ def register_new_workfile(filepath, variation, operation, message='',
 	replace_sessions()
 	projectfile = api.publish.register_workfile(
 	    entity_type = 'Asset',
-	    project = variation.project,
-	    entity = variation.entity,
-	    category = 'workfile',
-	    step = variation.step,
-	    workfile = filepath
+	    project     = variation.project,
+	    entity      = variation.entity,
+	    category    = 'workfile',
+	    step        = variation.step,
+	    workfile    = filepath
 	)
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
 		from qsnap._debug import GlobalTimer
-		thumbnail = thumb.create_workfile_thumbnail(
-		    entity = projectfile,
+		thumb.create_workfile_thumbnail(
+		    entity      = projectfile,
 		    projectname = variation.project.code,
 		    entity_type = 'ProjectFile',
-		    source = screengrab_path,
+		    source      = screengrab_path,
 		    save_to_database = True,
-		    TIMER = GlobalTimer('thumbnail')
+		    TIMER       = GlobalTimer('thumbnail')
 		)
 	elif not projectfile._thumbnail:
 		projectfile.set_thumbnail(c._DEFAULT_THUMBNAIL)
@@ -104,11 +107,12 @@ def register_new_workfile(filepath, variation, operation, message='',
 		import qsnap as snapshot
 		snap = snapshot.SnapShot(
 		    filepath,
-		    dialog=False,
-		    #thumbnail_data = thumbnail,
+		    dialog      = False,
 		    projectfile = projectfile,
-		    message = message,
-		    metadata = {'variation': variation._safe_data()}
+		    message     = message,
+		    metadata    = {'variation': variation._safe_data()}
+			#thumbnail_data = thumbnail,
+
 		)
 		snap.thumbnail = projectfile.thumbnail
 	else:
@@ -122,13 +126,13 @@ def register_snapshot(filepath, snapshot_file, variation, message='', thumbnail=
 
 	workfile = api.resolve_one('ProjectFile', filepath, project=variation.project)
 
-	pub_record = api.publish.register_publish(
+	pub_record = api_publish.register_publish(
 	    workfile,
 	    snapshot_file = snapshot_file,
 	    release_files = None,
-	    public_files = None,
-	    #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	    message = message
+	    public_files  = None,
+	    #name         = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	    message       = message
 	)
 	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
 		      % (filepath, snapshot_file, pub_record))

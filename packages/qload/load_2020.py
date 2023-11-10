@@ -152,7 +152,7 @@ def load_filelist_2020(entities, filters, order_by='code'):
 			f.file_loaded_state = ''
 
 	try:
-		from .load_snapshots import fetch_latest_snapshot_thumbnail
+		from .load_publishevents import fetch_latest_snapshot_thumbnail
 		fetch_latest_snapshot_thumbnail(files3, inject=True)
 	except Exception as err:
 		print('thumb fail:', repr(err))

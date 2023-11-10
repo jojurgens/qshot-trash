@@ -137,7 +137,7 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 			f.file_loaded_state = ''
 
 	try:
-		from .load_snapshots import fetch_latest_snapshot_thumbnail
+		from .load_publishevents import fetch_latest_snapshot_thumbnail
 		fetch_latest_snapshot_thumbnail(files3, inject=True)
 	except Exception as err:
 		print('thumb fail:', repr(err))
@@ -295,8 +295,8 @@ if 1:
 	def loadSnapshotList(sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None, map_entity=None):
 		if settings.SCAN_SNAPSHOT_DIR:
-			from . import load_snapshots
-			return load_snapshots.loadSnapshotList(
+			from .load_publishevents import load_publishevents
+			return load_publishevents(
 				sourceData, just_the_path, fuckingHackOhMyGod, map_entity
 			)
 ##		publishevents1 = []

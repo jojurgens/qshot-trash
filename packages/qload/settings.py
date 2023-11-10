@@ -1,5 +1,4 @@
-from __future__ import division, print_function as _print_function
-
+import qshot as _qshot
 SETTINGS = {
     'mainWindow': {
         'size':     (1000, 600),
@@ -39,7 +38,7 @@ MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
 SHOW_SUBTABS = True
 LOG_PANEL = True
 CHECK_FILE = True
-SCAN_SNAPSHOT_DIR = False
+SCAN_SNAPSHOT_DIR = _qshot.DEBUGMODE
 
 READER = 'new' # old, new, both, very_new
 READER_TEST = 1
