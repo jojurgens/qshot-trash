@@ -16,11 +16,18 @@ from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 
-def create_asset(code, type='',
-                 project = None,
-                 assert_unique = True,
+def create_asset(code, # type: str
+                 type = '', # type: str
+                 subtype = '', # type: str
+				 project = None, # type: qshot.sql.mode.Project | qshot.api.ProjectEntity | int | dict
+                 tagstr = '', # type: str
+                 status = '', # type: str
+                 description = '', # type: str
+                 url = '', # type: str
+                 priority = 50, # type: int
                  add_to_session = True,
                  commit = True,
+                 return_type = _base.ReturnTypes.entity,
                  **kwargs):
 	"""
 	Create an Asset record. The ``project`` and ``code`` arguments are required.
@@ -33,32 +40,70 @@ def create_asset(code, type='',
 	   >>> PROJECT = project.create('My Happy Project')
 	   >>> PROJECT
 	   Project(name='My Happy Project', code='my_happy_project', id=...)
-	   >>> asset.create(code='monkey', type='char', subtype='animal', project=PROJECT)
-	   Asset(code='monkey', id=4806)
-	   >>> asset.create(code='monkey', type='animal', project=PROJECT)
+	   >>> asset.create(code='ball', type='char', subtype='animal', project=PROJECT)
+	   Asset(code='ball', id=4806)
+	   >>> asset.create(code='ball', type='animal', project=PROJECT)
 	   Traceback (most recent call last):
 	   ...
-	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
+	   UniqueNameError: An Asset named 'ball' already exists on project 'my_happy_project'
+
+	:param str code:
+	    The unique code for the asset.
+	:param str type:
+	    The type category of the asset, such as 'char', 'prop', etc. Defaults to an empty string.
+	:param str subtype:
+	    The subtype of the asset. This might be deprecated in favor of tags. Defaults to an empty string.
+	:param mixed project:
+	    The project entity to which this asset will be linked. If not specified, the asset is considered to be without a project.
+	:param str tagstr:
+	    Tag string for the asset, useful for searches and filtering. Defaults to an empty string.
+	:param str status:
+	    The current status of the asset, which could be an empty string if not set.
+	:param str description:
+	    A detailed description of the asset. Defaults to an empty string.
+	:param str url:
+	    A link to a webpage associated with the asset. Defaults to an empty string.
+	:param int priority:
+	    The priority level of the asset, affecting its order or importance. Deprecated
+	:param bool add_to_session:
+	    Determines if the asset should be added to the current database session.
+	:param bool commit:
+	    Commit changes to the database immediately.
+	:param str return_type: The expected return type of the function, which is an entity by default.
+
 	"""
 	# FixMe: Allow creating assets without project assigned, when doing a dry_run
 	# FixMe: Seems this gets commited no matter what
 	LOG.notice('Create Asset')
-	args = dict((k,v) for k,v in locals().copy().items()
-	                  if k not in ('assert_unique', 'add_to_session', 'commit',
-	                               'kwargs', 'project', 'code'))
+	args = {k: v for k, v in locals().copy().items()}
+	args.update(args.pop('kwargs'))
+	from . import create
+	return create._create_entity('Asset', **args)
+"""
+	args = {
+		k:v for k, v in locals().copy().items()
+		if k not in (
+			'assert_unique', 'add_to_session', 'commit', 'kwargs', 'project', 'code', 'return_type', 'valiodate'
+		)
+	}
 	args.update(kwargs)
+
+	if return_type not in _base.ReturnTypes._all:
+		raise qshot.exc.ArgumentError(
+			'return_type must be one of %s' % ', '.join(_base.ReturnTypes._all)
+		)
+
 	# Check that all values passed in kwargs are actual columns in asset
-	columns, wrongness = m.Asset.columns(), []
-	for k in sorted(args.keys()):
-		if k not in columns:
-			wrongness.append(k)
+	columns = m.Asset.columns()
+	wrongness = [k for k in sorted(args.keys()) if k not in columns]
 	if wrongness:
 		raise qshot.exc.SchemaError("Asset has no column(s) named %s" % ', '.join(wrongness))
 
 	if not code:
 		raise ValueError('Code missing')
-	project = _base.resolve('Project', project['id'],
-							precommit=qshot.constants.precommit_false)
+	project = _base.resolve(
+		'Project', project['id'], precommit=qshot.constants.precommit_false
+	)
 
 	if assert_unique:
 		if not project or project.id is None:
@@ -66,22 +111,52 @@ def create_asset(code, type='',
 			raise qshot.exc.ArgumentError('Cannot check uniqueness of asset name when no project '
 			                          'specified, or project hasn\'t been comitted yet')
 		assets_w_same_code = db.execute_query(
-		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
+		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id)
+		)
 		if assets_w_same_code:
-			raise qshot.exc.UniqueNameError("An Asset named '%s' already exists on project '%s'"
-			                           % (code, project.code))
+			raise qshot.exc.UniqueNameError(
+				"An Asset named '%s' already exists on project '%s'" % (code, project.code)
+			)
 
-	ENTITY = m.Asset(code, project, **args)
+	if validate:
+		errors, warnings = validate_asset_code(code)
+		if warnings:
+			warnings_str = ', '.join(warnings).capitalize()
+			print("Asset code '%s' may contain wrongenes: %s" % (code, warnings_str))
+			LOG.warning("Asset code '%s' may contain wrongenes: %s" % (code, warnings_str))
+		if errors:
+			raise qshot.exc.ValidationError(
+				"Asset code '%s' is invalid: %s" % (code, ', '.join(errors).capitalize())
+			)
+
+	asset = m.Asset(code, project, **args)
 	if add_to_session or commit:
-		ENTITY.add_to_session()
+		asset.add_to_session()
 
 	if commit:
-		ENTITY.commit()
+		asset.commit()
 		from . import cache
 		cache.AssetCache._clear_cache()
 		cache.AssetCache2._clear_cache()
 		AssetInfo.clear()
-	return ENTITY
+	return _base.return_result(asset, return_type)
+
+from qshot.lib.helpers import str_safe
+def validate_asset_code(code):
+	errors = []
+	warnings = []
+	if ' ' in code:
+		errors.append('contains spaces')
+	if '_' in code:
+		errors.append('contains underscores')
+	if code[0].isdigit():
+		errors.append('starts with a number')
+	if code[0] in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ'):
+		warnings.append('starts with a capital letter')
+	if not str_safe(code, allow='_'):
+		errors.append('contains illegal characters')
+	return errors, warnings
+"""
 
 
 class AssetInfo(object):
