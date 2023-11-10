@@ -746,3 +746,119 @@ def _return_entitity(entity, return_type='record'):
 	else:
 		raise NotImplemented('return type: %s' % return_type)
 
+
+from qshot.sql.model import TABLES as _TABLES
+
+
+class ReturnTypes:
+	dict       = 'dict'
+	entity     = 'entity'
+	entitylist = 'entitylist'
+	record     = 'record'
+	id         = 'id'
+ReturnTypes._all = {getattr(ReturnTypes, x) for x in dir(ReturnTypes) if not x.startswith('_')}
+
+
+
+class Result(object):
+	def __init__(self, return_type, data):
+		if return_type not in ReturnTypes._all:
+			raise qshot.exc.ArgumentError(
+			    'return_type must be one of %s' % ', '.join(ReturnTypes._all)
+			)
+
+		self.data = data
+		self.return_type = return_type
+
+		if isinstance(data, (list, tuple)):
+			self.result = self._get_list(data)
+		elif isinstance(data, m.Base):
+			self.result = self._get_result_from_record(data)
+		else:
+			self.result = self._get_whatever(data)
+
+	def _get_list(self, data):
+		entity_type = get_entity_type(data)
+		if all([isinstance(x, (int, long)) for x in data]):
+			ids = data
+		else:
+			ids = [x['id'] for x in data]
+
+		if self.return_type == ReturnTypes.record:
+			table = _TABLES[entity_type]
+			return table.find(table.id.in_(ids))
+
+		elif self.return_type == ReturnTypes.entitylist:
+			return self._api_find(entity_type, id=ids, one=False)
+
+		elif self.return_type == ReturnTypes.entity:
+			return self._api_find(entity_type, id=ids[0], one=True)
+
+		else:
+			return [self._get_whatever(x) for x in data]
+
+	def _get_result_from_record(self, data):
+		"""Prepare result from SqlAlchemy record"""
+
+		if self.return_type==ReturnTypes.record:
+			# data already is an SqlA record
+			return data
+
+		# data is an SqlAlchemy record, but we want to return result of different type...
+
+		if self.return_type in (ReturnTypes.entity, ReturnTypes.entitylist):
+			# Re-fetch data through api.
+			return self._api_find(
+				data.entity_type, id=data.id,
+			    one = self.return_type==ReturnTypes.entity
+			)
+
+		elif self.return_type==ReturnTypes.dict:
+			return data.serialize()
+
+		else:
+			raise qshot.exc.ArgumentError('return_type: %s' % self.return_type)
+
+	def _get_whatever(self, data):
+		from .entitylist_base import Entity, EntityList
+		if self.return_type==ReturnTypes.dict:
+			if isinstance(data, dict):
+				return data
+			elif isinstance(data, m.Base):
+				return data.serialize()
+			elif isinstance(data, (Entity, EntityList)):
+				from .rest.util import cleanup_entities
+				if qshot.__version__.startswith('4'):
+					if isinstance(data, Entity):
+						data = data.DATA.copy()
+					else:
+						data = [x.DATA.copy() for x in data]
+				else:
+					if isinstance(data, Entity):
+						data = data.__dict__.copy()
+					else:
+						data = [x.__dict__.copy() for x in data]
+				return cleanup_entities(data)
+
+		if self.return_type==ReturnTypes.record:
+			return self._model_find(data['entity_type'], data['id'])
+
+		elif self.return_type in (ReturnTypes.entity, ReturnTypes.entitylist):
+			return self._api_find(
+		        data['entity_type'], id=data['id'],
+		        one = self.return_type == ReturnTypes.entity
+		    )
+		else:
+			qshot.RAISE_HELL('Da fok waaaat')
+			return data
+
+	def _api_find(self, entity_type, id, one):
+		from .find import find_one, find
+		if one:
+			return find_one(entity_type, id=id)
+		else:
+			return find(entity_type, id=id)
+
+	def _model_find(self, entity_type, id):
+		table = _TABLES[entity_type]
+		return table.find_one(table.id==id)

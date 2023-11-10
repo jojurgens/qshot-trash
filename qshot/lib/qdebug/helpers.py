@@ -124,10 +124,10 @@ def run_test(module, verbosity=1):
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
-def assert_raises(exception, function, *args, **kw):
+def assert_raises(exception_type, function, *args, **kw):
 	"""
     Assert that calling ``function`` with given arguments results in the
-    expected ``exception`` and (optionally) error message. ::
+    expected ``exception_type`` and (optionally) error message. ::
 
         def do_something(arg1, args2=2):
             raise RuntimeError('Total Fail')
@@ -147,42 +147,69 @@ def assert_raises(exception, function, *args, **kw):
         # Result:
         # AssertionError: Expected RuntimeError; got TypeError
     """
+	# Alternative approach using default unittest stuff:
+	"""
+	from unittest.case import _AssertRaisesContext
+	with _AssertRaisesContext(
+	    qshot.exc.SchemaError,
+	    "Table Project has no column\(s\) named nonexistent_column"
+	    ):
+	    validate_columns_exist(entity_type, columns)
+
+	def assertRaisesMessage(self, expected, expected_regex, *args, **kwargs):
+		from unittest.case import _AssertRaisesContext
+		context = _AssertRaisesContext(expected, self, expected_regex)
+		kwargs['msg'] = 'POOF'
+		try:
+			return context.handle('assertRaises', args, kwargs)
+		finally:
+			# bpo-23890: manually break a reference cycle
+			context = None
+	"""
 	error_message = kw.pop('error_message', '')
 	if 'error_message_match' in kw:
 		raise DeprecationWarning('error_message_match - use error_message with `*`')
 
 	def assert_message(err):
 		if not _fnmatch(err.args[0], error_message):
-			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
-		                         % (err.args[0], error_message))
+			raise AssertionError(
+				'Wrong error message: Got "%s"; expected message to contain "%s"'
+				% (err.args[0], error_message)
+			)
 
-	if isinstance(exception, basestring):
+	if isinstance(exception_type, basestring):
 		# We may pass the name of the exception we want, as isinstance may not
 		# agree with us because of import paths etc
 		try:
 			function(*args, **kw)
 		except Exception as err:
-			if err.__class__.__name__ == exception:
+			if err.__class__.__name__ == exception_type:
 				if error_message:
 					# got the expected exception, now test that the error message is correct
 					assert_message(err)
 				return err
 			else:
-				raise AssertionError("Expected %s; caught %s" \
-								     % (exception, err.__class__.__name__))
+				raise AssertionError(
+					"Expected %s; got %s" % (exception_type, err.__class__.__name__)
+				)
 		raise AssertionError("Function didn't raise any exceptions")
 	else:
 		try:
 			function(*args, **kw)
-		except Exception as err:
+		except exception_type as err:
 			if error_message:
 				# got the expected exception, now test that the error message is correct
 				assert_message(err)
 			return err
 		except Exception as err:
-			raise AssertionError("expected %s; got %s"
-						         % (exception.__name__, repr(err)))
-		raise AssertionError("Function didn't raise any exceptions")
+			raise AssertionError(
+				"Expected %s to be raised; got %s" % (exception_type.__name__, repr(err))
+			)
+		raise AssertionError(
+		    "Callable %s didn't raise expected exception % "
+		    % (function, exception_type)
+		)
+
 
 def typecheck(value, objtype, required=False, name=''):
 	if value in (None,'') and required:

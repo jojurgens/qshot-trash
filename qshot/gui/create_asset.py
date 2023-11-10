@@ -156,44 +156,74 @@ other systems won't find it.
 		codes = [x.strip() for x in code.split(',')]
 		kwargs['project'] = self.project
 
-		existing = api._gui_find('Asset', code = codes,
-		                         project_id = self.project['id'])
-		if len(existing)==1:
-			self.showDuplicateNameError("An asset named '%s' already exists"\
-			                            % existing[0]['code'])
-			self._restoreAfterSave()
-			return False
-		elif existing:
-			err1 = ', '.join(["'%s'" % e['code'] for e in existing[:-1]])
-			self.showDuplicateNameError(
-				"Assets named %s and '%s' already exist" % (err1, existing[-1]['code'])
+		#existing = api._gui_find('Asset', code=codes, project_id=self.project['id'])
+		#if len(existing)==1:
+		#	self.showDuplicateNameError(
+		#		"An asset named '%s' already exists" % existing[0]['code']
+		#	)
+		#	self._restoreAfterSave()
+		#	return False
+		#elif existing:
+		#	err1 = ', '.join(["'%s'" % e['code'] for e in existing[:-1]])
+		#	self.showDuplicateNameError(
+		#		"Assets named %s and '%s' already exist" % (err1, existing[-1]['code'])
+		#	)
+		#	self._restoreAfterSave()
+		#	return
+
+
+		from qshot.api.validators import validate_entity#, ValidatorNames
+		errors = []
+		for code in codes:
+			errors.extend(
+			    validate_entity(
+			        'Asset', {
+			            'code':    code,
+			            'project': self.project,
+			            'type':    kwargs['type'],
+			            'subtype': kwargs['subtype']
+			        },
+			        #ignore = [ValidatorNames.unique_code]
+			    )
 			)
+
+		if errors:
+			self.showWarning('\n'.join(errors), 'Wrongynesses')
 			self._restoreAfterSave()
 			return
 
 		entities = []
+		errors = []
 		for c in codes:
-			entities.append(
-			    api.asset.create_asset(code=c, **kwargs))
+			try:
+				entities.append(
+					api.asset.create_asset(code=c, **kwargs)
+				)
+			except Exception as err:
+				errors.append(unicode(err))
+		if errors:
+			self.showWarning('\n'.join(errors), 'Error')
+			self._restoreAfterSave()
+			return
 
-		if thumbnail and len(entities)==1:
+		if thumbnail and len(entities)==1 and 'square_163.png' not in thumbnail:
 			thumbArgs = {
-			    'callback': None,
-			    'entity': entities[0],
-			    'entity_id': entities[0].id,
-			    'entity_type': 'Asset',
-			    'error_callback': None,
-			    'fit': 'square',
-			    'format': '',
-			    'rotate': 0,
-			    'save_to_database': True,
-			    'source': thumbnail,
-			    'source_height': None,
-			    'source_width': None,
-			    'target': '',
-			    'target_height': 320,
-			    'target_width': 320,
-			    'thumbnail_data': None
+				'callback':         None,
+				'entity':           entities[0],
+				'entity_id':        entities[0]['id'],
+				'entity_type':      'Asset',
+				'error_callback':   None,
+				'fit':              'square',
+				'format':           '',
+				'rotate':           0,
+				'save_to_database': True,
+				'source':           thumbnail,
+				'source_height':    None,
+				'source_width':     None,
+				'target':           '',
+				'target_height':    320,
+				'target_width':     320,
+				'thumbnail_data':   None
 			}
 			import qshot.thumbnail as thumbnail_party
 			thumbnail_party.create_asset_thumbnail(**thumbArgs)
@@ -320,9 +350,11 @@ other systems won't find it.
 			import imp
 			foo = imp.load_source(pyfile.name, pyfile)
 		data = foo.DATA
-		dropped_asset = api.find_one('Asset',
-		                             id = data.get('ids', data.get('id')),
-		                             map_entity=True)
+		dropped_asset = api.find_one(
+			'Asset',
+			id = data.get('ids', data.get('id')),
+			map_entity = True
+		)
 		self.gui.f_code.setText(dropped_asset.code)
 		self.gui.f_code.updateClearButton(dropped_asset.code)
 		qth.setComboValue(self.gui.f_type, dropped_asset.type, False)
@@ -333,8 +365,10 @@ other systems won't find it.
 			self.gui.f_thumbnail.setImage(self._thumbnailPlaceHolder)
 
 	def hasValues(self):
-		fields = (self.gui.f_code, self.gui.f_path_root, self.gui.f_path_ref,
-		          self.gui.f_subtype, self.gui.f_subtype)
+		fields = (
+			self.gui.f_code, self.gui.f_path_root, self.gui.f_path_ref,
+            self.gui.f_subtype, self.gui.f_subtype
+		)
 		values = map2(qth.getValue, fields)
 		return any(values)
 

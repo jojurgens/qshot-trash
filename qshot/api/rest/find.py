@@ -49,6 +49,10 @@ def find(args):# dict):
     get_thumbnail = None
     columns = args.get('columns', [])
     filters = args.get('filters', [])
+    if 'add_custom_columns' in args:
+        add_custom_columns = args['add_custom_columns']
+    else:
+        add_custom_columns = not columns
     if columns:
         get_thumbnail = 'thumbnail' in columns
         columns = [x for x in args.get('columns', []) if x!='thumbnail']
@@ -59,7 +63,7 @@ def find(args):# dict):
         entities = api_find(
             entity_type,
             columns = columns,
-            add_custom_columns = args.get('add_custom_columns'),
+            add_custom_columns = add_custom_columns,
             map_entity=False,
             **filters
         )
@@ -68,7 +72,7 @@ def find(args):# dict):
             entity_type,
             filters,
             columns = columns,
-            add_custom_columns = args.get('add_custom_columns'),
+            add_custom_columns = add_custom_columns,
             map_entity=False
         )
     if args.get('add_custom_columns'):
@@ -77,9 +81,10 @@ def find(args):# dict):
         for i, ent in enumerate(entities):
             ent2 = {}
             for k, v in ent.items():
-                if k in columns:
-                    ent2[k] = v
-                elif k.startswith('count_') and v != 0:
+                if k.startswith('count_'):
+                    if v != 0:
+                        ent2[k] = v
+                else:
                     ent2[k] = v
             entities2.append(ent2)
         entities._raw = entities2

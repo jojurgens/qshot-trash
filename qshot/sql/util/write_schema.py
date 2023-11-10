@@ -1,0 +1,97 @@
+import os, imp, time, pprint
+
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x]))
+
+from qshot import Path
+import qshot.sql.model as m
+from qshot.sql.util.introspect import get_table_metadata, cleanup, ____ATTRS, ____RELATION_ATTRS
+
+def main():
+	tm = time.time()
+	asset = get_table_metadata(m.Shot)
+	print('introspect Shot', round(time.time()-tm, 3))
+	#table(asset)
+	data = {}
+	for t in sorted(m.TABLES):
+		if t == 'Recipient':
+			continue
+		if 1:
+			entry = get_table_metadata(m.TABLES[t])
+			data[t] = cleanup(entry)
+	print(sorted(set(____ATTRS)))
+	print(sorted(set(____RELATION_ATTRS)))
+
+	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
+			'from __future__ import print_function\n\n',
+	        'SCHEMA = ' +\
+	        pprint.pformat(data) +\
+"""\n
+
+# We dont save default data to schema.py, in order to save some space
+# Restore any keys that have been removed
+def restore_attrs(schema):
+	for typ, columns in schema.items():
+		for name, data in columns.items():
+			if 'nullable' not in data:
+				data['nullable'] = True
+
+			if data.get('relationship'):
+				for k in ['_primaryjoin', 'back_populates', 'backref',
+				          'primaryjoin', 'primaryjoin_str', 'secondary']:
+					if k not in data['relationship']:
+						data['relationship'][k] = None
+			else:
+				data['relationship'] = None
+				data['relationship_type'] = None
+			for k in ['column_info', 'default', 'length']:
+				if k not in data:
+					data[k] = None
+	return schema
+restore_attrs(SCHEMA)
+
+if __name__ == '__main__':
+	import sys
+	def print_schema(name, schema):
+		from qshot.lib.prettytable import PrettyTable
+		headers = 'name type length uselist secondary primaryjoin'.split(' ')
+		tbl = PrettyTable(headers)
+		tbl.sortby = "name"
+		for h in headers:
+			tbl.align[h] = 'l'
+		tbl.align['length'] = 'r'
+
+		for entry in schema.values():
+			rowdata = dict((k, entry.get(k)) for k in ('name', 'type', 'length', 'info'))
+			if entry['relationship']:
+				rowdata['uselist'] = entry['relationship']['uselist']
+				rowdata['primaryjoin'] = entry['relationship']['primaryjoin_str']
+				rowdata['secondary'] = entry['relationship']['secondary']
+			row = [rowdata.get(k, '') for k in headers]
+			tbl.add_row(row)
+		print(name.upper())
+		print(tbl)
+
+	if len(sys.argv)>1:
+		print_schema(sys.argv[1], SCHEMA[sys.argv[1]])
+	else:
+		for k in sorted(SCHEMA.keys()):
+			print_schema(k, SCHEMA[k])""")
+	print(Path(Path(__file__).up(2), 'schema.py').write(text))
+
+if __name__=='__main__':
+	main()
+##	shot = get_table_metadata(m.Shot)
+##	task = get_table_metadata(m.Task)
+
+##		import pprint
+##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'code', True))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
+##		print pprint.pformat(get_column_metadata(m.Asset, 'project'))
+##		c
+##

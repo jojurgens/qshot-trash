@@ -181,19 +181,18 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	status      = sq.Column(sq.String(16), default='')
 	description = sq.Column(sq.Unicode(1000)) # type: str
 	path_root      = sq.Column(sq.Unicode(256),
-		                       doc = 'The path to the main asset folder') # defer
+		                       doc = 'The path to the main asset folder. This column will be deprecated') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
-		                       doc =('The path to the main Maya scene that is'
-		                             ' referenced into animation scenes.'
-		                             ' This column will be deprecated.')) # defer
+		                       doc =('The path to the main Maya scene that is referenced'
+	                                 ' into animation scenes. This column will be deprecated.')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 
-	priority       = sq.Column(sq.Integer, default=50)
-	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
-	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
-	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
-	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
+	priority       = sq.Column(sq.Integer, default=50, doc='Deprecated')
+	root_exists    = sq.Column(sq.Integer, default=-1, doc='True if asset root folder exists')
+	root_default   = sq.Column(sq.Integer, default=-1, doc='Asset root folder. Pretty much deprecated')
+	rig_exists     = sq.Column(sq.Integer, default=-1, doc='Rig dev file exists. Deprecated')
+	rig_default    = sq.Column(sq.Integer, default=-1, doc='Published rig file exists. Deprecated.')
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
