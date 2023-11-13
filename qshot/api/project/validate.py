@@ -80,11 +80,11 @@ class ValidateProject(object):
 		We generally use `code` for the name of the project root folder.
 		"""
 		# FixMe: Possibly warn about excessive project name length
-		if not self.values['name']:
+		if not self.values.get('name'):
 			self._add_error('name', "Missing required value 'Name'.")
 
 	def validate_department(self):
-		if not self.values['department']:
+		if not self.values.get('department'):
 			self._add_error('department', "Missing required value 'Department'.")
 
 	def validate_year(self):
@@ -98,13 +98,13 @@ class ValidateProject(object):
 
 	def validate_brand(self):
 		"""Brand is required, unnless the project is a feature or short"""
-		if self._requires_brand() and not self.values['brand']:
+		if self._requires_brand() and not self.values.get('brand'):
 			self._add_error('brand', "Missing required value 'Brand'.")
 
 	def validate_fps(self, key='fps'):
-		if not self.values[key] and (
-			self.values['project_type'] in qshot.config.projects.HAS_FOOTAGE
-			or self.values['technique']
+		if not self.values.get(key) and (
+			self.values.get('project_type') in qshot.config.projects.HAS_FOOTAGE
+			or self.values.get('technique')
 			in ('3d', '2d Digital', '2d Hand Drawn', 'Stop Motion')
 		):
 			self.minor_problems.append(key)
@@ -113,15 +113,15 @@ class ValidateProject(object):
 		self.validate_fps('resolution')
 
 	def validate_others(self):
-		if not self.values['project_type']:
-			self._add_error('year', "Missing required value 'Project Type'")
-		if not self.values['status']:
+		if not self.values.get('project_type'):
+			self._add_error('project_type', "Missing required value 'Project Type'")
+		if not self.values.get('status'):
 			self._add_error('status', "Missing required value 'Status'")
 
 		#for k in ('status', ):
 		#	self.minor_problems.append(k)
 
-		if not self.values['tb']:
+		if not self.values.get('tb'):
 			self.warnings.append(
 			    'Missing 24/7 id. Hours will not sync to Tidsbanken until 24/7 id has been set'
 			)
@@ -157,8 +157,8 @@ class ValidateProject(object):
 ##				)
 
 	def _requires_brand(self):
-		if (self.values['project_type'] in ('Feature Film', 'Short Film')
-			or not self.values['has_server_folder']):
+		if (self.values.get('project_type') in ('Feature Film', 'Short Film')
+			or not self.values.get('has_server_folder')):
 			return False
 		else:
 			return True

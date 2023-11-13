@@ -20,27 +20,26 @@ ALLOW_DUPLICATE_NAMES = ('Slate',) #'Project', 'Asset', 'Sequence', 'Shot')
 
 class RequiredValueMissing(Exception):
 	pass
-class ValidatorVomit(Exception):
+class ValidationError(Exception):
 	pass
 
 REQUIRED_COLUMNS = {
 	'Project': ['name'],
-	'Shot': ['sequence'],
+	'Shot':    ['sequence'],
 	'Version': ['shot']
 }
 
 class ValidatorNames:
-	validate_code = 'code'
-	validate_code = 'project'
-	unique_code = 'unique_code'
-	columns_exist = 'columns_exist'
+	validate_code    = 'code'
+	unique_code      = 'unique_code'
+	columns_exist    = 'columns_exist'
 	required_columns = 'required_columns'
 
 class ValidatorExceptions:
-	required_columns = RequiredValueMissing
+	required_columns        = RequiredValueMissing
 	unsupported_entity_type = qshot.exc.CreateEntityError
-	validate_code = ValidatorVomit
-	unknown_column = qshot.exc.SchemaError
+	validate_code           = ValidationError
+	unknown_column          = qshot.exc.SchemaError
 
 def validate_entity(entity_type, data, ignore=None, raise_exception=False):
 	""" ::
@@ -65,7 +64,7 @@ def validate_entity(entity_type, data, ignore=None, raise_exception=False):
 		instant_raise=False, ignore=ignore, **data
 	)
 	if raise_exception and valla_valla.errors:
-		raise ValidatorVomit('; '.join(valla_valla.errors))
+		raise ValidationError('; '.join(valla_valla.errors))
 	return valla_valla.errors
 
 class MegaValidator(object):
@@ -150,7 +149,7 @@ class MegaValidator(object):
 
 	def raise_if_errors(self):
 		if self.errors:
-			raise ValidatorVomit('; '.join(self.errors))
+			raise ValidationError('; '.join(self.errors))
 
 def _handle_error(exception_type, message, error_callback, raise_exception):
 	if error_callback:
@@ -162,8 +161,9 @@ def _handle_error(exception_type, message, error_callback, raise_exception):
 
 def assert_unique_entity_code(entity_type, code, project=None,
 							  error_callback=None, raise_exception=True):
-	tables_with_project = [t.__tablename__ for t in m._PROJECTABLE]
-
+	tables_with_project = [t.__tablename__ for t in m._PROJECT_REQUIRED]
+	# project is optional on some types
+	#
 	if entity_type in tables_with_project:
 		if not project or not isinstance(project, (int, long)) and project['id'] is None:
 			# project must be comitted in order to check uniqueness. Probably stupid
@@ -306,12 +306,10 @@ def validate_types(entity_type, values, raise_exception=True, error_callback=Non
 	for table in m.SCHEMA.values():
 		all_types.extend([x['type'] for x in table.values()])
 	#print(sorted(set(all_types)))
-	#all_types: [
-	#  'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
-	#  'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
-	#]
-
-
+	# all_types: [
+	#   'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
+	#   'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
+	# ]
 
 	corrected_values = {}
 	errors, warnings = [], []

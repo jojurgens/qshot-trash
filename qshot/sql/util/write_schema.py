@@ -12,10 +12,6 @@ import qshot.sql.model as m
 from qshot.sql.util.introspect import get_table_metadata, cleanup, ____ATTRS, ____RELATION_ATTRS
 
 def main():
-	tm = time.time()
-	asset = get_table_metadata(m.Shot)
-	print('introspect Shot', round(time.time()-tm, 3))
-	#table(asset)
 	data = {}
 	for t in sorted(m.TABLES):
 		if t == 'Recipient':
@@ -23,13 +19,14 @@ def main():
 		if 1:
 			entry = get_table_metadata(m.TABLES[t])
 			data[t] = cleanup(entry)
-	print(sorted(set(____ATTRS)))
-	print(sorted(set(____RELATION_ATTRS)))
+	#print(sorted(set(____ATTRS)))
+	#print(sorted(set(____RELATION_ATTRS)))
 
-	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
-			'from __future__ import print_function\n\n',
-	        'SCHEMA = ' +\
-	        pprint.pformat(data) +\
+	text = (
+		'# Run qshot.sql.util.introspect to update this file\n\n' +\
+		'from __future__ import print_function\n\n',
+		'SCHEMA = ' +\
+		pprint.pformat(data) +\
 """\n
 
 # We dont save default data to schema.py, in order to save some space

@@ -733,6 +733,24 @@ def get_entity_type(entities): # only used once
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
 
+
+def schema(entity_type, simplified=True, python_types=True, names_only=False):
+	from qshot.sql.util.introspect import get_table_metadata, cleanup, DATA_TYPES
+	schema = get_table_metadata(entity_type)
+	if names_only:
+		return list(sorted(schema.keys()))
+	cleanup(schema)
+	for entry in schema.values():
+		if simplified:
+			for k in ('nullable', 'relationship', 'relationship_type'):
+				if entry.get(k, -1) is None:
+					entry.pop(k, None)
+			if entry.get('relationship'):
+				entry['relationship'].pop('primaryjoin_str')
+		if python_types:
+			entry['type'] = DATA_TYPES.get(entry['type'], entry['type'])
+	schema.pop('_thumbnail2', None)
+	return schema
 def _return_entitity(entity, return_type='record'):
 	if not return_type:
 		raise qshot.exc.ArgumentError('return_type not specified')

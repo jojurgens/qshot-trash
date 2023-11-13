@@ -16,7 +16,26 @@ from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 
+_all_types: [
+	'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
+	'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
+]
 
+DATA_TYPES = {
+	'BigInteger': 'int',
+	'Boolean':    'bool',
+	'DECIMAL':    'float',
+	'Date':       'date',
+	'DateTime':   'datetime',
+	'Float':      'float',
+	'Integer':    'int',
+	'PickleType': 'pickle',
+	'String':     'str',
+	'Text':       'str',
+	'Unicode':    'str',
+	'VARCHAR':    'str',
+	'RelationshipProperty': 'RelationshipProperty'
+}
 
 """
 # attrs - a namespace of all mapped attributes. The attributes themselves are
@@ -267,6 +286,8 @@ def _get_primary_join_both_sides(this_side_tablename, prop):
 	return primary_join_first, primary_join_second
 
 def get_table_metadata(table, detailed=True):
+	if isinstance(table, str):
+		table = getattr(m, table)
 	result = {}
 	for column_name in table.columns():
 		result[column_name] = get_column_metadata(table, column_name, detailed)

@@ -13,6 +13,7 @@ if PY3:
 	unicode = str
 	basestring = str
 	raw_input = input
+	xrange = range
 
 	def map2(typ, values):
 		return list(map(typ, values))
@@ -32,3 +33,4 @@ else:
 	range2 = range
 	reduce = reduce
 	raw_input = raw_input
+	xrange = xrange

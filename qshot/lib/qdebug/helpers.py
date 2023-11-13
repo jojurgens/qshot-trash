@@ -8,6 +8,7 @@ __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
 	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
 	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
+	'Coverage', 'black_print'
 ]
 
 
@@ -475,6 +476,7 @@ def black_print(data, print_=True, single_quotes=True):
 		print(text)
 	else:
 		return text
+
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we
 #don't have to make sure that we remember to include all new none-private functions.
