@@ -1,4 +1,14 @@
 from __future__ import absolute_import
+if __name__=='__main__':
+	from qshot import api
+	project = api.find_one('Project', code='big_buck_bunny')
+	list(sorted(api.schema('Project', names_only=True).keys()))
+
+
+	asset = api.create('Asset', code='buck', type='prop', project=project)
+	project = qshot.api.create('Asset', code='bobb2y', type='char', project=project, return_type='record')
+
+
 import qshot
 import qshot.constants as c
 import qshot.sql.model as m
@@ -51,15 +61,6 @@ def _handle_error(exception_class, message, callback):
 		raise exception_class(message)
 
 
-##_create_entity = lambda *x, **xx: create(*x, **xx)
-##
-##def _create_entity(entity_type, code='', project=None, force=False, ignore_validators=None,
-##				   add_to_session=True, commit=True, return_type=_base.ReturnTypes.entity,
-##				   debug=None, error_callback=None, **kwargs):
-##	args = locals().copy()
-##	args.update(args.pop('kwargs'))
-##	return create(args)
-
 def create(entity_type,
 		   code = '',
            project = None,
@@ -72,25 +73,13 @@ def create(entity_type,
 		   error_callback = None,
            **kwargs):
 	"""
-	Create and return a new record of the specified entity type.
+	Create and return a new record of the specified entity type. This function handles
+	all entity types supported by Qshot, and serves as a wrapper around SQLAlchemy's ORM
+	capabilities. It creates an SqlAlchemy instance for given table type, sets column
+	values (like `code` and `project`), and then commits the new entity to the database.
 
-	Args:
-		entity_type (str): The type of entity to create.
-		code (str): The code for the new entity.
-		project (mixed): Required for entity types that are linked to projects. Can be a string,
-			integer, or Project instance/dict.
-		ignore_validators: List of validators to skip
-		force (bool): Bypass most validators.
-		add_to_session (bool): Add the new entity to the database session.
-		commit (bool): Commit the new entity to the database.
-		return_type (str): The format in which to return the new entity. Must be 'record', 'dict', or 'entity'.
-			Defaults to 'entity'.
-		debug (dict): Debugging information.
-
-	Returns:
-		The newly created entity, in the format specified by `return_type`.
-
-    """
+	Please read create.rst in the same folder as this script for a lot more explanation!
+	"""
 
 	if entity_type in CUSTOM_CREATE_FUNCTIONS:
 		# We already have a custom functiom for creating this type.
@@ -99,26 +88,37 @@ def create(entity_type,
 			# then call THIS function (`create_project()` so far)
 			# If so, keep on truckin'
 			pass
-		func = CUSTOM_CREATE_FUNCTIONS[entity_type]
-		record = func(debug=debug, **kwargs)
-		result = _base._return_entitity(record, return_type)
-		return result
+		else:
+			func = CUSTOM_CREATE_FUNCTIONS[entity_type]
+			record = func(code=code, debug=debug, **kwargs)
+			result = _base._return_entitity(record, return_type)
+			return result
 
 	debug = debug or {}
 	if entity_type[0] != entity_type[0].upper():
 		raise qshot.exc.ArgumentError('entity_type not capitalized')
 	#called_from_create_function = kwargs.pop('called_from_create_function', None)
 
-	vavava = validators.MegaValidator(
-		entity_type, code, project,
-		ignore = ignore_validators,
-		force = force,
-		error_callback = error_callback,
-		debug = debug,
-		**kwargs
-	)
-	if vavava.errors:
-		raise validators.ValidatorVomit('; '.join(vavava.errors))
+	if entity_type=='Project':
+		# fixme: merge standard validators and project validators
+		from .project import validate as project_validate
+		values = {'code': code}
+		values.update(kwargs)
+		pvalidate = project_validate.ValidateProject(values)
+		del values
+		if  pvalidate.errors:
+			raise validators.ValidationError('; '.join(pvalidate.errors))
+	else:
+		vavava = validators.MegaValidator(
+			entity_type, code, project,
+			ignore = ignore_validators,
+			force = force,
+			error_callback = error_callback,
+			debug = debug,
+			**kwargs
+		)
+		if vavava.errors:
+			raise validators.ValidationError('; '.join(vavava.errors))
 
 	if project:
 		project = _base.resolve('Project', project, precommit=c.precommit_false)
