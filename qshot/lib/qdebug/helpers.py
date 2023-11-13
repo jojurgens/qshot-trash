@@ -6,8 +6,9 @@ if _sys.version_info.major==3:
 
 __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
-	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
-	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing'
+	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
+	'Coverage', 'black_print'
 ]
 
 
@@ -38,7 +39,7 @@ def wing(ignore_errors=True, quiet=True):
 	def do_IT(pth):
 		try:
 			_sys.path.insert(0, pth)
-			import wingdbstub
+			import wingdbstub # type: ignore
 			print(wingdbstub)
 			wingdbstub.Ensure()
 			if not quiet:
@@ -402,6 +403,52 @@ def stupid_unicode_printer(text):
 		text2.append(x2)
 	return ''.join(text2)
 
+
+class Coverage(object):
+	def __init__(self, output_dir=''):
+		self.output_dir = output_dir
+		self.coverer = None
+
+	def __enter__(self):
+		import coverage
+		self.coverer = coverage.coverage()
+		self.coverer.start()
+		print('RUNNING WITH COVERAGE')
+
+	def __exit__(self, *args):
+		coverage_end(self.coverer, self.output_dir)
+
+
+def coverage_end(coverer, output_dir):
+	import os
+	import coverage
+	if not isinstance(coverer, coverage.control.Coverage):
+		raise TypeError('Expected `coverer` to be an instance of `coverage.control.Coverage`')
+	import os
+	if not os.path.exists(output_dir):
+		os.makedirs(output_dir)
+
+	coverer.stop()
+	print('Writing coverage to ' + os.path.normpath(output_dir))
+	coverer.html_report(directory=output_dir)
+	os.startfile(output_dir + '/index.html')
+	print('Coverage done')
+
+
+def black_print(data, print_=True, single_quotes=True):
+	try:
+		from black import format_str, FileMode
+		text =  format_str(str(data), mode=FileMode(magic_trailing_comma=False))
+	except:
+		import pprint
+		text = pprint.pformat(data)
+
+	if single_quotes:
+		text = text.replace('"', "'")
+	if print_:
+		print(text)
+	else:
+		return text
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we
 #don't have to make sure that we remember to include all new none-private functions.

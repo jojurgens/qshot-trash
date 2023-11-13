@@ -2522,6 +2522,20 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	number = sq.Column(sq.Float)
 	entity_type = sq.Column(sq.String(32))
 
+"""
+sqlalchemy.orm.exc.UnmappedClassError: Class 'qshot.sql.model.z_test' is not mapped
+if os.getenv('RUNNING_UNITTEST'):
+	class z_test(_b.EntityBase):
+		__tablename__ = 'z_test'
+		id = sq.Column(sq.Integer, primary_key=True)
+		a = sq.Column(sq.String)
+		b = sq.Column(sq.String)
+		c = sq.Column(sq.String)
+		d = sq.Column(sq.String)
+		e = sq.Column(sq.String)
+		f = sq.Column(sq.String)
+		g = sq.Column(sq.String)
+"""
 
 _HAS_CUSTOM_COLUMNS = ['Project', 'Asset', 'Sequence', 'Shot', 'Version', 'Take']
 def _setup_custom_columns():
