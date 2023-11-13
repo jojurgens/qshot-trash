@@ -1,0 +1,8 @@
+docker network create mymariadbnet
+60154e2dc7bf374f5599cab1958270d8f88b446692baa23ebcda40e8a0397353
+
+mysql -h 127.0.0.1 -P 3306 -u root -p
+docker exec -it qdang-mysql-1 /bin/bash
+mysql -uroot -prootcanal
+
+docker exec -it qdang-yourapp-1 python
