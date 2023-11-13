@@ -1,0 +1,17 @@
+version: '3.7'
+
+services:
+  mysql:
+    image: mariadb:latest  # Use the MariaDB image
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootcanal
+      - MYSQL_DATABASE=qshot4
+    ports:
+      - "3306:3306"  # Map host port to container port (optional)
+
+  yourapp:
+    build:
+      context: .
+    depends_on:
+      - mysql
+    entrypoint: ["/app/entrypoint.sh"]  # Changed the command to use "./" for specifying the script path

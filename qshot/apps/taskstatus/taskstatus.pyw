@@ -36,7 +36,7 @@ if __name__=='__main__':
 	if qshot.DEV2022:
 		from qshot import loggers
 		loggers.addSocketHandler()
-		loggers.setLevel(loggers.DEBUG)
+		loggers.QSHOT_LOGGER.setLevel(loggers.DEBUG)
 	app = app.StatusApp()
 	window = app.build_gui()
 	app.gui.apply_dark_scheme()

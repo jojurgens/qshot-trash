@@ -18,13 +18,14 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 	result = {}
 	for t in tasks:
 		if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
-			taskwork_keys = ['remain1_days', 'remain1_hours', 'remain2_days', 'remain2_hours',
-		                     'remain_total_days', 'timelogs', 'worked1_days', 'worked1_hours',
-		                     'worked2_days', 'worked2_hours', 'worked_total_days']
-
+			taskwork_keys = [
+			    'remain1_days', 'remain1_hours', 'remain2_days', 'remain2_hours',
+			    'remain_total_days', 'timelogs', 'worked1_days', 'worked1_hours',
+			    'worked2_days', 'worked2_hours', 'worked_total_days'
+			]
 			orig_data = {k: t.pop(k) for k in taskwork_keys if k in t}
-		if taskworks:
 
+		if taskworks:
 			if t['link_type'] in ('Asset', 'Sequence'):
 				task_timelogs = taskworks.get(t['id'], [])
 			else:
@@ -44,8 +45,9 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 				key = (sequence_id, t['step'])
 				task_timelogs = taskworks.get(key, [])
 
-			merge_hours = _merge_qore_triptex_hours(t, task_timelogs,
-				                                    delete_none_asset_entries=False)
+			merge_hours = _merge_qore_triptex_hours(
+				t, task_timelogs, delete_none_asset_entries=False
+			)
 			if COMPLETELY_FORGOT_TO_FINISH_THIS_REFACTOR:
 				if orig_data != merge_hours:
 					qshot.RAISE_HELL('taskwork refactor fail, oh no')
@@ -85,11 +87,6 @@ def inject_taskwork_data(link_type, tasks, taskworks=None, shots_seqs=None,
 				wrongnesses = []
 				for k, v in ugly_merge_placeholder.items():
 					if orig_data[k] != v:
-						# KARDEMOMME WRONKNESSES (probably Tripletex something, i dont give a fuck)
-						# z-test_model: worked2_days: 0.0/1.5
-						# z-test_model: worked2_hours: 0/11.25
-						# tommy_shapes: worked2_days: 0.0/1.63
-						# tommy_shapes: worked2_hours: 0/12.225
 						wrongnesses.append('* /*- / */ WRONK %s: %s: %s/%s' % (t['code'], k, orig_data[k], v))
 						print(wrongnesses[-1])
 					if wrongnesses:
@@ -115,9 +112,11 @@ def get_taskworks(link_type, tasks, use_seq_id=True):
 	if not tasks:
 		return {}, None
 	if link_type in ('Sequence', 'Asset', 'Qore'): # 3.10.1 - added Qore
-		taskwork_query = ('SELECT id, hours, comment, username, date, task_id'
-		                  ' FROM TaskWork WHERE task_id IN (%s)'
-		                  % ', '.join([ str(t['id']) for t in tasks]))
+		taskwork_query = (
+		    'SELECT id, hours, comment, username, date, task_id'
+		    ' FROM TaskWork WHERE task_id IN (%s)'
+		    % ', '.join([ str(t['id']) for t in tasks])
+		)
 		taskworklist = api.execute_query(taskwork_query, query_name='q::reader._fetch_linked_tasks #32627')
 		taskworks = {}
 		for tw in taskworklist:
@@ -126,7 +125,6 @@ def get_taskworks(link_type, tasks, use_seq_id=True):
 		return taskworks, None
 
 	elif link_type=='Shot':
-		# 3.10.1
 		taskworks, shots_seqs = get_seqshot_taskworks(tasks, use_seq_id)
 		return (taskworks, shots_seqs)
 	else:
@@ -157,8 +155,10 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 
 	# I'm too busy and lazy to do this with a join query at the moment
 	# so first get the seqs that these shots
-	seq_shot_query = ('SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
-					  % ', '.join(map2(str, shot_ids)))
+	seq_shot_query = (
+	    'SELECT sequence_id, id FROM Shot WHERE id IN (%s)'
+	    % ', '.join(map2(str, shot_ids))
+	)
 	seqs_shots = api.execute_query(seq_shot_query)
 	seq_ids = list(set([str(s['sequence_id']) for s in seqs_shots]))
 	shots_seqs = {int(s['id']): int(s['sequence_id'] or 0) for s in seqs_shots}
@@ -168,18 +168,18 @@ def get_seqshot_taskworks(tasks, use_seq_id=True):
 	seqtask_query = ("SELECT id FROM task"
 					 " WHERE sequence_id IN (%s) AND step IN ('%s')"
 					  %  (", ".join(seq_ids), "', '".join(steps)))
-	seqtasks = api.execute_query(seqtask_query,
-								 query_name = 'q::reader._fetch_linked_tasks #32628')
+	seqtasks = api.execute_query(seqtask_query, query_name = 'q::reader._fetch_linked_tasks #32628')
 	if not seqtasks:
 		return [], {}
 
-	taskwork_query = (
-	    '\n\t'.join((
-	        "SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
-	        "tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
-	        "FROM TaskWork AS tw, Task AS t",
-	        " WHERE tw.task_id=t.id AND task_id IN (%s)"#,"AND t.step='anim'"
-	    )) %  ', '.join([str(t['id']) for t in seqtasks]))
+	taskwork_query = '\n\t'.join([
+			"SELECT tw.id, tw.hours, tw.comment, tw.username, tw.date,",
+			"tw.task_id, tw.groupname, tw.step, tw.code, t.sequence_id, t.asset_id, t.shot_id",
+			"FROM TaskWork AS tw, Task AS t",
+			" WHERE tw.task_id=t.id AND task_id IN (%s)",  # ,"AND t.step='anim'"
+		]
+	) % ', '.join([str(t['id']) for t in seqtasks])
+
 	seq_taskworks = api.execute_query(taskwork_query,
 									 query_name = 'q::reader._fetch_linked_tasks #32627')
 

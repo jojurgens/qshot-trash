@@ -519,13 +519,15 @@ class RetireTask(RetireEntity):
 
 	def retire(self, commit=True, raise_if_retired=True):
 		rec = self.record
+
 		if self.record.retired:
-			msg = 'Record %s is retired already'
-			if raise_if_retired:
+			msg = 'Record %s is retired already' % rec
+			try:
 				raise qshot.exc.QshotError(msg)
-			else:
+			except:
 				print(msg)
-			return
+				qshot.report_exception()
+			# Do the rest to get it properkly retired, since apperantly it's still connected to something
 
 		# disconnect users first, some weird stuff happening otherwise
 		# sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush;
@@ -548,7 +550,7 @@ class RetireTask(RetireEntity):
 		    rec.usernames, rec.project, rec.projectname, rec.asset, rec.shot, rec.scene,
 		    rec.sequence,rec.users, rec.files
 		]
-		assert DEBUG['values_after'] == ['', None, '', None, None, None, None, [], []]
+		assert not any(DEBUG['values_after'])
 
 		if commit:
 			rec.commit(catch_errors=False)

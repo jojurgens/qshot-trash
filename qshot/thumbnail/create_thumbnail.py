@@ -54,9 +54,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
 	TODO: Fix ÆØÅ issues
 	"""
-	loc = locals()
-	sizes = dict((k, loc[k]) for k in
-	             ('source_width', 'source_height', 'target_width', 'target_height'))
+	sizes = {
+		'source_width': source_width, 'source_height': source_height,
+		'target_width': target_width, 'target_height': target_height
+	}
 	del source_width, source_height, target_width, target_height
 
 	if not TIMER:

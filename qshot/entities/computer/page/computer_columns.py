@@ -28,14 +28,14 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('qshot',                     '\nDeploy',            'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_branch',              '\nBranch',            'str',    True,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_master',              '\nMaster',            'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
-			('qshot_35',                  '\nAlpha',             'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
+			#('qshot_master',              '\nMaster',            'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
+			#('qshot_35',                  '\nAlpha',             'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_last_launch',         'Last\nUsed',          'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_last_launchtime',     'Launch\nTime',        'date',   EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_last_launch_maya',    'Maya Last\nUsed',     'str',    EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('qshot_last_launchtime_maya','Maya Launch\nTime',   'date',   EDIT,    {'columnGroup': 'Pipeline', 'headerIconPath': qicons.film.clapper_blue}),
 			('location',                   '',                   'str',    EDIT,    {}),
-			('linux',                      '',                   'bool',   True,    {}),
+			#('linux',                      '',                   'bool',   True,    {}),
 			('os',                         '',                   'str',    True,    {}),
 
 			('device_type',                'Type',                'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
