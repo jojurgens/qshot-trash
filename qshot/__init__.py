@@ -48,19 +48,11 @@ if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
 	)
 	from . import loggers                                                          # type: ignore
 
-if DEBUGMODE:
-	#from qshot.lib.daniels_funky_wrapper import request, _api_request             # type: ignore
-	def request(endpoint, *args, **kwargs):
-		from qshot.lib.daniels_funky_wrapper import request, _api_request
-		return request(endpoint, *args, **kwargs)
-else:
-	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
-	except Exception as err:
-		#import socket
-		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
-		#	  % (socket.gethostname(), repr(err)))
-		pass
+
+def request(endpoint, *args, **kwargs):
+	from qshot.lib.daniels_funky_wrapper import _api_request
+	return _api_request(endpoint, *args, **kwargs)
+_api_request = request
 
 _POSTGRES = False
 _database_config = None

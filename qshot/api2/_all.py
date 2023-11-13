@@ -106,7 +106,7 @@ from . import mail
 from . import mail_templates
 from . import movie
 from . import note
-from . import project_old
+from . import project
 from . import publish
 from . import query
 from . import query_condition

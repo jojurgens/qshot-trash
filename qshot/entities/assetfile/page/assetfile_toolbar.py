@@ -20,11 +20,18 @@ from qshot import loggers
 
 
 _BUTTON_CSS = """
-    QPushButton {border: 1px solid rgb(54,54,54);
-                 border-radius: 6px;
-                 background-color: rgb(77,77,77);}
-     QPushButton:hover {background-color: rgb(99,99,99);}
-     QPushButton:pressed {background-color: rgb(99,99,99));}"""
+    QPushButton {
+	    border: 1px solid rgb(54, 54, 54);
+		border-radius: 6px;
+		background-color: rgb(77, 77, 77);
+	}
+     QPushButton:hover {
+	     background-color: rgb(99, 99, 99);
+	}
+     QPushButton:pressed {
+	     background-color: rgb(99, 99, 99);
+	}
+"""
 
 class ToolBar(tb3.ToolBar):
 	page_type = qshot.constants.GALLERY

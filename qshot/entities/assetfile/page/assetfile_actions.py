@@ -1,8 +1,9 @@
-import time
+import qshot
 from qshot import Path, api
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.sql.model as m
 import qshot.lib.qtemplates as qtp
+import qshot.lib.helpers as h
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -116,10 +117,6 @@ def set_value(entities, columnName, value):
 	ids = [ent['id'] for ent in entities]
 	entities = m.Assetfile.find(m.Assetfile.id.in_(ids))
 
-	##updates = [{'id': x['id'],
-	##            'format': 'imseq'} for x in widget.selectedEntities()]
-	##db.batch_update(qshot.constants.GALLERY,  updates)
-
 	if entities:
 		for ent in entities:
 			ent[columnName] = value
@@ -130,15 +127,22 @@ def set_value(entities, columnName, value):
 
 def retire(entities, widget=None):
 	LOG.info('remove_items')
-	ids = [ent['id'] for ent in entities]
-	sss = ('','s')[len(ids)>1]
+	count =  len(entities)
+	file_files = 'file' if count==1 else 'files'
 	if widget:
-		reply = QtGui.QMessageBox.question(widget,
-	                            'Remove %i file%s' % (len(ids), sss),
-		                        ('Do you want to remove the selected file%s from Qshot?\n'
-	                             'The original file%s will not be affected' % (sss, sss)),
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.Yes)
+		reply = QtGui.QMessageBox.question(
+			widget,
+			'Remove %i %s' % (count, file_files),
+			(
+				'Do you want to remove the selected {item} from Qshot?\n'
+				'The original {file_files} will not be affected'.format(
+					item = 'item' if count==1 else '%i items' % count,
+					file_files = file_files
+				)
+			),
+			QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			QtGui.QMessageBox.Yes,
+		)
 
 		if reply==QtGui.QMessageBox.No:
 			return False

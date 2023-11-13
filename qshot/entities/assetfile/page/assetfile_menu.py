@@ -189,7 +189,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                          'columnName': columnName})
 
 	def retire(self):
-		result = ass_action.retire(self._menuSelectedEntities(), self)
+		result = ass_action.retire(
+		    self._menuSelectedEntities(), qshot.get_app(self).window
+		)
 		if result:
 			self.signal_reloadData.emit()
 
@@ -237,6 +239,6 @@ class TaskStatusMenu(QtGui.QMenu):
 
 	def setStatus(self, step, status):
 		ent = self._selected
-		self.signal_viewerSetTaskStatus.emit({'step': step,
-		                                 'status': status,
-		                                 'entity': self._selected})
+		self.signal_viewerSetTaskStatus.emit({
+		    'step': step, 'status': status, 'entity': self._selected
+		})

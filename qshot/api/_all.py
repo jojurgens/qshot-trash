@@ -137,7 +137,7 @@ else:
 	from . import mail_templates
 	from . import movie
 	from . import note
-	from . import project
+	from . import 2
 	from . import publish
 	from . import query
 	from . import query_condition

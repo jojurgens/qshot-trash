@@ -345,8 +345,11 @@ class GalleryWindow(QtGui.QDialog):
 
 	def reject(self):
 		# FixMe: Don't hide window when it is fullscreen - only restore
-		self._viewer.destroyPlayer()
-		super(GalleryWindow, self).reject()
+		if self.isFullScreen():
+			self.showNormal()
+		else:
+			self._viewer.destroyPlayer()
+			super(GalleryWindow, self).reject()
 
 	def setWindowTitle(self, path):
 		name = os.path.basename(path)
