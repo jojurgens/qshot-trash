@@ -16,13 +16,21 @@ import qshot
 import qshot.core.exceptions
 import qshot.sql.model_sqlite as m
 from qshot.lib.qdebug.helpers import assert_raises, run_test
-import qshot.api as api
-from qshot.api.create import _create_entity
-from qshot.api.validators import (
-	MegaValidator, ValidatorNames, ValidatorExceptions,
-	assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
-	validate_required_columns, validate_types, validate_entity
-)
+
+if 'api2' in __file__:
+	from qshot.api.create import _create_entity
+	from qshot.api.validators import (
+		MegaValidator, ValidatorNames, ValidatorExceptions,
+		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
+		validate_required_columns, validate_types, validate_entity
+	)
+else:
+	from qshot.api2.create import _create_entity
+	from qshot.api2.validators import (
+		MegaValidator, ValidatorNames, ValidatorExceptions,
+		assert_unique_entity_code, validate_asset_code, validate_code, validate_columns_exist,
+		validate_required_columns, validate_types, validate_entity
+	)
 
 
 class TestCreateEntity(unittest.TestCase):

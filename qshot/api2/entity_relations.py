@@ -27,7 +27,6 @@ if _qshot.TYPE_CHECKING: # pragma: no cover
 class FetchOneToMany(object):
 	"""
     Fetch data from a one-to-many relationship between two entities.
-    It is used internally by qshot.api.
 
     For example, if we access the ``shots`` propertry on a ``Sequence``
     entity, this automatically runs this class, fetches all shots linked to
@@ -117,8 +116,11 @@ class FetchOneToMany(object):
 			columns.append(args['relation_column'])
 
 		# Get the ids for this-side
+		# Argument can be many things, list, dict - should have better way of figuring this out:
 		if isinstance(entity, EntityList):
 			this_side_ids = [x.id for x in entity]
+		elif isinstance(entity, (Entity, m.Base)):
+			this_side_ids = [entity.id]
 		else:
 			this_side_ids = [entity.DATA['id']]
 

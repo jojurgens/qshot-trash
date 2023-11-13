@@ -6,7 +6,6 @@ from qshot import constants as c
 from qshot import qgrid
 import qshot.qt as qt
 import qshot.api as api
-from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status as stepstatus_columns
@@ -72,7 +71,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    'nicename': 'SubType', 'editable': True,
 		    'cellDelegateClass': qgrid.delegates.CompleterDelegate,
 		    'html': True, 'wordwrap': True,
-		    'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
+		    'hidden': projectname not in api.asset.AssetInfo().get_projects_with_subtypes() or PROPTS,
 		    'cellDelegateArgs': {
 		        'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
 		        'allow_custom': True,

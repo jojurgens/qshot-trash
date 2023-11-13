@@ -59,15 +59,16 @@ def text_search(self, entity_type, text, hacky_args=None):
 		key, values = values.split('=')
 		values = values.split(',')
 		if key == 'id':
-			self.query = self.query.filter(
-			    self.table.id.in_(map(int,values)))
+			self.query = self.query.filter(self.table.id.in_(map(int,values)))
 		else:
 			self.query = self.query.filter(
 			    self.table.code.in_(values))
 		return self.query
 	"""
-	if any([text.startswith(x+':') for x in ('id','cut_duration','cut_in','cut_out',
-	                                         'edit_in','edit_out','source_in','source_out')]):
+	if any([text.startswith(x+':') for x in (
+		'id','cut_duration','cut_in','cut_out',
+		'edit_in','edit_out','source_in','source_out')]
+		):
 		# just some hacky searching of specific columns
 		key = text.split(':')[0]
 		value = int(text.split(':')[1].strip())
@@ -211,6 +212,15 @@ def text_search(self, entity_type, text, hacky_args=None):
 		                 m.Version._errors.like(text),
 		                 m.Version.comment.like(text),
 		                 m.Version.path_root.like(text)))
+
+
+	else:
+		text = text.replace('*','%').replace('%%','%').replace('\\','/')
+		#text = expand_shotname(text)
+		text = '%{0}%'.format(text)
+		text = text.replace('%%','%')
+
+		q = q.filter(m.TABLES[entity_type].code.like(text))
 
 	sqh.print_query(q)
 	return q

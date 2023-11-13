@@ -129,9 +129,11 @@ class Operators: # refactor of above KeyWords class
 	                   CONTAINS, NOT_CONTAINS)
 	_size_operators = (SMALLER, LARGER, SMALLER_OR_EQUAL, LARGER_OR_EQUAL)
 
-Operators._operators = [getattr(Operators, _x)
-                        for _x in dir(Operators)
-                        if not _x.startswith('_') or _x in ('ALL', 'ANY')] # type: ignore
+Operators._operators = [
+	getattr(Operators, _x)
+	for _x in dir(Operators)
+	if not _x.startswith('_') or _x in ('ALL', 'ANY')
+]  # type: ignore
 
 """
 The session itself will be created the moment we import session.py

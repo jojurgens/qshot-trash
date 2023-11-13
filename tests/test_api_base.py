@@ -38,7 +38,7 @@ class test_Api_Resolve(unittest.TestCase):
 
 		assert prj1 is prj2 is prj2
 
-		assert_raises(base.NothingFoundError, base.resolve_one, 'Asset', 'rabbitXXX')
+		assert_raises(qshot.exc.NothingFoundError, base.resolve_one, 'Asset', 'rabbitXXX')
 		assert_raises(qshot.exc.FindOneError, base.resolve_one, 'Asset', 'rabbit')
 		base.resolve_one('Asset', 'rabbit', 'big_buck_bunny')
 
