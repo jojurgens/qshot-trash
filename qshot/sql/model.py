@@ -2516,6 +2516,7 @@ sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 
 class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ = 'Stuff'
+	entity_typex = 'Stuff'
 
 	text = sq.Column(sq.Text)
 	data = sq.Column(sq.Text) #sq.JSON)
@@ -2740,16 +2741,21 @@ def _make_tables_dicts():
 		if getattr(v, '__tablename__', ''):
 			TABLES[k] = v
 
-	_PROJECTABLE = sorted([t for t in TABLES.values()
-	                       if issubclass(t, _b.ProjectLink_mixin)],
-	                      key = lambda t: t.__tablename__)
+	_PROJECTABLE = sorted(
+		[t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)],
+		key=lambda t: t.__tablename__,
+	)
 
 	if qshot._QPROJECT:
 		for table in (Position, ProjectCost): # Department, Role, Client, Software
 			_PROJECTABLE.append(table)
 		del table
 	return TABLES, _PROJECTABLE
+
 TABLES, _PROJECTABLE= _make_tables_dicts()
+_PROJECT_REQUIRED = {t for t in _PROJECTABLE if t.__tablename__ not in (
+    'ColumnSchema', 'CustomColumn', 'SchemaColumnDefault', 'Stuff'
+)}
 
 def _add_column_comments():
 	# SqlAlchemy Column doc properties are "Used by the ORM or similar to document

@@ -1,7 +1,7 @@
 from __future__ import print_function
 from qshot.qsix import basestring, long, map2
 
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS',
+__all__ = ['DEFAULT_PROJECT_COLUMNS', 'DEFAULT_USER_COLUMNS', 'schema',
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
            'resolve_entity', 'resolve_one', 'resolve_table', 'resolve_user', 'get_entity_type']
@@ -729,6 +729,24 @@ def get_entity_type(entities):
 		raise qshot.exc.ArgumentError('More than one entity type in list')
 	return typ[0]
 
+def schema(entity_type, simplified=True, python_types=True, names_only=False):
+	from qshot.sql.util.introspect import get_table_metadata, cleanup, DATA_TYPES
+	schema = get_table_metadata(entity_type)
+	if names_only:
+		return list(sorted(schema.keys()))
+	cleanup(schema)
+	for entry in schema.values():
+		if simplified:
+			for k in ('nullable', 'relationship', 'relationship_type'):
+				if entry.get(k, -1) is None:
+					entry.pop(k, None)
+			if entry.get('relationship'):
+				entry['relationship'].pop('primaryjoin_str')
+		if python_types:
+			entry['type'] = DATA_TYPES.get(entry['type'], entry['type'])
+	schema.pop('_thumbnail2', None)
+	return schema
+
 def _return_entitity(entity, return_type='record'):
 	if not return_type:
 		qshot.RAISE_HELL('return_type not specified')
@@ -738,7 +756,7 @@ def _return_entitity(entity, return_type='record'):
 			return entity
 		elif return_type=='entity':
 			from .find import find_one
-			return find_one(entity.entity_type, id=entity.id)
+			return find_one(entity.__tablename__, id=entity.id)
 		elif return_type=='dict':
 			return entity.extract()
 		else:
