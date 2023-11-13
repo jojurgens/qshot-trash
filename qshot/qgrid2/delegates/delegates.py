@@ -419,11 +419,11 @@ class ProgressBarDelegate(BaseDelegate):
 	            border-top-right-radius: 3px;
 	            border-bottom-right-radius: 3px;
 	            border: None;
-	        }"""
-		) % (
-			r.height() - 20,
-			bg.red(), bg.green(), bg.blue(),
-			self._getBarColor(rowDataX.get('status'))
+	        }""" % (
+					r.height() - 20,
+					bg.red(), bg.green(), bg.blue(),
+					self._getBarColor(rowDataX.get('status'))
+				 )
 		)
 
 		painter.save()

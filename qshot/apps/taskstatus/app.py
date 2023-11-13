@@ -31,6 +31,7 @@ import qshot.config.tasks as config_tasks
 from qshot.lib.edl.timecode import time_pretty
 import qshot.apps.taskstatus.config as tsconfig
 import qshot.apps.taskstatus.gui as gui
+import qshot.apps.taskstatus.stopwatch as stopwatch
 from qshot.apps.taskstatus.config import _DISPLAYCOLUMNS as COL
 
 # Extracted Reader's snapshot functionality to SnapShotReader. Until some
