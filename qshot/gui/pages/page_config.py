@@ -47,9 +47,9 @@ has_edit_entity = ['Take']
 has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
                    c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
-has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'Sequence', 'TaskWork', 'Task']
-##if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
-##	menu_retire.append('Sequence')
+has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'TaskWork', 'Task']
+if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+	has_retire.append('Sequence')
 has_editMenu    = ['Shot']
 
 grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie',
