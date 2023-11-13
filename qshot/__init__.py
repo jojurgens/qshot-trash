@@ -3,52 +3,59 @@ from __future__ import absolute_import
 import os as _os
 import sys as _sys
 
-##import _qshot_bootstrap
-from qshot.qsix import reload
-##if not _qshot_bootstrap.__started__:
-##	_qshot_bootstrap.set_sys_path()
-
 REST         = _os.getenv('QSHOT_REST')=='1'
 REST_URL     = ''
 REST_NO_SQLA = _os.getenv('QSHOT_REST_NO_SQLA')=='1'
 
 from _qshot_bootstrap import (
-    __version__, __doc_version__, __major_version__,
-    USERNAME, HOSTNAME,
-    DEV, DEV2022, DEBUGMODE,
-    EXECUTABLE,
-    __id__,  __id2__,
-    ROOT, PACKAGE_ROOT, VENDOR_DIR,
-    GUI_STYLE as _GUI_STYLE,
-    MAC as _MAC,
-    FAKE_MAC as _FAKE_MAC,
-    PYTHON as _PYTHON,
-    PYTHONW as _PYTHONW,
+	__version__, __doc_version__, __major_version__,
+	USERNAME, HOSTNAME,
+	DEV, DEV2022, DEBUGMODE,
+	EXECUTABLE,
+	__id__,  __id2__,
+	ROOT, PACKAGE_ROOT, VENDOR_DIR,
+	GUI_STYLE as _GUI_STYLE,
+	MAC as _MAC,
+	FAKE_MAC as _FAKE_MAC,
+	PYTHON as _PYTHON,
+	PYTHONW as _PYTHONW,
 	SESSION_NAME as _SESSION_NAME
 ) # type: ignore
 
 __detailed_version__ = __version__ # backwards compatibility hack
 
-from . import startup as _startup                                              # type: ignore
-from .startup import LoggedInUser, get_environment                             # type: ignore
-from .core import get_app, connect_app                                         # type: ignore
-from .core.support import (
-    STORAGE, storage,
-    PRINT, _entity_hash,
-    _NO_VALUE, NULL
-)                                                                              # type: ignore
-from .lib.qpath import Path, PathStr                                           # type: ignore
-from .lib.qdebug import (
-    wing, refresh,
-    report_message, report_exception,
-    RAISE_HELL, catch_errors
-)                                                                              # type: ignore
+if not DEBUGMODE:
+	from . import startup as _startup                                              # type: ignore
+from .startup import LoggedInUser, get_environment                                 # type: ignore
+
+if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
+	"""
+	MEGA_OPTIMIZE_IMPORT_SPEED - import hardly anything at all at this point
+	Any modules normally imported here will have to be imported expisitely
+	This shaves two precious tenths of a second off the initial qshot import time
+	"""
+	from .core import get_app, connect_app                                         # type: ignore
+	from .core.support import (
+	    STORAGE, storage,
+	    PRINT, _entity_hash,
+	    _NO_VALUE, NULL
+	)                                                                              # type: ignore
+	from .lib.qpath import Path, PathStr                                           # type: ignore
+	from .lib.qdebug import (
+	    wing, refresh,
+	    report_message, report_exception,
+	    RAISE_HELL, catch_errors
+	)
+	from . import loggers                                                          # type: ignore
 
 if DEBUGMODE:
-	from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
+	#from qshot.lib.daniels_funky_wrapper import request, _api_request             # type: ignore
+	def request(endpoint, *args, **kwargs):
+		from qshot.lib.daniels_funky_wrapper import request, _api_request
+		return request(endpoint, *args, **kwargs)
 else:
 	try:
-		from qshot.lib.daniels_funky_wrapper import request, _api_request      # type: ignore
+		from qshot.lib.daniels_funky_wrapper import request, _api_request          # type: ignore
 	except Exception as err:
 		#import socket
 		#print('Failed to import daniels_funky_wrapper. HostName: %s, error: %s'
@@ -118,16 +125,17 @@ _LINKTYPE = 'entity_type'
 
 
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
-
-from .lib import helpers as helpers                                            # type: ignore
-from qshot.lib.dicts import sdict, odict                                       # type: ignore
-from . import core                                                             # type: ignore
-from .config import debug2 as debug                                            # type: ignore # DEPRECATE
-from .core import exceptions as exc                                            # type: ignore
-from .core.exceptions import ArgumentError                                     # type: ignore
-from .core import (connect_to_app2, connect_app2018)                           # type: ignore
-from . import constants                                                        # type: ignore
-from . import constants as C                                                   # type: ignore
+if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'): # see explanation above
+	from .lib import helpers as helpers                                            # type: ignore
+	from qshot.lib.dicts import sdict, odict                                       # type: ignore
+	from . import core                                                             # type: ignore
+	from . import config                                                           # type: ignore
+	from .config import debug2 as debug                                            # type: ignore # DEPRECATE
+	from .core import exceptions as exc                                            # type: ignore
+	from .core.exceptions import ArgumentError                                     # type: ignore
+	from .core import (connect_to_app2, connect_app2018)                           # type: ignore
+	from . import constants                                                        # type: ignore
+	from . import constants as C                                                   # type: ignore
 
 
 # =============================================================================
@@ -162,6 +170,7 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 
 	import qsnap.snapshot as snap
 	import _qshot_bootstrap as bs
+	from qshot.qsix import reload
 
 	reload(snap)
 	snap.refresh()
@@ -175,7 +184,6 @@ def snapshot(sourcefile='', gui=True, **kwargs): # deprecate
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
-from . import loggers
 
 class Command(object):
 	__log = loggers.getLogger('qshot.Command')
