@@ -1,5 +1,4 @@
-from __future__ import division, print_function as _print_function
-
+import qshot as _qshot
 SETTINGS = {
     'mainWindow': {
         'size':     (1000, 600),
@@ -31,11 +30,17 @@ SETTINGS2 = {
 	'work_context':     '  Asset',
     'snapshot_thumbnail_ratio': '16:9'
 }
-
-MAINPANEL_QGRID = False
+"""
+MAINPANEL_QGRID = True
 MAINPANEL_EXPLORER = True
-##MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
-MAINPANEL_TYPE = 'split'
+MAINPANEL_TYPE = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
+#MAINPANEL_TYPE = 'split'
+"""
+
+MAINPANEL_QGRID    = True
+MAINPANEL_EXPLORER = True
+MAINPANEL_TYPE    = 'tabs' if MAINPANEL_QGRID or MAINPANEL_EXPLORER else 'stack'
+#MAINPANEL_TYPE    = 'split'
 
 SHOW_SUBTABS = True
 LOG_PANEL = True

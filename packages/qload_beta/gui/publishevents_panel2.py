@@ -28,7 +28,7 @@ class PublishEventList(xtree.XTreeWidget):
 		super(PublishEventList, self).__init__(parent)
 		self._log.info('')
 		if app:
-			self.app = qshot.core.connect_app(self, app, 'PublishEventList')
+			self.app = qshot.core.connect_to_app2(self, app)
 			prefs = self.app.preferences2018
 		else:
 			prefs = None

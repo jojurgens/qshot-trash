@@ -99,7 +99,7 @@ class MainWidget(_mainWidgetBase):
 	def __init__(self, parent, app):
 		# type: (QtGui.QWidget, QloadGuiApp)
 		super(MainWidget, self).__init__(parent)
-		self.app = qshot.core.connect_app(self, app, 'MainWidget') # type: QloadGuiApp
+		self.app = qshot.core.connect_to_app2(self, app) # type: QloadGuiApp
 
 		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
 		#if settings.DEPR_OLD:
@@ -236,11 +236,22 @@ class MainWidget(_mainWidgetBase):
 		snapshotPanel = self.getTab('publishEvents')
 		if snapshotPanel is None:
 			return
-		if self.currentIndex()==1:
-			rows = rows['selectedRowsData']
 
-		if rows:
-			publishEvents = load_publishevents(rows[0])
+
+		# fucking mess:
+		#  getting {'page': <qload...Page>, 'selectedRowsData': [AssetVariation]} OR just list of assetvars
+		try:
+			rows['selectedRowsData']
+			selectedData = rows['selectedRowsData']
+		except:
+			selectedData = rows
+		##if self.currentIndex()==1:
+		##	selectedData = rows['selectedRowsData']
+		##selectedData = rows['selectedRowsData']
+
+
+		if selectedData:
+			publishEvents = load_publishevents(selectedData[0])
 
 			if self.currentIndex()==0:
 				self.groupedViewWidget.publishEvents.load(publishEvents)
