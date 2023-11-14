@@ -26,7 +26,7 @@ _NO_TASKWORKS = {
     'worked2_hours': 0,
     'worked_total_days': 0.0,
 }
-_TASKWORKS_MAX_TASKCOUNT = 1500
+_TASKWORKS_MAX_TASKCOUNT = 15000 # dbconfig
 
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 
