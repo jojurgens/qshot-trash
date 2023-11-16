@@ -120,14 +120,6 @@ def showInQshot(parent, namespace=None, docs=None):
 	QtGui.QApplication.instance().setStyleSheet(currentStyle + CSS_MINIMUM)
 	return con
 
-def showInRv(parent=None):
-	if parent is None:
-		import rv.qtutils
-		parent = rv.qtutils.sessionWindow()
-	con = ConsoleWindow(parent, host='rv')
-	con.resize(850, 600)
-	return con
-
 def console(parent=None):
 	if parent is None and not qshot.EXECUTABLE.startswith('python'):
 		from qshot.qt import getMainWindow
@@ -135,44 +127,9 @@ def console(parent=None):
 	from qshot.qt.tank import qshot_console as cns
 	dialog = cns.ConsoleWindow(parent)
 	dialog.show()
+	dialog.resize(850, 600)
 	return dialog
 
-
-'''
-def showInHoudini(parent=None):
-	"""
-	import sys
-	sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
-	from qshot.qt.tank.qshot_console import console; console()
-	"""
-##	if parent is None:
-##		#from hutil.Qt import QtCore
-##		#parent = hutil.qt.mainWindow()
-##		#from hutil.Qt import QtCore
-##		#dialog = MyDialog()
-##		#dialog.setParent(hou.qt.mainWindow(), QtCore.Qt.Window)
-##		#dialog.show()
-##		import hou
-##		parent = hou.qt.mainWindow()
-
-
-import hou
-window = hou.qt.mainWindow()
-from qshot.qt.tank import qshot_console as console
-console = ConsoleWindow(window)
-console.show()
-
-
-
-	console = ConsoleWindow(parent)
-	if parent is None:
-		import hou
-		from hutil.Qt import QtCore
-		console.setParent(hou.qt.mainWindow(), QtCore.Qt.Window)
-	console.resize(850, 600)
-	console.show()
-	return con
-'''
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
