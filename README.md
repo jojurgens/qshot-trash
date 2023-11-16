@@ -3,7 +3,29 @@ qshot
 
 Now with new and better bugs
 
+* Console in Houdini, VerboseSysPath fixes
+* VerboseSysPath fixes
+* Qload beta sync & fixes; works in Maya
 
+* Increase task count limit when loading taskworks
+* Fixed showing TaskWork in Task pages; Increase task count limit when loading taskworks
+* 3.13.0-beta7
+* TaskStatus gui bugfix
+* Retire bugfixes: Don't die on partially retired record; enable retire seq only for superusers
+* Api filter conversion scripts
+* Feeble attempts at Docker
+* 3.13.0-beta6 - include custom columns with rest/find queries
+* manage.py cleaning; separate write_schema.py
+* 3.13.0-beta5b Mac shitfix; disable prefs backup
+* 3.13.0-beta5
+* TaskWork text search
+* Ignore custom columns when NO_PROJECT
+* Fixed passing custom pages args to PageConfig (ugly)
+* Tweak startup, sys.paths
+* Auto-save settings backup
+* Fixed save/restore DateBox & ProjexBox settings (taskwork page)
+* Sync projex boxes 1 & 2
+* Backup/restore settings from gui
 
 ## 3.13.0-beta3
 
