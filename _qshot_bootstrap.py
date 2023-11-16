@@ -9,7 +9,8 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# This function is called at the end of this file when it is imported
 	global __started__, _STARTED
 	set_sys_path()
-	sys.path = VerboseSysPath(sys.path)
+	if 'python' in sys.executable:
+		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
 	__started__ = _STARTED = datetime.datetime.now()
@@ -874,16 +875,66 @@ def validate_install():
 	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
 	print('-'*80)
 
+
+
 class VerboseSysPath(list):
+	"""
+	A subclass of the list type that provides verbose logging for any modifications
+	to the sys.path list. It logs the action performed (insert, append, etc.) along
+	with the arguments passed and the location in the code where the modification
+	was made.
+
+	Attributes:
+		_changes (list): A list that keeps track of all the modifications made to
+			the sys.path list, including the action, arguments, and location.
+	"""
 	_changes = []
 	def croak(self, action, args):
-		frame = sys._getframe(2)
-		if frame.f_code.co_filename not in ('<maya console>', ):
+		"""
+		Logs all changes made to ``sys.path``.
+
+		Parameters:
+			action (str): The name of the action (e.g., 'append', 'insert').
+			args (tuple): The arguments passed to the action method.
+
+		This method determines the calling frame and records the filename and line
+		number of the code that initiated the modification to sys.path.
+		"""
+		def count_frames():
+			frame = sys._getframe()  # Get the current frame
+			count = 0
+			while frame:
+				count += 1
+				frame = frame.f_back  # Move to the previous frame
+			return count
+		count = count_frames()
+		if count > 3:
+			frame = sys._getframe(2)
+		else:
+			frame = sys._getframe(1)
+
+		#try:
+		#	frame = sys._getframe(2)
+		#except:
+		#	# Sometimes getting ValueError: call stack is not deep enough in Maya
+		#	try:
+		#		frame = sys._getframe(1)
+		#	except:
+		#		self._changes.append(
+		#			'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+		#		)
+		#		print(self._changes[-1])
+		#		return
+		if frame:
 			self._changes.append(
-				'sys.path.{}{} - called from {}:{}'.format(
+				'sys.path.{}{} from {}:{}'.format(
 					action, args, frame.f_code.co_filename, frame.f_lineno)
 			)
-			print(self._changes[-1])
+		else:
+			self._changes.append(
+				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+			)
+		print(self._changes[-1])
 
 	def insert(self, *args):
 		self.croak('insert', args)
