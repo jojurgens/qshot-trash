@@ -25,6 +25,7 @@ QPROJECT_HEADER = _qshot.USERNAME in QADMIN
 QPROJECT_MENU = True # show link to qproject pages in top navbar
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
+USE_API2 = False
 
 # **************************************************************************************
 

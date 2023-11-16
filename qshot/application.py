@@ -34,7 +34,7 @@ class QshotApp(_base):
 
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(
-			appx, widget, projectname, errorlogger=errorlogger, id_2018=id_2018
+			appx, widget, projectname, errorlogger=errorlogger, id_2018=id_2018 # ('qshot-3.0', 'QshotWindow')
 		)
 		#self.APPS = {'BatchGuiApp':[]}
 

@@ -22,11 +22,17 @@ from qshot import loggers
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
-
-from qload.application import QloadGuiApp
-from qload.gui import window
-from qload import overrides
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
+
+if 'qload_beta' in __file__:
+	from qload_beta.application import QloadGuiApp
+	from qload_beta.gui import window
+	from qload_beta import overrides
+else:
+	from qload.application import QloadGuiApp
+	from qload.gui import window
+	from qload import overrides
+
 
 try:
 	import qsnap

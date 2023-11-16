@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.13.0-beta8'
+__version__ = '3.13.1-beta1'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -9,7 +9,8 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# This function is called at the end of this file when it is imported
 	global __started__, _STARTED
 	set_sys_path()
-	sys.path = VerboseSysPath(sys.path)
+	if 'python' in sys.executable:
+		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
 	__started__ = _STARTED = datetime.datetime.now()
@@ -306,6 +307,13 @@ def global_argparse(groups='all', name='', experimental=True):
 
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
+		gr.add_argument('-coverage',
+					help=('Run with Coverage. Output is saved to main Qshot'
+					  ' folder unless -coverage_path is given. Note that this'
+					  ' must be implemented manually in each script that wants'
+					  ' to use Coverage.'),
+					action = 'store_true')
+
 
 	if groups=='all' or 'debug' in groups:
 		gr.add_argument(
@@ -889,16 +897,66 @@ def validate_install():
 	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
 	print('-'*80)
 
+
+
 class VerboseSysPath(list):
+	"""
+	A subclass of the list type that provides verbose logging for any modifications
+	to the sys.path list. It logs the action performed (insert, append, etc.) along
+	with the arguments passed and the location in the code where the modification
+	was made.
+
+	Attributes:
+		_changes (list): A list that keeps track of all the modifications made to
+			the sys.path list, including the action, arguments, and location.
+	"""
 	_changes = []
 	def croak(self, action, args):
-		frame = sys._getframe(2)
-		if frame.f_code.co_filename not in ('<maya console>', ):
+		"""
+		Logs all changes made to ``sys.path``.
+
+		Parameters:
+			action (str): The name of the action (e.g., 'append', 'insert').
+			args (tuple): The arguments passed to the action method.
+
+		This method determines the calling frame and records the filename and line
+		number of the code that initiated the modification to sys.path.
+		"""
+		def count_frames():
+			frame = sys._getframe()  # Get the current frame
+			count = 0
+			while frame:
+				count += 1
+				frame = frame.f_back  # Move to the previous frame
+			return count
+		count = count_frames()
+		if count > 3:
+			frame = sys._getframe(2)
+		else:
+			frame = sys._getframe(1)
+
+		#try:
+		#	frame = sys._getframe(2)
+		#except:
+		#	# Sometimes getting ValueError: call stack is not deep enough in Maya
+		#	try:
+		#		frame = sys._getframe(1)
+		#	except:
+		#		self._changes.append(
+		#			'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+		#		)
+		#		print(self._changes[-1])
+		#		return
+		if frame:
 			self._changes.append(
-				'sys.path.{}{} - called from {}:{}'.format(
+				'sys.path.{}{} from {}:{}'.format(
 					action, args, frame.f_code.co_filename, frame.f_lineno)
 			)
-			print(self._changes[-1])
+		else:
+			self._changes.append(
+				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+			)
+		print(self._changes[-1])
 
 	def insert(self, *args):
 		self.croak('insert', args)

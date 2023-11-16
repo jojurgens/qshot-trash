@@ -343,7 +343,7 @@ class QtSettings(object):
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
 
-		self._qsettings = QSettings(*self._id_2018)
+		self._qsettings = QSettings(*self._id_2018) # ('qshot-3.0', 'QshotWindow')
 		self._saved_settings = None
 
 	def settings(self, refresh=False, echo=False):

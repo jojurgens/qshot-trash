@@ -15,6 +15,17 @@ Font-Awesome and other iconic fonts for PyQt / PySide applications.
    font
    set_defaults
 """
+if __name__=='__main__':
+    import sys
+    from qshot.qt import QtWidgets
+    from qshot.qt.qtawesome import icon
+    qapp = QtWidgets.QApplication([])
+    button = QtWidgets.QPushButton('test')
+    button.setIcon(icon('fa5s.music', color='blue', color_active='orange'))
+    button.show()
+    qapp.exec_()
+    sys.exit(0)
+
 import qshot
 from qshot.qt import QtWidgets, QtCore, QtGui
 

@@ -77,7 +77,7 @@ class Application(object):
 		# = =--=0-0 -0 -09 09 9082389ediwei9we-09 # anchor
 		super(Application, self).__init__()
 		if id_2018:
-			self.id_2018 = id_2018
+			self.id_2018 = id_2018 # ('qshot-3.0', 'QshotWindow')
 		elif not hasattr(self.__class__, 'id_2018'):
 			raise ArithmeticError('id_2018')
 		assert isinstance(self.id_2018, (list, tuple)) and len(self.id_2018)==2

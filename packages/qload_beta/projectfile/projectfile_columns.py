@@ -53,7 +53,7 @@ if hasattr(qgrid.columns, ColumnConfig2023):
 	baseClass = qgrid.columns.ColumnConfig2023
 else:
 	baseClass = qgrid.columns.ColumnConfig3
-	
+
 class ColumnConfig(baseClass):
 	# Long story, don't ask
 	_log = loggers.getLogger(__name__ + '.ColumnConfig')

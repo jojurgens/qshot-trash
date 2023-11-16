@@ -66,6 +66,11 @@ local_table = mapper.local_table
 
 _qs4_compatibility = True
 
+_all_types = [
+	'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
+	'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
+]
+
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.
 	Adapted from http://stackoverflow.com/a/6040291/378409 ::
@@ -503,3 +508,20 @@ def qshot_schema(entity_type):
 				if v is None:
 					entry['relationship'].pop(k)
 		return schema
+
+
+# schema = {
+#     'foo1': {'type': 'BigInteger'},
+#     'foo2': {'type': 'Boolean'},
+#     'foo3': {'type': 'DECIMAL'},
+#     'foo4': {'type': 'Date'},
+#     'foo5': {'type': 'DateTime'},
+#     'foo6': {'type': 'Float'},
+#     'foo7': {'type': 'Integer'},
+#     'foo8': {'type': 'PickleType'},
+#     'foo9': {'type': 'RelationshipProperty'},
+#     'foo10': {'type': 'String'},
+#     'foo11': {'type': 'Text'},
+#     'foo12': {'type': 'Unicode'},
+#     'foo13': {'type': 'VARCHAR'}
+# }

@@ -236,7 +236,7 @@ def set_seq_bid(i, seq, changes, echo=False, get_calculations=False):
 			print(CYAN + msg)
 			changes.append(msg)
 			LOG.info(msg)
-			_set_value(task, 'days_adjust', seq_bid_days)
+			_set_value(task, 'days_adjust', days_adjust)
 
 
 	elif task.bid_days is None:

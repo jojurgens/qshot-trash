@@ -1,23 +1,47 @@
 qshot
 =====
 
-Now with new and better bugs
 
 
+## 3.13.0
+Now includes new and improved bugs for more spectacular crashes.
 
-## 3.13.0-beta3
+**Create Projects**:
+Completely redesigned GUI for creating and editing projects, including:
+* New mega project dialog with Project form and TaskGroup tabs.
+* Project validation
+* Project emails
+* ProjectMenu imprtovements
 
-Completely new and redesigned gui for creating and editing projects
+**GUI:**
+* Fixed save/restore DateBox & ProjexBox settings (taskwork page)
+* Console in Houdini
+* TaskWork text search
+* Command delegator: Look for method with same name on page
+* Fixed showing TaskWork in Task pages; increase task count limit when loading taskworks
+* TaskStatus GUI fix
 
-* Fixes: 
-  * Dump preferences to json file - experimental use of json settings instead of Qt QSettings
-  * Standardize QSettings read (QSettings.allKeys())
-  * Cleanup sql.model repr methods
-  * Check database name and show error if using outdated version
-  * Starting PostGres support (very experimental)
-  * EventLog cleaning & formatting
-  * Don't save events when setting default values, or old and new values are None
-  * Command delegator: Look for method with same name on page
+**API and Backend**
+* Api filter conversion scripts
+* Retire: Don't die on partially retired record; enable retire seq only for superusers
+* Include custom columns with rest/find queries
+* `api.software` improvements and endpoints
+* Check database name and show error if using outdated version
+* SQL
+  - Sqa record serialize()
+  - Cleanup sql.model repr methods
+  - Starting PostGres support (very experimental)
+* EventLog:
+  - Cleaning & formatting; cleanup `set_()`
+  - Don't save events when setting default values, or old and new values are `None` or `""`
+    
+**Experimental**: 
+*  QLoad 5 alpha
+*  Use json settings instead of Qt QSettings
+*  Save and restore gui preferences in JSON format 
+*  pyi test
+*  Feeble attempts at a more advanced Docker setup
+
 
 ## 3.12.4
 
