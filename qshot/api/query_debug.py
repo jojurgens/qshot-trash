@@ -6,7 +6,7 @@ import pprint
 import warnings
 import qshot
 from qshot.config.debug2 import PRINT_CALLS
-from ._base import QueryRefactorError
+from qshot.core.exceptions import QueryRefactorError
 
 PRINT = False
 

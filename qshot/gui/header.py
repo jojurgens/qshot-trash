@@ -320,8 +320,10 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 
 		if _OPTIONS['button_save']:
-			button(qicons.actions.save_grey.QIcon, 'Save Preferences',
-				   lambda *x: self._parent.saveWindowSettings())
+			button(
+				qicons.actions.save_grey.QIcon, 'Save Preferences',
+				lambda *x: self._parent.saveWindowSettings(writeJson=True)
+			)
 
 		if _OPTIONS['button_reload']:
 			qdebug_widgets.makeReloadButton(self.widget, lay)
@@ -422,10 +424,12 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 
 	def _addToolMenu(self, parent):
 		menu = misc.ConfigMenu(parent, self.appx)
-		menu.signal_command.connect(self.signal_command)
+		menu.signal_command.connect(         self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
-		menu.signal_save_settings.connect(lambda: self._parent.config_global.save())
-		menu.signal_save_settings.connect(lambda: self.appx.preferences2018.save_preferences())
+		menu.signal_save_settings.connect(   lambda: self._parent.config_global.save())
+		menu.signal_save_settings.connect(   lambda: self.appx.preferences2018.save_preferences())
+		menu.signal_backup_settings.connect( lambda: self.appx.preferences2018.save_backup())
+		menu.signal_restore_settings.connect(lambda: self.appx.preferences2018.restore_backup())
 
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))

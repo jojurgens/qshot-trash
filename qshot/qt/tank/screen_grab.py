@@ -275,7 +275,7 @@ class ScreenGrabber(QtGui.QDialog):
 	def showEvent(self, event):
 		self._fit_screen_geometry()
 		# Start fade in animation
-		fade_anim = QtCore.QPropertyAnimation(self, "_opacity_anim_prop", self)
+		fade_anim = QtCore.QPropertyAnimation(self, b"_opacity_anim_prop", self)
 		fade_anim.setStartValue(self._opacity)
 		fade_anim.setEndValue(127)
 		fade_anim.setDuration(75)

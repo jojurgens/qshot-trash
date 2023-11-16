@@ -1,9 +1,9 @@
 import sys
 
-if __name__ == '__main__':
-	from qload import load_publishevents
+if __name__=='__main__':
+	from qload import load_publishevents as this
 
-	snaps = load_publishevents.load_publishevents(
+	snaps = this.load_publishevents(
 	    'N:/sabeltann2/feature/asset/char/pinky/rig/default/dev'
 	)
 	sys.exit(0)

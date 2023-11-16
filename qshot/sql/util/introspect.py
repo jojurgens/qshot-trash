@@ -51,6 +51,11 @@ local_table = mapper.local_table
 """
 
 
+_all_types = [
+	'BigInteger', 'Boolean', 'DECIMAL', 'Date', 'DateTime', 'Float', 'Integer',
+	'PickleType', 'RelationshipProperty', 'String', 'Text', 'Unicode', 'VARCHAR'
+]
+
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.
 	Adapted from http://stackoverflow.com/a/6040291/378409 ::
@@ -460,87 +465,19 @@ def qshot_schema(entity_type):
 					entry['relationship'].pop(k)
 		return schema
 
-if __name__=='__main__':
-	import qshot.sql.model as m
-	tm = time.time()
-	asset = get_table_metadata(m.Shot)
-	print('introspect Shot', round(time.time()-tm, 3))
-	#table(asset)
-	data = {}
-	for t in sorted(m.TABLES):
-		if t == 'Recipient':
-			continue
-		if 1:
-			entry = get_table_metadata(m.TABLES[t])
-			data[t] = cleanup(entry)
-	print(sorted(set(____ATTRS)))
-	print(sorted(set(____RELATION_ATTRS)))
 
-	import pprint
-	from qshot import Path
-	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
-			'from __future__ import print_function\n\n',
-	        'SCHEMA = ' +\
-	        pprint.pformat(data) +\
-"""\n
-
-# We dont save default data to schema.py, in order to save some space
-# Restore any keys that have been removed
-def restore_attrs(schema):
-	for typ, columns in schema.items():
-		for name, data in columns.items():
-			if 'nullable' not in data:
-				data['nullable'] = True
-
-			if data.get('relationship'):
-				for k in ['_primaryjoin', 'back_populates', 'backref',
-				          'primaryjoin', 'primaryjoin_str', 'secondary']:
-					if k not in data['relationship']:
-						data['relationship'][k] = None
-			else:
-				data['relationship'] = None
-				data['relationship_type'] = None
-			for k in ['column_info', 'default', 'length']:
-				if k not in data:
-					data[k] = None
-	return schema
-restore_attrs(SCHEMA)
-
-if __name__ == '__main__':
-	import sys
-	def print_schema(name, schema):
-		from qshot.lib.prettytable import PrettyTable
-		headers = 'name type length uselist secondary primaryjoin'.split(' ')
-		tbl = PrettyTable(headers)
-		tbl.sortby = "name"
-		for h in headers:
-			tbl.align[h] = 'l'
-		tbl.align['length'] = 'r'
-
-		for entry in schema.values():
-			rowdata = dict((k, entry.get(k)) for k in ('name', 'type', 'length', 'info'))
-			if entry['relationship']:
-				rowdata['uselist'] = entry['relationship']['uselist']
-				rowdata['primaryjoin'] = entry['relationship']['primaryjoin_str']
-				rowdata['secondary'] = entry['relationship']['secondary']
-			row = [rowdata.get(k, '') for k in headers]
-			tbl.add_row(row)
-		print(name.upper())
-		print(tbl)
-
-	if len(sys.argv)>1:
-		print_schema(sys.argv[1], SCHEMA[sys.argv[1]])
-	else:
-		for k in sorted(SCHEMA.keys()):
-			print_schema(k, SCHEMA[k])""")
-	print(Path(Path(__file__).up(2), 'schema.py').write(text))
-##	shot = get_table_metadata(m.Shot)
-##	task = get_table_metadata(m.Task)
-
-##		import pprint
-##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'code', True))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'project'))
-##		c
-##
+# schema = {
+#     'foo1': {'type': 'BigInteger'},
+#     'foo2': {'type': 'Boolean'},
+#     'foo3': {'type': 'DECIMAL'},
+#     'foo4': {'type': 'Date'},
+#     'foo5': {'type': 'DateTime'},
+#     'foo6': {'type': 'Float'},
+#     'foo7': {'type': 'Integer'},
+#     'foo8': {'type': 'PickleType'},
+#     'foo9': {'type': 'RelationshipProperty'},
+#     'foo10': {'type': 'String'},
+#     'foo11': {'type': 'Text'},
+#     'foo12': {'type': 'Unicode'},
+#     'foo13': {'type': 'VARCHAR'}
+# }

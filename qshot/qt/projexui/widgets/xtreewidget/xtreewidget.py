@@ -1820,6 +1820,44 @@ class XTreeWidget2(XTreeWidget):
                 item.setSelected(False)
             iterator += 1
 
+
+    def selectByValue2023(self, values, column=0):
+        if not values:
+            return
+        #if column:
+        #    values = [x[column] for x in values]
+
+        if isinstance(values[0], dict):
+            values_id   = [x['id'] for x in values if 'id' in x]
+            values_code = [x['code'] for x in values if 'code' in x]
+            selectByText = False
+        else:
+            values_id = values_code = None
+            selectByText = True
+            # make configgable later
+##            values = [val['code'] for val in values]
+
+        iterator = QtGui.QTreeWidgetItemIterator(self)
+        while iterator.value():
+            item = iterator.value()
+            if selectByText:
+                rowValue = item.text(column)
+                item.setSelected(rowValue in values)
+            else:
+                rowData = item.data(self._dataColumn, Qt.UserRole)
+                assert 'id' in rowData or 'code' in rowData
+                item.setSelected(
+                    rowData.get('id') in values_id or rowData.get('code') in values_code
+                )
+##                value = data.get(column)
+##
+##            values_ids = [x['id']
+##            if value.get('id') in values:
+##                item.setSelected(True)
+##            else:
+##                item.setSelected(False)
+            iterator += 1
+
     def expandedCollapsedItems(self, textOnly=False):
         expanded, collapsed = [], []
 

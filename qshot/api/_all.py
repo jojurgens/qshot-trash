@@ -103,18 +103,21 @@ from .update import set_column_value, batch_update2, _set_record_value
 #from importlib.util import cache_from_source as _cache_from_source
 _here = os.path.dirname(__file__)
 for _wrong_pyc in (
-	_here + '/project/__init__.pyc',
+	_here + '/project.pyc',
+	_here + '/__pycache__/project.cpython-37.pyc',
+	_here + '/__pycache__/project.cpython-311.pyc',
 	):
 	if os.path.exists(_wrong_pyc):
 		print('Deleting outdated pyc: %s' % _wrong_pyc)
 		os.remove(_wrong_pyc)
+del _here, _wrong_pyc
 
 from . import asset
 from . import cache
 from . import gallery
 from . import movie
 from . import note
-from . import project
+##from . import project
 from . import retire
 from . import publish
 from . import sequence

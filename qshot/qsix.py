@@ -7,6 +7,7 @@ if PY3:
 	from collections import UserList
 	from importlib import reload
 	import pickle as cPickle
+	import pickle
 	from functools import reduce
 
 	long = int
@@ -23,6 +24,7 @@ if PY3:
 else:
 	from UserList import UserList
 	import cPickle
+	import cPickle as pickle
 
 	long = long
 	unicode = unicode

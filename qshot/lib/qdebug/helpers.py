@@ -1,14 +1,14 @@
-from __future__ import print_function, absolute_import
-import os, sys
-from fnmatch import fnmatch
+import os as _os, sys as _sys
+from fnmatch import fnmatch as _fnmatch
 
-if sys.version_info.major==3:
+if _sys.version_info.major==3:
 	basestring = str
 
 __all__ = [
 	'address', 'assert_raises', 'compare_dicts', 'list_callable', 'print_sys_argv',
-	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback',
-	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing'
+	'print_sys_argv', 'resolve_pyc', 'run_test', 'simple_traceback', 'coverage_end',
+	'stupid_unicode_printer', 'swallow_stdout', 'typecheck', 'typecheck_many', 'wing',
+	'Coverage', 'black_print'
 ]
 
 
@@ -25,28 +25,28 @@ def swallow_stdout():
 		def flush(self):
 			pass
 
-	if not hasattr(sys, '_original_sys_stdout'):
-		sys._original_sys_stdout = sys.stdout
-		sys.stdout = SwallowStdOut()
+	if not hasattr(_sys, '_original_sys_stdout'):
+		_sys._original_sys_stdout = _sys.stdout
+		_sys.stdout = SwallowStdOut()
 
 		import warnings
 		warnings.filterwarnings("ignore")
 
 def wing(ignore_errors=True, quiet=True):
 	"""Connect to WingIDE's debugger."""
-	if os.getenv('WINGDB_ACTIVE'):
+	if _os.getenv('WINGDB_ACTIVE'):
 		return
 	def do_IT(pth):
 		try:
-			sys.path.insert(0, pth)
-			import wingdbstub
+			_sys.path.insert(0, pth)
+			import wingdbstub # type: ignore
 			print(wingdbstub)
 			wingdbstub.Ensure()
 			if not quiet:
 				print('Connected to Wing IDE')
-			sys.path.pop(0)
+			_sys.path.pop(0)
 		except Exception as err:
-			sys.path.pop(0)
+			_sys.path.pop(0)
 			if not quiet:
 				print('Imported wingdbstub from %s' % pth)
 				print('Connecting to WingIDE failed:\n%s' % repr(err))
@@ -56,17 +56,17 @@ def wing(ignore_errors=True, quiet=True):
 				raise err
 		return True
 
-	if os.getenv('WINGHOME'):
+	if _os.getenv('WINGHOME'):
 		# Note that WINGHOME is only set when the debugger is running.
 		# So if we want to use a specific version of Wing when executing in
 		# standalone Python or from Debug / Debug Environment, we need to set
 		# this env var somewhere - like in Project Properties when launching as
 		# external process from Wing.
-		do_IT(os.getenv('WINGHOME'))
+		do_IT(_os.getenv('WINGHOME'))
 		return
 
 	for pth in (r'C:\Program Files\Wing Pro 9',):
-		if os.path.exists(pth):
+		if _os.path.exists(pth):
 			break
 	if pth:
 		if do_IT(pth):
@@ -94,7 +94,7 @@ def simple_traceback(print_=False, full_path=True):
         c:/script.py 8 second
         c:/script.py 11 print_traceback
 	"""
-	import os, traceback
+	import traceback
 	tb = [x for x in traceback.extract_stack()
           if ('Wing' not in x[0]
 	          and 'wingide' not in x[0]
@@ -107,7 +107,7 @@ def simple_traceback(print_=False, full_path=True):
 	simpletrace = []
 	for x in tb: # x = tb[0]
 		if not full_path:
-			filename = os.path.split(x[0])[-1].replace('.py','')
+			filename = _os.path.split(x[0])[-1].replace('.py','')
 		else:
 			filename = x[0].replace('\\', '/').split('/qshot/')[-1]
 		simpletrace.append('{filename} {line} {func}'
@@ -152,7 +152,7 @@ def assert_raises(exception, function, *args, **kw):
 		raise DeprecationWarning('error_message_match - use error_message with `*`')
 
 	def assert_message(err):
-		if not fnmatch(err.args[0], error_message):
+		if not _fnmatch(err.args[0], error_message):
 			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
 		                         % (err.args[0], error_message))
 
@@ -202,7 +202,7 @@ def address(obj, address_only=True):
 		                  hex(id(obj)).upper().replace('X', 'x'))
 
 def resolve_pyc(filepath):
-	if sys.version_info.major==3:
+	if _sys.version_info.major==3:
 		if '.pyc' in filepath:
 			raise RuntimeError('Well, THERE you are')
 		## Not tested
@@ -214,9 +214,9 @@ def resolve_pyc(filepath):
 	return filepath
 
 def print_sys_argv(indent=10):
-	"""Formats sys.argvs so that each argument is on a new line"""
+	"""Formats _sys.argvs so that each argument is on a new line"""
 	text = []
-	args = sys.argv[1:]
+	args = _sys.argv[1:]
 
 	if len(args)>1:
 		y = 0
@@ -241,7 +241,7 @@ def print_sys_argv(indent=10):
 				text.append('%s %s' % ((key, value)))
 				y = y+2
 	prefix = '\n' + (' ' * indent)
-	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+	print('python %s%s%s' % (_sys.argv[0], prefix, prefix.join(text)))
 
 
 def list_callable(filepath, public_only=True, print_names=False, all_string=False):
@@ -272,9 +272,9 @@ def list_callable(filepath, public_only=True, print_names=False, all_string=Fals
 	return result
 
 def print_sys_argv(indent=10):
-	"""Formats sys.argvs so that each argument is on a new line"""
+	"""Formats _sys.argvs so that each argument is on a new line"""
 	text = []
-	args = sys.argv[1:]
+	args = _sys.argv[1:]
 
 	if len(args)>1:
 		y = 0
@@ -297,7 +297,7 @@ def print_sys_argv(indent=10):
 				text.append('%s %s' % ((key, value)))
 				y = y+2
 	prefix = '\n' + (' ' * indent)
-	print('python %s%s%s' % (sys.argv[0], prefix, prefix.join(text)))
+	print('python %s%s%s' % (_sys.argv[0], prefix, prefix.join(text)))
 
 
 def compare_dicts(a, b, prefix='', raise_on_error=False,
@@ -345,7 +345,7 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 			if not _compare_str(chunk, result):
 				wrongs.append(chunk)
 			#if '*' in chunk:
-			#	if not fnmatch(result, '*'+chunk+'*'):
+			#	if not _fnmatch(result, '*'+chunk+'*'):
 			#		wrongs.append(chunk)
 			#elif chunk not in result:
 			#	wrongs.append(chunk)
@@ -356,7 +356,7 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 		if '|' in token:
 			result = any([_compare_str(x, full_text) for x in token.split('|')])
 		elif '*' in token:
-			result = fnmatch(full_text, '*'+token+'*')
+			result = _fnmatch(full_text, '*'+token+'*')
 		elif '!' in token:
 			result = token.replace('!', '/') in full_text.replace('\\', '/')
 		else:
@@ -365,7 +365,10 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 
 	def do_compare(a, b, errors, prefix, raise_on_error, ignore_missing_1, ignore_missing_2):
 		for k in sorted(a.keys()):
-			if isinstance(a[k], dict):
+			if k not in b:
+				print("Missing expected key '%s' in second dict (1)" % k)
+				report_error(prefix+'.'+k, a[k], None, errors, raise_on_error)
+			elif isinstance(a[k], dict):
 				compare_dicts(a[k], b[k], prefix=prefix+'.'+k)
 			else:
 				##if isinstance(a[k], basestring):
@@ -380,10 +383,9 @@ def compare_dicts(a, b, prefix='', raise_on_error=False,
 				if k not in b and ignore_missing_2:
 					continue
 				elif k not in b:
-					# FixMe: Handle this eror like other errors - don't just raise
-					raise KeyError("Missing expected key '%s' in second dict" % k)
-
-				if not compare_values(a[k], b[k]):
+					print("Missing expected key '%s' in second dict (2)" % k)
+					report_error(prefix+'.'+k, a[k], None, errors, raise_on_error)
+				elif not compare_values(a[k], b[k]):
 					##if k not in ('PYTHONPATH','QSHOT_VERSION','MAYA_PLUGIN_PATH_REFACTOR','MAYA_PLUG_IN_PATH'):
 					report_error(prefix+'.'+k, a[k], b[k], errors, raise_on_error)
 
@@ -401,6 +403,52 @@ def stupid_unicode_printer(text):
 		text2.append(x2)
 	return ''.join(text2)
 
+
+class Coverage(object):
+	def __init__(self, output_dir=''):
+		self.output_dir = output_dir
+		self.coverer = None
+
+	def __enter__(self):
+		import coverage
+		self.coverer = coverage.coverage()
+		self.coverer.start()
+		print('RUNNING WITH COVERAGE')
+
+	def __exit__(self, *args):
+		coverage_end(self.coverer, self.output_dir)
+
+
+def coverage_end(coverer, output_dir):
+	import os
+	import coverage
+	if not isinstance(coverer, coverage.control.Coverage):
+		raise TypeError('Expected `coverer` to be an instance of `coverage.control.Coverage`')
+	import os
+	if not os.path.exists(output_dir):
+		os.makedirs(output_dir)
+
+	coverer.stop()
+	print('Writing coverage to ' + os.path.normpath(output_dir))
+	coverer.html_report(directory=output_dir)
+	os.startfile(output_dir + '/index.html')
+	print('Coverage done')
+
+
+def black_print(data, print_=True, single_quotes=True):
+	try:
+		from black import format_str, FileMode
+		text =  format_str(str(data), mode=FileMode(magic_trailing_comma=False))
+	except:
+		import pprint
+		text = pprint.pformat(data)
+
+	if single_quotes:
+		text = text.replace('"', "'")
+	if print_:
+		print(text)
+	else:
+		return text
 #"""
 #list_callable() can be quite useful for populating ``__all``, so that we
 #don't have to make sure that we remember to include all new none-private functions.

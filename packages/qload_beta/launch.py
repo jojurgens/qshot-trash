@@ -2,42 +2,7 @@ from __future__ import print_function
 import os, sys, time
 
 
-# maya2022/py3
-"""
-import sys
-print('\n'.join([p for p in sys.path if 'Autodesk' not in p]))
-#print('\n'.join([p for p in sorted(sys.modules) if p.startswith('q')]))
 
-print(sys.version)
-qshot_release = 'beta' # dev, master, etc
-sys.path.insert(1, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s' % qshot_release)
-sys.path.insert(2, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-%s\packages' % qshot_release)
-'''
-sys.path.append(r'S:\pipeline\qscripts\qscripts\qscripts-py3')
-sys.path.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
-sys.path.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
-sys.path.append(r'S:\pipeline\qscripts\vendor\python3')
-'''
-# import qload FIRST while testing with custom QShot package
-import qload
-import qshot
-qshot.wing()
-qshot.qload()
-
-import qshot35; print(qshot35)
-import qshot4; print(qshot4)
-import qshot; print(qshot)
-import MySQLdb; print(MySQLdb)
-
-from qshot.qt import getMainWindow
-from qshot.qt.qtawesome.icon_browser import IconBrowser
-mayaWindow = getMainWindow()
-browser = IconBrowser(mayaWindow)
-browser.show()
-
-
-
-"""
 _tm = time.time()
 try:
 	import sqlalchemy  # type: ignore
@@ -57,12 +22,17 @@ from qshot import loggers
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
-
-import qload_beta
-from qload_beta.application import QloadGuiApp
-from qload_beta.gui import window
-from qload_beta import overrides
 from qshot.lib.qdebug.widgets import make_debug_hotkeys
+
+if 'qload_beta' in __file__:
+	from qload_beta.application import QloadGuiApp
+	from qload_beta.gui import window
+	from qload_beta import overrides
+else:
+	from qload.application import QloadGuiApp
+	from qload.gui import window
+	from qload import overrides
+
 
 try:
 	import qsnap
@@ -147,38 +117,23 @@ def _main():
 	app, gui = launch(project=_PROJECTNAME)  # type: ignore
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
-	if 'coverage' in sys.argv:
+	if '-coverage' in sys.argv:
 		_qapp.exec_()
 	else:
 		sys.exit(_qapp.exec_())
 
 
 if __name__ == '__main__':
-	args = sys.argv[1:]
+	from _qshot_bootstrap import global_argparse
+	parser = global_argparse()
+	args, unknown_args = parser.parse_known_args()
 
-	if 'profile' in args:
-		import cProfile
-
-		cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-		os.system(
-		    r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof"
-		)
-	elif 'coverage' in sys.argv:
-		from qshot.lib.qpath import Path
-		import coverage
-
-		cov_dir = Path(__file__).parent / 'coverage/test_data'
-		cov_dir.mkdir()
-		cov_dir = str(cov_dir)
-		cov = coverage.coverage()
-		print('Run with coverage')
-		cov.start()
-
-	_main()
-
-	if 'coverage' in sys.argv:
-		print('Writing coverage report')
-		cov.stop()
-		cov.html_report(directory=cov_dir)
-		print(cov_dir)
-		Path(cov_dir).startfile()
+	if args.coverage:
+		import qshot.lib.qdebug
+		with qshot.lib.qdebug.Coverage(
+			args.coverage_path or qshot.PACKAGE_ROOT +  '/coverage/qload'
+			):
+			_main()
+		sys.exit(0)
+	else:
+		_main()

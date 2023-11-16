@@ -16,7 +16,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA as _SCHEMA
 import qshot.config.tasks as config_tasks
-
+from qshot.core.exceptions import QueryError
 from .find import _fnd
 from .find import find_one as _find_one
 from .query import QuerySet
@@ -1299,7 +1299,7 @@ class EntityList(_List_BaseClass, _basebase):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
 			if hasattr(self, RELX+key):
-				raise qshot.exc.QueryRefactorError(RELX+key)
+				raise _qshot.exc.QueryRefactorError(RELX+key)
 			setattr(self, RELX+key, func())
 		return getattr(self, RELX+key)
 

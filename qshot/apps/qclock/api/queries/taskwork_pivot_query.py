@@ -55,8 +55,12 @@ def fetch_taskworks_pivot(qshot_filters, year=None, month=None,
 	# Find the date condition in order to extract year and month if not provided
 	if not year:
 		dates = find_dates(qshot_filters)
-		year = dates[0].year
-		month = dates[0].month
+		if dates:
+			year  = dates[0].year
+			month = dates[0].month
+		else:
+			year  = dt.datetime.now().year
+			month = dt.datetime.now().month
 
 	if qshot.database_config().sqlite:
 		_sqlite_check() # Raise an exception if SQLite version is < 3.32.0

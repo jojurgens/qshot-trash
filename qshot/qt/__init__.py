@@ -82,10 +82,13 @@ QtWidgets = QtGui # type: ignore
 Qt = QtCore.Qt    # type: ignore
 
 def _patch_qsettings():
-	from . import qsettingshack
-	if qsettingshack.ENABLED:
+	import qshot.config
+	if qshot.config.experimental.JSONPREFS:
+		from . import qsettingshack
 		QtCore._QSettings_original = QtCore.QSettings
 		QtCore.QSettings = qsettingshack.QSettingsHack
+		return True
+	return False
 
 def _import_qtest():
 	if QT_VERSION=='PySide':
@@ -285,11 +288,11 @@ def getMainWindow():
 		window = QtGui.QApplication.activeWindow()
 
 	elif _qshot_bootstrap._IS_HOUDINI:
-		import hou
+		import hou # type: ignore
 		window = hou.qt.mainWindow()
 
 	elif _qshot_bootstrap._IS_MAYA:
-		import maya.OpenMayaUI as apiUI
+		import maya.OpenMayaUI as apiUI # type: ignore
 		import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:

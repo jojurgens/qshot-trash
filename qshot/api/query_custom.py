@@ -29,7 +29,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 	shots_exclude = []
 	exlude_ids_bye_bye = []
 	filter_count = 0
-	print_queries = CONFIG.debug['print_query_filter_shots_by_assets']
+	print_queries = CONFIG._old_debug_settings['print_query_filter_shots_by_assets']
 	if caller in ('hasFilters', 'save_settings>setToolTip'):
 		print_queries = False
 

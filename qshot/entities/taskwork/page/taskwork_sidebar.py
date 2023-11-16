@@ -140,3 +140,22 @@ class SideBar(sidebar.SideBar):
 				{op.conditions: [['taskgroup_id', 'is', None]], op.operator: op.all_}
 			)
 		return cond
+	def applySidebarSettings(self, *args, **kwargs):
+		super(SideBar, self).applySidebarSettings(*args, **kwargs)
+		## Applying DateBox prefs on build is broken. Other perfs are applied on populate. Fix it here for now...
+		#from qshot.gui.sidebar.sidebar_datebox2 import DateBox2
+		#self.sideBarPrefs
+		#dateBox = self.boxes.date # type: DateBox2
+		#dateBox._appPrefsPassToBox
+
+	def setBoxDefaults(self, bx18):
+		return super(SideBar, self).setBoxDefaults(bx18)
+
+	def appPrefs_sidebarGetState(self, *args, **kwargs):
+		return super(SideBar, self).appPrefs_sidebarGetState(*args, **kwargs)
+
+	def _appPrefs_save(self, *args, **kwargs):
+		return super(SideBar, self)._appPrefs_save(*args, **kwargs)
+
+
+

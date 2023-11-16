@@ -46,6 +46,7 @@ class Software(base.EntityBase,
 class SoftwareAssignment(base.EntityBase,
 						 base.DeclarativeBase):
 	__tablename__ = "SoftwareAssignment"
+	__repr_columns__ = ['code', 'active']
 
 	user = relationship(
 		'User',

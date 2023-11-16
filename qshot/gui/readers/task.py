@@ -26,7 +26,7 @@ _NO_TASKWORKS = {
     'worked2_hours': 0,
     'worked_total_days': 0.0,
 }
-_TASKWORKS_MAX_TASKCOUNT = 1500
+_TASKWORKS_MAX_TASKCOUNT = 15000 # dbconfig
 
 qshot._SPAGHETTI = 'Merge find_tasks and _fetch_linked_tasks'
 
@@ -69,31 +69,22 @@ def find_tasks(filters, limit=None, query_name='', use_seq_id=True):
 			tasks_by_linktype.setdefault(ltyp, [])
 			tasks_by_linktype[ltyp].append(t)
 
-		if tasks_by_linktype:
-			for ltyp, tasks_of_type in tasks_by_linktype.items():
-				if ltyp in ('stupid_tasknote_hack',):
-					taskworks = {}
-				else:
-					taskworks, seqs_shots = twread.get_taskworks(
-					    ltyp, tasks_of_type, use_seq_id
-					)
+		# Fetch taskworks, one linktype at a time *Asset, Seq etc)
+		for link_type in tasks_by_linktype.keys():
+			if ltyp in ('stupid_tasknote_hack',):
+				taskworks = {}
+			else:
+				taskworks, seqs_shots = twread.get_taskworks(
+					ltyp, tasks_by_linktype[link_type], use_seq_id
+				)
 			if taskworks:
-				if all([isinstance(k, (int, long)) for k in taskworks.keys()])\
-				   and all([isinstance(k, (int, long)) for k in taskworks.keys()]):
-					print('TaskWorks error on shot tasks')
-					t.update(_NO_TASKWORKS)
-				else:
-					for id, yw in taskworks.items():
-						#hours = [x['hours'] for x in yw if x['hours']]
-						#print(id, sum(hours)/7.5, hours, )
-
-						for t in tasks_of_type:
-							taskworks_for_this_task = taskworks.get(t['id'], [])
-							merged = twread._merge_qore_triptex_hours(
-								t, taskworks_for_this_task,
-								delete_none_asset_entries=use_seq_id
-							)
-							t.update(merged)
+				for t in tasks_by_linktype[link_type]:
+					taskworks_for_this_task = taskworks.get(t['id'], [])
+					merged_hours = twread._merge_qore_triptex_hours(
+						t, taskworks_for_this_task,
+						delete_none_asset_entries=use_seq_id
+					)
+					t.update(merged_hours)
 			else:
 				t.update(_NO_TASKWORKS)
 
@@ -148,7 +139,6 @@ def fetch_linked_tasks(link_type,
 	elif isinstance(columns, (list,tuple)) and columns:
 		columns = ','.join(columns)
 	elif not columns:
-
 		columns = (
 			'id, code, step, status, usernames, %s, status_changed,'
 			' status_changed_by, _note_count, projectname,'

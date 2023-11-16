@@ -2,7 +2,8 @@
 Load methods for projects that use the new 2023 template, starting with Sabeltann2.
 Spermageddon, Bukkene and older use the use the old 2020 template
 """
-from qshot.qsix import basestring, map2, reload
+from qshot.qsix import basestring, map2
+import time
 from random import randint
 from qshot.lib import qtemplates
 
@@ -26,18 +27,18 @@ LOG = loggers.getLogger(__name__)
 
 def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	"""Goddamn hack"""
+	total_load_time = time.time()
 	filters = filters or {}
-	LOG.info(
-	    'load_filelist - %i entities (%i filters)'
-	    % (len(entities), len([x for x in filters.values() if x]))
-	)
+	LOG.info(u'load_filelist_2023: %s, %s, %s' % (
+		[x['code'] for x in entities], filters, template
+	))
 
 	# First get all default paths. We'll merge this with registered
-	# ProjectFiles below, but simce a lot of files aren't registered a lot of
-	# the time, we\ll end up using a combination of default paths and
+	# ProjectFiles below, but since a lot of files aren't registered a lot of
+	# the time, we'll end up using a combination of default paths and
 	# registered ones
-	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
-	# cheap hack that returns all expected files on an asset
+	# `paths.get_default_paths()` is the same as `Context.get_default_paths()` -
+	# a cheap hack that returns all expected files on an asset
 	default_paths = get_default_paths_2023(
 	    entities, filters.get('steps'), template=template
 	)
@@ -56,11 +57,14 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		    and not f['pub']['exists']
 		    ):
 			continue
+
 		if filters.get('published_only')  and not f['pub']['exists']:
 			continue
+
 		# Add entries for any expected default file that is not included list of database ProjectFile records
 		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['code'], path_root)
+
 		if path_base.lower() not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
@@ -147,9 +151,13 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 		fetch_latest_snapshot_thumbnail(files3, inject=True)
 	except Exception as err:
 		print('thumb failure oh no:', repr(err))
+	total_load_time = time.time() - total_load_time
+	logIfSlow = loggers.chooseLevel(LOG, total_load_time, 0.1)
+	logIfSlow('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
+	print('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 
-	return [AssetMissingVariation(**f) for f in files3]
-
+	assert all([isinstance(ass, AssetVariation) for ass in files3]) # ass = files3[0]
+	return files3
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
@@ -158,6 +166,8 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 	from qshot.config.tasks import get_steps
 
 	paths = []
+	_total_scan_time = []
+
 	if isinstance(steps, basestring):
 		steps = [steps]
 	elif not steps:
@@ -168,6 +178,7 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 
 	for entity in entities:
 		for step in steps:
+			tm = time.time()
 			tpl_args = {
 				'template': entity['project']['path_template'],
 				'asset': entity['code'],
@@ -236,8 +247,16 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
-				entry = AssetVariation(**entry)
+				if entry['dev']['exists'] or entry['pub']['exists']:
+					entry = AssetVariation(**entry)
+				else:
+					entry = AssetMissingVariation(**entry)
+
 				paths.append(entry)
+			_total_scan_time.append(time.time()-tm)
+
+	logIfSlow = loggers.chooseLevel(LOG, sum(_total_scan_time), 0.1)
+	logIfSlow('get_default_paths_2023 took {:.1f} sec'.format(sum(_total_scan_time)))
 
 	return paths # type..: list[AssetVariation]
 
@@ -262,7 +281,7 @@ def load_custom_filelist(app, what, template=2023):
 	entries = []
 	for f in files:
 		try:
-			ctx = qshot.context.context_from_path(f)
+			ctx = qshot.core.context.context_from_path(f)
 			if template==2020:
 				from . import load_2020
 				ctx_files = load_2020.load_filelist_2020(
@@ -273,7 +292,7 @@ def load_custom_filelist(app, what, template=2023):
 				    [ctx.entity], filters={'step': [ctx.step]}
 				)
 			entries.extend(ctx_files)
-		except qshot.core.exceptions.FindOneError as err:
+		except qshot.exc.FindOneError:
 			qshot.report_exception()
 	if what!='Recent':
 		entries = sorted(entries, key=lambda x: x['dev_path'])
@@ -373,4 +392,5 @@ class AssetVariation(qshot.sdict):
 
 
 class AssetMissingVariation(AssetVariation):
-	pass
+	def __init__(self, *args, **kwargs):
+		super(AssetMissingVariation, self).__init__(*args, **kwargs)

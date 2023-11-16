@@ -396,9 +396,9 @@ def send_mail(data):
 	message["From"] = data['sender']
 	message["To"] = data['to'] #','.join(receiver_email)
 	message["Subject"] = data['subject']
+	message["Cc"] = data.get('cc')
 
 	if data.get('attachments'):
-		attach = data['attachments']
 		attachments = _encode_attachments(data['attachments'])
 		for at in attachments:
 			message.attach(at)
@@ -407,8 +407,7 @@ def send_mail(data):
 
 	server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
 	server.ehlo()
-	res = server.sendmail(data['sender'], data['to'],
-						  message.as_string())
+	res = server.sendmail(data['sender'], data['to'], message.as_string())
 	server.close()
 
 def _encode_attachments(attachments):

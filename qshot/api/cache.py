@@ -455,9 +455,11 @@ class ProjectCache(object):
 
 			if code not in cls.projects:
 				result = cls._execute_query(
-				                  "SELECT %s FROM Project WHERE code='%s'"\
-				                  % (', '.join(cls._columns), code),
-				                  query_name = 'q::ProjectCache.get')
+					"SELECT %s FROM Project WHERE code='%s'" % (
+						', '.join(cls._columns), code
+						),
+					query_name = 'q::ProjectCache.get'
+				)
 				if result:
 					cls._do_things(result)
 				elif default is not cls._memo:

@@ -3,25 +3,36 @@ import qshot
 import qshot.thumbnail
 from qshot.qsix import map2
 import qshot.sql.model as m
+from qshot import api
 
 def cleanup_entities(entities):
+    got_list = isinstance(entities, (list, tuple, set, qshot.api.EntityList))
+    if not got_list:
+        entities = [entities]
+
     entity_data = []
     for ent in entities:
         if isinstance(ent, m.Base):
-            ent = ent.extract()
+            ent = ent.serialize()
+        elif isinstance(ent, api.Entity):
+            if qshot.__version__.startswith('3'):
+                ent = ent.__dict__.copy()
+            else:
+                ent = ent.DATA.copy()
         _remove_debug_data(ent)
         try:
             extract_thumbnail(ent)
         except Exception as err:
-            try:
-                ent['thumbnail'] = 'error'
-            except:
-                pass
-        data = {k: v for k, v in ent.items() if not k.startswith('_')}
+            ent['thumbnail'] = 'error'
+        data = {}
+        for k, v in ent.items():
+            if not k.startswith('_'):
+                data[k] = v
         if 'project' in data:
             data['project'] = qshot._entity_hash(data['project'])
         entity_data.append(data)
-    return entity_data
+
+    return entity_data if got_list else entity_data[0]
 
 def extract_thumbnail(data, in_place=True):
     if '_thumbnail' not in data:
@@ -61,7 +72,12 @@ def extract_thumbnail(data, in_place=True):
 
 def _remove_debug_data(data):
     if isinstance(data, dict):
-        for k in ('hello', 'helloo', 'hellooo', 'helloooo', '_HASH', 'ID'):
+
+        for k in (
+            'hello', 'helloo', 'hellooo', 'helloooo', '_HASH', 'ID', 'DICT', '_thumbnail2',
+            # more qshot3 poop:
+            '_KoLuMnS', 'NAME', '_UnKn0Wn_bOogErs', '__tablename__',
+            ):
             data.pop(k, None)
 
         for k, v in data.items():
@@ -80,11 +96,11 @@ def prepare_results(data,
     from qshot import database_config
 
     fetched = fetched or dt.datetime.now()
-    _remove_debug_data(data)
-    if 'data' in data:
+    if isinstance(data, dict) and 'data' in data:
         result = data.copy()
     else:
         result = {'data': data}
+    _remove_debug_data(result['data'])
 
     result.update({
         'fetched': fetched,

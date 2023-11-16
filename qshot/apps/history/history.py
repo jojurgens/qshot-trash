@@ -1,6 +1,7 @@
 from __future__ import print_function
-__all__ = ['TaskHistory', 'EditorialHistory',
-		   'show_history', 'showEntityHistoryDialog']
+__all__ = [
+	'TaskHistory', 'EditorialHistory', 'show_history', 'showEntityHistoryDialog'
+]
 
 
 # ------------------------------------------------------------------------------
@@ -19,21 +20,8 @@ from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.lib.helpers
+import qshot.lib.helpers as h
 
-""" EVENTS
-
-SELECT * FROM EventLog WHERE
-	(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
-	  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
-	  OR	( entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
-	  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
-	  OR	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
-	  OR	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
-	)
-	AND created_at>'2014-05-13' AND projectname = 'knutsen' ORDER BY created_at DESC
-
-
-"""
 class TaskHistory(QtGui.QWidget):
 	def __init__(self, parent, APPX, what='Task', projectname=''):
 		#assert parent is not None
@@ -101,59 +89,56 @@ class TaskHistory(QtGui.QWidget):
 
 	def _add_grid(self):
 		columns = []
-		column_widths = {'attribute_name': 47,
-	                     'created_at': 116,
-	                     'time_ago': 75,
-	                     'description': 493,
-	                     'entity_name': [100,190][self.what=='Task'],
-	                     'entity_type': 67,
-	                     'event_type': 71,
-	                     'id': 50,
-	                     'new_value': 100,
-	                     'old_value': 100,
-	                     'projectname': 56,
-	                     'user': 67}
+		column_widths = {
+			'attribute_name': 47,
+			'created_at': 116,
+			'time_ago': 75,
+			'description': 493,
+			'entity_name': [100,190][self.what=='Task'],
+			'entity_type': 67,
+			'event_type': 71,
+			'id': 50,
+			'new_value': 100,
+			'old_value': 100,
+			'projectname': 56,
+			'user': 67
+		}
 
-		is_task = self.what=='Task'
 		for code, typ, hid in [
-	        #('id', 'int', True),
-	        #('code', 'str', True),
-	        ('user', 'str', False),
-	        ('created_at', 'datetime', False),
-	        ('time_ago', 'str', False),
-	        #('event_type', 'str', True),
-	        #('entity_type', 'str', True),
-	        ('entity_name', 'str', False),
-	        ('attribute_name', 'str', False),
-	        ('old_value', 'str', False),
-	        ('new_value', 'str', False),
-	        #('projectname', 'str', True),
-	        #('description', 'str', True)
+	        ('id',              'int',      True),
+	        ('user',            'str',      False),
+	        ('created_at',      'datetime', False),
+	        ('time_ago',        'str',      False),
+	        ('entity_name',     'str',      False),
+	        ('attribute_name',  'str',      False),
+	        ('old_value',       'str',      False),
+	        ('new_value',       'str',      False),
+	        ('session_name',    'str',      not qshot.DEBUGMODE),
 	        ]:
 			columns.append({
-		        'code': code,
+		        'code':     code,
 		        'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
-		        'name': ' '.join([x.capitalize() for x in code.split('_')]),
+		        'name':     ' '.join([x.capitalize() for x in code.split('_')]),
 		        'datatype': typ,
-		        'hidden': hid,
-		        'width': column_widths.get(code, 50)
+		        'hidden':   hid,
+		        'width':    column_widths.get(code, 50)
 		    })
 
-		from qshot.qgrid.controller import Controller # Must construct a QApplication before a QPaintDevice
-		self.grid = Controller(self,
-		                       lazy = False,
-		                       APPX = self.appx,
-		                       objectName2018 = 'qshot_eventlog-'+self.what,
-		                       columnConfig = columns,
-		                       classes = {
-		                           c.QGRID_MENU: TaskHistoryContextMenu
-		                           }
-		                       )
-		#data = data)
+		from qshot.qgrid.controller import Controller
+		self.grid = Controller(
+			self,
+			lazy = False,
+			APPX = self.appx,
+			objectName2018 = 'qshot_eventlog-'+self.what,
+			columnConfig = columns,
+			classes = {
+				c.QGRID_MENU: TaskHistoryContextMenu
+			}
+		)
 
 	def query(self, **kwargs):
 		query = """
-SELECT id, created_at, user, old_value, new_value, entity_name, attribute_name
+SELECT id, created_at, user, old_value, new_value, entity_name, attribute_name, session_name
 FROM eventlog
 WHERE entity_type = 'Task'
   AND attribute_name IN ('bid_days',
@@ -197,12 +182,6 @@ WHERE entity_type = 'Task'
 		self._currentFilters = locals().copy()
 		self._currentFilters.pop('self')
 		query = self.query(**self._currentFilters)
-##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
-##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
-##		    " AND created_at > '%s'%s%s%s%s"
-##		    " ORDER BY id DESC") % (date, text, projectname, skip_omni, task_id)
-
-		#AND USER NOT IN ('jo','joju') %s
 
 		self.setQueryText(query)
 		self.execute_query(query)
@@ -210,9 +189,7 @@ WHERE entity_type = 'Task'
 
 	def execute_query(self, query=''):
 		query = query or self.f_sql.text()
-		import qshot.lib.helpers as h
 		data = api.execute_query(query)
-		import datetime as dt
 		for i, d in enumerate(data):
 			if 'id' not in d:
 				d['id'] = i
@@ -456,29 +433,27 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 		qapp = QtGui.QApplication([])
 
 	columns = []
-	column_widths = {'attribute_name': 106,
-	                 'created_at': 130,
-	                 'description': 493,
-	                 'entity_name': 82,
-	                 'entity_type': 67,
-	                 'event_type': 71,
-	                 'id': 50,
-	                 'new_value': 100,
-	                 'old_value': 100,
-	                 'projectname': 56,
-	                 'user': 50}
+	column_widths = {
+		'attribute_name': 106,
+		'created_at': 130,
+		'description': 493,
+		'entity_name': 82,
+		'entity_type': 67,
+		'event_type': 71,
+		'id': 50,
+		'new_value': 100,
+		'old_value': 100,
+		'projectname': 56,
+		'user': 50}
 	for code, typ, hid in [
-	    #('id', 'int', True),
-	    ('id', 'int', True),
-	    ('created_at', 'str', False),
-	    ('description', 'str', False),
-	    ('event_type', 'str', True),
-	    ('user', 'str', False),
-	    #('entity_type', 'str', True),
-	    #('entity_name', 'str', True),
-	    ('attribute_name', 'str', False),
-	    ('old_value', 'str', False),
-	    ('new_value', 'str', False),
+	    ('id',              'int',      True),
+	    ('created_at',      'datetime', False),
+	    ('description',     'str',      False),
+	    ('event_type',      'str',      False),
+	    ('attribute_name',  'str',      False),
+	    ('old_value',       'str',      False),
+	    ('new_value',       'str',      False),
+	    ('session_name',    'str',      not qshot.DEBUGMODE)
 	    ]:
 		columns.append({
 		    'code': code,
@@ -501,34 +476,41 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 ##	else:
 ##		custcols = None
 	column_clause = (" AND attribute_name='%s'" % column) if column else ''
-	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
-	         "attribute_name, old_value, new_value FROM eventlog "
-	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
-	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
-	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
+	query = (
+		"SELECT id, user, created_at, event_type, entity_type, entity_name, "
+		"attribute_name, old_value, new_value, session_name FROM eventlog "
+		"\nWHERE entity_type='%s' AND entity_id=%s %s "
+		"\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
+		"\nORDER BY ID desc"
+		) % (entity_type, entity_id, column_clause)
 	data = api.execute_query(query)
 
 	for d in data:
-		d['created_at'] = str(d['created_at'])
-		for k in ('old_value','new_value'):
+		for k in ('old_value', 'new_value'):
 			if d[k] in ("''", ''):
 				d[k] = 'None'
 			elif d[k]:
-				if d[k][0] =="'":
+				if d[k][0] == "'":
 					d[k] = d[k][1:]
-				if d[k][-1] =="'":
+				if d[k][-1] == "'":
 					d[k] = d[k][:-1]
+
 		if d['event_type'] == 'update':
-			d['description'] = (u"{green}{user}{f} changed {green}{attribute_name}{f}"
-								 " on {entity_type} {pink}'{entity_name}'{f}"
-								 " from {yellow}{old_value}{f} to {yellow}{new_value}{f}"
-								 ).format(yellow = '<font color=lightgreen>',
-										  pink = '<font color=orange>',
-										  green = '<font color=yellow>',
-										  f = '</font>', **d)
+			d['description'] = (
+				u"{green}{user}{f} changed {green}{attribute_name}{f}"
+				" on {entity_type} {pink}'{entity_name}'{f}"
+				" from {yellow}{old_value}{f} to {yellow}{new_value}{f}"
+			).format(
+				yellow='<font color=lightgreen>',
+				pink='<font color=orange>',
+				green='<font color=yellow>',
+				f='</font>',
+				**d
+			)
 		elif d['event_type'] == 'create':
-			d['description'] =  (u"{username} created"
-								  " {entity_type} '{entity_name}'") % locals()
+			d['description'] = (
+				u"{username} created" " {entity_type} '{entity_name}'"
+			) % locals()
 
 	mainWindow = parent.topLevelWidget()
 
@@ -542,13 +524,15 @@ def showEntityHistoryDialog(parent, entity_type, entity_id, standalone=False, co
 				return super(HistoryWindow, self).event(event)
 	histWindow = HistoryWindow(mainWindow)
 
-	grid = qgrid.controller.Controller(histWindow,
-	                                   APPX=app,
-	                                   lazy = False,
-	                                   objectName2018 = 'qshot_eventlog3',
-	                                   #app_id = ['qshot', 'eventlog2'],
-	                                   columnConfig = columns,
-	                                   data = data)
+	grid = qgrid.controller.Controller(
+		histWindow,
+		APPX=app,
+		lazy = False,
+		objectName2018 = 'qshot_eventlog3',
+		#app_id = ['qshot', 'eventlog2'],
+		columnConfig = columns,
+		data = data
+	)
 	histWindow.setCentralWidget(grid.VIEW)
 
 	import weakref

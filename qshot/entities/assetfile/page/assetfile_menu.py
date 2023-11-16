@@ -136,7 +136,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addMenu(self.settingsMenu)
 		self.addSeparator()
 
-		if CONFIG.debug['show_menu_labels']:
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			self.makeAction('m-45789')
 
 	# Make View emit its doubleClick signal, in order to run whichever command

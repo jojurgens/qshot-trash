@@ -16,6 +16,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+from qshot.qt import qtawesome
 from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -28,10 +29,12 @@ LOG = loggers.getLogger(__name__)
 
 
 class ConfigMenu(QtGui.QMenu):
-	signal_restore_defaults = QtCore.pyqtSignal()
-	signal_save_settings = QtCore.pyqtSignal()
-	show_about_qshot = QtCore.pyqtSignal()
-	signal_command = QtCore.Signal(str, object)
+	signal_restore_defaults = QtCore.Signal()
+	signal_save_settings    = QtCore.Signal()
+	signal_backup_settings  = QtCore.Signal()
+	signal_restore_settings = QtCore.Signal()
+	show_about_qshot        = QtCore.Signal()
+	signal_command          = QtCore.Signal(str, object)
 
 	_log = loggers.getLogger(__name__+'.ConfigMenu')
 
@@ -47,7 +50,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.add_items()
 
 	def get_settings(self):
-		self._log.debug('')
+		qshot.RAISE_HELL('get_settings')
 		if not self._app_id:
 			return
 		qsettings = QtCore.QSettings(*self._app_id)
@@ -57,16 +60,19 @@ class ConfigMenu(QtGui.QMenu):
 			'page': qsettings.value('page'),
 		}
 		return settings
+
 	settings = get_settings
 
 	def add_items(self):
 		self._log.debug('')
-		settings = self.get_settings()
 
 		# TaskStatus
-		qth.makeAction(self, 'Schedule/Status',
-		               partial(acdialogs.showScheduleWindow, self.mainWindow()),
-				       qicons.view.calendar, noBool=True)
+		qth.makeAction(
+		    self, 'Schedule/Status',
+		    partial(acdialogs.showScheduleWindow, self.mainWindow()),
+		    qicons.view.calendar,
+		    noBool=True,
+		)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
@@ -74,13 +80,19 @@ class ConfigMenu(QtGui.QMenu):
 
 		PROJECTS = ('bukkene', 'pusling', 'spermageddon', 'sabeltann2', 'fullgass')
 		for prj in PROJECTS: # dbconfig
-			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           partial(acrun.show_history, 'task', prj),
-			               icon=qicons.icons.history, noBool=True)
+			qth.makeAction(
+			    history, '%s Task History' % prj.capitalize(),
+			    partial(acrun.show_history, 'task', prj),
+			    icon=qicons.icons.history,
+			    noBool=True,
+			)
 		for prj in PROJECTS: # dbconfig
-			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           partial(acrun.show_history, 'editorial', prj),
-			               icon=qicons.icons.history, noBool=True)
+			qth.makeAction(
+			    history, '%s Editorial History' % prj.capitalize(),
+			    partial(acrun.show_history, 'editorial', prj),
+			    icon=qicons.icons.history,
+			    noBool=True,
+			)
 		history.addSeparator()
 
 		##for prj in PROJECTS: # dbconfig
@@ -94,18 +106,25 @@ class ConfigMenu(QtGui.QMenu):
 
 		def omniExport(typ, prj):
 			acrun.omniplan_dump(typ, prj)
+
 		for prj in PROJECTS:
-			qth.makeAction2(schedule, 'Export Assets to OmniPlan (%s)' % prj,
-							partial(omniExport, 'Asset', prj),
-							icon=qicons.filetypes.excel)
-			qth.makeAction2(schedule, 'Export Seqs to OmniPlan (%s)' % prj,
-							partial(omniExport, 'Sequence', prj),
-							icon=qicons.filetypes.excel)
+			qth.makeAction2(
+			    schedule, 'Export Assets to OmniPlan (%s)' % prj,
+			    partial(omniExport, 'Asset', prj),
+			    icon=qicons.filetypes.excel,
+			)
+			qth.makeAction2(
+			    schedule, 'Export Seqs to OmniPlan (%s)' % prj,
+			    partial(omniExport, 'Sequence', prj),
+			    icon=qicons.filetypes.excel,
+			)
 
 		schedule.addSeparator()
-		qth.makeAction2(schedule, 'Batch create tasks...',
-						acrun.bulk_create_tasks,
-						icon=qicons.icons.command_prompt_16)
+		qth.makeAction2(
+		    schedule, 'Batch create tasks...',
+		    acrun.bulk_create_tasks,
+		    icon=qicons.icons.command_prompt_16,
+		)
 
 		self.addMenu(schedule)
 		self.addMenu(history)
@@ -116,33 +135,56 @@ class ConfigMenu(QtGui.QMenu):
 		##    lambda x: self.signal_command.emit('setFontSize', x))
 		##self.addMenu(fontMenu)
 
-		qth.makeAction(self,
-			           'Restore Defaults',
-			           lambda *x: self._emit_restore_defaults())
+		self.addSeparator()
 
-		qth.makeAction(self,
-				    'Save Settings',
-				    lambda *x: self._emit_save_settings(),
-				    qicons.actions.save)
+		qth.makeAction(
+		    self, 'Save Settings',
+		    lambda *x: self.signal_save_settings.emit(),
+		    qtawesome.icon('fa.save')
+		)
+
+		qth.makeAction(
+		    self, 'Restore Defaults',
+		    lambda *x: self._emit_restore_defaults(),
+		    qtawesome.icon('fa.mail-reply')
+		)
+		"""
+		self.addSeparator()
+		qth.makeAction(
+		    self, 'Backup Settings',
+		    lambda *x: self.signal_backup_settings.emit(),
+		    qtawesome.icon('msc.save-as')
+		)
+
+		qth.makeAction(
+		    self, 'Restore from Backup',
+		    lambda *x: self.signal_restore_settings.emit(),
+		    qtawesome.icon('fa.mail-reply')
+		)
+		"""
 
 		self.addSeparator()
 
 		if CONFIG.SHOW_DUPE_BUTTON:
-			qth.makeAction(self,
-				    'Start new Qshot',
-				    lambda *x: self.appx.restart(exit=False),
-		            qicons.actions.duplicate_window_darkbg)
+			qth.makeAction(
+			    self, 'Start new Qshot',
+			    lambda *x: self.appx.restart(exit=False),
+			    qicons.actions.duplicate_window_darkbg,
+			)
 
-		qth.makeAction(self,
-				    'Restart Qshot',
-				    lambda *x: self.appx.restart(exit=True),
-				    qicons.actions.undo_grey_16)
+		qth.makeAction(
+		    self, 'Restart Qshot',
+		    lambda *x: self.appx.restart(exit=True),
+		    qicons.actions.undo_grey_16,
+		)
 		self.addSeparator()
 
-		qth.makeAction(self, 'About QShot',
-	                lambda *x: self.show_about_qshot.emit(),
-	                qicons.film.clapper_blue)
-		if CONFIG.debug['show_menu_labels']:
+		qth.makeAction(
+		    self, 'About QShot',
+		    lambda *x: self.show_about_qshot.emit(),
+		    qicons.film.clapper_blue,
+		)
+		if CONFIG._old_debug_settings['show_menu_labels']:
 			qth.makeAction(self, 'm-9731')
 
 	def _maintenanceMenu(self):
@@ -151,29 +193,32 @@ class ConfigMenu(QtGui.QMenu):
 		maintenance.setTitle('Maintenance')
 		maintenance.setTearOffEnabled(True)
 
-		qth.makeAction2(maintenance, 'Update Sequence Tasks...',
-						lambda x: acrun.maintenance('sequence_task_status'),
-						icon=qicons.icons.command_prompt_16)
+		qth.makeAction2(
+		    maintenance, 'Update Sequence Tasks...',
+		    lambda x: acrun.maintenance('sequence_task_status'),
+		    icon=qicons.icons.command_prompt_16,
+		)
 
-		qth.makeAction2(maintenance, 'Update Sequence shot count, assets...',
-						lambda x: acrun.maintenance('sequence_summaries'),
-						icon=qicons.icons.command_prompt_16)
+		qth.makeAction2(
+		    maintenance, 'Update Sequence shot count, assets...',
+		    lambda x: acrun.maintenance('sequence_summaries'),
+		    icon=qicons.icons.command_prompt_16,
+		)
 
-		qth.makeAction2(maintenance, 'Update Sequence thumbnails...',
-						lambda x: acrun.maintenance('sequence_set_thumbnail'),
-						icon=qicons.icons.command_prompt_16)
+		qth.makeAction2(
+		    maintenance, 'Update Sequence thumbnails...',
+		    lambda x: acrun.maintenance('sequence_set_thumbnail'),
+		    icon=qicons.icons.command_prompt_16,
+		)
 
 	def _emit_restore_defaults(self):
 		self._log.debug('')
 		self.signal_restore_defaults.emit()
-		QtGui.QMessageBox.information(self.appx.window,
-		                              'Restored defaults',
-		                              'Restart Qshot to see changes',
-		                              QtGui.QMessageBox.Ok)
-
-	def _emit_save_settings(self):
-		self._log.debug('')
-		self.signal_save_settings.emit()
+		QtGui.QMessageBox.information(
+		    self.appx.window, 'Restored defaults',
+		    'Restart Qshot to see changes',
+		    QtGui.QMessageBox.Ok,
+		)
 
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
@@ -184,6 +229,7 @@ class ConfigMenu(QtGui.QMenu):
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
 		import qshot.apps.export_data.dump_tasks as dump
+
 		dumper = dump.QshotDumpTasks(entity_type, projectname)
 
 		if what=='msproject':
@@ -197,6 +243,8 @@ class ConfigMenu(QtGui.QMenu):
 
 
 _TIPS = qshot.gui.tooltips.DebugMenuTips
+
+
 class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	signal_debugMenuCommand = QtCore.Signal(str, dict)
 
@@ -212,54 +260,77 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self.mainWindow = self.appx.window
 		menu = self
 
-		qth.makeAction(menu, 'Script Editor...',
-		               lambda: self.showShell('scripteditor'),
-		               qicons.icons.command_prompt,
-		               shortcut = 'Ctrl+Alt+E',
-		               )
+		qth.makeAction(
+			menu, 'Script Editor...',
+			lambda: self.showShell('scripteditor'),
+			qicons.icons.command_prompt,
+			shortcut = 'Ctrl+Alt+E',
+		)
 
 		if not qshot.qt._QT5:
-			qth.makeAction(menu, 'IPython...',
-						   lambda: self.showShell('ipython'),
-						   qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,
-						   shortcut = 'Ctrl+Alt+Y')
-			qth.makeAction(menu, 'Shell...',
-			               lambda: self.showShell('spydershell'),
-				           qicons.icons.command_prompt_16,
-			               shortcut = 'Ctrl+Alt+Y')
+			qth.makeAction(
+				menu, 'IPython...',
+				lambda: self.showShell('ipython'),
+				qicons.Icon(
+					r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg"
+				).QIcon,
+				shortcut = 'Ctrl+Alt+Y',
+			)
+			qth.makeAction(
+				menu, 'Shell...',
+				lambda: self.showShell('spydershell'),
+				qicons.icons.command_prompt_16,
+				shortcut = 'Ctrl+Alt+Y',
+			)
 
-		qth.makeAction(menu, 'Enable Logging/Show LogWindow',
-		            lambda: self._runCommand('Enable Logging',
-		                                     self.appx.execute_command,
-		                                     c.CMD_SHOW_LOGWINDOW),
-	                qicons.icons.log,
-		            shortcut = 'Ctrl+L',
-					tooltip=_TIPS.logWindow)
+		qth.makeAction(
+			menu, 'Enable Logging/Show LogWindow',
+			lambda: self._runCommand(
+				'Enable Logging', self.appx.execute_command, c.CMD_SHOW_LOGWINDOW
+			),
+			qicons.icons.log,
+			shortcut = 'Ctrl+L',
+			tooltip = _TIPS.logWindow,
+		)
 		menu.addSeparator()
-		qth.makeAction(menu, 'Wing Debug',
-		               lambda: self._runCommand('Wing Debug', qdebug.wing),
-					   qicons.apps.wing_ide,
-					   shortcut = 'Alt+W',
-					   tooltip=_TIPS.wingIDE)
-		qth.makeAction(menu, 'Reload Code',
-		               lambda: self._runCommand('Reload Scripts', qshot.refresh),
-		               qicons.actions.refresh,
-		               shortcut = 'Alt+R',
-					   tooltip = _TIPS.reloadScripts)
+		qth.makeAction(
+			menu, 'Wing Debug',
+			lambda: self._runCommand('Wing Debug', qdebug.wing),
+			qicons.apps.wing_ide,
+			shortcut = 'Alt+W',
+			tooltip = _TIPS.wingIDE,
+		)
+		qth.makeAction(
+			menu, 'Reload Code',
+			lambda: self._runCommand('Reload Scripts', qshot.refresh),
+			qicons.actions.refresh,
+			shortcut = 'Alt+R',
+			tooltip = _TIPS.reloadScripts,
+		)
 		menu.addSeparator()
 
 
-		qth.makeAction(menu, 'Run Page Tests',
-		               lambda: self.signal_debugMenuCommand.emit('runPageTests', {}),
-		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
-		               shortcut = 'Ctrl+Shift+P',
-					   tooltip = _TIPS.pageTest)
-		qth.makeAction(menu, 'Run All Page Tests',
-		               lambda: self.signal_debugMenuCommand.emit('runAllPageTests', {}),
-		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
-		               shortcut = 'Ctrl+Alt+P',
-					   tooltip = _TIPS.pageTest)
+		qth.makeAction(
+			menu, 'Run Page Tests',
+			lambda: self.signal_debugMenuCommand.emit('runPageTests', {}),
+			ima.icon2('run', color = QtGui.QColor(200, 200, 200)),
+			shortcut = 'Ctrl+Shift+P',
+			tooltip = _TIPS.pageTest,
+		)
+		qth.makeAction(
+			menu, 'Run All Page Tests',
+			lambda: self.signal_debugMenuCommand.emit('runAllPageTests', {}),
+			ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
+			shortcut = 'Ctrl+Alt+P',
+			tooltip = _TIPS.pageTest
+		)
+		self.addSeparator()
 
+		qth.makeAction(
+			menu, 'Launch Qshot TestDB',
+			lambda: self.launchWithTestDb('qshot'),
+			ima.icon2('run', color = QtGui.QColor(200, 200, 200))
+		)
 		if qshot.DEBUGMODE:
 			# Old click tests. Kind'a broken
 			testingMenu = QtGui.QMenu(menu)
@@ -267,16 +338,22 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			testingMenu.setTearOffEnabled(True)
 			menu.addMenu(testingMenu)
 
-			qth.makeAction(testingMenu, 'Edit Test',
-						   lambda: self.signal_debugMenuCommand.emit('runEditTest', {}))
-			qth.makeAction(testingMenu, 'Click Test',
-						   lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
-						   shortcut = 'Ctrl+Alt+K',
-						   tooltip = _TIPS.clickTest)
-			qth.makeAction(testingMenu, 'Gallery Test',
-						   lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
-						   shortcut = 'Ctrl+Alt+G',
-						   tooltip = _TIPS.clickTest)
+			qth.makeAction(
+				testingMenu, 'Edit Test',
+				lambda: self.signal_debugMenuCommand.emit('runEditTest', {}),
+			)
+			qth.makeAction(
+				testingMenu, 'Click Test',
+				lambda: self.signal_debugMenuCommand.emit('runClickTest', {}),
+				shortcut='Ctrl+Alt+K',
+				tooltip=_TIPS.clickTest,
+			)
+			qth.makeAction(
+				testingMenu, 'Gallery Test',
+				lambda: self.signal_debugMenuCommand.emit('runGalleryTest', {}),
+				shortcut='Ctrl+Alt+G',
+				tooltip=_TIPS.clickTest,
+			)
 
 		from .pages.entity_page_gui import PageDebugMenu
 		pageDebugMenu = PageDebugMenu(self, self.mainWindow)
@@ -291,22 +368,28 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		errorMenu.setTitle('Error Handling')
 		errorMenu.setTearOffEnabled(True)
 		menu.addMenu(errorMenu)
-		qth.makeAction(errorMenu, 'Create Database Error',
-		               lambda *x: self.createDatabaseError(),
-		               qicons.icons.bug)
+		qth.makeAction(
+			errorMenu, 'Create Database Error',
+			lambda *x: self.createDatabaseError(),
+			qicons.icons.bug
+		)
 
-		qth.makeAction(errorMenu, 'Destroy SQlAlchemy Session',
-		               lambda *x: self.destroySession(),
-		               qicons.icons.bug,
-		               tooltip = _TIPS.destroySession)
+		qth.makeAction(
+			errorMenu, 'Destroy SQlAlchemy Session',
+			lambda *x: self.destroySession(),
+			qicons.icons.bug,
+			tooltip = _TIPS.destroySession
+		)
 
-		qth.makeAction(errorMenu, 'Raise Exception',
-		               lambda *x: self.raiseException(),
-		               qicons.icons.bug)
+		qth.makeAction(
+			errorMenu, 'Raise Exception',
+			lambda *x: self.raiseException(),
+			qicons.icons.bug
+		)
 
-		qth.makeAction(errorMenu, 'Raise Hell',
-		               lambda *x: self.raiseHell(),
-		               qicons.icons.bug)
+		qth.makeAction(
+			errorMenu, 'Raise Hell', lambda *x: self.raiseHell(), qicons.icons.bug
+		)
 
 		#qth.makeAction(errorMenu, 'InstaKill DB Connection',
 		#	           lambda: acrun.kill_database_connections(instakill=True),
@@ -314,9 +397,11 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		self.messageMenu(menu)
 
-		qth.makeAction(menu, 'Database Connections...',
-					   lambda x: show_database_connections(self.mainWindow),
-					   qicons.icons.database)
+		qth.makeAction(
+			menu, 'Database Connections...',
+			lambda x: show_database_connections(self.mainWindow),
+			qicons.icons.database,
+		)
 
 		menu.addSeparator()
 
@@ -325,25 +410,57 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		experimentsMenu.setTearOffEnabled(True)
 		menu.addMenu(experimentsMenu)
 
-		qth.makeAction(experimentsMenu, 'Edit Colors...',
-		               lambda *x: self.showColorEditor(),
-		               qicons.icons.colorwheel,
-					   tooltip = 'This doesnt work at all')
+		qth.makeAction(
+			experimentsMenu, 'Edit Colors...',
+			lambda *x: self.showColorEditor(),
+			qicons.icons.colorwheel,
+			tooltip = 'This doesnt work at all'
+		)
 
-		qth.makeAction(experimentsMenu, 'QtAwesome...',
-		               self.showQtAwesome,
-					   tooltip=('Demo app for the Qt implememtation of FontAwesome.\n%s'
-								% os.path.normpath(qshot.ROOT + '/qt/qtawesome')))
+		qth.makeAction(
+			experimentsMenu, 'QtAwesome...',
+			self.showQtAwesome,
+			tooltip=(
+				'Demo app for the Qt implememtation of FontAwesome.\n%s'
+				% os.path.normpath(qshot.ROOT + '/qt/qtawesome')
+		))
 
-		qth.makeAction(experimentsMenu, 'Dayu Widgets...',
-		               self.showDayuWidgets,
-		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon,
-					   tooltip = ('Demo app for Dayu Widgets.'
-								  '\nC:\qvisten_pipeline\qshot\vendor\dayu_widgets'))
+		qth.makeAction(
+		    experimentsMenu, 'Dayu Widgets...',
+		    self.showDayuWidgets,
+		    qicons.Icon(
+		        r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png"
+		        ).QIcon,
+		    tooltip=(
+		        'Demo app for Dayu Widgets.'
+		        '\nC:\qvisten_pipeline\qshot\vendor\dayu_widgets'
+		        ),
+		)
 
-		qth.makeAction(experimentsMenu, 'Apply Dayu Style',
-		               self.applyDayuStyle,
-		               qicons.Icon(r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png").QIcon)
+		qth.makeAction(
+			experimentsMenu,
+			'Apply Dayu Style',
+			self.applyDayuStyle,
+			qicons.Icon(
+				r"C:\qvisten_pipeline\qshot\vendor\dayu_widgets\dayu_widgets\static\avatar.png"
+			).QIcon,
+		)
+
+	def launchWithTestDb(self, what):
+		"""
+		/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/apps/qclock/__main__.py" -testdb;
+		'/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb'
+		"""
+		self.mainWindow.showMinimized()
+		import subprocess
+		os.system('/usr/local/bin/python3.10 "$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py" -testdb')
+		"""subprocess.Popen(
+			['/usr/local/bin/python3.10',
+
+				"$HOME/Library/Application Support/qvisten/qshot/qshot-beta/qshot/gui/main.py",
+				"-testdb"
+			 ]
+		)"""
 
 	def _runCommand(self, popupText, func, *args):
 		if popupText:
@@ -359,12 +476,16 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 	def showShell(self, what):
 		if what=='ipython' and self._shell not in (None, 'ipython'):
-			self.appx.show_warning('Cannot show IPython after ScriptEditor or Shell has been loaded',
-			                       'Incompatibilitilitylity Warning',)
+			self.appx.show_warning(
+				'Cannot show IPython after ScriptEditor or Shell has been loaded',
+				'Incompatibilitilitylity Warning'
+			)
 			return
 		elif what!='ipython' and self._shell=='ipython':
-			self.appx.show_warning('Cannot show %s after IPython has been loaded' % what,
-			                       'Incompatibilitilitylity Warning',)
+			self.appx.show_warning(
+				'Cannot show %s after IPython has been loaded' % what,
+				'Incompatibilitilitylity Warning',
+			)
 			return
 		self._shell = what
 		self.appx.execute_command('show_'+what)
@@ -381,6 +502,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				(k, v) for k, v in loggers._levelNames.items()
 				if isinstance(k, int) and k > 0
 			])
+
 			LOG.info(', '.join([x[1] for x in levels]))
 			for level, name in levels:
 				func = getattr(LOG, name.lower())
@@ -390,10 +512,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		qth.makeAction(subMenu, 'Log LogLevels', logLevels)
 
-		qth.makeAction(subMenu, 'Show Message',
-	                   lambda *x: self.appx.show_info('hello'))
-		qth.makeAction(subMenu, 'Show Warning',
-	                   lambda *x: self.appx.show_warning('Look behind you!', 'Warny'))
+		qth.makeAction(
+			subMenu, 'Show Message',
+			lambda *x: self.appx.show_info('hello')
+		)
+		qth.makeAction(
+			subMenu, 'Show Warning',
+			lambda *x: self.appx.show_warning('Look behind you!', 'Warny')
+		)
 
 		def showError(*x):
 			try:
@@ -402,22 +528,30 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				self.appx.show_error('wrongness')
 				self.appx.show_error(err)
 				self.appx.show_error(err, title='We gonna DIIIIEEE',
-				                     raise_exception=True)
+									 raise_exception=True)
 		qth.makeAction(subMenu, 'Show Error', showError)
 		subMenu.addSeparator()
 
-		qth.makeAction(subMenu, 'Rollbar: Report Exception',
-		               lambda *x: self.reportException(),
-		               qicons._ROOT + '/logos/rollbar.ico')
+		qth.makeAction(
+			subMenu, 'Rollbar: Report Exception',
+			lambda *x: self.reportException(),
+			qicons._ROOT + '/logos/rollbar.ico'
+		)
 
-		qth.makeAction(subMenu, 'RollBar: Send Message',
-		               lambda *x: self.appx.report_message('hello'),
-		               qicons._ROOT + '/logos/rollbar.ico')
+		qth.makeAction(
+			subMenu, 'RollBar: Send Message',
+			lambda *x: self.appx.report_message('hello'),
+			qicons._ROOT + '/logos/rollbar.ico'
+		)
 
-		qth.makeAction(subMenu, 'Show StackTrace',
-		               lambda *x: self.showStackTrace())
-		qth.makeAction(subMenu, 'Show StackTrace2',
-		               lambda *x: self.showStackTrace2())
+		qth.makeAction(
+			subMenu, 'Show StackTrace',
+			lambda *x: self.showStackTrace()
+		)
+		qth.makeAction(
+			subMenu, 'Show StackTrace2',
+			lambda *x: self.showStackTrace2()
+		)
 
 	def showColorEditor(self):
 		#import qshot.qt.style.config.editors.ColorEditor
@@ -493,13 +627,13 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		except Exception as err:
 			qdebug_widgets.showTracebackDialog(
 				self.mainWindow,
-											   title = 'Shit got sick',
-											   message = 'Stop doing stupid stuff',
+				title = 'Shit got sick',
+				message = 'Stop doing stupid stuff',
 				raise_exception=False
 			)
 
 def iconMenu(parent=None, dir_path=":/", exec_=True):
-	from qshot.lib.qpath import FILETYPES_IMAGE
+	#from qshot.lib.qpath import FILETYPES_IMAGE
 	if exec_:
 		qapp = QtGui.QApplication([])
 	from qshot.ui.icons import qrc # type: ignore
@@ -698,6 +832,8 @@ class HotKeys(object):
 		textWindow.resize(500, 700)
 		textWindow.exec_()
 
+
+
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
 	conn.connectionDialog(parent)
@@ -715,6 +851,8 @@ def test_database_connection(parent):
 	##	qshot.database_config().set_password(pw)
 	#if qshot._PY3:
 	#	return Tru
+	if qshot._POSTGRES:
+		return True
 	from qshot.sql.helpers import _sq_exe
 	if qshot.database_config().sqlite:
 		return True

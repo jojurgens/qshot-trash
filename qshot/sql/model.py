@@ -4,12 +4,29 @@
 from __future__ import division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
+if __name__=='__main__':
+	# testing repr methods
+	import sys
+	import qshot.sql.model as m
+	for table in (m.Candidate, m.TaskGroup, m.TaskGroupDefault, m.TaskWork, m.ColumnSchema, m.CustomColumn):
+		gagg = table.find(table.id < 100)
+		print(gagg)
+	sys.exit(1)
 
-__all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
-           'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
-           'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
-           'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
+
+__all__ = [
+    'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'ColumnSchema', 'Config',
+    'CustomColumn', 'CutItem', 'Cutlist', 'GitLog', 'Media', 'Movie', 'Note', 'PlayItem',
+    'Playlist', 'ProcessedEvent', 'ProjectFile', 'PublishEvent', 'Renderjob', 'Reply',
+    'Retired', 'Scene', 'SchemaColumnDefault', 'Sequence', 'Shot', 'Shotgroup', 'Skattefunn',
+    'Slate', 'SmLightSetup', 'Stuff', 'Take', 'Thumbnail',
+    'commit', 'TABLES', 'TASKABLE_ENTITIES',
+
+    'Project', 'User', 'Department', 'Role', 'Position', 'Client', 'Computer', 'ProjectCost',
+    'Software', 'SoftwareAssignment', 'Service', 'UserService', 'ProjectService',
+
+    'Task', 'TaskGroup', 'TaskGroupDefault', 'TaskWork', 'TidsBiffen', 'Work'
+]
 
 
 # -----------------------------------------------------------------------------
@@ -28,6 +45,7 @@ from qshot.gui.tooltips import COLUMNS as _HELP
 import qshot.gui.tooltips as tooltips
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
+import qshot.lib.helpers as _h
 
 from qshot.entities.version.model import Version
 
@@ -163,19 +181,18 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	status      = sq.Column(sq.String(16), default='')
 	description = sq.Column(sq.Unicode(1000)) # type: str
 	path_root      = sq.Column(sq.Unicode(256),
-		                       doc = 'The path to the main asset folder') # defer
+		                       doc = 'The path to the main asset folder. This column will be deprecated') # defer
 	path_ref       = sq.Column(sq.Unicode(256),
-		                       doc =('The path to the main Maya scene that is'
-		                             ' referenced into animation scenes.'
-		                             ' This column will be deprecated.')) # defer
+		                       doc =('The path to the main Maya scene that is referenced'
+	                                 ' into animation scenes. This column will be deprecated.')) # defer
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 
-	priority       = sq.Column(sq.Integer, default=50)
-	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
-	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
-	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
-	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
+	priority       = sq.Column(sq.Integer, default=50, doc='Deprecated')
+	root_exists    = sq.Column(sq.Integer, default=-1, doc='True if asset root folder exists')
+	root_default   = sq.Column(sq.Integer, default=-1, doc='Asset root folder. Pretty much deprecated')
+	rig_exists     = sq.Column(sq.Integer, default=-1, doc='Rig dev file exists. Deprecated')
+	rig_default    = sq.Column(sq.Integer, default=-1, doc='Published rig file exists. Deprecated.')
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
@@ -1239,10 +1256,9 @@ if not TASK_REFACTOR:
 		taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
 
 		def __repr__(self, columns=None):
-			return u"%s(code='%s', category=%s, number=%s, id=%s)" % (
-				self.__class__.__name__, self.code, self.category, self.number, self.id
+			return super(TaskGroupDefault, self).__repr__(
+				columns or ['code', 'category', 'number', 'id']
 			)
-
 		__str__ = __repr__
 
 	del TaskGroupDefault._column_config
@@ -1371,13 +1387,8 @@ if not TASK_REFACTOR:
 		taskgroupdefault      = None                                               # type: TaskGroupDefault | None
 
 		def __repr__(self, columns=None):
-			return (
-			    "{cls}(code='{code_encode}', projectname='{projectname}', number={_nfi_number}, id={id})"
-			    .format(
-			        cls = self.__class__.__name__,
-			        code_encode = (self.code or '').encode(errors='replace'),
-			        **self.__dict__
-			    )
+			return super(TaskGroup, self).__repr__(
+				columns or ['code', 'projectname', '_nfi_number', 'id']
 			)
 		__str__ = __repr__
 
@@ -1620,15 +1631,15 @@ if not TASK_REFACTOR:
 		taskgroup_id = task_id = user_id = 0
 
 		def __repr__(self, columns=None):
-				return (
-					'<{cls} {name} ({id}) at {address}>'
-					.format(
-					    cls = self.__class__.__name__,
-					    name = (self.name or self.code or '').encode(errors='replace'),
-					    id = self.id,
-					    address = hex(id(self))
-					)
-				)
+			text = (
+		        u'<TaskWork {name} ({id}) at {address}>'
+		        .format(
+		            name    = _b._encode_str(self.name or self.code or ''),
+		            id      = self.id,
+		            address = hex(id(self))
+		        )
+		    )
+			return _b._encode_str(text)
 
 		@sq.orm.validates('link_type') # task._metadata
 		def _validate_link_type(self, key, value):
@@ -2511,6 +2522,20 @@ class Stuff(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	number = sq.Column(sq.Float)
 	entity_type = sq.Column(sq.String(32))
 
+"""
+sqlalchemy.orm.exc.UnmappedClassError: Class 'qshot.sql.model.z_test' is not mapped
+if os.getenv('RUNNING_UNITTEST'):
+	class z_test(_b.EntityBase):
+		__tablename__ = 'z_test'
+		id = sq.Column(sq.Integer, primary_key=True)
+		a = sq.Column(sq.String)
+		b = sq.Column(sq.String)
+		c = sq.Column(sq.String)
+		d = sq.Column(sq.String)
+		e = sq.Column(sq.String)
+		f = sq.Column(sq.String)
+		g = sq.Column(sq.String)
+"""
 
 _HAS_CUSTOM_COLUMNS = ['Project', 'Asset', 'Sequence', 'Shot', 'Version', 'Take']
 def _setup_custom_columns():
@@ -2776,3 +2801,5 @@ s.cut_in = 'STRING VALUE'
 s.cut_out = 123
 
 """
+
+

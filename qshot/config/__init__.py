@@ -1,7 +1,9 @@
 import os as _os
 import qshot as _qshot
 import sys as _sys
+
 from .projects import default_projects # type: ignore
+from . import debug2
 
 
 
@@ -23,8 +25,16 @@ QPROJECT_HEADER = _qshot.USERNAME in QADMIN
 QPROJECT_MENU = True # show link to qproject pages in top navbar
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
+USE_API2 = False
 
 # **************************************************************************************
+
+class experimental:
+	MULTI_WINDOW_SUPPORT = _qshot.DEBUGMODE
+	"""Make it possible to run multiple QShot windows in same session"""
+
+	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
+	JSONPREFS = False #  _jsonprefs_allowed and _qshot.DEBUGMODE
 
 # A whole bunch of the below might be redundant. Will clean it all up eventually.
 # Anything shown above should be okay as of 2023
@@ -32,28 +42,29 @@ VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test 
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
 
 # This has been moved to `studio`
-FEATURE        = 'N:/'
-FEATURE_UNC    = r'\\qfile02\feature'
-GRINI          = 'G:/'
-GRINI_UNC      = r'\\smfile01\feature'
-COMMERCIAL     = 'P:/'
-COMMERCIAL_UNC = r'\\qfile02\commercial'
-PIPELINE       = 'S:/'
-PIPELINE_UNC   = r'\\qfile02\pipeline'
-RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
-ARCHIVE        = 'R:/'
+if not _qshot.DEV2022:
+	FEATURE        = 'N:/'
+	FEATURE_UNC    = r'\\qfile02\feature'
+	GRINI          = 'G:/'
+	GRINI_UNC      = r'\\smfile01\feature'
+	COMMERCIAL     = 'P:/'
+	COMMERCIAL_UNC = r'\\qfile02\commercial'
+	PIPELINE       = 'S:/'
+	PIPELINE_UNC   = r'\\qfile02\pipeline'
+	RENDERTEMP     = r'\\qtemp\rEnDeRtEmP'
+	ARCHIVE        = 'R:/'
 
 class drives(object):
-	feature         = FEATURE
-	feature_unc     = FEATURE_UNC
-	grini           = GRINI
-	grini_unc       = GRINI_UNC
-	commercial      = COMMERCIAL
-	commercial_unc  = COMMERCIAL_UNC
-	pipeline        = PIPELINE
-	pipeline_unc    = PIPELINE_UNC
-	rendertemp      = RENDERTEMP
-	archive         = ARCHIVE
+	feature         = 'N:/'
+	feature_unc     = r'\\qfile02\feature'
+	grini           = 'G:/'
+	grini_unc       = r'\\smfile01\feature'
+	commercial      = 'P:/'
+	commercial_unc  = r'\\qfile02\commercial'
+	pipeline        = 'S:/'
+	pipeline_unc    = r'\\qfile02\pipeline'
+	rendertemp      = r'\\qtemp\rEnDeRtEmP'
+	archive         = 'R:/'
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 DISABLE_SCROLLWHEEL_VALUECHANGE = _sys.platform=='darwin' or 'dev' in __file__.lower()
@@ -78,7 +89,7 @@ DESTROY_VLC = True
 
 # more debug and beta settings
 
-debug = {
+_old_debug_settings = {
     'reload_details_scratch': False,
     'reload_dragon_create': False,
     'reload_paint_thumbnail': False,
@@ -87,9 +98,10 @@ debug = {
     'show_menu_labels':    False,
     'print_query_filter_shots_by_assets': False
 }
-reload_dragon = debug['reload_dragon_create']
 
 if not _qshot.DEV2022:
+	debug = _old_debug_settings
+	reload_dragon = debug['reload_dragon_create']
 	for k in list(debug.keys()):
 		debug[k] = False
 
@@ -97,9 +109,9 @@ if not _qshot.DEV2022:
 
 default_page = 'Help'
 
-fps = 24
-
-username = _os.environ.get('USERNAME', _os.environ.get('USER'))
+if not _qshot.DEV2022:
+	fps = 24
+	username = _os.environ.get('USERNAME', _os.environ.get('USER'))
 
 # ------------------------------------------------------------------------------
 

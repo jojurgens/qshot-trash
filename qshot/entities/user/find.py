@@ -27,11 +27,13 @@ class CachedQueries(object):
 			users = qshot._api_request('qclock/qshot/users',
 									   columns=columns, filters=[])
 		else:
-			querystr = ("SELECT %s"
-						" FROM User WHERE retired=0 ORDER BY code"
-						 % ', '.join(columns))
-			users = api.execute_query(querystr,
-									  query_name = 'q::user.find.CachedQueries')
+			querystr = (
+				"SELECT %s FROM User WHERE retired=false ORDER BY code" %
+				', '.join(columns)
+			)
+			users = api.execute_query(
+				querystr, query_name = 'q::user.find.CachedQueries'
+			)
 
 		#if print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'

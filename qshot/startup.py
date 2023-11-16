@@ -11,11 +11,11 @@ _qshot_top = opd(opd(__file__))
 if _qshot_top not in sys.path:
 	sys.path.insert(0, _qshot_top) # sys.path hack allowed
 import _qshot_bootstrap
-##if sys.path[0] in sys.path[1:]:
-##	sys.path.pop(0) # sys.path hack allowed
 
 def startup():
-	if not _qshot_bootstrap._SYS_PATH_ORIG:
+	if not _qshot_bootstrap.__started__:
+		import qshot
+		qshot.RAISE_HELL('This function is redundant and shouldnt need to be called')
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
 

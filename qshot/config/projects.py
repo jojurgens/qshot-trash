@@ -111,6 +111,8 @@ def project_types(as_dict=False):
 	]
 	return _return_values(values, as_dict)
 
+HAS_FOOTAGE = ['Commercial', 'Feature Film', 'Short Film', 'Music Video', 'Tv Series']
+
 def techniques(as_dict=False):
 	# This will eventually be moved to the database
 	values = [

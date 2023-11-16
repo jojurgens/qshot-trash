@@ -1,5 +1,15 @@
 import os as _os
 
+
+# 2019
+AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
+
+RENDERJOB_PRIORITY = True
+API_ITER_FIX = True
+API_GETITEM_FIX = False
+MM_PRINT = False
+
+
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 
@@ -56,17 +66,6 @@ PRINT_CALLS = {
     'api.query/args': False,
     'sql.find.find_shots - query': False
 }
-
-# 2019
-AUTO_LINK_NOTE_TASKS = 'validator' # duplicate_method, validator, event, False
-
-RENDERJOB_PRIORITY = True
-API_ITER_FIX = True
-API_GETITEM_FIX = False
-MM_PRINT = False
-
-MULTI_WINDOW_SUPPORT = 'dev' in __file__.lower()
-"""Make it possible to run multiple QShot windows in same session"""
 
 PRODUCT_NAMES = [
 	'QuantaVision',

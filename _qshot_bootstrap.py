@@ -1,81 +1,129 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-__version__ = '3.12.4b'
+__version__ = '3.13.0'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
 	# This function is called at the end of this file when it is imported
-	global __started__
+	global __started__, _STARTED
 	set_sys_path()
-	sys.path = VerboseSysPath(sys.path)
+	if 'python' in sys.executable:
+		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
-	__started__ = _STARTED # groan
+	__started__ = _STARTED = datetime.datetime.now()
 
 try:
+	# FiXme: Get rid of this
 	__major_version__ = __version__[:5]
 except:
-	__major_version__ = __major_version__
+	__major_version__ = __version__
 
 __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2012-23'
-__started__ = None
+__started__ = _STARTED = None
 
-# Used when saving qt settings. Only update this when the settings need to be cleared.
-# Not entirely sure if this is used, or if we just use __version__
+# ......................................................................................
+
+# __id__ and __id2__ are used when saving qt settings.
+# Only change these when the settings need to be cleared and reset.
+# We need to store QSettings separately for py2 and py3, due to different pickle protocols.
+# It's a mess, of course
 __id__ = ['qshot', '3.0']
 __id2__ = 'qshot-3.0'
 
+_version_suffix = ''
 _hostapp = os.path.splitext(os.path.basename(sys.executable.lower()))[0]
 if not any([x in _hostapp for x in ('python', 'wing')]):
-	__id__ = ['qshot-'+_hostapp, '3.0']
-	__id2__ += '-'+_hostapp
-del _hostapp
+	_version_suffix = '-' + _hostapp
+	#if sys.version_info.major==2:
+	#	_version_suffix += '-py2'
+
+__id__ = ['qshot', '3.0' + _version_suffix]
+__id2__ = 'qshot-3.0' + _version_suffix
+
+del _hostapp, _version_suffix
 
 
 # =============================================================================
-# Security through stupidity
-MAC = sys.platform=='darwin'
-FAKE_MAC = MAC or 'mac' in __file__
 
-if MAC:
-	auth_file = os.getenv("HOME") + "/qnameset.txt"
-	if os.path.exists(auth_file):
-		with open(auth_file, "r") as f:
-			USERNAME = f.read().strip()
-	else:
-		USERNAME = ''
-elif FAKE_MAC:
-	auth_file = r"c:\qvisten_pipeline\qnameset.txt"
-	if os.path.exists(auth_file):
-		with open(auth_file, "r") as f:
-			USERNAME = f.read().strip()
-	else:
-		USERNAME = ''
-else:
-	USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
-
-##if 'dev' in __file__.lower():
-##	# Geir Testbruker, gugge, gaga@qvisten.no
-##	USERNAME = 'ase.royset'
-# =============================================================================
-
-_STARTED = datetime.datetime.now()
-
-# Unique identifyer for each Qshot session. This is added to log files, RollBar reports
+# Unique identifier for each Qshot session. This is added to log files, RollBar reports
 # and EventLog entries to make it easier to find corresponding entries for each
-##SESSION_NAME = ('%s--%s--%s' % (socket.gethostname(), time.time(), __version__))
 SESSION_NAME = '%s_%s_%s' % (
 	socket.gethostname().lower().replace('stasjon', 'st'),
 	datetime.datetime.now().strftime('%y%m%d-%H%M%S'),
 	__version__.replace('beta', 'b'),
 )
 
+# ======================================================================================
+
+HOSTNAME   = socket.gethostname().lower()
+MAC        = sys.platform=='darwin'
+LINUX      = sys.platform=='linux'
+FAKE_MAC   = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
+FAKE_LINUX = LINUX or ' -linux ' in sys.argv
+
+# ======================================================================================
+
+def get_username():
+	# Security through stupidity
+
+	if MAC:
+		auth_file = os.getenv("HOME") + "/qnameset.txt"
+		if os.path.exists(auth_file):
+			with open(auth_file, "r") as f:
+				USERNAME = f.read().strip()
+		else:
+			USERNAME = ''
+	elif FAKE_MAC:
+		auth_file = r"c:\qvisten_pipeline\qnameset.txt"
+		if os.path.exists(auth_file):
+			with open(auth_file, "r") as f:
+				USERNAME = f.read().strip()
+		else:
+			USERNAME = ''
+	else:
+		USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
+
+	##if 'dev' in __file__.lower():
+	##	# Geir Testbruker, gugge, gaga@qvisten.no
+	return  USERNAME
+
+USERNAME = get_username()
+
+
+def _get_executable():
+	executable = 'python'
+
+	if 'mayapy' in sys.executable.lower():
+		executable = 'mayapy'
+	else:
+		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
+			if _k in sys.executable.lower():
+				executable = _k
+
+	return (
+		executable,
+		'C:/python27/python.exe'  if os.name=='nt' else sys.executable, #  PYTHON
+		'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable, # PYTHONW
+		executable == 'maya'   ,   # _IS_MAYA
+		executable == 'nuke'   ,   # _IS_NUKE
+		executable == 'houdini',   # _IS_HOUDINI
+		executable == 'rv'         # _IS_RV
+	)
+EXECUTABLE, PYTHON, PYTHONW, _IS_MAYA, _IS_NUKE, _IS_HOUDINI, _IS_RV =  _get_executable()
+
+# ======================================================================================
+
+def __global_paths():
+	pass
+
+# Global paths
 PACKAGE_ROOT = os.path.dirname(__file__)
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot')
 _DEPLOY_ROOT = os.path.dirname(PACKAGE_ROOT)
@@ -94,7 +142,10 @@ PACKAGES_DIR = os.path.normpath(PACKAGE_ROOT + '/packages')
 VENDOR_DIR   = os.path.normpath(_DEPLOY_ROOT + '/external')
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
-HOSTNAME = socket.gethostname().lower()
+
+# =============================================================================
+def __dev():
+	pass
 
 # The DEV property enables some experimental functionality, and avoids
 # error catching is some areas, so that bugs are easier to discover. It
@@ -104,12 +155,14 @@ HOSTNAME = socket.gethostname().lower()
 DEV = False # USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
 
 # Enable stuff that may fail
-DEV2022 = USERNAME in ('jo.jurgens', 'jo') and ('dev' in __file__ or 'beta' in __file__)
+DEV2022 = 'dev' in __file__.lower() and 'master' not in __file__
 
 # Friendly debug stuff and gui helpers without side effects
 DEBUGMODE = USERNAME == 'jo.jurgens' and 'master' not in __file__
 
 GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
+
+ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
 
 # =============================================================================
 
@@ -158,6 +211,7 @@ def global_argparse(groups='all', name='', experimental=False):
 	                            to use Coverage.
 
 	"""
+
 	from qshot.qsix import basestring
 	if groups!='all' and isinstance(groups, basestring):
 		if ',' in groups:
@@ -202,6 +256,9 @@ def global_argparse(groups='all', name='', experimental=False):
 		gr.add_argument('-testdb', action='store_true',
 						help = "Use the standard test database - currently qshot4_dev")
 
+		gr.add_argument('-postgres', action='store_true',
+						help = "Testing schmesting")
+
 		gr.add_argument('-sqlite',
 						action = 'store_true',
 						help = ("Run Qshot with Sqlite. By default, this uses an "
@@ -235,20 +292,29 @@ def global_argparse(groups='all', name='', experimental=False):
 			# placeholder to be on the safe side.
 			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
 			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
-		if experimental:
-			gr.add_argument('-coverage',
-							help=('Run with Coverage. Output is saved to main Qshot'
-							  ' folder unless -coverage_path is given. Note that this'
-							  ' must be implemented manually in each script that wants'
-							  ' to use Coverage.'),
-							action = 'store_true')
+
 
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
+		gr.add_argument('-coverage',
+					help=('Run with Coverage. Output is saved to main Qshot'
+					  ' folder unless -coverage_path is given. Note that this'
+					  ' must be implemented manually in each script that wants'
+					  ' to use Coverage.'),
+					action = 'store_true')
+
 
 	if groups=='all' or 'debug' in groups:
 		gr.add_argument(
 			'-instances', type=int, default=1, help='Launch n number of Qshot windows simultaneously'
+		)
+		gr.add_argument(
+			'-mac', action='store_true',
+			help=("Pretend that Qshot is running on Mac, even when it's not")
+		)
+		gr.add_argument(
+			'-linux', action='store_true',
+			help=("Pretend that Qshot is running on Linux, even when it's not")
 		)
 
 		##parser.add_argument('-coverage_path', default='', doc='Not implemented')
@@ -315,6 +381,8 @@ def set_sys_path():
 	# Absolutely evil pile of badger poop in a bucket.
 	# This is being phased out as we switch to QShot 4
 	if __started__:
+		from qshot import RAISE_HELL
+		raise('How did this get called?')
 		return
 
 	#if 'qshot' + '-4' in __file__ and (
@@ -359,11 +427,15 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+	print('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():
 	try:
 		import yaml # type: ignore
 	except:
+		if MAC or FAKE_MAC:
+			sys.path.append('/Users/hell/Library/Application Support/qvisten/qshot/vendor') # fuckit
+			import yaml
 		if sys.version_info.major==3:
 			# Evil hacking - having problems with loading correct version of yaml
 			# in py3 vs py2. Will deal with this later
@@ -377,8 +449,6 @@ def _evil_yaml_hack():
 				sys.path.pop(0)
 			except Exception as err:
 				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
-
-
 
 def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	"""
@@ -424,26 +494,6 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	])
 	sys.path = poopers + syspath
 
-def _get_executable():
-	executable = 'python'
-
-	if 'mayapy' in sys.executable.lower():
-		executable = 'mayapy'
-	else:
-		for _k in ('maya', 'hiero', 'nuke', 'rv', 'houdini'):
-			if _k in sys.executable.lower():
-				executable = _k
-	return executable
-
-EXECUTABLE = _get_executable()
-_IS_MAYA    = EXECUTABLE == 'maya'
-_IS_NUKE    = EXECUTABLE == 'nuke'
-_IS_HOUDINI = EXECUTABLE == 'houdini'
-_IS_RV      = EXECUTABLE == 'rv'
-
-PYTHON  = 'C:/python27/python.exe'  if os.name=='nt' else sys.executable
-PYTHONW = 'C:/python27/pythonw.exe' if os.name=='nt' else sys.executable
-
 # =============================================================================
 
 
@@ -473,12 +523,6 @@ def _disable_stdout():
 
 if 'pythonw' in sys.executable.lower() and not hasattr(sys, '_DONT_REROUTE_STDOUT'):
 	_disable_stdout()
-
-# =============================================================================
-# Various vars
-_executable = sys.executable.lower()
-ERRORLOGGER = (USERNAME != 'jo.jurgens' or 'master' in __file__) or hasattr(sys, 'FORCE_ERRORLOGGER')
-del _executable
 
 # =============================================================================
 
@@ -608,7 +652,6 @@ def setup_logging(loglevel = 0,
 		pyw = 'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw'
 		if os.name=="nt" and os.path.exists(pyw):
 			os.startfile(pyw)
-
 
 def setup_logging_output(name = '',
 						 echo = True,
@@ -832,16 +875,66 @@ def validate_install():
 	print('\nsys.path:\n\t%s' % '\n\t'.join(sys.path))
 	print('-'*80)
 
+
+
 class VerboseSysPath(list):
+	"""
+	A subclass of the list type that provides verbose logging for any modifications
+	to the sys.path list. It logs the action performed (insert, append, etc.) along
+	with the arguments passed and the location in the code where the modification
+	was made.
+
+	Attributes:
+		_changes (list): A list that keeps track of all the modifications made to
+			the sys.path list, including the action, arguments, and location.
+	"""
 	_changes = []
 	def croak(self, action, args):
-		frame = sys._getframe(2)
-		if frame.f_code.co_filename not in ('<maya console>', ):
+		"""
+		Logs all changes made to ``sys.path``.
+
+		Parameters:
+			action (str): The name of the action (e.g., 'append', 'insert').
+			args (tuple): The arguments passed to the action method.
+
+		This method determines the calling frame and records the filename and line
+		number of the code that initiated the modification to sys.path.
+		"""
+		def count_frames():
+			frame = sys._getframe()  # Get the current frame
+			count = 0
+			while frame:
+				count += 1
+				frame = frame.f_back  # Move to the previous frame
+			return count
+		count = count_frames()
+		if count > 3:
+			frame = sys._getframe(2)
+		else:
+			frame = sys._getframe(1)
+
+		#try:
+		#	frame = sys._getframe(2)
+		#except:
+		#	# Sometimes getting ValueError: call stack is not deep enough in Maya
+		#	try:
+		#		frame = sys._getframe(1)
+		#	except:
+		#		self._changes.append(
+		#			'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+		#		)
+		#		print(self._changes[-1])
+		#		return
+		if frame:
 			self._changes.append(
-				'sys.path.{}{} - called from {}:{}'.format(
+				'sys.path.{}{} from {}:{}'.format(
 					action, args, frame.f_code.co_filename, frame.f_lineno)
 			)
-			print(self._changes[-1])
+		else:
+			self._changes.append(
+				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
+			)
+		print(self._changes[-1])
 
 	def insert(self, *args):
 		self.croak('insert', args)

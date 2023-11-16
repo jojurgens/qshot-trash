@@ -22,7 +22,7 @@ import os, sys, time
 
 _PRINT_TIMING = True
 ##_SPLASHSCREEN_PATH = r"S:\pipeline\qshot_storage2\splash\when_a_woman_strikes_2019.jpg"
-_SPLASHSCREEN_PATH = 'qshot_3.12'
+_SPLASHSCREEN_PATH = 'qshot_3.13'
 
 # Choose which version of Qt to use. The default is PyQt4, but this is
 # switched automatically to PySide when running in Rv, and PySide2 in Maya,
@@ -268,12 +268,14 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 		def showMessage(self, message, really_show=False):
 			import qshot
 			qshot.RAISE_HELL('Splashscreen message') # deprecate splashMessage?
-			super(Splash, self).showMessage(message, X['messageAlign'],
-			                                QtGui.QColor(*X['messageColor']))
+			super(Splash, self).showMessage(
+				message, X['messageAlign'], QtGui.QColor(*X['messageColor'])
+			)
 
 		def _showSplashMessage(self, message):
-			super(Splash, self).showMessage(message, X['messageAlign'],
-			                                QtGui.QColor(*X['messageColor']))
+			super(Splash, self).showMessage(
+				message, X['messageAlign'], QtGui.QColor(*X['messageColor'])
+			)
 
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
@@ -293,26 +295,34 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 
 			# Paint qshot version
 			if _TEXT_TOP:
-				painter.drawText(x + w - 80, y + 5,  75, 15,
-                                 Qt.AlignRight | Qt.AlignTop,
-                                 qshot_version)
+				painter.drawText(
+					(x + w - 80), (y + 5), 75, 15,
+					Qt.AlignRight | Qt.AlignTop,
+					qshot_version
+				)
 				y += 17
 			else:
-				painter.drawText(x + w - 80, y + h -15,  75, 15,
-                                 Qt.AlignRight | Qt.AlignBottom,
-                                 qshot_version)
+				painter.drawText(
+					(x + w - 80), (y + h -15),  75, 15,
+					Qt.AlignRight | Qt.AlignBottom,
+					qshot_version
+				)
 				y -= 30
 
 			if 'qshot-master' not in __file__:
 				dev_version = os.path.split(os.path.dirname(__file__))[-1]
 				if _TEXT_TOP:
-					painter.drawText(x + w - 80, y,  75, 15,
-                                     Qt.AlignRight | Qt.AlignTop,
-                                     dev_version)
+					painter.drawText(
+						(x + w - 80), y,  75, 15,
+						Qt.AlignRight | Qt.AlignTop,
+						dev_version
+					)
 				else:
-					painter.drawText(x + w - 80, y+h,  75, 15,
-                                     Qt.AlignRight | Qt.AlignBottom,
-                                     dev_version)
+					painter.drawText(
+						(x + w - 80), (y + h),  75, 15,
+						Qt.AlignRight | Qt.AlignBottom,
+						dev_version
+					)
 			painter.end()
 
 		def showEvent(self, event):
@@ -325,11 +335,8 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 
 	import _qshot_bootstrap
 	splash_pix = None
-	if os.name=='MAC SUcKS':
-		splashfile = '/Users/jojurgens/Documents/GitHub/qshot_deploy/icons/BigBuckBunny_640.png'
-		splashdir = os.getenv('HOME') + '/Library/Application Support/qvisten/qshot/shared/splashscreens'
-		print('Does Jo hate Macs?', os.path.exists(splashfile))
-		splash_pix = QtGui.QPixmap(splashfile)
+	if sys.platform=='darwin':
+		splash_pix = QtGui.QPixmap('/Users/hell/Library/Application Support/qvisten/qshot/shared/splashscreens/qshot_3.13.png')
 	else:
 		if sys.platform == 'darwin':
 			splashdir = os.path.join(

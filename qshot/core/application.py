@@ -667,7 +667,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		and not any([
 			x in str(app)
 			for x in (
-				'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp'
+				'QshotApp', 'QloadApp', 'QClock', 'CreateActivityApp', 'QloadGuiApp', 'ProjectApp'
 			)])
 		):
 		raise TypeError('app')

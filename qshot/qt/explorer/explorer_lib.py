@@ -56,7 +56,7 @@ class encoding:
                 else:
                     return unic
         return string
-        
+
     @classmethod
     def write(cls, text, filename, encoding='utf-8', mode='wb'):
         """
@@ -67,7 +67,7 @@ class encoding:
         with open(filename, mode) as textfile:
             textfile.write(text)
         return encoding
-    
+
     @classmethod
     def is_text_file(cls, filename):
         #"""
@@ -77,13 +77,13 @@ class encoding:
         #    return not is_binary(filename)
         #except (OSError, IOError):
         #    return False
-        return True # oh, never mind 
-    
+        return True # oh, never mind
+
 class misc(object):
     @classmethod
     def getcwd_or_home(cls):
         """Safe version of getcwd that will fallback to home user dir.
-    
+
         This will catch the error raised when the current working directory
         was removed for an external program.
         """
@@ -93,7 +93,7 @@ class misc(object):
             debug_print("WARNING: Current working directory was deleted, "
                         "falling back to home dirertory")
             return get_home_dir()
-    
+
     @classmethod
     def remove_pyc_pyo(fname):
         """Eventually remove .pyc and .pyo files associated to a Python script"""
@@ -101,7 +101,7 @@ class misc(object):
             for ending in ('c', 'o'):
                 if osp.exists(fname+ending):
                     os.remove(fname+ending)
-                    
+
     @classmethod
     def rename_file(cls, source, dest):
         """
@@ -110,7 +110,7 @@ class misc(object):
         """
         os.rename(source, dest)
         misc.remove_pyc_pyo(source)
-    
+
     @classmethod
     def remove_file(cls, fname):
         """
@@ -119,7 +119,7 @@ class misc(object):
         """
         os.remove(cls, fname)
         misc.remove_pyc_pyo(fname)
-    
+
     @classmethod
     def move_file(cls, source, dest):
         """
@@ -129,15 +129,15 @@ class misc(object):
         import shutil
         shutil.copy(source, dest)
         remove_file(source)
-        
+
     @classmethod
     def onerror(cls, function, path, excinfo):
         """Error handler for `shutil.rmtree`.
-    
+
         If the error is due to an access error (read-only file), it
         attempts to add write permission and then retries.
         If the error is for another reason, it re-raises the error.
-    
+
         Usage: `shutil.rmtree(path, onerror=onerror)"""
         if not os.access(path, os.W_OK):
             # Is the error an access error?
@@ -145,20 +145,20 @@ class misc(object):
             function(path)
         else:
             raise
-        
+
 class programs(object):
     @classmethod
     def start_file(cls, filename):
         """
         Generalized os.startfile for all platforms supported by Qt
-    
+
         This function is simply wrapping QDesktopServices.openUrl
-    
+
         Returns True if successfull, otherwise returns False.
         """
         from qtpy.QtCore import QUrl
         from qtpy.QtGui import QDesktopServices
-    
+
         # We need to use setUrl instead of setPath because this is the only
         # cross-platform way to open external files. setPath fails completely on
         # Mac and doesn't open non-ascii files on Linux.
@@ -166,7 +166,7 @@ class programs(object):
         url = QUrl()
         url.setUrl(filename)
         return QDesktopServices.openUrl(url)
-        
+
 # qthelpers
 
 class SpyderAction(QAction):
@@ -209,7 +209,7 @@ class SpyderAction(QAction):
     def no_icon_action(self):
         """Return the action without an Icon."""
         return self._action_no_icon
-    
+
 def create_action(parent, text, shortcut=None, icon=None, tip=None,
                   toggled=None, triggered=None, data=None, menurole=None,
                   context=Qt.WindowShortcut):
@@ -290,7 +290,7 @@ def add_actions(target, actions, insert_before=None):
             else:
                 target.insertAction(insert_before, action)
         previous_action = action
-        
+
 def file_uri(fname):
     """Select the right file uri scheme according to the operating system"""
     if os.name == 'nt':
@@ -302,7 +302,7 @@ def file_uri(fname):
             return 'file://' + fname
     else:
         return 'file://' + fname
-    
+
 def create_plugin_layout(tools_layout, main_widget=None):
     """
     Returns a layout for a set of controls above a main widget. This is a
@@ -354,16 +354,20 @@ def calc_tools_spacing(tools_layout):
         'posix.windows': (26, 0),
         'posix.fusion': (32, 0),
     }
-
-    style_name = QApplication.instance().style().property('name')
-    key = '%s.%s' % (os.name, style_name)
+    qapp = QApplication.instance()
+    if hasattr(qapp, 'style'):
+        style_name = qapp.style().property('name')
+        key = '%s.%s' % (os.name, style_name)
+    else:
+        # Maya 2020 doesnt have it at least
+        key = '%s.%s' % (os.name, 'style')
 
     if key in metrics:
         tabbar_height, offset = metrics[key]
         tools_height = tools_layout.sizeHint().height()
         spacing = tabbar_height - tools_height + offset
         return max(spacing, 0)
-    
+
 def getexistingdirectory(parent=None, caption='', basedir='',
                          options=QFileDialog.ShowDirsOnly):
     """Wrapper around QtGui.QFileDialog.getExistingDirectory static method
@@ -427,7 +431,7 @@ def get_home_dir():
             raise RuntimeError('Please set the environment variable HOME to '
                                'your user/home directory path so Spyder can '
                                'start properly.')
-        
+
 def to_binary_string(obj, encoding=None):
     """Convert `obj` to binary string (bytes in Python 3, str in Python 2)"""
     if PY2:
@@ -439,8 +443,8 @@ def to_binary_string(obj, encoding=None):
     else:
         # Python 3
         return bytes(obj, 'utf-8' if encoding is None else encoding)
-    
-    
+
+
 def is_text_string(obj):
     """Return True if `obj` is a text string, False if it is anything else,
     like binary data (Python 3) or QString (Python 2, PyQt API #1)"""
@@ -450,7 +454,7 @@ def is_text_string(obj):
     else:
         # Python 3
         return isinstance(obj, str)
-    
+
 def to_text_string(obj, encoding=None):
     """Convert `obj` to (unicode) text string"""
     if PY2:

@@ -1,9 +1,6 @@
 from __future__ import print_function
-from qshot.api._base import resolve, NothingFoundError
-from qshot.sql.model import Shot, Sequence
+from qshot.api._base import resolve
 from qshot.qsix import long
-
-
 
 
 def move_shot_to_sequence(sequence_id, shot_ids):

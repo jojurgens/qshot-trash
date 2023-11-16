@@ -48,6 +48,15 @@ class Ui_Form(object):
 		self.debug_applyDefaultStateButton.setMaximumSize(QtCore.QSize(20, 20))
 		self.debug_applyDefaultStateButton.setObjectName(_fromUtf8("debug_applyDefaultStateButton"))
 		self.horizontalLayout_3.addWidget(self.debug_applyDefaultStateButton)
+
+		self.showDebugWidgets = QtGui.QPushButton(Form)
+		self.showDebugWidgets.setMaximumSize(QtCore.QSize(20, 20))
+		self.showDebugWidgets.setWhatsThis(_fromUtf8(""))
+		self.showDebugWidgets.setText(_fromUtf8(""))
+		self.showDebugWidgets.setCheckable(True)
+		self.showDebugWidgets.setFlat(True)
+		self.showDebugWidgets.setObjectName(_fromUtf8("showDebugWidgets"))
+		self.horizontalLayout_3.addWidget(self.showDebugWidgets)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_3)
 
 		self.widget = QtGui.QWidget(Form)
@@ -188,6 +197,7 @@ class Ui_Form(object):
 		self.debug_applyDefaultStateButton.setToolTip(_translate("Form", "Apply default box state (debug only)", None))
 		self.debug_applyDefaultStateButton.setWhatsThis(_translate("Form", "debug", None))
 		self.debug_applyDefaultStateButton.setText(_translate("Form", "d", None))
+		self.showDebugWidgets.setToolTip(_translate("Form", "Apply default box state (debug only)", None))
 		self.label.setText(_translate("Form", "Range:", None))
 		self.w_before_after.setItemText(0, _translate("Form", "On/Before", None))
 		self.w_before_after.setItemText(1, _translate("Form", "On", None))

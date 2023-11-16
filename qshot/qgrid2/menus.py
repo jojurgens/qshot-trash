@@ -24,14 +24,14 @@ from .constants import PRIVATE_COLUMN
 
 _iconDir = qshot.ROOT + '/qgrid2/icons/10/'
 _viewIcons = {
-    'sidebar': _iconDir+'sidebar.png',
-    'columns': _iconDir+'columns-darkbg.png',
-    'thumbnails': _iconDir+'thumbnails-darkbg.png',
-    'columnVisibility': _iconDir+'columnVisibility-darkbg.png',
-    'columnVisibilityOff': _iconDir+'columnVisibility-darkbg-disabled.png',
-    'grouping': _iconDir+'grouping-darkbg.png',
-    'groupingOff': _iconDir+'grouping-darkbg-disabled.png',
-    'cards': _iconDir+'cards_darkbg.png'
+    'sidebar':             _iconDir + 'sidebar.png',
+    'columns':             _iconDir + 'columns-darkbg.png',
+    'thumbnails':          _iconDir + 'thumbnails-darkbg.png',
+    'columnVisibility':    _iconDir + 'columnVisibility-darkbg.png',
+    'columnVisibilityOff': _iconDir + 'columnVisibility-darkbg-disabled.png',
+    'grouping':            _iconDir + 'grouping-darkbg.png',
+    'groupingOff':         _iconDir + 'grouping-darkbg-disabled.png',
+    'cards':               _iconDir + 'cards_darkbg.png'
 }
 for _k,_v in _viewIcons.items():
 	_viewIcons[_k] = qicons.Icon(_v)
@@ -44,8 +44,9 @@ class _BaseMenu(QtGui.QMenu):
 		if appGrid:
 			# Passing app all the way down here is just laziness and crappy coding
 			# This is rebuilt every time it's shown, so don't connect to App
-			self.appGrid = qshot.core.connect_to_app2(self, appGrid, self.__class__.__name__,
-			                                           persistent=False)
+			self.appGrid = qshot.core.connect_to_app2(
+				self, appGrid, self.__class__.__name__, persistent=False
+			)
 		else:
 			self.appGrid = None
 
@@ -54,9 +55,9 @@ class _BaseMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 
 	def _neverShow(self, col):
-		return col.get('private') \
-		       or (col['code'] == qgconf.firstColName
-		           and qgrid_config.hideFirstColInMenu)
+		return col.get('private') or (
+			col['code'] == qgconf.firstColName and qgrid_config.hideFirstColInMenu
+		)
 
 
 
@@ -66,20 +67,18 @@ class ViewMenu(_BaseMenu):
 
 	By default, shows up when right clicking the view header.
 	'''
-	sig_setGlobalGridOption = QtCore.Signal(dict)
-	sig_setViewLayout_grid = QtCore.pyqtSignal()
-	sig_setViewLayout_box = QtCore.pyqtSignal()
-	sig_setViewLayout_card = QtCore.pyqtSignal()
-
-	sig_showHideColumns = QtCore.pyqtSignal(str, list)
-	sig_sortTaskColumn = QtCore.pyqtSignal(str, str)
-
-	sig_setGrouping = QtCore.pyqtSignal(str)
+	sig_setGlobalGridOption  = QtCore.Signal(dict)
+	sig_setViewLayout_grid   = QtCore.Signal()
+	sig_setViewLayout_box    = QtCore.Signal()
+	sig_setViewLayout_card   = QtCore.Signal()
+	sig_showHideColumns      = QtCore.Signal(str, list)
+	sig_sortTaskColumn       = QtCore.Signal(str, str)
+	sig_setGrouping          = QtCore.Signal(str)
 	sig_showAdvancedGrouping = QtCore.Signal()
-	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
-	sig_setGroupingOff = QtCore.pyqtSignal()
-	sig_expandGroups = QtCore.pyqtSignal()
-	sig_collapseGroups = QtCore.pyqtSignal()
+	sig_setTaskGrouping      = QtCore.Signal(str, str)
+	sig_setGroupingOff       = QtCore.Signal()
+	sig_expandGroups         = QtCore.Signal()
+	sig_collapseGroups       = QtCore.Signal()
 
 	_customColumnsSignalFromMenu = QtCore.Signal(str)
 
@@ -130,8 +129,10 @@ class ViewMenu(_BaseMenu):
 		columnConfig = userClickedColumn and self.COLUMNS[userClickedColumn] or {}
 		icons = _viewIcons
 		if self.appGrid and hasattr(self.appGrid, 'global_config'):
-			settings = (self.appGrid.global_config.savedQsettings.get('qgrid',{})\
-				        if self.appGrid else {})
+			settings = (
+				self.appGrid.global_config.savedQsettings.get('qgrid', {})
+				if self.appGrid else {}
+			)
 		else:
 			settings = {}
 
@@ -139,15 +140,21 @@ class ViewMenu(_BaseMenu):
 			columnConfig._customHeaderActions(self)
 
 		# add grid view subMenu
-		action = qth.makeAction(self, 'Grid View',
-		                        lambda *x: self.emit_signal('setViewLayout_grid'),
-		                        icon = _viewIcons['columns'])
-		action = qth.makeAction(self, 'Box View',
-		                        lambda x: self.emit_signal('setViewLayout_box'),
-		                        icon = _viewIcons['thumbnails'])
-		action = qth.makeAction(self, 'Card View',
-	                            lambda x: self.emit_signal('setViewLayout_card'),
-	                            icon = _viewIcons['cards'])
+		action = qth.makeAction(
+			self, 'Grid View',
+			lambda *x: self.emit_signal('setViewLayout_grid'),
+			icon = _viewIcons['columns'],
+		)
+		action  =  qth.makeAction(
+			self, 'Box View',
+			lambda x: self.emit_signal('setViewLayout_box'),
+			icon = _viewIcons['thumbnails'],
+		)
+		action  =  qth.makeAction(
+			self, 'Card View',
+			lambda x: self.emit_signal('setViewLayout_card'),
+			icon = _viewIcons['cards'],
+		)
 
 		self.addSeparator()
 
@@ -159,23 +166,29 @@ class ViewMenu(_BaseMenu):
 		colMenu.setIcon(icons['columnVisibility'].getQIcon())
 
 		if userClickedColumn:
-			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
-			               lambda: self.sig_showHideColumns.emit('hide', [userClickedColumn]))
+			qth.makeAction(
+			    self, 'Hide '+columnConfig['nicename'],
+			    lambda: self.sig_showHideColumns.emit('hide', [userClickedColumn])
+			)
 
 		self.addSeparator()
 
 		# Task sorting
-		if columnConfig.get('datatype') =='task2':
+		if columnConfig.get('datatype') == 'task2':
 			qshot.RAISE_HELL('task2')
 		if columnConfig.get('datatype') == 'task':
-			qth.makeAction(self, 'Sort by Artist',
-		               lambda x: self.sig_sortTaskColumn.emit(
-			                                    columnConfig['step'], 'usernames'),
-		               icon = qicons.actions.sort_az)
-			qth.makeAction(self, 'Sort by Status',
-		               lambda x: self.sig_sortTaskColumn.emit(
-			                                    columnConfig['step'], 'status'),
-		               icon = qicons.actions.sort_az)
+			qth.makeAction(
+				self, 'Sort by Artist',
+				lambda x: self.sig_sortTaskColumn.emit(
+					columnConfig['step'], 'usernames'
+				),
+				icon = qicons.actions.sort_az,
+			)
+			qth.makeAction(
+				self, 'Sort by Status',
+				lambda x: self.sig_sortTaskColumn.emit(columnConfig['step'], 'status'),
+				icon = qicons.actions.sort_az,
+			)
 			self.addSeparator()
 
 		# Grouping
@@ -190,16 +203,22 @@ class ViewMenu(_BaseMenu):
 		actionGroup_click.setExclusive(True)
 
 		emit = self.sig_setGlobalGridOption.emit
-		qth.makeAction(self, 'Single Click to Edit',
-		               lambda: emit({'singleClickEdit': True}),
-		               actionGroup = actionGroup_click,
-		               checkable = True, enabled = False,
-		               checked = settings.get('singleClickEdit', False))
-		qth.makeAction(self, 'Double Click to Edit',
-		               lambda: emit({'singleClickEdit': False}),
-		               actionGroup = actionGroup_click,
-		               checkable = True, enabled = False,
-		               checked = not settings.get('singleClickEdit', True))
+		qth.makeAction(
+			self, 'Single Click to Edit',
+			lambda: emit({'singleClickEdit': True}),
+			actionGroup = actionGroup_click,
+			checkable = True,
+			enabled = False,
+			checked = settings.get('singleClickEdit', False),
+		)
+		qth.makeAction(
+			self, 'Double Click to Edit',
+			lambda: emit({'singleClickEdit': False}),
+			actionGroup = actionGroup_click,
+			checkable = True,
+			enabled = False,
+			checked = not settings.get('singleClickEdit', True),
+		)
 
 		self.addSeparator()
 
@@ -332,12 +351,20 @@ class ColumnsMenu(_BaseMenu):
 
 		if self.gridConfig2019.get(c.CUSTOM_COLUMS_ENABLED):
 			self.addSeparator()
-			qth.makeAction(self, 'Add Custom Column...',
-				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMN_ADD))
-			qth.makeAction(self, 'Edit Custom Columns...',
-				           lambda: self._customColumnsSignalFromColumnsMenu.emit(c.CUSTOM_COLUMNS_EDIT))
+			qth.makeAction(
+				self, 'Add Custom Column...',
+				lambda: self._customColumnsSignalFromColumnsMenu.emit(
+					c.CUSTOM_COLUMN_ADD
+				),
+			)
+			qth.makeAction(
+				self, 'Edit Custom Columns...',
+				lambda: self._customColumnsSignalFromColumnsMenu.emit(
+					c.CUSTOM_COLUMNS_EDIT
+				),
+			)
 
-		if QCONFIG.debug['show_menu_labels']:
+		if QCONFIG._old_debug_settings['show_menu_labels']:
 			self.addAction('m-7133')
 
 	def _buildAllMenu(self, columns):
@@ -407,16 +434,16 @@ class ColumnsMenu(_BaseMenu):
 
 		fnumbers = ['cut_in','cut_out','edit_in','edit_out']
 		tcodes = [x+'_tc' for x in fnumbers]
-		ac = qth.makeAction(menu, 'Show Frame Numbers',
-	                        lambda x: emit('show', fnumbers))
-		ac = qth.makeAction(menu, 'Hide Frame Numbers',
-	                        lambda x: emit('hide', fnumbers))
+		qth.makeAction(
+			menu, 'Show Frame Numbers', lambda x: emit('show', fnumbers)
+		)
+		qth.makeAction(
+			menu, 'Hide Frame Numbers', lambda x: emit('hide', fnumbers)
+		)
 		if not self.columns.get('cut_in_tc', {}).get(PRIVATE_COLUMN):
 			menu.addSeparator()
-			ac = qth.makeAction(menu, 'Show TimeCodes',
-		                        lambda x: emit('show', tcodes))
-			ac = qth.makeAction(menu, 'Hide TimeCodes',
-		                        lambda x: emit('hide', tcodes))
+			qth.makeAction(menu, 'Show TimeCodes', lambda x: emit('show', tcodes))
+			qth.makeAction(menu, 'Hide TimeCodes', lambda x: emit('hide', tcodes))
 		menu.addSeparator()
 
 class SortingMenu(ColumnsMenu):
@@ -501,13 +528,13 @@ class SortingMenu(ColumnsMenu):
 
 
 class GroupingMenu(_BaseMenu):
-	sig_showAdvancedGrouping = QtCore.Signal()
-	sig_setGrouping     = QtCore.pyqtSignal(str)
-	sig_setGrouping_emitColumn     = QtCore.pyqtSignal(object)
-	sig_setGroupingOff  = QtCore.pyqtSignal()
-	sig_setTaskGrouping = QtCore.pyqtSignal(str, str)
-	sig_expandGroups    = QtCore.pyqtSignal()
-	sig_collapseGroups  = QtCore.pyqtSignal()
+	sig_showAdvancedGrouping   = QtCore.Signal()
+	sig_setGrouping            = QtCore.Signal(str)
+	sig_setGrouping_emitColumn = QtCore.Signal(object)
+	sig_setGroupingOff         = QtCore.Signal()
+	sig_setTaskGrouping        = QtCore.Signal(str, str)
+	sig_expandGroups           = QtCore.Signal()
+	sig_collapseGroups         = QtCore.Signal()
 
 	_log = loggers.getLogger('qshot.qgrid.menus.GroupingMenu')
 
@@ -535,8 +562,9 @@ class GroupingMenu(_BaseMenu):
 		for col in columns:
 			if self._neverShow(col) \
 			   or not col['grouping'] \
-			   or col['code'] in ('id thumbnail '
-				                  'version_latest movie_date').split(' '):
+			   or col['code'] in (
+			       'id thumbnail version_latest movie_date'
+			       ).split(' '):
 				continue
 
 			if col['datatype'] in ('task','task2'):
@@ -583,8 +611,9 @@ class GroupingMenu(_BaseMenu):
 				for x in ('Artist', 'Status'):
 					action = QtGui.QAction(taskMenu)
 					step, what = col['step'], x.lower()
-					action.triggered[bool].connect(lambda c, s=step, w=what: \
-						                    self.sig_setTaskGrouping.emit(s,w))
+					action.triggered[bool].connect(
+					    lambda c, s=step, w=what: self.sig_setTaskGrouping.emit(s,w)
+					)
 					action.setText('%s %s' % (col['nicename'],x)).e
 					action.setCheckable(True)
 					if col.get('headerIcon') is not None:
@@ -593,7 +622,7 @@ class GroupingMenu(_BaseMenu):
 					self.actions[col['code']] = action
 				self.addSeparator()
 
-		if QCONFIG.debug['show_menu_labels']:
+		if QCONFIG._old_debug_settings['show_menu_labels']:
 			self.addAction('m-7132')
 
 	def onShow(self):
@@ -616,7 +645,7 @@ class GroupingMenu(_BaseMenu):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	signal_showDialog = QtCore.pyqtSignal()
+	signal_showDialog = QtCore.Signal()
 	_log = loggers.getLogger('qshot.qgrid.menus.ViewContextMenu')
 
 	def __init__(self, parent, *x, **xx):
@@ -638,9 +667,11 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def setup_menu(self):
 		self._log.debug('')
-		qth.makeAction(self, 'Reload Data',
-		           lambda: self.signal_showDialog.emit(),
-		           qicons.actions.refresh)
+		qth.makeAction(
+			self, 'Reload Data',
+			lambda: self.signal_showDialog.emit(),
+			qicons.actions.refresh,
+		)
 
 
 def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCommands=False):
@@ -661,29 +692,40 @@ def _groupingCommands(menu, userClickedColumn, columnConfig, forceShowGroupingCo
 		##               icon = qicons.shotgun.Task)
        ##
 		if columnConfig['grouping'] and columnConfig['code'] != 'thumbnail':
-			#self.actions['groupBy'] = \
-			qth.makeAction(menu, 'Group By '+columnConfig['nicename'],
-		               lambda x: menu.emit_signal('setGrouping', userClickedColumn),
-		               _viewIcons['grouping'].QIcon)
+			qth.makeAction(
+				menu, 'Group By ' + columnConfig['nicename'],
+				lambda x: menu.emit_signal('setGrouping', userClickedColumn),
+				_viewIcons['grouping'].QIcon,
+			)
 
-	qth.makeAction(menu, 'Advanced Grouping...',
-                       lambda *x: showGroupingDialog(menu, menu.VIEW.CONTROLLER))
+	qth.makeAction(
+		menu, 'Advanced Grouping...',
+		lambda *x: showGroupingDialog(menu, menu.VIEW.CONTROLLER),
+	)
 	menu.addSeparator()
 
 	if controller.gridGrouping():# or forceShowGroupingCommands:
-		qth.makeAction(menu, 'Turn off Grouping',
-			           lambda: menu.sig_setGroupingOff.emit(),
-			           icon = ima.icon2('fa.ban'))
-		qth.makeAction(menu, 'Expand All',
-			           lambda: menu.sig_expandGroups.emit(),
-			           icon = ima.icon2('fa.angle-down'))
-		qth.makeAction(menu, 'Collapse All',
-			           lambda: menu.sig_collapseGroups.emit(),
-			           icon = ima.icon2('fa.angle-up'))
-		qth.makeAction(menu, 'Auto Collapse Groups',
-			           controller.grouping2018.setAutoCollapseGroups,
-			           checkable = True,
-			           checked = controller.savedSettings.autoCollapseGroups)
+		qth.makeAction(
+			menu,  'Turn off Grouping',
+			lambda: menu.sig_setGroupingOff.emit(),
+			icon = ima.icon2('fa.ban'),
+		)
+		qth.makeAction(
+			menu, 'Expand All',
+			lambda: menu.sig_expandGroups.emit(),
+			icon = ima.icon2('fa.angle-down'),
+		)
+		qth.makeAction(
+			menu, 'Collapse All',
+			lambda: menu.sig_collapseGroups.emit(),
+			icon = ima.icon2('fa.angle-up'),
+		)
+		qth.makeAction(
+			menu, 'Auto Collapse Groups',
+			controller.grouping2018.setAutoCollapseGroups,
+			checkable = True,
+			checked = controller.savedSettings.autoCollapseGroups,
+		)
 		menu.addSeparator()
 
 def showGroupingDialog(parent, grid):
@@ -703,16 +745,23 @@ class TaskDisplayMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'This menu doesnt work. Sorry')
 		self.addSeparator()
-		for label, key in [('Show All Tasks',          'show_all_tasks'),
-		                   ('Show Assigned Waiting',   'show_assigned_waiting'),
-						   ('Show Unassigned Waiting', 'show_unassigned_waiting'),
-						   ('Show Assigned Omit',      'show_assigned_omit'),
-						   ('Show Unassigned Omitted', 'show_unassigned_omit'),
-						   ('Limit to Time Range',     'show_time_range')]:
+		for label, key in [
+		    ('Show All Tasks',          'show_all_tasks'),
+		    ('Show Assigned Waiting',   'show_assigned_waiting'),
+		    ('Show Unassigned Waiting', 'show_unassigned_waiting'),
+		    ('Show Assigned Omit',      'show_assigned_omit'),
+		    ('Show Unassigned Omitted', 'show_unassigned_omit'),
+		    ('Limit to Time Range',     'show_time_range')
+		    ]:
 			if not label:
 				self.addSeparator()
 			else:
-				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=self.TASK_DISPLAY[key])
+				qth.makeAction(
+					self, label,
+					lambda: self.setOption(key),
+					enabled = False,
+					checked = self.TASK_DISPLAY[key],
+				)
 
 	def setOption(self, what):
 		self.TASK_DISPLAY[what] = not self.TASK_DISPLAY[what]
@@ -728,18 +777,24 @@ class DebugMenu(QtGui.QMenu):
 		super(DebugMenu, self).__init__(parent)
 		self.config = config
 
-		qth.makeAction(self, 'Thumbnail Threading',
-		               lambda *x: self.setOption('pixmap_thread'),
-		               checkable=True,
-		               checked=config.get('pixmap_thread', False))
-		qth.makeAction(self, 'Local Cache',
-		               lambda *x: self.setOption('local_cache'),
-		               checkable=True,
-		               checked=config.get('local_cache'))
-		qth.makeAction(self, 'Show Filmstrip Overlay',
-		               lambda *x: self.setOption('show_filmstrip_overlay'),
-		               checkable=True,
-		               checked=config.get('show_filmstrip_overlay'))
+		qth.makeAction(
+		    self, 'Thumbnail Threading',
+		    lambda *x: self.setOption('pixmap_thread'),
+		    checkable = True,
+		    checked = config.get('pixmap_thread', False)
+		)
+		qth.makeAction(
+			self, 			'Local Cache',
+			lambda *x: self.setOption('local_cache'),
+			checkable = True,
+			checked = config.get('local_cache'),
+		)
+		qth.makeAction(
+			self, 'Show Filmstrip Overlay',
+			lambda *x: self.setOption('show_filmstrip_overlay'),
+			checkable = True,
+			checked = config.get('show_filmstrip_overlay'),
+		)
 
 ##		qth.makeAction(self, 'Thumbnail Threading - MouseDown',
 ##		               lambda *x: self.setOption('mouseDown', not TCNF['mouseDown']),
