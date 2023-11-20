@@ -1,6 +1,8 @@
 from __future__ import print_function
 
 import os, sys
+if sys.version_info.major==3:
+	basestring = str
 
 if __name__=='__main__':
 	"""
@@ -22,6 +24,7 @@ if __name__=='__main__':
 
 from .helpers import normpath, simplify_path
 from ..exceptions import ResolvePathError
+
 
 def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	if isinstance(path, (list, tuple)):
@@ -102,7 +105,7 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 _resolve_project = resolve_project
 
 
-def _split_projectdir(path):
+def _split_projectdir(path, project=None):
 	r"""
 	Splits the path into two parts - the project root folder and remainder. ::
 
@@ -146,12 +149,29 @@ def _split_projectdir(path):
 				'remain': '/'.join(splat[3:])
 			}
 		data['project'], data['is_unc'] = resolve_project(path, return_is_unc=True) # type: ignore
-	else:
-		project, is_unc = resolve_project(path, return_is_unc=True) # type: ignore
-		path_root = project.path_root # type: ignore
-		path_unc = project.path_unc # type: ignore
 
-		data = {'project': project, 'is_unc': is_unc}
+	else:
+		if isinstance(project, basestring):
+			project = normpath(project)
+			if project.startswith('//'):
+				path_root = ''
+				path_unc = project
+			else:
+				path_root = project
+				path_unc  = ''
+			is_unc = path.startswith('//')
+			data = {'project': None, 'is_unc': is_unc}
+		elif project:
+			path_root = normpath(project['path_root'])
+			path_unc  = normpath(project['path_unc'])
+			is_unc = path.startswith('//')
+			data = {'project': project, 'is_unc': is_unc}
+		else:
+			project, is_unc = resolve_project(path, return_is_unc=True) # type: ignore
+			path_root = project.path_root # type: ignore
+			path_unc  = project.path_unc # type: ignore
+			is_unc    = path.startswith('//')
+			data = {'project': project, 'is_unc': is_unc}
 
 		if is_unc:
 			data['root'] = Path(path_unc)
@@ -172,8 +192,8 @@ def _split_projectdir(path):
 		raise ResolvePathError('Failed to split path on projectdir')
 	return data
 
-def split_projectdir(path):
-	data = _split_projectdir(path)
+def split_projectdir(path, project):
+	data = _split_projectdir(path, project)
 	return data['root'], data['remain']
 
 

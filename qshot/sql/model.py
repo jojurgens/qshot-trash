@@ -1963,15 +1963,21 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
                                 backref       = 'parents')
 
 	@sq.orm.validates('code')
-	def _validate_data(self, key, value):
+	def _validate_code(self, key, value):
 		# code is usually the entire absolute path.
 		# We extract path_base from it, unless it already has been set
 		value = unicode(value).replace('\\','/')
 		if not self.path_base:
-			#import qshot.filesys.projectpaths.resolve_path_old as resolve_path_old
-			#self.path_base = resolve_path_old.chop_project(value, self.project.path_root)
+			# Auto set path_base to the relative porting of the path
+			# that is currently used as code.
+			# This is clunky as hell and should be deprecated
+			try:
+				# qtemplates will make a database lookup unless project is given, which is very clunky.
+				# Fixing that now in Qshot's versiomn of qtemplates
 			from qshot.lib.qtemplates.resolve import split_projectdir
-			self.path_base = split_projectdir(self.project.path_root, value)[1]
+				self.path_base = split_projectdir(value, self.project)[1]
+			except:
+				pass
 		return value
 
 # Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
