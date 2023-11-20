@@ -206,7 +206,7 @@ def assert_raises(exception_type, function, *args, **kw):
 				"Expected %s to be raised; got %s" % (exception_type.__name__, repr(err))
 			)
 		raise AssertionError(
-		    "Callable %s didn't raise expected exception % "
+		    "Callable %s didn't raise expected exception %s"
 		    % (function, exception_type)
 		)
 

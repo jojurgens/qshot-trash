@@ -293,7 +293,8 @@ def global_argparse(groups='all', name='', experimental=True):
 			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
 			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
 
-	if experimental:
+	if groups=='all' or 'debug' in groups or 'logging' in groups:
+		gr.add_argument('-print_imports', action = 'store_true')
 		gr.add_argument(
 			'-coverage', action='store_true', help = (
 			'Run with Coverage. Output is saved to main Qshot folder unless'
@@ -304,16 +305,6 @@ def global_argparse(groups='all', name='', experimental=True):
 		gr.add_argument(
 			'-coverage_path', default='', help='Where to save coverage.'
 		)
-
-	if groups=='all' or 'debug' in groups or 'logging' in groups:
-		gr.add_argument('-print_imports', action = 'store_true')
-		gr.add_argument('-coverage',
-					help=('Run with Coverage. Output is saved to main Qshot'
-					  ' folder unless -coverage_path is given. Note that this'
-					  ' must be implemented manually in each script that wants'
-					  ' to use Coverage.'),
-					action = 'store_true')
-
 
 	if groups=='all' or 'debug' in groups:
 		gr.add_argument(

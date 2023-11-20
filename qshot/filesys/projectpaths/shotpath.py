@@ -109,7 +109,7 @@ class ShotPath(Path):
 		self.projectname = projectname
 		self.seqname = seqname
 		self.code = code
-		self._options = {'relative': relative, 'unc': unc}
+		self._shit_options = {'relative': relative, 'unc': unc}
 
 	def _resolve_path(self, path, template='', args=None):
 		if template:
@@ -118,10 +118,10 @@ class ShotPath(Path):
 				# make sure drive letters are upper case
 				path = path[0].capitalize()+path[1:]
 
-		if self._options['relative']:
+		if self._shit_options['relative']:
 			path = path.split(self.projectname+'/', 1)[-1]\
 			           .split(self.projectname+'\\',1)[-1]
-		if self._options['unc']:
+		if self._shit_options['unc']:
 			path = path.replace('N:', r'\\qfile02.qvisten.no')
 		path = Path(path)
 		path._args = args

@@ -66,7 +66,7 @@ class OpenVersionFoldersAction(QtGui.QAction):
 			if v not in (None, '', 'deferred_load'):
 				self._paths.append(_get_versionpath(v, movie))
 
-		if versions:
+		if versions and len(versions) < 10: # dbconfig
 			self._thread = _CheckVersionExists(self, self._paths[:])
 			self._thread.missing.connect(self.pathsMissing)
 			self._thread.start()

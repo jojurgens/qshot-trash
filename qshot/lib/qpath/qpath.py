@@ -1,13 +1,20 @@
 # -*- coding: utf-8-*-
-# pyright: reportGeneralTypeIssues=false
-
+# pyright: reportGeneralTypeIssues=true
 from __future__ import print_function,  division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
+
+if __name__=='__main__':
+	def testy():
+		from qshot.lib.qpath.qpath import qpath
+		p = qpath(r'c:\faf')
+		p
+	testy()
 
 __all__ = [
     'Path', 'PathMissing', 'PathStr', 'path2str',  'TimeFloat',
 	'FILETYPES_IMAGE', 'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT'
 ]
+_DEV = 'dev' in __file__.lower() and 'master' not in __file__
 
 # Deleted methods that can still be found in the old QPath:
 # slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
@@ -66,6 +73,11 @@ FILETYPES_PROGRAMMING = ('py pyc pyw js mel xml json yml yaml').split(' ')
 FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
 					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
 
+def _RAISE_HELL(msg):
+	if 'dev' in __file__.lower():
+		raise ArithmeticError(msg)
+
+
 class OPTIONS:
 	class _backslash_option(str):
 		def __new__(cls, text):
@@ -111,9 +123,12 @@ class OPTIONS:
 
 	# Default encoding.
 	default_encoding = 'utf-8'
+
+	# Text mode.
 	text_mode = 'r'
-	if sys.version_info.major=='2':
+
 	# Universal newline support - don't ask
+	if sys.version_info.major=='2':
 		if hasattr(file, 'newlines'): # type: ignore
 			text_mode = 'U'
 
@@ -163,12 +178,21 @@ class PathStr(_base):
 		elif backslash not in ['preserve', 'convert', 'force', 'smart']:
 			raise Exception('Invalid backslash policy')
 		initial_args = args[:]
+
+		if kwargs:
+			_RAISE_HELL('kwargs not empty')
 		kwargs['backslash'] = backslash
 
 		#-----------------------------------------------------------------------
 
 		# Validate and convert arguments
-		args = [x for x in args if x]
+		# Pop empty args here, will break too many things otherwise.
+		# We actually have some tests for empty args below, even though they're redundant when doing this
+		POP_EMPTY_ARGS = True
+		if POP_EMPTY_ARGS:
+			args = [x for x in args if x not in (None, '')]
+		else:
+			args = list(args)
 		for i, arg in enumerate(args):
 			if (
 				i > 0 and isinstance(arg, basestring)
@@ -207,7 +231,7 @@ class PathStr(_base):
 				# This is usually true, so check for this first, so we don't have to
 				# call isinstance multiple times
 				pass
-			elif arg is None:
+			elif not POP_EMPTY_ARGS and arg is None:
 				# Maybe this ought to raise an error, but converting this to ''
 				# has no side effects and is less annoying
 				args[i] = ''
@@ -476,6 +500,7 @@ class PathStr(_base):
 
 	@property
 	def str(self):
+		# type: () -> unicode
 		return u'%s' % self
 
 	# --------------------------------------------------------------------------

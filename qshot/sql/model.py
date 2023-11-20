@@ -36,16 +36,19 @@ import warnings
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
-from sqlalchemy import DECIMAL, Date, TIMESTAMP
+#from sqlalchemy import DECIMAL, Date, TIMESTAMP
+#from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
+#from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
-from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
+from ._sqlalchemy_imports import NOT, AND, OR # some modules are import these from here
+
 
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
-import qshot.gui.tooltips as tooltips
-from qshot.lib.helpers import str_safe as _str_safe
-import qshot.lib.qpath as _qpath
-import qshot.lib.helpers as _h
+##import qshot.gui.tooltips as tooltips
+##from qshot.lib.helpers import str_safe as _str_safe
+##import qshot.lib.qpath as _qpath
+##import qshot.lib.helpers as _h
 
 from qshot.entities.version.model import Version
 
@@ -1908,11 +1911,16 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	__tablename__ =  'ProjectFile'
 	def __init__(self, *args, **kwargs):
 		# Set project first; since we will need in order to remove project path root from file path
-		if 'project' not in kwargs:
-			raise qshot.exc.ArgumentError("'project' must be passed when initializing ProjectFile records")
+		if 'project' in kwargs:
+			self.project = kwargs.pop('project')
+		else:
+			raise qshot.exc.ArgumentError(
+			    "'project' must be passed when initializing ProjectFile records"
+			)
 		if kwargs.get('path_base'):
 			# We normally extract path_base from code, unless it's passed explicitely
 			self.path_base = kwargs.pop('path_base')
+
 		super(ProjectFile, self).__init__(*args, **kwargs)
 
 
@@ -1976,7 +1984,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 			try:
 				# qtemplates will make a database lookup unless project is given, which is very clunky.
 				# Fixing that now in Qshot's versiomn of qtemplates
-			from qshot.lib.qtemplates.resolve import split_projectdir
+				from qshot.lib.qtemplates.resolve import split_projectdir
 				self.path_base = split_projectdir(value, self.project)[1]
 			except:
 				pass

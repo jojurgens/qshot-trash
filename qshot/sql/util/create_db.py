@@ -3,7 +3,15 @@ from __future__ import absolute_import
 import os, imp, sys
 os.environ['CREATING_DB'] = '1'
 #if __name__=='__main__':
-#	sys.argv.append('-postgres')
+
+
+
+if __name__=='__main__':
+	with open(__file__.replace('.py', '_url.txt')) as f:
+		url = f.read().strip()
+	sys.argv.extend(['-database', url])
+	#sys.argv.append('-postgres')
+
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)

@@ -12,6 +12,7 @@ from ._sqlalchemy_imports import SQA_2
 
 if TYPE_CHECKING:
 	import sqlalchemy.engine.base
+	import sqlalchemy.orm.session
 
 import os, sys, time
 import datetime as dt
@@ -165,7 +166,7 @@ def _init_events(): # huh?
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print('CONNECTION ERROR')
 
-SESSION, EVENTLOG_SESSION = None, None
+SESSION, EVENTLOG_SESSION = None, None # type: sqlalchemy.orm.session.Session, sqlalchemy.orm.session.Session
 def setup_session(print_connect=False):
 	global SESSION, EVENTLOG_SESSION
 	if qshot.REST_NO_SQLA and not _dbconfig.sqlite:
