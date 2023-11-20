@@ -203,6 +203,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		except:
 			qshot.report_exception(force=True)
 		"""
+KRISTINA 7/8 nov tech/q15 layout
+
 Correct TaskGroup on tw: TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
 CHANGE TASKGROUP ON TASK:
 tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
