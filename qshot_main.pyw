@@ -1,6 +1,10 @@
 import sys
 import logging
 
+if sys.version_info.major==3:
+	print('Py3 disabled!')
+	sys.exit(1)
+
 #sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True
 
