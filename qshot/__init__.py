@@ -41,6 +41,7 @@ if not _os.getenv('MEGA_OPTIMIZE_IMPORT_SPEED'):
 	    _NO_VALUE, NULL
 	)                                                                              # type: ignore
 	from .lib.qpath import Path, PathStr                                           # type: ignore
+	from .lib.qpath import qpath, Qpath                                           # type: ignore
 	from .lib.qdebug import (
 	    wing, refresh,
 	    report_message, report_exception,
