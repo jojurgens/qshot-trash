@@ -49,17 +49,6 @@ import qshot.lib.helpers as _h
 
 from qshot.entities.version.model import Version
 
-from . import config
-from .users_projects import Project, User
-from .users_projects import (
-        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
-        Software, SoftwareAssignment, Service, UserService, ProjectService
-    ) # type: ignore
-
-
-TASK_REFACTOR = True #'dev' in __file__.lower()
-if TASK_REFACTOR:
-	from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen
 
 from .helpers import _capitalize as cap
 from .base import DeclarativeBase, Base, EntityBase
@@ -69,6 +58,19 @@ from . import helpers as sqh
 from . import validators
 from .config import LAZYLOAD as _LAZYLOAD
 from .schema import SCHEMA
+
+##from . import config
+# import additional tables from other model files
+from .users_projects import Project, User
+from .users_projects import (
+        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
+        Software, SoftwareAssignment, Service, UserService, ProjectService
+    ) # type: ignore
+from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen
+
+ASSET2 = 'dev' in __file__.lower()
+if ASSET2:
+	from .model_asset import Asset2, AssetVariant
 
 if qshot.TYPE_CHECKING:
 	import qshot.thumbnail
@@ -1186,7 +1188,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 # =============================================================================
 
 
-if not TASK_REFACTOR:
+if 0:
 	def _make_column(key, type, conf, **kwargs):
 		"""
 		Experiment with creating columns using various default configs.
@@ -2681,6 +2683,17 @@ Assetfile.task = sq.orm.relationship(cap('Task'),
                                      lazy=True,
                                      doc = 'Relationship between Task.files and Assetfile.task')
 Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
+
+
+if ASSET2:
+	AssetVariant.files = sqh.setup_one_to_many(
+		AssetVariant, ProjectFile,
+		first_attr='variant', backref='files', lazy='select'
+	)
+	_relatuionshit = sqh.setup_one_to_many(
+		AssetVariant, PublishEvent,
+		first_attr='variant', backref='publishes', lazy='select'
+	)
 
 # -----------------------------------------------------------------------------
 
