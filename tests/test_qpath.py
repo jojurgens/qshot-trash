@@ -3,7 +3,7 @@
 from __future__ import print_function
 from __future__ import division
 import os
-#os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
 from fnmatch import fnmatch
@@ -51,7 +51,7 @@ class test_PathStr(unittest.TestCase):
 
 		assert PathStr('c://\\dir\\dir2/dir3') == r'c:/dir/dir2/dir3'
 		assert PathStr(r'\\server\dir\\dir2/dir3') == r'//server/dir/dir2/dir3'
-		"""
+
 		#this is all so LOL
 		assert PathStr(r'\\server\dir\\dir2/dir3', backslash=True) == r'\\server\dir\dir2\dir3'
 		assert PathStr('c://\\dir\\dir2/dir3', backslash=True) == r'c:\dir\dir2\dir3'
@@ -72,29 +72,29 @@ class test_PathStr(unittest.TestCase):
 		assert_raises(TypeError, lambda: Path({}))
 		#assert_raises(TypeError, lambda: Path(None, None))
 		assert_raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
-		"""
+
 
 	def test_trailing_slash(self):
-		assert PathStr('c:\\',           backslash=Path.bs_convert) == 'c:/'
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_convert) == 'c:/foo/bar/'
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_convert) == 'c:/foo/bar/'
+		assert PathStr('c:\\',           backslash=Path._options.bs_convert) == 'c:/'
+		assert PathStr('c:\\foo/bar/',   backslash=Path._options.bs_convert) == 'c:/foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path._options.bs_convert) == 'c:/foo/bar/'
 
-		assert PathStr('c:\\',           backslash=Path.bs_preserve) == 'c:\\'
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_preserve) == 'c:\\foo/bar/'
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_preserve) == 'c:\\foo/bar/\\'
+		assert PathStr('c:\\',           backslash=Path._options.bs_preserve) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path._options.bs_preserve) == 'c:\\foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path._options.bs_preserve) == 'c:\\foo/bar/\\'
 
-		assert PathStr('c:\\',           backslash=Path.bs_smart) == 'c:\\'
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\',           backslash=Path._options.bs_smart) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path._options.bs_smart) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path._options.bs_smart) == 'c:\\foo\\bar\\'
 
-		assert PathStr('c:\\',           backslash=Path.bs_force) == 'c:\\'
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_force) == 'c:\\foo\\bar\\'
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_force) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\',           backslash=Path._options.bs_force) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path._options.bs_force) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path._options.bs_force) == 'c:\\foo\\bar\\'
 
-		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert) \
-		       == PathStr('//server/foo/bart/', backslash=Path.bs_convert) \
+		assert PathStr('//server/foo/bart/',    backslash=Path._options.bs_convert) \
+		       == PathStr('//server/foo/bart/', backslash=Path._options.bs_convert) \
 		       == r'//server/foo/bart/'
-		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert)
+		assert PathStr('//server/foo/bart/',    backslash=Path._options.bs_convert)
 
 
 	def test_join(self):
@@ -128,20 +128,20 @@ class test_PathStr(unittest.TestCase):
 	def test_args_starting_with_slash(self):
 		assert Path('foo', '/bar') == 'foo/bar'
 
-		Path.options.args_starting_with_slash = 'raise'
+		Path._options.args_starting_with_slash = 'raise'
 		assert_raises(ValueError, Path, 'foo', '/bar',
 		              error_message='*starts with slash*')
-		Path.options.args_starting_with_slash = 'fix'
+		Path._options.args_starting_with_slash = 'fix'
 
 	def test_join_args_starting_with_slash(self):
 		p = Path('foo', '/bar')
 		assert p.join('f') == 'foo/bar/f'
 		assert p.join('//f') == 'foo/bar/f'
 
-		Path.options.args_starting_with_slash = 'raise'
+		Path._options.args_starting_with_slash = 'raise'
 		assert_raises(ValueError, Path, 'foo', '/bar',
 		              error_message='*starts with slash*')
-		Path.options.args_starting_with_slash = 'fix'
+		Path._options.args_starting_with_slash = 'fix'
 
 		assert p.join('/f') == 'foo/bar/f'
 
@@ -369,8 +369,8 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x:/y/z').bslash == r'x:\y\z'
 		assert Path(r'x:\y\z') == r'x:/y/z'
 		assert Path(r'x:\y\z').fslash == r'x:/y/z'
-		assert Path(r'x:\y\z', backslash=Path.bs_force) == r'x:\y\z'
-		assert Path(r'x:\y\z', backslash=Path.bs_force).fslash == r'x:/y/z'
+		assert Path(r'x:\y\z', backslash=Path._options.bs_force) == r'x:\y\z'
+		assert Path(r'x:\y\z', backslash=Path._options.bs_force).fslash == r'x:/y/z'
 
 	def test_equal(self):
 		first, second = 'C:/a/b/c', 'C:/a/b//c'
