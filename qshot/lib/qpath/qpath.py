@@ -67,12 +67,49 @@ FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
 					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
 
 class OPTIONS:
-	join_auto_add_slash_to_driveletters = True
+	class _backslash_option(str):
+		def __new__(cls, text):
+			return str.__new__(cls, text)
+
+	# Backslash policy options
+	backslash_policy = _backslash_option('convert')
+	"""Default backslash policy"""
+
+	bs_preserve = _backslash_option('preserve')
+	"""Preserve slashes in the input string"""
+
+	bs_convert  = _backslash_option('convert')
+	"""Convert backslashes in the input string to forward slashes"""
+
+	# Force backslashes in the input string to forward slashes:
+	bs_force    = _backslash_option('force')
+	"""Force backslashes in the input string to forward slashes"""
+
+	# Convert backslashes to forward slashes when appropriate:
+	bs_smart    = _backslash_option('smart')
+	"""Convert backslashes to forward slashes when appropriate"""
+
+	## Join a path with an absolute path to a drive letter.
+	#join_auto_add_slash_to_driveletters = True
+
+	# ...............................................................
+
+	# Path comparison options
 	equal_ignore_case = True
+	"""Ignore case when comparing paths"""
+
 	equal_ignore_slash = True
-	eq_ignore_slash = True
-	fix_args_starting_with_slash = True
-	args_starting_with_slash = 'fix'
+	"""Ignore the trailing slash when comparing paths."""
+
+	## Fix arguments starting with a slash.
+	#fix_args_starting_with_slash = True
+
+	args_starting_with_slash = (
+		'raise' if _DEV and not os.getenv('RUNNING_UNITTEST') else 'fix'
+	)
+	"""How to handle cases where the FIRST argument starts with a slash."""
+
+	# Default encoding.
 	default_encoding = 'utf-8'
 	text_mode = 'r'
 	if sys.version_info.major=='2':
@@ -81,18 +118,21 @@ class OPTIONS:
 			text_mode = 'U'
 
 
-class _backslash_option(str):
-	def __new__(cls, text):
-		return str.__new__(cls, text)
-
-
 class PathStr(_base):
+	if not _DEV:
+		bs_preserve = OPTIONS.bs_preserve
+		"""Preserve slashes in the input string"""
 
-	bs_preserve = _backslash_option('preserve')
-	bs_convert = _backslash_option('convert')
-	bs_force   = _backslash_option('force')
-	bs_smart   = _backslash_option('smart')
+		bs_convert  = OPTIONS.bs_convert
+		"""Convert backslashes in the input string to forward slashes"""
 
+		# Force backslashes in the input string to forward slashes:
+		bs_force    = OPTIONS.bs_force
+		"""Force backslashes in the input string to forward slashes"""
+
+		# Convert backslashes to forward slashes when appropriate:
+		bs_smart    = OPTIONS.bs_smart
+		"""Convert backslashes to forward slashes when appropriate"""
 	options = OPTIONS
 	OPTIONS.backslash_policy = bs_convert # type: ignore
 
@@ -275,7 +315,7 @@ class PathStr(_base):
 		p = map2(_base, p)
 
 		#Auto-add : in drive letter paths. Too much magic, maybe...
-		if class_.options.equal_ignore_case:
+		if class_._options.equal_ignore_case:
 			if (':' in a and ('/' not in a and '\\' not in a)
 			    and not p[0][0] in '/\\'):# drivletter:/
 				a  = a + '\\'
@@ -284,7 +324,7 @@ class PathStr(_base):
 		for b in p:
 			if isabs(b):
 				if not a=='.':
-					policy = class_.options.args_starting_with_slash
+					policy = class_._options.args_starting_with_slash
 					msg = ("Argument to Path.join() '%s' starts with slash") % b
 					if policy=='raise':
 						raise ValueError(msg)
@@ -368,7 +408,7 @@ class PathStr(_base):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
 		"""
-		if Path.options.eq_ignore_slash:
+		if Path._options.equal_ignore_slash:
 			self2  = [x for x in unicode(self).replace('\\','/').split('/') if x]
 			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 			return self2 == other2
@@ -707,10 +747,10 @@ class PathStr(_base):
 		first = unicode(self)
 		second = unicode(other)
 
-		if ignore_case or (ignore_case is None and self.options.equal_ignore_case):
+		if ignore_case or (ignore_case is None and self._options.equal_ignore_case):
 			first, second = first.lower(), second.lower()
 
-		if ignore_slash or (ignore_slash is None and self.options.equal_ignore_slash):
+		if ignore_slash or (ignore_slash is None and self._options.equal_ignore_slash):
 			first = os.path.normpath(first).replace('\\','/')
 			second = os.path.normpath(second).replace('\\','/')
 			first = [f for f in first.split('/') if f]
@@ -1857,7 +1897,7 @@ class Path(PathStr):
 				text = text.replace(u'\n', linesep)
 			if encoding is None:
 				# Let's just shut up and use utf-8, rather than the system default
-				encoding = Path.options.default_encoding
+				encoding = Path._options.default_encoding
 			bytes = text.encode(encoding, errors)
 		else:
 			# It is an error to specify an encoding if 'text' is an 8-bit string.
