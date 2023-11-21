@@ -1,7 +1,7 @@
 import os, sys
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 from qshot import loggers
 import qshot.gui.menus
 import qshot.entities.version.page.version_actions as vact
@@ -17,51 +17,92 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self._log.debug('')
 		selEntities = self.selectedEntities
 		if not self.parent_is_subtab():
-			self.makeAction("Jump to ShotList",
-				            lambda *x: self.goToShotPage(),
-				            icon = qicons2.arrow.thin_left_12,
-			                actionName = 'version_goToShotPage')
+			self.makeAction(
+				"Jump to ShotList",
+				lambda *x: self.goToShotPage(),
+				icon = qicons.arrow.thin_left_12,
+				actionName = 'version_goToShotPage'
+			)
 
-			self.makeAction("Load All Shot versions",
-				            lambda *x: vact.load_related_versions(self.parentPage,
-			                                                      selEntities()),
-				            icon = qicons2.arrow.thin_down_8,
-			                actionName = 'version_load_all_shotversions')
+			self.makeAction(
+				"Load All Shot versions",
+				lambda *x: vact.load_related_versions(
+					self.parentPage, self.selectedEntities()
+					),
+				icon = qicons.arrow.thin_down_8,
+				actionName = 'version_load_all_shotversions'
+			)
 		self.addSeparator()
 
 		# Open imgseq/mov folders commands
 		opdir.makeVersionFolderActions(self, self.selectedEntities())
 
-		self.makeAction('Compare Selected',
-				        lambda *x: vact.rv_compare(self, 'wipe_selected'),
-				        icon = qicons2.apps.rv,
-		                enabled = len(self.selected)==2,
-		                actionName = 'version_wipe_selected')
+		self.makeAction(
+			'Compare Selected',
+			lambda *x: vact.rv_compare(self, 'wipe_selected'),
+			icon = qicons.apps.rv,
+			enabled = len(self.selected)==2,
+			actionName = 'version_wipe_selected'
+		)
+		self.addSeparator()
+		self.addMenu(
+			self._addPurgeActions()
+		)
 		self.addSeparator()
 
-		self.makeAction("Purge Frames",
-	                    lambda *x: vact.purge(self.parent(), 'purge', selEntities()),
-	                    icon = qicons2.actions.kill,
-		                actionName = 'version_purge_files')
-		self.addSeparator()
-
-		self.makeAction("Duplicate Version",
-	                    lambda *x: self.duplicateVersion(),
-	                    icon = qicons2.shotgun.Version,
-				        actionName = 'version_duplicate')
+		self.makeAction(
+			"Duplicate Version",
+			lambda *x: self.duplicateVersion(),
+			icon = qicons.shotgun.Version,
+			actionName = 'version_duplicate'
+		)
 
 		if self.first.kolumnConfig.code in ('path_base', 'path_root'):
 			self.makeAction('Search/replace paths', self.searchReplacePaths)
 
+	def _addPurgeActions(self):
+		slected = self.selectedEntities()
+		purgeMenu = QtGui.QMenu('Purge/Restore', self)
+		self.makeAction(
+			"Purge Frames",
+			lambda *x: vact.purge(self, 'purge', slected),
+			icon = qicons.actions.kill,
+			parent = purgeMenu
+		)
+
+		self.makeAction(
+			"Restore Purged Frames",
+			lambda *x: vact.purge(self, 'restore', slected),
+			icon = qicons.actions.kill,
+			parent = purgeMenu
+		)
+		purgeMenu.addSeparator()
+
+		self.makeAction(
+			"Submit Purge Job",
+			lambda *x: vact.purge(self, 'purge', slected, deadline=True),
+			icon = qicons.apps.deadline,
+			parent = purgeMenu
+		)
+
+		self.makeAction(
+			"Submit Restore Job",
+			lambda *x: vact.purge(self, 'restore', slected, deadline=True),
+			icon = qicons.apps.deadline,
+			parent = purgeMenu
+		)
+		return purgeMenu
 
 	def goToShotPage(self, *x):
 		seq_ids  = [q.sourcedata['sequence_id'] for q in self.selected]
 		shot_ids = [q.sourcedata['shot_id']     for q in self.selected]
 
-		self.signal_command.emit('setSelectedSequences',
-		                         {'jumpToPage': 'Shot',
-		                          'shot_ids': shot_ids,
-		                          'sequences': seq_ids})
+		self.signal_command.emit(
+			'setSelectedSequences', {
+				'jumpToPage': 'Shot',
+				'shot_ids': shot_ids,
+				'sequences': seq_ids
+			})
 
 	def duplicateVersion(self):
 		self.dupeDialog = vact.DuplicateVersionDialog(self)
