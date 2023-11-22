@@ -522,7 +522,7 @@ class Base(object):
 			count = len(result), table = cls.__tablename__,
 		    s = ('', 's')[len(result) > 1], seconds = time.time() - tm
 		)
-		log = loggers.chooseLevel(cls._log, tm, treshold=2)
+		log = loggers.chooseLevel(cls._log, time.time()-tm, treshold=2)
 		log(msg)
 
 		return result

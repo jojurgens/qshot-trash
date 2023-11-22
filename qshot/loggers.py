@@ -18,11 +18,13 @@ DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
-
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
 logging.addLevelName(DEBUG2, "DEBUG2")
+
+# CRITICAL ERROR WARNING NOTICE INFO DEBUG NAG NAG2
+# re.findall(r'\b(CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG|NAG|NAG2)\b', text)
 
 if sys.version_info.major==3:
 	_levelNames = logging._nameToLevel # type: ignore
@@ -31,9 +33,9 @@ else:
 	from logging import _levelNames # type: ignore
 
 _NULLHANDLER = logging.NullHandler
-_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
-
+#_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
+#_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
+_FORMATTING_TEMPLATE = '%(message)s  //  %(funcName)s() - %(filename)s, line %(lineno)s  //  %(levelname)s,  %(asctime)s '
 
 EXTRA_LOGGERS_NAMES = {
     'prefs':    'qshot.gui.PREFS',
@@ -67,6 +69,8 @@ class QshotLogger(logging.getLoggerClass()):
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
+		if msg=='\n' and self.name=='qshot.p':
+			return
 		if isinstance(level, str):
 			raise TypeError('level must be int')
 		if self._print <= level:
@@ -91,6 +95,10 @@ class QshotLogger(logging.getLoggerClass()):
 				fn, lno, func, sinfo = self.findCaller()
 			else:
 				fn, lno, func = self.findCaller()
+
+		if not msg.strip():
+			# If empty message, use the fucntion name
+			msg = '<%s: %s>' % (func , lno)
 
 		# ---------------------------------------------------------------------
 
@@ -491,9 +499,26 @@ def logLevelMenu(parent):
 				getLogger(logname).setLevel(level)
 
 	return LogLevelMenu(parent)
-
-
 """
+_loggy = getLogger('qshot.loggers', level=NAG)
+
+_loggy.critical('loggg: Something really bad happened')
+time.sleep(0.1)
+_loggy.error('loggg: Shit got sick')
+time.sleep(0.1)
+_loggy.warn('loggg: Look behind you!')
+time.sleep(0.1)
+_loggy.notice('loggg: Note this notice')
+time.sleep(0.1)
+_loggy.info('loggg: Here\'s some info for ya')
+time.sleep(0.1)
+_loggy.debug('loggg: Debug my ass')
+time.sleep(0.1)
+_loggy.nag('loggg: Naggy nanny')
+time.sleep(0.1)
+_loggy.nag('loggg: Naggety nag nag nag')
+
+
 import _qshot_bootstrap
 _SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
