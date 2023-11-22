@@ -33,7 +33,7 @@ else:
 	from logging import _levelNames # type: ignore
 
 _NULLHANDLER = logging.NullHandler
-#_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
+#_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'# (%(levelname)s)
 #_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
 _FORMATTING_TEMPLATE = '%(message)s  //  %(funcName)s() - %(filename)s, line %(lineno)s  //  %(levelname)s,  %(asctime)s '
 

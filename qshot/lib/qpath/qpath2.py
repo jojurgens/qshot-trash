@@ -105,9 +105,10 @@ class OPTIONS:
 	## Fix arguments starting with a slash.
 	#fix_args_starting_with_slash = True
 
-	args_starting_with_slash = (
-		'raise' if _DEV and not os.getenv('RUNNING_UNITTEST') else 'fix'
-	)
+	##args_starting_with_slash = (
+	##	'warn_fix' if _DEV and not os.getenv('RUNNING_UNITTEST') else 'fix'
+	##)
+	args_starting_with_slash = 'warn_fix'
 	"""How to handle cases where the FIRST argument starts with a slash."""
 
 	# Default encoding.
@@ -201,6 +202,9 @@ class PathStr2(_base):
 					raise ValueError(msg)
 				elif policy=='warn':
 					warn(msg)
+				elif policy=='warn_fix':
+					warn(msg)
+					args[i] = args[i][1:]
 				else:
 					args[i] = args[i][1:]
 

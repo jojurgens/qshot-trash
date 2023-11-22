@@ -22,13 +22,6 @@ from qshot.qsix import reload
 LOG = loggers.getLogger(__name__)
 
 
-class __export_html_shotlist(qshot.Command):
-	LOG.info('')
-	def main(self):
-		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
-		os.startfile(pth)
-
-
 def split_shot(parent, shot):
 	LOG.info('')
 	import qshot.editorial.modify_shots as modify_shots

@@ -773,8 +773,7 @@ class HotKeys(object):
 	def focusFind(self, *x):
 		self._log.debug('')
 		page = self.window.pageManager.currentPage()
-		if hasattr(page, 'set_focus_searchfield'):
-			page.set_focus_searchfield()
+		page.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setFocus()
 
 	def openDir(self, *x):
 		self._log.debug('')

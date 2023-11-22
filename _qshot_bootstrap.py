@@ -688,20 +688,14 @@ def setup_logging_output(name = '',
 	from qshot import loggers
 	now = datetime.datetime.now()
 
-	#log_format_template = (
-	#	log_format_template
-	#	or '%(levelname)7s %(asctime)s %(name)50s - `%(funcName)40s` %(lineno)4s: %(message)s'
-	#)
-
-	#qslog = loggers.getLogger('qshot')
-	#qslog.setLevel(loggers.DEBUG)
-
+	log_format_template = (
+		log_format_template or (
+			'%(levelname)7s %(asctime)s - %(message)s  - `%(name)s.%(funcName)s` // %(filename)s:%(lineno)s'
+		)
+		#'%(levelname)7s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'
+	)
 	# Add logging handlers to write log messages to the console, and to broadcast
 	# them on the network (for use in LogWindow)
-	##if '-log_broadcast' in sys.argv:
-	##	loggers.addSocketHandler(qslog)
-	##else:
-	##	loggers.addStdoutHandler(qslog, format_template=log_format_template)
 
 	if not logdir:
 		if _qshot_bootstrap.MAC:
@@ -738,6 +732,7 @@ def setup_logging_output(name = '',
 		logfile = os.path.join(logdir, logname % ('log', 'ts')),
 		format_template = log_format_template
 	)
+	#loggers.addStdoutHandler(logger='qshot')
 
 	from qshot.startup import get_environment
 	env = get_environment()
