@@ -63,14 +63,19 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 	phone         = sq.Column(sq.String(16),  default='')
 	postcode      = sq.Column(sq.Integer)
 	address       = sq.Column(sq.Unicode(256),default=u'')
-	# longest city name is 87 chars: Taumatawhakatangihangakoauauo tamateaturipukakapikimaungahoronuku pokaiwhenuakitanatahu
+	# city - longest city name is 87 chars:
+	#  Taumatawhakatangihangakoauauo tamateaturipukakapikimaungahoronuku pokaiwhenuakitanatahu
 	city          = sq.Column(sq.Unicode(87), default=u'')
+
+	# country - longest country name is Lichtenstein, unless someone insists on using
+	#  The United Kingdom of Great Britain and Northern Ireland
 	country       = sq.Column(sq.Unicode(16), default=u'')
 	nationality   = sq.Column(sq.Unicode(32), default=u'')
 	languages     = sq.Column(sq.Unicode(128), default=u'')
 	start_date    = sq.Column(sq.DateTime)
 	end_date      = sq.Column(sq.DateTime)
-	payment_type  = sq.Column(sq.String(13)) # longest country name is Lichtenstein, unless someone insists on using The United Kingdom of Great Britain and Northern Ireland
+	payment_type  = sq.Column(sq.String(13))
+
 
 	if qshot.database_config().test_db:
 		tb          = sq.Column(sq.Integer,     doc = 'Tidsbanken id')
@@ -132,3 +137,9 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 		if not self.code:
 			self.code = str_safe(value)
 		return value
+
+	@sq.orm.validates('payment_type')
+	def _validate_payment_type(self, key, value):
+		if value and value.lower().startswith('sa'):
+			value = 'Salary'
+		return value.capitalize()
