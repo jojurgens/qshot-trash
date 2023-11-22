@@ -38,13 +38,18 @@ def open_dir_2021(entities, movie=False):
 
 	paths = [_get_versionpath(e, movie=movie) for e in entities]
 	#if len(paths) etc
+	not_found = []
 	for path, isdir in paths[:25]:
-		if isdir:
+		if not os.path.exists(path):
+			not_found.append(path)
+		elif isdir:
 			LOG.info('Open %s' % path)
 			path.startfile()
 		else:
 			LOG.info('Show %s' % path)
 			path.selectfile()
+	return not_found
+
 
 class OpenVersionFoldersAction(QtGui.QAction):
 	# Experiment with using actual Qt QActions directly

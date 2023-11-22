@@ -138,7 +138,7 @@ class QshotApp(_base):
 			return
 		if entities[0]['entity_type']=='Version':
 			import qshot.filesys.open_dir_2021 as ac
-			ac.open_dir_2021(entities)
+			return ac.open_dir_2021(entities)
 		else:
 			import qshot.filesys.open_dir as ac
 			ac.open_dir(app = self,
