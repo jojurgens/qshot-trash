@@ -63,20 +63,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def _addPurgeActions(self):
 		slected = self.selectedEntities()
 		purgeMenu = QtGui.QMenu('Purge/Restore', self)
-		self.makeAction(
-			"Purge Frames",
-			lambda *x: vact.purge(self, 'purge', slected),
-			icon = qicons.actions.kill,
-			parent = purgeMenu
-		)
-
-		self.makeAction(
-			"Restore Purged Frames",
-			lambda *x: vact.purge(self, 'restore', slected),
-			icon = qicons.actions.kill,
-			parent = purgeMenu
-		)
-		purgeMenu.addSeparator()
 
 		self.makeAction(
 			"Submit Purge Job",
@@ -89,6 +75,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			"Submit Restore Job",
 			lambda *x: vact.purge(self, 'restore', slected, deadline=True),
 			icon = qicons.apps.deadline,
+			parent = purgeMenu
+		)
+		purgeMenu.addSeparator()
+
+		self.makeAction(
+			"Purge Frames",
+			lambda *x: vact.purge(self, 'purge', slected),
+			icon = qicons.actions.kill,
+			parent = purgeMenu
+		)
+
+		self.makeAction(
+			"Restore Purged Frames",
+			lambda *x: vact.purge(self, 'restore', slected),
+			icon = qicons.actions.kill,
 			parent = purgeMenu
 		)
 		return purgeMenu

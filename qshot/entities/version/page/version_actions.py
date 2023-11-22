@@ -1,34 +1,35 @@
 from __future__ import print_function
 import six
-import os
 import qshot
-from qshot import Path, USERNAME
+from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.api.version as version
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from qshot.qsix import unicode, reload, map2
 
 LOG = qshot.loggers.getLogger(__name__)
 
 
 def purge(menu, action, versions, deadline=False, callback=None):
-	#parent = qshot.get_app(menu).window
-	flags = action + ' -pause'
-	if deadline:
-		python = r'C:\Python27\python.exe'
-		flags += ' -deadline'
-	else:
-		python = r'C:\Python37\python.exe'
-	script = r'S:\pipeline\qscripts\qpurge\qpurge-master\qpurge'
+	from qshot.qt import process_dialog
+	parent = qshot.get_app(menu).window
 
-	flags += ' ' + ' '.join([str(v['id']) for v in versions])
-	command = r'START %s -u %s %s' % (python, script, flags)
-	os.system(command)
+	jobs = []
+	for v in versions:
+		flags = [
+			r'S:\pipeline\qscripts\qpurge\qpurge-master\qpurge',
+			action,
+		]
+		if deadline:
+			flags.append('-deadline')
+		flags.append(str(v['id']))
+		jobs.append(flags)
 
-	if USERNAME == 'jo.jurgens':
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
-	LOG.info(command)
+	reload(process_dialog)
+	process_dialog.run(
+		parent = parent,
+		executable = r'C:\Python27\python.exe' if deadline else r'C:\Python37\python.exe',
+		commands = jobs
+	)
 
 	menu.signal_command.emit(
 		'save_multiple_jan2017', {
