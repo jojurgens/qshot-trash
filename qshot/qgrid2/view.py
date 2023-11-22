@@ -278,7 +278,7 @@ class _DragDropMixin(QtCore.QObject):
 					self._underCursor['data'] = None
 					self._underCursor['rowData'] = None
 				else:
-					if colConfigX.datatype=='filmstrip' or isinstance(self, ListView):
+					if colConfigX.datatype=='filmstrip' or self._isListView:
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 						# FixMe: Should only emit from ListView if we actually have a filmstrip
 						if qshot.qt._QT5:
@@ -581,7 +581,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		isInDragArea = self.isInDragArea(indexAt, itemAt)
 
-		if isinstance(self, QtGui.QListView) and isInDragArea:
+		if self._isListView and isInDragArea:
 			return True
 		return isInDragArea\
 		       and itemAt.columnConfig(indexAt).datatype \
@@ -927,7 +927,7 @@ class _ViewBase(_DragDropMixin):
 
 		if event.button() == Qt.LeftButton:
 			# CheckBox stuff
-			if _qgrid_config.INSTACLICK_CHECKBOX and isinstance(self, TreeView):
+			if _qgrid_config.INSTACLICK_CHECKBOX and not self._isListView:
 				# Just act immediately when clicking checkboxes, rather than waiting
 				# for second click. Requiring another click was done to avoid accidental
 				# value changes when focusing the grid, but it's just bloody annoying
@@ -948,7 +948,7 @@ class _ViewBase(_DragDropMixin):
 															   'value':  not cellDataX['value'],
 															   'caller': 'Model.setData'})
 							self.model()._emitLayoutChanged()
-			elif self._focused==2 and isinstance(self, TreeView):
+			elif self._focused==2 and not self._isListView:
 				# Possible bug: What happens if releasing a drop
 				# self._focused==2 means that this is the second time user clicks the grid.
 				# This is to avoid accidentally setting vakues when focusing the grid.
@@ -1174,7 +1174,7 @@ class _ViewBase(_DragDropMixin):
 		"""Returns QModelIndexes for currenty visible rows"""
 		# use first visible column, or we won't be able to get the visualRect
 		# this is not enough? v=self;(v.indexAt(v.rect().topLeft()), v.indexAt(v.rect().bottomRight()))
-		if isinstance(self, ListView):
+		if self._isListView:
 			colNum = 0
 		else:
 			columns = self.columns()
@@ -1390,7 +1390,7 @@ class _ViewBase(_DragDropMixin):
 
 		if (_qgrid_config.CONTEXT_SIGNALS
 		    and hasattr(menu, 'groupingMenu')
-		    and isinstance(self, TreeView)):
+		    and not self._isListView):
 			menu.sig_showAdvancedGrouping.connect(self.sig_showAdvancedGrouping)
 			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
 			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit('turnOffMotherFucker'))
@@ -1553,6 +1553,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 	mousePressed = QtCore.pyqtSignal(object)
 	focused = QtCore.Signal()
 	focusLost = QtCore.Signal()
+
+	_isListView = False
 
 	def __init__(self,
 		         parent = None,
@@ -1871,7 +1873,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin):
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
 				self.edit(indexAt)
-		if not self.isEditing:
+		if not self.isEditing and not self._isListView:
 			super(TreeView, self).keyPressEvent(event)
 
 	def keyReleaseEvent(self, event):
@@ -2120,6 +2122,7 @@ TreeView.focusOutEvent = TreeView._focusOutEvent
 
 
 class ListView(QtGui.QListView, _ViewBase):
+	_isListView = True
 	signal_gridSelectionChanged__view = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged__view = QtCore.Signal(dict)
 	signal_mouseReleased__view = QtCore.Signal(object, list)
