@@ -290,7 +290,7 @@ def global_argparse(groups='all', name='', experimental=False):
 			help = 'Print log statements'
 		)
 		gr.add_argument(
-			'--log_stdout', action='store_true',
+			'-log_stdout', action='store_true',
 			help = 'Redirect prints to logging'
 		)
 		gr.add_argument('-logwindow', action='store_true')
@@ -639,7 +639,7 @@ def setup_logging(loglevel = 0,
 
 
 	if loglevel:
-		loggers.getLogger('qshot').setLevel(loglevel)
+		loggers.getLogger('qshot').setLevel(loglevel.upper())
 
 	if log_broadcast:
 		loggers.addSocketHandler()
@@ -654,7 +654,7 @@ def setup_logging(loglevel = 0,
 		# Redirect printing to logger - this is mainly to help us locate
 		# annoying print statements that we can't find the source of
 		sys._original_sys_stdout = sys.stdout
-		sys.stdout = loggers.getLogger('qshot.p')
+		sys.stdout = loggers.STDOUT_LOGGER
 
 	if logwindow:
 		# Hard coded hack - deal with this later
@@ -736,14 +736,14 @@ def setup_logging_output(name = '',
 	#loggers.addStdoutHandler(logger='qshot')
 
 	if env:
-	from qshot.startup import get_environment
-	env = get_environment()
-	try:
-		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-			f.write(env['text'].encode('utf-8'))
-	except:
-		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-			f.write('Python 2 can go fuck itself')
+		from qshot.startup import get_environment
+		env = get_environment()
+		try:
+			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+				f.write(env['text'].encode('utf-8'))
+		except:
+			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+				f.write('Python 2 can go fuck itself')
 
 	if not _qshot_bootstrap.MAC and attach_error_reporter:
 		# Connect to RollBar so all exceptions are automatically logged there.
@@ -896,7 +896,7 @@ class VerboseSysPath(list):
 			the sys.path list, including the action, arguments, and location.
 	"""
 	_changes = []
-	def croak(self, action, args):
+	def syspath_changed(self, action, args):
 		"""
 		Logs all changes made to ``sys.path``.
 
@@ -944,31 +944,31 @@ class VerboseSysPath(list):
 		_LOG.debug(self._changes[-1])
 
 	def insert(self, *args):
-		self.croak('insert', args)
+		self.syspath_changed('insert', args)
 		return super(VerboseSysPath, self).insert(*args)
 
 	def append(self, *args):
-		self.croak('append', args)
+		self.syspath_changed('append', args)
 		return super(VerboseSysPath, self).append(*args)
 
 	def extend(self, *args):
-		self.croak('extend', args)
+		self.syspath_changed('extend', args)
 		return super(VerboseSysPath, self).extend(*args)
 
 	def pop(self, *args):
-		self.croak('pop', args)
+		self.syspath_changed('pop', args)
 		return super(VerboseSysPath, self).pop(*args)
 
 	def remove(self, *args):
-		self.croak('remove', args)
+		self.syspath_changed('remove', args)
 		return super(VerboseSysPath, self).remove(*args)
 
 	def __delitem__(self, *args):
-		self.croak('__delitem__', args)
+		self.syspath_changed('__delitem__', args)
 		return super(VerboseSysPath, self).__delitem__(*args)
 
 	def __setitem__(self, *args):
-		self.croak('__setitem__', args)
+		self.syspath_changed('__setitem__', args)
 		return super(VerboseSysPath, self).__setitem__(*args)
 
 
