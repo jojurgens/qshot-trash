@@ -668,7 +668,8 @@ def setup_logging_output(name = '',
 						 attach_error_reporter = ERRORLOGGER,
 						 logdir = '',
 						 stdout = False,
-						 stderr = False
+						 stderr = False,
+						 env = False
 						 ):
 	"""
     Configure log output for a script or app - usually Qshot or QClock.
@@ -690,7 +691,7 @@ def setup_logging_output(name = '',
 
 	log_format_template = (
 		log_format_template or (
-			'%(levelname)7s %(asctime)s - %(message)s  - `%(name)s.%(funcName)s` // %(filename)s:%(lineno)s'
+			'%(levelname)8s %(asctime)s - "%(funcName)35s" %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
 		)
 		#'%(levelname)7s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'
 	)
@@ -706,7 +707,7 @@ def setup_logging_output(name = '',
 		else:
 			logdir = os.path.join(
 				_qshot_bootstrap.PACKAGE_ROOT,
-				'logs', name, now.strftime('%Y-%m-%d_%H.%M.%S')
+				'logs', name, now.strftime('%Y-%m-%d')#_%H.%M.%S')
 			)
 	if not os.path.exists(logdir):
 		os.makedirs(logdir)
@@ -723,17 +724,18 @@ def setup_logging_output(name = '',
 		print('-'*100)
 
 	if stdout:
-		sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
+		sys.stdout = open(os.path.join(logdir, logname % ('output', 'ts')), 'w')
 	if stderr and not attach_error_reporter:
-		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'md')), 'w')
+		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'ts')), 'w')
 
 	loggers.addFileHandler(
 		logger = None,
-		logfile = os.path.join(logdir, logname % ('log', 'ts')),
+		logfile = os.path.join(logdir, logname % ('log', 'log')),
 		format_template = log_format_template
 	)
 	#loggers.addStdoutHandler(logger='qshot')
 
+	if env:
 	from qshot.startup import get_environment
 	env = get_environment()
 	try:
