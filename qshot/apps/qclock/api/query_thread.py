@@ -107,9 +107,8 @@ class RequestThread(QThread):
 				"""
 				LOG.debug('*Request thread* Got response: %s' % response)
 			except Exception as err:
-				print('[api query thread] MISERABLE FAILURE')
-				print(repr(err))
-				qshot.report_exception()
+				#LOG.error('[api query thread] MISERABLE FAILURE: %s' % repr(err))
+				qshot.report_exception(logger=LOG)
 				try:
 					self.failRequest.emit(operation, err, params, time.time()-tm)
 				except:

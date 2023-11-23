@@ -292,8 +292,19 @@ def report_exception(exc_info=None, project='', extra_data=None,
 
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
+	exc_info = exc_info or sys.exc_info()
+	if logger:
+		import traceback
+		message = u'%s ...\n%s' % (
+			repr(repr(exc_info[1])),
+			'\n'.join(traceback.format_exception(*sys.exc_info()))
+		)
+		logger._log(logging.WARN, message, None)
+		print_ = False
+
 	if not ENABLE and not force:
-		_no_rollbar_fallback(exc_info or sys.exc_info())
+		if print_:
+			_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
 		args = {k: v for k, v in locals().copy().items() if k!='project'}
 		return Reporter(project).report_exception(**args)

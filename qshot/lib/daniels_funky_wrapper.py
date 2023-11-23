@@ -170,7 +170,10 @@ def request(endpoint, *args, **kwargs):
 		LOG.debug('INFO: %s' % url)
 
 	if params:
+		try:
 		result = client.post(url, params)
+		except:
+			qshot.report_exception(logger=None)
 	else:
 		result = client.get(url)
 		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -181,12 +184,8 @@ def request(endpoint, *args, **kwargs):
 		try:
 			raise Exception(msg)
 		except:
-			report_exception()
-			print(msg)
-			for x in result['data']['traceback']:
-				print(x)
-
-			LOG.error(msg)
+			report_exception(logger=None)
+			LOG.error('SERVER ERROR: ' + '\n'.join(result['data']['traceback']))
 			return {}
 
 	if return_data and isinstance(result, dict):
