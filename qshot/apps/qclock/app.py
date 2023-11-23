@@ -105,7 +105,9 @@ class QClock(app_core.App):
 				user_record = qshot.LoggedInUser.data
 			except:
 				user_record = {}
-		self.user = qshot._entity_hash(user_record, extra_columns=['tb']) # type: dict # type: ignore
+		self.user = qshot._entity_hash(
+			user_record, extra_columns=['payment_type', 'tb']
+		)
 
 		# Compatibility hacks
 		self.app_id = self._id
@@ -168,7 +170,24 @@ class QClock(app_core.App):
 			self.date = date or self.date
 			self.week = self.date.isocalendar()[1]
 
-		self.user = user or self.user
+
+		user2 = user or self.user
+		if 'payment_type' not in user2:
+			# We need complete user data, not just the basic stuff that may
+			# be returned from UserMenu
+			from qshot.entities.user.find import CachedQueries
+			# This is cluncky as FUCK:
+			usercache = CachedQueries()
+			cached_user = usercache.users_dict[user2['id']]
+			if 'payment_type' not in cached_user:
+				usercache.get_users(extra_columns=['payment_type', 'tb'])
+			user2 = usercache.users_dict[user2['id']]
+
+		self.user = qshot._entity_hash(
+			user2, extra_columns=['payment_type', 'tb']
+		)
+
+
 		self.syncer = CallbackHell(self, self.window)
 
 		if FLEXHOURS: # fetch flex if new user
