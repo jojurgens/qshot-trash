@@ -18,9 +18,12 @@ DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
+PRINT = logging.WARN
+
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
+logging.addLevelName(PRINT, "PRINT")
 logging.addLevelName(DEBUG2, "DEBUG2")
 
 # CRITICAL ERROR WARNING NOTICE INFO DEBUG NAG NAG2
@@ -245,29 +248,43 @@ def _getDefaultLevel():
 	return logLevel
 
 
-def getLogger(name, level=0, BOLLE=False):
+def getLogger(name, level=0, loggerClass=QshotLogger):
+	# type: (str, int, object) -> QshotLogger
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
-	current_class = logging.Logger.manager.loggerClass
+	current_class = logging.Logger.manager.loggerClass # type: ignore
 
-	logging.Logger.manager.loggerClass = QshotLogger
+	logging.Logger.manager.loggerClass = loggerClass # type: ignore # oh just shut up, studpid type hint fucker
 	logger = logging.Logger.manager.getLogger(name) # type: QshotLogger # type checking goes bananas otherwise
 
 	# restore
-	logging.Logger.manager.loggerClass = current_class
+	logging.Logger.manager.loggerClass = current_class # type: ignore
 
 	if level:
 		logger.setLevel(level)
 	return logger # type: QshotLogger
 
-def getQshotLogger(name, level=0):
-	return getLogger(name, level) # type: QshotLogger
 
-if 'dev' in __file__:
-	log1 = logging.getLogger('PythonLoggingSucks')
-	log2 = getLogger('ThisSucksYToo')
-	assert 'QshotLogger' not in str(log1)
-	assert 'QshotLogger' in str(log2)
+class StdoutLogger(QshotLogger):
+	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
+		msg = '# ' + '# %s'.join(msg.split('\n'))
+		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()
+		# with the code from the original method, to save ourself an expensive method call.
+		# FixMe: Replace filter as well
+		if frame is not None:
+			tb = traceback.extract_stack()
+			fn, lno, func, x = tb[frame]
+		else:
+			if sys.version_info.major==3:
+				fn, lno, func, sinfo = self.findCaller()
+			else:
+				fn, lno, func = self.findCaller()
+
+		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
+		self.handle(record)
+
+STDOUT_LOGGER = getLogger('qshot.stdout', PRINT, StdoutLogger) # type: StdoutLogger # type: ignore
+
 
 # Various loggers that are disabled by default, to avoid insane amounts of
 # logging on things we usually don't need to see
