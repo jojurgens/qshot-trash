@@ -64,7 +64,7 @@ class LoadManager(object):
 			if locals()[arg]:
 				print('arg IS used: ' + arg)
 
-		loggers.maybeLog(
+		loggers.shortenedLog(
 		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
 		)
 		caller += 'gigaLoad > '
@@ -299,7 +299,10 @@ class EntityPage(object):
 		return self.widget.parent()
 
 	def objectName(self):
-		return self.objectName2018
+		try:
+			return self.objectName2018
+		except:
+			return 'Page: %s' % self.page_type
 
 	def buildPage(self, subtabNameHack=False):
 		self._doBuildPage(subtabNameHack)

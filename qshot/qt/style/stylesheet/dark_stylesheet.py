@@ -356,7 +356,7 @@ viewButtons = \
         background-color: qlineargradient(
             x1: 0,y1: 0, x2: 0, y2: 1,
             stop: 0 rgb({buttonCheckedStop0}),
-            stop: 1 rgb({buttonCheckedStop1});
+            stop: 1 rgb({buttonCheckedStop1}));
     }}""".format(
              buttonStop0 = '70, 70, 70',
                 buttonStop1 = '60, 60, 60',

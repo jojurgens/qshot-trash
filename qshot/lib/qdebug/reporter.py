@@ -102,6 +102,7 @@ class Reporter(object):
                          print_ = _PRINT_ERRORS,
                          ignore_if_attached = False,
                          raise_exception = False,
+						 logger = None,
                          force = False):
 		"""
         Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
@@ -284,9 +285,17 @@ def report_message(message, # type: str
 			message, level, extra_data, request, payload_data, force
 		)
 
-def report_exception(exc_info=None, project='', extra_data=None,
-                     request=None, payload_data=None, level=None,
-                     print_=_PRINT_ERRORS, force=False):
+def report_exception(
+	exc_info = None,        # type: tuple[type, BaseException, TracebackType] | None
+	project = '',
+	extra_data = None,      # type: dict | None
+	request = None,         # type: dict | None
+	payload_data = None,    # type: dict | None
+	level = None,           # type: str | None
+	print_ = _PRINT_ERRORS, # type: bool
+	force = False,
+	logger = None           # type: logging.Logger | None
+	):
 	"""
 	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 

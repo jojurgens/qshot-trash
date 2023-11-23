@@ -116,9 +116,7 @@ class User(_b.EntityBase, _b.DeclarativeBase,
 
 	def __repr__(self):
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
-		return u"<%s(login='%s', id=%s) at %s>"\
-		       % (self.__class__.__name__, self.login, self.id,
-		          unicode(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+		return u"<%s('%s', id=%s)" % (self.__class__.__name__, name, self.id)
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):

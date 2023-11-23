@@ -6,10 +6,9 @@ import qshot
 from qshot import application
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
+from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw, qthelpers as qth
 from qshot.gui.pages import entity_grid as gr
-from qshot.qt import QtGui, QtCore, qtwidgets2 as qtw
 from .. import app as qclock_app
-from .. import config
 from ..config import constants as const, SHOW_COMMENT_POPUP
 
 from qshot import loggers
@@ -177,7 +176,7 @@ class ShinyNewGui(TaskWorkFrame):
 			self.toggleToolbar(hide=True)
 
 	def propsChanged(self, props):
-		LOG.debug("[context] propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("[context] propsChanged, updating %s" % qth.simpleRepr(self))
 		self.page.pageGrid.LOADER.fillGrid(
 			props[self._subscribe_props], selectRowsAfterLoad=False
 		)
@@ -252,7 +251,7 @@ class Grid(gr.PageGrid):
 		self.SHITBALL_PARTY.emit(data)
 
 	def propsChanged(self, props):
-		LOG.debug("[context] propsChanged: '%s' (%s)" % (self.objectName(), self))
+		LOG.debug("[context] propsChanged: %s" % qth.simpleRepr(self))
 		today = dt.date.today()
 		columnConfigs = {col.code: col for col in self.COLUMNS._columns_}
 		if 'mon' in columnConfigs:

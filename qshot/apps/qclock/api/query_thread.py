@@ -49,11 +49,11 @@ class RequestThread(QThread):
 
 	def add_request(self, what, params):
 		if [what, params] in self._requests:
-			print("[api query thread] Request '%s' already in queue - %s" % (
+			LOG.nag("[rest thread] Request '%s' already in queue - %s" % (
 				what, params)
 			)
 		else:
-			print("[api query thread] Add '%s' request (currently %s requests in queue) - %s" % (
+			LOG.debug("[rest thread] Add '%s' request (currently %s requests in queue) - %s" % (
 				what, len(self._requests)+1, params)
 			)
 			if what=='refresh_user_flexi_hours':
@@ -62,7 +62,7 @@ class RequestThread(QThread):
 				self._requests.append([what, params])
 
 	def sleep(self):
-		print("[api query thread] [api query thread] Sleeping for %s seconds" % self._secondsSleep)
+		LOG.nag("[rest thread] [rest thread] Sleeping for %s seconds" % self._secondsSleep)
 		super(RequestThread, self).sleep(self._secondsSleep)
 
 	def run(self):
@@ -80,7 +80,7 @@ class RequestThread(QThread):
 					response = _api_request('qsync/trigger-tidsbanken-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
-					print("[api query thread] Make request: 'qclock/fleskesaldo'", {
+					LOG.debug("[rest thread] Make request: 'qclock/fleskesaldo'", {
 						"user_id": params['user_tb'],
 						"start": "1940-04-09",
 						"end": params['date'].strftime('%Y-%m-%d')
@@ -94,7 +94,7 @@ class RequestThread(QThread):
 					)
 				self.sentRequest.emit(operation, response, params, time.time()-tm)
 				self._requests.pop(0)
-				print("[api query thread] %i requests remaining in queue" % len(self._requests))
+				LOG.nag("[rest thread] %i requests remaining in queue" % len(self._requests))
 
 				"""
 				if operation=='refresh_user_flexi_hours':
@@ -105,9 +105,9 @@ class RequestThread(QThread):
 						level='debug'
 					)
 				"""
-				LOG.debug('*Request thread* Got response: %s' % response)
+				LOG.debug('[rest thread] Got response: %s' % response)
 			except Exception as err:
-				#LOG.error('[api query thread] MISERABLE FAILURE: %s' % repr(err))
+				#LOG.error('[rest thread] MISERABLE FAILURE: %s' % repr(err))
 				qshot.report_exception(logger=LOG)
 				try:
 					self.failRequest.emit(operation, err, params, time.time()-tm)

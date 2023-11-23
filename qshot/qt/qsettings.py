@@ -16,6 +16,21 @@ from qshot.qsix import cPickle
 from qshot.qt import QtCore, QtGui
 from qshot.qt.delayedSignalProxy import SignalProxy
 
+if 0:
+	# the main methods around the place that do prefs saving:
+	import qshot.qt, qshot.core.preferences, qshot.gui.main_config, qshot.gui.misc
+
+	qshot.qt._patch_qsettings
+	qshot.gui.main.QshotWindow.saveWindowSettings
+	qshot.core.preferences.QtSettings.save
+	qshot.core.preferences.Preferences.save_backup
+	qshot.core.preferences.Preferences.restore_backup
+	qshot.gui.main_config.GuiConfig.get_saved_settings
+
+	qshot.gui.misc.ConfigMenu.signal_save_settings
+	qshot.gui.misc.ConfigMenu.signal_backup_settings
+	qshot.gui.misc.ConfigMenu.signal_restore_settings
+
 
 class QSettingsHack(QtCore.QObject):
 	# If qshot.config.experimental.JSONPREFS, this completely replaces QtCOre.QSettings

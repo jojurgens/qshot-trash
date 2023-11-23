@@ -155,7 +155,7 @@ def _fnd(entity_type,
     Returns:
     A list of records matching the search criteria.
     """ # ai doc
-	_loggers.maybeLog(
+	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)

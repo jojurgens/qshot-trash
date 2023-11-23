@@ -317,7 +317,6 @@ class FormWidget(qg.QFrame):
 		# are prefixed with 'w_'
 		if not self._widgets:
 			for name, widget in self.gui.__dict__.items():
-				print (name)
 				if name.startswith('w_'):
 					name = name[2:]
 					if '__' in name:

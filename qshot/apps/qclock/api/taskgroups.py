@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import datetime as dt
 import qshot
@@ -5,17 +7,17 @@ import qshot.api, qshot.api.project
 from qshot.qsix import map2
 from qshot import loggers
 from qshot import icons2 as qicons
+from qshot.sql.helpers import execute_query
 from . import queries
 
 try:
-	from .. import config as qclock_config
 	from ..datatypes import (
 	    ActivityPanelProject,
 	    ActivityPanelTask,
 	    ActivityPanelTaskGroup,
 	    TaskGroupDefaultCategory,
 	    TaskGroupDefault,
-	)
+	) # type: ignore
 except:
 	from qshot.apps.qclock.datatypes import (
 	    ActivityPanelProject,
@@ -30,11 +32,15 @@ try:
 except:
 	qtawesome = None
 
+if qshot.TYPE_CHECKING:
+	from qshot.api.typehint_helpers import ResolvableEntity
+
 LOG = loggers.getLogger(__name__)
 
-def get_projects(state='active'):
+def get_projects(state='active'):##, only_with_taskgroups=False):
 	"""Get list of projects for display in Activity window"""
-
+	LOG.debug("get_projects(state='%s') (stupid custom columns hack)" % state)
+	tm = time.time()
 	filters = [["year", "larger_or_equal", dt.datetime.now().year - 1]]
 	# if state=='active':
 	#    filters.append(["status", "is", "active"])
@@ -43,25 +49,28 @@ def get_projects(state='active'):
 		qs_projects = qshot._api_request(
 			'qclock/qshot/projects', {
 				'entity_type': 'Project',
-				'add_custom_columns': True,
+				##'add_custom_columns': only_with_taskgroups,
 				'columns': ["id", "code", "name", "year",
 							"project_type", "status", "qshot"],
 				'filters': filters
 			})
-		print('REST: Found %i projects' % len(qs_projects))
+		LOG.debug('REST: Found %i projects' % len(qs_projects))
 	else:
-		qs_projects = qshot.api._fnd('Project',
-									 filters,
-									 add_custom_columns=True,
-									 map_entity=False,
-									 order_by = 'project_type')
+		qs_projects = qshot.api._fnd(
+			'Project',
+			filters,
+			add_custom_columns=True,
+			map_entity=False,
+			order_by = 'project_type'
+		)
 
-	projects = []
+	records = []
 	for prj in qs_projects:
+		if prj['code'].startswith('publish_shots'):
+			continue # for fucks sake
 		prj.pop('__custom_columns', None)
-		# We're meant to only show projevcts with taskgroups, but this causes problems a few times too many
-		if not prj.get('count_taskgroups', 1):  # missing on mac, deal with later
-			continue
+		##if only_with_taskgroups and not prj.get('count_taskgroups', 1):
+		##	continue
 		prj['_is_qshot'] = prj['qshot']
 
 		if qshot.database_config().sqlite:
@@ -71,11 +80,10 @@ def get_projects(state='active'):
 
 		prj['_is_active'] = prj['status'] == 'Active'
 		prj['icon'] = _get_project_icon(prj)
-		projects.append(prj)
-	return map2(ActivityPanelProject, projects)
+		records.append(prj)
 
-
-from qshot.sql.helpers import execute_query
+	LOG.debug('Found {} project in {:.2f} sec'.format(len(records), time.time()-tm))
+	return map2(ActivityPanelProject, records)
 
 
 def get_taskgroup_categories():
@@ -88,19 +96,23 @@ def get_taskgroup_categories():
 	    ' GROUP BY category_number'
 	    ' ORDER BY category_number /*@03hdo*/'
 	)
-	ballz = execute_query(querystr)
-	return map2(TaskGroupDefaultCategory, ballz)
+	records = execute_query(querystr)
+	LOG.debug('Found {} taskgroup categories in {:.2f} sec'.format(len(records), time.time()-tm))
+	return map2(TaskGroupDefaultCategory, records)
 
 
 def get_taskgroupdefaults(number):
+	# type: () -> list[TaskGroupDefault]
+	tm = time.time()
 	querystr = (
 		'SELECT * FROM TaskGroupDefault'
 		' WHERE category_number=%i AND version > 0'
 		' ORDER BY number  /*@83hd*/' % number
 
 	)
-	ballz = execute_query(querystr)
-	return map2(TaskGroupDefault, ballz)
+	records = execute_query(querystr)
+	LOG.debug('Found {} taskgroup defaults in {:.2f} sec'.format(len(records), time.time()-tm))
+	return map2(TaskGroupDefault, records)
 
 
 def get_taskgroups(project, week, user):
@@ -158,11 +170,11 @@ def _stupid_ammefri_hack(user, taskgroups):
 		##(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
 		##(1674, u'6 Godkjent avspasering (hele dager)'),
 		(1679, u'11 Off Work (freelancer)'),
-		#(1672, u'4 Ferie (Permanent employees only)'),
+		##(1672, u'4 Ferie (Permanent employees only)'),
 		##(1677, u'9 Ammefri'),
 		##(1670, u'2 Egen sykdom (sykemelding)'),
 		##(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		(1673, u'5 Ferie (Freelancers)'),
+		#(1673, u'5 Ferie (Freelancers)'),
 		##(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
 		##(1671, u'3 Sykt barn')
 	]
@@ -201,7 +213,7 @@ def get_taskgroups_with_filters(filters):
 	#           .format(**project)) # type: ignore
 
 	endpoint = 'qclock/get_taskgroups_with_filters'  # % project['id']
-	##print(qclock_config.URL+'/'+endpoint)
+
 	if qshot.REST:
 		taskgroups = qshot._api_request(endpoint)
 	else:
@@ -212,11 +224,9 @@ def get_taskgroups_with_filters(filters):
 	return taskgroups
 
 
-def get_tasks(
-    project,  # type: ActivityPanelProject | None
-    taskgroup,  # type: ActivityPanelTaskGroup | None
-):
+def get_tasks(project, taskgroup):
 	"""Get list of tasks for display in Activity window"""
+	# type: (ActivityPanelProject, ActivityPanelTaskGroup) -> list[ActivityPanelTask]
 	tm = time.time()
 	args = {
 	    'project_id': project.pp_id,
@@ -231,7 +241,6 @@ def get_tasks(
 	    '&step={step}'
 	    '&asset_type={asset_type}'
 	    ).format(**args)
-	##print(qclock_config.URL+'/'+endpoint)
 
 	if qshot.REST:
 		tasks = qshot._api_request(endpoint)
@@ -240,8 +249,8 @@ def get_tasks(
 		tasks = queries.get_activity_tasks(**args)
 		data = map2(ActivityPanelTask, tasks)
 
-	LOG.debug('taskquery: %i tasks in %s sec' % (len(tasks), time.time() - tm))
-	return data # type: list[ActivityPanelTask]
+	LOG.debug('Got {} tasks in {:.2f} sec'.format(len(tasks), time.time()-tm))
+	return data
 
 
 def get_recent_tasks(user_id):
