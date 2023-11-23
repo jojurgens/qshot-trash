@@ -13,7 +13,7 @@ import datetime as dt
 import qshot
 from qshot import Path
 from qshot.qsix import cPickle
-from qshot.qt import QtCore, QtGui
+from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.delayedSignalProxy import SignalProxy
 
 if 0:
@@ -32,108 +32,95 @@ if 0:
 	qshot.gui.misc.ConfigMenu.signal_restore_settings
 
 
-class QSettingsHack(QtCore.QObject):
-	# If qshot.config.experimental.JSONPREFS, this completely replaces QtCOre.QSettings
-	format = 'json'
+class JsonQSettings(QtCore.QObject):
+	"""
+	Overrides QtCore.QSettings in order to use JsonSettings instead of default QSettings format.
+	This class provides the same interface as standard QSettings, so that the gui will work
+	the same no matter which fornat is chosen. This is NOT a complete replacementfor Qt's
+	QSettings - ony the parts used by Qshot.
+	"""
 	saveSignal = QtCore.Signal()
 	saveSignalProxy = None
 
 	def __init__(self, group, name):
-		super(QSettingsHack, self).__init__()
-		self.group = group
-		self.name = name
-		self.jsonHackyDoodle = JsonSettings(group, name)
-		self.pickleFile = settings_path(group, name, 'pickle')
-		self.pyFile     = settings_path(group, name, 'py')
-		self.jsonFile   = settings_path(group, name, 'json')
-
-		self.settings = self.read()
-		self.currentGroup = self.settings
+		super(JsonQSettings, self).__init__()
+		self._group = group
+		self._name = name
+		self._jsonSettings = JsonSettings(group, name)
+		self._settings = self.read()
+		self._currentGroup = self._settings
 
 		if not self.saveSignalProxy:
 			self.__class__.saveSignalProxy = SignalProxy(
-				self, self.saveSignal, delay=0.5, slot=self.save
+				self, self.saveSignal, delay=0.5, slot=self._write_qsettings
 			)
 
 	def __repr__(self):
-		splat = super(QSettingsHack, self).__repr__().split(' ')
-		text = '%s (%s/%s) %s' % (splat[0], self.group, self.name, ' '.join(splat[1:]))
+		splat = super(JsonQSettings, self).__repr__().split(' ')
+		text = '%s (%s/%s) %s' % (splat[0], self._group, self._name, ' '.join(splat[1:]))
 		return text
 
-	def read(self, errors='strict'):
-		tm = time.time()
-		settings = {}
-		if self.format == 'pickle' and self.pickleFile.exists():
-			with open(self.pickleFile, 'r') as f:
-				if errors=='strict':
-					settings = cPickle.load(f)
-				else:
-					try:
-						settings = cPickle.load(f)
-					except Exception as err:
-						if errors.startswith('warn'):
-							print(repr(err))
-
-		elif self.format=='python' and self.pyFile.exists():
-			blarggh = imp.find_module(self.pyFile.stem, [self.pyFile.parent])
-			module = imp.load_module(self.pyFile.stem, *blarggh)
-			settings = module.SETTINGS
-		elif self.format=='json' and self.jsonFile.exists():
-			settings = self.jsonHackyDoodle._read_split_settings(self.jsonFile, self.group, self.name)
-
-		print(
-			'Read settings in {:.2f} seconds from {}'.format(
-			time.time()-tm, self.pyFile.stem
-		))
+	def read(self):
+		if self._jsonSettings.filepath.exists():
+			tm = time.time()
+			settings = self._jsonSettings.read()
+			print('Read settings in {:.2f} seconds from {}'.format(
+				time.time()-tm, self._jsonSettings.filepath.stem
+			))
+		else:
+			settings = {}
 		return settings
 
 	def beginGroup(self, key):
-		self.currentGroup.setdefault(key, {})
-		self.previousGroup = self.currentGroup
-		self.currentGroup = self.currentGroup[key]
+		self._currentGroup.setdefault(key, {})
+		self._previousGroup = self._currentGroup
+		self._currentGroup = self._currentGroup[key]
 
 	def endGroup(self):
-		self.currentGroup = self.previousGroup
+		self._currentGroup = self._previousGroup
 
 	def clear(self):
 		# todo: Does clearing affect all of settings or the current group?
-		for f in (self.pyFile, self.pickleFile, self.jsonFile):
-			if f.exists():
-				f.remove()
-		self.settings = {}
+		if self._jsonSettings.filepath.exists():
+			self._jsonSettings.filepath.remove()
+		self._settings = {}
 
 	def remove(self, key):
-		self.currentGroup.pop(key, None)
-		self.saveSignal.emit()
+		self._currentGroup.pop(key, None)
+		#self.saveSignal.emit()
 
 	def allKeys(self):
 		# Does this operate on settings or current group?
-		return list(self.settings.keys())
+		return list(self._settings.keys())
 
 	def value(self, key, default=None):
-		return self.currentGroup.get(key, default)
+		return self._currentGroup.get(key, default)
 
 	def setValue(self, key, value):
-		self.currentGroup[key] = value
-		self.saveSignal.emit()
+		self._currentGroup[key] = value
+		#self.saveSignal.emit()
 
 	def remove(self, key):
-		self.currentGroup.pop(key, None)
-		self.saveSignal.emit()
+		self._currentGroup.pop(key, None)
+		#self.saveSignal.emit()
 
-	def save(self):
-		dumpSettings(self.group, self.name, assert_equal=False)
+	def write(self):
+		JsonSettings(self._group, self._name).save(self._settings)
+	_write_qsettings = write
 
-
-# c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\packages\logview\logview\window.py
-# beginReadArray - https://doc.qt.io/qt-5/html#beginReadArray
-# Adds prefix to the current group and starts reading from an array. Returns the size of the array.
-# beginWriteArray
-# endArray
+	# FixMe:
+	#     c:\qvisten_pipeline\qshot\packages\logview\logview\window.py
+	#     beginReadArray - https://doc.qt.io/qt-5/html#beginReadArray
+	#     Adds prefix to the current group and starts reading from an array. Returns the size of the array.
+	#     beginWriteArray
+	#     endArray
 
 def getQSettings(group, name):
-	# type: (str, str) -> QtCore.QSettings
+	# type: (str, str) -> QtCore.QSettings | JsonQSettings
 	qsettings = QtCore.QSettings(group, name)
+	# Note: It's possible to save QSettings as ini files, but most of it will just be
+	#       QVariant binary data, so we're sticking to readable json settings files
+	#       eg: QtCore.QSettings('qsettings-%s-%s.ini' % (group, name), QtCore.QSettings.IniFormat)
 	return qsettings # allKeysValues(qsettings)
 
 def get_settings_debugdata(app):
@@ -149,7 +136,7 @@ def get_settings_debugdata(app):
 	return data
 
 def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0', 'QshotWindow'), ('qshot-3.0', 'OLD_CONFIG')
-	# type: (QtCore.QSettings) -> dict
+	# type: (QtCore.QSettings | JsonQSettings) -> dict
 	settings = {}
 
 	failedKeys = []
@@ -181,109 +168,95 @@ def allKeysValues(qsettings): # eg ('qshot-3.0-py3', 'QshotWindow')('qshot-3.0',
 class JsonSettings(object):
 
 	def __init__(self, group, name, filepath=''):
-		self.group = group
+		self.group = group#.replace('-py3', '')
 		self.name = name
 		self.filepath = Path(filepath) or settings_path(group, name, 'json')
 
-	def read(self):
-		settings = self._read_split_settings(self.filepath, self.group, self.name)
-		return settings
+	def __repr__(self):
+		splat = super(JsonSettings, self).__repr__().split(' ')
+		text = '%s (%s/%s) %s' % (splat[0], self.group, self.name, ' '.join(splat[1:]))
+		return text
 
-	def save(self, format='json', assert_equal=1):
-		group, name = self.group, self.name
-		qsettings = getQSettings(group, name)
-		settings = allKeysValues(qsettings)
-		filepath = self.filepath
-		filepath.parent.mkdir()
-
-		tm = time.time()
-
-		if format=='python':
-			# Python and pickle formats are just for testing and will be removed
-			filepath = self.filepath.replace('.json', '.py')
-			formatted = pprint.pformat(settings, indent=4)
-
-			if 'QByteArray' in formatted:
-				for x in ('PyQt4', 'PyQt5', 'PyQt6', 'PySide2', 'PySide6'):
-					formatted = formatted.replace(x + '.', '')
-
-			text = (
-				'import datetime\n'
-				'from qshot.qt import QtCore\n\nSETTINGS = %s'
-				% formatted
-			)
-			self.filepath.write(text)
-
-		elif format=='pickle':
-			filepath = filepath.replace('.json', '.pickle')
-			from qshot.qsix import pickle
-			with open(filepath, 'w') as f:
-				pickle.dump(settings, f)
-
-		elif format=='json':
-			self._write_split_settings(filepath, group, name, settings)
-
-		print('Write {}: {:.2f} sec:'.format(filepath.bslash, time.time()-tm))
+	def save(self, data):
+		# Note, if you get ValueError: Circular reference detected here, the most likely
+		# reason is that the json encoder is barfin on some Qt value. See implementation
+		# for QtCore.QByteArray and Qt.SortOrder below in self._json_encoder() for how
+		# to handle this
+		if not data:
+			qsettings = getQSettings(self.group, self.name)
+			data = allKeysValues(qsettings)
 
 		tm = time.time()
-		if assert_equal:
-			if format=='json':
-				reread_settings = self._read_split_settings(filepath, group, name)
-			elif format=='pickle':
-				with open(filepath, 'r') as f:
-					reread_settings = pickle.load(f)
-			elif format=='python':
-				import imp
-				module = imp.load_module(
-					filepath.stem, *imp.find_module(filepath.stem, [filepath.parent])
-				)
-				reread_settings = module.SETTINGS
 
-			from qshot.lib.qdebug import compare_dicts
-			compare_dicts(settings, reread_settings, raise_on_error=False)
-			assert reread_settings == settings
+		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
+		savedata = data.copy()
+		extra_data = savedata.pop(extra, None)
+		self.filepath.parent.mkdir()
+		extra_data['__qsettings'] = savedata.get('__qsettings')
+		with open(self.filepath, 'w') as f:
+			json.dump(savedata, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-			print('Read {}: {:.2f} sec:'.format(filepath.bslash.str, time.time()-tm))
-		return filepath
-
-	def _write_split_settings(self, filepath, group, name, settings):
-		extra = 'children' if name.lower()=='qshotwindow' else 'widgets'
-		settings = settings.copy()
-		extra_data = settings.pop(extra, None)
-		with open(filepath, 'w') as f:
-			json.dump(settings, f, indent=4, sort_keys=True, default=self._json_encoder)
-
-		filepath2 = filepath.replace('.json', '--%s.json' % extra)
+		filepath2 = self.filepath.replace('.json', '--%s.json' % extra)
 		with open(filepath2, 'w') as f:
 			json.dump(extra_data, f, indent=4, sort_keys=True, default=self._json_encoder)
 
-	def _read_split_settings(self, filepath, group, name):
-		"""Read settings.json and settings--children.json/settings--widgets.json+
-		and combine into one dict"""
-		extra = 'children' if name.lower()=='qshotwindow' else 'widgets'
+		print('Write {}: {:.2f} sec:'.format(self.filepath.bslash, time.time()-tm))
+		return self.filepath
 
-		with open(filepath, 'r') as f:
-			data = json.load(f, object_hook=self._json_decoder)
+	def read(self):
+		"""
+		Read `settings.json` and `settings--children.json`/`settings--widgets.json`
+		and combine into one dict
+		"""
+		data = self._read_json(self.filepath)
 
-		filepath2 = filepath.replace('.json', '--%s.json' % extra)
-		if filepath2.exists():
-			with open(filepath2, 'r') as f:
-				extra_data = json.load(f, object_hook=self._json_decoder)
-			data[extra] = extra_data
+		extra = 'children' if self.name.lower()=='qshotwindow' else 'widgets'
+		filepath2 = self.filepath.replace('.json', '--%s.json' % extra)
+		data[extra] = self._read_json(filepath2)
+
 		return data
+
+	def _read_json(self, filepath): # type: (Path) -> dict
+		if not filepath.exists():
+			return {}
+		try:
+			with open(filepath, 'r') as f:
+				return json.load(f, object_hook=self._json_decoder)
+		except:
+			qshot.report_exception(force=True)
+			return {}
 
 	def _json_encoder(self, obj):
 		if isinstance(obj, QtCore.QByteArray):
-			return {'__qbytearray__': True, 'data': obj.toBase64().data().decode('utf-8')}
+			return {
+				'__qbytearray__': True,
+				'data': obj.toBase64().data().decode('utf-8')
+			}
+		elif isinstance(obj, Qt.SortOrder):
+			return {
+				'__sortorder__': True,
+				'data': int(obj)
+			}
 		elif isinstance(obj, dt.datetime):
-			return {'__datetime__': True, 'data': obj.strftime('%Y-%m-%d %H:%M:%S.%f')}
+			return {
+				'__datetime__': True,
+				'data': obj.strftime('%Y-%m-%d %H:%M:%S.%f')
+			}
 		elif isinstance(obj, dt.date):
-			return {'__date__': True, 'data': obj.strftime('%Y-%m-%d')}
+			return {
+				'__date__': True,
+				'data': obj.strftime('%Y-%m-%d')}
 		return obj
 
 	def _json_decoder(self, dct):
 		if '__qbytearray__' in dct:
 			return QtCore.QByteArray.fromBase64(dct['data'].encode('utf-8'))
+		elif '__sortorder__' in dct:
+			return (
+				Qt.SortOrder.DescendingOrder
+				if dct['data'] == 0 else
+				Qt.SortOrder.AscendingOrder
+			)
 		elif '__datetime__' in dct:
 			return dt.datetime.strptime(dct['data'], '%Y-%m-%d %H:%M:%S.%f')
 		elif '__date__' in dct:
@@ -303,7 +276,7 @@ def save_backup(group, name, backup_date=None, auto_backup=False):
 	return backupPath
 
 def latest_backup(group, name, auto_backup=False):
-	# type: (str, str) -> Path
+	# type: (str, str, bool) -> Path
 	backup_root = settings_path(group, name, backup=True, auto_backup=auto_backup)
 	if backup_root.up(2).exists():
 		backup_root = backup_root.up(2)
@@ -388,42 +361,12 @@ def settings_path(group, name, format='json',
 		).expandvars()
 	return path
 
-
-def _dump_all():
-	poof1 = JsonSettings('qshot-3.0', 'QshotWindow').save()
-	poof2 = JsonSettings('qshot-3.0', 'OLD_CONFIG').save()
-	return poof1, poof2
-
-
 def getSetting(key):
 	from qshot.gui.main_config import GuiConfig
 	if key=='mediaviewer':
 		settings = QtCore.QSettings(*GuiConfig._QSETTINGS_ID)
 		return settings.value(key)
 
-"""
-import pickle
-_pickleDumpOrig = pickle.dump
-_pickleDumpSOrig = pickle.dumps
-_pickleloadOrig = pickle.load
-_pickleloadsOrig = pickle.loads
-
-def pikkDump(*args, **kwargs):
-	return _pickleDumpOrig(*args, **kwargs)
-pickle.dump = pikkDump
-
-def pikkDumpS(*args, **kwargs):
-	return _pickleDumpSOrig(*args, **kwargs)
-pickle.dumps = pikkDumpS
-
-def pikkLoad(*args, **kwargs):
-	return _pickleloadOrig(*args, **kwargs)
-pickle.load = pikkLoad
-
-def pikkLoads(*args, **kwargs):
-	return _pickleloadsOrig(*args, **kwargs)
-pickle.loads = pikkLoads
-"""
-
 if __name__=='__main__':
-	_dump_all()
+	poof1 = JsonSettings('qshot-3.0', 'QshotWindow').save()
+	poof2 = JsonSettings('qshot-3.0', 'OLD_CONFIG').save()
