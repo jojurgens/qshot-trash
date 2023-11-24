@@ -190,13 +190,13 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		# Very hacky: Add various stuff to the menu - whether we will have a menuBar
 		# is still being tested, so won't spend too much time on it at this point
 
-		toolmenu = self._addToolMenu(self.menuBar)
-		toolmenu.setTitle('Tools')
-		self.menuBar.addMenu(toolmenu)
-
 		debugMenu = misc.DebugMenu(self.menuBar, self.appx)
 		debugMenu.signal_debugMenuCommand.connect(self.signal_command)
 		self.menuBar.addMenu(debugMenu)
+
+		toolmenu = self._addToolMenu(self.menuBar)
+		toolmenu.setTitle('Tools')
+		self.menuBar.addMenu(toolmenu)
 
 	def makeMinimalGui(self):
 		# Junior version, without top header

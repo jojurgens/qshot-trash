@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
-__version__ = '3.13.1-beta1'
+__version__ = '3.13.1-beta2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -662,6 +662,7 @@ def setup_logging(loglevel = 0,
 		if os.name=="nt" and os.path.exists(pyw):
 			os.startfile(pyw)
 
+_LOGFILE = ''
 def setup_logging_output(name = '',
 						 echo = True,
 						 log_format_template = '',
@@ -683,7 +684,7 @@ def setup_logging_output(name = '',
 
 	If `attach_error_reporter` is True (default), `sys.excepthook` is connected to RollBar
     """
-
+	global _LOGFILE
 	import datetime
 	import _qshot_bootstrap
 	from qshot import loggers
@@ -719,8 +720,11 @@ def setup_logging_output(name = '',
 	logname = '{session}_%s.%s'.format(
 		session = _qshot_bootstrap.SESSION_NAME
 	)
+
+	_LOGFILE = os.path.join(logdir, logname % ('log', 'log'))
+
 	if echo:
-		print('Writing logs to %s' % logdir)
+		print('Writing logs to %s' % _LOGFILE)
 		print('-'*100)
 
 	if stdout:

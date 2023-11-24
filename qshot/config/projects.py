@@ -324,12 +324,9 @@ if _qshot_bootstrap.simple_argparse().get('sqlite'):
 	default_projects['default'] = default_projects['demo_project']
 else:
 	default_projects['default'] = default_projects['spermageddon']
-	default_projects['alternate'] = default_projects['bukkene']
-	if _qshot.DEBUGMODE:
-		default_projects['alternate'] = default_projects['sabeltann2']
+	default_projects['alternate'] = default_projects['sabeltann2']
 
 
-#
 ASSETLIB_IGNORE = (
 	'assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
 	'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
