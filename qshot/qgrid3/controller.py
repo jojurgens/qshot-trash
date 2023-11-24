@@ -102,8 +102,8 @@ class Controller(QtCore.QObject):
 		         showBottomBorder     = True,
 
 		         colors = None, # not implemented
-	             dark = True,
-	             focusShit = True,
+##	             dark = True,
+##	             focusShit = True,
 		         thumbnailRatio = 1,
 	             htmlHeaders = None,
 
@@ -170,7 +170,7 @@ class Controller(QtCore.QObject):
 		    'defaultSorting': defaultSorting,
 
 		    'config_page':config_page,
-		    'focusShit':  focusShit,
+##		    'focusShit':  focusShit,
 		    c.CUSTOM_COLUMS_ENABLED: showCustomColumns,
 
 			'delegates':  {

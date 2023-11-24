@@ -13,12 +13,20 @@ class CachedQueries(object):
 	__shared_state__ = {}
 
 	def __init__(self):
-		self.__dict__ = self.__shared_state__
-		if not self.__shared_state__:
+		self.active = []
+		self.inactive = []
+		self.users = []
+		self.users_dict = {}
+		if self.__class__.__shared_state__:
+			self.__dict__ = self.__shared_state__
+		else:
+			self.__class__.__shared_state__ = self.__dict__
+
+		if not self.users:
 			self.get_users()
 
 	def get_users(self, extra_columns=None):
-
+		self.clear()
 		columns = list(DEFAULT_USER_COLUMNS)
 		if extra_columns:
 			columns += extra_columns
@@ -41,20 +49,19 @@ class CachedQueries(object):
 		for usr in users:
 			usr['entity_type'] = 'User'
 
-		self.users, self.active, self.inactive, self.shooting_units = [],[],[],[]
 		for usr in users:
+			self.users_dict[usr['id']] = usr
 			self.users.append(usr)
 			if usr['active']:
 				self.active.append(usr)
-			elif 'Shooting Unit' in unicode(usr['name']):
-				self.shooting_units.append(usr)
 			else:
 				self.inactive.append(usr)
 
 	def clear(self):
+		self.users[:] = []
 		self.active[:] = []
 		self.inactive[:] = []
-		self.get_users()
+		self.users_dict.clear()
 
 
 

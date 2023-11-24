@@ -65,7 +65,7 @@ class LoadManager(object):
 			if locals()[arg]:
 				print('arg IS used: ' + arg)
 
-		loggers.maybeLog(
+		loggers.shortenedLog(
 		    self._logload, loggers.DEBUG, "gigaLoad %s - caller: %s" % (filters, caller)
 		)
 		caller += 'gigaLoad > '
@@ -300,7 +300,10 @@ class EntityPage(object):
 		return self.widget.parent()
 
 	def objectName(self):
-		return self.objectName2018
+		try:
+			return self.objectName2018
+		except:
+			return 'Page: %s' % self.page_type
 
 	def buildPage(self, subtabNameHack=False):
 		self._doBuildPage(subtabNameHack)
@@ -1273,13 +1276,24 @@ class EntityPage(object):
 
 	_pageOpenDir2021 = lambda slf, *x, **xx: slf.openDir(refactor2021=True, *x, **xx)
 	def openDir(self, entities=None, selectedTaskStep='', movie=False, **kwargs):
+		# FixMe: Is this used at all?
+		qshot.RAISE_HELL('Well, HELLO theeere')
 		c.actions.openDir
 		import qshot.filesys.open_dir_2021 as ac
 
 		entities = entities or self.selectedEntities()
-		ac.open_dir_2021(entities = entities,
-	                     selected_task_step = selectedTaskStep,
-	                     movie = movie)
+		not_found = ac.open_dir_2021(
+			entities = entities,
+			selected_task_step = selectedTaskStep,
+			movie = movie
+		)
+		if not_found:
+			self.showAppMessage(
+				'warn',
+				"Dude, where's my file?",
+				'Cannot find %s' % ', '.join(not_found),
+			) # fixme: Use text dialog with copyable text
+
 
 	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
 		self._log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
@@ -1305,7 +1319,13 @@ class EntityPage(object):
 			return
 
 		entities = [x.sourcedata for x in rows]
-		self.app18.open_dir(entities, secret='ieujw9eu')
+		not_found = self.app18.open_dir(entities, secret='ieujw9eu')
+		if not_found:
+			self.showAppMessage(
+				'warn',
+				"Dude, where's my file?",
+				'Cannot find %s' % ', '.join(not_found),
+			) # fixme: Use text dialog with copyable text
 
 	def cmd_create(self):
 		if self.page_type in ('User', 'Asset'):
@@ -1326,10 +1346,6 @@ class EntityPage(object):
 			gui.after_save.connect(callback)
 			self._pageWindows.setdefault('createEntity',[])
 			self._pageWindows['createEntity'].append(gui)
-
-	def set_focus_searchfield(self):
-		self._log.debug('')
-		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setFocus()
 
 	def notePanel(self, lazy=False):
 		if lazy:

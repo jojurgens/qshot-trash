@@ -1,6 +1,15 @@
 import sys
 import logging
 
+if sys.version_info.major==3:
+	print('Py3 disabled!')
+	sys.exit(1)
+
+if 'dev' in __file__.lower():
+	if '-log_stdout' not in sys.argv:
+		sys.argv = list(sys.argv)
+		sys.argv.append('-log_stdout')
+
 #sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True
 
@@ -24,9 +33,7 @@ if __name__=='__main__':
 
 	# Write loggers to file. We used to also write stdout, but we're getting
 	# 'Bad File Descriptors' errors with pythonw, so it's currently disabled
-	_qshot_bootstrap.setup_logging_output(
-		name='qshot', attach_error_reporter=True,
-	)
+	_qshot_bootstrap.setup_logging_output('qshot')
 	logging.getLogger('qshot').setLevel(logging.DEBUG)
 	logging.getLogger('qshot.gui').setLevel(logging.INFO)
 

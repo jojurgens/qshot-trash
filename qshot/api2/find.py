@@ -134,10 +134,9 @@ def find(entity_type,
 	matching the search criteria. If `map_emntity` is True, these are `Entity` instances,
 	otherwise, they're dicts.
     """
-	#
 	"""
 	if (
-		qshot.__version__.startswith('3')
+		_qshot.__version__.startswith('3')
 		and 'api2' not in __file__
 		and (use_api2 or (use_api2 is not False and config.USE_API2))
 		):
@@ -154,7 +153,7 @@ def find(entity_type,
 	if not fancyfilters and 'filters' in kwargs:
 		fancyfilters = kwargs.pop('filters')
 
-	_loggers.maybeLog(
+	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)

@@ -67,24 +67,26 @@ def doGroupColSummary(columnNames, ROWDATA):
 				result[k] = round(result[k], 1)
 
 	elif entity_type=='TaskWork':
-		result['hours'] = sum([x['hours'] for x in ROWDATA if x['hours']])
-		if result['hours'] > 10:
-			result['hours'] = int(result['hours'])
+		hours = sum([x['hours'] for x in ROWDATA if x['hours']])
+		result['hours'] = '{:.1f}'.format(hours / 7.5).replace('.0 d', 'd')
 
 	elif entity_type=='TaskWorkPivot':
 		if len(ROWDATA)>1:
 			for i in days:
-				print(i, [float(x[i] or 0) for x in ROWDATA if x[i]])
 				num = sum([float(x[i]) for x in ROWDATA if x[i]])
-				if num > 100:
-					num = int(num)
+				if num:
+					result[i] = '{:.1f}'.format(num / 7.5).replace('.0', '')
 				else:
-					num = round(num, 1)
-					#if num == 0:
-					#	num = ''
-					if str(num).endswith('.0'):
-						num = int(num)
-				result[i] = num
+					result[i] = 0
+##				if num > 100:
+##					num = int(num)
+##				else:
+##					num = round(num, 1)
+##					#if num == 0:
+##					#	num = ''
+##					if str(num).endswith('.0'):
+##						num = int(num)
+##				result[i] = num
 
 	elif entity_type==qshot.constants.QCLOCK_DATA:
 		for day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:

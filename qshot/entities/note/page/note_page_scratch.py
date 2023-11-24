@@ -1,5 +1,7 @@
 from __future__ import print_function
 import warnings
+import textwrap
+
 import qshot
 from qshot.api import shot as api_shot
 import qshot.sql.helpers as sqh
@@ -201,7 +203,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	query = query.replace('\n\n','\n')
 
 	if not scoped_session:
-		LOG.debug(query)
+		LOG.debug('find notes query: "%s"' % textwrap.dedent(query).split('WHERE')[-1].replace('\n', ' '))
 	if print_:
 		print(query)
 

@@ -59,9 +59,10 @@ class ActivityApp(app_core.App):
 			tm = time.time()
 			projects = api.taskgroups.get_projects()
 			self.context = Context(projects, [], None) # type: Context
-			msg = (u'Set Context `{}` in {:.1f} seconds'
-				   .format(self.context, time.time()-tm))
-			self._log.info(msg)
+			self._log.info(
+			    u'[tg app] Set Context `{}` in {:.1f} seconds'
+			    .format(self.context, time.time()-tm)
+			)
 		self.push_context()
 
 	def refresh_context(self,
@@ -77,7 +78,7 @@ class ActivityApp(app_core.App):
 						clear_tasks = False
 						):
 		"""Update or refetch data for an existing context. """
-		self._log.debug('App refreshing context...')
+		self._log.debug('[tg app] App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
 		force_clear_tasks = False
@@ -85,7 +86,7 @@ class ActivityApp(app_core.App):
 			qshot.RAISE_HELL('aciviyeis')
 
 		if refresh_projects:
-			self._log.debug('Context: Refresh projects')
+			self._log.debug('[tg app] Context: Refresh projects')
 			active_project = curr_ctx.active_project
 			projects = api.taskgroups.get_projects()
 			force_clear_tasks = True
@@ -93,7 +94,7 @@ class ActivityApp(app_core.App):
 		if active_project and active_project != curr_ctx.active_project:
 			# Project has changed, so clear the data that belonged to
 			# previously selected project
-			self._log.debug('Context: active_project has changed - clear context data for previous project')
+			self._log.debug('[tg app] Context: active_project has changed - clear context data for previous project')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_activity, curr_ctx.active_tasks = None, None
 			force_clear_tasks = True
@@ -109,16 +110,14 @@ class ActivityApp(app_core.App):
 			# projects. If project1 and project2 both have an activity named 'foo',
 			# it should remain selected in the ActivityList. Makes life easier for
 			# the user
-			self._log.debug('context: Refresh activities')
+			self._log.debug('[tg app] Context: Refresh activities')
 			curr_ctx.activities, curr_ctx.tasks = [], []
 			curr_ctx.active_tasks, curr_ctx.active_activity = None, None
 			#assert active_project
 			activities = api.taskgroups.get_taskgroups(
-			    project = active_project,
-			    week = self._parent_app.context.week,
-			    user = self._parent_app.context.user
+			    active_project, self._parent_app.context.week, self._parent_app.context.user
 			)
-			self._log.debug('context: Fetched %i activities' % len(activities))
+			self._log.debug('[tg app] Context: Fetched %i activities' % len(activities))
 ##			refresh_tasks = True
 
 		if refresh_tasks:
@@ -127,7 +126,7 @@ class ActivityApp(app_core.App):
 			# we're on the `char:model `activity and the `bobby_model` task is
 			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
-			self._log.debug('context: Refresh tasks')
+			self._log.debug('[tg app] Context: Refresh tasks')
 			curr_ctx.tasks = []
 			project  = active_project  or curr_ctx.active_project
 			activity = active_activity or curr_ctx.active_activity
@@ -135,7 +134,7 @@ class ActivityApp(app_core.App):
 				tasks = api.taskgroups.get_tasks(project, activity)
 			else:
 				tasks = []
-			self._log.debug('context: Fetched %i tasks' % len(tasks))
+			self._log.debug('[tg app] Context: Fetched %i tasks' % len(tasks))
 
 		args = {}
 		data = (
@@ -178,7 +177,7 @@ class ActivityApp(app_core.App):
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
 		"""
-		msg = ("App received message: '%s'" % what)
+		msg = ("[tg app] App received message: '%s'" % what)
 		if 'called_from' in args:
 			msg += ' from %s' % args.pop('called_from')
 
@@ -320,7 +319,7 @@ class Context(qshot.sdict):
 		self.active_activity = active_activity # type: ActivityPanelTaskGroup | None
 		self.active_tasks    = active_tasks or []
 		assert isinstance(self.active_tasks, list)
-		self._log.debug(str(self))
+		self._log.info('[tg app] ' + str(self))
 
 	def __str__(self):
 		text = (u'Context (%i projects, %i activities, %i tasks)'

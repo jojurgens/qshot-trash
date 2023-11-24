@@ -97,42 +97,6 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 			self.addMenu(endedMenu)
 			addActions(endedMenu, ended)
 
-		#for e in self._entities:
-		#	data = qshot._entity_hash(e)
-		#	if e['taskgroup']:
-		#		data['orig_taskgroup'] = e['taskgroup'].copy()
-		#	if e['task']:
-		#		data['task'] = e['task'].copy()
-		#	_debug['entities'].append(data)
-        #
-		#args1 = {
-		#	'colname': 'taskgroup_id',
-		#	'ids': [e['id'] for e in self._entities],
-		#	'value': value['id']
-		#}
-		#JULIETTE_RIG = False
-		#if JULIETTE_RIG:
-		#	taskwork = TaskWork.find_one(TaskWork.id==self._entities[0]['id'])
-		#	correct_taskgroup = TaskGroup.find_one(TaskGroup.id==1960)
-		#	wrong_taskgroup = TaskGroup.find_one(TaskGroup.id==1078)
-		#	taskwork.taskgroup = correct_taskgroup
-		#	taskwork.task.taskgroup = correct_taskgroup
-        #
-		#	for e in self._entities:
-		#		tb_args = dict(
-		#			code='Change Activity on TaskWork %s (fuckshitBUGcock)' % e['id'],
-		#			column='taskgroup_id',
-		#			value=correct_taskgroup.id,
-		#			taskwork_id=taskwork.id,
-		#			user_id=self._entities[0]['user_id'],
-		#		)
-		#		tbrecord = TidsBiffen(**tb_args)
-		#		tbrecord.add_to_session(commit=True)
-		#	_debug['biffer'].append(tbrecord.id)
-        #
-        #
-		#else:
-
 	def emitSave(self, value):
 		_debug = {
 		    'boooh': [],
@@ -203,6 +167,8 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		except:
 			qshot.report_exception(force=True)
 		"""
+KRISTINA 7/8 nov tech/q15 layout
+
 Correct TaskGroup on tw: TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)
 CHANGE TASKGROUP ON TASK:
 tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)

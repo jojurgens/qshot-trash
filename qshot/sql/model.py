@@ -1637,13 +1637,11 @@ if 0:
 
 		def __repr__(self, columns=None):
 			text = (
-		        u'<TaskWork {name} ({id}) at {address}>'
-		        .format(
+		        u'<TaskWork {name} ({id}) at {address}>' .format(
 		            name    = _b._encode_str(self.name or self.code or ''),
 		            id      = self.id,
 		            address = hex(id(self))
-		        )
-		    )
+			))
 			return _b._encode_str(text)
 
 		@sq.orm.validates('link_type') # task._metadata

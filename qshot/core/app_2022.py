@@ -6,6 +6,11 @@ import qshot.startup
 from qshot.lib import qdebug
 from qshot.qsix import basestring
 
+try:
+	from qshot.qt.qthelpers import simpleRepr
+except:
+	simpleRepr = repr
+
 if qshot.TYPE_CHECKING:
 	from .app import Context # type: ignore
 	from .app import QClock # type: ignore
@@ -204,7 +209,7 @@ class CoreApp(object):
 		if not secret:
 			qshot.RAISE_HELL('Use _connect_child()')
 		if child not in self._children:
-			self._log.debug('Connected child %s to app' % child)
+			self._log.debug('Connected child %s to app' % simpleRepr(child))
 			self._children.append(child)
 		return self
 

@@ -209,7 +209,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
 				return result # redundant
 
 		else:
-			LOG.warn('Widget %s already has a setValue method' % (str(widget)))
+			LOG.debug('Widget %s already has a setValue method; aborting qth.setValue' % (str(widget)))
 
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		signalsBlocked = widget.signalsBlocked()
@@ -535,3 +535,34 @@ def reprWidget(widget):
 		return "<%s '%s' object at %s>" % (widget.__class__.__name__, widget.objectName(), address)
 	else:
 		return "<%s object at %s>" % (widget.__class__.__name__, address)
+
+
+def simpleRepr(widget):
+	##cls = str(widget)[1:].split(' ')[0].replace('/', '.')
+	##if fnmatch(cls, 'qshot.entities.*.page*'):
+	##	cls = '..' + cls.split('.page.')[-1]
+	##else:
+	##	balle = [
+	##		('qshot.apps.qclock.gui.panels.', '..panels.'),
+	##	]
+	##	for foo, barf in balle:
+	##		if cls.startswith(foo):
+	##			cls = cls.replace(foo, barf)
+	##splat = cls.split('.')
+	##if len(splat)>3:
+	##	cls = '..%s.%s.%s' % (splat[-3], splat[-2], splat[-1])
+	cls = (
+	    str(widget)[1:]
+	    .split(' ')[0]
+	    .replace('/', '.')
+	    .split('.')[-1]
+	    )
+	#.split(' ')[0].replace('/', '.')
+	if getattr(widget, 'objectName', None):
+		if callable(widget.objectName):
+			objectName = widget.objectName()
+		else:
+			objectName = widget.objectName
+		if objectName and objectName != cls:
+			return "widget <%s '%s'>" % (cls, objectName)
+	return "<widget <%s>" % cls

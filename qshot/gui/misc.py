@@ -773,8 +773,7 @@ class HotKeys(object):
 	def focusFind(self, *x):
 		self._log.debug('')
 		page = self.window.pageManager.currentPage()
-		if hasattr(page, 'set_focus_searchfield'):
-			page.set_focus_searchfield()
+		page.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setFocus()
 
 	def openDir(self, *x):
 		self._log.debug('')
@@ -943,7 +942,7 @@ def get_ram_usage():
 	ram_usage_bytes = memory_info.rss
 	ram_usage_mb, ram_usage_gb = bytes_to_mb_gb(ram_usage_bytes)
 
-	print("CPU usage: {}%".format(cpu_usage))
+	LOG.debug("CPU usage: {}%".format(cpu_usage))
 	if ram_usage_gb > 1:
 		return "{:.2f} GB".format(ram_usage_gb)
 	else:

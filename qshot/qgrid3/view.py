@@ -1352,6 +1352,8 @@ class TreeView(QtGui.QTreeView):
 					)
 					if str(menuClass) not in (
 						"<class 'qshot.entities.taskwork.page.taskwork_cell.ActivityMenu'>",
+						"<class 'qshot.gui.widgets.value_widgets.SimpleCellValueMenu'>",
+						"<class 'qshot.entities.taskworkpivot.page.taskworkpivot_cell.ActivityMenu'>"
 						):
 						qshot.RAISE_HELL('Marvellous!')
 				except TypeError:

@@ -105,7 +105,9 @@ class QClock(app_core.App):
 				user_record = qshot.LoggedInUser.data
 			except:
 				user_record = {}
-		self.user = qshot._entity_hash(user_record, extra_columns=['tb']) # type: dict # type: ignore
+		self.user = qshot._entity_hash(
+			user_record, extra_columns=['payment_type', 'tb']
+		)
 
 		# Compatibility hacks
 		self.app_id = self._id
@@ -147,8 +149,7 @@ class QClock(app_core.App):
 		``user_tasks`` parameters are provided, these will be used. Any of these
 		parameters that are NOT provided will be fetched from the database.
 		"""
-		if FLEXHOURS_DEBUG:
-			print('refresh context', why)
+		LOG.debug('refresh context %s' % why)
 		assert isinstance(why, basestring)
 		assert isinstance(week, int) or week is None
 		tm = time.time()
@@ -168,7 +169,24 @@ class QClock(app_core.App):
 			self.date = date or self.date
 			self.week = self.date.isocalendar()[1]
 
-		self.user = user or self.user
+
+		user2 = user or self.user
+		if 'payment_type' not in user2:
+			# We need complete user data, not just the basic stuff that may
+			# be returned from UserMenu
+			from qshot.entities.user.find import CachedQueries
+			# This is cluncky as FUCK:
+			usercache = CachedQueries()
+			cached_user = usercache.users_dict[user2['id']]
+			if 'payment_type' not in cached_user:
+				usercache.get_users(extra_columns=['payment_type', 'tb'])
+			user2 = usercache.users_dict[user2['id']]
+
+		self.user = qshot._entity_hash(
+			user2, extra_columns=['payment_type', 'tb']
+		)
+
+
 		self.syncer = CallbackHell(self, self.window)
 
 		if FLEXHOURS: # fetch flex if new user
@@ -511,10 +529,12 @@ class QClock(app_core.App):
 		if self.context.week==dt.date.today().isocalendar()[1]:
 			# Context.week is current week, so add a TaskWork entry for today
 			date = dt.date.today()
+			self._log.nag('Using current week/date: %s' % date)
 		else:
 			# Using another week than the current one, so just add a TaskWork record for Monday in that week
 			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
+			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
 
 		#count = len(tasks)
 		#self._log.debug(
@@ -528,9 +548,11 @@ class QClock(app_core.App):
 			# corresponding studio task if it doesn't exist.
 			# For production activities, QClock only supports adding timelogs to tasks
 			# that already exist, though this may change in the future
+			self._log.nag('No tasks passed - calling _create_missing_studio_tasks')
 			tasks = [self._create_missing_studio_tasks(taskgroup, tasks)]
 		else:
 			# ugly hacking neccesitated by ugly column naming - fix later
+			self._log.nag('Tasks passed from caller resolve the suckers')
 			from qshot.sql.model import Task
 
 			_task_ids = [t['tt_id'] for t in tasks]
@@ -542,7 +564,12 @@ class QClock(app_core.App):
 				'user': qshot._entity_hash(self.context.user),
 				'task': qshot._entity_hash(task),
 				'date': date.strftime('%Y-%m-%d'),
-				'taskgroup': taskgroup.tgrp_id,
+				'taskgroup': {
+					'entity_type': 'TaskGroup',
+					'id': taskgroup.tgrp_id,
+					'code': taskgroup.tgrp_code,
+					'projectname': taskgroup.tgrp_project_code
+					},
 				'taskgroup_id': taskgroup.tgrp_id
 			}
 			try:
@@ -555,8 +582,9 @@ class QClock(app_core.App):
 				params['_taskgroup_data'] = 'ERROR'
 
 			# Fetch or create TaskWork entries for given tasks
+			self._log.nag('Doing task: %s' % pprint.pformat(task))
 			if qshot.REST: # use the intewebz
-				self._log.debug('Crate TaskGroup on the internetz')
+				self._log.debug('Create TaskGroup on the internetz')
 				result = qshot._api_request('qclock/find_or_create_taskwork', params)
 			else: # Use direct db connection
 				self._log.debug('Create TaskGroup directly')

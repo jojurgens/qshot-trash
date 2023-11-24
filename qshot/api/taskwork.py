@@ -65,7 +65,7 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 
 	if not task:
 		# Fetch existing task for this entity/step, or create it
-		# NOte that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
+		# Note that this is only for Qshot tasks. Studio/project tasks are created by create_missing_studio_tasks()
 		assert step
 		LOG.info(u'[tw save] Created new task on %s / %s' % (entity, step))
 		task = api_task.find_or_create(entity, step, debug=debug_args)
@@ -78,6 +78,30 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 	step      = step or task.step # type: str
 	user      = _base.resolve('User', user)  # type: User
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
+
+	if 1:
+		if 1:
+			try:
+				# so much debug oh no
+				LOG.info(
+					'[tw save] Creating TaskWork, woopti woop, using...'
+					'\n                 task: {task}'
+					'\n           task.users: {task[users]}'
+					'\n                 user: {user}'
+					'\n              project: {task[project]}'
+					'\n            taskgroup: {task[taskgroup]}'
+					'\n    taskgroup_project: {task[taskgroup][project]}'
+					.format(**locals())
+				)
+				if task.project != task.taskgroup.project:
+					try:
+						raise ArithmeticError('create_taskwork_wrongness')
+					except:
+						qshot.report_exception(logger=LOG)
+			except:
+				qshot.report_exception(logger=LOG)
+
+
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:
@@ -120,7 +144,8 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			code = code.replace('_'+task.step, '')
 		elif task.step is None:
 			# step should NOT be None, but have had it happen a few times, so...
-			qshot.report_message('Task.step is None', extra_data=qshot._entity_hash(task))
+			# No, WAIT, thats just Qshot tasks isnt it?
+			LOG.debug('Task.step is None')#, extra_data=qshot._entity_hash(task))
 
 		save_data = {
 			'code':         code,
@@ -135,7 +160,15 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			'taskgroup':    taskgroup,
 			'_thumbnail':   task._thumbnail,
 		}
-		LOG.info(u'[tw save] Saving taskwork\n%s' % pprint.pformat(save_data))
+		try:
+			if 1:
+				if 1:
+					# WHat a fucking amount of logginhg
+					LOG.info(u'[tw save] Creating new TaskWork record with args: {\n    %s\n}'
+						  % '\n    '.join(pprint.pformat(save_data)[1:-1].split('\n')))
+		except:
+			qshot.report_exception(logger=LOG)
+
 		work = TaskWork(**save_data)
 		work.__NEW = True
 
@@ -171,34 +204,33 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 
 def _megalog(wat, loc):
 	if wat==1:
-		if 1:
-			LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
-			task, entity, user = loc['task'], loc['entity'], loc['user']
-			msg = (
-				u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
-				u" entity = '{entity},' user = '{user}'".format(
-				   date = loc['date'],
-				   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
-				   entity = qshot._entity_hash(entity) if entity else 'NA',
-				   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
-				)
+		LOG.info(u'\napi.taskwork.find_or_create(**%s)' % pprint.pformat(loc))
+		task, entity, user = loc['task'], loc['entity'], loc['user']
+		msg = (
+			u"[tw save] Find or create TaskWork entry on {date} with task='{task}',"
+			u" entity = '{entity},' user = '{user}'".format(
+			   date = loc['date'],
+			   task = (task if isinstance(task, (int, long)) else (qshot._entity_hash(task) if task else 'NA')),
+			   entity = qshot._entity_hash(entity) if entity else 'NA',
+			   user = (user if isinstance(user, (int, long)) else (user['shortname'] if user else 'NA'))
 			)
-			LOG.debug(msg.replace('\n', ' ').replace('  ', ' '))
+		)
+		LOG.info(msg.replace('\n', ' ').replace('  ', ' '))
 ##		except:
 ##			qshot.report_exception()
-	else:
-		if 1:
-			message = (
-				u"Saved taskwork: '{work[code]}'/{work[id]}"
-				u" on '{work[projectname]}' for {user[shortname]}/{date}"
-				.format(**loc)
-			)
-			qshot.report_message(message, extra_data=loc, level='debug')
-			LOG.notice(u'%s:\n%s' % (
-				message, pprint.pformat(locals()).replace(" u'", " '").replace(" u'", " '")
-			))
-		#except:
-		#	qshot.report_exception()
+##	else:
+##		if 1:
+##			message = (
+##				u"Saved taskwork: '{work[code]}'/{work[id]}"
+##				u" on '{work[projectname]}' for {user[shortname]}/{date}"
+##				.format(**loc)
+##			)
+##			qshot.report_message(message, extra_data=loc, level='debug')
+##			LOG.notice(u'%s:\n%s' % (
+##				message, pprint.pformat(locals()).replace(" u'", " '").replace(" u'", " '")
+##			))
+##		#except:
+##		#	qshot.report_exception()
 
 def _resolve_rask(task, entity):
 	if task or (entity and entity['entity_type']=='Task') \

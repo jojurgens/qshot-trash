@@ -10,6 +10,10 @@ if qshot.TYPE_CHECKING:
 	from .app import QClock
 	from qshot.qt.window import FunkyWindow
 
+try:
+	from qshot.qt.qthelpers import simpleRepr
+except:
+	simpleRepr = repr
 
 class App(object):
 	_name = ''
@@ -151,8 +155,7 @@ class App(object):
 					blocked = None
 
 				self._log.debug('[context] Push data {} to {}'.format(
-					list(data.keys()),
-					str(child).split('qshot.apps.qclock')[-1].split(' object')[0]
+					list(data.keys()), simpleRepr(child)
 				))
 				data['_pushed'] = dt.datetime.now()
 				child.propsChanged(data)
@@ -171,8 +174,9 @@ class App(object):
 		Children may connect themselves to the app, in order to recieve the
 		context each time it is changed.
 		"""
+		# same in `qshot.apps.qclock.app_core` and `qshot.core.app_2022`
 		if child not in self._children:
-			self._log.debug('Connected child %s to app' % child)
+			self._log.debug('Connected child %s to app' % simpleRepr(child))
 			self._children.append(child)
 		return self
 	_app_connect = lambda slf, *x: slf.connect(*x)

@@ -16,13 +16,13 @@ from qshot.sql.helpers import replace_sessions
 LOG = loggers.getLogger(__name__)
 
 def create_missing_studio_tasks(user_id, # type: int
-								taskgroup_id, # type: int
-								project_id, # type: int
-								project_code, # type: str
-								category, # type: str
-								label, # type: str
-								error_callback = None
-								):
+                                taskgroup_id, # type: int
+                                project_id, # type: int
+                                project_code, # type: str
+                                category, # type: str
+                                label, # type: str
+                                error_callback = None
+                                ):
 	"""
 	Actually creates either studio or project tasks - meaning tasks that
 	aren't linked to any production entities (Asset, Sequence, Shot). This
@@ -31,16 +31,16 @@ def create_missing_studio_tasks(user_id, # type: int
 	"""
 	_INITIAL_ARGS = ({k: v for k, v in locals().copy().items() if k!='error_callback'})
 	_COMMAND = (
-		'# %s - qshot.apps.qclock.api.write\ncreate_missing_studio_tasks(**{\n %s\n})'
-		% (dt.datetime.now(), pprint.pformat(_INITIAL_ARGS, indent=4)[1:-1])
+	    '# %s - qshot.apps.qclock.api.write\ncreate_missing_studio_tasks(**{\n %s\n})'
+	    % (dt.datetime.now(), pprint.pformat(_INITIAL_ARGS, indent=4)[1:-1])
 	)
 	print(_COMMAND)
 	LOG.debug('/START create studio tasks')
 	try:
 		LOG.info(
-			u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
-			u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
-			.format(**locals())
+		    u'create_missing_studio_tasks(user_id={user_id}, taskgroup_id={taskgroup_id},'
+		    u' project_id={project_id}, project_code={project_code}, category={category}, label={label})'
+		    .format(**locals())
 		)
 	except: # øl bæsj ål
 		qshot.report_exception()
@@ -48,10 +48,10 @@ def create_missing_studio_tasks(user_id, # type: int
 	replace_sessions('create_missing_studio_tasks')
 
 	_debug_data = {
-		'initial_args': _INITIAL_ARGS,
-		'command':     _COMMAND,
-		'user':        qshot._entity_hash(resolve('User', user_id, precommit=False)),
-		'taskgroup':   qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
+	    'initial_args': _INITIAL_ARGS,
+	    'command':     _COMMAND,
+	    'user':        qshot._entity_hash(resolve('User', user_id, precommit=False)),
+	    'taskgroup':   qshot._entity_hash(resolve('TaskGroup', taskgroup_id, precommit=False)),
 	}
 	del _INITIAL_ARGS, _COMMAND
 
@@ -59,27 +59,27 @@ def create_missing_studio_tasks(user_id, # type: int
 	# There should only be ONE task for each user/taskgroup combination
 
 	##   SELECT Task.id, Task.code, Task.projectname FROM Task
-	##   	INNER JOIN x_Task_User AS x_Task_User_1 ON Task.id = x_Task_User_1.Task_id
-	##   	INNER JOIN User ON User.id = x_Task_User_1.User_id
-	##   	INNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id
-	##   	INNER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
+	##       INNER JOIN x_Task_User AS x_Task_User_1 ON Task.id = x_Task_User_1.Task_id
+	##       INNER JOIN User ON User.id = x_Task_User_1.User_id
+	##       INNER JOIN TaskGroup ON Task.taskgroup_id = TaskGroup.id
+	##       INNER JOIN TaskGroupDefault ON TaskGroup.taskgroupdefault_id = TaskGroupDefault.id
 	##   WHERE Task.retired = false
-	##   	AND User.id = 43
-	##   	AND TaskGroup.id = 1253
+	##       AND User.id = 43
+	##       AND TaskGroup.id = 1253
 
 	task_query = (
-		Task.query(
-			Task.id,
-			Task.code,
-			Task.projectname
-			).join(
-				Task.users,
-				Task.taskgroup,
-				TaskGroup.taskgroupdefault
-				).filter(
-					User.id==user_id,
-					TaskGroup.id==taskgroup_id
-				)
+	    Task.query(
+	        Task.id,
+	        Task.code,
+	        Task.projectname
+	        ).join(
+	            Task.users,
+	            Task.taskgroup,
+	            TaskGroup.taskgroupdefault
+	            ).filter(
+	                User.id==user_id,
+	                TaskGroup.id==taskgroup_id
+	            )
 	)
 	tasks = task_query.all()
 	_taskrecords = Task.find(Task.id.in_([t.id for t in tasks]))
@@ -88,22 +88,22 @@ def create_missing_studio_tasks(user_id, # type: int
 	if tasks:
 		if len(tasks) > 1:
 			main_task = _handle_dupe_task_errors(
-				tasks, error_callback, _debug_data
+			    tasks, error_callback, _debug_data
 			)
 			taskdata = {
-				'entity_type': 'Task',
-				'id': main_task.id,
-				'code': main_task.code,
-				'projectname': main_task.project.code,
-				'new': False
+			    'entity_type': 'Task',
+			    'id': main_task.id,
+			    'code': main_task.code,
+			    'projectname': main_task.project.code,
+			    'new': False
 			}
 		else:
 			taskdata = {
-				'entity_type': 'Task',
-				'id': tasks[0][0],
-				'code': tasks[0][1],
-				'projectname': tasks[0][2],
-				'new': False
+			    'entity_type': 'Task',
+			    'id': tasks[0][0],
+			    'code': tasks[0][1],
+			    'projectname': tasks[0][2],
+			    'new': False
 			}
 		try:
 			LOG.debug('Found existing task: %s ' % taskdata)
@@ -113,19 +113,19 @@ def create_missing_studio_tasks(user_id, # type: int
 	else:
 		users = User.find(User.id==user_id)
 		args = {
-			'code'        : '%s - %s' % (category, label),
-			'taskgroup_id': taskgroup_id,
-			'users'       : users,
-			'usernames'   : users[0].shortname,
-			'project_id'  : project_id,
-			'projectname' : project_code,
-			'link_type'   : 'Qore',
-			#'status'      : 'fin' if taskgroup_ended else 'ip'
+		    'code'        : '%s - %s' % (category, label),
+		    'taskgroup_id': taskgroup_id,
+		    'users'       : users,
+		    'usernames'   : users[0].shortname,
+		    'project_id'  : project_id,
+		    'projectname' : project_code,
+		    'link_type'   : 'Qore',
+		    #'status'      : 'fin' if taskgroup_ended else 'ip'
 		}
 		try:
 			LOG.info(
-				"Creating new task: '{code}' for {usernames} on project '{projectname}'"
-				.format(**args)
+			    "Creating new task: '{code}' for {usernames} on project '{projectname}'"
+			    .format(**args)
 			)
 		except: # æøå
 			LOG.info('Creating new task')
@@ -154,7 +154,7 @@ def _handle_dupe_task_errors(tasks, error_callback, _debug_data):
 	for t in taskrecords:
 		taskgroup_ids.append('%s:%s' % (t.taskgroup.code, t.taskgroup_id))
 		_debug_taskrecords.append(
-			'{code}/{id} {taskgroup_id}'.format(**t.__dict__)
+		    '{code}/{id} {taskgroup_id}'.format(**t.__dict__)
 		)
 		for usr in t.users:
 			_debug_users.append(usr.shortname)
@@ -167,18 +167,18 @@ def _handle_dupe_task_errors(tasks, error_callback, _debug_data):
 	wrongnesses, main_task = _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT=False)
 
 	msg = (
-		"Found {taskcount} duplicate tasks for user {users}.\n"
-		"I'll try to add the activity, but please paste the following in a mail to pipe:\n\n"
-		' taskgroup: {taskgroup_str}\n\n{wrongnesses}\n'
-		'{command}'
-		.format(
-			users = ', '.join(list_unique(_debug_users)),
-			taskcount = len(taskrecords),
-			taskgroup_str = ' '.join(map(str, list_unique(taskgroup_ids))),\
-			wrongnesses = '\n'.join(wrongnesses),
-			command = _debug_data['command']
-		)
-	).replace(" u'", " '").replace("L, ", ", ")
+	    "Found {taskcount} duplicate tasks for user {users}.\n"
+	    "I'll try to add the activity, but please paste the following in a mail to pipe:\n\n"
+	    ' taskgroup: {taskgroup_str}\n\n{wrongnesses}\n'
+	    '{command}'
+	    .format(
+	        users = ', '.join(list_unique(_debug_users)),
+	        taskcount = len(taskrecords),
+	        taskgroup_str = ' '.join(map(str, list_unique(taskgroup_ids))),\
+	        wrongnesses = '\n'.join(wrongnesses),
+	        command = _debug_data['command']
+	    )
+	    ).replace(" u'", " '").replace("L, ", ", ")
 	if error_callback:
 		error_callback('Database error: ' + msg + '. Please tell pipe.')
 	try:
@@ -203,19 +203,19 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 		for ohMyGod in taskworks:
 			ohMyGod.task, ohMyGod.taskgroup
 			more_debug_cokeri.append(
-				'    {code} ({id}) - {date}, {hrs} h - '
-				'tg: {taskgroup[code]} ({taskgroup[id]}) - '
-				'task tg: {task[taskgroup][code]} ({task[taskgroup][id]})'
-				  .format(hrs=(ohMyGod.hours or 0), **ohMyGod.DATA)
+			    '    {code} ({id}) - {date}, {hrs} h - '
+			    'tg: {taskgroup[code]} ({taskgroup[id]}) - '
+			    'task tg: {task[taskgroup][code]} ({task[taskgroup][id]})'
+			    .format(hrs=(ohMyGod.hours or 0), **ohMyGod.DATA)
 			)
 		wrongnesses.append(
-			'task: {task_created}: {task[code]}'
-			'\n   {count} taskworks from {start} to {end}'
-			.format(task_created = task.created_at.strftime('%b %d, %y'),
-					count = len(taskworks),
-					start = taskworks[0].created_at.strftime('%b %d, %y'),
-					end = taskworks[-1].created_at.strftime('%b %d, %y'),
-					**locals())
+		    'task: {task_created}: {task[code]}'
+		    '\n   {count} taskworks from {start} to {end}'
+		    .format(task_created = task.created_at.strftime('%b %d, %y'),
+		            count = len(taskworks),
+		            start = taskworks[0].created_at.strftime('%b %d, %y'),
+		            end = taskworks[-1].created_at.strftime('%b %d, %y'),
+		            **locals())
 		)
 		task_w_taskworks.append((task.taskwork, task))
 		# 314358  309974
@@ -228,7 +228,7 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 	# len(t.taskwork), len(main_task.taskwork)
 	FORCE = False
 	#if 'dev' in __file__.lower():
-	#	raise ArithmeticError(';SLDSKJ')
+	#    raise ArithmeticError(';SLDSKJ')
 	# [t.taskgroup for t in taskrecords]
 	# [t.project for t in taskrecords]
 	# [len(t.taskwork) for t in taskrecords]
@@ -240,7 +240,7 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 			if t.id == main_task.id:
 				continue
 			elif t.taskwork:
-				 # why the FUCK do i have to copy the list for this to work:)23&)():>?
+					# why the FUCK do i have to copy the list for this to work:)23&)():>?
 				# Must be SqlAlchemy being too smart for its own good
 				taskworks_on_task = t.taskwork[:]
 				for i, tw in enumerate(taskworks_on_task):
@@ -263,38 +263,39 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 
 
 def find_or_create_taskwork(user, # type: int
-							task, # type: dict | int
-							date, # type: dt.date
-							taskgroup, # type: dict | int
-							return_type = 'dict',
-							**swallow
-							):
+                            task, # type: dict | int
+                            date, # type: dt.date
+                            taskgroup, # type: dict | int
+                            return_type = 'dict',
+                            **swallow
+                            ):
+	LOG.nag(u'Creating taskwork, ho hey %s' % taskgroup)
 	result = api_taskwork.find_or_create(
-		user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
+	    user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
 	)
 	return rest_util.cleanup_entities([result])[0]
 
 def save_taskworks(what, # type: str
-				   user, # type: dict
-				   #day, # type: str
-				   value, # type: float | str
-				   #rows, # type: list[QClockRow]
-				   task, # type: dict
-				   date, # type: dt.date
-				   taskgroup, # type: dict | int
-				   #data_type, # type: str
-				   callback=None
-				   ):
+                   user, # type: dict
+                   #day, # type: str
+                   value, # type: float | str
+                   #rows, # type: list[QClockRow]
+                   task, # type: dict
+                   date, # type: dt.date
+                   taskgroup, # type: dict | int
+                   #data_type, # type: str
+                   callback=None
+                   ):
 
 	LOG.debug('[tw save] START')
 	try:
 		msg = (
-			u"[tw save] save_taskworks(what='{what}', user={usr},"
-			u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
-				usr={'id': user['id'], 'login': user['login']} if user else None,
-				tsk={'id': task['id'], 'login': user['login']} if task else None,
-				**locals()
-			)
+		    u"[tw save] save_taskworks(what='{what}', user={usr},"
+		    u" value='{value}', task={task}, date={date}, taskgroup={taskgroup})".format(
+		        usr={'id': user['id'], 'login': user['login']} if user else None,
+		        tsk={'id': task['id'], 'login': user['login']} if task else None,
+		        **locals()
+		    )
 		)
 		LOG.info(msg)
 	except Exception as err:
@@ -306,13 +307,13 @@ def save_taskworks(what, # type: str
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
 	work = api_taskwork.find_or_create(user = user,
-									   task = task,
-									   taskgroup = taskgroup,
-									   date = date,
-									   add_to_session = True,
-									   return_type = 'declarative',
-									   commit = True
-									   ) # type: qshot.sql.model.TaskWork
+	                                   task = task,
+	                                   taskgroup = taskgroup,
+	                                   date = date,
+	                                   add_to_session = True,
+	                                   return_type = 'declarative',
+	                                   commit = True
+	                                   ) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
@@ -330,12 +331,12 @@ def save_taskworks(what, # type: str
 
 	data = rest_util.cleanup_entities([work])[0]
 	data.update({
-		'id':        work.id, # backwards compatibility hack
-		'taskwork':  qshot._entity_hash(work),
-		'task':      qshot._entity_hash(work.task),
-		'taskgroup': qshot._entity_hash(work.taskgroup),
-		'project':   qshot._entity_hash(work.project),
-		'user':      qshot._entity_hash(work.user)
+	    'id':        work.id, # backwards compatibility hack
+	    'taskwork':  qshot._entity_hash(work),
+	    'task':      qshot._entity_hash(work.task),
+	    'taskgroup': qshot._entity_hash(work.taskgroup),
+	    'project':   qshot._entity_hash(work.project),
+	    'user':      qshot._entity_hash(work.user)
 	})
 	LOG.debug('[tw save] END')
 	return data
@@ -343,19 +344,19 @@ def save_taskworks(what, # type: str
 
 if __name__=='__main__':
 	args = {
-		'category': u'Ferie, syk, etc', 'user_id': 70, 'label': u'1 Egen sykdom (egenmelding) (hele dager)',
+	    'category': u'Ferie, syk, etc', 'user_id': 70, 'label': u'1 Egen sykdom (egenmelding) (hele dager)',
 
-		'taskgroup_id': 1669, 'project_id': 1630, 'project_code': u'ferie_fravaer'}
+	    'taskgroup_id': 1669, 'project_id': 1630, 'project_code': u'ferie_fravaer'}
 
 	create_missing_studio_tasks(**args)
 """
 SELECT `Task`.id, `Task`.code, `Task`.projectname
 FROM `Task`
-	INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
-	INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
-	INNER JOIN `TaskGroup` ON `Task`.taskgroup_id = `TaskGroup`.id
-	INNER JOIN `TaskGroupDefault` ON `TaskGroup`.taskgroupdefault_id = `TaskGroupDefault`.id
+    INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `Task`.id = `x_Task_User_1`.`Task_id`
+    INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
+    INNER JOIN `TaskGroup` ON `Task`.taskgroup_id = `TaskGroup`.id
+    INNER JOIN `TaskGroupDefault` ON `TaskGroup`.taskgroupdefault_id = `TaskGroupDefault`.id
 WHERE `Task`.retired = false
-	AND `User`.id = 43
-	AND `TaskGroup`.id = 1253
+    AND `User`.id = 43
+    AND `TaskGroup`.id = 1253
 """

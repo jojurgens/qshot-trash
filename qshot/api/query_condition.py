@@ -15,7 +15,7 @@ from qshot import constants as c
 from qshot.core.exceptions import FilterError
 import qshot.lib
 import qshot.sql.model as m
-from qshot.sql.model import OR, AND
+from qshot.sql.model import OR, AND, NOT
 from qshot.sql.schema import SCHEMA
 from ._base import Keywords as kw
 from . import query as api_query

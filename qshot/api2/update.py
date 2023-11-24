@@ -74,6 +74,8 @@ def _update_entities(entity_type,
             commit_for_real = True
 		)
 	"""
+	#
+	"""
 	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
 		api2_strip_args = (
 			'commit_for_real', 'use_api2', 'batch_update_activity'
@@ -82,7 +84,7 @@ def _update_entities(entity_type,
 		#ARGS['map_entity'] = False
 		from qshot.api2.update import _update_entities
 		return _update_entities(**ARGS)
-
+	"""
 	# Currenty we ONLY use ``batch_update()``, which can update entities of different
 	# types in one go, rather than requiring entity type to be specified, as
 	# this one does. These two functions will eventually be merged.
@@ -191,6 +193,8 @@ def batch_update(changes,
 	  [['Asset', 671, 'code', 'bunny'],
 	   ['Asset', 672, 'code', 'squirrel'],
 	"""
+	#
+	"""
 	if (use_api2 or (use_api2 is not False and config.USE_API2)) and 'api2' not in __file__:
 		api2_strip_args = (
 			'commit_for_real', 'use_api2', 'batch_update_activity', 'swallow'
@@ -198,6 +202,7 @@ def batch_update(changes,
 		ARGS = {k: v for k, v in locals().copy().items() if k not in api2_strip_args}
 		from qshot.api2.update import _api2_batch_update
 		return _api2_batch_update(**ARGS)
+	"""
 
 	typecheck(changes, (list, tuple))
 	typecheck(activity, dict)
@@ -525,11 +530,13 @@ def set_column_value(entity_type, # type: str
 	    set_column_value('Shot', [312, 313, 314], 'status', 'ip')
 
 	"""
+	#
+	"""
 	if config.USE_API2 and 'api2' not in __file__:
 		ARGS = {k: v for k, v in locals().copy().items() if k != 'swallow'}
 		from qshot.api2.update import _api2_set_column_value
 		return _api2_set_column_value(**ARGS)
-
+	"""
 	if swallow:
 		qshot.RAISE_HELL('swallowed args to api.set_column_value()')
 	LOG.notice(u"set_column_value(entity_type='%s', ids=%s, column='%s', value=%s" % (entity_type, ids, column, value))

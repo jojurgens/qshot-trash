@@ -19,7 +19,9 @@ def _showSplashScreen():
 if __name__=='__main__':
 	sys.argv.extend([
 		'-log_broadcast',
-		'-loglevel', 'INFO',
+		'-log_print',
+		'-log_stdout',
+		'-loglevel', 'DEBUG',
 		'-logwindow'
 	])
 	if not os.path.exists(__file__) and os.curdir=='.':

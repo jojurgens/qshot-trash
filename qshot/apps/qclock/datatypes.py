@@ -5,6 +5,7 @@ from qshot import sdict, TYPE_CHECKING
 from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
 from .config import columnkeys as ck
+from qshot.sql.base import _encode_str
 
 
 if TYPE_CHECKING:
@@ -91,9 +92,11 @@ class TaskWorkEntry(sdict): # tw
 		return self.__class__(self._db_row)
 
 	def __repr__(self):
-		return ("<%s '%s' at %s>" % (self.__class__.__name__,
-									 self._name.encode(errors='xmlcharrefreplace'),
-									 hex(id(self))))
+		return _encode_str(u"<%s '%s' at %s>" % (
+		    self.__class__.__name__,
+		    self._name.encode(errors='xmlcharrefreplace'),
+		    hex(id(self)),
+		))
 
 	def getattr(self):
 		raise ArithmeticError('No way, Jose!')
@@ -161,11 +164,7 @@ class QClockRow(sdict): # qr
 		#	print("self.qr_task%s = data['tg_task']['%s']" % (k, k))
         #
 	def __repr__(self):
-		try:
-			name = str(self.qr_name)
-		except:
-			name = str(self.qr_name.encode(errors='xmlcharrefreplace'))
-		return "<QClockRow '%s'>" % name
+		return _encode_str(u"<QClockRow '%s'>" % self.qr_name)
 
 	#def copy(self):
 	#	return QClockRow(**self._sourcedata)
@@ -182,18 +181,18 @@ class TaskGroupDefault(sdict):
 		self.__dict__ = data
 
 class ActivityPanelProject(sdict):
-	"""Dict-like class that holds data for project entitity fetched from
-	database. All keys are prefixed with `pp_` for debug purposes. This will
+	"""Dict-like class that holds data for project entities fetched from
+	database. All keys are prefixed with `pp_` for debug purposes. The prefix will
 	eventually be removed`"""
 	def __init__(self, data):
 		self.pisseskunk = data
-		self.pp_id           = data['id'] # type: int
-		self.pp_code         = data['code'] # type: str
-		self.pp_name         = data['name'] # type: str
+		self.pp_id           = data['id']     # type: int
+		self.pp_code         = data['code']   # type: str
+		self.pp_name         = data['name']   # type: str
 		self.pp_status       = data['status'] # type: str
-		self.pp_icon         = data['icon'] # type: qicons.Icon
+		self.pp_icon         = data['icon']   # type: qicons.Icon
+		self.pp_is_qshot     = data['qshot']  # type: bool
 		self.pp_project_type = data['project_type'] # type: str
-		self.pp_is_qshot     = data['qshot'] # type: bool
 
 	def __getattr__(self, key):
 		if key=='pisseskunk':
@@ -263,11 +262,10 @@ class ActivityPanelTaskGroup(sdict):
 	__getitem__ = __getattr__
 
 	def __repr__(self):
-		text = (
+		return  _encode_str(
 		    u'<ActivityPanelTaskGroup {project_code}: {category} / {label} ({number})'
 		    .format(**self._data)
 		)
-		return text
 
 class TaskGroupDefaultCategory(sdict):
 	pass
@@ -300,7 +298,7 @@ class SqlQueryString(unicode):
 						   .replace('`', '')\
 						   .split("WHERE ")[-1]\
 						   .split('GROUP BY')[0]
-		return '< ... %s>' % brarrfggghjh
+		return _encode_str(u'< ... %s>' % brarrfggghjh)
 
 
 class DayPlaceHolder(sdict):

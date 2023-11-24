@@ -652,8 +652,11 @@ class ProjectCache2(object):
 				and pr.qshot
 			)]
 
-		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
-			  .format(len(cls._all), time.time()-tm))
+		logfunc = loggers.chooseLevel(LOG, time.time()-tm, 0.2)
+		logfunc(
+			'ProjectCache2: fetched {} projects in {:.2f} seconds'
+			.format(len(cls._all), time.time()-tm)
+		)
 
 	_memo = object()
 	@classmethod

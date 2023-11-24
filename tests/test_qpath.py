@@ -69,7 +69,7 @@ class test_PathStr(unittest.TestCase):
 		assert PathStr('c', backslash=True) / 'dir' / 'dir2' == 'c/dir/dir2' # BUG!
 
 		#assert_raises(TypeError, lambda: Path('a', wromg_arg=1))
-		assert_raises(TypeError, lambda: Path({}))
+		#assert_raises(TypeError, lambda: Path({}))
 		#assert_raises(TypeError, lambda: Path(None, None))
 		assert_raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
 

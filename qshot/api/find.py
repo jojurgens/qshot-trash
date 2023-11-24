@@ -1,3 +1,41 @@
+"""
+
+
+# qshot3
+
+find('User', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]
+)
+
+find('User', {
+	'conditions': [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	],
+	'operator': 'any'
+	}
+)
+# .....................................................
+
+# qshot4
+find('User', [
+	['or', [
+		['status', 'is' 'active'],
+		['info', 'is_not', 'Service User']
+	]]]
+)
+
+
+find('User', [
+	['or', [
+		'status is active',
+		'info is_not "Service User"'
+	]]]
+)
+"""
+
 from __future__ import print_function, absolute_import
 from qshot.qsix import basestring, long, unicode
 
@@ -130,7 +168,7 @@ def _fnd(entity_type,
 		from qshot.api2.find import find2
 		return find2(**ARGS)
 
-	_loggers.maybeLog(
+	_loggers.shortenedLog(
 		_log, _loggers.DEBUG, 'FIND %s, %s, %s, %s',
 		(entity_type, magic, fancyfilters, conditions),
 	)

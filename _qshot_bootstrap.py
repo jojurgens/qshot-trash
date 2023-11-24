@@ -1,5 +1,7 @@
 from __future__ import print_function
-import os, sys, socket, time, datetime, argparse as _argparse
+import os, sys, socket, time, datetime, argparse as _argparse, logging
+import logging
+_LOG = logging.getLogger('qshot.bootstrap')
 
 __version__ = '3.13.1-beta1'
 
@@ -259,8 +261,7 @@ def global_argparse(groups='all', name='', experimental=True):
 		gr.add_argument('-postgres', action='store_true',
 						help = "Testing schmesting")
 
-		gr.add_argument('-sqlite',
-						action = 'store_true',
+		gr.add_argument('-sqlite', action='store_true',
 						help = ("Run Qshot with Sqlite. By default, this uses an "
 								"in-memory database, unless -sqlite_file is passed as well."))
 
@@ -281,17 +282,28 @@ def global_argparse(groups='all', name='', experimental=True):
 
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')
-		gr.add_argument('-log_broadcast', action = 'store_true')
-		gr.add_argument('-log_print', action = 'store_true')
-		gr.add_argument('-logwindow', action = 'store_true')
+		gr.add_argument(
+			'-log_broadcast', action='store_true', 
+			help='Emit log statements over TCP/IP'
+		)
+		gr.add_argument(
+			'-log_print', action='store_true',
+			help = 'Print log statements'
+		)
+		gr.add_argument(
+			'-log_stdout', action='store_true',
+			help = 'Redirect prints to logging'
+		)
+		gr.add_argument('-logwindow', action='store_true')
 		gr.add_argument('-loglevel',
 			            default = 'WARN',
 			            choices=['NAG2', 'NAG', 'DEBUG', 'INFO', 'WARN'])
+
 		if _IS_MAYA:
 			# Maya's `-log` flag may interfere with our log flags, so add an empty
 			# placeholder to be on the safe side.
 			# maya.exe: error: ambiguous option: -log could match -log_print, -logwindow, etc...
-			gr.add_argument('-log', action = 'store_true', help = 'Maya placeholder')
+			gr.add_argument('-log', action='store_true', help='Maya placeholder')
 
 	if groups=='all' or 'debug' in groups or 'logging' in groups:
 		gr.add_argument('-print_imports', action = 'store_true')
@@ -340,35 +352,32 @@ def simple_argparse(echo=False):
 	text = []
 	args = sys.argv[1:]
 	dct = {}
-	#if len(args)>1:
-	if echo:
-		print('python %s' % sys.argv[0])
-	if 1:
-		y = -1
-		for i in args:
-			if y > len(args)-1:
-				break
-			if y != len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
-				if echo:
-					print('   ' + args[y])
-				dct[args[y][1:]] = True
-				y += 1
-				text.append(args[y])
-			elif y==len(args)-1:
-				dct[args[y][1:]] = True
-				if echo:
-					print('   %s' % args[y])
-				text.append(args[y])
-				break
-			else:
-				key, value = args[y], args[y+1].strip()
-				dct[key[1:]] = value
-				if ' ' in value:
-					value = '"%s"' % value
-				if echo:
-					print('   %s %s' % ((key, value)))
-				text.append('%s %s' % ((key, value)))
-				y = y+2
+
+	y = -1
+	for i in args:
+		if y > len(args)-1:
+			break
+		if y != len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
+			if echo:
+				print('   ' + args[y])
+			dct[args[y][1:]] = True
+			y += 1
+			text.append(args[y])
+		elif y==len(args)-1:
+			dct[args[y][1:]] = True
+			if echo:
+				print('   %s' % args[y])
+			text.append(args[y])
+			break
+		else:
+			key, value = args[y], args[y+1].strip()
+			dct[key[1:]] = value
+			if ' ' in value:
+				value = '"%s"' % value
+			if echo:
+				print('   %s %s' % ((key, value)))
+			text.append('%s %s' % ((key, value)))
+			y = y+2
 	if echo:
 		print('python %s %s' % (sys.argv[0], ' '.join(text)))
 	return dct
@@ -437,7 +446,7 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
-	print('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
+	_LOG.info('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():
 	try:
@@ -458,7 +467,7 @@ def _evil_yaml_hack():
 				import yaml # type: ignore
 				sys.path.pop(0)
 			except Exception as err:
-				print('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
+				_LOG.error('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
 
 def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 	"""
@@ -625,7 +634,7 @@ def setup_logging(loglevel = 0,
 				  log_broadcast = False,
 				  log_print = False,
 				  logwindow = False,
-				  stdout_to_logger = False,
+				  log_stdout = None,
 				  format_template = '',
 				  **swallow
 				  ):
@@ -636,13 +645,14 @@ def setup_logging(loglevel = 0,
 	loglevel      = sysargv.get('loglevel') or loglevel
 	log_broadcast = sysargv.get('log_broadcast') or log_broadcast
 	log_print     = sysargv.get('log_print') or log_print
+	log_stdout    = sysargv.get('log_stdout') or log_stdout
 	logwindow     = sysargv.get('logwindow') or logwindow
 
 	qshot_logger = loggers.getLogger('qshot')
 	qload_logger = loggers.getLogger('qload')
 	if loglevel:
-		qshot_logger.setLevel(loglevel)
-		qload_logger.setLevel(loglevel)
+		qshot_logger.setLevel(loglevel.upper())
+		qload_logger.setLevel(loglevel.upper())
 
 	if log_broadcast:
 		loggers.addSocketHandler(qshot_logger)
@@ -654,11 +664,11 @@ def setup_logging(loglevel = 0,
 			format_template = format_template or loggers._FORMATTING_TEMPLATE,
 		)
 
-	if stdout_to_logger:
+	if log_stdout:
 		# Redirect printing to logger - this is mainly to help us locate
 		# annoying print statements that we can't find the source of
 		sys._original_sys_stdout = sys.stdout
-		sys.stdout = loggers.getLogger('qshot.PRINT')
+		sys.stdout = loggers.STDOUT_LOGGER
 
 	if logwindow:
 		# Hard coded hack - deal with this later
@@ -672,7 +682,8 @@ def setup_logging_output(name = '',
 						 attach_error_reporter = ERRORLOGGER,
 						 logdir = '',
 						 stdout = False,
-						 stderr = False
+						 stderr = False,
+						 env = False
 						 ):
 	"""
     Configure log output for a script or app - usually Qshot or QClock.
@@ -693,19 +704,13 @@ def setup_logging_output(name = '',
 	now = datetime.datetime.now()
 
 	log_format_template = (
-		log_format_template
-		or '%(levelname)7s %(asctime)s %(name)50s - `%(funcName)40s` %(lineno)4s: %(message)s'
+		log_format_template or (
+			'%(levelname)8s %(asctime)s - "%(funcName)35s" %(message)-120s - %(name)-45s - %(pathname)s:%(lineno)s'
+		)
+		#'%(levelname)7s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'
 	)
-
-	#qslog = loggers.getLogger('qshot')
-	#qslog.setLevel(loggers.DEBUG)
-
 	# Add logging handlers to write log messages to the console, and to broadcast
 	# them on the network (for use in LogWindow)
-	##if '-log_broadcast' in sys.argv:
-	##	loggers.addSocketHandler(qslog)
-	##else:
-	##	loggers.addStdoutHandler(qslog, format_template=log_format_template)
 
 	if not logdir:
 		if _qshot_bootstrap.MAC:
@@ -716,7 +721,7 @@ def setup_logging_output(name = '',
 		else:
 			logdir = os.path.join(
 				_qshot_bootstrap.PACKAGE_ROOT,
-				'logs', name, now.strftime('%Y-%m-%d_%H.%M.%S')
+				'logs', name, now.strftime('%Y-%m-%d')#_%H.%M.%S')
 			)
 	if not os.path.exists(logdir):
 		os.makedirs(logdir)
@@ -733,24 +738,26 @@ def setup_logging_output(name = '',
 		print('-'*100)
 
 	if stdout:
-		sys.stdout = open(os.path.join(logdir, logname % ('output', 'md')), 'w')
+		sys.stdout = open(os.path.join(logdir, logname % ('output', 'ts')), 'w')
 	if stderr and not attach_error_reporter:
-		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'md')), 'w')
+		sys.stderr = open(os.path.join(logdir, logname % ('errors', 'ts')), 'w')
 
 	loggers.addFileHandler(
 		logger = None,
-		logfile = os.path.join(logdir, logname % ('log', 'ts')),
+		logfile = os.path.join(logdir, logname % ('log', 'log')),
 		format_template = log_format_template
 	)
+	#loggers.addStdoutHandler(logger='qshot')
 
-	from qshot.startup import get_environment
-	env = get_environment()
-	try:
-		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-			f.write(env['text'].encode('utf-8'))
-	except:
-		with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
-			f.write('Python 2 can go fuck itself')
+	if env:
+		from qshot.startup import get_environment
+		env = get_environment()
+		try:
+			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+				f.write(env['text'].encode('utf-8'))
+		except:
+			with open(os.path.join(logdir, logname % ('env', 'md')), 'w') as f:
+				f.write('Python 2 can go fuck itself')
 
 	if not _qshot_bootstrap.MAC and attach_error_reporter:
 		# Connect to RollBar so all exceptions are automatically logged there.
@@ -777,14 +784,15 @@ def setup_test_environment(username='', sqlite=True):
 
 
 _BOOTSTRAPPED_SQL = False
-def bootstrap_sqalchemy(echo=True):
+def bootstrap_sqalchemy(echo=False):
 	def _prnt(msg):
 		if echo:
 			print('bootstrap sql: ' + msg)
+		else:
+			_LOG.debug('bootstrap sql: ' + msg)
 	global _BOOTSTRAPPED_SQL
 	if _BOOTSTRAPPED_SQL:
 		return
-	_prnt('starting...')
 
 	# First make sure we import MySQLdb/pymysql correctly
 	if sys.version_info.major==3:
@@ -902,7 +910,7 @@ class VerboseSysPath(list):
 			the sys.path list, including the action, arguments, and location.
 	"""
 	_changes = []
-	def croak(self, action, args):
+	def syspath_changed(self, action, args):
 		"""
 		Logs all changes made to ``sys.path``.
 
@@ -947,34 +955,34 @@ class VerboseSysPath(list):
 			self._changes.append(
 				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
 			)
-		print(self._changes[-1])
+		_LOG.debug(self._changes[-1])
 
 	def insert(self, *args):
-		self.croak('insert', args)
+		self.syspath_changed('insert', args)
 		return super(VerboseSysPath, self).insert(*args)
 
 	def append(self, *args):
-		self.croak('append', args)
+		self.syspath_changed('append', args)
 		return super(VerboseSysPath, self).append(*args)
 
 	def extend(self, *args):
-		self.croak('extend', args)
+		self.syspath_changed('extend', args)
 		return super(VerboseSysPath, self).extend(*args)
 
 	def pop(self, *args):
-		self.croak('pop', args)
+		self.syspath_changed('pop', args)
 		return super(VerboseSysPath, self).pop(*args)
 
 	def remove(self, *args):
-		self.croak('remove', args)
+		self.syspath_changed('remove', args)
 		return super(VerboseSysPath, self).remove(*args)
 
 	def __delitem__(self, *args):
-		self.croak('__delitem__', args)
+		self.syspath_changed('__delitem__', args)
 		return super(VerboseSysPath, self).__delitem__(*args)
 
 	def __setitem__(self, *args):
-		self.croak('__setitem__', args)
+		self.syspath_changed('__setitem__', args)
 		return super(VerboseSysPath, self).__setitem__(*args)
 
 

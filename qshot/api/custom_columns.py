@@ -362,10 +362,10 @@ def fetch(entitylist, inject=True, all_entities=False):
 	# otherwise fetch only for those in given entitylist
 	if all_entities:
 		if enttype=='Project':
-			ids = [[sch.id for sch in schemas]]
+			ids = [[int(sch.id) for sch in schemas if sch.id]] # py2 long fix
 			fancyfilters = [['schema_id', 'is', ids]]
 		else:
-			entity_ids = [x['id'] for x in entitylist]
+			entity_ids = [int(x['id']) for x in entitylist if x['id']] # py2 long fix
 			fancyfilters = [[pk, 'is_not', None]]
 	else:
 		if enttype=='Project':

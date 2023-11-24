@@ -346,6 +346,7 @@ def _patch_qt_logging():
 	# FixMe: This modifies default Qt behaviour. Do we want that in Maya etc?
 	SKIP = [
 		'*known incorrect sRGB profile*',
+		'Attempting to set * which already has a layout'
 	]
 	def installMessageHandler():
 		"""Qt logging - so that we can set breakpoints on Qt warnings"""

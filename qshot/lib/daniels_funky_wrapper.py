@@ -134,6 +134,14 @@ class DanielsFunkyWrapper(object):
 		return r
 
 
+
+
+def _dprint(msg, echo, level=logging.DEBUG):
+	if echo and '-log_stdout' not in sys.argv:
+		print(msg)
+	LOG._log(level, msg, None)
+
+
 def request(endpoint, *args, **kwargs):
 	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
@@ -161,16 +169,15 @@ def request(endpoint, *args, **kwargs):
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 
 	if params:
-		if echo:
-			print('%s\n%s' % (url, json.dumps(params, indent=4)))
-		LOG.debug('INFO: %s %s' % (url, json.dumps(params)))
+		_dprint('%s %s' % (url, json.dumps(params)), echo)
 	else:
-		if echo:
-			print('INFO: %s' % url)
-		LOG.debug('INFO: %s' % url)
+		_dprint('INFO: %s' % url, echo)
 
 	if params:
-		result = client.post(url, params)
+		try:
+			result = client.post(url, params)
+		except:
+			qshot.report_exception(logger=None)
 	else:
 		result = client.get(url)
 		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -181,12 +188,8 @@ def request(endpoint, *args, **kwargs):
 		try:
 			raise Exception(msg)
 		except:
-			report_exception()
-			print(msg)
-			for x in result['data']['traceback']:
-				print(x)
-
-			LOG.error(msg)
+			report_exception(logger=None)
+			LOG.error('SERVER ERROR: ' + '\n'.join(result['data']['traceback']))
 			return {}
 
 	if return_data and isinstance(result, dict):

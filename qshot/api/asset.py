@@ -77,8 +77,8 @@ def create_asset(code, # type: str
 	LOG.notice('Create Asset')
 	args = {k: v for k, v in locals().copy().items()}
 	args.update(args.pop('kwargs'))
-	from . import create
-	return create._create_entity('Asset', **args)
+	from .create import _create_entity
+	return _create_entity('Asset', **args)
 """
 	args = {
 		k:v for k, v in locals().copy().items()
