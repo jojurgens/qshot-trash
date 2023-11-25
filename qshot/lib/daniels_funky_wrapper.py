@@ -27,7 +27,6 @@ LOG.setLevel(logging.INFO)
 import qshot
 from qshot import report_exception
 from qshot.core import credentials
-DANIELS_FUCKING_WRAPPER = True
 
 
 TIMEOUT = 30
@@ -71,8 +70,6 @@ class DanielsFunkyWrapper(object):
 			 encode_json=True, decode_json=True):
 		if encode_json:
 			data = json.dumps(data)
-			##				  default=_json_serialize,
-			##				  sort_keys=True)
 
 			if _PY3:
 				data = data.encode('utf-8')
@@ -104,7 +101,6 @@ class DanielsFunkyWrapper(object):
 			LOG.debug('Server returned (%s): %s' % (type(incoming), incoming))
 
 			if decoder:
-				#print('Decoding payload with `%s`', decoder.__name__)
 				return decoder(incoming)
 
 			return incoming
@@ -132,8 +128,6 @@ class DanielsFunkyWrapper(object):
 			r.add_header('Content-Type', content_type)
 
 		return r
-
-
 
 
 def _dprint(msg, echo, level=logging.DEBUG):
@@ -166,6 +160,8 @@ def request(endpoint, *args, **kwargs):
 	client = DanielsFunkyWrapper()
 
 	tm = time.time()
+	if endpoint.startswith('/'):
+		endpoint = endpoint[1:]
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 
 	if params:
@@ -174,10 +170,14 @@ def request(endpoint, *args, **kwargs):
 		_dprint('INFO: %s' % url, echo)
 
 	if params:
-		try:
+		if kwargs.pop('sending_email_dont_swallow_errors_2023', False):
 			result = client.post(url, params)
-		except:
-			qshot.report_exception(logger=None)
+		else:
+			try:
+				result = client.post(url, params)
+			except Exception as err:
+				print(repr(err))
+				qshot.report_exception(logger=None)
 	else:
 		result = client.get(url)
 		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -195,6 +195,10 @@ def request(endpoint, *args, **kwargs):
 	if return_data and isinstance(result, dict):
 		return result['data'] # type: dict | list
 	else:
+		if isinstance(result, dict):
+			result['url'] = url
+			if params:
+				result['params'] = params
 		return result # type: dict | list
 _api_request = request
 

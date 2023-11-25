@@ -25,12 +25,7 @@ from qshot import Path
 from qshot.config.tasks import get_all_statuses
 from . import mail_templates as tmpl
 from ._base import resolve
-QAPI = True
-if not QAPI:
-	SMTP_SERVER = '10.1.0.1'
-	SMTP_PORT = 25
-	DOMAIN = 'qvisten.no'
-	SENDER = 'qshot@qvisten.no'
+from . import note as api_note
 
 class Email(object):
 	_users = None
@@ -73,50 +68,39 @@ class Email(object):
 		to              : To recipients (as string - eg. "A <a@xyz.com>, B <b@xyz.com>")
 		cc              : Cc recipients (same format as to)
 		bcc             : Bcc recipients (same format as to)
-		text            : Plain text body
-		html            : HTML body ('text' will be included as alternative)
-		attachments     : List of attachments - if the item is a subclass of MIMEBase
-						  this is inserted directly, otherwise it is assumed to be
-						  a filename and a MIME attachment created guessing the
-						  content-type (for detailed control of the attachment
-						  parameters create these separately)
-		sender          : Value for the 'From' header (e.g. Foo Bar <info@example.com>).
-						  If specified, 'Reply-To' header is also set to this address.
-		reply_to        : Value for the 'Reply-To' header.
-
 		"""
+		#text            : Plain text body
+		#html            : HTML body ('text' will be included as alternative)
+		#attachments     : List of attachments - if the item is a subclass of MIMEBase
+		#				  this is inserted directly, otherwise it is assumed to be
+		#				  a filename and a MIME attachment created guessing the
+		#				  content-type (for detailed control of the attachment
+		#				  parameters create these separately)
+		#sender          : Value for the 'From' header (e.g. Foo Bar <info@example.com>).
+		#				  If specified, 'Reply-To' header is also set to this address.
+		#reply_to        : Value for the 'Reply-To' header.
+
 		subject = self.subject(data)
 		body_text, body_html = self.body(data)
 
-		user = qshot.LoggedInUser.user
-
-		if QAPI:
-			mail = {
-				'to':         ', '.join(self.recipient_addresses),
-				'subject':    subject,
-				'body':       body_html,
-			}
-		else:
-			mail.update({
-				'to':         ', '.join(self.recipient_addresses),
-				'sender':     '%s/Qshot <%s>' % (user.name, SENDER),
-				'reply_to':   '%s <%s>' % (user.name, user.email),#, qshot.config.MAIL[0]),
-				'subject':    subject,
-				'text':       body_text,
-				'html':       body_html,
-			})
+		mail = {
+			'to':         ', '.join(self.recipient_addresses),
+			'subject':    subject,
+			'body':       body_html,
+		}
 		if data.get('attachments'):
-			mail['attachments'] = data['attachments']
+			print( NotImplementedError('mail attachments'))
+			#mail['attachments'] = data['attachments']
 		return mail
 
 	def send(self, callback=None, error_callback=None):
-		if qshot.DEBUGMODE:
-			result = send_mail(self.mail_data)
+		if 0 and qshot.DEBUGMODE:
+			result = send_mail(**self.mail_data)
 			if result:
 				error_callback(result)
 		else:
 			try:
-				send_mail(self.mail_data)
+				send_mail(**self.mail_data)
 			except UnicodeEncodeError:
 				error_callback(u'Failed to encode mail')
 			except Exception as err:
@@ -313,11 +297,9 @@ class ReplyMail(NoteMail):
 					 'previous_reply_id': None})
 		return data
 
-#
 def send_note_mail(note, recipients=None,  comment='',
                    callback=None, error_callback=None,
 				   qthread=False, qt_widget=None):
-	tm = time.time()
 	qthread = False
 	mail = NoteMail(note, recipients, comment=comment)
 	if qthread and qt_widget:
@@ -383,32 +365,15 @@ class _QtMailThread(object):
 '''
 
 
-def send_mail(data):
-	if QAPI:
-		# Let QApi handle this
-		return qshot._api_request('email/send', **data)
-
-	import email, smtplib
-	from email.mime.multipart import MIMEMultipart
-	from email.mime.text import MIMEText
-
-	message = MIMEMultipart()
-	message["From"] = data['sender']
-	message["To"] = data['to'] #','.join(receiver_email)
-	message["Subject"] = data['subject']
-	message["Cc"] = data.get('cc')
-
-	if data.get('attachments'):
-		attachments = _encode_attachments(data['attachments'])
-		for at in attachments:
-			message.attach(at)
-
-	message.attach(MIMEText(data['html'], "html"))
-
-	server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
-	server.ehlo()
-	res = server.sendmail(data['sender'], data['to'], message.as_string())
-	server.close()
+def send_mail(to, subject, body, **kwargs):
+	kwargs.update({
+		'to': to,
+		'subject': subject,
+		'body': body,
+		'sending_email_dont_swallow_errors_2023': True
+	})
+	url = 'email/send/qshotmail_azure' if kwargs.pop('azure', False) else 'email/send/qshotmail'
+	return qshot._api_request(url, **kwargs)
 
 def _encode_attachments(attachments):
 	from email.mime.image import MIMEImage

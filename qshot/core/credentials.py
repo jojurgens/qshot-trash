@@ -144,6 +144,7 @@ def rest_credentials(verbosity=1):
 	    name (str): QApi API name.
 	    key (str): QApi API key.
 	"""
+	# type: (bool) -> tuple[list[str], str, str]
 
 	# Get the QApi URLs, and API name and key from environment variables
 	urls = os.getenv('QAPI_URL')
@@ -154,8 +155,10 @@ def rest_credentials(verbosity=1):
 
 	# If all the required QApi credentials are specified in environment variables, use them
 	if all([urls, name, key]):
-		print('Using QApi credentials specified in environment variables'
-		      ' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY')
+		print(
+			'Using QApi credentials specified in environment variables'
+			' QAPI_URL, QAPI_API_NAME, QAPI_API_KEY'
+		)
 	elif os.path.exists(r'\\storage.qvisten.no\pipeline\pipeline\qscripts\studio\database_settings.py'):
 		# Import the credentials from the database settings file
 		foo = import_credentials()
@@ -166,12 +169,14 @@ def rest_credentials(verbosity=1):
 			urls = [os.getenv('QAPI_URL')]
 	else:
 		# Fix later - life's too short. Sorry
+		# first is default
 		urls = [
-			'https://api.qvisten.no/qapi/v1',
-			'https://api.qvisten.no/qapi-dev/v1',
-			'https://api.qvisten.no/qapi-livedev/v1', # first is default
+			'https://api.qvisten.no/qapi/v1',         # production
+			'https://api.qvisten.no/qapi-dev/v1',     # beta
+			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
 		]
 		name = 'qclock'
+		# yeah, smart, but it hardly has any privileges anyway
 		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
 
 	return urls[:], name, key
