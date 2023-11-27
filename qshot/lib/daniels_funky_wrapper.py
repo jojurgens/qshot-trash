@@ -15,9 +15,9 @@ except ImportError:
 	# Py2
 	_PY3 = False
 	from urllib2 import (
-		Request,
-		HTTPError,
-		urlopen
+	    Request,
+	    HTTPError,
+	    urlopen
 	)
 
 
@@ -41,13 +41,13 @@ def _dict_to_str(dct):
 	return text
 """
 def _json_serialize(obj):
-	if isinstance(obj, dt.datetime):
-		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
-	elif isinstance(obj, dt.date):
-		return obj.strftime('%Y-%m-%d')
-	elif isinstance(obj, qshot.Path):
-		return str(obj)
-	return obj
+    if isinstance(obj, dt.datetime):
+        return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+    elif isinstance(obj, dt.date):
+        return obj.strftime('%Y-%m-%d')
+    elif isinstance(obj, qshot.Path):
+        return str(obj)
+    return obj
 """
 
 API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
@@ -60,14 +60,14 @@ class DanielsFunkyWrapper(object):
 
 	def get(self, url, decode_json=True):
 		return self._call(
-			request=self._request_factory(url=url),
-			data=None,
-			timeout=self.timeout,
-			decoder=self._json_decoder if decode_json else None
+		    request=self._request_factory(url=url),
+		    data=None,
+		    timeout=self.timeout,
+		    decoder=self._json_decoder if decode_json else None
 		)
 
 	def post(self, url, data, content_type='application/json',
-			 encode_json=True, decode_json=True):
+	         encode_json=True, decode_json=True):
 		if encode_json:
 			data = json.dumps(data)
 
@@ -75,10 +75,10 @@ class DanielsFunkyWrapper(object):
 				data = data.encode('utf-8')
 
 		return self._call(
-			request=self._request_factory(url=url, content_type=content_type),
-			data=data,
-			timeout=self.timeout,
-			decoder=self._json_decoder if decode_json else None
+		    request=self._request_factory(url=url, content_type=content_type),
+		    data=data,
+		    timeout=self.timeout,
+		    decoder=self._json_decoder if decode_json else None
 		)
 
 	def _json_decoder(self, str_payload):
@@ -93,8 +93,8 @@ class DanielsFunkyWrapper(object):
 			response = urlopen(request, data=data, timeout=timeout)
 			if response.code > 299:
 				raise HTTPError('Non 200-series return code: {} -> {}'.format(
-					response.code,
-					response
+				    response.code,
+				    response
 				))
 
 			incoming = response.read()
@@ -206,12 +206,12 @@ _api_request = request
 if __name__=='__main__':
 	request('qclock/fleskesaldo')
 	#params = {
-	#	"what": "hours",
-	#	"task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
-	#	"taskgroup": 1774, "value": 12,
-	#	"user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
-	#	"date": "2023-05-24"
+	#    "what": "hours",
+	#    "task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
+	#    "taskgroup": 1774, "value": 12,
+	#    "user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
+	#    "date": "2023-05-24"
 	#}
-    #
+	#
 	#import pprint
 	#kuk = request('qclock/save_taskworks', params)
