@@ -3,7 +3,7 @@ from __future__ import print_function
 from __future__ import absolute_import
 import os, time, sys
 from functools import partial
-import weakref
+import pprint
 
 import qshot
 import _qshot_bootstrap
@@ -11,7 +11,7 @@ import qshot.core
 from qshot.lib import qdebug
 from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot import loggers
-from qshot import api, constants as c
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
@@ -403,6 +403,10 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			qicons.icons.database,
 		)
 
+		apiMenu = ApiVersionMenu(self)
+		apiMenu.setTitle('API')
+		self.addMenu(apiMenu)
+
 		menu.addSeparator()
 
 		experimentsMenu = QtGui.QMenu(menu)
@@ -523,7 +527,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		def showError(*x):
 			try:
-				make_wrongness()
+				make_wrongness() # type: ignore
 			except Exception as err:
 				self.appx.show_error('wrongness')
 				self.appx.show_error(err)
@@ -562,14 +566,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	def showDayuWidgets(self):
 		# Force Qt.py to use same Qt as QShot
 		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
-		import dayu_widgets
+		import dayu_widgets # type: ignore
 		os.environ.pop('QT_PREFERRED_BINDING')
 		examples_syspath = os.path.dirname(dayu_widgets.__file__)
 		if examples_syspath not in sys.path:
 			sys.path.insert(0, examples_syspath)
-		from examples import demo
+		from examples import demo # type: ignore
 		sys.path.pop(0)
-		from dayu_widgets import dayu_theme
+		from dayu_widgets import dayu_theme # type: ignore
 		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
 		dayu_theme.apply(self.demoWidget)
 		self.demoWidget.show()
@@ -580,12 +584,12 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._qtAwesome.show()
 
 	def applyDayuStyle(self):
-		from dayu_widgets import dayu_theme
+		from dayu_widgets import dayu_theme # type: ignore
 		dayu_theme.apply(self.mainWindow)
 
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
-		shot = Shot(code=[1,2,3])
+		shot = Shot(code=[1, 2, 3])
 		shot.add_to_session()
 		shot.commit(auto_reconnect=False)
 
@@ -631,6 +635,143 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				message = 'Stop doing stupid stuff',
 				raise_exception=False
 			)
+
+
+
+class ApiVersionMenu(QtGui.QMenu):
+	_api_prod = 'https://api.qvisten.no/qapi/v1'
+	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
+	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
+	_api_local= 'http://localhost/qapi/v1'
+
+	def __init__(self, parent, qclock=False):
+		super(ApiVersionMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		actions = []
+
+		if qclock:
+			actions.append(qth.makeAction(
+				self, 'Database Connection',
+				self.useDb,
+				checkable = True,
+				checked = not qshot.REST,
+				enabled = not qshot.REST,
+			))
+
+		actions.extend([
+			qth.makeAction(
+				self, 'Api Prod',
+				lambda *x: self.useapi(self._api_prod),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL in (self._api_prod, ''),
+			),
+			qth.makeAction(
+				self, 'Api Dev',
+				lambda *x: self.useapi(self._api_dev),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_dev,
+			),
+			qth.makeAction(
+				self, 'Api Live',
+				lambda *x: self.useapi(self._api_live),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_live,
+			),
+			qth.makeAction(
+				self, 'LocalHost',
+				lambda *x: self.useapi(self._api_local),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_local,
+			)
+		])
+		grp = QtGui.QActionGroup(self)
+		for ac in actions:
+			grp.addAction(ac)
+
+		self.addSeparator()
+		qth.makeAction(self, 'QApi Test', self.test)
+		self.addSeparator()
+		for WAT in ('Standard', 'Multiple Recipients', 'CC', 'BCC', 'Wrong Mail'):
+			qth.makeAction(self, 'Email Test - %s' % WAT, lambda x, vat=WAT: self.testMail(vat))
+		self.addSeparator()
+		qth.makeAction(self, 'Email Test (Azure)', lambda: self.testMail('Standard', azure=True))
+
+	def useDb(self, *x):
+		import qshot
+		qshot.REST = False
+		qshot.REST_URL = ''
+		qshot.REST_NO_SQLA = False
+		from qshot.sql import session, base
+		if not session.SESSION:
+			session.setup_session()
+			base.EntityBase._session = session.SESSION
+
+	def useapi(self, url):
+		qshot.REST = True
+		qshot.REST_URL = url
+
+	def test(self):
+		from qshot import request
+		from qshot.qt.widgets.dialogs import TextDialog2
+
+		response = request('/qclock/qshot/info', return_data=False)
+		TextDialog2(
+				qshot.get_app(self).window,
+				title = 'Daniel made such a nice little API. So sad he quit',
+				text = '<pre>%s</pre>' % pprint.pformat(response),
+				html = True
+			).exec_()
+
+	def testMail(self, what, azure=False):
+		from qshot.qt.widgets.dialogs import TextDialog2
+		import datetime
+		from qshot.api.mail import send_mail
+
+		import time
+		from qshot.lib.helpers import lorem_ipsum
+		tm = time.time()
+		now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+		defaults = {
+			'to':      qshot.LoggedInUser.data['email'],
+			'subject': "MAIL TESTBALLZ",
+			'body':     lorem_ipsum(),
+			'azure': azure,
+			'return_data': False,
+		}
+		options = {
+			'Standard': {
+				'to': 'jo@qvisten.no',
+			},
+			'Multiple Recipients': {
+				'to': 'jo@qvisten.no, jojurgens@gmail.com',
+			},
+			'CC': {
+				'to': 'jo@qvisten.no',
+				'cc': 'jojurgens@gmail.com',
+			},
+			'BCC': {
+				'to': 'jo@qvisten.no',
+				'bcc': 'jojurgens@gmail.com',
+			},
+			'Wrong Mail': {
+				'to': 'KAKE@qvisten.no,jo@qvisten.no',
+			},
+		}
+		defaults.update(options[what])
+		defaults['subject'] += ' - %s - %s' % (what, now)
+
+		response = send_mail(**defaults)
+		response['time'] = '{:1f} sec'.format(time.time()-tm)
+
+		TextDialog2(
+			qshot.get_app(self).window,
+			title='Check your InBox!',
+			text='<pre>%s</pre>' % qshot.qsix.escape(pprint.pformat(response)),
+			html=True,
+		).exec_()
+
+
 
 def iconMenu(parent=None, dir_path=":/", exec_=True):
 	#from qshot.lib.qpath import FILETYPES_IMAGE
