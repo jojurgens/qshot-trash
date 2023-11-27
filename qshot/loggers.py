@@ -4,12 +4,12 @@ from __future__ import print_function, absolute_import
 
 import os, sys, time
 import traceback
+from copy import deepcopy
 import logging
 import logging.handlers
-from logging import DEBUG, INFO, WARN, ERROR, CRITICAL
-#from logging import *
-import _qshot_bootstrap
-#import qshot
+from logging import DEBUG, INFO, WARN, ERROR, CRITICAL # type: ignore
+
+import qshot
 from qshot._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING # type: ignore
 from qshot.qsix import basestring, unicode
 
@@ -18,11 +18,16 @@ DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
 NAG2 = 4
+PRINT = logging.WARN
 
 logging.addLevelName(NAG, "NAG")
 logging.addLevelName(NAG2, "NAG2")
 logging.addLevelName(NOTICE, "NOTICE")
+logging.addLevelName(PRINT, "PRINT")
 logging.addLevelName(DEBUG2, "DEBUG2")
+
+## CRITICAL ERROR WARNING NOTICE INFO DEBUG NAG NAG2
+## re.findall(r'\b(CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG|NAG|NAG2)\b', text)
 
 if sys.version_info.major==3:
 	_levelNames = logging._nameToLevel # type: ignore
@@ -31,9 +36,9 @@ else:
 	from logging import _levelNames # type: ignore
 
 _NULLHANDLER = logging.NullHandler
-_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
-
+#_FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(filename)s:%(lineno)s - %(funcName)s - %(message)s'# (%(levelname)s)
+#_FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
+_FORMATTING_TEMPLATE = '%(message)s  //  %(funcName)s() - %(filename)s, line %(lineno)s  //  %(levelname)s,  %(asctime)s '
 
 EXTRA_LOGGERS_NAMES = {
     'prefs':    'qshot.gui.PREFS',
@@ -67,6 +72,8 @@ class QshotLogger(logging.getLoggerClass()):
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
+		if self.name=='qshot.stdout' and msg=='\n':
+			qshot.RAISE_HELL('ballz')
 		if isinstance(level, str):
 			raise TypeError('level must be int')
 		if self._print <= level:
@@ -92,16 +99,23 @@ class QshotLogger(logging.getLoggerClass()):
 			else:
 				fn, lno, func = self.findCaller()
 
+		if self.name=='qshot.stdout' and fn.endswith('pprint.py'):
+			return
+
+		if not msg.strip():
+			# If empty message, use the fucntion name
+			msg = '<%s: %s>' % (func , lno)
+
 		# ---------------------------------------------------------------------
 
-		# hack: Add name of class to function name where applicable.
-		if 'classname' in kwargs:
-			# Class name passed by caller. This is useful when caller is a classmethod, for example
-			func = '%s.%s' % (kwargs['classname'], func)
-		else:
-			locals_ = sys._getframe(2).f_locals
-			if 'self' in locals_:
-				func = '%s.%s' % (locals_['self'].__class__.__name__, func)
+		# DEPRECATEDISH: Add name of class to function name where applicable.
+		##if 'classname' in kwargs:
+		##	# Class name passed by caller. This is useful when caller is a classmethod, for example
+		##	func = '%s.%s' % (kwargs['classname'], func)
+		##else:
+		locals_ = sys._getframe(2).f_locals
+		if 'self' in locals_:
+			func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 
 		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()
@@ -210,6 +224,8 @@ class QshotLogger(logging.getLoggerClass()):
 	def flush(self):
 		pass
 	def write(self, *args):
+		if args[0]=='\n':
+			return
 		self._log(NOTICE, u' '.join(args), [])
 
 
@@ -237,29 +253,43 @@ def _getDefaultLevel():
 	return logLevel
 
 
-def getLogger(name, level=0, BOLLE=False):
+def getLogger(name, level=0, loggerClass=QshotLogger):
+	# type: (str, int, object) -> QshotLogger
 	# Some butt ugly hacking to use QShot logger
 	# on all loggers inited by this function
-	current_class = logging.Logger.manager.loggerClass
+	current_class = logging.Logger.manager.loggerClass # type: ignore
 
-	logging.Logger.manager.loggerClass = QshotLogger
+	logging.Logger.manager.loggerClass = loggerClass # type: ignore # oh just shut up, studpid type hint fucker
 	logger = logging.Logger.manager.getLogger(name) # type: QshotLogger # type checking goes bananas otherwise
 
 	# restore
-	logging.Logger.manager.loggerClass = current_class
+	logging.Logger.manager.loggerClass = current_class # type: ignore
 
 	if level:
 		logger.setLevel(level)
 	return logger # type: QshotLogger
 
-def getQshotLogger(name, level=0):
-	return getLogger(name, level) # type: QshotLogger
 
-if 'dev' in __file__:
-	log1 = logging.getLogger('PythonLoggingSucks')
-	log2 = getLogger('ThisSucksYToo')
-	assert 'QshotLogger' not in str(log1)
-	assert 'QshotLogger' in str(log2)
+class StdoutLogger(QshotLogger):
+	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
+		msg = '# ' + '# %s'.join(msg.split('\n'))
+		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()
+		# with the code from the original method, to save ourself an expensive method call.
+		# FixMe: Replace filter as well
+		if frame is not None:
+			tb = traceback.extract_stack()
+			fn, lno, func, x = tb[frame]
+		else:
+			if sys.version_info.major==3:
+				fn, lno, func, sinfo = self.findCaller()
+			else:
+				fn, lno, func = self.findCaller()
+
+		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
+		self.handle(record)
+
+STDOUT_LOGGER = getLogger('qshot.stdout', PRINT, StdoutLogger) # type: StdoutLogger # type: ignore
+
 
 # Various loggers that are disabled by default, to avoid insane amounts of
 # logging on things we usually don't need to see
@@ -270,7 +300,25 @@ LOADLOG = getLogger('qshot.gui.LOAD.load', WARN)
 for x in _EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
 
-def maybeLog(logger, level, message='', args=None):
+
+def _basjeHack(d, key='_hello'):
+	if not isinstance(d, dict):
+		return
+
+	to_pop = []
+	for k, v in d.items():
+		if k == key:
+			to_pop.append(k)
+		elif isinstance(v, dict):
+			_basjeHack(v, key)
+		elif isinstance(v, list):
+			for item in v:
+				_basjeHack(item, key)
+
+	for k in to_pop:
+		d.pop(k)
+
+def shortenedLog(logger, level, message='', args=None):
 	"""Limit length of log statements"""
 	if logger.getEffectiveLevel() <= level:
 		if args:
@@ -279,10 +327,18 @@ def maybeLog(logger, level, message='', args=None):
 				if arg in (None, ''):
 					args2.append(arg)
 				else:
+					# ABSOLUTE FILTH IN THE FACE
+					if isinstance(arg, dict) and 'conditions' in arg:
+						arg = deepcopy(arg)
+						_basjeHack(arg)
 					arg_str = unicode(arg)
+					arg_str = arg_str.replace("{'conditions': {'conditions': [{'operator': 'all', 'conditions':", '..cond: ')
 					arg_str = arg_str.replace("{'conditions': {'conditions': [{'conditions': ", '..cond: ')
-					arg_str = arg_str.replace("'operator': ", 'op:').replace("'conditions':", 'cond:')[:200]
-					args2.append(arg_str)
+					arg_str = arg_str.replace("'operator': ", 'op:').replace("'conditions':", 'cond:')
+					arg_str = arg_str.replace(', ', ',')
+					if len(arg_str)>150:
+						arg_str = arg_str[:130] + '...'
+					args2.append(arg_str.replace(', ', ',')[:60])
 			if '%' in message:
 				message = message.replace('%s', '{}').format(*args2)
 			else:
@@ -357,6 +413,7 @@ def calltime(treshold, log=None):
 	"""
 	Decorator to time a function and log the time it took. The log level is
 	selected based on how much time the call took."""
+	# FIXME: Hardly used at all and several similar functions al over the place
 	def decorator(func):
 		def wrapper(*args, **kwargs):
 			if log is None:
@@ -371,7 +428,6 @@ def calltime(treshold, log=None):
 
 			logfunc = chooseLevel(logg, tm, treshold)
 			logfunc('{}() took {:.2f} seconds'.format(func.__name__, tm))
-			#print('{}() took {:.2f} seconds'.format(func.func_name, tm))
 
 			return result
 		return wrapper
@@ -491,32 +547,25 @@ def logLevelMenu(parent):
 				getLogger(logname).setLevel(level)
 
 	return LogLevelMenu(parent)
-
-
 """
-import _qshot_bootstrap
-_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
+_loggy = getLogger('qshot.loggers', level=NAG)
 
+_loggy.critical('loggg: Something really bad happened')
+time.sleep(0.1)
+_loggy.error('loggg: Shit got sick')
+time.sleep(0.1)
+_loggy.warn('loggg: Look behind you!')
+time.sleep(0.1)
+_loggy.notice('loggg: Note this notice')
+time.sleep(0.1)
+_loggy.info('loggg: Here\'s some info for ya')
+time.sleep(0.1)
+_loggy.debug('loggg: Debug my ass')
+time.sleep(0.1)
+_loggy.nag('loggg: Naggy nanny')
+time.sleep(0.1)
+_loggy.nag('loggg: Naggety nag nag nag')
 
-if _SIMPLE_ARGS.get('logwindow'):
-	# Deal with this later
-	pyw = 'C:\qvisten_pipeline\qshot\packages\logview\__main__.pyw'
-	if os.name=="nt" and os.path.exists(pyw):
-		os.startfile(pyw)
-
-if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
-	addSocketHandler()
-
-if _SIMPLE_ARGS.get('log_print'):
-	addStdoutHandler()
-
-if _SIMPLE_ARGS.get('loglevel'):
-	QSHOT_LOGGER.level = _levelNames[_SIMPLE_ARGS['loglevel'].upper()] #py3
-else:
-	QSHOT_LOGGER.level = _getDefaultLevel()
-"""
-
-"""
 def _demo(log, prefix='', echo=True):
 	def log_stuff(log):
 		log.debug('debug message (%i)' %  DEBUG)

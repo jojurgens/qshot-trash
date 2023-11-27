@@ -8,21 +8,41 @@ sys.stdout.flush() after print statements.
 
 http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
-from __future__ import print_function
+import re
 from qshot.qsix import basestring, unicode, range2
-
+from qshot import loggers
 import sys, time
 # Aborted attempt at getting nice line colors
-"""
+
 if sys.version_info.major == 2:
-    from cgi import escape
+    from cgi import escape # type: ignore
 elif sys.version_info.major == 3:
-    from html import escape
-"""
+    from html import escape # type: ignore
+
 if __name__ == '__main__':
+	_LOG = loggers.getLogger(__name__)
+	# Aborted attempt at getting nice line colors
+	loggers.addStdoutHandler(_LOG)
+
 	if len(sys.argv) > 1:
-		print(sys.argv[1])
-		time.sleep(1)
+		print('Received args: %s' % sys.argv)
+		_LOG.setLevel(1)
+		_LOG.critical('Something really bad happened')
+		time.sleep(0.1)
+		_LOG.error('Shit got sick')
+		time.sleep(0.1)
+		_LOG.warn('WARNY WARN')
+		time.sleep(0.1)
+		_LOG.notice('Notice the note')
+		time.sleep(0.1)
+		_LOG.info('Here\'s some info fo ya')
+		time.sleep(0.1)
+		_LOG.debug('Debug my ass')
+		time.sleep(0.1)
+		_LOG.nag('Naggy Nanny')
+		time.sleep(0.1)
+		_LOG.nag2('Naggy Nag Nag')
+		time.sleep(0.5)
 		sys.exit(0)
 
 import qshot
@@ -30,6 +50,13 @@ from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
 from qshot.qt.darkscheme import applyScheme
 import qshot.qt.style as qtstyle
+
+try:
+	from pygments import highlight # type: ignore
+	from pygments.lexers import PythonTracebackLexer # type: ignore
+	from pygments.formatters import HtmlFormatter # type: ignore
+except:
+	highlight = PythonTracebackLexer = HtmlFormatter = None
 
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
@@ -70,11 +97,11 @@ class ProcessWidget(QtGui.QWidget):
 	def setCommands(self, commands):
 		# bug: Setting text when adding the commands isnt working
 		_LOG.debug('')
-		self._addLine(self.output, __file__.replace('.pyc','.py'), True)
-		self._addLine(self.output, 'Set commands:', True)
+		self.addLine(self.output, __file__.replace('.pyc','.py'), True)
+		self.addLine(self.output, 'Set commands:', True)
 		for c in commands:
-			self._addLine(self.output, ' '.join(c), True)
-		self._addLine(self.output, '<hr>', True)
+			self.addLine(self.output, ' '.join(c), True)
+		self.addLine(self.output, '<hr>')
 		self.commands = commands
 		self.count = len(self.commands)
 		self.progressBar.setMaximum(self.count)
@@ -99,12 +126,13 @@ class ProcessWidget(QtGui.QWidget):
 		# output text edit
 		self.output = QtGui.QTextEdit()
 		self.output.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.output.setFont(QtGui.QFont('courier'))
+		self.output.setFont(QtGui.QFont('Courier'))
+		self.output.setStyleSheet('font: 9pt courier')
 
 		if self._showReport:
 			self.report = QtGui.QTextEdit()
 			self.report.setWordWrapMode(QtGui.QTextOption.NoWrap)
-			self.report.setFont(QtGui.QFont('courier'))
+			self.report.setFont(QtGui.QFont('Courier'))
 
 		# progressBar
 		self.progressLabel = QtGui.QLabel()
@@ -172,10 +200,10 @@ class ProcessWidget(QtGui.QWidget):
 			command = [command]
 
 		if num > 1:
-			self._addLine(self.output, '<br><br><br><br>', True)
-		self._addLine(self.output, ('</font><font color=yellow>"%s" %s </font>'
+			self.addLine(self.output, '<br><br><br><br>', True)
+		self.addLine(self.output, ('</font><font color=pink>"%s" %s </font>'
 		                           % (self._executable, ' '.join(command))), True)
-		self._addLine(self.output, '<font color=white><br>', True)
+		self.addLine(self.output, '<font color=white><br>', True)
 
 		# ---------------------------------------------------------------------
 		# DO IT!
@@ -193,13 +221,13 @@ class ProcessWidget(QtGui.QWidget):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
-		self._addLine(self.output, text)
+		self.addLine(self.output, text)
 
 		if self._showReport and unicode(text).strip().startswith('[SCAN_VERSIONS]'):
 			lines = [x for x in unicode(text).strip().split('\n')
 			         if x.startswith('[SCAN_VERSIONS]')]
 			for line in lines:
-				self._addLine(self.report, line.strip())
+				self.addLine(self.report, line.strip())
 ##				cursor = self.report.textCursor()
 ##				cursor.movePosition(cursor.End)
 ##				cursor.insertText(line.strip().replace('[SCAN_VERSIONS]','') + '\n')
@@ -207,16 +235,107 @@ class ProcessWidget(QtGui.QWidget):
 
 		QtGui.QApplication.processEvents()
 
-	def addLine(self, text, html=False):
-		self._addLine(self.output, text, html)
+	def addLine(self, widget, text, html=None, dick_tracy=False):
+		"""
+		Adds a line of text to the given widget, processing it for special formatting.
+		Handles special cases such as tracebacks, and adds color to logging statements.
+		"""
+		text = str(text).replace('\r\n', '\n').replace('\r', '\n')
+		print(text)
+		if (
+			text not in ('Set commands:', '<hr>', '<font color=white><br>')
+			and 'process_dialog.py' not in text
+			and not text.startswith('</font><font color=yellow>"C:\Python FUCK YOU')
+		    ):
+			print('[adding line]: ' + text)
+			qshot._BREAKPOINT
+		else:
+			qshot._BREAKPOINT
 
-	def _addLine(self, widget, text, html=False):
+		if 'Reading database settings from' in text:
+			qshot._BREAKPOINT
+
+		tb_string = 'Traceback (most recent call last):\n'
+		if text.startswith(tb_string):
+			try:
+				text2 = highlight(
+			        text, PythonTracebackLexer(),
+			        HtmlFormatter(style='monokai', noclasses=True, tagsfile=None)
+			    )
+			except:
+				text2 = '<font color=pink>%s</font><br>' % text.replace('\n', '<br>')
+			cursor = widget.textCursor()
+			#cursor.movePosition(cursor.End)
+			cursor.insertHtml(text2)
+			self._doAddLine(widget, '', False)
+			self._doAddLine(widget, (
+			    u'<font color=orange><h3>'
+			    u'☠ ☠ ☠ Miserable failure - aborting...☠ ☠ ☠</h3></font>'
+			    ), True)
+			return
+		elif tb_string in text:
+			splot = text.split(tb_string)
+			self._doAddLine(widget, splot[0], html)
+			self.addLine(widget, tb_string + splot[1])
+			return
+		else:
+			splat = text.split('\n')
+			if len(splat) > 1:
+				for line in splat:
+					if line:
+						self._doAddLine(widget, line, html)
+				return
+			else:
+				self._doAddLine(widget, text, html)
+
+	def _doAddLine(self, widget, text, html):
+		##print('-'*100)
+		###text = text.strip()
+		###if text.endswith('\r\r'):
+		###	text = text[:-1]#text = text.strip()
+		##print(text)
+		##print('.'*100)
 		cursor = widget.textCursor()
 		cursor.movePosition(cursor.End)
+
 		if html:
 			cursor.insertHtml(text)
 		else:
-			cursor.insertText(str(text).replace('[SCAN_VERSIONS]',''))
+			if text.startswith('urllib3.connectionpool'):
+				return # RollBar
+			html = True
+			log_names = r'\b(CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG|NAG|NAG2)\b'
+			loggy = re.findall(log_names, text)
+			if loggy:
+				prefix = loggy[0]
+			else:
+				prefix = ''
+
+			text2 = escape(text.rstrip())
+			text2 = text2.replace('  ', '&nbsp;&nbsp;')
+			text2 = text2.replace('\n', '<br>')
+			if 'CLEAR_LOG' in text:
+					return
+
+			color_map = {
+			    'CRITICAL': 'red',
+			    'ERROR':    'fuchsia',
+			    'WARNING':  'orange',
+			    'NOTICE':   'yellow',
+			    'INFO':     'lightgreen',
+			    'DEBUG':    'lightgrey',
+			    'NAG':      'grey'
+			}
+			textColor = color_map.get(prefix, 'lightgrey')
+			text3 = text4 = text.replace(prefix+': ', '<font color=grey>%s: </font>' % prefix)
+			if '//' in text:
+				splat = text3.split(' // ')
+				text4 = '%s <font color=grey> - %s</font>' % (splat[0], ' // '.join(splat[1:]))
+
+
+			text3 = '<font color=%s>%s</font>' % (textColor, text4)
+
+			cursor.insertHtml(text3 + '<br>')
 
 		widget.ensureCursorVisible()
 
@@ -224,53 +343,6 @@ class ProcessWidget(QtGui.QWidget):
 		# not the real one so we have to set it with setTextCursor() method
 		# https://stackoverflow.com/questions/46040253/pyqt5-scroll-to-qtextedits-cursor
 		widget.setTextCursor(cursor)
-
-	# Aborted attempt at getting nice line colors
-	"""def _addLine(self, widget, text, html=False):
-		print('-'*100)
-		print(text)
-		print('.'*100)
-		cursor = widget.textCursor()
-		cursor.movePosition(cursor.End)
-		if html:
-			cursor.insertHtml(text)
-		else:
-			if text.startswith('urllib3.connectionpool'):
-				return # RollBar
-			html = True
-			prefix = text.upper().strip().split(' ')[0].strip()
-
-			text2 = escape(text.rstrip())
-			text2 = text2.replace('  ', '&nbsp;&nbsp;')
-			text2 = text2.replace('\n', '<br>')
-			text2 = text2.replace('\r', '<br>')
-			if prefix.startswith('CRITICAL'):
-				if 'CLEAR_LOG' in text:
-					return
-				text3 = '<font color=red weight=bold>%s</font>' % text2
-			elif prefix.startswith('WARN'):
-				text3 = '<font color=red>%s</font>' % text2
-			elif prefix.startswith('NOTICE'):
-				text3 = '<font color=yellow>%s</font>' % text2
-			elif prefix.startswith('INFO'):
-				text3 = '<font color=lightgreen>%s</font>' % text2
-			elif prefix.startswith('DEBUG'):
-				text3 = '<font color=lightgrey>%s</font>' % text2
-			elif prefix.startswith('NAG'):
-				text3 = '<font color=grey>%s</font>' % text2
-			else:
-				html = False
-			if html:
-				cursor.insertHtml(text3 + '<br>**')
-			else:
-				cursor.insertText(text)
-
-		widget.ensureCursorVisible()
-
-		# The QTextEdit's textCursor() method returns a COPY of its cursor,
-		# not the real one so we have to set it with setTextCursor() method
-		# https://stackoverflow.com/questions/46040253/pyqt5-scroll-to-qtextedits-cursor
-		widget.setTextCursor(cursor)"""
 
 	def commandDone(self, exitCode):
 		_LOG.debug('Command finished')
@@ -338,7 +410,7 @@ class ProcessWidget(QtGui.QWidget):
 ##
 
 def run(parent, commands, autoRun=True, autoClose=False,
-        executable=qshot._PYTHON,
+        executable=qshot._PYTHON, unbuffered=False,
         showStartButton=False, showProgressBar=False):
 	dialog = QtGui.QDialog(parent)
 	dialog.setWindowTitle('Run')
@@ -346,16 +418,22 @@ def run(parent, commands, autoRun=True, autoClose=False,
 
 	if not isinstance(commands, (list, tuple, set)):
 		commands = [commands]
-	widget = ProcessWidget(parent, commands, executable,
-	                       autoRun = False,
-	                       showStartButton = showStartButton,
-	                       showProgressBar = len(commands)>1)
+
+	if unbuffered:
+		for cmd in commands:
+			cmd.insert(0, '-u')
+
+	widget = ProcessWidget(
+		parent, commands, executable,
+		autoRun = False,
+		showStartButton = showStartButton,
+		showProgressBar = len(commands)>1
+	)
 
 	lay = QtGui.QHBoxLayout(dialog)
 	lay.addWidget(widget)
 	dialog.setLayout(lay)
 
-	dialog.show()
 	if autoClose:
 		def done():
 			widget.addLine('\nDone')
@@ -364,45 +442,32 @@ def run(parent, commands, autoRun=True, autoClose=False,
 		widget.finished.connect(done)
 
 	def failed(codes):
-		QtGui.QMessageBox.warning(widget, 'Oops',
-		                          'Finished, but errors occurred.',
-		                          QtGui.QMessageBox.Ok)
+		QtGui.QMessageBox.warning(
+			widget, 'Oops', 'Finished, but errors occurred.'
+		)
 	widget.failed.connect(failed)
+
+	dialog.show()
+
 	if autoRun:
 		widget.run()
 	return dialog, widget
 
 if __name__ == '__main__':
-	# Aborted attempt at getting nice line colors
-	"""loggers.addStdoutHandler(_LOG)
-	_LOG.setLevel(1)
-	_LOG.info(__file__)
-	_LOG.critical('CRITICAL')
-	_LOG.error('ERROR')
-	_LOG.warn('WARNY WARN')
-	_LOG.notice('NOTICE')
-	_LOG.info('INFO')
-	_LOG.debug('DEBUG')
-	_LOG.nag('NAG')
-	_LOG.nag2('NAG')"""
-
-
-	commands = [[__file__, 'hello %i' % i] for i in range2(10)]
 	qapp = QtGui.QApplication([])
-	dialog, widget = run(None, commands,
-	                     autoRun=True, autoClose=True)
+	commands = [[__file__, 'hello %i' % i] for i in range2(10)]
+	commands = [
+	    ['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'toggle', '255750'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	    #['S:\\pipeline\\qscripts\\qpurge\\qpurge-master\\qpurge', 'restore', '-deadline', '255989'],
+	]
+	dialog, widget = run(
+	    None, commands, executable=r'C:\Python37\python.exe', autoRun=True, autoClose=False, unbuffered=True
+	)
 	applyScheme(dialog)
 	sys.exit(qapp.exec_())
-	#if sys.argv[1]==
-	#executable = sys.argv[1]
-	#flags = sys.argv[2:]
-    #
-	#qapp = QtGui.QApplication([])
-	#widget = ProcessWidget(None, [flags], executable,
-	#                       autoRun = True,
-	#                       showStartButton = False,
-	#                       showProgressBar = False)
-	#applyScheme(widget)
-	#widget.resize(700,600)
-	#widget.show()
-	#sys.exit(qapp.exec_())

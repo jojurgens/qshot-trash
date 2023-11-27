@@ -7,7 +7,7 @@ SELECT
 	     TaskGroup.label,
 		 TaskGroupDefault.label ) AS "taskgroup.label",
 
-	TaskGroupDefault.number AS "taskgroup.number", /* taskwork.taskgroup.taskgroup_default.number */
+	TaskGroupDefault.number AS "taskgroup.number",
 	TaskGroup.id            AS "taskgroup.id",
 	TaskGroup.code          AS "taskgroup.code",
 	TaskGroup.code2         AS "taskgroup.code2",
@@ -63,8 +63,8 @@ SELECT
 	Task.project_id    AS "task.project_id",
 	Task.taskgroup_id  AS "task.taskgroup_id",
 
-	Task_TgDefault.id AS "task.taskgroupdefault_id", /* task.taskgroup.taskgroup_default.number */
-	Task_TgDefault.number AS "task.number", /* task.taskgroup.taskgroup_default.number */
+	Task_TgDefault.id AS "task.taskgroupdefault_id",
+	Task_TgDefault.number AS "task.number",
 
 	/* some repeats here, but cleanup later...*/
 	Task_TGroup.id       AS "task_taskgroup.id",

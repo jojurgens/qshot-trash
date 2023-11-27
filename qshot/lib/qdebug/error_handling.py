@@ -7,7 +7,6 @@ __all__ = [
 ]
 
 import sys
-import traceback
 import logging
 import six
 from . import config
@@ -25,7 +24,6 @@ else:
 	class HandledError(Exception):
 		pass
 
-_REPORTED_MESSAGES = {}
 def catch_errors(func):
 	"""
 	Decorator. Print and report an error, then keep on truckin' without raising the error.

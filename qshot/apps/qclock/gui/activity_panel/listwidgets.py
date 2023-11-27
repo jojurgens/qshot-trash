@@ -9,7 +9,6 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.qthelpers as qth
 from qshot.qt.projexui.widgets import xtreewidget
 from qshot.qt.widgets import lineEdit
-from qshot.api.project import guess_project_icon, get_project_icon
 from qshot import icons2 as qicons
 from qshot.qt import qtawesome
 
@@ -354,9 +353,18 @@ class ActivityList(ProjectList):
 			rows2.append(row)
 		return rows2
 
+	##def refreshList(self, rows):
+	##	if all([row['tgrp_project_id']==1630 for row in rows]):
+	##		self.listWidget.setDefaultItemHeight(50)
+	##	else:
+	##		self.listWidget.setDefaultItemHeight(25)
+	##	super(ActivityList, self).refreshList(rows)
+
 	def addItem(self, entry):
 		# type: (ActivityPanelTaskGroup) -> xtreewidget.XTreeWidgetItem
 		parent = self._getRootItem(entry.tgrp_listwidget_group)
+		##if entry['tgrp_project_id']==1630:
+		##	text = '' + self._displayValue(entry) + '**\nAnus'
 		text = self._displayValue(entry)
 		item = xtreewidget.XTreeWidgetItem(parent, [text])
 		item.setData(0, Qt.UserRole, entry) # used when emitting selection

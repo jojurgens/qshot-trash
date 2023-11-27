@@ -230,7 +230,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 		msg = 'STARTED QSHOT in {0:.2f} sec'.format(timing['startup'])
 
-		self._log.notice(msg); print(msg)
+		self._log.notice(msg)
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)

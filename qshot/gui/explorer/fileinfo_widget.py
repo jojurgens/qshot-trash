@@ -224,7 +224,7 @@ class FileInfoWidget(QtGui.QWidget):
 		try:
 			from qnuke.qread import nukefile
 		except:
-			sys.path.append(r'S:\pipeline\qscripts\qnuke\qnuke-1.5.2')
+			sys.path.append(r'S:\pipeline\qscripts\qnuke\qnuke-dev')
 			from qnuke.qread import nukefile
 		nf = nukefile.NukeFile(path)
 		writenodes = nf.get_writenodes()

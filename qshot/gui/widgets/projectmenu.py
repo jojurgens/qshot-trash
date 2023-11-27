@@ -295,7 +295,7 @@ class ProjectMenu(QtGui.QMenu):
 				parent.addSeparator()
 			else:
 				add_action(self, parent, prj)
-		print(
+		LOG.info(
 			"Added {} actions to menu '{}' in {:.1f} seconds"
 			.format(len(projects), parent.title(), time.time()-tm)
 		)

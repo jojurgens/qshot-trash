@@ -1,39 +1,53 @@
 from __future__ import print_function
 import six
-import os
 import qshot
-from qshot import Path, USERNAME
+from qshot import Path
 from qshot.qt import QtGui, Qt, QtCore
 import qshot.api.version as version
-from qshot.qsix import unicode
-from qshot.qsix import map2
+from qshot.qsix import unicode, reload, map2
 
-def purge(parent, action, versions):
-	ids = [v['id'] for v in versions]
-	purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
-	command = '%s %s %s' % (purgepy, action,  ' '.join(map2(str, ids)))
-	print(command)
+LOG = qshot.loggers.getLogger(__name__)
 
-	reply = QtGui.QMessageBox.critical(
-		parent, 'Death Murder Kill',
-		('Are you absolutely sure about this?\n'
-		 'The files will be REMOVED from the main server!'),
-		QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		QtGui.QMessageBox.No
+
+def purge(menu, action, versions, deadline=False, callback=None):
+	from qshot.qt import process_dialog
+	parent = qshot.get_app(menu).window
+
+	jobs = []
+	for v in versions:
+		flags = [
+			r'S:\pipeline\qscripts\qpurge\qpurge-master\qpurge',
+			action,
+		]
+		if deadline:
+			flags.append('-deadline')
+		flags.append(str(v['id']))
+		jobs.append(flags)
+
+	reload(process_dialog)
+	process_dialog.run(
+		parent = parent,
+		executable = r'C:\Python27\python.exe' if deadline else r'C:\Python37\python.exe',
+		commands = jobs
 	)
 
-	if reply==QtGui.QMessageBox.Yes:
-		os.system('start '+command)
+	menu.signal_command.emit(
+		'save_multiple_jan2017', {
+			'column': 'status',
+			'entities': qshot._entity_hash(versions),
+			'hello': 738356,
+			'value': 'purging' if action=='purge' else 'restoring'
+		}
+	)
 
-	if USERNAME == 'jo.jurgens':
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
 
 def load_related_versions(page, versions): # spagheti hack
+	LOG.debug('')
 	shot_ids =  [x['shot_id'] for x in versions]
-	page.setCustomSearch('shot_id:%s' % ','.join(map2(str,shot_ids)))
+	page.setCustomSearch('shot_id:%s' % ','.join(map2(str, shot_ids)))
 
 def open_assdir_hack(widget, versions):
+	LOG.debug('')
 	missing = []
 	for v in versions:
 		from qshot.filesys import PROJECTPATHS_NEEDFIX
@@ -57,9 +71,9 @@ def open_assdir_hack(widget, versions):
 			missing.append(asspath)
 
 	if missing:
-		QtGui.QMessageBox.information(widget, 'AssPath',
-	                                  'Could not find\n' + '\n'.join(missing),
-	                                  QtGui.QMessageBox.Ok)
+		QtGui.QMessageBox.information(
+			widget, 'AssPath', 'Could not find\n' + '\n'.join(missing)
+		)
 
 
 def rv_compare(menu, what):
@@ -76,9 +90,11 @@ def rv_compare(menu, what):
 		path2 = vp.extract_path(versions[1], check_exists=True, movie=True)
 
 	import subprocess
-	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
-               '"%s" "%s" -wipe') % (path1, path2)
-	print(command)
+	command = (
+		r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
+		'"%s" "%s" -wipe'
+	) % (path1, path2)
+	LOG.info(command)
 	subprocess.Popen(command)
 
 
@@ -88,36 +104,40 @@ class DuplicateVersionDialog(QtGui.QDialog):
 		lay = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
 
-		self.label = QtGui.QLabel('Enter the database id for the shot you want '
-	                              'to link this version to', self)
+		self.label = QtGui.QLabel(
+			'Enter the database id for the shot you want '
+			'to link this version to', self
+		)
 		self.idBox = QtGui.QSpinBox(self)
 		self.idBox.setMaximum(999999)
 		lay.addWidget(self.label)
 		lay.addWidget(self.idBox)
 
 		self.buttonBox = QtGui.QDialogButtonBox(self)
-		#self.buttonBox.setOrientation(Qt.Vertical)
-		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel)
+		self.buttonBox.setStandardButtons(
+			QtGui.QDialogButtonBox.Ok |  QtGui.QDialogButtonBox.Cancel
+		)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 		lay.addWidget(self.buttonBox)
 
 	def accept(self):
+		LOG.debug('Duplicate versions')
 		shotID = self.idBox.value()
 		if shotID in (None, -1, 0):
-			QtGui.QMessageBox.critical(self, 'Buuuaaargggh',
-		                               'Enter the database id, you bozo',
-		                               QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(
+				self, 'Buuuaaargggh', 'Enter the database id')
 		else:
 			try:
 				if not self.parent().selectedEntities():
-					QtGui.QMessageBox.critical(self, 'Seriously...', 'Select a version first',
-							                   QtGui.QMessageBox.Ok)
+					QtGui.QMessageBox.critical(
+						self, 'Seriously...', 'Select a version first')
 					return
 				version.duplicate_version(self.parent().selectedEntities()[0], shotID)
 			except Exception as err:
-				QtGui.QMessageBox.critical(self, err.__class__.__name__,
-				                           unicode(err), QtGui.QMessageBox.Ok)
+				QtGui.QMessageBox.critical(
+					self, err.__class__.__name__, unicode(err)
+				)
 				six.reraise(*sys.exc_info())
 
 			super(DuplicateVersionDialog, self).accept()

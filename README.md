@@ -1,10 +1,27 @@
 qshot
 =====
 
+## 3.13.1
+Now includes new and improved bugs for more spectacular crashes.
+
+* Version purge/restore commands
+* Logging:
+  - Better logging output
+  - repr methods, type hints, cleaning, fixes, helpers, stdout logger
+  - Optionally log extended error from report_exception()
+* QClock
+  - get additional user data (payment_type); cleaning cached user list
+  - taskgroups: Cheap hack for freelancers vs employees
+* Open folder fixes
+* Funky colors in ProcessWidget
+* Start QPath 2 
+  * Cleanup Qpath options 
+  * Clean Qpath backslash args & options 
+  * Maybe rename to Qpath, qpath or something
+* Don't scan crazy amount of version folders when right clicking lots'a versions
 
 
 ## 3.13.0
-Now includes new and improved bugs for more spectacular crashes.
 
 **Create Projects**:
 Completely redesigned GUI for creating and editing projects, including:

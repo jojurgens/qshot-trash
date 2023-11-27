@@ -87,7 +87,7 @@ def import_credentials(verbosity=1):
 	# Import database settings from default qmenu credentials file on Mac OS
 	elif sys.platform == "darwin":
 		qmenudir = os.getenv("HOME") + '/Library/Application Support/qvisten/qmenu'
-		
+
 		if verbosity:
 			print('Using api/db login details from default qmenu credentials file')
 			print('qmenu folder:', qmenudir)
@@ -113,12 +113,12 @@ def import_credentials(verbosity=1):
 					database_settings = import_file('database_settings', maybe_this)
 					if 'DATABASE_SETTINGS' in dir(database_settings):
 						if verbosity:
-							print('Reading database settings from %s' % maybe_this)
+							LOG.info('Reading database settings from %s' % maybe_this)
 						break
-				except Exception as err:					
+				except Exception as err:
 					if verbosity:
 						print(repr(err))
-						print('ERROR: Failed to import database settings from' + maybe_this)
+						LOG.error('Failed to import database settings from' + maybe_this)
 					LOG.critical(repr(err))
 
 	# If no database settings are found, display an error message
