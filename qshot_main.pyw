@@ -5,10 +5,9 @@ if sys.version_info.major==3:
 	print('Py3 disabled!')
 	sys.exit(1)
 
-if 'dev' in __file__.lower():
-	if '-log_stdout' not in sys.argv:
-		sys.argv = list(sys.argv)
-		sys.argv.append('-log_stdout')
+if '-log_stdout' not in sys.argv:
+	sys.argv = list(sys.argv)
+	sys.argv.append('-log_stdout')
 
 #sys._DONT_REROUTE_STDOUT = True
 sys.FORCE_ERRORLOGGER = True

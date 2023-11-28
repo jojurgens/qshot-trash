@@ -6,6 +6,8 @@ import qshot.config
 import qshot
 from qshot import icons2 as qicons
 
+import _qshot_bootstrap
+from qshot import Path
 from qshot.qt import QtGui as qtg, QtCore as qtc, QtWidgets as qtw, Qt # type: ignore # just an experiment
 from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
@@ -39,10 +41,18 @@ class Header(qtw.QWidget):
 		self.ui.logoButton.customContextMenuRequested.connect(self.showDebugMenu)
 		self.debugMenu = ApiVersionMenu(self, qclock=True)
 
-		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
+		self.ui.logButton.setIcon(qicons.icons.log.QIcon)
+		self.ui.logButton.setEnabled(_qshot_bootstrap._LOGFILE != '')
+		self.ui.logButton.clicked.connect(
+		    lambda *x: Path(_qshot_bootstrap._LOGFILE).selectfile()
+		)
+
 		import webbrowser
+		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		self.ui.helpButton.clicked.connect(
-		    lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
+		    lambda *x: webbrowser.open_new_tab(
+				'https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'
+			))
 
 		self.ui.userCombo._setupLoginButton()
 		if qshot.USERNAME in qshot.config.SUPERUSERS:
