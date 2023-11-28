@@ -180,6 +180,13 @@ class ConfigMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(
+		    self, 'Show Log File',
+		    lambda *x: Path(_qshot_bootstrap._LOGFILE).selectfile(),
+			qicons.icons.log,
+			enabled = _qshot_bootstrap._LOGFILE != ''
+		)
+
+		qth.makeAction(
 		    self, 'About QShot',
 		    lambda *x: self.show_about_qshot.emit(),
 		    qicons.film.clapper_blue,
@@ -240,6 +247,8 @@ class ConfigMenu(QtGui.QMenu):
 		f = writer.save(append_date=True)
 		f.selectfile()
 		self.setCursor(Qt.ArrowCursor)
+
+
 
 
 _TIPS = qshot.gui.tooltips.DebugMenuTips
