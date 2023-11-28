@@ -33,6 +33,8 @@ from . import view_header
 from . config import LOGLEVELS
 from . import view_plugins
 
+if qshot.TYPE_CHECKING:
+	from . import model as qgrid_model
 
 # ==============================================================================
 

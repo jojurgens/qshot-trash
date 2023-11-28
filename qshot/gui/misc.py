@@ -724,8 +724,9 @@ class ApiVersionMenu(QtGui.QMenu):
 		from qshot.lib.helpers import lorem_ipsum
 		tm = time.time()
 		now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+		current_user_mail = qshot.LoggedInUser.data['email']
 		defaults = {
-			'to':      qshot.LoggedInUser.data['email'],
+			'to':      current_user_mail,
 			'subject': "MAIL TEST",
 			'body':     "Ålen Børre og ørreten Åsmund drakk så mye øl fra en bøtte at de måtte bæsje",
 			'azure': azure,
@@ -733,21 +734,21 @@ class ApiVersionMenu(QtGui.QMenu):
 		}
 		options = {
 			'Standard': {
-				'to': 'jo@qvisten.no',
+				#'to': 'jo@qvisten.no',
 			},
 			'Multiple Recipients': {
-				'to': 'jo@qvisten.no, jojurgens@gmail.com',
+				'to': 'jojurgens@gmail.com',
 			},
 			'CC': {
-				'to': 'jo@qvisten.no',
+				'to': current_user_mail,
 				'cc': 'jojurgens@gmail.com',
 			},
 			'BCC': {
-				'to': 'jo@qvisten.no',
+				'to': current_user_mail,
 				'bcc': 'jojurgens@gmail.com',
 			},
 			'Wrong Mail': {
-				'to': 'KAKE@qvisten.no,jo@qvisten.no',
+				'to': 'SikleFar@qvisten.no,jo@qvisten.no',
 			},
 		}
 		defaults.update(options[what])

@@ -49,20 +49,15 @@ def copy_emails(parent, entities):
 	print(mails)
 
 def retire_pooter(parent, entities, callback=None):
-	from qshot.api import find, resolve_entities
-	computers = resolve_entities('Computer', entities)
-
 	if QtGui.QMessageBox.question(
 		parent,
 		'Bye bye puter',
 		'Sure you wanna?',
 		QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
-		) == QtGui.QMessageBox.No:
-		return
+		) == QtGui.QMessageBox.Yes:
+		from qshot.api.retire import retire
+		retire('Computer', entities)
 
-	for puter in computers:
-		puter.retired = True
-	puter.commit()
 	if callback:
 		callback()
 

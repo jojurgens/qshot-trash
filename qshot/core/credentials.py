@@ -179,6 +179,12 @@ def rest_credentials(verbosity=1):
 		# yeah, smart, but it hardly has any privileges anyway
 		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
 
+	if 'beta' in __file__:
+		urls = [
+			'https://api.qvisten.no/qapi-dev/v1',     # beta
+			'https://api.qvisten.no/qapi/v1',         # production
+			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
+		]
 	return urls[:], name, key
 
 if __name__=='__main__':
