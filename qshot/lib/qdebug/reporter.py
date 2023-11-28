@@ -302,6 +302,7 @@ def report_exception(
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
 	exc_info = exc_info or sys.exc_info()
+	args = {k: v for k, v in locals().copy().items() if k!='project'}
 	if logger:
 		import traceback
 		message = u'%s ...\n%s' % (
@@ -315,7 +316,6 @@ def report_exception(
 		if print_:
 			_no_rollbar_fallback(exc_info or sys.exc_info())
 	else:
-		args = {k: v for k, v in locals().copy().items() if k!='project'}
 		return Reporter(project).report_exception(**args)
 
 
