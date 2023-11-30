@@ -31,6 +31,7 @@ tasks:
 from __future__ import print_function
 
 from qshot.lib.dicts import sdict, odict
+##from qshot.qt import qtawesome
 _ = sdict
 from qshot.config.tasks import step_status_config_2017 as conf2017
 from qshot.config.tasks.projects import odd as conf_odd
@@ -50,6 +51,7 @@ from qshot.config.tasks.projects import kajsakavat as conf_kajsakavat
 from qshot.config.tasks.projects import bukkene as conf_bukkene
 from qshot.config.tasks.projects import pusling as conf_pusling
 from qshot.config.tasks.projects import spermageddon as conf_spermageddon
+from qshot.config.tasks.projects import sabeltann2 as conf_sabeltann2
 from qshot.config.tasks.projects import test_project as conf_test_project
 from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
 from qshot.config.tasks.projects import old_stuff as old_stuff
@@ -57,19 +59,42 @@ from qshot.config.tasks.projects import old_stuff as old_stuff
 # ------------------------------------------------------------------------------
 STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
-    playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
-                      'layout','block','anim','anim2d','sim','light','render',CLEAN,
-                      'denoise', VFX,'comp','geotrack','plate','mocap',
-                      'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
-                      'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
-                      'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
-					   'crowdsim'],
+    playable_steps = [
+		'animatic', 'animatic1', 'animatic2', 'animatic3', 'animatic2d',
+		'layout','block','anim','anim2d','sim','light','render',CLEAN,
+		'denoise', VFX,'comp','geotrack','plate','mocap',
+		'shoot', 'clean','slap', 'offline', 'color2d', 'anim2d' ,
+		'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
+		'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey',
+		 'crowdsim', 'animcache', 'slaprender'
+	],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
         knerten4 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
         knerten5 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
     ),
+
+	step_gui_names = {
+		# gui display names used in asset/shot/seq columns and task filters box
+		'animcache': 'Cache',
+		'assembly': 'Assmbl',
+		'crowdsim': 'Crowd',
+		'assetsim': 'AssetSim',
+	},
+	shotlist_hidden_steps = {
+		# shot steps that we'll hide in shotlist
+		'default': (
+			'cache_previz', 'resize', 'denoise', 'offline', 'slap', 'xsheet',
+			'convert', 'editorial'
+			),
+		'knutsen': ('block',),
+		'knerten': ('shoot', 'layout'),
+		'kardemommeby': ('animatic', 'cache_previz', 'previz', 'plate'),
+		'sabeltann': ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview'),
+		'sabeltann2': ('cache_anim', 'animcache', 'slaprender', 'preview'),
+	},
+
     page = _(
         default = 'Shot',
     ),
@@ -116,6 +141,7 @@ STEP_STATUS_CONFIG = _(
                             'light','render',CLEAN,  VFX,'comp'),
                 Slate = ('shoot', 'denoise', 'roto', 'cleanup'),
                 Shot     = ('editorial',
+                            'assembly',
                             'edit',
                             'animatic',
                             'animatic1', 'animatic2', 'animatic3',
@@ -126,10 +152,10 @@ STEP_STATUS_CONFIG = _(
                             'block',
                             'bgsketch', 'projection',
                             'anim',
-                            'anim', 'cache_anim', 'water',
+                            'cache_anim', 'animcache', 'water', 'slaprender',
                             'prep', 'prodlight',
                             #'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
-                            'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim',
+                            'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim', 'crowdsim',
                             'vfx', VFX,
 
                             # light/render/comp
@@ -140,6 +166,7 @@ STEP_STATUS_CONFIG = _(
                 Element  = ('design', 'production', 'make_nice')
             )
         ),
+
         # DEFAULT TASKS
         default = _(
             status = _STATUS_DEFAULT,
@@ -171,31 +198,32 @@ STEP_STATUS_CONFIG = _(
                 Asset = ('model','rig'))
         ),
 
-        solan  = old_stuff.TASKS_SOLAN1,
-        solan2 = old_stuff.TASKS_SOLAN2,
-        solan3 = old_stuff.TASKS_SOLAN3,
-        hakkebakke = old_stuff.TASKS_HAKKEBAKKE,
-        knutsen = old_stuff.TASKS_KNUTSEN,
-        odd       = conf_odd.ODD_PIPELINE_STEPS,
-        knerten4  = conf_k4.K4_PIPELINE_STEPS,
-        knerten5  = conf_k4.K4_PIPELINE_STEPS,
-        elias     = conf_elias.ELIAS_PIPELINE_STEPS,
-        kutoppen  = conf_kutoppen.PIPELINE_STEPS,
-        sabeltann = conf_sabeltann.PIPELINE_STEPS,
-		kardemommeby = conf_kardemommeby.PIPELINE_STEPS,
-		heltsuper = conf_heltsuper.PIPELINE_STEPS,
-		aukrustdoku = conf_aukrust_doku.PIPELINE_STEPS,
-        reven     = conf_reven.PIPELINE_STEPS,
-        knutsen2  = conf_knutsen2.PIPELINE_STEPS,
-        kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
-        kutoppen3 = conf_kutoppen3.PIPELINE_STEPS,
-        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
-        olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
+        solan              = old_stuff.TASKS_SOLAN1,
+        solan2             = old_stuff.TASKS_SOLAN2,
+        solan3             = old_stuff.TASKS_SOLAN3,
+        hakkebakke         = old_stuff.TASKS_HAKKEBAKKE,
+        knutsen            = old_stuff.TASKS_KNUTSEN,
+        odd                = conf_odd.ODD_PIPELINE_STEPS,
+        knerten4           = conf_k4.K4_PIPELINE_STEPS,
+        knerten5           = conf_k4.K4_PIPELINE_STEPS,
+        elias              = conf_elias.ELIAS_PIPELINE_STEPS,
+        kutoppen           = conf_kutoppen.PIPELINE_STEPS,
+        sabeltann          = conf_sabeltann.PIPELINE_STEPS,
+		kardemommeby       = conf_kardemommeby.PIPELINE_STEPS,
+		heltsuper          = conf_heltsuper.PIPELINE_STEPS,
+		aukrustdoku        = conf_aukrust_doku.PIPELINE_STEPS,
+        reven              = conf_reven.PIPELINE_STEPS,
+        knutsen2           = conf_knutsen2.PIPELINE_STEPS,
+        kutoppen2          = conf_kutoppen2.PIPELINE_STEPS,
+        kutoppen3          = conf_kutoppen3.PIPELINE_STEPS,
+        olsenbanden_2016   = conf_olsen.PIPELINE_STEPS,
+        olsenbanden_2017   = conf_olsen.PIPELINE_STEPS,
         qshot_test_project = conf_test_project.PIPELINE_STEPS,
-        kajsakavat = conf_kajsakavat.PIPELINE_STEPS,
-        pusling = conf_pusling.PIPELINE_STEPS,
-        spermageddon = conf_spermageddon.PIPELINE_STEPS,
-        bukkene = conf_bukkene.PIPELINE_STEPS,
+        kajsakavat         = conf_kajsakavat.PIPELINE_STEPS,
+        pusling            = conf_pusling.PIPELINE_STEPS,
+        spermageddon       = conf_spermageddon.PIPELINE_STEPS,
+        sabeltann2         = conf_sabeltann2.PIPELINE_STEPS,
+        bukkene            = conf_bukkene.PIPELINE_STEPS,
     ) # end tasks
 )
 
@@ -309,6 +337,7 @@ Note: Step/status icons are kind of a mess: there are far too many ways to get t
 def get_step_icon(step):
 	"""There is a similarly named function in qshot.icons.getStepIcon()"""
 	import qshot.icons2 as qicons2
+##	from qshot.qt import qtawesome
 	icons = {
 	    'xsheet':   qicons2.qshot.xsheet,
 
@@ -330,12 +359,14 @@ def get_step_icon(step):
 	    'assfx':  qicons2.tasks.fx_12,
 	    'assetsim': qicons2.tasks.fx_12,
 	    'vfx':    qicons2.tasks.fx_12,
-	    'slap':   qicons2.qshot.slap_grey,
+	    'slap':   qicons2.qshot.slap,
+##	    'slaprender':qtawesome.icon('ei.asl'), #qicons2.qshot.slap, hmmm...
 	    'comp':   qicons2.tasks.comp_12,
 	    'cleanup':qicons2.tasks.cleanup_12,
 	    'clean':  qicons2.tasks.cleanup_12,
 	    'water':  qicons2.qshot.water,
 	    'cache_anim': qicons2.filetypes.document_12,
+	    'animcache': qicons2.filetypes.document_12,
 
 	    'cache_previz': qicons2.filetypes.document_12,
 	    'hairsim': qicons2.qshot.fur,
@@ -365,7 +396,6 @@ def get_step_icon(step):
 	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
 	    'drape':    qicons2.qshot.cloth,
-	    'setdress': qicons2.shotgun.Home,
 	    'setdress': qicons2.shotgun.Home,
 
 	    # solan2
