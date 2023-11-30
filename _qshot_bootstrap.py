@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
-__version__ = '3.13.2-beta1b'
+__version__ = '3.13.2-beta2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -653,6 +653,8 @@ def setup_logging(loglevel = 0,
 	if log_stdout:
 		# Redirect printing to logger - this is mainly to help us locate
 		# annoying print statements that we can't find the source of
+		if hasattr(sys, '_original_sys_stdout'):
+			raise RuntimeError('sys.sytdout has already been replaced with STDOUT_LOGGER')
 		sys._original_sys_stdout = sys.stdout
 		sys.stdout = loggers.STDOUT_LOGGER
 

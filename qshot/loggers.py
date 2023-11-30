@@ -271,6 +271,9 @@ def getLogger(name, level=0, loggerClass=QshotLogger):
 
 
 class StdoutLogger(QshotLogger):
+	def __init__(self, *args, **kwargs):
+		super(StdoutLogger, self).__init__(*args, **kwargs)
+
 	def _log(self, level, msg, args, exc_info=None, extra=None, frame=None, **kwargs):
 		msg = '# ' + '# %s'.join(msg.split('\n'))
 		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()

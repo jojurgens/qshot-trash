@@ -12,6 +12,7 @@ from __future__ import print_function
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
 # extract: apir.retire
+# extract: shotfolder menus
 
 import os, sys, time
 import warnings

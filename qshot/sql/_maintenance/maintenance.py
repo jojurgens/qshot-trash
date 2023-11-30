@@ -637,6 +637,18 @@ def version_set_shotseqname(projectname, events=False):
 
 
 def find_dupe_tasks(app=None, project_ids=None):
+	ignore = (
+		312874,312877,312931,312922,312843,312923,312941,313550,312873,312878,312932,312858,312879,312924,312945,312845,312876,312925,312948,312846,312942,312860,312926,312946,312847,312927,312947,312848,312943,312944,
+		312872,312883,312824,312816,312821,312815, # kajsa
+		312934,312910,312853, # lystig
+		314370,314352, # dykkervideo
+
+	)
+
+##	['sabeltann2/hatFemaleB_model/None']
+##	['spermageddon/q015.0_s003.0_cache_anim/None']
+
+
 	if project_ids is None:
 		projects_query, projects, project_ids = _project_tasks_query('')
 
@@ -652,8 +664,8 @@ def find_dupe_tasks(app=None, project_ids=None):
 			  % (len(all_tasks), project['code'], time.time() - tm))
 		tasks = {}
 		for t in all_tasks:
-			##if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
-			##	continue
+			if t.id in ignore:
+				continue
 			tg = all_taskgroup.get(t.taskgroup_id)
 			if tg and tg.qshot_type.lower() not in ('sequence', 'asset'):
 				continue

@@ -85,7 +85,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		    self,
 			parent,
 		    labelText = '',
-		    comboValues = None,
+		    comboValues = None, # type: list[dict]
 		    labelWidth = LABEL_WIDTH,
 		    comboWidth = 135,
 		    comboViewWidth = 200,

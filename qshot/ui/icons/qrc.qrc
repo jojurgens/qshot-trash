@@ -30,10 +30,10 @@
     <file alias="database_add">qload/database_add.png</file>
     <file alias="qpublish">qload/qpublish16.png</file>
     <file alias="save_grey">qload/save_grey.png</file>
-  </qresource>  
+  </qresource>
   <qresource prefix="actions">
-    <file>  attach.png</file>  
-  </qresource>  
+    <file alias="attach">misc/attach.png</file>
+  </qresource>
   <qresource prefix="status_shotgun">
     <file alias="apr">status_shotgun/icon_apr.png</file>
     <file alias="cmpt">status_shotgun/icon_cmpt.png</file>
@@ -47,14 +47,14 @@
     <file alias="rej">status_shotgun/icon_rej.png</file>
   </qresource>
   <qresource prefix="status_render">
-    <file alias="cloud_pend">status_render/cloud_pend.png</file>
-    <file alias="cloud_run">status_render/cloud_run.png</file>
+    <file>status_render/cloud_pend.png</file>
+    <file>status_render/cloud_run.png</file>
   </qresource>
   <qresource prefix="status_editorial">
+    <file alias="conform">status_editorial/conform.png</file>
     <file alias="audio_error">status_editorial/audio_error.png</file>
     <file alias="audio_fx">status_editorial/audio_fx.png</file>
     <file alias="audio_skip">status_editorial/audio_skip.png</file>
-    <file alias="conform">status_editorial/conform.png</file>
     <file alias="conform_error">status_editorial/conform_error.png</file>
     <file alias="conform_error_fixed">status_editorial/conform_error_fixed.png</file>
     <file alias="edit_error">status_editorial/edit_error.png</file>
@@ -74,6 +74,7 @@
     <file alias="todo">todo.png</file>
   </qresource>
   <qresource prefix="step">
+    <file alias="slap">step/slap.png</file>
     <file alias="anim">step/anim_12.png</file>
     <file alias="animatic">step/cut.png</file>
     <file alias="animatic1">step/cut.png</file>
@@ -82,6 +83,7 @@
     <file alias="assfx">step/fx_12.png</file>
     <file alias="block">step/block_12.png</file>
     <file alias="cache_anim">step/document_12.png</file>
+    <file alias="animcache">step/document_12.png</file>
     <file alias="clean">step/cleanup_12.png</file>
     <file alias="cleanup">step/cleanup_12.png</file>
     <file alias="cloth">step/cloth.png</file>

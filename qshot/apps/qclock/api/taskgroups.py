@@ -182,12 +182,12 @@ def _stupid_ammefri_hack(user, taskgroups):
 		(1676, u'8 Godkjent permisjon m/l\xf8nn'),
 		(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
 		(1674, u'6 Godkjent avspasering (hele dager)'),
-		##(1679, u'11 Off Work (freelancer)'),
-		##(1672, u'4 Ferie (Permanent employees only)'),
+		#(1679, u'11 Off Work (freelancer)'),
+		(1672, u'4 Ferie (Permanent employees only)'),
 		(1677, u'9 Ammefri'),
 		(1670, u'2 Egen sykdom (sykemelding)'),
 		(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		(1673, u'5 Ferie (Freelancers)'),
+		#(1673, u'5 Ferie (Freelancers)'),
 		(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
 		(1671, u'3 Sykt barn')
 	]
