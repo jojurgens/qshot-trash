@@ -181,7 +181,7 @@ class ProcessWidget(QtGui.QWidget):
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
 		print(command)
-		_LOG.debug(command)
+		_LOG.debug(' '.join(command) if isinstance(command, (list, tuple)) else command)
 		if not self._running:
 			_LOG.debug('Set self._running=True')
 			self._running = True

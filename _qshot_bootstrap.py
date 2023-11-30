@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
-__version__ = '3.13.1c'
+__version__ = '3.13.1c2'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
