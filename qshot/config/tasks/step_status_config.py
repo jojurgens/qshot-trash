@@ -77,22 +77,39 @@ STEP_STATUS_CONFIG = _(
 
 	step_gui_names = {
 		# gui display names used in asset/shot/seq columns and task filters box
+		'cache_anim': 'Cache',
 		'animcache': 'Cache',
 		'assembly': 'Assmbl',
 		'crowdsim': 'Crowd',
 		'assetsim': 'AssetSim',
+		'slaprender': 'Slap',
 	},
-	shotlist_hidden_steps = {
+	shotlist_steps_hidden={
 		# shot steps that we'll hide in shotlist
-		'default': (
+		'default':      (
 			'cache_previz', 'resize', 'denoise', 'offline', 'slap', 'xsheet',
 			'convert', 'editorial'
-			),
-		'knutsen': ('block',),
-		'knerten': ('shoot', 'layout'),
+		),
+		'knutsen':      ('block',),
+		'knerten':      ('shoot', 'layout'),
 		'kardemommeby': ('animatic', 'cache_previz', 'previz', 'plate'),
-		'sabeltann': ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview'),
-		'sabeltann2': ('cache_anim', 'animcache', 'slaprender', 'preview'),
+		'sabeltann':    ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview'),
+		'spermageddon': ('animatic',),
+		'bukkene':      ('animatic',),
+		# 'sabeltann2': ('cache_anim', 'animcache', 'slaprender', 'preview'),
+	},
+	shotlist_steps_minimal_width={
+		# shot steps that we'll hide in shotlist
+		'default': ('cache_anim', 'animcache', 'slaprender', 'preview'),
+	},
+
+	taskfilter_steps_hidden={
+		'solan':        ('animatic', 'resize', 'denoise'),
+		'sabeltann':    ('animatic', 'editorial'),
+		'knerten5':     ('animatic', 'editorial', 'slap'),
+		'knerten':      ('animatic', 'shoot', 'layout'),
+		'spermageddon': ('animatic',),
+		'spermageddon': ('animatic',)
 	},
 
     page = _(

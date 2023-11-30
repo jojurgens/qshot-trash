@@ -81,40 +81,39 @@ class TaskFilters(QtGui.QWidget):
 	def buildBox(self):
 		self._log.nag('')
 		tm = time.time()
-		for step in self.steps:
-			if self.project['code']=='solan2' \
-			   and step in ('animatic','resize','denoise'): # dbconfig
-				continue
-			if (self.project['code']=='sabeltann'
-			    and step in ('animatic', 'editorial')):
-				continue # dbconfig
-			if (self.project['code']=='knerten5'
-			    and step in ('animatic', 'editorial', 'slap')):
-				continue # dbconfig
-			if self.project['code']=='elias' and step == ('animatic'):
-				continue # dbconfig
-			if 'knerten' in self.project['code'] and step in ('animatic','shoot','layout'):
-				continue # dbconfig
+		hide_columns  =  config_tasks.STEP_STATUS_CONFIG.shotlist_steps_hidden
 
-			row = TaskFilterRow(self, 'Shot', step, self.project['code'], users = [],
+		for step in self.steps:
+			if (
+				step in hide_columns['default']
+				or step in hide_columns.get(self.project['code'], [])
+				):
+				continue
+
+			row = TaskFilterRow(
+				self, 'Shot', step, self.project['code'], users = [],
 			                    parentName = self.objectName(),
-		                        useBoringCombo = self.useBoringCombo)
+				useBoringCombo = self.useBoringCombo
+			)
 			self.mainLayout.addWidget(row)
 			self.rows[step] = row
 
 			row.taskFilterRowChanged.connect(lambda *x: self._emitChanged())
 
-		tm, msg = qshot._timing._timing_message('build_taskfilters',
-		                                        self.objectName(), 'build rows', tm)
+		tm, msg = qshot._timing._timing_message(
+			'build_taskfilters', self.objectName(), 'build rows', tm
+		)
 		self._log.info(msg)
 
 		# add match options - all/any, is/is_not
 		self._MatchOptions = _MatchOptions(self)
 		self.mainLayout.addWidget(self._MatchOptions)
-		self._MatchOptions.signal_matchOptionsChanged.connect(lambda *x: self._emitChanged())
+		self._MatchOptions.signal_matchOptionsChanged.connect(
+			lambda *x: self._emitChanged()
+		)
 
 		if qshot.DEV2022 and qshot.debug.sidebarBoxes_saveRestoreButtons:
-			import sidebar_widgets as sbwidgets
+			from . import sidebar_widgets as sbwidgets
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 
@@ -266,21 +265,27 @@ class TaskFilterRow(QtGui.QWidget):
 		# step icon
 		self.icon = QtGui.QLabel(self)
 		self.icon.setFixedSize(16, 14)
-
-		img = config_tasks.get_step_icon(self.step).getQPixmap()
+		##img = config_tasks.get_step_icon(self.step).getQPixmap()
 		self.icon.setPixmap(self.step.icon.QPixmap)
 		layout.addWidget(self.icon)
 
 		# step label
-		self.label = comborow.SecretClickLabel(self, parentName=objectName)
-		if hasattr(self.step, 'shortname'):
-			self.label.setText('%s  '% self.step.shortname)
+		override_name =  step_status_config.STEP_STATUS_CONFIG.step_gui_names
+		if self.step.code in override_name:
+			labelText = '%s  ' % override_name[self.step.code]
+		elif hasattr(self.step, 'shortname'):
+			labelText = '%s  '% self.step.shortname
 		else:
-			self.label.setText('%s  '% self.step.name)
+			labelText = '%s  '% self.step.name
 
-		self.label.setFixedSize(48, 15)
-		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
-		layout.addWidget(self.label)
+		self.label = sidebar_comborow.SecretClickLabel(
+			self,
+			parentName = objectName,
+			text = labelText,
+			fixedSize = (48, 15),
+			alignment = Qt.AlignRight|Qt.AlignBottom,
+			parentLayout = layout
+		)
 
 		# task assignee combo
 		self.artist_combo = self._buildArtistCombo(self.step)
