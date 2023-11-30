@@ -14,14 +14,14 @@ LABEL_WIDTH = 65 # move to config
 from qshot import loggers
 LOG = loggers.getLogger('SIDEBAR.combo_row')
 NEW_COMBO = False # need more work on this
-# He wrote in a comment, 4 years ago... 
+# He wrote in a comment, 4 years ago...
 
 
-class SecretClickLabel(QtGui.QLabel):
-	"""Label with mouseover. Not in use"""
+class SecretClickLabel(qtw2.Label):
+	"""Label with mouseover. Custom functionality isnt actually used, I think"""
 	checkStateChanged = QtCore.pyqtSignal(bool)
-	def __init__(self, parent, parentName):
-		super(SecretClickLabel, self).__init__(parent)
+	def __init__(self, parent, parentName, **kwargs):
+		super(SecretClickLabel, self).__init__(parent, **kwargs)
 		self.setMouseTracking(True)
 		self.checkState = False
 		qshot.qt.setStrictObjectName(self, parentName+'/clickLabel')
@@ -81,21 +81,23 @@ class OperatorButton(qtw.PushButton):
 class ClearableComboWidget(QtGui.QWidget):
 	currentIndexChanged = QtCore.Signal(int)
 
-	def __init__(self, parent,
-	             labelText = '',
-	             comboValues=None,
-	             labelWidth = LABEL_WIDTH,
-	             comboWidth = 135,
-	             comboViewWidth = 200,
-	             showClearButton=True,
-	             showOperatorButton=True,
-	             firstEmpty = True,
-	             operator = None,
-	             checkableCombo = False,
-	             editableCombo = False,
-	             parentName = '',
-	             code = '',
-				 ):
+	def __init__(
+		    self,
+			parent,
+		    labelText = '',
+		    comboValues = None,
+		    labelWidth = LABEL_WIDTH,
+		    comboWidth = 135,
+		    comboViewWidth = 200,
+		    showClearButton=True,
+		    showOperatorButton=True,
+		    firstEmpty = True,
+		    operator = None,
+		    checkableCombo = False,
+		    editableCombo = False,
+		    parentName = '',
+		    code = '',
+		):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().copy().items():
 			if k!='self':
@@ -138,28 +140,33 @@ class ClearableComboWidget(QtGui.QWidget):
 
 		# BUG @934820: Several args implemented but dont work properly yet
 		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
-		self.clearButton = \
-		    qtw.PushButton(self,
-		                   text = 'x' if showClearButton else '',
-		                   clicked = lambda x: self.clearSelection() if showClearButton else None,
-		                   enabled = showClearButton,
-		                   parentLayout = layout,
-		                   objectName = '%s-ComboClearButton' % objectName,
-		                   flat = True,
-		                   fixedSize = (15, 20),
-		                   noFocus=True,
-						   visible=False)
+		self.clearButton = qtw.PushButton(
+		    self,
+		    text = 'x' if showClearButton else '',
+		    clicked = lambda x: self.clearSelection() if showClearButton else None,
+		    enabled = showClearButton,
+		    parentLayout = layout,
+		    objectName = '%s-ComboClearButton' % objectName,
+		    flat = True,
+		    fixedSize = (15, 20),
+		    noFocus = True,
+		    visible = False,
+		)
 
 		# operator button (is / is_not)
-		self.operatorButton = OperatorButton(self,
-		                                     clicked = lambda x: self.setOperator(x) if showOperatorButton else None,
-		                                     flat = True,
-		                                     enabled = showOperatorButton,
-		                                     fixedSize = (15, 20),
-		                                     parentLayout = layout,
-		                                     objectName='%s-OperatorButton' % objectName,
-		                                     checkable = True)
-		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
+		self.operatorButton = OperatorButton(
+		    self,
+		    clicked = lambda x: self.setOperator(x) if showOperatorButton else None,
+		    flat = True,
+		    enabled = showOperatorButton,
+		    fixedSize = (15, 20),
+		    parentLayout = layout,
+		    objectName = '%s-OperatorButton' % objectName,
+		    checkable = True,
+		)
+		self.operatorButton.setStyleSheet(
+		    'QPushButton:checked{background-color:transparent}'
+		)
 
 
 	def __repr__(self):
@@ -174,7 +181,6 @@ class ClearableComboWidget(QtGui.QWidget):
 		self.combo.addItems(comboValues2)
 
 	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
-		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
 			# Build a funky checkable QComboBox
@@ -191,7 +197,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		else:
 			# Build a regular QComboBox
 			self.combo = combo = QtGui.QComboBox(self)
-			self.combo.setEditable(self._editableCombo) # doesn't work?
+			combo.setEditable(self._editableCombo) # doesn't work?
 			combo.setFocusPolicy(Qt.NoFocus)
 			##combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 			if comboValues:
@@ -244,13 +250,13 @@ class ClearableComboWidget(QtGui.QWidget):
 					value = value.get('name', value['code'])
 				# new style asset combo - 2.5.3: setComboValue bugfix
 				qth.setComboValue(self.combo, value,
-					              blockSignals,
-					              addMissing = False)
+				                  blockSignals,
+				                  addMissing = False)
 			else:
 				# Set combo to None - we'll just assume first item is empty
 				qth.setComboValue(self.combo, 0,
-					              blockSignals,
-					              addMissing = False)
+				                  blockSignals,
+				                  addMissing = False)
 
 		if setClearButton and blockSignals:
 			self.setClearButtonVisibility()

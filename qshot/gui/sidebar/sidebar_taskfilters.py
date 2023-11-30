@@ -9,9 +9,10 @@ from qshot import loggers
 import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets as qswidgets
-import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
-import qshot.gui.widgets.statusCombo as statusCombo
-import qshot.gui.sidebar.sidebar_comborow as comborow
+from qshot.qt.widgets import checkBoxCombo
+from qshot.gui.widgets import statusCombo
+from  qshot.gui.sidebar import sidebar_comborow
+from qshot.config.tasks import step_status_config
 from qshot.qsix import basestring
 
 class UsersPerStepThread(NoCrashThread):
@@ -23,9 +24,9 @@ class UsersPerStepThread(NoCrashThread):
 		self.project_id = project_id
 
 	def run(self):
-		users = api.requests.get_user_task_count_by_step(self.entity_type,
-		                                                 self.project_id,
-		                                                 scoped_session=True)
+		users = api.requests.get_user_task_count_by_step(
+		    self.entity_type, self.project_id, scoped_session=True
+		)
 		self.gotit.emit(users)
 
 class TaskFilters(QtGui.QWidget):
@@ -59,15 +60,16 @@ class TaskFilters(QtGui.QWidget):
 		self.rows = {}
 
 		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.mainLayout.setContentsMargins(0,5,0,5) # ltrb
-		self.setContentsMargins(0,9,0,9) # ltrb
+		self.mainLayout.setContentsMargins(0, 5, 0, 5) # ltrb
+		self.setContentsMargins(0, 9, 0, 9) # ltrb
 
 		if not lazy:
 			self.buildBox()
 
 		if not os.getenv('QSHOT_SQLITE'):
-			self._userQueryThread = UsersPerStepThread(self, self.entity_type,
-				                                       self.project['id'])
+			self._userQueryThread = UsersPerStepThread(
+			    self, self.entity_type, self.project['id']
+			)
 			self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
 			self._userQueryThread.startOrRun()
 
@@ -85,15 +87,15 @@ class TaskFilters(QtGui.QWidget):
 
 		for step in self.steps:
 			if (
-				step in hide_columns['default']
-				or step in hide_columns.get(self.project['code'], [])
-				):
+			    step in hide_columns['default']
+			    or step in hide_columns.get(self.project['code'], [])
+			    ):
 				continue
 
 			row = TaskFilterRow(
-				self, 'Shot', step, self.project['code'], users = [],
-			                    parentName = self.objectName(),
-				useBoringCombo = self.useBoringCombo
+			    self, 'Shot', step, self.project['code'], users = [],
+			    parentName = self.objectName(),
+			    useBoringCombo = self.useBoringCombo
 			)
 			self.mainLayout.addWidget(row)
 			self.rows[step] = row
@@ -101,7 +103,7 @@ class TaskFilters(QtGui.QWidget):
 			row.taskFilterRowChanged.connect(lambda *x: self._emitChanged())
 
 		tm, msg = qshot._timing._timing_message(
-			'build_taskfilters', self.objectName(), 'build rows', tm
+		    'build_taskfilters', self.objectName(), 'build rows', tm
 		)
 		self._log.info(msg)
 
@@ -109,7 +111,7 @@ class TaskFilters(QtGui.QWidget):
 		self._MatchOptions = _MatchOptions(self)
 		self.mainLayout.addWidget(self._MatchOptions)
 		self._MatchOptions.signal_matchOptionsChanged.connect(
-			lambda *x: self._emitChanged()
+		    lambda *x: self._emitChanged()
 		)
 
 		if qshot.DEV2022 and qshot.debug.sidebarBoxes_saveRestoreButtons:
@@ -135,14 +137,14 @@ class TaskFilters(QtGui.QWidget):
 		self.taskFiltersChanged.emit()
 	def getCondition(self, caller='?', newStyle=False):
 		self._log.nag('Get task condition - called from %s' % caller)
-		values = []
+
 		operator = ['any','all'][self._MatchOptions.rb_groupOperator_all.isChecked()]
 		clause_operator = 'is'
 
 		guishit = {
-	        'group_operator': operator,
-	        'clauses': []
-	    }
+		    'group_operator': operator,
+		    'clauses': []
+		}
 
 		conditions = []
 		for step, row in self.rows.items():
@@ -150,11 +152,13 @@ class TaskFilters(QtGui.QWidget):
 			ass = row.artist_combo._comboSelectedData()
 			status = row.status_combo.getCheckedData(key='code')
 			status_operator = [clause_operator, 'is_not'][row.is_not is True]
-			guishit['clauses'].append({'step': str(step),
-			                           'user': ass,
-			                           'status': status,
-			                           'operator': status_operator,
-			                           'enabled': True})
+			guishit['clauses'].append({
+			    'step': str(step),
+			    'user': ass,
+			    'status': status,
+			    'operator': status_operator,
+			    'enabled': True
+			})
 			if ass:
 				condition.append(['task_assignees', 'is', [ass]])
 			if status:
@@ -162,22 +166,27 @@ class TaskFilters(QtGui.QWidget):
 
 			if condition:
 				condition.extend([
-			        ['step',       'is', step],
-			        ['project_id', 'is', self.project['id']],
-			        ['link_type',  'is', self.entity_type]])
+				    ['step',       'is', step],
+				    ['project_id', 'is', self.project['id']],
+				    ['link_type',  'is', self.entity_type]
+				])
 				conditions.append({
-			        'operator': 'and',
-			        'conditions': condition})
+				    'operator': 'and',
+				    'conditions': condition})
 
 		result = {}
 		if conditions:
-			self._log.debug('Task condition %s' % str(condition).replace(' ','').replace('operator','o').replace('conditions', 'c'))
+			self._log.debug(
+			    'Task condition %s'
+			    % str(condition).replace(' ','').replace('operator','o').replace('conditions', 'c')
+			)
 			# operator is OR, since we're looking for entities whose tasks
 			# have value A or B or C etc
 			result = {
 			    'join_path': 'tasks.Task',
-		        'operator': operator,
-		        'conditions': conditions}
+			    'operator': operator,
+			    'conditions': conditions
+			}
 		if newStyle:
 			result['gui'] = guishit
 		return result
@@ -199,17 +208,23 @@ class TaskFilters(QtGui.QWidget):
 		else:
 			self._appPrefsPassToBox = settings
 
-		if 'clause_operator' in settings and hasattr(self._MatchOptions, 'setClauseOperator'):
+		if (
+		    'clause_operator' in settings
+		    and hasattr(self._MatchOptions, 'setClauseOperator')
+		    ):
 			self._MatchOptions.setClauseOperator(settings['clause_operator'])
+
 		if 'group_operator' in settings:
 			self._MatchOptions.setGroupOperator(settings['group_operator'])
 		if 'clauses' in settings:
 			for clause in settings['clauses']:
 				widget = self.rows.get(clause['step'])
 				if widget:
-					widget.setValues(status = clause.get('status'),
-						             artist = clause.get('user'),
-						             operator = clause['operator'])
+					widget.setValues(
+					    status = clause.get('status'),
+					    artist = clause.get('user'),
+					    operator = clause['operator']
+					)
 	def _hackSaveJustThisBox(self):
 		self._appPrefsPassToBox = self.getBoxSettings()
 
@@ -230,16 +245,28 @@ class _ClearButton(QtGui.QPushButton):
 		self._log.nag2('')
 		self.setStyleSheet('')
 
+if qshot.TYPE_CHECKING:
+	import qshot.config.tasks.step
 
 class TaskFilterRow(QtGui.QWidget):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskFilterRow')
 	taskFilterRowChanged = QtCore.pyqtSignal() # decrepating
 
-	def __init__(self, parent, entity_type, step, projectname, users,
-	             useBoringCombo=False, lazy=False, parentName=''):
+	def __init__(
+	        self,
+	        parent,      # type: QtGui.QWidget
+	        entity_type, # type: str
+	        step,        # type: qshot.config.tasks.step.Step
+	        projectname, # type: str
+	        users,       # type: list[dict]
+	        useBoringCombo=False,
+	        lazy=False,
+	        parentName='',
+	        ):
 		super(TaskFilterRow, self).__init__(parent)
 		self._log.nag('')
-		self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 		self.entity_type = entity_type
 		self.step = step
 		self.projectname = projectname
@@ -279,12 +306,12 @@ class TaskFilterRow(QtGui.QWidget):
 			labelText = '%s  '% self.step.name
 
 		self.label = sidebar_comborow.SecretClickLabel(
-			self,
-			parentName = objectName,
-			text = labelText,
-			fixedSize = (48, 15),
-			alignment = Qt.AlignRight|Qt.AlignBottom,
-			parentLayout = layout
+		    self,
+		    parentName = objectName,
+		    text = labelText,
+		    fixedSize = (48, 15),
+		    alignment = Qt.AlignRight|Qt.AlignBottom,
+		    parentLayout = layout
 		)
 
 		# task assignee combo
@@ -297,12 +324,12 @@ class TaskFilterRow(QtGui.QWidget):
 		layout.addWidget(self.status_combo)
 
 		# clear button
-		self.clearButton = comborow.SearchShatButt(self)
+		self.clearButton = sidebar_comborow.SearchShatButt(self)
 		self.clearButton.hide()
 		self.clearButton.clicked.connect(self.clearSelection)
 
 		# operator button ( is / is_not )
-		self.operatorButton = comborow.OperatorButton(self)
+		self.operatorButton = sidebar_comborow.OperatorButton(self)
 		self.operatorButton.setCheckable(True)
 		self.operatorButton.clicked.connect(self.setOperator)
 		self.operatorButton.setStyleSheet('QPushButton:checked{background-color:transparent}')
@@ -314,8 +341,8 @@ class TaskFilterRow(QtGui.QWidget):
 
 		if not self.useBoringCombo:
 			self.status_combo.finishedEditing.connect(
-			    lambda thing: self._on_something_selected('user', thing))
-
+			    lambda thing: self._on_something_selected('user', thing)
+			)
 		self.taskFilterRowChanged.connect(self.setClearButtonVisibility)
 
 	def enterEvent(self, event):
@@ -331,8 +358,9 @@ class TaskFilterRow(QtGui.QWidget):
 	def clearSelection(self, *x):
 		self._log.debug('')
 		self.artist_combo._comboSetValue('')
-		self.status_combo._setCheckboxComboValues([], blockSignals=True, hidePopup=None)
-
+		self.status_combo._setCheckboxComboValues(
+		    [], blockSignals=True, hidePopup=None
+		)
 		self.clearButton.hide()
 		self._emitRowChanged()
 
@@ -383,7 +411,6 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	def _buildArtistCombo(self, step):
-		users = self.users
 		combo = qswidgets.EntityCombo3(self, key='id', displayKey='shortname')
 
 		combo.setDisabled(True)
@@ -393,14 +420,14 @@ class TaskFilterRow(QtGui.QWidget):
 
 		combo.comboSelectionChanged.connect(self._emitRowChanged)
 		combo.comboSelectionChanged.connect(
-	        lambda data: self._on_something_selected('artist', data))
+		    lambda data: self._on_something_selected('artist', data))
 		return combo
 
 	def _on_something_selected(self, what, thing):
 		self._log.debug('')
 		try:
 			self.signal_something_changed2.emit(what, self.step, thing)
-		except Exception as err:
+		except:
 			print('Missing signal: TaskFilterRow.signal_something_changed2')
 
 	def _emitRowChanged(self): # decrepating, this has no args
@@ -408,7 +435,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.taskFilterRowChanged.emit()
 
 
-class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
+class TaskStatusCombo(statusCombo.IconCheckBoxCombo):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.TaskStatusCombo')
 
 	def __init__(self, parent, projectname, step):
@@ -421,9 +448,12 @@ class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		if step not in ('xsheet', 'editorial', 'convert'): # dbconfig
 			i = 0
 			shortcuts = [{'code': x, 'name':x} for x in self.statusGroupNames]
-			shortcuts = checkBoxCombo.makeComboEntries(shortcuts,
-			                                           icon = qicons2.arrow.thin_right_8,
-			                                           checkable=False, heyBobby='2-osk')
+			shortcuts = checkBoxCombo.makeComboEntries(
+			    shortcuts,
+			    icon = qicons2.arrow.thin_right_8,
+			    checkable = False,
+			    heyBobby = '2-osk'
+			)
 			for i, shrt in enumerate(shortcuts):
 				statuses.insert(i, shrt)
 				i+= 1
@@ -447,7 +477,9 @@ class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 			super(TaskStatusCombo, self).onClicked(index, caller)
 
 	def _setCheckedFromShortCuts(self, what, operator, selectStatuses):
-		logmsg = "_setCheckedFromShortCuts('%s', '%s', <%i statuses>" % (what, operator, len(selectStatuses))
+		logmsg = "_setCheckedFromShortCuts('%s', '%s', <%i statuses>" % (
+		    what, operator, len(selectStatuses)
+		)
 		self._log.info(logmsg)
 
 		for it in self.children:
@@ -457,20 +489,24 @@ class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 					# This is the shortcut user just clicked
 					self._log.debug("Set '%s' shortcut item to checked" % itemText)
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif (itemText not in self.statusGroupNames
-					   and ((operator =='in' and itemText in selectStatuses)\
-					        or (operator =='not_in' and itemText not in selectStatuses))):
+				elif (
+					itemText not in self.statusGroupNames
+					and (
+						(operator =='in' and itemText in selectStatuses)
+						or (operator =='not_in' and itemText not in selectStatuses)
+						)
+					):
 					self._log.nag("Set '%s' item to checked" % itemText)
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				else:
 					self._log.nag2("Set '%s' item to unchecked" % itemText)
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 
-		self._setCheckboxComboValues(self.getCheckedItems(),
-		                             blockSignals=False, setCheckState=False)
-	##def _setCheckboxComboValues(self, items, blockSignals, hidePopup=False, setCheckState=True):
-	##	super(TaskStatusCombo, self)._setCheckboxComboValues(items, blockSignals, hidePopup, setCheckState)
-	##	self.lineEdit().showText = len(items)==1
+		self._setCheckboxComboValues(
+		    self.getCheckedItems(),
+		    blockSignals=False,
+		    setCheckState=False
+		)
 
 	def getCheckedItems(self):
 		items = super(TaskStatusCombo, self).getCheckedItems()
@@ -499,27 +535,38 @@ class _MatchOptions(QtGui.QWidget):
 		self.rb_groupOperator_any = QtGui.QRadioButton(self)
 
 		self.horizontalLayout_2.addWidget(self.rb_groupOperator_any)
-		self.horizontalLayout_2.addItem(QtGui.QSpacerItem(1, 1,
-			        QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
+		self.horizontalLayout_2.addItem(
+			QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
+		)
 
 		self.rb_groupOperator_all.setText("All")
-		self.rb_groupOperator_all.setStatusTip('Find items matching ALL of the selected statuses')
-		self.rb_groupOperator_all.setToolTip(("Find items matching ALL of the selected statuses. "
-		                                      "For example, if you search for items with Anim <i>On Hold</i> "
-		                                      "and Light <i>In Progress</i>, you will only get those "
-		                                      "where both tasks have the selected statuses."))
+		self.rb_groupOperator_all.setStatusTip(
+		    'Find items matching ALL of the selected statuses'
+		)
+		self.rb_groupOperator_all.setToolTip(
+		    "Find items matching ALL of the selected statuses. "
+		    "For example, if you search for items with Anim <i>On Hold</i> "
+		    "and Light <i>In Progress</i>, you will only get those "
+		    "where both tasks have the selected statuses."
+		)
 
 
 		self.rb_groupOperator_any.setText("Any")
-		self.rb_groupOperator_any.setStatusTip('Find items matching ANY of the selected statuses')
-		self.rb_groupOperator_any.setToolTip(("Find items matching ANY of the selected statuses. "
-		                                      "For example, if you search for items with Anim <i>On Hold</i> "
-		                                      "and Light <i>In Progress</i>, you will get all items where "
-		                                      "Anim is <i>On Hold</i>, as well as those where Light is "
-		                                      "<i>In Progress</i>, regardless of what the other task's status is"))
+		self.rb_groupOperator_any.setStatusTip(
+		    'Find items matching ANY of the selected statuses'
+		)
+		self.rb_groupOperator_any.setToolTip(
+		    "Find items matching ANY of the selected statuses. "
+		    "For example, if you search for items with Anim <i>On Hold</i> "
+		    "and Light <i>In Progress</i>, you will get all items where "
+		    "Anim is <i>On Hold</i>, as well as those where Light is "
+		    "<i>In Progress</i>, regardless of what the other task's status is"
+		)
 
-		self.rb_groupOperator_all.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
-		self.rb_groupOperator_any.clicked.connect(lambda *x: self.signal_matchOptionsChanged.emit())
+		self.rb_groupOperator_all.clicked.connect(
+		    lambda *x: self.signal_matchOptionsChanged.emit())
+		self.rb_groupOperator_any.clicked.connect(
+		    lambda *x: self.signal_matchOptionsChanged.emit())
 
 	def groupOperator(self):
 		return ['any','all'][self.rb_groupOperator_all.isChecked()]
@@ -535,13 +582,13 @@ class _MatchOptions(QtGui.QWidget):
 def _demo():
 	from qshot.qt.launch import launch
 	launch(
-		TaskFilters,
-		entity_type='Shot',
-		steps=None,
-		project={'code': 'kardemommeby', 'id': 1008},
-		useBoringCombo=True,
-		objectName='gagaga',
-		appPrefsPassToBox={}
+	    TaskFilters,
+	    entity_type='Shot',
+	    steps=None,
+	    project={'code': 'kardemommeby', 'id': 1008},
+	    useBoringCombo=True,
+	    objectName='gagaga',
+	    appPrefsPassToBox={}
 	)
 
 if __name__ == '__main__':
