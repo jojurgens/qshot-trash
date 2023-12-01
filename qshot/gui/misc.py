@@ -648,7 +648,9 @@ class ApiVersionMenu(QtGui.QMenu):
 	def __init__(self, parent, qclock=False):
 		super(ApiVersionMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
+		self._addActions(qclock)
 
+	def _addActions(self, qclock):
 		actions = []
 
 		if qclock:

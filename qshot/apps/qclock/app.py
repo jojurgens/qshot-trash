@@ -112,6 +112,7 @@ class QClock(app_core.App):
 		# Compatibility hacks
 		self.app_id = self._id
 		self.preferences2018 = None
+		self._disable_flex_hours_thread = False
 		self.global_config = qshot.sdict(
 			app_id=self._id, preferences2018=None, savedQsettings={'qgrid': {}}
 		)
@@ -377,6 +378,13 @@ class QClock(app_core.App):
 			assert isinstance(args[0], dict)
 			assert not kwargs
 			kwargs = args[0]
+
+		if action=='disable_flex_hours_thread':
+			self._disable_flex_hours_thread = kwargs['state']
+			return
+		if action=='sentRequest' and self._disable_flex_hours_thread:
+			self._log.warning('Cancel %s' % kwargs['operation'])
+			return
 
 		if action in (
 			const.POPUP_COMMENT_CHANGED,

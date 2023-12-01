@@ -18,6 +18,22 @@ from . import header_ui
 if qshot.TYPE_CHECKING:
 	from .. import app
 
+class DebugMenu(ApiVersionMenu):
+	def _addActions(self, qclock):
+		qth.makeAction(
+			self, 'Disable Flexi Hours (try not to crash, please)',
+			self.disableFlexHours,
+			#qicons.icons.bug,
+			checkable = True
+		)
+		self.addSeparator()
+		super(DebugMenu, self)._addActions(qclock)
+
+	def disableFlexHours(self, state):
+		app = qshot.get_app(self) # type: app.QClock
+		app.message_from_child('disable_flex_hours_thread', {'state': state})
+
+
 class Header(qtw.QWidget):
 	submitClicked = qtc.Signal()
 	reloadClicked = qtc.Signal()
@@ -39,7 +55,7 @@ class Header(qtw.QWidget):
 		# add DebugMenu as context menu om logoButton
 		self.ui.logoButton.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.ui.logoButton.customContextMenuRequested.connect(self.showDebugMenu)
-		self.debugMenu = ApiVersionMenu(self, qclock=True)
+		self.debugMenu = DebugMenu(self, qclock=True)
 
 		self.ui.logButton.setIcon(qicons.icons.log.QIcon)
 		self.ui.logButton.setEnabled(_qshot_bootstrap._LOGFILE != '')
