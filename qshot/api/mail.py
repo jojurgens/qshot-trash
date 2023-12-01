@@ -416,7 +416,7 @@ def send_mail(to, subject, body, **kwargs):
         'to':          to,
         'subject':     subject,
         'body':        body,
-        'sender_name': 'Qshot',
+        'sender':     'Qshot <qshot@qvisten.no>',
         'sending_email_dont_swallow_errors_2023': True
     })
 	url = (
