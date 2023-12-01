@@ -1,6 +1,13 @@
 qshot
 =====
 
+## 3.13.2
+  * Switching to relay mail in QApi 
+  * Easier switch QApi server; switching menu
+  * Don't allow retiring tasks that have taskworks connected
+  * Override step names in gui; hide some steps
+  * Added Sabeltann2 task step config; animcache & slaprender steps
+  
 ## 3.13.1
 Now includes new and improved bugs for more spectacular crashes.
 

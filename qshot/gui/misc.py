@@ -1,9 +1,8 @@
-from __future__ import print_function
+# -*- coding: utf-8-*-
 
-from __future__ import absolute_import
 import os, time, sys
 from functools import partial
-import weakref
+import pprint
 
 import qshot
 import _qshot_bootstrap
@@ -11,7 +10,7 @@ import qshot.core
 from qshot.lib import qdebug
 from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot import loggers
-from qshot import api, constants as c
+from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets
 import qshot.icons2 as qicons
@@ -54,7 +53,6 @@ class ConfigMenu(QtGui.QMenu):
 		if not self._app_id:
 			return
 		qsettings = QtCore.QSettings(*self._app_id)
-
 		settings = {
 			'projectname': qsettings.value('projectname'),
 			'page': qsettings.value('page'),
@@ -94,11 +92,6 @@ class ConfigMenu(QtGui.QMenu):
 			    noBool=True,
 			)
 		history.addSeparator()
-
-		##for prj in PROJECTS: # dbconfig
-		##		qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-		##			           partial(acrun.show_history, 'eventlog', prj),
-		##			           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
@@ -318,7 +311,6 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		)
 		menu.addSeparator()
 
-
 		qth.makeAction(
 			menu, 'Run Page Tests',
 			lambda: self.signal_debugMenuCommand.emit('runPageTests', {}),
@@ -411,6 +403,10 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 			lambda x: show_database_connections(self.mainWindow),
 			qicons.icons.database,
 		)
+
+		apiMenu = ApiVersionMenu(self)
+		apiMenu.setTitle('API')
+		self.addMenu(apiMenu)
 
 		menu.addSeparator()
 
@@ -532,7 +528,7 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 
 		def showError(*x):
 			try:
-				make_wrongness()
+				make_wrongness() # type: ignore
 			except Exception as err:
 				self.appx.show_error('wrongness')
 				self.appx.show_error(err)
@@ -571,14 +567,14 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 	def showDayuWidgets(self):
 		# Force Qt.py to use same Qt as QShot
 		os.environ['QT_PREFERRED_BINDING'] = qshot.qt.QT_VERSION
-		import dayu_widgets
+		import dayu_widgets # type: ignore
 		os.environ.pop('QT_PREFERRED_BINDING')
 		examples_syspath = os.path.dirname(dayu_widgets.__file__)
 		if examples_syspath not in sys.path:
 			sys.path.insert(0, examples_syspath)
-		from examples import demo
+		from examples import demo # type: ignore
 		sys.path.pop(0)
-		from dayu_widgets import dayu_theme
+		from dayu_widgets import dayu_theme # type: ignore
 		self.demoWidget = demo.MDemo(self.mainWindow.centralWidget())
 		dayu_theme.apply(self.demoWidget)
 		self.demoWidget.show()
@@ -589,12 +585,12 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 		self._qtAwesome.show()
 
 	def applyDayuStyle(self):
-		from dayu_widgets import dayu_theme
+		from dayu_widgets import dayu_theme # type: ignore
 		dayu_theme.apply(self.mainWindow)
 
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
-		shot = Shot(code=[1,2,3])
+		shot = Shot(code=[1, 2, 3])
 		shot.add_to_session()
 		shot.commit(auto_reconnect=False)
 
@@ -641,8 +637,145 @@ class DebugMenu(qshot.qt.widgets.MenuWithTips):
 				raise_exception=False
 			)
 
+
+
+class ApiVersionMenu(QtGui.QMenu):
+	_api_prod = 'https://api.qvisten.no/qapi/v1'
+	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
+	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
+	_api_local= 'http://localhost/qapi/v1'
+
+	def __init__(self, parent, qclock=False):
+		super(ApiVersionMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+
+		actions = []
+
+		if qclock:
+			actions.append(qth.makeAction(
+				self, 'Database Connection',
+				self.useDb,
+				checkable = True,
+				checked = not qshot.REST,
+				enabled = not qshot.REST,
+			))
+
+		actions.extend([
+			qth.makeAction(
+				self, 'Api Prod',
+				lambda *x: self.useapi(self._api_prod),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL in (self._api_prod, ''),
+			),
+			qth.makeAction(
+				self, 'Api Dev',
+				lambda *x: self.useapi(self._api_dev),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_dev,
+			),
+			qth.makeAction(
+				self, 'Api Live',
+				lambda *x: self.useapi(self._api_live),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_live,
+			),
+			qth.makeAction(
+				self, 'LocalHost',
+				lambda *x: self.useapi(self._api_local),
+				checkable = True,
+				checked = (qshot.REST or not qclock) and qshot.REST_URL==self._api_local,
+			)
+		])
+		grp = QtGui.QActionGroup(self)
+		for ac in actions:
+			grp.addAction(ac)
+
+		self.addSeparator()
+		qth.makeAction(self, 'QApi Test', self.test)
+		self.addSeparator()
+		for WAT in ('Standard', 'Multiple Recipients', 'CC', 'BCC', 'Wrong Mail'):
+			qth.makeAction(self, 'Email Test - %s' % WAT, lambda x, vat=WAT: self.testMail(vat))
+		self.addSeparator()
+		qth.makeAction(self, 'Email Test (Azure)', lambda: self.testMail('Standard', azure=True))
+
+	def useDb(self, *x):
+		import qshot
+		qshot.REST = False
+		qshot.REST_URL = ''
+		qshot.REST_NO_SQLA = False
+		from qshot.sql import session, base
+		if not session.SESSION:
+			session.setup_session()
+			base.EntityBase._session = session.SESSION
+
+	def useapi(self, url):
+		qshot.REST = True
+		qshot.REST_URL = url
+
+	def test(self):
+		from qshot import request
+		from qshot.qt.widgets.dialogs import TextDialog2
+
+		response = request('/qclock/qshot/info', return_data=False)
+		TextDialog2(
+				qshot.get_app(self).window,
+				title = 'Daniel made such a nice little API. So sad he quit',
+				text = '<pre>%s</pre>' % pprint.pformat(response),
+				html = True
+			).exec_()
+
+	def testMail(self, what, azure=False):
+		from qshot.qt.widgets.dialogs import TextDialog2
+		import datetime
+		from qshot.api.mail import send_mail
+
+		import time
+		from qshot.lib.helpers import lorem_ipsum
+		tm = time.time()
+		now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+		current_user_mail = qshot.LoggedInUser.data['email']
+		defaults = {
+			'to':      current_user_mail,
+			'subject': "MAIL TEST",
+			'body':     "Ålen Børre og ørreten Åsmund drakk så mye øl fra en bøtte at de måtte bæsje",
+			'azure': azure,
+			'return_data': False,
+		}
+		options = {
+			'Standard': {
+				#'to': 'jo@qvisten.no',
+			},
+			'Multiple Recipients': {
+				'to': 'jojurgens@gmail.com',
+			},
+			'CC': {
+				'to': current_user_mail,
+				'cc': 'jojurgens@gmail.com',
+			},
+			'BCC': {
+				'to': current_user_mail,
+				'bcc': 'jojurgens@gmail.com',
+			},
+			'Wrong Mail': {
+				'to': 'SikleFar@qvisten.no,jo@qvisten.no',
+			},
+		}
+		defaults.update(options[what])
+		defaults['subject'] += ' - %s - %s' % (what, now)
+
+		response = send_mail(**defaults)
+		response['time'] = '{:1f} sec'.format(time.time()-tm)
+
+		TextDialog2(
+			qshot.get_app(self).window,
+			title='Check your InBox!',
+			text='<pre>%s</pre>' % qshot.qsix.escape(pprint.pformat(response)),
+			html=True,
+		).exec_()
+
+
+
 def iconMenu(parent=None, dir_path=":/", exec_=True):
-	#from qshot.lib.qpath import FILETYPES_IMAGE
 	if exec_:
 		qapp = QtGui.QApplication([])
 	from qshot.ui.icons import qrc # type: ignore
@@ -659,22 +792,21 @@ def iconMenu(parent=None, dir_path=":/", exec_=True):
 		if qdir_iter.next():
 			file_path = qdir_iter.filePath()
 			file_name = qdir_iter.fileName()
-			if 1:#Path(file_path).ext2 in FILETYPES_IMAGE:
-				dir_name = "/".join(file_path.split("/")[:-1])
-				if dir_name not in processed_dirs:
-					if dir_name.startswith(':/qt-project.org/'):
-						try:
-							name = 'qt - ' + dir_name.split("/")[3]
-						except:
-							name = 'qt - ' + dir_name.split("/")[-1]
-					else:
-						name = dir_name
-					submenu = QtGui.QMenu(name.replace(':/', ''), menu)
-					menu.addMenu(submenu)
-					processed_dirs.add(dir_name)
-				action = QtGui.QAction(QtGui.QIcon(file_path), file_name, menu)
-				submenu.addAction(action)
-				action.triggered.connect(lambda checked, path=file_path: set_clipboard_text(path))
+			dir_name = "/".join(file_path.split("/")[:-1])
+			if dir_name not in processed_dirs:
+				if dir_name.startswith(':/qt-project.org/'):
+					try:
+						name = 'qt - ' + dir_name.split("/")[3]
+					except:
+						name = 'qt - ' + dir_name.split("/")[-1]
+				else:
+					name = dir_name
+				submenu = QtGui.QMenu(name.replace(':/', ''), menu)
+				menu.addMenu(submenu)
+				processed_dirs.add(dir_name)
+			action = QtGui.QAction(QtGui.QIcon(file_path), file_name, menu)
+			submenu.addAction(action)
+			action.triggered.connect(lambda checked, path=file_path: set_clipboard_text(path))
 	if exec_:
 		menu.show()
 		qapp.exec_()
@@ -765,9 +897,7 @@ class HotKeys(object):
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 			('Ctrl+Alt+Shift+Q',  lambda: window.setProject('qshot_test_project'), 'Debug stuff'),
 			('Ctrl+Alt+Shift+I',  lambda: window.setProject('pipepath'), 'Debug stuff'),
-			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny'),
-
-
+			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny')
 		]
 
 		# hotkey actions
@@ -828,7 +958,7 @@ class HotKeys(object):
 
 	def showHelp(self, *x):
 		self._log.debug('')
-		text = '<h3>HotKeys:</h3><br><b>Some of these don\'t work, but ey!</b><br><br><table>'
+		text = ('<h3>HotKeys:</h3><br><b>Some of these don\'t work</b><br><br><table>')
 		for hotkey, x, tip in self._hotkeyActions:
 			if hotkey=='-':
 				text += '</table><hr color=grey><table>'
@@ -839,8 +969,6 @@ class HotKeys(object):
 		textWindow = TextDialog(self.window, 'Help', text, html=True)
 		textWindow.resize(500, 700)
 		textWindow.exec_()
-
-
 
 def show_database_connections(parent):
 	import qshot.sql.database_connections as conn
@@ -857,8 +985,6 @@ def test_database_connection(parent):
 	##	    'Something went wrong. Please enter the database password'
 	##	)
 	##	qshot.database_config().set_password(pw)
-	#if qshot._PY3:
-	#	return Tru
 	if qshot._POSTGRES:
 		return True
 	from qshot.sql.helpers import _sq_exe
@@ -903,8 +1029,10 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 			)
 
 			if trace:
-				message += (' <br><br>Please send a screengrab of this to pipe:'
-							'<br><i>%s</i>' % trace[-1])
+				message += (
+					' <br><br>Please send a screengrab of this to pipe:'
+					'<br><i>%s</i>' % trace[-1]
+				)
 
 			message = message
 
@@ -921,14 +1049,16 @@ def show_database_error(parent, what, err, message='', which_database='Qshot'):
 	if isinstance(message, Exception):
 		message = repr(message)
 
-	win = dialogs.MegaDialog(parent,
-							 title = 'Database Error',
-							 message = message,
-							 height = 200,
-							 text = 'Original error message:\n' + '\n'.join(trace),
-							 showOk = True,
-							 showCancel = False,
-							 offerRestart = False)
+	win = dialogs.MegaDialog(
+		parent,
+		title = 'Database Error',
+		message = message,
+		height = 200,
+		text = 'Original error message:\n' + '\n'.join(trace),
+		showOk = True,
+		showCancel = False,
+		offerRestart = False
+	)
 	win.exec_()
 
 @qshot.catch_errors
@@ -987,9 +1117,6 @@ def showTextDialog(parent, title, text, width=600, height=300, monospace=True):
 			super(AboutDialog, self).resizeEvent(event)
 			print(self.width(), self.height())
 
-	message = qshot.get_environment()['text']
-	##release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.txt').read()
-	###message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(text)
 	dialog.plainTextEdit1.setStyleSheet('font: 9pt')
@@ -1107,7 +1234,7 @@ class HelpPage(QtGui.QWidget):
 		pass
 
 
-
+"""
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)
 	def __init__(self, parent):
@@ -1130,7 +1257,7 @@ class FontSizeMenu(QtGui.QMenu):
 	def emitSignal(self, size):
 		LOG.debug(size)
 		self.signal_setFontSize.emit(size)
-
+"""
 
 class PageHistory(object):
 	"""

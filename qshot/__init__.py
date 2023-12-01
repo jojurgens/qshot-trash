@@ -85,7 +85,7 @@ else:
 	TYPE_CHECKING = False
 
 _PPATHS_REFACTOR = True
-_QGRID = 2 # 3 if 'dev' in __file__ else 2
+_QGRID = 3 if 'dev' in __file__.lower() else 2
 _QGRID_SORTING = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False

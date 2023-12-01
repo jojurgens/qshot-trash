@@ -60,8 +60,16 @@ class ComboView(QtGui.QListView):
 		self.setStyleSheet('QListView::item:hover{background: rgb(57, 102, 157)}')
 		self.setItemDelegate(_StyledDelegate(self))
 
-	def event(self, event): # pyside2 error 2022-08 event-widgetItem or something - also seen on QWidgetItem
-		qshot._PY3_ERRORS.append('PySide 2 event')
+	def event(self, event):
+		if isinstance(event, QtGui.QWidgetItem):
+			try:
+				raise RuntimeError('event is QWidgetItem')
+			except:
+				qshot.report_exception()
+				qshot.RAISE_HELL(event is QWidgetItem)
+		try:
+
+			"""
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error
 			self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
@@ -71,7 +79,20 @@ class ComboView(QtGui.QListView):
 			self._log.nag('emit enterKeyPressed')
 			self.enterKeyPressed.emit(event)
 			return False
-		return QtGui.QListView.event(self, event)
+			"""
+			if event.type()==QEvent.KeyPress:
+				if event.key()==Qt.Key_Tab:
+					self._log.nag('emit tabKeyPressed')
+					self.tabKeyPressed.emit(event)
+					return True
+				if  event.matches(QKeySequence.InsertParagraphSeparator):
+					self._log.nag('emit enterKeyPressed')
+					self.enterKeyPressed.emit(event)
+					return False
+			return QtGui.QListView.event(self, event)
+		except:
+			qshot.report_exception()
+
 
 	def mouseReleaseEvent(self, event):
 		'''Figure out if user clicked a checkBox or the text area, based on mouse position.'''

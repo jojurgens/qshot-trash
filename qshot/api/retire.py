@@ -567,6 +567,9 @@ class RetireTask(RetireEntity):
 		# disconnect users first, some weird stuff happening otherwise
 		# sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush;
 		#     consider using a session.no_autoflush block if this flush is occurring prematurely)
+		if rec.taskgroup:
+			if rec.taskwork:
+				raise ArithmeticError('Task has hours logged')
 		usernames = rec.usernames
 		rec.users = []
 		rec.commit()

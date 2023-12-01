@@ -34,3 +34,10 @@ else:
 	range2 = range
 	reduce = reduce
 	raw_input = raw_input
+
+def escape(s, quote=True):
+	if PY3:
+		from html import escape
+	else:
+		from cgi import escape
+	return escape(s, quote=True)

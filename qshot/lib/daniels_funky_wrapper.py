@@ -15,9 +15,9 @@ except ImportError:
 	# Py2
 	_PY3 = False
 	from urllib2 import (
-		Request,
-		HTTPError,
-		urlopen
+	    Request,
+	    HTTPError,
+	    urlopen
 	)
 
 
@@ -27,7 +27,6 @@ LOG.setLevel(logging.INFO)
 import qshot
 from qshot import report_exception
 from qshot.core import credentials
-DANIELS_FUCKING_WRAPPER = True
 
 
 TIMEOUT = 30
@@ -42,13 +41,13 @@ def _dict_to_str(dct):
 	return text
 """
 def _json_serialize(obj):
-	if isinstance(obj, dt.datetime):
-		return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
-	elif isinstance(obj, dt.date):
-		return obj.strftime('%Y-%m-%d')
-	elif isinstance(obj, qshot.Path):
-		return str(obj)
-	return obj
+    if isinstance(obj, dt.datetime):
+        return obj.strftime('%Y-%m-%d%H:%M:%S.%f')
+    elif isinstance(obj, dt.date):
+        return obj.strftime('%Y-%m-%d')
+    elif isinstance(obj, qshot.Path):
+        return str(obj)
+    return obj
 """
 
 API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
@@ -61,27 +60,25 @@ class DanielsFunkyWrapper(object):
 
 	def get(self, url, decode_json=True):
 		return self._call(
-			request=self._request_factory(url=url),
-			data=None,
-			timeout=self.timeout,
-			decoder=self._json_decoder if decode_json else None
+		    request=self._request_factory(url=url),
+		    data=None,
+		    timeout=self.timeout,
+		    decoder=self._json_decoder if decode_json else None
 		)
 
 	def post(self, url, data, content_type='application/json',
-			 encode_json=True, decode_json=True):
+	         encode_json=True, decode_json=True):
 		if encode_json:
 			data = json.dumps(data)
-			##				  default=_json_serialize,
-			##				  sort_keys=True)
 
 			if _PY3:
 				data = data.encode('utf-8')
 
 		return self._call(
-			request=self._request_factory(url=url, content_type=content_type),
-			data=data,
-			timeout=self.timeout,
-			decoder=self._json_decoder if decode_json else None
+		    request=self._request_factory(url=url, content_type=content_type),
+		    data=data,
+		    timeout=self.timeout,
+		    decoder=self._json_decoder if decode_json else None
 		)
 
 	def _json_decoder(self, str_payload):
@@ -96,15 +93,14 @@ class DanielsFunkyWrapper(object):
 			response = urlopen(request, data=data, timeout=timeout)
 			if response.code > 299:
 				raise HTTPError('Non 200-series return code: {} -> {}'.format(
-					response.code,
-					response
+				    response.code,
+				    response
 				))
 
 			incoming = response.read()
 			LOG.debug('Server returned (%s): %s' % (type(incoming), incoming))
 
 			if decoder:
-				#print('Decoding payload with `%s`', decoder.__name__)
 				return decoder(incoming)
 
 			return incoming
@@ -132,8 +128,6 @@ class DanielsFunkyWrapper(object):
 			r.add_header('Content-Type', content_type)
 
 		return r
-
-
 
 
 def _dprint(msg, echo, level=logging.DEBUG):
@@ -166,6 +160,8 @@ def request(endpoint, *args, **kwargs):
 	client = DanielsFunkyWrapper()
 
 	tm = time.time()
+	if endpoint.startswith('/'):
+		endpoint = endpoint[1:]
 	url = '{}/{}'.format(url, _dict_to_str(endpoint))
 
 	if params:
@@ -174,10 +170,14 @@ def request(endpoint, *args, **kwargs):
 		_dprint('INFO: %s' % url, echo)
 
 	if params:
-		try:
+		if kwargs.pop('sending_email_dont_swallow_errors_2023', False):
 			result = client.post(url, params)
-		except:
-			qshot.report_exception(logger=None)
+		else:
+			try:
+				result = client.post(url, params)
+			except Exception as err:
+				print(repr(err))
+				qshot.report_exception(logger=None)
 	else:
 		result = client.get(url)
 		LOG.debug('      Received data from server in {:.1f} seconds'.format(time.time()-tm))
@@ -195,6 +195,10 @@ def request(endpoint, *args, **kwargs):
 	if return_data and isinstance(result, dict):
 		return result['data'] # type: dict | list
 	else:
+		if isinstance(result, dict):
+			result['url'] = url
+			if params:
+				result['params'] = params
 		return result # type: dict | list
 _api_request = request
 
@@ -202,12 +206,12 @@ _api_request = request
 if __name__=='__main__':
 	request('qclock/fleskesaldo')
 	#params = {
-	#	"what": "hours",
-	#	"task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
-	#	"taskgroup": 1774, "value": 12,
-	#	"user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
-	#	"date": "2023-05-24"
+	#    "what": "hours",
+	#    "task": {"code": "It - Maintenance/Support 2023\\r", "id": 312216, "entity_type": "Task"},
+	#    "taskgroup": 1774, "value": 12,
+	#    "user": {"code": "Jo_Jurgens", "name": "Jo Jurgens", "entity_type": "User", "id": 15, "fm": 375, "shortname": "Jo", "login": "jo.jurgens"},
+	#    "date": "2023-05-24"
 	#}
-    #
+	#
 	#import pprint
 	#kuk = request('qclock/save_taskworks', params)
