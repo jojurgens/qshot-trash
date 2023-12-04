@@ -134,8 +134,10 @@ class ExplorerWidget(QtGui.QWidget):
 		         show_toolbar = True,
 		         show_icontext = True,
 		         projectname_HACK = '',
-	             SUBTAB_ARGS=None,
-	             objectName = ''):
+			SUBTAB_ARGS = None,  # type: qshot.gui.pages.page_config.PageConfig
+			parentPageEvilHack = None, # type: qshot.gui.pages.entity_page.EntityPage
+			objectName = ''
+		):
 		super(ExplorerWidget, self).__init__(parent)
 		self._log.debug('')
 		self.DICT = self.__dict__
@@ -156,6 +158,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.entities = None
 		self.WHAT_HACK = None
 		self.WHAT_HACK_2 = None # solan tasks hack
+		self.parentPageEvilHack = parentPageEvilHack
 
 		# jj: make valid_types optional
 		valid_types = valid_types or [] # jj
@@ -179,8 +182,10 @@ class ExplorerWidget(QtGui.QWidget):
 	        lambda: _override__create_context_menu_actions(self.treewidget)
 
 		# Setup toolbar
-		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS,
-		                       objectName=self.NAME+'/toolbar')
+		self.toolbar = ToolBar(
+			self, self.treewidget, SUBTAB_ARGS,
+			self.NAME+'/toolbar', self.parentPageEvilHack
+		)
 
 		vlayout = self.mainLayout = QtGui.QVBoxLayout()
 		self.setLayout(vlayout)
@@ -462,10 +467,11 @@ class ExplorerWidget(QtGui.QWidget):
 class ToolBar(QtGui.QToolBar):
 	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')
 
-	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName=''):
+	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName, parentPageEvilHack):
 		super(ToolBar, self).__init__(parent)
 		self.NAME = objectName
 		self.setObjectName(objectName)
+		self.parentPageEvilHack = parentPageEvilHack
 
 		self._log.debug('')
 		self.DICT = self.__dict__
@@ -512,6 +518,10 @@ class ToolBar(QtGui.QToolBar):
 			self.buttons = {}
 		else:
 			self._setup_buttons()
+
+	def parent(self):
+		# type: () -> qshot.gui.explorer.explorer_widget.ExplorerWidget
+		return super(ToolBar, self).parent()
 
 	def _setup_navigation_actions(self):
 		def go_to(slot):

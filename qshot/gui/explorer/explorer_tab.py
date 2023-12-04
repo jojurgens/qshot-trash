@@ -18,6 +18,10 @@ class ExploreTab(tabs.PagePanel):
 	def __init__(self, *args, **kwargs):
 		super(ExploreTab, self).__init__(*args, **kwargs)
 
+	def parent(self):
+		# type: () -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+		return super(ExploreTab, self).parent()
+
 	def buildPanel(self):
 		self._log.debug('')
 		self.DICT = self.__dict__
@@ -31,6 +35,9 @@ class ExploreTab(tabs.PagePanel):
 		self.content = ExplorerWidget(self, self.app18,
 		                              SUBTAB_ARGS=self.trf_parentPageConfig,
 		                              objectName=self.objectName()+'/ExplorerWidget'+_x)
+			parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+			objectName = self.objectName()+'/Expl*rerWidget'+_x
+		)
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self.content.explorerOpen.connect(
