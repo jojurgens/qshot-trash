@@ -573,15 +573,16 @@ class ToolBar(QtGui.QToolBar):
 		#action.entity_type = 'Shot'
 		self.addAction(action)
 		action.setCheckable(True)
-		action.setVisible(False)
+		action.setVisible(1)
 
 		def switch_dir(entity_type, what):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
-			self.parent().set_shitfucker(entity_type, what, data=None,
-						                 change_shot=False, caller='ToolBar')
-
-		self.buttonGroup= QtGui.QActionGroup(self)
+			parent = self.parent() # type: qshot.gui.explorer.explorer_widget.ExplorerWidget
+			parent.set_shitfucker(
+				entity_type, what, data=None, change_shot=False, caller='ToolBar'
+			)
+		self.actionGroup= QtGui.QActionGroup(self)
 
 		if self.SUBTAB_ARGS['page_type']=='Asset':
 			self.dev_checkBox = QtGui.QCheckBox('dev')
@@ -602,6 +603,8 @@ class ToolBar(QtGui.QToolBar):
 			for (name, code) in category:
 				action = spy.create_action(
 					self, text = name,
+					action_class = DirTypeAction,
+					objectname = self.NAME + '/' + code,
 					triggered = partial(switch_dir, entity_type, code)
 				)
 				action.entity_type = entity_type
@@ -609,11 +612,20 @@ class ToolBar(QtGui.QToolBar):
 				action.setCheckable(True)
 				self.buttons[code] = action
 				self.buttons2[entity_type][code] = action
-				self.buttonGroup.addAction(action)
+				self.actionGroup.addAction(action)
 				action.setVisible(False)
 
+		#if entity_type=='Shot':
+		action = SelectOutputFolderAction('Current Version', self, self.parentPageEvilHack)
+		action.triggered.connect(lambda *x: switch_dir('Shot', action.WHAAAAAAT))
+		action.typeChanged.connect(lambda typ: switch_dir('Shot', typ))
+		self.addAction(action)
+		self.buttons['output'] = action
+		self.buttons2['Shot']['output'] = action
+		self.actionGroup.addAction(action)
+##		action.setVisible(False)
+
 	def _get_buttons__shot(self):
-		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
@@ -632,7 +644,7 @@ class ToolBar(QtGui.QToolBar):
 				('Takes',      'scene_dir'),
 				('Plates',     'plate_root'),
 				('Comp',       'comp_dir'),
-				('Comp Output','output_comp'),
+				#('Comp Output','output_comp'),
 				('Editorial',  'editorial_dir'),
 				('X-Sheet',    'xsheet_dir'),
 			)
@@ -642,16 +654,12 @@ class ToolBar(QtGui.QToolBar):
 				('Shot',        ppk.SHOTDIR),
 				('Anim',        ppk.ANIMDIR),
 				('Light',       ppk.LIGHTDIR),
-				('Comp',        ppk.COMPDIR),
-				('Render',      ppk.OUTPUT_RENDER),
-				('Comp Output', ppk.OUTPUT_COMP),
-				#('Editorial',   ppk.EDITORIAL),
+				('Comp',        ppk.COMPDIR)
 			]
 
 		return names_codes
 
 	def _get_buttons__sequence(self):
-		#switch_dir = self.parent().set_shot
 		projectname = self.SUBTAB_ARGS['projectname']
 
 		names_codes = []
@@ -731,6 +739,9 @@ class ToolBar(QtGui.QToolBar):
 			return
 
 		select = self.selected_buttons[entity_type]
+		if select.startswith('output') or select=='current_version':
+			self.setCheckState(self.buttons2[entity_type]['output'])
+		else:
 		self.setCheckState(self.buttons2[entity_type][select])
 
 	def setCheckState(self, checked_button):
@@ -879,6 +890,96 @@ def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
 	_log.debug(unicode(filenames))
+
+
+class DirTypeAction(QtGui.QAction):
+	def __repr__(self):
+		return "<DirTypeAction '%s' at %s>" % (self.objectName(), hex(id(self)))
+
+class SelectOutputFolderAction(QtGui.QAction):
+	entity_type = 'Shot'
+	typeChanged = QtCore.Signal(str)
+
+	def __init__(self, text, parent, parentPageEvilHack):
+		super(SelectOutputFolderAction, self).__init__(text, parent)
+		self.parentPageEvilHack = parentPageEvilHack
+		self.menu = SelectOutputFolderMenu(parent, parentPageEvilHack)
+		self.menu.somethingSelected.connect(self.onMenuSelection)
+		self.setMenu(self.menu)
+		self.setCheckable(True)
+		self.WHAAAAAAT = 'output_current_version'
+
+	def setChecked(self, state):
+		super(SelectOutputFolderAction, self).setChecked(state)
+
+	def onMenuSelection(self, what, label):
+		self.WHAAAAAAT = what
+		self.setText(label)
+		self.typeChanged.emit(what)
+
+	def parent(self):
+		# type: () -> ToolBar
+		return super(SelectOutputFolderAction, self).parent()
+
+
+import qshot.qt.qthelpers as qth
+class SelectOutputFolderMenu(QtGui.QMenu):
+	somethingSelected = QtCore.Signal(str, str)
+	def __init__(self, parent, parentPageEvilHack):
+		super(SelectOutputFolderMenu, self).__init__(parent)
+
+		# Evil hacking: This widget needs to know the parent page's project.
+		# Conceivably this may be different project on the SAME page, so should
+		# get it from the current selection *like on main task page) I honestly
+		# don't remember if one of the widgets between this and the page also
+		# knows the selection, but this is such a fucking mess that hasn't
+		# changed since 2015 that we just do it the evil way rather than piling on
+		# more and more hacks, like passing the page sall the way down here
+		self.parentPageEvilHack = parentPageEvilHack
+		project = self.parentPageEvilHack.project
+		actionGroup= QtGui.QActionGroup(self)
+		#qth.makeAction(
+		#	self, 'Current Version',
+		#	lambda: self.somethingSelected.emit('current_version'),
+		#	checkable = True,
+		#	checked = True,
+		#	actionGroup = actionGroup
+		#)
+
+		def makeAction(label, what, checked=False):
+			qth.makeAction(
+				self, label,
+				lambda: self.somethingSelected.emit(what, label),
+				checkable = True,
+				checked = checked,
+				objectName = self.parentPageEvilHack.objectName() + '/SelectOutputFolderMenuAction' + what,
+				actionGroup = actionGroup
+			)
+
+		makeAction('Current Version', 'current_version', checked=True)
+
+		if project['path_template'] > 2020:
+			makeAction('Anim Cache files',  ppk.OUTPUT_ANIMCACHE_FILES)
+			makeAction('Anim Cache render', ppk.OUTPUT_ANIMCACHE_RENDER)
+			makeAction('SlapRender Output', ppk.OUTPUT_SLAPRENDER)
+			makeAction('Asset Sim Output',  ppk.OUTPUT_ASSETSIM)
+			makeAction('Crowd Sim Output',  ppk.OUTPUT_CROWDSIM)
+			makeAction('Preview Output',    ppk.OUTPUT_PREVIEW)
+			makeAction('Render Output',     ppk.OUTPUT_RENDER)
+			makeAction('Comp Output',       ppk.OUTPUT_COMP)
+		else:
+			makeAction('Anim Cache',        ppk.OUTPUT_CACHE_ANIM)
+			makeAction('Asset Sim',         ppk.OUTPUT_ASSETSIM)
+			makeAction('Crowd Sim',         ppk.OUTPUT_CROWDSIM)
+			makeAction('Render Output',     ppk.OUTPUT_RENDER)
+			makeAction('Comp Output',       ppk.OUTPUT_COMP)
+
+##	def emit(what):
+##		self.somethingSelected.emit(what)
+
+	def parent(self):
+		# type: () -> ToolBar
+		return super(SelectOutputFolderMenu, self).parent()
 
 
 if __name__=='__main__':

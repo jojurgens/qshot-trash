@@ -256,7 +256,12 @@ if 1:
 			if change_shot:
 				self.toolbar.set_shot_enabled(shotname not in (None,''))
 				if self.toolbar.buttons:
-					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat])
+					if getpaths.whawhawhat.startswith('output'):
+						buttAction = self.toolbar.buttons['output']
+					else:
+						buttAction = self.toolbar.buttons[getpaths.whawhawhat]
+					self.toolbar.setCheckState(buttAction)
+
 			if (projectname or self.projectname) in ('pelle','pelle2') \
 			   and (seqname or (self.seqname and not change_shot)):
 				self.toolbar.buttons['animdir'].setEnabled(True)
@@ -360,7 +365,9 @@ HACK_STEP = []
 class GetShotPath(object):
 	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
 		         change_shot=True, step='', caller=''):
+		"""This code is insane. But it's worked sicne 2014, so not cahing it any time soon"""
 		_log.debug(VATT)
+
 		if VATT not in HACK_WHAT:
 			HACK_WHAT.append(VATT)
 		if VATT not in HACK_STEP:
@@ -375,11 +382,18 @@ class GetShotPath(object):
 		self.seqname     = seqname
 		self.shotname    = shotname
 		self.step        = step
-
+		"""
 		same = False
 		if (projectname, seqname, shotname) == ('','','')\
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
 			same = True
+		"""
+
+		if VATT=='output_current_version':
+			version_path = data[0]['version_latest']['path_proxy'].parent
+			self.whawhawhat = VATT
+			self.shotpath = version_path
+			return
 
 		# todo: need access to sequence? seqdir
 		if 'project' in data[0]:
