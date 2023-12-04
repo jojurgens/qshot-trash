@@ -80,6 +80,10 @@ if 1:
 					bgColor = bgColor.hsvChange(0, -35, 10)
 				else:
 					bgColor = bgColor.hsvChange(0, -70, -50)
+			elif (date.month, date.day) in [(12, 25), (12, 26), (1, 1)]:
+				bgColor = Color2('#2e3e4e').hsvChange(0, -70, -10)
+			elif (date.month, date.day) in [ (12, 27), (12, 28), (12, 29), ]:
+				bgColor = Color2('#2e3e4e').hsvChange(0, -20, -5)
 
 		else:
 			bgColor =  Color2('#214365')
