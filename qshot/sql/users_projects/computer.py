@@ -1,6 +1,8 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, String, Integer, DateTime, VARCHAR, Unicode, Float, ForeignKey #, JSON
 from .. import base
+from .. import _sqlalchemy_imports as sq
+from . import user
 
 
 class Computer(base.EntityBase, base.DeclarativeBase):
@@ -47,3 +49,17 @@ class Computer(base.EntityBase, base.DeclarativeBase):
 	user = relationship('User',
 						back_populates = 'computers',
 						primaryjoin = 'Computer.user_id==User.id')
+
+
+	@sq.orm.validates('user')
+	def _validate_user(self, col, value):
+		return value
+
+	@sq.orm.validates('user_id')
+	def _validate_user(self, col, value):
+		if value:
+			usr = user.User.find_one(user.User.id==value, precommit=False)
+			self.username = usr.shortname
+		else:
+			self.username = ''
+		return value
