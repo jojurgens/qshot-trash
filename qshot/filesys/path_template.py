@@ -1,5 +1,6 @@
 """
-This VIOLENTLY replaces the old ProjectPaths system with a new system that wraps QTemplates
+This VIOLENTLY replaces the old ProjectPaths system with a new system that wraps QTemplates.
+It's only a temp solution for backwards compatibility
 """
 from __future__ import print_function
 from qshot.qsix import basestring
@@ -7,6 +8,7 @@ from qshot.qsix import basestring
 import qshot
 from qshot.lib.dicts import sdict
 from qshot import loggers
+from qshot.filesys import constants as ppk
 
 VENDORIZE_QTEMPLATES = True
 if VENDORIZE_QTEMPLATES:
@@ -65,25 +67,38 @@ class PathTemplate(object):
 	_ppget = lambda slf, *x, **xx: slf.get(secret='barf', *x, **xx)
 	def get(self, what, seqname='', shotname='', step='',
 	        version='v001', size='', layer='main', frame='%05d', quiet=False,
-			secret='', **kwargs):
+			secret='', path_template=None,
+			**kwargs):
 		kwargs.pop('secret', None)
 		del secret
 		kwargs.update(locals())
 		del(kwargs['self'], kwargs['kwargs'])
 
+		if not path_template:
+			path_template = 2023 if self.projectname in ('sabeltann2', 'fullgass') else 2020
+
 		if ( what in ('seqdir', 'shotdir', 'animdir', 'lightdir', 'compdir')
 			 or what.startswith('image_sequence_')
 			 or what.startswith('output_')
 			 ):
-			template_version = 2023 if self.projectname == 'sabeltann2' else 2020
 			what2 = what
 			product_type = ''
-			step = ''
 			ext = ''
+			#layer = ''
 
-			if what.startswith('output_'):
+			if what==ppk.OUTPUT_ANIMCACHE_FILES:
+				what2 = 'productdir'
+				product_type = 'cache'
+				step = 'animcache'
+				#layer = 'main'
+			elif what==ppk.OUTPUT_ANIMCACHE_RENDER:
+				what2 = 'productdir'
+				product_type = 'output'
+				step = 'animcache'
+				#layer = 'main'
+			elif what.startswith('output_'):
 				step = what.split('output_')[1]
-				if template_version == 2020:
+				if path_template == 2020:
 					what2 = 'version_root'
 				else:
 					what2 = 'productdir'
@@ -92,12 +107,12 @@ class PathTemplate(object):
 			elif what.startswith('image_sequence_'):
 				step = what.split('image_sequence_')[1]
 				ext = 'jpg'
-				if template_version == 2020:
+				if path_template == 2020:
 					what2 = 'version_imseq'
 				else:
 					what2 = 'outputfile_full'
 
-			elif template_version > 2020:
+			elif path_template > 2020:
 				if what == 'seqdir':
 					what2 = 'sequencedir'
 				elif what2 == 'animdir':
@@ -123,13 +138,13 @@ class PathTemplate(object):
 				variant    = 'default',
 				seq        = seqname or self.seqname,
 				shot       = shotname or self.shotname,
-				layer      = layer,
+				#layer      = layer,
 				aov        = 'beauty',
 				frame      = frame,
 				path_only  = True,
 				strict     = True,
 				cached     = True,
-				template   = template_version,
+				template   = path_template,
 				template_text = '',
 				custom_template = False
 			)
