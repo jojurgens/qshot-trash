@@ -68,14 +68,23 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
         }
 	"""
 	# Get the start of the week based on year and week number
-	week_start = h.days_in_week(qclock_config.YEAR, week)[0]   # type: dt.datetime # type: ignore
+	if week > 52:
+		week -= 52
+		year = qclock_config.YEAR + 1
+	elif week < 4:
+		year = qclock_config.YEAR + 1 # fuckit
+
+	else:
+		year = qclock_config.YEAR
+
+	week_start = h.days_in_week(year, week)[0]   # type: dt.datetime # type: ignore
 
 	if isinstance(user, (int, long)):
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 	# List of datetime object for each day of the week
 	week_dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 	del week_start
-	
+
 	if isinstance(user, (int, long)):
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 
