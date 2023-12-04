@@ -230,14 +230,12 @@ class NukeActions(QtCore.QObject):
 							  [s['code'] for s in self.shots])
 
 
-def buildNukeMenu(parentMenu, shots, subMenu=False):
-	if subMenu:
-		nukeMenu = QtGui.QMenu(parentMenu)
-		nukeMenu.setTitle('Nuke')
-		nukeMenu.setIcon(qicons.logos.nuke7.QIcon)
+def buildNukeMenu(parentMenu, shots):
+	nukeMenu = QtGui.QMenu(parentMenu)
+	nukeMenu.setTitle('Nuke (u)')
+	nukeMenu.setIcon(qicons.logos.nuke7.QIcon)
+	if isinstance(parentMenu, QtGui.QMenu):
 		parentMenu.addMenu(nukeMenu)
-	else:
-		nukeMenu = parent
 	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
 	nukeMenu._nukeActions.refresh(shots)
 	nukeMenu._nukeActions.build()

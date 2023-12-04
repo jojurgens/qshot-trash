@@ -899,7 +899,10 @@ class HotKeys(object):
 			('Ctrl+Alt+Backspace',  lambda: window._log.debug('CLEAR_LOGVIEW!'), 'Debug stuff'),
 			('Ctrl+Alt+Shift+Q',  lambda: window.setProject('qshot_test_project'), 'Debug stuff'),
 			('Ctrl+Alt+Shift+I',  lambda: window.setProject('pipepath'), 'Debug stuff'),
-			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny')
+			('Ctrl+Alt+Shift+U',  lambda: window.setProject('big_buck_bunny'), 'Big Buck Bunny'),
+
+			('F',  lambda: self.hotkeyPressed('F'), 'Show open folder menu, where applicable'),
+			('U',  lambda: self.hotkeyPressed('U'), 'Open Nuke menu, where applicable'),
 		]
 
 		# hotkey actions

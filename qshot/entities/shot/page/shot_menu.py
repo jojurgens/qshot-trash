@@ -101,7 +101,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not stopMotion:
 			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
 			nukeMenu = buildNukeMenu(
-				self, [x.sourcedata for x in self.selected], subMenu=True)
+				self, [x.sourcedata for x in self.selected])
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
 		if is_shot:
@@ -235,7 +235,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 	def __init__(self, parent, projectpaths=None):
 		super(FolderMenu, self).__init__(parent)
-		self.setTitle('Folders')
+		self.setTitle('Folders (f)')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 		self.projectpaths = projectpaths
 		#else:
