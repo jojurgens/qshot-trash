@@ -290,52 +290,40 @@ if 1:
 					break
 
 		if self.requested_path_exists:
-			set_dir = self.chdir(self.requested_path,
-			                    showHideWidgets=False,
-			                    go_up_to_existing_parent=False)
+			self.chdir(
+				self.requested_path, showHideWidgets=False, go_up_to_existing_parent=False
+			)
 		elif self.nearest_parent_exists:
-			set_dir = self.chdir(self.nearest_parent,
-			                    showHideWidgets=False,
-			                    go_up_to_existing_parent=False)
+			self.chdir(
+				self.nearest_parent,
+				showHideWidgets=False,
+				go_up_to_existing_parent=False,
+			)
 			if show_warning:
 				if not warning_text:
-					warning_text = ('  Missing folder: <b>%s</b><br>'
-						            '(Showing nearest existing parent)') % self.requested_path
+					warning_text = (
+						'  Missing folder: <b>%s</b><br>'
+						'(Showing nearest existing parent)'
+						% self.requested_path
+					)
 					if show_create_dir:
 						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
 				self.show_message(warning_text, timeout=4000)
 		else:
-			print(OSError(self.requested_path))
-			set_dir = self.chdir('N:/sabeltann',
-			                    showHideWidgets=False,
-			                    go_up_to_existing_parent=False)
+			qshot.RAISE_HELL('N:/sabeltann')
+			self.chdir(
+				'N:/sabeltann', showHideWidgets=False, go_up_to_existing_parent=False
+			)
 
 		if self.requested_path_exists and select_file:
 			select_file = Path(select_file)
 
-		# The remainder seems to serve no purpose - mnost of it has been commented
-		# out. Let's just leave and hope for the best at this point
-
+		# 2018-10-04:
 		# Getting an error in Pyside2/Maya when selecting something in QLoad and
 		# having Explorer visible:
 		# NotImplementedError: pure virtual method 'QAbstractItemModel.index()' not implemented.
 		# https://bugreports.qt.io/browse/PYSIDE-570
-		"""
-		    if select_file.exists():
-				tree = self.treewidget
-				model = tree.model()
-				# The following failed in Maya (xyz_model.ma):
-				# NotImplementedError: pure virtual method 'QAbstractItemModel.index()' not implemented.
-				# https://bugreports.qt.io/browse/PYSIDE-570
-				for i in range(model.rowCount()):
-					index = model.index(i, 0)
-					print index.data(), '-', select_file
 
-##				import qshot.qgrid.methods as methods
-##				indexes = methods.getViewIndexes(self.treewidget)
-##				items = [x.internalPointer() for x in indexes]
-##				items
-		"""
 	def set_shotpath_debugdata(self, getpaths, data, change_shot, caller):
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
