@@ -73,7 +73,7 @@ class QClock(app_core.App):
 		parent_app = None,
 		running_gui = False,
 		**swallow
-		):
+	):
 		"""
 		* `user` - Not fully implemented. The user to show hours for. Usually the same
 		   as the logged in user, though not necessarily.
@@ -139,7 +139,7 @@ class QClock(app_core.App):
 		qclock_entries = None, # type: list[QClockRow] # type: ignore
 		tasks = None, # type: list # type: ignore
 		force = False,
-		):
+	):
 		"""
 		Sets the current context for the QClock app, including the current date,
 		user, week and tasks. The ``force`` parameter specifies
@@ -314,7 +314,7 @@ class QClock(app_core.App):
 		recent_tasks = False,
 		flex_hours = 0.0,
 		why = ''
-		):
+	):
 		"""
 		Refreshes the context for the QClock app with new or updated values.
 
@@ -988,7 +988,7 @@ class Context(object):
 		user_tasks = None,     # type: list[dict] | None
 		recent_tasks = None,   # type: list[dict] | None
 		flex_hours = None
-		):
+	):
 		"""
 		Holds contextual information for the QClock app, such as current week, date, user,
 		taskworks, tasks, and other relevant information.
@@ -1089,7 +1089,7 @@ def show_qclock_window(
 	report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	exec_ = True,
 	show = True
-	):
+):
 	"""
 	Initializes and displays the QClock window. Handles the complete setup
 	of the QClock app and window, including the creation of the window, the

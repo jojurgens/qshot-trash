@@ -178,6 +178,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'sort': data.code, # qr_code
 		    'group': data.qr_project_name
 		}
+
 	def _sortColumnSetter(self, x, xx, xxx, data):
 		return {
 		    'value': data.code,

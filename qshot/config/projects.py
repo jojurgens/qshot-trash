@@ -308,13 +308,14 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'
-	},
-
+	}
 }
 
 for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
 	x['entity_type'] = 'Project'
+	if 'path_template' not in x:
+		x['path_template'] = 2020
 
 # The project to load when starting Qshot for the first time
 # If alternate is supplied, clicking the logo button on the left in the header

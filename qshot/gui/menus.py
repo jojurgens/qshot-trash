@@ -1291,11 +1291,11 @@ class FolderMenu(QtGui.QMenu):
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 
 	def makeFolderAction(
-	    self,  parent, # type: QtGui.QWidget
+	        self, parent, # type: QtGui.QWidget
 	        label = '',
 	        path = '',
 	        single_selection_only = True,
-	        icon = qicons.filetype_folder_open, # type:
+	        icon = None, # type: qicons.Icon | QtGui.QIcon | None
 	        enabled = True,
 	        callbackArgs = None # type: dict | None
 	        ):
@@ -1308,7 +1308,6 @@ class FolderMenu(QtGui.QMenu):
 		except:
 			# FolderButtonMenu hack 38201
 			pass # dont care
-
 
 		action = makeAction(
 		    parent, label,
