@@ -11,15 +11,18 @@ qshot.sql
    :maxdepth: 1
 
    ../modules/qshot.sql.base
+   ../modules/qshot.sql.database
+   ../modules/qshot.sql.database_connections
    ../modules/qshot.sql.events
    ../modules/qshot.sql.events_record
    ../modules/qshot.sql.helpers
+   ../modules/qshot.sql.model
+   ../modules/qshot.sql.model_asset.pyi
+   ../modules/qshot.sql.model_sqlite
+   ../modules/qshot.sql.model_task
    ../modules/qshot.sql.schema
    ../modules/qshot.sql.session
-   ../modules/qshot.sql.util.create_db
-   ../modules/qshot.sql.util.introspect
-   ../modules/qshot.sql.util.sqlalchemy_schemadisplay
-
+   ../modules/qshot.sql.validators
 
 
 base
@@ -27,6 +30,26 @@ base
 
 
 .. automodule:: qshot.sql.base
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+database
+--------
+
+
+.. automodule:: qshot.sql.database
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+database_connections
+--------------------
+
+
+.. automodule:: qshot.sql.database_connections
     :members:
     :undoc-members:
     :show-inheritance:
@@ -62,6 +85,45 @@ helpers
     :show-inheritance:
 
 
+model
+-----
+
+
+.. automodule:: qshot.sql.model
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_asset.pyi
+---------------
+
+
+.. automodule:: qshot.sql.model_asset.pyi
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_sqlite
+------------
+
+
+.. automodule:: qshot.sql.model_sqlite
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
+model_task
+----------
+
+
+.. automodule:: qshot.sql.model_task
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 
 schema
 ------
@@ -83,23 +145,12 @@ session
     :show-inheritance:
 
 
-
-
-create_db
----------
-
-
-.. automodule:: qshot.sql.util.create_db
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-introspect
+validators
 ----------
 
 
-.. automodule:: qshot.sql.util.introspect
+.. automodule:: qshot.sql.validators
     :members:
     :undoc-members:
     :show-inheritance:
+

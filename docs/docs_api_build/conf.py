@@ -10,7 +10,7 @@ import qshot
 # conda install sphinx_rtd_theme
 # conda install sphinxcontrib-fulltoc
 
-html_theme = 'sphinx_rtd_theme'
+##html_theme = 'sphinx_rtd_theme'
 html_theme_options = {'sticky_navigation': True}
 
 #

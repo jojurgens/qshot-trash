@@ -15,8 +15,8 @@ def build():
 		# This method calls qshot.sql.util.introspection
 		columns = table._get_column_info()
 
-		keys = ['name','type', 'primaryjoin', 'nullable']
-		column_list = [['name','type', 'info', 'nullable']]
+		keys = ['name','type', 'primaryjoin']
+		column_list = [['name','type', 'info']]
 
 		for colname in sorted(columns.keys()):
 			entry = []
