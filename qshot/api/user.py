@@ -19,30 +19,30 @@ def create_user(firstname='', lastname='', shortname='', email='',
 	"""
 	Create a user in database.
 
-	``shortname`` is what will be displayed in Qshot gui. Usually this is
-	first name, or first name and first letter of surname - eg Mickey.m.
-	This must be lowercase and ASCII characters only
+    ``shortname`` is what will be displayed in Qshot gui. Usually this is
+    first name, or first name and first letter of surname - eg Mickey.m.
+    This must be lowercase and ASCII characters only
 
-	``login`` - the user's computer name. This is usually the same as the
-	name part of the email address, so passing ``email`` is usually enough.
+    ``login`` - the user's computer name. This is usually the same as the
+    name part of the email address, so passing ``email`` is usually enough.
 
-	``fm`` - The user's id in FileMaker (Qvisten only).
+    ``fm`` - The user's id in FileMaker (Qvisten only).
 
-	``kwargs`` - any additional values to set on user's database record. ::
+    ``kwargs`` - any additional values to set on user's database record. ::
 
-	   create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
-	   $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO" --fm 123
+       create_user('Bobby', 'Bang', shortname='bobby.b', email='bobby.bang@qvisten.no', fm=123)
+       $ qshot create_user --firstname bobby --lastname bang --email bobby.bang@qvisten.no --info "Junior animator and CEO" --fm 123
 
-	Here's a more or less complete list of what values may be added to the user record: ::
+    Here's a more or less complete list of what values may be added to the user record: ::
 
 
         ===================  ============   ===========================================
         name                 type           Description
         ===================  ============   ===========================================
-		**code**             *String*       Set automatically by API. Nornally, code is the 'name' of
-		                                    an entity, but on users, that is shortname. This will be changed
-		**shortname**        *String*       Required., Must be unique. This is the main identifier for the user.
-		                                    Usually first name and first letter of last name.
+        **code**             *String*       Set automatically by API. Nornally, code is the 'name' of
+                                            an entity, but on users, that is shortname. This will be changed
+        **shortname**        *String*       Required., Must be unique. This is the main identifier for the user.
+                                            Usually first name and first letter of last name.
         **active**           *Boolean*      User is currently working
         **assign_tasks**     *Boolean*      Show user name in task menus
         **code**             *String*       Internal
@@ -59,10 +59,7 @@ def create_user(firstname='', lastname='', shortname='', email='',
         **phone**            *String*
         **shortname**        *Unicode*
         ===================  ============   ===========================================
-
 	"""
-	## from qshot import wing
-	## wing()
 	debug = kwargs.pop('debug', {})
 	User = _m.User
 	loggers.addStdoutHandler(LOG, format_template='create_user: %(message)s')
@@ -171,7 +168,6 @@ def resolve_username(name, userlist=None, resolve_order=None):
     If two users with the same name exists, a ``qshot.exc.ResolveError`` is
     raised. This can be avoided by adding the name to ``aliases``, since by
     default, that column takes precedence.
-
 	"""
 	# FixMe: Overlapping functionality in api.user.get_user(), api.user.resolve_username() and _base.resolve_user()
 	if '@' in name:
