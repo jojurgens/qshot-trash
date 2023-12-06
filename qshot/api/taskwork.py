@@ -24,17 +24,19 @@ LOG = loggers.getLogger(__name__)
 
 entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
 
-def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
-				   task = None,  # type: dict | Task # type: ignore
-				   taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
-				   date = None, # type: str | date | datetime | None
-				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
-				   step = '',
-				   return_type = 'gui',
-				   debug = None, # type: dict | None
-				   add_to_session = True,
-				   commit = True,
-				   **swallow):
+def find_or_create(
+	    user,  # type: str | int | dict | User | UserEntity # type: ignore
+		task = None,  # type: dict | Task # type: ignore
+		taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
+		date = None, # type: str | date | datetime | None
+		entity = None, # type: Asset | Sequence | Task | None # type: ignore
+		step = '',
+		return_type = 'gui',
+		debug = None, # type: dict | None
+		add_to_session = True,
+		commit = True,
+		**swallow
+	):
 	"""
     Creates or finds an existing TaskWork entry for a given task, user, and date.
 

@@ -12,6 +12,7 @@ from qshot import helpers as h, constants as c
 from ..datatypes import QClockRow, DayPlaceHolder
 from .. import config as qclock_config
 from . import queries
+from .. import datatypes
 ##from . import mega_shitball_query
 
 LOG = logging.getLogger(__name__)
@@ -73,7 +74,6 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		year = qclock_config.YEAR + 1
 	elif week < 4:
 		year = qclock_config.YEAR + 1 # fuckit
-
 	else:
 		year = qclock_config.YEAR
 
@@ -88,20 +88,22 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	if isinstance(user, (int, long)):
 		user = qshot.api.find_one('User', [['id', 'is', user]])
 
-	# Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
-	#  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimef\xf8ring 2.0/It/Banke opp duer i parken\rTimef\xf8ring 2.0',
-	#   'tw_comment': 'Did a lot of work',
-	#   'tw_date': datetime.date(2023, 3, 27),
-	#   'tw_day_name': ('Mon',),
-	#   'tw_hours': 8.0,
-	#   'tw_id': 121849L,
-	#   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimef\xf8ring 2.0\\Jo\\2023-03-27',
-	#   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
-	#   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-	#   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': u'Task', u'id': 311030Le},
-	#   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimef\xf8ring 2.0'},
-	#   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
-	#   'tw_week': (13,)}
+	"""
+	 Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
+	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimef\xf8ring 2.0/It/Banke opp duer i parken\rTimef\xf8ring 2.0',
+	   'tw_comment': 'Did a lot of work',
+	   'tw_date': datetime.date(2023, 3, 27),
+	   'tw_day_name': ('Mon',),
+	   'tw_hours': 8.0,
+	   'tw_id': 121849L,
+	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimef\xf8ring 2.0\\Jo\\2023-03-27',
+	   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
+	   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
+	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': u'Task', u'id': 311030Le},
+	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimef\xf8ring 2.0'},
+	   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
+	   'tw_week': (13,)}
+	"""
 	qs_rows = _fetch_qs_hours(user['id'], week_dates)   # type: list[TaskWorkEntry]
 	qs_rows = sorted(qs_rows, key= lambda x: x.tw_date or dt.date(1900, 1, 1))
 
@@ -136,14 +138,6 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		# Add the TaskWorkEntry object to the qr_days dict for the corresponding day of the week
 		entry['qr_days'][daystr] = qs_row
 
-	## Create a list of taskwork IDs for each QClockRow object by iterating through the
-	## qr_days dictionary and appending the qs_taskwork_id of each TaskWorkEntry object
-	##for bollebasj in merged_rows.values():
-	##	tw_ids = [d['qs_taskwork_id']
-	##		      for d in bollebasj['qr_days'].values()
-	##		      if d.get('qs_taskwork_id')]    # type: list[int]
-	##	bollebasj['qs_taskwork_ids'] = tw_ids    #','.join(map(str, tw_ids))
-
 	# Add some extra attributes to each QClockRow object and each TaskWork
 	# -------------------------------------------------------------------------
 
@@ -166,8 +160,6 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 		return merged_rows2
 	return list(merged_rows.values())
 
-from . import queries
-from .. import datatypes
 
 def _default_days_dict(week_dates, project):
 	DING_DANG_DONG = {}
@@ -186,21 +178,40 @@ def _default_days_dict(week_dates, project):
 
 
 
-def _fetch_qs_hours(user_id = None, # type int | long
-					dates = None, # type: list[dt.datetime]
-					qshot_filters = None, # type: dict
-					raw_data = False
-					):
+def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
+	"""Returns data like this...
+
+	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
+	 <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
+	]
+
+
+	TaskWorkEntry example (abbreviated)
+
+	    {'_QUERY': < ... retired = FALSE AND date >= '2023-12-04' AND date <= '2023-12-10' AND User.id = '15' >,
+		'_db_row': {'_metadata': None, '_thumbnail': None,...},
+		'_name': 'pipe - It / Timeføring 2.0 / It - Timeføring 2.0 (Jo, 2023-12-04, 0.0 hrs)',
+		'projectname': 'pipe',
+		'tw_asset': {'code': None, 'entity_type': 'Asset', 'id': None, 'type': None},
+		...
+		'tw_project': {'brand': '', 'code': 'pipe', 'department': 1, 'id': 1546, 'tb': 101 ...}
+		'tw_task': {'code': 'It - Timeføring 2.0', 'id': 311090, 'taskgroup_id': 1768, taskgroupdefault_id': 1236, ...
+		'tw_taskgroup': { ...},
+		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
+		'tw_week': 49}
+	"""
+	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
+
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
 	if qshot_filters is not None:
 		if user_id or dates:
-			raise qshot.exc.ArgumentError('Cannot use user_id/dates arhgumnets with qshot_filters')
-
-		querystr, taskworks = queries.fetch_raw_taskworks(
-			qshot_filters=qshot_filters, return_query=True
-		)
+			raise qshot.exc.ArgumentError('Cannot use user_id/dates arguments with qshot_filters')
+		else:
+			querystr, taskworks = queries.fetch_raw_taskworks(
+				qshot_filters=qshot_filters, return_query=True
+			)
 	else:
 		params = {
 			'start_date': dates[0],
@@ -286,7 +297,7 @@ def _fetch_qs_hours(user_id = None, # type int | long
 		for row in response:
 			row._QUERY = datatypes.SqlQueryString(printable_query) # type: ignore
 
-	return response # type: list[TaskWorkEntry]
+	return response
 
 @qshot.catch_errors
 def get_project_icon(qs_project, fm_project=None, activity=''):

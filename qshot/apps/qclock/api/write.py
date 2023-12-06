@@ -303,14 +303,15 @@ def save_taskworks(what, # type: str
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
-	work = api_taskwork.find_or_create(user = user,
-	                                   task = task,
-	                                   taskgroup = taskgroup,
-	                                   date = date,
-	                                   add_to_session = True,
-	                                   return_type = 'declarative',
-	                                   commit = True
-	                                   ) # type: qshot.sql.model.TaskWork
+	work = api_taskwork.find_or_create(
+		user = user,
+		task = task,
+		taskgroup = taskgroup,
+		date = date,
+		add_to_session = True,
+		return_type = 'declarative',
+		commit = True
+		) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))
