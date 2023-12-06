@@ -21,7 +21,7 @@ if qshot.TYPE_CHECKING:
 class DebugMenu(ApiVersionMenu):
 	def _addActions(self, qclock):
 		qth.makeAction(
-			self, 'Disable Flexi Hours (try not to crash, please)',
+			self, 'Try not to crash, please',
 			self.disableFlexHours,
 			#qicons.icons.bug,
 			checkable = True

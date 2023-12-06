@@ -348,7 +348,18 @@ class QClock(app_core.App):
 		def update_context(self, what, value):
 			if self.context:
 				self.context[what] = value
-				self.push_context()
+				if what=='flex_hours':
+					self._push_flexhours_ONLY(value)
+				else:
+					self.push_context()
+
+		def _push_flexhours_ONLY(self, value):
+			"""Somehow the whole grid gets refreshed, which may cause crashing if
+			user is currently editing it. Deal with in 2024"""
+			widgets = [c for c in self._children if 'SummaryWidget' in str(c)]
+			if widgets:
+				widgets[0].contextChanged(self.context)
+
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -482,7 +493,7 @@ class QClock(app_core.App):
 				user_id = self.context.user['id'],
 			)
 			tb.add_to_session(commit=True)
-##
+## ssh qshotdeploy@stasjon106.qvisten.no -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i C:\Users\qshotdeploy\.ssh\id_ed25519
 ##
 ####			day = kwargs['day']
 ##			self.syncer._weekview_edited(
