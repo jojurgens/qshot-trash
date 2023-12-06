@@ -98,12 +98,16 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			except:
 				qshot.report_exception(logger=LOG)
 
-
 	if task.taskgroup and (task.project != task.taskgroup.project):
+		# Send report on project mismatch
 		try:
 			raise ArithmeticError('task.project != task.taskgroup.project')
 		except:
 			qshot.report_exception(logger=LOG)
+
+	if not task.project.tb:
+		# Die when Tidsbanken id missing on project
+		raise Exception('tb not set on project %s' % task.project)
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:

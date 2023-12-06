@@ -41,7 +41,7 @@ SELECT
 	Project.id         AS "project.id",
 	Project.code       AS "project.code",
 	Project.name       AS "project.name",
-	Project.fm         AS "project.fm",
+	Project.tb         AS "project.tb",
 	Project.project_type AS "project.type",
 	Project.brand      AS "project.brand",
 	Project.department AS "project.department",
