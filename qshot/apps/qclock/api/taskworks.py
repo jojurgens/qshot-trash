@@ -108,18 +108,6 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 	# Create a default dictionary with the seven week_dates as keys and
 	# DayPlaceHolder objects as values. We will replace the day placeholders with
 	# TaskWork entries on the days where they exist
-	default_days_dict = {
-		    d.strftime('%a').lower(): DayPlaceHolder(**{
-		        'date': d,
-		        'tw_date': d,
-		        'tw_hours': 0,
-		        'placeholder': True,
-				'tw_status': '',
-		        'hello': '320292j'
-		    })
-		    for d in week_dates
-		}
-
 	merged_rows = {}    # type: dict[int, QClockRow]
 
 	for qs_row in qs_rows:
@@ -138,7 +126,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 			entry = QClockRow(qs_row)
 			merged_rows[task_id] = entry
 			entry['id'] = task_id
-			entry['qr_days'] = default_days_dict.copy()
+			entry['qr_days'] = _default_days_dict(week_dates, qs_row.tw_project)
 			entry['qr_icon'] = get_project_icon(qs_row.tw_project, None)
 			entry['qr_is_qshot'] = entry['qr_data_type'] in qclock_config.TASK_TYPES['qshot']
 		else:
@@ -180,6 +168,22 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 
 from . import queries
 from .. import datatypes
+
+def _default_days_dict(week_dates, project):
+	DING_DANG_DONG = {}
+	for d in week_dates:
+		key = d.strftime('%a').lower()
+		DING_DANG_DONG[key] = DayPlaceHolder(
+			date=d,
+			tw_date=d,
+			tw_hours=0,
+			placeholder=True,
+			tw_status='',
+			tw_project=project,
+			hello='320292j',
+		)
+	return DING_DANG_DONG
+
 
 
 def _fetch_qs_hours(user_id = None, # type int | long

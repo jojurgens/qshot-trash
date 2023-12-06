@@ -844,7 +844,7 @@ class CallbackHell(object):
 			LOG.error('[tw save]' + msg)
 			return
 
-		if not dayEntry.tw_project['tb']:
+		if not dayEntry['tw_project']['tb']:
 			msg = 'Project has not been added TidsBanken. Please tell your supervisor!'
 			LOG.warn('[tw save]' + msg)
 			self.app.show_error('Annoying Error', msg)
