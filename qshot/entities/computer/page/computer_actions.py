@@ -64,10 +64,11 @@ def retire_pooter(parent, entities, callback=None):
 
 def ssh(hosts, command=''):
 	import os
-	cmd = os.path.expandvars(u'start ssh admin@{}.qvisten.no'
-							 ' -o UserKnownHostsFile=/dev/nul'
-							 ' -o StrictHostKeyChecking=no'
-							 ' -i %USERPROFILE%/.ssh/qvisten')
+	cmd = os.path.expandvars(
+		r"ssh qshotdeploy@{}.qvisten.no -o UserKnownHostsFile=/dev/null"
+		r" -o StrictHostKeyChecking=no -i %USERPROFILE%\.ssh\id_ed25519"
+	)
+
 	if command:
 		cmd += ' -t '+command
 	for host in hosts:
