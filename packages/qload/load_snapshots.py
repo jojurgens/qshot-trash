@@ -23,15 +23,14 @@ from qshot.qt import QtGui, Qt
 ##from . import publish_scratch
 from . import requests
 from . import settings
-##from .paths import AssetVariation, AssetMissingVariation
-##from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
+from . import datatypes
 
 LOG = loggers.getLogger(__name__)
 
 
 
 if 1:
-	def loadSnapshotList(sourceData, # type: AssetVariation | str
+	def loadSnapshotList(sourceData, # type: datatypes.AssetVariant | str
 						 just_the_path=False,
 						 fuckingHackOhMyGod=None, # type: int
 						 map_entity=None, # type: bool

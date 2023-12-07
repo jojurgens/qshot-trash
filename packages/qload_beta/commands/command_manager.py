@@ -18,7 +18,7 @@ from qshot.qt import QtCore#, QtGui
 from .. import constants as c
 from .. import lib
 from .. import settings
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 
 if qshot.TYPE_CHECKING:
 	from qshot.qt.QtGui import QWidget
@@ -165,7 +165,7 @@ class LaunchFile(Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('%s - %s' % (filepath, qshot._entity_hash(variation['entity'])))
 		command = 'qstart maya %s -file "%s"' % (variation.project['code'], filepath)

@@ -16,7 +16,7 @@ from . import lib
 from . import publish_scratch
 from . import requests
 from . import settings
-from .paths import AssetVariation, AssetMissingVariation
+from .datatypes import AssetVariant, AssetMissingVariant
 from .load_2020 import load_filelist_2020
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
@@ -137,7 +137,7 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 
 
-	return [AssetMissingVariation(**f) for f in files3]
+	return [AssetMissingVariant(**f) for f in files3]
 
 
 
@@ -219,10 +219,10 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
-				entry = AssetVariation(**entry)
+				entry = AssetVariant(**entry)
 				paths.append(entry)
 
-	return paths # type: list[AssetVariation]
+	return paths # type: list[AssetVariant]
 
 # S:/pipeline/test_projects/pipepath/FeaTurE/asset/animal/angryOctopus/look/VAR/dev/angryOctopus-look-VAR.ma
 
