@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.3-beta2'
+__version__ = '3.13.3-beta3'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -429,6 +429,28 @@ def set_sys_path():
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
+
+	# ..................................................................................
+
+	# These are normally added by studio, but Qshot doesn't use that...
+	global_vendor_dirs = [(
+		r'S:\pipeline\qscripts\vendor\python',
+		r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
+	)]
+	if sys.version_info.major==3:
+		global_vendor_dirs.append((
+			r'S:\pipeline\qscripts\vendor\python3',
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
+		))
+	for windowspath, uncpath in global_vendor_dirs:
+		if os.path.exists(windowspath):
+			if windowspath not in sys.path:
+				syspath2.append(windowspath)
+		else:
+			if uncpath not in sys.path:
+				syspath2.append(uncpath)
+	# ..................................................................................
+
 	syspath3 = []
 	for p in syspath2 + sys.path:
 		if p:
@@ -436,6 +458,8 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+
+
 	_LOG.info('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():

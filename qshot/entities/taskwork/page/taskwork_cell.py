@@ -167,6 +167,16 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		except:
 			qshot.report_exception(force=True)
 		"""
+Bjarmi latest:
+CHANGE TASKGROUP ON TASK:
+tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Prop groom (462077))', number=462077, id=2115)
+tw.task.taskgroup = TaskGroup('fullgass/46: Animasjon / Prop groom (462077))', number=462077, id=2212)
+tw                = TaskWork('sabeltann2 / wigRichWoman_q005_groom - Bjarmi (2023-11-27)', hours=1.0, id=151427)
+tw.task           = Task('sabeltann2/wigRichWoman_q005_groom/Bjarmi/fin', id=341896)
+tw.task.entity    = Asset('sabeltann2/wigRichWoman_q005', id=13820, type='Prop')
+changed: tw.taskgroup, tw.task.taskgroup
+
+
 KRISTINA 7/8 nov tech/q15 layout
 
 Correct TaskGroup on tw: TaskGroup('sabeltann2/46: Animasjon / Set look (462054))', number=462054, id=1999)

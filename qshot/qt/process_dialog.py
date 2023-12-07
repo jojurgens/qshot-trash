@@ -221,6 +221,8 @@ class ProcessWidget(QtGui.QWidget):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
+		if qshot._PY3:
+			text = text.data().decode('utf-8')
 		self.addLine(self.output, text)
 
 		if self._showReport and unicode(text).strip().startswith('[SCAN_VERSIONS]'):

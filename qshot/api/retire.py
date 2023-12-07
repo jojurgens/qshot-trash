@@ -664,7 +664,7 @@ def retire_taskwork(rec, commit=True):
 	        'environment': qshot.get_environment(minimal=True)
 	    })
 	retire.add_to_session()
-
+	TASK = rec.task; TGROUP = rec.taskgroup; TSK_TG = rec.task.taskgroup
 	rec.project = None
 	rec.task = None
 	rec.taskgroup = None

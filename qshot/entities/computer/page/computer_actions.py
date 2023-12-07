@@ -63,6 +63,7 @@ def retire_pooter(parent, entities, callback=None):
 
 
 def ssh(hosts, command=''):
+	# msg /SERVER:%COMPUTERNAME% * /TIME:0 "hello there"
 	import os
 	cmd = os.path.expandvars(
 		r"ssh qshotdeploy@{}.qvisten.no -o UserKnownHostsFile=/dev/null"
@@ -73,7 +74,7 @@ def ssh(hosts, command=''):
 		cmd += ' -t '+command
 	for host in hosts:
 		print(cmd.format(host))
-		os.system(cmd.format(host))
+		os.system('start ' + cmd.format(host))
 
 def explorer(hosts, widget=None):
 	missing = []
