@@ -262,7 +262,10 @@ class AccordionItem(QGroupBox):
 		if (event.button() == Qt.LeftButton and isWithinDragArea):
 			self._log.debug('dragging')
 			# create the pixmap
-			pixmap = QPixmap.grabWidget( self, self.rect() )
+			if qshot.qt._QT5:
+				pixmap = self.grab()
+			else:
+				pixmap = QPixmap.grabWidget( self, self.rect() )
 
 			# create the mimedata
 			mimeData = QMimeData()
@@ -356,11 +359,12 @@ class AccordionItem(QGroupBox):
 
 		# draw the collapse triangle
 		if not self.custom_icon and not self.isCollapsed():
-			#if not qshot.qt._QT5:
-			pixmap = self._pixmap.transformed(QtGui.QMatrix().rotate(90))
-			painter.drawPixmap( x + 10, y + 4, pixmap)
-			#else:
-			#	painter.drawPixmap( x + 10, y + 4, self._pixmap )
+			if qshot.qt._QT5:
+				transform = QtGui.QTransform().rotate(90)
+			else:
+				transform = QtGui.QMatrix().rotate(90)
+			rotated_pixmap = self._pixmap.transformed(transform)
+			painter.drawPixmap( x + 10, y + 4, rotated_pixmap)
 		else:
 			painter.drawPixmap( x + 10, y + 4, self._pixmap )
 

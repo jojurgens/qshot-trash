@@ -38,7 +38,9 @@ if qshot.TYPE_CHECKING:
 	from qshot.lib.qpath.file_sequence import FileSequence
 
 # -----------------------------------------------------------------------------
-def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_exists=True):
+def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
+					   check_exists=True, path_template=2023
+					   ):
 	"""
     Returns the render root directory based on the given projectname, seqname,
     shotname, projectdir, step, and path_template.
@@ -60,15 +62,23 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step, check_e
 	#	  " projectdir='{projectdir}', step='{step}', check_exists={check_exists})".format(**locals()))
 
 	ppaths = PathTemplate(projectname, projectdir=projectdir)
-	ppaths._ppget('output_anim', seqname, shotname, step)
-	ppaths._ppget('output_assetsim', seqname, shotname, step)
-	ppaths._ppget('output_comp', seqname, shotname, step)
+	"""
+	#ppaths._ppget('output_anim', seqname, shotname, step)
+	#ppaths._ppget('output_assetsim', seqname, shotname, step)
+	#ppaths._ppget('output_comp', seqname, shotname, step)
+	ppaths._ppget('output_cache_anim', seqname, shotname, step)
+	ppaths._ppget('output_animcache', seqname, shotname, step)
+	ppaths._ppget('output_animcache_render', seqname, shotname, step)
+	ppaths._ppget('output_animcache_files', seqname, shotname, step)
+	ppaths._ppget('output_slaprender', seqname, shotname, step)
+	"""
 
 	renderdir = ppaths._ppget(
 		fsc.OUTPUT + '_' + step,
 		seqname = seqname,
 		shotname = shotname,
 		step = step,
+		path_template = path_template
 	)
 	LOG.debug('Renderdir: %s' % renderdir)
 

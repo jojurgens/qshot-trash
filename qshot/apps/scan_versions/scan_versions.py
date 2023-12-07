@@ -180,6 +180,7 @@ def scan_shot(project, # type: int | str | dict | ProjectEntity | Project
 				seqname = shot.sequence.code,
 				shotname = shot.code,
 				projectdir = shot.project.path_root,
+				path_template = shot.project.path_template,
 				step = step
 			)
 			if not render_rootdir: # doesn't exist

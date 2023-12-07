@@ -1,5 +1,5 @@
 from __future__ import print_function
-import weakref
+from qshot.qsix import unicode
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
@@ -16,7 +16,6 @@ class EmailForm(QtGui.QWidget):
 		self.noteApp2018.connect_signals_2018('send_note_mail', self.sig2018_sendMail)
 
 		import qshot.entities.note.ui.mailwidget_ui as ui
-		#if not qshot.qt._AVOID_QT5_ERRORS:
 		self.ui = ui.Ui_Form()
 		self.ui.setupUi(self)
 		self.ui.button_send_mail.clicked.connect(self.sendMail)
@@ -67,13 +66,11 @@ class EmailForm(QtGui.QWidget):
 		try:
 			recipients = self.ui.email_recipients.getValue(error_level='critical')
 		except Exception as err:
-			QtGui.QMessageBox.warning(self, 'Error', err.message,
-			                          QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.warning(self, 'Error', unicode(err))
 			return
 
 		if not recipients: # merge to notes
-			QtGui.QMessageBox.critical(self, 'Error', 'Please add recipients',
-				                       QtGui.QMessageBox.Ok)
+			QtGui.QMessageBox.critical(self, 'Error', 'Please add recipients')
 			return
 
 		self.setSendingMailState(True)

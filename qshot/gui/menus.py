@@ -44,71 +44,73 @@ class MainMenuBar(object):
 		parent.actionCreateShot.triggered.connect(lambda: self.createEntity('Shot'))
 		self.createMenu.addSeparator()
 
-		qth.makeAction(self.createMenu, 'Run Jupyter',
-			           callback = self.runJupyter,
-			           icon = qicons.qshot.cut)
+		qth.makeAction(
+		    self.createMenu, 'Run Jupyter',
+		    callback = self.runJupyter,
+		    icon = qicons.qshot.cut
+		)
 		#widget._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
 		if not qshot._GUI_STYLE=='light':
 			parent.menuBar.setStyleSheet(self._styleSheet)
 
 
 	_styleSheet = """
-	QMenuBar {
-	    background-color: rgb(245,245,245);
-	    color: rgb(60,60,60);
-	}
+    QMenuBar {
+        background-color: rgb(245,245,245);
+        color: rgb(60,60,60);
+    }
 
-	QMenuBar::item {
-	    spacing: 3px; /* spacing between menu bar items */
-	    padding: 1px 4px;
-	    background: transparent;
-	    /*border-radius: 4px;*/
-	}
+    QMenuBar::item {
+        spacing: 3px; /* spacing between menu bar items */
+        padding: 1px 4px;
+        background: transparent;
+        /*border-radius: 4px;*/
+    }
 
-	QMenuBar::item:selected { /* when selected using mouse or keyboard */
-	    background: rgb(215,215,215);
-	}
-	QMenuBar::item:pressed {
-	    background: rgb(215,215,215);
-	}
-	QMenu {
-	    color: rgb(60,60,60);
-	    background-color: white;
-	    margin: 2px; /* some spacing around the menu */
-	}
+    QMenuBar::item:selected { /* when selected using mouse or keyboard */
+        background: rgb(215,215,215);
+    }
+    QMenuBar::item:pressed {
+        background: rgb(215,215,215);
+    }
+    QMenu {
+        color: rgb(60,60,60);
+        background-color: white;
+        margin: 2px; /* some spacing around the menu */
+    }
 
-	QMenu::item {
-	    padding: 2px 25px 2px 20px;
-	    border: 1px solid transparent; /* reserve space for selection border */
-	}
+    QMenu::item {
+        padding: 2px 25px 2px 20px;
+        border: 1px solid transparent; /* reserve space for selection border */
+    }
 
-	QMenu::item:selected {
-	    border-color: darkblue;
-	    background: rgba(100, 100, 100, 150);
-	}
+    QMenu::item:selected {
+        border-color: darkblue;
+        background: rgba(100, 100, 100, 150);
+    }
 
-	QMenu::icon:checked { /* appearance of a 'checked' icon */
-	    background: gray;
-	    border: 1px inset gray;
-	    position: absolute;
-	    top: 1px;
-	    right: 1px;
-	    bottom: 1px;
-	    left: 1px;
-	}
-	/*
-	QMenu::separator {
-	    height: 2px;
-	    background: r;
-	    margin-left: 10px;
-	    margin-right: 5px;
-	}*/
+    QMenu::icon:checked { /* appearance of a 'checked' icon */
+        background: gray;
+        border: 1px inset gray;
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        bottom: 1px;
+        left: 1px;
+    }
+    /*
+    QMenu::separator {
+        height: 2px;
+        background: r;
+        margin-left: 10px;
+        margin-right: 5px;
+    }*/
 
-	QMenu::indicator {
-	    width: 13px;
-	    height: 13px;
-	}
-	"""
+    QMenu::indicator {
+        width: 13px;
+        height: 13px;
+    }
+    """
 
 	def runJupyter(self):
 		notebook_path = ''
@@ -133,10 +135,10 @@ class MainMenuBar(object):
 		else:
 			import qshot.gui.create_entities as cr
 			self.createDialog = cr.DialogWrapper(
-				self._parent.centralwidget,
-				self._parent.appx,
-				entity_type,
-				project=self._parent.appx.page().project['code'],
+			    self._parent.centralwidget,
+			    self._parent.appx,
+			    entity_type,
+			    project=self._parent.appx.page().project['code'],
 			)
 			# some task hack? entityData={'link_type': 'Shot'})
 			self.createDialog.show()
@@ -220,7 +222,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		try:
 			f = self.first.sourcedata
 			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
-			                                        f.get('id'), f.get('entity_type'))
+			                                         f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
 			data['ERRLOG: page'] = window.currentPage()
 		except:
@@ -230,18 +232,21 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 	def emit_save(self, code, value, first_only=False, after_save_NEW_callback=None):
 		if first_only:
-			entities = [(self.first.sourcedata['entity_type'],
-			             self.first.sourcedata['id'])]
+			entities = [(self.first.sourcedata['entity_type'], self.first.sourcedata['id'])]
 		else:
-			entities = [(e.sourcedata['entity_type'],
-			             e.sourcedata['id'])\
-			            for e in self.selected]
+			entities = [
+			    (e.sourcedata['entity_type'], e.sourcedata['id'])
+			    for e in self.selected
+			]
 		self._log.debug('Emit save_multiple_sep2014')
-		self.signal_command.emit('save_multiple_sep2014',
-		                         {'entities': entities,
-		                          'key': code,
-		                          'after_save_NEW_callback': after_save_NEW_callback,
-		                          'value': value})
+		self.signal_command.emit(
+		    'save_multiple_sep2014', {
+		        'entities': entities,
+		        'key': code,
+		        'after_save_NEW_callback': after_save_NEW_callback,
+		        'value': value
+		        },
+		)
 
 	def add_items_first(self, showColumnName=True):
 		data = self.first.sourcedata
@@ -255,40 +260,40 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in (
-				'Asset', 'User', 'Shot', 'Take', 'Version','Assetfile',
-			):
+			    'Asset', 'User', 'Shot', 'Take', 'Version','Assetfile',
+			    ):
 				self.makeAction(
-					'Edit Tags...',  # show tag edit gui
-					lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
-					icon=qicons.qshot.Tag,
+				    'Edit Tags...',  # show tag edit gui
+				    lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
+				    icon=qicons.qshot.Tag,
 				)
 		elif conf.datatype == 'bool' and conf.editable:
 			self.makeAction(
-				'Check',  ## % conf.nicename,
-				lambda *x: self.emit_save(conf.code, True),
-				icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
+			    'Check',  ## % conf.nicename,
+			    lambda *x: self.emit_save(conf.code, True),
+			    icon=QtGui.QIcon(':/icons/checkBox/checked.png'),
 			)
 			self.makeAction(
-				'Uncheck',  ## % conf.nicename,
-				lambda *x: self.emit_save(conf.code, False),
-				icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
+			    'Uncheck',  ## % conf.nicename,
+			    lambda *x: self.emit_save(conf.code, False),
+			    icon=QtGui.QIcon(':/icons/checkBox/unchecked.png'),
 			)
 
 		elif len(self.selected) > 1:
 			if (conf.datatype in ('str', 'int', 'float')
-				and conf.editable
-				and conf.multiEdit
-				and conf.code != 'code'):
+			    and conf.editable
+			    and conf.multiEdit
+			    and conf.code != 'code'):
 				self.makeAction(
-					'Edit %s...' % conf.nicename,  # show_multi_edit_gui
-					lambda *x: self.show_multi_edit_gui(),
-					icon=qicons.actions.pencil_outline,
+				    'Edit %s...' % conf.nicename,  # show_multi_edit_gui
+				    lambda *x: self.show_multi_edit_gui(),
+				    icon=qicons.actions.pencil_outline,
 				)
 			elif conf.datatype == 'tags' and conf.editable and conf.multiEdit:
 				self.makeAction(
-					'Edit %s...' % conf.nicename,  # show tag edit gui
-					lambda *x: self.show_multi_edit_gui('tags'),
-					icon=qicons.actions.pencil_outline,
+				    'Edit %s...' % conf.nicename,  # show tag edit gui
+				    lambda *x: self.show_multi_edit_gui('tags'),
+				    icon=qicons.actions.pencil_outline,
 				)
 		else:
 			# Add menuItem with column title
@@ -341,20 +346,23 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
-		    lambda x: self.signal_command.emit('copyUrl', {'what': 'rv'}))
+		    lambda x: self.signal_command.emit('copyUrl', {'what': 'rv'})
+		)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
 		if config_gui.menu_selection(self.parentPage.page_type)\
-		    and not self.parent_is_subtab():
+		   and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if config_gui.menu_toplevel_selection_actions:
 				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
 				self.addAction(self.selectionMenu.actions['hideSelected'])
-				self.selectionMenu.removeAction(self.selectionMenu.actions['showSelectedOnly'])
-				self.selectionMenu.removeAction(self.selectionMenu.actions['hideSelected'])
+				self.selectionMenu.removeAction(
+				    self.selectionMenu.actions['showSelectedOnly'])
+				self.selectionMenu.removeAction(
+				    self.selectionMenu.actions['hideSelected'])
 			self.addMenu(self.selectionMenu)
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons.actions.select_row.getQIcon())
@@ -362,20 +370,25 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	def _addPushMenus(self):
 		if (self.entity_type in config_gui.menu_push_priority
 		    and self.first.kolumnConfig.code=='priority'):
-			self.makeAction('Push Priority to Tasks',
-			                lambda *x: self.signal_command.emit('push_priority_to_tasks', {}),
-			                icon=ima.icon2('fa.sort-numeric-asc',
-			                               color=QtGui.QColor(200, 200, 200)))
+			self.makeAction(
+			    'Push Priority to Tasks',
+			    lambda *x: self.signal_command.emit('push_priority_to_tasks', {}),
+			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
+			)
 		elif (self.entity_type in config_gui.menu_push_production_order
 		      and  self.first.kolumnConfig.code=='production_order'):
-			self.makeAction('Push Priority to Shots',
-			                lambda *x: self.signal_command.emit('push_priority_to_shots', {'tasks': False}),
-			                icon=ima.icon2('fa.sort-numeric-asc',
-			                               color=QtGui.QColor(200, 200, 200)))
-			self.makeAction('Push Priority to Shots and Tasks',
-			                lambda *x: self.signal_command.emit('push_priority_to_shots', {'tasks': True}),
-			                icon=ima.icon2('fa.sort-numeric-asc',
-			                               color=QtGui.QColor(200, 200, 200)))
+			self.makeAction(
+			    'Push Priority to Shots',
+			    lambda *x: self.signal_command.emit(
+			        'push_priority_to_shots', {'tasks': False}),
+			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
+			)
+			self.makeAction(
+			    'Push Priority to Shots and Tasks',
+			    lambda *x: self.signal_command.emit(
+			        'push_priority_to_shots', {'tasks': True}),
+			    icon=ima.icon2('fa.sort-numeric-asc', color=QtGui.QColor(200, 200, 200))
+			)
 
 	def add_items(self):
 		pass
@@ -383,7 +396,7 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 	def add_items_last(self):
 		self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
 		self.exportMenu.signal_command.connect(
-	        lambda *x: self.signal_command.emit(*x))
+		    lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
 
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
@@ -391,50 +404,56 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 			self.addSeparator()
 			entity_type_names = {
 			    'TaskWork': 'Task Hours Entry'
-			    }
+			}
 			entity_type_name = entity_type_names.get(self.entity_type, self.entity_type)
 
-			self.makeAction("Delete "+entity_type_name,
-			                self.retire,
-			                qicons.actions.kill,
-			                tooltip = qhelp.delete_entity)
+			self.makeAction(
+			    "Delete " + entity_type_name,
+			    self.retire,
+			    qicons.actions.kill,
+			    tooltip=qhelp.delete_entity
+			)
 
 		url = self.first.sourcedata.get('url', '')
 
 		if url:
-			self.makeAction('Open Web Page',
-			                lambda x, url=url: self.load_url(url),
-			                qicons.icons.publish)
+			self.makeAction(
+			    'Open Web Page',
+			    lambda x, url=url: self.load_url(url),
+			    qicons.icons.publish,
+			)
 		self.addSeparator()
-		self.makeAction('Show History',
-		                self.showHistoryWindow,
-		                actionName='show_row_history')
+		self.makeAction(
+		    'Show History', self.showHistoryWindow, actionName='show_row_history'
+		)
 
 		columnName = self.first.kolumnConfig.nicename
-		self.makeAction('Show History (%s)' % columnName,
-		                self.showColumnHistoryWindow,
-		                actionName='show_column_history')
+		self.makeAction(
+		    'Show History (%s)' % columnName,
+		    self.showColumnHistoryWindow,
+		    actionName='show_column_history'
+		)
 
 		"""
-		self.addSeparator()
-		if 'beta' in __file__:
-			self.makeAction(
-				'Show Info Message',
-				lambda: self.showAppMessage(
-					'info', 'Hey!', 'A pregnant goldfish is called a twit'
-				),
-			)
-			self.makeAction(
-				'Show Warning Message',
-				lambda: self.showAppMessage('warn', 'Warny warn', 'Look behind you!'),
-			)
-			self.makeAction(
-				'Show Error Message',
-				lambda: self.showAppMessage(
-					'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
-				),
-			)
-		"""
+        self.addSeparator()
+        if 'beta' in __file__:
+            self.makeAction(
+                'Show Info Message',
+                lambda: self.showAppMessage(
+                    'info', 'Hey!', 'A pregnant goldfish is called a twit'
+                ),
+            )
+            self.makeAction(
+                'Show Warning Message',
+                lambda: self.showAppMessage('warn', 'Warny warn', 'Look behind you!'),
+            )
+            self.makeAction(
+                'Show Error Message',
+                lambda: self.showAppMessage(
+                    'error', 'Painful Wrongness', 'Miserable FailWhale. The server is on fire.'
+                ),
+            )
+        """
 
 	def parent_is_subtab(self):
 		pageconf = self.parentPage.config_page # type: qshot.gui.pages.page_config.PageConfig
@@ -458,9 +477,11 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self._log.debug('%s/%s' % (dataType, columnName))
 		from qshot.gui.widgets import tagEditor
 		if dataType=='tags':
-			tagEditor.showTagDialog(self, self._menuSelectedEntities(),
-			                        columnName or self.first.kolumnConfig.code,
-			                        'show_multi_edit_gui')
+			tagEditor.showTagDialog(
+			    self, self._menuSelectedEntities(),
+			    columnName or self.first.kolumnConfig.code,
+			    'show_multi_edit_gui'
+			)
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
@@ -532,8 +553,8 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 							else:
 								return
 						else:
-							 from qshot.lib.qdebug.widgets import showTracebackDialog
-							 showTracebackDialog(self, err)
+							from qshot.lib.qdebug.widgets import showTracebackDialog
+							showTracebackDialog(self, err)
 				else:
 					retire.purge_shots(slected)
 
@@ -587,12 +608,18 @@ class ViewContextMenu(qshot.qt.widgets.MenuWithTips):
 		self._log.debug('')
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.kolumnConfig['name'] == 'takes'
-			self.makeAction('Play Selected in Rv',
-						lambda x: self._emit_signal('signal_play_selected', self.signal_play_selected),
-						qicons.film.play_smallArrow_darktheme)
-		self.makeAction('Play All in Rv',
-		                lambda x: self.signal_play.emit(),
-		                qicons.film.play_darktheme)
+			self.makeAction(
+			    'Play Selected in Rv',
+			    lambda x: self._emit_signal(
+			        'signal_play_selected', self.signal_play_selected
+			        ),
+			    qicons.film.play_smallArrow_darktheme
+			)
+		self.makeAction(
+		    'Play All in Rv',
+		    lambda x: self.signal_play.emit(),
+		    qicons.film.play_darktheme
+		)
 
 	def _addThumbnailMenu(self, refresh=True):
 		self.thumbnailMenu = ThumbnailMenu(self)
@@ -658,85 +685,107 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Shot':
 			makeAction(self, 'Use as Sequence Thumbnail',
-				        lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
-				        qicons.gui.jpg,
-				        enabled=self.DADDY.single)
+			           lambda x, kuk=self.first: self.use_as_seqthumb(kuk),
+			            qicons.gui.jpg,
+			            enabled=self.DADDY.single)
 			self.addSeparator()
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(projectname):
-				cmd = qshot._PYTHON + ' ' + qshot.ROOT + r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
+				cmd = (
+				    qshot._PYTHON + ' ' + qshot.ROOT +
+				    r'\thumbnail\maintenance\sequence_thumbnails.py ' + projectname
+				)
 				os.system('start ' + cmd)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
-			    makeAction(self, 'Refresh All Sequence Thumbnails',
-			               lambda: refresh_seqthumbs(self.DADDY.selectedEntities()[0]['projectname']),
-			               qicons.gui.thumbnail_refresh,
-			               enabled=True)
+			    makeAction(
+			        self, 'Refresh All Sequence Thumbnails',
+			        lambda: refresh_seqthumbs(
+			            self.DADDY.selectedEntities()[0]['projectname']),
+			        qicons.gui.thumbnail_refresh,
+			        enabled=True
+			    )
 		else:
 			self._actions['refresh_thumbnail'] = \
-			    makeAction(self, 'Refresh Thumbnail',
-			           lambda x: self.signal_thumbnail_command.emit('refresh'),
-			           qicons.gui.thumbnail_refresh,
-			           enabled=True)
+			    makeAction(
+			        self, 'Refresh Thumbnail',
+			        lambda x: self.signal_thumbnail_command.emit('refresh'),
+			        qicons.gui.thumbnail_refresh
+			    )
 
-		makeAction(self, 'Clear Thumbnail',
-		           lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
-		           qicons.actions.kill,
-		           enabled=True)
+		makeAction(
+		    self, 'Clear Thumbnail',
+		    lambda x: self.signal_thumbnail_command.emit('clear_thumbnail'),
+		    qicons.actions.kill
+		)
 		self.addSeparator()
 
-		makeAction(self, 'Open Thumbnail Folder',
-		           lambda: self.open_thumbnail_parent('thumbnail'),
-		           qicons.folder_open,
-		           enabled=True)
+		makeAction(
+		    self, 'Open Thumbnail Folder',
+		    lambda: self.open_thumbnail_parent('thumbnail'),
+		    qicons.folder_open
+		)
 
-		makeAction(self, 'Open Thumbnail Source Folder',
-		           lambda: self.open_thumbnail_parent('origin'),
-		           qicons.folder_open,
-		           enabled=True)
+		makeAction(
+		    self, 'Open Thumbnail Source Folder',
+		    lambda: self.open_thumbnail_parent('origin'),
+		    qicons.folder_open
+		)
 
-		makeAction(self, 'Open Thumbnail Cache Folder',
-		           lambda: self.open_thumbnail_parent('source'),
-		           qicons.folder_open,
-		           enabled=True)
+		makeAction(
+		    self, 'Open Thumbnail Cache Folder',
+		    lambda: self.open_thumbnail_parent('source'),
+		    qicons.folder_open
+		)
 
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
-			makeAction(self, 'Thumbnail: Crop',
-			           lambda x: self.signal_thumbnail_command.emit('crop'),
-			           qicons.actions.crop_darkbg,
-			           enabled=1)
+			makeAction(
+			    self, 'Thumbnail: Crop',
+			    lambda x: self.signal_thumbnail_command.emit('crop'),
+			    qicons.actions.crop_darkbg
+			)
 
-			makeAction(self, 'Thumbnail: Fit All',
-			           lambda x: self.signal_thumbnail_command.emit('longest'),
-			           qicons.gui.thumbnail_fit_square,
-			           enabled=1)
+			makeAction(
+			    self, 'Thumbnail: Fit All',
+			    lambda x: self.signal_thumbnail_command.emit('longest'),
+			    qicons.gui.thumbnail_fit_square
+			)
 
-			makeAction(self, 'Thumbnail: Fit Width',
-				            lambda x: self.signal_thumbnail_command.emit('width'),
-				            qicons.gui.thumbnail_fit_width,
-				            enabled=1)
+			makeAction(
+			    self, 'Thumbnail: Fit Width',
+			    lambda x: self.signal_thumbnail_command.emit('width'),
+			    qicons.gui.thumbnail_fit_width
+			)
 
-			makeAction(self, 'Thumbnail: Fit Height',
-				            lambda x: self.signal_thumbnail_command.emit('height'),
-				            qicons.gui.thumbnail_fit_height,
-				            enabled=1)
+			makeAction(
+			    self, 'Thumbnail: Fit Height',
+			    lambda x: self.signal_thumbnail_command.emit('height'),
+			    qicons.gui.thumbnail_fit_height
+			)
 			self.addSeparator()
 
-			makeAction(self, 'Screengrab to Thumbnail',
-				       lambda x: self.DADDY.signal_command.emit(c.THUMBNAIL_SCREENGRAB, {}),
-			           icon = qicons.film.camera_negative.QIcon,)
+			makeAction(
+			    self, 'Screengrab to Thumbnail',
+			    lambda x: self.DADDY.signal_command.emit(c.THUMBNAIL_SCREENGRAB, {}),
+			    icon=qicons.film.camera_negative.QIcon
+			)
 
-			makeAction(self, 'Paste Image as Thumbnail',
-				       lambda x: self.DADDY.signal_command.emit(c.PASTE_IMAGE, {}),
-			           icon = ima.icon2('fa.paste'))
+			makeAction(
+			    self,
+			    'Paste Image as Thumbnail',
+			    lambda x: self.DADDY.signal_command.emit(c.PASTE_IMAGE, {}),
+			    icon=ima.icon2('fa.paste')
+			)
 			self.addSeparator()
 
 		self.addSeparator()
-		makeAction(self, 'Clear Thumbnail Cache (Beer Beta)',
-				   self.clearCache,
-				   icon = qicons.actions.kill.QIcon)
+		makeAction(
+		    self, 'Clear Thumbnail Cache (Beer Beta)',
+		    self.clearCache,
+		    icon=qicons.actions.kill.QIcon
+		)
 
 	def clearCache(self):
 		# dirty beta attempt
@@ -759,7 +808,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				thumbnail = data['version_latest']['thumbnail']
 			else:
 				thumbnail = data['version_latest']['thumbnail'] \
-					= qshot.thumbnail.extract_thumbnail(data['version_latest'])
+				    = qshot.thumbnail.extract_thumbnail(data['version_latest'])
 
 		DADDY = self.parent()
 
@@ -782,10 +831,12 @@ class ThumbnailMenu(QtGui.QMenu):
 				pth = os.path.dirname(pth)
 
 			if not pth or not os.path.exists(pth):
-				DADDY.signal_command.emit('showPopupThing',
-				                          {'message': 'Could not find folder',
-				                           'timeout': 1000,
-				                           'point': self._mouseClickPosition})
+				DADDY.signal_command.emit(
+				    'showPopupThing', {
+				        'message': 'Could not find folder',
+				        'timeout': 1000,
+				        'point': self._mouseClickPosition
+				    })
 			else:
 				os.startfile(pth)
 
@@ -804,9 +855,12 @@ class ThumbnailMenu(QtGui.QMenu):
 		seq._thumbnail = list(latest_version.values())[0]['_thumbnail']
 		seq.session.commit()
 
-		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
-		                                       'projectname': data['projectname'],
-		                                       'signal_to_gui': 'NOT IMPLEMENTED'})
+		self.signal_command.emit(
+		    'set_dirty', {
+		        'page_type': 'Sequence',
+		        'projectname': data['projectname'],
+		        'signal_to_gui': 'NOT IMPLEMENTED'
+		    })
 		self.setCursor(Qt.ArrowCursor)
 
 
@@ -818,12 +872,17 @@ class SelectionMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		self.actions = {
-		    'showSelectedOnly': makeAction(self, 'Show Selected Only (Control+Backspace)',
-		                                   lambda: self.parentPage().hideRows(selected=False),
-		                                   qicons.actions.select_row_plus.getQIcon()),
-		    'hideSelected': makeAction(self, 'Hide Selected (Alt+Backspace)',
-		                                   lambda: self.parentPage().hideRows(selected=True),
-		                                   qicons.actions.select_row_x.getQIcon())}
+		    'showSelectedOnly': makeAction(
+		        self, 'Show Selected Only (Control+Backspace)',
+		        lambda: self.parentPage().hideRows(selected=False),
+		        qicons.actions.select_row_plus.getQIcon()
+		        ),
+		    'hideSelected': makeAction(
+		        self, 'Hide Selected (Alt+Backspace)',
+		        lambda: self.parentPage().hideRows(selected=True),
+		        qicons.actions.select_row_x.getQIcon()
+		    )
+		}
 		self.addSeparator()
 		self.actions['selectAll'] = makeAction(self, 'Select All', self.selectAll)
 		self.actions['selectOpposite'] = makeAction(self, 'Select Opposite', self.selectOpposite)
@@ -847,7 +906,10 @@ class SelectionMenu(QtGui.QMenu):
 		self._log.debug('')
 		views = self.parent().parent().CONTROLLER.viewManager
 		slected = views.getSelectedIndexes()
-		indexes = [x for x in views.getIndexes('SelectionMenu.selectOpposite') if x not in slected]
+		indexes = [
+		    x for x in views.getIndexes('SelectionMenu.selectOpposite')
+		    if x not in slected
+		]
 		views.selectRows(indexes)
 
 
@@ -862,54 +924,79 @@ class CopyMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 
 		if self.page_type in ('Shot', 'Version', 'Sequence', 'Take', 'Task'):
-			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
-			                                    lambda x: self.signal_copyUrl.emit('rv'),
-			                                    icon = qicons.apps.rv)
+			self._copyRvLinkAction = makeAction(
+			    self, "Copy Rv Link",
+			    lambda x: self.signal_copyUrl.emit('rv'),
+			    icon = qicons.apps.rv
+			)
 		elif self.page_type=='Assetfile':
-			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
-		                                        lambda x: self.signal_copyUrl.emit('rv'),
-		                                        icon = qicons.apps.rv)
+			self._copyRvLinkAction = makeAction(
+			    self, "Copy Rv Link",
+			    lambda x: self.signal_copyUrl.emit('rv'),
+			    icon = qicons.apps.rv
+			)
 		self.addSeparator()
 
-		makeAction(self, 'Copy %s Names' % self.page_type,
-		           lambda *x: self.copyNames('code', '\n'))
-		makeAction(self, 'Copy %s Names (comma separated)' % self.page_type,
-		           lambda *x: self.copyNames('code', ', '))
+		makeAction(
+		    self, 'Copy %s Names' % self.page_type,
+		    lambda *x: self.copyNames('code', '\n')
+		)
+		makeAction(
+		    self, 'Copy %s Names (comma separated)' % self.page_type,
+		    lambda *x: self.copyNames('code', ', ')
+		)
 		if self.page_type in ('Version','Take','Movie'):
-			makeAction(self, 'Copy Shot Names',
-				       lambda *x: self.copyNames('shotname', '\n'))
-			makeAction(self, 'Copy Shot Names (comma separated)',
-				       lambda *x: self.copyNames('shotname', ', '))
+			makeAction(
+			    self, 'Copy Shot Names',
+			    lambda *x: self.copyNames('shotname', '\n')
+			)
+			makeAction(
+			    self, 'Copy Shot Names (comma separated)',
+			    lambda *x: self.copyNames('shotname', ', ')
+			)
 		self.addSeparator()
 
 		# tasks
-		if self.page_type in ('Shot','Sequence','Asset'):
-			makeAction(self, 'Copy Task Info',
-				       lambda *x: self.copyTaskInfo(self.page_type))
+		if self.page_type in ('Shot', 'Sequence', 'Asset'):
+			makeAction(
+			    self, 'Copy Task Info',
+			    lambda *x: self.copyTaskInfo(self.page_type)
+			)
 		# paths
 		if self.page_type=='Shot':
-			makeAction(self, 'Copy Latest Version Paths',
-				       lambda *x: self.copyPaths('Shot'))
+			makeAction(
+			    self, 'Copy Latest Version Paths',
+			    lambda *x: self.copyPaths('Shot')
+			)
 
-		if self.page_type in ('Asset','Version','Take'):# 'Sequence', 'Version', 'Project', 'Take'):
-			makeAction(self, 'Copy Paths',
-				       lambda *x: self.copyPaths(self.page_type))
+		if self.page_type in ('Asset', 'Version', 'Take'):# 'Sequence', 'Version', 'Project', 'Take'):
+			makeAction(
+			    self, 'Copy Paths',
+			    lambda *x: self.copyPaths(self.page_type)
+			)
 
-		makeAction(self, 'Copy Thumbnails',
-	               lambda *x: self.copyThumbnails())
+		makeAction(
+		    self, 'Copy Thumbnails',
+		    lambda *x: self.copyThumbnails()
+		)
 
 		# tech stuff
 		self.addSeparator()
-		makeAction(self, 'Copy SQL Command',
-		           self.copySqlCommand)
+		makeAction(self, 'Copy SQL Command', self.copySqlCommand)
 		self.addSeparator()
 
-		makeAction(self, 'Copy Names to Python List',
-		           lambda *x: self.copyPythonList('code'))
-		makeAction(self, 'Copy Ids to Python List',
-		           lambda *x: self.copyPythonList('id_list'))
-		makeAction(self, 'Copy Ids as Text',
-		           lambda *x: self.copyPythonList('id_str'))
+		makeAction(
+		    self, 'Copy Names to Python List',
+		    lambda *x: self.copyPythonList('code')
+		)
+		makeAction(
+		    self, 'Copy Ids to Python List',
+		    lambda *x: self.copyPythonList('id_list')
+		)
+		makeAction(
+		    self, 'Copy Ids as Text',
+		    lambda *x: self.copyPythonList('id_str')
+		)
 		self.addSeparator()
 
 		makeAction(self, 'Copy Data to Python Dict', self.copyPythonCleanDict)
@@ -918,14 +1005,18 @@ class CopyMenu(QtGui.QMenu):
 
 		self.copyOptions = {}
 
-		a1 = makeAction(self, 'Use Selected Rows',
-		                lambda *x: self.setUseSelectedRows(True),
-		                checkable=True,
-		                checked=self.useSelectedRows)
-		a2 = makeAction(self, 'Use All Rows',
-		                lambda *x: self.setUseSelectedRows(False),
-		                checkable=True,
-		                checked=not self.useSelectedRows)
+		a1 = makeAction(
+		    self, 'Use Selected Rows',
+		    lambda *x: self.setUseSelectedRows(True),
+		    checkable=True,
+		    checked=self.useSelectedRows
+		)
+		a2 = makeAction(
+		    self, 'Use All Rows',
+		    lambda *x: self.setUseSelectedRows(False),
+		    checkable=True,
+		    checked=not self.useSelectedRows
+		)
 
 		self.copyOptions = QtGui.QActionGroup(self)
 		self.copyOptions.setExclusive(True)
@@ -947,9 +1038,11 @@ class CopyMenu(QtGui.QMenu):
 		if self.useSelectedRows:
 			return [x.sourcedata for x in self.parent().selected]
 		else:
-			return [it.itemRowSourceData
-			        for it in self.parent().parent().getItems()
-			        if not it.isGroupingRow]
+			return [
+			    it.itemRowSourceData
+			    for it in self.parent().parent().getItems()
+			    if not it.isGroupingRow
+			]
 
 	def copyNames(self, key, separator):
 		self._log.debug('')
@@ -1007,11 +1100,12 @@ class CopyMenu(QtGui.QMenu):
 					elif k=='thumbnail':
 						row.pop('_thumbnail', '')
 						row['thumbnail'] = row['thumbnail'].copy()
-						for k in ('f-rev', 'filmstrip', 't-rev', 'thumbnail', 'ext',
-						          'source_in', 'source_out', 'time_convert', 'step',
-						          'moved', 'version_id',
-							      'filmstrip_frames', 'filmstrip_gapsize', 'filmstrip_framenums',
-							      ):
+						for k in (
+						    'f-rev', 'filmstrip', 't-rev', 'thumbnail', 'ext',
+						    'source_in', 'source_out', 'time_convert', 'step',
+						    'moved', 'version_id',
+						    'filmstrip_frames', 'filmstrip_gapsize', 'filmstrip_framenums',
+						    ):
 							row['thumbnail'].pop(k, None)
 					elif k=='project':# and isinstance(v, dict):
 						row['project'] = qshot._entity_hash(row['project'])
@@ -1048,23 +1142,21 @@ class CopyMenu(QtGui.QMenu):
 					if isinstance(v, dict) and 'entity_type' in v.keys():
 						data[k] = qshot._entity_hash(v)
 					elif (
-						isinstance(v, list)
-						and v
-						and isinstance(v[0], dict)
-						and 'entity_type' in v[0]
-						):
+					    isinstance(v, list)
+					    and v
+					    and isinstance(v[0], dict)
+					    and 'entity_type' in v[0]
+					    ):
 						if v[0]['entity_type'] == 'Task':
 							data[k] = [
-								qshot._entity_hash(
-								    x,
-								    extra_columns=['usernames', 'status'],
-								    include_projectname=False,
-								)
-								for x in v
+							    qshot._entity_hash(
+							        x, extra_columns=['usernames', 'status'], include_projectname=False,
+							    )
+							    for x in v
 							]
 						else:
 							data[k] = [
-								qshot._entity_hash(x, include_projectname=False) for x in v
+							    qshot._entity_hash(x, include_projectname=False) for x in v
 							]
 					else:
 						data[k] = v
@@ -1187,9 +1279,7 @@ class CopyMenu(QtGui.QMenu):
 	def showPopupMessage(self, message):
 		view = self.parent().parent()
 		pos = self.mapTo(view, self.pos())
-		view.showPopupMessage(message,
-		                      showWhileMouseDown = False,
-		                      timeout = 2000)
+		view.showPopupMessage(message, showWhileMouseDown=False, timeout=2000)
 
 
 class FolderMenu(QtGui.QMenu):
@@ -1201,14 +1291,14 @@ class FolderMenu(QtGui.QMenu):
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 
 	def makeFolderAction(
-	    self,
-	    parent, # QtGui.QWidget
-	    label = '',
-	    path = '',
-	    single_selection_only = True,
-	    icon = qicons.filetype_folder_open,
-	    enabled = True
-	    ):
+	        self, parent, # type: QtGui.QWidget
+	        label = '',
+	        path = '',
+	        single_selection_only = True,
+	        icon = None, # type: qicons.Icon | QtGui.QIcon | None
+	        enabled = True,
+	        callbackArgs = None # type: dict | None
+	        ):
 		if label == '':
 			return parent.addSeparator()
 
@@ -1221,14 +1311,14 @@ class FolderMenu(QtGui.QMenu):
 
 		action = makeAction(
 		    parent, label,
-		    callback = lambda: self.open_dir(path),
+		    callback = lambda: self.open_dir(path, callbackArgs = callbackArgs or {}),
 		    icon = icon,
 		    enabled = enabled
 		)
 		action.setStatusTip(unicode(path))
 		return action
 
-	def open_dir(self, pth):
+	def open_dir(self, pth, callbackArgs):
 		# this will be deprecated. Just emit signal, which will be picked up
 		# somwhere upstairs and passed on to EntityPage
 		self._log.debug(pth)
@@ -1277,72 +1367,72 @@ class ExportMenuController(QtCore.QObject):
 		entity_plural = self.entity_type + 's'
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
-			c.EXPORT_MOV: {
-			    'label':    "Export Movie (Ctrl+M)",
-			    'callback': lambda: self.signal_command.emit(c.EXPORT_MOV, {}),
-			    'icon':     qicons.launcher.QuickTime,
-			    'tooltip':  'Export to Deadline'},
+		    c.EXPORT_MOV: {
+		        'label':    "Export Movie (Ctrl+M)",
+		        'callback': lambda: self.signal_command.emit(c.EXPORT_MOV, {}),
+		        'icon':     qicons.launcher.QuickTime,
+		        'tooltip':  'Export to Deadline'},
 
-			c.EXPORT_EDITORIAL_MOV: {
-			    'label':    "Export Editorial Movies",
-			    'callback': lambda: self.signal_command.emit(c.EXPORT_EDITORIAL_MOV, {}),
-			    'icon':     qicons.apps.quicktime,
-			    'tooltip':  qhelp.export_editorial_movs},
+		    c.EXPORT_EDITORIAL_MOV: {
+		        'label':    "Export Editorial Movies",
+		        'callback': lambda: self.signal_command.emit(c.EXPORT_EDITORIAL_MOV, {}),
+		        'icon':     qicons.apps.quicktime,
+		        'tooltip':  qhelp.export_editorial_movs},
 
-			c.EXPORT_ENTITYLIST_HTML: {
-			    'label':    'Export '+entity_name+"List WebPage",
-			    'callback': lambda: self.signal_command.emit(c.EXPORT_ENTITYLIST_HTML, {}),
-			    'icon':     qicons.filetypes.webpage,
-			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
-			                 'including thumbnails and an area where those who prefer \n'
-			                 'analogue can write comments.') % entity_plural},
+		    c.EXPORT_ENTITYLIST_HTML: {
+		        'label':    'Export '+entity_name+"List WebPage",
+		        'callback': lambda: self.signal_command.emit(c.EXPORT_ENTITYLIST_HTML, {}),
+		        'icon':     qicons.filetypes.webpage,
+		        'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
+		                     'including thumbnails and an area where those who prefer \n'
+		                     'analogue can write comments.') % entity_plural},
 
-			c.EXPORT_GALLERY_HTML: {
-			    'label':    'Export '+entity_name+" Gallery",
-			    'callback': lambda: self.signal_command.emit(c.EXPORT_GALLERY_HTML, {}),
-			    'icon':     qicons.filetypes.webpage,
-			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
-			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
+		    c.EXPORT_GALLERY_HTML: {
+		        'label':    'Export '+entity_name+" Gallery",
+		        'callback': lambda: self.signal_command.emit(c.EXPORT_GALLERY_HTML, {}),
+		        'icon':     qicons.filetypes.webpage,
+		        'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
+		                     'Print it out and use it for wrapping Christmas presents.') % entity_plural},
 
-			c.EXPORT_EDL: {
-			    'label':    'Export EDL',
-			    'callback': self.exportEdl,
-			    'icon':     qicons.qshot.cut,
-			    'tooltip':  ('Export editorial data to an EDL')},
+		    c.EXPORT_EDL: {
+		        'label':    'Export EDL',
+		        'callback': self.exportEdl,
+		        'icon':     qicons.qshot.cut,
+		        'tooltip':  ('Export editorial data to an EDL')},
 
-			c.SUBMIT_CACHE: {
-			    'label':    'Submit Cache',
-			    'callback': self.submitCache,
-			    'icon':     qicons.apps.deadline,
-			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+		    c.SUBMIT_CACHE: {
+		        'label':    'Submit Cache',
+		        'callback': self.submitCache,
+		        'icon':     qicons.apps.deadline,
+		        'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
-			c.SUBMIT_CACHE_BETA: {
-			    'label':    'Submit Cache Beta',
-			    'callback': self.submitCacheBeta,
-			    'icon':     qicons.apps.deadline,
-			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
+		    c.SUBMIT_CACHE_BETA: {
+		        'label':    'Submit Cache Beta',
+		        'callback': self.submitCacheBeta,
+		        'icon':     qicons.apps.deadline,
+		        'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
 		    c.EXPORT_CSV: {
-			    'label':    'Export to Excel/CSV (Ctrl+E)',
-			    'callback': lambda: self.exportExcel2019(),
-			    'icon':     qicons.logos.MicrosoftExcel,
-			    'tooltip':  ('Export visible data to CSV, Excel and similar')},
-			}
+		        'label':    'Export to Excel/CSV (Ctrl+E)',
+		        'callback': lambda: self.exportExcel2019(),
+		        'icon':     qicons.logos.MicrosoftExcel,
+		        'tooltip':  ('Export visible data to CSV, Excel and similar')},
+		}
 
 		if self.entity_type in ('Sequence', 'Shot'):
 			for operation, step in [('start','anim'),('end','anim'),
-				                    ('start','light'),('end','light')]:
+			                        ('start','light'),('end','light')]:
 				label = ('{} {}'.format('Starting' if operation=='start' else 'Ending',
-					                    'Animation' if step=='anim' else 'Lighting'))
+				                        'Animation' if step=='anim' else 'Lighting'))
 				callback = lambda x, op=operation, st=step: \
 				    self.signal_command.emit(c.EXPORT_FREDSFUNKYFLYER,
 				                             {'operation': op, 'step': st})
 				self.actions['%s_%s_%s'
 				             % (c.EXPORT_FREDSFUNKYFLYER, step, operation)] = {
-					'label':    label,
-					'callback': callback,
-					'icon':     qicons.filetypes.webpage
-				}
+				                 'label':    label,
+				    'callback': callback,
+				    'icon':     qicons.filetypes.webpage
+				             }
 
 	def exportExcel2019(self):
 		self._log.debug('')
@@ -1374,9 +1464,7 @@ class ExportMenuController(QtCore.QObject):
 			menu, view = self.parent(),self.parent().parent()
 			view = self.parent().parent()
 			pos = menu.mapTo(view, menu.pos())
-			view.showPopupMessage(message,
-				                  showWhileMouseDown = False,
-				                  timeout = 4000)
+			view.showPopupMessage(message, showWhileMouseDown=False, timeout=4000)
 
 
 class ExportMenu(QtGui.QMenu):
@@ -1405,7 +1493,7 @@ class ExportMenu(QtGui.QMenu):
 
 		self.addSeparator()
 
-		if entity_type	in ('Shot', 'Asset', 'Sequence'):
+		if entity_type    in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions[c.EXPORT_GALLERY_HTML])
 

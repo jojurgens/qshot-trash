@@ -52,7 +52,7 @@ class PathWidget(QtGui.QWidget):
 		self._currentDir       = currentDir
 
 		if not lazy:
-			self.build()
+			self.build(name, editable, showResetButton, doc, value)
 
 	def build(self, name, editable, showResetButton, doc, value):
 		self.mainLayout = QtGui.QHBoxLayout(self)

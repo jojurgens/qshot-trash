@@ -60,7 +60,7 @@ def run(splashscreen=_SPLASHSCREEN):
 	_patch_qt_logging()
 	if MAC:
 		# Make sure these actually work
-		from qshot.lib.daniels_funky_wrapper import request, _api_request, DANIELS_FUCKING_WRAPPER
+		from qshot.lib.daniels_funky_wrapper import request, _api_request
 		from qshot import _api_request
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

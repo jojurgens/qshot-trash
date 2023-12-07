@@ -3,7 +3,8 @@ import os, sys, socket, time, datetime, argparse as _argparse, logging
 import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
-__version__ = '3.13.1-beta1'
+
+__version__ = '3.13.3-beta3'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -439,6 +440,28 @@ def set_sys_path():
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
+
+	# ..................................................................................
+
+	# These are normally added by studio, but Qshot doesn't use that...
+	global_vendor_dirs = [(
+		r'S:\pipeline\qscripts\vendor\python',
+		r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python',
+	)]
+	if sys.version_info.major==3:
+		global_vendor_dirs.append((
+			r'S:\pipeline\qscripts\vendor\python3',
+			r'\\storage.qvisten.no\pipeline\pipeline\qscripts\vendor\python3',
+		))
+	for windowspath, uncpath in global_vendor_dirs:
+		if os.path.exists(windowspath):
+			if windowspath not in sys.path:
+				syspath2.append(windowspath)
+		else:
+			if uncpath not in sys.path:
+				syspath2.append(uncpath)
+	# ..................................................................................
+
 	syspath3 = []
 	for p in syspath2 + sys.path:
 		if p:
@@ -446,6 +469,8 @@ def set_sys_path():
 			if p not in syspath3:
 				syspath3.append(p)
 	sys.path = syspath3
+
+
 	_LOG.info('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():
@@ -667,6 +692,8 @@ def setup_logging(loglevel = 0,
 	if log_stdout:
 		# Redirect printing to logger - this is mainly to help us locate
 		# annoying print statements that we can't find the source of
+		if hasattr(sys, '_original_sys_stdout'):
+			raise RuntimeError('sys.sytdout has already been replaced with STDOUT_LOGGER')
 		sys._original_sys_stdout = sys.stdout
 		sys.stdout = loggers.STDOUT_LOGGER
 
@@ -676,6 +703,7 @@ def setup_logging(loglevel = 0,
 		if os.name=="nt" and os.path.exists(pyw):
 			os.startfile(pyw)
 
+_LOGFILE = ''
 def setup_logging_output(name = '',
 						 echo = True,
 						 log_format_template = '',
@@ -697,7 +725,7 @@ def setup_logging_output(name = '',
 
 	If `attach_error_reporter` is True (default), `sys.excepthook` is connected to RollBar
     """
-
+	global _LOGFILE
 	import datetime
 	import _qshot_bootstrap
 	from qshot import loggers
@@ -733,8 +761,11 @@ def setup_logging_output(name = '',
 	logname = '{session}_%s.%s'.format(
 		session = _qshot_bootstrap.SESSION_NAME
 	)
+
+	_LOGFILE = os.path.join(logdir, logname % ('log', 'log'))
+
 	if echo:
-		print('Writing logs to %s' % logdir)
+		print('Writing logs to %s' % _LOGFILE)
 		print('-'*100)
 
 	if stdout:

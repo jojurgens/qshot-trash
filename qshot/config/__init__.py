@@ -36,6 +36,9 @@ class experimental:
 	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
 	JSONPREFS = False #  _jsonprefs_allowed and _qshot.DEBUGMODE
 
+	custom_columns_html = True
+	custom_columns_auto_html = True
+
 # A whole bunch of the below might be redundant. Will clean it all up eventually.
 # Anything shown above should be okay as of 2023
 
@@ -65,6 +68,7 @@ class drives(object):
 	pipeline_unc    = r'\\qfile02\pipeline'
 	rendertemp      = r'\\qtemp\rEnDeRtEmP'
 	archive         = 'R:/'
+
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
 DISABLE_SCROLLWHEEL_VALUECHANGE = _sys.platform=='darwin' or 'dev' in __file__.lower()

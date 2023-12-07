@@ -6,66 +6,33 @@ import qshot.config
 import qshot
 from qshot import icons2 as qicons
 
+import _qshot_bootstrap
+from qshot import Path
 from qshot.qt import QtGui as qtg, QtCore as qtc, QtWidgets as qtw, Qt # type: ignore # just an experiment
 from qshot.qt import qthelpers as qth
 from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
-from qshot.gui.widgets import loginWidget
+from qshot.gui.misc import ApiVersionMenu
 
 from . import header_ui
 if qshot.TYPE_CHECKING:
 	from .. import app
 
-class DebugMenu(qtw.QMenu):
-	_api_prod = 'https://api.qvisten.no/qapi/v1'
-	_api_dev  = 'https://api.qvisten.no/qapi-dev/v1'
-	_api_live = 'https://api.qvisten.no/qapi-livedev/v1'
-	_api_local= 'http://localhost/qapi/v1'
+class DebugMenu(ApiVersionMenu):
+	def _addActions(self, qclock):
+		qth.makeAction(
+			self, 'Try not to crash, please',
+			self.disableFlexHours,
+			#qicons.icons.bug,
+			checkable = True
+		)
+		self.addSeparator()
+		super(DebugMenu, self)._addActions(qclock)
 
-	def __init__(self, parent):
-		super(DebugMenu, self).__init__(parent)
-		usingRest = not qshot.REST
-		actions = [
-		    qth.makeAction(self, 'Database Connection',
-						   self.useDb,
-						   checkable=True,
-						   checked=not qshot.REST,
-						   enabled=not qshot.REST),
-		    qth.makeAction(self, 'Api Prod',
-						   lambda *x: self.useapi(self._api_prod),
-						   checkable=True,
-						   checked=qshot.REST and qshot.REST_URL in (self._api_prod, '')),
-		    qth.makeAction(self, 'Api Dev',
-						   lambda *x: self.useapi(self._api_dev),
-						   checkable=True,
-						   checked=qshot.REST and qshot.REST_URL==self._api_dev),
-		    qth.makeAction(self, 'Api Live',
-						   lambda *x: self.useapi(self._api_live),
-						   checkable=True,
-						   checked=qshot.REST and  qshot.REST_URL==self._api_live),
-		    qth.makeAction(self, 'LocalHost',
-						   lambda *x: self.useapi(self._api_local),
-						   checkable=True,
-						   checked=qshot.REST and qshot.REST_URL==self._api_local)
-		]
-		grp = qtw.QActionGroup(self)
-		for ac in actions:
-			grp.addAction(ac)
+	def disableFlexHours(self, state):
+		app = qshot.get_app(self) # type: app.QClock
+		app.message_from_child('disable_flex_hours_thread', {'state': state})
 
-	def useDb(self, *x):
-		import qshot
-		qshot.REST = False
-		qshot.REST_URL = ''
-		qshot.REST_NO_SQLA = False
-		from qshot.sql import session, base
-		if not session.SESSION:
-			session.setup_session()
-			base.EntityBase._session = session.SESSION
-
-	def useapi(self, url):
-		qshot.REST = True
-		qshot.REST_URL = url
-		qshot.REST_NO_SQLA = True
 
 class Header(qtw.QWidget):
 	submitClicked = qtc.Signal()
@@ -88,12 +55,20 @@ class Header(qtw.QWidget):
 		# add DebugMenu as context menu om logoButton
 		self.ui.logoButton.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.ui.logoButton.customContextMenuRequested.connect(self.showDebugMenu)
-		self.debugMenu = DebugMenu(self)
+		self.debugMenu = DebugMenu(self, qclock=True)
 
-		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
+		self.ui.logButton.setIcon(qicons.icons.log.QIcon)
+		self.ui.logButton.setEnabled(_qshot_bootstrap._LOGFILE != '')
+		self.ui.logButton.clicked.connect(
+		    lambda *x: Path(_qshot_bootstrap._LOGFILE).selectfile()
+		)
+
 		import webbrowser
+		self.ui.helpButton.setIcon(qicons.icons.kukmerke.QIcon)
 		self.ui.helpButton.clicked.connect(
-		    lambda *x: webbrowser.open_new_tab('https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'))
+		    lambda *x: webbrowser.open_new_tab(
+				'https://coda.io/d/Qvisten_diKOJDJdz3O/QClock-Time-Reporting_suWYt'
+			))
 
 		self.ui.userCombo._setupLoginButton()
 		if qshot.USERNAME in qshot.config.SUPERUSERS:

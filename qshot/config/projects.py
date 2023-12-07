@@ -312,13 +312,14 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'
-	},
-
+	}
 }
 
 for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
 	x['entity_type'] = 'Project'
+	if 'path_template' not in x:
+		x['path_template'] = 2020
 
 # The project to load when starting Qshot for the first time
 # If alternate is supplied, clicking the logo button on the left in the header
@@ -328,12 +329,9 @@ if _qshot_bootstrap.simple_argparse().get('sqlite'):
 	default_projects['default'] = default_projects['demo_project']
 else:
 	default_projects['default'] = default_projects['spermageddon']
-	default_projects['alternate'] = default_projects['bukkene']
-	if _qshot.DEBUGMODE:
-		default_projects['alternate'] = default_projects['sabeltann2']
+	default_projects['alternate'] = default_projects['sabeltann2']
 
 
-#
 ASSETLIB_IGNORE = (
 	'assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
 	'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',

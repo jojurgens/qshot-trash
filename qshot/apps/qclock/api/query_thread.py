@@ -36,6 +36,7 @@ import qshot
 from qshot.qt.QtCore import QThread, Signal
 from qshot import _api_request
 from qshot import loggers
+from qshot.core import credentials
 LOG = loggers.getLogger(__name__)
 
 class RequestThread(QThread):
@@ -71,7 +72,9 @@ class RequestThread(QThread):
 			self.doIt()
 			time.sleep(self._secondsSleep)
 
+	_showedLOcalHOstWarning = 0
 	def doIt(self):
+		API_URLS, API_NAME, API_KEY = credentials.rest_credentials()
 		if len(self._requests) > 0:
 			tm = time.time()
 			try:
@@ -80,7 +83,15 @@ class RequestThread(QThread):
 					response = _api_request('qsync/trigger-tidsbanken-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
-					LOG.debug("[rest thread] Make request: 'qclock/fleskesaldo'", {
+					if 'localhost' in API_URLS[0]:
+						if self.__class__._showedLOcalHOstWarning < 5:
+							LOG.warn('Tidsbanken stuff disabled while running QApi on localhost')
+						self.__class__._showedLOcalHOstWarning += 1
+						self._requests.pop(0)
+						return
+
+					LOG.debug(
+						"[rest thread] Make request: 'qclock/fleskesaldo'", {
 						"user_id": params['user_tb'],
 						"start": "1940-04-09",
 						"end": params['date'].strftime('%Y-%m-%d')

@@ -181,7 +181,7 @@ class ProcessWidget(QtGui.QWidget):
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
 		print(command)
-		_LOG.debug(command)
+		_LOG.debug(' '.join(command) if isinstance(command, (list, tuple)) else command)
 		if not self._running:
 			_LOG.debug('Set self._running=True')
 			self._running = True
@@ -221,6 +221,8 @@ class ProcessWidget(QtGui.QWidget):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
+		if qshot._PY3:
+			text = text.data().decode('utf-8')
 		self.addLine(self.output, text)
 
 		if self._showReport and unicode(text).strip().startswith('[SCAN_VERSIONS]'):

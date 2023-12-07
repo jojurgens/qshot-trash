@@ -28,7 +28,7 @@ DEFAULT_PROJECT_COLUMNS = (
 )
 
 DEFAULT_USER_COLUMNS = (
-    "id", "fm", "tb",
+    "id",  "tb",
     "code", "name", "shortname", "login", "email",
     "active", "assign_tasks", "location"
 )

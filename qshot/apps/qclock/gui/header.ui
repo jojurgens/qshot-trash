@@ -218,7 +218,13 @@
            <number>9</number>
           </property>
           <item>
-           <widget class="QPushButton" name="helpButton">
+           <widget class="QPushButton" name="logButton">
+            <property name="maximumSize">
+             <size>
+              <width>44</width>
+              <height>16777215</height>
+             </size>
+            </property>
             <property name="focusPolicy">
              <enum>Qt::NoFocus</enum>
             </property>
@@ -232,7 +238,39 @@
              <string notr="true">QToolTip {color: black; background-color: rgb(255,255,225)}</string>
             </property>
             <property name="text">
-             <string>Help</string>
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../../../../icons/icons/log.png</normaloff>../../../../../icons/icons/log.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="helpButton">
+            <property name="maximumSize">
+             <size>
+              <width>51</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="toolTip">
+             <string>Reload list of hour entries</string>
+            </property>
+            <property name="statusTip">
+             <string>Reload list of hour entries</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QToolTip {color: black; background-color: rgb(255,255,225)}</string>
+            </property>
+            <property name="text">
+             <string/>
             </property>
             <property name="icon">
              <iconset>

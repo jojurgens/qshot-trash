@@ -15,14 +15,15 @@ from qshot.sql.helpers import replace_sessions
 
 LOG = loggers.getLogger(__name__)
 
-def create_missing_studio_tasks(user_id, # type: int
-                                taskgroup_id, # type: int
-                                project_id, # type: int
-                                project_code, # type: str
-                                category, # type: str
-                                label, # type: str
-                                error_callback = None
-                                ):
+def create_missing_studio_tasks(
+	user_id, # type: int
+	taskgroup_id, # type: int
+	project_id, # type: int
+	project_code, # type: str
+	category, # type: str
+	label, # type: str
+	error_callback = None
+	):
 	"""
 	Actually creates either studio or project tasks - meaning tasks that
 	aren't linked to any production entities (Asset, Sequence, Shot). This
@@ -69,13 +70,9 @@ def create_missing_studio_tasks(user_id, # type: int
 
 	task_query = (
 	    Task.query(
-	        Task.id,
-	        Task.code,
-	        Task.projectname
+	        Task.id, Task.code, Task.projectname
 	        ).join(
-	            Task.users,
-	            Task.taskgroup,
-	            TaskGroup.taskgroupdefault
+	            Task.users, Task.taskgroup, TaskGroup.taskgroupdefault
 	            ).filter(
 	                User.id==user_id,
 	                TaskGroup.id==taskgroup_id
@@ -262,31 +259,32 @@ def _degenerate_debug_hacks(taskgroup, taskrecords, DO_IT):
 	return wrongnesses, main_task
 
 
-def find_or_create_taskwork(user, # type: int
-                            task, # type: dict | int
-                            date, # type: dt.date
-                            taskgroup, # type: dict | int
-                            return_type = 'dict',
-                            **swallow
-                            ):
+def find_or_create_taskwork(
+	user, # type: int
+	task, # type: dict | int
+	date, # type: dt.date
+	taskgroup, # type: dict | int
+	return_type = 'dict',
+	**swallow
+	):
 	LOG.nag(u'Creating taskwork, ho hey %s' % taskgroup)
 	result = api_taskwork.find_or_create(
 	    user=user, task=task,  date=date, taskgroup=taskgroup, **swallow
 	)
 	return rest_util.cleanup_entities([result])[0]
 
-def save_taskworks(what, # type: str
-                   user, # type: dict
-                   #day, # type: str
-                   value, # type: float | str
-                   #rows, # type: list[QClockRow]
-                   task, # type: dict
-                   date, # type: dt.date
-                   taskgroup, # type: dict | int
-                   #data_type, # type: str
-                   callback=None
-                   ):
 
+def save_taskworks(
+	what, # type: str
+	user, # type: dict
+	#day, # type: str
+	value, # type: float | str
+	#rows, # type: list[QClockRow]
+	task, # type: dict
+	date, # type: dt.date
+	taskgroup, # type: dict | int
+	callback=None
+	):
 	LOG.debug('[tw save] START')
 	try:
 		msg = (
@@ -306,14 +304,15 @@ def save_taskworks(what, # type: str
 	if os.getenv('QSHOT_SQLITE') and isinstance(date, str):
 		date = dt.datetime.strptime(date, '%Y-%m-%d').date()
 
-	work = api_taskwork.find_or_create(user = user,
-	                                   task = task,
-	                                   taskgroup = taskgroup,
-	                                   date = date,
-	                                   add_to_session = True,
-	                                   return_type = 'declarative',
-	                                   commit = True
-	                                   ) # type: qshot.sql.model.TaskWork
+	work = api_taskwork.find_or_create(
+		user = user,
+		task = task,
+		taskgroup = taskgroup,
+		date = date,
+		add_to_session = True,
+		return_type = 'declarative',
+		commit = True
+		) # type: qshot.sql.model.TaskWork
 
 	if what=='hours':
 		LOG.notice('[tw save] Set hours=%s on %s' % (value, work))

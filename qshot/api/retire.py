@@ -18,6 +18,7 @@ import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
 from ._base import resolve_entity, resolve_entities
+from qshot.sql.schema import SCHEMA
 from qshot.qsix import unicode
 
 LOG = loggers.getLogger(__name__)
@@ -174,8 +175,6 @@ def _retire_children(rec):
 
 
 def retire(entity_type, records, force=False):
-	#if entity_type=='Taskwork':
-	#	entity_type = 'TaskWork' # Oh my GODD
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
@@ -203,11 +202,47 @@ def retire(entity_type, records, force=False):
 			retire_taskwork(rec, commit=False)
 		elif entity_type=='ColumnSchema':
 			retire_columnschema(rec, commit=False)
-		else:
-			raise NotImplementedError(entity_type)
+		elif entity_type in ('Config', 'Computer'):
+			retire_something(rec, commit=False)
 
 	records[0].commit(catch_errors=False)
 	return records
+
+
+def retire_something(rec, commit=True):
+	rec = resolve_entity(rec.__tablename__, rec)
+
+	retiree = Retired(
+	    entity_type = rec.__tablename__,
+	    entity_id = rec.id,
+	    code = rec.code,
+	    projectname = getattr(rec, 'projectname', None),
+	    data = {
+	        #'project_id': getattr(rec, 'project_id')
+	        'environment': qshot.get_environment(minimal=True)
+	    }
+	)
+	from qshot.sql.util.introspect import get_relationship_type
+	relationships = rec.columns(relationships=True, columns=False)
+
+	for name, col in relationships.items():
+		value = getattr(rec, name)
+		if value is not None:
+			if isinstance(value, list):
+				retiree['data'][name] = [x.id for x in value]
+				rec[name] = []
+			else:
+				retiree['data'][name] = value.id
+				rec[name] = None
+	retiree.add_to_session()
+	_prnt(rec)
+
+	rec.code =  rec.code+'(RETIRED)'
+	rec.retired = True
+	if commit:
+		rec.commit(catch_errors=False)
+	return rec
+
 
 def retire_asset(rec, commit=True):
 	rec = resolve_entity('Asset', rec)
@@ -532,6 +567,9 @@ class RetireTask(RetireEntity):
 		# disconnect users first, some weird stuff happening otherwise
 		# sqlalchemy.exc.OperationalError: (raised as a result of Query-invoked autoflush;
 		#     consider using a session.no_autoflush block if this flush is occurring prematurely)
+		if rec.taskgroup:
+			if rec.taskwork:
+				raise ArithmeticError('Task has hours logged')
 		usernames = rec.usernames
 		rec.users = []
 		rec.commit()
@@ -626,7 +664,7 @@ def retire_taskwork(rec, commit=True):
 	        'environment': qshot.get_environment(minimal=True)
 	    })
 	retire.add_to_session()
-
+	TASK = rec.task; TGROUP = rec.taskgroup; TSK_TG = rec.task.taskgroup
 	rec.project = None
 	rec.task = None
 	rec.taskgroup = None

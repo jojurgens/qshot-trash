@@ -59,7 +59,7 @@ class BoxState(qshot.sdict):
       before_after = '{before_after}',
        start_date' = '{start_date}',
          end_date' = '{end_date}',
-        date_range' = {date_range}',
+       date_range' = {date_range}',
           enabled' = {enabled},
   end_date_enable' = {end_date_enable},
     filter_column' = '{filter_column}',
@@ -153,8 +153,8 @@ class DateBox2(sidebar_box2.Box2):
 
 		self.mainLayout = Qtw.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
+		self._populateDateSelectCombo()
 		if not self._appPrefsPassToBox:
-			self._populateDateSelectCombo('This Month')
 			self.setDateRange('This Month')
 
 		self._connectSignals()
@@ -217,12 +217,12 @@ class DateBox2(sidebar_box2.Box2):
 		self._emitSignal('_widgetChanged %s' % key)
 		self._debugStuff()
 
-	def _populateDateSelectCombo(self, default='This Month'):
+	def _populateDateSelectCombo(self):#, default='This Month'):
 		self.gui.w_dateRange.clear()
 		for item in BoxState._dateRanges:
 			self.gui.w_dateRange.addItem(item)
-		if default:
-			self.gui.w_dateRange.setCurrentIndex(BoxState._dateRanges.index(default))
+		#if default:
+		#	self.gui.w_dateRange.setCurrentIndex(BoxState._dateRanges.index(default))
 
 	def setDateRange(self, what):
 		if isinstance(what, int):

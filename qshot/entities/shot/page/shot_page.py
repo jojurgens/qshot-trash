@@ -1,12 +1,15 @@
-import time
-from warnings import warn
+
 
 import qshot
 from qshot import Path
 from qshot import constants as c
+from qshot.qt import QtGui
 from qshot.lib.qdebug import widgets as qdebug_widgets
-import qshot.config as CONFIG
-import qshot.config.tasks as config_tasks
+if not qshot.DEBUGMODE:
+	import time
+	from warnings import warn
+	import qshot.config as CONFIG # might be used by modules that import this
+	import qshot.config.tasks as config_tasks # might be used by modules that import this
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
 import qshot.entities.shot.page.shot_menu as shot_menu
@@ -55,6 +58,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.config_global.savedQsettings['pages']
 			.get('Shot', {}).get(self.projectname)
 		)
+
 		if not page_settings:
 			self._log.warn('Page has no saved settings')
 			step = ''
@@ -103,8 +107,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.pageGrid.LOADER.reload17('set_step')
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.gui.detailsTabActive():
+		if hotkey=='F':
+			from qshot.entities.shot.page.shot_menu import FolderMenu
+			menu = FolderMenu(self.widget)
+			menu.setup_folder_actions(self.selectedEntities())
+			menu.exec_(QtGui.QCursor.pos())
+
+		elif hotkey=='U':
+			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
+			menu = buildNukeMenu(self.widget, self.selectedEntities())
+			menu.exec_(QtGui.QCursor.pos())
+
+		elif hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.gui.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
+
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
 

@@ -132,7 +132,8 @@ class QClockRow(sdict): # qr
 
 
 		self.qr_task_status                 = data['tw_task']['status']
-		if not (qshot._MAC or qshot._FAKE_MAC):
+		if not qshot.REST:
+			# FixMe: SQL query needs to be updsated in stable branch
 			self.qr_task_usernames              = data['tw_task']['usernames']
 			self.qr_task_project                = data['tw_task']['project']
 			self.qr_task_project_id             = data['tw_task']['project_id']
@@ -302,7 +303,8 @@ class SqlQueryString(unicode):
 
 
 class DayPlaceHolder(sdict):
-	pass
+	def __init__(self, **data):
+		super(DayPlaceHolder, self).__init__(**data)
 
 ##class QsDayEntry(sdict):
 ##	def __init__(self, data):

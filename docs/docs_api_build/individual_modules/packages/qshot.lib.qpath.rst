@@ -10,51 +10,18 @@ qshot.lib.qpath
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.lib.qpath.fastwalk
-   ../modules/qshot.lib.qpath.imseq
-   ../modules/qshot.lib.qpath.imseq2
-   ../modules/qshot.lib.qpath.imseq_fast
+   ../modules/qshot.lib.qpath.file_sequence
    ../modules/qshot.lib.qpath.pathstr
    ../modules/qshot.lib.qpath.qpath
-   ../modules/qshot.lib.qpath.qpath_junior
-   ../modules/qshot.lib.qpath.scandir
+   ../modules/qshot.lib.qpath.qpath2
+   ../modules/qshot.lib.qpath.windows
 
 
-fastwalk
---------
+file_sequence
+-------------
 
 
-.. automodule:: qshot.lib.qpath.fastwalk
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-imseq
------
-
-
-.. automodule:: qshot.lib.qpath.imseq
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-imseq2
-------
-
-
-.. automodule:: qshot.lib.qpath.imseq2
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-imseq_fast
-----------
-
-
-.. automodule:: qshot.lib.qpath.imseq_fast
+.. automodule:: qshot.lib.qpath.file_sequence
     :members:
     :undoc-members:
     :show-inheritance:
@@ -80,21 +47,21 @@ qpath
     :show-inheritance:
 
 
-qpath_junior
-------------
+qpath2
+------
 
 
-.. automodule:: qshot.lib.qpath.qpath_junior
+.. automodule:: qshot.lib.qpath.qpath2
     :members:
     :undoc-members:
     :show-inheritance:
 
 
-scandir
+windows
 -------
 
 
-.. automodule:: qshot.lib.qpath.scandir
+.. automodule:: qshot.lib.qpath.windows
     :members:
     :undoc-members:
     :show-inheritance:

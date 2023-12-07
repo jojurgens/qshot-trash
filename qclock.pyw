@@ -12,7 +12,7 @@ if __name__=='__main__' and (_qshot_bootstrap.MAC or _qshot_bootstrap.FAKE_MAC):
 import _init_qt
 
 if __name__=='__main__':
-	sys.argv.extend(['-log_stdout', '-loglevel', 'NAG'])
+	sys.argv.extend(['-log_stdout', '-loglevel', 'DEBUG'])
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen(
 		'qclock', max_dimensions = [500, 600]
 	)

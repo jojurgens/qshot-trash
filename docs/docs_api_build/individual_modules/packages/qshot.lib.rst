@@ -10,21 +10,20 @@ qshot.lib
 .. toctree::
    :maxdepth: 1
 
-   ../modules/qshot.lib.debug
+   ../modules/qshot.lib.daniels_funky_wrapper
    ../modules/qshot.lib.dicts
-   ../modules/qshot.lib.error_handling
-   ../modules/qshot.lib.error_reporting
    ../modules/qshot.lib.helpers
-   ../modules/qshot.lib.image
+   ../modules/qshot.lib.ipython_helpers
+   ../modules/qshot.lib.prettytable
    ../modules/qshot.lib.timedate
    ../modules/qshot.lib.video
 
 
-debug
------
+daniels_funky_wrapper
+---------------------
 
 
-.. automodule:: qshot.lib.debug
+.. automodule:: qshot.lib.daniels_funky_wrapper
     :members:
     :undoc-members:
     :show-inheritance:
@@ -40,26 +39,6 @@ dicts
     :show-inheritance:
 
 
-error_handling
---------------
-
-
-.. automodule:: qshot.lib.error_handling
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-error_reporting
----------------
-
-
-.. automodule:: qshot.lib.error_reporting
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
 helpers
 -------
 
@@ -70,14 +49,25 @@ helpers
     :show-inheritance:
 
 
-image
------
+ipython_helpers
+---------------
 
 
-.. automodule:: qshot.lib.image
+.. automodule:: qshot.lib.ipython_helpers
     :members:
     :undoc-members:
     :show-inheritance:
+
+
+prettytable
+-----------
+
+
+.. automodule:: qshot.lib.prettytable
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 
 timedate
 --------

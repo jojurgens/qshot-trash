@@ -2478,7 +2478,13 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 				value = str(value)
 			elif not isinstance(value, basestring):
 				raise TypeError('assetlist')
-		elif self.schema.datatype not in ('str', 'list'):
+		elif self.schema.datatype=='str':
+			if value:
+				if qshot.config.experimental.custom_columns_html:
+					value = value.replace(r'\n', '<br>')
+				#else:
+				#	value = value.split('\n')(r'\\n', r'\n')
+		elif self.schema.datatype != 'list':
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
 		return unicode(value)
 

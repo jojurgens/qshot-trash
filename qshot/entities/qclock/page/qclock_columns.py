@@ -153,7 +153,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			html_tpl = _QCLOCK_3_QSHOT_TASK_TITLE
 
 		if (
-		    not (qshot._MAC or qshot._FAKE_MAC)
+		    not qshot.REST
 		    and not (
 		        data.qr_task_project_id
 		        == data.qr_taskgroup_project_id
@@ -178,6 +178,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		    'sort': data.code, # qr_code
 		    'group': data.qr_project_name
 		}
+
 	def _sortColumnSetter(self, x, xx, xxx, data):
 		return {
 		    'value': data.code,

@@ -119,9 +119,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		                                                          'dataSetter': self.dataSetter_anim_days,
 																  'columnGroup': 'Schedule'}),
 
-		    version_cell.VersionColumn('version_latest',
-		                               'Latest Version',
-		                               gridConfig=gridConfig),
+		    version_cell.VersionColumn('version_latest', 'Latest Version', gridConfig=gridConfig),
 
 			('projectname',    'Project',   'str',      _EDIT,  _audit_column),
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
@@ -335,21 +333,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 				break
 
 		for y, step in enumerate(steps):
-			if step in ('cache_previz','resize','denoise','offline','slap') or step.startswith('animatic'): # dbconfig - hide steps
-				continue
-			if 'knerten' in projectname and step in ('editorial','shoot','layout'):
-				continue
+			task_column   = task_summary.TaskSummaryColumn(step)
+			override_name =  config_tasks.STEP_STATUS_CONFIG.step_gui_names
+			hide_columns  =  config_tasks.STEP_STATUS_CONFIG.shotlist_steps_hidden
+			minimal_width =  config_tasks.STEP_STATUS_CONFIG.shotlist_steps_minimal_width
+			if step in hide_columns['default'] or step in hide_columns.get(projectname, []):
+				task_column.hidden = True
+			if step in minimal_width['default'] or step in minimal_width.get(projectname, []):
+				task_column.width = 20
+			if step in override_name:
+				task_column.nicename = override_name[step]
+
 			i += 1
-
-			task_column = task_summary.TaskSummaryColumn(step)
-
-			if projectname=='kardemommeby' \
-			   and step in ('animatic','cache_previz','previz','plate'):
-				# todo: dbconfig for which task steps to show/hide by default:
-				task_column.hidden = True
-			elif (self.project['code']=='sabeltann'
-			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
-				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
 			"""

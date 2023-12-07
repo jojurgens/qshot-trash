@@ -24,17 +24,19 @@ LOG = loggers.getLogger(__name__)
 
 entyhash = lambda x: x if isinstance(x, (int, long, str)) else qshot._entity_hash(x)
 
-def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: ignore
-				   task = None,  # type: dict | Task # type: ignore
-				   taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
-				   date = None, # type: str | date | datetime | None
-				   entity = None, # type: Asset | Sequence | Task | None # type: ignore
-				   step = '',
-				   return_type = 'gui',
-				   debug = None, # type: dict | None
-				   add_to_session = True,
-				   commit = True,
-				   **swallow):
+def find_or_create(
+	    user,  # type: str | int | dict | User | UserEntity # type: ignore
+		task = None,  # type: dict | Task # type: ignore
+		taskgroup = None,  # type: dict | int | TaskGroup # type: ignore
+		date = None, # type: str | date | datetime | None
+		entity = None, # type: Asset | Sequence | Task | None # type: ignore
+		step = '',
+		return_type = 'gui',
+		debug = None, # type: dict | None
+		add_to_session = True,
+		commit = True,
+		**swallow
+	):
 	"""
     Creates or finds an existing TaskWork entry for a given task, user, and date.
 
@@ -83,25 +85,31 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 		if 1:
 			try:
 				# so much debug oh no
+				_taskgroup_project = taskgroup.project if taskgroup else None
 				LOG.info(
 					'[tw save] Creating TaskWork, woopti woop, using...'
 					'\n                 task: {task}'
 					'\n           task.users: {task[users]}'
 					'\n                 user: {user}'
 					'\n              project: {task[project]}'
-					'\n            taskgroup: {task[taskgroup]}'
-					'\n    taskgroup_project: {task[taskgroup][project]}'
+					'\n            taskgroup: {taskgroup}'
+					'\n    taskgroup_project: {_taskgroup_project}'
+					'\n          task_is_new: {task_is_new}'
 					.format(**locals())
 				)
-				if task.project != task.taskgroup.project:
-					try:
-						raise ArithmeticError('create_taskwork_wrongness')
-					except:
-						qshot.report_exception(logger=LOG)
 			except:
 				qshot.report_exception(logger=LOG)
 
+	if task.taskgroup and (task.project != task.taskgroup.project):
+		# Send report on project mismatch
+		try:
+			raise ArithmeticError('task.project != task.taskgroup.project')
+		except:
+			qshot.report_exception(logger=LOG)
 
+	if not task.project.tb:
+		# Die when Tidsbanken id missing on project
+		raise Exception('tb not set on project %s' % task.project)
 
 	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
 	if taskgroup:
@@ -114,7 +122,12 @@ def find_or_create(user,  # type: str | int | dict | User | UserEntity # type: i
 			try:
 				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
 			except:
-				qshot.report_exception()
+				qshot.report_exception(logger=LOG)
+	else:
+		try:
+			raise ArithmeticError('No taskgroup')
+		except:
+			qshot.report_exception(logger=LOG)
 
 	if not date:
 		date = datetime.now().date()

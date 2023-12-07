@@ -1162,7 +1162,7 @@ class ExplorerTreeWidget(DirView):
 		self.history = []
 		self.histindex = None
 
-		self.show_cd_only = show_cd_only
+		self.show_cd_only = show_cd_only # show current directory only
 		self.__original_root_index = None
 		self.__last_folder = None
 
@@ -1171,6 +1171,12 @@ class ExplorerTreeWidget(DirView):
 
 		# Enable drag events
 		self.setDragEnabled(True)
+
+	def __enter__(self):
+		return self
+
+	def __exit__(self, *x):
+		pass
 
 	def selectionChanged(self, selection_old, selection_new):
 		rows = self.selectionModel().selectedRows()
@@ -1279,7 +1285,7 @@ class ExplorerTreeWidget(DirView):
 	#---- Files/Directories Actions
 	def go_to_parent_directory(self):
 		"""Go to parent directory"""
-		return self.chdir( osp.abspath(osp.join(os.getcwdu(), os.pardir)) )
+		return self.chdir( osp.abspath(osp.join(os.getcwd(), os.pardir)) )
 
 	def go_to_previous_directory(self):
 		"""Back to previous directory"""

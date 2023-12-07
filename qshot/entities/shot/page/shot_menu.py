@@ -23,7 +23,7 @@ import qshot.gui.tooltips as qhelp
 from qshot.filesys import path_template
 from qshot.filesys import constants as ppk
 
-MOV_FOLDERS = False
+MOV_FOLDERS = qshot.DEBUGMODE
 CHECK_EXISTS = True
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -101,7 +101,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if not stopMotion:
 			from qshot.entities.shot.page.nuke_menu import buildNukeMenu
 			nukeMenu = buildNukeMenu(
-				self, [x.sourcedata for x in self.selected], subMenu=True)
+				self, [x.sourcedata for x in self.selected])
 			nukeMenu._nukeActions.signal_command.connect(self.signal_command)
 
 		if is_shot:
@@ -181,25 +181,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	@qshot.catch_errors
 	def setup_path_actions(self):
 		self._log.debug('')
-		d = self.first['sourcedata']
-		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
+		projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 
-		self.folderMenu = FolderMenu(self, self.projectpaths)
-
-		#shotOpenAction = self.folderMenu._open_shotfolder_action()
-		#self.addAction(shotOpenAction)
+		self.folderMenu = FolderMenu(self, projectpaths)
 		self.addMenu(self.folderMenu)
-		self.setup_quicktime_actions(self, showFolders=True, showMovies=True)
+
+		self.setup_quicktime_actions(
+			self, projectpaths, showFolders=True, showMovies=True
+		)
 		self.addSeparator()
 
-	def setup_quicktime_actions(self, parent, showMovies, showFolders):
+	def setup_quicktime_actions(self, parent, projectpaths, showMovies, showFolders):
 		if not MOV_FOLDERS:
 			return
 		self._log.debug('')
-		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
-		                                showFolders, showMovies)
+		folders_submenu = QuicktimeMenu(
+			parent, projectpaths, showFolders, showMovies
+		)
 		folders_submenu.setTitle('Movie Folders')
-		folders_submenu.setIcon(qicons.folders.folder_mov.getQIcon()) # (qicons.filetypes.mov.getQIcon())
+		folders_submenu.setIcon(
+			qicons.folders.folder_mov.getQIcon()
+			) # (qicons.filetypes.mov.getQIcon())
 		parent.addAction(folders_submenu.menuAction())
 
 	def removeFromSlate(self):
@@ -214,11 +216,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 class FolderMenu(qshot.gui.menus.FolderMenu):
+	# FixME: This menus is used by toolbar bitton as well. We need to have access to grid selection
 	_icons = {
 	    'current_version': qicons.folders.folder_imseq,
-	    'output_anim':     qicons.folders.folder_imseq,
-	    'output_render':   qicons.folders.folder_imseq,
-	    'output_comp':     qicons.folders.folder_imseq,
+	    'output':     qicons.folders.folder_imseq,
+	    #'output_render':   qicons.folders.folder_imseq,
+	    #'output_comp':     qicons.folders.folder_imseq,
 	    'platedir':        qicons.folders.folder_imseq,
 	    'animdir':         qicons.folders.folder_maya,
 	    'lightdir':        qicons.folders.folder_maya,
@@ -226,30 +229,17 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	    'takedir':         qicons.apps.dragon_framefolder_16,
 	    'default':         qicons.filetype_folder_open,
 
-
         'outdir_animatic': qicons.qshot.cut,
-       'outdir_editorial': qicons.qshot.cut,
-          'outdir_layout': qicons.folders.folder_imseq,
-           'outdir_block': qicons.folders.folder_imseq,
-            'outdir_anim': qicons.folders.folder_imseq,
-      'outdir_cache_anim': qicons.folders.folder_imseq,
-'outdir_cache_anim_cloud': qicons.qshot.cloud_pend,
-        'outdir_assetsim': qicons.folders.folder_imseq,
-             'outdir_vfx': qicons.folders.folder_imseq,
-       'outdir_vfx_cloud': qicons.qshot.cloud_pend,
-        'outdir_clothsim': qicons.folders.folder_imseq,
-         'outdir_hairsim': qicons.folders.folder_imseq,
-           'outdir_light': qicons.folders.folder_imseq,
-         'outdir_preview': qicons.folders.folder_imseq,
-          'outdir_render': qicons.folders.folder_imseq,
-            'outdir_comp': qicons.folders.folder_imseq
+		'outdir_editorial': qicons.qshot.cut
 	}
 
-	def __init__(self, parent, projectpaths):
+	def __init__(self, parent, projectpaths=None):
 		super(FolderMenu, self).__init__(parent)
-		self.setTitle('Folders')
+		self.setTitle('Folders (f)')
 		self.setIcon(qicons.filetype_folder_open.getQIcon())
 		self.projectpaths = projectpaths
+		#else:
+		#	self.projectpaths = _projectpaths_from_selected(entities[0])
 
 	def _open_shotfolder_action(self):
 		shotfolder = (
@@ -267,11 +257,14 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		[self.removeAction(ac) for ac in self.actions()]
 		slected = slected or self.selectedEntities()
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
+		if not self.projectpaths:
+			self.projectpaths = _projectpaths_from_selected(slected[0])
 
 		actions = [
-		    ('Sequence Folder', ppk.SEQDIR,         '', True),
-		    ('Shot Folder',     ppk.SHOTDIR,        '', shotSelected),
-		    ('Current Version', 'current_version', '', shotSelected),
+			# name,             key,             path,  enable
+		    ('Sequence Folder', ppk.SEQDIR,         '',  True),
+		    ('Shot Folder',     ppk.SHOTDIR,        '',  shotSelected),
+		    ('Current Version', 'current_version',  '',  shotSelected),
 		    ('','','',''),]
 
 		actions.extend([
@@ -279,15 +272,27 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			('Light Folder',    ppk.LIGHTDIR,        '', shotSelected),
 			('Comp Folder',     ppk.COMPDIR,         '', shotSelected),
 			('','','',''),
-			('Playblast Output', ppk.OUTPUT_ANIM,     '', shotSelected)])
+			('Anim Output',     ppk.OUTPUT_ANIM,     '', shotSelected)])
 
-		actions.extend([
-			('Anim Cache',       ppk.OUTPUT_CACHE_ANIM,'', shotSelected),
-			('Asset Sim',        ppk.OUTPUT_ASSETSIM,'', shotSelected),
-			('Crowd Sim',        ppk.OUTPUT_CROWDSIM,'', shotSelected),
-			('Render Output',    ppk.OUTPUT_RENDER,   '', shotSelected),
-			('Comp Output',      ppk.OUTPUT_COMP,     '', shotSelected)
-		])
+		if slected[0]['project']['path_template'] > 2020:
+			actions.extend([
+				('Anim Cache files',  ppk.OUTPUT_ANIMCACHE_FILES,  {'foo': 123}, shotSelected),
+				('Anim Cache render', ppk.OUTPUT_ANIMCACHE_RENDER, {'foo': 123}, shotSelected),
+				('SlapRender Output', ppk.OUTPUT_SLAPRENDER,       {'foo': 123}, shotSelected),
+				('Asset Sim Output',  ppk.OUTPUT_ASSETSIM,         {'foo': 123}, shotSelected),
+				('Crowd Sim Output',  ppk.OUTPUT_CROWDSIM,         {'foo': 123}, shotSelected),
+				('Preview Output',    ppk.OUTPUT_PREVIEW,          {'foo': 123}, shotSelected),
+				('Render Output',     ppk.OUTPUT_RENDER,           {'foo': 123}, shotSelected),
+				('Comp Output',       ppk.OUTPUT_COMP,             {'foo': 123}, shotSelected)
+			])
+		else:
+			actions.extend([
+				('Anim Cache',       ppk.OUTPUT_CACHE_ANIM, '', shotSelected),
+				('Asset Sim',        ppk.OUTPUT_ASSETSIM,   '', shotSelected),
+				('Crowd Sim',        ppk.OUTPUT_CROWDSIM,   '', shotSelected),
+				('Render Output',    ppk.OUTPUT_RENDER,     '', shotSelected),
+				('Comp Output',      ppk.OUTPUT_COMP,       '', shotSelected)
+			])
 		if stop_motion:
 			from qshot.apps.sm import _GRINI_MOVIES
 			if slected[0]['project']['code'] in _GRINI_MOVIES:
@@ -303,6 +308,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 				])
 
 		for name, key, path, enable in actions:
+			options = {}
+			if isinstance(path, dict):
+				options = path
+				path = ''
+			elif path:
+				qshot.RAISE_HELL('path is defined')
 			if not name:
 				self.addSeparator()
 				continue
@@ -314,15 +325,19 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			elif key=='takedir':
 				def open_takedir_command():
 					opdir.open_takefolder(self, shots=slected)
-				makeAction(self, name,
-				           callback = lambda: open_takedir_command(),
-				           icon = self._icons.get('takedir', self._icons['default']),)
+				makeAction(
+					self, name,
+					callback = lambda: open_takedir_command(),
+					icon = self._icons.get('takedir', self._icons['default'])
+				)
 			elif key=='slatedir':
 				def open_slatedir_command():
 					opdir.open_slatefolder(self, shots=slected)
-				makeAction(self, name,
-				           callback = lambda: open_slatedir_command(),
-				           icon = self._icons.get('takedir', self._icons['default']),)
+				makeAction(
+					self, name,
+					callback = lambda: open_slatedir_command(),
+					icon = self._icons.get('takedir', self._icons['default'])
+				)
 			else:
 				if key.startswith('outdir'):
 					shitpaths = self.projectpaths.all()
@@ -332,19 +347,31 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 						qshot.core.get_app_from_parent(self).report_exception()
 						continue
 				else:
-					path = path or self.projectpaths._ppget(key)
+					path = path or self.projectpaths._ppget(
+						key, step='foo',
+						#path_template = self.parent().first['sourcedata']['project']['path_template']
+					)
+
+				icon = self._icons.get(key)
+				if not icon:
+					if key.startswith('output_'):
+						icon = self._icons['output']
+					else:
+						icon = self._icons['output']
 
 				self.makeFolderAction(
 					parent = self,
 					label = name,
 					path = path,
-					icon = self._icons.get(key, self._icons['default']),
-					enabled = enable and (Path(path).exists() if CHECK_EXISTS else 1)
+					icon = icon,
+					enabled = enable and (Path(path).exists() if CHECK_EXISTS else 1),
+					callbackArgs = options
 				)
 
 		if MOV_FOLDERS:
-			editorialMenu = QuicktimeMenu(self, self.projectpaths,
-										  showFolders=True, showMovies=False)
+			editorialMenu = QuicktimeMenu(
+				self, self.projectpaths, showFolders=True, showMovies=False
+			          )
 			editorialMenu.setTitle('Editorial')
 			editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
 			self.addAction(editorialMenu.menuAction())

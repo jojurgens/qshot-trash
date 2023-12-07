@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 
-# Random note sin a place that is easy to find:
+# Random notes in a place that is easy to find:
 
 # qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
 # qstart maya heltsuper -skip_usersetup -studio dev
@@ -12,6 +12,7 @@ from __future__ import print_function
 # extract: bootstrap.py -> argparse
 # extract: qt_init -> spashscreen
 # extract: apir.retire
+# extract: shotfolder menus
 
 # MOVED STUFF:::
 """

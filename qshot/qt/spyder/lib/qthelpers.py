@@ -111,9 +111,15 @@ def restore_keyevent(event):
 
 def create_action(parent, text, shortcut=None, icon=None, tip=None,
                   toggled=None, triggered=None, data=None, menurole=None,
-                  context=Qt.WindowShortcut, enabled=True):
+                  context=Qt.WindowShortcut, enabled=True,
+                  action_class=None, objectname=''):
     """Create a QAction"""
-    action = QAction(text, parent)
+    if action_class:
+        action = action_class(text, parent)
+    else:
+        action = QAction(text, parent)
+    if objectname:
+        action.setObjectName(objectname)
     if triggered is not None:
         action.triggered.connect(triggered)
     if toggled is not None:

@@ -49,35 +49,32 @@ def copy_emails(parent, entities):
 	print(mails)
 
 def retire_pooter(parent, entities, callback=None):
-	from qshot.api import find, resolve_entities
-	computers = resolve_entities('Computer', entities)
-
 	if QtGui.QMessageBox.question(
 		parent,
 		'Bye bye puter',
 		'Sure you wanna?',
 		QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
-		) == QtGui.QMessageBox.No:
-		return
+		) == QtGui.QMessageBox.Yes:
+		from qshot.api.retire import retire
+		retire('Computer', entities)
 
-	for puter in computers:
-		puter.retired = True
-	puter.commit()
 	if callback:
 		callback()
 
 
 def ssh(hosts, command=''):
+	# msg /SERVER:%COMPUTERNAME% * /TIME:0 "hello there"
 	import os
-	cmd = os.path.expandvars(u'start ssh admin@{}.qvisten.no'
-							 ' -o UserKnownHostsFile=/dev/nul'
-							 ' -o StrictHostKeyChecking=no'
-							 ' -i %USERPROFILE%/.ssh/qvisten')
+	cmd = os.path.expandvars(
+		r"ssh qshotdeploy@{}.qvisten.no -o UserKnownHostsFile=/dev/null"
+		r" -o StrictHostKeyChecking=no -i %USERPROFILE%\.ssh\id_ed25519"
+	)
+
 	if command:
 		cmd += ' -t '+command
 	for host in hosts:
 		print(cmd.format(host))
-		os.system(cmd.format(host))
+		os.system('start ' + cmd.format(host))
 
 def explorer(hosts, widget=None):
 	missing = []

@@ -157,6 +157,13 @@ def args_to_string(script, args):
 	return cmd
 
 def main():
+	if sys.argv[1] == 'msg':
+		from PyQt4 import QtGui
+		qapp = QtGui.QApplication([])
+		msg = QtGui.QMessageBox.information(None, 'Hello', ' '.join(sys.argv[2:]))
+		sys.exit(0)
+
+
 	if sys.argv[1] == 'maintenance':
 		sys.path.insert(0, dirname(__file__))
 
