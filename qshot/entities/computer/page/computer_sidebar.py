@@ -1,4 +1,5 @@
 import qshot
+import qshot.constants as c
 from qshot.api.cache import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
@@ -11,14 +12,12 @@ class SideBar(sidebar.SideBar):
 		bx18 = qshot.odict()
 
 		for colname, fit, boxType in [
-		    ('category',      True, 'list'),
-			#(c.sb_tags,      None,  self._tagBox),
-		    ('qshot',         True,   'list'),
-		    ('username',      150,   'list'),
-		    ('last_login',      150,   'list'),
-		    #('qshot_3',       122,   'list'),
-		    #('qshot_maya',    122,   'list'),
-		    #('python_deploy', True,   'list')
+		    ('category',          True, 'list'),
+		    ('username',          150,   'list'),
+		    ('last_login',        150,   'list'),
+			(c.sb_tags,          None,  self._tagBox),
+		    ('qshot',             True,   'list'),
+		    ('qshot_last_launch',  80,   'list'),
 			]:
 			if callable(boxType):
 				bx18[colname] = boxType()
@@ -48,7 +47,7 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': GigaCache.get_columnvalues('Computer', 'tagstr'),
 		    'height': 200,
-		    'boxTitle': 'Qube Groups',
+		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
 

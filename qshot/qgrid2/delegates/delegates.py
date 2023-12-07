@@ -85,11 +85,16 @@ class HtmlDelegate(BaseDelegate):
 			    '%s: Cannot use textColor with html and wordwrap'
 			     % columnConfig.__class__.__name__
 			)
-
-		if self.columnSingle['html']:
-			doc.setHtml(text)
+		if CONFIG.experimental.custom_columns_auto_html:
+			if self.columnSingle['html'] and '<' in text:
+				doc.setHtml(text)
+			else:
+				doc.setPlainText(text)
 		else:
-			doc.setPlainText(text)
+			if self.columnSingle['html'] and '<' in text:
+				doc.setHtml(text)
+			else:
+				doc.setPlainText(text)
 
 		MEMLEAK = 1
 		if MEMLEAK==1:

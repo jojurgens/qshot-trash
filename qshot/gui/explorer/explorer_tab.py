@@ -18,9 +18,14 @@ class ExploreTab(tabs.PagePanel):
 	def __init__(self, *args, **kwargs):
 		super(ExploreTab, self).__init__(*args, **kwargs)
 
+	def parent(self):
+		# type: () -> qshot.gui.pages.tabs.tabwidget.EntityTabWidget
+		return super(ExploreTab, self).parent()
+
 	def buildPanel(self):
 		self._log.debug('')
-		self.DICT = self.__dict__
+		if qshot.DEBUGMODE:
+			self.DICT = self.__dict__
 		self._qtw = {}
 		tm = time.time()
 
@@ -28,9 +33,12 @@ class ExploreTab(tabs.PagePanel):
 		self.mainLayout.setMargin(0)
 		self.setLayout(self.mainLayout)
 
-		self.content = ExplorerWidget(self, self.app18,
-		                              SUBTAB_ARGS=self.trf_parentPageConfig,
-		                              objectName=self.objectName()+'/ExplorerWidget'+_x)
+		self.content = ExplorerWidget(
+			self, self.app18,
+			SUBTAB_ARGS = self.trf_parentPageConfig,
+			parentPageEvilHack = self.HACKSHIT_EntityTabWidget_Page,
+			objectName = self.objectName()+'/Expl*rerWidget'+_x
+		)
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self.content.explorerOpen.connect(
@@ -55,10 +63,8 @@ class ExploreTab(tabs.PagePanel):
 				self.contextLabel.setText(' ')
 				return
 			import qshot.context as ctx
-			tm = time.time()
 			try:
 				context = ctx.context_from_path(files[0])
-				tmm = round(time.time()-tm, 3)
 				if not context:
 					css = 'color:yellow'
 					text = 'None'
@@ -72,9 +78,7 @@ class ExploreTab(tabs.PagePanel):
 			self.contextLabel.setStyleSheet(css)
 			self.contextLabel.setText('context: '+text)
 
-	def loadPanel(self, page_type, parentPageData, what, secretArg=''):
-		#if secretArg!='strutsetryne':
-		#	qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, page_type, parentPageData, what, secretArg='strutsetryne'):
 		if what:
 			qshot.RAISE_HELL('I guess we DO need the what arg then')
 
@@ -105,10 +109,8 @@ class ExploreTab(tabs.PagePanel):
 					# so fokking ugly - query for every click
 					asset = m.Asset.find_one(m.Asset.id==data[0]['asset_id'])
 					assetdata = asset.extract()
-					_HELLO = 16
 					if asset.path_root:
-						LOAD('Asset', None, assetdata,
-							 step=data[0]['step'])
+						LOAD('Asset', None, assetdata, step=data[0]['step'])
 
 		elif page_type=='Sequence':
 			filters = {'conditions': {

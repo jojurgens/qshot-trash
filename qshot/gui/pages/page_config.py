@@ -262,6 +262,12 @@ class PageConfig(qshot.sdict):
 						'columnGroup': schema.category or 'Custom Columns',
 						'customColumnSchema': schema.__dict__
 					}
+					if schema.datatype=='str':
+						entry.update({
+							'wordwrap': True,
+							'html': qshot.config.experimental.custom_columns_html,
+							'helloes': 308392
+						})
 					self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG].append(entry)
 					if schema.datatype=='list':
 						entry['cellContextMenuArgs'] = {'shitBallz': 123}

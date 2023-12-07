@@ -1,7 +1,10 @@
 from __future__ import print_function
 
 import os, sys, time
-from sphinx import main
+try:
+	from sphinx.cmd.build import build_main
+except:
+	from sphinx import main as build_main
 import six
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import qshot
@@ -50,14 +53,40 @@ def build(**kwargs):
 		opts.append( key.strip() + '=' + value.strip() )
 	opts.append(SOURCE)
 	opts.append(TARGET)
-	main(opts)
-	print('Finished in %s seconds' % round(time.time()-tm, 3))
+##	build_main([
+##		'',
+##		'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api_build',
+##		'c:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-beta\\docs\\docs_api'
+##	])	
+##	print('Finished in %s seconds' % round(time.time()-tm, 3))
+	app = None
+	##    try:
+	#confdir = args.confdir or args.sourcedir
+	from sphinx.application import Sphinx
 
+	from sphinx.util.docutils import docutils_namespace, patch_docutils
+
+	with patch_docutils(''), docutils_namespace():
+		app = Sphinx(
+			srcdir = SOURCE, 
+			confdir = '', 
+			doctreedir = '', 
+			buildername = 'html', 
+			outdir = TARGET,
+			#args.doctreedir, args.builder, args.confoverrides, args.status,
+			#args.warning, args.freshenv, args.warningiserror,
+			#args.tags, args.verbosity, args.jobs, args.keep_going,
+			#args.pdb
+			)
+		app.build(force_all=False, filenames=[])
+		return app.statuscode
+		
 if __name__=='__main__':
 	# Stop build from dying because of QPixmap being created in the
 	# global namespace in a few places
 	from  qshot.qt import QtGui
 	app = QtGui.QApplication([])
+	build()
 	while 1:
 		try:
 			build()

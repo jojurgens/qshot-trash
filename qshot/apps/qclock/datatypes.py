@@ -303,7 +303,8 @@ class SqlQueryString(unicode):
 
 
 class DayPlaceHolder(sdict):
-	pass
+	def __init__(self, **data):
+		super(DayPlaceHolder, self).__init__(**data)
 
 ##class QsDayEntry(sdict):
 ##	def __init__(self, data):

@@ -132,12 +132,14 @@ class WeekSelector(QtGui.QWidget):
 		self.app.subscribe(self, 'week')
 
 		with qtw2.HBoxLayout(self) as self.mainLayout:
-			self._setPrevious = qtw2.PushButton(self, text='<',
-												flat=True, width=20,
-												clicked=lambda: self.stepWeek(-1))
-			self._setNext = qtw2.PushButton(self, text='>',
-											flat=True, width=20,
-											clicked=lambda: self.stepWeek(1))
+			self._setPrevious = qtw2.PushButton(
+				self, text='<', flat=True, width=20,
+				clicked=lambda: self.stepWeek(-1)
+			)
+			self._setNext = qtw2.PushButton(
+				self, text='>', flat=True, width=20,
+				clicked=lambda: self.stepWeek(1)
+			)
 			self._combo = WeekCombo(self)
 			self._combo.currentIndexChanged.connect(self.weekChanged)
 		self.mainLayout.setContentsMargins(0,0,0,0)
@@ -152,20 +154,24 @@ class WeekSelector(QtGui.QWidget):
 
 	def weekChanged(self, index):
 		LOG.debug('weekChanged')
+		week = index+1
 		self.app.message_from_child(clockconfig.constants.WEEK_CHANGED, week=index+1)
 
 class WeekCombo(qtw2.Combo):
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
-		if 'dev' in __file__.lower():
+		if qshot.DEBUGMODE:
 			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekCombo')
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
+
 		for i in range2(1, 53):
 			dates = h.days_in_week(clockconfig.YEAR, i)
-			text = '%i (%s - %s)' % (i,
-								   dates[0].strftime('%b %d'),
-								   dates[1].strftime('%b %d'))
+			text = '%i (%s - %s)' % (
+				i,
+				dates[0].strftime('%b %d'),
+				dates[1].strftime('%b %d'),
+			)
 			item = QtGui.QStandardItem(text)
 			self.model().appendRow(item)
 			if i==currentWeek+1 and clockconfig.YEAR==2023:
@@ -173,9 +179,18 @@ class WeekCombo(qtw2.Combo):
 				font.setBold(True)
 				item.setFont(font)
 				item.setForeground(QtGui.QColor('yellow'))
-				if qshot.USERNAME!='jo.jurgens':
-					# Break after current week so we don't show weeks in the future
-					break
+
+		# Start of next year
+		for i in range2(1, 5):
+			dates = h.days_in_week(clockconfig.YEAR+1, i)
+			text = '%i (%s - %s 2024)' % (
+				i,
+				dates[0].strftime('%b %d'),
+				dates[1].strftime('%b %d'),
+			)
+			item = QtGui.QStandardItem(text)
+			self.model().appendRow(item)
+
 		self.view().setMinimumWidth(150)
 
 	def stepWeek(self, direction):

@@ -730,10 +730,10 @@ class DateQuery(api_query.QuerySet):
 		self.args = args
 		self.query = query
 
-		date, what, when, custom = (
-		    self.args.get('date'), self.args.get('what'),
-		    self.args.get('when'), self.args.get('custom')
-		)
+		#date, what, when, custom = (
+		#    self.args.get('date'), self.args.get('what'),
+		#    self.args.get('when'), self.args.get('custom')
+		#)
 		date, what, when, custom = [
 		    self.args.get(x) for x in ('date', 'what', 'when', 'custom')
 		]

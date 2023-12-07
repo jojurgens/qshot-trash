@@ -75,7 +75,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			"Submit Restore Job",
 			lambda *x: vact.purge(self, 'restore', slected, deadline=True),
 			icon = qicons.apps.deadline,
-			parent = purgeMenu
+			parent = purgeMenu,
+			enabled = not any([v['step']=='animcache' for v in slected])
 		)
 		purgeMenu.addSeparator()
 
@@ -90,7 +91,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			"Restore Purged Frames",
 			lambda *x: vact.purge(self, 'restore', slected),
 			icon = qicons.actions.kill,
-			parent = purgeMenu
+			parent = purgeMenu,
+			enabled = not any([v['step']=='animcache' for v in slected])
 		)
 		return purgeMenu
 

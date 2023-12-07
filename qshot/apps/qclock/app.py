@@ -73,7 +73,7 @@ class QClock(app_core.App):
 		parent_app = None,
 		running_gui = False,
 		**swallow
-		):
+	):
 		"""
 		* `user` - Not fully implemented. The user to show hours for. Usually the same
 		   as the logged in user, though not necessarily.
@@ -139,7 +139,7 @@ class QClock(app_core.App):
 		qclock_entries = None, # type: list[QClockRow] # type: ignore
 		tasks = None, # type: list # type: ignore
 		force = False,
-		):
+	):
 		"""
 		Sets the current context for the QClock app, including the current date,
 		user, week and tasks. The ``force`` parameter specifies
@@ -314,7 +314,7 @@ class QClock(app_core.App):
 		recent_tasks = False,
 		flex_hours = 0.0,
 		why = ''
-		):
+	):
 		"""
 		Refreshes the context for the QClock app with new or updated values.
 
@@ -348,7 +348,18 @@ class QClock(app_core.App):
 		def update_context(self, what, value):
 			if self.context:
 				self.context[what] = value
-				self.push_context()
+				if what=='flex_hours':
+					self._push_flexhours_ONLY(value)
+				else:
+					self.push_context()
+
+		def _push_flexhours_ONLY(self, value):
+			"""Somehow the whole grid gets refreshed, which may cause crashing if
+			user is currently editing it. Deal with in 2024"""
+			widgets = [c for c in self._children if 'SummaryWidget' in str(c)]
+			if widgets:
+				widgets[0].contextChanged(self.context)
+
 
 	def register_widget(self, objectName, widget, *x, **xx):
 		"""
@@ -482,7 +493,7 @@ class QClock(app_core.App):
 				user_id = self.context.user['id'],
 			)
 			tb.add_to_session(commit=True)
-##
+## ssh qshotdeploy@stasjon106.qvisten.no -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i C:\Users\qshotdeploy\.ssh\id_ed25519
 ##
 ####			day = kwargs['day']
 ##			self.syncer._weekview_edited(
@@ -844,6 +855,12 @@ class CallbackHell(object):
 			LOG.error('[tw save]' + msg)
 			return
 
+		if not dayEntry['tw_project']['tb']:
+			msg = 'Project has not been added TidsBanken. Please tell your supervisor!'
+			LOG.warn('[tw save]' + msg)
+			self.app.show_error('Annoying Error', msg)
+			return
+
 		if dayEntry.tw_status == 'locked':
 			# Show warning message if the timelog entry is locked. NOt actually
 			# implemented yet, I think... FixMe: Check for ended activity
@@ -851,8 +868,8 @@ class CallbackHell(object):
 				'This timelog entry has been locked.'
 				' Please talk to your line producer if you need to edit it.'
 			)
-			self.app.show_warning(msg)
 			LOG.warn('[tw save]' + msg)
+			self.app.show_warning(msg)
 			return
 
 		# Args that will be passed to QClock api for saving the TaskWork
@@ -988,7 +1005,7 @@ class Context(object):
 		user_tasks = None,     # type: list[dict] | None
 		recent_tasks = None,   # type: list[dict] | None
 		flex_hours = None
-		):
+	):
 		"""
 		Holds contextual information for the QClock app, such as current week, date, user,
 		taskworks, tasks, and other relevant information.
@@ -1089,7 +1106,7 @@ def show_qclock_window(
 	report_exceptions = _qshot_bootstrap.ERRORLOGGER,
 	exec_ = True,
 	show = True
-	):
+):
 	"""
 	Initializes and displays the QClock window. Handles the complete setup
 	of the QClock app and window, including the creation of the window, the
