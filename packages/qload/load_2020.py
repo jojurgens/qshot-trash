@@ -9,6 +9,7 @@ from . import constants as c
 from . import lib
 from . import paths
 from . import requests
+from . import datatypes
 from .publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 LOG = loggers.getLogger(__name__)
@@ -137,8 +138,8 @@ def load_filelist_2020(entities, filters, order_by='code'):
 				f['asset_'+k] = f['entity'][k]
 
 	for i, f in enumerate(files3):
-		if not isinstance(f, paths.AssetVariation):
-			files3[i] = paths.AssetVariation(**f)
+		if not isinstance(f, datatypes.AssetVariant):
+			files3[i] = datatypes.AssetVariant(**f)
 
 
 		if lib.is_loaded_in_hostapp(f, caller='gui_display'):

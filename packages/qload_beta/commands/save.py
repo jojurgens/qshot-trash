@@ -7,7 +7,7 @@ import qshot.core.support
 from qshot import Path
 from qshot import loggers
 
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from .. import constants as c
 from . import command_manager
 
@@ -17,7 +17,7 @@ class SaveAsCommand(command_manager.Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		filepath = Path(filepath)
 		try:

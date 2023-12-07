@@ -9,8 +9,8 @@ from qshot.config.tasks.step import STEPS3
 
 from . import lib
 from . import paths
-from .paths import AssetMissingVariation
 from . import load as load_2023
+from . import datatypes
 
 LOG = loggers.getLogger(__name__)
 
@@ -159,9 +159,9 @@ def load_filelist_merge(entities, filters=None, order_by='code', template=2023):
 		print('thumb fail:', repr(err))
 
 	if template==2023:
-		return [AssetMissingVariation(**f) for f in files3]
+		return [datatypes.AssetMissingVariant(**f) for f in files3]
 	else:
 		for i, f in enumerate(files3):
-			if not isinstance(f, paths.AssetVariation):
-				files3[i] = paths.AssetVariation(**f)
+			if not isinstance(f, datatypes.AssetVariant):
+				files3[i] = datatypes.AssetVariant(**f)
 		return files3

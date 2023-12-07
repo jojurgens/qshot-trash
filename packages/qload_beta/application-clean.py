@@ -27,6 +27,7 @@ from .context import Context
 from . import settings
 from . import load as load_2023
 from . import commands
+from . import datatypes
 
 if qshot.TYPE_CHECKING:
 	from .gui.window import PublishedWindow
@@ -240,7 +241,7 @@ class QloadApp(app_2022.CoreApp):
 				assert old_args_debug['entities'] == self.context.current_variations
 				assert list(old_args_debug.keys()) == ['entities']
 			assert isinstance(filepath, Path)
-			assert isinstance(variant, load_2023.AssetVariation)
+			assert isinstance(variant, datatypes.AssetVariant)
 
 		command = command_class(self.WINDOW, self, operation)
 		result = command.execute(filepath, variant)
@@ -262,7 +263,7 @@ class QloadApp(app_2022.CoreApp):
 
 	def _resolve_args(self, filepath, variant, dev):
 		assert filepath is None or isinstance(filepath, basestring), TypeError('filepath')
-		assert variant is None or isinstance(variant, load_2023.AssetVariation), TypeError('variant')
+		assert variant is None or isinstance(variant, datatypes.AssetVariant), TypeError('variant')
 		if not filepath:
 			filepath = self.context.filepath(dev=dev)
 		variant = variant or self.context.current_variations[0]

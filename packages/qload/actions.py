@@ -20,7 +20,7 @@ from . import constants as c
 from . import integrator
 from . import lib
 from . import publish_scratch
-from .paths import AssetVariation
+from .datatypes import AssetVariant
 
 if TYPE_CHECKING:
     import qload
@@ -192,7 +192,7 @@ class CommandManager(QtCore.QObject):
 	def _execute_command(self,
 	                     operation, # type: str
 	                     filepath,  # type: Path
-	                     variation # type: AssetVariation
+	                     variation # type: AssetVariant
 	                     ):
 		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
 
@@ -203,7 +203,7 @@ class CommandManager(QtCore.QObject):
 			filepath2 = Path(filepath or variation.path_dev)
 			command = self._commands[operation]
 			assert isinstance(filepath2, Path)
-			assert isinstance(variation, AssetVariation)
+			assert isinstance(variation, AssetVariant)
 			result = command.execute(filepath2, variation)
 
 		# This is a bit clunky... After executing the command, we *may* want to
@@ -263,7 +263,7 @@ class CommandManager(QtCore.QObject):
 		  - calls CommandManager.register_file(), which executes `register_default_file` command
 		"""
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.debug(filepath)
 		self.something_happened.emit('create_default_file',
@@ -280,7 +280,7 @@ class CommandManager(QtCore.QObject):
 					  message='',
 					  create_snapshot=False):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.debug(filepath)
 		filepath = filepath or variation.dev_path
@@ -344,7 +344,7 @@ class Command(QtCore.QObject):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 		self._log.info('%s - %s' % (filepath, variation))
 		self.result = self._integrator.execute(self._operation, filepath,
 		                                       variation, self._options)
@@ -356,7 +356,7 @@ class OpenCommand(Command):
 
 	def execute(self, filepath, variation=None, errors='interactive', **swallow):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		filepath = Path(filepath or variation['dev_path'])
 		self._log.info('open %s' % filepath)
@@ -389,7 +389,7 @@ class OpenCommand(Command):
 
 	def on_shit_created(self, filepath, variation, command):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		# bump the signal upstairs
 		self._log.debug('%s %s %s' % (filepath, variation, command))
@@ -403,7 +403,7 @@ class CreateCommand(Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.create_file(filepath, variation)
@@ -440,7 +440,7 @@ class _SnapShot_Register_base(Command):
 	def execute(self, filepath, variation, operation='',
 	            show_thumbnail_dialog=True, message='', create_snapshot=True):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.debug('_SnapShot_Register_base - op=%s %s %s' % (operation, filepath, variation))
 		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
@@ -578,7 +578,7 @@ class RegisterCommand(_SnapShot_Register_base):
 	            message='', create_snapshot=True):
 
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('RegisterCommand %s %s %s' % (operation, filepath, variation))
 		self.operation = operation
@@ -625,7 +625,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('%s - %s' % (filepath, variation))
 		validate = self.validate('save_snapshot', filepath, variation, quiet=True)
@@ -745,7 +745,7 @@ class SaveAsCommand(Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		filepath = Path(filepath)
 		try:
@@ -780,7 +780,7 @@ class RemoveReferenceCommand(Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('%s - %s' % (filepath, variation))
 		if self.app.window._showWindowQuestion(
@@ -797,7 +797,7 @@ class LaunchFile(Command):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('%s - %s' % (filepath, qshot._entity_hash(variation['entity'])))
 		command = 'start qstart maya %s' % variation.project['code']

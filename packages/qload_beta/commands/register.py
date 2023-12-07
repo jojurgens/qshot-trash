@@ -19,7 +19,7 @@ import qshot.api.publish as api_publish
 import qshot.api._base as api_base
 import qshot.thumbnail as thumb
 
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from .. import constants as c
 from . import command_manager
 from .register_helpers import register_new_workfile, register_snapshot
@@ -54,7 +54,7 @@ class _SnapShot_Register_base(command_manager.Command):
 	def execute(self, filepath, variation, operation='',
 	            show_thumbnail_dialog=True, message='', create_snapshot=True):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.debug(
 		    '_SnapShot_Register_base - op=%s %s %s' % (operation, filepath, variation)
@@ -214,7 +214,7 @@ class RegisterCommand(_SnapShot_Register_base):
 	            message='', create_snapshot=True):
 		operation = operation or self._operation
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('RegisterCommand %s %s %s' % (operation, filepath, variation))
 		self.operation = operation
@@ -264,7 +264,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def execute(self, filepath, variation):
 		assert isinstance(filepath, (Path, basestring))
-		assert isinstance(variation, AssetVariation)
+		assert isinstance(variation, AssetVariant)
 
 		self._log.info('%s - %s' % (filepath, variation))
 		validate = self.validate('save_snapshot', filepath, variation, quiet=True)

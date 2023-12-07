@@ -7,7 +7,7 @@ import qshot.core.support
 from qshot import Path
 from qshot import loggers
 
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from .. import constants as c
 from .. import lib
 from . import bolla as core
