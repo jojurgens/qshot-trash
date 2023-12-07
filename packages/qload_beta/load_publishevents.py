@@ -16,13 +16,13 @@ from qshot import loggers, Path
 from . import requests
 
 if qshot.TYPE_CHECKING:
-	from .load import AssetVariation # type: ignore
+	from .datatypes import AssetVariant # type: ignore
 
 LOG = loggers.getLogger(__name__)
 
 
 def load_publishevents(sourceData):
-	# type: (AssetVariation | str) -> list
+	# type: (AssetVariant | str) -> list
 	path_full = None
 
 	if isinstance(sourceData, basestring):

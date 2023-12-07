@@ -27,11 +27,13 @@ from . import publish_scratch
 from . import actions
 from . import load_2020
 from . import load as load_2023
+from . import datatypes
 
 if qshot.TYPE_CHECKING:
 	from . import paths
 	from .gui import sidebar
 	from .gui.window import PublishedWindow
+	from .datatypes import AssetVariant, AssetMissingVariant
 
 
 from qshot.gui.readers import task as readtasks
@@ -360,7 +362,7 @@ class QloadApp(object):
 	#def open_file(self, filepath='', variation=None):
 	#	actions.OpenCommand.execute # navigation helper
 	#	args = {
-	#		'variation': variation or self.context.current_variations[0], # type: paths.AssetVariation
+	#		'variation': variation or self.context.current_variations[0], # type: AssetVariant
 	#		'filepath': filepath or variation.dev_path
 	#	}
 	#	self._execute_with_catch(c.OPEN_FILE, args)

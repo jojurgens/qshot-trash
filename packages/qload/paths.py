@@ -15,26 +15,9 @@ from qshot import filesys
 from . import settings
 from . import publish_scratch
 from . import requests
+from . import datatypes
 
 LOG = loggers.getLogger(__name__)
-
-
-class AssetVariation(qshot.sdict):
-	def __init__(self, *args, **kwargs):
-		super(AssetVariation, self).__init__(*args, **kwargs)
-		self.is_public = None
-		self.is_master = None
-		self.is_file = True
-		self.is_dir = False
-		if self.id is None:
-			self.id = randint(-9999999999, -1000000000)
-
-	def __repr__(self):
-		return '<%s %s %s>' % (self.__class__.__name__, self.entity['code'], self.step)
-
-
-class AssetMissingVariation(AssetVariation):
-	pass
 
 
 def get_projectfiles2(entities, filters):
@@ -189,10 +172,10 @@ def get_default_paths(entities, steps=None):
 			}
 			#if entry['master'] or True:
 			entry['entity'] = entity
-			entry = AssetVariation(**entry)
+			entry = AssetVariant(**entry)
 			paths.append(entry)
 	LOG.debug('Got %i paths with filesys.path_from_entity()' % len(paths))
-	return paths # type: list[AssetVariation]
+	return paths # type: list[AssetVariant]
 
 
 

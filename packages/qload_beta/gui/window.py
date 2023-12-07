@@ -22,7 +22,7 @@ from .. import __version__ as _qload_version
 from .. import settings
 from .. import constants as c
 from .. import commands
-from ..load import AssetVariation
+from ..datatypes import AssetVariant
 from . import sidebar
 from . import toolbar
 from . import filelist
@@ -209,7 +209,7 @@ class PublishedWindow(qtwindow.FunkyWindow):
 				widget.setEnabled(False)
 			return
 
-		if all([isinstance(var, AssetVariation) for var in variations]):
+		if all([isinstance(var, AssetVariant) for var in variations]):
 			self.app.update_context(current_variations = variations)
 
 		if settings.MAINPANEL_QGRID:
