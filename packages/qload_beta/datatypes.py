@@ -20,3 +20,29 @@ class AssetVariant(qshot.sdict):
 class AssetMissingVariant(AssetVariant):
 	def __init__(self, *args, **kwargs):
 		super(AssetVariant, self).__init__(*args, **kwargs)
+
+
+class ProjectData(qshot.sdict):
+	"""Minimal representation of a project entity, with only the data that QLoad can't live without"""
+	def __init__(self, project):
+		self.entity_type = project
+		self.id = project['id']
+		self.code = project['code']
+		self.path_root = project['path_root']
+		self.path_template = project['path_template']
+
+	def __repr__(self):
+		return '<ProjectData %s/%s (%s)' % (self.code, self.id)
+
+
+class AssetData(qshot.sdict):
+	"""Minimal representation of an asset entity, with only the data that QLoad can't live without"""
+	def __init__(self, asset):
+		self.code = asset['code']
+		self.entity_type = 'Asset'
+		self.id = asset['id']
+		self.type = asset['type']
+		self.project = ProjectData(asset['project'])
+
+	def __repr__(self):
+		return '<AssetData %s/%s/%i>' % (self.project.code, self.code, self.id)
