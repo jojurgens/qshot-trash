@@ -162,9 +162,11 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
-	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
+	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files/variants on an asset"""
 	LOG.debug('get_default_paths')
 	from qshot.config.tasks import get_steps
+	if not isinstance(entities, list):
+		entities = [entities]
 
 	paths = []
 	_total_scan_time = []

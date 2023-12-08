@@ -33,8 +33,8 @@ class SideBarGui(sidebar.SideBarGui):
 		self.presetCombo.currentIndexChanged.connect(
 		    lambda idx: filter_presets.presetMenuChanged(self))
 
-		lay = QtGui.QHBoxLayout(selfgui m.presetWidget)
-		lay.setContentsMargins(10,0,20,7) # ltrb
+		lay = QtGui.QHBoxLayout(self.presetWidget)
+		lay.setContentsMargins(10, 0, 20, 7) # ltrb
 		lay.addWidget(label)
 		lay.addWidget(self.presetCombo)
 		self.mainLayout.addLayout(lay)

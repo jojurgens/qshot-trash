@@ -49,7 +49,7 @@ def toolTipSetter2019(item, colConfigX, rowDataX, cellDataX):
 
 
 _SETTERS = {'toolTipSetter2019': toolTipSetter2019}
-if hasattr(qgrid.columns, ColumnConfig2023):
+if hasattr(qgrid.columns, 'ColumnConfig2023'):
 	baseClass = qgrid.columns.ColumnConfig2023
 else:
 	baseClass = qgrid.columns.ColumnConfig3

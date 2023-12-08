@@ -147,13 +147,15 @@ def load_filelist_2023(entities, filters, template=2023, order_by='code'):
 	logIfSlow('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 	print('load_filelist_2023 took {:.1f} sec'.format(total_load_time))
 
-	return [AssetMissingVariant(**f) for f in files3]
+	return  files3 #[AssetMissingVariation(**f) for f in files3]
 
 
 def get_default_paths_2023(entities, steps=None, template=2020):
 	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
 	LOG.debug('get_default_paths')
 	from qshot.config.tasks import get_steps
+	if not isinstance(entities, list):
+		entities = [entities]
 
 	paths = []
 	_total_scan_time = []
@@ -232,7 +234,10 @@ def get_default_paths_2023(entities, steps=None, template=2020):
 				}
 				#if entry['master'] or True:
 				entry['entity'] = entity
-				entry = AssetVariant(**entry)
+				if entry['dev']['exists'] or entry['pub']['exists']:
+					entry = AssetVariant(exists=True, **entry)
+				else:
+					entry = AssetMissingVariant(exists=False, **entry)
 				paths.append(entry)
 
 	logIfSlow = loggers.chooseLevel(LOG, sum(_total_scan_time), 0.1)
