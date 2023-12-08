@@ -20,7 +20,6 @@ import qshot.qt.qtwidgets as qtw
 
 from .. import __version__ as _qload_version
 from .. import settings
-from .. import paths
 from .. import actions
 from .. import constants as c
 from . import sidebar

@@ -258,7 +258,7 @@ class CommandManager(QtCore.QObject):
 	        self,
 	        operation, # type: str
 	        filepath,  # type: Path
-	        variation, # type: AssetVariation | None
+	        variation, # type: AssetVariant | None
 	    ):
 		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
 		if operation==c.LOAD_USD and not filepath:
@@ -274,7 +274,7 @@ class CommandManager(QtCore.QObject):
 			command = self._commands[operation]
 			assert isinstance(filepath2, Path)
 			if variation:
-				assert isinstance(variation, AssetVariation)
+				assert isinstance(variation, AssetVariant)
 			result = command.execute(filepath2, variation)
 
 		# This is a bit clunky... After executing the command, we *may* want to

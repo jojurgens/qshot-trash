@@ -172,10 +172,10 @@ def get_default_paths(entities, steps=None):
 			}
 			#if entry['master'] or True:
 			entry['entity'] = entity
-			entry = AssetVariant(**entry)
+			entry = datatypes.AssetVariant(**entry)
 			paths.append(entry)
 	LOG.debug('Got %i paths with filesys.path_from_entity()' % len(paths))
-	return paths # type: list[AssetVariant]
+	return paths # type: list[datatypes.AssetVariant]
 
 
 
