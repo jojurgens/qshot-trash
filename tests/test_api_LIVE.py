@@ -165,10 +165,6 @@ class TestVariousStuff(unittest.TestCase):
 		from qshot.api import cache
 		cache._test_thread()
 
-	def test_api_cache1(self):
-		from qshot.api import cache
-		cache._test1()
-
 	def test_api_cache2(self):
 		from qshot.api import cache
 		cache._test2()
@@ -219,6 +215,43 @@ class TestVariousStuff(unittest.TestCase):
 	def test_api_projectconfig(self):
 		import qshot.api.config
 		qshot.api.config._test()
+
+import qshot.core.exceptions
+from qshot.api import ProjectCache
+
+class TestProjectCache(unittest.TestCase):
+
+	def test_get_with_string_code(self):
+		# Test when argument is a string code.
+		project_cache = ProjectCache()
+		project = project_cache.get("big_buck_bunny")
+		self.assertEqual(project.id, 98)
+
+	def test_get_with_int_id(self):
+		# Test when argument is an integer id.
+		project_cache = ProjectCache()
+		project = project_cache.get(98)
+		self.assertEqual(project.id, 98)
+		self.assertEqual(project.code, "big_buck_bunny")
+
+	def test_get_with_invalid_arg_type(self):
+		# Test when the argument is of an invalid type.
+		project_cache = ProjectCache()
+		with self.assertRaises(TypeError):
+			project_cache.get(3.14)  # Should raise TypeError
+
+	def test_get_with_nonexistent_code(self):
+		# Test when the code does not exist in the cache.
+		project_cache = ProjectCache()
+		with self.assertRaises(qshot.core.exceptions.NothingFoundError):
+			project_cache.get("NonExistentCode")
+
+	def test_get_with_default_value(self):
+		# Test with a default value provided.
+		project_cache = ProjectCache()
+		project = project_cache.get("NonExistentCode", default=None)
+		self.assertIsNone(project)
+
 
 def run():
 	run_test(TestVariousStuff)
