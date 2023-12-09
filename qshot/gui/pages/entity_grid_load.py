@@ -331,12 +331,18 @@ class GridLoader(object):
 		if _TIMING:
 			TITS.tm = time.time()
 
-		if not self._instantLoadRelations('Task', entity_list):
+		if (
+			not self._instantLoadRelations('Task', entity_list)
+			and self.project['code'] != 'qvisten_assets'
+		):
 			self._loadprog.debug("Do tasks")
-			self._loadTasks(instantLoad=False, entity_list=entity_list,
-			                entity_type=entity_type,
-			                caller=caller, TITS=TITS)
-
+			self._loadTasks(
+				instantLoad=False,
+				entity_list=entity_list,
+				entity_type=entity_type,
+				caller=caller,
+				TITS=TITS,
+			)
 		_print_timing_5621(TITS, entity_type)
 
 		if entity_type=='Shot' and self.project['code'] != 'knutsen': # dbconfig
@@ -346,7 +352,7 @@ class GridLoader(object):
 		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
 			rd.shot_fetch_slates(entity_list, self.injectSlates_callback)
 
-		if entity_type=='Asset':
+		if entity_type=='Asset' and self.project['code'] != 'qvisten_assets':
 			self._loadprog.debug("Get asset/shotcount")
 			rd.summaries.assets_shots(
 				entity_list,
@@ -368,13 +374,14 @@ class GridLoader(object):
 		When sorting by any task/version columns, we'll need to fetch the tasks at the
 		same time as shots or the sorting will be wrong.
 		"""
+		if self.project['code']=='qvisten_assets':
+			return False
 		grouping = self.daddyGrid.gridGrouping()
 		if what=='Task':
 			import qshot.config.tasks.step_status_config as cnf
 			if self.project['code'] in cnf.NO_TASKS:
 				return None
 
-			#sorting = self.daddyGrid.sorting()
 			if grouping:
 				if isinstance(grouping, basestring):
 					return grouping.startswith('task')

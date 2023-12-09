@@ -270,7 +270,7 @@ class ProjectMenu(QtGui.QMenu):
 	def findProject(self, project): # 3.0 only
 		try:
 			import qshot.api.cache as api_cache # lazy import
-			return api_cache.ProjectCache().get(project)
+			return api_cache.ProjectCache2.get(project)
 		except:
 			# probably unittesting and given project doesnt exist. Or it's been
 			# renamed or deleted. Doesn't matter
@@ -302,6 +302,9 @@ class ProjectMenu(QtGui.QMenu):
 
 	def _getIcon(self, prj):
 		# move up to NicelySortedProjects
+		if prj['code']=='qvisten_assets':
+			return None
+
 		try:
 			icon =  api.project.get_project_icon(prj)
 			if icon in self._icons:

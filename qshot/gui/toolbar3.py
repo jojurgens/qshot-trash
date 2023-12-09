@@ -88,6 +88,8 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
+		if self.page.project['code']=='qvisten_assets':
+			return
 		showTaskStatusAsset = dbconfig.show_taskstatus_asset.getbool(self.page.project['id'])
 		showTaskStatusSeq   = dbconfig.show_taskstatus_seq.getbool(self.page.project['id'])
 		if (not self._pageIsSubtab()
