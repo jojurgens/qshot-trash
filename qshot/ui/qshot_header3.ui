@@ -2889,7 +2889,30 @@ background-color: transparent</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>../../icons/icons/actions/nounproject_folder_open.png</normaloff>../../icons/icons/actions/nounproject_folder_open.png</iconset>
+              <normaloff>../../resources/icons/icons/actions/nounproject_folder_open.png</normaloff>../../resources/icons/icons/actions/nounproject_folder_open.png</iconset>
+            </property>
+            <property name="flat">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="button_open_webpage">
+            <property name="maximumSize">
+             <size>
+              <width>22</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="icon">
+             <iconset>
+              <normaloff>../../resources/icons/icons/publish.png</normaloff>../../resources/icons/icons/publish.png</iconset>
             </property>
             <property name="flat">
              <bool>true</bool>
@@ -3118,7 +3141,7 @@ background-color: transparent</string>
    </widget>
    <addaction name="menuCreate"/>
   </widget>
-   <action name="actionCreateAsset">
+  <action name="actionCreateAsset">
    <property name="icon">
     <iconset>
      <normaloff>../../../icons/shotgun/entities/icon_Asset.png</normaloff>../../../icons/shotgun/entities/icon_Asset.png</iconset>
@@ -3162,7 +3185,6 @@ background-color: transparent</string>
     <string>Project</string>
    </property>
   </action>
-
  </widget>
  <resources>
   <include location="icons/qrc.qrc"/>
