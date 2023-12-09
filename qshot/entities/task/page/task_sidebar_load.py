@@ -15,7 +15,6 @@ except Exception as err:
 			TASK_DATEFILTERS = False
 
 from qshot.entities.task.page import HIDE_STEPS, NOT_WORK_STATUSES
-PROJECTCACHE = api.cache.ProjectCache()
 
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
@@ -148,8 +147,10 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 	return query._queryset
 
 def restrict_to_active_projects():
-	return qshot._entity_hash(PROJECTCACHE.get_active_projects_with_tasks(),
-	                         update_entity=False)
+	return qshot._entity_hash(
+		api.cache.ProjectCache.get_active_projects_with_tasks(),
+		update_entity=False
+	)
 
 def getGuiValues(SELF, caller):
 	import qshot.entities.task.page.task_sidebar_box as tbox

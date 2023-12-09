@@ -227,12 +227,11 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	if add_project:
 		from qshot.api.cache import ProjectCache
-		projects = ProjectCache()
 		for x in result:
 			project_id = x.get('project_id', x.get('Note_project_id'))
 			if project_id:
 				try:
-					x['project'] = projects.get(project_id)
+					x['project'] = ProjectCache.get(project_id)
 				except Exception as err:
 					warnings.warn('injecting project in note error: '+repr(err))
 

@@ -11,7 +11,7 @@ import qshot
 ##from qshot.lib.helpers import str_safe
 ##from .. import db
 from .. import cache
-##from .cache import ProjectCache2
+##from .cache import ProjectCache
 
 
 _icondir = qshot.Path(qshot.STORAGE, 'misc/project_icons')
@@ -41,7 +41,7 @@ def guess_project_icon(
 		icon = get_project_icon({'code': 'bukkene'})
 	else:
 		if isinstance(project, basestring):
-			project = cache.ProjectCache2.get(project, None)
+			project = cache.ProjectCache.get(project, None)
 		icon = get_project_icon(project)
 	if (
 	    not icon

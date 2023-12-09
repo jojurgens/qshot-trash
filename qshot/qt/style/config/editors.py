@@ -265,11 +265,15 @@ class ColorEditor(QtGui.QMainWindow ):
 	                                parentLayout=self.lay2)
 		self.projectCombo = qtw.ComboBox(self, parentLayout=self.lay2)
 		self.projectCombo.addItem('default')
-		for prj in cache.ProjectCache.get_active_projects():
+
+		active_projects = cache.ProjectCache.filter('status', 'active')
+		for prj in active_projects:
 			self.projectCombo.addItem(prj.code)
+
 		if self.project != 'default':
 			qth.setComboValue(self.projectCombo, self.project.code,
 			                  blockSignals=True, addMissing=True)
+
 		self.projectCombo.currentIndexChanged.connect(self.switchScheme)
 
 

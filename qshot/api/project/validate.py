@@ -2,7 +2,7 @@ import re
 import qshot
 from qshot.lib.helpers import str_safe
 import qshot.config.projects
-from ..cache import ProjectCache2
+from ..cache import ProjectCache
 
 
 class ValidateProject(object):
@@ -63,7 +63,7 @@ class ValidateProject(object):
 			code_safe = str_safe(self.values['code']).lower()
 			if assert_unique:
 				# Assert code isn't in use
-				all_codes =  [pr.code.lower() for pr in ProjectCache2.all()]
+				all_codes =  [pr.code.lower() for pr in ProjectCache.all()]
 				if code_safe in all_codes:
 					self._add_error('code', "Code is already used by another project.")
 
@@ -172,7 +172,7 @@ def check_similar_names(name='', code='', minimum_similarity=0.6):
 	key = 'name' if name else 'code'
 	match_against = name or code
 
-	data = [pr[key] for pr in ProjectCache2.all() if pr[key]]
+	data = [pr[key] for pr in ProjectCache.all() if pr[key]]
 
 	ratios = [(x, SequenceMatcher(None, x, match_against).ratio()) for x in data]
 	ratios.sort(key=lambda x: x[1], reverse=True)

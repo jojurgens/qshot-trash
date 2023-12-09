@@ -371,7 +371,7 @@ def _add_data_to_versions(
 	import qshot.filesys.version_path as version_path
 	import qshot.entities.version.summary as vsummary
 	import qshot.entities.version.model as vmodel
-	projectcache = api.cache.ProjectCache()
+	projectcache = api.cache.ProjectCache
 
 	for v in versions:
 		v['entity_type'] = 'Version'

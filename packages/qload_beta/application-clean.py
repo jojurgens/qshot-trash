@@ -59,7 +59,7 @@ class QloadApp(app_2022.CoreApp):
 	}
 
 	def __init__(self,
-	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+	             project = '', # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
 	             overrides = None, # type: dict # was used with old App, reimplement?
 	             save_prefs_to_db = False,
 	             running_gui = False
@@ -416,7 +416,7 @@ class QloadApp(app_2022.CoreApp):
 
 class QloadGuiApp(QloadApp):
 	def set_project(self,
-	                project=None, # type: api.ProjectEntity | api.cache.ProjectCache2 | dict | str | int
+	                project=None, # type: api.ProjectEntity | api.cache.ProjectCache | dict | str | int
 	                force=False):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
@@ -425,7 +425,7 @@ class QloadGuiApp(QloadApp):
 		if isinstance(project, (api.Entity, api.cache.CachedEntity)):
 			self.project = project
 		elif isinstance(project, (dict, basestring, int, long)):
-			self.project = api.cache.ProjectCache2.get(project)
+			self.project = api.cache.ProjectCache.get(project)
 		else:
 			self.project = project  # type: dict # not sure, but avoid typehint warnings
 

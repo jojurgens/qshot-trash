@@ -44,7 +44,7 @@ class _basebase(object):
 	def projectcache(self):
 		global PROJECTCACHE
 		if not PROJECTCACHE:
-			PROJECTCACHE = _api_cache.ProjectCache2()
+			PROJECTCACHE = _api_cache.ProjectCache()
 		return PROJECTCACHE
 
 	#  2016.06-m2m

@@ -31,7 +31,7 @@ class NicelySortedProjects(object):
 
 	def __init__(self):
 		import qshot.api.cache as api_cache # lazy import
-		self.projects = api_cache.ProjectCache2()._all
+		self.projects = api_cache.ProjectCache()._all
 		self.alphabetized_active = {}
 		self.alphabetized_inactive = {}
 		self.alphabetized_all = {}
@@ -270,7 +270,7 @@ class ProjectMenu(QtGui.QMenu):
 	def findProject(self, project): # 3.0 only
 		try:
 			import qshot.api.cache as api_cache # lazy import
-			return api_cache.ProjectCache2.get(project)
+			return api_cache.ProjectCache.get(project)
 		except:
 			# probably unittesting and given project doesnt exist. Or it's been
 			# renamed or deleted. Doesn't matter
@@ -395,7 +395,7 @@ class _DataLoader(loader.LoaderThread):
 
 	def run(self):
 		tm = time.time()
-		entities = api.ProjectCache2.all()
+		entities = api.ProjectCache.all()
 
 		# bug 37839 - _completer.activated passes string, not data
 		self._DATA_HACK = entities

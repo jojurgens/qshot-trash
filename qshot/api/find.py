@@ -500,8 +500,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 
 	from .entitylist import Entity
 	if not isinstance(project, Entity):
-		projectcache = api_cache.ProjectCache()
-		project = projectcache.get(project)
+		project = api_cache.ProjectCache.get(project)
 	if not project:
 		raise FilterError('project')
 

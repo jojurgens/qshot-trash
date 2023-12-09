@@ -11,7 +11,7 @@ import qshot
 ##from qshot.lib.helpers import str_safe
 from .. import db
 ##from .. import cache
-##from ..cache import ProjectCache2
+##from ..cache import ProjectCache
 
 
 

@@ -20,7 +20,7 @@ from .helpers import ResolvePathError, simplify_path
 def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	if isinstance(path, (list, tuple)):
 		return [resolve_project(p, entity, sqlalchemy, return_is_unc) for p in path]
-	from qshot.api import find_one, ProjectCache2
+	from qshot.api import find_one, ProjectCache
 
 	# We use only lowercase for matching, and remove domain name from unc paths,
 	# since its use is rather inconsistent.
@@ -42,7 +42,7 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 			from qshot.sql.model import Project
 			project = Project.find_one(Project.code==projectname)
 		else:
-			project = ProjectCache2.get(projectname)
+			project = ProjectCache.get(projectname)
 		if return_is_unc:
 			return project, True
 		else:
@@ -57,11 +57,11 @@ def resolve_project(path, entity=False, sqlalchemy=False, return_is_unc=False):
 	# which only hits the database the first time it is instanced
 	by_projectdir, by_uncpath = {}, {}
 
-	for pth, prj in ProjectCache2.by_projectdir().items():
+	for pth, prj in ProjectCache.by_projectdir().items():
 		pth = simplify_path(pth)
 		by_projectdir[pth] = prj
 
-	for pth, prj in ProjectCache2.by_pathunc().items():
+	for pth, prj in ProjectCache.by_pathunc().items():
 		pth = simplify_path(pth)
 		by_uncpath[pth] = prj
 

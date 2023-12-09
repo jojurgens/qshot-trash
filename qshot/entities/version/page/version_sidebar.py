@@ -47,9 +47,9 @@ import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 class ProjectBox(sidebar_box_projex.XTreeFilterBox):
 	def populate(self, *x, **xx):
 		from qshot.api import execute_query
-		from qshot.api.cache import ProjectCache2
+		from qshot.api.cache import ProjectCache
 		from qshot.api.project import get_project_icon
-		active_projects = ProjectCache2.active_projects
+		active_projects = ProjectCache.active_projects
 		active_projects_with_versions = execute_query(
 			'SELECT project_id FROM Version'
 			' WHERE project_id IN (%s)'
@@ -60,7 +60,7 @@ class ProjectBox(sidebar_box_projex.XTreeFilterBox):
 		active_projects_with_versions \
 			= [x['project_id'] for x in active_projects_with_versions]
 		result = []
-		for x in ProjectCache2.active_projects:
+		for x in ProjectCache.active_projects:
 			if x.id in active_projects_with_versions \
 			   and x.code not in ('BANAN', 'heltsuper'):
 				icon = get_project_icon(x)

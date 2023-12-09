@@ -129,7 +129,7 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 	if qshot.database_config().sqlite:
 		project = qshot.api.find('Project')[0]
 	else:
-		project = CONFIG.default_projects['kardemommeby']
+		project = qshot.api.ProjectCache.get('kardemommeby')
 	window.setProject(project)
 
 	pages = [

@@ -190,13 +190,13 @@ class Application2(object):
 				self.project = project
 			elif isinstance(project, (dict, basestring, int, long)):
 				##import qshot.api.cache as api_cache
-				##projectcache = api_cache.ProjectCache()
+				##projectcache = api_cache.ProjectCache
 				##if not isinstance(project, (basestring, int, long)):
 				##	project = self.project.get('id', self.project.get('code'))
 				##if not project:
 				##	# WHAAAAAAAAT - bug on Randi's machine. Fix later, just hack it now
 				##	project = 'kutoppen'
-				self.project = qshot.api.cache.ProjectCache2.get(project)
+				self.project = qshot.api.cache.ProjectCache.get(project)
 
 			self.set_context(project=self.project, secret_argument=666)
 			self.preferences2018.set_preference_value(prefconst.PROJECT,
@@ -349,7 +349,7 @@ class Cache(object):
 	def projects(self):
 		if not self._projectcache:
 			import qshot.api.cache
-			self._projectcache = qshot.api.cache.ProjectCache2()
+			self._projectcache = qshot.api.cache.ProjectCache()
 		return self._projectcache
 
 def get_app_from_parent(widget, require_app=True):
