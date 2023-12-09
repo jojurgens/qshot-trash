@@ -80,7 +80,7 @@ def get_render_rootdir(projectname, seqname, shotname, projectdir, step,
 		step = step,
 		path_template = path_template
 	)
-	LOG.debug('Renderdir: %s' % renderdir)
+	LOG.debug('Renderdir: "%s"' % renderdir.bslash)
 
 	if check_exists and not renderdir.exists():
 		# parent of version dir doesn't exist, abort
@@ -259,11 +259,12 @@ def	find_filesystem_versions(step, # type: str
 			print('SKIP wrong version name: ' + subdir.name)
 			continue
 
-		LOG.debug('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
+		LOG.debug('Scanning %i of %i subdirs: "%s"' 
+				  % (i+1, len(render_subdirs), os.path.normpath(subdir)))
 
 		if not subdir.exists():
 			# Nothing to do here - moving on
-			LOG.warn('Missing folder: %s' % subdir)
+			LOG.warn('Missing folder: "%s"' % os.path.normpath(subdir))
 			continue
 
 		# Scan the directory for files
@@ -273,7 +274,7 @@ def	find_filesystem_versions(step, # type: str
 
 		if not files:
 			# Add to list of empty folders. This isnt't returned - handle it however you like
-			LOG.info('empty subdir: '+subdir)
+			LOG.info('empty subdir: "%s"' % os.path.normpath(subdir))
 			EMPTY_DIRS.append(subdir)
 			continue
 

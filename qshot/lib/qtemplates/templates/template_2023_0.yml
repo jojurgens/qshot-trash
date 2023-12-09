@@ -135,7 +135,7 @@ asset_workdir_snapshots:
 
 asset_workfile_bare:
     <<: *ASSET_DEFAULTS
-    template: '{asset}-{step}-{variant}.{ext}'
+    template: '{asset}-{step}-{variant}-{extra}.{ext}'
     type: file
 
 # FIXME: Remove. Caller can sort this out themselves

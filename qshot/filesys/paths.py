@@ -51,7 +51,7 @@ def path_from_entity(
 			 'step': step,
 			 'projectdir': entity['project']['path_root'],
 			 'projectname': entity['project']['code'],
-			 'template': entity['project'].path_template
+			 'template': entity['project']['path_template']
 		}
 		what = 'assetdir'
 		if step:

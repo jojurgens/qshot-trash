@@ -1,6 +1,24 @@
 qshot
 =====
 
+## 3.13.3
+* QClock: 
+  - Only update summaryWidget when refreshing flex; avoids evil crash
+  - Add project to day placeholders
+  - Show error when project missing tb; refuse to save taskworks
+  - column colors on holidays
+  - Log time in the future and next year
+* QGrid Html column experiment
+* Purge animcache command (qpurge 1.beta2)
+* Updated ssh command; added qshot msg command
+* Computer: Fixed username validator, restored tag column
+* Hotkeys for Folders and Nuke contextmenus
+* scan versions & menu path hacks; add Sabel2 slaprender, animcache render/files
+* Explorer: 
+  - Cleaning & formatting
+  - Button/menu for switching between different steps when showing output folder
+  - Pass parent page all the way down
+
 ## 3.13.2
   * Switching to relay mail in QApi 
   * Easier switch QApi server; switching menu

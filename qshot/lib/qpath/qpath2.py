@@ -68,26 +68,26 @@ FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
 					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
 
 class OPTIONS:
-	class _backslash_option(str):
-		def __new__(cls, text):
-			return str.__new__(cls, text)
+	#class _backslash_option(str): # PICKLE TROUBLE!
+	#	def __new__(cls, text):
+	#		return str.__new__(cls, text)
 
 	# Backslash policy options
-	backslash_policy = _backslash_option('convert')
+	backslash_policy = str('convert')
 	"""Default backslash policy"""
 
-	bs_preserve = _backslash_option('preserve')
+	bs_preserve = str('preserve')
 	"""Preserve slashes in the input string"""
 
-	bs_convert  = _backslash_option('convert')
+	bs_convert  = str('convert')
 	"""Convert backslashes in the input string to forward slashes"""
 
 	# Force backslashes in the input string to forward slashes:
-	bs_force    = _backslash_option('force')
+	bs_force    = str('force')
 	"""Force backslashes in the input string to forward slashes"""
 
 	# Convert backslashes to forward slashes when appropriate:
-	bs_smart    = _backslash_option('smart')
+	bs_smart    = str('smart')
 	"""Convert backslashes to forward slashes when appropriate"""
 
 	## Join a path with an absolute path to a drive letter.

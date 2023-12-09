@@ -317,26 +317,25 @@ class TemplateEntry(object):
 		self._keys.remove(key)
 		return value
 
-	def format(
-		self,
-		projectdir='',
-		rootdir='',
-		step=None,
-		asset=None,
-		type=None, # hnggghh - maybe use assettype?
-		variant=None,
-		version=None,
-		ext=None,
-		seq=None,
-		shot=None,
-		layer=None,
-		aov=None,
-		framenum=None,
-		frame=None,
-		strict=True,
-		custom_template=False,
-		**kwargs
-	):
+	def format(self,
+	           projectdir = '',
+	           rootdir	  = '',
+	           step		  = None,
+	           asset	  = None,
+	           type		  = None, # hnggghh - maybe use assettype?
+	           variant	  = None,
+	           version	  = None,
+	           ext		  = None,
+	           seq		  = None,
+	           shot		  = None,
+	           layer	  = None,
+	           aov		  = None,
+	           framenum	  = None,
+	           frame	  = None,
+	           strict	  = True,
+	           custom_template =False,
+	           **kwargs
+		):
 		"""
 		Applies Python string formatting to `self.template_string`.
 		Returns the formatted template text as a QPath instance.
@@ -649,39 +648,38 @@ def _get_all_keys(template):
 	return sorted(set(keys))
 
 
-def get(
-	key, # type: str
+def get(key, # type: str
 
-	# common template values
-	projectdir=_NONE, # type: str|None|_NonetyNone
-	rootdir=_NONE, # type: str|None|_NonetyNone
-	step=_NONE, # type: str|None|_NonetyNone
-	version=_NONE, # type: int|str|None|_NonetyNone
-	ext=_NONE, # type: str|None|_NonetyNone
-	extra=_NONE, # type: str|None|_NonetyNone
+        # common template values
+        projectdir	  = _NONE, # type: str | None | _NonetyNone
+        rootdir	      = _NONE, # type: str | None | _NonetyNone
+        step	      = _NONE, # type: str | None | _NonetyNone
+        version	      = _NONE, # type: int | str | None | _NonetyNone
+        ext	          = _NONE, # type: str | None | _NonetyNone
+        extra	      = _NONE, # type: str | None | _NonetyNone
 
-	# assset values
-	asset=_NONE, # type: str|None|_NonetyNone
-	type=_NONE, # type: str|None|_NonetyNone
-	variant=_NONE, # type: str|None|_NonetyNone
+        # assset values
+        asset	      = _NONE, # type: str | None | _NonetyNone
+        type	      = _NONE, # type: str | None | _NonetyNone
+        variant	      = _NONE, # type: str | None | _NonetyNone
 
-	# sequence/shot values
-	seq=_NONE, # type: str|None|_NonetyNone
-	shot=_NONE, # type: str|None|_NonetyNone
-	layer=_NONE, # type: str|None|_NonetyNone
-	aov=_NONE, # type: str|None|_NonetyNone
-	framenum=_NONE, # type: int|str|None|_NonetyNone
-	frame=_NONE, # type: int|str|None|_NonetyNone # alias for `framenum`
+        # sequence/shot values
+        seq	 	      = _NONE, # type: str | None | _NonetyNone
+        shot	      = _NONE, # type: str | None | _NonetyNone
+        layer	      = _NONE, # type: str | None | _NonetyNone
+        aov	 	      = _NONE, # type: str | None | _NonetyNone
+        framenum      = _NONE, # type: int | str | None | _NonetyNone
+        frame	      = _NONE, # type: int | str | None | _NonetyNone # alias for `framenum`
 
-	# non-template stuff
-	path_only=True,
-	strict=True,
-	template=None, # type: str|float|int|Template|None
-	template_text='',
-	custom_template=False,
-	cached=True,
-	**kwargs
-):
+        # non-template stuff
+        path_only	  = True,
+        strict	 	  = True,
+        template	  = None, # type: str|float|int|Template|None
+        template_text = '',
+        cached	      = True,
+        custom_template = False,
+        **kwargs
+    ):
 	# ToDo: Passing all formatting args explicitely is nice and tidy and
 	# gives us code completion and PyLance magic. When everything is explicit,
 	# it's easy to raise an exception when someone calls get() with the
@@ -695,7 +693,6 @@ def get(
 	# template2023, it will be confusing as hell to have both arguments
 	# available above.
 
-	LOG.debug('Processing template.get')
 	from . import template_load # avoid circular
 
 	if kwargs.get('variation'):
@@ -705,14 +702,33 @@ def get(
 		variant = kwargs.pop('variation')
 
 	kwargs.update(**locals())
-	[kwargs.pop(k) for k in ('key', 'kwargs', 'template', 'template_text',
-							 'path_only', 'strict')]
+	[kwargs.pop(k) for k in (
+		'key', 'kwargs', 'template', 'template_text',
+		'path_only', 'strict', 'template_load'
+	)]
 
 	# Remove _NONE instances from kwargs
 	for k in [x for x in kwargs.keys()]:
 		if kwargs[k] == _NONE:
 			#LOG.debug('Removing unused arg `%s`', k)
 			kwargs.pop(k)
+
+	# debug printing ...................................................
+	"""
+	_print_args = []
+	for k, v in kwargs.items():
+		if k not in ('key', 'custom_template', 'projectdir') and not (k,v)==('cached', True):
+			if isinstance(v, basestring):
+				_print_args.append("%s='%s'" % (k, v))
+			else:
+				_print_args.append("%s=%s" % (k, v))
+	msg = "qtemplates.get('%s', '%s', %s)" % (key, projectdir, ', '.join(_print_args))
+	if 'dev' in __file__.lower():
+		print(msg)
+	else:
+		LOG.debug(msg)
+	"""
+	# ..................................................................
 
 	if template_text:
 		# User passed a custom template as text, so use that instead of
