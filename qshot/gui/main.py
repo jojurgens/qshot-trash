@@ -414,7 +414,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	def __pages(self): pass
 
-	def setProject(self, project=None, # type: api.ProjectEntity | api.cache.ProjectCache2 | dict
+	def setProject(self, project=None, # type: api.ProjectEntity | api.cache.ProjectCache | dict
 				   setPage=True, figureItOut=False):
 		self.pageLoader._setProject(project, setPage, figureItOut)
 
@@ -1139,9 +1139,8 @@ class CreateEntityDialogs(object):
 				select_rows = [ent['id'] for ent in entities]
 			)
 		if entity_type == 'Project':
-			from qshot.api import ProjectCache, ProjectCache2
+			from qshot.api import ProjectCache
 			ProjectCache._clear_projectcache()
-			ProjectCache2._clear_projectcache()
 			self.window.setPage('Overview', entities[0])
 
 

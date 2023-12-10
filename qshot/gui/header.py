@@ -144,6 +144,9 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			pass
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
+
+		self.button_open_webpage.setIcon(qicons.icons.publish.getQIcon())
+		self.button_open_webpage.clicked[bool].connect(self.openProjectWebPage)
 		#self._setup_noteCountLabel()
 		self.widget.setMaximumHeight(100)
 		if not _STUPID_CSS_CRAP:
@@ -209,6 +212,12 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config.QIcon)
 		self.releaseNotesWidget.hide()
 		self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+
+	def openProjectWebPage(self):
+		LOG.debug('')
+		if self._parent.project.url:
+			import webbrowser
+			webbrowser.open_new_tab(self._parent.project.url)
 
 	def openProjectDir(self):
 		LOG.debug('')
@@ -492,8 +501,13 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			)
 
 	def _updateProjectButton(self, project, icon=None, showCow=True, setIcon=True):
+		self.button_open_webpage.hide()
 		if project:
 			self.projectMenu.setProject(project, blockSignals=True)
+			if isinstance(project, dict) and project['entity_type']!='Project':
+				qshot.RAISE_HELL('project is dict')
+			if project.get('url') not in ('', None):
+				self.button_open_webpage.show()
 		if not setIcon:
 			return
 

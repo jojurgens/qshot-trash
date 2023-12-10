@@ -24,7 +24,7 @@ DEFAULT_PROJECT_COLUMNS = (
     'Project.name', 'Project.project_type',
     'Project.technique', 'Project.fps', 'Project.department',
     'Project.properties', 'Project.fm', 'Project.tb',
-    'Project._thumbnail', 'Project.resolution'
+    'Project._thumbnail', 'Project.resolution', 'Project.url'
 )
 
 DEFAULT_USER_COLUMNS = (
@@ -32,22 +32,6 @@ DEFAULT_USER_COLUMNS = (
     "code", "name", "shortname", "login", "email",
     "active", "assign_tasks", "location"
 )
-if qshot.DEBUGMODE:
-	# Skip `fm`
-	DEFAULT_PROJECT_COLUMNS = (
-		'Project.id', 'Project.code', 'Project.status',
-		'Project.path_root', 'Project.path_unc', 'Project.path_template',
-		'Project.name', 'Project.project_type',
-		'Project.technique', 'Project.fps',
-		'Project.properties', 'Project.tb', 'Project.department',
-		'Project._thumbnail', 'Project.resolution'
-	)
-
-	DEFAULT_USER_COLUMNS = (
-		"id", "tb",
-		"code", "name", "shortname", "login", "email",
-		"active", "assign_tasks", "location"
-	)
 
 
 class Keywords:

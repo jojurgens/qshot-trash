@@ -66,12 +66,15 @@ def ssh(hosts, command=''):
 	# msg /SERVER:%COMPUTERNAME% * /TIME:0 "hello there"
 	import os
 	cmd = os.path.expandvars(
-		r"ssh qshotdeploy@{}.qvisten.no -o UserKnownHostsFile=/dev/null"
-		r" -o StrictHostKeyChecking=no -i %USERPROFILE%\.ssh\id_ed25519"
+		'ssh qshotdeploy@{}.qvisten.no'
+		' -o UserKnownHostsFile=/dev/null'
+		' -o StrictHostKeyChecking=no'
+		' -i %USERPROFILE%\\.ssh\\id_ed25519'
 	)
-
 	if command:
 		cmd += ' -t '+command
+	else:
+		cmd += ' -t "cd C:\qvisten_pipeline\qshot && cmd.exe"'
 	for host in hosts:
 		print(cmd.format(host))
 		os.system('start ' + cmd.format(host))

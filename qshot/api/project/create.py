@@ -6,7 +6,6 @@ import qshot
 import qshot.core.exceptions
 import qshot.config as CONFIG
 from qshot.lib.helpers import str_safe
-from ..cache import ProjectCache, ProjectCache2
 
 def create_project(code,
 				   name           = '',
@@ -46,7 +45,6 @@ def create_project(code,
 		'Project', code=code, name=name, called_from_create_function=True, **kwargs
 	)
 	#ProjectCache.clear()
-	#ProjectCache2.clear()
 	return project
 
 

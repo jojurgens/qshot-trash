@@ -7,15 +7,9 @@ import datetime as dt
 import time, sys, os
 import re
 from sqlalchemy import text as sqtext
-__all__ = [
-	'execute', 'format_query', 'print_query',
-	'setup_one_to_many', 'setup_many_to_many', 'equals_or_in',
-	'replace_sessions', 'disaster_recovery', 'recycle_session'
-]
-
 import qshot
 from qshot.lib.qdebug import typecheck
-from . import SQA_1_4, SQA_X
+from . import SQA_X
 from . import config
 
 from qshot import loggers
@@ -34,8 +28,16 @@ def my2pg(statement):
 			statement = statement.replace(old, new)
 	return statement
 
+
+class _QUERY_NAMES:
+	active_projects_with_tasks = 'q::ProjectCache.get_active_projects_with_tasks'
+	database_version_warning = 'database_version_warning'
+	assetsidebar_stuff = 'q::_asset_sidebar__get_stuff'
+	get_tags1 = 'saldkokqsodik'
+
 def execute_query(query_str,
 				  params = None,
+				  query_name = '',
 				  as_dict = True,
 				  scoped_session = False,
 				  print_query = False,
@@ -43,6 +45,7 @@ def execute_query(query_str,
 				  session = None,
 				  caller = '',
 				  inject = None,
+				  inject_entity_type = '',
 				  commit = True,
 				  precommit = False):
 	if qshot.REST_NO_SQLA:
@@ -56,12 +59,14 @@ def execute_query(query_str,
 	from qshot.sql.session import SESSION, init
 
 	typecheck(query_str, basestring)
+	typecheck(params, dict)
 	typecheck(as_dict, bool)
 	typecheck(scoped_session, bool)
 	typecheck(print_query, bool)
 	typecheck(print_timing, bool)
 	typecheck(caller, basestring)
 	typecheck(precommit, bool)
+	typecheck(query_name, str)
 
 	if inject:
 		if not isinstance(inject[0], (list,tuple)):
@@ -119,8 +124,10 @@ def execute_query(query_str,
 					values = list(row.values())
 				record = dict(zip(keys, values))
 				if inject:
-					for k,v in inject:
+					for k, v in inject.items():
 						record[k] = v
+				if inject_entity_type:
+					record['entity_type'] = inject_entity_type
 				data.append(record)
 			result = data
 

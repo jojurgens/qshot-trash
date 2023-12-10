@@ -201,7 +201,7 @@ def shot_renamed(project):
 	group = 'shot_renamed'
 	action = ACTIONS[group]
 
-	project = ProjectCache().get(project)
+	project = ProjectCache.get(project)
 	print("shot_renamed('%s')" % project.code)
 
 	querystr = ("SELECT id,old_value,new_value,entity_id,user,created_at,entity_name,projectname"
@@ -308,7 +308,7 @@ def version_created(project):
 	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
 
-	project = ProjectCache().get(project)
+	project = ProjectCache.get(project)
 	project_clause = " AND project_id='%s'" % project.id
 	print("version_created('%s')" % project.code)
 
@@ -380,7 +380,7 @@ def version_updated(project):
 	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
 
-	project = ProjectCache().get(project)
+	project = ProjectCache.get(project)
 	project_clause = " AND project_id='%s'" % project.id
 	print("version_updated('%s')" % project.code)
 
@@ -534,7 +534,7 @@ def take_shoot(projectname):
 
 def shot_length_changed(project):
 	"""Extract changes to ``Shot.cut_duration`` activities from EventLog"""
-	project = ProjectCache().get(project)
+	project = ProjectCache.get(project)
 	projectname = project.code
 
 	query = """SELECT id, user,entity_name,old_value,new_value,entity_id,created_at FROM eventlog
@@ -559,7 +559,7 @@ def shot_length_changed(project):
 		code = ACTION['code'].format(**event)
 		if (event['created_at'], event['entity_id']) in activities:
 			continue
-		projectcache = ProjectCache()
+		projectcache = ProjectCache
 		activity   =   FEEDTABLE(code,
 		                        name        = ACTION['name'],
 		                        group       = group,
@@ -645,7 +645,7 @@ class TaskStatus(object):
 
 	def __init__(self, projectname, link_type, dry_run=DRY_RUN):
 		if projectname:
-			self.project = ProjectCache().get(projectname)
+			self.project = ProjectCache.get(projectname)
 			print("TaskStatus('%s', '%s', %s)" % (self.project.code, link_type, dry_run))
 		else:
 			self.project = None
@@ -724,7 +724,7 @@ class TaskStatus(object):
 				print('SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user']))
 				continue
 
-			project = ProjectCache().get(e['projectname'])
+			project = ProjectCache.get(e['projectname'])
 			e['step_name'] = _get_step_name(e['task_step'])
 			e['User'] = (e['user'] or 'Unknown User').capitalize()
 

@@ -180,10 +180,17 @@ class GuiConfig(object):
 			projectname = projectname['code']
 
 		try:
-			settings['initial_project'] = qshot.api.ProjectCache.get(projectname)
+			if projectname=='qvisten_assets':
+				settings['initial_project'] = None
+			else:
+				settings['initial_project'] = qshot.api.cache.ProjectCache.get(projectname)
 		except qshot.exc.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
+		except:
+			settings['initial_project'] = None
+			qshot.report_exception(force=True, logger=_PREFSLOG)
+
 
 		_fix_string_bools(settings)
 		self.savedQsettings = settings

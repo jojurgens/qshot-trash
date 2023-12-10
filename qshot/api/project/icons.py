@@ -31,7 +31,7 @@ def guess_project_icon(
 		icon = get_project_icon({'code': 'bukkene'})
 	else:
 		if isinstance(project, basestring):
-			project = cache.ProjectCache2.get(project, None)
+			project = cache.ProjectCache.get(project, None)
 		icon = get_project_icon(project)
 	if (
 	    not icon

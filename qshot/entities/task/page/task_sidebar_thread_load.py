@@ -11,8 +11,6 @@ from qshot import loggers
 from qshot import loggers as _loggers2
 from . import task_sidebar_load
 
-PROJECTCACHE = api.cache.ProjectCache()
-
 class QueryThread(QtCore.QThread):
 	gotResult = QtCore.Signal(list)
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.taskbox.QueryThread')
@@ -218,7 +216,7 @@ class BoxLoader(QtCore.QObject):
 		#self._log.nag2('')
 		if not record['project_id']:
 			return nada, entries
-		prj = PROJECTCACHE.get(record['project_id'])
+		prj = api.cache.ProjectCache.get(record['project_id'])
 		if prj:
 			entries.append({
 				'id': prj['id'],

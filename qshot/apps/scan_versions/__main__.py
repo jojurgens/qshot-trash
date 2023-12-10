@@ -33,6 +33,10 @@ from qshot import loggers
 
 LOG = loggers.getLogger(__name__)
 
+##import rich.logging
+##rich_handler = rich.logging.RichHandler()
+##LOG.addHandler(rich_handler)
+
 # Stupid hack to force using 'qshot' as username when this runs from Deadline
 if os.getenv('ID'):
 	os.environ['USERNAME'] = 'qshot'

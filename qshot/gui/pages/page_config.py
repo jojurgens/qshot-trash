@@ -244,7 +244,8 @@ class PageConfig(qshot.sdict):
 		if self.gridConfig[c.CUSTOM_COLUMS_ENABLED]:
 			from qshot.api import ColumnSchemaCache
 			self.gridConfig[c.CUSTOM_COLUMNS_GRIDCONFIG] = []
-
+			if self.project['code']=='qvisten_assets':
+				return
 			schemas = ColumnSchemaCache.get(self.page_type, self.project['code'])
 			if schemas:
 				for schema in schemas:

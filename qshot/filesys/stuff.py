@@ -9,23 +9,24 @@ from . import constants as fsc
 def open_projectdir(project, widget):
 	from qshot.api import cache
 	import qshot.qt.widgets.dialogs as dialogs
-	project = cache.ProjectCache.get(project)
+	project = cache.ProjectCache2.get(project)
 
 	root = Path(project['path_root'])
 	if not root:
-		dialogs.showMessageBox2022(widget, 'error',
-		                       'Someone hasn\'t done their job here!',
-		                       ('No root folder has been registered'
-		                        ' for this project'))
+		dialogs.showMessageBox2022(
+			widget, 'error',
+			'Someone hasn\'t done their job here!',
+			'No root folder has been registered for this project'
+		)
 	elif root.exists():
 		root.startfile()
 	else:
-		dialogs.showMessageBox2022(widget, 'error',
-							  'Lost in space',
-	                          ("The registered project root"
-		                       " folder could not be found:\n%s"
-		                       "\nIt may have been archived and the project path hasn't"
-		                       " been updated in Qshot") % root)
+		dialogs.showMessageBox2022(
+			widget, 'error', 'Lost in space',
+			("The registered project root folder could not be found:\n%s"
+			 "\nIt may have been archived and the project path hasn't"
+			 " been updated in Qshot") % root
+		)
 
 def get_shotdir(*args, **swallow):
 	"""

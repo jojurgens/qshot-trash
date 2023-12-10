@@ -33,7 +33,7 @@ class SideBarGui(sidebar.SideBarGui):
 		self.presetCombo.currentIndexChanged.connect(
 		    lambda idx: filter_presets.presetMenuChanged(self))
 
-		lay = QtGui.QHBoxLayout(self.presetWidget)
+		lay = QtGui.QHBoxLayout(selfgui m.presetWidget)
 		lay.setContentsMargins(10,0,20,7) # ltrb
 		lay.addWidget(label)
 		lay.addWidget(self.presetCombo)
@@ -47,20 +47,19 @@ import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
 class ProjectBox(sidebar_box_projex.XTreeFilterBox):
 	def populate(self, *x, **xx):
 		from qshot.api import execute_query
-		from qshot.api import ProjectCache2
+		from qshot.api import ProjectCache
 		from qshot.api.project import get_project_icon
-		active_projects = ProjectCache2.active_projects
 		active_projects_with_versions = execute_query(
 			'SELECT project_id FROM Version'
 			' WHERE project_id IN (%s)'
 			' AND retired != 1'
 			' GROUP BY project_id'
-			% ','.join(map2(str, [x.id for x in  active_projects]))
+			% ','.join(map2(str, [x.id for x in  ProjectCache.active_projects]))
 		)
 		active_projects_with_versions \
 			= [x['project_id'] for x in active_projects_with_versions]
 		result = []
-		for x in ProjectCache2.active_projects:
+		for x in ProjectCache.active_projects:
 			if x.id in active_projects_with_versions \
 			   and x.code not in ('BANAN', 'heltsuper'):
 				icon = get_project_icon(x)

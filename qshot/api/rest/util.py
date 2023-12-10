@@ -3,10 +3,10 @@ import qshot
 import qshot.thumbnail
 from qshot.qsix import map2
 import qshot.sql.model as m
-from qshot import api
+from ..entitylist import EntityList, Entity
 
 def cleanup_entities(entities):
-    got_list = isinstance(entities, (list, tuple, set, qshot.api.EntityList))
+    got_list = isinstance(entities, (list, tuple, set, EntityList))
     if not got_list:
         entities = [entities]
 
@@ -14,7 +14,7 @@ def cleanup_entities(entities):
     for ent in entities:
         if isinstance(ent, m.Base):
             ent = ent.serialize()
-        elif isinstance(ent, api.Entity):
+        elif isinstance(ent, Entity):
             if qshot.__version__.startswith('3'):
                 ent = ent.__dict__.copy()
             else:

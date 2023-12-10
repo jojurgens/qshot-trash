@@ -2,7 +2,8 @@ from __future__ import print_function, absolute_import
 from __future__ import division
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
-import sys, time
+import sys, time, os
+np = os.path.normpath
 import subprocess
 import qshot
 from qshot import Path
@@ -211,10 +212,9 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	imagemagick = '%s/%s' % (IMAGEMAGICK, exe)
 	cmd = imagemagick + u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
 
-	msg = ('convert %s > %s\n    %s' % (source, dest, cmd))
-	LOG.debug(msg)
+	msg = ("convert '%s' to '%s'\n    '%s'" % (source, dest, cmd))
 	if print_:
-		print('convert %s > %s\n    %s' % (source, dest, cmd))
+		print(msg)
 
 	process = subprocess.Popen(cmd.strip(), shell=True,
 	                           stdin = subprocess.PIPE,

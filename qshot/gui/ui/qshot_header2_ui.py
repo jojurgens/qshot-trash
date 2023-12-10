@@ -78,7 +78,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1331,7 +1331,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon2)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1909,11 +1909,23 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setText(_fromUtf8(""))
 
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../resources/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_open_projectdir.setIcon(icon6)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
+
+		self.button_open_webpage = QtGui.QPushButton(self.subTopBar)
+		self.button_open_webpage.setMaximumSize(QtCore.QSize(22, 16777215))
+		self.button_open_webpage.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_open_webpage.setText(_fromUtf8(""))
+
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../resources/icons/icons/publish.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_webpage.setIcon(icon7)
+		self.button_open_webpage.setFlat(True)
+		self.button_open_webpage.setObjectName(_fromUtf8("button_open_webpage"))
+		self.horizontalLayout_4.addWidget(self.button_open_webpage)
 		self.verticalLayout_3.addWidget(self.subTopBar)
 
 		self.subTopBar_qproject = QtGui.QWidget(self.widget)
@@ -2217,9 +2229,9 @@ class Ui_MainWindow(object):
 		self.restartButton_2.setMaximumSize(QtCore.QSize(66, 25))
 		self.restartButton_2.setStyleSheet(_fromUtf8("color:black"))
 
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.restartButton_2.setIcon(icon7)
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.restartButton_2.setIcon(icon8)
 		self.restartButton_2.setFlat(True)
 		self.restartButton_2.setObjectName(_fromUtf8("restartButton_2"))
 		self.horizontalLayout_11.addWidget(self.restartButton_2)
@@ -2300,9 +2312,9 @@ class Ui_MainWindow(object):
 
 		self.actionCreateAsset = QtGui.QAction(MainWindow)
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionCreateAsset.setIcon(icon8)
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateAsset.setIcon(icon9)
 		self.actionCreateAsset.setObjectName(_fromUtf8("actionCreateAsset"))
 
 		self.actionCreateSequence = QtGui.QAction(MainWindow)
@@ -2310,24 +2322,24 @@ class Ui_MainWindow(object):
 
 		self.actionCreateShot = QtGui.QAction(MainWindow)
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Shot.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionCreateShot.setIcon(icon9)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Shot.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateShot.setIcon(icon10)
 		self.actionCreateShot.setObjectName(_fromUtf8("actionCreateShot"))
 
 		self.actionCreateUser = QtGui.QAction(MainWindow)
 
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(":/entities/User")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionCreateUser.setIcon(icon10)
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(":/entities/User")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateUser.setIcon(icon11)
 		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
 
 		self.actionCreateProject = QtGui.QAction(MainWindow)
 		self.actionCreateProject.setEnabled(True)
 
-		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Project.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionCreateProject.setIcon(icon11)
+		icon12 = QtGui.QIcon()
+		icon12.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsshotgun/entities/icon_Project.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionCreateProject.setIcon(icon12)
 		self.actionCreateProject.setObjectName(_fromUtf8("actionCreateProject"))
 		self.menuCreate.addAction(self.actionCreateProject)
 		self.menuCreate.addAction(self.actionCreateUser)

@@ -262,7 +262,7 @@ class Application(object):
 			if hasattr(project, 'id'):
 				self.project = project
 			elif isinstance(project, (dict, basestring, int, long)):
-				self.project = ProjectCache2.get(project)
+				self.project = ProjectCache.get(project)
 			else:
 				self.project = project
 				qshot.RAISE_HELL('whats this then')
@@ -615,8 +615,8 @@ class Cache(object):
 	@property
 	def projects(self):
 		if not self._projectcache:
-			from qshot.api import ProjectCache2
-			self._projectcache = ProjectCache2()
+			import qshot.api.cache
+			self._projectcache = qshot.api.cache.ProjectCache
 		return self._projectcache
 
 
