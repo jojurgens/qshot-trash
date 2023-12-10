@@ -4,13 +4,10 @@ from qshot.qsix import long
 import time
 import qshot
 from qshot import constants as c
-import qshot.sql.model as m
+import qshot.sql as sq
 
 from . import db
-from . import _base
 from ._base import Operators as op
-
-from .find import _fnd
 execute = db.execute_query
 
 from qshot import loggers
@@ -38,54 +35,60 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	return shit
 """
 
+
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
-	LOG.debug(column)
-	ignore_projects = ''
+	#LOG.debug(column)
+	params = {'retired': False}
+	ignore_projects_clause = ''
 	if projectname == 'qvisten_assets':
-		# Show assets from multiple projects.
-		ignore_projects =  ','.join(['"%s"'%p for p in qshot.config.projects.ASSETLIB_IGNORE])
-		ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
+		# Show assets from multiple projects, except ignored ones
+		ignore_projects = [p for p in qshot.config.projects.ASSETLIB_IGNORE]
+		ignore_projects_clause = ' AND projectname NOT IN :ignore_projects '
+		params['ignore_projects'] = tuple(ignore_projects)
 
 	if column == 'tags':
 		if projectname == 'qvisten_assets':
-			querystr = ('SELECT tagstr, id FROM Asset '
-			            'WHERE retired = 0 %s'
-			            'GROUP BY `tagstr`') % ignore_projects
+			querystr = (
+				'SELECT tagstr, id FROM Asset '
+				'WHERE retired=:retired ' + ignore_projects_clause + 'GROUP BY `tagstr`'
+			)
+			params['projectname'] = projectname
 		else:
-			querystr = ('SELECT tagstr, id FROM Asset '
-			            'WHERE projectname="%s" AND retired = 0 '
-			            'GROUP BY `tagstr`') % projectname
-		return getTags('', '', querystr)
+			querystr, params = '', {}
+		return getTags('Asset', projectname, querystr, params)
 
-	if asset_types and len(asset_types)==1:
-		predicate = "AND type='%s'"%asset_types[0]
-	elif asset_types:
-		asset_types_list = []
-		for a in asset_types:
-			asset_types_list.append('"%s"'%a)
-		predicate = "AND type IN (%s)" % ', '.join(asset_types_list)
-	else:
-		predicate = ''
+	predicate = ''
+	if asset_types:
+		if len(asset_types) == 1:
+			predicate = "AND type=:single_type"
+			params['single_type'] = asset_types[0]
+		else:
+			predicate = "AND type IN :type_list"
+			params['type_list'] = tuple(asset_types)
 
 	if projectname == 'qvisten_assets':
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset'
-		         ' WHERE retired=0'
-		         ' {ignore_projects}'
-		         ' {predicate}'
-		         ' AND type!="Char Subasset"'
-		         ' GROUP BY `{c}`')\
-		    .format(c=column, predicate=predicate, ignore_projects=ignore_projects)
+		query = (
+			'SELECT `{column}` AS value, COUNT(`{column}`) AS count FROM Asset'
+			' WHERE retired=:retired'
+			' {ignore_projects_clause} {predicate}'
+			+ ' AND type!=:not_char_subasset'
+			' GROUP BY `{column}`'
+		).format(**locals())
+		params['not_char_subasset'] = "Char Subasset"
 	else:
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count'
-		         ' FROM Asset'
-		         ' WHERE retired=0'
-		         ' AND projectname="{prj}"'
-		         ' {predicate}'
-		         ' GROUP BY `{c}`')\
-		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = db.execute_query(query, query_name = 'q::_asset_sidebar__get_stuff')
+		query = (
+			'SELECT `{column}` AS value, COUNT(`{column}`) AS count'
+			' FROM Asset'
+			' WHERE retired=:retired'
+			' AND projectname=:projectname'
+			' {predicate} GROUP BY `{column}`'
+		).format(**locals())
+		params['projectname'] = projectname
+
+	shit = sq.sql_query(query, params, query_name=sq._QUERY_NAMES.assetsidebar_stuff)
 	return shit
 
+"""
 def _element_sidebar__get_stuff(column, projectname, element_types=None):
 	LOG.debug(column)
 
@@ -115,19 +118,27 @@ def _element_sidebar__get_stuff(column, projectname, element_types=None):
 		    .format(c=column, prj=projectname, clause=clause)
 	shit = db.execute_query(query, query_name = 'q::_element_sidebar__get_stuff')
 	return shit
+"""
 
-def getTags(entity_type, project_id, querystr=''):
+
+def getTags(entity_type, projectname, querystr='', params=None):
 	"""FixMe: There's a new and better way to do this in api.cache"""
+	params = params or {}
 	if not querystr:
-		querystr = ('SELECT tagstr, id FROM %s '
-		            'WHERE project_id=%s AND retired = 0 '
-		            'GROUP BY `tagstr`') % (entity_type, project_id)
-	tagstrs = db.execute_query(querystr, query_name = 'q::requests._asset_sidebar__get_stuff')
+		querystr = (
+			'SELECT tagstr, id FROM Asset'
+			' WHERE projectname=:projectname AND retired=False '
+			' GROUP BY tagstr'
+		)
+		params['projectname'] = projectname
+
+	tagstrs = sq.sql_query(
+	    querystr,  params,
+	    query_name=sq._QUERY_NAMES.get_tags1
+	)
 	tags = {}
 	for entry in tagstrs:
 		if entry['tagstr']:
-			tgs = entry['tagstr'].split(c.TAG_SEPARATOR)
-			#if tgs:
 			for t in [x.strip() for x in entry['tagstr'].split(c.TAG_SEPARATOR) if x]:
 				tags.setdefault(t, [])
 				tags[t].append(entry['id'])
