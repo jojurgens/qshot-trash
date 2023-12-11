@@ -1,6 +1,13 @@
 qshot
 =====
 
+## 3.13.4
+* Parametric queries
+* sql.execute_query() - Added query names, inject_entity_type to sqh execute_query()
+* Deleted old ProjectCache
+* 'qvisten_assets' fixes (fake project for showing all assets across projects)
+* Project webpage button
+
 ## 3.13.3
 * QClock: 
   - Only update summaryWidget when refreshing flex; avoids evil crash

@@ -1,20 +1,39 @@
-from __future__ import absolute_import
-import os, sys, datetime, time
+import sys, time
 from fnmatch import fnmatch
+
 import qshot
-from qshot import Path
+from qshot.qsix import basestring, long
 from qshot.thumbnail import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.api.shot import shot_searchstring
 from qshot import loggers
 from qshot import api
 import qshot.api.shot as api_shot
 
+if __name__=='__main__':
+	import qshot.qt.qtwidgets2 as qtw
+	from qshot.qt.darkscheme import applyScheme
+	import qshot.qt.omnibar.entitybar as this
+	app = QtGui.QApplication([])
+
+	with qtw.Widget() as mainWidget:
+		with qtw.VBoxLayout(mainWidget) as mainLayout:
+			for typ in ('Project', 'User'):
+				with qtw.HBoxLayout() as lay:
+					qtw.Label(mainWidget, typ, fixedWidth=55)
+					bar = this.buildEntityBar(None, typ, '', showSearchIcon=False)
+					lay.addWidget(bar)
+			for typ in ('Shot', 'Asset'):
+				with qtw.HBoxLayout() as lay:
+					qtw.Label(mainWidget, typ, fixedWidth=55)
+					bar = this.buildEntityBar(None, typ, 'sabeltann', showSearchIcon=False)
+					lay.addWidget(bar)
+	applyScheme(mainWidget)
+	mainWidget.show()
+	sys.exit(app.exec_())
+
 from . import constants
 from . import omnibar
 from . import loader
-from qshot.qsix import basestring
-from qshot.qsix import long
 
 HTML_TEMPLATES = {
     'Shot': (
@@ -335,7 +354,7 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
 		loaderClass = loader or ShotLoader
-		loaderInstance = loader(entity_type='Shot', project=project)
+		loaderInstance = loaderClass(entity_type='Shot', project=project)
 		proxyModelClass = ShotProxyModel
 	else:
 		loaderClass = loader or EntityLoader
@@ -344,10 +363,12 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 		if entity_type=='Asset':
 			proxyModelClass = AssetProxyModel
 
-	bar = EntityBar(parent, loaderInstance,
-					dataType = entity_type,
-	                proxyModelClass = proxyModelClass,
-	                showSearchIcon = showSearchIcon)
+	bar = EntityBar(
+		parent, loaderInstance,
+		dataType = entity_type,
+		proxyModelClass = proxyModelClass,
+		showSearchIcon = showSearchIcon
+	)
 
 	if entity_type in ('User', 'Project'):
 		bar.MAIN_COLUMN = 'name'
@@ -364,24 +385,3 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 		qapp.exec_()
 	else:
 		return bar
-
-if __name__=='__main__':
-	import qshot.qt.qtwidgets2 as qtw
-	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication([])
-
-	with qtw.Widget() as mainWidget:
-		with qtw.VBoxLayout(mainWidget) as mainLayout:
-			for typ in ('Project', 'User'):
-				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ, fixedWidth=55)
-					bar = buildEntityBar(None, typ, '', showSearchIcon=False)
-					lay.addWidget(bar)
-			for typ in ('Shot', 'Asset'):
-				with qtw.HBoxLayout() as lay:
-					qtw.Label(mainWidget, typ, fixedWidth=55)
-					bar = buildEntityBar(None, typ, 'sabeltann', showSearchIcon=False)
-					lay.addWidget(bar)
-	applyScheme(mainWidget)
-	mainWidget.show()
-	app.exec_()
