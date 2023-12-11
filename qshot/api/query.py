@@ -274,6 +274,8 @@ class QuerySet(object):
 		if qq_group_by: # this should be in Base.query()  (task_sidebar_load)
 			# -- missing coverage
 			log.debug('Add qq_group_by to query')
+			if isinstance(qq_group_by, basestring):
+				qq_group_by = [qq_group_by]
 			self.group_by(*qq_group_by)
 
 		if isinstance(order_by, sqlalchemy.sql.elements.UnaryExpression):
@@ -291,10 +293,15 @@ class QuerySet(object):
 		#if fancyfilters and fancyfilters_unsullied == fancyfilters:
 		#	log.warn('api.QuerySet fail, fancyfilters_unsullied == fancyfilters')
 
-	def group_by(self, *criterion):
+	def group_by(self, *criterions):
 		"""apply one or more GROUP BY criterion to the query and return
 		the newly resulting :class:`.Query`"""
-		self.query = self.query.group_by(*criterion) # todo: Resolve columns
+		criterions2 = []
+		for entry in criterions:
+			if isinstance(entry, basestring) and qshot.sql.SQA_1_4:
+				entry = sqlalchemy.text(entry)
+			criterions2.append(entry)
+		self.query = self.query.group_by(*criterions2) # todo: Resolve columns
 		return self
 
 	def order_by(self, *columns):

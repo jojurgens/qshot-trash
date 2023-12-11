@@ -219,5 +219,22 @@ class Test_OrderBy(unittest.TestCase):
 					  'Shot', project_id=self.project.id,
 					  order_by=('', None, 'title'))
 
+class Test_GroupBY(unittest.TestCase):
+
+	def test_assetInfo(self):
+		project = m.Project(
+			'prjA',
+			assets = [
+				m.Asset(code='ass1a', type='a1', subtype='bar'),
+				m.Asset(code='ass1b', type='a2', subtype='foo'),
+				m.Asset(code='ass1c', type='a3', subtype= None),
+			]
+		)
+		project.add_to_session(True)
+
+		from qshot.entities.asset.page.asset_columns import _get_asset_columnvalues
+		assert _get_asset_columnvalues('subtype', project.id) == ['bar', 'foo']
+
+
 if __name__=='__main__':
 	unittest.main()
