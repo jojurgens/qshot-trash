@@ -73,17 +73,20 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = qshot.odict()
 		def projectGetter():
-			projects = qshot.api.execute_query('SELECT projectname FROM Asset'
-											   ' WHERE retired=0'
-											   ' GROUP BY project_id')
-			projects2 = sorted([x['projectname'] for x in projects if x['projectname']])
-			projects3 = [x for x in projects2
-						 if (x and x not in qshot.config.projects.ASSETLIB_IGNORE
-							 and 'delete' not in x)]
-			return projects3
+			pif = api._gui_find(
+				'Asset',
+				[['projectname', 'is_not', qshot.config.projects.ASSETLIB_IGNORE]],
+				columns=['projectname'],
+				qq_group_by=['projectname']
+			)
+			return sorted([
+					ass['projectname'] for ass in pif
+					if ass['projectname'] and 'delete' not in ass['projectname']
+				],
+				key=lambda x: x.lower() # py2/3 str/unicode bouaaah
+			)
 
 		bx18['projectname'] = {
-		    #'boxClass': sidebar_box2.ListFilterBox,
 		    'boxClass': sidebar_box_projex.XTreeFilterBox,
 		    'boxTitle': 'Project',
 			'dataGetter': lambda **xx: projectGetter(),

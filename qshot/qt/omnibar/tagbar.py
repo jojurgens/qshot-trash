@@ -173,7 +173,7 @@ class Omnibar(QtGui.QLineEdit):
 		## -- Start threads
 		if self._label:
 			self._movie.start()
-		self._loader.start(secretArgument=939202)
+		self._loader.start()
 
 	def _setupCompleter(self, loader):
 		self._loader = loader
@@ -340,28 +340,11 @@ class DataLoader(LoaderThread):
 ##			item.setData(word,
 ##						 constants.LONG_NAME_ROLE)
 ##			self._model.appendRow(item)
-		ITEMS = '''aardvark alligator anteater antelope ape armadillo ass baboon
-		badger bat bear beaver bighorn bison boar buffalo bull bunny burro camel
-		canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-		coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-		elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-		gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
-		hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-		jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-		llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-		mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
-		newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-		peccary pig platypus polar bear pony porcupine porpoise prairie dog puma
-		puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-		sheep silver@fox skunk sloth snake springbok squirrel stallion steer
-		tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-		wolf wolverine wombat woodchuck'''
-		ITEMS = sorted([w for w in ' '.join([line for line in ITEMS.replace('\t', ' ').split('\n')]).split(' ') if w], key=str.lower)
-		for word in ITEMS:
+		from qshot.lib.qdebug.testdata import ANIMALS
+		for word in ANIMALS:
 			item = QtGui.QStandardItem(word)
 			item.setData(word.lower(), constants.FILTER_ROLE)
-			item.setData(word,
-						 constants.LONG_NAME_ROLE)
+			item.setData(word, constants.LONG_NAME_ROLE)
 			self._model.appendRow(item)
 
 		#print 'got %i in %s' % (len(assets), time.time()-tm)

@@ -440,7 +440,11 @@ def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
 	return _fnd(map_entity = False,
-				add_custom_columns = kwargs.pop('add_custom_columns', True),
+				add_custom_columns = (
+					kwargs.pop('add_custom_columns', True)
+					and not kwargs.get('columns')
+					and not kwargs.get('qq_group_by')
+				),
 				*args, **kwargs)
 
 def _gui_find_one(*args, **kwargs):

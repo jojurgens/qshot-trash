@@ -334,11 +334,12 @@ else:
 
 ASSETLIB_IGNORE = (
 	'assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-	'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
+	'big_buck_bunny', 'sintel', 'test_project',
 	'solan2', 'solan3', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-	'hakkebakke_pilot', 'mayarigs', 'matrevolusjon', 'mayarigs',
+	'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
 	'elias_filmkam','elias_island', 'delete989898', 'extw_rigs',
-	'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic'
+	'qshot_test_project', 'delete989898', 'kurt', 'solan2_animatic',
+	'pipepath', 'qshot_testproject', 'big_buck_bunny'
 )
 
 

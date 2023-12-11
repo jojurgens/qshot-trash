@@ -411,7 +411,7 @@ class ProjectCache(object):
 	def _do_return(cls, column, value, default=_memo):
 		if (
 			(column=='code' and value not in cls._by_code)
-			or (column=='id' and value not in cls._by_code)
+			or (column=='id' and value not in cls._by_id)
 			):
 			# Refetch, in case project has just been created
 			# FixMe: Fetch only missing project.
