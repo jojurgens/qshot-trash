@@ -24,6 +24,11 @@ import qshot.config as CONFIG
 from qshot import loggers
 from .delegates_base import BaseDelegate
 from .. import config as qgridconfig
+<<<<<<< HEAD
+=======
+from qshot.core import _timing
+
+>>>>>>> a5191aa35 (Use api query, not custom AssetInfo class, to get types and subtypes for combos in Asset grids. Updated refresh methods)
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''

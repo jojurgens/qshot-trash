@@ -71,9 +71,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    'html': True, 'wordwrap': True,
 		    'hidden': False,
 		    'cellDelegateArgs': {
-		        'listGetter': lambda *x: _get_asset_columnvalues(
-		            'subtype', self.project['id']
-		        ),
+		        'listGetter': lambda *x: _get_asset_columnvalues('subtype', self.project['id']),
 		        'allow_custom': True,
 		        'whatsThisThing': 'Asset SubType',
 		        'after_delegate_setvalue': lambda *x: _refresh_type_subtype(
