@@ -4,7 +4,7 @@ from __future__ import print_function
 # Random notes in a place that is easy to find:
 
 # qstart maya fullgass -py3 -skip_usersetup -qscripts py3  -pyblish_lite dev  -studio dev --MAYA_VERSION 2024
-# qstart maya heltsuper -skip_usersetup -studio dev
+# qstart maya sabeltann2 -skip_usersetup -studio dev
 # bukkene 1010, sperm 1439, sabel2 1476, super 1007, momme 1008
 
 # extract: model.py -> model.task

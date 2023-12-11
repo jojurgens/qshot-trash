@@ -8,20 +8,20 @@ class current_bundle(object):
 	def import_module(self, name):
 		# yes, yes, should use imp. but dont remember how it works
 		if name=='views':
-			import views
+			from qshot.qt.tank.tk_framework_qtwidgets import view as views
 			return views
-		if name=='shotgun_search_widget':
-			import shotgun_search_widget
-			return shotgun_search_widget
-		if name=='global_search_widget':
-			import global_search_widget
-			return global_search_widget
+		#if name=='shotgun_search_widget':
+		#	import shotgun_search_widget
+		#	return shotgun_search_widget
+		#if name=='global_search_widget':
+		#	import global_search_widget
+		#	return global_search_widget
 		if name=='elided_label':
-			import elided_label
+			from qshot.qt.tank.tk_framework_qtwidgets import elided_label
 			return elided_label
-		if name=='search_completer':
-			import search_completer
-			return search_completer
+		#if name=='search_completer':
+		#	import search_completer
+		#	return search_completer
 
 	def log_debug(self, text):
 		print(text)

@@ -4,15 +4,18 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.4-beta1'
+__version__ = '3.14.1-beta1'
 
+if 'dev' in __file__.lower() and sys.executable!='python':
+	from qdebug import wing
+	wing()
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
 	# This function is called at the end of this file when it is imported
 	global __started__, _STARTED
 	set_sys_path()
-	if 'python' in sys.executable:
+	if 'python' in sys.executable or ('dev' in __file__.lower() and sys.executable!='python'):
 		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
@@ -284,7 +287,7 @@ def global_argparse(groups='all', name='', experimental=True):
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')
 		gr.add_argument(
-			'-log_broadcast', action='store_true', 
+			'-log_broadcast', action='store_true',
 			help='Emit log statements over TCP/IP'
 		)
 		gr.add_argument(
@@ -397,29 +400,23 @@ def simple_argstring():
 # =============================================================================
 
 _SYS_PATH_ORIG = None
+_UGLY_OLD_MAYAHACK_2022 = False
+
 def set_sys_path():
 	# Absolutely evil pile of badger poop in a bucket.
 	# This is being phased out as we switch to QShot 4
+	# [p for p in sys.path if 'qshot' in p]
+
 	if __started__:
 		from qshot import RAISE_HELL
 		raise('How did this get called?')
-		return
 
-	#if 'qshot' + '-4' in __file__ and (
-	#    os.getenv('QSHOT_DEV') == '1' or os.getenv('QSHOT_BETA') == '1'
-	#    ):
-	#	# Don't do anything here. All paths should have been set by main QShot already
-	#	import _qshot_bootstrap
-	#	if not _qshot_bootstrap._STARTED:
-	#		import qshot.startup
-	#		qshot.startup()
-	#		return
-
-	if (os.getenv('QSHOT_DEV')=='1'
-		or os.getenv('QSHOT_BETA')=='1'
-		or EXECUTABLE=='houdini'):
-		EVIL_SYSPATH_HACKFUCK_PARTY_2022()
-		return
+	if _UGLY_OLD_MAYAHACK_2022:
+		if (os.getenv('QSHOT_DEV')=='1'
+			or os.getenv('QSHOT_BETA')=='1'
+			or EXECUTABLE=='houdini'):
+			_maya_syspath_hacks()
+			return
 
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
@@ -430,16 +427,10 @@ def set_sys_path():
 	syspath2.append(VENDOR_DIR)    # C:\qvisten_pipeline\qshot\external
 	syspath2.append(PACKAGES_DIR)  # C:\qvisten_pipeline\qshot\packages
 
-	#if 'qshot-3.5-' in __file__ or not _IS_MAYA:
-	#	# DO NOT add qload/qsnap to path unless using the Maya beta release!
-	#	# This will be removed once 3.5 beta becomes the main branch
-	#	syspath2.append(PACKAGES_DIR)
-
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path if p]):
 		if HOSTNAME!='stasjon109':
 			print('Add studio-master to sys.path')
 		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
-
 
 	# ..................................................................................
 
@@ -468,10 +459,9 @@ def set_sys_path():
 			p = os.path.normpath(p)
 			if p not in syspath3:
 				syspath3.append(p)
-	sys.path = syspath3
-
-
-	_LOG.info('_qshot_boostrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
+	sys.path = syspath3 # [p for p in syspath3 if 'qshot' in p]
+	sys.path.append('HACKBALLZ BUNNY')
+	_LOG.info('_qshot_bootstrap.py added stuff to sys.path: %s' % ', '.join(syspath3))
 
 def _evil_yaml_hack():
 	try:
@@ -494,49 +484,32 @@ def _evil_yaml_hack():
 			except Exception as err:
 				_LOG.error('CATASTROPHIC ERROR: Unable to import yaml: %s' % repr(err))
 
-def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
-	"""
-	Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
-	as we're completely refactoring how QShot is loaded in Maya
-	"""
-	# daniel gonna loooove this when he sees it!
-	if any([p is None for p in sys.path]):
-		import warnings
-		warnings.warn('sys.path contains None')
-		sys.path = [p for p in sys.path if p] # fuckit, something goes wrong in houdini
+if _UGLY_OLD_MAYAHACK_2022:
+	def _maya_syspath_hacks():
+		"""
+		Mess around with sys.path BIGTIME to get rid of YEARS of stupid hacks
+		as we're completely refactoring how QShot is loaded in Maya
+		"""
+		# daniel gonna loooove this when he sees it!
+		if any([p is None for p in sys.path]):
+			import warnings
+			warnings.warn('sys.path contains None')
+			sys.path = [p for p in sys.path if p] # fuckit, something goes wrong in houdini
 
-	syspath = [p for p in sys.path if 'qshot' not in p.lower()]
-	if os.getenv('QSHOT_DEV')=='1':
+		syspath = [p for p in sys.path if 'qshot' not in p.lower()]
 		poopers = [
-			r'C:\qvisten_pipeline\SHITBALLS_ON_FIRE',
-			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev',
-			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\external',
-			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshOt-dev\packages',
-			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
+			PACKAGE_ROOT,
+			PACKAGE_ROOT + r'\external',
+			PACKAGE_ROOT + r'\packages',
+			_DEPLOY_ROOT + r'\vendor',
 		]
-	else:
-		if 'dev' in __file__.lower():
-			poopers = [
-				PACKAGE_ROOT,
-				PACKAGE_ROOT + r'\external',
-				PACKAGE_ROOT + r'\packages',
-				_DEPLOY_ROOT + r'\vendor',
-			]
-		else:
-			poopers = [
-				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-				r'C:\qvisten_pipeline\qshot\vendor',
-			]
-	poopers.extend([
-		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
-		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
-		r'C:\qVisten_pipeline\qshot\qshoT-4',
-		r'C:\qVisten_pipeline\qshot\qshoT-4\external'
-	])
-	sys.path = poopers + syspath
+		poopers.extend([
+			r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
+			r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha\external',
+			r'C:\qVisten_pipeline\qshot\qshoT-4',
+			r'C:\qVisten_pipeline\qshot\qshoT-4\external'
+		])
+		sys.path = poopers + syspath
 
 # =============================================================================
 
@@ -965,18 +938,6 @@ class VerboseSysPath(list):
 		else:
 			frame = sys._getframe(1)
 
-		#try:
-		#	frame = sys._getframe(2)
-		#except:
-		#	# Sometimes getting ValueError: call stack is not deep enough in Maya
-		#	try:
-		#		frame = sys._getframe(1)
-		#	except:
-		#		self._changes.append(
-		#			'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
-		#		)
-		#		print(self._changes[-1])
-		#		return
 		if frame:
 			self._changes.append(
 				'sys.path.{}{} from {}:{}'.format(
@@ -986,7 +947,10 @@ class VerboseSysPath(list):
 			self._changes.append(
 				'sys.path.{}{} from {}:{}'.format(action, args, '?', '?')
 			)
-		_LOG.debug(self._changes[-1])
+
+	@classmethod
+	def print_(self):
+		print('\n'.join(VerboseSysPath._changes))
 
 	def insert(self, *args):
 		self.syspath_changed('insert', args)
