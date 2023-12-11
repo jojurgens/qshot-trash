@@ -12,6 +12,7 @@ import qshot.core.exceptions
 from qshot import loggers
 import qshot.sql.model as m
 import qshot.config.naming as qname
+from . import typehint_helpers
 
 if qshot._FEED:
 	from qshot.sql.model import Feed as FEEDTABLE
@@ -24,11 +25,26 @@ from . import db
 LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',
-                project = None,
-                sequence = None,
+                project = None, # type: typehint_helpers.ResolvableProject
+                sequence = None, # type: typehint_helpers.ResolvableSequence
                 assert_unique = True,
                 commit = True,
                 **kwargs):
+	from .create import create
+	if not project:
+		# Simply assuming that `sequence` is a resolvable entity
+		try:
+			project = sequence['project']
+		except:
+			raise TypeError('project')
+
+	project  = base.resolve_entity('Project', project)
+	sequence = base.resolve_entity('Sequence', sequence, project)
+
+	return create(
+		'Shot', code=code, project=project, sequence=sequence, commit=True, **kwargs
+	)
+"""
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -67,7 +83,7 @@ def create_shot(code = '',
 		ENTITY.commit()
 
 	LOG.info(u'Created shot: %s/%s (%s/%s)' % (code, ENTITY.id, project, sequence))
-	return ENTITY
+	return ENTITY"""
 
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')

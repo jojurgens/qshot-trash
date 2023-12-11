@@ -1,42 +1,43 @@
-import qshot.sql.api as api
+import qshot.api as api
 from qshot.api import _create_task
-import qshot.sql.find as find
-import qshot.sql.model_sqlite as m
+import qshot.sql.model as m
+from qshot.api.sequence import create_sequence
+from qshot.api.shot import create_shot
 
 
 def test_db():
 	from random import randint
 
 
-	project = api.create_project('prj')
-	seq1     = api.create_seq('sq1', project=project)
-	seq2     = api.create_seq('sq2', project=project)
+	project = m.Project('prj')
+	seq1     = create_sequence('sq1', project=project, return_type='record')
+	seq2     = create_sequence('sq2', project=project, return_type='record')
 
-	shot1 = api.create_shot('q1_sh1', sequence=seq1, comments='hello banana')
+	shot1 = create_shot('q1_sh1', sequence=seq1, title='hello banana')
 	shot1_tasks = [
 		_create_task(shot1, 'anim', 'fin', 'Milt Kahl'),
 		_create_task(shot1, 'light', 'fin', 'Gordon Willis'),
 		_create_task(shot1, 'comp', 'wtg', 'Frans Hals')]
 
-	shot2 = api.create_shot('q1_sh2', sequence=seq1)
+	shot2 = create_shot('q1_sh2', sequence=seq1)
 	shot2_tasks = [
 		_create_task(shot2, 'anim', 'apr', 'Ollie Johnston'),
 		_create_task(shot2, 'light', 'ip', 'Gordon Willis'),
 		_create_task(shot2, 'comp', 'wtg', 'Gordon Willis')]
 
-	shot3 = api.create_shot('q2_sh3', sequence=seq2, comments='hello banana')
+	shot3 = create_shot('q2_sh3', sequence=seq2, comments='hello banana')
 	shot3_tasks = [
 		_create_task(shot3, 'anim', 'fin', 'Ollie Johnston'),
 		_create_task(shot3, 'light', 'fin', 'Gregg Toland'),
 		_create_task(shot3, 'comp', 'wtg', 'Frans Hals')]
 
-	shot4 = api.create_shot('q2_sh4', sequence=seq2)
+	shot4 = create_shot('q2_sh4', sequence=seq2)
 	shot4_tasks = [
 		_create_task(shot4, 'anim', 'fin', 'Milt Kahl'),
 		_create_task(shot4, 'light', 'fin', 'Gregg Toland'),
 		_create_task(shot4, 'comp', 'wtg', 'Auguste Renoir')]
 
-	shot5 = api.create_shot('q2_sh5', sequence=seq2)
+	shot5 = create_shot('q2_sh5', sequence=seq2)
 	shot5_tasks = [
 		_create_task(shot5, 'anim', 'fin', 'Milt Kahl'),
 		_create_task(shot5, 'light', 'fin', 'Billy Bitzer'),
@@ -136,5 +137,6 @@ def test_find_shots():
 
 
 if __name__=='__main__':
+	test_db()
 	test_find_shots()
 	test_find_shots_by_tasks()
