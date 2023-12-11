@@ -25,7 +25,6 @@ from qshot import loggers
 from .delegates_base import BaseDelegate
 from .. import config as qgridconfig
 
-
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 
@@ -543,14 +542,6 @@ class CompleterDelegate(BaseDelegate):
 			self.customEnteredHack.append(text)
 
 			if self.after_delegate_setvalue is not None:
-				# This will just delete subtype from cached queries, so that
-				# we'll fetch it again next time
-				# should we pass the modelIndex? It ain't persistent
-				# ide helpers:
-				import qshot.entities.asset.page.asset_columns as c
-				c._refreshSidebar_and_invalidateCache
-
-				# Do it
 				self.after_delegate_setvalue(self.parent(), text)
 
 	def setModelData(self, value):

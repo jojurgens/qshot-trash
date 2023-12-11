@@ -40,11 +40,6 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	#LOG.debug(column)
 	params = {'retired': False}
 	ignore_projects_clause = ''
-	if projectname == 'qvisten_assets':
-		# Show assets from multiple projects, except ignored ones
-		ignore_projects = [p for p in qshot.config.projects.ASSETLIB_IGNORE]
-		ignore_projects_clause = ' AND projectname NOT IN :ignore_projects '
-		params['ignore_projects'] = tuple(ignore_projects)
 
 	if column == 'tags':
 		if projectname == 'qvisten_assets':
@@ -67,14 +62,33 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			params['type_list'] = tuple(asset_types)
 
 	if projectname == 'qvisten_assets':
+		# Show assets from multiple projects, except ignored ones
+		ignore_projects = [p for p in qshot.config.projects.ASSETLIB_IGNORE]
+		ignore_projects_clause = ' AND projectname NOT IN :ignore_projects '
+		params.update({
+		    'ignore_projects': tuple(ignore_projects),
+		    'not_char_subasset': "Char Subasset"
+		})
 		query = (
-			'SELECT `{column}` AS value, COUNT(`{column}`) AS count FROM Asset'
-			' WHERE retired=:retired'
-			' {ignore_projects_clause} {predicate}'
-			+ ' AND type!=:not_char_subasset'
-			' GROUP BY `{column}`'
+			"SELECT `{column}` AS value, COUNT(`{column}`) AS count FROM Asset"
+			" WHERE retired=:retired"
+			" AND projectname NOT IN :ignore_projects {predicate}"
+			" AND type!=:not_char_subasset AND {column}>''"
+			" GROUP BY `{column}`"
 		).format(**locals())
-		params['not_char_subasset'] = "Char Subasset"
+		"""
+		basj = [
+			x
+			for x in qshot.api.find(
+				'Asset',
+				[['projectname', 'is_not', qshot.config.projects.ASSETLIB_IGNORE]],
+				columns=[column],
+				qq_group_by=[column],
+			)
+			if x[column]
+		]
+		return [{'value': x} for x in sorted(basj, key=lambda x: x[column].lower())]
+	"""
 	else:
 		query = (
 			'SELECT `{column}` AS value, COUNT(`{column}`) AS count'
@@ -87,38 +101,6 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 
 	shit = sq.sql_query(query, params, query_name=sq._QUERY_NAMES.assetsidebar_stuff)
 	return shit
-
-"""
-def _element_sidebar__get_stuff(column, projectname, element_types=None):
-	LOG.debug(column)
-
-
-	if column == 'tags':
-		querystr = ('SELECT tagstr, id FROM Element '
-		            'WHERE projectname="%s" AND retired = 0 '
-		            'GROUP BY `tagstr`') % projectname
-		return getTags('', '', querystr)
-
-	if element_types and len(element_types)==1:
-		clause = "AND element_type='%s'" % element_types[0]
-	elif element_types:
-		element_types_list = []
-		for a in element_types:
-			element_types_list.append('"%s"'%a)
-		clause = "AND element_type IN (%s)" % ', '.join(element_types_list)
-	else:
-		clause = ''
-
-	query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count'
-	         ' FROM Element'
-	         ' WHERE retired=0'
-	         ' AND projectname="{prj}"'
-	         ' {clause}'
-	         ' GROUP BY `{c}`')\
-		    .format(c=column, prj=projectname, clause=clause)
-	shit = db.execute_query(query, query_name = 'q::_element_sidebar__get_stuff')
-	return shit
-"""
 
 
 def getTags(entity_type, projectname, querystr='', params=None):

@@ -17,34 +17,31 @@ EDIT = True
 _MAYA = False #'maya' in sys.executable
 
 
-def getAssetInfo(what, project_id, refresh=False):
-	assinfo = api.asset.AssetInfo()
-	if what=='type':
-		return assinfo.get_types(project_id, refresh=refresh)
-	if what=='subtype':
-		return assinfo.get_subtypes(project_id=project_id, refresh=refresh)
-	##if what=='technique':
-	##	return assinfo.get_techniques()
+def _get_asset_columnvalues(what, project_id, refresh=False):
+	# FixMe: Cache values, this gets called each time type/subtype combos are displayed]
+	values = qshot.api.find(
+		'Asset', project_id=project_id,
+		columns=[what], qq_group_by=what,
+	).execute()
+	return sorted([x[what] for x in values if x[what]], key=str.lower)
 
-def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
-	types = getAssetInfo(what, project_id, refresh=True)
+def _refresh_type_subtype(what, project_id, view, value):
+	# FixMe: Silly page reload when creat8ing new type
+	values = _get_asset_columnvalues(what, project_id, refresh=True)
 	page = view.CONTROLLER.appGrid.page()
 	if what=='type':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes[c.sb_asset_type].loadListFilterBox(types)
+			page.sidebar.boxes[c.sb_asset_type].loadListFilterBox(values)
 	elif what=='subtype':
 		with qt.BlockAppSignals():
-			page.sidebar.boxes[c.sb_asset_subtype].loadListFilterBox(types)
-
+			page.sidebar.boxes[c.sb_asset_subtype].loadListFilterBox(values)
+"""
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
-
+"""
 class ColumnConfig(qgrid.columns.ColumnConfig2):
 	_insert_tasks_after_column = 'shotcount'
 	_insertCustomColumnsAfter = 'tagstr'
-
-	def _stuffChanged(self, what, view, value):
-		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
@@ -60,10 +57,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    'cellDelegateClass': qgrid.delegates.CompleterDelegate,
 		    'html': True, 'wordwrap': True,
 		    'cellDelegateArgs': {
-		        'listGetter': lambda *x: getAssetInfo('type', self.project['id']),
+		        'listGetter': lambda *x: _get_asset_columnvalues('type', self.project['id']),
 		        'allow_custom': True,
 		        'whatsThisThing': 'Asset Type',
-		        'after_delegate_setvalue': lambda *x: self._stuffChanged('type', *x),
+		        'after_delegate_setvalue': lambda *x: _refresh_type_subtype('type', *x),
 		        'listWidth': 80
 		    }
 		}
@@ -72,12 +69,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    'nicename': 'SubType', 'editable': True,
 		    'cellDelegateClass': qgrid.delegates.CompleterDelegate,
 		    'html': True, 'wordwrap': True,
-		    'hidden': projectname not in AssetInfo().get_projects_with_subtypes() or PROPTS,
+		    'hidden': False,
 		    'cellDelegateArgs': {
-		        'listGetter': lambda *x: getAssetInfo('subtype', self.project['id']),
+		        'listGetter': lambda *x: _get_asset_columnvalues('subtype', self.project['id']),
 		        'allow_custom': True,
 		        'whatsThisThing': 'Asset SubType',
-		        'after_delegate_setvalue': lambda *x: self._stuffChanged('subtype', *x),
+		        'after_delegate_setvalue': lambda *x: _refresh_type_subtype('subtype', *x),
 		        'listWidth': 150
 		    }
 		}
