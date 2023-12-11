@@ -23,6 +23,7 @@ sys.path.pop(0)
 SESSION = {}
 
 class test_Api_Asset(unittest.TestCase):
+	"""Rendunant tests - this hsould be part"""
 
 	def __init__(self, x):
 		super(test_Api_Asset, self).__init__(x)
@@ -64,53 +65,6 @@ class test_Api_Asset(unittest.TestCase):
 		except qshot.core.exceptions.UniqueNameError:
 			return
 		raise Exception('Shoulda raised')
-
-
-	def test_AssetInfo(self): # unittest 237239
-		"""Silly test, just test that it doesn't fail"""
-		from qshot.api.asset import AssetInfo
-		c = AssetInfo()
-		projectA, projectB = m.Project('prjA'), m.Project('prjB')
-		def ass(project, code, subtype=None, description=None):
-			a = m.Asset(code,
-			            project=project,
-			            subtype=subtype,
-			            description=description)
-			a.add_to_session()
-			return a
-		projectA.assets = [ass(projectA, 'a1','x'),
-		                   ass(projectA, 'a2','y'),
-		                   ass(projectA, 'a3','z')]
-		projectB.assets = [ass(projectB, 'b1',None,'x'),
-		                   ass(projectB, 'b2',None,'y'),
-		                   ass(projectB, 'b3',None,'z')]
-		projectA.assets[0].technique = 'pinscreen'
-		projectA.assets[1].technique = 'pinscreen'
-		projectB.assets[1].technique = 'knitting'
-		projectA.commit()
-
-		get_projects_with_subtypes = c.get_projects_with_subtypes()
-		assert get_projects_with_subtypes == ['prjA']
-
-		get_projects_with_descriptions = c._get_projects_with_descriptions()
-		assert get_projects_with_descriptions == ['prjB']
-
-		get_subtypes = c.get_subtypes()
-		assert get_subtypes == ['x', 'y', 'z']
-
-		projectA_assets = c._get_assets_in_project('prjA')
-		projectB_assets = c._get_assets_in_project('prjB')
-
-		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
-		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
-
-		c = AssetInfo()
-		c.clear()
-		projectA_assets2 = c._get_assets_in_project(projectA.id)
-		projectB_assets2 = c._get_assets_in_project(projectB.id)
-
-		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
-		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
 
 def run():
