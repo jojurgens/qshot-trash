@@ -4,15 +4,18 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.4-beta1'
+__version__ = '3.14.1-beta1b'
 
+if 'dev' in __file__.lower() and 'python' not in sys.executable:
+	from qdebug import wing
+	wing()
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# pretty important stuff and evil hacks
 	# This function is called at the end of this file when it is imported
 	global __started__, _STARTED
 	set_sys_path()
-	if 'python' in sys.executable:
+	if 'python' in sys.executable or 'dev' in __file__.lower():
 		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()

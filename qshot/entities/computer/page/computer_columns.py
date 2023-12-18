@@ -40,11 +40,11 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 
 			('device_type',                'Type',                'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',                  '',                   'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
-			('manufacturer',                '',                   'str',    False,  {'columnGroup': 'Hardware'}),
-			('processor_type',              'CPU type',           'str',    False,  {'columnGroup': 'Hardware', 'hidden': True}),
-			('gpu',                         'GPU',                'str',    False,  {'columnGroup': 'Hardware', 'hidden': True}),
-			('raw_model',                   '',                   'str',    False,  {'columnGroup': 'Hardware', 'hidden': True}),
-			('human_readable_memory',       'RAM',                'int',    False,  {'columnGroup': 'Hardware'}),
+			('manufacturer',                '',                   'str',    EDIT,   {'columnGroup': 'Hardware'}),
+			('processor_type',              'CPU type',           'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
+			('gpu',                         'GPU',                'str',    EDIT,   {'columnGroup': 'Hardware'}),
+			('raw_model',                   '',                   'str',    EDIT,   {'columnGroup': 'Hardware', 'hidden': True}),
+			('human_readable_memory',       'RAM',                'int',    EDIT,   {'columnGroup': 'Hardware'}),
 		]
 		#('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 		#('qshot_maya',            'Qshot\nMaya',      'str',   EDIT,       {'columnGroup': 'Pipeline', 'hidden': True}),

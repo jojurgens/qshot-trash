@@ -161,7 +161,7 @@ def main():
 		from PyQt4 import QtGui
 		qapp = QtGui.QApplication([])
 		msg = QtGui.QMessageBox.information(None, 'Hello', ' '.join(sys.argv[2:]))
-		sys.exit(0)
+		qapp.exec_(sys.exit(0))
 
 
 	if sys.argv[1] == 'maintenance':

@@ -61,8 +61,7 @@ def retire_pooter(parent, entities, callback=None):
 	if callback:
 		callback()
 
-
-def ssh(hosts, command=''):
+def ssh(hosts, command=''):#, check_output=False):
 	# msg /SERVER:%COMPUTERNAME% * /TIME:0 "hello there"
 	import os
 	cmd = os.path.expandvars(
@@ -75,9 +74,44 @@ def ssh(hosts, command=''):
 		cmd += ' -t '+command
 	else:
 		cmd += ' -t "cd C:\qvisten_pipeline\qshot && cmd.exe"'
+
+	#if check_output:
+	#	if len(hosts)>1:
+	#		warnings.warn(
+	#			'Only running command on first host in list of %i: %s' % (len(hosts), hosts[0])
+	#		)
+	#		foo = subprocess.check_output(cmd.format(hosts[0]))
+	#		return foo
 	for host in hosts:
 		print(cmd.format(host))
 		os.system('start ' + cmd.format(host))
+
+
+def get_gpu(hosts, parent=None):
+	# fuckit:
+	"""
+	results = {}
+	for h in hosts:
+		text = ssh(h, 'wmic path win32_VideoController get name', check_output=True)
+		print(text)
+		results[h] = text
+	if parent:
+		from qshot.qt import QtGui
+		text = []
+		for h, res in results:
+			text.append('{h}: {res}'.format(**locals()))
+		QtGui.QMessageBox.information(
+			parent, 'GP Goooo', '\n'.join(sorted(text))
+		)
+	"""
+	from qshot.qt import setPasteBuffer
+	setPasteBuffer('wmic path win32_VideoController get name')
+	QtGui.QMessageBox.information(
+			parent, 'GP Goooo', (
+				'Copied command to clipboard (Sorry, man - this was too much hassle):\n'
+				'wmic path win32_VideoController get name'
+			)
+		)
 
 def explorer(hosts, widget=None):
 	missing = []
