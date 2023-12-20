@@ -42,11 +42,7 @@ else:
 	_base = str
 
 _getcwd = os.getcwd
-os_path = os.path
-_isfile = os.path.isfile
-_isdir = os.path.isdir
-_split = os.path.split
-_splitext = os.path.splitext
+os.path = os.path
 
 
 _TEXT_MODE = 'r'
@@ -240,7 +236,7 @@ class PathStr(_base):
 			elif isinstance(arg, (int, long, float)):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):
-				args[i] = os_path.join(*arg)
+				args[i] = os.path.join(*arg)
 			else:
 				typ = str(type(arg))
 				if any([x in typ for x in ('scandir', 'Win32DirEntryPython')]):
@@ -522,7 +518,7 @@ class PathStr(_base):
 		   Example: Path('/usr/lib/libpython.so').parent => Path('/usr/lib')
 		"""
 		# bug: must cast to str first in case path contains ip number
-		pth = self.__class__(os_path.dirname(unicode(self)), backslash=self._backslash)
+		pth = self.__class__(os.path.dirname(unicode(self)), backslash=self._backslash)
 		isinstance(pth, Path) # WingIde completion helper
 		if pth.endswith('/') or pth.endswith('\\'):
 			pth = pth[:-1]
@@ -539,24 +535,24 @@ class PathStr(_base):
 		"""The final component of the path.
 		   Example: path('/usr/lib/libpython.so').name => Path('libpython.so')
 		"""
-		return os_path.basename(self)
+		return os.path.basename(self)
 
 	@property
 	def stem(self):
 		"""Same as path.name but with one file extension stripped off.
 		   Example: Path('/home/guido/python.tar.gz').stem => 'python.tar'
 		"""
-		return os_path.splitext(os_path.basename(self))[0]
+		return os.path.splitext(os.path.basename(self))[0]
 
 	@property
 	def ext(self):
 		"""The file extension, for example `.py`."""
-		return os_path.splitext(self)[1]
+		return os.path.splitext(self)[1]
 
 	@property
 	def ext2(self):
 		"""The file extension, always lowercase and without the initial dot - for example `py`."""
-		return os_path.splitext(self)[1][1:].lower()
+		return os.path.splitext(self)[1][1:].lower()
 
 	def up(self, levels):
 		what = self
@@ -573,11 +569,11 @@ class PathStr(_base):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
 		slashes into backslashes on Windows. Probably deprecate, even if it's in
 		os.path.'''
-		return self.__class__(os_path.normcase(self), backslash=self._backslash)
+		return self.__class__(os.path.normcase(self), backslash=self._backslash)
 
 	def normpath(self, backslash=None):
 		'''``os.path.normpath``: Normalize path, eliminating double slashes, etc.'''
-		##p = os_path.normpath(self)
+		##p = os.path.normpath(self)
 		##p = p[:2] + p[2:].replace('//', '/').replace('\\\\', '\\')
 		#return self.__class__(p, backslash=self._backslash)
 		# should be enough to just return a new path, no?
@@ -671,7 +667,7 @@ class PathStr(_base):
 				# NOT TESTED!
 				loc, child = ntpath.split(prev)
 			else:
-				loc, child = os_path.split(prev)
+				loc, child = os.path.split(prev)
 			if loc == prev:
 				break
 			parts.append(child)
@@ -696,16 +692,16 @@ class PathStr(_base):
 		  (Path(u'c:/dir1/dir2'), u'file.txt')
 		"""
 		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Path.split act like str.split
-		parent, child = os_path.split(self)
+		parent, child = os.path.split(self)
 		return self.__class__(parent, backslash=self._backslash), child
 
-	if hasattr(os_path, 'splitunc'):
+	if hasattr(os.path, 'splitunc'):
 		def splitunc(self):
-			unc, rest = os_path.splitunc(self)
+			unc, rest = os.path.splitunc(self)
 			return self.__class__(unc, backslash=self._backslash), rest
 
 		def _get_uncshare(self):
-			unc, r = os_path.splitunc(self)
+			unc, r = os.path.splitunc(self)
 			return self.__class__(unc, backslash=self._backslash)
 
 		uncshare = property(
@@ -723,7 +719,7 @@ class PathStr(_base):
 		last path segment.  This has the property that if
 		(a, b) == p.splitext(), then a + b == p.
 		"""
-		filename, ext = os_path.splitext(self)
+		filename, ext = os.path.splitext(self)
 		return self.__class__(filename, backslash=self._backslash), ext
 
 	# -------------------------------------------------------------------------
@@ -766,7 +762,7 @@ class PathStr(_base):
 		elif self[0].isalpha() and self[1]==':':
 			root, rest = self[:2], self[2:]
 		else:
-			root, rest = os_path.splitdrive(self)
+			root, rest = os.path.splitdrive(self)
 		if root:
 			return self.__class__(root, backslash=self._backslash), rest
 		else:
@@ -807,9 +803,9 @@ class PathStr(_base):
 			first, second = first.lower(), second.lower()
 
 		if ignore_slash or (ignore_slash is None and self._options.equal_ignore_slash):
-			first = os.path.normpath(first).replace('\\','/')
+			first  = os.path.normpath(first ).replace('\\','/')
 			second = os.path.normpath(second).replace('\\','/')
-			first = [f for f in first.split('/') if f]
+			first  = [f for f in first.split('/' ) if f]
 			second = [s for s in second.split('/') if s]
 
 		return first == second
@@ -940,7 +936,7 @@ class PathStr(_base):
 
 	def __getattr__(self, key, value=None):
 		# This doesnt work with hasattr, at least not on py3
-		# Lets just be nice and allow usage of some standard os_path functions.
+		# Lets just be nice and allow usage of some standard os.path functions.
 		if key=='dirname':
 			return self.parent
 		if key=='basename':
@@ -955,19 +951,19 @@ class PathStr(_base):
 
 	# --- Operations on path strings.
 
-	isabs = os_path.isabs
+	isabs = os.path.isabs
 	def abspath(self):
 		'''``os.path.abspath`` - Return the absolute version of a path.'''
-		return self.__class__(os_path.abspath(self), backslash=self._backslash)
+		return self.__class__(os.path.abspath(self), backslash=self._backslash)
 	absolute = abspath
 
 	def expanduser(self):
 		'''``os.path.expanduser``
 		Expand ~ and ~user constructs, eg $HOME.'''
-		return self.__class__(os_path.expanduser(self), backslash=self._backslash)
+		return self.__class__(os.path.expanduser(self), backslash=self._backslash)
 
 	def expandvars(self):
-		return self.__class__(os_path.expandvars(self), backslash=self._backslash)
+		return self.__class__(os.path.expandvars(self), backslash=self._backslash)
 
 	def glob(self, pattern):
 		""" Return a list of path objects that match the pattern.
@@ -1003,20 +999,20 @@ class PathStr(_base):
 class Path(PathStr):
 
 	def exists(self):
-		return os_path.exists(self)
+		return os.path.exists(self)
 
 	def isdir(self):
 		'''``os.path.isdir``. True if path is a directory.'''
-		return os_path.isdir(self)
+		return os.path.isdir(self)
 
-	isfile = os_path.isfile
-	islink = os_path.islink
-	ismount = os_path.ismount
+	isfile = os.path.isfile
+	islink = os.path.islink
+	ismount = os.path.ismount
 
-	if hasattr(os_path, 'samefile'):
+	if hasattr(os.path, 'samefile'):
 		# Supposedly available in Python 3 on Windows
 		# Python 2: http://timgolden.me.uk/python/win32_how_do_i/see_if_two_files_are_the_same_file.html
-		samefile = os_path.samefile
+		samefile = os.path.samefile
 	else:
 		if _windows:
 			samefile = _windows.samefile
@@ -1096,14 +1092,14 @@ class Path(PathStr):
 		TODO: working dir
 		TODO: Try to detect error if user is only passing name?
 		'''
-		if remove_existing and os_path.exists(new):
+		if remove_existing and os.path.exists(new):
 			# Raise if renaming to a path that is already a folder - to prevent accidental folder deletion
-			if os_path.isdir(new):
+			if os.path.isdir(new):
 				raise OSError('A folder with the same name already exists')
 			os.remove(new)
 
-		if os_path.dirname(new): # not if new is in current working dir
-			self.mkdir(os_path.dirname(new))
+		if os.path.dirname(new): # not if new is in current working dir
+			self.mkdir(os.path.dirname(new))
 
 		os.rename(self, new) # todo: OS.error doesn't include dir name
 		return self.__class__(new, backslash=self._backslash) #jj
@@ -1142,13 +1138,13 @@ class Path(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		destination = self.__class__(destination, backslash=self._backslash)
-		if destination.name == self.name and destination.isdir():
+		if destination.name == self.name and os.path.isdir(destination):
 			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
 			destination_dir = self.__class__(destination_dir, backslash=self._backslash) # make path
 			destination_dir.mkdir()
-		rename = self.__class__('%s/%s' % (destination_dir, os_path.basename(self)),
+		rename = self.__class__('%s/%s' % (destination_dir, os.path.basename(self)),
 		                        self._backslash)
 		# tododo? Handle The process cannot access the file because it is being used by another process
 		# tododo? Ignore Thumbs.db errors?
@@ -1265,7 +1261,7 @@ class Path(PathStr):
 			file_ = self
 
 		if file_.exists():
-			if file_.isdir():
+			if os.path.isdir(file_):
 				raise OSError(("A directory named '%s' already exists; "
 				               "cannot create file.") % file_.name)
 			if overwrite is False and ignore_exists is False:
@@ -1281,7 +1277,7 @@ class Path(PathStr):
 				f = open(file_, 'w')
 				f.close()
 			except Exception as err:
-				if file_.isdir(): # duplication
+				if os.path.isdir(file_): # duplication
 					raise OSError('A directory named %s already exists' % file_.name)
 		except:
 			return None
@@ -1292,7 +1288,7 @@ class Path(PathStr):
 		TODO: Recursive delete if error
 		'''
 		try:
-			if self.isdir():
+			if os.path.isdir(self):
 				self.rmtree()
 			else:
 				self.remove()
@@ -1312,7 +1308,7 @@ class Path(PathStr):
 		Raise if failed, unless ``errors`` is 'warn' or 'ignore'.
 
 		:TODO: Error handling'''
-		if self.isdir():
+		if os.path.isdir(self):
 			raise OSError('Use rmdir on directories')
 		if not os.path.exists(self):
 			return True
@@ -1337,7 +1333,7 @@ class Path(PathStr):
 		'''
 		if not self.exists():
 			return None
-		if self.isfile():
+		if os.path.isfile(self):
 			os.remove(self)
 		import shutil
 		shutil.rmtree(self)
@@ -1366,7 +1362,7 @@ class Path(PathStr):
 		destination = destination_dir + '/' + self.name
 		destination_dir = Path(destination_dir)
 		if 'dev' in __file__.lower():
-			if destination_dir.name == self.name and '.' in self.name and self.isfile():
+			if destination_dir.name == self.name and '.' in self.name and os.path.isfile(self):
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		return self.copy(destination, **kwargs)
@@ -1705,10 +1701,10 @@ class Path(PathStr):
 		def _STAT_SIZE____________________(self): pass
 
 	def size_bytes(self):
-		return os_path.getsize(self)
+		return os.path.getsize(self)
 
 	def size_kb(self):
-		size = os_path.getsize(self)
+		size = os.path.getsize(self)
 		return round(size / float((2**20) / (2**10)), 2) # division!
 
 	def size(self, kb=True, mb=False, gb=False):
@@ -1736,7 +1732,7 @@ class Path(PathStr):
 		if not self.exists() and not date_of and not now:
 			warn('append_date: File not found - using current time for date (%s)' % self)
 			now = True
-		if now:# or not os_path.exists(self):
+		if now:# or not os.path.exists(self):
 			datestr = datetime.datetime.now().strftime(format)
 		else:
 			modified = (Path(date_of).modified().datetime
@@ -1783,7 +1779,7 @@ class Path(PathStr):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
 		from qshot import RAISE_HELL
 		RAISE_HELL('This is just SO deprecated, you lazy bastard')
-		if self.isdir():
+		if os.path.isdir(self):
 			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):
 			self.mkfile()
@@ -2146,12 +2142,12 @@ class Path(PathStr):
 
 		filelist = self.listdir(pattern, types, fast)
 		if guess:
-			return [p for p in filelist if len(_splitext(p)[1])>2]
+			return [p for p in filelist if len(os.path.splitext(p)[1])>2]
 
 		if len(filelist) >200 and pattern and '.' in pattern:
 			print("Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern)
 
-		return [p for p in filelist if _isfile(p)]
+		return [p for p in filelist if os.path.isfile(p)]
 
 	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
 		'''List of images in this directory.
@@ -2360,19 +2356,19 @@ class Path(PathStr):
 		children = self.listdir(fast=args['fast'])
 
 		for child in children:
-			ext = _splitext(child)[1][1:]
+			ext = os.path.splitext(child)[1][1:]
 			if args['guess'] and ext in FILETYPES_COMMON.split(' '):
 				isdir = False
 			else:
-				isdir = _isdir(child)
+				isdir = os.path.isdir(child)
 
 			if isdir:
 				if args['ignore_dirs']:
-					if _split(child)[-1] in args['ignore_dirs']:
+					if os.path.split(child)[-1] in args['ignore_dirs']:
 						continue
 
 				if args['ignore_dot_dirs']:
-					if _split(child)[-1].startswith('.'):
+					if os.path.split(child)[-1].startswith('.'):
 						continue
 
 				# pattern matching on dir specifically
@@ -2420,9 +2416,6 @@ class Path(PathStr):
 	###########################################################################
 	if 0:
 		def _GENERAL_CRAP_____________(self): pass
-
-	ISDIR = None
-	ISFILE = None
 
 	def format(self, *args, **kwargs):
 		return self.__class__(
