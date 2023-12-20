@@ -73,7 +73,7 @@ def _RAISE_HELL(msg):
 	if 'dev' in __file__.lower():
 		raise ArithmeticError(msg)
 
-
+NAME = 'Path'
 class OPTIONS:
 	class _backslash_option(str):
 		def __new__(cls, text):
@@ -215,7 +215,7 @@ class PathStr(_base):
 				avoid the problem in the first place
 				"""
 				policy = cls._options.args_starting_with_slash
-				msg = ("Argument to Path '%s' starts with slash") % arg
+				msg = ("Argument to %s '%s' starts with slash") % (NAME, arg)
 				if policy=='raise':
 					raise ValueError(msg)
 				elif policy=='warn':
@@ -374,7 +374,7 @@ class PathStr(_base):
 			if isabs(b):
 				if not a=='.':
 					policy = class_._options.args_starting_with_slash
-					msg = ("Argument to Path.join() '%s' starts with slash") % b
+					msg = ("Argument to %s.join() '%s' starts with slash") % (NAME, b)
 					if policy=='raise':
 						raise ValueError(msg)
 					elif policy=='warn':
@@ -387,14 +387,15 @@ class PathStr(_base):
 		return path
 
 	def join(self, *args):
-		'''Slightly modified version of ``os.path.join``. Unlike the original method,
+		"""
+		Slightly modified version of ``os.path.join``. Unlike the original method,
 		this will add slash if first element is driveletter (second character is colon).::
 
 		   >>> os.path.join('s:', '1', '2', '3')
 		   's:1\\2\\3'
-		   >>> Path('s:').join(1,2,3)
-		   Path(u's:/1/2/3')
-		'''
+		   >>> {0}('s:').join(1,2,3)
+		   {0}('s:/1/2/3')
+		""".format(NAME)
 		join = self._join(_base(self), *args)
 		return self.__class__(join, backslash=self._backslash)
 
@@ -402,8 +403,9 @@ class PathStr(_base):
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
 		"""
-		Adding a Path and a string yields a path. Adding a string and *then* a
-		Path yields a string."""
+		Adding a {0} and a string yields a path. Adding a string and *then* a
+		{0} yields a string.
+		""".format(NAME)
 
 		# It's possible that this ought to be deprecated. 'very long text ' + Path will give
 		# us a new path object, even though what we probably expect is a text string.
@@ -457,7 +459,7 @@ class PathStr(_base):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
 		"""
-		if Path._options.equal_ignore_slash:
+		if self.__class__._options.equal_ignore_slash:
 			self2  = [x for x in unicode(self).replace('\\','/').split('/') if x]
 			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 			return self2 == other2
@@ -467,7 +469,8 @@ class PathStr(_base):
 	def not_equal(self, other):
 		return not self.equal(other)
 
-	def __deepcopy__(self, memo): # > PathStr
+	def __deepcopy__(self, memo):
+		# type: (object) -> PathStr
 		return self.__class__(self, backslash=self._backslash)
 
 	def __getstate__(self):
@@ -477,19 +480,22 @@ class PathStr(_base):
 		self.__dict__.update(memo)
 
 	def __enter__(self):
-		'''Used by context managers, eg with Path().temdir() as temp:'''
+		"""Used by context managers, eg with {}().temdir() as temp:""".format(NAME)
 		return self
 
 	def __exit__(self, exc_type, exc_val, exc_tb): # > PathStr
-		'''Used by context managers.
+		"""
+		Used by context managers.
 
-		  with Path().temdir() as temp:
+		  with {}().temdir() as temp:
 		    # do stuff
 
-		When used with tempfiles, the temp dir/file is deleted.'''
+		When used with tempfiles, the temp dir/file is deleted.
+		""".format(NAME)
+		# type: (object, object, object) -> PathStr
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
-			if self.isdir():
+			if os.path.isdir(self):
 				self.rmtree()
 			else:
 				self.remove()
@@ -515,11 +521,11 @@ class PathStr(_base):
 	@property
 	def parent(self):
 		"""The path without the final component; akin to os.path.dirname().
-		   Example: Path('/usr/lib/libpython.so').parent => Path('/usr/lib')
-		"""
+		   Example: {0}('/usr/lib/libpython.so').parent => {0}('/usr/lib')
+		""".format(NAME)
+		# type: () -> Path
 		# bug: must cast to str first in case path contains ip number
 		pth = self.__class__(os.path.dirname(unicode(self)), backslash=self._backslash)
-		isinstance(pth, Path) # WingIde completion helper
 		if pth.endswith('/') or pth.endswith('\\'):
 			pth = pth[:-1]
 		return pth
@@ -533,15 +539,15 @@ class PathStr(_base):
 	@property
 	def name(self):
 		"""The final component of the path.
-		   Example: path('/usr/lib/libpython.so').name => Path('libpython.so')
-		"""
+		   Example: path('/usr/lib/libpython.so').name => {}('libpython.so')
+		""".format(NAME)
 		return os.path.basename(self)
 
 	@property
 	def stem(self):
 		"""Same as path.name but with one file extension stripped off.
-		   Example: Path('/home/guido/python.tar.gz').stem => 'python.tar'
-		"""
+		   Example: {}('/home/guido/python.tar.gz').stem => 'python.tar'
+		""".format(NAME)
 		return os.path.splitext(os.path.basename(self))[0]
 
 	@property
@@ -589,7 +595,10 @@ class PathStr(_base):
 		return self.__class__(self.str.lower(), backslash=self._backslash)
 
 	def split(self, *args):
-		'''Same as str.split, but returns a Path instance. Use Path.splitstr to get a string back.'''
+		"""
+		Same as str.split, but returns a {0} instance.
+		Use {0}.splitstr to get a string back.
+		""".format(NAME)
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
 		# little unintuitive what this method actually does. However, the user may
@@ -623,11 +632,12 @@ class PathStr(_base):
 
 	@property
 	def url(self, backslash=False):
-		'''Property: returns Path as a ``file://`` string, for display in web browsers. ::
+		"""
+		Property: returns {0} as a ``file://`` string, for display in web browsers. ::
 
-		  >>> Path('c:/dir/dir2/file.txt').url
+		  >>> {0}('c:/dir/dir2/file.txt').url
 		  u'file:///c:/dir/dir2/file.txt'
-		'''
+		""".format(NAME)
 		import urllib
 		return 'file:///' + urllib.quote(self)
 
@@ -817,13 +827,13 @@ class PathStr(_base):
 	_path_exactly = lambda slf, *x, **xx: slf.exactly(secret='foobarf', *x, **xx)
 
 	def contains(self, other, ignore_case=None, secret=''):
-		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
+		r"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
 		   False
-		   >>> Path('C:\\Program Files').contains('c:/program')
+		   >>> {0}('C:\\Program Files').contains('c:/program')
 		   True
-		"""
+		""".format(NAME)
 		_stupid_deprecation_checker('contains', secret)
 
 		first = unicode(self).replace('\\', '/')
@@ -847,7 +857,7 @@ class PathStr(_base):
 
 	#@classmethod
 	def fnmatch(self, pattern, case=None, img=False, vid=False, pth=''):
-		'''
+		"""
 		Return True if name matches the given pattern. ::
 
 		  *       matches everything
@@ -858,20 +868,20 @@ class PathStr(_base):
 		Performs match on ``self``. To  pass a filename
 		to match on, like with the default fnmatch command, use ``pth``. ::
 
-		  >>> Path('hello.py').fnmatch('*.py')
+		  >>> {0}('hello.py').fnmatch('*.py')
 		  True
-		  >>> Path().fnmatch('*.py', pth='hello.py')
+		  >>> {0}().fnmatch('*.py', pth='hello.py')
 		  True
 		  >>> import fnmatch
 		  >>> fnmatch('hello.py', '*.py')
 		  False
 
-		TODO: Follow Path or fnmatch
+		TODO: Follow {0} or fnmatch
 
 		Pattern may be passed as ``str`` or as ``list`` of several patterns to match
 		against: ::
 
-		  >>> Path('hello.txt').fnmatch(('*.py', '*.txt'))
+		  >>> {0}('hello.txt').fnmatch(('*.py', '*.txt'))
 		  True
 
 		Use ``case`` if match *must* be (or not be) case sensitive. Default is same
@@ -882,7 +892,7 @@ class PathStr(_base):
 
 		If ``vid``, matches against default list of movie file extensions:
 		*mov avi mp4 mpg mpeg mkv*
-		'''
+		""".format(NAME)
 		import fnmatch
 		pth = pth or self
 
@@ -942,7 +952,7 @@ class PathStr(_base):
 		if key=='basename':
 			return self.name
 
-		raise AttributeError("Path has no attribute or method named '%s'" % key)
+		raise AttributeError("%s has no attribute or method named '%s'" % (NAME, key))
 
 	@classmethod
 	def cwd(cls):
@@ -1049,7 +1059,7 @@ class Path(PathStr):
 			try:
 				import win32security
 			except:
-				raise Exception("Path.owner requires win32all to be installed")
+				raise Exception("%s.owner requires win32all to be installed" % NAME)
 			desc = win32security.GetFileSecurity(
 				self, win32security.OWNER_SECURITY_INFORMATION)
 			sid = desc.GetSecurityDescriptorOwner()
@@ -1059,7 +1069,7 @@ class Path(PathStr):
 			try:
 				import pwd
 			except:
-				raise Exception("Path.owner is not implemented on this platform.")
+				raise Exception("%s.owner is not implemented on this platform." % NAME)
 			st = self.stat()
 			return pwd.getpwuid(st.st_uid).pw_name
 
@@ -1131,15 +1141,18 @@ class Path(PathStr):
 
 		This is *not* the same as the standard ``os.rename`` command in that we
 		`*only* pass the target directory, not the file name as well. Use
-		``Path.rename`` for that.
+		``{0}.rename`` for that.
 
 		TODO: working dir
-		'''
+		'''.format(NAME)
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		destination = self.__class__(destination, backslash=self._backslash)
 		if destination.name == self.name and os.path.isdir(destination):
-			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+			raise Exception(
+				"Cannot copy a file into a folder with the same name as the file itself."
+				" Use '%s.copy()' to do this." % NAME
+			)
 
 		if mkdir:
 			destination_dir = self.__class__(destination_dir, backslash=self._backslash) # make path
@@ -1360,10 +1373,13 @@ class Path(PathStr):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		destination_dir = Path(destination_dir)
+		destination_dir = self.__class__(destination_dir)
 		if 'dev' in __file__.lower():
 			if destination_dir.name == self.name and '.' in self.name and os.path.isfile(self):
-				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+				raise Exception(
+					"Cannot copy a file into a folder with the same name as the file itself."
+					" Use '%s.copy()' to do this." % NAME
+				)
 
 		return self.copy(destination, **kwargs)
 
@@ -1377,7 +1393,8 @@ class Path(PathStr):
 	         overwrite_older = False,
 	         rename = False,
 	         rename_existing = False):
-		'''Copy a file. Same as shutil.copy2, but has different options when target exists.
+		"""
+		Copy a file. Same as shutil.copy2, but has different options when target exists.
 
 		:param path destination:
 		  Where to copy file to.
@@ -1398,13 +1415,13 @@ class Path(PathStr):
 		:param bool rename_source:
 		  If file with the same name exists in the target location, rename the one
 		  being copied.
-		:Return: ``Path(destination)``
+		:Return: ``{}(destination)``
 		  Destination path object if all went well. None if copy failed.
 		:todo:
 		   Use win32
 		:todo: fix for ``self.__cls__.copy()``
+		""".format(NAME)
 
-		'''
 		if not destination:
 			raise ValueError("'Must pass 'destination'")
 
@@ -1482,7 +1499,9 @@ class Path(PathStr):
 			# target file already exists. rename old target file before copy
 			# operation,then delete it after copy. This is so we don't loose the target
 			# file if the copy operation fails.
-			dest_renamed = self.__class__(destination, backslash=self._backslash).append_date() # type: Path
+			dest_renamed = self.__class__(
+				destination, backslash=self._backslash
+				).append_date() # type: Path
 			i = 1
 			while dest_renamed.exists():
 				splat = dest_renamed.splitext()
@@ -1642,7 +1661,7 @@ class Path(PathStr):
 
 		if prnt:
 			self.name, self.modified().datetime
-			other, Path(other).modified().datetime
+			other, self.__class__(other).modified().datetime
 			[False, True][older]
 
 		if older is True:
@@ -1672,7 +1691,7 @@ class Path(PathStr):
 			return False
 
 		# Compare content. This is slow, so it's off by default
-		if content and self._bytes() != Path(other)._bytes():
+		if content and self._bytes() != self.__class__(other)._bytes():
 			return False
 
 		return True
@@ -1735,12 +1754,14 @@ class Path(PathStr):
 		if now:# or not os.path.exists(self):
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			modified = (Path(date_of).modified().datetime
-			            if date_of else self.modified().datetime)
-
+			modified = (
+				self.__class__(date_of).modified().datetime
+				if date_of
+				else self.modified().datetime
+			)
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(new_name, backslash=self._backslash) # type: Path
+		return self.__class__(new_name, backslash=self._backslash)
 
 
 	###########################################################################
@@ -1748,8 +1769,15 @@ class Path(PathStr):
 	if 0:
 		def _READ_WRITE________________(self): pass
 
-	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
-	          append=False, pickle=None):
+	def write(
+		    self,
+		    data = '',
+		    encoding = None,
+		    errors = 'strict',
+		    linesep = os.linesep,
+		    append = False,
+		    pickle = None
+		):
 		'''Writes data to file.
 
 		If ``pickle`` is ``True``, writes file with cPickle.
@@ -1777,8 +1805,8 @@ class Path(PathStr):
 
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
-		from qshot import RAISE_HELL
-		RAISE_HELL('This is just SO deprecated, you lazy bastard')
+		#from qshot import RAISE_HELL
+		#RAISE_HELL('This is just SO deprecated, you lazy bastard')
 		if os.path.isdir(self):
 			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):
@@ -1883,13 +1911,14 @@ class Path(PathStr):
 	text = read
 
 	def write_text(self, text, encoding=None, errors='strict', linesep=os.linesep, append=False):
-		r""" Write the given text to this file.
+		r"""
+		Write the given text to this file.
 
 		The default behavior is to overwrite any existing file; to append instead,
 		call with ``append=True``.
 
-		There are two differences between ``Path.write_text()`` and
-		``Path._write_bytes()``: newline handling and Unicode handling. See below.
+		There are two differences between ``{0}.write_text()`` and
+		``{0}._write_bytes()``: newline handling and Unicode handling. See below.
 
 		:param str text:
 		  The text to be written (``str`` or ``unicode``).
@@ -1939,7 +1968,7 @@ class Path(PathStr):
 		specified 'encoding' (or the default encoding if 'encoding'
 		isn't specified).  The 'errors' argument applies only to this
 		conversion.
-		"""
+		""".format(NAME)
 		# deleted line ending mess from here (926fd690e86cdc965e175541a09ac8b48e5567cc)
 
 		bytes = None
@@ -1955,7 +1984,7 @@ class Path(PathStr):
 				text = text.replace(u'\n', linesep)
 			if encoding is None:
 				# Let's just shut up and use utf-8, rather than the system default
-				encoding = Path._options.default_encoding
+				encoding = self.__class__._options.default_encoding
 			bytes = text.encode(encoding, errors)
 		else:
 			# It is an error to specify an encoding if 'text' is an 8-bit string.
@@ -2070,7 +2099,7 @@ class Path(PathStr):
 	if 0:
 		def _WALK_LIST_DIRS___________(self): pass
 
-	def dirs(self, pattern=None, realpath=False):
+	def dirs(self, pattern=None):
 		"""List of this directory's subdirectories.
 
 		The elements of the list are path objects.
@@ -2084,12 +2113,7 @@ class Path(PathStr):
 		if not self.exists():
 			raise OSError("The system cannot find the file specified: '%s'" % self)
 
-		if realpath:
-			###return [p.realpath() for p in self.listdir(pattern) if p.isdir()]
-			return [p.realpath() for p in self.listdir(pattern) if _isdir(p)] # listdir type
-		else:
-			###return [p for p in self.listdir(pattern) if p.isdir()]
-			return [p for p in self.listdir(pattern) if _isdir(p)]
+		return [p for p in self.listdir(pattern) if os.path.isdir(p)]
 
 	def files(self, pattern=None, types=None, fast=False, guess=False, **kwargs):
 		"""List of the files in this directory.
@@ -2106,24 +2130,25 @@ class Path(PathStr):
 		  Return files that have a suffix longer than one character, instead of
 		  checking each item on disk to see if it is a file.
 
-		Returns list of ``unicode`` or |Path| objects. Returns empty list if result is None.
+		Returns list of ``unicode`` or |{0}| objects. Returns empty list if result is None.
 
-		Note that this is significantly slower than |Path.listdir|, as we have to access
+		Note that this is significantly slower than |{0}.listdir|, as we have to access
 		each child item in the file system to see if it is a file or folder. To speed
 		things up, call with ``guess=True``, to only return files whose last two or
 		three characters are a suffix - ie *myFile.jpg* versus *myFolder*. For folders
 		containing thousands of files, the difference can be several seconds.
 
 		Additionally, call with ``fast=True`` to return result as text strings, not
-		Path objects. This makes a big difference on large collections of files.
+		{0} objects. This makes a big difference on large collections of files.
 
 		By default, listing 20 000 files may take 11 seconds. With ``fast``, it may
 		take 9 seconds; with ``guess``, 3.4 seconds; and with ``fast`` and
 		``guess``, 2.25 seconds.
 
 		This does not list contents of subdirectories. Use |path.walkfiles| for that.
+		""".format(NAME)
+		# type: (unicode, list, bool, bool) -> list[Path | str]
 
-		"""
 		"""
 		2014 Benchmark on 19 000 files:
 
@@ -2134,7 +2159,6 @@ class Path(PathStr):
 		files guess: 4.625 seconds       return Path, don't check
 		files fast guess: 2.969 seconds  return unicode, don't check.
 		"""
-		# type: (unicode, list, bool, bool) -> list[Path | str]
 
 		# do not start dir if file exists
 		if not fast and not os.path.exists(self):
@@ -2145,8 +2169,10 @@ class Path(PathStr):
 			return [p for p in filelist if len(os.path.splitext(p)[1])>2]
 
 		if len(filelist) >200 and pattern and '.' in pattern:
-			print("Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern)
-
+			print(
+				"Warning: {0}.files('{1}') is a lot slower than {0}.listdir"
+				.format(NAME, pattern)
+			)
 		return [p for p in filelist if os.path.isfile(p)]
 
 	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
@@ -2176,8 +2202,8 @@ class Path(PathStr):
 		:param str/list types:
 		  Limit result to fields matching given file extension(s).
 
-		Returns |FileList| of |Path| objects. Returns empty list if result is None.
-		'''
+		Returns |FileList| of |{}| objects. Returns empty list if result is None.
+		'''.format(NAME)
 		#if fast and not self.exists():
 		#	raise PathMissing(self, locals())
 
@@ -2307,7 +2333,7 @@ class Path(PathStr):
 		Note that ``walk`` is an iterator, so you can perform operations on each
 		file as the directories are being scanned. For example: ::
 
-		   for f in Path('c:/').walk():
+		   for f in {0}('c:/').walk():
 			   print(f)
 
 		Note that walking can be quite slow, as we need to check if every item
@@ -2318,11 +2344,11 @@ class Path(PathStr):
 		not being walked, but the speed difference is huge, so use at your own
 		risk. ::
 
-		  walk = [f in Path(FOLDER).walk()]
+		  walk = [f in {0}(FOLDER).walk()]
 		  # 6000 files, 3.8 seconds
-		  walk = [f in Path(FOLDER).walk(guess)]
+		  walk = [f in {0}(FOLDER).walk(guess)]
 		  # 6000 files, 0.6 seconds
-		"""
+		""".format(NAME)
 		# todo: if pattern matching files, also yields dirs
 
 		args = locals().copy()
@@ -2388,7 +2414,7 @@ class Path(PathStr):
 					if args['prnt']:
 						print('scanning', child)
 					if args['fast']: # if fast is True, its's only a string at this point, so cast to Path
-						child = Path(child) # nnooooo
+						child = self.__class__(child) # nnooooo
 					try:
 						for item in child.walk(**args):
 							#yield args['CALLBACK'] and args['CALLBACK'](**locals()) or item
@@ -2464,7 +2490,7 @@ class Path(PathStr):
 		#  Much longer functions for Windows and Linux were removed
 		#  after commit 926fd690e86cdc965e175541a09ac8b48e5567cc
 		if isinstance(arg, basestring):
-			target_date = Path(arg).modified().datetime
+			target_date = self.__class__(arg).modified().datetime
 		elif isinstance(arg, datetime.datetime):
 			target_date = arg
 		elif isinstance(arg, int):
@@ -2480,19 +2506,20 @@ class Path(PathStr):
 
 	#@classmethod # cannot use w contextmanager
 	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
-		'''Creates a temporary file using ``tempfile.NamedTemporaryFile``.
+		"""
+		Creates a temporary file using ``tempfile.NamedTemporaryFile``.
 
 		Returns an open file handle if ``close`` is False. If ``close``,
-		returns a new Path object (default). This is the opposite of
+		returns a new {0} object (default). This is the opposite of
 		default Python ``tempfile`` behaviour.
 
 		When used inside a context manager (the ``with`` statement), the file is
 		automatically deleted when you exit the context. ::
 
-		  with Path().tempfile() as tmp:
+		  with {0}().tempfile() as tmp:
 		    assert tmp.exists()
 		  assert tmp.exists() is False
-		'''
+		""".format(NAME)
 		import tempfile
 		args = {
 		'mode': 'w+b',
@@ -2510,7 +2537,7 @@ class Path(PathStr):
 		#       These tempfile methods need a rethink
 		if delete:
 			return tmp
-		tmp_path = Path(tmp.name)
+		tmp_path = self.__class__(tmp.name)
 		tmp_path.is_temp = True
 		#tmp_path._TemporaryFileWrapper = tmp
 		return tmp_path
@@ -2527,10 +2554,10 @@ class Path(PathStr):
 		When used inside a context manager (the ``with`` statement), the folder and
 		its children are automatically deleted when you exit the context. ::
 
-		  with Path().tempdir() as tmp:
+		  with {}().tempdir() as tmp:
 		    assert tmp.exists()
 		  assert tmp.exists() is False
-		"""
+		""".format(NAME)
 		self.is_temp = True
 		import tempfile
 		tempdir = tempfile.mkdtemp(suffix, prefix, dir)
@@ -2540,7 +2567,7 @@ class Path(PathStr):
 	def tempdelete(self):
 		'''Deletes all temp files and folders created by this class.'''
 		import tempfile
-		tempdir = Path.gettempdir()
+		tempdir = self.__class__.gettempdir()
 		[f.remove() for f in tempdir.files('python_temp*')] # not this
 		[f.remove() for f in tempdir.files('python_temp*.temp')] # this!
 		[f.rmtree() for f in tempdir.dirs('python_temp*')]
@@ -2635,11 +2662,11 @@ class Path(PathStr):
 
 
 class TimeFloat(float):
-	'''
+	"""
 	Usage: ::
 
-	   >> from qshot import Path
-	   >> p = Path('c:/Python25/python.exe')
+	   >> from qshot import {0}
+	   >> p = {0}('c:/Python25/python.exe')
 
 	   >> p.created()
 	   1176879088.0
@@ -2663,7 +2690,7 @@ class TimeFloat(float):
 	   'Wednesday, 18 April, 2007'
 
 	See http://docs.python.org/library/time.html#time.strftime for formatting options.
-	'''
+	""".format(NAME)
 
 	def __new__(self, value):
 		return float.__new__(self, value)
@@ -2721,14 +2748,14 @@ class TimeFloat(float):
 
 def path2str(data):
 	"""
-	Recursively cast all Path instances in lists and dicts to unicode. ::
+	Recursively cast all {0} instances in lists and dicts to unicode. ::
 
-	   >>> data = [Path(u'a'), [Path(u'b'), {'x': {'y': [Path(u'foo'), (Path(u'bar'), 123)]}}]]
+	   >>> data = [{0}(u'a'), [{0}(u'b'), {'x': {'y': [{0}(u'foo'), ({0}(u'bar'), 123)]}}]]
 	   >>> path2str(data)
 	   [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
 
 	This modifies the original data, so run ddepcopy on it first if needed.
-	"""
+	""".format(NAME)
 	is_tuple = False
 	if isinstance(data, tuple):
 		data = list(data)
@@ -2750,4 +2777,4 @@ def path2str(data):
 def _stupid_deprecation_checker(what, secret):
 	if not secret and not os.getenv('RUNNING_UNITTEST'):
 		import qshot
-		qshot.RAISE_HELL('Path.%s()' % what)
+		qshot.RAISE_HELL('%s.%s()' % (NAME, what))

@@ -4,12 +4,20 @@
 from __future__ import print_function,  division, absolute_import
 from qshot.qsix import basestring, unicode, long, map2, range2
 
+if __name__=='__main__':
+	def testy():
+		from qshot.lib.qpath.qpath2 import Qpath
+		p = Qpath(r'c:\faf')
+		p
+	testy()
+
 __all__ = [
-    'Qpath', 'PathMissing', 'PathStr2', 'path2str',  'TimeFloat',
+    'Path', 'PathMissing', 'PathStr2', 'path2str',  'TimeFloat',
 	'FILETYPES_IMAGE', 'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT'
 ]
+_DEV = 'dev' in __file__.lower() and 'master' not in __file__
 
-# Deleted methods that can still be found in the old QPath:
+# Deleted methods that can still be found in the old Qpath:
 # slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
 # TODOs:
 # walk: Having dir_pattern AND patterm is confusing
@@ -26,7 +34,6 @@ from warnings import warn
 from . import pathstr as _pathstr
 
 _PY3 = sys.version_info.major==3
-_DEV = True
 
 if os.name=='nt':
 	from . import windows as _windows
@@ -36,7 +43,7 @@ else:
 	_base = str
 
 _getcwd = os.getcwd
-os.path = os.path
+
 
 
 _TEXT_MODE = 'r'
@@ -63,6 +70,7 @@ FILETYPES_PROGRAMMING = ('py pyc pyw js mel xml json yml yaml').split(' ')
 FILETYPES_COMMON = (FILETYPES_IMAGE + FILETYPES_MOVIE + FILETYPES_DOCUMENT
 					+ FILETYPES_3D +  FILETYPES_PROGRAMMING)
 
+NAME = 'Qpath'
 class OPTIONS:
 	#class _backslash_option(str): # PICKLE TROUBLE!
 	#	def __new__(cls, text):
@@ -91,7 +99,7 @@ class OPTIONS:
 
 	# ...............................................................
 
-	# Qpath comparison options
+	# Path comparison options
 	equal_ignore_case = True
 	"""Ignore case when comparing paths"""
 
@@ -111,7 +119,7 @@ class OPTIONS:
 	default_encoding = 'utf-8'
 	text_mode = 'r'
 	if sys.version_info.major=='2':
-	# Universal newline support - don't ask
+		# Universal newline support - don't ask
 		if hasattr(file, 'newlines'): # type: ignore
 			text_mode = 'U'
 
@@ -136,7 +144,7 @@ class PathStr2(_base):
 	_options = OPTIONS
 
 	def __new__(cls, *args, **kwargs):
-		# Figure out backslash policy. This may be passed when instancing Qpath;
+		# Figure out backslash policy. This may be passed when instancing Path;
 		# otherwise, we'll use the default
 		if '_backslash' in kwargs:
 			_RAISE_HELL('inconsistent poo')
@@ -161,12 +169,21 @@ class PathStr2(_base):
 		elif backslash not in ['preserve', 'convert', 'force', 'smart']:
 			raise Exception('Invalid backslash policy')
 		initial_args = args[:]
+
+		if kwargs:
+			_RAISE_HELL('kwargs not empty')
 		kwargs['backslash'] = backslash
 
 		#-----------------------------------------------------------------------
 
 		# Validate and convert arguments
-		args = [x for x in args if x]
+		# Pop empty args here, will break too many things otherwise.
+		# We actually have some tests for empty args below, even though they're redundant when doing this
+		POP_EMPTY_ARGS = True
+		if POP_EMPTY_ARGS:
+			args = [x for x in args if x not in (None, '')]
+		else:
+			args = list(args)
 		for i, arg in enumerate(args):
 			if (
 				i > 0 and isinstance(arg, basestring)
@@ -193,7 +210,7 @@ class PathStr2(_base):
 				avoid the problem in the first place
 				"""
 				policy = cls._options.args_starting_with_slash
-				msg = ("Argument to Qpath '%s' starts with slash") % arg
+				msg = ("Argument to %s '%s' starts with slash") % (NAME, arg)
 				if policy=='raise':
 					raise ValueError(msg)
 				elif policy=='warn':
@@ -355,7 +372,7 @@ class PathStr2(_base):
 			if isabs(b):
 				if not a=='.':
 					policy = class_._options.args_starting_with_slash
-					msg = ("Argument to Qpath.join() '%s' starts with slash") % b
+					msg = ("Argument to %s.join() '%s' starts with slash") % (NAME, b)
 					if policy=='raise':
 						raise ValueError(msg)
 					elif policy=='warn':
@@ -368,14 +385,15 @@ class PathStr2(_base):
 		return path
 
 	def join(self, *args):
-		'''Slightly modified version of ``os.path.join``. Unlike the original method,
+		"""
+		Slightly modified version of ``os.path.join``. Unlike the original method,
 		this will add slash if first element is driveletter (second character is colon).::
 
 		   >>> os.path.join('s:', '1', '2', '3')
 		   's:1\\2\\3'
-		   >>> Qpath('s:').join(1,2,3)
-		   Qpath(u's:/1/2/3')
-		'''
+		   >>> {0}('s:').join(1,2,3)
+		   {0}('s:/1/2/3')
+		""".format(NAME)
 		join = self._join(_base(self), *args)
 		return self.__class__(join, backslash=self._backslash)
 
@@ -383,10 +401,11 @@ class PathStr2(_base):
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
 		"""
-		Adding a Qpath and a string yields a path. Adding a string and *then* a
-		Qpath yields a string."""
+		Adding a {0} and a string yields a path. Adding a string and *then* a
+		{0} yields a string.
+		""".format(NAME)
 
-		# It's possible that this ought to be deprecated. 'very long text ' + Qpath will give
+		# It's possible that this ought to be deprecated. 'very long text ' + Path will give
 		# us a new path object, even though what we probably expect is a text string.
 		# Then again, people should just use 'very long text %s' % path
 
@@ -438,7 +457,7 @@ class PathStr2(_base):
 			import qshot
 			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
 		"""
-		if Qpath._options.equal_ignore_slash:
+		if self.__class__._options.equal_ignore_slash:
 			self2  = [x for x in unicode(self).replace('\\','/').split('/') if x]
 			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 			return self2 == other2
@@ -459,16 +478,18 @@ class PathStr2(_base):
 		self.__dict__.update(memo)
 
 	def __enter__(self):
-		'''Used by context managers, eg with Qpath().temdir() as temp:'''
+		"""Used by context managers, eg with {}().temdir() as temp:""".format(NAME)
 		return self
 
 	def __exit__(self, exc_type, exc_val, exc_tb): # > PathStr
-		'''Used by context managers.
+		"""
+		Used by context managers.
 
-		  with Qpath().temdir() as temp:
+		  with {}().temdir() as temp:
 		    # do stuff
 
-		When used with tempfiles, the temp dir/file is deleted.'''
+		When used with tempfiles, the temp dir/file is deleted.
+		""".format(NAME)
 		# type: (object, object, object) -> PathStr
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
@@ -498,11 +519,11 @@ class PathStr2(_base):
 	@property
 	def parent(self):
 		"""The path without the final component; akin to os.path.dirname().
-		   Example: Qpath('/usr/lib/libpython.so').parent => Qpath('/usr/lib')
-		"""
+		   Example: {0}('/usr/lib/libpython.so').parent => {0}('/usr/lib')
+		""".format(NAME)
+		# type: () -> Path
 		# bug: must cast to str first in case path contains ip number
 		pth = self.__class__(os.path.dirname(unicode(self)), backslash=self._backslash)
-		isinstance(pth, Qpath) # WingIde completion helper
 		if pth.endswith('/') or pth.endswith('\\'):
 			pth = pth[:-1]
 		return pth
@@ -510,21 +531,21 @@ class PathStr2(_base):
 	def _parent(self):
 		_stupid_deprecation_checker('_parent', '')
 		pth = self.parent
-		isinstance(pth, Qpath) # WingIde completion helper
+		isinstance(pth, Path) # WingIde completion helper
 		return pth
 
 	@property
 	def name(self):
 		"""The final component of the path.
-		   Example: path('/usr/lib/libpython.so').name => Qpath('libpython.so')
-		"""
+		   Example: path('/usr/lib/libpython.so').name => {}('libpython.so')
+		""".format(NAME)
 		return os.path.basename(self)
 
 	@property
 	def stem(self):
 		"""Same as path.name but with one file extension stripped off.
-		   Example: Qpath('/home/guido/python.tar.gz').stem => 'python.tar'
-		"""
+		   Example: {}('/home/guido/python.tar.gz').stem => 'python.tar'
+		""".format(NAME)
 		return os.path.splitext(os.path.basename(self))[0]
 
 	@property
@@ -565,18 +586,21 @@ class PathStr2(_base):
 	#---------------------------------------------------------------------------
 
 	# str like methods - these are equivalent to standard str/unicode methods,
-	# only they return PathStr2 objects here. Haven't imeplented all here -
+	# only they return PathStr objects here. Haven't imeplented all here -
 	# only those that we're likely to use
 
 	def lower(self):
 		return self.__class__(self.str.lower(), backslash=self._backslash)
 
 	def split(self, *args):
-		'''Same as str.split, but returns a Qpath instance. Use Qpath.splitstr to get a string back.'''
+		"""
+		Same as str.split, but returns a {0} instance.
+		Use {0}.splitstr to get a string back.
+		""".format(NAME)
 
 		# Note: ``str.split`` and ``os.path.split`` do different things, so it's a
 		# little unintuitive what this method actually does. However, the user may
-		# try to split a Qpath object thinking that it's a string, so making this
+		# try to split a Path object thinking that it's a string, so making this
 		# the equivalent of ``str.split`` is probably the safest.
 
 		return _base(self).split(*args)
@@ -606,11 +630,12 @@ class PathStr2(_base):
 
 	@property
 	def url(self, backslash=False):
-		'''Property: returns Qpath as a ``file://`` string, for display in web browsers. ::
+		"""
+		Property: returns {0} as a ``file://`` string, for display in web browsers. ::
 
-		  >>> Qpath('c:/dir/dir2/file.txt').url
+		  >>> {0}('c:/dir/dir2/file.txt').url
 		  u'file:///c:/dir/dir2/file.txt'
-		'''
+		""".format(NAME)
 		import urllib
 		return 'file:///' + urllib.quote(self)
 
@@ -628,16 +653,16 @@ class PathStr2(_base):
 
 		path.joinpath(*result) will yield the original path. ::
 
-		  >>> Qpath('s:/scripts/qScripts').splitall()
-		  [Qpath(u's:/'), u'scripts', u'qScripts']
+		  >>> Path('s:/scripts/qScripts').splitall()
+		  [Path(u's:/'), u'scripts', u'qScripts']
 
 		When passing relative paths or unc paths on Windows, first returned
 		item will be the unc drive or directory, not just a slash.::
 
-		   >>> Qpath(r'\dir1\dir2').splitall()
-		   [Qpath(u'dir1'), u'dir2']
-		   >>> Qpath(r'\\networkdrive\dir1\dir2').splitall()
-		   [Qpath(u'\\\\networkdrive'), u'dir1', u'dir2']
+		   >>> Path(r'\dir1\dir2').splitall()
+		   [Path(u'dir1'), u'dir2']
+		   >>> Path(r'\\networkdrive\dir1\dir2').splitall()
+		   [Path(u'\\\\networkdrive'), u'dir1', u'dir2']
 
 		To force same results on Linux as on Windows, pass ``windows=True``
 		"""
@@ -671,10 +696,10 @@ class PathStr2(_base):
 	def splitpath(self):
 		"""``os.path.split``: Returns (p.parent, p.name). ::
 
-		  >>> Qpath('c:/dir1/dir2/file.txt').split()
-		  (Qpath(u'c:/dir1/dir2'), u'file.txt')
+		  >>> Path('c:/dir1/dir2/file.txt').split()
+		  (Path(u'c:/dir1/dir2'), u'file.txt')
 		"""
-		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Qpath.split act like str.split
+		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Path.split act like str.split
 		parent, child = os.path.split(self)
 		return self.__class__(parent, backslash=self._backslash), child
 
@@ -712,22 +737,22 @@ class PathStr2(_base):
 
 		This has NOT been tested propert on Linux. ::
 
-		  >>> Qpath('c:/foo').splitroot()
-		  (Qpath('c:'), '/foo')
-		  >>> Qpath('//server/shared_folder/foo').splitroot()
-		  (Qpath('//server/shared_folder'), '/foo')
-		  >>> Qpath('').splitroot()
+		  >>> Path('c:/foo').splitroot()
+		  (Path('c:'), '/foo')
+		  >>> Path('//server/shared_folder/foo').splitroot()
+		  (Path('//server/shared_folder'), '/foo')
+		  >>> Path('').splitroot()
 		  ('', '')
-		  >>> Qpath('.').splitroot()
+		  >>> Path('.').splitroot()
 		  ('', '.')
-		  >>> Qpath('/foo/bar').splitroot()
-		  ('', Qpath('/foo/bar'))
-		  >>> Qpath('/foo').splitroot()
-		  ('', Qpath('/foo'))
-		  >>> Qpath('foo').splitroot()
-		  ('', Qpath('foo'))
+		  >>> Path('/foo/bar').splitroot()
+		  ('', Path('/foo/bar'))
+		  >>> Path('/foo').splitroot()
+		  ('', Path('/foo'))
+		  >>> Path('foo').splitroot()
+		  ('', Path('foo'))
 
-		We have kept the standard splitdrive command as ``Qpath.splitdrive`, to
+		We have kept the standard splitdrive command as ``Path.splitdrive`, to
 		avoid changing the behaviour of the standard function, even though
 		they overlap.
 		'''
@@ -800,13 +825,13 @@ class PathStr2(_base):
 	_path_exactly = lambda slf, *x, **xx: slf.exactly(secret='foobarf', *x, **xx)
 
 	def contains(self, other, ignore_case=None, secret=''):
-		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
+		r"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
 		   False
-		   >>> Qpath('C:\\Program Files').contains('c:/program')
+		   >>> {0}('C:\\Program Files').contains('c:/program')
 		   True
-		"""
+		""".format(NAME)
 		_stupid_deprecation_checker('contains', secret)
 
 		first = unicode(self).replace('\\', '/')
@@ -830,7 +855,7 @@ class PathStr2(_base):
 
 	#@classmethod
 	def fnmatch(self, pattern, case=None, img=False, vid=False, pth=''):
-		'''
+		"""
 		Return True if name matches the given pattern. ::
 
 		  *       matches everything
@@ -841,20 +866,20 @@ class PathStr2(_base):
 		Performs match on ``self``. To  pass a filename
 		to match on, like with the default fnmatch command, use ``pth``. ::
 
-		  >>> Qpath('hello.py').fnmatch('*.py')
+		  >>> {0}('hello.py').fnmatch('*.py')
 		  True
-		  >>> Qpath().fnmatch('*.py', pth='hello.py')
+		  >>> {0}().fnmatch('*.py', pth='hello.py')
 		  True
 		  >>> import fnmatch
 		  >>> fnmatch('hello.py', '*.py')
 		  False
 
-		TODO: Follow Qpath or fnmatch
+		TODO: Follow {0} or fnmatch
 
 		Pattern may be passed as ``str`` or as ``list`` of several patterns to match
 		against: ::
 
-		  >>> Qpath('hello.txt').fnmatch(('*.py', '*.txt'))
+		  >>> {0}('hello.txt').fnmatch(('*.py', '*.txt'))
 		  True
 
 		Use ``case`` if match *must* be (or not be) case sensitive. Default is same
@@ -865,7 +890,7 @@ class PathStr2(_base):
 
 		If ``vid``, matches against default list of movie file extensions:
 		*mov avi mp4 mpg mpeg mkv*
-		'''
+		""".format(NAME)
 		import fnmatch
 		pth = pth or self
 
@@ -925,7 +950,7 @@ class PathStr2(_base):
 		if key=='basename':
 			return self.name
 
-		raise AttributeError("Qpath has no attribute or method named '%s'" % key)
+		raise AttributeError("%s has no attribute or method named '%s'" % (NAME, key))
 
 	@classmethod
 	def cwd(cls):
@@ -972,7 +997,6 @@ class PathStr2(_base):
 			if windowsPath in path:
 				path = path.replace(windowsPath, '/Volumes/pipeline/')
 		return self.__class__(path, backslash=False)
-
 
 
 #-------------------------------------------------------------------------------
@@ -1033,7 +1057,7 @@ class Qpath(PathStr2):
 			try:
 				import win32security
 			except:
-				raise Exception("Qpath.owner requires win32all to be installed")
+				raise Exception("%s.owner requires win32all to be installed" % NAME)
 			desc = win32security.GetFileSecurity(
 				self, win32security.OWNER_SECURITY_INFORMATION)
 			sid = desc.GetSecurityDescriptorOwner()
@@ -1043,7 +1067,7 @@ class Qpath(PathStr2):
 			try:
 				import pwd
 			except:
-				raise Exception("Qpath.owner is not implemented on this platform.")
+				raise Exception("%s.owner is not implemented on this platform." % NAME)
 			st = self.stat()
 			return pwd.getpwuid(st.st_uid).pw_name
 
@@ -1115,15 +1139,18 @@ class Qpath(PathStr2):
 
 		This is *not* the same as the standard ``os.rename`` command in that we
 		`*only* pass the target directory, not the file name as well. Use
-		``Qpath.rename`` for that.
+		``{0}.rename`` for that.
 
 		TODO: working dir
-		'''
+		'''.format(NAME)
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		destination = self.__class__(destination, backslash=self._backslash)
 		if destination.name == self.name and os.path.isdir(destination):
-			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Qpath.copy()' to do this.")
+			raise Exception(
+				"Cannot copy a file into a folder with the same name as the file itself."
+				" Use '%s.copy()' to do this." % NAME
+			)
 
 		if mkdir:
 			destination_dir = self.__class__(destination_dir, backslash=self._backslash) # make path
@@ -1344,10 +1371,13 @@ class Qpath(PathStr2):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		destination_dir = Qpath(destination_dir)
+		destination_dir = self.__class__(destination_dir)
 		if 'dev' in __file__.lower():
 			if destination_dir.name == self.name and '.' in self.name and os.path.isfile(self):
-				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Qpath.copy()' to do this.")
+				raise Exception(
+					"Cannot copy a file into a folder with the same name as the file itself."
+					" Use '%s.copy()' to do this." % NAME
+				)
 
 		return self.copy(destination, **kwargs)
 
@@ -1361,7 +1391,8 @@ class Qpath(PathStr2):
 	         overwrite_older = False,
 	         rename = False,
 	         rename_existing = False):
-		'''Copy a file. Same as shutil.copy2, but has different options when target exists.
+		"""
+		Copy a file. Same as shutil.copy2, but has different options when target exists.
 
 		:param path destination:
 		  Where to copy file to.
@@ -1382,13 +1413,13 @@ class Qpath(PathStr2):
 		:param bool rename_source:
 		  If file with the same name exists in the target location, rename the one
 		  being copied.
-		:Return: ``Qpath(destination)``
+		:Return: ``{}(destination)``
 		  Destination path object if all went well. None if copy failed.
 		:todo:
 		   Use win32
 		:todo: fix for ``self.__cls__.copy()``
+		""".format(NAME)
 
-		'''
 		if not destination:
 			raise ValueError("'Must pass 'destination'")
 
@@ -1466,7 +1497,9 @@ class Qpath(PathStr2):
 			# target file already exists. rename old target file before copy
 			# operation,then delete it after copy. This is so we don't loose the target
 			# file if the copy operation fails.
-			dest_renamed = self.__class__(destination, backslash=self._backslash).append_date() # type: Qpath
+			dest_renamed = self.__class__(
+				destination, backslash=self._backslash
+				).append_date() # type: Path
 			i = 1
 			while dest_renamed.exists():
 				splat = dest_renamed.splitext()
@@ -1626,7 +1659,7 @@ class Qpath(PathStr2):
 
 		if prnt:
 			self.name, self.modified().datetime
-			other, Qpath(other).modified().datetime
+			other, self.__class__(other).modified().datetime
 			[False, True][older]
 
 		if older is True:
@@ -1656,7 +1689,7 @@ class Qpath(PathStr2):
 			return False
 
 		# Compare content. This is slow, so it's off by default
-		if content and self._bytes() != Qpath(other)._bytes():
+		if content and self._bytes() != self.__class__(other)._bytes():
 			return False
 
 		return True
@@ -1719,12 +1752,14 @@ class Qpath(PathStr2):
 		if now:# or not os.path.exists(self):
 			datestr = datetime.datetime.now().strftime(format)
 		else:
-			modified = (Qpath(date_of).modified().datetime
-			            if date_of else self.modified().datetime)
-
+			modified = (
+				self.__class__(date_of).modified().datetime
+				if date_of
+				else self.modified().datetime
+			)
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(new_name, backslash=self._backslash) # type: Qpath
+		return self.__class__(new_name, backslash=self._backslash)
 
 
 	###########################################################################
@@ -1743,7 +1778,7 @@ class Qpath(PathStr2):
 		):
 		'''Writes data to file.
 
-		Pickles data if ``pickle`` is ``True``.
+		If ``pickle`` is ``True``, writes file with cPickle.
 		'''
 		if pickle:
 			from qshot.qsix import cPickle
@@ -1759,7 +1794,7 @@ class Qpath(PathStr2):
 			cPickle.dump(data, FILE)
 			FILE.close()
 
-		if isinstance(data, list) or isinstance(data, tuple):
+		elif isinstance(data, list) or isinstance(data, tuple):
 			self.write_lines(data, encoding, errors, linesep, append)
 		else:
 			self.write_text(data, encoding, errors, linesep, append)
@@ -1768,6 +1803,8 @@ class Qpath(PathStr2):
 
 	def open(self, mode='r'):
 		""" Open this file. Creates the file if it doesnt exist. Returns a file object. """
+		#from qshot import RAISE_HELL
+		#RAISE_HELL('This is just SO deprecated, you lazy bastard')
 		if os.path.isdir(self):
 			raise Exception("'%s' is a directory. Cannot write." % self)
 		if not os.path.exists(self):
@@ -1872,13 +1909,14 @@ class Qpath(PathStr2):
 	text = read
 
 	def write_text(self, text, encoding=None, errors='strict', linesep=os.linesep, append=False):
-		r""" Write the given text to this file.
+		r"""
+		Write the given text to this file.
 
 		The default behavior is to overwrite any existing file; to append instead,
 		call with ``append=True``.
 
-		There are two differences between ``Qpath.write_text()`` and
-		``Qpath._write_bytes()``: newline handling and Unicode handling. See below.
+		There are two differences between ``{0}.write_text()`` and
+		``{0}._write_bytes()``: newline handling and Unicode handling. See below.
 
 		:param str text:
 		  The text to be written (``str`` or ``unicode``).
@@ -1928,7 +1966,7 @@ class Qpath(PathStr2):
 		specified 'encoding' (or the default encoding if 'encoding'
 		isn't specified).  The 'errors' argument applies only to this
 		conversion.
-		"""
+		""".format(NAME)
 		# deleted line ending mess from here (926fd690e86cdc965e175541a09ac8b48e5567cc)
 
 		bytes = None
@@ -1944,7 +1982,7 @@ class Qpath(PathStr2):
 				text = text.replace(u'\n', linesep)
 			if encoding is None:
 				# Let's just shut up and use utf-8, rather than the system default
-				encoding = Qpath._options.default_encoding
+				encoding = self.__class__._options.default_encoding
 			bytes = text.encode(encoding, errors)
 		else:
 			# It is an error to specify an encoding if 'text' is an 8-bit string.
@@ -2090,34 +2128,33 @@ class Qpath(PathStr2):
 		  Return files that have a suffix longer than one character, instead of
 		  checking each item on disk to see if it is a file.
 
-		Returns list of ``unicode`` or |Qpath| objects. Returns empty list if result is None.
+		Returns list of ``unicode`` or |{0}| objects. Returns empty list if result is None.
 
-		Note that this is significantly slower than |Qpath.listdir|, as we have to access
+		Note that this is significantly slower than |{0}.listdir|, as we have to access
 		each child item in the file system to see if it is a file or folder. To speed
 		things up, call with ``guess=True``, to only return files whose last two or
 		three characters are a suffix - ie *myFile.jpg* versus *myFolder*. For folders
 		containing thousands of files, the difference can be several seconds.
 
 		Additionally, call with ``fast=True`` to return result as text strings, not
-		Qpath objects. This makes a big difference on large collections of files.
+		{0} objects. This makes a big difference on large collections of files.
 
 		By default, listing 20 000 files may take 11 seconds. With ``fast``, it may
 		take 9 seconds; with ``guess``, 3.4 seconds; and with ``fast`` and
 		``guess``, 2.25 seconds.
 
 		This does not list contents of subdirectories. Use |path.walkfiles| for that.
-
-		"""
-		# type: (unicode, list, bool, bool) -> list[Qpath | str]
+		""".format(NAME)
+		# type: (unicode, list, bool, bool) -> list[Path | str]
 
 		"""
 		2014 Benchmark on 19 000 files:
 
 		os.listdir: 2.437 seconds        default
-		Qpath.files: 13.391 seconds       old version
-		files full: 12.937 seconds       return Qpath, check isfile
+		Path.files: 13.391 seconds       old version
+		files full: 12.937 seconds       return Path, check isfile
 		files fast: 11.61 seconds        return unicode, check isfile
-		files guess: 4.625 seconds       return Qpath, don't check
+		files guess: 4.625 seconds       return Path, don't check
 		files fast guess: 2.969 seconds  return unicode, don't check.
 		"""
 
@@ -2130,8 +2167,10 @@ class Qpath(PathStr2):
 			return [p for p in filelist if len(os.path.splitext(p)[1])>2]
 
 		if len(filelist) >200 and pattern and '.' in pattern:
-			print("Warning: Qpath.files('%s') is a lot slower than Qpath.listdir" % pattern)
-
+			print(
+				"Warning: {0}.files('{1}') is a lot slower than {0}.listdir"
+				.format(NAME, pattern)
+			)
 		return [p for p in filelist if os.path.isfile(p)]
 
 	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
@@ -2161,8 +2200,8 @@ class Qpath(PathStr2):
 		:param str/list types:
 		  Limit result to fields matching given file extension(s).
 
-		Returns |FileList| of |Qpath| objects. Returns empty list if result is None.
-		'''
+		Returns |FileList| of |{}| objects. Returns empty list if result is None.
+		'''.format(NAME)
 		#if fast and not self.exists():
 		#	raise PathMissing(self, locals())
 
@@ -2292,7 +2331,7 @@ class Qpath(PathStr2):
 		Note that ``walk`` is an iterator, so you can perform operations on each
 		file as the directories are being scanned. For example: ::
 
-		   for f in Qpath('c:/').walk():
+		   for f in {0}('c:/').walk():
 			   print(f)
 
 		Note that walking can be quite slow, as we need to check if every item
@@ -2303,11 +2342,11 @@ class Qpath(PathStr2):
 		not being walked, but the speed difference is huge, so use at your own
 		risk. ::
 
-		  walk = [f in Qpath(FOLDER).walk()]
+		  walk = [f in {0}(FOLDER).walk()]
 		  # 6000 files, 3.8 seconds
-		  walk = [f in Qpath(FOLDER).walk(guess)]
+		  walk = [f in {0}(FOLDER).walk(guess)]
 		  # 6000 files, 0.6 seconds
-		"""
+		""".format(NAME)
 		# todo: if pattern matching files, also yields dirs
 
 		args = locals().copy()
@@ -2372,8 +2411,8 @@ class Qpath(PathStr2):
 
 					if args['prnt']:
 						print('scanning', child)
-					if args['fast']: # if fast is True, its's only a string at this point, so cast to Qpath
-						child = Qpath(child) # nnooooo
+					if args['fast']: # if fast is True, its's only a string at this point, so cast to Path
+						child = self.__class__(child) # nnooooo
 					try:
 						for item in child.walk(**args):
 							#yield args['CALLBACK'] and args['CALLBACK'](**locals()) or item
@@ -2385,7 +2424,7 @@ class Qpath(PathStr2):
 							continue
 
 			elif args['files']:# and not args['FILES_RIGHT_AWAY']: # item is file
-				# WTF! cant get fnmatch to work with Qpath objects
+				# WTF! cant get fnmatch to work with Path objects
 				name = os.path.basename(child)
 				if (not args['pattern'] or self.fnmatch(pth=name, pattern=args['pattern'])) \
 				   and (not args['regex'] or re.match(args['regex'], name) ): # todo: passing list to regex
@@ -2449,7 +2488,7 @@ class Qpath(PathStr2):
 		#  Much longer functions for Windows and Linux were removed
 		#  after commit 926fd690e86cdc965e175541a09ac8b48e5567cc
 		if isinstance(arg, basestring):
-			target_date = Qpath(arg).modified().datetime
+			target_date = self.__class__(arg).modified().datetime
 		elif isinstance(arg, datetime.datetime):
 			target_date = arg
 		elif isinstance(arg, int):
@@ -2464,20 +2503,21 @@ class Qpath(PathStr2):
 		def _TEMPFILES______________________(self): pass
 
 	#@classmethod # cannot use w contextmanager
-	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
-		'''Creates a temporary file using ``tempfile.NamedTemporaryFile``.
+	def tempfile(self, prefix='python_temp_', suffix='.temp', delete=False):
+		"""
+		Creates a temporary file using ``tempfile.NamedTemporaryFile``.
 
 		Returns an open file handle if ``close`` is False. If ``close``,
-		returns a new Qpath object (default). This is the opposite of
+		returns a new {0} object (default). This is the opposite of
 		default Python ``tempfile`` behaviour.
 
 		When used inside a context manager (the ``with`` statement), the file is
 		automatically deleted when you exit the context. ::
 
-		  with Qpath().tempfile() as tmp:
+		  with {0}().tempfile() as tmp:
 		    assert tmp.exists()
 		  assert tmp.exists() is False
-		'''
+		""".format(NAME)
 		import tempfile
 		args = {
 		'mode': 'w+b',
@@ -2495,7 +2535,7 @@ class Qpath(PathStr2):
 		#       These tempfile methods need a rethink
 		if delete:
 			return tmp
-		tmp_path = Qpath(tmp.name)
+		tmp_path = self.__class__(tmp.name)
 		tmp_path.is_temp = True
 		#tmp_path._TemporaryFileWrapper = tmp
 		return tmp_path
@@ -2512,10 +2552,10 @@ class Qpath(PathStr2):
 		When used inside a context manager (the ``with`` statement), the folder and
 		its children are automatically deleted when you exit the context. ::
 
-		  with Qpath().tempdir() as tmp:
+		  with {}().tempdir() as tmp:
 		    assert tmp.exists()
 		  assert tmp.exists() is False
-		"""
+		""".format(NAME)
 		self.is_temp = True
 		import tempfile
 		tempdir = tempfile.mkdtemp(suffix, prefix, dir)
@@ -2525,7 +2565,7 @@ class Qpath(PathStr2):
 	def tempdelete(self):
 		'''Deletes all temp files and folders created by this class.'''
 		import tempfile
-		tempdir = Qpath.gettempdir()
+		tempdir = self.__class__.gettempdir()
 		[f.remove() for f in tempdir.files('python_temp*')] # not this
 		[f.remove() for f in tempdir.files('python_temp*.temp')] # this!
 		[f.rmtree() for f in tempdir.dirs('python_temp*')]
@@ -2538,7 +2578,7 @@ class Qpath(PathStr2):
 		Deletes all temp files and folders created by this class.
 		If ``min_age``, only deletes files older than *n* seconds
 		"""
-		tempdir = Qpath.gettempdir()
+		tempdir = Path.gettempdir()
 		files, dirs = None, None
 		if not prefix or suffix:
 			pattern = 'python_temp_*'
@@ -2549,8 +2589,8 @@ class Qpath(PathStr2):
 				pattern = '%s*' % prefix
 			elif suffix:
 				pattern = '*%s' % suffix
-		files = Qpath.gettempdir().files()
-		dirs  = Qpath.gettempdir().dirs()
+		files = Path.gettempdir().files()
+		dirs  = Path.gettempdir().dirs()
 
 		if min_age:
 			def delete_older_than(f):
@@ -2620,11 +2660,11 @@ class Qpath(PathStr2):
 
 
 class TimeFloat(float):
-	'''
+	"""
 	Usage: ::
 
-	   >> from qshot import Qpath
-	   >> p = Qpath('c:/Python25/python.exe')
+	   >> from qshot import {0}
+	   >> p = {0}('c:/Python25/python.exe')
 
 	   >> p.created()
 	   1176879088.0
@@ -2648,7 +2688,7 @@ class TimeFloat(float):
 	   'Wednesday, 18 April, 2007'
 
 	See http://docs.python.org/library/time.html#time.strftime for formatting options.
-	'''
+	""".format(NAME)
 
 	def __new__(self, value):
 		return float.__new__(self, value)
@@ -2706,14 +2746,14 @@ class TimeFloat(float):
 
 def path2str(data):
 	"""
-	Recursively cast all Qpath instances in lists and dicts to unicode. ::
+	Recursively cast all {0} instances in lists and dicts to unicode. ::
 
-	   >>> data = [Qpath(u'a'), [Qpath(u'b'), {'x': {'y': [Qpath(u'foo'), (Qpath(u'bar'), 123)]}}]]
+	   >>> data = [{0}(u'a'), [{0}(u'b'), {'x': {'y': [{0}(u'foo'), ({0}(u'bar'), 123)]}}]]
 	   >>> path2str(data)
 	   [u'a', [u'b', {'x': {'y': [u'foo', (u'bar', 123)]}}]]
 
 	This modifies the original data, so run ddepcopy on it first if needed.
-	"""
+	""".format(NAME)
 	is_tuple = False
 	if isinstance(data, tuple):
 		data = list(data)
@@ -2735,4 +2775,4 @@ def path2str(data):
 def _stupid_deprecation_checker(what, secret):
 	if not secret and not os.getenv('RUNNING_UNITTEST'):
 		import qshot
-		qshot.RAISE_HELL('Qpath.%s()' % what)
+		qshot.RAISE_HELL('%s.%s()' % (NAME, what))
