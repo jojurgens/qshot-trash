@@ -125,8 +125,7 @@ class QubeFramesTab(tabs.PagePanel):
 		self.hosts = computer_load.load(qube_only=True)
 		self.hosts = dict((x['code'].lower(),x) for x in self.hosts)
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		import qb
 		import render_page.qube.qube_db as qdb
 		import render_page.qube.qube_jobinfo3 as qube_jobinfo3

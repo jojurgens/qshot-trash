@@ -43,7 +43,7 @@ class RenderExplorerPanel(tabs.PagePanel):
 
 		self.mainLayout.addWidget(self.content)
 
-	def loadPanel(self, parentPageData, **swallow):
+	def loadPanel(self, parentPageData):
 		#what = [self.toolbar.buttons[k] for k in ('sourcefile','ass','output') if self.toolbar.buttons[k].isChecked()]
 		self.content.set_shitfucker('', '', parentPageData)
 

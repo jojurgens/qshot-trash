@@ -98,7 +98,7 @@ class InfoPanel(QtGui.QWidget):
 				self.vlcWidget.deleteLater()
 			self.vlcWidget =  None
 
-	def loadPanel(self, parentPageData, notes=None, passPageWholeWay=None, **strutsetryne):
+	def loadPanel(self, parentPageData, notes=None, passPageWholeWay=None):
 		self._log.debug('Load infoPanel')
 		if parentPageData:
 			entity = parentPageData[0]

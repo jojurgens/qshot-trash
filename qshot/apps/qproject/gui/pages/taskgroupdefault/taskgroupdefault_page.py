@@ -10,7 +10,7 @@ import qshot.apps.qproject.gui.pages.taskgroupdefault.taskgroupdefault_menu as m
 class LinkedActivitiesTab(tabpanel.PagePanel):
     _log = loggers.getLogger(__name__ + '.LinkedActivitiesTab')
 
-    def loadPanel(self, parentPageData, **secretArg):
+    def loadPanel(self, parentPageData):
         ids = [x['id'] for x in parentPageData]
         conditions = {
             'conditions': {

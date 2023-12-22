@@ -18,10 +18,9 @@ class JobInfoPanel(tabpanel.PagePanel):
 	def buildPanel(self, *args, **kwargs):
 		self.content = JobInfoWidget(self)
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		self._log.nag('')
-		self.content.loadPanel(parentPageData, secretArg='strutsetryne')
+		self.content.loadPanel(parentPageData)
 
 
 class JobInfoWidget(QtGui.QWidget):
@@ -57,8 +56,7 @@ class JobInfoWidget(QtGui.QWidget):
 			return False
 		return super(JobInfoWidget, self).isVisible()
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('deadDodo')
+	def loadPanel(self, parentPageData):
 		if not self.isVisible() or not parentPageData:
 			self._log.nag('Clear panel')
 			self.clear()

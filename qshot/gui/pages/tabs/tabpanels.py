@@ -58,8 +58,7 @@ class NoteTab(PagePanel):
 			##noteApp.signals.note_updated.connect(lambda *x: _onNoteUpdated(self, *x))
 
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		#if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# BUG 2022: Seems note panel may be loaded by both
 		#           NoteTab.loadPanel() and by LoadManager.loadNotes()
 		if not parentPageData:
@@ -103,8 +102,7 @@ class RenderNoteTab(NoteTab):
 class LinkedShotsTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
 			'conditions': [['sequence_id', 'is', [d['id'] for d in parentPageData]]],
@@ -140,7 +138,7 @@ class QloadTab(PagePanel):
 			pass
 		self.addWidget(window.centralWidget())
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		qlapp = self.qloadWindow.app
 		qlapp.set_context(
 		    entities=self.HACKSHIT_EntityTabWidget_Page.entities(),
@@ -149,7 +147,7 @@ class QloadTab(PagePanel):
 
 
 class SeqList_on_AssPage(PagePanel):
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map2(str, [x['id'] for x in parentPageData])
 		if parentPageData[0]['projectname'] in config_projects.link_asset_seq:
@@ -191,8 +189,7 @@ class SeqList_on_AssPage(PagePanel):
 
 
 class SeqTab_Linked_Assets(PagePanel):
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		if parentPageData[0]['projectname'] not in ('knutsen','elias'): # if track_assets_on=='Sequence'
 			warnings.warn('knutsen/elias dont have asset/shot')
@@ -221,8 +218,7 @@ class SeqTab_Linked_Assets(PagePanel):
 
 class ShotList_on_AssPage(PagePanel):
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map2(str, [a['id'] for a in parentPageData])
 		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
@@ -243,8 +239,7 @@ WHERE `Asset`.retired = 0
 
 class ShotList_on_SlatePage(PagePanel):
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map2(str, [a['id'] for a in parentPageData])
 ##		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
@@ -278,7 +273,7 @@ class LinkedVersionsTab(PagePanel):
 	def _on_steps_changed(self, steps):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
-			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
+			self.loadPanel(parentPageSelected)
 
 	def _emitSubTabSelectionChanged(self, data):
 		try:
@@ -286,7 +281,7 @@ class LinkedVersionsTab(PagePanel):
 		except Exception as err:
 			print(err)
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		first = parentPageData[0]
 		if first['entity_type'] in ('Task', c.DEADLINE_ENTITY_TYPE):
 			project = first['project']['code'] if first['entity_type']=='Task' else None
@@ -304,7 +299,7 @@ class LinkedVersionsTab(PagePanel):
 											  caller='LinkedVersionsTab')
 			self.content.SUBTAB_PARENT_ENTITIES_HACK = parentPageData
 		else:
-			super(LinkedVersionsTab, self).loadPanel(parentPageData, secretArg)
+			super(LinkedVersionsTab, self).loadPanel(parentPageData)
 
 
 
@@ -319,9 +314,9 @@ class GitLogTab(LinkedVersionsTab):
 	def onToolbarFiltersChanged(self):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
-			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
+			self.loadPanel(parentPageSelected)
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		date = parentPageData[0]['date']
 		filters = [['date', 'startswith', date]]
 
@@ -341,7 +336,7 @@ class GitLogTab(LinkedVersionsTab):
 class LinkedTasksTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedTasks')
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		# todo: move these queries to reader, and use new style api.find
 		self._log.debug(self.objectName())
 		from qshot.sql.model import Task
@@ -443,7 +438,7 @@ class LinkedTasksTab(PagePanel):
 class TaskWorkTab(PagePanel):
 	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 
 		if self._trf_tabConfig.get('TaskWorkPivot'):
 			taskgroup_ids = list(set([x['id'] for x in parentPageData]))
@@ -529,8 +524,7 @@ class GalleryPanel(PagePanel):
 			args = (self, self.content, data[qgconst.SL_VIEW], data[qgconst.SL_ROWDATA])
 		self.signal_subTabSelectionChanged.emit(*args)
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		self.content._loadGalleryPage(parentPageData)
 
 
@@ -541,8 +535,7 @@ class LinkedAssetsTab(PagePanel):
 		#self._asset_tracking_level = kwargs['asset_tracking_level']
 		super(LinkedAssetsTab, self).__init__(*args, **kwargs)
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		#self._parentSourceData = data
 		linktype = self._trf_tabConfig['linked_entity_type']
 		if linktype=='Sequence':
@@ -567,8 +560,7 @@ class ShotAssetPropertyPanel(PagePanel):
 		                            'doubleTallHeader': True}
 		super(ShotAssetPropertyPanel, self).__init__(*args, **kwargs)
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# Ugly hacking. Just need to get this up and running
 
 		entity = [parentPageData[0]]
@@ -591,10 +583,8 @@ class ShotAssetPropertyPanel(PagePanel):
 		self.content.pageGrid.LOADER.load17(condition['conditions'],
 		                                    injectDataIntoRows=columnValues)
 
-
 class LinkedTakesTab(PagePanel):
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		self._log.debug('Load takes')
 		# This method is a pile of bugs. Fix for Knerten 5
 		entities = parentPageData
@@ -624,7 +614,7 @@ class LinkedTakesTab(PagePanel):
 class DeadTaskTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.LinkedShotsTab')
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		if parentSelection:
 			self.content.loadManager.gigaLoad({'JobID': self.parentSelectedEntities()[0]['_id']},
@@ -636,7 +626,7 @@ class DeadTaskTab(PagePanel):
 class DeadJobTab(PagePanel):
 	_log = loggers.getLogger(__name__+'.DeadJobsTab')
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		if parentSelection:
 			parentSelection = parentSelection[0]
@@ -666,7 +656,7 @@ class TaskWorkLinks(PagePanel):
 		args['config_page'] = {'project': qshot.config.projects.default_projects['NO_PROJECT']} # fick
 		return args
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		parentSelection = self.parentSelectedEntities()
 		filters = []
 		if parentSelection:

@@ -31,7 +31,7 @@ class TestPanel(QtGui.QWidget):
 			self._built = True
 		super(TestPanel, self).showEvent(event)
 
-	def loadPanel(self, *args, **kwargs):
+	def loadPanel(self, parentPageData):
 		import requests
 		r = requests.get('http://www.randomtext.me/api/')
 		print(r.json()['text_out'])

@@ -8,7 +8,7 @@ from qshot.gui.pages.page_config import DefaultPageConfig
 class LinkedSoftwareAssignmentsTab(tabpanel.PagePanel):
     _log = loggers.getLogger(__name__ + '.SoftwareAssignmentTab')
 
-    def loadPanel(self, parentPageData, **secretArg):
+    def loadPanel(self, parentPageData):
         ids = [x['id'] for x in parentPageData]
         conditions = {
             'conditions': {
