@@ -600,10 +600,10 @@ class QClock(app_core.App):
 			}
 			try:
 				params['_taskgroup_data'] = {
-						k: taskgroup._data[k] for k in [
-							'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
-						]
-					}
+					k: taskgroup._data[k] for k in [
+						'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
+					]
+				}
 			except:
 				params['_taskgroup_data'] = 'ERROR'
 
@@ -617,7 +617,7 @@ class QClock(app_core.App):
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
 
-		pprint.pprint(result)
+		print(pprint.pformat(result))
 		count = len(tasks)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
@@ -1029,6 +1029,8 @@ class Context(object):
 		self.week = week
 		self.flex_hours = flex_hours
 		self.__class__._count += 1
+
+##		if 'dev' not in __file__.lower():
 		week_start = h.days_in_week(config.YEAR, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 

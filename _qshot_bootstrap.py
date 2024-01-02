@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.3'
+__version__ = '3.13.3c'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -655,7 +655,9 @@ def setup_logging(loglevel = 0,
 
 
 	if loglevel:
-		loggers.getLogger('qshot').setLevel(loglevel.upper())
+		if isinstance(loglevel, str):
+			loglevel = loglevel.upper()
+		loggers.getLogger('qshot').setLevel(loglevel)
 
 	if log_broadcast:
 		loggers.addSocketHandler()

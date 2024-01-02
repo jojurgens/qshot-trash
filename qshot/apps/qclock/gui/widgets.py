@@ -14,6 +14,9 @@ from qshot.qt import qtwidgets2 as qwd
 from qshot.qt.window import FunkyDialog
 from qshot.gui.misc import ApiVersionMenu
 
+if 0:
+	# I always forget where this widget is...
+	from qshot.entities.qclock.page.qclock_toolbar import ToolBar, WeekCombo, WeekSelector # type: ignore
 from . import header_ui
 if qshot.TYPE_CHECKING:
 	from .. import app
