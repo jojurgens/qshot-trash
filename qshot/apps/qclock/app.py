@@ -258,7 +258,10 @@ class QClock(app_core.App):
 
 		if force or qclock_entries is None:
 			data['qclock_entries'] = api.taskworks.get_taskworks(
-				self.user, self.week, self.hide_empty
+				user = self.user,
+				week = self.week,
+				year = self.date.year,
+				hide_empty = self.hide_empty
 			)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
@@ -412,6 +415,10 @@ class QClock(app_core.App):
 		elif action==const.WEEK_CHANGED:
 			if kwargs['week'] != self.week:
 				self.set_context(why=action, week=kwargs['week'], force=True)
+
+		elif action==const.DATES_CHANGED:
+			if kwargs['start'] != self.date:
+				self.set_context(why=action, date=kwargs['start'], force=True)
 
 		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']

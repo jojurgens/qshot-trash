@@ -22,10 +22,10 @@ if qshot.TYPE_CHECKING:
 	from qshot import api
 	from ..datatypes import TaskWorkEntry
 
-
-
 def get_taskworks(user, # type: dict | m.User | api.UserEntity
-                  week, # type: int
+##				  dates = None, # type: dt.date
+				  week = None, # type: int
+				  year = None, # type: int
                   hide_empty=False
                   ):
 	u"""
@@ -68,14 +68,9 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
            'qr_week': (13,)
         }
 	"""
-	# Get the start of the week based on year and week number
-	if week > 52:
-		week -= 52
-		year = qclock_config.YEAR + 1
-	elif week < 4:
-		year = qclock_config.YEAR + 1 # fuckit
-	else:
-		year = qclock_config.YEAR
+	# type:
+	assert isinstance(week, int) and year > 1 < 666
+	assert isinstance(year, int) and year > 2020 < 2030
 
 	week_start = h.days_in_week(year, week)[0]   # type: dt.datetime # type: ignore
 
