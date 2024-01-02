@@ -504,20 +504,11 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
 		]
 	else:
-		if 'dev' in __file__.lower():
-			poopers = [
+		poopers = [
 				PACKAGE_ROOT,
 				PACKAGE_ROOT + r'\external',
 				PACKAGE_ROOT + r'\packages',
 				_DEPLOY_ROOT + r'\vendor',
-			]
-		else:
-			poopers = [
-				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-				r'C:\qvisten_pipeline\qshot\vendor',
 			]
 	poopers.extend([
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
