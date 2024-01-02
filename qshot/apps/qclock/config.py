@@ -1,5 +1,6 @@
 import os as _os
 import qshot as _qshot
+import datetime as _dt
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
 SHOW_COMMENT_POPUP = False
@@ -31,6 +32,7 @@ class constants:
     ADD_USER_TASK         = 'add_user_task'
     COPY_PREVIOUS_WEEK    = 'copy_previous_week'
     SET_TASK_STATUS       = 'set_task_status'
+    PROJECT_YEARS_START   = _dt.date.today().year - 2
 
 TASK_TYPES = {
     'qshot': ('Sequence', 'Asset', 'Shot'),
