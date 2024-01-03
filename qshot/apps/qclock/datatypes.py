@@ -79,7 +79,10 @@ class TaskWorkEntry(sdict): # tw
 		self.tw_week               = data.pop('week') # type: int
 		self.tw_fetched            = data.pop('fetched')
 		self.tw_asset_type         = data['asset.type']
-		self.tw_number         = data['taskgroup.number']
+		if qshot._MAC or qshot._FAKE_MAC:
+			self.tw_number = -1
+		else:
+			self.tw_number             = data['taskgroup.number']
 
 		self._name = (
 			u'{tw_project_code} - {tw_taskgroup_category}'
@@ -226,7 +229,10 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_step        = data['step'] # type: str
 		self.tgrp_ended       = data['ended'] # type: bool
 		self.tgrp_icon        = data['icon'] # type: bool
-		self.tgrp_category_number = data['category_number'] # type: int
+		if qshot._MAC:
+			self.tgrp_category_number = -1
+		else:
+			self.tgrp_category_number = data['category_number'] # type: int			
 
 		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']

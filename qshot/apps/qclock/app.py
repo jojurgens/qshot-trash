@@ -552,13 +552,14 @@ class QClock(app_core.App):
 		self._log.debug('/START app.add_weekview_activity')
 
 		# Determine the date to add the TaskWork to.
-		if self.context.week==dt.date.today().isocalendar()[1]:
+		today = dt.date.today()
+		if (self.context.date.year, self.context.week) == (today.year, today.isocalendar()[1]):
 			# Context.week is current week, so add a TaskWork entry for today
 			date = dt.date.today()
 			self._log.nag('Using current week/date: %s' % date)
 		else:
 			# Using another week than the current one, so just add a TaskWork record for Monday in that week
-			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			datestr = '%i-%i-1' % (today.year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
 
@@ -582,7 +583,15 @@ class QClock(app_core.App):
 			from qshot.sql.model import Task
 
 			_task_ids = [t['tt_id'] for t in tasks]
-			tasks = Task.find(Task.id.in_(_task_ids))
+			if qshot.REST:
+				tasks = qshot._api_request('qclock/find', {
+					"filters": [
+						["id", "is", _task_ids]
+					],
+					"type": "Task"
+				})
+			else:
+				tasks = Task.find(Task.id.in_(_task_ids))
 			LOG.debug('Using tasks %s' % tasks)
 
 		for task in tasks:
@@ -595,17 +604,19 @@ class QClock(app_core.App):
 					'id': taskgroup.tgrp_id,
 					'code': taskgroup.tgrp_code,
 					'projectname': taskgroup.tgrp_project_code
-					},
-				'taskgroup_id': taskgroup.tgrp_id
-			}
-			try:
-				params['_taskgroup_data'] = {
-					k: taskgroup._data[k] for k in [
-						'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
-					]
 				}
-			except:
-				params['_taskgroup_data'] = 'ERROR'
+			}
+			if not qshot.REST: # FUCK me
+				params["taskgroup_id"] = taskgroup.tgrp_id
+
+				try:
+					params['_taskgroup_data'] = {
+						k: taskgroup._data[k] for k in [
+							'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
+						]
+					}
+				except:
+					params['_taskgroup_data'] = 'ERROR'
 
 			# Fetch or create TaskWork entries for given tasks
 			self._log.nag('Doing task: %s' % pprint.pformat(task))
