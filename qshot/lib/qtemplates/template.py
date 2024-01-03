@@ -213,7 +213,9 @@ class TemplateEntry(object):
 			else:
 				self._keys.append(pairs[i][0])
 
-		self.defaults = {}
+		self.defaults = {
+			'extra': ''
+		}
 		self.ignore = [] # type: list[str]
 		self.step_overrides = {}
 		self.parent = None # type: Template|None
@@ -495,7 +497,7 @@ class TemplateEntry(object):
 				elif args[k] in (None, '', _NONE):
 					# Empty arg value - we allow this with projectdir, for
 					# cases where user wants a relative path. For any other args,
-					# check  if a default valuyehas ben set in the template.
+					# check  if a default value has ben set in the template.
 					# If not, add to list of none values
 					if k=='projectdir' or k=='rootdir':
 						found[k] = ''
