@@ -11,7 +11,6 @@ REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
 PRINT_SQL_QUERIES = False
 
 import _qshot_bootstrap
-YEAR = int(_qshot_bootstrap.simple_argparse().get('qclock_year', 2024))
 QCLOCK_DEV = _qshot.USERNAME in ('jo.jurgens', 'henrik.linnes', 'raymond.kreppene')
 
 class constants:

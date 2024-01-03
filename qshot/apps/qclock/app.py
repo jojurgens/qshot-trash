@@ -1030,8 +1030,7 @@ class Context(object):
 		self.flex_hours = flex_hours
 		self.__class__._count += 1
 
-##		if 'dev' not in __file__.lower():
-		week_start = h.days_in_week(config.YEAR, week)[0]
+		week_start = h.days_in_week(date.year, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):

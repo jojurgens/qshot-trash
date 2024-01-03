@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.3c'
+__version__ = '3.13.3d'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
@@ -228,7 +228,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style',

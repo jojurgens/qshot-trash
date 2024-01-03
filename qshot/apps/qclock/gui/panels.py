@@ -255,13 +255,15 @@ class Grid(gr.PageGrid):
 		today = dt.date.today()
 		columnConfigs = {col.code: col for col in self.COLUMNS._columns_}
 		if 'mon' in columnConfigs:
-			for i, day in enumerate(['mon', 'tue', 'wed', 'thu',
-									 'fri', 'sat', 'sun']):
+			for i, day in enumerate(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']):
 				date = props['_dates'][i]
-				if date==today:
+				if date == today:
 					columnConfigs[day].nicename = date.strftime('* %a\n%b %d')
 				else:
 					columnConfigs[day].nicename = date.strftime('%a\n%b %d')
+
+				# I spent an hour locating this point in the code, so...
+				columnConfigs[day]._QCLOCK_DAY_NAME_OVERRIDE = __file__
 
 
 class SummaryWidget(qtw.Widget):
