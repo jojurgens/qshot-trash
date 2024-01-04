@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.3f'
+__version__ = '3.13.3g'
 
 
 def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():

@@ -559,7 +559,7 @@ class QClock(app_core.App):
 			self._log.nag('Using current week/date: %s' % date)
 		else:
 			# Using another week than the current one, so just add a TaskWork record for Monday in that week
-			datestr = '%i-%i-1' % (today.year, self.context.week)
+			datestr = '%i-%i-1' % (self.context.date.year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
 
@@ -699,6 +699,11 @@ class QClock(app_core.App):
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:
+			params = {
+				'user': self.context.user['id'],
+				'week': self.context.week,
+				'year': self.context.date.year
+			}
 			result = tw.copy_previous_week(**params)
 
 		if result['new']:
