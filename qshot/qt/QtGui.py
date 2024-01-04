@@ -92,19 +92,16 @@ if DISABLE_SCROLLWHEEL_VALUECHANGE:
 		def wheelEvent(self, event):
 			if DISABLE_SCROLLWHEEL_VALUECHANGE:
 				return
-			return super(QSpinBox, self).wheelEvent(event)
 
 	class QDoubleSpinBox(QDoubleSpinBox):
 		def wheelEvent(self, event):
 			if DISABLE_SCROLLWHEEL_VALUECHANGE:
 				return
-			return super(QDoubleSpinBox, self).wheelEvent(event)
 
 	class QComboBox(QComboBox):
 		def wheelEvent(self, event):
 			if DISABLE_SCROLLWHEEL_VALUECHANGE:
 				return
-			return super(QComboBox, self).wheelEvent(event)
 
 # ......................................................................................
 

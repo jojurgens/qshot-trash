@@ -71,7 +71,7 @@ class drives(object):
 
 
 PRINT_SETTING_DATA = True # entity_grid, delegates, model
-DISABLE_SCROLLWHEEL_VALUECHANGE = _sys.platform=='darwin' or 'dev' in __file__.lower()
+DISABLE_SCROLLWHEEL_VALUECHANGE = True
 
 
 # debug and beta settings
