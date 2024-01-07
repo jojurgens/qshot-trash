@@ -77,6 +77,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			lambda x: actions.explorer(self._codes(), self),
 			qshot.icons2.folder_open
 		)
+		self.makeAction(
+			"Print Diskspace",
+			lambda x: actions.ssh(
+				self._codes(), r'"C:\qvisten_pipeline\qshot\qshot-master\scripts\computer\print_local_drives.py"'
+				),
+			icon = qicons.icons.command_prompt_16
+		)
 
 	def _codes(self):
 		return [c['code'] for c in  self._menuSelectedEntities()]
