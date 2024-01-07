@@ -258,7 +258,10 @@ class QClock(app_core.App):
 
 		if force or qclock_entries is None:
 			data['qclock_entries'] = api.taskworks.get_taskworks(
-				self.user, self.week, self.hide_empty
+				user = self.user,
+				week = self.week,
+				year = self.date.year,
+				hide_empty = self.hide_empty
 			)
 		data.update({'tasks': [], 'recent_tasks': [], 'user_tasks': []})
 
@@ -413,6 +416,10 @@ class QClock(app_core.App):
 			if kwargs['week'] != self.week:
 				self.set_context(why=action, week=kwargs['week'], force=True)
 
+		elif action==const.DATES_CHANGED:
+			if kwargs['start'] != self.date:
+				self.set_context(why=action, date=kwargs['start'], force=True)
+
 		elif action==const.HIDE_EMPTY_CHANGED:
 			self.hide_empty = kwargs['hide_empty']
 			self.refresh_context(why=action, qclock_entries=True)
@@ -545,13 +552,14 @@ class QClock(app_core.App):
 		self._log.debug('/START app.add_weekview_activity')
 
 		# Determine the date to add the TaskWork to.
-		if self.context.week==dt.date.today().isocalendar()[1]:
+		today = dt.date.today()
+		if (self.context.date.year, self.context.week) == (today.year, today.isocalendar()[1]):
 			# Context.week is current week, so add a TaskWork entry for today
 			date = dt.date.today()
 			self._log.nag('Using current week/date: %s' % date)
 		else:
 			# Using another week than the current one, so just add a TaskWork record for Monday in that week
-			datestr = '%i-%i-1' % (dt.date.today().year, self.context.week)
+			datestr = '%i-%i-1' % (self.context.date.year, self.context.week)
 			date = dt.datetime.strptime(datestr, "%Y-%W-%w")
 			self._log.nag('Using context week/date: %s/%s' % (self.context.week, date))
 
@@ -575,7 +583,15 @@ class QClock(app_core.App):
 			from qshot.sql.model import Task
 
 			_task_ids = [t['tt_id'] for t in tasks]
-			tasks = Task.find(Task.id.in_(_task_ids))
+			if qshot.REST:
+				tasks = qshot._api_request('qclock/find', {
+					"filters": [
+						["id", "is", _task_ids]
+					],
+					"type": "Task"
+				})
+			else:
+				tasks = Task.find(Task.id.in_(_task_ids))
 			LOG.debug('Using tasks %s' % tasks)
 
 		for task in tasks:
@@ -588,17 +604,19 @@ class QClock(app_core.App):
 					'id': taskgroup.tgrp_id,
 					'code': taskgroup.tgrp_code,
 					'projectname': taskgroup.tgrp_project_code
-					},
-				'taskgroup_id': taskgroup.tgrp_id
+				}
 			}
-			try:
-				params['_taskgroup_data'] = {
+			if not qshot.REST: # FUCK me
+				params["taskgroup_id"] = taskgroup.tgrp_id
+
+				try:
+					params['_taskgroup_data'] = {
 						k: taskgroup._data[k] for k in [
 							'id', 'tg_code', 'tdef_code', 'category', 'label', 'number',
 						]
 					}
-			except:
-				params['_taskgroup_data'] = 'ERROR'
+				except:
+					params['_taskgroup_data'] = 'ERROR'
 
 			# Fetch or create TaskWork entries for given tasks
 			self._log.nag('Doing task: %s' % pprint.pformat(task))
@@ -610,7 +628,7 @@ class QClock(app_core.App):
 				from .api import write
 				result = write.find_or_create_taskwork(**params)
 
-		pprint.pprint(result)
+		print(pprint.pformat(result))
 		count = len(tasks)
 		self._log.debug(
 			'Finished creating %i TaskWork entr%s' % (count, 'y' if count==1 else 'ies')
@@ -681,6 +699,11 @@ class QClock(app_core.App):
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:
+			params = {
+				'user': self.context.user['id'],
+				'week': self.context.week,
+				'year': self.context.date.year
+			}
 			result = tw.copy_previous_week(**params)
 
 		if result['new']:
@@ -1022,7 +1045,8 @@ class Context(object):
 		self.week = week
 		self.flex_hours = flex_hours
 		self.__class__._count += 1
-		week_start = h.days_in_week(config.YEAR, week)[0]
+
+		week_start = h.days_in_week(date.year, week)[0]
 		self._dates = [week_start + dt.timedelta(days=d) for d in range2(7)]
 
 	def __str__(self):

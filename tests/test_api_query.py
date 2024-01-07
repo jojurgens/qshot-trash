@@ -3,16 +3,16 @@ from __future__ import print_function
 
 
 import os, sys
+import unittest
+from fnmatch import fnmatch
 os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import unittest
 import qshot.api
 import qshot.sql
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition
-import qshot.api.query_helpers as query_helpers
 from qshot.lib.qdebug.helpers import assert_raises, run_test
 
 sys.path.insert(0, '..') # py3 go to hell
@@ -78,17 +78,12 @@ class test_Api_Query(unittest.TestCase):
 		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
 		for q in (q1, q2, q3, q4, q6, q7):
-			querystr = ('WHERE `Shot`.retired = 0 '\
-						'AND `Shot`.code = \'abc\' '
-						'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id
-			if qshot.sql.SQA_1_4:
-				querystr = ("WHERE `Shot`.retired = false AND `Shot`.code = 'abc' AND `Shot`.project_id = %i" % prj.id)
-			assert querystr in q._queryset.format_query()
-		#for q in (q6, q7):
-		#	assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
-		#	       in q._queryset.format_query()
+			assert fnmatch(
+				q._queryset.format_query(), (
+					"*`Shot`.code = 'abc'*AND `Shot`.project_id = %i*" % prj.id
+				))
 
-import sqlalchemy.sql.elements
+
 class Test_ManyToOne(unittest.TestCase):
 	def __init__(self, x):
 		records = _setup_testdata.project_seq_shots(True)

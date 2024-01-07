@@ -96,10 +96,15 @@ class BoxState(qshot.sdict):
 			self.start_date = dt.date(today.year, today.month, 1)
 			self.end_date = today
 		elif what=='Last Month':
-			last_month = today.month-1 or 12
-			self.start_date = dt.date(today.year, last_month, 1)
-			last_in_month = calendar.monthrange(today.year, last_month)[-1]
-			self.end_date = dt.date(today.year, last_month, last_in_month)
+			if today.month==1:
+				self.start_date = dt.date(today.year - 1, 12, 1)
+				last_in_month = calendar.monthrange(self.start_date.year, 12)[-1] # 28/29, 30, 31
+				self.end_date = dt.date(self.start_date.year, 12, last_in_month)
+			else:
+				last_month = today.month-1 or 12
+				self.start_date = dt.date(today.year, last_month, 1)
+				last_in_month = calendar.monthrange(today.year, last_month)[-1]
+				self.end_date = dt.date(today.year, last_month, last_in_month)
 		elif what=='This Year':
 			self.start_date = dt.date(today.year, 1, 1)
 			self.end_date = today

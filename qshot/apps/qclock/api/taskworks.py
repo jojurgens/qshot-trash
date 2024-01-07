@@ -22,10 +22,10 @@ if qshot.TYPE_CHECKING:
 	from qshot import api
 	from ..datatypes import TaskWorkEntry
 
-
-
 def get_taskworks(user, # type: dict | m.User | api.UserEntity
-                  week, # type: int
+##				  dates = None, # type: dt.date
+				  week = None, # type: int
+				  year = None, # type: int
                   hide_empty=False
                   ):
 	u"""
@@ -68,14 +68,9 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
            'qr_week': (13,)
         }
 	"""
-	# Get the start of the week based on year and week number
-	if week > 52:
-		week -= 52
-		year = qclock_config.YEAR + 1
-	elif week < 4:
-		year = qclock_config.YEAR + 1 # fuckit
-	else:
-		year = qclock_config.YEAR
+	# type:
+	assert isinstance(week, int) and year > 1 < 666
+	assert isinstance(year, int) and year > 2020 < 2030
 
 	week_start = h.days_in_week(year, week)[0]   # type: dt.datetime # type: ignore
 
@@ -162,10 +157,10 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 
 
 def _default_days_dict(week_dates, project):
-	DING_DANG_DONG = {}
+	days = {}
 	for d in week_dates:
 		key = d.strftime('%a').lower()
-		DING_DANG_DONG[key] = DayPlaceHolder(
+		days[key] = DayPlaceHolder(
 			date=d,
 			tw_date=d,
 			tw_hours=0,
@@ -174,8 +169,7 @@ def _default_days_dict(week_dates, project):
 			tw_project=project,
 			hello='320292j',
 		)
-	return DING_DANG_DONG
-
+	return days
 
 
 def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False):
@@ -184,7 +178,6 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 	[<TaskWorkEntry 'pipe - It / Timef?ing 2.0 / It - Timef?ring 2.0 (Jo, 2023-12-04, 0.0 hrs)'' at 0x26709894188>,
 	 <TaskWorkEntry 'pipe - It / SnekkerArbeid / It - SnekkerArbeid (Jo, 2023-12-04, 0.0 hrs)'' at 0x26708115248>,
 	]
-
 
 	TaskWorkEntry example (abbreviated)
 
@@ -199,9 +192,10 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 		'tw_taskgroup': { ...},
 		'tw_user': {'entity_type': 'User', 'id': 15, 'shortname': 'Jo', 'tb': 53},
 		'tw_week': 49}
+
+	NOte that we are using ugly prefixes on everything - tw_code instead of just code. This will be removed/rep;aced with contants
 	"""
 	# type: (int|long, list[dt.datetime], dict, bool) -> list[TaskWorkEntry]
-
 	# fixme:
 	# 2022-05-24: I don't know what I was gonna write above.
 	#             But obviously, something needed fixing!
@@ -241,7 +235,7 @@ def _fetch_qs_hours(user_id=None, dates=None, qshot_filters=None, raw_data=False
 			data['task.code'] or 'zzzZZZzzz',
 			data['taskgroup.category'] or 'zzzZZZzzz',
 			data['taskgroup.label'] or 'zzzZZZzzz'
-		)
+		) # fixme: whats this good for? Guess the default code isnt good enough
 
 		# Determine the data type based on task and task group information
 		if not data['task.link_type'] or data['task.link_type'].lower()=='qore':

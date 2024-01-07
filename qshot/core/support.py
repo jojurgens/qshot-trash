@@ -239,7 +239,10 @@ def _entity_hash(entities,  # type: list | dict # EntityList etc
 
 			if extra_columns:
 				for k in extra_columns:
-					hush[k] = data[k]
+					if qshot._MAC or qshot._FAKE_MAC:
+						hush[k] = data.get(k, 'n/a')
+					else:
+						hush[k] = data[k]
 			hashes.append(hush)
 
 	if minimal:

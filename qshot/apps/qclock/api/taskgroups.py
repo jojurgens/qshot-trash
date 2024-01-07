@@ -9,6 +9,7 @@ from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.sql.helpers import execute_query
 from . import queries
+from .. import config
 
 try:
 	from ..datatypes import (
@@ -41,7 +42,7 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 	"""Get list of projects for display in Activity window"""
 	LOG.debug("get_projects(state='%s') (stupid custom columns hack)" % state)
 	tm = time.time()
-	filters = [["year", "larger_or_equal", dt.datetime.now().year - 1]]
+	filters = [["year", "larger_or_equal", config.constants.PROJECT_YEARS_START]]
 	# if state=='active':
 	#    filters.append(["status", "is", "active"])
 

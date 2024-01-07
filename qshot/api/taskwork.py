@@ -370,16 +370,16 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 
 import datetime as dt
 import qshot.lib.helpers as h
-def copy_previous_week(user, week=None):
+def copy_previous_week(user, week=None, year=None):
 	from qshot.apps.qclock.api.taskworks import get_taskworks
 	if week:
 		last_week = week - 1
-		date = h.days_in_week(2023, week)[0]
+		date = h.days_in_week(year, week)[0]
 	else:
 		date = dt.datetime.now()
 		last_week = date.isocalendar()[1] - 1
 
-	last_week_work = get_taskworks(user, last_week)
+	last_week_work = get_taskworks(user, last_week, year)
 	result = {'ended': [], 'new': [], 'exist': []}
 
 	for entry in last_week_work:

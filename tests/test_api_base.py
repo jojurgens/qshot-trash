@@ -5,6 +5,7 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
+import qshot
 import qshot.sql.model_sqlite as m
 import qshot.api._base as base
 from qshot.lib.qdebug.helpers import assert_raises
@@ -32,9 +33,10 @@ class test_Api_Resolve(unittest.TestCase):
 
 		assert prj1 is prj2 is prj2
 
-		assert_raises(base.NothingFoundError, base.resolve_one, 'Asset', 'rabbitXXX')
-		assert_raises(base.FindOneError, base.resolve_one, 'Asset', 'rabbit')
-		base.resolve_one('Asset', 'rabbit', 'big_buck_bunny')
+		assert_raises(qshot.exc.NothingFoundError, base.resolve_one, 'Asset', 'booger')
+		assert_raises(qshot.exc.FindOneError, base.resolve_one, 'Asset', 'rabbit')
+		assert base.resolve_one('Asset', 'rabbit', 'big_buck_bunny') == rabbit
+		assert base.resolve_one('Asset', 'rabbit', 'some_movie') == rabbit2
 
 
 	def test_resolve_user(self):

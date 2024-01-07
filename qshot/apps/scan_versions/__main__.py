@@ -142,12 +142,17 @@ def run(project,  # type: int | str | dict | ProjectEntity | Project
 	# -------------------------------------------------------------------------
 	# If specific shots are provided, resolve them to SqlAlchemy records
 	if args.shots:
-		shots = api.resolve_entities('Shot', args.shots, project=project,
-                                     joinedload=['versions', 'sequence'])
+		shots = api.resolve_entities(
+			'Shot', args.shots, project=project,
+			joinedload=['versions', 'sequence']
+		)
 		LOG.debug('Resolved shots: %s' % shots)
 	else:
 		# If no shots are provided, scan all non-retired shots in the project
-		shots = [s for s in project.shots if not s.retired]
+		shots = sorted(
+			[s for s in project.shots if not s.retired],
+			key = lambda s: s.code
+		)
 		LOG.debug('Using shot ids: %s' % shots)
 
 	# Trow away the SqlAlchemy instances, as we will reconnect session for each shot

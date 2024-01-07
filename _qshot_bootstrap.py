@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.14.1-beta1b'
+__version__ = '3.13.4-beta4b'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -231,7 +231,6 @@ def global_argparse(groups='all', name='', experimental=False):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style',
@@ -507,20 +506,11 @@ def EVIL_SYSPATH_HACKFUCK_PARTY_2022():
 			r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\vendOr',
 		]
 	else:
-		if 'dev' in __file__.lower():
-			poopers = [
+		poopers = [
 				PACKAGE_ROOT,
 				PACKAGE_ROOT + r'\external',
 				PACKAGE_ROOT + r'\packages',
 				_DEPLOY_ROOT + r'\vendor',
-			]
-		else:
-			poopers = [
-				r'C:\qvisten_pipeline\MEGA_SNOT_PARTY',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\external',
-				r'C:\qvisten_pipeline\qshot\qsHot-beta\packages',
-				r'C:\qvisten_pipeline\qshot\vendor',
 			]
 	poopers.extend([
 		r'C:\qVisten_pipeline\qshot\qshoT-3.5-alpha',
@@ -667,7 +657,9 @@ def setup_logging(loglevel = 0,
 
 
 	if loglevel:
-		loggers.getLogger('qshot').setLevel(loglevel.upper())
+		if isinstance(loglevel, str):
+			loglevel = loglevel.upper()
+		loggers.getLogger('qshot').setLevel(loglevel)
 
 	if log_broadcast:
 		loggers.addSocketHandler()

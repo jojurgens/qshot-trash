@@ -85,12 +85,15 @@ def get_activity_tasks(project_id, # type: int
 		'       Task.step,',
 		'       Task.status,',
 		'       Task.link_type,',
-		'       Task.taskgroup_id',
+		'       Task.taskgroup_id,',
 		]
 	if link_type=='Asset':
-		querystr.append('       , Asset.code AS link_name')
+		querystr.append('       Asset.code AS link_name')
 	elif link_type=='Sequence':
-		querystr.append('       , Sequence.code AS link_name')
+		querystr.append('       Sequence.code AS link_name')
+	else:
+		querystr[-1] = querystr[-1][:-1]
+
 
 	querystr.extend([
 		'FROM Task',
@@ -108,20 +111,23 @@ def get_activity_tasks(project_id, # type: int
 	])
 
 	assert qclock_config.REPLACE_UNKNOWN_ASSET_TYPE
-	if str(asset_type).lower()=='prop':
-		# Painful hack that has cost a lot of pain: All asset types other than
-		# char, prop, set (like vehicles, setdress, etc) count as props
-		querystr.append("    AND `Asset`.type NOT IN ('char', 'set')")
-	elif asset_type:
-		querystr.append("    AND `Asset`.type = :asset_type")
+	if link_type=='Asset':
+		if str(asset_type).lower()=='prop':
+			# Painful hack that has cost a lot of pain: All asset types other than
+			# char, prop, set (like vehicles, setdress, etc) count as props
+			querystr.append("    AND `Asset`.type NOT IN ('char', 'set')")
+		elif asset_type:
+			querystr.append("    AND `Asset`.type = :asset_type")
 
 	querystr.append("ORDER BY Task.code")
 	querystr = '\n'.join(querystr)
-	tasks = _sq_exe(querystr,
-					params = {
-						'project_id': project_id,
-						'link_type': link_type,
-						'step': step,
-						'asset_type': asset_type
-					})
+	tasks = _sq_exe(
+		querystr,
+		params={
+			'project_id': project_id,
+			'link_type': link_type,
+			'step': step,
+			'asset_type': asset_type,
+		},
+	)
 	return tasks

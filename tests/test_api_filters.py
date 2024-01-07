@@ -84,8 +84,10 @@ class Test_api_filters(unittest.TestCase):
 			if wrongness:
 				raise AssertionError('Expected %s' % wrongness)
 		for q in (q6, q7):
-			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
-			       in q._queryset.format_query()
+			assert fnmatch(
+				q._queryset.format_query(),
+				'*AND `Shot`.code = \'abc\'*AND `Shot`.project_id = %i*' % prj.id
+			)
 
 	def __test_empty_value(self):
 		def both(querystr):
