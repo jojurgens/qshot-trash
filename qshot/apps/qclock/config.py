@@ -1,14 +1,21 @@
 import os as _os
 import qshot as _qshot
 import datetime as _dt
+
+# Debug
 ADD_WIDGET_TOOLTIPS = False
 SHOW_BETA_DESIGN = False
+
 SHOW_COMMENT_POPUP = False
 RELOAD_AFTER_SAVE = False
 RUNNING_GUI = False
+
 ASSET_TYPES = ('char', 'prop', 'set')
 REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
+
+# database stuff
 PRINT_SQL_QUERIES = False
+TIME_OFF_PROJECT_ID = 1630
 
 import _qshot_bootstrap
 QCLOCK_DEV = _qshot.USERNAME in ('jo.jurgens', 'henrik.linnes', 'raymond.kreppene')
@@ -33,6 +40,7 @@ class constants:
     COPY_PREVIOUS_WEEK    = 'copy_previous_week'
     SET_TASK_STATUS       = 'set_task_status'
     PROJECT_YEARS_START   = _dt.date.today().year - 2
+    REQUEST_AMMEFRI       = 'request_ammefri'
 
 TASK_TYPES = {
     'qshot': ('Sequence', 'Asset', 'Shot'),

@@ -130,7 +130,7 @@ def get_taskgroups(project, week, user):
 	else:
 		taskgroups = queries.get_activity_taskgroups(project_id)
 
-	if project_id==1630:
+	if project_id==config.TIME_OFF_PROJECT_ID:
 		# Do ballzs here!
 		taskgroups = _stupid_ammefri_hack(user, taskgroups)
 
@@ -152,59 +152,57 @@ def get_taskgroups(project, week, user):
 
 	return taskgroups_sorted
 
+
 def _stupid_ammefri_hack(user, taskgroups):
 	LOG.debug(u'Doing silly ferie/fravær hack')
-	[(1676, u'8 Godkjent permisjon m/l\xf8nn'),
-	 (1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-	 (1674, u'6 Godkjent avspasering (hele dager)'),
-	 (1679, u'11 Off Work (freelancer)'),
-	 (1672, u'4 Ferie (Permanent employees only)'),
-	 (1677, u'9 Ammefri'),
-	 (1670, u'2 Egen sykdom (sykemelding)'),
-	 (1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-	 (1673, u'5 Ferie (Freelancers)'),
-	 (1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-	 (1671, u'3 Sykt barn')]
-
 	freelancers = [
-		##(1676, u'8 Godkjent permisjon m/l\xf8nn'),
-		##(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-		##(1674, u'6 Godkjent avspasering (hele dager)'),
 		(1679, u'11 Off Work (freelancer)'),
-		##(1672, u'4 Ferie (Permanent employees only)'),
-		##(1677, u'9 Ammefri'),
-		##(1670, u'2 Egen sykdom (sykemelding)'),
-		##(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		#(1673, u'5 Ferie (Freelancers)'),
-		##(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-		##(1671, u'3 Sykt barn')
+		(1673, u'5 Ferie (Freelancers)'),
 	]
 	employees =  [
-		(1676, u'8 Godkjent permisjon m/l\xf8nn'),
 		(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-		(1674, u'6 Godkjent avspasering (hele dager)'),
-		#(1679, u'11 Off Work (freelancer)'),
-		(1672, u'4 Ferie (Permanent employees only)'),
-		(1677, u'9 Ammefri'),
 		(1670, u'2 Egen sykdom (sykemelding)'),
+		(1671, u'3 Sykt barn'),
+		(1672, u'4 Ferie (Permanent employees only)'),
+		(1674, u'6 Godkjent avspasering (hele dager)'),
 		(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		#(1673, u'5 Ferie (Freelancers)'),
+		(1676, u'8 Godkjent permisjon m/l\xf8nn'),
+		(1677, u'9 Ammefri'),
 		(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-		(1671, u'3 Sykt barn')
 	]
 
+	ids = (
+		[x[0] for x in freelancers]
+		if user['payment_type'].lower() == 'invoice'
+		else [x[0] for x in employees]
+	)
+
+	for tg in taskgroups:
+		if tg['id'] not in ids:
+			tg['ended'] = True
+	return taskgroups
+
+
+"""
+def _stupid_ammefri_hack(user, taskgroups):
+	LOG.debug(u'Doing silly ferie/fravær hack')
+
 	if user['payment_type'].lower()=='invoice':
+		taskgroups = [tg for tg in freelancers]
 		ids = [x[0] for x in freelancers]
 	else:
 		ids = [x[0] for x in employees]
 
-	#taskgroups = [tg for tg in taskgroups if tg['id'] in ids]
-	for tg in taskgroups:
+
+	for id, tg in taskgroups:
+		# Trying to do human sort, buts its reset somewhere upstairs.
+		# Never mind, will just fix in gui...
 		if tg['id'] not in ids:
 			tg['ended'] = True
 
+	taskgroups = sorted(taskgroups, key=lambda tg: tg['_sort_weight'])
 	return taskgroups
-
+"""
 def get_taskgroups_with_filters(filters):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of

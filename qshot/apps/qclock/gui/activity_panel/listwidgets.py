@@ -351,17 +351,33 @@ class ActivityList(ProjectList):
 			if self.guiState['activeOnly'] and row.tgrp_ended:
 				continue
 			rows2.append(row)
-		return rows2
 
-	##def refreshList(self, rows):
-	##	if all([row['tgrp_project_id']==1630 for row in rows]):
-	##		self.listWidget.setDefaultItemHeight(50)
-	##	else:
-	##		self.listWidget.setDefaultItemHeight(25)
-	##	super(ActivityList, self).refreshList(rows)
+		if rows2 and rows2[0].tgrp_project_code == 'ferie_fravaer':
+			order = [
+				(1679, u'11 Off Work (freelancer)'),
+				#(1673, u'5 Ferie (Freelancers)'),
+
+				(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
+				(1670, u'2 Egen sykdom (sykemelding)'),
+				(1671, u'3 Sykt barn'),
+				(1672, u'4 Ferie (Permanent employees only)'),
+				(1674, u'6 Godkjent avspasering (hele dager)'),
+				(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
+				(1676, u'8 Godkjent permisjon m/l\xf8nn'),
+				(1677, u'9 Ammefri'),
+				(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
+			]
+			rows_by_id = {x.tgrp_id: x for x in rows2}
+			order = [x[0] for x in order]
+			resorted_rows = [rows_by_id[id] for id in order]
+			return resorted_rows
+		return rows
 
 	def addItem(self, entry):
 		# type: (ActivityPanelTaskGroup) -> xtreewidget.XTreeWidgetItem
+		if entry.tgrp_project_code=='ferie_fravaer':
+			parent = self.listWidget
+		else:
 		parent = self._getRootItem(entry.tgrp_listwidget_group)
 		##if entry['tgrp_project_id']==1630:
 		##	text = '' + self._displayValue(entry) + '**\nAnus'

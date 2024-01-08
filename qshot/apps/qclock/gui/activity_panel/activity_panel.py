@@ -9,9 +9,11 @@ import qshot
 from qshot import loggers
 
 try:
+	from ... impo config
 	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock import config # type: ignore
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
 
@@ -181,7 +183,17 @@ class ActivityApp(app_core.App):
 		if 'called_from' in args:
 			msg += ' from %s' % args.pop('called_from')
 
-		if what==const.ITEM_CLICKED:
+
+		if what==const.REQUEST_AMMEFRI:
+			self.refresh_context(
+			    active_project = config.TIME_OFF_PROJECT_ID,
+			    refresh_activities = True,
+			    clear_tasks = True,
+			    refresh_tasks = True,
+			)
+			self.push_context()
+
+		elif what==const.ITEM_CLICKED:
 			self._log.info(msg)
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':

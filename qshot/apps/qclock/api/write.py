@@ -340,8 +340,8 @@ def save_taskworks(
 
 if __name__=='__main__':
 	args = {
-	    'category': u'Ferie, syk, etc', 'user_id': 70, 'label': u'1 Egen sykdom (egenmelding) (hele dager)',
-
+	    'category': u'Ferie, syk, etc', 'user_id': 70,
+		'label': u'1 Egen sykdom (egenmelding) (hele dager)',
 	    'taskgroup_id': 1669, 'project_id': 1630, 'project_code': u'ferie_fravaer'}
 
 	create_missing_studio_tasks(**args)

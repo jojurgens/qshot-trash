@@ -82,6 +82,12 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		)
 		self.userTasksButton.hide()
 
+		self.ammeFriButton = qtw.PushButton(
+			self, 'Leave/Time Off',
+			clicked = self._requestAmmefri,
+			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
+		)
+
 		self.copyButton = qtw.PushButton(
 			self, '  Copy Previous Tasks',
 			tip=('Copy Qshot tasks from previous week.'
@@ -93,8 +99,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.copyButton.hide()
 
 		import qshot.config
-		self.createFUCKPISSWindow = qtw.PushButton(
-			self, '  Add Activities to Projects',
+		self.createActivityWindow = qtw.PushButton(
+			self, '  Add New Activities to Projects',
 			tip=('Dijng dang dong'),
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
 			clicked = lambda: self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {}),
@@ -128,6 +134,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.taskList.setMaximumWidth(200)
 		self.taskList.build()
 
+		self.helpPanel = HelpText(self, self.app)
+
 		if SHOW_DEBUGPANEL:
 			self.toggleDebugPanelButton = qtw.PushButton(
 				self, 'debug',
@@ -141,7 +149,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self.debugBaby.hide()
 
 		self.megaButton = qtw.PushButton(
-			self, 'Add Row',
+			self, 'Add Activity to QClock',
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 			minimumWidth =100,
 			minimumHeight = 30,
@@ -156,26 +164,45 @@ class ActivityDialog(qtwindow.FunkyDialog):
 
 	def buildLayout(self):
 		with qtw.VBoxLayout(self) as self.mainLayout:
-			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-									   QtGui.QSizePolicy.Minimum)
-			toolbarWidgets = [spacer,
-							  self.recentTasksButton,
-							  self.userTasksButton,
-							  self.createFUCKPISSWindow,
-							  self.copyButton]
+			spacer = QtGui.QSpacerItem(
+				1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
+			)
+
+			# top toolbar buttons
+			toolbarWidgets = [
+				spacer,
+				self.recentTasksButton,
+				self.userTasksButton,
+				self.copyButton,
+				self.ammeFriButton
+			]
 			if qshot.DEV2022 and hasattr(self, 'toggleDebugPanelButton'):
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
 
-			with qtw.HBoxLayout(children=[self.projectList,
-										  self.activityList,
-										  self.taskList]):
+			# Central area with list widgets
+			with qtw.HBoxLayout(
+				children=[
+					self.projectList,
+					self.activityList,
+					self.taskList,
+					self.helpPanel
+				]):
 				if SHOW_DEBUGPANEL:
-					qtw.VBoxLayout(children=[self.debugBaby,
-											 self.debugPanel])
-			qtw.HBoxLayout(children=[self.closeButton,
-									 self.megaButton])
+					qtw.VBoxLayout(
+						children=[
+							self.debugBaby,
+							self.debugPanel
+					])
+
+			# Bottom horizontal area with buttons
+			qtw.HBoxLayout(
+				children=[
+					self.createActivityWindow,
+					self.closeButton,
+					self.megaButton
+				])
 
 	def accept(self):
 		app = qshot.get_app(self) # type: ActivityApp
@@ -285,6 +312,10 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self._dialogs['userTasks'] = UserTasksDialog(self)
 		self._dialogs['userTasks'].show()
 
+	def _requestAmmefri(self):
+		app = qshot.get_app(self) # type: ActivityApp
+		app.message_from_child(const.REQUEST_AMMEFRI, {})
+
 
 class RecentTasksDialog(qtwindow.FunkyDialog):
 	what = const.ADD_RECENT_TASK
@@ -353,6 +384,37 @@ class UserTasksDialog(RecentTasksDialog):
 		selected = self.tree.selectedData()
 		app.message_from_child(self.what,
 							   {'tasks': [x['id'] for x in selected]})
+
+
+class HelpText(QtGui.QTextEdit):
+	def __init__(self, parent, app):
+		super(HelpText, self).__init__(parent)
+		app.connect(self)
+		self.setText("""
+Freelancers - meaning those that invoice (fakturerer),
+should only log '11 Off Work (freelancers)' and do not need to log
+vacation days.
+
+Everyone who is full time or part time employed - should
+log all time off.
+
+
+Sykdom = Sick
+Egenmelding = Self certification
+Avspasering = Compensatory time off
+Permisjon = Leave of absence/time off
+Ammefri - Breast feeding""")
+
+		self.hide()
+		self.setMaximumWidth(200)
+		self.setStyleSheet('color:yellow')
+
+	def contextChanged(self, context):
+		if not context or not context.active_project:
+			self.hide()
+		else:
+			self.setVisible(context.active_project.code=='ferie_fravaer')
+
 
 class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
