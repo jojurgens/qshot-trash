@@ -13,7 +13,8 @@ SELECT /* hello: 23djk028e */
 	tg.step,
 	tg.ended,
 	tg.id,
-	prj.code AS project_code
+	prj.code AS project_code,
+	prj.tb AS project_tb
 FROM
 	taskgroup AS tg
 	LEFT JOIN taskgroupdefault AS tgdef ON  tg.taskgroupdefault_id = tgdef.id

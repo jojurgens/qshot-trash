@@ -538,7 +538,14 @@ class QClock(app_core.App):
 
 		# Abort if the taskgroup has ended
 		if self._check_activity_ended(taskgroup):
-			self._log.debug('Abort creating taskgrouop; activity has ended')
+			self._log.debug('Abort creating taskgroup; activity has ended')
+			self.window.showWarning('Activity has ended')
+			return
+
+		if not taskgroup.tgrp_project_id:
+			self.show_warning(
+				'Project has not been added to Tidsbanken yet. Please tell your boss.'
+			)
 			return
 
 		# For Qshot TaskGroups, abort if no task specified
