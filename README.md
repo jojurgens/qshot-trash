@@ -2,11 +2,15 @@ qshot
 =====
 
 ## 3.13.4
+
 * Parametric queries
 * sql.execute_query() - Added query names, inject_entity_type to sqh execute_query()
 * Deleted old ProjectCache
 * 'qvisten_assets' fixes (fake project for showing all assets across projects)
 * Project webpage button
+* Use api query, not custom AssetInfo class, to get types and subtypes for combos in 
+  Asset grids. Updated refresh methods
+* Fixed query group_by
 
 ## 3.13.3
 * QClock: 
