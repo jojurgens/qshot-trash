@@ -42,5 +42,3 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if reply == QtGui.QMessageBox.Yes:
 			qshot.api.taskgroup.merge_default_taskgroups(zero, noneZero[0], True)
 			self.signal_reloadData.emit()
-
-

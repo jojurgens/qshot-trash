@@ -194,6 +194,7 @@ def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
 	setValue(widget, value, blockSignals, useSetValueMethod)
 
 def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
+	# type: (QtGui.QWidget, object, bool|None, bool|None) -> None
 	if (hasattr(widget, 'setValue') \
 	    and not isinstance(widget, QtGui.QSpinBox)):
 		if useSetValueMethod:

@@ -29,6 +29,29 @@ _LOGNAME = __name__.replace('activity_panel.activity_panel', 'activity_panel')
 
 
 class CreateActivityApp(app_core.App):
+	"""CoPilot:
+
+	``set_context``: This method sets the context for the app. If a
+	context is provided, it uses that; otherwise, it creates a new one.
+
+	``refresh_context``: This method updates or refetches data for an existing
+	context. It takes several optional arguments that determine what parts of
+	the context to refresh.
+
+	``register_widget``: This method is used for registering a widget with the
+	app. It's provided for backwards compatibility with widgets that also
+	need to work with the Qshot version of this class.
+
+	``message_from_child``: This method is used to handle messages from child
+	widgets. It takes a string and a dictionary as arguments, and based on
+	the string, it performs different actions.
+
+	``create_taskgroup``: This method is used to create a new task group. It
+	takes several arguments that define the properties of the task group, and
+	it calls a function from the qshot.api.taskgroup module to create the
+	task group.
+	"""
+
 	_name = 'CreateActivityApp'
 	_version = 0.1
 	_minor_version = 'a'
@@ -88,7 +111,7 @@ class CreateActivityApp(app_core.App):
 		curr_ctx = self.context.copy()
 
 		if activities:
-			qshot.RAISE_HELL('aciviyeis')
+			qshot.RAISE_HELL('activities')
 
 		if refresh_projects:
 			self._log.debug('Context: Refresh categories')
@@ -155,19 +178,6 @@ class CreateActivityApp(app_core.App):
 		self.push_context()
 		return self.context
 
-	##def push_context(self):
-	##	if force_clear_tasks:
-	##		# I admit defeat
-	##		tasklist = [x for x in self._subscribers if 'TaskList' in str(x)][0][0]
-	##		tasklist.blockSignals(True)
-	##		data = {
-	##			'_pushed': dt.datetime.now(),
-	##			'project_taskgroups': []
-	##		}
-	##		tasklist.propsChanged(data)
-	##		tasklist.blockSignals(False)
-	##	super(CreateActivityApp, self).push_context()
-
 	if _ACTIVITY_PAGE:
 		def register_widget(self, objectName, widget, *x, **xx):
 			"""
@@ -177,7 +187,7 @@ class CreateActivityApp(app_core.App):
 
 	def message_from_child(self, what, args): # type: (str, dict) -> None
 		"""
-		Lazy ass alternative to passing signals from an widget all the way
+		Lazy ass alternative to passing signals from a widget all the way
 		up to the app, so that we don't have to chain a million QSignals.
 		Haven't decided yet how to do this properly - or if something like this
 		ought to be supported in the first place.
@@ -252,47 +262,7 @@ class CreateActivityApp(app_core.App):
 			# HAckBalzzz. Need to figure out a way of passingthis up to a parent
 			self._parent_app.something_happened('created_taskgroup', {'taskgroup': shitfuck})
 		return shitfuck
-	"""
-	def add_activity(self):
-		# kick message upstairs to parent app
-		activity = self.context.active_taskgroup_default or {} # type: ActivityPanelTaskGroup # type: ignore
-		if not activity:
-			self.show_warning('Nothing selected', 'Please select an activity')
-			return
-		args = {
-			'taskgroup': activity,
-			'project_taskgroups': self.context.active_tasks,
-			#'create_missing_tasks': not activity.get('_is_qshot')
-		}
 
-		if not self.context.active_category:
-			self.show_warning('Nothing selected',
-							  'Please select a project and an activity')
-		elif activity.get('_is_qshot') and not self.context.active_tasks:
-			self.show_warning('Nothing selected',
-							  'Please select a Qshot task')
-		elif not activity:
-			self.show_warning('Nothing selected',
-							  'Please select an activity')
-		else:
-			# FixMe: Maybe doing this through parent app is clunky
-			if self._parent_app:
-				if 0:
-					self._parent_app.add_weekview_activity # navigation helper
-				self._parent_app.message_from_child(const.ADD_WEEKVIEW_ACTIVITY, args)
-			else:
-				raise NotImplementedError('add_activity')
-
-			# FixMe: Not sure there's any point in refreshing activity list
-			# after activities have been added and parent QClock gui has
-			# updated list of TaskWork entries. Disabling it for now, since
-			# it would clear the tasklist.
-
-			# FixMe 2: Some kind of indication in tasklist that task has already been added
-			##self.refresh_context(
-			##	active_category = self.context.active_category,
-			##	refresh_activities = True)
-	"""
 
 class Context(qshot.sdict):
 	_log = loggers.getLogger(_LOGNAME + '.Context')

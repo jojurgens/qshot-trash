@@ -12,7 +12,6 @@ if __name__ == '__main__':
 
 from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
-from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 

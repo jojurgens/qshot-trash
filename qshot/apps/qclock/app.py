@@ -50,6 +50,8 @@ if TYPE_CHECKING:
 	from .gui import window as win
 	from qshot.sql.model import User
 	from qshot.api import UserEntity
+	from qshot.api.typehint_helpers import ResolvableEntity
+
 
 FLEXHOURS = 'inject_context'  # refresh_context
 FLEXHOURS_DEBUG = qshot.DEBUGMODE
@@ -434,9 +436,13 @@ class QClock(app_core.App):
 			_assert_running_gui(self)
 			self.window.showAddActivitiesDialog()
 
-		elif action in (const.ADD_WEEKVIEW_ACTIVITY, const.ADD_RECENT_TASK, const.ADD_USER_TASK):
+		elif action==const.ADD_WEEKVIEW_ACTIVITY:
 			self.add_weekview_activity(**kwargs)
-			if action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
+
+		elif action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
+			self.add_weekview_activity(
+				fm_project=None, activity=None, tasks=kwargs['tasks']
+			)
 			self.refresh_context(why=action, tasks=True)
 
 		elif action=='subTabs_lazyWidgetBuilt':
@@ -522,8 +528,12 @@ class QClock(app_core.App):
 	something_happened = message_from_child
 	execute_command = message_from_child
 
-	def add_weekview_activity(self, taskgroup, tasks, create_missing_tasks=False):
-		# type: (list[datatypes.ActivityPanelTaskGroup], list[datatypes.ActivityPanelTask], bool) -> None
+	def add_weekview_activity(
+		    self,
+			taskgroup,  # type: datatypes.ActivityPanelTaskGroup | int
+			tasks=None, # type: list[datatypes.ActivityPanelTask] | None
+			create_missing_tasks=False
+			):
 		"""
 		Assign current user to given taskgroup (activity).
 
@@ -531,14 +541,6 @@ class QClock(app_core.App):
 		given task group is a studio activity. Default is False. Not sure why...
 		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
-		if config.GODDAM_TASKGROUP_REFACTOR_FAIL:
-			if isinstance(taskgroup, (int, long)):
-				from .api.taskgroups import get_taskgroups_with_filters
-				taskgroups = get_taskgroups_with_filters(
-					[['id', 'is', taskgroup]],
-					return_stupid_class=True
-				)
-				taskgroup = taskgroups[0]
 
 		# Abort if the taskgroup has ended
 		if self._check_activity_ended(taskgroup):

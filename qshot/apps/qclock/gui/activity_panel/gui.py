@@ -23,7 +23,6 @@ except ValueError:
 	from qshot.apps.qclock.config import constants as const, QCLOCK_DEV
 
 from . import listwidgets
-from ...api import taskworks as taskwork_read
 
 if 0:# type checking helper hack
 	from . import ActivityApp
@@ -357,9 +356,12 @@ class RecentTasksDialog(qtwindow.FunkyDialog):
 		return app.api.get_recent_tasks(qshot.LoggedInUser.id)
 
 	def getIcon(self, entry):
-		return qshot.api.project.get_project_icon(
-			{'id': entry['project_id'],
-			 'code': entry['projectname']}).QIcon
+		icon = qshot.api.project.get_project_icon({
+			'id': entry['project_id'],
+			 'code': entry['projectname']
+		})
+		if icon:
+			return icon.QIcon
 
 	def _label(self, data):
 		return '{projectname}: {code} {step}'.format(**data)
@@ -374,20 +376,17 @@ class UserTasksDialog(RecentTasksDialog):
 	what = const.ADD_USER_TASK
 
 	def getData(self):
-		return taskwork_read.user_tasks(qshot.LoggedInUser.id, 'skldjskskdj')
+		app = qshot.get_app(self) # type: ActivityApp
+		return app.api.get_user_tasks(qshot.LoggedInUser.id)
 
 	def _label(self, data):
-		return u'{projectname}: {code}'.format(**data)
+		return '{projectname}: {code}'.format(**data)
 
 	def heyHoLetsGo(self):
-		app = qshot.get_app(self) # type: ActivityApp | qshot.apps.qclock.app.QClock
-		for x in self.tree.selectedData():
-			app.message_from_child(
-				const.ADD_USER_TASK,
-				taskgroup = x['taskgroup_id'],
-				tasks = x,
-				create_missing_tasks = False
-			)
+		app = qshot.get_app(self) # type: ActivityApp
+		selected = self.tree.selectedData()
+		app.message_from_child(self.what,
+							   {'tasks': [x['id'] for x in selected]})
 
 
 class HelpText(QtGui.QTextEdit):

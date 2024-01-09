@@ -483,8 +483,12 @@ class ColumnConfig2(ColumnConfig):
 				editable          = editable==[] or colname in editable, # stupid
 				headerToolTip     = docstrings.get(colname, ''),
 				columnGroup       = 'Auditing' if audit else None,
-				cellDelegateClass = settings.get('delegates', {}).get(colname)
 			)
+			if colname in settings.get('delegates'):
+				entry['cellDelegateClass'] = settings['delegates'][colname]
+			elif settings.get('defaultDelegate'):
+				entry['cellDelegateClass'] = settings['defaultDelegate']
+
 			if colname == '_thumbnail':
 				entry['code']     = 'thumbnail'
 				entry['datatype'] = 'thumbnail'
@@ -849,8 +853,15 @@ class ColumnList(DictMixin):
 		for i, c in enumerate(self._columns_):
 			c['num'] = i
 
-		self.__dict__.update(
-		    dict([(c['name'], c) for c in self._columns_]))
+		attrs = dir(self)
+		for col in self._columns_:
+			if col['name'] in attrs:
+				raise ValueError(
+					"The name of the database column '%s' clashes with an attribute or"
+					"method on the class `%s`" % (col['name'], self.__class__.__name__)
+				)
+
+		self.__dict__.update({col['name']: col for col in self._columns_})
 
 	def __getattr__(self, key):
 		#self._log.debug('')
@@ -924,6 +935,11 @@ class ColumnList(DictMixin):
 		return not self.isHidden(name)
 
 	def hide(self, name):
+		# renaming this method, as theres a fairly good chance an actual column has this name
+		qshot.RAISE_HELL('Please use `hideColumn`')
+		self.hideColumn(name)
+
+	def hideColumn(self, name):
 		self._log.nag('')
 		col = self.get(name, None)
 		if col:
@@ -931,6 +947,11 @@ class ColumnList(DictMixin):
 		return col
 
 	def show(self, name):
+		# renaming this method, as theres a fairly good chance an actual column has this name
+		qshot.RAISE_HELL('Please use `showColumn`')
+		self.showColumn(name)
+
+	def showColumn(self, name):
 		self._log.debug('')
 		col = self.get(name)
 		col['hidden'] = False # emit
@@ -952,11 +973,11 @@ class ColumnList(DictMixin):
 		self._log.nag('')
 		colNames = self.getColumnNames(hidden=hidden)
 		columns = []
-		for c in colNames:
-			if not hasattr(self, c):
-				qshot.RAISE_HELL('Missing column config: %s' % c)
+		for col in colNames:
+			if not hasattr(self, col):
+				qshot.RAISE_HELL('Missing column config: %s' % col)
 			else:
-				columns.append(self.__dict__[c])
+				columns.append(self.__dict__[col])
 		return columns
 
 	def getColumnNames(self, hidden=True):

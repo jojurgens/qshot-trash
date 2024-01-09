@@ -283,12 +283,14 @@ class AddButton(qtw.PushButton):
 		app._app_connect(self)
 
 	def contextChanged(self, context):
-		enable = all([context.active_taskgroup_default
-					  and context.active_taskgroup_default])
+		enable = all(
+			[context.active_taskgroup_default and context.active_taskgroup_default]
+		)
 		self.setEnabled(enable)
 		if enable:
 			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 		else:
+			#self.setText('No Project Selected')
 			self.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['disabled'])
 
 

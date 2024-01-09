@@ -1,6 +1,7 @@
 import qshot.icons2 as qicons
-import qshot.gui.menus
+from qshot.qt import qtawesome
 import qshot.apps.qclock.app as qclock_app
+import qshot.gui.menus
 from qshot.apps.qclock.config import constants, QCLOCK_DEV
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -26,16 +27,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			print('Stupid grid.cellUnderMouse() bug')
 			daySelected = dayData = None
 
-		def faen(*x):
-			app.batch_set_value(
+		# Call qclock app directly. Signals are boring
+		self.makeAction(
+			"Batch Set Value (day)...",
+			lambda: app.batch_set_value(
 				self.selectedEntities(),
 				gui = True,
 				day = dayData
-			)
-		# Call qclock app directly. Signals are boring
-		self.makeAction(
-			"Batch Set Value...", faen, enabled = daySelected
+			),
+			enabled=daySelected,
+			icon=qtawesome.icon('ri.arrow-up-down-fill')
 		)
+
 		self.makeAction(
 			"Zero All",
 			lambda: app.zero_rows(self.selectedEntities()),

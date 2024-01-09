@@ -1,7 +1,6 @@
 # pyright: reportGeneralTypeIssues=false
 from  __future__ import absolute_import
 
-import pprint
 import qshot
 import qshot.config
 from qshot.qt import QtGui, QtCore, Qt, BlockAppSignals
@@ -10,12 +9,14 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.projexui.widgets import xtreewidget
 from qshot.qt.widgets import lineEdit
 from qshot import icons2 as qicons
-from qshot.qt import qtawesome
+from qshot import loggers
+
+LOG = loggers.getLogger(__name__)
 
 if qshot.TYPE_CHECKING:
 	from ...datatypes import ActivityPanelProject, ActivityPanelTask, ActivityPanelTaskGroup
 
-SHOW_DEBUG_LABEL = 'dev' in __file__.lower()
+SHOW_DEBUG_LABEL = False
 
 try:
 	from ...config import constants as const
@@ -26,8 +27,9 @@ except ValueError:
 	from qshot.apps.qclock.config import constants as const # type: ignore
 	from qshot.apps.qclock.config import columnkeys as ck # type: ignore
 
-if 0:# type checking helper hack
-	from. import ActivityApp
+if qshot.TYPE_CHECKING:
+	from . import ActivityApp
+	from qshot import sdict
 
 class ItemList(QtGui.QWidget):
 	_checkBoxConfigs = []
@@ -50,15 +52,16 @@ class ItemList(QtGui.QWidget):
 		self.props = None
 
 	def __repr__(self):
-		return ('<%s %s at %s>' % (
-			self.__class__.__name__, self.objectName(), hex(int(id(self)))
-		))
-
+		return '<%s %s at %s>' % (
+			self.__class__.__name__, self.objectName(), hex(int(id(self))),
+		)
 	def build(self):
+		LOG.debug('Build stuff')
 		self._buildWidgets()
 		self._buildLayout()
 		self.setGuiState()
 		self._connectSignals()
+		LOG.debug('Build stuff done')
 
 	def _buildWidgets(self):
 		self.searchLine = lineEdit.ClearableLineEdit(self)
@@ -126,6 +129,7 @@ class ItemList(QtGui.QWidget):
 		"""
 		Normally list of projects,
 		"""
+		LOG.debug('propsChanged %s' % props)
 		self.props = props # type: dict
 		rows = self._applyFilters(self.props[self._what])
 		self.refreshList(rows)
@@ -133,9 +137,11 @@ class ItemList(QtGui.QWidget):
 			self.debugLabel.setText(str(props['_pushed']))
 
 	def _applyFilters(self, rows):
+		# t#pe: (list[sdict]) -> list[sdict]
 		return rows
 
 	def refreshList(self, rows):
+		LOG.debug('Refresh list (%i rows)' % len(rows))
 		collapsed = self.guiState.get('collapsed')
 		with BlockAppSignals():
 			self.clear()
@@ -371,14 +377,14 @@ class ActivityList(ProjectList):
 			order = [x[0] for x in order]
 			resorted_rows = [rows_by_id[id] for id in order]
 			return resorted_rows
-		return rows
+		return rows2
 
 	def addItem(self, entry):
 		# type: (ActivityPanelTaskGroup) -> xtreewidget.XTreeWidgetItem
 		if entry.tgrp_project_code=='ferie_fravaer':
 			parent = self.listWidget
 		else:
-		parent = self._getRootItem(entry.tgrp_listwidget_group)
+			parent = self._getRootItem(entry.tgrp_listwidget_group)
 		##if entry['tgrp_project_id']==1630:
 		##	text = '' + self._displayValue(entry) + '**\nAnus'
 		text = self._displayValue(entry)
@@ -467,9 +473,8 @@ class TaskList(ItemList):
 		return self._iconCache.get(task.tt_status)\
 			   or self._iconCache['default']
 
-	def _applyFilters(self,
-					  rows # type: list[ActivityPanelTask]
-					  ):
+	def _applyFilters(self, rows):
+		# type: (list[ActivityPanelTask]) -> list[ActivityPanelTask]
 		rows = super(TaskList, self)._applyFilters(rows)
 		if self.guiState.get('hideFinal'):
 			rows2 = []

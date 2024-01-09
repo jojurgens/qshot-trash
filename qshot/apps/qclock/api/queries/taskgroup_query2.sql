@@ -1,5 +1,5 @@
 SELECT /* hello: 2ee21 */
-	tgdef.version AS "version", /* tgdef.version and tgdef.version as version are stupid diuplicateds
+	tgdef.version AS "version",
 	tgdef.number AS number,
 	tgdef.category_number AS category_number,
 	IF(LENGTH(tg.category)>0, tg.category, tgdef.category_label) AS "category",
@@ -33,7 +33,6 @@ SELECT /* hello: 2ee21 */
 
 	tgdef.id                  AS "tgdef.id"             ,
 	tgdef.code                AS "tgdef.code"           ,
-	tgdef.code                AS "tgdef_code"           , /* stupid compatibility */
 	tgdef.label               AS "tgdef.label"          ,
 	tgdef.category            AS "tgdef.category"       ,
 	tgdef.category_number     AS "tgdef.category_number",

@@ -116,9 +116,14 @@ def get_taskgroupdefaults(number):
 	return map2(TaskGroupDefault, records)
 
 
-def get_taskgroups(project, week, user):
+def get_taskgroups(project, week, user, taskgroup_ids=None):
 	"""Get list of taskgroups for display in Activity window"""
 	# type: (ActivityPanelProject, int, ResolvableEntity) -> dict[str, ActivityPanelTask]
+
+	# THIS UCKS!
+	#  Merge with get_taskgroups_with_filters
+	#  Stop using those idiotic prefixes
+
 	tm = time.time()
 	project_code = project.get('pp_code', project.get('code'))
 	project_id = project.get('pp_id', project.get('id'))
@@ -128,7 +133,7 @@ def get_taskgroups(project, week, user):
 	if qshot.REST:
 		taskgroups = qshot._api_request(endpoint)
 	else:
-		taskgroups = queries.get_activity_taskgroups(project_id, taskgroup_ids)
+		taskgroups = queries.get_activity_taskgroups(project_id)
 
 	if project_id==config.TIME_OFF_PROJECT_ID:
 		# Do ballzs here!
@@ -182,13 +187,34 @@ def _stupid_ammefri_hack(user, taskgroups):
 			tg['ended'] = True
 	return taskgroups
 
-def get_taskgroups_with_filters(filters, return_stupid_class=False):
+
+"""
+def _stupid_ammefri_hack(user, taskgroups):
+	LOG.debug(u'Doing silly ferie/fravær hack')
+
+	if user['payment_type'].lower()=='invoice':
+		taskgroups = [tg for tg in freelancers]
+		ids = [x[0] for x in freelancers]
+	else:
+		ids = [x[0] for x in employees]
+
+
+	for id, tg in taskgroups:
+		# Trying to do human sort, buts its reset somewhere upstairs.
+		# Never mind, will just fix in gui...
+		if tg['id'] not in ids:
+			tg['ended'] = True
+
+	taskgroups = sorted(taskgroups, key=lambda tg: tg['_sort_weight'])
+	return taskgroups
+"""
+def get_taskgroups_with_filters(filters):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of
 	``get_taskgroups()`` with added ability to use qshot.api filters.
 	"""
-	# LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
-	#           .format(**project)) # type: ignore
+	#LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
+	#          .format(**project)) # type: ignore
 
 	endpoint = 'qclock/get_taskgroups_with_filters'  # % project['id']
 
@@ -199,8 +225,6 @@ def get_taskgroups_with_filters(filters, return_stupid_class=False):
 
 	for tg in taskgroups:
 		tg['icon'] = _get_activity_type_icon(tg)
-	if return_stupid_class:
-		return map2(ActivityPanelTaskGroup, taskgroups)
 	return taskgroups
 
 
@@ -229,7 +253,7 @@ def get_tasks(project, taskgroup):
 		tasks = queries.get_activity_tasks(**args)
 		data = map2(ActivityPanelTask, tasks)
 
-	LOG.debug('Got {} tasks in {:.2f} sec'.format(len(tasks), time.time()-tm))
+	LOG.nag('Got {} tasks in {:.2f} sec'.format(len(tasks), time.time()-tm))
 	return data
 
 
@@ -238,6 +262,11 @@ def get_recent_tasks(user_id):
 	from qshot.apps.qclock.api.old import qshot_readers
 	return qshot_readers.recent_tasks(user_id,
 									  query_name='App.api.get_recent_tasks')
+
+def get_user_tasks(user_id):
+	# LOG.debug(str(user_id))
+	from qshot.apps.qclock.api.old import qshot_readers
+	return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
 @qshot.catch_errors
@@ -248,7 +277,7 @@ def _get_project_icon(project):
 	if project['_is_qshot']:
 		return qshot.api.project.guess_project_icon(project)
 	else:
-		return qshot.api.project.guess_project_icon(project['name'])
+		return qshot.api.project.guess_project_icon(project)
 
 @qshot.catch_errors
 def _get_activity_type_icon(ac):

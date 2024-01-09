@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.constants as c
 import qshot.gui.pages.entity_page as entity_page
 import qshot.apps.qproject.gui.pages.taskgroup.form.taskgroup_form as form
@@ -78,7 +79,7 @@ class Page(entity_page.EntityPage):
 			super(Page, self)._command_delegator(what, args)
 
 	def showCreateActivityPanel(self, *x):
-		if not self.createActivitiesDialog:
+		if not self.createActivitiesDialog or qshot.DEBUGMODE:
 			tm = time.time()
 			import qshot.apps.qclock.gui.create_activity_panel.create_activity_panel as cractv
 			self._log.debug(
