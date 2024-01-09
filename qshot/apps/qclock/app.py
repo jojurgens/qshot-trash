@@ -434,13 +434,9 @@ class QClock(app_core.App):
 			_assert_running_gui(self)
 			self.window.showAddActivitiesDialog()
 
-		elif action==const.ADD_WEEKVIEW_ACTIVITY:
+		elif action in (const.ADD_WEEKVIEW_ACTIVITY, const.ADD_RECENT_TASK, const.ADD_USER_TASK):
 			self.add_weekview_activity(**kwargs)
-
-		elif action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
-			self.add_weekview_activity(
-				fm_project=None, activity=None, tasks=kwargs['tasks']
-			)
+			if action in (const.ADD_RECENT_TASK, const.ADD_USER_TASK):
 			self.refresh_context(why=action, tasks=True)
 
 		elif action=='subTabs_lazyWidgetBuilt':
@@ -535,6 +531,14 @@ class QClock(app_core.App):
 		given task group is a studio activity. Default is False. Not sure why...
 		"""
 		assert const.ADD_WEEKVIEW_ACTIVITY
+		if config.GODDAM_TASKGROUP_REFACTOR_FAIL:
+			if isinstance(taskgroup, (int, long)):
+				from .api.taskgroups import get_taskgroups_with_filters
+				taskgroups = get_taskgroups_with_filters(
+					[['id', 'is', taskgroup]],
+					return_stupid_class=True
+				)
+				taskgroup = taskgroups[0]
 
 		# Abort if the taskgroup has ended
 		if self._check_activity_ended(taskgroup):

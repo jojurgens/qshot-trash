@@ -128,7 +128,7 @@ def get_taskgroups(project, week, user):
 	if qshot.REST:
 		taskgroups = qshot._api_request(endpoint)
 	else:
-		taskgroups = queries.get_activity_taskgroups(project_id)
+		taskgroups = queries.get_activity_taskgroups(project_id, taskgroup_ids)
 
 	if project_id==config.TIME_OFF_PROJECT_ID:
 		# Do ballzs here!
@@ -182,28 +182,7 @@ def _stupid_ammefri_hack(user, taskgroups):
 			tg['ended'] = True
 	return taskgroups
 
-
-"""
-def _stupid_ammefri_hack(user, taskgroups):
-	LOG.debug(u'Doing silly ferie/fravær hack')
-
-	if user['payment_type'].lower()=='invoice':
-		taskgroups = [tg for tg in freelancers]
-		ids = [x[0] for x in freelancers]
-	else:
-		ids = [x[0] for x in employees]
-
-
-	for id, tg in taskgroups:
-		# Trying to do human sort, buts its reset somewhere upstairs.
-		# Never mind, will just fix in gui...
-		if tg['id'] not in ids:
-			tg['ended'] = True
-
-	taskgroups = sorted(taskgroups, key=lambda tg: tg['_sort_weight'])
-	return taskgroups
-"""
-def get_taskgroups_with_filters(filters):
+def get_taskgroups_with_filters(filters, return_stupid_class=False):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of
 	``get_taskgroups()`` with added ability to use qshot.api filters.
@@ -220,6 +199,8 @@ def get_taskgroups_with_filters(filters):
 
 	for tg in taskgroups:
 		tg['icon'] = _get_activity_type_icon(tg)
+	if return_stupid_class:
+		return map2(ActivityPanelTaskGroup, taskgroups)
 	return taskgroups
 
 
@@ -257,11 +238,6 @@ def get_recent_tasks(user_id):
 	from qshot.apps.qclock.api.old import qshot_readers
 	return qshot_readers.recent_tasks(user_id,
 									  query_name='App.api.get_recent_tasks')
-
-def get_user_tasks(user_id):
-	# LOG.debug(str(user_id))
-	from qshot.apps.qclock.api.old import qshot_readers
-	return qshot_readers.user_tasks(user_id, query_name='App.api.get_user_tasks')
 
 
 @qshot.catch_errors

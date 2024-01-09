@@ -6,6 +6,7 @@ from qshot.config.tasks.step import STEPS3
 from .config import TASK_TYPES
 from .config import columnkeys as ck
 from qshot.sql.base import _encode_str
+from . import config
 
 
 if TYPE_CHECKING:
@@ -214,26 +215,48 @@ class ActivityPanelTaskGroup(sdict):
 	"""
 	def __init__(self, data):
 		self._data = data
-		self.tgrp_version     = data['version'] # type: str
-		self.tgrp_category    = data['category'] # type hinting gets confused if this is set to str!
-		self.tgrp_code        = (
-			data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
-		)  # type: str # temp hack
-		self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
-		self.tgrp_number      = data['number']
-		self.tgrp_id          = data['id']
-		self.tgrp_project_id  = data['project_id']
-		self.tgrp_project_tb  = data['project_tb']
-		self.tgrp_project_code= data['project_code']
-		self.tgrp_qshot_type  = data['qshot_type'] # type: str
-		self.tgrp_asset_type  = data['asset_type'] # type: str
-		self.tgrp_step        = data['step'] # type: str
-		self.tgrp_ended       = data['ended'] # type: bool
-		self.tgrp_icon        = data['icon'] # type: bool
-		if qshot._MAC:
-			self.tgrp_category_number = -1
+		if config.GODDAM_TASKGROUP_REFACTOR_FAIL:
+			if 'tg_code' not in data:
+				# TASKGROUP_QUERY2
+				# bla bla bla refactor bla bla bla
+				self.tgrp_category    = data['tgdef.category'] # type hinting gets confused if this is set to str!
+				self.tgrp_code        = (
+					data['tgdef.code'] if data['code'] in (None, '', '-') else data['tg_code']
+				)  # type: str # temp hack
+				if qshot._MAC:
+					self.tgrp_category_number = -1
+				else:
+					self.tgrp_category_number = data['tgdef.category_number'] # type: int
+			else:
+				self.tgrp_code        = (
+					data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
+				)  # type: str # temp hack
+				self.tgrp_number      = data['number']
+				if qshot._MAC:
+					self.tgrp_category_number = -1
+				else:
+					self.tgrp_category_number = data['category_number'] # type: int
 		else:
-			self.tgrp_category_number = data['category_number'] # type: int			
+			self.tgrp_version     = data['version'] # type: str
+			self.tgrp_category    = data['category'] # type hinting gets confused if this is set to str!
+			self.tgrp_code        = (
+				data['tdef_code'] if data['tg_code'] in (None, '', '-') else data['tg_code']
+			)  # type: str # temp hack
+			self.tgrp_label       = data['label'] # type hinting gets confused if this is set to str!
+			self.tgrp_number      = data['number']
+			self.tgrp_id          = data['id']
+			self.tgrp_project_id  = data['project_id']
+			self.tgrp_project_tb  = data['project_tb']
+			self.tgrp_project_code= data['project_code']
+			self.tgrp_qshot_type  = data['qshot_type'] # type: str
+			self.tgrp_asset_type  = data['asset_type'] # type: str
+			self.tgrp_step        = data['step'] # type: str
+			self.tgrp_ended       = data['ended'] # type: bool
+			self.tgrp_icon        = data['icon'] # type: bool
+			if qshot._MAC:
+				self.tgrp_category_number = -1
+			else:
+				self.tgrp_category_number = data['category_number'] # type: int
 
 		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']
