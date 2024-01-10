@@ -53,7 +53,7 @@ from . import config
 from .users_projects import Project, User
 from .users_projects import (
         Project, User, Department, Role, Position, Client, Computer, ProjectCost,
-        Software, SoftwareAssignment, Service, UserService, ProjectService
+		 Client, Computer, ProjectCost, SoftwareAssignment, Software, Service, UserService, ProjectService
     ) # type: ignore
 
 

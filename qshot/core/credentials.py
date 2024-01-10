@@ -40,14 +40,14 @@ import sys
 import _qshot_bootstrap
 import logging
 from qshot.lib.helpers import import_file
-
+import logging
 LOG = logging.getLogger('qshot.daniels_funky_wrapper')
 _CREDENTIALS_MODULE = None
 
 def import_credentials(verbosity=1):
 	"""
 	Imports the database credentials and returns the database settings.
-
+	from qshot.lib.helpers import import_file
 	Checks multiple sources for the database credentials in the following order:
 
 	1. Custom credentials file specified through command-line arguments or environment variable.
@@ -98,8 +98,8 @@ def import_credentials(verbosity=1):
 		if verbosity:
 			print('Imported %s #2' % database_settings)
 		sys.path.pop(-1)
-	# Import database settings from specific file paths on Windows systems
 	else:
+		# Import database settings from specific file paths on Windows systems
 		attempts = [
 		    os.path.expandvars('%USERPROFILE%') + '\\_qshot\\database_settings.py',
 		    r'C:\qvisten_pipeline\database_settings.py',
@@ -132,6 +132,8 @@ def import_credentials(verbosity=1):
 	return database_settings
 
 
+
+_URL_OVERIDE_WARNING = 0
 def rest_credentials(verbosity=1):
 	"""
 	Retrieves the QApi credentials from environment variables or imported credentials.
@@ -166,7 +168,15 @@ def rest_credentials(verbosity=1):
 
 		# Override the QApi URLs if specified in environment variables
 		if os.getenv('QAPI_URL'):
-			urls = [os.getenv('QAPI_URL')]
+			urls = [os.getenv('QAPI_URL')]			
+			global _URL_OVERIDE_WARNING
+			if _URL_OVERIDE_WARNING % 20 == 0:
+				# Don't show this warning all the time. It gets rather annoying...
+				print(
+					'Using QApi url specified in environment variable: %s' 
+					% os.getenv('QAPI_URL')
+				)
+			_URL_OVERIDE_WARNING += 1
 	else:
 		# Fix later - life's too short. Sorry
 		# first is default
@@ -175,16 +185,10 @@ def rest_credentials(verbosity=1):
 			'https://api.qvisten.no/qapi-dev/v1',     # beta
 			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
 		]
+		
 		name = 'qclock'
-		# yeah, smart, but it hardly has any privileges anyway
+		# yeah, reeeeeally secure, but it hardly has any privileges anyway
 		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'
-
-	if 'beta' in __file__:
-		urls = [
-			'https://api.qvisten.no/qapi-dev/v1',     # beta
-			'https://api.qvisten.no/qapi/v1',         # production
-			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
-		]
 	return urls[:], name, key
 
 if __name__=='__main__':

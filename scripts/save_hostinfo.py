@@ -41,19 +41,27 @@ if VERBOSITY:
 DEV = 'dev' in __file__.lower()
 REST = True
 
-deploy_root = dirname(dirname(__file__))
-if os.path.exists(deploy_root + '/qshot_deploy.py'):
-	if deploy_root=='':
-		deploy_root = dirname(dirname(os.getcwd()))
-	sys.path.insert(0, deploy_root)
-	sys.path.insert(1, deploy_root + '/qshot-master')
+
+DEV = sys.platform == "darwin" or 'dev' in __file__.lower()
+
+if sys.platform == "darwin":
+	sys.path.insert(0, "/Users/hell/Library/Application Support/qvisten/qshot/qshot-beta")
+elif 'dev' in __file__.lower():
+	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV')
 else:
-	package_root = dirname(dirname(__file__))
-	if package_root=='':
-		package_root = dirname(os.getcwd())
-	deploy_root = dirname(package_root)
-	sys.path.insert(0, deploy_root)
-	sys.path.insert(1, package_root)
+	deploy_root = dirname(dirname(__file__))
+	if os.path.exists(deploy_root + '/qshot_deploy.py'):
+		if deploy_root=='':
+			deploy_root = dirname(dirname(os.getcwd()))
+		sys.path.insert(0, deploy_root)
+		sys.path.insert(1, deploy_root + '/qshot-master')
+	else:
+		package_root = dirname(dirname(__file__))
+		if package_root=='':
+			package_root = dirname(os.getcwd())
+		deploy_root = dirname(package_root)
+		sys.path.insert(0, deploy_root)
+		sys.path.insert(1, package_root)
 
 from qshot.api import execute_query
 from  qshot import database_config
