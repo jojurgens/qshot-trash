@@ -114,7 +114,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	qshot_type          = _column('qshot_type',      sq.String(32))   # type: str # type: ignore
 	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
 	step                = _column('step',            sq.String(16))   # type: str # type: ignore
-	important           = _column('important',       sq.Boolean)      # type: bool # type: ignore
+	hidden              = _column('hidden',          sq.Boolean)      # type: bool # type: ignore
 	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:

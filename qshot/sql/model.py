@@ -2786,9 +2786,9 @@ if not sqlalchemy.__version__.startswith('0'):
 
 _dbconf = qshot.database_config()
 if (
-    not  getattr(qshot, '_CREATING_TABLES', None)
+    not getattr(qshot, '_CREATING_TABLES', None)
 	and not (_dbconf.sqlite is True and _dbconf.sqlite_events is False)
-    ):
+):
 	from . import session
 	_events._install_table_events(TABLES)
 

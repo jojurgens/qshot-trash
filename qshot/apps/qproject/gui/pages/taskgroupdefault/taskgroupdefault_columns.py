@@ -3,30 +3,33 @@ from qshot import qgrid
 from qshot.sql.schema import SCHEMA
 from qshot.sql.model import TaskGroupDefault
 from qshot.gui.widgets import value_widgets2
-
-"""
 from qshot.qt import QtGui
-class CodeDelegate(qgrid.delegates.BaseDelegate):
+
+
+
+class TgDefaultDelegate(qgrid.delegates.BaseDelegate):
 	errorColor = QtGui.QColor('yellow')
 	warnColor = QtGui.QColor('orange')
-	greyColor = QtGui.QColor('lightgrey')
+	greyColor = QtGui.QColor('grey')
 
-	def getColors2019(self, painter, option, index, columnConfig,
-                     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
+	def getColors2019(
+		    self, painter, option, index, columnConfig,
+			itemX=None, colConfigX=None, rowDataX=None, cellDataX=None
+		):
+		args = {k: v for k, v in locals().copy().items() if k not in ('self', '__class__')}
+		fontColor, bgColor = super(TgDefaultDelegate, self).getColors2019(**args)
 
-		args = {k: v for k, v in locals().copy().items() if k!='self'}
-		fontColor, bgColor = super(CodeDelegate, self).getColors2019(**args)
+		if rowDataX['hidden']:
+			return self.greyColor, bgColor
+		else:
+			return fontColor, bgColor
 
-		if rowDataX['version']==1:
-			retur
-		return fontColor, bgColor
-"""
 class ColumnConfig(qgrid.columns.ColumnConfig):
 	table = TaskGroupDefault
 
 	_default_columns_settings = {
 	    'order': [
-			#'important',
+			'hidden',
 			'version',
 			'category_number',
 			'category_label',
@@ -40,7 +43,6 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 
 		],
 	    'labels': {
-			#'important':       'Main',
 			'category_number': 'Category\nNumber',
 			'category_label':  'Category\nLabel',
 			'number':          'Nfi\nNumber',
@@ -48,6 +50,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'asset_type':      'Asset\nType',
 			'qvisten_custom':  'Qvisten\nCustom',
 			'taskgroup_count': 'Activity\nCount',
+			'hidden':          'Hide',
 	    },
 		'hidden': ['main'],
 
@@ -57,25 +60,24 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'category_label': 95,
 			'code': 233,
 			'created_at': 89,
-			u'created_by_id': 69,
+			'created_by_id': 69,
 			'created_by_str': 81,
 			'description': 242,
-			u'fm': 60,
+			'fm': 60,
 			'id': 60,
 			'label': 233,
 			'number': 62,
+			'hidden': 30,
 			'qshot_type': 100,
-			u'qvisten_custom': 94,
+			'qvisten_custom': 94,
 			'step': 60,
 			'taskgroup_count': 60,
 			'updated_at': 83,
-			u'updated_by_id': 68,
+			'updated_by_id': 68,
 			'updated_by_str': 60,
 			'version': 60
 		},
-		#'delegates': {
-		#	'code': CodeDelegate
-		#},
+		'defaultDelegate': TgDefaultDelegate,
 		'audit': ['id', 'fm'],
 		#'editable': ['description']
 	}
@@ -113,6 +115,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 			'VARCHAR':  'str'
 	    }
 		for colname in order:
+			# ToDO: Merg this with ColumnConfig._makeColumnsFromSchema
 			if colname not in self.schema:
 				# The column has probably been deleted since last time prefs were saved
 				continue
@@ -141,8 +144,12 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 				editable      = editable==[] or colname in editable, # stupid
 				headerToolTip = docstrings.get(colname, ''),
 				columnGroup   = 'Auditing' if audit else None,
-				cellDelegateClass = settings.get('delegates', {}).get(colname)
 			)
+			if colname in settings.get('delegates', {}):
+				entry['cellDelegateClass'] = settings['delegates'][colname]
+			elif settings.get('defaultDelegate') and entry['datatype'] != 'bool':
+				entry['cellDelegateClass'] = settings['defaultDelegate']
+
 			if colname=='version':
 				entry.update({
 					'showMenuOnSingleClick': True,
