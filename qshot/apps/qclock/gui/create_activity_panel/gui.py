@@ -128,50 +128,65 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		)
 
 	def buildLayout(self):
+		def spacer(width, height):
+			return QtGui.QSpacerItem(
+				width, height, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
+			)
 		with qtw.VBoxLayout(self) as self.mainLayout:
-			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-									   QtGui.QSizePolicy.Minimum)
-			toolbarWidgets = [spacer,
-							  #self.recentTasksButton,
-							  #self.userTasksButton,
-							  #self.copyButton
-			                  ]
+			spacer = QtGui.QSpacerItem(
+				1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum
+			)
+			toolbarWidgets = [
+				spacer,
+				#self.recentTasksButton,
+				#self.userTasksButton,
+				#self.copyButton
+			]
 			if SHOW_DEBUGPANEL:
 				toolbarWidgets.insert(0, self.toggleDebugPanelButton)
 
 			qtw.HBoxLayout(children=toolbarWidgets)
 			self.mainLayout.addWidget(Separator(self))
 
-			margins = {'contentsMargins': (0,0,0,0)}
-			with qtw.Widget(maximumWidth=200, **margins) as categoryWidget:
+			margins = {'contentsMargins': (0, 0, 0, 0)}
+
+			with qtw.Widget(maximumWidth=200, margins=(0, 0, 0, 0)) as categoryWidget:
 				with qtw.VBoxLayout(**margins) as lay:
-					qtw.Label('NFI Categories', styleSheet='font-size:14px;font-weight:bold')
+					qtw.Label(
+						'NFI Categories',
+						styleSheet='font-size:14px;font-weight:bold'
+					)
 					lay.addWidget(self.categoryList)
 
 			with qtw.Widget(maximumWidth=300, **margins) as activityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
-					qtw.Label('NFI Activities', styleSheet='font-size:14px;font-weight:bold')
+					qtw.Label(
+						'NFI Activities',
+						styleSheet='font-size:14px;font-weight:bold'
+					)
 					lay.addWidget(self.taskGroupDefaultList)
 
-			with qtw.Widget(**margins) as projectActivityWidget:
+			with qtw.Widget(margins=(0, 0, 0, 0)) as projectActivityWidget:
 				with qtw.VBoxLayout(**margins) as lay:
+					qtw.Label(
+						'Project Activity',
+						styleSheet='font-size:14px;font-weight:bold'
+					)
 					lay.addWidget(self.projectButton)
-					qtw.Label('Project Activity', styleSheet='font-size:14px;font-weight:bold')
 					if _ACTIVITY_PAGE:
 						lay.addWidget(self.taskList.widget)
 					else:
 						lay.addWidget(self.taskList.widget)
+					#with qtw.HBoxLayout() as lay2:
+					#	lay2.addWidget(self.projectButton)
+					#	lay2.addWidget(self.addButton)
 					lay.addWidget(self.addButton)
 
-			with qtw.HBoxLayout(children=[categoryWidget,
-										  activityWidget,
-										  projectActivityWidget]):
+			with qtw.HBoxLayout(
+				children=[categoryWidget, activityWidget, projectActivityWidget]
+				):
 				if SHOW_DEBUGPANEL:
-					qtw.VBoxLayout(children=[self.debugBaby,
-											 self.debugPanel])
-##			qtw.HBoxLayout(children=[self.closeButton,
-##									 #self.megaButton
-##			                         ])
+					qtw.VBoxLayout(children=[self.debugBaby, self.debugPanel])
 
 	def addActivity(self):
 		app = qshot.get_app(self) # type: CreateActivityApp
@@ -384,3 +399,5 @@ class ActivityForm(taskgroup_form.Form):
 		})
 		loadData['tgdef.id'] = loadData.pop('id')
 		self.loadForm([loadData])
+
+
