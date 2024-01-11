@@ -90,8 +90,10 @@ class OpenVersionFoldersAction(QtGui.QAction):
 				else:
 					path.selectfile()
 		if missing:
-			QtGui.QMessageBox.warning(self.parent(), 'Missing Files',
-									  'Could not find\n%s' % '\n'.join(missing))
+			QtGui.QMessageBox.warning(
+				qshot.get_app(self).window, 'Missing Files',
+				'Could not find\n%s' % '\n'.join(missing)
+			)
 
 	def pathsMissing(self, missing):
 		if len(self._versions) == len(missing):

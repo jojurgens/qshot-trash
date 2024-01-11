@@ -155,7 +155,6 @@ def rest_credentials(verbosity=1):
 	name = os.getenv('QAPI_API_NAME')
 	key = os.getenv('QAPI_API_KEY')
 
-	# If all the required QApi credentials are specified in environment variables, use them
 	if all([urls, name, key]):
 		print(
 			'Using QApi credentials specified in environment variables'
@@ -168,12 +167,12 @@ def rest_credentials(verbosity=1):
 
 		# Override the QApi URLs if specified in environment variables
 		if os.getenv('QAPI_URL'):
-			urls = [os.getenv('QAPI_URL')]			
+			urls = [os.getenv('QAPI_URL')]
 			global _URL_OVERIDE_WARNING
 			if _URL_OVERIDE_WARNING % 20 == 0:
 				# Don't show this warning all the time. It gets rather annoying...
 				print(
-					'Using QApi url specified in environment variable: %s' 
+					'Using QApi url specified in environment variable: %s'
 					% os.getenv('QAPI_URL')
 				)
 			_URL_OVERIDE_WARNING += 1
@@ -185,7 +184,7 @@ def rest_credentials(verbosity=1):
 			'https://api.qvisten.no/qapi-dev/v1',     # beta
 			'https://api.qvisten.no/qapi-livedev/v1', # bleeding ass beta
 		]
-		
+
 		name = 'qclock'
 		# yeah, reeeeeally secure, but it hardly has any privileges anyway
 		key = 'q_eAfBW1uWkFWMPKZG4kmcYZDAKjAIO0AllCJ1-gha'

@@ -69,3 +69,47 @@ class SoftwareAssignment(base.EntityBase,
 	#status = Column(String(256), default='')
 	active = Column(Boolean, default=True)
 
+	def __repr__(self):
+		return super(SoftwareAssignment, self).__repr__(columns=['active'])
+
+
+# temp code for ray:
+"""
+from qshot.sql.model import User, Software, SoftwareAssignment
+
+software = Software.find(Software.code=='Mistika')
+assert len(software)==1
+user = User.find_one(User.login=='jo.jurgens')
+
+assignments = SoftwareAssignment.find(
+	SoftwareAssignment.user_id==user.id,
+	SoftwareAssignment.software_id==software[0].id,
+	include_retired = True
+)
+
+# to retire an entry:
+
+#assignments[0].retired = True
+#SoftwareAssignment.commit()
+
+
+if assignments:
+	if assignments[0].retired:
+		print('Unretired existing entry')
+		assignments[0].retired = False
+		SoftwareAssignment.commit()
+	else:
+		print('%s already assigned to %s' % (user.login, software.code))
+else:
+	assign = SoftwareAssignment(
+		code = software[0].code + ' ' + user.shortname,
+		user = user,
+		_username = user.name,
+		software = software[0],
+		_softwarename = software[0].code,
+		status = 'active'
+	)
+	assign.add_to_session(commit=True)
+	print(u'Created %s' % assign)
+
+"""
