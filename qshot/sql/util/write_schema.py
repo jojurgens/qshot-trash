@@ -1,4 +1,5 @@
 import os, imp, time, pprint
+import datetime as dt
 
 if __name__=='__main__':
 	# Add this version of Qshot to top of sys.path when running this file directly
@@ -7,30 +8,19 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x]))
 
+import qshot
 from qshot import Path
 import qshot.sql.model as m
-from qshot.sql.util.introspect import get_table_metadata, cleanup, ____ATTRS, ____RELATION_ATTRS
+from qshot.sql.util.introspect import get_table_metadata, cleanup
 
-def main():
-	tm = time.time()
-	asset = get_table_metadata(m.Shot)
-	print('introspect Shot', round(time.time()-tm, 3))
-	#table(asset)
-	data = {}
-	for t in sorted(m.TABLES):
-		if t == 'Recipient':
-			continue
-		if 1:
-			entry = get_table_metadata(m.TABLES[t])
-			data[t] = cleanup(entry)
-	print(sorted(set(____ATTRS)))
-	print(sorted(set(____RELATION_ATTRS)))
+TEMPLATE = """
+# Run qshot.sql.util.write_schema to update this file
+# Auto generated on {date}
+# qshot {version}
 
-	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
-			'from __future__ import print_function\n\n',
-	        'SCHEMA = ' +\
-	        pprint.pformat(data) +\
-"""\n
+from __future__ import print_function
+
+SCHEMA = {schema_data}
 
 # We dont save default data to schema.py, in order to save some space
 # Restore any keys that have been removed
@@ -80,18 +70,37 @@ if __name__ == '__main__':
 		print_schema(sys.argv[1], SCHEMA[sys.argv[1]])
 	else:
 		for k in sorted(SCHEMA.keys()):
-			print_schema(k, SCHEMA[k])""")
-	print(Path(Path(__file__).up(2), 'schema.py').write(text))
+			print_schema(k, SCHEMA[k])
+""".strip()
+
+
+def main():
+	# Initiate database connection first, for more precise timing data
+	m.Shot.find_by(id=0)
+
+	tm = time.time()
+	get_table_metadata(m.Shot)
+	print('Introspected single table in {:3f}'.format(time.time()-tm))
+
+	tm = time.time()
+	data = {}
+	for t in sorted(m.TABLES):
+		if t == 'Recipient':
+			continue
+		if 1:
+			entry = get_table_metadata(m.TABLES[t])
+			data[t] = cleanup(entry)
+	print('Introspected {} tables: {:.3f}s'.format(len(m.TABLES), time.time()-tm))
+
+	tm = time.time()
+	text = TEMPLATE.format(
+		schema_data = pprint.pformat(data),
+		date = dt.datetime.fromtimestamp(tm).strftime('%B %d, %Y %H:%M:%S'),
+		version = qshot.__version__,
+	).replace('\r', '\n')#.replace('\r\n', '\n').replace('\n\r', '\r')
+	schemafile = Path(Path(__file__).up(2), 'schema.py')
+	schemafile.write(text, linesep='\n')
+	print('Wrote schema in {:.3f}s'.format(time.time()-tm))
 
 if __name__=='__main__':
 	main()
-##	shot = get_table_metadata(m.Shot)
-##	task = get_table_metadata(m.Task)
-
-##		import pprint
-##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'code', True))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'shots'))
-##		print pprint.pformat(get_column_metadata(m.Asset, 'project'))
-##		c
-##
