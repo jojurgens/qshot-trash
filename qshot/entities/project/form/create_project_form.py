@@ -122,6 +122,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 			changed = self.editMode # Only get values that differ from self._initialValues
 		)
 		if self.editMode:
+			#data['form_mode'] = 'edit'
 			data['id'] = self.ui.w_id.value()
 			if not data['id']:
 				QtGui.QMessageBox.critical(
@@ -134,6 +135,7 @@ class CreateProjectWidget(entity_form.FormWidget):
 			self.editedProject.emit(data)
 			self.highlightChanged(None)
 		else:
+			#data['form_mode'] = 'create'
 			project = self.app.save(data)
 			QtGui.QMessageBox.information(
 				self, 'PartyTime',

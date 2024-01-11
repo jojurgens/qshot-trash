@@ -62,6 +62,7 @@ class Project(_b.EntityBase, _b.DeclarativeBase,
 
 	path_template       = sq.Column(sq.Float, default=2020)
 	storage_tb          = sq.Column(sq.Float, default=0)
+	ik_cost             = sq.Column(sq.Integer, default=0)
 	path_movie          = sq.Column(sq.Unicode(256), default=u'')
 	path_online         = sq.Column(sq.Unicode(256), default=u'')
 	path_offline        = sq.Column(sq.Unicode(256), default=u'')
