@@ -1,4 +1,6 @@
-# Run qshot.sql.util.introspect to update this file
+# Run qshot.sql.util.write_schema to update this file
+# Auto generated on January 11, 2024 12:19:13
+# qshot 3.13.5-beta1
 
 from __future__ import print_function
 
@@ -1750,7 +1752,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                              'length': 64,
                              'name': 'projectname',
                              'type': 'Unicode'},
-             'qshot_version': {'default': '3.13.4-beta4b',
+             'qshot_version': {'default': '3.13.5-beta1',
                                'length': 16,
                                'name': 'qshot_version',
                                'type': 'String'},
@@ -3113,6 +3115,7 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                     'name': 'id',
                     'nullable': False,
                     'type': 'Integer'},
+             'ik_cost': {'default': 0, 'name': 'ik_cost', 'type': 'Integer'},
              'medias': {'name': 'medias',
                         'nullable': False,
                         'relationship': {'back_populates': 'project',
@@ -8259,7 +8262,6 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
           'user_id': {'column_info': {'no_events': True},
                       'name': 'user_id',
                       'type': 'Integer'}}}
-
 
 # We dont save default data to schema.py, in order to save some space
 # Restore any keys that have been removed

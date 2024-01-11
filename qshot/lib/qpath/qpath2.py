@@ -1731,8 +1731,15 @@ class Qpath(PathStr2):
 	if 0:
 		def _READ_WRITE________________(self): pass
 
-	def write(self, data='', encoding=None, errors='strict', linesep=os.linesep,
-	          append=False, pickle=None):
+	def write(
+		    self,
+		    data = '',
+		    encoding = None,
+		    errors = 'strict',
+		    linesep = os.linesep,
+		    append = False,
+		    pickle = None
+		):
 		'''Writes data to file.
 
 		If ``pickle`` is ``True``, writes file with cPickle.
@@ -1750,7 +1757,7 @@ class Qpath(PathStr2):
 			cPickle.dump(data, FILE)
 			FILE.close()
 
-		elif isinstance(data, list) or isinstance(data, tuple):
+		if isinstance(data, list) or isinstance(data, tuple):
 			self.write_lines(data, encoding, errors, linesep, append)
 		else:
 			self.write_text(data, encoding, errors, linesep, append)

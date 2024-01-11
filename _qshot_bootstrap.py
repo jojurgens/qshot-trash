@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.4-beta4b'
+__version__ = '3.13.5-beta1'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -71,8 +71,8 @@ SESSION_NAME = '%s_%s_%s' % (
 HOSTNAME   = socket.gethostname().lower()
 MAC        = sys.platform=='darwin'
 LINUX      = sys.platform=='linux'
-FAKE_MAC   = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
-FAKE_LINUX = LINUX or ' -linux ' in sys.argv
+FAKE_MAC   = MAC or 'mac' in __file__ or '-mac' in sys.argv
+FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 # ======================================================================================
 

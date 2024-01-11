@@ -707,16 +707,13 @@ class QClock(app_core.App):
 		import qshot.api.taskwork as tw
 		params = {
 			'user': self.context.user['id'],
-			'week': self.context.week
+			'week': self.context.week,
+			'year': self.context.date.year
 		}
+		
 		if qshot.REST:
 			result = qshot._api_request('qclock/copy_previous_week', params)
 		else:
-			params = {
-				'user': self.context.user['id'],
-				'week': self.context.week,
-				'year': self.context.date.year
-			}
 			result = tw.copy_previous_week(**params)
 
 		if result['new']:
@@ -1119,7 +1116,9 @@ def _argparser():
 
 	import _qshot_bootstrap
 
-	parser = _qshot_bootstrap.global_argparse(['gui', 'database', 'logging'])
+	parser = _qshot_bootstrap.global_argparse([
+		'gui', 'database', 'logging', 'debug'
+	])
 	parser.add_argument('-user', type=str)
 	parser.add_argument('-date', type=str)
 

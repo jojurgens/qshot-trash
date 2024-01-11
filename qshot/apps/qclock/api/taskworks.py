@@ -35,7 +35,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
     |   Project/Activity | status | mon | tue | wed | thu | fri | sun | sat  |
     -------------------------------------------------------------------------
 
-    cosist of a list of ``QClockRow`` entries,. that are returned by this function
+    consist of a list of ``QClockRow`` entries that are returned by this function
 
     Each QClockRow entry has a ``days`` dict containing ``TaskWorkEntry``
     entries that make up the day data that is shown in each day cell in the gui.
@@ -52,8 +52,8 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 
            'qr_project': {'code': 'pipe', 'entity_type': 'Project', 'id': 1546L},
            'qr_sequence': {'code': None, 'entity_type': 'Sequence', 'id': None},
-           'qr_task': {'code': 'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': 'Task', 'id': 311030Le},
-           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimef\xf8ring 2.0'},
+           'qr_task': {'code': 'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': 'Task', 'id': 311030Le},
+           'qr_taskgroup': {'category': 'It', 'ended': 0, 'entity_type': 'Taskgroup', 'id': 1596L, 'label': 'Banke opp duer i parken\rTimefoering 2.0'},
            'qr_user': {'entity_type': 'User', 'id': 15L, 'shortname': 'Jo'},
 
            'qr_code': 'Lystig Gj\xf8k/Animasjon - Cgi supervisor/Animasjon/Cgi supervisor',
@@ -69,7 +69,7 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
         }
 	"""
 	# type:
-	assert isinstance(week, int) and year > 1 < 666
+	assert isinstance(week, int) and week > 0 < 666
 	assert isinstance(year, int) and year > 2020 < 2030
 
 	week_start = h.days_in_week(year, week)[0]   # type: dt.datetime # type: ignore
@@ -85,17 +85,17 @@ def get_taskworks(user, # type: dict | m.User | api.UserEntity
 
 	"""
 	 Get a list of TaskWork dicts filtered by user and dates. For example... (abbreviated)
-	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimef\xf8ring 2.0/It/Banke opp duer i parken\rTimef\xf8ring 2.0',
+	  {'tw_code': u'Pipeline / IT-Drift/It - Banke opp duer i parken\rTimefoering 2.0/It/Banke opp duer i parken\rTimefoering 2.0',
 	   'tw_comment': 'Did a lot of work',
 	   'tw_date': datetime.date(2023, 3, 27),
 	   'tw_day_name': ('Mon',),
 	   'tw_hours': 8.0,
 	   'tw_id': 121849L,
-	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimef\xf8ring 2.0\\Jo\\2023-03-27',
+	   'tw_name': u'pipe\\It\\Banke opp duer i parken\rTimefoering 2.0\\Jo\\2023-03-27',
 	   'tw_project': {u'code': u'pipe', 'entity_type': u'Project', u'id': 1546L},
 	   'tw_sequence': {u'code': None, 'entity_type': u'Sequence', u'id': None},
-	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimef\xf8ring 2.0','entity_type': u'Task', u'id': 311030Le},
-	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimef\xf8ring 2.0'},
+	   'tw_task': {u'code': u'It - Banke opp duer i parken\rTimefoering 2.0','entity_type': u'Task', u'id': 311030Le},
+	   'tw_taskgroup': {u'category': u'It', u'ended': 0, 'entity_type': u'Taskgroup', u'id': 1596L, u'label': u'Banke opp duer i parken\rTimefoering 2.0'},
 	   'tw_user': {'entity_type': u'User', u'id': 15L, u'shortname': u'Jo'},
 	   'tw_week': (13,)}
 	"""

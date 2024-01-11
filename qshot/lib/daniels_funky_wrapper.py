@@ -136,6 +136,8 @@ def _dprint(msg, echo, level=logging.DEBUG):
 	LOG._log(level, msg, None)
 
 
+_URL_OVERIDE_WARNING = 0
+
 def request(endpoint, *args, **kwargs):
 	echo = kwargs.pop('echo', True)
 	return_data = kwargs.pop('return_data', True)
@@ -144,7 +146,11 @@ def request(endpoint, *args, **kwargs):
 		LOG.debug('Using url passed to function: ' + url)
 	elif qshot.REST_URL:
 		url = qshot.REST_URL
-		LOG.debug('Using url specified in qshot.REST_URL override')
+		global _URL_OVERIDE_WARNING
+		_URL_OVERIDE_WARNING += 1
+		if _URL_OVERIDE_WARNING % 20 == 0:
+			# Don't show this warning all the time. It gets rather annoying...
+			LOG.debug('Using url specified in qshot.REST_URL override')
 	else:
 		url = API_URLS[0]
 

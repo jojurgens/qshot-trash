@@ -1,4 +1,5 @@
 import time
+import qshot
 import qshot.core.exceptions as exc
 from qshot.lib.helpers import str_safe
 from qshot.sql.model import User, Software, SoftwareAssignment
