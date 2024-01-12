@@ -7,14 +7,9 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
-
 import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
-##if qshot.DEBUGMODE:
-##	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
-##else:
-##	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-
 import qshot.entities.version.page.version_filter_presets as filter_presets
+import qshot.gui.widgets.statusWidgets as status_widgets
 import qshot.config.tasks as config_tasks
 from qshot.qsix import map2
 
@@ -39,6 +34,15 @@ class SideBarGui(sidebar.SideBarGui):
 		lay.addWidget(self.presetCombo)
 		self.mainLayout.addLayout(lay)
 		self.mainLayout.insertWidget(0, self.presetWidget)
+
+	def _addStuff(self):
+		self.hidePurged = QtGui.QCheckBox('HIde Purged Versions')
+		self.hidePurged.cbClicked.connect(
+			lambda *x: self.sidebar_filters_changed.emit()
+		)
+		self.mainLayout.insertWidget(1, self.hidePurged)
+		self.mainLayout.insertWidget(2, QtGui.QLabel(''))
+
 
 
 PROJEX_PROJECTBOX = True
@@ -116,7 +120,8 @@ class SideBar(sidebar.SideBar):
 				'boxClass': ProjectBox,
 				'boxTitle': 'Project',
 				'boxSuper': 'ListFilterBox',
-				'height': 200
+				'height': 200,
+				'hello': '30ehi8ffe39u'
 			}
 		else:
 			bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
@@ -128,7 +133,8 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_datebox.VersionDateBox,
 		    'boxTitle': 'Date',
 		    'what': c.sb_date2,
-		    'APPX': self.app18
+		    'APPX': self.app18,
+			'hello': '30jiweudiwed'
 		}
 		# ---------------------------------------------------------------------
 		# Step
@@ -148,19 +154,19 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': StepBox,
 		    'boxTitle': 'Steps',
 		    'values': steps3,
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+			'hello': 'eike03hyei'
 		}
 
 		# ---------------------------------------------------------------------
 		# STATUS
-		statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
-		statuses = [(st.name, st.icon) for st in statuses]
-
 		bx18[c.sbv_status] = {
-		    'boxClass': StatusBox,
-		    'values': statuses,
+		    'boxClass': status_widgets.StatusFilterBox,
 		    'maximumHeight': 200,
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+			'entity_type': self.page_type,
+			'project': self.config_page.project,
+			'hello': '2233w3jd02i'
 		}
 		# ---------------------------------------------------------------------
 		# TASKS
@@ -170,7 +176,8 @@ class SideBar(sidebar.SideBar):
 		    'projectname': self.projectname,
 		    'objectName': self.objectName()+'/box/TaskFilters',
 		    'boxSuper': 'sidebar.Box',
-		    'boxTitle': 'Tasks'
+		    'boxTitle': 'Tasks',
+			'hello': 'eu23hge98'
 		}
 		# ---------------------------------------------------------------------
 		# LAYERS
@@ -185,7 +192,8 @@ class SideBar(sidebar.SideBar):
 		    'objectName': self.objectName()+'/box/filetypes',
 		    'values': filetypes,
 		    'maximumHeight': 150,
-		    'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+			'hello': '304erhfirfyh'
 		}
 		# ---------------------------------------------------------------------
 		# TAGS
@@ -198,17 +206,8 @@ class SideBar(sidebar.SideBar):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags',
-		    'boxSuper': 'ListFilterBox'
-		}
-
-		# ROTATE
-		bx18['blast_version'] = {
-			'boxClass': BlastVersion,
-			'boxTitle': 'Blast Version',
-			'objectName': self.objectName()+'/box/blastVersion',
-			'values': ['-1', '0', '1', '66'],
-			'maximumHeight': 50,
-			'boxSuper': 'ListFilterBox'
+		    'boxSuper': 'ListFilterBox',
+			'hello': '3rwgee3wrhg45'
 		}
 		return bx18
 
@@ -264,6 +263,8 @@ class SideBar(sidebar.SideBar):
 			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
 				qth.setValue2(self.presetCombo, settings['preset'])
 
+		self.gui._addStuff()
+
 		if PROJEX_PROJECTBOX:
 			self.populateBoxes()
 
@@ -284,6 +285,14 @@ class SideBar(sidebar.SideBar):
 			prefs['prefsOverride-2022-10-03-sidebar_boxCollapsed'] = True
 		super(SideBar, self).applySidebarSettings()
 
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		filters = super(SideBar, self).getSidebarFilters()
+		if filters and self.gui.hidePurged.isChecked():
+			filters['conditions']['conditions'].append(
+				['status','is_not', ['purge','purged']]
+			)
+		return filters
+
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.StepBox')
@@ -291,41 +300,6 @@ class StepBox(sidebar_box2.ListFilterBox):
 
 class LayerBox(sidebar_box2.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox')
-
-
-class StatusBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.gui.SIDEBAR.StatusBox')
-	def __init__(self, *args, **kwargs):
-		super(StatusBox, self).__init__(*args, **kwargs)
-
-	def buildBox(self):
-		super(StatusBox, self).buildBox()
-		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
-		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-		self.hidePurgedCheckbox.clicked.connect(
-		    lambda *x: self.signal_box_changed_2015.emit({}))
-
-	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		statuses = [config_tasks.STATUSES.get(x.text()).code \
-			        for x in self.listWidget.selectedItems()]
-		if statuses:
-			#23796 OMT OMIT
-			for i, st in enumerate(statuses):
-				if st == 'Omit':
-					statuses[i] = 'omt'
-			if statuses:
-				return ['status','is', statuses]
-			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
-			   and self.hidePurgedCheckbox.isChecked():
-				return ['status','is_not', ['purge','purged']]
-
-	def saveBoxSettings(self, caller=''): # version.Status
-		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
-		                                       settings=settings)
-		if 'hide_purged' in settings:
-			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
-
 
 class FileTypeBox(sidebar_box2.ListFilterBox):
 	def get_filters(self):
@@ -346,21 +320,6 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 		filetypes = api.execute_query(filetypes_query)
 		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
-
-
-class BlastVersion(sidebar_box2.ListFilterBox):
-	def get_filters(self):
-		values = [x.text() for x in self.listWidget.selectedItems()]
-		if values:
-			return {'conditions': [['blast_version', 'is', values]],
-			        'operator': 'any'}
-		else:
-			return {}
-
-	@classmethod
-	def fetchValues(self, project_id):
-		return [-1, 0, 1, 66]
-
 
 class ErrorBox(sidebar_box2.ListFilterBox):
 	_filter_operator = 'contains'

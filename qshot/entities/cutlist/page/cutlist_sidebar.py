@@ -17,19 +17,10 @@ class SideBar(sidebar.SideBar):
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
 
-		bx18[c.sbrev_playlists] = {'boxClass': Box_PlayLists,
-		                           'boxTitle': 'PlayLists'}
-
-		#statuses = config_tasks.get_statuses('Version', self.config_page['projectname'])
-		#statuses = [(st.name, st.icon) for st in statuses]
-		#self._boxConfig2018
-		#bx18[c.sbrev_status] = {
-		#    'boxClass': StatusBox,
-		#    'boxCode': c.sbrev_status,
-		#    'boxTitle': 'Status',
-		#    'values': statuses,
-		#    'boxSuper': 'ListFilterBox'
-		#}
+		bx18[c.sbrev_playlists] = {
+			'boxClass': Box_PlayLists,
+			'boxTitle': 'PlayLists'
+		}
 		self.setBoxDefaults(bx18)
 		return bx18
 
@@ -55,42 +46,6 @@ class SideBar(sidebar.SideBar):
 		        'hello': '2fo22-'+str(self),
 		        'conditions':  clauses}
 		return {}
-
-
-class StatusBox(sidebar_box2.ListFilterBox):
-
-	def buildBox(self):
-		super(StatusBox, self).buildBox()
-		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
-		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-		self.hidePurgedCheckbox.clicked.connect(
-		    lambda *x: self.signal_box_changed_2015.emit())
-
-	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		statuses = [config_tasks.STATUSES.get(x.text()).code \
-			        for x in self.listWidget.selectedItems()]
-		if statuses:
-			#23796 OMT OMIT
-			for i, st in enumerate(statuses):
-				if st == 'Omit':
-					statuses[i] = 'omt'
-			if statuses:
-				return ['status','is', statuses]
-			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
-			   and self.hidePurgedCheckbox.isChecked():
-				return ['status','is_not', ['purge','purged']]
-
-	def saveBoxSettings(self, caller=''): # version.Status
-		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
-		                                       settings=settings)
-	@qshot.catch_errors
-	def applyBoxSettings(self): # version.Status
-		super(StatusBox, self).applyBoxSettings()
-		qshot.RAISE_HELL('applyBoxSettings')
-		settings = self.boxSettings()
-		if 'hide_purged' in settings:
-			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
 class PlayListWidget(sidebar_seqlist.SeqListWidget):
