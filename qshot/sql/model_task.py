@@ -516,6 +516,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 	debug           = _column('debug',           sq.Text)                           # type: str
+	debug_status    = _column('debug_status',    sq.String(32))                     # type: str
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:

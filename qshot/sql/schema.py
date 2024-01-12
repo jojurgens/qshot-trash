@@ -1,5 +1,5 @@
 # Run qshot.sql.util.write_schema to update this file
-# Auto generated on January 11, 2024 12:19:13
+# Auto generated on January 12, 2024 22:37:01
 # qshot 3.13.5-beta1
 
 from __future__ import print_function
@@ -7064,6 +7064,9 @@ SCHEMA = {'Activity': {'_thumbnail': {'column_info': {'no_events': True},
                         'name': 'date',
                         'type': 'Date'},
               u'debug': {'name': 'debug', 'type': 'Text'},
+              u'debug_status': {'length': 32,
+                                'name': 'debug_status',
+                                'type': 'String'},
               u'fm': {'column_info': {'no_events': True},
                       'name': 'fm',
                       'type': 'Integer'},
