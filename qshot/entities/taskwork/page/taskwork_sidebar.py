@@ -5,13 +5,12 @@ from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
 import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
-import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
-import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
+#if qshot.DEBUGMODE: # not ready for this yet...
+#	from qshot.gui.sidebar.sidebar_box_projex2 import XTreeFilterBox2 as XTreeFilterBox
+from qshot.gui.sidebar.sidebar_box_projex import XTreeFilterBox
 import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
 import qshot.gui.widgets.statusWidgets as status_widgets
-
+import qshot.apps.qclock.config as clockconfig
 
 
 class SideBar(sidebar.SideBar):
@@ -28,13 +27,17 @@ class SideBar(sidebar.SideBar):
 		    'what': 'date',
 			'hello': 'ergt32g'
 		}
-		bx18['user_id'] = {
-		    'boxClass': boxes.UserBox,
-		    'boxTitle': 'Users',
-		    'boxSuper': 'ListFilterBox',
-			'height': 175,
-			'hello': 'fqw3ry3245'
-		}
+
+		if not self.config_page.get('hoursPage'):
+			# Onlys howing user filter box when on the Admin page.
+			# Normal users don't have this option
+			bx18['user_id'] = {
+				'boxClass': boxes.UserBox,
+				'boxTitle': 'Users',
+				'boxSuper': 'ListFilterBox',
+				'height': 175,
+				'hello': 'fqw3ry3245'
+			}
 
 		bx18['projectname'] = {
 		    'boxClass': boxes.ProjectBox,
@@ -45,15 +48,15 @@ class SideBar(sidebar.SideBar):
 		}
 
 		if clockconfig.QCLOCK_DEV:
-		bx18[qshot.constants.sbv_status] = {
-		    'boxClass': status_widgets.StatusFilterBox,
-		    'maximumHeight': 220,
-		    'boxSuper': 'ListFilterBox',
-			'entity_type': self.page_type,
-			'project': self.config_page.project,
-			'boxCollapse': True,
-			'hello': '2233w3jd02i'
-		}
+			bx18[qshot.constants.sbv_status] = {
+				'boxClass': status_widgets.StatusFilterBox,
+				'maximumHeight': 220,
+				'boxSuper': 'ListFilterBox',
+				'entity_type': self.page_type,
+				'project': self.config_page.project,
+				'boxCollapse': True,
+				'hello': '2233w3jd02i'
+			}
 
 		bx18['taskgroup_name'] = {
 		    'boxClass': boxes.TaskgGroupBox,
@@ -65,7 +68,7 @@ class SideBar(sidebar.SideBar):
 		}
 
 		bx18['step'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxClass': XTreeFilterBox,
 		    'boxTitle': 'Steps',
 			'dataGetter': lambda **xx: self._getSteps(),
 		    'boxSuper': 'ListFilterBox',
@@ -73,9 +76,10 @@ class SideBar(sidebar.SideBar):
 			'height': 150,
 			'hello': '352g4thy3'
 		}
+
 		if qshot.USERNAME=='jo.jurgens':
 			bx18['debug_status'] = {
-				'boxClass': sidebar_box_projex.XTreeFilterBox,
+				'boxClass': XTreeFilterBox,
 				'boxTitle': 'Fuckups',
 				'dataGetter': lambda **xx: self._getDebug(),
 				'boxSuper': 'ListFilterBox',
@@ -122,21 +126,41 @@ class SideBar(sidebar.SideBar):
 
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)
+
+		def find_operator_level(cond):
+			# stiupid deeply nested conditions. needs to be cleaned up, bit now now
+			if isinstance(cond, list):
+				return {
+					'conditions': cond,
+					'operator': 'all'
+				}
+			if 'operator' in cond:
+				return cond
+			elif 'conditions' in cond:
+				return find_operator_level(cond['conditions'])
+			else:
+				return cond
+		cond = find_operator_level(cond)
+
+		# Seting user restictionbs on thsi query should be done upsdtaurs maybe,
+		# but this will have to do...
 		if not cond:
-			cond = {'conditions': {op.conditions: [], op.operator: op.all_ }} # stoopid
+			cond = {'conditions': [], 'operator': 'all'}
 
 		if self.hideZero.isChecked():
-			cond['conditions']['conditions'].append({
-				op.conditions: [
-					['hours', 'larger', 0],
-					['hours', 'is_not', None],
-				],
-				'operator': op.all_,
-			})
+			cond['conditions'].extend([
+				['hours', 'larger', 0],
+				['hours', 'is_not', None],
+			])
 
 		if self.noActivity.isChecked():
-			cond['conditions']['conditions'].append(
-				{op.conditions: [['taskgroup_id', 'is', None]], op.operator: op.all_}
+			cond['conditions'].append(
+				{'conditions': [['taskgroup_id', 'is', None]], 'operator': 'all'}
+			)
+
+		if self.config_page.get('hoursPage'):
+			cond['conditions'].append(
+				['user_id', 'is', qshot.LoggedInUser.id]
 			)
 		return cond
 
