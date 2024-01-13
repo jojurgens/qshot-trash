@@ -484,7 +484,7 @@ class ColumnConfig2(ColumnConfig):
 				headerToolTip     = docstrings.get(colname, ''),
 				columnGroup       = 'Auditing' if audit else None,
 			)
-			if colname in settings.get('delegates'):
+			if colname in settings.get('delegates', {}):
 				entry['cellDelegateClass'] = settings['delegates'][colname]
 			elif settings.get('defaultDelegate'):
 				entry['cellDelegateClass'] = settings['defaultDelegate']

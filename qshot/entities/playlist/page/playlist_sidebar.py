@@ -7,8 +7,13 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+# nope:
+##if qshot.DEBUGMODE:
+##	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+##else:
+##	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 
 class SideBar(sidebar.SideBar):
 	page_type = 'VaginaMonokkel'

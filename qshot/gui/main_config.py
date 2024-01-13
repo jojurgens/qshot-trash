@@ -370,7 +370,11 @@ class GuiConfig(object):
 		import qshot.qt.widgets.stateful2 as stateful2
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
-			import qshot.gui.sidebar.sidebar_seqlist as sb
+			if qshot.DEBUGMODE:
+				import qshot.gui.sidebar.sidebar_seqlist2 as sb
+			else:
+				import qshot.gui.sidebar.sidebar_seqlist as sb
+
 			entitylists = []
 			widgets = []
 			__other_stuff = []

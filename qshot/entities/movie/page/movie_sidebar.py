@@ -1,9 +1,14 @@
+import qshot
 from qshot import odict
 from qshot import constants as c
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
+if qshot.DEBUGMODE:
+	import qshot.gui.sidebar.sidebar_seqlist2 as sb
+else:
+	import qshot.gui.sidebar.sidebar_seqlist as sb
 from qshot import loggers
 
 class SideBar(shot_sidebar.SideBar):
@@ -11,11 +16,9 @@ class SideBar(shot_sidebar.SideBar):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.SideBar(Movie)')
 
 	def _boxConfig2018(self):
-		pageConf = self.config_page
-
 		bx18 = odict()
 
-		import qshot.gui.sidebar.sidebar_seqlist as sb
+
 		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 

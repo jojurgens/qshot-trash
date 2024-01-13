@@ -7,6 +7,7 @@ from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.entities.taskwork.page import taskwork_cell
 import qshot.entities.project.page.project_columns as projcol
 from qshot.qt.color import Color2
+import qshot.gui.columns.status as stepstatus_columns
 
 class ColumnConfig(qgrid.columns.ColumnConfig3):
 	#def getColumnsData(self):
@@ -17,6 +18,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 		self._columns_config = [
             ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
             ('id',              '', 'id',        False,  {'hidden': True}),
+		    stepstatus_columns.StatusColumn(),
+
 
             task_columns.TaskProjectColumn(
                 code='project.name', nicename='Project\nName',
@@ -27,6 +30,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 code = 'match_project_id',
                 nicename = 'Project\nid',
                 hidden = True,
+				columnGroup = 'Project',
                 columns = [
                     'project.id',
                     'taskgroup.project_id',
@@ -35,7 +39,8 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 
             CompareColumn(
                 code = 'match_nfi_category',
-                nicename = 'Category\nNumber',
+                nicename = 'NFI Category\nNumber',
+				columnGroup = 'Activity',
                 hidden = True,
                 columns = [
                     'taskgroup.category_number',
@@ -45,6 +50,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             CompareColumn(
                 code = 'match_number',
                 nicename = 'Number',
+				columnGroup = 'Activity',
                 columns = [
                     'taskgroup.number',
                     'task.number' # task.taskgroup.taskgroup_default.number
@@ -55,7 +61,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 nicename = 'Activity\nid',
                 hidden = True,
                 columns = [
-                    'taskgroup_id',
+                    'taskgroup.id',
                     'task.taskgroup_id'
 			]),
 
@@ -117,17 +123,40 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                                                                                  'textColor': Color2('#FFFFE0')}),
             task_columns.TaskStepColumn(),
             ('debug',               'Debug',                'str',      True,   {'hidden': True, 'wordwrap': True}),
-            ('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
+            #('status',              'Debug Status',         'str',      True,   {'hidden': True, 'wordwrap': True}),
             ('sync_status',         'Sync\nStatus',         'str',      True,   {'hidden': True}),
             ('sync_errors',         'Sync\nErrors',         'str',      True,   {'hidden': True}),
-            ('stupidError',         'Stupid\nErrors',       'str',      False,  {'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
+            ('stupidError',         'Stupid\nErrors',       'str',      False,  {
+				'columnGroup': 'Auditing', 'hidden': True, 'textColor': Color2('pink')}),
+##
+##
+##
+##
+##
+##
+##
+##
+##
+##
+##			"""
+##			force forget visibility hack boom
+##            ('taskgroup.code2',     'Activity\nCode',       'str',      False,  self._activityGroup(wordwrap=True)),
+##            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
+##            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
+##			"""
+##
+#### * /* */ * * * * * 65sd9v9wv*w*v*w3r/v*2v*/
+##
+##
+##
+##
+##
+##
 
-            ('taskgroup.code2',     'Activity\nCode',       'str',      False,  self._activityGroup(wordwrap=True)),
-            ('taskgroup.category',  'Activity\nCategory',   'str',      False,  self._activityGroup(wordwrap=True)),
-            ('taskgroup.label',     'Activity\nLabel',      'str',      False,  self._activityGroup(wordwrap=True)),
-            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,   self._activityGroup()),
-            ('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
-            ('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
+
+            ('taskgroup.ended',     'Activity\nEnded',      'bool',     False,   self._activityGroup(hidden=True)),
+##            ('taskgroup.number',    'Activity\nNumber',     'int',      False,  self._activityGroup()),
+##            ('taskgroup.id',        'Activity\nId',         'int',      False,  self._activityGroup()),
 
             ('asset.code',          'Asset\nName',          'str',      False,  {'columnGroup': 'Asset', 'hidden': True}),
             ('asset.id',            'Asset\nid',            'int',      False,  {'columnGroup': 'Asset', 'hidden': True}),
@@ -149,7 +178,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             ('task_taskgroup.id',        'Task Activity\nId',       'str',  False, self._taskGroup(wordwrap=True)),
             ('task_taskgroup.code',      'Task Activity\nCode',     'str',  False, self._taskGroup(wordwrap=True)),
             ('task.category_number',     'Task Activity\nNumber',   'int',  False, self._taskGroup()),
-            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup()),
+##            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup()),
 
             ('comment',             '',                           'str',      True,    {}),
         ]

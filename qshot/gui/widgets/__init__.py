@@ -9,7 +9,6 @@ import qshot.qt.style as _qtstyle
 from qshot import loggers
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
-from qshot.gui.widgets.combo import EntityCombo3
 from qshot.qsix import unicode
 from qshot.qsix import basestring
 
@@ -374,7 +373,6 @@ class ProjectMenu_SeqList(_QtGui.QWidget):
 		lay = _QtGui.QVBoxLayout(self)
 
 		import qshot.gui.widgets.projectmenu as prjmenu
-		import qshot.gui.sidebar.sidebar_seqlist as seqlist
 
 		self.projectButton = prjmenu.ProjectMenuButton(self)
 		self.projectButton.setMinimumWidth(150)

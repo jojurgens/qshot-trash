@@ -123,6 +123,7 @@ def get_taskgroups(project, week, user, taskgroup_ids=None):
 	# THIS UCKS!
 	#  Merge with get_taskgroups_with_filters
 	#  Stop using those idiotic prefixes
+##	if isinstance(project, int):
 
 	tm = time.time()
 	project_code = project.get('pp_code', project.get('code'))

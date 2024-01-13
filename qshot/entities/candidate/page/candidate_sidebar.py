@@ -8,9 +8,6 @@ import qshot.api.db as db
 from qshot.api.cache import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
-import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):

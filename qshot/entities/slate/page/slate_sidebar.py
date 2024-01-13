@@ -1,3 +1,5 @@
+import qshot
+from qshot.qsix import map2
 from qshot import odict
 from qshot import constants as c
 import qshot.api.requests as requests
@@ -7,9 +9,13 @@ import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
 from qshot import loggers
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
-from qshot.qsix import map2
+
+if qshot.DEBUGMODE:
+	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+else:
+	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+
 
 
 class SideBar(shot_sidebar.SideBar):

@@ -17,8 +17,9 @@ REPLACE_UNKNOWN_ASSET_TYPE = 'prop'
 PRINT_SQL_QUERIES = False
 TIME_OFF_PROJECT_ID = 1630
 
-import _qshot_bootstrap
-QCLOCK_DEV = _qshot.USERNAME in ('jo.jurgens', 'henrik.linnes', 'raymond.kreppene')
+QCLOCK_DEV = _qshot.USERNAME in (
+    'jo.jurgens', 'henrik.linnes', 'raymond.kreppene', 'arnfinn.moseng'
+)
 
 class constants:
     ITEM_CLICKED          = 'item_clicked'

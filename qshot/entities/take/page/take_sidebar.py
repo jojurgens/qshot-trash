@@ -3,11 +3,12 @@ import qshot
 from qshot.api import GigaCache
 from qshot import constants as c
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+if qshot.DEBUGMODE:
+	import qshot.gui.sidebar.sidebar_seqlist2 as sidebar_seqlist
+else:
+	import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.config.tasks as config_tasks
-import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.entities.shot.form.config.old as shotform_config_old
 from qshot import loggers
 import qshot.api.requests as api_requests
 getdata = api_requests._take_sidebar__get_stuff
