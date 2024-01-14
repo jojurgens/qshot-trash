@@ -36,24 +36,14 @@ import warnings
 
 from . import _sqlalchemy_imports as sq # This needs to be imported BEFORE any SqlAlchemy stuff because Maya
 import sqlalchemy
-#from sqlalchemy import DECIMAL, Date, TIMESTAMP
-#from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
-#from ._sqlalchemy_imports import not_ as NOT, and_ as AND, or_ as OR
 from ._sqlalchemy_imports import not_, and_, or_, deferred as _DEFERRED
 from ._sqlalchemy_imports import NOT, AND, OR # some modules are import these from here
 
-
 import qshot
 from qshot.gui.tooltips import COLUMNS as _HELP
-##import qshot.gui.tooltips as tooltips
-##from qshot.lib.helpers import str_safe as _str_safe
-##import qshot.lib.qpath as _qpath
-##import qshot.lib.helpers as _h
-
 from qshot.entities.version.model import Version
-
-
 from .helpers import _capitalize as cap
+
 from .base import DeclarativeBase, Base, EntityBase
 from . import base as _b
 from . import events as _events
@@ -62,13 +52,14 @@ from . import validators
 from .config import LAZYLOAD as _LAZYLOAD
 from .schema import SCHEMA
 
-##from . import config
 # import additional tables from other model files
 from .users_projects import Project, User
-from .users_projects import (
-        Project, User, Department, Role, Position, Client, Computer, ProjectCost,
-        Software, SoftwareAssignment, Service, UserService, ProjectService
 from .model_task import Task, TaskGroup, TaskGroupDefault, TaskWork, TidsBiffen
+from .users_projects import (
+    Project, User, Department, Role, Position,
+    Client, Computer, Software, SoftwareAssignment,
+    Service, UserService, ProjectService, ProjectCost
+)
 
 ASSET2 = 'dev' in __file__.lower()
 if ASSET2:

@@ -209,6 +209,8 @@ if 1:
 			if entity_type=='TaskWork':
 				for tw in result:
 					rd._extract_taskwork_metadata(tw)
+
+		assert all(['entity_type' in x for x in result]) if result else True
 		return result
 
 

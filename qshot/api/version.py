@@ -2,15 +2,11 @@ from qshot.qsix import basestring
 
 __all__ = ['create_version', 'duplicate_version']
 
-import os
 import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks
 import qshot.sql.model as m
-from qshot.sql.helpers import json_encode
 from . import _base
-
-from qshot.config import default_projects
 
 def create_version(project, shot, step, layer='main', filepath='',
 				   code = '', master=None, status='', version_number=0,

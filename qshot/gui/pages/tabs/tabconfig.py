@@ -119,17 +119,19 @@ class TabConfig(splitTabManager.SplitTabManager):
 					'trf_tabConfig': {'foo': 'barf'}
 				 }
 			])
-			TABS.append([
-				'TaskWork>TidsBanken', {
-					'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
-					'trf_pageType': 'TidsBanken',
-					#'code': 'TaskWork>Task',
-					'title': 'TidsBanken',
-					'icon': ima.icon2('clock-o'),
-					'trf_hello': '54a2age',
-					'trf_tabConfig': {'foo': 'barf'}
-				 }
-			])
+
+			if qshot.config.QADMIN:
+				TABS.append([
+					'TaskWork>TidsBanken', {
+						'class': 'qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_page.TidsbankenPanel',
+						'trf_pageType': 'TidsBanken',
+						#'code': 'TaskWork>Task',
+						'title': 'TidsBanken',
+						'icon': ima.icon2('clock-o'),
+						'trf_hello': '54a2age',
+						'trf_tabConfig': {'foo': 'barf'}
+					 }
+				])
 
 		if self._pageType=='Skattefunn':
 			TABS.append(['GitLog', self._addGitLogTab])

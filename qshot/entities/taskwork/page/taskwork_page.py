@@ -52,7 +52,7 @@ class Page(entity_page.EntityPage):
 		),  # end pageConfig2017 / DefaultPageConfig
 		c.PAGE_CLASSES: {
 			c.QGRID_MENU: menu.ViewContextMenu
-		},
+		}
 	}
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

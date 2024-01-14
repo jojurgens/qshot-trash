@@ -324,281 +324,7 @@ class TagCacheNew(TagCacheOld):
 		class_._tags.pop(key, None)
 
 
-_PRINT_QUERY_TIMING = True
-whore = str.capitalize
 class ProjectCache(object):
-	__shared_state__ = {}
-	_columns = _base.DEFAULT_PROJECT_COLUMNS
-
-	projects            = {}
-	projects_by_id      = {}
-	active_projects     = None
-	_more_projects_hack = None
-	_more_projects_from_lastyear = None
-	_testprojects       = None
-	_project_config     = None
-	_active_projects_with_tasks = None
-	_show_first         = None
-
-	def __init__(self):
-		self.__dict__ = self.__shared_state__
-		tm = time.time()
-
-		self.get_active_projects()
-		self.project_dict = {}
-		self._count_users = None
-##		self.count('Sequence')
-##		self.count('Shot')
-##		self.count('Task')
-##		self.count('User')
-
-		tmm = time.time()-tm
-		msg = 'CACHED QUERIES: %s sec' % round(tmm, 3)
-		if tmm > 1: LOG.info(msg)
-		elif tmm > 0.5: LOG.debug(msg)
-		elif tmm > 0.1: LOG.nag(msg)
-		else: pass
-
-	@classmethod
-	def clear(cls):
-		cls.projects.clear()
-		cls.projects_by_id.clear()
-		cls.active_projects     = None
-		cls._more_projects_hack = None
-		cls._more_projects_from_lastyear = None
-		cls._testprojects       = None
-		cls._project_config     = None
-		cls._active_projects_with_tasks = None
-		cls._show_first         = None
-	_clear_projectcache = clear
-
-	@property
-	def project_config(self):
-		if not self._project_config:
-			from . import project as api_project
-			self.__class__._project_config = api_project.ProjectConfig()
-		return self._project_config
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	@classmethod
-	def _execute_query(cls, querystr, query_name = ''):
-		return db.execute_query(querystr,
-		                        query_name = query_name,
-		                        record_class = CachedProject,
-		                        inject = {'entity_type': 'Project'})
-
-	@classmethod
-	def _do_things(cls, projects):
-		# cls._project_config uses old db Config table. This is waiting for a refactor,
-		# and shouldn't really be used at this point
-		if not cls._project_config:
-			from . import project as api_project
-			cls._project_config = api_project.ProjectConfig()
-		from .project import ProjectProperties
-		for p in projects:
-			cnf = cls._project_config.projects
-			p['config'] = cnf.get(p['code'], cnf.get('default',{}))
-
-			# Temp hack until we get a new config system in place
-			p['project_properties'] = ProjectProperties(p['properties'])
-
-			cls.projects[p['code']] = p
-			cls.projects_by_id[p['id']] = p
-
-	_memo = object()
-	@classmethod
-	def get(cls, code_or_id, default=_memo):
-		if isinstance(code_or_id, (int, long)) and code_or_id in cls.projects_by_id:
-			return cls.projects_by_id[code_or_id]
-		if isinstance(code_or_id, CachedEntity):
-			if code_or_id.entity_type=='Project':
-				return code_or_id
-			else:
-				raise TypeError('code_or_id is CachedEntity, but not Project')
-
-		from ._all import Entity
-		# hmm, so should we actually return Entity, or CachedEntity
-		if isinstance(code_or_id, Entity):
-			if code_or_id.entity_type=='Project':
-				pass
-			else:
-				raise TypeError('code_or_id is Entity, but not Project')
-
-		if not code_or_id:
-			raise qshot.exc.ArgumentError('No project code or id specified')
-
-		if isinstance(code_or_id, (dict, m.Project)):
-			code_or_id = code_or_id['id']
-
-		if code_or_id == 'Qvisten':
-			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
-			return CONFIG.default_projects['qvisten_assets']
-
-		id, code = ((code_or_id, None) \
-					if isinstance(code_or_id, (int,long))
-					else (None, code_or_id))
-
-		if id:
-			if id not in cls.projects_by_id:
-				result = cls._execute_query(
-				                  ('SELECT %s FROM Project WHERE id=%i') \
-				                  % (', '.join(cls._columns), id),
-				                  query_name = 'q::ProjectCache.get')
-				if result:
-					cls._do_things(result)
-				elif default is not cls._memo:
-					return default
-				else:
-					raise qshot.exc.FindOneError('No project found')
-
-			return cls.projects_by_id[id]
-
-		elif code:
-			if not isinstance(code, basestring):
-				# Lets' just assume this is a record or entity
-				code = code['code']
-			if code in (CONFIG.default_projects['qvisten_assets']['code'],
-			            CONFIG.default_projects['qvisten_characters']['code']):
-				return CONFIG.default_projects[code]
-
-			if code not in cls.projects:
-				result = cls._execute_query(
-					"SELECT %s FROM Project WHERE code='%s'" % (
-						', '.join(cls._columns), code
-						),
-					query_name = 'q::ProjectCache.get'
-				)
-				if result:
-					cls._do_things(result)
-				elif default is not cls._memo:
-					return default
-				else:
-					raise qshot.exc.FindOneError('No project found')
-			return cls.projects[code]
-		raise ArithmeticError('Failed to figure out project')
-
-	_SHOW_MORE_PROJECTS_FOR_DEBUG_HACK = ()#('solan','solan2','solan3','hakkebakke','odd','sabeltann','kutoppen','qshot_test_project', 'big_buck_bunny')
-	@classmethod
-	def get_active_projects(cls, refresh=False):
-		"""Returns main data for projects projects with status *active*"""
-		assert refresh in (True, False, None)
-		if not cls.active_projects or refresh:
-			if 'dev' in __file__ and cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK:
-				showOldProjeCtsHAclk = " OR code IN %s" % str(cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
-			else:
-				showOldProjeCtsHAclk = ''
-			query = ("SELECT %s FROM Project"
-			         " WHERE (status='Active' AND retired=0)"
-					 "%s"
-					 "       OR properties LIKE '%%show_in_projectmenu%%'"
-			         " ORDER BY name") % (', '.join(cls._columns), showOldProjeCtsHAclk)
-
-			result = cls._execute_query(query,
-			                            query_name = 'q::ProjectCache.get_active_projects')
-			#cls.projects.update(dict((p['code'],p) for p in result))
-			cls._do_things(result)
-			cls.active_projects = result
-		return cls.active_projects
-
-	@classmethod
-	def get_active_projects_with_tasks(cls, refresh=False):
-		"""Returns main columns for active projects that have tasks"""
-		assert refresh in (True,False,None)
-		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
-						"OR Project.code='big_buck_bunny'")[qshot.DEV2022]
-		if not cls._active_projects_with_tasks or refresh:
-			query = """SELECT %s
-			    FROM project
-			    INNER JOIN Task
-			    ON Task.status NOT IN ('omt', 'fin')
-			       AND Task.retired=0
-			       AND Task.project_id=Project.id
-			       AND (Project.status='active' %s)
-			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
-			cls._active_projects_with_tasks = cls._execute_query(query,
-			                                                     query_name = 'q::ProjectCache.get_active_projects_with_tasks')
-
-		for p in cls._active_projects_with_tasks:
-			if p['id'] not in cls.projects:
-				cls.projects[p['id']] = p
-		return cls._active_projects_with_tasks
-
-	def _get_more_projects_hack(self, refresh=False):
-		qshot.RAISE_HELL('deprecated: ProjectCache._get_more_projects_hack')
-		if not self._more_projects_hack or refresh:
-			query =  ("SELECT {columns},year FROM Project"
-					  " WHERE properties LIKE '%show_in_old_projects_menu%'"
-					  " AND retired=0"
-					  " ORDER BY name").format(columns=', '.join(self._columns),
-											   year=dt.datetime.now().year-1)
-			result = self._execute_query(query)
-			self.__class__._more_projects_hack = result
-			self.projects.update(dict((p['code'],p) for p in result))
-		return self._more_projects_hack
-
-	def _get_projects_from_lastyear(self, refresh=False):
-		qshot.RAISE_HELL('deprecated: ProjectCache._get_projects_from_lastyear')
-		if not self._more_projects_from_lastyear or refresh:
-			query =  ("SELECT {columns} FROM Project"
-					  " WHERE year>{year} AND status!='active'"
-					  " AND retired=0"
-					  " ORDER BY name").format(columns=', '.join(self._columns),
-											   year=dt.datetime.now().year-2)
-			self.__class__._more_projects_from_lastyear = self._execute_query(query)
-			self.projects.update(dict((p['code'],p) for p in self._more_projects_from_lastyear))
-		return self._more_projects_from_lastyear
-
-	def _get_testprojects(self, refresh=False):
-		qshot.RAISE_HELL('deprecated: ProjectCache._get_testprojects')
-		if not self._testprojects or refresh:
-			query = ("SELECT {} FROM Project WHERE properties LIKE '%test_project%' "
-			         "AND retired!=1  ORDER BY name ") \
-			         .format(', '.join(self._columns))
-			self.__class__._testprojects =\
-			    self._execute_query(query,
-			                       query_name = 'q::ProjectCache._get_testprojects')
-			self.projects.update(dict((p['code'],p) for p in self._testprojects))
-		return self._testprojects
-
-	def _get_first_projects(self, refresh=False):
-		qshot.RAISE_HELL('deprecated: ProjectCache._get_first_projects')
-		if not self._show_first or refresh:
-			query = "SELECT code FROM Project WHERE properties LIKE '%show_first_in_projectmenu%' AND retired!=1"
-			self.__class__._show_first = [x['code'] for x in db.execute_query(query)]
-			if 'dev' in __file__:
-				self.__class__._show_first.extend(self._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
-		return self._show_first
-
-	def count(self, entity_type, refresh=False):
-		if entity_type=='User':
-			return self._count_users()
-		query = '''
-		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
-		   LEFT JOIN %s AS e ON e.project_id = prj.id
-		   WHERE e.status != 'omt'
-		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format('Project')
-		key = 'count_' + entity_type.lower()
-		if key not in self.__dict__ or refresh:
-			result = db.execute_query(query % entity_type.lower(),
-			                        query_name = 'q::ProjectCache.count')
-			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
-		return self.__dict__[key]
-
-	def count_users(self, refresh=False):
-		qshot.RAISE_HELL('deprecated: ProjectCache.count_users')
-		if not self._count_users:
-			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
-			                             'FROM `x_project_user` GROUP BY Project_id'),
-			                            query_name = 'q::ProjectCache.count_users')
-			self._count_users = dict((e['id'], e['entity_count']) for e in result)
-		return self._count_users
-
-
-
-class ProjectCache2(object):
 	"""New cleaned up version of ProjectCache with several improvements:
 
 	* Fetches data for ALL projects EVER
@@ -610,10 +336,10 @@ class ProjectCache2(object):
 	_all = []
 	_by_code = {}
 	_by_id = {}
-	_by_fm = {}
 	_by_projectdir = {}
 	_by_pathunc = {}
 	active_projects = []
+	_active_projects_with_tasks = {}
 
 	def __init__(self):
 		if not self._all:
@@ -625,14 +351,13 @@ class ProjectCache2(object):
 		del cls.active_projects[:]
 		cls._by_code.clear()
 		cls._by_id.clear()
-		cls._by_fm.clear()
 		cls._by_projectdir.clear()
 		cls._by_pathunc.clear()
 	_clear_projectcache = clear
 
 	@classmethod
 	def _fetch(cls):
-		from .find import _fnd
+		from ._all import _fnd
 		tm = time.time()
 		projects = _fnd(
 			'Project', add_custom_columns=False, map_entity=True,
@@ -645,7 +370,6 @@ class ProjectCache2(object):
 		cls._all = projects
 		cls._by_code = {pr.code: pr for pr in projects}
 		cls._by_id = {pr.id: pr for pr in projects}
-		cls._by_fm = {pr.fm: pr for pr in projects if pr.fm}
 		cls._by_projectdir = {
 			qtp._normpath(pr.path_root): pr
 			for pr in projects if pr.path_root
@@ -662,49 +386,71 @@ class ProjectCache2(object):
 				and pr.qshot
 			)]
 
-		print('ProjectCache2: fetched {} projects in {:.2f} seconds'
-			  .format(len(cls._all), time.time()-tm))
+		logfunc = loggers.chooseLevel(LOG, time.time()-tm, 0.2)
+		logfunc(
+			'ProjectCache: fetched {} projects in {:.2f} seconds'
+			.format(len(cls._all), time.time()-tm)
+		)
 
 	_memo = object()
+
+	@classmethod
+	def _do_return(cls, column, value, default=_memo):
+		if (
+			(column=='code' and value not in cls._by_code)
+			or (column=='id' and value not in cls._by_id)
+			):
+			# Refetch, in case project has just been created
+			# FixMe: Fetch only missing project.
+			#        Improve cache update when creating actual projects
+			cls._fetch()
+
+		if column=='code':
+			result = cls._by_code.get(value)
+		else:
+			result = cls._by_id.get(value)
+		if result:
+			return result
+		elif default is not cls._memo:
+			return default
+		else:
+			raise qshot.exc.NothingFoundError(
+				"Could not find any project with %s %s"
+				% (column, ("'%s'" % value) if column=='code' else value)
+			)
+
 	@classmethod
 	def get(cls, arg, default=_memo):
-		# type: (int | str, memo)
+		# type: (int | str, memo) -> CachedProject
 		"""Get a single project using its id or code as argument"""
 		# ToDo: Avoid hammering db with requests for deleted projects that still
 		# have orphaned project-less children here and there
 		if not cls._all:
 			cls._fetch()
 
-		if isinstance(arg, dict):
-			arg = arg['id']
+		if arg.__class__.__name__ in ('ProjectEntity', 'Project'):
+			# return cached entity or the original object here?
+			# I guess user expects a cached project here, so...
+			return cls._by_id[arg.id]
 
-		if isinstance(arg, (int, long)):
-			if arg not in cls._by_id:
-				# Refetch, in case project has just been created
-				# FixMe: Fetch only missing project. Improve cache update when creating actual projects
-				cls._fetch()
-			if arg in cls._by_id:
-				return cls._by_id[arg]
-			elif default is not cls._memo:
-				return default
-			else:
-				raise qshot.exc.NothingFoundError('No project with id %s' % arg)
-
-		elif not isinstance(arg, basestring):
+		elif not isinstance(arg, (basestring, int, long)):
 			try:
-				if arg not in cls._by_id:
-					cls._fetch()
-				return cls._by_id[arg['id']]
+				arg = arg['id']
 			except:
-				raise TypeError('Expected int or str, got %s' % type(arg))
+				raise TypeError('Expected str, int or resolvable entity as project argument')
 
-		if arg in cls._by_code:
-			return cls._by_code[arg]
-		elif default is not cls._memo:
+		if isinstance(arg, basestring):
+			return cls._do_return('code', arg, default)
+
+		elif isinstance(arg, (int, long)):
+			return cls._do_return('id', arg, default)
+
+		# Nothing found...
+		if default is not cls._memo:
 			return default
 		else:
 			raise qshot.exc.NothingFoundError(
-				"Could not find any project  with code '%s'" % arg
+				"Could not find any project matching value '%s'" % arg
 			)
 
 	@classmethod
@@ -712,42 +458,102 @@ class ProjectCache2(object):
 		if not cls._all:
 			cls._fetch()
 		if isinstance(value, basestring):
-			return [pr for pr in cls._all
-					if (pr.get(key, default='') or '').lower()==value]
+			return [
+				pr for pr in cls._all
+				if (pr.get(key) or '').lower() == value
+			]
 		else:
-			return [pr for pr in cls._all
-					if pr.get(key, default=None)==value]
+			return [
+				pr for pr in cls._all if pr.get(key, default=None)==value
+			]
 
 	@classmethod
 	def all(cls):
-		if not cls._all: cls._fetch()
+		if not cls._all:
+			cls._fetch()
 		return cls._all
 
 	@classmethod
 	def by_code(cls):
-		if not cls._all: cls._fetch()
+		if not cls._all:
+			cls._fetch()
 		return cls._by_code
 
 	@classmethod
 	def by_id(cls):
-		if not cls._all: cls._fetch()
+		if not cls._all:
+			cls._fetch()
 		return cls._by_id
 
 	@classmethod
-	def by_fm(cls):
-		if not cls._all: cls._fetch()
-		return cls._by_fm
-
-	@classmethod
 	def by_projectdir(cls):
-		if not cls._all: cls._fetch()
+		if not cls._all:
+			cls._fetch()
 		return cls._by_projectdir
 
 	@classmethod
 	def by_pathunc(cls):
-		if not cls._all: cls._fetch()
+		if not cls._all:
+			cls._fetch()
 		return cls._by_pathunc
 
+	@classmethod
+	def get_active_projects_with_tasks(cls, refresh=False):
+		# used by qshot.entities.task.page.task_sidebar_load.restrict_to_active_projects()
+		if not cls._active_projects_with_tasks or refresh:
+			test_project_ids = (1509, 98, 943)  # pipepath, bbb, qs testproject
+			testprojects_clause = (
+				"OR Project.id IN :test_project_ids"
+				if qshot.DEBUGMODE
+				else "AND Project.code NOT IN :test_project_ids"
+			)
+
+			querystr = """
+			SELECT {columns}
+				FROM Project
+				INNER JOIN Task
+				ON Task.status NOT IN ('omt', 'fin')
+				AND Task.retired=0
+				AND Task.project_id=Project.id
+				AND (Project.status='active' {testprojects_clause})
+				GROUP BY Project.id
+				ORDER BY Project.name""".format(
+				columns=', '.join(cls._columns), testprojects_clause=testprojects_clause
+			)
+			cls._active_projects_with_tasks = sqh._sq_exe(
+				querystr,
+				params =  {'test_project_ids': test_project_ids}, # parametric not needed
+				inject_entity_type = 'Project',
+				query_name = 'sqh._QUERY_NAMES.active_projects_with_tasks'
+			)
+
+		for p in cls._active_projects_with_tasks:
+			if p['id'] not in cls._by_id:
+				qshot.RAISE_HELL('add new project to cache')
+				cls.projects[p['id']] = CachedProject(p)
+		return cls._active_projects_with_tasks
+"""
+	def count(self, entity_type, refresh=False):
+		qshot.RAISE_HELL('deprecated: ProjectCache.count()')
+		if entity_type=='User':
+			result = self._execute_query(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
+			                             'FROM `x_project_user` GROUP BY Project_id'),
+			                            query_name = 'q::ProjectCache.count_users')
+			self._count_users = dict((e['id'], e['entity_count']) for e in result)
+			return self._count_users
+		query = '''
+		SELECT  prj.id, COUNT(e.id) AS entity_count FROM {0} AS prj
+		   LEFT JOIN %s AS e ON e.project_id = prj.id
+		   WHERE e.status != 'omt'
+		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format('Project')
+		key = 'count_' + entity_type.lower()
+		if key not in self.__dict__ or refresh:
+			result = db.execute_query(query % entity_type.lower(),
+			                        query_name = 'q::ProjectCache.count')
+			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
+		return self.__dict__[key]
+"""
+ProjectCache2 = ProjectCache # bckwcmptblt
 
 class GigaCache(object):
 	_data = {}

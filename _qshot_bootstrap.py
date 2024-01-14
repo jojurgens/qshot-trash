@@ -645,12 +645,14 @@ def setup_logging(loglevel = 0,
 	log_stdout    = sysargv.get('log_stdout') or log_stdout
 	logwindow     = sysargv.get('logwindow') or logwindow
 
+	qshot_logger = loggers.getLogger('qshot')
+	qload_logger = loggers.getLogger('qload')
 
 	if loglevel:
 		if isinstance(loglevel, str):
 			loglevel = loglevel.upper()
-		loggers.getLogger('qshot').setLevel(loglevel)
-		loggers.getLogger('qload').setLevel(loglevel)
+		qshot_logger.setLevel(loglevel)
+		qload_logger.setLevel(loglevel)
 
 	if log_broadcast:
 		loggers.addSocketHandler(qshot_logger)
