@@ -79,7 +79,7 @@ class ExploreTab(tabs.PagePanel):
 			self.contextLabel.setStyleSheet(css)
 			self.contextLabel.setText('context: '+text)
 
-	def loadPanel(self, page_type, parentPageData, what, secretArg='strutsetryne'):
+	def loadPanel(self, page_type, parentPageData, what):
 		if what:
 			qshot.RAISE_HELL('I guess we DO need the what arg then')
 

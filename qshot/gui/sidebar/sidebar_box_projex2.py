@@ -322,7 +322,7 @@ class XTreeFilterWidget2(xtree.XTreeWidget2):
 			item.setData(0, Qt.DisplayRole, entry['name'])  # used for filtering text
 			#item.setData(1, Qt.EditRole, entry['name']+'-col_1')  # used for filtering text
 			if entry.get('icon'):
-				item.setIcon(0, entry['icon'])
+				item.setIcon(0, qicons.resolveQIcon(entry['icon']))
 
 	def load(self, values):
 		self.loadListFilterWidget(values)

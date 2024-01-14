@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(827, 895)
+		Form.resize(840, 833)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout(Form)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -429,15 +429,15 @@ class Ui_Form(object):
 		self.w_status.addItem(icon, _fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
@@ -453,7 +453,7 @@ class Ui_Form(object):
 		self.w_status.addItem(icon6, _fromUtf8(""))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot-master/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status.addItem(icon7, _fromUtf8(""))
 		self.horizontalLayout_10.addWidget(self.w_status)
 
@@ -509,6 +509,46 @@ class Ui_Form(object):
 		self.l_name_5.setObjectName(_fromUtf8("l_name_5"))
 		self.horizontalLayout_11.addWidget(self.l_name_5)
 		self.verticalLayout.addLayout(self.horizontalLayout_11)
+
+		self.horizontalLayout_22 = QtGui.QHBoxLayout()
+		self.horizontalLayout_22.setObjectName(_fromUtf8("horizontalLayout_22"))
+
+		self.l_technique_2 = QtGui.QLabel(self.groupBox_2)
+		self.l_technique_2.setMinimumSize(QtCore.QSize(75, 0))
+		self.l_technique_2.setMaximumSize(QtCore.QSize(75, 16777215))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.l_technique_2.setFont(font)
+		self.l_technique_2.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.l_technique_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_technique_2.setObjectName(_fromUtf8("l_technique_2"))
+		self.horizontalLayout_22.addWidget(self.l_technique_2)
+
+		self.w_ik_cost = QtGui.QSpinBox(self.groupBox_2)
+		self.w_ik_cost.setMinimumSize(QtCore.QSize(0, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.w_ik_cost.setFont(font)
+		self.w_ik_cost.setMaximum(666)
+		self.w_ik_cost.setProperty("value", 275)
+		self.w_ik_cost.setObjectName(_fromUtf8("w_ik_cost"))
+		self.horizontalLayout_22.addWidget(self.w_ik_cost)
+
+		self.l_name_6 = QtGui.QLabel(self.groupBox_2)
+		self.l_name_6.setMinimumSize(QtCore.QSize(25, 25))
+		self.l_name_6.setMaximumSize(QtCore.QSize(25, 25))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.l_name_6.setFont(font)
+		self.l_name_6.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.l_name_6.setText(_fromUtf8(""))
+		self.l_name_6.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.l_name_6.setObjectName(_fromUtf8("l_name_6"))
+		self.horizontalLayout_22.addWidget(self.l_name_6)
+		self.verticalLayout.addLayout(self.horizontalLayout_22)
 
 		self.horizontalLayout_20 = QtGui.QHBoxLayout()
 		self.horizontalLayout_20.setContentsMargins(-1, -1, 33, -1)
@@ -1004,10 +1044,10 @@ class Ui_Form(object):
 		self.w_year.setCurrentIndex(-1)
 		self.w_resolution.setCurrentIndex(-1)
 		self.w_fps.setCurrentIndex(-1)
-		self.w_has_server_folder.clicked.connect(self.l_path_root.setEnabled)
-		self.w_has_server_folder.clicked.connect(self.l_projectunc.setEnabled)
-		self.w_has_server_folder.clicked.connect(self.w_path_unc.setEnabled)
-		self.w_has_server_folder.clicked.connect(self.w_path_root.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_path_root.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_projectunc.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_unc.setEnabled)
+		QtCore.QObject.connect(self.w_has_server_folder, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_path_root.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 		Form.setTabOrder(self.w_name, self.w_code)
 		Form.setTabOrder(self.w_code, self.w_brand)
@@ -1073,6 +1113,7 @@ class Ui_Form(object):
 		self.w_status.setItemText(8, _translate("Form", "Test", None))
 		self.l_technique.setText(_translate("Form", "T&echnique", None))
 		self.w_technique.setProperty("populateCallable", _translate("Form", "qshot.config.projects.techniques", None))
+		self.l_technique_2.setText(_translate("Form", "Ik Cost", None))
 		self.positionLabel.setText(_translate("Form", "&Tags", None))
 		self.l_description.setText(_translate("Form", "D&escription", None))
 		self.thumbnailButton.setWhatsThis(_translate("Form", "responsiveLayout=True", None))

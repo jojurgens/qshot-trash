@@ -336,7 +336,16 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='',
 	import _qshot_bootstrap
 	splash_pix = None
 	if sys.platform=='darwin':
-		splash_pix = QtGui.QPixmap('/Users/hell/Library/Application Support/qvisten/qshot/shared/splashscreens/qshot_3.13.png')
+		if filename=='qclock':
+			splash_pix = QtGui.QPixmap(
+				'/Users/hell/Library/Application Support/qvisten/qshot/shared/'
+				'splashscreens/qclock.png'
+			)
+		else:
+			splash_pix = QtGui.QPixmap(
+				'/Users/hell/Library/Application Support/qvisten/qshot/shared/'
+				'splashscreens/qshot_3.13.png'
+			)
 	else:
 		if sys.platform == 'darwin':
 			splashdir = os.path.join(

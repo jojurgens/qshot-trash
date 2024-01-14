@@ -6,7 +6,7 @@ import time
 import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
-qc, qg = QtCore, QtGui
+from qshot.qt import QtCore as qc, QtGui as qg
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
 import qshot.qt.style as qtstyle
@@ -29,6 +29,13 @@ if qshot.core._timing.OPTIONS['tx_delegates-getColor']:
 	TIMING_COLOR = qshot.core._timing.MAIN_TIMING['tx_delegates-getColor']
 else:
 	TIMING_COLOR = False
+
+
+if qshot.TYPE_CHECKING:
+	from typing import Tuple, Any
+	from . import model, columns
+	from qshot.qt import QtCore as qc, QtGui as qg
+	from PySide2.QtWidgets import QStyleOptionViewItem
 
 class BaseDelegate(QtGui.QStyledItemDelegate):
 	'''
@@ -374,13 +381,13 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 
 	def paintText2019(self,
-					  painter, # type: qg.QPainter
-					  option, # type: qc.QStyleOptionViewItemV4
-					  index, # type: qc.QModelIndex
-					  colConfigX, # type: Column
-					  rowDataX, # type: dict
-					  cellDataX, # type: dict
-					  fontColor, # type: qg.QColor
+					  painter,     # type: qg.QPainter
+					  option,      # type: qc.QStyleOptionViewItemV4
+					  index,       # type: qc.QModelIndex
+					  colConfigX,  # type: columns.Column
+					  rowDataX,    # type: dict
+					  cellDataX,   # type: dict
+					  fontColor,   # type: qg.QColor
 					  marginLeft = 3,
 					  marginRight = 0,
 					  horizontalAlign = None,
@@ -435,7 +442,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.paintText'][1] += time.time()-tm
 
 	def paintBackground(self, painter, option, index, columnConfig, drawTopGridLine=False):
-		# type: (qg.QPainter, qc.QStyleOptionViewItemV4, qc.QModelIndex, Column, bool) -> None
+		# type: (qg.QPainter, QStyleOptionViewItem, qc.QModelIndex, columns.Column, bool) -> None
 		fontColor, backgroundColor = self.getColors2019(
 			painter, option, index, columnConfig
 		)
@@ -450,11 +457,19 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			TIMING['BaseDelegate.paintBackground'][1] += time.time()-tm
 
 
-	def getColors2019(self, painter, option, index, columnConfig,
-					  itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
-		# type: (qg.QPainter, qc.QStyleOptionViewItemV4, qc.QModelIndex, Column, bool, TreeItem, Column, dict, dict) -> None
-
-		'''Get background color and text color.
+	def getColors2019(
+		    self,
+		    painter,           # type: qg.QPainter
+		    option,            # type: QStyleOptionViewItem
+		    index,             # type: qc.QModelIndex
+		    columnConfig,      # type: columns.Column
+		    itemX = None,      # model.TreeItem | None
+		    colConfigX = None, # type: columns.Column | None
+		    rowDataX = None,   # type: dict | None
+		    cellDataX = None,  # type: dict | None
+		):
+		"""
+		Get background color and text color.
 
 		Returns the appropiate row colors for alternating, selected and hovered
 		rows automatically.
@@ -471,7 +486,14 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		   when setting colors on a cell by cell basis.
 
 		TODO: Callables, rules
-		'''
+		"""
+		# type: (...) -> Tuple[qg.QColor, qg.QBrush]
+
+		##  def getColors2019(
+		##     self, painter, option, index, columnConfig,
+		##     itemX=None, colConfigX=None, rowDataX=None, cellDataX=None
+		##  ):
+
 		if self.gridColors2016['colors_updated_by_gui']:
 			# Some kind of hack that works with the Color Editor.
 			# That is currently dead.

@@ -17,7 +17,7 @@ def purge(menu, action, versions, deadline=False, callback=None):
 
 	jobs = []
 	for v in versions:
-		release = 'dev' if v['step']=='animcache' else 'master'
+		release = 'master'
 		flags = [
 			r'S:\pipeline\qscripts\qpurge\qpurge-%s\qpurge' % release,
 			action,

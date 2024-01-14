@@ -5,7 +5,7 @@ class SlateAssetsTab(tabs.PagePanel):
 	def __init__(self, *args, **kwargs):
 		tabs.PagePanel.__init__(self, *args, **kwargs)
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		condition = {
 			'conditions': [['code', 'is', parentPageData[0]['assetnames'].split(',')]],
 			'operator': 'all'}
@@ -16,7 +16,7 @@ class SlateShotsTab(tabs.PagePanel):
 	def __init__(self, *args, **kwargs):
 		tabs.PagePanel.__init__(self, *args, **kwargs)
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		condition = {
 			'conditions': [['code', 'is', parentPageData[0]['shotnames'].split(',')]],
 			'operator': 'all'}
@@ -27,7 +27,7 @@ class SlateTakesTab(tabs.PagePanel):
 	def __init__(self, *args, **kwargs):
 		tabs.PagePanel.__init__(self, *args, **kwargs)
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		condition = {
 			'conditions': [
 				['slate_id', 'is', parentPageData[0]['id']]],

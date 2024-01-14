@@ -35,9 +35,9 @@ def find_user(name):
         data['thumbnail'] = {}
 
     for k in (
-        'ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired',
-        'created_by_id', 'updated_by_id'
-        ):
+	    'ID', '_HASH', '_read_notes', 'aliases', 'employee_id', 'retired', 
+	    'created_by_id', 'updated_by_id'
+	    ):
         data.pop(k, None)
     return util.prepare_results(data)
 

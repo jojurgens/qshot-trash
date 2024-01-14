@@ -1,13 +1,10 @@
 from __future__ import print_function
-from  qshot.qsix import long, basestring
+from qshot.qsix import basestring, long, range2
 
 import qshot as qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as _qicons
 from qshot import loggers
-from qshot.qsix import basestring
-from qshot.qsix import long
-from qshot.qsix import range2
 
 LOG = loggers.getLogger(__file__)
 

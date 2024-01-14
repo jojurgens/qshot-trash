@@ -11,6 +11,7 @@ import qshot.config.tasks as config_tasks
 import qshot.gui.widgets as qswidgets
 from qshot.qt.widgets import checkBoxCombo
 from qshot.gui.widgets import statusCombo
+from qshot.gui.widgets import combo as combo3
 from  qshot.gui.sidebar import sidebar_comborow
 from qshot.config.tasks import step_status_config
 from qshot.qsix import basestring
@@ -411,7 +412,7 @@ class TaskFilterRow(QtGui.QWidget):
 		return combo
 
 	def _buildArtistCombo(self, step):
-		combo = qswidgets.EntityCombo3(self, key='id', displayKey='shortname')
+		combo = combo3.EntityCombo3(self, key='id', displayKey='shortname') # type: QtGui.QComboBox
 
 		combo.setDisabled(True)
 		combo.setMinimumWidth(70)

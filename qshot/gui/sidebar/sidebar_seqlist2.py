@@ -7,7 +7,6 @@ from qshot.qt.widgets.splitterButton import SplitterButton
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
-import qshot.config as CONFIG
 import qshot.lib.helpers as h
 from qshot import loggers
 import qshot.config.tasks as config_tasks

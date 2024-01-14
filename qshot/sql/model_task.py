@@ -114,7 +114,7 @@ class TaskGroupDefault(EntityBase, DeclarativeBase):
 	qshot_type          = _column('qshot_type',      sq.String(32))   # type: str # type: ignore
 	asset_type          = _column('asset_type',      sq.String(64))   # type: str # type: ignore
 	step                = _column('step',            sq.String(16))   # type: str # type: ignore
-	important           = _column('important',       sq.Boolean)      # type: bool # type: ignore
+	hidden              = _column('hidden',          sq.Boolean)      # type: bool # type: ignore
 	taskgroup_count     = _column('taskgroup_count', sq.Integer)      # type: int # type: ignore
 
 	taskgroups = [] # list[TaskGroup] # type hinting/auto completion helper hack:
@@ -516,6 +516,7 @@ class TaskWork(_b.EntityBase, DeclarativeBase,
 	groupname       = _column('groupname',       sq.String(128), no_events=True)    # Deprecate?
 	_metadata       = _column('_metadata',       sq.Text)                           # type: str
 	debug           = _column('debug',           sq.Text)                           # type: str
+	debug_status    = _column('debug_status',    sq.String(32))                     # type: str
 
 	# auto completion hacks - these will be created by setup_one_to_many()
 	# after this class has been declared:

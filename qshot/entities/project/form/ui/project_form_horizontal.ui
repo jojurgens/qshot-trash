@@ -543,6 +543,29 @@
                   <item row="2" column="1">
                    <widget class="FormComboBox" name="w_technique"/>
                   </item>
+                  <item row="3" column="0">
+                   <widget class="QLabel" name="ikCostLabel">
+                    <property name="minimumSize">
+                     <size>
+                      <width>68</width>
+                      <height>0</height>
+                     </size>
+                    </property>
+                    <property name="text">
+                     <string>Ik Cost</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="3" column="1">
+                   <widget class="QSpinBox" name="w_ik_cost">
+                    <property name="maximum">
+                     <number>666</number>
+                    </property>
+                   </widget>
+                  </item>
                  </layout>
                 </item>
                </layout>
@@ -1149,16 +1172,6 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>FormLineEdit</class>
-   <extends>QLineEdit</extends>
-   <header>qshot.gui.form.form_widgets</header>
-  </customwidget>
-  <customwidget>
-   <class>FormComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.gui.form.form_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>ThumbnailButton</class>
    <extends>QPushButton</extends>
    <header>qshot.gui.form.form_widgets</header>
@@ -1167,6 +1180,16 @@
    <class>DepartmentCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.entities.project.form.project_form_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>FormLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.gui.form.form_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>FormComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.gui.form.form_widgets</header>
   </customwidget>
  </customwidgets>
  <resources>

@@ -79,6 +79,24 @@ def find_or_create(
 
 	step      = step or task.step # type: str
 	user      = _base.resolve('User', user)  # type: User
+	"""
+	From qapi version:
+	try:
+		taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
+	except:
+		qshot.report_exception()
+		taskgroup = None
+
+	# If taskgroup not set on task (buggeti bug), simply set it to the provided TaskGroup
+	if taskgroup:
+		if not task.taskgroup_id:
+			task.taskgroup = taskgroup
+		elif task.taskgroup_id != taskgroup.id:
+			try:
+				raise qshot.exc.HandledError('Task/TaskGroup mismatch')
+			except:
+				qshot.report_exception()
+	"""	
 	taskgroup = _base.resolve('TaskGroup', taskgroup) # type: TaskGroup
 
 	if 1:
@@ -370,16 +388,16 @@ def copy_previous_day(user, target_date=None, max_previous_days=30):
 
 import datetime as dt
 import qshot.lib.helpers as h
-def copy_previous_week(user, week=None):
+def copy_previous_week(user, week=None, year=None):
 	from qshot.apps.qclock.api.taskworks import get_taskworks
 	if week:
 		last_week = week - 1
-		date = h.days_in_week(2023, week)[0]
+		date = h.days_in_week(year, week)[0]
 	else:
 		date = dt.datetime.now()
 		last_week = date.isocalendar()[1] - 1
 
-	last_week_work = get_taskworks(user, last_week)
+	last_week_work = get_taskworks(user, last_week, year)
 	result = {'ended': [], 'new': [], 'exist': []}
 
 	for entry in last_week_work:

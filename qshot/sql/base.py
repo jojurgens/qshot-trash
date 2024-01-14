@@ -48,22 +48,20 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
-	"""
-	Qshot model classes need to inherit Base or EntityBase first, then
-	DeclarativeBase. Base does not include standard Qshot columns - id, code,
-	created_by, retired, etc, so it will work with any table. Base is the
-	default for all standard Qshot tables.
-	"""
 	__tablename__ = ''
 
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_session = None
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
+	#                     # pretty sure we no longer need this
 
 	if qshot.DEV2022:
 		def __new__(cls, *args, **kwargs):
 			if kwargs.get('id'):
+				if kwargs['id'] == -666:
+					# Invalid id value. used by unittests
+					return object.__new__(cls)
 				return cls.find_one(cls.id==kwargs['id'])
 			else:
 				return object.__new__(cls)

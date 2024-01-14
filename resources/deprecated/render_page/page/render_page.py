@@ -154,9 +154,7 @@ class Page(entity_page.EntityPage):
 class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	_widget_namex = 'RenderTab'
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':
-			qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		if qshot.DEV:
 			# deprecating this
 			self.content._currentEntitiesHack = parentPageData

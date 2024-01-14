@@ -206,8 +206,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		qshot.RAISE_HELL('PagePanel.buildPanel')
 		return self.buildPanel()
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+	def loadPanel(self, parentPageData):
 		# VERSION TAB REFACTOR THIS, MAN!
 		# todo: Version.link_type/link_id
 		data = parentPageData

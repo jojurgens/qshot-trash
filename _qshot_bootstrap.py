@@ -6,7 +6,7 @@ _LOG = logging.getLogger('qshot.bootstrap')
 
 __version__ = '3.14.1-beta1'
 
-if 'dev' in __file__.lower() and sys.executable!='python':
+if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
 	wing()
 
@@ -15,7 +15,7 @@ def __THIS_RUNS_WHEN_SCRIPT_IS_IMPORTED():
 	# This function is called at the end of this file when it is imported
 	global __started__, _STARTED
 	set_sys_path()
-	if 'python' in sys.executable or ('dev' in __file__.lower() and sys.executable!='python'):
+	if 'python' in sys.executable:
 		sys.path = VerboseSysPath(sys.path)
 	_evil_yaml_hack()
 	setup_logging()
@@ -71,8 +71,8 @@ SESSION_NAME = '%s_%s_%s' % (
 HOSTNAME   = socket.gethostname().lower()
 MAC        = sys.platform=='darwin'
 LINUX      = sys.platform=='linux'
-FAKE_MAC   = MAC or 'mac' in __file__ or ' -mac ' in sys.argv
-FAKE_LINUX = LINUX or ' -linux ' in sys.argv
+FAKE_MAC   = MAC or 'mac' in __file__ or '-mac' in sys.argv
+FAKE_LINUX = LINUX or '-linux' in sys.argv
 
 # ======================================================================================
 
@@ -231,7 +231,6 @@ def global_argparse(groups='all', name='', experimental=True):
 		parser.add_argument('-project', type = str.lower) # not in use yet
 		parser.add_argument('-page', type = str) # not in use yet
 		parser.add_argument('-entity', type = str) # not in use yet
-		parser.add_argument('-qclock_year', type = int, help=_argparse.SUPPRESS, default=2023) # not in use yet
 
 		gr = parser.add_argument_group('QShot Gui')
 		gr.add_argument('-style',
@@ -646,11 +645,12 @@ def setup_logging(loglevel = 0,
 	log_stdout    = sysargv.get('log_stdout') or log_stdout
 	logwindow     = sysargv.get('logwindow') or logwindow
 
-	qshot_logger = loggers.getLogger('qshot')
-	qload_logger = loggers.getLogger('qload')
+
 	if loglevel:
-		qshot_logger.setLevel(loglevel.upper())
-		qload_logger.setLevel(loglevel.upper())
+		if isinstance(loglevel, str):
+			loglevel = loglevel.upper()
+		loggers.getLogger('qshot').setLevel(loglevel)
+		loggers.getLogger('qload').setLevel(loglevel)
 
 	if log_broadcast:
 		loggers.addSocketHandler(qshot_logger)

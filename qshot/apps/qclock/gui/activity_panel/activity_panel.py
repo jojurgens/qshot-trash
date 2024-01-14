@@ -9,9 +9,11 @@ import qshot
 from qshot import loggers
 
 try:
+	from ... import config
 	from ...config import constants as const
 except ValueError:
 	# This error usually occurs when running app directly, rather than from QClock
+	from qshot.apps.qclock import config # type: ignore
 	from qshot.apps.qclock.config import constants as const # type: ignore
 
 
@@ -78,12 +80,17 @@ class ActivityApp(app_core.App):
 						clear_tasks = False
 						):
 		"""Update or refetch data for an existing context. """
-		self._log.debug('[tg app] App refreshing context...')
+		if activities:
+			qshot.RAISE_HELL('activities')
+		if projects and not isinstance(projects[0], ActivityPanelProject):
+			qshot.RAISE_HELL('TypeError projects > %s' % type(project[0]))
+		if activities and not isinstance(activities[0], ActivityPanelTaskGroup):
+			qshot.RAISE_HELL('TypeError projects > %s' % type(project[0]))
+
+		self._log.nag('[tg app] App refreshing context...')
 		self._previous_context = self.context
 		curr_ctx = self.context.copy()
 		force_clear_tasks = False
-		if activities:
-			qshot.RAISE_HELL('aciviyeis')
 
 		if refresh_projects:
 			self._log.debug('[tg app] Context: Refresh projects')
@@ -126,7 +133,7 @@ class ActivityApp(app_core.App):
 			# we're on the `char:model `activity and the `bobby_model` task is
 			# selected, when we then jump to `char:rig`, the corresponding `bobby_rig`
 			# task is selected if available
-			self._log.debug('[tg app] Context: Refresh tasks')
+			self._log.nag('[tg app] Context: Refresh tasks')
 			curr_ctx.tasks = []
 			project  = active_project  or curr_ctx.active_project
 			activity = active_activity or curr_ctx.active_activity
@@ -134,7 +141,7 @@ class ActivityApp(app_core.App):
 				tasks = api.taskgroups.get_tasks(project, activity)
 			else:
 				tasks = []
-			self._log.debug('[tg app] Context: Fetched %i tasks' % len(tasks))
+			self._log.nag('[tg app] Context: Fetched %i tasks' % len(tasks))
 
 		args = {}
 		data = (
@@ -181,7 +188,17 @@ class ActivityApp(app_core.App):
 		if 'called_from' in args:
 			msg += ' from %s' % args.pop('called_from')
 
-		if what==const.ITEM_CLICKED:
+
+		if what==const.REQUEST_AMMEFRI:
+			self.refresh_context(
+			    active_project = config.TIME_OFF_PROJECT_ID,
+			    refresh_activities = True,
+			    clear_tasks = True,
+			    refresh_tasks = True,
+			)
+			self.push_context()
+
+		elif what==const.ITEM_CLICKED:
 			self._log.info(msg)
 			#self._log.debug( + ' - call refresh_context() to refresh %s' % args['what'])
 			if args['what'] == 'projects':

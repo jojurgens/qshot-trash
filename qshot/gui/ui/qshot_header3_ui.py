@@ -187,6 +187,224 @@ class Ui_MainWindow(object):
 		self.buttonGroup.addButton(self.pageLink_MyTasks)
 		self.horizontalLayout_2.addWidget(self.pageLink_MyTasks)
 
+		self.pageLink_Hours = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.pageLink_Hours.setMinimumSize(QtCore.QSize(56, 0))
+		self.pageLink_Hours.setMaximumSize(QtCore.QSize(56, 24))
+
+		palette = QtGui.QPalette()
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Midlight, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Mid, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.BrightText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Shadow, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 127))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.AlternateBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Midlight, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Mid, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.BrightText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Shadow, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 127))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.AlternateBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Midlight, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Mid, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.BrightText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Shadow, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.AlternateBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipBase, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
+		self.pageLink_Hours.setPalette(palette)
+
+		font = QtGui.QFont()
+		font.setPointSize(12)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Hours.setFont(font)
+		self.pageLink_Hours.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Hours.setAutoFillBackground(False)
+		self.pageLink_Hours.setStyleSheet(_fromUtf8("QPushButton{\n"
+"	color:rgb(74,74,74);\n"
+"	background-color: transparent;\n"
+"}\n"
+"QPushButton:hover{\n"
+"	color:orange;\n"
+"	background-color: transparent;\n"
+"}\n"
+"QPushButton:checked{\n"
+"    color:rgb(1,1,1);\n"
+"	background-color: transparent;\n"
+"}\n"
+"QPushButton:focus:pressed {\n"
+"	 color:orange;\n"
+"	background-color: transparent;\n"
+"}\n"
+""))
+		self.pageLink_Hours.setCheckable(True)
+		self.pageLink_Hours.setChecked(False)
+		self.pageLink_Hours.setFlat(True)
+		self.pageLink_Hours.setObjectName(_fromUtf8("pageLink_Hours"))
+		self.horizontalLayout_2.addWidget(self.pageLink_Hours)
+
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setSpacing(1)
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
@@ -1478,6 +1696,8 @@ class Ui_MainWindow(object):
 		self.adminButton.setText(_translate("MainWindow", "Admin", None))
 		self.pageLink_MyTasks.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_MyTasks.setText(_translate("MainWindow", "Tasks", None))
+		self.pageLink_Hours.setWhatsThis(_translate("MainWindow", "top", None))
+		self.pageLink_Hours.setText(_translate("MainWindow", "Hours", None))
 		self.pageLink_Note.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Note.setText(_translate("MainWindow", "Notes", None))
 		self.noteCountLabel.setText(_translate("MainWindow", "1", None))

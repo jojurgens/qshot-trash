@@ -43,33 +43,32 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			icon = qicons.icons.command_prompt_16
 		)
 		self.makeAction(
-			"qshot update",
+			"Qshot Update",
 			lambda x: actions.ssh(
 				self._codes(), r'C:\qvisten_pipeline\qshot\qshot.bat update'
 				),
 			icon = qicons.icons.command_prompt_16
 		)
+		self.addSeparator()
 		self.makeAction(
-			"save_hostinfo",
-			lambda x: actions.ssh(
-				self._codes(), r'C:\qvisten_pipeline\qshot\qshot.bat update'
-				),
+			"Save Hostinfo",
+			lambda x: actions.ssh(self._codes(), 'qshot save_hostinfo'),
 			icon = qicons.icons.command_prompt_16
 		)
 		self.makeAction(
-			"git cleanup",
+			"Get GPU",
+			lambda x: actions.get_gpu(self._codes(), self.parentPage.widget),
+			icon = qicons.icons.command_prompt_16
+		)
+		self.addSeparator()
+		self.makeAction(
+			"Git Cleanup",
 			lambda x: actions.ssh(self._codes(), r'qshot save_hostinfo'),
 			icon = qicons.icons.command_prompt_16
 		)
-
 		self.makeAction(
-			"git log",
+			"Git Log",
 			lambda x: actions.ssh(self._codes(), 'git log'),
-			icon = qicons.icons.command_prompt_16
-		)
-		self.makeAction(
-			"git pull",
-			lambda x: actions.ssh(self._codes(), 'git pull'),
 			icon = qicons.icons.command_prompt_16
 		)
 		self.addSeparator()
@@ -77,6 +76,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			'Open in Explorer',
 			lambda x: actions.explorer(self._codes(), self),
 			qshot.icons2.folder_open
+		)
+		self.makeAction(
+			"Print Diskspace",
+			lambda x: actions.ssh(
+				self._codes(), r'"C:\qvisten_pipeline\qshot\qshot-master\scripts\computer\print_local_drives.py"'
+				),
+			icon = qicons.icons.command_prompt_16
 		)
 
 	def _codes(self):

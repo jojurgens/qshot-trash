@@ -1,37 +1,6 @@
-"""
-fps:
-    default:  24
-page:
-    default:  Shot
-playable_steps:  ['animatic', 'animatic1', 'animatic2', 'animatic3', 'layout', 'block', 'anim', 'sim', 'light', 'render', 'cleanup', 'denoise', 'vfx', 'comp', 'shoot', 'clean', 'slap']
-playable_steps_2:
-    knutsen:  ('layout', 'block', 'anim', 'sim', 'render', 'comp')
-status:
-    default:
-        Asset:  ['design', 'model', 'layout_ready', 'anim_ready', 'render_ready']
-        Movie:  ['missing', 'new', 'in_edit', 'omt']
-        Take:  ['rdy', 'ip', 'rej', 'apr', 'Shoot Done', 'Denoised', 'omt', 'hld']
-        Version:  ['ip', 'rev', 'rej', 'apr', 'fin', 'omt', 'purge', 'purged']
-    solan2:
-        Shot:  ['Xsheet', 'Editorial', 'Shooting', 'Shoot Done', 'Conformed', 'Converted', 'Argentina', 'Cleaned', 'Comp', 'fin', 'omt', 'hld']
-tasks:
-    default:
-        status:  ['wtg', 'hand', 'rdy', 'urg', 'ip', 'view', 'rev', 'apr', 'rej', 'tchk', 'tfix', 'wish', 'fin', 'smhld', 'hld', 'omt']
-        steps:
-            Asset:  ('design', 'model', 'look', 'shapes', 'rig')
-            Cut:  ('shoot', 'anim', 'light', 'render', 'comp', 'offline')
-            Sequence:  ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp')
-            Shot:  ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp')
-    big_buck_bunny:
-        steps:
-            Asset:  ('design', 'model', 'uv', 'shading', 'texture', 'rig', 'facerig', 'customrig', 'skin')
-            Shot:  ('setup', 'block', 'anim', 'light', 'vfx', 'comp')
-
-"""
 from __future__ import print_function
 
 from qshot.lib.dicts import sdict, odict
-##from qshot.qt import qtawesome
 _ = sdict
 from qshot.config.tasks import step_status_config_2017 as conf2017
 from qshot.config.tasks.projects import odd as conf_odd
@@ -123,16 +92,18 @@ STEP_STATUS_CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
-             Slate = ['new', 'wtg', 'rdy', 'hld', 'ip', 'tfix', 'tchk', 'apr', 'fin', 'omt', 'rej', 'purge'],
+             Asset        = ['design', 'model', 'look', 'rig', 'wtg', 'rdy', 'ip', 'omt', 'hld', 'fin'],
+             Sequence     = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin', 'hld', 'paused', 'omt', 'ign'],
+             Take         = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
+             Slate        = ['new', 'wtg', 'rdy', 'hld', 'ip', 'tfix', 'tchk', 'apr', 'fin', 'omt', 'rej', 'purge'],
              SmLightSetup = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
-             Note = ['unread', 'read', 'ip', 'rev', 'apr', 'apr', 'closed'],
-             Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
-                        'test', 'purge', 'purged', 'moved', 'deleted'],
-             Asset = ['design', 'model', 'look', 'rig', 'wtg', 'rdy', 'ip', 'omt', 'hld','fin'],
-             Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin', 'hld', 'paused', 'omt', 'ign'],
-             sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
+             Note         = ['unread', 'read', 'ip', 'rev', 'apr', 'apr', 'closed'],
+             Version      = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
+							 'test', 'purge', 'purged', 'moved', 'deleted'],
+             Movie        = ['missing', 'new', 'in_edit', 'omt'],
+             sm_crop      = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin'],
+             TaskWork     = ['rev', 'check', 'fix', 'move', 'ign', 'apr'],
+             Taskwork     = ['rev', 'check', 'fix', 'move', 'ign', 'apr'], # stupid capitalize bug somewhere
         ),
         solan2 = _(
             Shot = ['Xsheet', 'Editiorial', 'Shooting', 'Shoot Done', 'Conformed',
@@ -266,7 +237,6 @@ STATUS_CONFIG = [
     ['prw_apr',    'Preview Approved',     'qicons.shotgun.prw_apr'],
     ['urg',        'Urgent',              'qicons.qshot.urgent'],
     ['ip',         'In Progress',         'qicons.qshot.sg_ip'],
-    #['pause',      'Paused',              'qicons.shotgun.hld'],
     ['wait',       'Wait',                'qicons.shotgun.hld'],
     ['rsum',       'Resume',              'qicons.qshot.resume'],
     ['prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'],
@@ -281,6 +251,7 @@ STATUS_CONFIG = [
     ['apr',        'Approved',            'qicons.shotgun.apr'],
     ['rej',        'Rejected',            'qicons.shotgun.rej'],
     ['cmpt',       'Complete',            'qicons.shotgun.cmpt'],
+    ['tchk',       'TechCheck',           'qicons.qshot.techCheck'],
     ['tchk',       'TechCheck',           'qicons.qshot.techCheck'],
     ['tfix',       'TechFix',             'qicons.qshot.techFix'],
     ['wish',       'Wishlist',            'qicons.qshot.wish'],
@@ -336,13 +307,15 @@ STATUS_CONFIG = [
     ['unread',        'Unread',          'qicons.icons.star'], # note
     ['read',          'Read',            'qicons.gui.checkbox_12_grey'], # note
     ['closed',        'Closed',          'qicons.actions.lock'], # note
+
+	# TaskWork
+    ['check',       'Check',           'qicons.qshot.techCheck'],
+    ['fix',         'Fix',             'qicons.qshot.techFix'],
+    ['move',       'Move',             'qicons.shotgun.dlvr'],
+
 ]
-##for i, (code, name, icon) in enumerate(STATUS_CONFIG):
-##	STATUS_CONFIG[i][1] += ' (%s)' % code
 
 
-#23796 OMT OMIT
-#-------------------------------------------------------------------------------
 
 """
 Note: Step/status icons are kind of a mess: there are far too many ways to get them
@@ -354,7 +327,6 @@ Note: Step/status icons are kind of a mess: there are far too many ways to get t
 def get_step_icon(step):
 	"""There is a similarly named function in qshot.icons.getStepIcon()"""
 	import qshot.icons2 as qicons2
-##	from qshot.qt import qtawesome
 	icons = {
 	    'xsheet':   qicons2.qshot.xsheet,
 

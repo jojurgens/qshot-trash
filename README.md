@@ -1,12 +1,30 @@
 qshot
 =====
 
+## 3.13.15
+* Mega clean Create Activity panel, remove duplicate code, added 'Show HIdden' filter
+* Added 'hidden' column to TaskGroupDefault
+* Show warning when tb not set on project; added project.tb to TaskGroup
+* Moved Create Taskwork debug poopers to separate file
+* QClock: Improve "ferie_fravaer" project - sorting, explanatory help text, link button in toolbar to go straight to it
+* Computer: Added print local disk space command
+
+
 ## 3.13.4
+* Upgrade QApi's version of Qshot
+* Cleanup schema writer a little bit
+* Disable wheelEvent globally on QComboBox, QSpinBox etc
+* QClock: Bugfixes on change from 2023 to 2024 - use date, not week
 * Parametric queries
 * sql.execute_query() - Added query names, inject_entity_type to sqh execute_query()
 * Deleted old ProjectCache
 * 'qvisten_assets' fixes (fake project for showing all assets across projects)
 * Project webpage button
+* Use api query, not custom AssetInfo class, to get types and subtypes for combos in 
+  Asset grids. Updated refresh methods
+* Fixed query group_by
+* Added Project.ik_cost,
+
 
 ## 3.13.3
 * QClock: 
@@ -25,6 +43,8 @@ qshot
   - Cleaning & formatting
   - Button/menu for switching between different steps when showing output folder
   - Pass parent page all the way down
+
+
 
 ## 3.13.2
   * Switching to relay mail in QApi 

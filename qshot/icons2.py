@@ -10,19 +10,17 @@ from qshot.lib.qpath import Path # must use full path here, not `from qshot impo
 
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
+if _qshot.TYPE_CHECKING:
+	from qshot.qt import QtGui
+	from typing import Union
+
 class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}
 	__cached_images__ = {}
 
-	def getQIcon(self):
-		from qshot.qt.QtGui import QIcon
-		icon = QIcon()
-		icon.addPixmap(QPixmap(self), QIcon.Normal, QIcon.Off)
-		icon.path = self
-		return icon
-
 	def getQPixmap(self, invert=False):
+		# type: (Union[bool, str]) -> QtGui.QPixmap
 		if invert=='maybe' and qshot._GUI_STYLE=='light':
 			invert = True
 		if invert:
@@ -31,31 +29,31 @@ class Icon(Path):
 				from qshot.qt.QtGui import QImage, QPixmap
 				img = QImage(self)
 				img.invertPixels() # QtGui.QImage.InvertRgb
-				self.__cached_pixmaps__[key]\
-				    = QPixmap.fromImage(img)
+				self.__cached_pixmaps__[key] = QPixmap.fromImage(img)
 			return self.__cached_pixmaps__[key]
 
 		if self not in self.__cached_pixmaps__:
 			from qshot.qt.QtGui import QPixmap
 			pixmap = QPixmap(self)
-			pixmap.path = self
 			self.__cached_pixmaps__[self] = pixmap
 		return self.__cached_pixmaps__[self]
 
 	def getQImage(self):
+		# type: () -> QtGui.QImage
 		if self not in self.__cached_images__:
 			from qshot.qt.QtGui import QImage
 			image = QImage(self)
-			image.path = self
 			self.__cached_images__[self] = image
 		return self.__cached_images__[self]
 
-	def getQIcon(self, disabled=None):
+	def getQIcon(self, disabled=''):
+		# type: (str) -> QtGui.QIcon
 		if self not in self.__cached_icons__:
-			from qshot.qt.QtGui import QImage, QIcon
+			from qshot.qt.QtGui import QIcon
 			icon = QIcon()
 			icon.addPixmap(self.getQPixmap(), QIcon.Normal, QIcon.Off)
 			if disabled:
+				#_qshot.RAISE_HELL('Checking if disabled icons works as supposed')
 				ico =  self.__class__(disabled).getQPixmap()
 				icon.addPixmap(ico, QIcon.Disabled, QIcon.Off)
 			self.__cached_icons__[self] = icon
@@ -106,9 +104,9 @@ ICONS = Icon(_ROOT)
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')
 fileicons         = _Icons(ICONS + 'fileicons/')
-filetypes.folder  = ICONS + 'fileicons/folder.gif'
-filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
-filetypes.tree    = ICONS + 'fileicons/tree.png'
+filetypes.folder  = ICONS + 'fileicons/folder.gif'      # type: ignore
+filetypes.folders = _Icons(ICONS + 'fileicons/folders/')# type: ignore
+filetypes.tree    = ICONS + 'fileicons/tree.png'        # type: ignore
 folders           = _Icons(ICONS + 'fileicons/folders/')
 
 
@@ -263,7 +261,7 @@ def get_qvisten_icon():
 
 class ProjectTypeIcons(_Icons):
 	__shared_state__ = {}
-	_icon_path = _ROOT + '/qshot/project/project_type'
+	_icon_path = _ROOT + '/qshot/project/project_type' # type: Icon
 
 	def __init__(self):
 		if not self.__dict__:
@@ -420,9 +418,9 @@ def getStepIcon(step, html=False):
 		step_icon = ''
 	else:
 		if html:
-			step = STEPS3['Shot'].get(step)
+			step = STEPS3.get('Shot').get(step)
 			if not step:
-				step = STEPS3['Asset'].get(step)
+				step = STEPS3.get('Asset').get(step)
 			if step:
 				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
 			else:
@@ -465,6 +463,8 @@ def iconFromString(text):
 	Resolve a string containing a valid import path to an icon - for example
 	`qicons.filetypes.mov` or `filetypes.mov`, and return the corresponding
 	`Icon` object. Returns a grey default icon if no match found."""
+	if '/' in text:
+		return Icon(text)
 	x = text.split('.')
 	if x[0]=='qicons':
 		x.pop(0)
@@ -476,6 +476,28 @@ def iconFromString(text):
 		if i > 10:
 			return Icon(ICONS + 'gui/grey_16.png')
 	return y
+
+
+def resolveQIcon(icon):
+	# type: (Union[Icon, QtGui.QIcon, QtGui.QPixmap, QtGui.QImage, str]) -> QtGui.QIcon | None
+	if not icon:
+		return icon
+	from qshot.qt import QtGui
+	if isinstance(icon, QtGui.QIcon):
+		return icon
+	elif isinstance(icon, QtGui.QPixmap):
+		qicon = QtGui.QIcon()
+		qicon.addPixmap(icon, QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		return qicon
+	elif isinstance(icon, QtGui.QImage):
+		return QtGui.QIcon(QtGui.QPixmap(icon))
+	elif isinstance(icon, str):
+		return iconFromString(icon).getQIcon()
+	elif isinstance(icon, Icon):
+		return icon.getQIcon()
+	else:
+		raise TypeError('Unknown icon type: %s' % type(icon))
+
 
 _ALL_ICONS = {}
 _RANDOM_ICONS = []
@@ -499,7 +521,7 @@ def randomIcon():
 _STUPID_ICONS = []
 def _stupidIcon():
 	global _STUPID_ICONS
-	stupid = _ROOT + '/icons/stupid'
+	stupid = Icon(_ROOT + '/icons/stupid')
 	if stupid.exists():
 		if not _STUPID_ICONS:
 			_STUPID_ICONS = [Icon(f) for f in stupid.files('*png')]
@@ -510,3 +532,5 @@ def _stupidIcon():
 
 if __name__=='__main__':
 	_stupidIcon()
+	app_vlc.getQPixmap(invert=True)
+

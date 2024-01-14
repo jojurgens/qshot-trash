@@ -13,7 +13,7 @@ _LOG = loggers.getLogger(__name__)
 class DataTreeWidget(QtGui.QWidget):
 	_taskgroups = {}
 
-	def loadPanel(self, parentPageData, secretArg):
+	def loadPanel(self, parentPageData):
 		data = parentPageData[0].copy()
 		data['task'] = u'{id}: {code} (projectname)'.format(**data['task'])
 		if data['asset.code']:

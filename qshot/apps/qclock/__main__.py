@@ -7,10 +7,12 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 
 def _showSplashScreen():
-	from _init_qt import show_qshot_splashscreen as blarggh
-	_qapp, _SPLASHSCREEN = blarggh('qclock.jpg',
-								   applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
-								   max_dimensions = [500, 600])
+	from _init_qt import show_qshot_splashscreen
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(
+		'qclock.jpg' if os.name=='nt' else 'qclock.png',
+		applyStyle = None, #_qshot_bootstrap.GUI_STYLE,
+		max_dimensions = [500, 600]
+	)
 	if sys.platform=='darwin':
 		import qshot.icons2 as qicons
 		_qapp.setWindowIcon(qicons.launcher.clock.QIcon)

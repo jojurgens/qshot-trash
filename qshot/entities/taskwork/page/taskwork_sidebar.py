@@ -5,11 +5,12 @@ from qshot.api import Keywords as op
 import qshot.config.tasks as config_tasks
 import qshot.qt.qtwidgets2 as qtw
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_datebox2 as sidebar_datebox2
-import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
-import qshot.apps.qproject.gui.pages.taskgroup.taskgroup_sidebar as taskgroup_sidebar
+#if qshot.DEBUGMODE: # not ready for this yet...
+#	from qshot.gui.sidebar.sidebar_box_projex2 import XTreeFilterBox2 as XTreeFilterBox
+from qshot.gui.sidebar.sidebar_box_projex import XTreeFilterBox
 import qshot.entities.taskwork.page.taskwork_sidebar_boxes as boxes
+import qshot.gui.widgets.statusWidgets as status_widgets
+import qshot.apps.qclock.config as clockconfig
 
 
 class SideBar(sidebar.SideBar):
@@ -23,45 +24,68 @@ class SideBar(sidebar.SideBar):
 		bx18['date'] = {
 		    'boxClass': boxes.TaskWorkDateBox,
 		    'boxTitle': 'Date',
-		    'what': 'date'
+		    'what': 'date',
+			'hello': 'ergt32g'
 		}
-		bx18['user_id'] = {
-		    'boxClass': boxes.UserBox,
-		    'boxTitle': 'Users',
-		    'boxSuper': 'ListFilterBox',
-			'height': 200
-		}
+
+		if not self.config_page.get('hoursPage'):
+			# Onlys howing user filter box when on the Admin page.
+			# Normal users don't have this option
+			bx18['user_id'] = {
+				'boxClass': boxes.UserBox,
+				'boxTitle': 'Users',
+				'boxSuper': 'ListFilterBox',
+				'height': 175,
+				'hello': 'fqw3ry3245'
+			}
 
 		bx18['projectname'] = {
 		    'boxClass': boxes.ProjectBox,
 		    'boxTitle': 'Project',
 		    'boxSuper': 'ListFilterBox',
-			'height': 200
+			'height': 175,
+			'hello': '2y534'
 		}
+
+		if clockconfig.QCLOCK_DEV:
+			bx18[qshot.constants.sbv_status] = {
+				'boxClass': status_widgets.StatusFilterBox,
+				'maximumHeight': 220,
+				'boxSuper': 'ListFilterBox',
+				'entity_type': self.page_type,
+				'project': self.config_page.project,
+				'boxCollapse': True,
+				'hello': '2233w3jd02i'
+			}
 
 		bx18['taskgroup_name'] = {
 		    'boxClass': boxes.TaskgGroupBox,
 		    'boxTitle': 'Activities',
 		    'boxSuper': 'ListFilterBox',
-			'height': 250
+			'height': 250,
+			'boxCollapse': True,
+			'hello': '5sdfwsadfy'
 		}
 
 		bx18['step'] = {
-		    'boxClass': sidebar_box_projex.XTreeFilterBox,
+		    'boxClass': XTreeFilterBox,
 		    'boxTitle': 'Steps',
 			'dataGetter': lambda **xx: self._getSteps(),
 		    'boxSuper': 'ListFilterBox',
 			'boxCollapse': True,
-			'height': 150
+			'height': 150,
+			'hello': '352g4thy3'
 		}
+
 		if qshot.USERNAME=='jo.jurgens':
-			bx18['status'] = {
-				'boxClass': sidebar_box_projex.XTreeFilterBox,
+			bx18['debug_status'] = {
+				'boxClass': XTreeFilterBox,
 				'boxTitle': 'Fuckups',
 				'dataGetter': lambda **xx: self._getDebug(),
 				'boxSuper': 'ListFilterBox',
 				'boxCollapse': True,
-				'height': 150
+				'height': 150,
+				'hello': '3r2rgt34'
 			}
 		return bx18
 
@@ -70,12 +94,13 @@ class SideBar(sidebar.SideBar):
 		self.hideZero = QtGui.QCheckBox('Hide empty entries')
 		self.hideZero.setChecked(True)
 		self.hideZero.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(2, self.hideZero)
+		self.gui.mainLayout.insertWidget(0, self.hideZero)
 
 		self.noActivity = QtGui.QCheckBox('Missing Activity')
 		self.noActivity.setChecked(False)
 		self.noActivity.clicked.connect(lambda *x: self.sidebar_filters_changed.emit())
-		self.gui.mainLayout.insertWidget(3, self.noActivity)
+		self.gui.mainLayout.insertWidget(1, self.noActivity)
+		self.gui.mainLayout.insertWidget(2, QtGui.QLabel(''))
 
 		for box in self.gui.boxes.values():
 			if hasattr(box, '_populateXListFilterBox'):
@@ -99,54 +124,48 @@ class SideBar(sidebar.SideBar):
 		)
 		return sorted(set([x['status'] for x in poofers]))
 
-##	def _getTaskgroupNames(self):
-##		from qshot.sql.helpers import _sq_exe
-##		foo = _sq_exe(
-##			'SELECT taskgroup_name, taskwork_count, ended FROM TaskWork'
-##			' WHERE retired=0 AND taskgroup_name > ""'
-##			' GROUP BY taskgroup_name'
-##			' ORDER BY taskgroup_name'
-##		)
-##		groups = []
-##		for x in  foo:
-##			groups.append({
-##				'code':
-##			}
-##		return [x['taskgroup_name'] for x in foo]
-
-##	def _getProjects(self):
-##		projects = api.execute_query(
-##			'SELECT projectname FROM TaskWork'
-##			' WHERE retired=0'
-##		)
-##		return sorted(set([x['projectname'] for x in projects if x['projectname']]))
-
 	def getSidebarFilters(self, caller=''):
 		cond = super(SideBar, self).getSidebarFilters(caller)
+
+		def find_operator_level(cond):
+			# stiupid deeply nested conditions. needs to be cleaned up, bit now now
+			if isinstance(cond, list):
+				return {
+					'conditions': cond,
+					'operator': 'all'
+				}
+			if 'operator' in cond:
+				return cond
+			elif 'conditions' in cond:
+				return find_operator_level(cond['conditions'])
+			else:
+				return cond
+		cond = find_operator_level(cond)
+
+		# Seting user restictionbs on thsi query should be done upsdtaurs maybe,
+		# but this will have to do...
 		if not cond:
-			cond = {'conditions': {op.conditions: [], op.operator: op.all_ }} # stoopid
+			cond = {'conditions': [], 'operator': 'all'}
 
 		if self.hideZero.isChecked():
-			cond['conditions']['conditions'].append({
-				op.conditions: [
-					['hours', 'larger', 0],
-					['hours', 'is_not', None],
-				],
-				'operator': op.all_,
-			})
+			cond['conditions'].extend([
+				['hours', 'larger', 0],
+				['hours', 'is_not', None],
+			])
 
 		if self.noActivity.isChecked():
-			cond['conditions']['conditions'].append(
-				{op.conditions: [['taskgroup_id', 'is', None]], op.operator: op.all_}
+			cond['conditions'].append(
+				{'conditions': [['taskgroup_id', 'is', None]], 'operator': 'all'}
+			)
+
+		if self.config_page.get('hoursPage'):
+			cond['conditions'].append(
+				['user_id', 'is', qshot.LoggedInUser.id]
 			)
 		return cond
+
 	def applySidebarSettings(self, *args, **kwargs):
 		super(SideBar, self).applySidebarSettings(*args, **kwargs)
-		## Applying DateBox prefs on build is broken. Other perfs are applied on populate. Fix it here for now...
-		#from qshot.gui.sidebar.sidebar_datebox2 import DateBox2
-		#self.sideBarPrefs
-		#dateBox = self.boxes.date # type: DateBox2
-		#dateBox._appPrefsPassToBox
 
 	def setBoxDefaults(self, bx18):
 		return super(SideBar, self).setBoxDefaults(bx18)

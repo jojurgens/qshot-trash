@@ -270,7 +270,8 @@ class CoreApp(object):
 		or just prints the message text if running headless.
 		"""
 		if self._running_gui:
-			self.window.showPopup(text, timeout=timeout, parent=self.window.header)
+			parent = getattr(self.window, 'header', self.window)
+			self.window.showPopup(text, timeout=timeout, parent=parent)
 		else:
 			print(text)
 

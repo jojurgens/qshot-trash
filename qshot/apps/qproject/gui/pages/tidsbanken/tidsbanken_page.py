@@ -12,7 +12,7 @@ import qshot.apps.qproject.gui.pages.tidsbanken.tidsbanken_menu as menu
 class LinkedActivitiesTab(tabpanel.PagePanel):
 	_log = loggers.getLogger(__name__ + '.LinkedActivitiesTab')
 
-	def loadPanel(self, parentPageData, **secretArg):
+	def loadPanel(self, parentPageData):
 		ids = [x['id'] for x in parentPageData]
 		conditions = {
             'conditions': {
@@ -64,7 +64,7 @@ class TidsbankenPanel(PagePanel):
 	_log = loggers.getLogger(__name__+'.TaskWork_TidsBanken')
 	_csvData = None
 
-	def loadPanel(self, parentPageData, secretArg=''):
+	def loadPanel(self, parentPageData):
 		if not self._csvData:
 			from qshot.programs.tidsbanken.tidsbanken import hent_alle_forpulte_data
 			self.__class__._csvData = hent_alle_forpulte_data()

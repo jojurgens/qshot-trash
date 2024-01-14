@@ -43,7 +43,8 @@ PAGES = {
 		'Candidate',
 		'SmLightSetup',
 		'Skattefunn',
-		'TidsBanken'
+		'TidsBanken',
+		'Hours'
 		],
 	'autoSwitchProject': [
 		'Task',
@@ -51,6 +52,7 @@ PAGES = {
 		'ColumnSchema',
 		'Note',
 		'TaskWork',
+		'Hours'
 	],
 	'qproject': qproject.ENTITY_TYPES,
 	'Note': {},
@@ -241,13 +243,32 @@ class PageManager(QtGui.QWidget):
 			self.pages['Help'] = page
 			return page
 
+		if entity_type=='Hours':
+			from qshot.entities.taskwork.page.taskwork_page import Page
+
+			name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
+			page = Page(
+				parent     = self.gui.centralwidget,
+				APPX        = self.app18,
+				project     = project,
+				app_id      = self._app_id, # deprecating
+				config_page = {'hoursPage': True},
+				gridConfig  = {'hoursPage': True},
+				#subTab      = False,
+				#initialView = 'card',
+				#parentPage  = None,
+				objectName2018 = 'hoursPage'
+			)
+			self._allPages.append(page)
+			return page
+
 		pageModule = get_page_module(entity_type, project['code'], 'page')
 
 		if pageModule is None:
 			# Hmm.., Maybe user is trying to load some page that has been removed?
 			# Just fall back to showing default page
 			if qshot.DEBUGMODE:
-				# Put on of them breakpoints here
+				# Put one of them breakpoints here
 				get_page_module(entity_type, project['code'], 'page')
 
 			qshot.RAISE_HELL(
@@ -269,8 +290,6 @@ class PageManager(QtGui.QWidget):
 					 parentPage  = None,
 					 objectName2018 = name)
 		page = pageModule.Page(**args2)
-
-		key = (entity_type, project['code'])
 		self._allPages.append(page)
 
 		self._log.debug(

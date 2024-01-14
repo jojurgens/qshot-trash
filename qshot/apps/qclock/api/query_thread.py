@@ -79,17 +79,19 @@ class RequestThread(QThread):
 			tm = time.time()
 			try:
 				operation, params = self._requests[0]
+				if operation in (
+					'trigger-tidsbanken-sync', 'refresh_user_flexi_hours'
+					) and 'localhost' in API_URLS[0]:
+					if self.__class__._showedLOcalHOstWarning < 5:
+						LOG.warn('Tidsbanken stuff disabled while running QApi on localhost')
+					self.__class__._showedLOcalHOstWarning += 1
+					self._requests.pop(0)
+					return
+					
 				if operation=='trigger-tidsbanken-sync':
 					response = _api_request('qsync/trigger-tidsbanken-sync')
 					#qshot.report_message('trigger-tidsbanken-sync (thread)', payload_data=params)
 				elif operation=='refresh_user_flexi_hours':
-					if 'localhost' in API_URLS[0]:
-						if self.__class__._showedLOcalHOstWarning < 5:
-							LOG.warn('Tidsbanken stuff disabled while running QApi on localhost')
-						self.__class__._showedLOcalHOstWarning += 1
-						self._requests.pop(0)
-						return
-
 					LOG.debug(
 						"[rest thread] Make request: 'qclock/fleskesaldo'", {
 						"user_id": params['user_tb'],

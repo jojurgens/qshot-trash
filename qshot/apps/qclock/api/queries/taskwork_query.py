@@ -49,7 +49,8 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		taskworkFind = find('TaskWork', qshot_filters, query_name='fetch_raw_taskworks')
 		where = taskworkFind._queryset.format_query().split('WHERE ')[-1]
 		qshot_clauses = taskworkFind._queryset.format_query().split('WHERE')[-1]
-		## debug: qshot_clauses = qshot_clauses.replace("`TaskWork`.retired = false", "`TaskWork`.retired = false AND TaskWork.project_id!=1630")
+		## debug: qshot_clauses = qshot_clauses.replace("`TaskWork`.retired = false",
+		## "`TaskWork`.retired = false AND TaskWork.project_id!=qclock_config.TIME_OFF_PROJECT_ID")
 		querystr = (
 			u'{megaquery} WHERE {qshot_clauses}'
 			.format(
@@ -68,7 +69,8 @@ def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str |
 		if exclude_ammefri:
 			querystr = querystr.replace(
 				'AND User.id = :user_id',
-				'AND User.id = :user_id AND TaskWork.project_id != 1630'
+				('AND User.id = :user_id AND TaskWork.project_id != %i'
+				 % qclock_config.TIME_OFF_PROJECT_ID)
 			)
 
 	# If no connection is specified, get one from SqlAlchemy

@@ -1,13 +1,7 @@
 from qshot.qsix import basestring
-from qshot import odict, loggers, api
-import qshot.config.tasks as config_tasks
+from qshot import odict, loggers
 import qshot.gui.sidebar.sidebar as sidebar
-import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
-import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.gui.sidebar.sidebar_box_projex as sidebar_box_projex
-import qshot.gui.sidebar.sidebar_box_projex2 as sidebar_box_projex2
-import qshot.apps.qproject.gui.pages.position.position_sidebar as role_sidebar
 import qshot.sql.model as m
 import sqlalchemy as sqa
 

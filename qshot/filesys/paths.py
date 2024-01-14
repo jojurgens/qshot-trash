@@ -108,7 +108,8 @@ def default_assetfiles(
 			'projectdir': entity['project']['path_root'],
 			'ext': 'ma',
 			'template': entity['project']['path_template'],
-			'variant': 'default' # ?
+			'variant': 'default', # ?
+			'extra': ''
 		})
 		default_dirs  = qtemplates._get_value('default_assetdirs', **kwargs)
 		default_files = qtemplates._get_value('default_assetfiles', **kwargs)

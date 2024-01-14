@@ -6,6 +6,7 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
 import qshot
+import qshot
 
 sys.path.insert(0, '..') # py3 go to hell
 from tests import _setup_testdata
@@ -38,9 +39,10 @@ class test_Api_Resolve(unittest.TestCase):
 
 		assert prj1 is prj2 is prj2
 
-		assert_raises(qshot.exc.NothingFoundError, base.resolve_one, 'Asset', 'rabbitXXX')
+		assert_raises(qshot.exc.NothingFoundError, base.resolve_one, 'Asset', 'booger')
 		assert_raises(qshot.exc.FindOneError, base.resolve_one, 'Asset', 'rabbit')
-		base.resolve_one('Asset', 'rabbit', 'big_buck_bunny')
+		assert base.resolve_one('Asset', 'rabbit', 'big_buck_bunny') == rabbit
+		assert base.resolve_one('Asset', 'rabbit', 'some_movie') == rabbit2
 
 
 	def test_resolve_user(self):

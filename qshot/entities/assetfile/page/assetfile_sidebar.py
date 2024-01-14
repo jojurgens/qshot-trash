@@ -14,6 +14,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
+import qshot.gui.widgets.statusWidgets as status_widgets
 from qshot.qsix import basestring
 
 
@@ -102,13 +103,13 @@ class MainSideBar(sidebar.SideBar):
 		    'what': c.sb_date2,
 		    'APPX': self.app18
 		}
-		# STATUS
-		statuses = config_tasks.GALLERY_STATUSES.statuses()
-		statuses = [(st.name, st.icon) for st in statuses]
 
+		# STATUS
 		bx18[c.sbv_status] = {
-		    'boxClass': StatusBox,
-		    'values': statuses,
+		    'boxClass': status_widgets.StatusFilterBox,
+		    #'values': statuses,
+			'basjeBoogie': False,
+			'entity_type': 'Assetfile',
 		    'boxSuper': 'ListFilterBox'
 		}
 
@@ -152,36 +153,6 @@ class StepBox(sidebar_box2.ListFilterBox):
 
 class LayerBox(sidebar_box2.ListFilterBox):
 	_log = loggers.getLogger('qshot.gui.SIDEBAR.LayerBox(Assetfile)')
-
-
-class StatusBox(sidebar_box2.ListFilterBox):
-	_log = loggers.getLogger('qshot.gui.SIDEBAR.StatusBox(Assetfile)')
-
-	def buildBox(self):
-		super(StatusBox, self).buildBox()
-		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
-		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-		self.hidePurgedCheckbox.cbClicked.connect(
-		    lambda: self.signal_box_changed_2015.emit())
-
-	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		statuses = [config_tasks.STATUSES.get(x.text()).code \
-			        for x in self.listWidget.selectedItems()]
-		if statuses:
-			#23796 OMT OMIT
-			for i, st in enumerate(statuses):
-				if st == 'Omit':
-					statuses[i] = 'omt'
-			if statuses:
-				return ['status','is', statuses]
-			elif not statuses and hasattr(self, 'hidePurgedCheckbox')\
-			   and self.hidePurgedCheckbox.isChecked():
-				return ['status','is_not', ['purge','purged']]
-
-	def saveBoxSettings(self, caller=''): # version.Status
-		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-		super(StatusBox, self).saveBoxSettings(caller='StatusBox.saveBoxSettings',
-		                                       settings=settings)
 
 
 import qshot.entities.shot.page.shot_sidebox_shotdata as shotdatabox

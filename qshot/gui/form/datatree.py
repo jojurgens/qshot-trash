@@ -40,8 +40,7 @@ class DataTreeWidget(QtGui.QWidget):
 		_LOG.nag('_onTextChanged > listWidget.filterItems')
 		self.listWidget.filterItems(text, filterColumnsHack=[0])
 
-	def loadPanel(self, parentPageData, secretArg):
-		assert secretArg=='strutsetryne'
+	def loadPanel(self, parentPageData):
 		data = parentPageData[0].copy()
 		"""
 		if data['entity_type'] == 'TaskWork':

@@ -4,7 +4,7 @@ import os
 import datetime as dt
 import qshot
 import qshot.lib.helpers as h
-from qshot.qt import QtCore, QtGui, QtCore
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
@@ -128,7 +128,7 @@ class WeekSelector(QtGui.QWidget):
 			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekSelector')
 
 		self.app = qshot.connect_app(self) # type: QClock
-		self.app.subscribe(self, 'week')
+		self.app.subscribe(self, 'date')
 
 		with qtw2.HBoxLayout(self) as self.mainLayout:
 			self._setPrevious = qtw2.PushButton(
@@ -140,7 +140,8 @@ class WeekSelector(QtGui.QWidget):
 				clicked=lambda: self.stepWeek(1)
 			)
 			self._combo = WeekCombo(self)
-			self._combo.currentIndexChanged.connect(self.weekChanged)
+			self._combo.currentIndexChanged.connect(self.weekChangedCOCK)
+			self._combo.weekComboChanged.connect(self.weekChanged)
 		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.mainLayout.setSpacing(0)
 
@@ -149,52 +150,79 @@ class WeekSelector(QtGui.QWidget):
 
 	def propsChanged(self, props):
 		LOG.debug("propsChanged: '%s' (%s)" % (self.objectName(), self))
-		self._combo.setCurrentIndex(props['week']-1)
+##		for index in self._combo.
+##		self._combo.setCurrentIndex(props['_pushed']-1)
+		self._combo.selectWeekByStartDate(props['date'])
 
-	def weekChanged(self, index):
+	def weekChangedCOCK(self, num):
 		LOG.debug('weekChanged')
-		week = index+1
-		self.app.message_from_child(clockconfig.constants.WEEK_CHANGED, week=index+1)
+		#week = index+1
+		index = self._combo.model().index(num, 0)
+		dates = index.data(Qt.UserRole)
+##		self.app.message_from_child(clockconfig.constants.WEEK_CHANGED, week=index+1)
+##		self.app.message_from_child(
+##			clockconfig.constants.DATES_CHANGED, start=dates[0], end=dates[1]
+##		)
+
+	def weekChanged(self, dates):
+		self.app.message_from_child(
+			clockconfig.constants.DATES_CHANGED, start=dates[0], end=dates[1]
+		)
+
 
 class WeekCombo(qtw2.Combo):
+	weekComboChanged = QtCore.Signal(tuple)
+
 	def __init__(self, parent):
 		super(WeekCombo, self).__init__(parent)
-		if qshot.DEBUGMODE:
-			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekCombo')
+		self.date_to_index_map = {}  # Added to map date ranges to indices
+##		if qshot.DEBUGMODE:
+##			self.setToolTip('qshot.entities.qclock.page.qclock_toolbar.WeekCombo')
 		today = dt.date.today()
 		currentWeek = today.isocalendar()[1]
-
-		for i in range2(1, 53):
-			dates = h.days_in_week(clockconfig.YEAR, i)
-			text = '%i (%s - %s)' % (
-				i,
-				dates[0].strftime('%b %d'),
-				dates[1].strftime('%b %d'),
-			)
-			item = QtGui.QStandardItem(text)
-			self.model().appendRow(item)
-			if i==currentWeek+1 and clockconfig.YEAR==2023:
-				font = item.font()
-				font.setBold(True)
-				item.setFont(font)
-				item.setForeground(QtGui.QColor('yellow'))
-
-		# Start of next year
-		for i in range2(1, 5):
-			dates = h.days_in_week(clockconfig.YEAR+1, i)
-			text = '%i (%s - %s 2024)' % (
-				i,
-				dates[0].strftime('%b %d'),
-				dates[1].strftime('%b %d'),
-			)
-			item = QtGui.QStandardItem(text)
-			self.model().appendRow(item)
-
+		for year in (2023, 2024):
+			for week in range2(1, 53):
+				dates = h.days_in_week(year, week)
+				text = '%i (%s - %s, %s)' % (
+				    week,
+				    dates[0].strftime('%b %d'),
+				    dates[1].strftime('%b %d'),
+				    dates[1].strftime('%Y'),
+				)
+				item = QtGui.QStandardItem(text)
+				item.setData(dates, Qt.UserRole)
+				self.model().appendRow(item)
+				if week == currentWeek and dates[0].year == dt.date.today().year:
+					font = item.font()
+					font.setBold(True)
+					item.setFont(font)
+					item.setForeground(QtGui.QColor('yellow'))
 		self.view().setMinimumWidth(150)
+		self.currentIndexChanged.connect(self._currentIndexCHanged)
+
+	def selectWeekByStartDate(self, date):
+		"""Selects the week in the combo box that starts with the given date."""
+		if isinstance(date, dt.datetime):
+			date = date.date()
+		for i in range(self.model().rowCount()):
+			item = self.model().item(i)
+			week_dates = item.data(Qt.UserRole)
+			if date >= week_dates[0] and date <= week_dates[1]:
+				print(i, week_dates[0] <= week_dates[1], week_dates)
+				self.setCurrentIndex(i)
+				break
 
 	def stepWeek(self, direction):
 		idx = self.currentIndex()
 		self.setCurrentIndex(idx + direction)
+##		dates = self.currentData()
+##		self.selectWeekByStartDate(dates[0])
+##		self.setCurrentIndex(idx + direction)
+
+	def _currentIndexCHanged(self, num):
+		item = self.model().item(num)
+		self.weekComboChanged.emit(item.data(Qt.UserRole))
+
 
 	"""
 	if clockconfig.SUBSCRIBE:

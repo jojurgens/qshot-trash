@@ -10,6 +10,7 @@ from qshot import loggers
 from qshot import icons2 as qicons
 from qshot.sql.helpers import execute_query
 from . import queries
+from .. import config
 
 try:
 	from ..datatypes import (
@@ -42,7 +43,7 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 	"""Get list of projects for display in Activity window"""
 	LOG.debug("get_projects(state='%s') (stupid custom columns hack)" % state)
 	tm = time.time()
-	filters = [["year", "larger_or_equal", dt.datetime.now().year - 1]]
+	filters = [["year", "larger_or_equal", config.constants.PROJECT_YEARS_START]]
 	# if state=='active':
 	#    filters.append(["status", "is", "active"])
 
@@ -116,9 +117,15 @@ def get_taskgroupdefaults(number):
 	return map2(TaskGroupDefault, records)
 
 
-def get_taskgroups(project, week, user):
+def get_taskgroups(project, week, user, taskgroup_ids=None):
 	"""Get list of taskgroups for display in Activity window"""
 	# type: (ActivityPanelProject, int, ResolvableEntity) -> dict[str, ActivityPanelTask]
+
+	# THIS UCKS!
+	#  Merge with get_taskgroups_with_filters
+	#  Stop using those idiotic prefixes
+##	if isinstance(project, int):
+
 	tm = time.time()
 	project_code = project.get('pp_code', project.get('code'))
 	project_id = project.get('pp_id', project.get('id'))
@@ -130,7 +137,7 @@ def get_taskgroups(project, week, user):
 	else:
 		taskgroups = queries.get_activity_taskgroups(project_id)
 
-	if project_id==1630:
+	if project_id==config.TIME_OFF_PROJECT_ID:
 		# Do ballzs here!
 		taskgroups = _stupid_ammefri_hack(user, taskgroups)
 
@@ -152,66 +159,64 @@ def get_taskgroups(project, week, user):
 
 	return taskgroups_sorted
 
+
 def _stupid_ammefri_hack(user, taskgroups):
 	LOG.debug(u'Doing silly ferie/fravær hack')
-	[(1676, u'8 Godkjent permisjon m/l\xf8nn'),
-	 (1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-	 (1674, u'6 Godkjent avspasering (hele dager)'),
-	 (1679, u'11 Off Work (freelancer)'),
-	 (1672, u'4 Ferie (Permanent employees only)'),
-	 (1677, u'9 Ammefri'),
-	 (1670, u'2 Egen sykdom (sykemelding)'),
-	 (1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-	 (1673, u'5 Ferie (Freelancers)'),
-	 (1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-	 (1671, u'3 Sykt barn')]
-
 	freelancers = [
-		##(1676, u'8 Godkjent permisjon m/l\xf8nn'),
-		##(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-		##(1674, u'6 Godkjent avspasering (hele dager)'),
 		(1679, u'11 Off Work (freelancer)'),
-		##(1672, u'4 Ferie (Permanent employees only)'),
-		##(1677, u'9 Ammefri'),
-		##(1670, u'2 Egen sykdom (sykemelding)'),
-		##(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		#(1673, u'5 Ferie (Freelancers)'),
-		##(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-		##(1671, u'3 Sykt barn')
+		(1673, u'5 Ferie (Freelancers)'),
 	]
 	employees =  [
-		(1676, u'8 Godkjent permisjon m/l\xf8nn'),
 		(1669, u'1 Egen sykdom (egenmelding) (hele dager)'),
-		(1674, u'6 Godkjent avspasering (hele dager)'),
-		#(1679, u'11 Off Work (freelancer)'),
-		(1672, u'4 Ferie (Permanent employees only)'),
-		(1677, u'9 Ammefri'),
 		(1670, u'2 Egen sykdom (sykemelding)'),
+		(1671, u'3 Sykt barn'),
+		(1672, u'4 Ferie (Permanent employees only)'),
+		(1674, u'6 Godkjent avspasering (hele dager)'),
 		(1675, u'7 Godkjent permisjon (uten l\xf8nn)'),
-		#(1673, u'5 Ferie (Freelancers)'),
+		(1676, u'8 Godkjent permisjon m/l\xf8nn'),
+		(1677, u'9 Ammefri'),
 		(1678, u'10 Ikke godkjent frav\xe6r (trekk i l\xf8nn)'),
-		(1671, u'3 Sykt barn')
 	]
 
+	ids = (
+		[x[0] for x in freelancers]
+		if user['payment_type'].lower() == 'invoice'
+		else [x[0] for x in employees]
+	)
+
+	for tg in taskgroups:
+		if tg['id'] not in ids:
+			tg['ended'] = True
+	return taskgroups
+
+
+"""
+def _stupid_ammefri_hack(user, taskgroups):
+	LOG.debug(u'Doing silly ferie/fravær hack')
+
 	if user['payment_type'].lower()=='invoice':
+		taskgroups = [tg for tg in freelancers]
 		ids = [x[0] for x in freelancers]
 	else:
 		ids = [x[0] for x in employees]
 
-	#taskgroups = [tg for tg in taskgroups if tg['id'] in ids]
-	for tg in taskgroups:
+
+	for id, tg in taskgroups:
+		# Trying to do human sort, buts its reset somewhere upstairs.
+		# Never mind, will just fix in gui...
 		if tg['id'] not in ids:
 			tg['ended'] = True
 
+	taskgroups = sorted(taskgroups, key=lambda tg: tg['_sort_weight'])
 	return taskgroups
-
+"""
 def get_taskgroups_with_filters(filters):
 	"""
 	Get list of taskgroups for display in Qshot gui. This is a duplicate of
 	``get_taskgroups()`` with added ability to use qshot.api filters.
 	"""
-	# LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
-	#           .format(**project)) # type: ignore
+	#LOG.debug('Fetch taskgroups for project {pp_code} ({pp_id})'
+	#          .format(**project)) # type: ignore
 
 	endpoint = 'qclock/get_taskgroups_with_filters'  # % project['id']
 
@@ -250,7 +255,7 @@ def get_tasks(project, taskgroup):
 		tasks = queries.get_activity_tasks(**args)
 		data = map2(ActivityPanelTask, tasks)
 
-	LOG.debug('Got {} tasks in {:.2f} sec'.format(len(tasks), time.time()-tm))
+	LOG.nag('Got {} tasks in {:.2f} sec'.format(len(tasks), time.time()-tm))
 	return data
 
 
@@ -274,7 +279,7 @@ def _get_project_icon(project):
 	if project['_is_qshot']:
 		return api_project.guess_project_icon(project)
 	else:
-		return api_project.guess_project_icon(project['name'])
+		return qshot.api.project.guess_project_icon(project)
 
 @qshot.catch_errors
 def _get_activity_type_icon(ac):
