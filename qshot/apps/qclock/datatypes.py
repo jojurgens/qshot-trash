@@ -223,17 +223,21 @@ class ActivityPanelTaskGroup(sdict):
 		self.tgrp_number      = data['number']
 		self.tgrp_id          = data['id']
 		self.tgrp_project_id  = data['project_id']
-		self.tgrp_project_tb  = data['project_tb']
+		if not qshot.REST:
+			# FUCK, I forgot
+			pass
+		self.tgrp_project_tb  = data.get('project_tb', None)
 		self.tgrp_project_code= data['project_code']
 		self.tgrp_qshot_type  = data['qshot_type'] # type: str
 		self.tgrp_asset_type  = data['asset_type'] # type: str
 		self.tgrp_step        = data['step'] # type: str
 		self.tgrp_ended       = data['ended'] # type: bool
 		self.tgrp_icon        = data['icon'] # type: bool
-		if qshot._MAC:
+
+		if qshot._MAC or qshot._FAKE_MAC:
 			self.tgrp_category_number = -1
 		else:
-			self.tgrp_category_number = data['category_number'] # type: int			
+			self.tgrp_category_number = data['category_number'] # type: int
 
 		assert ck.is_qshot # find usages helper
 		self.tgrp_is_qshot  = self.tgrp_qshot_type in TASK_TYPES['qshot']

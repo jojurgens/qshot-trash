@@ -416,7 +416,7 @@ Ammefri - Breast feeding""")
 		if not context or not context.active_project:
 			self.hide()
 		else:
-			self.setVisible(context.active_project.code=='ferie_fravaer')
+			self.setVisible(context.active_project['code']=='ferie_fravaer')
 
 
 class DebugText(QtGui.QTextEdit):
