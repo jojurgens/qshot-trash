@@ -152,9 +152,10 @@ def runAllPageTests(window, callback=None, noJusthisPage=None):
 	]
 	if not qshot._MAC:
 		pages.append('Render')
-	if qshot.USERNAME in qshot.config.SUPERUSERS:
+	if qshot.USERNAME in qshot.config.Permissions.show_taskwork_page:
 		pages.append('TaskWork')
 		pages.append('TaskWorkPivot')
+		pages.append('Hours')
 
 	from qshot.apps.qproject import ENTITY_TYPES
 	pages.extend([

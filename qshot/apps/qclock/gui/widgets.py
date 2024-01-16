@@ -74,7 +74,7 @@ class Header(qtw.QWidget):
 			))
 
 		self.ui.userCombo._setupLoginButton()
-		if qshot.USERNAME in qshot.config.SUPERUSERS:
+		if qshot.USERNAME in qshot.config.Permissions.switch_qclock_user:
 			self.ui.userCombo._setupLoginButton(hohey=True)
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)
 			self.ui.userCombo.userSelectedSignal.connect(self.userChanged)

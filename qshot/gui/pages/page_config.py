@@ -48,7 +48,8 @@ has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
                    c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'TaskWork', 'Task']
-if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+
+if qshot.USERNAME in qshot.config.Permissions.retire_sequence:
 	has_retire.append('Sequence')
 has_editMenu    = ['Shot']
 

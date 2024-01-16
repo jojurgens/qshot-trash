@@ -54,8 +54,12 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			'userTasks': None
 		}
 
-		if build:
-			self.build()
+		if self.app._i_am_important_enough_to_do_this:
+			if build:
+				self.build()
+		else:
+			with qtw.VBoxLayout(self) as self.mainLayout:
+				qtw.Label('Nothing here, sorry. Talk to Arnfinn abouut getting access')
 
 	def build(self):
 		self.buildWidgets()
@@ -214,6 +218,9 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			super(ActivityDialog, self).closeEvent(e)
 
 	def guiState(self):
+		if not self.app._i_am_important_enough_to_do_this:
+			return {}
+			return {}
 		data = {
 			'categoryList':  self.categoryList.guiState,
 			'taskGroupDefaultList':  self.taskGroupDefaultList.guiState,
@@ -246,6 +253,8 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		Runs when dialog is opened. This must happen AFTER context has been
 		set. This is a very inelegant hack, but it works, so hey
 		"""
+		if not self.app._i_am_important_enough_to_do_this:
+			return
 		categoryList, taskGroupDefaultList, taskList \
 			= self.categoryList, self.taskGroupDefaultList, self.taskList
 		selectedProjects = categoryList.guiState.get('selected')
