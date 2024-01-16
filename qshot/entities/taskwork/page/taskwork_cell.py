@@ -1,12 +1,6 @@
-import calendar
 import qshot
-from qshot import qgrid
-from qshot.entities.task.page import task_columns
-import qshot.qgrid.columns as qgrid_columns
 import qshot.qgrid.formatters as frm
-from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.gui.widgets import value_widgets
-from qshot.apps.qclock.config import QCLOCK_DEV
 import qshot.qgrid2.formatters
 from qshot.sql.model import TidsBiffen
 from qshot.sql.model import TaskWork, TaskGroup
@@ -167,6 +161,25 @@ class ActivityMenu(value_widgets.SimpleCellValueMenu):
 		except:
 			qshot.report_exception(force=True)
 		"""
+CHANGE TASKGROUP ON TW:  TaskGroup('spermageddon/LIGHT*', number=434226, id=1385)
+CHANGE TASKGROUP ON TASK:
+tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Light (466020))', number=466020, id=2281)
+tw                = TaskWork('spermageddon / q091.0_light - Borja (2024-01-12)', hours=5.5, id=157269)
+tw.task           = Task('spermageddon/q091.0_light/Borja/rev', id=332541)
+tw.task.entity    = Sequence('spermageddon/q091.0', id=4994)
+changed: tw.taskgroup, tw.task.taskgroup
+
+
+CHANGE TASKGROUP ON TW:  TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
+tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Asset supervisor (462010))', number=462010, id=1953)
+tw.task.taskgroup = TaskGroup('sabeltann2/46: Animasjon / Char look (462034))', number=462034, id=1956)
+tw                = TaskWork('sabeltann2 / uniFemaleA_look - Randi (2024-01-05)', hours=0.5, id=157408)
+tw.task           = Task('sabeltann2/uniFemaleA_look/Martina/rev', id=336906)
+tw.task.entity    = Asset('sabeltann2/uniFemaleA', id=13707, type='Char')
+changed: tw.taskgroup, tw.task.taskgroup
+
+
 Bjarmi latest:
 CHANGE TASKGROUP ON TASK:
 tw.taskgroup      = TaskGroup('sabeltann2/46: Animasjon / Prop groom (462077))', number=462077, id=2115)

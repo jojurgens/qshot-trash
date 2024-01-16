@@ -103,9 +103,14 @@ class ActivityDialog(qtwindow.FunkyDialog):
 			self, '  Add New Activities to Projects',
 			tip=('Dijng dang dong'),
 			styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['grey'],
-			clicked = lambda: self.app.message_from_child(const.SHOW_CREATE_ACTIVITIES_DIALOG, {}),
+			clicked = lambda: self.app.message_from_child(
+				const.SHOW_CREATE_ACTIVITIES_DIALOG, {}
+				),
 			enabled = True,
-			visible = qshot.LoggedInUser._userdata['login'] in qshot.config.CREATE_ACTIVITIES
+			visible = (
+				qshot.LoggedInUser._userdata['login']
+				in qshot.config.Permissions.create_taskgroups
+			)
 		)
 
 		self.projectList = listwidgets.ProjectList(
@@ -416,7 +421,7 @@ Ammefri - Breast feeding""")
 		if not context or not context.active_project:
 			self.hide()
 		else:
-			self.setVisible(context.active_project.code=='ferie_fravaer')
+			self.setVisible(context.active_project['code']=='ferie_fravaer')
 
 
 class DebugText(QtGui.QTextEdit):

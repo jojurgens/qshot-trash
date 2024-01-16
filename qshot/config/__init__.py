@@ -1,28 +1,51 @@
 import os as _os
 import qshot as _qshot
-import sys as _sys
-
 from .projects import default_projects # type: ignore
-from . import debug2
 
+GOD = ['jo.jurgens']
+"""Can delete projects and wreak havoc"""
 
+SUPDADUPAMEGAUSERS = GOD + ['raymond.kreppene']
+"""
+Can switch user in Qshot gui
+"""
 
-SUPERUSERS = [
-	'jo.jurgens', 'raymond.kreppene',
+SUPERUSERS = SUPDADUPAMEGAUSERS + [
 	'arnfinn.moseng', 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare',
 	'marte.brekken', 'nikoline.bangen', 'ase.royset', 'kenneth.bonde',
 	'hans.kristian.lund', 'agnete.thorsheim', 'erlend.sakshaug',
 ]
-SUPDADUPAMEGAUSERS = ['jo.jurgens',]
+"""
+Can switch user in QClock.
+Can see TaskWork page, Skattefunn, job applications
+"""
+
 QADMIN = SUPERUSERS + [
 	'arnt.scheele', 'henrik.linnes', 'joseph.reyes',
 	'martin.andersson', 'karl.erlandsen', 'stian.tveiten',
 	'heidi.sandberg', 'cecilie.tidemann'
 ]
+"""
+Can see Admin area, but NOT TaskWorks. Can see Activities but not create them
+"""
 
-CREATE_ACTIVITIES = QADMIN
-QPROJECT_HEADER = _qshot.USERNAME in QADMIN
-QPROJECT_MENU = True # show link to qproject pages in top navbar
+class Permissions:
+	retire_sequence = GOD + ['not.larspetter.iversen.for.now.sorry']
+	"""Can delete sequences"""
+
+	show_admin = QADMIN
+	"""Show timelogs for all users in Admin area"""
+
+	show_taskwork_page = SUPERUSERS
+	"""Show timelogs for all users in Admin area"""
+
+	switch_qclock_user = SUPERUSERS
+
+	create_taskgroups = SUPERUSERS
+	"""Can create TaskGroups (activities)"""
+
+	show_hours_page = QADMIN + ['randi.vedeld']
+
 
 VERSIONS_IN_SHOTLIST = True # Maybe want to be able to disable in order to test load speed, but probably gonna deprecate
 USE_API2 = False

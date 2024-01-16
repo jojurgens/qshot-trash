@@ -71,7 +71,7 @@ class DataTreeWidget(QtGui.QWidget):
 	def gridColumns(self):
 		from qshot.gui.pages import get_page_module
 		module = get_page_module(self._entity_type.lower(), 'NO_PROJECT', 'columns')
-		return module.ColumnConfig(None, None) # type: qgrid.ColumnConfig | qgrid.ColumnConfig2 | qgrid.ColumnConfig3 # type: ignore
+		return module.ColumnConfig(project=None, gridConfig=None) # type: qgrid.ColumnConfig | qgrid.ColumnConfig2 | qgrid.ColumnConfig3 # type: ignore
 
 	clearForm = clear
 _SHOW_CODE_COLUMN = False # qshot.DEBUGMODE

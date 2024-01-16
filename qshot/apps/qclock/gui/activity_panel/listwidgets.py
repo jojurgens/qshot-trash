@@ -375,7 +375,7 @@ class ActivityList(ProjectList):
 			]
 			rows_by_id = {x.tgrp_id: x for x in rows2}
 			order = [x[0] for x in order]
-			resorted_rows = [rows_by_id[id] for id in order]
+			resorted_rows = [rows_by_id[id] for id in order if id in rows_by_id]
 			return resorted_rows
 		return rows2
 
@@ -456,6 +456,12 @@ class TaskList(ItemList):
 		self._iconCache = {x.code: x.icon.QIcon for x in statuses}
 		self._iconCache['default'] = shotgun.Task.QIcon
 
+		# Super already set up subscription to `app.context.tasks`, but for this
+		# widget, we also want to receive propsChanged when `active_project` is
+		# changed. This is so we can hide/unhide this depending on which
+		# project is selcted *currently only affects the ferie_fravaer project)
+		self.app.connect(self)
+
 	def setGuiState(self, *args, **kwargs):
 		super(TaskList, self).setGuiState(*args, **kwargs)
 		enableHideFinal = not self.guiState.get('activeTasksOnly')
@@ -494,7 +500,12 @@ class TaskList(ItemList):
 
 	def refreshGui(self):
 		self.checkBoxes['hideFinal'].setEnabled(
-			not self.guiState.get('activeTasksOnly'))
+			not self.guiState.get('activeTasksOnly')
+		)
 
-
+	def contextChanged(self, context):
+		if context.active_project:
+			self.setVisible(context.active_project['code']!='ferie_fravaer')
+		else:
+			self.show()
 

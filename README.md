@@ -2,11 +2,18 @@ qshot
 =====
 
 ## 3.13.15
-* Mega clean Create Activity panel, remove duplicate code, added 'Show HIdden' filter
+* QClock: Improve "ferie_fravaer" project - sorting, explanatory help text, 
+  link button in toolbar to go straight to it
+* Show 'Hours' page to all users - taskworks only for that one user
+* Show subtabs on task page; cleaning TaskWork subtabs
+* Adding TaskWork status
+* Combine status filterboxes into one; added to TasWork sidebar; cleaned Version sidebar
+
+* Mega clean Create Activity panel, remove duplicate code, added 'Show Hidden' filter
 * Added 'hidden' column to TaskGroupDefault
+* Incompetent refactor attempt, and fixing User Task list. Too soon...
 * Show warning when tb not set on project; added project.tb to TaskGroup
 * Moved Create Taskwork debug poopers to separate file
-* QClock: Improve "ferie_fravaer" project - sorting, explanatory help text, link button in toolbar to go straight to it
 * Computer: Added print local disk space command
 
 

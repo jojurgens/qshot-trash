@@ -191,7 +191,10 @@ class ActivityApp(app_core.App):
 
 		if what==const.REQUEST_AMMEFRI:
 			self.refresh_context(
-			    active_project = config.TIME_OFF_PROJECT_ID,
+			    active_project = {
+			        'code': 'ferie_fravaer',
+			        'id': config.TIME_OFF_PROJECT_ID
+			    },
 			    refresh_activities = True,
 			    clear_tasks = True,
 			    refresh_tasks = True,

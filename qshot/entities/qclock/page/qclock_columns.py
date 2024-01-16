@@ -45,7 +45,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig):
 		audit = {'columnGroup': 'Auditing', 'hidden': True}
 		self._columns_config = [
 		    IconColumn('qr_icon'),
-		    FuckStepColumn('qr_step', gridConfig=gridConfig),
+		    StepColumn('qr_step', gridConfig=gridConfig),
 
 		    ('title',                 'Project/Activity',  'str',    True,     {'html': True,
 		                                                                        'dataSetter': self.titleDataSetter,
@@ -315,9 +315,14 @@ class StatusContextMenu(status_columns.StatusContextMenu):
 		app = qshot.get_app(self)
 		app.message_from_child(clockconfig.constants.SET_TASK_STATUS, args)
 
-class FuckStepColumn(TaskStepColumn):
+class StepColumn(TaskStepColumn):
 	def toolTipSetter2019(self, _, colConfigX, rowDataX, cellDataX):
-		if clockconfig.QCLOCK_DEV:
-			return qclock_columns_scratch.FuckSHitFuck(
-			    self, _, colConfigX, rowDataX, cellDataX
-			)
+		if qshot.DEBUGMODE:
+			data = rowDataX.__dict__.copy()
+			for col in ('qr_project', 'qr_asset', 'qr_sequence', 'qr_user', 'qr_task'):
+				try:
+					data[col][col] = '{code}/{id}'.format(**data[col])
+				except:
+					data[col] = 'xxxxx'
+			return '<pre>%s</pre> <font color=grey> # 93hdqa</font>' % pprint.pformat(data)
+		return ''

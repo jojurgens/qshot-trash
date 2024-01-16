@@ -2,7 +2,6 @@ import qshot.icons2 as qicons
 from qshot.qt import qtawesome
 import qshot.apps.qclock.app as qclock_app
 import qshot.gui.menus
-from qshot.apps.qclock.config import constants, QCLOCK_DEV
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 

@@ -41,7 +41,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		)
 		self.addSeparator()
 
-		if qshot.USERNAME in qshot.config.SUPERUSERS:
+		if qshot.USERNAME in qshot.config.Permissions.show_taskwork_page:
 			self._addQCLockPages()
 
 			qth.makeAction(
@@ -73,11 +73,6 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(
 		    self, '    QClock TimeLogs',
 		    lambda: self._setPageHack('TaskWork', None),
-		    qicons.launcher.clock.QIcon
-		)
-		qth.makeAction(
-		    self, '    QClock TimeLogs Month',
-		    lambda: self._setPageHack('TaskWorkPivot', None),
 		    qicons.launcher.clock.QIcon
 		)
 		qth.makeAction(

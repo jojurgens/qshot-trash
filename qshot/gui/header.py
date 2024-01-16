@@ -28,7 +28,8 @@ from qshot.lib.qdebug import widgets as qdebug_widgets
 from qshot.qsix import unicode, basestring
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 
-if qsconfig.QPROJECT_HEADER:
+_SHOW_ADMIN = qshot.USERNAME in qsconfig.Permissions.show_admin
+if _SHOW_ADMIN:
 	import qshot.gui.ui.qshot_header3_ui as qshot_header_ui
 else:
 	import qshot.gui.ui.qshot_header2_ui as qshot_header_ui
@@ -160,7 +161,7 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 			mainHeaderButtons = [
 				self.pageLink_MyTasks, self.pageLink_Note, self.pageLink_Pages
 			]
-			if not qsconfig.QPROJECT_HEADER:
+			if not _SHOW_ADMIN:
 				mainHeaderButtons.extend([
 					self.pageLink_Project, self.pageLink_User
 				])
@@ -277,8 +278,6 @@ class Header(QtCore.QObject, qshot_header_ui.Ui_MainWindow):
 				textWidth = fontMetrics.width(username)
 				self.login_button.setMinimumWidth(50+textWidth)
 				loginWidget._setUserToolTip(self.login_button)
-				##if self._parent.currentPage().page_type in ('Note', 'Task'):
-				##	self._parent.currentPage().reloadGridFromPage()
 
 		if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
 			self.loginMenu = loginWidget.UserListMenu(
@@ -607,7 +606,7 @@ class ProjectNavBar(object):
 			'Note': self._header.pageLink_Note,
 			'pages': self._header.pageLink_Pages,
 		}
-		if qsconfig.QPROJECT_HEADER:
+		if _SHOW_ADMIN:
 			self._mainHeaderButtons['admin'] = self._header.adminButton
 		else:
 			self._mainHeaderButtons['Project'] = self._header.pageLink_Project
@@ -619,7 +618,7 @@ class ProjectNavBar(object):
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink_'):
 				pageType = k.split('_')[-1]
-				if qsconfig.QPROJECT_HEADER and pageType in qproject.ENTITY_TYPES:
+				if _SHOW_ADMIN and pageType in qproject.ENTITY_TYPES:
 					self._qprojectButtons[pageType] = widget
 				else:
 					self._entityButtons[pageType] = widget
@@ -636,15 +635,18 @@ class ProjectNavBar(object):
 			self._header.adminButton.clicked.connect(
 				lambda: self._mainWindow.showAdmin()
 			)
+		username = qshot.LoggedInUser._userdata['login']
+		if (hasattr(self._header, 'pageLink_TaskWork')
+			and username not in qsconfig.Permissions.show_taskwork_page):
+			self._header.pageLink_TaskWork.hide()
+			self._header.pageLinkSep_TaskWork.hide()
+
+		if (hasattr(self._header, 'pageLink_Hours')
+			and username not in qsconfig.Permissions.show_hours_page):
+			self._header.pageLink_Hours.hide()
 
 		self._setupProjectMenu()
 		self._setupPageButtonMenu()
-
-##		def qt5_being_stupid(event):
-##			self._stupidStyleSheetFix()
-##			QtGui.QWidget.showEvent(self._header.widget, event)
-##		self._header.widget.showEvent = lambda event: qt5_being_stupid(event)
-
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self._ProjectMenuHackbang(self._header._parent, None)
@@ -663,7 +665,7 @@ class ProjectNavBar(object):
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
 
-		if qsconfig.QPROJECT_HEADER:
+		if _SHOW_ADMIN:
 			menu = custom_pages.QProjectPagesMenu(
 				self._header.pageLink_qprojectPagesMore,
 				self._header,
@@ -751,7 +753,7 @@ class ProjectNavBar(object):
 					v.blockSignals(False)
 
 	def toggleAdminBar(self, show=False):
-		if show and not qsconfig.QPROJECT_HEADER:
+		if show and not _SHOW_ADMIN:
 			self.toggleAdminBar(False)
 			return
 		ui = self._header
@@ -761,7 +763,7 @@ class ProjectNavBar(object):
 			return
 
 		ui.adminButton.setChecked(show)
-		ui.adminButton.setVisible(qsconfig.QPROJECT_HEADER)
+		ui.adminButton.setVisible(_SHOW_ADMIN)
 		ui.subTopBar_qproject.setVisible(show)
 		if show:
 			ui.widget.setFixedHeight(129)

@@ -71,6 +71,10 @@ class CreateActivityApp(app_core.App):
             parent_app = parent_app,
             running_gui = running_gui
         )
+		self._i_am_important_enough_to_do_this = (
+			qshot.LoggedInUser._userdata['login']
+			in qshot.config.Permissions.create_taskgroups
+		)
 
 		if _ACTIVITY_PAGE:
 			# Compatibility hacks

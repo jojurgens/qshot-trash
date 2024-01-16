@@ -87,7 +87,7 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 
-	if 1 or qclock_config.QCLOCK_DEV:
+	if qclock_config.QCLOCK_DEV:
 		_config_overrides['pageConfig2017']['side_tabs'].append(
 			('Debug', {
 				'class': DebigWidget,

@@ -67,7 +67,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType == 'Slate':
 			self._addSlateStuff()
 
-		if pageType == 'TaskWork':
+		if pageType in ('TaskWork', 'Task'):
 			TABS.append([
 				'TaskWork>Asset', {
 					'class': panels.TaskWorkLinks,
@@ -88,6 +88,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 					'trf_hello': '54a2age'
 				 }
 			])
+		if pageType == 'TaskWork':
 			TABS.append([
 				'TaskWork>Tasks', {
 					'class': panels.TaskWorkLinks,
@@ -98,27 +99,33 @@ class TabConfig(splitTabManager.SplitTabManager):
 					'trf_hello': '54a2age'
 				 }
 			])
+
 			TABS.append([
 				'TaskWork>TaskWork', {
 					'class': panels.TaskWorkLinks,
 					'trf_pageType': 'TaskWork',
 					#'code': 'TaskWork>Task',
-					'title': 'All Time Logs on Task',
+					'title': (
+						'All Time Logs on Task'
+						if pageType=='TaskWork' else 'Time Logs'
+					),
 					'icon': ima.icon2('clock-o'),
 					'trf_hello': '54a2age'
 				 }
 			])
-			TABS.append([
-				'TaskWork>TaskWorkDay', {
-					'class': panels.TaskWorkLinks,
-					'trf_pageType': 'TaskWork',
-					#'code': 'TaskWork>Task',
-					'title': 'All Time Logs on User/Date',
-					'icon': ima.icon2('clock-o'),
-					'trf_hello': '54a2age',
-					'trf_tabConfig': {'foo': 'barf'}
-				 }
-			])
+			if not getattr(pconf, 'hoursPage', None):
+				# GDPR!
+				TABS.append([
+					'TaskWork>TaskWorkDay', {
+						'class': panels.TaskWorkLinks,
+						'trf_pageType': 'TaskWork',
+						#'code': 'TaskWork>Task',
+						'title': 'All Time Logs on User/Date',
+						'icon': ima.icon2('clock-o'),
+						'trf_hello': '54a2age',
+						'trf_tabConfig': {'foo': 'barf'}
+					 }
+				])
 
 			if qshot.config.QADMIN:
 				TABS.append([

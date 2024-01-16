@@ -1,15 +1,6 @@
-import calendar
 import qshot
-from qshot import qgrid
-from qshot.entities.task.page import task_columns
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.formatters as frm
-from qshot.entities.qclock.page.qclock_delegates import HoursDelegate
 from qshot.gui.widgets import value_widgets
-from qshot.apps.qclock.config import QCLOCK_DEV
 import qshot.qgrid2.formatters
-
-
 
 def getFuckadoodle(x):
     x

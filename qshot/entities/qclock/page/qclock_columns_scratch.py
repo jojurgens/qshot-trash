@@ -165,13 +165,3 @@ if 1:
 					u'<font color=grey> #k237s</font>'
 				).format(**day)
 		return html
-
-
-	def FuckSHitFuck(self, item, colConfigX, rowDataX, cellDataX):
-		data = rowDataX.__dict__.copy()
-		for col in ('qr_project', 'qr_asset', 'qr_sequence', 'qr_user', 'qr_task'):
-			try:
-				data[col][col] = '{code}/{id}'.format(**data[col])
-			except:
-				data[col] = 'xxxxx'
-		return '<pre>%s</pre>' % pprint.pformat(data)

@@ -663,11 +663,18 @@ class TaskWorkLinks(PagePanel):
 		if parentSelection:
 			parentSelection = parentSelection[0]
 
-			if self._trf_pageType=='Shot' and parentSelection['sequence.id']:
-				filters = [['sequence_id', 'is', parentSelection['sequence.id']]]
+			if self._trf_pageType=='Shot':
+				if self.trf_parentPageConfig.page_type=='TaskWork':
+					if parentSelection['sequence.id']:
+						filters = [['sequence_id', 'is', parentSelection['sequence.id'] or -1]]
+				else:
+					filters = [['id', 'is', parentSelection['shot_id'] or -1]]
 
-			elif self._trf_pageType=='Asset' and parentSelection['asset.id']:
-				filters = [['id', 'is', parentSelection['asset.id']]]
+			elif self._trf_pageType=='Asset':
+				id = parentSelection.get(
+				    'asset.id', parentSelection.get('asset_id')
+				)
+				filters = [['id', 'is', id or -1]]
 
 			elif self._trf_pageType=='Task':
 				if parentSelection['task.id']:
@@ -684,7 +691,19 @@ class TaskWorkLinks(PagePanel):
 				    ])
 
 			elif self._trf_pageType=='TaskWork':
-				if parentSelection['task.id']:
+				if parentSelection['entity_type']=='Task':
+					qshot.RAISE_HELL('too much hassle at the moment')
+					if parentSelection['shot_id']:
+						# Ugly hack, fix with Api 2!
+						# need to get seq id of selected tasks's shot
+						# no, wait, first ythe sequence, THEN the seq task. Too much hassle right now...
+						seq_id = qshot.api.find_one(
+							'Shot', id=parentSelection['shot_id'], columns=['sequence_id']
+						)
+						filters.append(['sequence_id', 'is', seq_id or -1])
+					else:
+						filters.append(['task_id', 'is', parentSelection['id']])
+				elif parentSelection.get('task.id'):
 					filters.append(['task_id', 'is', parentSelection['task.id']])
 
 		if filters:

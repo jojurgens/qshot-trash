@@ -16,11 +16,11 @@ has_sidebar = ['Asset', 'Cut', c.DEADLINE_PAGETYPE, 'Element', 'Movie',
 
 has_subtabs = [
 	'Asset', 'Assetfile', 'Computer', c.DEADLINE_PAGETYPE,
-               'Element', 'Movie', 'Note', 'Playlist', 'Project', 'PublishFile',
-               'QClock', c.PLAYLIST_PAGETYPE, 'Render', 'Sequence', 'Shot',
-               'Skattefunn', 'Slate', 'SmLightSetup', 'User', 'Version',
-			   'TaskWork'
-			   ]
+	'Element', 'Movie', 'Note', 'Playlist', 'Project', 'PublishFile',
+	'QClock', c.PLAYLIST_PAGETYPE, 'Render', 'Sequence', 'Shot',
+	'Skattefunn', 'Slate', 'SmLightSetup', 'User', 'Version',
+	'TaskWork', 'Task'
+]
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render',
@@ -48,7 +48,8 @@ has_open_dir    = ['Asset', 'Sequence', 'Take', 'Shot', 'Version', 'Slate',
                    c.PLAYLIST_PAGETYPE]
 has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Take', 'TaskWork', 'Task']
-if qshot.USERNAME in qshot.config.SUPDADUPAMEGAUSERS:
+
+if qshot.USERNAME in qshot.config.Permissions.retire_sequence:
 	has_retire.append('Sequence')
 has_editMenu    = ['Shot']
 

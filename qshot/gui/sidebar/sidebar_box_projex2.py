@@ -126,8 +126,8 @@ class XTreeFilterBox2(sidebar_box2.Box2):
 		return self.listWidget.selectedData(stripIcons=True)
 
 	def set_box_dirty(self, state=None):
-		if qshot.DEV2022:
-			return # Cant remember what this is for
+		##if qshot.DEV2022:
+		##	return # Cant remember what this is for
 		self._log.debug('')
 		if state is None:
 			self.dirty = len(self.listWidget.selectedItems()) > 0

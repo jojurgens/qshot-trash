@@ -178,7 +178,7 @@ class HotKeys(object):
 			('Ctrl+N',     lambda: self.showActivityWindow(), 'Show Add Activities window'),
 			('F1',         lambda: self.showHelp(),           'This window here'),
 		]
-		if qshot.USERNAME in qshot.config.SUPERUSERS:
+		if qshot.USERNAME in qshot.config.Permissions.switch_qclock_user:
 			self._hotkeyActions.extend((
 				('Ctrl+Up',    lambda: self.setUser('previous'),  'Go to previous user'),
 				('Ctrl+Down',  lambda: self.setUser('next'),      'Go to next user'),
