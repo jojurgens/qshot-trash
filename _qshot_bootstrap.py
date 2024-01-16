@@ -4,7 +4,7 @@ import logging
 _LOG = logging.getLogger('qshot.bootstrap')
 
 
-__version__ = '3.13.5-beta1'
+__version__ = '3.13.5-beta2'
 
 if 'dev' in __file__.lower() and 'python' not in sys.executable:
 	from qdebug import wing
@@ -96,8 +96,9 @@ def get_username():
 	else:
 		USERNAME = os.getenv('USERNAME', '').lower() # huh - no username some times when called from Deadline
 
-	##if 'dev' in __file__.lower():
-	##	# Geir Testbruker, gugge, gaga@qvisten.no
+##	if 'dev' in __file__.lower():
+##		# Geir Testbruker, gugge, gaga@qvisten.no
+##		USERNAME = 'randi.vedeld'
 	return  USERNAME
 
 USERNAME = get_username()

@@ -636,14 +636,13 @@ class ProjectNavBar(object):
 				lambda: self._mainWindow.showAdmin()
 			)
 		username = qshot.LoggedInUser._userdata['login']
-		if (
-			hasattr(self._header, 'pageLink_TaskWork')
-			and username not in qsconfig.Permissions.show_taskwork_page
-		):
+		if (hasattr(self._header, 'pageLink_TaskWork')
+			and username not in qsconfig.Permissions.show_taskwork_page):
 			self._header.pageLink_TaskWork.hide()
 			self._header.pageLinkSep_TaskWork.hide()
 
-		if hasattr(self._header, 'pageLink_Hours') and username not in qsconfig.SUPERUSERS:
+		if (hasattr(self._header, 'pageLink_Hours')
+			and username not in qsconfig.Permissions.show_hours_page):
 			self._header.pageLink_Hours.hide()
 
 		self._setupProjectMenu()

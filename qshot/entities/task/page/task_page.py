@@ -115,11 +115,12 @@ def launch(parent=None, splashscreen=None):
 	#gui = main.QshotWindow(parent=None)
 	config_global = main_config.GuiConfig(None, appi)
 
-	gui = Page(None, appi,
-               project = qshot.config.default_projects['NO_PROJECT'],
-                projectname = qshot.config.default_projects['NO_PROJECT']['code'],
-                config_global = config_global
-                )
+	gui = Page(
+		None, appi,
+		project = qshot.config.default_projects['NO_PROJECT'],
+		projectname = qshot.config.default_projects['NO_PROJECT']['code'],
+		config_global = config_global
+	)
 	gui.widget.show()
 
 	# Build the gui

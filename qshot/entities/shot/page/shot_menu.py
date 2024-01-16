@@ -543,7 +543,15 @@ class SmFolderButtonMenu(FolderButtonMenu):
 	pass
 
 def _projectpaths_from_selected(entity):
-	paths = path_template.PathTemplate(
-		entity['projectname'], entity['seqname'], entity['code']
-	)
+	if entity['entity_type']=='Sequence':
+		paths = path_template.PathTemplate(
+			entity['projectname'], entity['code'], ''
+		)
+
+	elif entity['entity_type']=='Shot':
+		paths = path_template.PathTemplate(
+			entity['projectname'], entity['seqname'], entity['code']
+		)
+	else:
+		raise NotImplemented('_projectpaths_from_selected: %s' % entity['entity_type'])
 	return paths

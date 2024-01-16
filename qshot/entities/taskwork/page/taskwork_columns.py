@@ -14,7 +14,10 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
 	#
 	#    return [
 	def __init__(self, project, gridConfig):
-
+		if gridConfig:
+			hoursPage = gridConfig.get('hoursPage')
+		else:
+			hoursPage = False
 		self._columns_config = [
             ('thumbnail',      '',  'filmstrip', False,  {'width':32}),
             ('id',              '', 'id',        False,  {'hidden': True}),
@@ -51,6 +54,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 code = 'match_number',
                 nicename = 'Number',
 				columnGroup = 'Activity',
+				hidden = hoursPage,
                 columns = [
                     'taskgroup.number',
                     'task.number' # task.taskgroup.taskgroup_default.number
@@ -83,13 +87,17 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                     'task_taskgroup.code2'
 			]),
 
-            ('project.department',  'Project\nDepartment','int',        False,  {'hidden': True,
-                                                                                 'dataSetter': projcol.departmentDataSetter,
-                                                                                 #'cellContextMenu': departmentMenuFactory,
-                                                                                 'columnGroup': 'Project',
-                                                                                 'showMenuOnDoubleClick': True,}),
+            ('project.department', 'Project\nDepartment', 'int', False,  {
+				'hidden': True,
+				'dataSetter': projcol.departmentDataSetter,
+				#'cellContextMenu': departmentMenuFactory,
+				'columnGroup': 'Project',
+				'showMenuOnDoubleClick': True,
+			}),
 
-            ('project.brand',       'Project\nBrand',       'str',      False,  {'columnGroup': 'Project', 'wordwrap': False,  'hidden': True}),
+            ('project.brand',       'Project\nBrand',       'str',      False,  {
+				'columnGroup': 'Project', 'wordwrap': False,  'hidden': True
+			}),
 
             projcol.ProjectTypeColumn(
                 code='project.type',   nicename='Project\nType',
@@ -99,16 +107,19 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                 code='project.status', nicename='Project\nStatus',
                 columnGroup='Project', editable=False, hidden=True
 			),
-            ('code',               'Activity',              'str',      False,  {'wordwrap': True,
-                                                                                 'listValues': taskwork_cell.getFuckadoodle,
-                                                                                 'cellContextMenu': taskwork_cell.ActivityMenu,
-                                                                                 'dataSetter': taskwork_cell.activityCellData,
-                                                                                 'html': True,
-                                                                                 'cellContextMenuArgs': {
-                                                                                     'addNew': False,
-                                                                                     'addNewLabel': 'Add new type...',
-                                                                                     'values':  []
-                                                                                    }}),
+
+            ('code',  'Activity', 'str', False,  {
+				'wordwrap': True,
+				'listValues': taskwork_cell.getFuckadoodle,
+				'cellContextMenu': taskwork_cell.ActivityMenu,
+				'dataSetter': taskwork_cell.activityCellData,
+				'html': True,
+				'cellContextMenuArgs': {
+					'addNew': False,
+					'addNewLabel': 'Add new type...',
+					'values':  []
+			}}),
+
             ('entity_name',         'Seq/Asset',            'str',      False,  {'wordwrap': True,
                                                                                  'dataSetter': taskwork_cell.taskCellData,
                                                                                  'html': True
@@ -117,7 +128,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
                                                                                  'dataSetter': taskwork_cell.dateCellData}),
             ('year',                '',                     'int',      False,  {'hidden': True}),
             ('month',               '',                     'int',      False,  {'hidden': True}),
-            ('week',                '',                     'int',      False,  {}),
+            ('week',                '',                     'int',      False,  {'hidden': hoursPage}),
             ('username',            '',                     'str',      False,  {'textColor': Color2('#FED8B1')}),
             ('hours',               '',                     'float',    True,   {'singleClick': True,
                                                                                  'textColor': Color2('#FFFFE0')}),
@@ -167,18 +178,18 @@ class ColumnConfig(qgrid.columns.ColumnConfig3):
             ('sequence.title',      'Sequence\nTitle',      'str',      False,  {'columnGroup': 'Sequence', 'hidden': True, 'wordwrap': True}),
 
             ('task.code',           'Task\nCode',           'str',      False,  self._taskGroup()),
-            ('task.id',             'Task\nid',             'int',      False,  self._taskGroup()),
+            ('task.id',             'Task\nid',             'int',      False,  self._taskGroup(private=True)),
             ('task.status',         'Task\nStatus',         'str',      False,  self._taskGroup(hidden=False, alwaysVisible=True)),
             ('task.step',           'Task\nStep',           'str',      False,  self._taskGroup()),
             ('task.retired',        'Task\nRetired',        'int',      False,  self._taskGroup()),
-            ('task.link_type',      'Task\nLinkType',       'str',      False,  self._taskGroup(hidden=False)),
+            ('task.link_type',      'Task\nLinkType',       'str',      False,  self._taskGroup()),
             ('task.usernames',      'Task\nUsers',          'str',      False,  self._taskGroup()),
             ('task.project',        'Task\nProject',        'int',      False,  self._taskGroup()),
-            ('task.project_id',     'Task\nProject Id',     'int',      False,  self._taskGroup()),
-            ('task_taskgroup.id',        'Task Activity\nId',       'str',  False, self._taskGroup(wordwrap=True)),
+            ('task.project_id',     'Task\nProject Id',     'int',      False,  self._taskGroup(private=True)),
+            ('task_taskgroup.id',        'Task Activity\nId',       'str',  False, self._taskGroup(wordwrap=True, private=True)),
             ('task_taskgroup.code',      'Task Activity\nCode',     'str',  False, self._taskGroup(wordwrap=True)),
-            ('task.category_number',     'Task Activity\nNumber',   'int',  False, self._taskGroup()),
-##            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup()),
+            ('task.category_number',     'Task Activity\nNumber',   'int',  False, self._taskGroup(private=True)),
+            ('task.taskgroupdefault_id', 'Task Activity\nTgDef id', 'int',  False, self._taskGroup(private=True)),
 
             ('comment',             '',                           'str',      True,    {}),
         ]

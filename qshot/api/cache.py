@@ -7,7 +7,8 @@ from qshot.qsix import basestring, long
 from qshot.qsix import map2
 
 __all__ = [
-	'CachedEntity', 'ProjectCache',  'TagCacheOld', 'TagCacheNew', 'GigaCache'
+	'CachedEntity', 'ProjectCache', 'ProjectCache2',
+	'TagCacheOld', 'TagCacheNew', 'GigaCache'
 ]
 
 import time
