@@ -197,9 +197,11 @@ class Box_KardemommeTakeSeqListHack(sidebar_seqlist.Box_SeqList):
 	def getBoxFilters(self): # kind'a redundant
 		slected = self.getGuiValues()['selected']
 		if slected:
-			slates = qshot.api.find('Slate',
-								[['seqnames', 'contains', [x['code'] for x in slected]],
-								  ['code', 'not_startswith', 'zlate']])
+			slates = qshot.api.find(
+				'Slate',
+				[['seqnames', 'contains', [x['code'] for x in slected]],
+				 ['code', 'not_startswith', 'zlate']]
+			)
 			if slates:
 				return [['slate_id', 'in', [x['id'] for x in slates]]]
 		return []

@@ -6,9 +6,12 @@ import sys as _sys
 # as part of Qshot
 
 _IN_QSHOT = 'lib/qdebug' in __file__
-_USE_QSHOT4 = ('maya' in _sys.executable.lower()
-               and not _os.getenv('QSHOT_DEV')
-               and not _os.getenv('QSHOT_BETA'))
+_USE_QSHOT4 = (
+    'maya' in _sys.executable.lower()
+    and not _os.getenv('QSHOT_DEV')
+    and not _os.getenv('QSHOT_BETA')
+    and 'dev' not in __file__
+)
 
 if _IN_QSHOT:
 	from qshot import __version__

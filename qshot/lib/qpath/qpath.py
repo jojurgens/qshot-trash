@@ -659,6 +659,8 @@ class PathStr(_base):
 		   [Path(u'dir1'), u'dir2']
 		   >>> Path(r'\\networkdrive\dir1\dir2').splitall()
 		   [Path(u'\\\\networkdrive'), u'dir1', u'dir2']
+
+		To force same results on Linux as on Windows, pass ``windows=True``
 		"""
 		parts = []
 		loc = self
@@ -1760,11 +1762,12 @@ class Path(PathStr):
 			from qshot.qsix import cPickle
 
 			# Make parent dir and open file.
+			mode = 'wb' if sys.version_info.major==3 else 'w'
 			if self.parent:
 				self.mkdir(self.parent)
-				FILE = open(self, 'w')
+				FILE = open(self, mode)
 			else: # self is just the file name
-				FILE = open(self.cwd()/self, 'w')
+				FILE = open(self.cwd() / self, mode)
 
 			cPickle.dump(data, FILE)
 			FILE.close()
@@ -1836,7 +1839,8 @@ class Path(PathStr):
 		'''
 		if pickle:
 			from qshot.qsix import cPickle
-			FILE = open(self, 'r')
+			mode = 'rb' if sys.version_info.major==3 else 'r'
+			FILE = open(self, mode)
 			try:
 				data = cPickle.load(FILE)
 			except Exception as err:

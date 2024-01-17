@@ -149,6 +149,8 @@ def taskMenu_assetFileFolderCommands(view, menu):
 	Asset related commands shown in top of Task summary menu.
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
 	"""
+	from qshot import api # avoid circular import
+
 	entities = menu.selectedEntities()
 
 	if entities[0]['entity_type'] == 'Task':
@@ -327,14 +329,16 @@ def create_asset_step_files(
 	"""
 
 	if widget is None:
-		widget = [
+		widgets = [
 		    x for x in QtGui.QApplication.topLevelWidgets()
 		    if isinstance(x, QtGui.QMainWindow)
 		]
-		widget = widget[0]  # type: QtGui.QWidget
-
-	widget.setCursor(Qt.BusyCursor)
-	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
+		if widgets:
+			widget = widgets[0]  # type: QtGui.QWidget
+			
+	if widget:
+		widget.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
 	files_create = paths.default_assetfiles([entity], step, missing_only=True)
 
@@ -344,7 +348,7 @@ def create_asset_step_files(
 		if not paths.default_assetfiles([entity], step, existing_only=True):
 			QMessageBox.critical(
 			    widget, 'Error',
-				'Couldn\'t figure out what needs to be created. Please complain to Jo',
+				'Couldn\'t figure out what needs to be created. Please complain to Pipe',
 				QMessageBox.Ok,
 			)
 		return False
@@ -393,32 +397,37 @@ def create_asset_step_files(
 		    QMessageBox.Ok | QMessageBox.Cancel,
 		    QMessageBox.Ok,
 		)
+		reply = reply == QMessageBox.Ok
+	else:
+		reply = True
+	# --------------------------------------------------------------------------
 
-	if not widget or reply == QMessageBox.Ok:
-		try:
-			for pth in files_create:
-				if pth.endswith('.ma'):
-					LOG.debug('Creating Maya file...')
-					create_files.create_mayafile_from_template(
-					    entity['project'], entity, step, filepath=pth
-					)
-				else:
-					# cheap temp solution - we will need to know if this is a file or folder
-					LOG.debug('Create folder ' + pth)
-					pth.mkdir()
-		except:
-			# Reraise the original exception
+	if not reply:
+		return
+
+	try:
+		for pth in files_create:
+			if pth.endswith('.ma'):
+				LOG.debug('Creating Maya file...')
+				create_files.create_mayafile_from_template(
+					entity['project'], entity, step, filepath=pth
+				)
+			else:
+				# cheap temp solution - we will need to know if this is a file or folder
+				LOG.debug('Create folder '+pth)
+				pth.mkdir()
+	except:
+		# Reraise the original exception
+		if widget:
 			widget.setCursor(Qt.ArrowCursor)
-			six.reraise(*sys.exc_info())
-	elif reply == QMessageBox.Cancel:
-		return None
+		six.reraise(*sys.exc_info())
 
 	LOG.debug('Open folder')
 	ma_files = [f for f in files_create if f.endswith('.ma')]
 	if ma_files:
 		ma_files[0].selectfile()
 	else:
-		rootdir = sorted(files_create)[0]  # type: Path
+		rootdir = sorted(files_create)[0] # type: Path
 		if rootdir.isdir():
 			rootdir.startfile()
 		else:

@@ -145,7 +145,6 @@ class ToolBar(tb3.ToolBar):
 		self.tagCombo = TagCombo(self)
 		self._setupCombo('GalleryTagCombo', '  Tags:  ', self.tagCombo, minimumWidth=70)
 		self.tagCombo.loadTags(projectname=self.project['code'])
-		##self.app18.register_widget('tagListWidget', self.tagCombo)
 
 	def _addSeqShotFilters(self):
 		self.seqShotWidget = SeqShotFilters(self)

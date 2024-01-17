@@ -106,6 +106,7 @@ class Page(entity_page.EntityPage):
 			self.toolBar.filter_version.refresh(versions)
 
 	def	_set_toolbar(self):
+		qshot.RAISE_HELL('Okay, so this IS used!')
 		self._log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
@@ -116,7 +117,7 @@ class Page(entity_page.EntityPage):
 	def get_filters(self, caller='?'):
 		return self.toolBar.getGalleryToolbarFilters()
 
-	def _taskpage_bugfix(self):
+	def _taskpage_bugfix_DEPRECATED(self):
 		"""Dropping on Gallery panel in Task page is broken - and in different
 		ways too in 2x and 3. Not sure how it used to work"""
 		self._log.debug('')

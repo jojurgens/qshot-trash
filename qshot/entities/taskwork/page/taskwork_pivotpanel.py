@@ -6,9 +6,7 @@ import warnings
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.constants as qgconst
 import qshot.application
-import qshot.icons2 as qicons2
 from qshot.entities.taskworkpivot.page import taskworkpivot_page
 
 from qshot import loggers
@@ -86,8 +84,8 @@ class TaskWorkPivotPanel(QtGui.QWidget):
 		self._loadSameAsMainPanel(
 			parentRows = mainPage.ENTITY_LIST2,
 			parentSelection = mainPage.selectedEntities(),
-			parentFilters=mainPage.sidebar.getSidebarFilters(),
-			caller='init',
+			parentFilters = mainPage.sidebar.getSidebarFilters(),
+			caller ='init',
 			force=True
 		)
 

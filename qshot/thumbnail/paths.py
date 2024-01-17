@@ -115,11 +115,3 @@ def get_entity_thumbnail_path(entity, size=320, inject=False,
 	if result and return_qpath:
 		return Path(result)
 	return result
-
-
-
-if __name__=='__main__':
-	pths = thumbnail_path_2015('PublishEvent', '_TESTSHIT', 87011,
-	                           source='c:/baja', filename='', annotated=False)
-	from pprint import pprint
-	pprint(pths)

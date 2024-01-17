@@ -31,7 +31,7 @@ __doc_version__ = '3.6.3'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-23'
+__copyright__ = 'Jo Jurgens 2012-24'
 __started__ = _STARTED = None
 
 # ......................................................................................
@@ -245,7 +245,7 @@ def global_argparse(groups='all', name='', experimental=True):
 
 		gr.add_argument('-qt',
 						default='pyqt4',
-						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
+						choices=['pyqt4', 'pyqt5', 'pyside2'],
 						type = str.lower,
 						help=('Gui only, Choose which Qt wrapper to use. Qshot will'
 							  ' select PySide2 automatically when running in Maya,'
@@ -516,7 +516,7 @@ if _UGLY_OLD_MAYAHACK_2022:
 
 def _disable_stdout():
 	"""
-	If running from a pyw file, stdout can quite often cause
+	If running in pythonw, stdout can quite often cause
 	'Bad File Descriptor' errors, so disable it.
 	"""
 	class _SwallowStdX(object):

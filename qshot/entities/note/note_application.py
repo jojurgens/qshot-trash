@@ -199,7 +199,12 @@ class NoteContext(qshot.core.context.Context):
 		    '# context.entity': qshot._entity_hash(self.entity),
 		    '# context.current_note': qshot._entity_hash(self.current_note)
 		}
-
+#if qshot.core.SCREW_OLD_APP:
+#	baseclass = object
+#else:
+#	baseclass = qshot.core.Application
+#
+#class NoteApplication(baseclass):
 class NoteApplication(qshot.core.Application):
 	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteApplication')
 
@@ -211,6 +216,7 @@ class NoteApplication(qshot.core.Application):
 
 		if not id_2018:
 			id_2018 = (parent_app.id_2018[0], 'NoteApp-%s' % projectname)
+		#if not qshot.core.SCREW_OLD_APP:
 		qshot.core.Application.__init__(self, parent_app, parent_widget, id_2018=id_2018)
 		self._show_shotnotes = False
 

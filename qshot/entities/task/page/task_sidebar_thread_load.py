@@ -93,10 +93,7 @@ class BoxLoader(QtCore.QObject):
 			thread.start()
 
 	def thread_callback(self, result, tm):
-		#self.gotData.emit
 		query_time = time.time()-tm
-		#pr int self._QuErY.format_query()
-		#pr int('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
 		log = _loggers2.chooseLevel(self._log, query_time)
 		log('Got TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		result = self._cleanup_results(result)

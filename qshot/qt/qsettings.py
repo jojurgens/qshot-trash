@@ -64,7 +64,7 @@ class QSettingsHack(QtCore.QObject):
 		tm = time.time()
 		settings = {}
 		if self.format == 'pickle' and self.pickleFile.exists():
-			with open(self.pickleFile, 'r') as f:
+			with open(self.pickleFile, 'rb' if sys.version_info.major==3 else 'r') as f:
 				if errors=='strict':
 					settings = cPickle.load(f)
 				else:
@@ -201,7 +201,7 @@ class JsonSettings(object):
 		elif format=='pickle':
 			filepath = filepath.replace('.json', '.pickle')
 			from qshot.qsix import pickle
-			with open(filepath, 'w') as f:
+			with open(filepath, 'wb' if sys.version_info.major==3 else 'w') as f:
 				pickle.dump(settings, f)
 
 		elif format=='json':

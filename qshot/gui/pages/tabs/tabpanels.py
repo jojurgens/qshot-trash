@@ -591,7 +591,6 @@ class LinkedTakesTab(PagePanel):
 		entities = parentPageData
 		# Some kind of bug here, not always reproducible. It seems that after take
 		# is created, we may be passed the first row in shotlist, not the actual one
-		passed_id = entities[0]['id']
 		parentPageSelection = self.parentSelectedEntities()
 		if not parentPageSelection:
 			self.content.clear()
@@ -601,11 +600,11 @@ class LinkedTakesTab(PagePanel):
 			qshot.RAISE_HELL('Take tab AFTER CREATED mismatch')
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
-	                    #['project_id','is', self.trf_parentPageConfig['project']['id']],
-	                    ['status','is_not', 'planned']]
-		print('take fancyfilters #9e494 %s' % fancyfilters)
-		self.content.pageGrid.LOADER.load17(fancyfilters)
+		filters = [
+		    ['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
+		    ['status','is_not', 'planned']
+		]
+		self.content.pageGrid.LOADER.load17(filters)
 
 	def reload(self):
 		raise Exception('reload')

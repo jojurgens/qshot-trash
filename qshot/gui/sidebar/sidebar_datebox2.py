@@ -1,3 +1,7 @@
+# Removed Version box Oldest/Newest/Either radioButtons. Not terribly intuitive
+# and most likely nobody cares and only want to search for 'newest' in any case.
+# Last seen in 027b349377b9da85ad1bf93b217e24250cf784c8
+
 from __future__ import print_function, absolute_import
 import calendar
 import datetime as dt

@@ -42,6 +42,16 @@ if qshot.TYPE_CHECKING:
 	from typing import Any
 
 
+import qshot.core.app_2022
+class CreateProjectApp(qshot.core.app_2022.CoreApp):
+	# placeholder for diffing - this is qshot4 only, appearently
+	def save(self, data):
+		"""Creates a new project or updates an existing one."""
+		# ...
+		if thumbnail:
+			from qshot.thumbnail.create_thumbnail import create
+			create(project, source=thumbnail)
+		return project
 
 class CreateProjectDialog(FunkyDialog):
 	def __init__(self, parent, app, mode):

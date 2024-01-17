@@ -66,11 +66,12 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 			order_by = 'project_type'
 		)
 
-	records = []
+	projects = []
 	for prj in qs_projects:
 		if prj['code'].startswith('publish_shots'):
 			continue # for fucks sake
 		prj.pop('__custom_columns', None)
+		# We're meant to only show projevcts with taskgroups, but this causes problems a few times too many
 		##if only_with_taskgroups and not prj.get('count_taskgroups', 1):
 		##	continue
 		prj['_is_qshot'] = prj['qshot']
@@ -82,10 +83,10 @@ def get_projects(state='active'):##, only_with_taskgroups=False):
 
 		prj['_is_active'] = prj['status'] == 'Active'
 		prj['icon'] = _get_project_icon(prj)
-		records.append(prj)
+		projects.append(prj)
 
-	LOG.debug('Found {} project in {:.2f} sec'.format(len(records), time.time()-tm))
-	return map2(ActivityPanelProject, records)
+	LOG.debug('Found {} project in {:.2f} sec'.format(len(projects), time.time()-tm))
+	return map2(ActivityPanelProject, projects)
 
 
 def get_taskgroup_categories():
@@ -121,10 +122,9 @@ def get_taskgroups(project, week, user, taskgroup_ids=None):
 	"""Get list of taskgroups for display in Activity window"""
 	# type: (ActivityPanelProject, int, ResolvableEntity) -> dict[str, ActivityPanelTask]
 
-	# THIS UCKS!
+	# THIS SUCKS!
 	#  Merge with get_taskgroups_with_filters
 	#  Stop using those idiotic prefixes
-##	if isinstance(project, int):
 
 	tm = time.time()
 	project_code = project.get('pp_code', project.get('code'))

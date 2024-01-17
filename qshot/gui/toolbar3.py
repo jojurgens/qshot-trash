@@ -13,6 +13,17 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qsix import range2
 
+if qshot.TYPE_CHECKING:
+	import qshot.gui.main
+	import qshot.qgrid
+	import qshot.application
+	import qshot.gui.pages.page_config
+	import qshot.gui.pages.entity_page
+	import qshot.gui.main_config
+	import qshot.gui.pages.entity_page_gui
+	from typing import Any
+
+
 class ToolBar(QtGui.QToolBar):
 	reloadFromToolbarSignal = QtCore.Signal(dict)
 	signal_reload_grid = QtCore.Signal() # deprecating
@@ -24,16 +35,18 @@ class ToolBar(QtGui.QToolBar):
 	signal_showDialog = QtCore.Signal(str)
 	runCommandSignal = QtCore.Signal(str, dict)
 
-	def __init__(self, parent, APPX, page,
+	def __init__(self, parent,
+	             APPX,                    # type: qshot.application.QshotApp
+	             page,                    # type: qshot.gui.pages.entity_page.EntityPage
 	             page_type = '',
 	             project = '',
-	             config_global = None,
-	             config_page = None,
-	             view_controller = None,
-	             toolbarParentPage = None, # 2016-01-23 # e38378973
-	             ):#, projectname_deprecate=''):
+	             config_global = None,     # type: qshot.gui.main_config.GuiConfig | None
+	             config_page = None,       # type: qshot.gui.pages.page_config.PageConfig | None
+	             view_controller = None,   # type: qshot.qgrid.Controller | None
+	             toolbarParentPage = None, # type: qshot.gui.pages.entity_page_gui.EntityPage_Gui | None
+	             ):
 		super(ToolBar, self).__init__(parent)
-		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar')
+		self.app18 = qshot.core.connect_app2018(self, APPX, 'ToolBar') # type: qshot.application.QshotApp # type: ignore
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller
@@ -265,6 +278,7 @@ class ToolBar(QtGui.QToolBar):
 	_refreshAfterGridLoaded = refresh
 
 	def mainWindow(self):
+		# type: (None) -> qshot.gui.main.QshotWindow
 		return self.config_global.mainwindow_instance
 
 

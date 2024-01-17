@@ -38,3 +38,5 @@ class NothingFoundError(QshotError):
 	pass
 class QueryRefactorError(QshotError):
 	pass
+class ValidationError(QshotError):
+	pass

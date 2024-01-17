@@ -20,7 +20,6 @@ from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, set_windows_app_id, window
 import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.gpl.message as msg
-from qshot.lib.qdebug.widgets import showTracebackDialog
 from qshot.lib.daniels_funky_wrapper import API_URLS
 from qshot.gui.widgets import loginWidget
 
@@ -43,7 +42,7 @@ class QClockWindow(window.FunkyWindow):
 										   autoRestoreSettings = True)
 		set_windows_app_id('QClock-beta')
 
-		self.app = app._app_connect(self) # type: qclock_app.QClock
+		self.app = app._connect_child(self) # type: qclock_app.QClock
 		self._popup = None
 		self._activitiesDialog = None
 

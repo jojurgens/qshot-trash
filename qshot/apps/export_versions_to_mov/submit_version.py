@@ -31,7 +31,7 @@
 """
 
 from __future__ import print_function, division
-# no qsix imports here, wait til path has been set!
+# No qsix imports here, wait til QShot has been added to sys.path when running cmdline!
 import six
 
 import os, sys, time

@@ -137,11 +137,13 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addWidget(self.displayLabel)
 		self.toolBarLayout.addWidget(self.displayCombo)
 
-		self.settingsButton = qwidgets.PushButton(self, text='Settings',
-		                                          icon=qicons2.icons.tango_preferences_system.QIcon,
-		                                          flat=True,
-		                                          clicked=self.showSettingsWindow,
-		                                          parentLayout=self.toolBarLayout)
+		self.settingsButton = qwidgets.PushButton(
+			self, text='Settings',
+			icon=qicons2.icons.tango_preferences_system.QIcon,
+			flat=True,
+			clicked=self.showSettingsWindow,
+			parentLayout=self.toolBarLayout
+		)
 		if entity_type == 'Asset':
 			fc_layout = self._build_ignore_combo(True)
 			self.toolBarLayout.addLayout(fc_layout)
@@ -149,10 +151,12 @@ class ToolBar(QtGui.QWidget):
 		fc_layout = self._build_ignore_combo()
 		self.toolBarLayout.addLayout(fc_layout)
 
-		self.reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
-		                                                fixedSize=(20,20),
-		                                                parentLayout=self.toolBarLayout,
-		                                                clicked=self.requestReload)
+		self.reloadGridButton = qwidgets.FlatHoverButt2(
+			self, icon=qicons2.actions.reload.QIcon,
+			fixedSize=(20,20),
+			parentLayout=self.toolBarLayout,
+			clicked=self.requestReload
+		)
 		self.toolBarLayout.addWidget(self.reloadGridButton)
 
 
@@ -346,7 +350,6 @@ class StatusWidget(QtGui.QWidget):
 
 		self.verticalLayout.addWidget(self.splitter)
 		self.verticalLayout.addWidget(self.grid.viewManager.boxView)
-		from qshot.qt.widgets.separator import Separator
 		self.verticalLayout.addWidget(Separator(self))
 		self.verticalLayout.addLayout(label_hbox)
 

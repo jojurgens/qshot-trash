@@ -55,6 +55,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		return self._notePanel
 
 	def _set_toolbar(self):
+		qshot.RAISE_HELL('Okay, so this IS used!')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
@@ -156,6 +157,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 		return self.note_widget
 
 	def _set_toolbar(self):#, width=None, height=None):
+		qshot.RAISE_HELL('Okay, so this IS used!')
 		self._log.debug('')
 		toolbar = note_toolbar.ToolBar(self.widget, self.appx,
 		                               page_type = self.page_type,

@@ -30,7 +30,7 @@ from . import _base
 from .find import _gui_find_one
 
 
-if qshot.TYPE_CHECKING:
+if qshot.TYPE_CHECKING: # pragma: no cover
 	from qshot.sql.model import *
 
 

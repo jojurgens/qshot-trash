@@ -682,7 +682,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 class AttributeExtension_ManyToMany(AttributeExtension):
 	"""
-    .. warning::
+	.. warning::
 
        :class:`.AttributeExtension` is deprecated.   Please
        refer to :func:`.event.listen` as well as

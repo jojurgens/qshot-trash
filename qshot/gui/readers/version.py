@@ -339,7 +339,6 @@ def get_versions(filters, query_name='q::READ_find_versions'):
 		## shots = api.QuerySet('Shot', qq_linked=qq_linked,
 		##                      #columns=['Shot.id'],
 		##                      query_name='q::findVersions_filterShotTasks',
-		##                      secret_argument='findVersions_filterShotTasks')
 		## shot_ids = [s[0] for s in shots.query_all()]
 		## shot_ids = [s['id'] for s in shots.query_all()]
 		shots = api._fnd('Shot', qq_linked=qq_linked, map_entity=False)

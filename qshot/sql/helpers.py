@@ -623,8 +623,11 @@ def format_query(statement, bind=None, pretty=True):
 			text = text.replace('"Asset"', 'Asset')
 	if pretty:
 		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')\
-		           .replace(' INNER JOIN ', '\n\tINNER JOIN ')\
-		           .replace(' LEFT OUTER JOIN ', '\n\tLEFT OUTER JOIN ')\
+		           .replace(' INNER JOIN ', '\n\tINNERJOIN ')\
+		           .replace(' LEFT OUTER JOIN ', '\n\tLEFT OUTERJOIN ')\
+		           .replace(' JOIN ', '\n\tJOIN ')\
+		           .replace('INNERJOIN', 'INNER JOIN')\
+		           .replace('OUTERJOIN', 'OUTER JOIN')\
 		           .replace(' ORDER BY ', '\n\tORDER BY ')\
 		           .replace(' GROUP BY ', '\n\tGROUP BY ')
 

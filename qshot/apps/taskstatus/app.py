@@ -464,7 +464,7 @@ class SnapshotReader(Reader):
 				if not Path(cachepath).exists():
 					self._log.warn('Missing cache file: %s' % cachepath )
 					return [], []
-				with open(cachepath, 'r') as f:
+				with open(cachepath, 'rb' if sys.version_info.major==3 else 'r') as f:
 					snapshot = cPickle.load(f)
 			self._log.debug("Loaded snapshot '%s' in %s seconds from %s"
 			                % (snapshot_filename, round(time.time()-tm, 3), cachepath.parent))

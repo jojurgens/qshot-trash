@@ -106,6 +106,8 @@ def diff(first, second):
 	* **diff_second** - Edits found in second edl only.
 
 	Input can be |EditList|, path to edl file, or edl text.
+
+	DEPRECATED: Fails all over the place and we gonna switch to OTIO anyway
 	'''
 	editList_first = _getEdlObject(first)
 	editList_second = _getEdlObject(second)

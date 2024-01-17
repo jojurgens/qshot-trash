@@ -76,7 +76,6 @@ class Preferences(object):
 					entry['columnsHidden'] = []
 					entry['columnsVisible'] = []
 
-
 	def _apply_defaults(self, prefs, defaults):
 		for k, v in defaults.items():
 			if isinstance(v, dict):

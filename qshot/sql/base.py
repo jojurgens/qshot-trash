@@ -48,6 +48,12 @@ class RequiredFieldMissing(Exception):
 
 
 class Base(object):
+	"""
+	Qshot model classes need to inherit Base or EntityBase first, then DeclarativeBase.
+	Base does not include standard Qshot columns - id, code, created_by, retired, etc,
+	 so it will work with any table. Base is the default for all standard Qshot tables. 
+	 The standard Qshot columns are defined on EntityBase
+	"""
 	__tablename__ = ''
 
 	_log = loggers.getLogger('qshot.api.sql.model')
@@ -62,7 +68,7 @@ class Base(object):
 				if kwargs['id'] == -666:
 					# Invalid id value. used by unittests
 					return object.__new__(cls)
-				return cls.find_one(cls.id==kwargs['id'])
+				return cls.find_one(cls.id==kwargs['id']) # type: ignore
 			else:
 				return object.__new__(cls)
 
@@ -218,7 +224,10 @@ class Base(object):
 		"""
 		# ERROR: Version.render_passes > str
 		#        slate > shot > slates
-		import qshot # type: ignore
+		import qshot
+		import qshot.thumbnail
+		import qshot.api.db as db
+
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
@@ -241,7 +250,6 @@ class Base(object):
 		del(keys, k)
 
 		if '_thumbnail' in data and extract_thumbnails:
-			import qshot.thumbnail
 			data['thumbnail'] = qshot.thumbnail.extract_thumbnail(data, sql=True)
 
 		if '_note_count' in data:
@@ -325,6 +333,8 @@ class Base(object):
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
+		from . import events as _events_module
+
 		if qshot.REST_NO_SQLA:
 			qshot.RAISE_HELL('rest')
 		cls._auto_replace_session()
@@ -336,7 +346,6 @@ class Base(object):
 
 		if events is not None:
 			# Todo: Make sure no events are saved, delete those that have been created?
-			from . import events as _events_module
 			current_event_state = _events_module.NO_EVENTS2
 			events.NO_EVENTS2 = not events
 
@@ -702,7 +711,7 @@ class EntityBase(Base):
 		sq.String(256),
 		doc = (
 			"String(256) - The entity's name. This is required on all entity types,"
-			" and usually must be unique on a per project basis."
+			" and must usually be unique on a per-project basis."
 			)
 		) # type: str
 
@@ -718,10 +727,12 @@ class EntityBase(Base):
 
 	@sq.declared_attr
 	def created_by(cls):
-		return sq.relationship(cap('User'),
-							   primaryjoin = '%s.created_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
-							   post_update = True,
-							   uselist=False)
+		return sq.relationship(
+			'User',
+			primaryjoin = '%s.created_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
+			post_update = True,
+			uselist=False
+		)
 
 	@sq.declared_attr
 	def updated_by_id(cls):
@@ -729,9 +740,11 @@ class EntityBase(Base):
 
 	@sq.declared_attr
 	def updated_by(cls):
-		return sq.relationship(cap('User'),
+		return sq.relationship(
+		    'User',
 			primaryjoin = '%s.updated_by_id==%s.id' % (cap(cls.__tablename__), cap('User')),
-							   post_update = True, uselist=False)
+			post_update = True, uselist=False
+		)
 
 	@classmethod
 	def _one_to_many__remote_id(cls, code, other_side):

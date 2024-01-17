@@ -172,7 +172,7 @@ class TaskFilters(QtGui.QWidget):
 				    ['link_type',  'is', self.entity_type]
 				])
 				conditions.append({
-				    'operator': 'and',
+			        'operator': 'all',
 				    'conditions': condition})
 
 		result = {}

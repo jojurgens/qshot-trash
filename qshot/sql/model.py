@@ -61,7 +61,7 @@ from .users_projects import (
     Service, UserService, ProjectService, ProjectCost
 )
 
-ASSET2 = 'dev' in __file__.lower()
+ASSET2 = False
 if ASSET2:
 	from .model_asset import Asset2, AssetVariant
 
@@ -726,7 +726,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	def anim_days(self):
 		qshot.RAISE_HELL('anim_days')
 		if self.cut_duration and self.sec_per_day:
-			return (self.cut_duration / self.project.fps or qshot.constants.FPS_DEFAULT) / self.sec_per_day
+			fps = self.project.fps or qshot.constants.FPS_DEFAULT
+			return self.cut_duration / fps / self.sec_per_day
 		return 0
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,

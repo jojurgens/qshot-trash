@@ -64,7 +64,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
 									 'editorial',
 									 'shoot',
 									 'xsheet']]],
-					'operator': 'and'},
+					'operator': 'all'},
 	 'dates': {},
 	 'qq_group_by': [<sqlalchemy.orm.attributes.InstrumentedAttribute object at 0x00000000057756D0>],
 	 'query_name': 'q::task.sidebar.BuildBoxQuery (UserBox)',
@@ -233,7 +233,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	f['helloooo'] = 'getSidebarFilters-3023u'
 
 	has_filters = False
-	conditions = {'operator': 'and', 'conditions': []}
+	conditions = {'operator': 'all', 'conditions': []}
 
 	projects = f[c.t_project]
 	if projects:
@@ -266,14 +266,14 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 		conditions['conditions'].append({
 		    'conditions': [['step', 'is', f[c.t_steps_shot]],
 		                   ['link_type', 'is', 'Shot']],
-		    'operator': 'and'})
+		    'operator': 'all'})
 		has_filters = True
 
 	if f[c.t_steps_asset] and not gui_values[c.t_showType_shot]:# and len(f[c.t_steps_asset]) != len(SELF.steps['Asset']):#len(gui.boxes[c.t_steps_shot].listWidget.children()):
 		conditions['conditions'].append({
 		    'conditions': [['step', 'is', f[c.t_steps_asset]],
 		                   ['link_type', 'is', 'Asset']],
-		    'operator': 'and'})
+		    'operator': 'all'})
 		has_filters = True
 	#------------------------------
 

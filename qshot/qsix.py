@@ -21,6 +21,8 @@ if PY3:
 	def range2(*args):
 		return list(range(*args))
 
+	from urllib.parse import quote as urllib_quote
+
 else:
 	from UserList import UserList
 	import cPickle
@@ -34,6 +36,7 @@ else:
 	range2 = range
 	reduce = reduce
 	raw_input = raw_input
+	from urllib import quote as urllib_quote
 
 def escape(s, quote=True):
 	if PY3:

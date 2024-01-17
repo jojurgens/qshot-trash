@@ -47,7 +47,7 @@ class ActivityDialog(qtwindow.FunkyDialog):
 		self.setWindowTitle('Create Activity BETA')
 
 		self.app = app
-		self.app._app_connect(self) #  type: CreateActivityApp
+		self.app._connect_child(self) #  type: CreateActivityApp
 
 		self._dialogs = {
 			'recentTasks': None,
@@ -304,7 +304,7 @@ class AddButton(qtw.PushButton):
 		super(AddButton, self).__init__(parent, **kwargs)
 		self.setObjectName('CreateActivityPanel/AddButton')
 		app = qshot.get_app(self) # type: CreateActivityApp
-		app._app_connect(self)
+		app._connect_child(self)
 
 	def contextChanged(self, context):
 		enable = all(
@@ -322,7 +322,7 @@ class DebugText(QtGui.QTextEdit):
 	def __init__(self, parent, app):
 		super(DebugText, self).__init__(parent)
 		self.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		app.connect(self)
+		app._connect_child(self)
 
 	def contextChanged(self, context):
 		text = [repr(context)]
@@ -359,7 +359,7 @@ class DebugPanel(qtw.Widget):
 		super(DebugPanel, self).__init__(parent)
 		from .create_activity_panel import get_app
 		self.app = get_app(self) # type: CreateActivityApp
-		self.app.connect(self)
+		self.app._connect_child(self)
 		self.setMinimumWidth(300)
 
 		callback = self.app.message_from_child
@@ -374,7 +374,7 @@ class ActivityForm(taskgroup_form.Form):
 	def __init__(self, *args, **kwargs):
 		super(ActivityForm, self).__init__(*args, **kwargs)
 		app = qshot.get_app(self) # type: CreateActivityApp
-		app._app_connect(self)
+		app._connect_child(self)
 		self._currentActivity = None
 		self._currentProject = None
 		#app.subscribe(self, ['active_taskgroup_default', 'active_project'])

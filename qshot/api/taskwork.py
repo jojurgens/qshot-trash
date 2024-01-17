@@ -17,7 +17,7 @@ from . import _base
 from . import task as api_task
 from .find import _gui_find_one
 
-if qshot.TYPE_CHECKING:
+if qshot.TYPE_CHECKING: # pragma: no cover
 	from qshot.sql.model import *
 
 LOG = loggers.getLogger(__name__)

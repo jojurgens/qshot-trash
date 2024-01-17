@@ -35,10 +35,12 @@ if __name__=='__main__':
 
 import time, sys
 import logging
+
+import qshot
 from qshot import Path, sdict
 from qshot.programs.maya import read_ascii
 
-if 'maya' in sys.executable:
+if qshot.core._IS_MAYA:
 	import pymel.all as p
 	import maya.cmds as mc
 

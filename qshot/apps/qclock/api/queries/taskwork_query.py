@@ -20,17 +20,17 @@ if qshot.database_config().sqlite:
 from qshot.sql import session
 from sqlalchemy.sql import text
 
-def fetch_raw_taskworks(start_date = None, # type: dt.date | dt.datetime | str | None
-						end_date = None,   # type: dt.date | dt.datetime | str | None
-						user_id = None,    # type: int | None
-						engine=None,       # type: sqlalchemy.engine.base.Engine | None
-						connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
-						close=True,        # Close the database connection after the query is executed
-						exclude_ammefri = False,
-						qshot_filters   = None,
-						return_query = False
-
-				  ):
+def fetch_raw_taskworks(
+	    start_date = None, # type: dt.date | dt.datetime | str | None
+		end_date = None,   # type: dt.date | dt.datetime | str | None
+		user_id = None,    # type: int | None
+		engine=None,       # type: sqlalchemy.engine.base.Engine | None
+		connection=None,   # type: sqlalchemy.engine.base.Connection | None # type: ignore
+		close=True,        # Close the database connection after the query is executed
+		exclude_ammefri = False,
+		qshot_filters   = None,
+		return_query = False
+	):
 	LOG.debug("fetch_raw_taskworks(start_date='{start_date}', end_date='{end_date}',"
 			 " user_id={user_id})".format(**locals().copy()))
 

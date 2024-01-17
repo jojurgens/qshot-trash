@@ -221,7 +221,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 
 	# Rename columns, so that it's 'id', not 'Note_id'
 	for rec in result:
-		for k, v in rec.items():
+		for k, v in rec.copy().items():
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
 

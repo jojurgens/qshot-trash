@@ -1,5 +1,4 @@
-from __future__ import print_function
-from __future__ import absolute_import
+from __future__ import print_function, absolute_import
 
 import os, sys
 
@@ -79,6 +78,15 @@ class Environment(object):
 		os_environ_data.update(cls._original_env)
 		sys.path = cls._original_syspath
 '''
+def studio_context(action='', projectname='', **kwargs):
+	try:
+		from studio.environment.temp_env import StudioContext # type: ignore
+	except:
+		sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
+		from studio.environment.temp_env import StudioContext # type: ignore
+	return StudioContext(action, projectname, **kwargs)
+
+#class EnvironmentContext(object):
 class Environment2(object):
 	"""The first version of the Environment class is used by the QCache submitter.
 	Here we have a slightly simpler version"""
@@ -208,6 +216,8 @@ def _entity_hash(entities,  # type: list | dict # EntityList etc
 		else:
 			if isinstance(entity, dict):
 				data = entity
+			elif qshot.__version__.startswith('4'):
+				data = entity.__dict__.get('DATA') or entity.__dict__
 			else:
 				data = entity.__dict__
 			entity_type = data['entity_type']
@@ -277,3 +287,14 @@ class _Compatibility(object):
 		return entity.__dict__.copy()
 
 compatibility = _Compatibility()
+
+if __name__=='__main__':
+	with studio_context() as env:
+		import studio
+		studio.add_qpurge()
+		studio.add_qsd()
+		import qpurge
+		print(os.getenv('PROJECTNAME'))
+	print(os.getenv('PROJECTNAME'))
+	print('ho hey')
+	import qsd

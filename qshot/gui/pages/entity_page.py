@@ -1,7 +1,7 @@
 # pyright: reportGeneralTypeIssues=false
 
 from __future__ import print_function, absolute_import
-from qshot.qsix import map2
+from qshot.qsix import map2, urllib_quote
 
 __all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 
@@ -445,15 +445,16 @@ class EntityPage(object):
 		"""
 		args = locals().copy(); del args['self']
 
-		# This will call the following:
-		from . import entity_grid_load
-		__helper = [
-		    self.loadManager.managerReload,
-		    LoadManager.managerReload,
-		    # LoadManager.managerReload calls:
-		    self.pageGrid.LOADER.reload17,
-		    entity_grid_load.GridLoader.reload17
-		]
+		if 0: #debug
+			# This will call the following:
+			from . import entity_grid_load
+			__helper = [
+			    self.loadManager.managerReload,
+			    LoadManager.managerReload,
+			    # LoadManager.managerReload calls:
+			    self.pageGrid.LOADER.reload17,
+			    entity_grid_load.GridLoader.reload17
+			]
 		self.loadManager.managerReload(**args)
 
 		# Once load is done, finishedLoadingGrid will be called. This reselects
@@ -615,7 +616,7 @@ class EntityPage(object):
 			if entities and self.page_type not in (
 			    'Skattefunn', 'TaskGroupDefault', 'QoreEntry', 'TaskWork',
 			    'DeadTask', 'ProjectService', c.QCLOCK_DATA, c.DEADLINE_PAGETYPE,
-			    'SoftwareAssignment', 'TaskWorkPivot'
+			    'SoftwareAssignment', 'TaskWorkPivot', 'PublishEvent'
 			    ):
 				from qshot.core.context import Context
 				self.context = Context(entities[0])
@@ -1011,9 +1012,8 @@ class EntityPage(object):
 			self.play(**args) # type: ignore
 
 		elif what=='copyUrl':
-			import urllib
 			rv, session = self.getRvSession()  # type: ignore
-			url = 'rvlink://%s' % urllib.quote('-l -play ' +  session) # py 3!
+			url = 'rvlink://%s' % urllib_quote('-l -play ' +  session) # py 3!
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)

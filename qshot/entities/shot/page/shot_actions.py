@@ -375,6 +375,7 @@ def apply_shot_lengths(parent, shots, callback = None):
 
 
 def addAssets(page, targetRow, selectedRows, addEntities):
+	# FixMe: maybe move this whole thing to Page? Or first part to api? Certainly doesnt belong here! But wait or rectfaor to be done...
 	# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
 	LOG.info('')

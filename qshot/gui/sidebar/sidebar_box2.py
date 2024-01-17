@@ -360,8 +360,6 @@ class ComboFilterBox(Box2):
 				for k, v in self._appPrefsPassToBox.items():
 					if isinstance(v, dict):
 						if 'value' in v:
-							#print('appPrefs_boxApplyState: Missing value key')
-							#else:
 							print('   {:.<15}{}'.format(k, v['value']))
 						else:
 							print('   {:.<15} NO VALUE ENTRY'.format(k))

@@ -141,20 +141,19 @@ class ConfigMenu(QtGui.QMenu):
 		    lambda *x: self._emit_restore_defaults(),
 		    qtawesome.icon('fa.mail-reply')
 		)
-		"""
-		self.addSeparator()
-		qth.makeAction(
-		    self, 'Backup Settings',
-		    lambda *x: self.signal_backup_settings.emit(),
-		    qtawesome.icon('msc.save-as')
-		)
+		if qshot.config.experimental.json_menu:
+			self.addSeparator()
+			qth.makeAction(
+				self, 'Backup Settings',
+				lambda *x: self.signal_backup_settings.emit(),
+				qtawesome.icon('msc.save-as')
+			)
 
-		qth.makeAction(
-		    self, 'Restore from Backup',
-		    lambda *x: self.signal_restore_settings.emit(),
-		    qtawesome.icon('fa.mail-reply')
-		)
-		"""
+			qth.makeAction(
+				self, 'Restore from Backup',
+				lambda *x: self.signal_restore_settings.emit(),
+				qtawesome.icon('fa.mail-reply')
+			)
 
 		self.addSeparator()
 
@@ -853,7 +852,7 @@ class HotKeys(object):
 			('Ctrl+F',         self.focusFind, 'Set focus to Search Field.'),
 			('Ctrl+O',         self.openDir, 'Open folder'),
 
-			('Ctrl+D',         self.dragnDropOptions, "Drag'n Drop Options"),
+			('Ctrl+D',         lambda: self.dragnDropOptions(), "Drag'n Drop Options"),
 			('-','-','-'),
 			('Alt+D',          lambda: window.setPage('Admin'    , window.project), 'Go to Admin pages'),
 			('Alt+P',          lambda: window.setPage('Project'  , window.project), 'Go to Project pages'),

@@ -192,7 +192,7 @@ def _split_projectdir(path, project=None):
 		raise ResolvePathError('Failed to split path on projectdir')
 	return data
 
-def split_projectdir(path, project):
+def split_projectdir(path, project=None):
 	data = _split_projectdir(path, project)
 	return data['root'], data['remain']
 

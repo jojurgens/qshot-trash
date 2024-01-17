@@ -180,6 +180,7 @@ class App(object):
 			self._children.append(child)
 		return self
 	_app_connect = lambda slf, *x: slf.connect(*x)
+	_connect_child = lambda slf, *x: slf.connect(*x)
 
 	def subscribe(self, widget, keys):
 		if isinstance(keys, basestring):

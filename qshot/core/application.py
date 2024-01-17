@@ -454,21 +454,11 @@ class Application(object):
 	# Not quite sure if these belong here, or should be on QshotApp class
 	# QLoadApp needs ``set_value``
 
-##	def set_value(self, entity_type, ids, key, value, return_type):
-##		"""Set value on given column on one or many rows.
-##		Shortcut to ``self.api.set_value()`"""
-##		return self.api.set_value(entity_type, ids, key, value, return_type)
-
 	def select(self, *args, **kwargs): # deprecate?
 		"""Execute an Sql query - table, columns, where, group_by, order_by.
 		Shortcut to ``self.api.select()`"""
 		import qshot; qshot.RAISE_HELL('app.api.find')
 		return self.api.select(*args, **kwargs)
-
-##	def execute_query(self, *args, **kwargs):
-##		"""Execute an Sql query.
-##		Shortcut to ``self.api.set_value()`"""
-##		return self.api.execute_query(*args, **kwargs)
 
 	def find(self, *args, **kwargs):
 		"""Find something. Shortcut to ``self.api.find()`"""

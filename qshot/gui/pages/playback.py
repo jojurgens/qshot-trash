@@ -651,7 +651,8 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.setStatusTip(tip)
 
 		if step.lower() in self._stepCollectionLabels:
-			qth.setComboValue(self, self._stepCollectionLabels[step.lower()], True)
+			qth.setComboValue(self, self._stepCollectionLabels[step.lower()],
+			                  blockSignals=True, addMissing=True)
 			return
 		self.blockSignals(blockSignals)
 		for i, comboStep in enumerate(self.steps):

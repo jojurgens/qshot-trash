@@ -195,9 +195,11 @@ class QshotWindow(qtwindow.FunkyWindow):
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.history.go(1))
 
 		self.pageManager.signal_beforeSwitchPage.connect(
-		    lambda *x: self.dialogManager.setDialogVisibility(*x))
+		    lambda *x: self.dialogManager.setDialogVisibility(*x)
+		)
 		self.pageManager.signal_showDialog.connect(
-		    lambda *x: self.dialogManager.showPanel(*x))
+		    lambda *x: self.dialogManager.showPanel(*x)
+		)
 
 	# ==========================================================================
 
@@ -506,7 +508,7 @@ class QshotWindow(qtwindow.FunkyWindow):
 
 	@qshot.catch_errors
 	def saveWindowSettings(self, echo=False, writeJson=False):
-		_PREFSLOG.debug('')
+		_PREFSLOG.debug('Saving settings...')
 		self.app.preferences2018.save_preferences()
 		if writeJson:
 			import qshot.config

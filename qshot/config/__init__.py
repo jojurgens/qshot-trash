@@ -58,9 +58,11 @@ class experimental:
 
 	_jsonprefs_allowed = _os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt')
 	JSONPREFS = False #  _jsonprefs_allowed and _qshot.DEBUGMODE
+	json_menu = False
 
 	custom_columns_html = True
 	custom_columns_auto_html = True
+
 
 # A whole bunch of the below might be redundant. Will clean it all up eventually.
 # Anything shown above should be okay as of 2023
