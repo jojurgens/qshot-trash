@@ -35,11 +35,11 @@ class Huds(object):
 		text = '\n\t\t\t'.join(properties)
 
 		text = """
-		{name}
-		{{
-		    {text}
-		}}
-		""".format(**locals())
+        {name}
+        {{
+            {text}
+        }}
+""".format(**locals())
 		return text
 
 	def get_metadata(self):
