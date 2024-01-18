@@ -247,6 +247,11 @@ class ProjectList(ItemList):
 		super(ProjectList, self).__init__(*args, **kwargs)
 		self._rootItems = {}
 
+	def build(self):
+		super(ProjectList, self).build()
+		# Arnfinn didn't want this, but just leaving it hidden for now
+		self.checkBoxes['activeOnly'].hide()
+
 	def _buildListWidget(self):
 		super(ProjectList, self)._buildListWidget()
 
