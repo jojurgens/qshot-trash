@@ -4,23 +4,23 @@ import os, sys
 try:
 	import qshot
 except ImportError:
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del x, imp
+	sys.path.insert(1, x)
 	import qshot
 
 from qshot import Path, helpers as h
 from qshot.qsix import reload
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui
 
 try:
 	from . import submit_cache_gui as gui
 except ValueError:
 	# Fuck Python 3
 	sys.path.insert(0, '../')
-	from submit_cache import submit_cache_gui as gui
+	from submit_cache import submit_cache_gui as gui # type: ignore
 	sys.path.pop(0)
 
 _RUN_IN_SUBPROCESS = False

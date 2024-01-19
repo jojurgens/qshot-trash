@@ -7,18 +7,19 @@
 
 from __future__ import print_function, absolute_import
 
-import os, sys, imp
+import os, sys
 
 #from pprint import pprint
 reload(sys)
 sys.setdefaultencoding('UTF8')
 
 if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	_x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	imp.load_module('startup', *imp.find_module('startup', [_x])).startup()
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
 
 import qshot
 from qshot import api

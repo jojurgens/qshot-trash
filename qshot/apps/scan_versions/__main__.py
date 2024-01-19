@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-import os, sys, imp
+import os, sys
 
 if os.getenv('USERNAME')=='jo.jurgens':
 	sys.path.insert(0, r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\lib\qdebug')
@@ -8,19 +8,18 @@ if os.getenv('USERNAME')=='jo.jurgens':
 	wing()
 	sys.path.pop(0)
 
+	# Add this version of Qshot to top of sys.path when running this file directly
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
 # -project spermageddon -steps cache_anim -shots q020.0_s001.0 -loglevel DEBUG
 #  -project spermageddon -steps assetsim render comp anim2d crowdsim vfx cache_anim preview -shots q020.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps render -shots q401.0_s001.0 -loglevel DEBUG
 # -project sabeltann2 -steps cache_anim -shots q015.0_s001.0 -loglevel DEBUG -log_broadcast -log_stdout -
 # -project sabeltann2 -steps slaprender -shots q018.0_s003.0 -loglevel DEBUG
 
-if __name__ == '__main__':
-	# Add this version of Qshot to top of sys.path when running this file directly
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
 
 INSTAFAIL = 'dev' in __file__.lower() or 'qscripts' in __file__
 if INSTAFAIL:
@@ -212,11 +211,13 @@ if __name__ == '__main__':
 		import qshot
 		qshot.wing()
 
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os
 	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
-	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-	startup.startup()
+	sys.path.insert(1, x)
+	#...........................................................................
 
 	import qshot  # QShot must be imported AFTER running qshot.startup!
 	import _qshot_bootstrap

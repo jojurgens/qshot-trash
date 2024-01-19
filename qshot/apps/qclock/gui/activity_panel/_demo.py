@@ -3,12 +3,13 @@
 from  __future__ import absolute_import, division
 import os, sys
 if __name__=='__main__':
-	import imp
+	# Add this version of Qshot to top of sys.path when running this file directly
 	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
 		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	sys.path.insert(1, x)
 
+	import _qshot_bootstrap # type: ignore
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__))) # py3 go to hell
 	from activity_panel import _demo
 	sys.path.pop(0)

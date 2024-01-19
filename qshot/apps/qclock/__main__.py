@@ -19,6 +19,14 @@ def _showSplashScreen():
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import os, sys
+	x = os.path.dirname(__file__)
+	while not os.path.exists(x + '/_qshot_bootstrap.py'):
+		x = os.path.dirname(x)
+	sys.path.insert(1, x)
+
+
 	sys.argv.extend([
 		'-log_broadcast',
 		'-log_print',
@@ -31,12 +39,6 @@ if __name__=='__main__':
 	else:
 		rootdir = os.path.dirname(__file__)
 
-	import imp
-	while os.path.basename(rootdir) != 'qshot':
-		print(rootdir)
-		rootdir = os.path.dirname(rootdir)
-	imp.load_module('startup',
-					*imp.find_module('startup', [rootdir])).startup()
 	_QAPP, _SPLASHSCREEN = _showSplashScreen()
 else:
 	_SPLASHSCREEN = None
